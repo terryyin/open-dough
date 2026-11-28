@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6a99e551-8d74-426f-b9f0-463b0e5e2b15",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-28T23:53:50.302Z",
+  "story": "SEED-413#published-intent-evidence-via-vitest",
+  "ranges": [
+    {
+      "base": "a165c0575b8e9611729ddd08e267a917afce77e8",
+      "candidate": "1461876fe300a0d9c7d886bfc12a246867297d3d"
+    }
+  ]
+}
