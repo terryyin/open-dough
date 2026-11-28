@@ -85,26 +85,51 @@ superseded REST reads and caching only when they lose their last caller.
 {"schemaVersion":1,"identity":"SEED-430#share-one-refresh-across-board-and-review","dependencies":[{"supplier":{"identity":"SEED-430#follow-published-progress-from-local-git","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git"},"implementation":"Verified trunk and watched-branch observation through the shared check and its confirmation record","rationale":"Review can share only a check that already covers watched branches and fresh demand; sharing before that would join Review to a trunk-only check.","condition":"SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.","state":"satisfied","resolution":{"revision":"00f50db1827d870ecd899ba2e3cde097f7c38300","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git","summary":"Plan 823 slices 8–10 and obligations G1–G2 verify that the Board checks trunk and the authorized watched heads in Git, validates that the objects are locally readable, and publishes those heads and time in one durable confirmation. The real HTTP and stream boundary verifies fresh demand receives the next eligible check within its own wait bound. The real-origin deletion and race cases verify unavailable or unverified heads preserve the prior confirmation.\nCondition satisfied: SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.\nAccepted integration: 57d07d1a23d4ddef7b903aaae3e5f090ace90b11 on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"abed5fa488b7119a04b93a6333500ef5525db9eaafac65e0db83e1eb228a1f20","plan":"8f3a0fa25b0af0c38265f96122309c3dabb4a3352d5f3882ca5da47d9f1fb787"}}
 ```
 
-**Goal.** Board tabs and Review opens of one project share one bounded
-verified check, so a developer sees the same published state in both and
-origin is asked once per covered demand.
+**Goal.** A developer watching a project on the Board can open Review and
+see a comparison based on the same verified publication. Concurrent Board
+and Review demand shares one check of origin when that check covers both.
 
-**Scope.** A Board open, manual Refresh, active revision observer, and
-Review open share the same bounded check when it covers their refs and
-freshness; a demand needing another ref joins the next eligible check
-within its own wait bound. One record says what is current for both.
-Review keeps its existing comparison admission, selection, and notices, and
-file switching stays local. Review's remote fetches end with their
-transport when aborted or stalled and release the repository for the next
-sync.
+**Scope.**
+
+- Share the check across Board open, manual Refresh, live observation
+  (including the HTTP fallback), and Review opens that need to sync. Match
+  the configured project, origin, credential context, required refs and
+  freshness. A demand the current check cannot answer can share the next
+  eligible check within its original wait bound. A departing caller leaves
+  other waiters able to receive their answer.
+- Publish verified trunk, covered branch heads or confirmed absences, and
+  confirmation time together. A failed or unverified required check leaves
+  the last readable confirmation and time available for the existing
+  Board recovery and Review notice. Keep Review's comparison selection,
+  initial sync progress and retry, and published comparison, session and
+  exact-file admission. Opening a file in an admitted comparison uses
+  local Git.
+- Bound the remote transport for Review and the named-target fetch it
+  shares with CI. An aborted or stalled operation ends its Git helpers
+  before releasing the repository for the next sync.
+- The Board record cutover, expanded Intent and CI reads, and scheduled
+  feedback reads have their own stories. Existing callers of shared
+  repository and fetch code retain their behavior.
 
 **Key examples.**
 
-- Given two Board tabs and a Review open, origin advances a watched branch
-  while trunk stays fixed. One check serves all three, and Review's file
-  switches make no remote operation.
-- Given a Review fetch that stalls, its caller's deadline ends the fetch
-  and its transport helpers, and the next sync starts.
+- Given two Board tabs watching a Taken story and a Review open while its
+  published branch advances with trunk fixed, the tabs and Review use the
+  same verified branch head. One advertisement covers the already watched
+  refs, with a transfer for changed or missing objects. Review's file
+  switches make no remote request.
+- Given an in-flight check that began too early for a fresh demand or does
+  not cover an authorized required ref, the demand waits for an eligible
+  check on its original clock. A caller leaving early does not interrupt
+  another caller's eligible check.
+- Given a successful confirmation followed by an unreachable origin or a
+  branch that moves during fetch, the Board and Review retain the former
+  readable state and confirmation time, with their existing recovery or sync
+  notice. Cold Review without usable evidence explains unavailability.
+- Given a cold Review, an initial sync can keep running while history is
+  arriving. Its verified revision can answer the corresponding resumed
+  open. Given a stalled quiet fetch with no remaining waiter, abort ends
+  its transport helpers and a subsequent sync can complete.
