@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-349#explain-native-admission-substitute-empty-stream",
+  "mode": "story-branch",
+  "branch": "cursor/explain-and-repair-an-empty-native-admission-sub",
+  "host": "cursor",
+  "model": "grok-4.7"
+}
