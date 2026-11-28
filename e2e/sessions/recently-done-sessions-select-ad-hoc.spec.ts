@@ -24,6 +24,9 @@ import {
 import { publishIntentTrunk } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { publishDoneStoryCompletedAt } from "../../dashboard/test-support/support/completedStoryPublication.ts";
+import type { Page } from "@playwright/test";
+import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
+import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { doneRecordFileName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
@@ -42,11 +45,12 @@ const vendorPath = "tests/fixtures/sharadar_vendor.py";
 const day = 24 * 60 * 60_000;
 const adHocLabel = /(^|\n)Open Dough · Ad hoc(\n|$)/;
 
-test("selecting a completed ad hoc session opens its Done story in Intent with history and reveals its card in Development", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
+// Publishes the retained sessions and their Done story past the Board window.
+async function publishRetainedSessions(
+  page: Page,
+  dashboard: DashboardServer,
+  origin: StartOrigin,
+) {
   publishIntentTrunk(origin.project);
   const now = Date.now();
   const linked = await retainAdHocCompletedStory(dashboard, origin, {
@@ -99,11 +103,28 @@ test("selecting a completed ad hoc session opens its Done story in Intent with h
     repository: "terryyin/open-dough",
     follows: true,
   });
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto("/?perspective=intent");
-  const { intentChoice, intent } = parts(page);
-  const shown = await showRecentlyDone(page);
-  const { reportText } = finalReportParts(page);
+  return { now, linked, reported, execution, doneFile, published };
+}
+
+test("selecting a completed ad hoc session opens its Done story in Intent with history and reveals its card in Development", async ({
+  page,
+  dashboard,
+  origin,
+}) => {
+  const { now, linked, reported, execution, doneFile, published } =
+    await test.step("Given retained sessions and their Done story are published", () =>
+      publishRetainedSessions(page, dashboard, origin));
+
+  const { shown, intentChoice, intent, reportText } =
+    await test.step("Given Recently done is open in Intent", async () => {
+      await page.setViewportSize({ width: 1600, height: 900 });
+      await page.goto("/?perspective=intent");
+      return {
+        shown: await showRecentlyDone(page),
+        ...parts(page),
+        ...finalReportParts(page),
+      };
+    });
 
   await test.step("Open a report in the Side panel, then return to Intent", async () => {
     await shown.open(reportTitle).click();

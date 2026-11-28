@@ -57,7 +57,7 @@ controlled variants were temporary and restored after the observations.
 ### 1. Show Recently done setup in the Playwright report
 
 Type: Structure
-Status: planned
+Status: done
 
 In the [retained ad hoc selection journey](../../../e2e/sessions/recently-done-sessions-select-ad-hoc.spec.ts#L50),
 use two named Given steps to publish the retained sessions and their Done
@@ -68,6 +68,13 @@ and keep the scenario steps' assertions.
 
 Proof: run `npm run --silent test:e2e -- e2e/sessions/recently-done-sessions-select-ad-hoc.spec.ts --reporter=json`.
 Inspect the passing journey's two named setup phases and six scenario steps.
+
+Accepted proof (2026-11-29): the JSON run passed one journey with steps
+`Given retained sessions and their Done story are published`, `Given Recently
+done is open in Intent`, then the six unchanged scenario steps; e2e `tsc` and
+eslint passed. The pre-existing scenario steps' titles and lengths stay for
+[simplify remaining session tests](../../seeds/SEED-341-simplify-session-tests.md#simplify-remaining-session-tests),
+which already lists this spec.
 
 ### 2. Trigger the timeout after fake Claude is ready for SIGTERM
 
