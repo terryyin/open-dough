@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Nao-chan",
-  "email": "nao-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-413#published-intent-evidence-via-vitest",
-  "host": "codex",
-  "model": "gpt-6.2-sol"
-}

@@ -304,16 +304,46 @@ It is not queued.
 ### Prove published Intent evidence in Node Vitest
 
 **Identity:** SEED-413#published-intent-evidence-via-vitest
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-413#published-intent-evidence-via-vitest","dependencies":[{"supplier":{"identity":"SEED-434#browse-published-intent-from-local-git","href":"seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git"},"implementation":"Publish the local Git consumers for pinned Intent candidates, location listings and scoped file reads.","rationale":"The proof migration is defined against the surviving published read boundary. The current GitHub-backed readers and their failure fixtures cannot exercise the selected Git boundary.","condition":"The published Intent readers for candidates, location settings and listing, and scoped file-at use the Review repository at the admitted revision.","state":"waiting"},{"supplier":{"identity":"SEED-435#read-published-ci-inputs-from-local-git","href":"seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git"},"implementation":"Publish the CI status path that consumes verified local branch history.","rationale":"The selected family includes the fresh CI status read and its interaction proof. Its current provider commit-list assertion exercises the path the supplier is replacing.","condition":"CI status consumes verified local Git branch history while CI run and workflow evidence still comes from its configured provider.","state":"waiting"},{"supplier":{"identity":"SEED-324#close-landed-ci-repeat-check-gaps","href":"seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps"},"implementation":"Publish the repeat correction and its final backend proof dispositions.","rationale":"The campaign assigns the repeat proof to plan 607 first. Only accepted delivery identifies its actual residual product-unit cases and avoids converting another story’s cases twice.","condition":"The repeat correction has landed and its accepted proof dispositions make the surviving backend cases and their owners recoverable.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md","assessment":"not-ready","reasons":["Slices 1–3 lack an observation of the pinned candidates, locations, and scoped-file consumers in the accepted local Git profile, including its negative results and recovery mapping.","Slice 4 lacks an observation of fresh unread and kept none at the accepted local branch-history boundary, including the provider interaction that replaces the old commit-list trace.","Slice 5 lacks the accepted post-correction runner selection and proof ownership observation needed to confirm or size residual repeat product-unit cases."],"basis":{"document":"3b04b56231f5f3572f25509dae4ff3f15f3c7d283fb2473b0142c10ae2db1ca6","plan":"bfbd5771f3d9bb4ce8fdce60d607995798416b2989348645963e51b842138020"}}
 ```
 
-- **For / why.** Give developers reading Intent fast proof that evidence comes from the selected project and revision and that unavailable evidence has an explicit outcome.
-- **Evaluation.** When a revision publishes Intent configuration and test sources, the selected scope returns its own candidates and readable locations. Missing locations and unavailable CI status keep their distinct outcomes.
-- **Boundary.** Reconcile the source move in SEED-434 and CI Git input move in SEED-435. After plan 607 lands, account for any product-unit cases the repeat correction leaves on Playwright. Plan 607 keeps its repeat behavior, obligations and load proof.
-- **Effort hypothesis.** S to M, low confidence. Recount surviving proof and size the observed cases during refinement.
-- **Safe stopping point.** Every case for this outcome has a maintained owner or a recorded replacement.
-- **Replacement trace.** [Published Dashboard reads and evidence before the split](https://github.com/terryyin/open-dough/blob/fb8983cb8eb62b38c79fbc293b491128f411bdb2/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-published-dashboard-reads-on-vitest).
+**Goal.** Give Dashboard maintainers fast Node Vitest feedback that Intent
+shows evidence from the selected published project and revision, and that its
+readers distinguish absent evidence from evidence they cannot read.
+
+**Scope.** Account for the six legacy Intent specs in the campaign inventory.
+Preserve candidate record and location selection, source-file reachability,
+unavailable and recovery outcomes, and CI status admission and fresh and kept
+reads. Use the published read boundaries delivered by
+[SEED-434](SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+and [SEED-435](SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
+After [the repeat correction](SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
+lands, account for any product-unit proof it leaves on the legacy runner.
+The source migrations, repeat behavior and load proof, browser journeys,
+and runner cutover have their own owners.
+
+**Key examples.**
+
+- A published pin has candidates and declared source patterns. Reading Intent
+  returns that pin’s fixed record and matching paths, and opening a selected
+  file returns that pin’s bytes. A neighboring file outside the selection is
+  refused before its contents are read.
+- Settings may be absent, malformed, or unreadable, and a valid location
+  may have no matching files. The locations read distinguishes those answers
+  from a failed listing. An absent candidates record and an unreadable one
+  likewise remain distinguishable, including recovery when the failure warrants it.
+- An unsafe or mixed CI status request is refused before provider work.
+  A permitted fresh read with unavailable CI evidence returns a fresh unread
+  judgment. With no answer kept for that target, the kept read returns none
+  without a provider request.
+
+The safe stopping point is a maintained proof owner or recorded replacement
+for each observed case. The six existing paths select 19 cases. The repeat
+recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
