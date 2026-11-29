@@ -153,25 +153,44 @@ or refused preparations and coordinator reruns of up to 17 cases, while plans
 
 **Identity:** SEED-345#deliver-repairs-without-staging-the-plan
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/901-deliver-repairs-without-staging-the-plan/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ebe966b471034a76770ad7708c7cdf1f315275e1c4436900b400a367847ff5c0","plan":"a2b3dba2e6caa02c2336ffcc69f7bedda713611d35827c6b9a797a7420435421"}}
 ```
 
-- **Outcome.** A coordinator repairing CI mid-story delivers only the repaired
-  files, without editing the plan to satisfy delivery or parking an unfinished
-  slice's plan edits by hand.
-- **Evidence.** Five Open Dough executions on 0.3.113–0.3.117, in Claude Code
+**Goal.** A coordinator repairing CI or a flaky test during planned execution can
+publish the owned repair through guarded delivery without an unnecessary plan
+edit or a manual copy and restore of unfinished plan work. This removes a
+repeated delivery retry and keeps each commit's evidence attributable.
+
+**Scope.** Keep the repair in its established execution checkout and delivery
+path. The plan can identify the planned work while remaining outside the repair
+commit. The repair leaves slice status alone. When a plan edit belongs to the
+repair, include it using the existing exact-file or staged-change ownership
+rules. Ordinary slice completion still owns the plan because it records the
+selected slice as done. Keep the existing pause, stash, restore, proof and
+publication rules for CI repairs. Directory ownership refusal is tracked
+separately in [ODF-375](../../docs/maintainer/findings/ODF-375.md).
+
+**Key examples.**
+
+- A CI repair changes a spec and the plan matches HEAD. Guarded delivery
+  publishes the spec and leaves the plan byte-for-byte unchanged.
+- A repair is ready while a later slice has unstaged proof edits in the plan.
+  Guarded delivery publishes the repair files. The accepted commit retains the
+  prior plan, and the working plan retains the later slice's edits.
+- A repair owns a plan evidence update as well as its code or test fix. The
+  repair commit carries the explicitly owned plan evidence and preserves slice
+  status.
+
+**Evidence.** Five Open Dough executions on 0.3.113–0.3.117, in Claude Code
   and Codex, refused `fresh` repair delivery with "the plan must be included
   in ownedPaths". Each added a plan note only to pass, or copied the plan
   aside and restored it.
   [ODF-562](../../docs/maintainer/findings/ODF-562.md).
-- **Boundary.** Keep the plan owned when the repair actually changes it, and
-  keep ODF-375's directory refusal separate. Parked slice edits stay out of
-  the repair commit.
-- **Evaluation.** Replay a repair with an unchanged plan and one with parked
-  plan edits: the first delivers without a plan edit; the second delivers the
-  repair and leaves the parked edits uncommitted. Record the actual response
-  and first containing release at [ODF-562](../../docs/maintainer/findings/ODF-562.md).
-- **Effort.** Small to medium.
+
+**Evaluation.** Compare the installed-command replay with the retained
+refusal. Inspect the accepted repair commit and the remaining worktree edits
+in both cases. Record the actual response and the first containing release
+when known in [ODF-562](../../docs/maintainer/findings/ODF-562.md).
 
 ## Ordering and scope reduction
 
