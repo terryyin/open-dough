@@ -52,6 +52,7 @@ import {
 } from "./agentLaunchAccept.ts";
 import { observedMachineRecords } from "./machineSessionObservation.ts";
 import { followUpContextInput } from "./followUpAdmission.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 
 // How long a launch verification waits for its host's session listing.
 const verifyWaitMs = 10_000;
@@ -68,7 +69,10 @@ export class AgentLaunches {
   private readonly savedSessionServices = new SavedSessionServices();
 
   // A session bound after its quiet report has its native Done started there.
-  constructor(private readonly doneMarks: NativeDoneMarks) {}
+  constructor(
+    private readonly doneMarks: NativeDoneMarks,
+    private readonly refresh = new ProjectRefresh(),
+  ) {}
 
   async machineObservation() {
     await this.savedSessionServices.refresh();
@@ -158,7 +162,7 @@ export class AgentLaunches {
         request,
         this.runAttempt(source),
         (id) => this.continueRequest(source, id),
-        followUpContextInput(),
+        followUpContextInput(this.refresh),
         reportingOrigin,
       ),
     );

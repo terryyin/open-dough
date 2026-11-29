@@ -85,7 +85,8 @@ export async function arrangeRefusedFollowUp(instruction: string) {
   writeFileSync(notesFile, JSON.stringify(notes));
   const followUpInput = {
     notesFile,
-    publishedDoneStory: () => Promise.resolve(story),
+    publishedCardStory: () =>
+      Promise.resolve({ ...story, status: "done" as const }),
     followUpStorySessions: () => Promise.resolve([]),
     pendingInputOf,
     keptSession: () => Promise.resolve(undefined),

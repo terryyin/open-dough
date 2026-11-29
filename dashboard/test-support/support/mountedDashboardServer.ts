@@ -91,7 +91,7 @@ export async function launchMountedDashboard(
     cleanups.unshift(withRestoredEnv(overrides));
     const { localBoundaries } = await import("../../server/localBoundaries.ts");
     const boundary = await startInProcessBoundaryHttp(
-      mountedBoundaries(localBoundaries),
+      mountedBoundaries(localBoundaries()),
       options.environment,
       options.port,
     );

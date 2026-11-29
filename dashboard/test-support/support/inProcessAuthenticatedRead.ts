@@ -18,7 +18,7 @@ import { withRestoredEnv } from "./testEnv.ts";
 
 export async function startInProcessAuthenticatedRead({
   extraEnv = () => ({}),
-  install = installAuthenticatedReadMiddleware,
+  install = (middlewares) => installAuthenticatedReadMiddleware(middlewares),
   ghTransport,
 }: {
   readonly extraEnv?: (tempRoot: string) => Readonly<Record<string, string>>;

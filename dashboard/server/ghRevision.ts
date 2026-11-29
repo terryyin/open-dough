@@ -3,8 +3,7 @@
 import { GhFailure, isNotFound, runGh } from "./ghRead.ts";
 import { commitShaPattern } from "../src/authenticatedReadRules.ts";
 
-// Feedback maintenance and follow-up stories resolve a ref before reading
-// files at that commit. The request asks for the SHA alone.
+// Feedback maintenance resolves a ref before reading files at that commit. The request asks for the SHA alone.
 function refEndpoint(repository: string, ref: string): string {
   return `repos/${repository}/commits/${ref.split("/").map(encodeURIComponent).join("/")}`;
 }

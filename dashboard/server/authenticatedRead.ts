@@ -37,10 +37,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
 import type { BoundaryMiddlewares } from "./localBoundary.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
-import { PinnedTexts } from "./pinnedTexts.ts";
-import { RetainedAnswers } from "./retainedAnswers.ts";
-import { RevisionMemo } from "./revisionMemo.ts";
-import { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 import { BranchHeads } from "./branchHeads.ts";
 import { AvatarImages } from "./avatarImages.ts";
 import { performAvatarRead, type AvatarOutcome } from "./avatarRead.ts";
@@ -175,13 +172,13 @@ function respond(
 // one is ever inspected, let alone answered.
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
+  refresh = new ProjectRefresh(),
 ): () => void {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
     tracked,
-    // Answers at resolved commits outlive this process; nothing else here does.
-    pinned: new PinnedTexts(new RevisionMemo(new RetainedAnswers())),
-    trunks: new SharedVerifiedOriginTrunk(),
+    pinned: refresh.pinned,
+    trunks: refresh.trunks,
     branches: new BranchHeads(),
     avatars: new AvatarImages(),
   };

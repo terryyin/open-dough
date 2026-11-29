@@ -219,7 +219,7 @@ has passing focused proof. See [CI diagnosis](./diagnosis-e2e-board-record-pins.
 ### 4. Admit follow-ups from local records
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: A Done follow-up is admitted from the Done record at its displayed
 revision. A Taken follow-up is admitted from the backlog at a fresh verified
 revision. Both read locally with zero GitHub API calls. A missing or
@@ -229,6 +229,17 @@ Proof: the follow-up admission specs under
 (`agent-launch-follow-up-story-input`, `-refusal`, `-published-sessions`),
 with real origins and zero `gh` calls. Remove `resolveRevisionViaGh` from
 `followUpStory.ts`, and retire it if it has no other caller.
+
+Accepted proof: 108 focused backend cases and 12 browser cases. Done reads
+use the displayed pin with zero provider or remote Git calls and preserve
+the missing and unreadable refusals. Taken and retained-session admission
+use fresh verified membership and reject an unrecorded confirmation. The
+independent admission refactor reran 78 backend and 10 browser cases.
+Dashboard typecheck passed. The provider resolver still serves feedback.
+The focused reports are `slice4-return.md` and `slice4-refactor-return.md`
+under Git's `open-dough/evidence`. The final lint correction keeps the
+explicit shared members and typed test matchers. Nine local admission and
+mount cases passed again after it (`slice4-lint-repair.json`).
 
 ### 5. Keep admitted branch pins through deletion or rewrite
 
@@ -263,6 +274,13 @@ Slice-plan refinement was not needed. The scratch consumer run moved the
 test migration into Structure slices 1–2, ahead of the switch they enable.
 Each remaining slice has one proof loop. This review found no remaining
 slice-specific concern.
+
+## Story obligations
+
+### G1. Simultaneous requests through Board and launch
+Reported: slice 4 — "Mount wiring was inspected and exercised through the browser, with no dedicated assertion for cross-boundary in-flight reuse."
+Story clause: "read locally at the revision the Board shows, without GitHub API calls for those records."
+Disposition: no user cost "read locally at the revision the Board shows, without GitHub API calls for those records.": The mount passes the same refresh to both the Board and the launch installer. The mounted Board reads and follow-up launch journeys retained their proof, and the real-origin admission cases verify a fresh Taken confirmation and the displayed Done pin, including their refusal paths. Simultaneous sharing with Review is the separately selected sibling story.
 
 ## Slice 3 local gate diagnosis
 
@@ -326,3 +344,5 @@ was accepted at `94b68472504f51af03f8bda865bb0a15c34f413b`.
 Slice 2 accepted at `ff1d15615c144ece61839740165e3b1c5e545a9d` and its
 fixture-lint repair at `030a4b3d7d5f714ed8472254beebf68e963b7378`.
 Slice 3 accepted at `fb3ccaf6286a64696bd0e653dd006e1fe1ae897b`.
+Its browser fixture CI repair was accepted at
+`ebba3982e16f1ca5304c8cb804f135f5e61a251b`.

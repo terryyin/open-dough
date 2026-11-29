@@ -106,7 +106,7 @@ describe("the first input to a story follow-up", () => {
       .please();
     return withFollowUpContext(admittedLaunchRequest(start), source, {
       notesFile,
-      publishedDoneStory: () => Promise.resolve(story),
+      publishedCardStory: () => Promise.resolve({ ...story, status: "done" }),
       followUpStorySessions: () => Promise.resolve([]),
       pendingInputOf: () => Promise.resolve(undefined),
       keptSession: () => Promise.resolve(undefined),
