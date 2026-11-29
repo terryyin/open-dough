@@ -12,7 +12,6 @@ import { renderStorySection } from "../../Distribution/tests/support/published-s
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import type { RevisionFacts } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import type { PublishedRevision } from "./publishedFiles.ts";
-import { addedAt } from "./pathHistoryAnswers.ts";
 import { describedRevisions } from "./describedRevisions.ts";
 
 export const repository = "terryyin/open-dough";
@@ -173,12 +172,33 @@ export const trunkPublication = {
     [planPath("on-trunk")]: minutesBefore(12),
     [planPath("before-profiles")]: minutesBefore(40),
   },
-  history: {
-    [profilePath("Akiho")]: [addedAt(0x61, minutesBefore(60))],
-    [profilePath("Yuma")]: [addedAt(0x62, minutesBefore(30))],
-  },
 } satisfies Omit<PublishedRevision, "revision">;
 export const trunk: PublishedRevision = { revision, ...trunkPublication };
+
+function takeAt(
+  trunkFiles: PublishedRevision["files"],
+  agent: string,
+  minutes: number,
+): RevisionFacts {
+  const path = profilePath(agent);
+  const profile = trunkFiles[path];
+  return {
+    files: profile === undefined ? {} : { [path]: profile },
+    committer: {
+      name: "Fixture Committer",
+      email: "fixture@example.test",
+      date: minutesBefore(minutes).toISOString(),
+    },
+  };
+}
+
+// Publish the two clocked assignments in the commits recording their Takes.
+export function branchTrunkHistory(files: PublishedRevision["files"]) {
+  return makeMe.aRepository
+    .withRevision("akihoTake", takeAt(files, "Akiho", 60))
+    .withRevision("yumaTake", takeAt(files, "Yuma", 30))
+    .withRevision("trunk", { files, tags: ["fixture-trunk"] });
+}
 
 export const branchHead = "e5".repeat(20);
 // Named for the story taken before profiles, but recorded by nothing.

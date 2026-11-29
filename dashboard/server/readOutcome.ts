@@ -3,7 +3,7 @@
 // failure. Shared by `./performedRead.ts`, `./performedBranchRead.ts`,
 // `./listedRecordsRead.ts`, `./doneCatalogRead.ts`, and `./containmentRead.ts`.
 
-import type { ProfileAddition } from "./ghProfileAddition.ts";
+import type { ProfileAddition } from "./localProfileAddition.ts";
 import type { LandedCiHistory } from "../src/landedCiHistory.ts";
 import type {
   CiScopeHistory,

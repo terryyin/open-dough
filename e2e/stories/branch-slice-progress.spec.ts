@@ -144,9 +144,9 @@ test("Taken cards show progress from where each story is published, or the gap t
       "story/plan-missing",
       "story/uninterpretable",
     ]);
-    const branches = reads.map((url) => new URL(url).searchParams);
+    const queries = reads.map((url) => new URL(url).searchParams);
     expect(
-      branches
+      queries
         .flatMap((query) => {
           const head = query.get("head"),
             path = query.get("path");
@@ -172,13 +172,28 @@ test("Taken cards show progress from where each story is published, or the gap t
     ).toBe(true);
     // The Take is read on trunk, where the profile was read.
     expect(
-      requests.some(
-        ({ request }) =>
-          request.kind === "commit-list" &&
-          request.path === profilePath("Akiho") &&
-          request.revision === revision,
+      queries.some(
+        (query) =>
+          query.get("committed") === "added" &&
+          query.get("path") === profilePath("Akiho") &&
+          query.get("revision") === revision &&
+          !query.has("branch"),
       ),
     ).toBe(true);
+    expect(
+      requests.filter(
+        ({ request }) =>
+          request.kind === "commit" &&
+          request.sha === origin.at("akihoTake").revision,
+      ),
+    ).toHaveLength(1);
+    expect(
+      calls.filter(
+        ({ request }) =>
+          request.kind === "commit-list" &&
+          request.path.startsWith(".planning/agents/"),
+      ),
+    ).toEqual([]);
   });
 
   await test.step("the detail shows the same branch source and its slices", async () => {

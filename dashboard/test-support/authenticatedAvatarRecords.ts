@@ -5,6 +5,7 @@
 // host serves or fails to. At a later revision GitHub names a newer version of
 // Yui's human's avatar.
 
+import type { RepositoryBuilder } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   publishes,
@@ -12,7 +13,7 @@ import {
   type AvatarAnswerer,
   type RepositoryAnswerer,
 } from "./support/fakeGitHub.ts";
-import { pathChange, type PathChange } from "./pathHistoryAnswers.ts";
+import { madeCommitAnswer } from "./pathHistoryAnswers.ts";
 import {
   avatarPng,
   avatarServerError,
@@ -23,11 +24,11 @@ import { backlogApart, describedRevisions } from "./describedRevisions.ts";
 
 export const agents = ".planning/agents";
 
-type Account = Parameters<typeof pathChange>[3];
+type Account = { readonly login: string; readonly avatarUrl: string };
 
 // Each listed profile's addition, by its agent's file name: the account it
 // matched, if any, and the avatar address GitHub named for that account.
-export const additions: Readonly<Record<string, Account>> = {
+const additions = {
   "yui-chan.json": { login: "terryyin", avatarUrl: onAvatarHost("/u/301") },
   "akiho-chan.json": undefined,
   "yuma-chan.json": {
@@ -47,7 +48,10 @@ export const additions: Readonly<Record<string, Account>> = {
   "nana-chan.json": { login: "big", avatarUrl: onAvatarHost("/u/307") },
   "maki-chan.json": { login: "moved", avatarUrl: onAvatarHost("/u/308") },
   "airi-chan.json": { login: "held", avatarUrl: onAvatarHost("/u/309") },
-};
+} satisfies Readonly<Record<string, Account | undefined>>;
+
+type ProfileFile = keyof typeof additions;
+const avatarFiles = Object.keys(additions) as ProfileFile[];
 
 // Yui's addition at the later revision: the same account, whose avatar
 // GitHub now names at a newer version.
@@ -92,64 +96,59 @@ export const avatarHost: AvatarAnswerer = (requested) =>
     ? newerAvatar
     : avatarsByPath(requested);
 
-const avatarProfiles = (accounts: Readonly<Record<string, Account>>) =>
-  Object.keys(accounts).map((file) => {
-    const name = file.split("-")[0] ?? "";
-    return makeMe.anAgentProfile
-      .preparing({
-        name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
-        identity: "SEED-avatar#story",
-      })
-      .please();
-  });
+function avatarProfile(file: string) {
+  const name = file.split("-")[0] ?? "";
+  return makeMe.anAgentProfile
+    .preparing({
+      name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
+      identity: "SEED-avatar#story",
+    })
+    .please();
+}
 
-export const avatarHistory = makeMe.aRepository
-  .withRevision("earlier", { agentProfiles: avatarProfiles(additions) })
+const earlierHistory = avatarFiles.reduce<RepositoryBuilder<ProfileFile>>(
+  (history, file) =>
+    history.withRevision(file, { agentProfiles: [avatarProfile(file)] }),
+  makeMe.aRepository,
+);
+
+export const avatarHistory = earlierHistory
+  .withRevision("earlier", {})
+  .withRevision("released", {
+    remove: avatarFiles.map((file) => `${agents}/${file}`),
+  })
   .withRevision("later", {
-    agentProfiles: avatarProfiles(laterAdditions),
-    remove: Object.keys(additions)
-      .filter((file) => !Object.hasOwn(laterAdditions, file))
-      .map((file) => `${agents}/${file}`),
+    agentProfiles: Object.keys(laterAdditions).map(avatarProfile),
   })
   .please();
 
-function additionHistory(
-  profiles: Readonly<Record<string, Account>>,
-  firstCommit: number,
-): Record<string, readonly PathChange[]> {
-  return Object.fromEntries(
-    Object.entries(profiles).map(([file, account], index) => [
-      `${agents}/${file}`,
-      [pathChange(firstCommit + index + 1, "added", "Some Human", account)],
-    ]),
-  );
-}
-
-// Each revision's own publication, told apart by the revision a request names
-// or the addition commit it asks about.
 export function publishedRevisions(
-  pins: Record<"earlier" | "later", string>,
+  pins: Readonly<
+    Record<ProfileFile | "earlier" | "released" | "later", string>
+  >,
 ): RepositoryAnswerer {
   const published = describedRevisions(avatarHistory, pins);
-  const earlier = {
-    ...backlogApart(published.earlier),
-    history: additionHistory(additions, 0x80),
-  };
-  const later = {
-    ...backlogApart(published.later),
-    history: additionHistory(laterAdditions, 0xc0),
-  };
-  const laterCommits = new Set(
-    Object.values(later.history).flatMap((changes) =>
-      changes.map(({ sha }) => sha),
-    ),
+  const [answerEarlier, answerLater] = [
+    publishes(backlogApart(published.earlier)),
+    publishes(backlogApart(published.later)),
+  ];
+  const accountsByCommit = new Map<string, Account | undefined>(
+    avatarFiles.map((file) => [pins[file], additions[file]]),
   );
-  const [answerEarlier, answerLater] = [publishes(earlier), publishes(later)];
+  accountsByCommit.set(pins.later, laterAdditions["yui-chan.json"]);
   return (call) => {
     const { request } = call;
-    const isLater =
-      ("revision" in request && request.revision === pins.later) ||
-      (request.kind === "commit" && laterCommits.has(request.sha));
+    if (request.kind === "commit" && accountsByCommit.has(request.sha)) {
+      return Promise.resolve(
+        madeCommitAnswer({
+          sha: request.sha,
+          committer: "Some Human",
+          files: [],
+          ...accountsByCommit.get(request.sha),
+        }),
+      );
+    }
+    const isLater = "revision" in request && request.revision === pins.later;
     return (isLater ? answerLater : answerEarlier)(call);
   };
 }

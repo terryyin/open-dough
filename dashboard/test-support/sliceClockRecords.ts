@@ -7,13 +7,20 @@
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { materializeRepository } from "../../Distribution/tests/support/repository-fixture.mjs";
 import type {
   AgentProfile,
   Backlog,
+  RepositoryBuilder,
   RevisionFacts,
 } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { describedFiles } from "./describedRevisions.ts";
-import { addedAt, type PathHistories } from "./pathHistoryAnswers.ts";
+import {
+  addedAt,
+  type PathChange,
+  type PathHistories,
+} from "./pathHistoryAnswers.ts";
+import { publishes } from "./support/publishedRepository.ts";
 
 export const repository = "terryyin/open-dough";
 const seedPath = ".planning/seeds/SEED-091-clock.md";
@@ -148,3 +155,73 @@ export const takes = {
 export const history: PathHistories = Object.fromEntries(
   Object.entries(takes).map(([agent, take]) => [profilePath(agent), [take]]),
 );
+type ClockAllocation = {
+  readonly addition: PathChange;
+  readonly movedIntoPlace?: boolean;
+  readonly modifiedAfterAddition?: boolean;
+};
+
+// The clock's Takes come from the commits that wrote the profiles. GitHub
+// still supplies last-plan timestamps and account matches for these commits.
+export async function committedClockRecords(
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+  {
+    contents = files,
+    allocations = {},
+  }: {
+    readonly contents?: Readonly<Record<string, string>>;
+    readonly allocations?: Readonly<Record<string, ClockAllocation>>;
+  } = {},
+) {
+  const named = Object.entries<ClockAllocation>({
+    Akiho: { addition: takes.Akiho },
+    Yuma: { addition: takes.Yuma },
+    Sola: { addition: takes.Sola },
+    ...allocations,
+  });
+  const previousPaths: string[] = [];
+  const repo = named.reduce<RepositoryBuilder<string>>(
+    (current, [agent, { addition, movedIntoPlace, modifiedAfterAddition }]) => {
+      const path = profilePath(agent);
+      const body = contents[path];
+      if (body === undefined) throw new Error(`Missing profile ${path}`);
+      const date = addition.committedAt?.toISOString();
+      const installed = movedIntoPlace === true ? `${path}.previous` : path;
+      if (movedIntoPlace === true) previousPaths.push(installed);
+      return current.withRevision(agent, {
+        files: {
+          [installed]: modifiedAfterAddition === true ? `${body}\n` : body,
+        },
+        committer: {
+          name: addition.committer,
+          email: "fixture@example.com",
+          ...(date === undefined ? {} : { date }),
+        },
+      });
+    },
+    makeMe.aRepository,
+  );
+  const { origin, revisions, trunkSha, cleanup } = await materializeRepository(
+    repo
+      .withRevision("published", { files: contents, remove: previousPaths })
+      .please(),
+  );
+  afterGitHubStops(cleanup);
+  const additionOf = (agent: string) => {
+    const commit = revisions[agent];
+    if (commit === undefined) throw new Error(`No addition for ${agent}`);
+    return commit;
+  };
+  const profileHistory = Object.fromEntries(
+    named.flatMap(([agent, { addition, movedIntoPlace }]) =>
+      movedIntoPlace === true
+        ? []
+        : [[profilePath(agent), [{ ...addition, sha: additionOf(agent) }]]],
+    ),
+  );
+  const published = publishes(
+    { files: contents, committed, history: profileHistory },
+    { origin, revision: trunkSha },
+  );
+  return { published, additionOf };
+}

@@ -11,7 +11,7 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { githubFor } from "./dashboardTest.ts";
 import { sharedStoryIdentity } from "./doughnutProject.ts";
 import { noConnection } from "./originAnswers.ts";
-import { commitAnswerIn } from "./pathHistoryAnswers.ts";
+import { publishedCommitAnswer } from "./support/publishedOrigin.ts";
 import { describedRevision } from "./describedRevisions.ts";
 import { opened, repository } from "./sliceClockRecords.ts";
 import { publishes, type RepositoryAnswerer } from "./support/fakeGitHub.ts";
@@ -160,12 +160,26 @@ export async function publishFactsOrigin(
   const atB = factsAt("", "B");
   const { origin, revisions, cleanup } = await materializeRepository(
     makeMe.aRepository
-      .withRevision("A", { files: atA.files })
-      .withRevision("B", {
-        files: atB.files,
+      .withRevision("A", {
+        files: atA.files,
+        committer: {
+          name: "Fixture Committer",
+          email: "fixture@example.test",
+          date: atA.committed[planPath].toISOString(),
+        },
+      })
+      .withRevision("released", {
         remove: Object.keys(atA.files).filter(
           (path) => !Object.hasOwn(atB.files, path),
         ),
+      })
+      .withRevision("B", {
+        files: atB.files,
+        committer: {
+          name: "Fixture Committer",
+          email: "fixture@example.test",
+          date: atB.committed[planPath].toISOString(),
+        },
       })
       .please(),
   );
@@ -174,7 +188,6 @@ export async function publishFactsOrigin(
     A: { ...atA, revision: revisions.A },
     B: { ...atB, revision: revisions.B },
   };
-  const publications: PublishedFacts[] = [];
   const answers = new Map<string, RepositoryAnswerer>();
   let current: PublishedFacts | undefined;
   const github = githubFor(page);
@@ -183,7 +196,8 @@ export async function publishFactsOrigin(
     const { request } = call;
     if (request.kind === "commit") {
       return Promise.resolve(
-        commitAnswerIn(publications, request.sha) ?? noConnection,
+        publishedCommitAnswer({ origin, revision: revisions.A }, request.sha) ??
+          noConnection,
       );
     }
     const revision =
@@ -204,7 +218,6 @@ export async function publishFactsOrigin(
         heldGroups,
       );
       publishMain(origin, facts.revision);
-      publications.push(facts);
       current = facts;
       answers.set(facts.revision, publishes(facts));
       return held;

@@ -4,6 +4,22 @@
 
 **Identity:** SEED-434#browse-published-intent-from-local-git
 
+## Execution context
+
+Story Branch Mode in the established
+`browse-published-intent-and-attribution-from-loc` worktree on
+`codex/browse-published-intent-and-attribution-from-loc`. The Take
+`2160207e7e079fc2b4b707715cf0024ef2531f8d` was accepted on
+`origin/main` and published to the execution branch. Starting revision
+`64af03b6e3c5cd5e559954784c50a3681ac8d57c`, publisher
+`dashboard-territory.local-open-dough`, agent Yua-chan. The checkout's
+locked install, authored lint and native prerequisite check passed.
+
+CI observes the published execution branch in `terryyin/open-dough` using
+GitHub Actions workflow `ci.yml` (CI). Codex coordinator
+`seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`,
+PID `30061`, stream session `14637`, cell `g75:6`.
+
 ## Goal and scope
 
 A developer browses Intent at a published revision and inspects the history
@@ -121,7 +137,7 @@ in its slice entry; together they answer the story's evaluation.
 
 ### 1. Attribute an allocation from local Git history
 Type: Behavior
-Status: planned
+Status: done
 Proof: `authenticated-read-profile-addition.spec.ts` and `revision-reuse-history.spec.ts` adder cases, rewritten to real-origin history; `e2e/stories/agent-roster-avatar.spec.ts`; `e2e/observation/unchanged-assignment-credit.spec.ts`.
 
 Behavior: a profile listed at pin R whose allocation was added in A and
@@ -132,6 +148,31 @@ modifications is found; a second profile added in A reuses the remembered
 record. The avatar read follows the same addition. Remove
 `listPathCommitsViaGh`, the `\0history` memo entry and the provider-status
 cases that GitHub alone produced (`changed`, omitted file).
+
+The removed constructor dependency also reaches the 467-line
+`revision-reuse-compared.spec.ts`. Keep its four comparison outcomes together
+in the spec and move the shared fixture for synthetic provider replies and
+recorded pins beside it. Slice 1 owns that split and preserves the same
+comparison, concurrency, and rename assertions until their retirement in
+slice 6.
+
+Execution proof over verified, routed Git origins found the original
+allocation after eleven modifications, stopped at rename and no-status merge,
+and rejected unreadable local history without falling back. The post-admission
+entry point took 407.10 ms cold with one adding-SHA GitHub request and no remote
+Git operations, then 0.18 ms warm with zero requests to either boundary.
+The six focused backend specs passed 44 tests. The affected browser journeys
+passed 50 tests, including roster avatars, reallocation, clock and recovery
+behavior, and reuse across server restart. Commands and observations are in
+the checkout evidence records `slice-1-final-backend-ancestry`,
+`slice-1-final-types`, `slice-1-e2e-consumers`, and
+`slice-1-retained-reload`.
+
+Independent refactoring consolidated comparison fixtures and extracted the
+allocation graph. Three affected backend specs (17 tests), the restart
+journey, and the dashboard typecheck passed after the refactor. Its typed
+read sample measured 386.37 ms cold and 0.13 ms warm with the same request
+counts. See `slice-1-refactor-return.md` in the checkout evidence.
 
 ### 2. Hold boundary contracts on the GitHub read this story keeps
 Type: Structure

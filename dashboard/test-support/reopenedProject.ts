@@ -7,7 +7,7 @@
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { addedAt, type MadeCommit } from "./pathHistoryAnswers.ts";
+import type { MadeCommit } from "./pathHistoryAnswers.ts";
 import type { RevisionFacts } from "../../Distribution/tests/support/repositoryTestData.mjs";
 
 export const repository = "terryyin/open-dough";
@@ -21,7 +21,6 @@ export const seedPath = ".planning/seeds/SEED-261-reopen.md";
 // Named by the backlog, but published at no revision.
 export const missingSeedPath = ".planning/seeds/SEED-262-missing.md";
 export const planPath = ".planning/slice-plans/261-on-branch/PLAN.md";
-const profilePath = ".planning/agents/akiho-chan.json";
 
 export const takenTitle = "Progress published on its story branch";
 export const queuedTitle = "Queued story whose record is missing";
@@ -98,7 +97,14 @@ const atTrunk = {
 // The story branch forks from A, and B renames the queued story and
 // publishes its record on trunk.
 export const reopenedHistory = makeMe.aRepository
-  .withRevision("A", atTrunk)
+  .withRevision("A", {
+    ...atTrunk,
+    committer: {
+      name: "Fixture Committer",
+      email: "fixture@example.test",
+      date: minutesBefore(60).toISOString(),
+    },
+  })
   .withRevision("head", {
     parents: ["A"],
     tags: ["reopened-story-head"],
@@ -113,7 +119,6 @@ export const reopenedHistory = makeMe.aRepository
 
 const trunkDetails = {
   committed: { [planPath]: minutesBefore(3 * 24 * 60) },
-  history: { [profilePath]: [addedAt(0x61, minutesBefore(60))] },
 };
 export const reopenedDetails = () => ({
   A: trunkDetails,

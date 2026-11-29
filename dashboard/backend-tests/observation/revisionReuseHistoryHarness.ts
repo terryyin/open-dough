@@ -1,7 +1,5 @@
-// Direct PinnedTexts setup for profile-addition history
-// (./revision-reuse-history.spec.ts): a temp retained memo, injected path
-// history, commit records, and commit times. Comparison uses those records,
-// so a path is touched only when a commit between names it.
+// Last-committed times at a moved pin: injected commit records let the
+// provider comparison identify which paths the published commits touched.
 
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,7 +16,6 @@ import {
 import { lastCommitTimeViaGh } from "../../server/ghCommitTime.ts";
 import { GhFailure } from "../../server/ghFailure.ts";
 import { listRepositoryDirectoryViaGh } from "../../server/ghContents.ts";
-import { listPathCommitsViaGh } from "../../server/ghProfileAddition.ts";
 import {
   PinnedTexts,
   type RepositoryFileRead,
@@ -59,7 +56,6 @@ export function commitRecord(
 }
 
 export type HistoryCalls = {
-  pathLists: string[];
   commitTimes: string[];
   commits: string[];
   files: string[];
@@ -83,7 +79,6 @@ function comparisonText(commits: readonly string[]): string {
 export function historyPins(input: {
   files: RevisionFiles;
   records: ReadonlyMap<string, CommitRecord>;
-  pathCommits: ReadonlyMap<string, readonly string[]>;
   commitTimes: ReadonlyMap<string, string>;
   between: readonly string[];
 }): {
@@ -94,7 +89,6 @@ export function historyPins(input: {
   settle: () => void;
 } {
   const calls: HistoryCalls = {
-    pathLists: [],
     commitTimes: [],
     commits: [],
     files: [],
@@ -108,16 +102,6 @@ export function historyPins(input: {
       ? Promise.reject(new GhFailure({ kind: "http", status: 404 }))
       : Promise.resolve(text);
   };
-  const listPathCommits = ((
-    ...args: Parameters<typeof listPathCommitsViaGh>
-  ) => {
-    const [, filePath, fileRevision] = args;
-    calls.pathLists.push(`${filePath}@${fileRevision}`);
-    const listed = input.pathCommits.get(`${fileRevision}\0${filePath}`);
-    return listed === undefined
-      ? Promise.reject(new GhFailure({ kind: "no-commit" }))
-      : Promise.resolve(listed);
-  }) satisfies typeof listPathCommitsViaGh;
   const commitTime = ((...args: Parameters<typeof lastCommitTimeViaGh>) => {
     const [, filePath, fileRevision] = args;
     calls.commitTimes.push(`${filePath}@${fileRevision}`);
@@ -162,7 +146,6 @@ export function historyPins(input: {
     touchedBetween,
     listDirectory,
     commitTime,
-    listPathCommits,
     readCommit,
   );
   const signal = new AbortController().signal;
@@ -176,7 +159,6 @@ export function historyPins(input: {
       pinned.namedByRef(source, revisionB);
     },
     settle: () => {
-      calls.pathLists.length = 0;
       calls.commitTimes.length = 0;
       calls.commits.length = 0;
       calls.files.length = 0;

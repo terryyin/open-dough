@@ -1,6 +1,6 @@
 // Commit-list and commit Answers for the committed-origin fixture
-// (`./committedOrigin.ts`): real repository history when requested, else the
-// default one-addition profile history.
+// (`./committedOrigin.ts`): answer real commit details and opt in to
+// real path history when the case observes it.
 import { noConnection, type OriginAnswer } from "./originAnswers.ts";
 import { commitAnswerIn, commitListIn } from "./pathHistoryAnswers.ts";
 import { committedHistoryAnswers } from "./committedHistoryAnswers.ts";
@@ -69,7 +69,7 @@ export function answerCommittedCommits(options: {
     }
     return undefined;
   }
-  if (realHistory && commitOf(repoDir, request.sha) === request.sha) {
+  if (commitOf(repoDir, request.sha) === request.sha) {
     return history.commit(request.sha);
   }
   return commitAnswerIn([profiles()], request.sha) ?? noConnection;

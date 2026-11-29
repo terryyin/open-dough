@@ -1,14 +1,11 @@
 // Assignments keep their credited humans across a publication that touches
 // none of their agent profiles: once the page credited seven assignments to
 // one human at revision A, the check that finds B shows each credit again on
-// its card, its detail, and the roster without listing any profile's history
-// or reading any addition commit beyond the commit between. A profile a later
-// commit modifies has only its own history listed and walked, and a profile
-// removed and re-added with identical text credits the re-adding commit's
-// committer and time, never what the same text was credited with before. The
-// fake GitHub only publishes the commits and histories (../../dashboard/test-support/publishedFiles.ts,
-// ../../dashboard/test-support/assignmentCreditRecords.ts); the local read boundary, its memo, and the
-// page decide what is asked and shown.
+// its card, its detail, and the roster without asking GitHub for allocation
+// history or another account lookup. A later modification keeps the original
+// credit. A profile removed and re-added with identical text credits the new
+// adding commit's committer and time. The origin supplies the Git history and
+// fake GitHub matches accounts to commits and serves their avatars.
 
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
@@ -31,7 +28,6 @@ import {
   detailHuman,
 } from "../../dashboard/test-support/agentCredit.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
-import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import {
   untilPageReadsAnswered,
   untilPublishedWorkRead,
@@ -52,7 +48,6 @@ import {
   human,
   opened,
   planned,
-  planPath,
   profileOf,
   readder,
   repository,
@@ -102,13 +97,7 @@ async function expectCreditedAt(
   await untilPageReadsAnswered(page);
 }
 
-// The history listings and commit reads among `asked`: what a credit costs,
-// apart from the comparison and from avatar images, which the avatar host
-// answers.
-const historyCalls = (asked: ReturnType<typeof readsBesideChecks>) =>
-  asked.filter((call) => call.startsWith("commit-list "));
-
-test("seven assignments crediting one human keep their own credit after an unrelated publication without reading any history; a modified profile's walk and a re-added profile's credit are their own", async ({
+test("seven assignments keep their credit through unrelated and modifying commits, and a re-added profile credits the new addition", async ({
   page,
   dashboard,
   afterGitHubStops,
@@ -130,46 +119,39 @@ test("seven assignments crediting one human keep their own credit after an unrel
       maxBuffer: 4096,
     });
   expect(await routed()).toBe(origin.revisions.A);
-  const commitsAsked = (from: number) =>
-    origin.requests
+  const initialAdditions = agents.map((agent) => origin.revisions[agent]);
+  const addingCommits = new Set([...initialAdditions, origin.revisions.D]);
+  const accountLookups = (from: number) =>
+    github.calls
       .slice(from)
       .flatMap(({ request }) =>
-        request.kind === "commit" ? [request.sha] : [],
+        request.kind === "commit" && addingCommits.has(request.sha)
+          ? [request.sha]
+          : [],
       );
-  // Moves the ref, lets the check find it, and says what GitHub was asked
-  // once the page shows it settled.
+  // Move the ref and observe account requests once the page has caught up.
   const published = async (
     { at, by }: Move,
     credits: Readonly<Record<string, string>>,
     clock: RegExp,
   ) => {
-    const before = origin.requests.length;
+    const before = github.calls.length;
     origin.moveTrunk(at, by);
     expect(await routed()).toBe(at.revision);
     await passTimeUntilChecked(page);
     await expectCreditedAt(page, at.revision, credits, clock);
-    const asked = readsBesideChecks(origin.requests.slice(before));
-    expect(asked.filter((call) => call === "compare")).toHaveLength(1);
-    return { asked, commits: commitsAsked(before) };
+    return accountLookups(before);
   };
 
   await page.goto("/");
   await expectCreditedAt(page, origin.revisions.A, {}, sincePlan);
-  // Each assignment's history was walked to its own addition.
-  expect(historyCalls(readsBesideChecks(origin.requests)).sort()).toEqual(
-    agents
-      .map((agent) => `commit-list ${profileOf(agent)}@${origin.revisions.A}`)
-      .concat(`commit-list ${planPath}@${origin.revisions.A}`)
-      .sort(),
-  );
+  expect(accountLookups(0).sort()).toEqual(initialAdditions.toSorted());
 
-  await test.step("an unrelated publication keeps every credit without listing any history or reading any addition commit", async () => {
-    const { asked, commits } = await published(toB, {}, sincePlan);
-    expect(historyCalls(asked)).toEqual([]);
-    expect(commits).toEqual([origin.revisions.B]);
+  await test.step("an unrelated publication keeps every credit without another account lookup", async () => {
+    expect(await published(toB, {}, sincePlan)).toEqual([]);
     // Each assignment's addition at B is still its own commit, answered
     // from what the boundary holds.
-    const before = origin.requests.length;
+    const before = github.calls.length;
     for (const agent of agents) {
       const response = await rawRequest({
         url: `${dashboard.baseURL}/__authenticated-read?source=open-dough&revision=${toB.at.revision}&path=${encodeURIComponent(profileOf(agent))}&committed=added`,
@@ -184,7 +166,7 @@ test("seven assignments crediting one human keep their own credit after an unrel
         },
       });
     }
-    expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
+    expect(accountLookups(before)).toEqual([]);
     // The one human's avatar was read once, whichever assignment shows it.
     expect(
       avatarPathsRead(github.avatarReads).filter(
@@ -193,27 +175,20 @@ test("seven assignments crediting one human keep their own credit after an unrel
     ).toHaveLength(1);
   });
 
-  await test.step("a modified profile alone has its history listed and walked; the others reuse their own evidence", async () => {
-    const { asked, commits } = await published(toC, {}, sincePlan);
-    expect(historyCalls(asked)).toEqual([
-      `commit-list ${profileOf("Kirara")}@${toC.at.revision}`,
-    ]);
-    // The walk passes the modifying commit, already read as the commit
-    // between, to Kirara's own addition, already read at A.
-    expect(commits).toEqual([origin.revisions.C]);
+  await test.step("a modified profile keeps its credit without another account lookup", async () => {
+    expect(await published(toC, {}, sincePlan)).toEqual([]);
   });
 
   await test.step("a profile removed and re-added with identical text credits the re-adding commit's committer and time", async () => {
-    const { asked, commits } = await published(
-      toD,
-      { [planned]: readder },
-      sinceReadded,
-    );
-    expect(historyCalls(asked)).toEqual([
-      `commit-list ${profileOf(planned)}@${toD.at.revision}`,
+    expect(await published(toD, { [planned]: readder }, sinceReadded)).toEqual([
+      origin.revisions.D,
     ]);
-    expect(commits.sort()).toEqual(
-      [origin.revisions.removed, origin.revisions.D].sort(),
-    );
   });
+  expect(
+    github.calls.filter(
+      ({ request }) =>
+        request.kind === "commit-list" &&
+        request.path.startsWith(".planning/agents/"),
+    ),
+  ).toEqual([]);
 });

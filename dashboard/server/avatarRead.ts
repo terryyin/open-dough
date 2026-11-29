@@ -2,14 +2,14 @@
 // authenticated read boundary (`./authenticatedRead.ts`): only the GitHub
 // account GitHub matched to the committer of the commit that added that
 // profile's current allocation, as the boundary itself walks it at a pinned
-// revision (`./ghProfileAddition.ts`, remembered in `./pinnedTexts.ts`), and
+// revision (`./localProfileAddition.ts`, remembered in `./pinnedTexts.ts`), and
 // only from the avatar source GitHub named for it. The image is fetched and
 // kept by `./avatarImages.ts`. A request names a profile and revision, never
 // an account or an image address, so this is no image proxy.
 
 import type { IncomingMessage } from "node:http";
 import type { AvatarImage } from "./avatarImages.ts";
-import type { ProfileAddition } from "./ghProfileAddition.ts";
+import type { ProfileAddition } from "./localProfileAddition.ts";
 import type { Boundary } from "./performedRead.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
 import { reportedFailure } from "./readFailureMessage.ts";

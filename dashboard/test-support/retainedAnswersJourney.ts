@@ -15,9 +15,10 @@ import {
 import { defaultRepository as repository } from "./publishedOriginBasics.ts";
 import type { FakeGitHub } from "./support/fakeGitHub.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
+import { publishedCommitAnswer } from "./support/publishedOrigin.ts";
 import type { GhRequest } from "./support/ghRequest.ts";
 import { readAt } from "./support/sharedReads.ts";
-import type { OriginAnswer } from "./originAnswers.ts";
+import { noConnection, type OriginAnswer } from "./originAnswers.ts";
 import {
   pathChange,
   type MadeCommit,
@@ -69,15 +70,6 @@ export const entryFile = (machine: string, revision: string, entry: string) =>
 export const daysAgo = (days: number) =>
   new Date(Date.now() - days * 86_400_000);
 const history: PathHistories = {
-  [profilePath]: [
-    {
-      ...pathChange(0x31, "added", "Terry Yin", { login: "terryyin" }),
-      committedAt: daysAgo(3),
-    },
-  ],
-  [otherProfilePath]: [
-    { ...pathChange(0x32, "added", "Maki"), committedAt: daysAgo(4) },
-  ],
   [planPath]: [
     { ...pathChange(0x33, "modified", "Planner"), committedAt: daysAgo(2) },
   ],
@@ -121,9 +113,17 @@ export function published(
       expectServedHomesReach(github, repository, publication.trunk.revision);
     },
     serve(github: FakeGitHub, fails = failing) {
-      serveReusePublication(github, publication, (call) =>
-        Promise.resolve(fails(call.request) ?? answerFrom(publication, call)),
-      );
+      serveReusePublication(github, publication, (call) => {
+        const { request } = call;
+        const failure = fails(request);
+        if (failure !== undefined) return Promise.resolve(failure);
+        const answer = answerFrom(publication, call);
+        return Promise.resolve(
+          answer === noConnection && request.kind === "commit"
+            ? (publishedCommitAnswer(publication, request.sha) ?? answer)
+            : answer,
+        );
+      });
     },
   };
 }

@@ -49,6 +49,12 @@ test.describe("a page outliving its dashboard process (preview launch mode)", ()
     const said = async () =>
       ((await board.textContent()) ?? "").replace(/\s+/g, " ");
     const cards = await said();
+    expect(cards).toContain("Fixture Committer");
+    expect(
+      github.calls.filter(
+        ({ request }) => request.kind === "commit" && request.sha === revision,
+      ),
+    ).toHaveLength(1);
     const firstRetrievedAt = await retrievedAt.getAttribute("datetime");
     expect(boardPathsAt(reads, revision)).toContain(seedPath);
     const seed = project.publication.revisions.get(revision)?.[seedPath];

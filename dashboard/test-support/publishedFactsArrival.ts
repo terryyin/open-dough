@@ -8,25 +8,24 @@ import {
   updateStoryDependency,
 } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-story-dependencies.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import type { RepositoryBuilder } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { integrationDeveloper } from "../../Distribution/tests/support/repository-revision-commit.mjs";
 import { expect, pausePageClockAt } from "./dashboardTest.ts";
 import { publishCommittedFileHistory } from "./committedFiles.ts";
 import { expectMembership, shortRevision, parts } from "./dashboardPage.ts";
-import { addedAt } from "./pathHistoryAnswers.ts";
 import { executed } from "./recentlyDoneRecords.ts";
 import {
   afterTake,
   clockedFacts,
   committed,
   files,
-  history,
   justTaken,
   opened,
   planPath,
-  profilePath,
   repository,
   stories,
+  takes,
 } from "./sliceClockRecords.ts";
 import {
   factGroups,
@@ -83,9 +82,38 @@ const withAgreement = z.string().parse(
 // then that story prepared: planned and assessed Ready, an execution and a
 // preparation profile, and the done record every journey reads. The branch
 // publishes its own plan, with both slices still planned.
-const description = makeMe.aRepository
-  .withRevision("clock", clockedFacts({ queued: [preparingStory] }))
+const clock = clockedFacts({ queued: [preparingStory] });
+type ClockAgent = keyof typeof takes;
+const agents = Object.keys(takes) as ClockAgent[];
+const clockHistory = agents.reduce<RepositoryBuilder<"clock" | ClockAgent>>(
+  (history, agent) => {
+    const { committer, committedAt } = takes[agent];
+    const profile = clock.agentProfiles?.find(({ name }) => name === agent);
+    if (
+      profile === undefined ||
+      committedAt === null ||
+      committedAt === undefined
+    )
+      throw new Error(`Missing clock allocation for ${agent}`);
+    return history.withRevision(agent, {
+      agentProfiles: [profile],
+      committer: {
+        ...integrationDeveloper,
+        name: committer,
+        date: committedAt.toISOString(),
+      },
+    });
+  },
+  makeMe.aRepository.withRevision("clock", { ...clock, agentProfiles: [] }),
+);
+
+const description = clockHistory
   .withRevision("prepared", {
+    committer: {
+      ...integrationDeveloper,
+      name: preparer,
+      date: minutesBefore(20).toISOString(),
+    },
     files: {
       ".planning/open-dough.json": "{}\n",
       [preparingPath]: withAgreement,
@@ -157,12 +185,6 @@ export async function heldFactGroups(
         committed: {
           ...committed,
           [planPath("time-unread")]: minutesBefore(15),
-        },
-        history: {
-          ...history,
-          [profilePath("Kirara")]: [
-            { ...addedAt(0x22, minutesBefore(20)), committer: preparer },
-          ],
         },
       },
       branchTip: { committed: { [planPath("after-take")]: branchCommitTime } },

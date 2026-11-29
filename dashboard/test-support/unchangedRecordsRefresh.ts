@@ -12,7 +12,7 @@ import {
   untilPageReadsAnswered,
   untilPublishedWorkRead,
 } from "./pageRequestNotes.ts";
-import { addedAt, type MadeCommit } from "./pathHistoryAnswers.ts";
+import type { MadeCommit } from "./pathHistoryAnswers.ts";
 
 export const repository = "terryyin/open-dough";
 export const opened = new Date("2026-10-07T09:00:00.000Z");
@@ -22,7 +22,6 @@ const minutesBefore = (minutes: number) =>
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
 export const seedPath = ".planning/seeds/SEED-271-refresh.md";
 export const planPath = ".planning/slice-plans/271-refresh/PLAN.md";
-export const profilePath = ".planning/agents/akiho-chan.json";
 export const settingsPath = ".planning/open-dough.json";
 export const donePath = ".planning/done/SEED-270_done.json";
 
@@ -59,6 +58,11 @@ const refreshPlanned = {
 // What A publishes, and a later revision whose backlog queues one more story
 // in the same seed.
 const starting = makeMe.aRepository.withRevision("A", {
+  committer: {
+    name: "Fixture Committer",
+    email: "fixture@example.test",
+    date: minutesBefore(60).toISOString(),
+  },
   backlog: {
     taken: [refreshEntry],
     queued: [queuedEntry],
@@ -115,7 +119,6 @@ export const refreshHistory = (addStory = false) =>
 
 const readDetails = {
   committed: { [planPath]: minutesBefore(30) },
-  history: { [profilePath]: [addedAt(0x71, minutesBefore(60))] },
 };
 export const refreshDetails = () => ({ A: readDetails, B: readDetails });
 

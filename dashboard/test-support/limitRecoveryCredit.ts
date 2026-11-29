@@ -2,7 +2,7 @@
 // withheld by GitHub's rate limit (limit-recovery-credit-*.spec.ts) or
 // refused for a moment (transient-credit-recovery.spec.ts) while trunk stays
 // at the shown revision, are read on their own once the wait ends, asking
-// GitHub only for the ref and the walk's steps not yet answered.
+// GitHub only for the adding commit's account.
 //
 // The records are the slice clock journey's (./sliceClockRecords.ts): Yuma's
 // story was Taken 5 minutes before the page opened, so its clock measures
@@ -20,13 +20,11 @@ import { limitedUntil } from "./limitNotice.ts";
 import { readsBesideChecks } from "./originObservation.ts";
 import { untilReported } from "./support/directedWait.ts";
 import { serveCommitted } from "./committedFiles.ts";
-import { publishes } from "./support/fakeGitHub.ts";
 import type { GhRequest } from "./support/ghRequest.ts";
 import type { PathChange } from "./pathHistoryAnswers.ts";
 import {
-  committed,
+  committedClockRecords,
   files,
-  history,
   opened,
   afterTake,
   justTaken,
@@ -43,16 +41,31 @@ const directedSeconds = 2;
 // The human Yuma's addition credits once it is read, matched to a GitHub
 // account whose avatar GitHub's avatar host does not serve.
 const recoveredHuman = "Yuri Credited";
-export const yumaAddition: PathChange = {
+const yumaAddition: PathChange = {
   ...takes.Yuma,
   committer: recoveredHuman,
   login: "yuri-credited",
 };
 
-export const isYumaHistory = (request: GhRequest) =>
-  request.kind === "commit-list" && request.path === profilePath("Yuma");
 export const isCommit = (sha: string) => (request: GhRequest) =>
   request.kind === "commit" && request.sha === sha;
+
+export function creditedClockRecords(
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+  modified: boolean,
+) {
+  return committedClockRecords(afterGitHubStops, {
+    contents: { ...files, ".planning/open-dough.json": "{}\n" },
+    allocations: {
+      Yuma: { addition: yumaAddition, modifiedAfterAddition: modified },
+      // A non-breaking space is a Git name with no displayable text.
+      Sola: {
+        addition: { ...takes.Sola, committer: "\u00a0" },
+        movedIntoPlace: modified,
+      },
+    },
+  });
+}
 
 const card = (page: Page, title: string) => storyCard(parts(page).taken, title);
 
@@ -68,35 +81,19 @@ export function askedSince(page: Page, from: number): string[] {
     );
 }
 
-// Opens the clock records with Yuma's profile history `yumaHistory` and
-// Sola's `solaHistory`; GitHub refuses each request `refused` picks with a
-// short directed wait, once Akiho's and Sola's additions and all plan
-// histories have reached GitHub. The page shows the snapshot with
-// Yuma's human and clock withheld by the limit, and says so once.
+// GitHub withholds the account for Yuma's adding commit after the other
+// available details are asked for. The snapshot shows the clock and credit
+// withheld, with a single limit notice.
 export async function openedWithYumaWithheld(
   page: Page,
-  {
-    yumaHistory,
-    solaHistory,
-    refused,
-  }: {
-    readonly yumaHistory: readonly PathChange[];
-    readonly solaHistory: readonly PathChange[];
-    readonly refused: (request: GhRequest) => boolean;
-  },
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+  modified: boolean,
 ) {
   await pausePageClockAt(page, opened);
-  const published = publishes({
-    // The project setting selects the current collection, so the roster
-    // lists its agents.
-    files: { ...files, ".planning/open-dough.json": "{}\n" },
-    committed,
-    history: {
-      ...history,
-      [profilePath("Yuma")]: yumaHistory,
-      [profilePath("Sola")]: solaHistory,
-    },
-  });
+  const { published, additionOf } = await creditedClockRecords(
+    afterGitHubStops,
+    modified,
+  );
   const answers = limiting(page, published, directedSeconds);
   const revision = serveCommitted(
     page,
@@ -105,8 +102,8 @@ export async function openedWithYumaWithheld(
     answers.answer,
   );
   answers.limit(
-    refused,
-    isCommit(takes.Akiho.sha),
+    isCommit(additionOf("Yuma")),
+    isCommit(additionOf("Akiho")),
     // Every unrelated plan answer, the terminal gap included, must be
     // established before the shared wait; otherwise its recovery is correct.
     ...stories.map(
@@ -114,7 +111,7 @@ export async function openedWithYumaWithheld(
         (request: GhRequest) =>
           request.kind === "commit-list" && request.path === planPath(anchor),
     ),
-    ...solaHistory.slice(0, 1).map(({ sha }) => isCommit(sha)),
+    ...(modified ? [] : [isCommit(additionOf("Sola"))]),
   );
   const unreadPlan = page.waitForResponse((response) => {
     const url = new URL(response.url());
@@ -143,7 +140,11 @@ export async function openedWithYumaWithheld(
     `Human developer unknown. ${withheld}`,
   );
   await expect(parts(page).problem).toHaveCount(1);
-  return { revision, limitSeenAt, asked: githubFor(page).calls.length };
+  return {
+    addingCommit: additionOf("Yuma"),
+    limitSeenAt,
+    asked: githubFor(page).calls.length,
+  };
 }
 
 // Lets the reported wait, which began before `limitSeenAt`, pass on the

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { committedHistoryAnswers } from "../committedHistoryAnswers.ts";
 import { backlogPath } from "../publishedOriginBasics.ts";
 
 export type PublishedOrigin = {
@@ -23,13 +24,25 @@ process.once("exit", () => {
 
 const commitEnv = {
   ...process.env,
-  GIT_AUTHOR_NAME: "Fixture",
+  GIT_AUTHOR_NAME: "Fixture Committer",
   GIT_AUTHOR_EMAIL: "fixture@example.com",
-  GIT_COMMITTER_NAME: "Fixture",
+  GIT_COMMITTER_NAME: "Fixture Committer",
   GIT_COMMITTER_EMAIL: "fixture@example.com",
   GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z",
   GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z",
 };
+
+export function publishedCommitAnswer(
+  published: PublishedOrigin | undefined,
+  sha: string,
+) {
+  if (published === undefined || !/^[0-9a-f]{40}$/.test(sha)) return undefined;
+  try {
+    return committedHistoryAnswers(published.origin).commit(sha);
+  } catch {
+    return undefined;
+  }
+}
 
 // Commits `backlog` at the backlog path (an empty one when not given, none
 // when null) and every file in `files` (which win over the backlog path) as

@@ -1,12 +1,5 @@
-// Each Taken card with counted plan slices shows how long ago its current
-// slice started: at the later of the plan's last commit and the Take
-// (the commit that added the entry's agent profile), both at the snapshot's
-// revision, ticking with page time and asking GitHub nothing more. The fake
-// GitHub only publishes files, profiles spelled by the shared profile
-// renderer, when each plan was last committed, and each profile's history;
-// the page clock is paused so page time passes only when the journey says.
-// The local read boundary, the shared readers, and the page decide
-// everything shown.
+// Taken slice clocks start at the later of the pinned plan commit and Take.
+// The page clock advances only when the journey moves it.
 
 import type { Locator, Page } from "@playwright/test";
 import {
@@ -20,19 +13,16 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { isHeadsCheck } from "../../dashboard/test-support/originObservation.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
+import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
 import { callsSince } from "../../dashboard/test-support/autoRefreshJourney.ts";
-import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
-  addedAt,
-  pathChange,
-} from "../../dashboard/test-support/pathHistoryAnswers.ts";
+  authenticatedReadRoute,
+  holdAuthenticatedReadsWhere,
+} from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
   afterTake,
   beforeProfiles,
-  committed,
-  files,
-  history,
+  committedClockRecords,
   justTaken,
   opened,
   planPath,
@@ -65,14 +55,12 @@ async function expectBarStays(card: Locator) {
 
 test("each Taken card's clock measures from the later of its last plan commit and its Take, ticking with page time", async ({
   page,
+  afterGitHubStops,
 }) => {
   await pausePageClockAt(page, opened);
-  const { requests, revision } = publishCommittedFiles(page, {
-    repository,
-    files,
-    committed,
-    history,
-  });
+  const { published, additionOf } =
+    await committedClockRecords(afterGitHubStops);
+  const revision = serveCommitted(page, repository, published, published);
 
   const { taken, problem } = await openedTaken(page);
   const card = (title: string) => taken.getByRole("article", { name: title });
@@ -108,17 +96,17 @@ test("each Taken card's clock measures from the later of its last plan commit an
     await expect(problem).toHaveCount(0);
   });
 
-  // A failed plan commit shows its card's gap without waiting for that card's
-  // Take time, whose ask may still be on its way.
   await test.step("each plan's last commit time was asked once, and each Take only through its profile's addition, which also names its human", async () => {
     const asked = () =>
-      requests
-        .flatMap(({ request }) => {
+      githubFor(page)
+        .calls.flatMap(({ request }) => {
           switch (request.kind) {
             case "commit-list":
-              return [
-                `${request.perPage === 1 ? "last commit" : "history"} ${request.path}@${request.revision}`,
-              ];
+              return request.path === ""
+                ? []
+                : [
+                    `${request.perPage === 1 ? "last commit" : "history"} ${request.path}@${request.revision}`,
+                  ];
             case "commit":
               return [`commit ${request.sha}`];
             default:
@@ -126,8 +114,7 @@ test("each Taken card's clock measures from the later of its last plan commit an
           }
         })
         .sort();
-    // Two `gh` requests per Taken profile, its history and its addition
-    // commit: no last commit time of a profile is asked.
+    // Each profile asks GitHub once, for the adding commit's account.
     await expect
       .poll(asked)
       .toEqual(
@@ -135,18 +122,13 @@ test("each Taken card's clock measures from the later of its last plan commit an
           ...stories.map(
             ({ anchor }) => `last commit ${planPath(anchor)}@${revision}`,
           ),
-          ...Object.entries(takes).flatMap(([agent, { sha }]) => [
-            `history ${profilePath(agent)}@${revision}`,
-            `commit ${sha}`,
-          ]),
+          ...Object.keys(takes).map((agent) => `commit ${additionOf(agent)}`),
         ].sort(),
       );
   });
 
   await test.step("60 s more of page time shows 13 min; answered clocks ask nothing of their own", async () => {
     const from = githubFor(page).calls.length;
-    // Empty plan history is terminal absence, so checks are not blocked by
-    // detail recovery while clocks tick.
     await page.clock.runFor(60_000);
     await expect(card(afterTake)).toContainText(
       "Current slice started 13 min ago",
@@ -183,10 +165,12 @@ test("each Taken card's clock measures from the later of its last plan commit an
 
 test("when agent profiles cannot be read, the clock is a gap rather than a plan-only clock", async ({
   page,
+  afterGitHubStops,
 }) => {
   await pausePageClockAt(page, opened);
   // The same records, but the profile directory cannot be listed.
-  publishCommittedFiles(page, { repository, files, committed, history });
+  const { published } = await committedClockRecords(afterGitHubStops);
+  serveCommitted(page, repository, published, published);
   const profiles = await holdAuthenticatedReadsWhere(
     page,
     (query) => query.get("agents") === "profiles",
@@ -210,20 +194,39 @@ test("when agent profiles cannot be read, the clock is a gap rather than a plan-
 
 test("a Take whose profile addition is not found, or names no usable time, is a clock gap", async ({
   page,
+  afterGitHubStops,
 }) => {
   await pausePageClockAt(page, opened);
-  publishCommittedFiles(page, {
-    repository,
-    files,
-    committed,
-    history: {
-      ...history,
-      [profilePath("Akiho")]: [
-        pathChange(0x61, "modified", "Mo Modifier"),
-        pathChange(0x62, "removed", "Olde Allocator"),
-      ],
-      [profilePath("Yuma")]: [addedAt(0x63, null)],
+  const { published, additionOf } = await committedClockRecords(
+    afterGitHubStops,
+    {
+      allocations: {
+        Akiho: { addition: takes.Akiho, movedIntoPlace: true },
+      },
     },
+  );
+  const revision = serveCommitted(page, repository, published, published);
+  // A readable Git commit supplies a date. Keep the client observation for
+  // a response without one at the authenticated read boundary.
+  await page.route(authenticatedReadRoute, async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const path = profilePath("Yuma");
+    if (query.get("committed") !== "added" || query.get("path") !== path) {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({
+      json: {
+        revision,
+        path,
+        added: {
+          commit: additionOf("Yuma"),
+          committerName: takes.Yuma.committer,
+          committedAt: null,
+          login: null,
+        },
+      },
+    });
   });
 
   const { taken } = await openedTaken(page);

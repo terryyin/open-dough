@@ -1,9 +1,8 @@
 // One commit's whole record as GitHub answers `commits/<sha>`, for the local
 // authenticated read boundary (`./authenticatedRead.ts`): who committed it
 // and every file it changed. A commit never changes, so its record is
-// remembered by commit in `./pinnedTexts.ts`; the profile addition walk
-// (`./ghProfileAddition.ts`) derives one path's change from it. How `gh` runs
-// and fails is `./ghRead.ts`.
+// remembered by commit in `./pinnedMemo.ts`. How `gh` runs and fails is
+// `./ghRead.ts`.
 
 import { GhFailure, parsedJson, runGh } from "./ghRead.ts";
 import { usableCommitterDate } from "./ghCommitTime.ts";

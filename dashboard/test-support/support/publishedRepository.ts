@@ -21,6 +21,7 @@ import type { RepositoryAnswerer } from "./fakeGitHub.ts";
 import { defaultPassingBaseCi } from "./baseCiActions.ts";
 import {
   commitPublishedOrigin,
+  publishedCommitAnswer,
   type PublishedOrigin,
 } from "./publishedOrigin.ts";
 
@@ -72,16 +73,22 @@ export function publishes(
   publishing: Publishing & { readonly revision?: undefined },
 ): PublishedOriginAnswerer;
 export function publishes(
+  publishing: Publishing,
+  committedTo: PublishedOrigin,
+): PublishedOriginAnswerer;
+export function publishes(
   publishing: Publishing & { readonly revision: string },
 ): RepositoryAnswerer;
 export function publishes(
   publishing: Publishing & { readonly revision?: string | undefined },
+  committedTo?: PublishedOrigin,
 ): RepositoryAnswerer {
   const branch = publishing.defaultBranch ?? "main";
   const origin =
-    publishing.revision === undefined
+    committedTo ??
+    (publishing.revision === undefined
       ? commitPublishedOrigin({ ...publishing, branch })
-      : undefined;
+      : undefined);
   const published = {
     ...publishing,
     revision: origin?.revision ?? publishing.revision ?? "",
@@ -113,7 +120,9 @@ export function publishes(
     }
     if (request.kind === "commit") {
       return Promise.resolve(
-        commitAnswerIn([published], request.sha) ?? noConnection,
+        commitAnswerIn([published], request.sha) ??
+          publishedCommitAnswer(origin, request.sha) ??
+          noConnection,
       );
     }
     if (request.kind === "ref") {

@@ -7,8 +7,6 @@ import type { Page } from "@playwright/test";
 import { expect, pausePageClockAt } from "./dashboardTest.ts";
 import { expectMembership, parts } from "./dashboardPage.ts";
 import { publishCommittedFileHistory } from "./committedFiles.ts";
-import { profilePath } from "./branchProgressRecords.ts";
-import { addedAt } from "./pathHistoryAnswers.ts";
 
 const repository = "terryyin/open-dough";
 export const branch = "story/complete";
@@ -64,7 +62,36 @@ const seed = `# Execution complete card fixture
 
 ${membership.map((story) => renderStorySection(story)).join("\n")}`;
 
+const agentProfiles = taken.flatMap(({ anchor, agent, mode }) =>
+  agent === undefined || mode === undefined
+    ? []
+    : [
+        makeMe.anAgentProfile
+          .executing({
+            name: agent,
+            identity: `SEED-094#${anchor}`,
+            mode,
+            branch: mode === "trunk" ? "origin/main" : branch,
+            host: "claude",
+          })
+          .please(),
+      ],
+);
+const takeCommitter = (minutes: number) => ({
+  name: "Fixture Committer",
+  email: "fixture@example.test",
+  date: minutesBefore(minutes).toISOString(),
+});
+
 const description = makeMe.aRepository
+  .withRevision("branchTake", {
+    agentProfiles: agentProfiles.filter(({ mode }) => mode === "story-branch"),
+    committer: takeCommitter(90),
+  })
+  .withRevision("trunkTakes", {
+    agentProfiles: agentProfiles.filter(({ mode }) => mode === "trunk"),
+    committer: takeCommitter(60),
+  })
   .withRevision("trunk", {
     backlog: {
       taken: membership.slice(0, taken.length),
@@ -112,21 +139,6 @@ The retrospective found nothing to record.
         .plannedIn(`../slice-plans/094-${anchor}/PLAN.md`)
         .please(),
     })),
-    agentProfiles: taken.flatMap(({ anchor, agent, mode }) =>
-      agent === undefined || mode === undefined
-        ? []
-        : [
-            makeMe.anAgentProfile
-              .executing({
-                name: agent,
-                identity: `SEED-094#${anchor}`,
-                mode,
-                branch: mode === "trunk" ? "origin/main" : branch,
-                host: "claude",
-              })
-              .please(),
-          ],
-    ),
   })
   .withRevision("branchTip", {
     files: {
@@ -159,12 +171,6 @@ export async function openTakenExecutionComplete(
           [planPath("on-trunk")]: minutesBefore(15),
           [planPath("all-done")]: minutesBefore(20),
           [planPath("adviceless")]: minutesBefore(25),
-        },
-        history: {
-          [profilePath("Akiho")]: [addedAt(0x71, minutesBefore(90))],
-          [profilePath("Yuma")]: [addedAt(0x72, minutesBefore(60))],
-          [profilePath("Sola")]: [addedAt(0x73, minutesBefore(60))],
-          [profilePath("Mana")]: [addedAt(0x74, minutesBefore(60))],
         },
       },
       branchTip: {

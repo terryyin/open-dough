@@ -12,11 +12,9 @@ import { listRepositoryTreeViaGh, type TreeEntry } from "./ghTrees.ts";
 import { commitViaGh } from "./ghCommit.ts";
 import { lastCommitTimeViaGh } from "./ghCommitTime.ts";
 import {
-  commitChangeOf,
-  findAddition,
-  listPathCommitsViaGh,
+  profileAdditionAt,
   type ProfileAddition,
-} from "./ghProfileAddition.ts";
+} from "./localProfileAddition.ts";
 import { touchedBetweenViaGh } from "./commitsBetween.ts";
 import { HeardRevisions } from "./heardRevisions.ts";
 import { PinnedMemo } from "./pinnedMemo.ts";
@@ -56,7 +54,6 @@ export class PinnedTexts extends PinnedMemo {
     touchedBetween: typeof touchedBetweenViaGh = touchedBetweenViaGh,
     private readonly listDirectory: typeof listRepositoryDirectoryViaGh = listRepositoryDirectoryViaGh,
     private readonly commitTime: typeof lastCommitTimeViaGh = lastCommitTimeViaGh,
-    private readonly listPathCommits: typeof listPathCommitsViaGh = listPathCommitsViaGh,
     readCommit: typeof commitViaGh = commitViaGh,
     private readonly records: "local" | "provider" = readFile ===
       readRepositoryFileViaGh && listDirectory === listRepositoryDirectoryViaGh
@@ -218,33 +215,23 @@ export class PinnedTexts extends PinnedMemo {
       );
   }
 
-  // Which commit added a profile's current allocation as of a commit, and
-  // who committed it, remembered the same way under the path with a trailing
-  // NUL: each assignment keeps its own addition, whoever else the same human
-  // credits. The path's history as of the commit is remembered the same way,
-  // and each walked commit's change to the path is derived from that commit's
-  // remembered record. So a walk a failure ended asks GitHub again only from
-  // the step that failed, and a later revision's walk asks only for its list.
+  // Keep local attribution separate from answers retained by the provider walk.
   adder(source: PublishedSource, revision: string, signal: AbortSignal) {
     const recordOf = this.commitRecorder(source, revision, signal);
     return (path: string): Promise<ProfileAddition> =>
-      this.recalledOrUnchangedJson(
-        source,
-        revision,
-        `${path}\0added`,
-        signal,
-        async () =>
-          findAddition(
-            await this.recalledOrUnchangedJson(
-              source,
-              revision,
-              `${path}\0history`,
-              signal,
-              () =>
-                this.listPathCommits(source.repository, path, revision, signal),
-            ),
-            async (commit) => commitChangeOf(await recordOf(commit), path),
-          ),
+      recalledAsJson(
+        (read) => this.recalled(source, revision, `${path}\0local-added`, read),
+        async () => {
+          const addition = await profileAdditionAt(
+            source,
+            revision,
+            path,
+            signal,
+          );
+          if (addition === null) return null;
+          const { login, avatar } = await recordOf(addition.commit);
+          return { ...addition, login, avatar };
+        },
       );
   }
 }

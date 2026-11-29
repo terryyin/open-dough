@@ -158,8 +158,11 @@ test("reopening a project preserves its admitted records and branch progress at 
   await expectSettled(page, { revision: revisionA, queued: queuedTitle });
   expectRequestedRecords(reads, revisionA, branchHead);
   expect((await missing).status()).toBe(404);
-  expect(readsBesideChecks(origin.requests)).toContain(
-    `commit-list ${planPath}@${branchHead}`,
+  expect(readsBesideChecks(origin.requests)).toEqual(
+    expect.arrayContaining([
+      `commit ${revisionA}`,
+      `commit-list ${planPath}@${branchHead}`,
+    ]),
   );
 
   await test.step("a reload shows the same facts at the same trunk and branch pins, with retained enrichment", async () => {
@@ -210,12 +213,7 @@ test("reopening a project preserves its admitted records and branch progress at 
       shortRevision(revisionA),
     );
     const asked = readsBesideChecks(origin.requests.slice(before));
-    expect(
-      asked.filter((call) => /^(content|listing|ref) /.test(call)),
-    ).toEqual([]);
-    expect(asked).toEqual(
-      expect.arrayContaining(["compare", `commit ${revisionB}`]),
-    );
+    expect(asked).toEqual([]);
     expect((await available).status()).toBe(200);
     expectRequestedRecords(reads.slice(beforeReload), revisionB, branchHead);
     expect(boardPathsAt(reads.slice(beforeReload), revisionA)).toEqual([]);

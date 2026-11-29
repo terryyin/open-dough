@@ -4,9 +4,9 @@
 // instead of the current slice's clock; the detail shows the recorded advice.
 // All slices done without the record is ordinary slice progress, a record
 // without advice is the record's gap, and queued work shows no progress at
-// all. The fake GitHub only publishes trunk, one story branch, profiles
-// spelled by the shared profile renderer, when each plan was last committed,
-// and the commit adding each profile; the page clock is paused. The local
+// all. The routed Git origin publishes trunk, one story branch and the
+// commits adding each profile. Fake GitHub supplies the plan commit times and
+// the account records. The page clock is paused. The local
 // read boundary, the shared readers, and the page decide everything shown.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";

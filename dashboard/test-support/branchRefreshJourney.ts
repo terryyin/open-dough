@@ -16,6 +16,7 @@ import { expectMembership, parts } from "./dashboardPage.ts";
 import { storyCard } from "./storyCardControls.ts";
 import { sliceProgress } from "./storyCardFacts.ts";
 import {
+  branchTrunkHistory,
   branches,
   onBranch,
   opened,
@@ -70,12 +71,8 @@ export async function openedSettled(
   } = {},
 ) {
   await pausePageClockAt(page, opened);
-  let history: RepositoryBuilder<string> = makeMe.aRepository.withRevision(
-    "trunk",
-    {
-      files: published.trunk.files,
-      tags: ["fixture-trunk"],
-    },
+  let history: RepositoryBuilder<string> = branchTrunkHistory(
+    published.trunk.files,
   );
   for (const [branch, at] of Object.entries(published.branches)) {
     history = history.withRevision(branch, {

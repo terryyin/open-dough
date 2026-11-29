@@ -25,7 +25,6 @@ import {
   credit,
   detailHuman,
 } from "../../dashboard/test-support/agentCredit.ts";
-import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { holdingAnswer } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
 import { pathChange } from "../../dashboard/test-support/pathHistoryAnswers.ts";
 import { describedFiles } from "../../dashboard/test-support/describedRevisions.ts";
@@ -33,11 +32,9 @@ import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.t
 import {
   afterTake,
   clockedFacts,
-  committed,
-  history,
+  committedClockRecords,
   justTaken,
   opened,
-  profilePath,
   repository,
   stories,
   takes,
@@ -58,36 +55,41 @@ const takenAddition = {
 const preparing = "Prepared beside the clocked work";
 const preparation = pathChange(0x22, "added", preparer);
 
-async function openedWithHeldAddition(page: Page, heldSha: string) {
+async function openedWithHeldAddition(
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+  heldAgent: "Akiho" | "Kirara",
+) {
   await pausePageClockAt(page, opened);
-  const published = publishes({
-    files: describedFiles(
-      clockedFacts({
-        queued: [
-          makeMe.aBacklogEntry
-            .with({
-              identity: "SEED-091#preparing",
-              href: "seeds/SEED-091-clock.md#preparing",
-              title: preparing,
-            })
-            .please(),
-        ],
-        agentProfiles: [
-          makeMe.anAgentProfile
-            .preparing({ name: "Kirara", identity: "SEED-091#preparing" })
-            .please(),
-        ],
-      }),
-    ),
-    committed,
-    history: {
-      ...history,
-      [profilePath("Akiho")]: [takenAddition],
-      [profilePath("Kirara")]: [preparation],
+  const { published, additionOf } = await committedClockRecords(
+    afterGitHubStops,
+    {
+      contents: describedFiles(
+        clockedFacts({
+          queued: [
+            makeMe.aBacklogEntry
+              .with({
+                identity: "SEED-091#preparing",
+                href: "seeds/SEED-091-clock.md#preparing",
+                title: preparing,
+              })
+              .please(),
+          ],
+          agentProfiles: [
+            makeMe.anAgentProfile
+              .preparing({ name: "Kirara", identity: "SEED-091#preparing" })
+              .please(),
+          ],
+        }),
+      ),
+      allocations: {
+        Akiho: { addition: takenAddition },
+        Kirara: { addition: preparation },
+      },
     },
-  });
+  );
   const isHeld = (request: GhRequest) =>
-    request.kind === "commit" && request.sha === heldSha;
+    request.kind === "commit" && request.sha === additionOf(heldAgent);
   const { answer, release } = holdingAnswer(published, isHeld);
   const github = githubFor(page);
   const revision = serveCommitted(page, repository, published, answer);
@@ -113,9 +115,10 @@ async function openedWithHeldAddition(page: Page, heldSha: string) {
 
 test("another profile's slow human credit never holds back a Taken card's slice clock, and fills in when its addition commit answers", async ({
   page,
+  afterGitHubStops,
 }) => {
   const { card, preparingCard, problem, release } =
-    await openedWithHeldAddition(page, preparation.sha);
+    await openedWithHeldAddition(page, afterGitHubStops, "Kirara");
 
   await test.step("while the preparer's addition commit is held, the Taken card's clock and human are shown and the preparer is still being read", async () => {
     await expect(card).toContainText("Current slice started 12 min ago");
@@ -139,10 +142,12 @@ test("another profile's slow human credit never holds back a Taken card's slice 
 
 test("a Taken profile's slow addition leaves only its own card's clock and human reading, until both fill from that one addition", async ({
   page,
+  afterGitHubStops,
 }) => {
   const { card, otherTaken, problem, release } = await openedWithHeldAddition(
     page,
-    takenAddition.sha,
+    afterGitHubStops,
+    "Akiho",
   );
 
   await test.step("while the Take's addition commit is held, its card's clock and human are still being read, and another Taken card's clock is shown", async () => {
@@ -167,10 +172,12 @@ test("a Taken profile's slow addition leaves only its own card's clock and human
 
 test("a Taken profile's addition walk still unanswered at the wait bound is its clock's and its human's gap, with detail recovery scheduled", async ({
   page,
+  afterGitHubStops,
 }) => {
   const { card, otherTaken, problem } = await openedWithHeldAddition(
     page,
-    takenAddition.sha,
+    afterGitHubStops,
+    "Akiho",
   );
   await expect(otherTaken).toContainText("Current slice started 5 min ago");
   await page.clock.runFor(30_000);
