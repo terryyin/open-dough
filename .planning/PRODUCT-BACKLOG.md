@@ -34,12 +34,12 @@ intent introduced or affected by a newly developed story.
 - [Find and prove every affected consumer before a slice is accepted](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-every-affected-consumer) — SEED-010#prove-every-affected-consumer ([plan](slice-plans/903-prove-affected-consumers/PLAN.md))
 - [Review the current scope from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar) — SEED-416#review-the-current-scope-from-the-toolbar ([plan](slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md))
 - [Start the selected Backlog story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar) — SEED-416#start-the-selected-backlog-story-from-the-toolbar ([plan](slice-plans/904-start-the-selected-backlog-story-from-the-toolbar/PLAN.md))
+- [Check the feedback maintenance watch list from local Git](seeds/SEED-436-check-feedback-maintenance-from-local-git.md#check-feedback-maintenance-from-local-git) — SEED-436#check-feedback-maintenance-from-local-git ([plan](slice-plans/906-check-feedback-maintenance-from-local-git/PLAN.md))
 
 ## Backlog list
 
 - [Prove admit, drain, and the duplicate gate from typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate) — SEED-413#prove-admit-drain-and-duplicate-gate
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
-- [Check the feedback maintenance watch list from local Git](seeds/SEED-436-check-feedback-maintenance-from-local-git.md#check-feedback-maintenance-from-local-git) — SEED-436#check-feedback-maintenance-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
 - [Resume the selected Taken story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#resume-the-selected-taken-story-from-the-toolbar) — SEED-416#resume-the-selected-taken-story-from-the-toolbar
