@@ -33,6 +33,7 @@ intent introduced or affected by a newly developed story.
 - [Follow branch heads and remaining Review opens through the shared refresh](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) — SEED-430#move-remaining-review-opens-onto-shared-refresh ([plan](slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md))
 - [Browse published Intent and attribution from local Git](seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git) — SEED-434#browse-published-intent-from-local-git ([plan](slice-plans/902-browse-published-intent-from-local-git/PLAN.md))
 - [Find and prove every affected consumer before a slice is accepted](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-every-affected-consumer) — SEED-010#prove-every-affected-consumer ([plan](slice-plans/903-prove-affected-consumers/PLAN.md))
+- [Review the current scope from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar) — SEED-416#review-the-current-scope-from-the-toolbar ([plan](slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md))
 
 ## Backlog list
 
@@ -40,7 +41,6 @@ intent introduced or affected by a newly developed story.
 - [Check the feedback maintenance watch list from local Git](seeds/SEED-436-check-feedback-maintenance-from-local-git.md#check-feedback-maintenance-from-local-git) — SEED-436#check-feedback-maintenance-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
-- [Review the current scope from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar) — SEED-416#review-the-current-scope-from-the-toolbar
 - [Start the selected Backlog story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar) — SEED-416#start-the-selected-backlog-story-from-the-toolbar
 - [Resume the selected Taken story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#resume-the-selected-taken-story-from-the-toolbar) — SEED-416#resume-the-selected-taken-story-from-the-toolbar
 - [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar
