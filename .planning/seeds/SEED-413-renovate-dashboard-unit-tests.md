@@ -353,50 +353,110 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Identity:** SEED-413#prove-launch-attempts-with-typed-state
 ```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"584d95a62580346c5fa89a7e7d5e0d9bc428fd8a00a3183ad44c34fbdae16425","plan":"651c434564bc0411345e226324663fd811939f3e495aaa2a56c17554f304c7ba"}}
+```
+
+- **Goal.** Developers changing launch recovery, drain or the duplicate-start
+  gate get fast Node Vitest cases that show which machine state drives each
+  decision. Today the cases reach that state through the environment.
+  `LaunchAttemptOwner` and its admission, continuation, reconciliation and
+  verification read the attempt store (`launchAttemptStore.ts`, under
+  `HOME` via `machineHome.ts`) and project configuration themselves. So the
+  14 launch-owner specs in `dashboard/backend-tests/launches/` (for example
+  `agent-launch-confirmed-continuation`, `agent-launch-continuation-interrupted`,
+  `agent-launch-change-wait`, `launch-attempt-admission-close`) each repeat a
+  stubbed `HOME`, mounted configuration and owner teardown. The duplicate
+  gate cases in `agent-launch-duplicate.spec.ts` and
+  `agent-launch-codex-duplicate.spec.ts` run the real `execution-start.mjs`
+  pipeline although the start is not their subject. Under load they hold only
+  because of the 30 s waits and 60 s timeouts added at `02762fffb` (Claude),
+  or barely: at load 20 on 2026-11-29 the Codex gate case took 3.0 s
+  against its 3 s poll.
+- **Scope.**
+  - Extend the typed decision and persistence split used for session and
+    landing state to launch attempts. The owner's decisions take typed
+    attempts and project state. A thin adapter alone reads and writes the
+    machine attempt file and configuration.
+  - The 14 launch-owner specs compose typed attempts and project state with
+    MakeMe for their decisions and keep their existing assertions. They use
+    no stubbed `HOME` or mounted configuration and add no test-support
+    wrappers.
+  - Focused adapter cases keep the real attempt file's behavior: an atomic
+    replacement, an unreadable file moved aside, and a refused replacement
+    that leaves both stores intact. The real process, Git and native
+    observations stay with their current receivers.
+  - The duplicate-gate cases in both duplicate specs replace the real start
+    pipeline with a held start at the server's `execution-start.mjs` call,
+    and wait for that start to arrive. The native fake still counts native
+    launches. Remove the 30 s waits and 60 s per-test timeouts added at
+    `02762fffb` and keep the default test timeout.
+  - Out of scope: the other launch specs that share the start-pipeline load
+    signature
+    ([sibling](#start-launch-specs-without-the-start-pipeline)), request
+    admission ([typed requests](#admit-launch-requests-as-typed-values)),
+    and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
+- **Key examples.**
+  - A kept attempt with a dead worker and a pending first input is composed
+    directly. Continue reruns the same attempt ID and exact request with the
+    same effort, and no new attempt is kept.
+  - An accepted attempt's outcome write is held. Drain refuses a new Start
+    and a Continue, and drain resolves only once that outcome is durably
+    recorded.
+  - An unreadable kept-attempt state makes Start answer that evidence is
+    unreadable, and it starts nothing. Against the real file, one adapter
+    case moves the unreadable file aside.
+  - A Claude or Codex story start is held at its start call. A second
+    identical start, or one with changed choices, answers the duplicate
+    `uncertain`/`unconfirmed` result, and the native fake records no second
+    launch. Releasing the held start yields one `launched` outcome and one
+    launch record.
+  - Both duplicate specs pass at a local load average near 20 with the
+    default timeout. Measured on the baseline below, the focused selection
+    runs no slower.
+- **Baseline.** [Worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
+  landed at `62522f4f`. Its focused selection ran 23 Node cases in 8.71 s.
+  Use the same selection to compare runtime and check for lost observations.
+  On 2026-11-29 at load about 20, the two duplicate specs ran 13 cases, all
+  passing, with the slowest at 3.0 s (Codex) and 3.5 s (Claude) for the gate
+  kept after acceptance.
+
+**Plan.** [Prove Dashboard launch attempts with typed machine state](../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
+
+<a id="start-launch-specs-without-the-start-pipeline"></a>
+
+### Prove launch outcomes without the real start pipeline under load
+
+**Identity:** SEED-413#start-launch-specs-without-the-start-pipeline
+```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-- **For / why.** Developers changing launch recovery or drain need Node Vitest
-  cases that show which machine state drives each decision. `LaunchAttemptOwner`,
-  the attempt store, and project configuration currently pull state from the
-  environment. Launch-owner cases repeat a stubbed `HOME`, mounted project
-  configuration, and owner teardown to exercise those decisions.
-- **Evaluation.** Launch-owner decision cases compose typed attempts and
-  project state directly, without a stubbed `HOME` or mounted configuration.
-  A retry after interruption uses the retained attempt identity and request.
-  An update drain refuses new starts and continuations and waits until the
-  accepted attempt's outcome is durably recorded. The held-gate cases in
-  `agent-launch-duplicate.spec.ts` and `agent-launch-codex-duplicate.spec.ts`
-  pass under the load other local suites create. On 2026-11-27, at a load
-  average of about 17, three of them missed their 3 s wait for the native
-  launch, while each spec passed alone, both before and after the
-  published Follow up story's continuation change.
-- **Cause (plan 853 diagnosis, 2026-11-27).** Each of these cases runs the
-  real start pipeline (`execution-start.mjs draft` and `start`: two Node
-  processes and about 50 Git processes per launch, including three
-  `git fetch origin` calls and two throwaway worktree add/remove pairs)
-  inside the 5 s default test timeout; at load 15 one launch took 2.2–3.1 s,
-  and 19 of 22 local failures were that timeout rather than the 3 s poll.
-  The same signature also failed `agent-launch-{,codex-}model-boundary`,
+- **For / why.** Developers running the backend suite on a loaded machine get
+  the same result as CI. Eleven launch specs time out under load because each
+  case runs the real start pipeline inside the 5 s default test timeout:
+  `execution-start.mjs draft` and `start`, two Node processes and about 50 Git
+  processes per launch, including three `git fetch origin` calls and two
+  throwaway worktree add/remove pairs.
+- **Evaluation.** Every listed spec passes at a local load average near 20
+  with the default timeout:
+  `agent-launch-{,codex-}model-boundary`,
   `agent-launch-follow-up-file-admission`,
   `agent-launch-incomplete-reporting-settlement`,
   `agent-launch-codex-lifetime`, `admitted-session-start`,
   `ad-hoc-existing-changes-start`, `execution-checkout-start-stops`,
   `isolated-start-{after,before}-establishment` and
-  `agent-launch-preparation-continuation-refusal`, equally on base and
-  branch. Repair options found: give cases whose subject is not the start
-  a held or instant start stand-in at the server's `execution-start.mjs`
-  call and wait for its arrival; make the start cheaper (fewer fetches and
-  throwaway worktrees) for cases that test the start itself.
-- **Boundary.** Extend the typed decision and persistence split used for
-  session and landing state to launch attempts. Keep focused production
-  adapter proof for persistence and configuration, and preserve the real
-  process, Git, and native checks that observe those boundaries. Keep the
-  existing launch assertions and avoid new test-support wrappers. Runner
-  removal belongs to [runner cutover](#retire-legacy-dashboard-backend-runner).
-- **Baseline.** [Worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
-  landed at `62522f4f`. Its focused selection ran 23 Node cases in 8.71 s.
-  Use the same selection to compare runtime and check for lost observations.
+  `agent-launch-preparation-continuation-refusal`.
+- **Cause (plan 853 diagnosis, 2026-11-27).** At load 15 one launch took
+  2.2–3.1 s, and 19 of 22 local failures hit the test timeout rather than the
+  3 s poll. The failures occurred equally on base and branch.
+- **Boundary.** Cases whose subject is not the start reuse the held or
+  instant start stand-in at the server's `execution-start.mjs` call, which
+  [typed machine state](#prove-launch-attempts-with-typed-state) introduces.
+  For cases that test the start itself, make the start cheaper (fewer
+  fetches and throwaway worktrees) without losing what it proves.
+- **Provenance.** Split from
+  [typed machine state](#prove-launch-attempts-with-typed-state) on
+  2026-11-29 at Terry's choice. That story keeps the two duplicate specs.
 
 <a id="admit-launch-requests-as-typed-values"></a>
 
