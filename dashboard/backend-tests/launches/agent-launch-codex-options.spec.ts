@@ -1,19 +1,14 @@
 // Selected-host defaults and installed option admission before native creation.
-import { IncomingMessage } from "node:http";
-import { Socket } from "node:net";
 import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { admitted } from "../../server/agentLaunchAdmission.ts";
+import { acceptLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { machineFolder } from "../../server/localFolder.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
-import {
-  agentAcceptEndpoint,
-  type AgentLaunchRequest,
-} from "../../src/agentLaunch.ts";
+import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -115,22 +110,7 @@ afterEach(async () => {
 });
 
 async function launch(selection: AgentLaunchRequest) {
-  const socket = new Socket();
-  Object.defineProperty(socket, "remoteAddress", { value: "127.0.0.1" });
-  const request = new IncomingMessage(socket);
-  request.method = "POST";
-  request.headers = {
-    host: new URL(reportingOrigin).host,
-    origin: reportingOrigin,
-    "content-type": "application/json",
-  };
-  request.push(Buffer.from(JSON.stringify(selection)));
-  request.push(null);
-  const input = await admitted(
-    request,
-    new URL(agentAcceptEndpoint, reportingOrigin),
-    launches,
-  );
+  const input = await acceptLaunchRequest(selection);
   if (input.kind !== "accept") throw new Error("Expected launch admission.");
   const accepted = await launches.accept(
     input.source,

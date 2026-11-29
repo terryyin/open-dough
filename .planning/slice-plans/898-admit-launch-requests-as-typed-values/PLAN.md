@@ -102,7 +102,7 @@ only this story's seed.
 ### 1. Admit a launch request from a typed value
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: a MakeMe launch request, or a value that is not one.
@@ -154,3 +154,36 @@ npm run typecheck:dashboard
 
 Slice-plan refinement was not needed: one behavior slice, one accept
 decision, and one proof loop. No remaining slice-specific concern.
+
+## Execution context
+
+- Mode: story-branch. Workspace: `/Users/terryyin/git/open-dough/.worktrees/admit-dashboard-launch-requests-as-typed-values`. Branch: `cursor/admit-dashboard-launch-requests-as-typed-values`. Reused from the established start.
+- Starting revision: `04db54607418bf9b6147764677fee15fcedb2202`. Published claim and current candidate: `29c30d3657a46ef780771a2819c631201f98af57` on `origin` branch `cursor/admit-dashboard-launch-requests-as-typed-values`. Integration checkout: `/Users/terryyin/git/open-dough`. Integration target: `origin/main`. Publisher: `dashboard-territory.local-open-dough`. Agent: Eimi-chan.
+- CI: GitHub Actions workflow `ci.yml` (display name CI, id 351271804). Observer `/tmp/dough-ci-501/watch-ONF5Pe` watches that execution branch. The Take on trunk is `pendingCi: unobserved` because it published before this observer was armed.
+- Replanning: existing planning authority preserved (no `--replan` or `--no-replan`).
+- Checkout setup: Node 24.21.0; `node scripts/setup-native.mjs npm`, `browser`, and `check` passed (Chromium 158.0.8127.18).
+
+## Expensive proof
+
+Slice 1, decided 2026-11-29 before launch. Host: this Mac, 48 GB RAM, AC power, battery charged, uptime about 12.5 hours. Load `{ 14.68 10.65 6.00 }`. Competing work: one dashboard frontend spec in the start-a-project-session worktree (just started), two five-minute `caffeinate` timers, and several long-lived Playwright MCP processes. No other backend suite in this checkout.
+
+Decision: run the plan's four backend specs at one worker, then Dashboard typecheck. The premise run of those specs was 59.12 s under a higher load. Owner: the slice 1 implementer, with each command inside the slice clock `run`. Reconsider if another backend suite starts in this checkout, the host starts swapping, or this run cannot launch.
+
+## Learnings
+
+- Slice 1, 2026-11-29. The first four-spec run passed 45 and timed out all 4 tests in `agent-launch-codex-options.spec.ts` at 5000ms (`slice1-specs.log.run.json`, exit 1, revision `29c30d3657a46ef780771a2819c631201f98af57`) while host load was about 86. Slice clock paused at 15.4 active minutes, `storyOverruns` 1. The extraction and its proof were assumed to fit in 15 active minutes. The extraction fit; the Codex proof did not finish under that load. The slice stayed one accept decision. Diagnosis is `diagnosis-codex-options-timeout.md`.
+- The same parked tree passed the Codex spec 4 of 4 in 5.19 s and the four-spec gate 49 of 49 in 6.12 s once the host was quiet (load `{3.11 3.35 5.19}`, swap 0, no other test process). Refactor pass: `none — already clean`. No product edit after that pass.
+
+## Accepted proof
+
+Slice 1. Promise: a typed accept call refuses a malformed shape, an unknown project, an unsupported effort or model, an uninstalled Codex option, and a session policy the installation cannot establish, before dispatch, with the wording the specs already check; an admitted Codex refinement with no extra option still launches; another origin and a non-JSON body stay on the adapter. Boundary: `acceptLaunchRequest` in `dashboard/server/agentLaunchAdmission.ts`, with `launchRequest` reading the JSON body and calling it. Setup: the existing MakeMe requests, HOME stub, and mounted project configuration in the four specs. The effort case uses `storyRequest`. The session case removes the session-policy script. The Codex case installs the fake native binaries.
+
+Command, from the checkout, one worker, at 21:51 +08 on 29 November 2026:
+
+```sh
+caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD='/Users/terryyin/git/open-dough/.git/worktrees/admit-dashboard-launch-requests-as-typed-values/open-dough/evidence/admission-quiet.json' /usr/bin/time -p npm run test:dashboard:backend -- '(launches/agent-launch-(model-admission|refusal|codex-options)|sessions/agent-launch-session-refusal)\.spec\.ts$' --workers=1
+```
+
+Result: 4 files, 49 tests passed, exit 0, `real 6.49`. Run record `slice1-specs-quiet.log.run.json`. Revision `29c30d3657a46ef780771a2819c631201f98af57` with this uncommitted extraction. Observations: model effort lines 59–67 (status 400, the allowed-efforts message, `claudeCalls()` empty); session lines 115–122 and 131–139 (the existing sentences, unused accept spy, unchanged `originState`); refusal `expectDecision` lines 125–130, calls at 178 and 183 (400, 404, and the JSON array) and `expectRefusal` at 159 and 190 (403 and the non-JSON statuses) on `answer()`. The refusal file was rerun after `expect.any(String)` moved to `toHaveProperty`, 30 of 30 passed. Codex lines 127–138 (option and model refused, plain request launched).
+
+Typecheck: `npm run typecheck:dashboard`, exit 0, `slice1-typecheck.log.run.json`, same revision and product diff. Dashboard typecheck does not read the plan.

@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { acceptLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { answer } from "../../server/launchBoundaryAnswer.ts";
@@ -121,7 +122,15 @@ function launchBoundary() {
     expect(continueAttempt).not.toHaveBeenCalled();
   }
 
-  return { send, expectRefusal, readSessions };
+  async function expectDecision(value: unknown, status: number) {
+    const refusal = acceptLaunchRequest(value);
+    await expect(refusal).rejects.toMatchObject({ status });
+    await expect(refusal).rejects.toHaveProperty("message", expect.any(String));
+    expect(start).not.toHaveBeenCalled();
+    expect(continueAttempt).not.toHaveBeenCalled();
+  }
+
+  return { send, expectRefusal, expectDecision, readSessions };
 }
 
 function jsonPost(body: unknown, headers = fromDashboard) {
@@ -155,35 +164,24 @@ test.each([
   );
 });
 
-for (const [name, invalid] of [
-  ["naming an activity as its workflow", { workflow: "preparation" }],
-  ["with an unknown workflow", { workflow: "review" }],
-  ["with an empty identity", { identity: "" }],
-  ["with a multi-line identity", { identity: `${identity}\n--help` }],
-  ["with an oversized title", { title: "x".repeat(201) }],
-  ["with a multi-line title", { title: `${title}\rmore` }],
-  ["with an empty title", { title: "" }],
-  ["with an oversized instruction", { instruction: "x".repeat(4_001) }],
+for (const [name, status, invalid] of [
+  ["naming an activity as its workflow", 400, { workflow: "preparation" }],
+  ["with an unknown workflow", 400, { workflow: "review" }],
+  ["with an empty identity", 400, { identity: "" }],
+  ["with a multi-line identity", 400, { identity: `${identity}\n--help` }],
+  ["with an oversized title", 400, { title: "x".repeat(201) }],
+  ["with a multi-line title", 400, { title: `${title}\rmore` }],
+  ["with an empty title", 400, { title: "" }],
+  ["with an oversized instruction", 400, { instruction: "x".repeat(4_001) }],
+  ["for an unknown project", 404, { source: "not-a-real-project" }],
 ] as const) {
   test(`refuses a Start ${name} before dispatch`, async () => {
-    await launchBoundary().expectRefusal(
-      agentAcceptEndpoint,
-      400,
-      jsonPost({ ...launch, ...invalid }),
-    );
+    await launchBoundary().expectDecision({ ...launch, ...invalid }, status);
   });
 }
 
-test("refuses a Start for an unknown project before dispatch", async () => {
-  await launchBoundary().expectRefusal(
-    agentAcceptEndpoint,
-    404,
-    jsonPost({ ...launch, source: "not-a-real-project" }),
-  );
-});
-
 test("refuses a Start whose JSON body is an array before dispatch", async () => {
-  await launchBoundary().expectRefusal(agentAcceptEndpoint, 400, jsonPost([]));
+  await launchBoundary().expectDecision([], 400);
 });
 
 test.each([
