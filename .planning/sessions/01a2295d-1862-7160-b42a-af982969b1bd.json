@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "01a2295d-1862-7160-b42a-af982969b1bd",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T22:50:51.031Z",
+  "story": "SEED-010#prove-every-affected-consumer",
+  "ranges": [
+    {
+      "base": "0f709bc84a3962402d740e1701c9b83646275caf",
+      "candidate": "731b46b091e8e0abefecdb68ea6bf1cc55e4ef0f"
+    }
+  ]
+}
