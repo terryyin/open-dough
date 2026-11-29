@@ -208,10 +208,12 @@ test(
       boundary.github.serve(everyRepository, hangs);
       keepReading(boundary, pinnedRead);
       await untilRunning(boundary);
-      await boundary.closeBoundary();
+      // The held read has reached GitHub before close, so close cannot end
+      // its CLI child before it asks.
       await expect
         .poll(() => server.github.calls.length, { timeout: 5_000 })
         .toBeGreaterThan(0);
+      await boundary.closeBoundary();
       const calls = server.github.calls.length;
       const later = await readAt(server, ofSource(pinnedRead));
       expect(later.status).toBe(503);
