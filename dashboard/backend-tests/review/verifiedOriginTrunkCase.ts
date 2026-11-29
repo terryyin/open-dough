@@ -186,6 +186,22 @@ export function demandsJoined(refresh: ProjectRefresh, count: number) {
   });
 }
 
+// An upload-pack that fails as Git's HTTPS transport fails a refused
+// credential: it prints what `say` last wrote to stderr and exits 128.
+export function refusingUploadPack(fixture: string) {
+  const said = path.join(fixture, "remote-stderr");
+  const gate = path.join(fixture, "refusing-upload-pack");
+  writeFileSync(gate, `#!/bin/sh\ncat "${said}" >&2\nexit 128\n`, {
+    mode: 0o755,
+  });
+  return {
+    gate,
+    say: (stderr: string) => {
+      writeFileSync(said, stderr);
+    },
+  };
+}
+
 export function bareReview(
   directory: string,
   origin: string,

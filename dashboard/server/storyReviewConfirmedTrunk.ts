@@ -10,13 +10,15 @@ import {
   type ReviewSyncFailure,
 } from "../src/storyReviewContract.ts";
 import { boardConfirmation } from "./boardConfirmation.ts";
-import { gitProblem } from "./gitRunner.ts";
+import { GhFailure } from "./ghFailure.ts";
+import { GitFailure, gitProblem } from "./gitRunner.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   fetchedTarget,
   type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
 import {
+  originDidNotAnswer,
   reviewRepositoryPath,
   reviewRepositoryRead,
   type ReviewSyncDeadline,
@@ -40,6 +42,15 @@ export async function lastConfirmedTrunk(
     ? fetchedTarget(source, repository)
     : { repository, published: recorded.revision };
 }
+
+// A failed check words its notice as the Review sync does: Git's own
+// sentence, a timeout, or a trunk origin could not verify. A refusal names
+// Git's first complaint, before its generic remote trailer.
+const refusalLine = (failure: GitFailure) =>
+  failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
+  gitProblem(failure);
+const unverified = (source: PublishedSource) =>
+  `origin's ${source.ref} could not be verified`;
 
 export async function openedConfirmedTrunk(
   source: PublishedSource,
@@ -65,11 +76,17 @@ export async function openedConfirmedTrunk(
       return { repository, published: demanded.value.trunk.revision };
     problem =
       demanded.kind === "observed"
-        ? `origin's ${source.ref} could not be verified (${demanded.value.trunk.kind})`
-        : `origin did not answer within ${deadline.seconds} seconds`;
+        ? unverified(source)
+        : originDidNotAnswer(deadline.seconds);
   } catch (error) {
     if (signal.aborted) throw error;
-    problem = gitProblem(error);
+    problem = !(error instanceof GhFailure)
+      ? gitProblem(error)
+      : error.reason.kind === "timed-out"
+        ? originDidNotAnswer(deadline.seconds)
+        : error.cause instanceof GitFailure
+          ? refusalLine(error.cause)
+          : unverified(source);
   }
   const recorded = await boardConfirmation(repository, source.ref);
   if (recorded !== undefined)

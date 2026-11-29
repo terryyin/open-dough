@@ -70,6 +70,10 @@ const reviewGitCall = (repository: string, signal: AbortSignal): GitCall => ({
   maxBuffer: defaultGitOutputLimit,
 });
 
+// A refusal keeps Git's failure, whose own sentence a Review notice repeats.
+const refused = (status: 401 | 403, cause: GitFailure) =>
+  Object.assign(new GhFailure({ kind: "http", status }), { cause });
+
 // Match a refusal's own stderr before Git's generic remote trailer. Exit 2
 // after the probe ran, including empty stderr, is a missing trunk. Any other
 // 128, including "Repository not found" and "Authentication failed", is
@@ -81,9 +85,8 @@ function transportOutcome(
   if (signal.aborted) throw error;
   if (!(error instanceof GitFailure)) throw error;
   if (error.stderr.includes("could not read Username"))
-    throw new GhFailure({ kind: "http", status: 401 });
-  if (error.stderr.includes("returned error: 403"))
-    throw new GhFailure({ kind: "http", status: 403 });
+    throw refused(401, error);
+  if (error.stderr.includes("returned error: 403")) throw refused(403, error);
   const code =
     error.cause instanceof Error && "code" in error.cause
       ? error.cause.code

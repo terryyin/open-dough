@@ -76,6 +76,11 @@ Reported: slice 7 — "after an initial-sync handoff, a Done open now always ask
 Story clause: "Let cold Review's initial sync start or join the shared check, keep its progress and retry, and answer the corresponding resumed open from its verified revision."
 Disposition: return
 
+### G3. Shared check's own timeout observed through an injected failure
+Reported: slice 1 — "The timeout and refusal cases replace `refresh.trunks.demand` with a stub, so no test drives a real check timeout or a real HTTPS refusal."
+Story clause: "Given a recorded confirmation, a timed-out, refused, or unverified shared check leaves the last confirmed comparison in place."
+Disposition: proved by slice 1: `story-review-shared-check-notice.spec.ts` "after a shared confirmation, a timed out check keeps it with origin's own notice" injects the exact `GhFailure({ kind: "timed-out" })` that `SharedVerifiedOriginTrunk.demand` throws at its 30s deadline (inspected at `sharedVerifiedOriginTrunk.ts:125`); the Review-wait timeout takes the `originDidNotAnswer` branch with the same wording. Refusal and unverified cases run through real Git.
+
 ## Retrospective corrections
 
 Plan 888's retrospective (independent read of `0c20cef4..ff8504b`, rechecked at `ff8504b`) left these for this plan. Plan 888 slice 6 corrected the recorded-landing listing gap, the Done-side comparison cache, and the duplicated cold Done specs before this story was split.
@@ -90,11 +95,15 @@ Plan 888's retrospective (independent read of `0c20cef4..ff8504b`, rechecked at 
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: When the shared check fails or is unverified after a recorded confirmation, Review keeps that confirmation and uses the existing sync-notice wording: `origin did not answer within N seconds` for a timeout, the transport failure's own sentence for an unreachable or refused origin, and `origin's <ref> could not be verified` with no parenthetical kind for an unverified trunk. The notice does not say `gh did not answer` and does not include an internal category name.
 
 Proof: Cover a timed-out, an authentication-refused, and an unverified check after a recorded confirmation in `story-review-shared-board-trunk.spec.ts`, asserting the problem text. Keep the Board's recovery wording unchanged.
+
+Delivered: the notice cases live in `story-review-shared-check-notice.spec.ts` (split off to keep the Board spec under 250 lines; shared setup in `sharedBoardRefreshCase.ts`). Refusal and unverified cases run through real Git; the refusing upload-pack helper is `refusingUploadPack` in `verifiedOriginTrunkCase.ts`. A 401/403 `GhFailure` from the check now carries Git's failure as `cause`, and Review names its first `fatal:`/`error:` line, because `gitProblem`'s last line is Git's generic "and the repository exists." trailer.
+
+Learning for slices 3 and 6: the legacy `reviewSyncFailure` and `reviewInitialSync.ts` still word a refused fetch with `gitProblem`'s last line, likely that same trailer. When those opens move onto the shared check, they take the shared notice; do not copy the legacy refusal wording.
 
 ### 2. Cover an authorized ref on the next shared check
 

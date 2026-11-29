@@ -1,0 +1,94 @@
+// After a Board-shared confirmation, a Done Review reopen whose shared check
+// fails or cannot verify origin's trunk keeps the confirmed comparison, with
+// a notice worded as the Review sync words its own failures.
+import { beforeAll, expect, test, vi } from "vitest";
+import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { boardConfirmation } from "../../server/boardConfirmation.ts";
+import { GhFailure } from "../../server/ghFailure.ts";
+import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
+import { sharedRefresh } from "./sharedBoardRefreshCase.ts";
+import {
+  git,
+  readUntilClosed,
+  refusingUploadPack,
+  releaseWhenFinished,
+  signalFifo,
+} from "./verifiedOriginTrunkCase.ts";
+
+beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
+
+// A Review repository holding a recorded shared confirmation, whose next
+// open asks origin again.
+async function confirmedThenReopened() {
+  const shared = await sharedRefresh();
+  const held = readUntilClosed(shared.pack.heldFifo);
+  const opening = shared.openReview();
+  releaseWhenFinished(shared.pack.releaseFifo, [opening]);
+  await expect(held).resolves.toBe("held\n");
+  await signalFifo(shared.pack.releaseFifo, true);
+  await opening;
+  vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
+  const confirmed = await boardConfirmation(shared.review, "main");
+  return { ...shared, confirmedAt: confirmed?.confirmedAt };
+}
+
+type Reopened = Awaited<ReturnType<typeof confirmedThenReopened>>;
+
+const failedCheckNotices = [
+  {
+    failure: "a timed out check",
+    fail: ({ refresh }: Reopened) =>
+      vi
+        .spyOn(refresh.trunks, "demand")
+        .mockRejectedValue(new GhFailure({ kind: "timed-out" })),
+    problem: /^origin did not answer within \d+ seconds$/,
+  },
+  {
+    // Git refuses origin's transfers as GitHub's HTTPS transport refuses a
+    // credential.
+    failure: "an authentication-refused check",
+    fail: ({ repository, review }: Reopened) => {
+      const { gate, say } = refusingUploadPack(repository.fixture);
+      say(
+        "fatal: could not read Username for 'https://github.com': terminal prompts disabled\n",
+      );
+      git(review, "config", "remote.origin.uploadpack", gate);
+    },
+    problem: /^fatal: could not read Username for 'https:\/\/github\.com'/,
+  },
+];
+
+test.each(failedCheckNotices)(
+  "after a shared confirmation, $failure keeps it with origin's own notice",
+  async ({ fail, problem }) => {
+    const reopening = await confirmedThenReopened();
+    const { repository, openReview, confirmedAt } = reopening;
+    fail(reopening);
+
+    const reopened = await openReview();
+
+    expect(reopened).toMatchObject({
+      kind: "published",
+      completion: repository.revisions.completion,
+      syncFailure: { lastSyncedAt: confirmedAt },
+    });
+    if (reopened.kind !== "published") throw new Error("No published review");
+    expect(reopened.syncFailure?.problem).toMatch(problem);
+  },
+);
+
+test("after a shared confirmation, an unverified trunk keeps it and names the trunk origin could not verify", async () => {
+  const { repository, openReview, confirmedAt } = await confirmedThenReopened();
+  git(repository.origin, "branch", "-m", "main", "moved");
+
+  const reopened = await openReview();
+
+  expect(reopened).toMatchObject({
+    kind: "published",
+    completion: repository.revisions.completion,
+    syncFailure: {
+      problem: "origin's main could not be verified",
+      lastSyncedAt: confirmedAt,
+    },
+  });
+});
