@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "0670a6b9-fa3c-4356-9b2b-42b511dd7a7f",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T22:19:50.419Z",
+  "story": "SEED-430#move-remaining-review-opens-onto-shared-refresh",
+  "ranges": [
+    {
+      "base": "67adb22aa4848b2c1dab833854830289ce1dcccc",
+      "candidate": "e258450f71a89e46e380a08941aabb24adfd5f60"
+    }
+  ]
+}
