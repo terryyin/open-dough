@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
+import { githubRequest } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { spendRepeat } from "../../server/ciFollowUpAdmission.ts";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
@@ -57,6 +59,7 @@ async function eligibleReceipt(
   return {
     key,
     home,
+    landing,
     original,
     runs,
     inputs: {
@@ -167,4 +170,71 @@ test("a kept eligible receipt whose rerun request gets no definitive reply stays
     },
   ]);
   expect(rerunRequests, "rerun requests").toEqual([71]);
+});
+
+test("another dashboard spends the repeat allowance while collection prepares run 71, so collection sends no rerun", async () => {
+  const { key, home, landing, original, runs, inputs } =
+    await eligibleReceipt();
+  const competing = makeMe
+    .theCiRepeatRequest(original)
+    .with({
+      reference: {
+        ...original.reference,
+        averageMs: 98_800,
+        evidence: original.reference.evidence.map((sample) =>
+          sample.key === "run/1/1" ? { ...sample, ms: 94_000 } : sample,
+        ),
+      },
+      submission: { kind: "accepted", explanation: "Other dashboard accepted" },
+    })
+    .please();
+  let began!: () => void;
+  const preparing = new Promise<void>((resolve) => {
+    began = resolve;
+  });
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const read = heldGithubReads(runs);
+  const rerunRequests: number[] = [];
+  const provider = githubRepeatProvider(source, workflow, {
+    gh: async (args, signal) => {
+      if (githubRequest(args).kind === "workflow") {
+        began();
+        await held;
+      }
+      return read(args, signal) as Promise<unknown>;
+    },
+    repeat: ({ runId }) => {
+      rerunRequests.push(runId);
+      return Promise.resolve({ kind: "accepted", status: 201 });
+    },
+    readProof: heldRepeatProof,
+  });
+
+  const collection = collectCiFollowUps({
+    ...inputs,
+    configuredProvider: () => provider,
+    retainedProvider: () => provider,
+  });
+  try {
+    const reachedPreparation = await Promise.race([
+      preparing.then(() => true),
+      collection.then(() => false),
+    ]);
+    expect(reachedPreparation, "collection reached preparation").toBe(true);
+    const spent = await spendRepeat(source.id, landing, competing, home);
+    expect(spent, "other dashboard spent the allowance").toBe(true);
+  } finally {
+    release();
+    await collection;
+  }
+
+  expect(rerunRequests, "rerun requests").toEqual([]);
+  const retained = (await readRepeatLedger(home)).landings[key]?.request;
+  expect(
+    [retained?.reference, retained?.submission],
+    "other dashboard's reference and submission",
+  ).toEqual([competing.reference, competing.submission]);
 });

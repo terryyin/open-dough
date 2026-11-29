@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 4. Slices 1–3 are delivered. Slices 3–8 were realigned on
+**Next slice:** 5. Slices 1–4 are delivered. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -142,6 +142,8 @@ Run each fault singly as a scratch edit and observe its named failure.
 Restore the edit before committing. Ledger serialization stays with
 `bash scripts/test.sh Distribution/tests/support/ci-follow-up-ledger.test.mjs`. Lint and
 typecheck remain the commit-hook gates.
+F13 and F18 went with the settings path retired by SEED-330 at `598738702`,
+as recorded in the predecessor plan's C1, C13 and C16 rows.
 
 ### Natural-load proof
 
@@ -297,7 +299,7 @@ Next Behavior enabled: slice 4's race case.
 
 ### 4. A dashboard sends no rerun request for a landing another dashboard spent during its preparation
 Type: Behavior
-Status: planned
+Status: done
 Proof: The new eligible-receipt case passes three times. F12 and F25 each fail
 it on rerun requests. The ledger test "two independent processes serialize
 spend" stays green.
@@ -307,6 +309,16 @@ its first GitHub preparation read is held at the `gh` seam. Another writer
 then saves an accepted request through the real ledger lock. When the read
 is released and collection finishes, no rerun is sent, and the other
 writer's accepted reference and submission are preserved.
+
+Observed on `53acc1ced` with the race case and final MakeMe continuation
+applied. All three Node cases passed three consecutive times, at start loads
+49.56, 48.31 and 46.05. The race took 0.180, 0.284 and 0.251 seconds. F12 and
+F25 each sent run 71 when the expectation required zero requests. Both scratch
+edits were restored. The first F12 probe hit the default timeout during a
+load spike to 105.49 and had no assertion result. The bounded probe at 38.92
+observed the intended assertion. All eight ledger checks passed, including
+the two independent spenders. The checkout's Git evidence directory retains
+the `slice4-` listings, run records, scratch failures and consumer trace.
 
 ### 5. Receipt, admission and reconciliation stages are checked by calling typed handlers
 Type: Structure
@@ -325,13 +337,18 @@ Change:
   held submission, one run-71 request, accepted after release, and the card.
 - Convert `landed-ci-repeat-admission` (three cases) and
   `landed-ci-repeat-reconciliation` in place on the same contract.
-- Delete the GitHub scenario support that no remaining consumer uses,
-  including `prepareRepeatScenario`, `serve()`, OtherAnswers,
-  `ciFollowUpRepeatRun`, `ciFollowUpRepeatStage` and the HTTP card reader.
-  Rerun answering and counting then belong to each case's typed submission
-  seam, and provider layering disappears. E2E imports such as
-  `keepFollowUpEntries` and `savedRepeatRequest` stay until their last
-  consumer goes.
+- Delete the provider re-layering and pass polling, including the repeat
+  journey's `serve()` call, `saveRepeatRequests`, `waitingRequest` and
+  `aWholePass`. The converted cases count submissions at the typed seam.
+  Narrow `OtherAnswers` and the run and stage helpers to the inputs still
+  used by the phone and settled comparison journeys. Run their affected
+  browser cases if the shared support changes.
+- The slice 4 consumer inspection found that `ciFollowUpAdapterScenario`
+  still calls `prepareRepeatScenario` for published story and prior data,
+  and its adapter cases still read HTTP cards. Slice 6 removes their last
+  callers. The browser bundles still import `ciFollowUpRepeatRun` and
+  `ciFollowUpRepeatStage` from their kept-landing fixture. Preserve the
+  run and stage data those E2E journeys need and retire the unused paths.
 
 ### 6. Adapter repeat stages are checked by calling typed collection
 Type: Structure
@@ -353,6 +370,10 @@ Change:
 - Delete the native standalone collector support and
   `landed-ci-collector-lifetime.spec.ts` once nothing starts that collector.
   G9's process-lifetime purpose goes with it, and this slice records that.
+- Remove `prepareRepeatScenario`, its remaining provider setup and the HTTP
+  card reader when the converted adapter cases drop their last calls. Keep
+  `keepFollowUpEntries`, `savedRepeatRequest` and the run and stage data
+  used by the surviving E2E journeys.
 
 ### 7. The kept scope proof is what collection keeps
 Type: Structure
