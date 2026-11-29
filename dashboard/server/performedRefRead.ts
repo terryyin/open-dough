@@ -12,7 +12,7 @@ import type {
   OriginTrunkDemand,
   SharedVerifiedOriginTrunk,
 } from "./sharedVerifiedOriginTrunk.ts";
-import type { VerifiedOriginTrunk } from "./verifiedOriginTrunk.ts";
+import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 
 export async function performVerifiedTrunkRead(
   trunks: SharedVerifiedOriginTrunk,
@@ -67,7 +67,7 @@ function admit(
   });
 }
 
-export function verifiedTrunk(trunk: VerifiedOriginTrunk) {
+export function verifiedTrunk(trunk: ConfirmedOriginTrunk) {
   if (trunk.kind === "verified") return trunk;
   throw new GhFailure({
     kind: "unavailable",
@@ -78,7 +78,7 @@ export function verifiedTrunk(trunk: VerifiedOriginTrunk) {
 // A fetched commit other than the probed one is origin moving or failing
 // mid-read, so it is reported as origin unavailable.
 const unavailablePart: Record<
-  Exclude<VerifiedOriginTrunk["kind"], "verified">,
+  Exclude<ConfirmedOriginTrunk["kind"], "verified">,
   UnavailableTrunkPart
 > = {
   unavailable: "origin",

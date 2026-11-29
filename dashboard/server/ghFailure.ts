@@ -12,7 +12,7 @@ import {
 // repeating anything `gh` printed: how the request itself failed
 // (`github-request-answer.mjs`), -- `no-commit` -- an answer in which the
 // boundary found no commit, or -- `unavailable` -- a verified-origin trunk
-// check (`./verifiedOriginTrunk.ts`) that could not establish the trunk:
+// check (`./originTrunkConfirmation.ts`) that could not establish the trunk:
 // origin unavailable, the trunk branch missing, or its backlog unreadable.
 export type GhFailureReason =
   | GhRequestFailure

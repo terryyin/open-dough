@@ -15,9 +15,10 @@ import type { PinnedTexts } from "./pinnedTexts.ts";
 import { checkReuseMs } from "../src/revisionCheckSchedule.ts";
 import { SharedObservation, type Demanded } from "./sharedObservation.ts";
 import {
-  verifiedOriginTrunk,
-  type VerifiedOriginTrunk,
-} from "./verifiedOriginTrunk.ts";
+  confirmOriginTrunk,
+  type ConfirmedOriginTrunk,
+} from "./originTrunkConfirmation.ts";
+import { projectOnBoard } from "./verifiedOriginTrunk.ts";
 
 // Zero lets boundary cases require every demand to observe origin.
 function revisionCheckReuseMs(): number {
@@ -43,7 +44,7 @@ const observationKey = (key: OriginTrunkKey) => JSON.stringify(key);
 // that joined a running check answers that start, not its own arrival.
 export type AskedOriginTrunk = {
   readonly askedAt: string;
-  readonly trunk: VerifiedOriginTrunk;
+  readonly trunk: ConfirmedOriginTrunk;
 };
 
 export type SharedVerifiedOriginTrunkOptions = {
@@ -118,8 +119,8 @@ export class SharedVerifiedOriginTrunk {
     const askedAt = new Date().toISOString();
     const deadline = this.deadline();
     try {
-      const trunk = await verifiedOriginTrunk(source, pinned, deadline);
-      return { askedAt, trunk };
+      const confirmed = await confirmOriginTrunk(source, deadline);
+      return { askedAt, trunk: projectOnBoard(source, pinned, confirmed) };
     } catch (error) {
       if (deadline.aborted) throw new GhFailure({ kind: "timed-out" });
       throw error;

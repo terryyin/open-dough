@@ -8,7 +8,7 @@ import { materializeRepository } from "../../../Distribution/tests/support/repos
 import { RevisionMemo } from "../../server/revisionMemo.ts";
 import { RetainedAnswers } from "../../server/retainedAnswers.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
-import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
+import { confirmOriginTrunk } from "../../server/originTrunkConfirmation.ts";
 import { stubFixtureHome } from "../support/fixtureHome.ts";
 
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
@@ -70,7 +70,7 @@ export async function opened(
     source,
     pinned,
     signal,
-    read: () => verifiedOriginTrunk(source, pinned, signal),
+    read: () => confirmOriginTrunk(source, signal),
   };
 }
 

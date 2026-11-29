@@ -88,13 +88,15 @@ Delivered: `git-target-fetch-stalled.spec.ts` fails on the prior code and passes
 
 Type: Structure
 
-Status: planned
+Status: done
 
-Change: Keep one check generation and reuse clock per configured source/origin/credential context. Expose its confirmed snapshot and explicit coverage to readers, keeping Board projection (backlog admission, pinned-text publication and session observation) at its consumer boundary. In the 250-line `verifiedOriginTrunk.ts`, separate the remote candidate verification and confirmation from that projection as a cohesive seam. Keep Board answers behaviorally identical while exposing a typed input for optional exact required refs, waiter freshness and wait bound. Keep the watch set derived from the verified Board records. A Review-only ref can be covered when an admitted Taken claim requires it, without broadening what the Board exposes.
+Change: Keep one check generation and reuse clock per configured source/origin/credential context. Expose its confirmed snapshot and explicit coverage to readers, keeping Board projection (backlog admission, pinned-text publication and session observation) at its consumer boundary. In the 250-line `verifiedOriginTrunk.ts`, separate the remote candidate verification and confirmation from that projection as a cohesive seam. Keep Board answers behaviorally identical while exposing a typed input for waiter freshness and wait bound. Keep the watch set derived from the verified Board records.
 
 Enables: Slice 4's Done Review consumer.
 
 Proof: `shared-verified-origin-trunk.spec.ts`, `verified-origin-trunk-deadline.spec.ts`, `authenticated-read-verified-branches.spec.ts` and the Board refresh/revision-stream selectors. Inspect generation start, timeout, confirmation and retained-state observations. Preserve the legacy Review readers until their owning slices move them.
+
+Delivered: `originTrunkConfirmation.ts` owns remote verification and the durable confirmation (`confirmOriginTrunk`); `verifiedOriginTrunk.ts` keeps the Board projection (`projectOnBoard`). In the confirmed snapshot's `branches`, a listed `null` head is a confirmed absence and an unlisted branch was never covered. `OriginTrunkDemand` already carried `waitMs` and `fresh`. The exact required-ref input moved to slice 5, its first consumer: Taken claims on the verified backlog are already watched, so the uncovered case is a branch outside the running check.
 
 ### 4. Open Done Review on the Board's confirmed trunk
 
@@ -114,7 +116,7 @@ Status: planned
 
 Behavior: Given existing watchers, branch-only progress serves two Board tabs and a Taken Review from one verified result. An authorized branch outside the running check, or a fresh demand the check started too early to answer, waits for the next eligible generation on the original deadline. Revalidate the claim at the eligible result's trunk before using the branch. Keep prior state on a fetch race or failed required check, and distinguish a successful absence from those failures.
 
-Proof: Use the shared HTTP/SSE routes and real Git to observe the Board branch head and the Review's head and local file result. Hold a generation without the Review's required ref and show the next check includes it while the timed-out request starts no later transfer of its own. Observe fresh versus already covered waiters, confirmed deletion, no cross-project reuse and no remote requests for file reads. Keep the Taken admission cases and the Board branch race and deletion cases above. Adapt the offline Review cases to hold the actual shared probe or transfer, preserving their original deadline, notice and no-extra-request outcomes with event-driven setup. Resolve same-ref force-push by the existing comparison-admission rules, using a single observed pin throughout each open. Retire `fetchTip` in `takenStoryEndpoints.ts`, or move it onto `fetchGitTransport` with held-helper exit proof as in slices 1–2.
+Proof: Use the shared HTTP/SSE routes and real Git to observe the Board branch head and the Review's head and local file result. Hold a generation without the Review's required ref and show the next check includes it while the timed-out request starts no later transfer of its own. Observe fresh versus already covered waiters, confirmed deletion, no cross-project reuse and no remote requests for file reads. Keep the Taken admission cases and the Board branch race and deletion cases above. Adapt the offline Review cases to hold the actual shared probe or transfer, preserving their original deadline, notice and no-extra-request outcomes with event-driven setup. Add the demand's optional exact required refs: `confirmOriginTrunk` probes and verifies them, the snapshot records their coverage apart from the recorded confirmation `branches` (which feed `formerlyWatched`), so the Board's watch set and exposure do not widen, and `SharedObservation.demand` waits out a result that lacks them. Resolve same-ref force-push by the existing comparison-admission rules, using a single observed pin throughout each open. Retire `fetchTip` in `takenStoryEndpoints.ts`, or move it onto `fetchGitTransport` with held-helper exit proof as in slices 1–2.
 
 ### 6. Keep the chosen landing review tied to verified publication
 

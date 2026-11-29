@@ -20,8 +20,8 @@
 // gh calls: `./ghRead.ts`, `./ghRevision.ts`, and `./ghContents.ts`; path
 // reachability: `./reachablePaths.ts`, `./recordsBesideBacklog.ts`, and
 // `./branchReachability.ts`; pinned-text memo: `./pinnedTexts.ts`; revision
-// checks: `./performedRevisionCheck.ts` and `./verifiedOriginTrunk.ts`; resolved
-// branch heads: `./branchHeads.ts`; one request's wait for its `gh`
+// checks: `./performedRevisionCheck.ts` and `./originTrunkConfirmation.ts`;
+// resolved branch heads: `./branchHeads.ts`; one request's wait for its `gh`
 // answers: `./trackedGh.ts`; failure wording and any directed wait:
 // `./readFailureMessage.ts`; bounded local failure history:
 // `./readDiagnostics.ts`, kept across processes in `./incidentRecord.ts`;
