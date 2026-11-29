@@ -120,8 +120,8 @@ Do not thread admit, settlement, reconciliation, verification, story notes,
 attachments, or the start service. No MakeMe builder and no spec edits.
 External behavior is unchanged. This enables slice 2.
 
-Proof: `npm run typecheck:dashboard`. The five continuation specs named in
-slice 2 pass unchanged on the machine default, as do
+Proof: `npm run typecheck:dashboard`. The five continuation specs pass
+unchanged on the machine default, as do
 `retained-landing-after-expiry`, `server/landingPinRecovery`, and
 `server/landingRecordPersistence`.
 
@@ -137,30 +137,69 @@ was not rerun.
 - Command: `caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT -u FORCE_COLOR -u NO_COLOR npm run --silent test:dashboard:backend -- '(agent-launch-(confirmed-continuation|continuation-interrupted|uncertain-continuation|open-session-continue|own-record-continuation-race)|retained-landing-after-expiry|landingPinRecovery|landingRecordPersistence)\.spec\.ts$' --workers=1`. Boundary: the five continuation specs and the three landing specs on the machine default. Setup: each spec's existing fixtures. Result: 8 files, 26 tests, exit 0, 27.37s. Record: `open-dough/evidence/backend-slice1.log.run.json`. The missing-checkout continuation answers `folder-not-found` through `machine.checkout`. The interrupted Codex continuation calls `preContinuationAnswer` once and recovers the saved record.
 - Consumer trace: `open-dough/evidence/consumer-trace.txt`, terms `LaunchMachine` and `LandingStores`. The eight specs were run. Other default-store and default-machine callers were reused. Admit, settlement, and direct store callers were excluded because this slice does not thread them.
 
-### 2. Continue an interrupted attempt from composed kept state
+### 2. Give continuation's readmission the same machine
+
+Type: Structure
+Status: done
+Estimate: within 15 active minutes.
+
+`continueAttempt` calls `admitAttempt` when the locked read does not settle
+an own launch (`launchAttemptContinuation.ts`). `admitAttempt` still calls
+the module `keepAttemptIf` and `readableRecordsByProject`. Two answers in the
+continuation specs are made there: a different workflow's open session
+returns `session-open` from `conflicting`, and a record that arrives after
+pre-acceptance is seen on admission's second locked read.
+
+Thread `LaunchMachine` through `admitAttempt`, defaulting to `machineLaunch`.
+Use `machine.attempts.keepAttemptIf` and `machine.readableRecordsByProject`.
+Pass that machine from `LaunchAttemptOwner.continueAttempt`'s admit callback.
+Leave `LaunchAttemptOwner.accept` on the default. Do not add `keptStart`,
+notes, or attachments, and do not convert specs. External behavior is
+unchanged. This enables slice 3.
+
+Proof: `npm run typecheck:dashboard`. `agent-launch-confirmed-continuation`,
+`agent-launch-open-session-continue`, and
+`agent-launch-own-record-continuation-race` pass unchanged on the machine
+default.
+
+Accepted against HEAD `c37a3afae81e26e233c77eacc8fe24ee5707e072` plus the
+uncommitted product edits. Refactor: none — the edit only routes
+`admitAttempt`'s existing keep and record reads through `LaunchMachine`.
+
+- Promise: `admitAttempt` reads attempts and records from `LaunchMachine`, default `machineLaunch`. Continue passes that machine. `accept` omits it.
+- Command: `npm run typecheck:dashboard`. Boundary: `tsc --build dashboard/tsconfig.json`. Setup: none. Result: exit 0. Record: `open-dough/evidence/slice-2-typecheck.log.run.json`.
+- Command: `caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT -u FORCE_COLOR -u NO_COLOR npm run --silent test:dashboard:backend -- 'launches/agent-launch-(confirmed-continuation|open-session-continue|own-record-continuation-race)\.spec\.ts$' --workers=1`. Boundary: the three specs on the machine default, including `session-open` and the record that arrives after pre-acceptance. Setup: each spec's existing fixtures. Result: 3 files, 13 tests, exit 0, 3.22s. Record: `open-dough/evidence/slice-2-backend.log.run.json`.
+- Consumer trace: `open-dough/evidence/slice-2-consumer-trace.log`, term `admitAttempt`. The three specs were run. `accept` was excluded because it keeps the default.
+
+### 3. Continue an interrupted attempt from composed kept state
 
 Type: Behavior
 Status: planned
 Estimate: within 15 active minutes.
 
 Pre-condition: a kept attempt with a dead worker and a pending first input,
-its launch record and checkout composed directly. Trigger: Continue. Result:
-the same attempt ID and exact request (effort included) are dispatched, no
-new attempt is kept, and a missing checkout refuses a fresh Start but still
-settles from the record.
+its launch record and checkout composed directly, including the readmission
+slice 2 put on that machine. Trigger: Continue. Result: the same attempt ID
+and exact request are dispatched, no new attempt is kept, and a missing
+checkout refuses a fresh Start but still settles from the record.
 
-Add the MakeMe launch-machine builder and convert
-`agent-launch-{confirmed-continuation,continuation-interrupted,uncertain-continuation,open-session-continue,own-record-continuation-race}`.
+Add the MakeMe launch-machine builder on the existing launch factory
+(`Distribution/tests/support/launchMakeMe.mjs`, exposed through `makeMe`).
+Convert `agent-launch-confirmed-continuation`,
+`agent-launch-open-session-continue`, and
+`agent-launch-own-record-continuation-race`. They do not call `owner.accept`
+or `attemptRun`. `agent-launch-continuation-interrupted` and
+`agent-launch-uncertain-continuation` do, so they belong to slice 8.
+
 The refused-replacement case in `agent-launch-confirmed-continuation`
 (`vi.mock` of `rename`) observes the real file. Keep it as the one adapter
 case, on the machine launch state rooted at a temporary folder passed as an
 argument.
 
-Proof: the five specs pass without `HOME` stubs or mounted configuration
-except in the adapter case. Dropping effort from the retry dispatch fails the
-two-request assertion (plan 857's discrimination).
+Proof: the three specs pass without `HOME` stubs or mounted configuration
+except in the adapter case.
 
-### 3. Give admission its attempts, notes, attachments, and kept start
+### 4. Give admission its attempts, notes, attachments, and kept start
 
 Type: Structure
 Status: planned
@@ -173,22 +212,23 @@ applies. The follow-up notes file is
 `path.join(attachmentFolder, "story-notes.json")` when that folder is the
 machine dashboard directory.
 
-Thread the argument through `LaunchAttemptOwner.accept`, `admitAttempt`, the
-attachment calls those make, and the follow-up notes read. Pass the machine's
-`keptStart` into `unconfirmedStart` and `startWorkspace`. `launchStart.ts` is
-250 lines and must not exceed 250. If a parameter does not fit, move those
-two functions next to their pre-launch caller and re-export them from
+Slice 2 already threads `admitAttempt`'s `keepAttemptIf` and record read.
+Thread the argument through `LaunchAttemptOwner.accept`, the attachment calls
+admission makes, and the follow-up notes read. Pass the machine's `keptStart`
+into `unconfirmedStart` and `startWorkspace`. `launchStart.ts` is 250 lines
+and must not exceed 250. If a parameter does not fit, move those two
+functions next to their pre-launch caller and re-export them from
 `launchStart.ts`. Their callers are `launchPreAcceptance.ts` and
 `dashboard/backend-tests/launches/ad-hoc-existing-changes-start.spec.ts`.
 Do not convert the admit specs and do not add the start service. External
-behavior is unchanged. This enables slice 4.
+behavior is unchanged. This enables slice 5.
 
-Proof: `npm run typecheck:dashboard`. The six admit specs named in slice 4
+Proof: `npm run typecheck:dashboard`. The six admit specs named in slice 5
 pass unchanged on the machine default, as do `launch-attempt-retention` and
 `configuration/machine-json-{revision,reuse}`, and
 `ad-hoc-existing-changes-start` if `unconfirmedStart` moves.
 
-### 4. Admit Starts from composed kept state
+### 5. Admit Starts from composed kept state
 
 Type: Behavior
 Status: planned
@@ -210,7 +250,7 @@ Proof: the six specs and the adapter specs pass. A scratch removal of the
 kept-first write ordering in `admitAttempt` fails
 `agent-launch-acceptance-kept-first`. Revert it before commit.
 
-### 5. Give the attempt run a replaceable start
+### 6. Give the attempt run a replaceable start
 
 Type: Structure
 Status: planned
@@ -221,27 +261,51 @@ Add a start service to `AttemptRunServices` in `launchRun.ts` and an optional
 from `launchStart.ts`, invoked at call time so an existing
 `vi.spyOn(launchStart, "started")` still observes the default. Omitted
 constructor calls stay `new AgentLaunches(doneMarks)`. Do not rewrite specs.
-External behavior is unchanged. This enables slices 7 and 8.
+External behavior is unchanged. This enables slices 9 and 10.
 
 Proof: `npm run typecheck:dashboard`. `agent-launch-change-wait` and
 `agent-launch-worker-handoff` pass unchanged, spies included.
 
-### 6. Give settlement and drain the same machine
+### 7. Give settlement and drain the same machine
 
 Type: Structure
 Status: planned
 Estimate: within 15 active minutes.
 
 Thread the existing `LaunchMachine` through `launchAttemptSettlement.ts`,
-`launchAttemptReconciliation.ts`, `launchAttemptVerification.ts`, and the
-owner methods that reach them, including the outcome write drain waits
-on (`keepAttempt` / `ownedAttempts.settle`). Do not convert specs and do not change
-the start service. External behavior is unchanged. This enables slice 7.
+`launchAttemptReconciliation.ts`, `launchAttemptVerification.ts`, the owner
+methods that reach them, and `attemptRun`'s kept-attempt, record, and checkout
+reads. Include the outcome write drain waits on (`keepAttempt` /
+`ownedAttempts.settle`). Defaults stay the module functions. Do not convert
+specs and do not change the start service. External behavior is unchanged.
+This enables slices 8 and 9.
 
-Proof: `npm run typecheck:dashboard`. The five specs named in slice 7 pass
-unchanged on the machine default.
+Proof: `npm run typecheck:dashboard`. The five specs named in slice 9 pass
+unchanged on the machine default, as do
+`agent-launch-continuation-interrupted` and
+`agent-launch-uncertain-continuation`.
 
-### 7. Drain and settle accepted attempts from composed state
+### 8. Continue through admission and the attempt run from composed state
+
+Type: Behavior
+Status: planned
+Estimate: within 15 active minutes.
+
+Pre-condition: slice 4 has threaded `owner.accept`, and slice 7 has threaded
+`attemptRun`. A kept attempt and its record and checkout are composed
+directly. Trigger: Continue, including a retry after a timed-out start and a
+fresh Start beside it. Result: the retry dispatches the same attempt ID and
+exact request, effort included, and keeps no new attempt.
+
+Convert `agent-launch-continuation-interrupted` and
+`agent-launch-uncertain-continuation`. Drop their `HOME` stubs and mounted
+configuration. Keep their assertions.
+
+Proof: both specs pass. Dropping effort from the retry dispatch fails the
+two-request assertion in `agent-launch-uncertain-continuation`. Revert that
+scratch edit before commit.
+
+### 9. Drain and settle accepted attempts from composed state
 
 Type: Behavior
 Status: planned
@@ -262,7 +326,7 @@ service instead of `vi.spyOn(launchStart, "started")`.
 Proof: the five specs pass. Resolving drain before the held write fails the
 drain case in a scratch edit. Revert it.
 
-### 8. Hold the duplicate-start gate with a start stand-in
+### 10. Hold the duplicate-start gate with a start stand-in
 
 Type: Behavior
 Status: planned
@@ -300,7 +364,7 @@ to every failure and repair handoff.
 
 Final comparison: run plan 857's selection (23 Node cases, 8.71 s wall at
 `7af0fb4a6`, load 11.29→7.72) at the final revision. Add the receivers of
-slices 2, 4, 7, and 8 and report both. A speed claim needs a matched pair without
+slices 3, 5, 8, 9, and 10 and report both. A speed claim needs a matched pair without
 overlap: either rerun 857's selection at its revision, or compare relatively
 under the same load. The selection must keep its case count, and no
 observation may be lost.
@@ -315,12 +379,12 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD
 
 | Promise (seed key example) | Owning slice | Observation |
 | --- | --- | --- |
-| Retry uses retained identity and request | 2 | continuation specs; effort-drop discrimination |
-| Drain refuses and waits for the durable outcome | 7 | `dashboard-update-drain`, `accepted-attempt-settlement` |
-| Unreadable state starts nothing; real file moved aside | 4 | `agent-launch-open-session`; `launch-attempt-retention`, machine-json specs |
-| Duplicate start answers duplicate, one native launch | 8 | both duplicate specs; gate-off discrimination |
-| Duplicate specs pass near load 20 at default timeout; selection no slower | 8, final | load-recorded runs; final comparison |
-| No stubbed `HOME`/mounted configuration in decision cases; no new test-support wrapper | 2, 4, 7 | `grep` of converted specs; `git diff --stat dashboard/test-support` shows only removals |
+| Retry uses retained identity and request | 3, 8 | slice 3's three Continue specs; slice 8's effort-drop discrimination |
+| Drain refuses and waits for the durable outcome | 9 | `dashboard-update-drain`, `accepted-attempt-settlement` |
+| Unreadable state starts nothing; real file moved aside | 5 | `agent-launch-open-session`; `launch-attempt-retention`, machine-json specs |
+| Duplicate start answers duplicate, one native launch | 10 | both duplicate specs; gate-off discrimination |
+| Duplicate specs pass near load 20 at default timeout; selection no slower | 10, final | load-recorded runs; final comparison |
+| No stubbed `HOME`/mounted configuration in decision cases; no new test-support wrapper | 3, 5, 8, 9 | `grep` of converted specs; `git diff --stat dashboard/test-support` shows only removals |
 
 ## Execution resume
 
@@ -332,7 +396,7 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD
 - Owned workspace: `/Users/terryyin/git/open-dough/.worktrees/prove-dashboard-launch-attempts-with-typed-machi`, branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, starting revision `263427b0d89227d6a3fbb1371cb2b087b9343bd8`. Created for this identity (`refs/worktree/dough/created-for/SEED-413#prove-launch-attempts-with-typed-state`). This session reuses that workspace.
 - Integration checkout: `/Users/terryyin/git/open-dough` on local `main`. Not the publication target.
 - Remote: `origin` (`terryyin/open-dough`). Trunk: `refs/heads/main`. Story-branch publication target: `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`.
-- Retained published revision: `890609829732116ed495431239944607ccbccd26`, accepted on `origin` (present on `origin/main` and the execution branch). No unpublished candidate. The trunk claim is `pendingCi: unobserved`; this observer does not cover it.
+- Retained published revisions: claim `890609829732116ed495431239944607ccbccd26` on `origin` (`origin/main` and the execution branch; trunk claim `pendingCi: unobserved`). Slice 1 `c37a3afae81e26e233c77eacc8fe24ee5707e072` accepted on `origin` `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`. Suffix base `890609829732116ed495431239944607ccbccd26`. No unpublished candidate. Observer `/tmp/dough-ci-501/watch-N2cYOv`, reused.
 - Checkout preparation: Node 24.21.0 matches `.node-version`. `node scripts/setup-native.mjs npm` added 218 packages. `npm run typecheck:dashboard` passed.
 - CI: GitHub Actions workflow `ci.yml` (id 351271804, display name `CI`). `integratedStateCompletion` is `ci.yml` on `push`. Observer directory `/tmp/dough-ci-501/watch-N2cYOv` on `terryyin/open-dough` branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, with `DOUGH_CI_WORKFLOW_NAME=CI`.
 - Slice 1 of the original plan overran. See Learnings. The product edits were reverted. The revised slice 1 below is the next slice.
@@ -363,11 +427,55 @@ pending input through `pendingInputRecord` over `readableRecordsByProject`;
 an unreadable document is still no pending input. `launchStart.ts` stayed at
 250 lines and was not on this path. Refactor: none — already clean.
 
+Slice 2 overran at 16.4 active minutes with no product or spec edit
+(`storyOverruns` 2). Failed assumption: the five continuation specs could be
+converted together once Continue took `LaunchMachine`.
+`agent-launch-uncertain-continuation` also calls `owner.accept`, and
+`agent-launch-continuation-interrupted` also calls `owner.accept` and
+`attemptRun`. Those still read the module stores, so a machine passed only
+to Continue cannot keep their assertions.
+
+Story boundary, reassessed before this slice change. Delivered value is
+slice 1: Continue reads kept attempts, records, creation, and checkout from
+one machine argument, published as `c37a3afae`. Remaining scope is the same
+four examples: continuation, admission, drain, and the duplicate gate. The
+goal, examples, and sibling order are unchanged. Continuing is warranted
+because the story is still one model; this overrun splits a slice, not the
+story. The two specs that also call admission and `attemptRun` are slice 8,
+after those paths take the machine. The plan then had nine slices.
+
+Slice 2 overran again at 19 active minutes with no product or spec edit
+(`storyOverruns` 3). The implementer reported 16.8 before the coordinator's
+pause. Failed assumption: the three Continue specs stay on `continueAttempt`
+and pre-acceptance. They do not. When the locked read does not settle an own
+launch, `continueAttempt` calls `admitAttempt`, and that function still reads
+the module stores (`launchAttemptContinuation.ts`, `launchAttemptOwner.ts`).
+A different workflow's open session and a record that arrives after
+pre-acceptance are answered there. Evidence:
+`open-dough/evidence/slice-2-report.md`.
+
+Story boundary, reassessed again before this slice change. Delivered value
+is still only slice 1. It is an internal seam: no example is proved on
+composed state, so the story cannot close at that boundary. Remaining scope
+is the same four examples. Goal, examples, and sibling order are unchanged.
+Continuing is warranted because Continue and its readmission are one result
+on one machine. The next slice only threads that fall-through. This split
+takes the plan to ten slices, the cap for splitting the slice in progress.
+No later change may add a slice.
+
+Slice 2, after that split, finished in 5.7 active minutes. `admitAttempt`
+takes `LaunchMachine` and uses `machine.attempts.keepAttemptIf` and
+`machine.readableRecordsByProject`. The locked callback's attempt list is
+named `kept`, so it does not hide the machine. Continue passes the machine.
+`accept` still uses the default. The three continuation specs passed
+unchanged. Refactor: none — already the existing machine.
+
 ## Readiness
 
-The four Behavior slices follow the seed's key examples, each with one proof
-loop. Structure slices 1, 3, 5, and 6 each wire only the path the next
-behavior needs. The cumulative design is one launch-machine argument over one
-attempt-store type, plus one start service. Every decisive premise row records
-the consuming spec run. This review identified no remaining slice-specific
-concern.
+The behavior slices follow the seed's key examples, each with one proof
+loop. Structure slices 1, 2, 4, 6, and 7 each wire only the path the next
+behavior needs. Slice 8 is the continuation specs that also call `accept`
+and `attemptRun`, after those paths take the machine. The cumulative design
+is one launch-machine argument over one attempt-store type, plus one start
+service. Every decisive premise row records the consuming spec run. Ten
+slices is the in-progress split cap; this review adds no further slice.
