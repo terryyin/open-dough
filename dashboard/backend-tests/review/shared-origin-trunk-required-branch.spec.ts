@@ -67,21 +67,25 @@ test("a demand for a branch the held check lacks is answered by the next check, 
   );
   await expect(stayed).resolves.toEqual(covered);
   // The first check's advertisement and fetch, then one advertisement for
-  // the trunk and the required branch together.
-  expect(readFileSync(log, "utf8")).toBe("call\ncall\nheld\ncall\n");
+  // the trunk and the required branch together and the transfer that keeps
+  // the branch head under a Board-owned ref.
+  expect(readFileSync(log, "utf8")).toBe("call\ncall\nheld\ncall\ncall\n");
   await expect(
     checks.demand(source, freshPin(), new AbortController().signal, {
       required: [branch],
     }),
   ).resolves.toEqual(covered);
-  expect(readFileSync(log, "utf8")).toBe("call\ncall\nheld\ncall\n");
+  expect(readFileSync(log, "utf8")).toBe("call\ncall\nheld\ncall\ncall\n");
   await expect(
     checks.demand(source, freshPin(), new AbortController().signal, {
       required: [branch],
       fresh: true,
     }),
   ).resolves.toEqual(covered);
-  expect(readFileSync(log, "utf8")).toBe("call\ncall\nheld\ncall\ncall\n");
+  // The kept head needs no second transfer.
+  expect(readFileSync(log, "utf8")).toBe(
+    "call\ncall\nheld\ncall\ncall\ncall\n",
+  );
   await expect(boardConfirmation(review, source.ref)).resolves.toEqual({
     revision: repository.trunkSha,
     confirmedAt: expect.any(String) as unknown,

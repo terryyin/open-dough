@@ -111,21 +111,25 @@ async function fetchTip(head: string, call: GitCall): Promise<void> {
 }
 
 // Both Review and CI recover the claim and its story-start bound from the
-// configured target as last fetched into the repository `call` reads. The
-// caller owns fetching it and resolving the story branch's tip.
+// configured target: Review at the trunk it confirmed, CI as last fetched
+// into the repository `call` reads. The caller owns fetching it and
+// resolving the story branch's tip.
 export async function takenStoryClaim(
   source: PublishedSource,
   identity: string,
   call: GitCall & { readonly signal: AbortSignal },
+  confirmedTrunk?: string,
 ): Promise<
   { readonly kind: "claim"; readonly facts: TakenClaim } | TakenClaimGap
 > {
-  const trunk = (
-    await runGit(
-      ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
-      call,
-    )
-  ).stdout.trim();
+  const trunk =
+    confirmedTrunk ??
+    (
+      await runGit(
+        ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
+        call,
+      )
+    ).stdout.trim();
   const story: ReviewedStory = {
     identity,
     profileDirectory: agentProfileDirectoryOf(source),

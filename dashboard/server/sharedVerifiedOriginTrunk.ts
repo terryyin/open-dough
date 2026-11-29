@@ -67,15 +67,26 @@ export type OriginTrunkDemand = {
   readonly required?: readonly string[];
 };
 
+// A branch a verified check covered, watched or required: its head, or
+// `null` for a confirmed absence; undefined when the check never covered it.
+export function coveredHead(
+  trunk: ConfirmedOriginTrunk,
+  branch: string,
+): string | null | undefined {
+  if (trunk.kind !== "verified") return undefined;
+  const covered = [...(trunk.branches ?? []), ...(trunk.required ?? [])].find(
+    (entry) => entry.branch === branch,
+  );
+  return covered?.head;
+}
+
 // Whether a check's outcome answers a demand for `required` branches. A
 // failure answers every demand.
 const covers =
   (required: readonly string[]) =>
   ({ trunk }: AskedOriginTrunk) =>
     trunk.kind !== "verified" ||
-    required.every((branch) =>
-      trunk.required?.some((covered) => covered.branch === branch),
-    );
+    required.every((branch) => coveredHead(trunk, branch) !== undefined);
 
 // One key's shared check and the required branches of the demands now
 // waiting on it; each check starts with every one.

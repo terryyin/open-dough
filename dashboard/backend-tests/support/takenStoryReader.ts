@@ -23,6 +23,7 @@ export async function takenStoryReader(
   if (repository.execution === undefined) throw new Error("Missing writer");
   return {
     home,
+    fixture: repository.fixture,
     origin: repository.origin,
     writer: repository.execution,
     revisions: repository.revisions,

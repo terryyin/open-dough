@@ -37,6 +37,8 @@ import {
 import {
   branchRef,
   formerlyWatched,
+  transferredBranchHeads,
+  untransferred,
   verifiedBoardBranches,
 } from "./verifiedBoardBranches.ts";
 
@@ -216,6 +218,20 @@ async function confirmed(
     return { kind: "unavailable" };
   }
   if (branches === undefined) return { kind: "rejected" };
+  // Coverage of the demanded refs, kept apart from the watched `branches`;
+  // a covered head's objects stay local under its Board-owned ref.
+  const required = check.required.map((branch) => ({
+    branch,
+    head: advertised.get(branchRef(branch)) ?? null,
+  }));
+  try {
+    const missing = await untransferred(required, check.call);
+    if (!(await transferredBranchHeads(missing, check.call)))
+      return { kind: "rejected" };
+  } catch (error) {
+    transportOutcome(error, signal);
+    return { kind: "unavailable" };
+  }
   const committed = await committedBoardConfirmation(
     check.repository,
     check.source.ref,
@@ -224,14 +240,5 @@ async function confirmed(
     former,
     (revision) => backlogAt(check, revision),
   );
-  // Coverage of the demanded refs, kept apart from the watched `branches`.
-  return check.required.length === 0
-    ? committed
-    : {
-        ...committed,
-        required: check.required.map((branch) => ({
-          branch,
-          head: advertised.get(branchRef(branch)) ?? null,
-        })),
-      };
+  return required.length === 0 ? committed : { ...committed, required };
 }

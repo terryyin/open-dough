@@ -120,6 +120,7 @@ export async function storyReview(
     if (await handoff(project)) return pending;
     return publishedTakenReview(project, identity, signal, {
       syncDeadline,
+      refresh,
     });
   }
   if ("subject" in input.read) {

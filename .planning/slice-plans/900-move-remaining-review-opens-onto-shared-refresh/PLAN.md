@@ -69,7 +69,7 @@ Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/
 ### G1. Done Review and Board sharing unobserved at the mounted server (first reported in plan 888 slice 5)
 Reported: slice 3 — "Case 1 still mounts the real Board read middleware and calls the production `storyReview` open directly with the same refresh."
 Story clause: "Prove that the server's Board routes and Review routes share one check over HTTP"
-Disposition: return
+Disposition: proved by slice 3: `story-review-taken-shared-boundaries.spec.ts` "two Board readers and a Taken Review share one check of the advancing branch, and a file read stays local" mounts `localBoundaries()` on one HTTP server; two authenticated Board reads and `GET /__agent-launch/review?taken=true` get the same head from one advertisement plus the changed-branch transfer.
 
 ### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
 Reported: slice 7 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
@@ -84,7 +84,12 @@ Disposition: proved by slice 1: `story-review-shared-check-notice.spec.ts` "afte
 ### G4. A required branch head is advertised but not transferred
 Reported: slice 2 — "The required branch's head is only advertised, not fetched, so its objects are not local."
 Story clause: "using one observed pin throughout each open"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `shared-origin-trunk-required-branch.spec.ts` observes one advertisement plus the required head's transfer into `refs/open-dough/board-stories/<hash>`, and a later fresh check advertising only; `story-review-taken-shared-boundaries.spec.ts` reads a Taken file over `GET /__agent-launch/review/file` with zero remote requests after origin moved away.
+
+### G5. A branch covered only as required is not recorded for a later file read
+Reported: slice 3 — "A branch covered only as `required` (not watched) is not recorded in the confirmation, so a later file read for it is refused."
+Story clause: "using one observed pin throughout each open"
+Disposition: no user cost "A developer watching a Taken story, a landing, a published session or a cold project on the Board can open its Review": the Taken open reads its claim at the confirmed trunk (`takenStoryClaim` with that trunk), and `watchedBranches` (`verifiedBoardBranches.ts`) watches every Taken entry's branch from the same backlog at that trunk, so an admitted Taken branch is always covered and recorded as watched; required-only coverage is reached only when the claim is absent there, which refuses admission before any file read.
 
 ## Retrospective corrections
 
@@ -126,11 +131,15 @@ Delivered: `SharedObservation.demand` takes an `answers` predicate (a demand alw
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: Given existing watchers, branch-only progress serves two Board readers and a Taken Review from one verified result. The Review uses that result's trunk and covered branch head for the whole open, including a later file read, and revalidates the claim at that trunk before using the branch. Admission and refusal stay as they are: an unpublished head, an unlisted path, and a pin that is only staged or left on a legacy ref do not admit. A fetch race or a failed required check keeps the former readable state and confirmation time. A confirmed absence stays distinct from those failures.
 
 Proof: Mount `localBoundaries()` and observe the Board branch head and the Review head through the authenticated read route and `/__agent-launch/review`, counting one advertisement and the changed-branch transfer. Replay `story-review-published-taken.spec.ts` and `story-review-offline-sync.spec.ts` against the shared check, holding the shared probe or transfer rather than the legacy sync, and preserving their deadline, notice, and no-extra-request outcomes. This is G1.
+
+Delivered: Taken opens ask the shared check for the trunk, read the claim there, and demand again with `required: [branch]` only when that result did not cover the branch (`storyReviewTakenPin.ts`). The required head is transferred into its Board-owned ref and verified. Taken comparisons for later file reads are kept in `rememberedByKey` by observed pin. A failed check keeps the recorded confirmation with the shared notice; a branch that moved during the transfer leaves the whole check unverified, so the notice names the trunk (`origin's main could not be verified`). A deleted branch is a confirmed absence: `unavailable` with no sync notice. Before any shared confirmation the open still falls back to the legacy sync (slice 7). Cases: `story-review-taken-shared-boundaries.spec.ts`.
+
+Load note: during the refactor rerun two `story-review-completed-merge-gaps.spec.ts` cases hit the 5 s default under load ~11–12 (another worktree's Playwright run); the spec passed alone at ~1 s per test and in the full rerun. Watch CI for a recurrence.
 
 ### 4. Bound the Taken live-tip fetch
 

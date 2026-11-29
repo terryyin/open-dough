@@ -9,9 +9,13 @@ import {
   storyReviewWaitMs,
   type ReviewSyncFailure,
 } from "../src/storyReviewContract.ts";
-import { boardConfirmation } from "./boardConfirmation.ts";
+import {
+  boardConfirmation,
+  type BoardConfirmation,
+} from "./boardConfirmation.ts";
 import { GhFailure } from "./ghFailure.ts";
 import { GitFailure, gitProblem } from "./gitRunner.ts";
+import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   fetchedTarget,
@@ -49,8 +53,87 @@ export async function lastConfirmedTrunk(
 const refusalLine = (failure: GitFailure) =>
   failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
   gitProblem(failure);
-const unverified = (source: PublishedSource) =>
+export const unverified = (source: PublishedSource) =>
   `origin's ${source.ref} could not be verified`;
+
+type VerifiedTrunk = Extract<ConfirmedOriginTrunk, { kind: "verified" }>;
+
+// An open's demand on the shared check within what remains of its wait: the
+// verified result; on failure, the last recorded confirmation with the
+// failure as its notice; before any confirmation, only the failure.
+export async function demandedTrunk(
+  source: PublishedSource,
+  signal: AbortSignal,
+  refresh: ProjectRefresh,
+  syncDeadline: ReviewSyncDeadline,
+  required: readonly string[] = [],
+): Promise<
+  | { readonly trunk: VerifiedTrunk }
+  | {
+      readonly recorded: BoardConfirmation;
+      readonly syncFailure: ReviewSyncFailure;
+    }
+  | { readonly problem: string }
+> {
+  const demanded = await checked(
+    source,
+    signal,
+    refresh,
+    syncDeadline,
+    required,
+  );
+  if ("trunk" in demanded) return demanded;
+  const recorded = await boardConfirmation(
+    reviewRepositoryPath(source),
+    source.ref,
+  );
+  if (recorded === undefined) return demanded;
+  const lastSyncedAt = recorded.confirmedAt;
+  return { recorded, syncFailure: { problem: demanded.problem, lastSyncedAt } };
+}
+
+// The shared check's verified result, or its failure worded as the Review
+// sync words it.
+async function checked(
+  source: PublishedSource,
+  signal: AbortSignal,
+  refresh: ProjectRefresh,
+  syncDeadline: ReviewSyncDeadline,
+  required: readonly string[],
+): Promise<{ readonly trunk: VerifiedTrunk } | { readonly problem: string }> {
+  const deadline = await syncDeadline.of(source);
+  try {
+    const demanded = await refresh.trunks.demand(
+      source,
+      refresh.pinned,
+      AbortSignal.any([signal, deadline.signal]),
+      { waitMs: syncDeadline.remaining(storyReviewWaitMs), required },
+    );
+    if (signal.aborted) throw signal.reason;
+    if (
+      demanded.kind === "observed" &&
+      demanded.value.trunk.kind === "verified"
+    )
+      return { trunk: demanded.value.trunk };
+    return {
+      problem:
+        demanded.kind === "observed"
+          ? unverified(source)
+          : originDidNotAnswer(deadline.seconds),
+    };
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return {
+      problem: !(error instanceof GhFailure)
+        ? gitProblem(error)
+        : error.reason.kind === "timed-out"
+          ? originDidNotAnswer(deadline.seconds)
+          : error.cause instanceof GitFailure
+            ? refusalLine(error.cause)
+            : unverified(source),
+    };
+  }
+}
 
 export async function openedConfirmedTrunk(
   source: PublishedSource,
@@ -59,41 +142,14 @@ export async function openedConfirmedTrunk(
   syncDeadline: ReviewSyncDeadline,
 ): Promise<ReviewTrunk> {
   const repository = reviewRepositoryPath(source);
-  const deadline = await syncDeadline.of(source);
-  let problem: string;
-  try {
-    const demanded = await refresh.trunks.demand(
-      source,
-      refresh.pinned,
-      AbortSignal.any([signal, deadline.signal]),
-      { waitMs: syncDeadline.remaining(storyReviewWaitMs) },
-    );
-    if (signal.aborted) throw signal.reason;
-    if (
-      demanded.kind === "observed" &&
-      demanded.value.trunk.kind === "verified"
-    )
-      return { repository, published: demanded.value.trunk.revision };
-    problem =
-      demanded.kind === "observed"
-        ? unverified(source)
-        : originDidNotAnswer(deadline.seconds);
-  } catch (error) {
-    if (signal.aborted) throw error;
-    problem = !(error instanceof GhFailure)
-      ? gitProblem(error)
-      : error.reason.kind === "timed-out"
-        ? originDidNotAnswer(deadline.seconds)
-        : error.cause instanceof GitFailure
-          ? refusalLine(error.cause)
-          : unverified(source);
-  }
-  const recorded = await boardConfirmation(repository, source.ref);
-  if (recorded !== undefined)
+  const demanded = await demandedTrunk(source, signal, refresh, syncDeadline);
+  if ("trunk" in demanded)
+    return { repository, published: demanded.trunk.revision };
+  if ("recorded" in demanded)
     return {
       repository,
-      published: recorded.revision,
-      syncFailure: { problem, lastSyncedAt: recorded.confirmedAt },
+      published: demanded.recorded.revision,
+      syncFailure: demanded.syncFailure,
     };
   const legacy = await reviewRepositoryRead(syncDeadline)(source, signal);
   return { ...legacy, ...fetchedTarget(source, legacy.repository) };
