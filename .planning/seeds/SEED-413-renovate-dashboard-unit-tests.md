@@ -270,21 +270,60 @@ It is not queued.
 
 **Identity:** SEED-413#remaining-landing-capture-via-vitest
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md","assessment":"not-ready","reasons":["The provisional plan is awaiting story refinement and is not ready for slice-plan refinement or execution."],"basis":{"document":"dbb0b488c7090ba182f4950d64a616d9c151e4bc2072cb2305cf6c252f9d601f","plan":"4dfe012150d00a4aa28801955d3d24eaef5f9afd42ae76680b540a3987cfae70"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"03df0c1a70f24124cdaf482463d4b52464e3ee54d7af669f08e393c8b4db4bcb","plan":"3a7c2641a7e0f402c570ca07d9ed64a9e80d0d4068f8491f36f870e25474978b"}}
 ```
 ```json dough-story-dependencies
 {"schemaVersion":1,"identity":"SEED-413#remaining-landing-capture-via-vitest","dependencies":[{"supplier":{"identity":"SEED-413#landing-capture-evidence-via-vitest","href":"seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest"},"implementation":"Integrate the delivered landing-capture disposition for the ten owned legacy specs.","rationale":"The two remaining specs are identifiable only after that disposition. Trunk before it still holds the whole family, and the Node owners this story extends land with that story. Shared files alone do not create the wait; starting earlier would reclaim the specs this story must not own.","condition":"The delivered landing-capture story is integrated, and the only legacy backend specs left in this family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts.","state":"satisfied","resolution":{"revision":"079e46bf6b7d47136c435480541b9b8decd2cc29","path":".planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest","summary":"The accepted integration publishes the delivered disposition. On that tree the only dashboard/backend-tests/review specs in the one-shot-landing and story-branch-landing family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts. The other ten are deleted or moved to e2e/review.\nCondition satisfied: The delivered landing-capture story is integrated, and the only legacy backend specs left in this family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts.\nAccepted integration: 86dcd4da22cfc8a395189af3b22ee923d89a9f18 on origin/refs/heads/main."}}]}
 ```
 
-- **For / why.** Dashboard developers still need proof of three installed
-  landing retries that the delivered landing story left on the legacy runner:
-  a record before any prepare, a retry that says the session was deleted while
-  that attempt is kept, and a retry of the retained pair after real attempt
-  expiry, including after the workspace is gone.
-- **Evaluation.** Those observations have a Node or end-to-end owner.
-  `one-shot-landing-capture-admission.spec.ts` and
-  `one-shot-landing-recovery-retention.spec.ts` are gone. A one-worker backend
-  selection of this family finds zero legacy cases.
+**Goal.** Give Dashboard developers fast Node Vitest proof of the three landing
+captures that the delivered landing story left on the legacy runner, so the
+family's last two legacy backend specs can be deleted and the
+[runner cutover](#retire-legacy-dashboard-backend-runner) loses this
+remainder.
+
+**Scope.**
+
+- Own three observations, each on a typed `handleLanding` path with real
+  stores, refs and a small bare origin. Compose state with MakeMe and the
+  existing `retainedLandingExpiryLaunch.ts` setup:
+  - a record that arrives before any prepare;
+  - a capture for a deleted launch while its attempt is still kept;
+  - replay of the retained pair after real attempt expiry once the workspace
+    is gone.
+- Keep the existing capture, deletion and retention rules. The change touches
+  only tests, unless an observation exposes a defect.
+- Before deleting each legacy spec, map every assertion to its current owner.
+  The Node specs from the delivered story own the refusal table, record before
+  acceptance, expiry, stale writes, replacement, late binding and pin cleanup.
+  `e2e/review/one-shot-landing-recovery.spec.ts` owns the installed retry
+  after retirement and the single accepted push. An assertion with no owner
+  gets one here before its spec is deleted.
+- Delete `one-shot-landing-capture-admission.spec.ts` and
+  `one-shot-landing-recovery-retention.spec.ts`. Then delete any test-support
+  module they alone import.
+- The installed reporting retry for the deleted launch relays that refusal.
+  It runs in process in Node through the existing installed-reporting
+  support.
+- **Scope limit.** No new end-to-end journey and no new test-support module.
+
+**Key examples.**
+
+- A launch has a workspace commit but no prepare. A record of that comparison
+  is refused with 409. The launch has no landing, its attempt holds no
+  preparations, and the refs and checkout are unchanged.
+- Two launches each prepare and record their comparisons. The first launch is
+  deleted while its attempt is still kept. A capture for it is refused with
+  "The reporting session was deleted." The second launch's record, receipt and
+  pins are unchanged, and no record is recreated.
+- A settled launch's prepared pair was accepted by origin. Its attempt
+  expires and the workspace is removed. Replaying the submission returns the
+  original receipt with `recorded`, and replaying it again returns the same
+  receipt.
+- After both legacy specs are deleted, a one-worker backend selection of
+  `one-shot-landing`, `story-branch-landing` and `story-branch-retained-landing`
+  finds zero cases.
+
 - **Prerequisite.** [Prove retained landing capture in Node Vitest](https://github.com/terryyin/open-dough/blob/079e46bf6b7d47136c435480541b9b8decd2cc29/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest)
   (`SEED-413#landing-capture-evidence-via-vitest`) is integrated. This story
   starts from that disposition, where the other ten specs are gone and the
