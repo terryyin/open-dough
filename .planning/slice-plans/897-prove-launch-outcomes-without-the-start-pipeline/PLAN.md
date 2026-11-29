@@ -286,6 +286,19 @@ workspace or claim"), `default-checkout-session-refusal.test.mjs` and
 disabling `keepEstablishedSession` fails both after-establishment cases; a
 throwing `runStartCommand` fails exactly the three scoped real-start cases.
 
+## Execution complete
+
+Product advice: queue the developer-chosen follow-up story for file follow-up
+admission under load: reuse the published completion's review for each synced
+origin revision across admissions (about 58% of
+`agent-launch-follow-up-file-admission:33`; consumers `storyReviewResultRead`,
+`storyReviewAdmission` and follow-up admission), with the evidence in
+[the diagnosis](diagnosis-follow-up-file-admission-33.md). No correction:
+the start command seam, stand-in builder and spec conversions match the plan
+and its recorded premise corrections. The kept real-start
+`agent-launch-preparation-continuation-refusal:188` is the slowest remaining
+case (4.5–4.7 s at load ≈33) but passes, so the scope rule leaves it as is.
+
 ## Proof and local gate
 
 From the checkout root, use fresh absolute proof paths. Run long checks on
