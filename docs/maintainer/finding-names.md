@@ -16,7 +16,7 @@ latest released proof guidance. [ODF-482](findings/ODF-482.md) shipped in
 v0.3.107 and still needs relevant ordinary use. Earlier priorities and
 dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/f2dc005fa61b97ac1d8f645c0e09a23a9770b475/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-557.
+Codes are permanent. Highest allocated is ODF-572.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -407,3 +407,18 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-555 — [Green implementer proof leaves a plan decision for acceptance](findings/ODF-555.md) <a id="odf-555"></a>
 ## ODF-556 — [Guarded delivery reads an evidence heading as a slice](findings/ODF-556.md) <a id="odf-556"></a>
 ## ODF-557 — [Default paired timing cannot settle a tight gate on a loaded host](findings/ODF-557.md) <a id="odf-557"></a>
+## ODF-558 — [Agents run Git path or index commands their brief forbids](findings/ODF-558.md) <a id="odf-558"></a>
+## ODF-559 — [A story-wide commitment is briefed with one slice’s file scope](findings/ODF-559.md) <a id="odf-559"></a>
+## ODF-560 — [A no-consumer premise searches names and misses indirect readers](findings/ODF-560.md) <a id="odf-560"></a>
+## ODF-561 — [Acceptance keeps a fixture that computes expectations through the function under test](findings/ODF-561.md) <a id="odf-561"></a>
+## ODF-562 — [Guarded repair delivery requires the plan in ownedPaths](findings/ODF-562.md) <a id="odf-562"></a>
+## ODF-563 — [Fixture migration is sized from reach counts instead of the consuming operation](findings/ODF-563.md) <a id="odf-563"></a>
+## ODF-564 — [Moved proof depends on helpers tied to the old runner](findings/ODF-564.md) <a id="odf-564"></a>
+## ODF-565 — [A fixture-default slice is accepted without its default answering](findings/ODF-565.md) <a id="odf-565"></a>
+## ODF-566 — [A plan prohibition keeps flagged duplication until after delivery](findings/ODF-566.md) <a id="odf-566"></a>
+## ODF-567 — [A workaround meets a forbidden-timeout rule’s letter while defeating its purpose](findings/ODF-567.md) <a id="odf-567"></a>
+## ODF-568 — [Re-taking a story returned to the queue needs manual parking and another publish base](findings/ODF-568.md) <a id="odf-568"></a>
+## ODF-569 — [A retirement plan inventories tests by imports, not the screen they open](findings/ODF-569.md) <a id="odf-569"></a>
+## ODF-570 — [The CI diagnostic does not recognize Vitest failed-test lines](findings/ODF-570.md) <a id="odf-570"></a>
+## ODF-571 — [Brief stop rules omit their allowed route](findings/ODF-571.md) <a id="odf-571"></a>
+## ODF-572 — [Restarting a paused diagnosis clock opens the next round](findings/ODF-572.md) <a id="odf-572"></a>
