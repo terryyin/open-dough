@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
-import { frontendSocketCapture } from "../scripts/frontend-socket-capture.mjs";
 import { brandAssetPlugin } from "./server/brandAssetPlugin.ts";
 import { dashboardBrowserArgs } from "./test-support/support/browserArgs.ts";
 import { frontendGroup } from "./test-support/support/browserTestGroups.mjs";
@@ -18,12 +18,9 @@ const desktopSpecs = [
   "dashboard/frontend-tests/terminals/agent-terminal-touch-select-desktop.spec.ts",
 ];
 
-const capture = frontendSocketCapture(
-  process.env["OPEN_DOUGH_FRONTEND_SOCKET_EVIDENCE"],
-);
 export default defineConfig({
   publicDir: fileURLToPath(new URL("./public", import.meta.url)),
-  plugins: [react(), brandAssetPlugin(), ...capture.plugins],
+  plugins: [react(), brandAssetPlugin()],
   test: {
     include: dashboardSpecFiles(import.meta.dirname, [frontendGroup.root]).map(
       (file) => `dashboard/${file}`,
@@ -37,7 +34,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       viewport: defaultViewport,
-      provider: capture.provider({
+      provider: playwright({
         launchOptions: { args: dashboardBrowserArgs },
         contextOptions: { hasTouch: true, viewport: defaultViewport },
       }),
@@ -48,7 +45,7 @@ export default defineConfig({
           browser: "chromium",
           name: "chromium-desktop",
           include: desktopSpecs,
-          provider: capture.provider({
+          provider: playwright({
             launchOptions: { args: dashboardBrowserArgs },
             contextOptions: { hasTouch: false, viewport: defaultViewport },
           }),

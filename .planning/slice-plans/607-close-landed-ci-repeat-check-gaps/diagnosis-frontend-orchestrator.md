@@ -54,3 +54,26 @@ The coordinator's size review moved browser event and resource collection into a
 The capture-off run passed the one selected case in 523 ms at load 12.12→13.07. The final enabled run after the module split passed the same case in 335 ms at load 4.12→4.67. Both proof records report one selected completed case. The final enabled capture has 20 records and 3,522 bytes. Matching tester RPC and session IDs identify server and Chromium HTTP 101, `ack:prepare` and successful `response:prepare` for `intent-ci-cues-dark-contrast.spec.ts`. It contains a resource sample and page close. No capture errors or credential and body fields appeared. The runner commands, captures and read-only checks are in checkout Git evidence under `frontend-round3-*`.
 
 The independent review moved the exact hosted branch gate to the frontend runner and reused the existing `dashboard-frontend-failure-output` artifact. The workflow remains at the pre-probe revision. Only pushes to `codex/close-the-landed-ci-repeat-checks-coverage-gaps-2` in GitHub Actions automatically emit `frontend-socket-evidence.jsonl`. A focused simulated hosted push passed and left 20 sanitized events (3,522 bytes) at the actual artifact source after successful runner cleanup. `frontend-round3-hosted-guard-local-socket.jsonl` retains the dual HTTP 101, acknowledgement and successful preparation. The logger stops at 8 MiB and records a cap event. The focused Mac run validates event correlation and local resource sampling. Linux renderer RSS, shared-memory use and `/dev/shm` availability await the hosted artifact. Normal teardown can reset a previously connected socket after its page closes, so correlate a failure with the preparation timestamps before interpreting a close. Record the hosted revision, run and artifact before removing the temporary runner and config edits and both capture modules. Keep this diagnosis and the saved slice 6 work.
+
+The one hosted probe on `edc4fb1961d557517dc6de12611b9fc643bf5e5b`
+passed [run 46217976769, attempt 1](https://github.com/terryyin/open-dough/actions/runs/46217976769).
+The observer returned exact successful evidence for that SHA. Its retained
+`dashboard-frontend-failure-output` artifact has 635,652 bytes of socket
+evidence. All 332 distinct testers had exactly one browser and server HTTP
+101 and a successful preparation, including `intent-ci-cues-dark-contrast`.
+No tester reconnected, no preparation timed out, and all eight resource
+samples included Linux renderer RSS. The capture recorded no resource or
+capture errors. The downloaded trace is in the checkout Git evidence under
+`frontend-round3-hosted-artifact`. This validates the capture on the hosted
+path and yields no new observation of the original failure.
+
+The three diagnosis rounds used 17.3 active minutes before coordinator
+acceptance. One synthetic transient rejection proved the stale waiter
+mechanism. Neither the focused and full local observations nor the one
+hosted capture naturally reproduced the failure. There is no confirmed
+repair for run 46215278403. The ordinary frontend runner and config are
+restored byte for byte and both temporary modules are removed. Further
+diagnosis needs an authorized observation window to capture a recurrence,
+or a maintainer decision on a Vitest workaround with independent proof.
+The unfinished slice is still parked. Resume with the installed repair
+stash record from the round 1 entry once the CI decision is settled.
