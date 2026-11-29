@@ -1,93 +1,170 @@
-// What a fresh collecting dashboard saves when a landing starts with its
-// kept unspent eligible receipt, for a published story, and the provider
-// answers its rerun request. No receipt journey is replayed here.
-import { keepRepeatLanding } from "../../test-support/support/ciFollowUpKeptLanding.ts";
+import { expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
+import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
+import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
+import { landingCompletesStory } from "../../server/completedStoryCapture.ts";
 import {
-  aWholePass,
-  heldRequest,
-  rerunRuns,
-  savedRepeatRequest,
-  waitingRequest,
-} from "../../test-support/support/ciFollowUpSavedRequests.ts";
-import { followUpCards } from "../../test-support/support/ciFollowUpScenario.ts";
-import { startingFromKeptStory } from "../../test-support/support/keptPublishedStory.ts";
+  heldGithubReads,
+  heldRepeatProof,
+  type GithubEvidence,
+} from "./landedCiRepeatGithubEvidence.ts";
 import {
-  expect,
-  test,
-} from "../../test-support/support/landedCiHistoryTest.ts";
+  publishedRepeatLanding,
+  readRepeatLedger,
+  savedRequestEntry,
+  source,
+  workflow,
+} from "./landedCiRepeatTestData.ts";
 
-const keptStoryTest = test.extend(startingFromKeptStory);
-keptStoryTest.use({ serverMode: "boundary" });
-
-// A landing the machine keeps with its unspent eligible receipt: Story A,
-// published as completed, whose run 71 first passed in 120 s against five
-// prior builds of 100 s each.
-const eligible = {
-  stage: "eligible receipt",
-  run: 71,
-  seconds: 120,
-  averageSeconds: 100,
-} as const;
 const beside120And100 = { originalMs: 120000, averageMs: 100000 };
 
-keptStoryTest(
-  "a kept eligible receipt whose rerun request the provider refuses reads refused beside its original and average, and no later pass asks again",
-  async ({ origin, github, startServer }) => {
-    const kept = await keepRepeatLanding(origin, github, {
-      ...eligible,
-      beside: [heldRequest(waitingRequest)],
-    });
-    kept.provider(71).replyToRerun(403);
-    const server = await startServer();
-    await expect
-      .poll(
-        () => savedRepeatRequest(server, 71)?.submission.kind,
-        "saved reply",
-      )
-      .toBe("refused");
-    const replied = github.calls.length;
-    const refused = {
-      kind: "unverified",
-      explanation: expect.stringContaining("refused"),
-      ...beside120And100,
-    };
-    expect(await followUpCards(server), "refused card").toMatchObject([
-      refused,
-    ]);
-    await aWholePass(github, replied);
-    expect(rerunRuns(github), "rerun requests").toEqual([71]);
-  },
-);
+async function eligibleReceipt(
+  beside: ReturnType<typeof savedRequestEntry>[] = [],
+) {
+  const { home, landing, history, original } = await publishedRepeatLanding(
+    120,
+    100,
+  );
+  const key = followUpKey(source.id, landing);
+  const eligible = makeMe.aCiFollowUpEntry
+    .with({
+      project: source.id,
+      identity: landing.identity,
+      revision: landing.revision,
+      target: landing.target,
+      eligible: true,
+      receipts: [landing.receipt],
+      capture: landing,
+    })
+    .please();
+  await changeFollowUps(
+    () => ({
+      landings: Object.fromEntries(
+        [eligible, ...beside].map((entry) => [
+          followUpKey(source.id, entry),
+          entry,
+        ]),
+      ),
+    }),
+    home,
+  );
+  const runs = new Map<number, GithubEvidence>([[71, { original }]]);
+  for (const { request } of beside)
+    if (request?.provider === "github" && request.original.runId !== undefined)
+      runs.set(request.original.runId, { original: request });
+  return {
+    key,
+    home,
+    original,
+    runs,
+    inputs: {
+      source,
+      history,
+      home,
+      signal: new AbortController().signal,
+      matchesStoryCompletion: async (identity, capture, signal) =>
+        (await landingCompletesStory(
+          source,
+          identity,
+          capture,
+          { remote: capture.remote, target: source.ref },
+          signal,
+        )) === "matched",
+    } satisfies Omit<
+      Parameters<typeof collectCiFollowUps>[0],
+      "configuredProvider" | "retainedProvider"
+    >,
+  };
+}
 
-keptStoryTest(
-  "a kept eligible receipt whose rerun request gets no definitive reply stays unverified and shows the later 104 second passing repeat",
-  async ({ origin, github, startServer }) => {
-    const kept = await keepRepeatLanding(origin, github, eligible);
-    kept.provider(71).replyToRerun(503);
-    const server = await startServer();
-    await expect
-      .poll(
-        () => savedRepeatRequest(server, 71)?.submission.kind,
-        "saved reply",
-      )
-      .toBe("uncertain");
-    kept.provider(71).setRepeat({ seconds: 104 });
-    // The repeat is read after the reply; its measurement settles the request.
-    await expect
-      .poll(
-        () => savedRepeatRequest(server, 71)?.outcome.settled,
-        "repeat read",
-      )
-      .toBe(true);
-    const unverified = {
+test("a kept eligible receipt whose rerun request the provider refuses reads refused beside its original and average, and no later pass asks again", async () => {
+  const { key, home, runs, inputs } = await eligibleReceipt([
+    savedRequestEntry(72, 120, 100),
+  ]);
+  const rerunRequests: number[] = [];
+  const provider = githubRepeatProvider(source, workflow, {
+    gh: heldGithubReads(runs),
+    repeat: ({ runId }) => {
+      rerunRequests.push(runId);
+      return Promise.resolve({
+        kind: "refused",
+        reason: "provider-refused",
+        status: 403,
+      });
+    },
+    readProof: heldRepeatProof,
+  });
+  const pass = {
+    ...inputs,
+    configuredProvider: () => provider,
+    retainedProvider: () => provider,
+  };
+
+  await collectCiFollowUps(pass);
+  const ledger = await readRepeatLedger(home);
+  expect(ledger.landings[key]?.request?.submission.kind, "saved reply").toBe(
+    "refused",
+  );
+  expect(
+    (await followUpAnswer(source, ledger, inputs.signal)).cards,
+    "refused card",
+  ).toMatchObject([
+    {
       kind: "unverified",
-      explanation: expect.stringContaining("uncertain"),
+      explanation: expect.stringContaining("refused") as unknown,
+      ...beside120And100,
+    },
+  ]);
+
+  await collectCiFollowUps(pass);
+  expect(rerunRequests, "rerun requests").toEqual([71]);
+});
+
+test("a kept eligible receipt whose rerun request gets no definitive reply stays unverified and shows the later 104 second passing repeat", async () => {
+  const { key, home, original, runs, inputs } = await eligibleReceipt();
+  const rerunRequests: number[] = [];
+  const provider = githubRepeatProvider(source, workflow, {
+    gh: heldGithubReads(runs),
+    repeat: ({ runId }) => {
+      rerunRequests.push(runId);
+      return Promise.resolve({
+        kind: "uncertain",
+        reason: "submission-unconfirmed",
+        status: 503,
+      });
+    },
+    readProof: heldRepeatProof,
+  });
+  const pass = {
+    ...inputs,
+    configuredProvider: () => provider,
+    retainedProvider: () => provider,
+  };
+
+  await collectCiFollowUps(pass);
+  expect(
+    (await readRepeatLedger(home)).landings[key]?.request?.submission.kind,
+    "saved reply",
+  ).toBe("uncertain");
+  runs.set(71, { original, repeat: { seconds: 104 } });
+
+  await collectCiFollowUps(pass);
+  const ledger = await readRepeatLedger(home);
+  expect(ledger.landings[key]?.request?.outcome.settled, "repeat read").toBe(
+    true,
+  );
+  expect(
+    (await followUpAnswer(source, ledger, inputs.signal)).cards,
+    "stays unverified",
+  ).toMatchObject([
+    {
+      kind: "unverified",
+      explanation: expect.stringContaining("uncertain") as unknown,
       repeatMs: 104000,
       ...beside120And100,
-    };
-    expect(await followUpCards(server), "stays unverified").toMatchObject([
-      unverified,
-    ]);
-    expect(rerunRuns(github), "rerun requests").toEqual([71]);
-  },
-);
+    },
+  ]);
+  expect(rerunRequests, "rerun requests").toEqual([71]);
+});

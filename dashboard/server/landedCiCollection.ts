@@ -10,23 +10,10 @@
 // not a page is open. Passes never overlap: a nudge while one runs asks for
 // one more once it ends.
 //
-// A pass reads this machine's launch records (`./launchRecordStore.ts`), so
-// it finds the landings every dashboard process on this machine recorded,
-// with the landings the history itself keeps, whose records may have expired.
-// For each configured project the ordered pass (`./landedCiPass.ts`) walks
-// the landings onto its configured ref, newest first, until the history
-// holds `measuredWindow` measured builds for it, and resolves each landing
-// whose resolution is not final yet over the project's CI read. A final
-// resolution is kept and never resolved again, except a retained equivalent
-// `No CI proof summary` gap that timed wall-time reuse without proof would
-// now measure (`reopenableRetainedNoProofSkip`, `./landedCiNoProofReopen.ts`);
-// a pending one is kept until a later pass resolves it again. A new measured
-// pass retains its first CI proof ask with that observation. The history keeps
-// only that window, so a landing the walk no longer reaches is neither kept
-// nor asked about again. CI that could not be read leaves that project until
-// the next pass; a landing whose stand-in build's CI proof read GitHub left
-// unanswered waits for that proof alone, and the walk goes on to the
-// landings past it.
+// The ordered pass (`./landedCiPass.ts`) walks newly recorded and kept landings
+// on the project's configured ref and refreshes its bounded measurement
+// window. The follow-up pass observes requests and spends new allowances
+// against the history the ordered pass left.
 //
 // Only a production project environment collects, as only it launches
 // feedback maintenance, so a development server sharing this machine's
@@ -34,7 +21,14 @@
 // collects nothing either unless its test asks: its harness sets
 // `DOUGH_TEST_LANDED_CI_COLLECTION=off`.
 
+import { homedir } from "node:os";
 import { collectCiFollowUps } from "./ciFollowUpCollection.ts";
+import { ciConfiguration } from "./baseCiJudgment.ts";
+import { landingCompletesStory } from "./completedStoryCapture.ts";
+import {
+  configuredRepeatProvider,
+  retainedRepeatProvider,
+} from "./ciFollowUpProvider.ts";
 import type { LaunchLanding } from "../src/launchLanding.ts";
 import type { LaunchRecord } from "../src/launchRecord.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -44,7 +38,10 @@ import {
   readIntentCiProof,
   type IntentCiProofReaders,
 } from "./intentCiProofRead.ts";
-import { keptLandedCiHistory } from "./landedCiHistoryStore.ts";
+import {
+  keptLandedCiHistory,
+  type ProjectHistory,
+} from "./landedCiHistoryStore.ts";
 import { collectLandedCiPass } from "./landedCiPass.ts";
 import { landedCiReadSignal, passRead } from "./landedCiPassRead.ts";
 import { readableRecordsByProject } from "./launchRecordStore.ts";
@@ -125,11 +122,39 @@ async function collectRecordedProjectCi(
     providers,
   );
   if (!stopped.aborted)
-    await collectCiFollowUps(
+    await collectProjectCiFollowUps(
       source,
       await keptLandedCiHistory(source.id),
       landedCiReadSignal(stopped),
     );
+}
+
+export async function collectProjectCiFollowUps(
+  source: PublishedSource,
+  history: ProjectHistory,
+  signal: AbortSignal,
+): Promise<void> {
+  if (projectEnvironment() !== "production") return;
+  await collectCiFollowUps({
+    source,
+    history,
+    signal,
+    home: homedir(),
+    configuredProvider: () =>
+      configuredRepeatProvider(
+        source,
+        ciConfiguration(executionCheckout(source).path),
+      ),
+    retainedProvider: (request) => retainedRepeatProvider(source, request),
+    matchesStoryCompletion: async (identity, capture, signal) =>
+      (await landingCompletesStory(
+        source,
+        identity,
+        capture,
+        { remote: capture.remote, target: source.ref },
+        signal,
+      )) === "matched",
+  });
 }
 
 // Whether a server collects, how often it collects again, and its pass.

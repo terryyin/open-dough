@@ -1,60 +1,103 @@
-// What a production dashboard reads after an accepted rerun request for a
-// published completion, with no receipt journey: the origin starts from the
-// kept published story (../../test-support/support/keptPublishedStory.ts), the
-// machine keeps the landing with that request
-// (../../test-support/support/ciFollowUpKeptLanding.ts),
-// a fresh server collects, and each read follows what collection saved of
-// the provider's repeat.
-import { keepRepeatLanding } from "../../test-support/support/ciFollowUpKeptLanding.ts";
+import { expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
+import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
+import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
+import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
+import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
 import {
-  aWholePass,
-  heldRequest,
-  rerunRuns,
-  savedRepeatRequest,
-  waitingRequest,
-} from "../../test-support/support/ciFollowUpSavedRequests.ts";
-import { followUpCards } from "../../test-support/support/ciFollowUpScenario.ts";
-import { startingFromKeptStory } from "../../test-support/support/keptPublishedStory.ts";
-import { landedCiHistory } from "../../test-support/support/landedCiHistory.ts";
+  heldGithubReads,
+  heldRepeatProof,
+  type GithubEvidence,
+} from "./landedCiRepeatGithubEvidence.ts";
 import {
-  expect,
-  test as base,
-} from "../../test-support/support/landedCiHistoryTest.ts";
+  publishedRepeatLanding,
+  readRepeatLedger,
+  savedRequestEntry,
+  source,
+  workflow,
+} from "./landedCiRepeatTestData.ts";
 
-const test = base.extend(startingFromKeptStory);
-test.use({ serverMode: "boundary" });
-
-test("a kept accepted request asks for no rerun, reads its repeat in progress, then a possible slowdown at 106 seconds beside the 105 second original and 100 second average, and keeps the original in history", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  // Story A, published as completed, whose run 71 first passed in 105 s
-  // against five prior builds of 100 s each, its rerun request accepted.
-  const kept = await keepRepeatLanding(origin, github, {
-    stage: "accepted request",
-    run: 71,
-    seconds: 105,
-    averageSeconds: 100,
-    beside: [heldRequest(waitingRequest)],
-  });
-  const server = await startServer();
-  // The repeat of run 71 has not started.
-  await aWholePass(github);
-  expect(rerunRuns(github), "no second request").toEqual([]);
-  kept.provider(71).setRepeat({ status: "in_progress" });
-  await expect
-    .poll(() => savedRepeatRequest(server, 71)?.outcome.kind, "progress read")
-    .toBe("progress");
-  expect(await followUpCards(server), "progress card").toMatchObject([
-    { kind: "progress", explanation: "CI rerun in progress" },
+test("a kept accepted request asks for no rerun, reads its repeat in progress, then a possible slowdown at 106 seconds beside the 105 second original and 100 second average, and keeps the original in history", async () => {
+  const { home, landing, history, original } = await publishedRepeatLanding(
+    105,
+    100,
+  );
+  const key = followUpKey(source.id, landing);
+  const prior = savedRequestEntry(72, 120, 100);
+  if (prior.request?.provider !== "github")
+    throw new Error("Expected a kept GitHub request beside the story");
+  await changeFollowUps(
+    () => ({
+      landings: {
+        [key]: makeMe.aCiFollowUpEntry
+          .with({
+            project: source.id,
+            identity: landing.identity,
+            revision: landing.revision,
+            target: landing.target,
+            eligible: true,
+            receipts: [landing.receipt],
+            capture: landing,
+            request: original,
+          })
+          .please(),
+        [followUpKey(source.id, prior)]: prior,
+      },
+    }),
+    home,
+  );
+  await updateProjectHistory(source.id, () => history, home);
+  const runs = new Map<number, GithubEvidence>([
+    [71, { original }],
+    [72, { original: prior.request }],
   ]);
-  kept.provider(71).setRepeat({ seconds: 106 });
-  // The pass that reads the finished repeat settles the request.
-  await expect
-    .poll(() => savedRepeatRequest(server, 71)?.outcome.settled, "repeat read")
-    .toBe(true);
-  expect(await followUpCards(server), "slow card").toMatchObject([
+  const rerunRequests: number[] = [];
+  const provider = githubRepeatProvider(source, workflow, {
+    gh: heldGithubReads(runs),
+    repeat: ({ runId }) => {
+      rerunRequests.push(runId);
+      return Promise.resolve({ kind: "accepted", status: 201 });
+    },
+    readProof: heldRepeatProof,
+  });
+  const signal = new AbortController().signal;
+  const pass = {
+    source,
+    history,
+    home,
+    signal,
+    configuredProvider: () => provider,
+    retainedProvider: () => provider,
+    matchesStoryCompletion: () => Promise.resolve(true),
+  };
+
+  await collectCiFollowUps(pass);
+  expect(rerunRequests, "no second request").toEqual([]);
+
+  runs.set(71, { original, repeat: { seconds: 106, status: "in_progress" } });
+  await collectCiFollowUps(pass);
+  const progressing = await readRepeatLedger(home);
+  expect(
+    progressing.landings[key]?.request?.outcome.kind,
+    "progress read",
+  ).toBe("progress");
+  expect(
+    (await followUpAnswer(source, progressing, signal)).cards,
+    "progress card",
+  ).toMatchObject([{ kind: "progress", explanation: "CI rerun in progress" }]);
+
+  runs.set(71, { original, repeat: { seconds: 106 } });
+  await collectCiFollowUps(pass);
+  const finished = await readRepeatLedger(home);
+  expect(finished.landings[key]?.request?.outcome.settled, "repeat read").toBe(
+    true,
+  );
+  expect(
+    (await followUpAnswer(source, finished, signal)).cards,
+    "slow card",
+  ).toMatchObject([
     {
       kind: "slow",
       explanation: "Possible CI slowdown",
@@ -63,8 +106,11 @@ test("a kept accepted request asks for no rerun, reads its repeat in progress, t
       averageMs: 100000,
     },
   ]);
-  expect(await landedCiHistory(server), "original kept").toMatchObject({
-    body: { reference: { selected: { key: "run/71/1", ms: 105000 } } },
+  expect(
+    await performIntentCiHistoryRead(source, undefined, { home, signal }),
+    "original kept",
+  ).toMatchObject({
+    answer: { reference: { selected: { key: "run/71/1", ms: 105000 } } },
   });
-  expect(rerunRuns(github), "rerun requests").toEqual([]);
+  expect(rerunRequests, "rerun requests").toEqual([]);
 });

@@ -3,9 +3,17 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 3. Slices 1–2 are delivered. Slices 3–8 were realigned on
+**Next slice:** 4. Slices 1–3 are delivered. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
+
+The 2026-11-29 execution uses Story Branch Mode on
+`codex/close-the-landed-ci-repeat-checks-coverage-gaps-2` in the Dashboard
+launch's matching worktree, with `origin/main` as integration target.
+Its published Take is `d6dbb4b5744b126d0f0880c2c0450bc6f98c7c72`.
+Codex observes the remote story branch through the verified `ci.yml` push
+workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` owns
+`/tmp/dough-ci-501/watch-ERaY5V`, PID 85900, session 50678, cell `g9:13`.
 
 ## Early-return handoff
 
@@ -132,7 +140,7 @@ terms. Give every caller a `run`, `reused` or `excluded` disposition.
 
 Run each fault singly as a scratch edit and observe its named failure.
 Restore the edit before committing. Ledger serialization stays with
-`bash scripts/test.sh tests/support/ci-follow-up-ledger.test.mjs`. Lint and
+`bash scripts/test.sh Distribution/tests/support/ci-follow-up-ledger.test.mjs`. Lint and
 typecheck remain the commit-hook gates.
 
 ### Natural-load proof
@@ -220,7 +228,7 @@ the warning for the 106-second finished repeat. F27/P4 failed at "progress saved
 
 ### 3. Kept-receipt and saved-request stages are checked by calling typed collection
 Type: Structure
-Status: planned
+Status: done
 Proof: The converted cases pass three times. F2, F8, F9, F4 and F16 each fail
 their case. The consumer trace covers `collectCiFollowUps`,
 `githubRepeatProvider`, `configuredRepeatProvider`, `answerCiFollowUp` and the
@@ -253,6 +261,37 @@ Change:
   submissions at the typed repeat function and read cards through the typed
   handler.
 - Delete the support these specs alone used.
+
+Observed at the published Take `d6dbb4b57` with the slice 3 edits applied:
+
+- Node Vitest listed all five original stage cases and passed them three
+  consecutive times after reusing the configured-project fixture. Loads were
+  19.40 to 19.05, 19.05 to 19.05, and 19.05 to 18.09. The slowest case took
+  1.363 seconds. The durable ledger suite also passed all eight cases,
+  including the two independent spenders and unreadable-ledger preservation.
+  After applying lint fixes to the matchers and the proof substitute, all five
+  passed three more times at start loads of 43.90, 42.47, and 42.26. The
+  slowest case took 1.925 seconds.
+- F2, F4, F8, F9 and F16 failed their named owners. F3, F5, F6b, F7, F10,
+  F11 and F17 also failed their migrated owners. Each fault ran alone and
+  was restored. The independent refactor retained equivalent Git, ledger,
+  provider and assertion inputs for the affected cases.
+- The eight card-reading browser cases passed three consecutive times at
+  two workers. Loads were 27.49 to 24.99, 24.99 to 23.27, and 23.27 to 23.52.
+  The slowest case took 9.361 seconds. The separately traced wall-time
+  provenance browser case passed at load 21.49 to 22.73.
+- The qualifying custom comparison and timing-refresh run selected all
+  three cases with two workers, the default reporter and no load generators.
+  It started at 36.82 and ended at 61.27. The case times were 15.636, 18.042
+  and 18.770 seconds. See `slice3-natural-list.json`, `slice3-natural.json`
+  and `slice3-natural.log.run.json` in the checkout's Git evidence directory.
+- The direct consumer selection listed 43 cases across the follow-up reading,
+  receipt, admission, reconciliation, adapter and retained lifetime specs.
+  It passed three times at two workers, at loads 17.11 to 18.24, 18.24 to
+  19.66, and 19.66 to 24.10. The slowest case took 6.181 seconds.
+- The checkout's Git evidence directory holds the consumer trace against
+  `d6dbb4b57`, the implementation and independent refactor returns, and the
+  listing, run, result and scratch-fault records with the `slice3-` prefix.
 
 Next Behavior enabled: slice 4's race case.
 
@@ -351,7 +390,7 @@ Disposition: receiving slice 5
 ### G3. Custom comparison reading exceeds its case budget
 Reported: slice 3 — "The second renewed family run timed out at 30 seconds while the recovered custom comparison still read Reading retained CI follow-up, after the same case’s slow-outcome navigation. Existing bounds remain unchanged; diagnosis and repair remain owed."
 Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
-Disposition: return
+Disposition: proved by slice 3: [qualifying browser run](#3-kept-receipt-and-saved-request-stages-are-checked-by-calling-typed-collection) after the production wiring change, start load 36.82, custom comparison 15.636 seconds. Final acceptance repeats it.
 
 ### G4. Teardown can lose a server whose startup is pending
 Reported: slice 3 — "The real pending-start regression failed on the old fixture with the late server still running after teardown. The original refusal timeout also reached origin cleanup while a restarted server was still starting, producing ENOTEMPTY."
@@ -366,7 +405,7 @@ Disposition: receiving slice 6
 ### G6. Refresh proof exhausts its case budget on unrelated comparison reads
 Reported: slice 3 — "The third renewed family run had 54 passes and one refresh-case timeout at 30 seconds, with natural load 30.89 to 38.90. Trace shows an initial CI comparison read taking 9.249 seconds, later revision checking taking 5.83 seconds, and another read drain at the deadline; kept worker preparation is outside that case budget."
 Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
-Disposition: return
+Disposition: proved by slice 3: [qualifying browser run](#3-kept-receipt-and-saved-request-stages-are-checked-by-calling-typed-collection) after the production wiring change, start load 36.82, refresh cases 18.042 and 18.770 seconds. Final acceptance repeats them.
 
 ### G7. A shallow negative ancestry result can change after deepening
 Reported: slice 3 — "A real Git shallow boundary makes ancestry return false/exit 1 before deepening and true after removal. The prototype retained the rejected exit-1 query and incorrectly kept returning false in the same reader; the new regression reproduced this mismatch."

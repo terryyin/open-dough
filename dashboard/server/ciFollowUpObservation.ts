@@ -1,9 +1,15 @@
 // Fresh exact-attempt reads deliberately bypass remembered/pending job caches.
-import { createGitHubActions } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import {
+  createGitHubActions,
+  type readGitHubActions,
+} from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import { exactRepeatRun, sameRun } from "./ciFollowUpGithub.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { attemptTimingBasis } from "../src/ciAttemptTiming.ts";
-import { collectedProofOf } from "./landedCiCollectedProof.ts";
+import {
+  collectedProofOf,
+  type LandedProofRead,
+} from "./landedCiCollectedProof.ts";
 import { fullRepeatJobs } from "./ciFollowUpDecision.ts";
 import type { GithubRepeatRequest } from "./ciFollowUpStore.ts";
 import { repeatTimingVerdict } from "./ciFollowUpVerdict.ts";
@@ -17,6 +23,8 @@ export async function observeRepeat(
   source: PublishedSource,
   request: GithubRepeatRequest,
   signal: AbortSignal,
+  gh: typeof readGitHubActions,
+  readProof: LandedProofRead,
 ): Promise<GithubRepeatRequest["outcome"]> {
   if (request.submission.kind === "refused")
     return {
@@ -32,6 +40,7 @@ export async function observeRepeat(
   const github = createGitHubActions({
     repo: request.repository,
     workflow: request.workflow,
+    gh,
   });
   try {
     const current = (await github.viewCurrentRun(runId, signal)) as {
@@ -60,6 +69,7 @@ export async function observeRepeat(
       runId,
       attempt,
       signal,
+      gh,
     );
     if (!sameRun(run, request, attempt))
       return unverified(
@@ -148,7 +158,7 @@ export async function observeRepeat(
           "Full comparable repeat is unverified: missing, carried-forward or mismatched attempt jobs",
         ),
       };
-    const collected = await collectedProofOf(source, repeat, signal);
+    const collected = await collectedProofOf(source, repeat, signal, readProof);
     const measured = {
       ...repeat,
       proof: collected.proof,

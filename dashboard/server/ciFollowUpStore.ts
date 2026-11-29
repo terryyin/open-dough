@@ -131,4 +131,5 @@ export const readFollowUps = (
 ): Promise<StoreRead<FollowUpLedger>> => readMachineJson(followUpStore(home));
 export const changeFollowUps = (
   change: (ledger: FollowUpLedger) => FollowUpLedger | typeof leaveMachineJson,
-) => replaceMachineJson(followUpStore(), change);
+  home?: string,
+) => replaceMachineJson(followUpStore(home), change);

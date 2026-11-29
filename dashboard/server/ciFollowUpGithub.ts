@@ -1,5 +1,5 @@
 // Exact GitHub identities for admission and later-attempt observation.
-import { readGitHubActions } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import type { readGitHubActions } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import type { GithubRepeatRequest } from "./ciFollowUpStore.ts";
 
 export type RunSnapshot = {
@@ -18,8 +18,9 @@ export async function exactRepeatRun(
   runId: number,
   attempt: number,
   signal: AbortSignal,
+  gh: typeof readGitHubActions,
 ): Promise<RunSnapshot> {
-  return readGitHubActions(
+  return gh(
     ["api", `repos/${repository}/actions/runs/${runId}/attempts/${attempt}`],
     signal,
   ) as Promise<RunSnapshot>;

@@ -8,7 +8,6 @@
 import { repeatLedgerFacts } from "../../../Distribution/tests/support/ciFollowUpLedgerFacts.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { RepeatRequest } from "../../server/ciFollowUpStore.ts";
-import { historyWallTimeMs } from "../../src/landedCiHistory.ts";
 import { keepRepeats, type KeptRepeat } from "./ciFollowUpKeptLanding.ts";
 import { providerRepeatRun } from "./ciFollowUpRepeatRun.ts";
 import { readFollowUpLedger } from "./ciFollowUpScenario.ts";
@@ -90,25 +89,6 @@ export const savedRepeatRequest = (
   Object.values(readFollowUpLedger(server).landings).find(
     (landing) => landing.request?.original.runId === run,
   )?.request;
-
-// What that request keeps of its comparison whatever its repeat decides: the
-// attempt it names as the original, that attempt's wall time and the average
-// it was compared with.
-export function savedRepeatComparison(
-  server: Pick<DashboardServer, "home">,
-  run: number,
-) {
-  const request = savedRepeatRequest(server, run);
-  return {
-    run: request?.original.runId,
-    attempt: request?.original.runAttempt,
-    originalMs: historyWallTimeMs(
-      request?.original.startedAt,
-      request?.original.completedAt,
-    ),
-    averageMs: request?.reference.averageMs,
-  };
-}
 
 // The runs the provider was asked to rerun, in the order it was asked.
 export const rerunRuns = (github: FakeGitHub) =>

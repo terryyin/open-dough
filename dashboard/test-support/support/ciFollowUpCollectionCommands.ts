@@ -57,14 +57,14 @@ function collectionCommands() {
           `
         import {initializeProjectConfiguration,publishedProjects,projectConfigurationFile} from ${JSON.stringify(module("projectConfiguration"))};
         import {keptLandedCiHistory} from ${JSON.stringify(module("landedCiHistoryStore"))};
-        import {collectCiFollowUps} from ${JSON.stringify(module("ciFollowUpCollection"))};
+        import {collectProjectCiFollowUps} from ${JSON.stringify(module("landedCiCollection"))};
         import {readFileSync} from 'node:fs';
         initializeProjectConfiguration(${JSON.stringify(environment)});
         const projects = ${JSON.stringify(environment)} === 'production' ? publishedProjects() : JSON.parse(readFileSync(projectConfigurationFile('production'),'utf8'));
         const source = projects.find(s => s.id === 'open-dough');
         const controller = new AbortController();
         ${signal === undefined ? "" : 'process.stdin.once("data", () => controller.abort());'}
-        await collectCiFollowUps(source, ${history === undefined ? "await keptLandedCiHistory(source.id)" : JSON.stringify(history)}, controller.signal);
+        await collectProjectCiFollowUps(source, ${history === undefined ? "await keptLandedCiHistory(source.id)" : JSON.stringify(history)}, controller.signal);
         process.stdin.destroy();
       `,
         ],
