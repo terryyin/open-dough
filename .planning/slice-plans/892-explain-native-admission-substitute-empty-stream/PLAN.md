@@ -19,6 +19,9 @@ a complete stream.
   the plan when it finds no recurrence (story example 4). A recurrence whose
   record names a cause outside this repository (example 3) replaces slice 2
   with recording that evidence in the story.
+- Slice 1 found no recurrence. Slice 2 is not dispatched. Whether to close
+  with the diagnostics kept, or to leave the story waiting, is Terry's
+  decision (story example 4; recommendation: close).
 - The probe's scratch script and logs live in the session's job tmp, not in
   the repository; only the cause, its evidence excerpt and the load profile
   go into this plan's Learnings.
@@ -43,7 +46,7 @@ bash 5, macOS on AC under `caffeinate -s -i`, load 7.6).
 
 ### 1. Reproduce the empty stream under load and name its cause
 Type: Probe (early; no repository change)
-Status: planned
+Status: done
 Proof: a scratch loop in the job tmp runs eight parallel workers, each
 repeating
 `caffeinate -s -i /opt/homebrew/bin/bash scripts/test.sh Distribution/evaluation/tests/git-publication/git-publication-native-admission-correction.sh Distribution/evaluation/tests/git-publication/git-publication-native-admission-investigation.sh`,
@@ -103,6 +106,25 @@ proof loop. Slice 2's mechanism is unknown until slice 1 names the cause; the
 probe bounds that, and its no-recurrence result stops the plan rather than
 widening it. No other slice-specific concern.
 
+## Execution context
+
+- Mode: story-branch. Workspace: `/Users/terryyin/git/open-dough/.worktrees/explain-and-repair-an-empty-native-admission-sub`. Branch: `cursor/explain-and-repair-an-empty-native-admission-sub`. Created for this identity.
+- Starting revision: `8708c45c6e816b53c8527b6fbdc7283f57cc9bc9`. Published claim and current candidate: `317181779e56ebd37f7c48a63504efe296596e2d` on `origin` branch `cursor/explain-and-repair-an-empty-native-admission-sub`. Integration target: `origin/main`. Publisher: `dashboard-territory.local-open-dough`. Agent: Tsukasa-chan.
+- CI: GitHub Actions workflow `ci.yml` (display name CI). Observer `/tmp/dough-ci-501/watch-X5rvz4` watches that execution branch. The Take on trunk is `pendingCi: unobserved` because it published before this observer was armed.
+- Replanning: existing planning authority preserved (no `--replan` or `--no-replan`).
+- Checkout setup: Node 24.21.0; `node scripts/setup-native.mjs npm` and `check` passed (Chromium 158.0.8127.18). Proof uses `/opt/homebrew/bin/bash` 5.3.20.
+
+## Expensive proof
+
+Slice 1, decided 2026-11-29 before launch. Host: this Mac, 48 GB RAM, AC power, battery charged, uptime about 35 minutes. Load `{ 19.00 17.71 21.14 }`, no swap. Competing work was system `mediaanalysisd`, a short typecheck in another worktree, one Playwright worker in another worktree, and two five-minute `caffeinate` timers. No other `npm test` or `scripts/test.sh`.
+
+Decision: run the plan's eight workers beside one full local suite for at most 60 minutes. That workload is the load the slice prescribes. Unknown: whether load reaches the 2026-11-13 range, and how long `mediaanalysisd` continues. Owner: the slice 1 implementer, with the loop inside the slice clock `run`. Reconsider if another owned full suite starts here, the host starts swapping, or the suite cannot launch.
+
 ## Learnings
+
+- Slice 1, 2026-11-29, revision `317181779e56ebd37f7c48a63504efe296596e2d`. Eight workers, each repeating the two admission checks, ran beside one full `npm test` (Homebrew bash 5) for 3609 seconds (11:26:47–12:26:55 +0800). 427 completed invocations exited 0. The runner prints nothing on success, so those logs are empty; each completed invocation took about a minute. Eight invocations were still in flight at the deadline. Their logs name `git-publication-native-admission-correction.sh` and `-investigation.sh` as interrupted by that stop, and they do not contain the empty-stream signature. No worker log or suite log contains `incomplete or stale native stream (missing)`.
+- Load was written at the start and the stop only: `{ 3.16 3.81 7.22 }` then `{ 30.06 31.52 31.86 }`, swap unused both times. The stop 15-minute average is 31.86. The 2026-11-13 recurrence was at a 15-minute average of 77. There is no per-minute series.
+- The suite was still running when the deadline stopped it. Its log attributes 14 checks to the 180 s safety deadline and one assertion failure in `native-comparison-baseline-reuse.sh` at line 45. Four wrap-up checks are interrupted by that stop. The story excludes those other jobs and that deadline unless the cause is shared with the empty stream. It was not, so they stay attributed and unrepaired.
+- Evidence: `slice1-report.md` and `slice1-load.log.run.json` under this worktree's `open-dough/evidence` (run exit 0, revision as above). Refactor pass skipped: the increment edits only this plan.
 
 ## Story obligations
