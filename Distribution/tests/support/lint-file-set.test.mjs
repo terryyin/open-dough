@@ -1,16 +1,26 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
   committedLintFixture,
+  env,
   gitOk,
-  lint,
   root,
   violation,
   write,
 } from "./lint-runner-fixture.mjs";
 import { makeMe } from "./makeMe.mjs";
+
+function lint(cwd) {
+  const result = spawnSync("node", ["scripts/lint.mjs"], {
+    cwd,
+    env,
+    encoding: "utf8",
+  });
+  return { status: result.status, output: result.stdout + result.stderr };
+}
 
 // A committed repository running this repository's lint runner and config,
 // holding clean source and an ignored nested build bundle with a violation.

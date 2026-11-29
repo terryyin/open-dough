@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
   changedPaths,
   committedLintFixture,
-  lint,
+  env,
   snapshot,
   toollessEnv,
   violation,
@@ -17,8 +18,13 @@ const returnAssign =
   "let y;\nexport const f = (x) => (y = x);\nexport { y };\n";
 const unformatted = "export const   spaced = [1,2];\n";
 
-function lintAuthored(cwd, { environment, flags = [] } = {}) {
-  return lint(cwd, ["--authored", ...flags], environment);
+function lintAuthored(cwd, { environment = env, flags = [] } = {}) {
+  const result = spawnSync(
+    "node",
+    ["scripts/lint.mjs", "--authored", ...flags],
+    { cwd, env: environment, encoding: "utf8" },
+  );
+  return { status: result.status, output: result.stdout + result.stderr };
 }
 
 // A committed repository running this repository's lint runner, holding clean
