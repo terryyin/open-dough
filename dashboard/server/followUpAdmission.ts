@@ -7,6 +7,7 @@
 // after the source expires. Repeating a retained attempt uses its saved
 // request directly (`./agentLaunchAccept.ts`).
 
+import path from "node:path";
 import { storyOf, type AgentLaunchRequest } from "../src/agentLaunch.ts";
 import {
   followUpContextText,
@@ -26,7 +27,7 @@ import {
 } from "../src/followUpSessions.ts";
 import { storyNotesContext } from "../src/followUpStoryNotes.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { storyNoteVersion } from "../src/storyNote.ts";
+import { storyNoteIsWaiting, storyNoteVersion } from "../src/storyNote.ts";
 import { admitFollowUpFile } from "./followUpFileAdmission.ts";
 import {
   publishedFollowUpCardStory,
@@ -38,7 +39,7 @@ import { keptSession, pendingInputOf } from "./launchRecordStore.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { storyFollowUpMessage } from "./storyFollowUpMessage.ts";
 import { admitStoryComparison } from "./storyReviewHistoricalFileAdmission.ts";
-import { machineStoryNotesFile, waitingStoryNotes } from "./storyNotes.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 
 export interface FollowUpContextInput {
   readonly notesFile: string;
@@ -50,9 +51,11 @@ export interface FollowUpContextInput {
 }
 
 // Accept and a retained start resolve a follow-up's context from these reads.
-export function followUpContextInput(): FollowUpContextInput {
+export function followUpContextInput(
+  machine: LaunchMachine = machineLaunch,
+): FollowUpContextInput {
   return {
-    notesFile: machineStoryNotesFile(),
+    notesFile: path.join(machine.attachmentFolder, "story-notes.json"),
     publishedDoneStory,
     followUpStorySessions,
     pendingInputOf,
@@ -65,6 +68,7 @@ async function resolveStoryFollowUp(
   followUp: Extract<FollowUp, { story: unknown }>["story"],
   source: PublishedSource,
   input: FollowUpContextInput,
+  machine: LaunchMachine,
 ): Promise<{
   context: StoryFollowUpContext;
   notes?: AttachedStoryNote[];
@@ -98,13 +102,12 @@ async function resolveStoryFollowUp(
         )
       : takenStoryContext(story, attached);
   if (followUp.notes !== true) return { context: base };
-  const waiting = await waitingStoryNotes(
-    input.notesFile,
-    source.id,
-    followUp.identity,
+  const answer = await machine.storyNotes(input.notesFile, source.id);
+  if (answer.kind !== "notes") return { context: base };
+  const waiting = (answer.notes[followUp.identity] ?? []).filter(
+    storyNoteIsWaiting,
   );
-  if (waiting === "unreadable" || waiting.length === 0)
-    return { context: base };
+  if (waiting.length === 0) return { context: base };
   return {
     context: { ...base, notes: storyNotesContext(waiting) },
     notes: waiting.map((note) => ({
@@ -143,6 +146,7 @@ export async function withFollowUpContext(
   request: AgentLaunchRequest,
   source: PublishedSource,
   input: FollowUpContextInput,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<AgentLaunchRequest> {
   if (request.workflow !== "ad-hoc" || request.followUp === undefined)
     return request;
@@ -165,6 +169,7 @@ export async function withFollowUpContext(
     request.followUp.story,
     source,
     input,
+    machine,
   );
   return {
     ...request,

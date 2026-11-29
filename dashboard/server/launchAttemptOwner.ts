@@ -74,20 +74,31 @@ export class LaunchAttemptOwner {
     request: AgentLaunchRequest,
     run: AttemptRun,
     reportingOrigin?: string,
+    machine: LaunchMachine = machineLaunch,
   ): Promise<Acceptance> {
-    const kept = await keptAttempts();
+    const kept = await machine.attempts.keptAttempts();
     if (kept === undefined) {
-      abandonAttachmentClaims(request.attachmentClaims);
+      abandonAttachmentClaims(
+        request.attachmentClaims,
+        machine.attachmentFolder,
+      );
       return unreadableEvidence;
     }
     // Refuse live workers before waiting on their note; admission rechecks under lock.
     const conflict = conflictWithAttempts(this.owned, request, kept, new Map());
     if (conflict !== undefined) {
-      abandonAttachmentClaims(request.attachmentClaims);
+      abandonAttachmentClaims(
+        request.attachmentClaims,
+        machine.attachmentFolder,
+      );
       return conflict;
     }
     const id = randomUUID();
-    const recorded = recordedRequestWithMaterializedAttachments(id, request);
+    const recorded = recordedRequestWithMaterializedAttachments(
+      id,
+      request,
+      machine.attachmentFolder,
+    );
     try {
       const acceptance = await admitAttempt(
         this.owned,
@@ -103,11 +114,14 @@ export class LaunchAttemptOwner {
           },
         },
         run,
+        undefined,
+        machine,
       );
-      if (acceptance.kind !== "accepted") removeLaunchAttachments(id);
+      if (acceptance.kind !== "accepted")
+        removeLaunchAttachments(id, machine.attachmentFolder);
       return acceptance;
     } catch (error) {
-      removeLaunchAttachments(id);
+      removeLaunchAttachments(id, machine.attachmentFolder);
       throw error;
     }
   }

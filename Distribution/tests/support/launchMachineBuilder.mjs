@@ -5,7 +5,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
 import { launchAttemptSchema } from "../../../dashboard/src/launchOutcome.ts";
-import { machineDocumentAt } from "../../../dashboard/server/machineHome.ts";
+import {
+  machineDashboardDirectory,
+  machineDocumentAt,
+} from "../../../dashboard/server/machineHome.ts";
+import { keptStart } from "../../../dashboard/server/startStore.ts";
+import { storyNotes } from "../../../dashboard/server/storyNotes.ts";
 import {
   acquireWriteLock,
   releaseWriteLock,
@@ -176,6 +181,11 @@ export class LaunchMachineBuilder {
       readableRecordsByProject: readable,
       creationOf: async () => undefined,
       checkout: () => ({ path: folder, shown: folder }),
+      keptStart,
+      storyNotes,
+      get attachmentFolder() {
+        return machineDashboardDirectory();
+      },
     };
   }
 }

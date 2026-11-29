@@ -24,9 +24,11 @@ import {
 } from "./launchAttachmentClaims.ts";
 import type { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import {
+  machineLaunch,
   preAcceptanceAnswer,
   preContinuationAnswer,
   replacementWriterBlock,
+  type LaunchMachine,
 } from "./launchPreAcceptance.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import type { StartProgress } from "./startProgress.ts";
@@ -55,6 +57,7 @@ export async function acceptLaunchRequest(
   continueRequest: (id: string) => Promise<Acceptance>,
   followUpInput: FollowUpContextInput,
   reportingOrigin?: string,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Acceptance> {
   // Digests from claim bytes identify images before claims are consumed, so
   // sameLaunch matches a wire Start to a retained attempt by content.
@@ -88,6 +91,7 @@ export async function acceptLaunchRequest(
       withDefaultEffort(identified),
       source,
       followUpInput,
+      machine,
     );
   } catch (error) {
     abandonAttachmentClaims(claims);
@@ -96,10 +100,10 @@ export async function acceptLaunchRequest(
   const blocked = await replacementWriterBlock(source, resolved);
   if (blocked !== undefined)
     return answerWithoutAttachmentClaims(claims, () => blocked);
-  const answer = await preAcceptanceAnswer(source, resolved);
+  const answer = await preAcceptanceAnswer(source, resolved, machine);
   if (answer !== undefined)
     return answerWithoutAttachmentClaims(claims, () => answer);
-  return owner.accept(resolved, run, reportingOrigin);
+  return owner.accept(resolved, run, reportingOrigin, machine);
 }
 
 // A new attempt that chose no effort runs at its host's default, if any.

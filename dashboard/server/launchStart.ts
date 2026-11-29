@@ -1,37 +1,28 @@
 // Run deterministic startup before native launch. Check the existing checkout
 // and applicable origin CI before accepting a new start.
 import {
-  policyOf,
-  unattachedPolicyOf,
   type AgentLaunchRequest,
   type EstablishedSession,
-  type ExistingChangesFound,
   type LaunchRecord,
   type LaunchResult,
   type PublicationReceipt,
   type SessionPolicy,
 } from "../src/agentLaunch.ts";
-import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { AdmittedClaimCheckout } from "../src/launchLanding.ts";
-import { existingChanges } from "./executionCheckoutChanges.ts";
-import { baseCiFound, judgeBranchCi } from "./baseCiJudgment.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { EstablishedLaunch, UnattachedEstablished } from "./hostLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import {
-  establishedFacts,
-  requireStartHost,
-  type Established,
-} from "./startLaunch.ts";
+import { establishedFacts, type Established } from "./startLaunch.ts";
 import type { StartProgress } from "./startProgress.ts";
 import {
   startOf,
   type StartWorkflow,
   type StoryStartInputs,
 } from "./startWorkflows.ts";
-import { keptStart } from "./startStore.ts";
 import { launchStartContext } from "./launchRecord.ts";
 import { unattachedStarted } from "./unattachedStart.ts";
+
+export { startWorkspace, unconfirmedStart } from "./launchPreAcceptance.ts";
 
 // The established start a launch's session is handed, if its start made one.
 export function establishedLaunch(
@@ -86,56 +77,6 @@ function startFailed(
     result: { kind: "failed", reason, explanation },
     ...(publishedNothing ? { publication: { kind: "none" } } : {}),
   };
-}
-
-// The workspace a launch's session runs in: an unattached session's own
-// choice, the execution checkout when it names none; a story start's policy, a
-// kept start's own, whose kept start another host owns is refused; none for a
-// story workflow with no start.
-async function startWorkspace(
-  source: PublishedSource,
-  request: AgentLaunchRequest,
-): Promise<SessionPolicy["workspace"] | undefined> {
-  if (request.workflow === "ad-hoc")
-    return unattachedPolicyOf(request).workspace;
-  if (startOf(request.workflow) === undefined) return undefined;
-  const kept = await keptStart(source.id, request.identity, request.workflow);
-  requireStartHost(request.host, kept);
-  return policyOf(kept ?? request).workspace;
-}
-
-// What a launch's start answers before the launch is accepted, with nothing
-// run: a kept start another host owns is refused; changes in the default
-// checkout the request did not confirm, or that changed since, are answered
-// first; then a new execution start whose origin-target CI is not a pass is
-// answered for the developer to confirm. Kept or established starts are not
-// asked about the base.
-export async function unconfirmedStart(
-  source: PublishedSource,
-  request: AgentLaunchRequest,
-  folder: LocalFolder,
-): Promise<ExistingChangesFound | BaseCiFound | undefined> {
-  if ((await startWorkspace(source, request)) === "default-checkout") {
-    const found = await existingChanges(folder);
-    if (found !== undefined && found.fingerprint !== request.existingChanges)
-      return found;
-  }
-  if (request.workflow !== "execution") return undefined;
-  if (
-    (await keptStart(source.id, request.identity, request.workflow)) !==
-    undefined
-  )
-    return undefined;
-  const judgment = await judgeBranchCi(source, folder, source.ref);
-  if (judgment.state === "pass") return undefined;
-  const confirmed = request.baseCi;
-  if (
-    confirmed !== undefined &&
-    confirmed.revision === judgment.revision &&
-    confirmed.state === judgment.state
-  )
-    return undefined;
-  return baseCiFound(source.ref, judgment);
 }
 
 // The start a launch's workflow runs before its session. Past the warning

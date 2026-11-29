@@ -216,7 +216,7 @@ this slice adds on the existing factory, and no product file changed.
 ### 4. Give admission its attempts, notes, attachments, and kept start
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Extend the same `LaunchMachine` with `keptStart`, `storyNotes`, and
@@ -241,6 +241,20 @@ Proof: `npm run typecheck:dashboard`. The six admit specs named in slice 5
 pass unchanged on the machine default, as do `launch-attempt-retention` and
 `configuration/machine-json-{revision,reuse}`, and
 `ad-hoc-existing-changes-start` if `unconfirmedStart` moves.
+
+Accepted against HEAD `b26ec054eaca0abf4601f4bbd06899dba138a5f2` plus the
+uncommitted product edits. Finished in 9.6 active minutes. A `keptStart`
+parameter would have put `launchStart.ts` over 250, so `unconfirmedStart`
+and `startWorkspace` moved next to `preAcceptanceAnswer` and are re-exported
+from `launchStart.ts`. `accept`'s first kept-attempt read uses
+`machine.attempts.keptAttempts`. `attempts()` still uses the module function.
+Refactor: none — the edit routes admission through the existing machine.
+
+- Promise: `LaunchMachine` carries `keptStart`, `storyNotes`, and `attachmentFolder`. The folder getter calls `machineDashboardDirectory()` on each access. Notes are `path.join(attachmentFolder, "story-notes.json")`. `accept` passes the machine, including its kept attempts.
+- Command: `npm run typecheck:dashboard`. Result: exit 0. Record: `open-dough/evidence/slice-4-kept-attempts-typecheck.log.run.json`.
+- Command: the six admit specs, `--workers=1`, under `caffeinate -s -i`. Result: 6 files, 20 tests, exit 0, 4.88s. Record: `open-dough/evidence/slice-4-kept-attempts-admit.log.run.json`.
+- Command: `launch-attempt-retention`, `machine-json-revision`, `machine-json-reuse`, and `ad-hoc-existing-changes-start`. Result: 4 files, 15 tests, exit 0, 6.12s. Record: `open-dough/evidence/slice-4-adapter.log.run.json`. Run before the final kept-attempt line; that line does not change those paths.
+- `launchStart.ts` is 191 lines. `launchPreAcceptance.ts` is 232.
 
 ### 5. Admit Starts from composed kept state
 
@@ -410,7 +424,7 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD
 - Owned workspace: `/Users/terryyin/git/open-dough/.worktrees/prove-dashboard-launch-attempts-with-typed-machi`, branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, starting revision `263427b0d89227d6a3fbb1371cb2b087b9343bd8`. Created for this identity (`refs/worktree/dough/created-for/SEED-413#prove-launch-attempts-with-typed-state`). This session reuses that workspace.
 - Integration checkout: `/Users/terryyin/git/open-dough` on local `main`. Not the publication target.
 - Remote: `origin` (`terryyin/open-dough`). Trunk: `refs/heads/main`. Story-branch publication target: `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`.
-- Retained published revisions: claim `890609829732116ed495431239944607ccbccd26` on `origin` (`origin/main` and the execution branch; trunk claim `pendingCi: unobserved`). Slice 1 `c37a3afae81e26e233c77eacc8fe24ee5707e072`, slice 2 `5357931667971722de649175cfbe368b35192591`, and slice 3 `2efd2b8146bbb577ef660fa8bda9a3f105784bcf` accepted on `origin` `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`. Suffix base `2efd2b8146bbb577ef660fa8bda9a3f105784bcf`. No unpublished candidate. Observer `/tmp/dough-ci-501/watch-N2cYOv`, reused.
+- Retained published revisions: claim `890609829732116ed495431239944607ccbccd26` on `origin` (`origin/main` and the execution branch; trunk claim `pendingCi: unobserved`). Slice 1 `c37a3afae81e26e233c77eacc8fe24ee5707e072`, slice 2 `5357931667971722de649175cfbe368b35192591`, slice 3 `2efd2b8146bbb577ef660fa8bda9a3f105784bcf`, and the line-limit split `b26ec054eaca0abf4601f4bbd06899dba138a5f2` accepted on `origin` `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`. Suffix base `b26ec054eaca0abf4601f4bbd06899dba138a5f2`. No unpublished candidate. Observer `/tmp/dough-ci-501/watch-N2cYOv`, reused.
 - Checkout preparation: Node 24.21.0 matches `.node-version`. `node scripts/setup-native.mjs npm` added 218 packages. `npm run typecheck:dashboard` passed.
 - CI: GitHub Actions workflow `ci.yml` (id 351271804, display name `CI`). `integratedStateCompletion` is `ci.yml` on `push`. Observer directory `/tmp/dough-ci-501/watch-N2cYOv` on `terryyin/open-dough` branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, with `DOUGH_CI_WORKFLOW_NAME=CI`.
 - Slice 1 of the original plan overran. See Learnings. The product edits were reverted. The revised slice 1 below is the next slice.
@@ -499,6 +513,12 @@ moved to `launchMachineBuilder.mjs`. The eligible-record fixture moved to
 `continuationRaceFixture.ts`, and the rename mock's blocked-write cell stays
 in the spec because `vi.mock` has to share it. After that split every file
 is under 250 lines, typecheck passed, and the same 13 tests passed.
+
+Slice 4 finished in 9.6 active minutes. `accept` reads kept attempts from
+the machine and passes that machine into admission, attachments, and the
+notes file. `unconfirmedStart` and `startWorkspace` live next to
+pre-acceptance and are re-exported from `launchStart.ts`, which is 191
+lines. `attempts()` still reads the module store. Refactor: none.
 
 ## Readiness
 

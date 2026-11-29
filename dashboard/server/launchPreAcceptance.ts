@@ -8,9 +8,14 @@ import {
   recordedWorkspace,
   unattachedPolicyOf,
   type AgentLaunchRequest,
+  type ExistingChangesFound,
+  type SessionPolicy,
 } from "../src/agentLaunch.ts";
+import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { StopUnconfirmedFound } from "../src/sessionStop.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { existingChanges } from "./executionCheckoutChanges.ts";
+import { baseCiFound, judgeBranchCi } from "./baseCiJudgment.ts";
 import { recordedRequest } from "./hostLaunch.ts";
 import {
   startStillRunning,
@@ -26,14 +31,16 @@ import {
   pendingInputRecord,
   readableRecordsByProject,
 } from "./launchRecordStore.ts";
-import { unconfirmedStart } from "./launchStart.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import {
   machineLandingStores,
   type LandingStores,
 } from "./launchLandingReporting.ts";
 import { folderExists, localFolder, type LocalFolder } from "./localFolder.ts";
+import { machineDashboardDirectory } from "./machineHome.ts";
+import { requireStartHost } from "./startLaunch.ts";
 import { keptStart } from "./startStore.ts";
+import { storyNotes } from "./storyNotes.ts";
 import { startOf } from "./startWorkflows.ts";
 
 // The workspace a new launch would write in, where that is known before
@@ -89,13 +96,18 @@ export async function replacementWriterBlock(
   };
 }
 
-// Continuation reads kept attempts, launch records, creation evidence, and the
-// checkout from one machine. Each field is today's module function.
+// Admission and continuation read kept attempts, launch records, creation
+// evidence, the checkout, the kept start, and story notes from one machine.
+// Each of those is today's module function. The attachment folder is this
+// machine's dashboard directory, read on each access.
 export type LaunchMachine = {
   attempts: LandingStores;
   readableRecordsByProject: typeof readableRecordsByProject;
   creationOf: typeof creationOf;
   checkout: typeof executionCheckout;
+  keptStart: typeof keptStart;
+  storyNotes: typeof storyNotes;
+  readonly attachmentFolder: string;
 };
 
 export const machineLaunch: LaunchMachine = {
@@ -103,7 +115,71 @@ export const machineLaunch: LaunchMachine = {
   readableRecordsByProject,
   creationOf,
   checkout: executionCheckout,
+  keptStart,
+  storyNotes,
+  get attachmentFolder() {
+    return machineDashboardDirectory();
+  },
 };
+
+// The workspace a launch's session runs in: an unattached session's own
+// choice, the execution checkout when it names none; a story start's policy, a
+// kept start's own, whose kept start another host owns is refused; none for a
+// story workflow with no start.
+export async function startWorkspace(
+  source: PublishedSource,
+  request: AgentLaunchRequest,
+  readKeptStart: typeof keptStart = keptStart,
+): Promise<SessionPolicy["workspace"] | undefined> {
+  if (request.workflow === "ad-hoc")
+    return unattachedPolicyOf(request).workspace;
+  if (startOf(request.workflow) === undefined) return undefined;
+  const kept = await readKeptStart(
+    source.id,
+    request.identity,
+    request.workflow,
+  );
+  requireStartHost(request.host, kept);
+  return policyOf(kept ?? request).workspace;
+}
+
+// What a launch's start answers before the launch is accepted, with nothing
+// run: a kept start another host owns is refused; changes in the default
+// checkout the request did not confirm, or that changed since, are answered
+// first; then a new execution start whose origin-target CI is not a pass is
+// answered for the developer to confirm. Kept or established starts are not
+// asked about the base.
+export async function unconfirmedStart(
+  source: PublishedSource,
+  request: AgentLaunchRequest,
+  folder: LocalFolder,
+  readKeptStart: typeof keptStart = keptStart,
+): Promise<ExistingChangesFound | BaseCiFound | undefined> {
+  if (
+    (await startWorkspace(source, request, readKeptStart)) ===
+    "default-checkout"
+  ) {
+    const found = await existingChanges(folder);
+    if (found !== undefined && found.fingerprint !== request.existingChanges)
+      return found;
+  }
+  if (request.workflow !== "execution") return undefined;
+  if (
+    (await readKeptStart(source.id, request.identity, request.workflow)) !==
+    undefined
+  )
+    return undefined;
+  const judgment = await judgeBranchCi(source, folder, source.ref);
+  if (judgment.state === "pass") return undefined;
+  const confirmed = request.baseCi;
+  if (
+    confirmed !== undefined &&
+    confirmed.revision === judgment.revision &&
+    confirmed.state === judgment.state
+  )
+    return undefined;
+  return baseCiFound(source.ref, judgment);
+}
 
 export async function preAcceptanceAnswer(
   source: PublishedSource,
@@ -134,7 +210,7 @@ export async function preAcceptanceAnswer(
   const records =
     (await machine.readableRecordsByProject())?.get(source.id) ?? [];
   return pendingInputRecord(records, request) === undefined
-    ? unconfirmedStart(source, request, folder)
+    ? unconfirmedStart(source, request, folder, machine.keptStart)
     : undefined;
 }
 
