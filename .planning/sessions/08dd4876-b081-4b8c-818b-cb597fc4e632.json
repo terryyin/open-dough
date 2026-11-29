@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "08dd4876-b081-4b8c-818b-cb597fc4e632",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T13:24:37.877Z",
+  "story": "SEED-413#remaining-landing-capture-via-vitest",
+  "ranges": [
+    {
+      "base": "2dc205dbce798b1c38f0a3ed28ca556bf8362394",
+      "candidate": "e813f519a87b0768564226c8a063c3b468706103"
+    },
+    {
+      "base": "e813f519a87b0768564226c8a063c3b468706103",
+      "candidate": "34bd7916d39ac65a0959cda559da1dd13f883507"
+    },
+    {
+      "base": "34bd7916d39ac65a0959cda559da1dd13f883507",
+      "candidate": "ed5e110964c82617a106b1c8bd181bb426088d11"
+    },
+    {
+      "base": "ed5e110964c82617a106b1c8bd181bb426088d11",
+      "candidate": "d506626ff8d140958ed6836cfa66c3e1d238cc58"
+    },
+    {
+      "base": "d43bdf119b2890430ad1756f9a6cc0854baa2fe1",
+      "candidate": "f5379be9a90097c938b90101c16c08afd306ef13"
+    }
+  ]
+}
