@@ -6,7 +6,7 @@
 
 Awaiting story refinement. Not ready for slice-plan refinement or execution.
 The mapped slices below are provisional input from
-[SEED-413#prove-launch-attempts-with-typed-state](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state).
+[SEED-413#prove-launch-attempts-with-typed-state](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state).
 Do not execute them as written. Refinement has to re-cut the admit specs:
 two passes spent the 15 active minutes reading and wrote nothing
 (`storyOverruns` 6 on that story).

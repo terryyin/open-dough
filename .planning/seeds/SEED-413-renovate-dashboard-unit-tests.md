@@ -347,59 +347,13 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="prove-launch-attempts-with-typed-state"></a>
-
-### Prove Dashboard launch attempts with typed machine state
-
-**Identity:** SEED-413#prove-launch-attempts-with-typed-state
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ada800bc555774dae3dbe82426049ed39a1b6ccbf29c4b9df1ddf2cc6adfdeb7","plan":"8217bfc3bdc9cef94cdf469ff145c52513567a8149148eda45e401d27aeb2271"}}
-```
-
-- **Goal.** Developers changing launch recovery get a fast Node Vitest case
-  that shows which kept attempts, records, and checkout drive Continue.
-  Today those cases reach that state through the environment.
-  Admit, drain, and the duplicate gate are the successor, not this story.
-- **Scope.**
-  - `agent-launch-confirmed-continuation`,
-    `agent-launch-open-session-continue`, and
-    `agent-launch-own-record-continuation-race` compose that state with
-    MakeMe and keep their assertions. They use no stubbed `HOME` or mounted
-    configuration. The rename adapter keeps the real attempt file, rooted at
-    a temporary folder.
-  - Continuation reads those values from one `LaunchMachine`. Callers that
-    omit it keep this machine's state.
-  - The duplicate-gate cases belong to the successor. There they replace the real start
-    pipeline with a held start at the server's `execution-start.mjs` call,
-    and wait for that start to arrive. The native fake still counts native
-    launches. Remove the 30 s waits and 60 s per-test timeouts added at
-    `02762fffb` and keep the default test timeout.
-  - Out of scope: the other launch specs that share the start-pipeline load
-    signature
-    ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
-    admission (`acceptLaunchRequest`),
-    and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
-- **Key examples.**
-  - A kept attempt with a dead worker and a pending first input is composed
-    directly. Continue reruns the same attempt ID and exact request with the
-    same effort, and no new attempt is kept.
-- **Baseline.** [Worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
-  landed at `62522f4f`. Its focused selection ran 23 Node cases in 8.71 s.
-  Use the same selection to compare runtime and check for lost observations.
-  On 2026-11-29 at load about 20, the two duplicate specs ran 13 cases, all
-  passing, with the slowest at 3.0 s (Codex) and 3.5 s (Claude) for the gate
-  kept after acceptance. This story's receivers are the three Continue specs.
-  The rest of that selection belongs to the successor.
-
-**Plan.** [Prove Dashboard launch attempts with typed machine state](../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
-
 <a id="prove-admit-drain-and-duplicate-gate"></a>
 
 ### Prove admit, drain, and the duplicate gate from typed machine state
 
 **Identity:** SEED-413#prove-admit-drain-and-duplicate-gate
 ```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-413#prove-admit-drain-and-duplicate-gate","dependencies":[{"supplier":{"identity":"SEED-413#prove-launch-attempts-with-typed-state","href":"seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state"},"implementation":"LaunchMachine for Continue, makeMe.aLaunchMachine, and the admission reads already published on that story's branch.","rationale":"Those types are not on trunk until the continuation story lands. Starting admit, drain, or the duplicate gate before that would copy the delivered seam.","condition":"The continuation story is integrated, including LaunchMachine for Continue and the admission reads already on its branch.","state":"waiting"}]}
+{"schemaVersion":1,"identity":"SEED-413#prove-admit-drain-and-duplicate-gate","dependencies":[{"supplier":{"identity":"SEED-413#prove-launch-attempts-with-typed-state","href":"https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state"},"implementation":"LaunchMachine for Continue, makeMe.aLaunchMachine, and the admission reads already published on that story's branch.","rationale":"Those types are not on trunk until the continuation story lands. Starting admit, drain, or the duplicate gate before that would copy the delivered seam.","condition":"The continuation story is integrated, including LaunchMachine for Continue and the admission reads already on its branch.","state":"waiting"}]}
 ```
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md","assessment":"not-ready","reasons":["awaiting story refinement — not ready for slice-plan refinement or execution"],"basis":{"document":"ba0ecaeb423d02b91080f04049473c89d9d660b1169941cc880c805ab95395a7","plan":"f0ebeb63e2093dc764537bee56b720c405595eccc74e87332fa982123cecf93b"}}
@@ -425,7 +379,7 @@ recount and the supplier boundaries are recorded in the plan.
     with a held start and remove the 30 s waits and 60 s timeouts added at
     `02762fffb`.
   - Recovered from
-    [SEED-413#prove-launch-attempts-with-typed-state](#prove-launch-attempts-with-typed-state).
+    [SEED-413#prove-launch-attempts-with-typed-state](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state).
     That story keeps Continue. This story waits until that story is
     integrated, because `LaunchMachine` and `makeMe.aLaunchMachine` are on
     its branch. Slice 4 of that plan already published the admission reads
@@ -481,11 +435,11 @@ recount and the supplier boundaries are recorded in the plan.
   3 s poll. The failures occurred equally on base and branch.
 - **Boundary.** Cases whose subject is not the start reuse the held or
   instant start stand-in at the server's `execution-start.mjs` call, which
-  [typed machine state](#prove-launch-attempts-with-typed-state) introduces.
+  [typed machine state](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) introduces.
   For cases that test the start itself, make the start cheaper (fewer
   fetches and throwaway worktrees) without losing what it proves.
 - **Provenance.** Split from
-  [typed machine state](#prove-launch-attempts-with-typed-state) on
+  [typed machine state](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) on
   2026-11-29 at Terry's choice. That story keeps the two duplicate specs.
 
 <a id="admit-launch-requests-as-typed-values"></a>
