@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b656c391-c3b3-436c-bed0-716ae7a16ccf",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T22:05:59.114Z",
+  "story": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
+  "ranges": [
+    {
+      "base": "611adb5a725cb6426d97c00db9aba055f1f4209e",
+      "candidate": "6d6d0d80ffa3b77da134855fbcb8f7f134089a50"
+    }
+  ]
+}
