@@ -1,4 +1,4 @@
-// Independent raw GitHub fact groups enrich the built preview while a developer
+// Independent pinned Board fact groups enrich the built preview while a developer
 // reads a still-present Taken story. The real column paging control and inspection open
 // its detail; the focused pinned link stays visible after useful arrivals and
 // an ordinary read gap, with natural reflow rather than fixed pixel offsets.
@@ -20,6 +20,7 @@ import {
   badge,
   sliceProgress,
 } from "../../dashboard/test-support/storyCardFacts.ts";
+import { releaseHeldFactGroupAnswers } from "../../dashboard/test-support/support/heldFactGroupAnswers.ts";
 import { watchPageErrors } from "../../dashboard/test-support/pageErrors.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
@@ -30,6 +31,10 @@ import {
 import { expectDoneFacts } from "../../dashboard/test-support/publishedFactsAssertions.ts";
 import { expectVisibleReadingFocus } from "../../dashboard/test-support/readingPlace.ts";
 import { repository } from "../../dashboard/test-support/sliceClockRecords.ts";
+
+test.afterEach(({ page }) => {
+  releaseHeldFactGroupAnswers(page);
+});
 
 async function expectReadingPlace(
   page: Page,

@@ -6,43 +6,66 @@ import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 
 export const authenticatedReadRoute = `**${authenticatedReadEndpoint}?*`;
 
+type ReadFailure = {
+  readonly error: string;
+  readonly recovery?: "transient";
+  readonly retryAfterSeconds?: number;
+};
+
+type HeldReply = ReadFailure | "abort" | undefined;
+
+async function answer(route: Route, reply: HeldReply): Promise<void> {
+  if (reply === undefined) await route.fallback();
+  else if (reply === "abort") await route.abort("connectionreset");
+  else await route.fulfill({ status: 502, json: reply });
+}
+
 // Holds the page's authenticated reads whose query matches `which`. `release`
 // lets the held reads be answered; `fail` ends them as an unreachable
-// boundary. Either way, later reads pass. Free `releases` in `test.afterEach`
-// so a case failing while reads are held reports promptly instead of waiting
-// out the test timeout in teardown.
+// boundary. `failWith` answers with an authenticated-read failure and can
+// keep answering it until release. Free `releases` in `test.afterEach` so
+// failures while reads are held report promptly.
 export async function holdAuthenticatedReadsWhere(
   page: Page,
   which: (params: URLSearchParams) => boolean,
   releases: (() => void)[],
 ) {
-  let settle: (failed: boolean) => void = () => undefined;
-  let done = false;
-  const settled = new Promise<boolean>((resolve) => {
-    settle = (failed) => {
-      done = true;
-      resolve(failed);
-    };
+  let settle: (reply: HeldReply) => void = () => undefined;
+  const settled = new Promise<HeldReply>((resolve) => {
+    settle = resolve;
   });
+  let holding = true;
+  let laterFailure: ReadFailure | undefined;
+  function finish(reply?: HeldReply, persistent = false) {
+    holding = false;
+    laterFailure = persistent && reply !== "abort" ? reply : undefined;
+    settle(reply);
+  }
   const release = () => {
-    settle(false);
+    finish();
   };
   releases.push(release);
   const held: Route[] = [];
   await page.route(authenticatedReadRoute, async (route) => {
-    if (done || !which(new URL(route.request().url()).searchParams)) {
+    if (!which(new URL(route.request().url()).searchParams)) {
       await route.fallback();
       return;
     }
+    if (!holding) {
+      await answer(route, laterFailure);
+      return;
+    }
     held.push(route);
-    if (await settled) await route.abort("connectionreset");
-    else await route.fallback();
+    await answer(route, await settled);
   });
   return {
     held: () => held.length,
     release,
     fail: () => {
-      settle(true);
+      finish("abort");
+    },
+    failWith: (failure: ReadFailure, { persistent = false } = {}) => {
+      finish(failure, persistent);
     },
   };
 }

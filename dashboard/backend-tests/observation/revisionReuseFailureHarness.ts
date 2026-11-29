@@ -9,7 +9,7 @@ import path from "node:path";
 import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { touchedBetweenViaGh } from "../../server/commitsBetween.ts";
-import { comparisonViaGh } from "../../server/containmentRead.ts";
+import type { comparisonViaGh } from "../../server/commitsBetween.ts";
 import { commitViaGh, type CommitRecord } from "../../server/ghCommit.ts";
 import { lastCommitTimeViaGh } from "../../server/ghCommitTime.ts";
 import { GhFailure } from "../../server/ghFailure.ts";

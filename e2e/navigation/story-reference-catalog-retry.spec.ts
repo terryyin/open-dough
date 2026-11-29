@@ -27,6 +27,10 @@ import {
   retryReference,
 } from "../../dashboard/test-support/storyReference.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import {
+  doneReads,
+  noteDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { doneRecordAt } from "../../dashboard/test-support/recentlyDoneRecords.ts";
 
 const supplier = makeMe.aBacklogEntry
@@ -93,6 +97,7 @@ async function publishCatalogFailure(
   const now = new Date();
   await pausePageClockAt(page, now);
   const github = githubFor(page);
+  noteDoneReads(page);
   const origin = await publishCommittedFileHistory(
     page,
     publishedReference(now),
@@ -111,12 +116,7 @@ async function publishCatalogFailure(
       origin.moveTrunk(origin.at("corrected"));
       expectServedHomesReach(github, defaultRepository, corrected);
     },
-    reads: () =>
-      github.calls.flatMap(({ request }) =>
-        request.kind === "content" && request.path.startsWith(".planning/done/")
-          ? [{ path: request.path, revision: request.revision }]
-          : [],
-      ),
+    reads: () => doneReads(page),
   };
 }
 
@@ -163,6 +163,9 @@ test("Retry story reference refetches the failed Done catalog and reaches the na
       path: catalogFile,
       revision: catalog.correctedRevision,
     });
+    expect(new Set(afterRetry.map(({ revision }) => revision))).toEqual(
+      new Set([catalog.correctedRevision]),
+    );
     expect(new Set(afterRetry.map(({ path }) => path))).toEqual(
       new Set([catalogFile, doneRecordAt(supplier.identity)]),
     );

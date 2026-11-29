@@ -19,9 +19,9 @@ import {
 
 export async function expectReadyDetailZeroComplete(
   taken: Locator,
-  origin: CommittedOrigin,
+  countReads: () => number,
 ) {
-  const before = origin.requests.length;
+  const before = countReads();
   const detail = await inspectedDetail(storyCard(taken, plannedReady.title));
   await expect(detail.getByRole("heading", { name: "Purpose" })).toBeVisible();
   await expect(detail).toContainText(
@@ -35,7 +35,7 @@ export async function expectReadyDetailZeroComplete(
   await expect(detail.getByText("Accepted evidence:")).toHaveCount(0);
   await expect(canonicalRecord(detail)).toBeVisible();
   await expect(detail.getByRole("link", { name: /Slice plan/ })).toBeVisible();
-  expect(origin.requests.length).toBe(before);
+  expect(countReads()).toBe(before);
 }
 
 export async function expectReadyDetailTwoCompleteAfterPublish(

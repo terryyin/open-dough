@@ -73,8 +73,6 @@ test("a transfer held while the ref moves from A to B is rejected, and a retry s
       .please(),
   );
   const publishedA = repository.revisions.a;
-  if (publishedA === undefined)
-    throw new Error("Revision a was not materialized.");
   git(repository.origin, "update-ref", "refs/heads/main", publishedA);
   const { heldFifo, releaseFifo } = heldUploadPack(
     repository.fixture,
@@ -89,8 +87,6 @@ test("a transfer held while the ref moves from A to B is rejected, and a retry s
   });
   await expect(held).resolves.toBe("held\n");
   const publishedB = repository.revisions.b;
-  if (publishedB === undefined)
-    throw new Error("Revision b was not materialized.");
   git(repository.origin, "update-ref", "refs/heads/main", publishedB);
   await signalFifo(releaseFifo, true);
   await expect(first).resolves.toEqual({ kind: "rejected" });
@@ -180,8 +176,6 @@ test("Review fetches of another commit beside the check leave its verified revis
       .please(),
   );
   const story = repository.revisions.story;
-  if (story === undefined)
-    throw new Error("Revision story was not materialized.");
   git(repository.origin, "update-ref", "refs/heads/story", story);
   for (let round = 0; round < 8; round += 1) {
     const [checked] = await Promise.all([

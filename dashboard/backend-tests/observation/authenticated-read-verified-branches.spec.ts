@@ -3,17 +3,20 @@ import { readFileSync, renameSync } from "node:fs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import { publishBranch } from "../../test-support/committedOriginRepo.ts";
+import { publishCommittedOrigin } from "../../test-support/committedOrigin.ts";
+import {
+  publishBranch,
+  publishMain,
+} from "../../test-support/committedOriginRepo.ts";
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
-import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
 import { rateLimitedAnswer } from "../../test-support/originAnswers.ts";
 import {
   readAt,
   sharedReadsFacts,
-  sharedReadsPublished,
-  sharedSeedRead,
+  commitTimeRead,
+  verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 import {
   heldUploadPack,
@@ -102,7 +105,12 @@ test("a failed probe preserves a deleted branch's last confirmation until origin
       const { older: head, published: revision } = repository.revisions;
       const branch = "story/one";
       publishBranch(repository.origin, branch, head);
-      server.github.serve(everyRepository, sharedReadsPublished(revision));
+      await publishCommittedOrigin(server.github, {
+        repository: "terryyin/open-dough",
+        repoDir: repository.origin,
+        revision,
+      });
+      await verifyPublishedBacklog(server, revision);
       const check = () =>
         readAt(
           server,
@@ -172,18 +180,22 @@ test("a watched stream reports a standing core wait without a REST branch listin
     await streamServer(),
     async (origin, server) => {
       const { older, published } = origin.repository.revisions;
-      const rest = sharedReadsPublished(older);
-      server.github.serve(everyRepository, rest);
-      expect((await readAt(server, `&revision=${older}`)).status).toBe(200);
+      await publishCommittedOrigin(server.github, {
+        repository: "terryyin/open-dough",
+        repoDir: origin.repository.origin,
+        revision: older,
+        follows: true,
+      });
+      publishMain(origin.repository.origin, older);
+      await verifyPublishedBacklog(server, older);
+      publishMain(origin.repository.origin, published);
       expect(
         (await readAt(server, `&revision=${older}&agents=profiles`)).status,
       ).toBe(200);
-      server.github.serve(everyRepository, (call) =>
-        call.request.kind === "content"
-          ? Promise.resolve(rateLimitedAnswer(429, { "Retry-After": "120" }))
-          : rest(call),
+      server.github.serve("terryyin/open-dough", () =>
+        Promise.resolve(rateLimitedAnswer(429, { "Retry-After": "120" })),
       );
-      expect((await readAt(server, sharedSeedRead(older))).status).toBe(502);
+      expect((await readAt(server, commitTimeRead(older))).status).toBe(502);
       const before = server.github.calls.length;
       const watched = openStream(server, `&at=${older}&watch=story%2Fone`);
       const plain = openStream(server, `&at=${older}`);

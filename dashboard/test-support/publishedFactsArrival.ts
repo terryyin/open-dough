@@ -1,4 +1,4 @@
-// Real trunk and story-branch publications with independently held GitHub fact
+// Real trunk and story-branch publications with independently held Board fact
 // groups. Membership and every held request precede release or failure.
 
 import type { Page } from "@playwright/test";
@@ -10,11 +10,11 @@ import {
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { integrationDeveloper } from "../../Distribution/tests/support/repository-revision-commit.mjs";
-import { expect, githubFor, pausePageClockAt } from "./dashboardTest.ts";
+import { expect, pausePageClockAt } from "./dashboardTest.ts";
 import { publishCommittedFileHistory } from "./committedFiles.ts";
 import { expectMembership, shortRevision, parts } from "./dashboardPage.ts";
 import { addedAt } from "./pathHistoryAnswers.ts";
-import { doneDirectory, executed } from "./recentlyDoneRecords.ts";
+import { executed } from "./recentlyDoneRecords.ts";
 import {
   afterTake,
   clockedFacts,
@@ -28,9 +28,8 @@ import {
   repository,
   stories,
 } from "./sliceClockRecords.ts";
-import type { RepositoryAnswerer } from "./support/fakeGitHub.ts";
-import type { GhRequest } from "./support/ghRequest.ts";
 import {
+  factGroups,
   holdFactGroupAnswers,
   type FactGroup,
 } from "./support/heldFactGroupAnswers.ts";
@@ -141,30 +140,16 @@ const description = makeMe.aRepository
   })
   .please();
 
-const groupOf = (request: GhRequest): FactGroup | undefined => {
-  if (request.kind !== "content") return undefined;
-  if (request.path === takenCanonicalPath) return "preparation";
-  if (request.path === profilePath("Akiho")) return "profiles";
-  if (request.path.startsWith(`${doneDirectory}/`)) return "done";
-  return undefined;
-};
-
 export async function heldFactGroups(
   page: Page,
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
 ) {
   await pausePageClockAt(page, opened);
-  let answer: RepositoryAnswerer;
-  const held = holdFactGroupAnswers((call) => answer(call), groupOf);
   const published = await publishCommittedFileHistory(page, description, {
     repository,
     trunk: "prepared",
     branches: { [branch]: "branchTip" },
     afterGitHubStops,
-    wrapAnswer: (publishedAnswer) => {
-      answer = publishedAnswer;
-      return held.answer;
-    },
     details: () => ({
       prepared: {
         // Keep every Taken clock answerable so unrelated times do not keep
@@ -184,21 +169,18 @@ export async function heldFactGroups(
     }),
   });
   const revision = published.revisions.prepared;
-  const github = githubFor(page);
+  const held = await holdFactGroupAnswers(page, {
+    source: "open-dough",
+    revision,
+    canonicalPath: takenCanonicalPath,
+  });
   await page.goto("/");
   await expectMembership(page, {
     taken: stories.map(({ title }) => title),
     backlog: [preparing],
   });
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));
-  // Every held group has actually reached GitHub through the synthetic gh.
-  await expect
-    .poll(
-      () =>
-        new Set(github.calls.flatMap(({ request }) => groupOf(request) ?? []))
-          .size,
-    )
-    .toBe(3);
+  await expect.poll(held.reached).toEqual(factGroups);
   const { taken, backlog, recentlyDone, problem } = parts(page);
   return {
     revision,

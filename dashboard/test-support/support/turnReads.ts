@@ -1,4 +1,4 @@
-// Support for ../../backend-tests/observation/authenticated-read-turns.spec.ts: a published revision whose
+// Support for request admission and cancellation cases: a published revision whose
 // backlog names twelve seeds, each a different pinned read, GitHub holding
 // every seed read until released one at a time (./heldGitHubAnswer.ts), and
 // how a test sees how many reads have reached GitHub.
@@ -8,11 +8,10 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import { everyRepository, publishes } from "./fakeGitHub.ts";
 import type { GhRequest } from "./ghRequest.ts";
 import { heldInTurn } from "./heldGitHubAnswer.ts";
-import { askedSince, readAt } from "./sharedReads.ts";
-import { backlogApart, describedRevision } from "../describedRevisions.ts";
+import { askedSince, verifyPublishedBacklog } from "./sharedReads.ts";
+import { describedFiles } from "../describedRevisions.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 
-export const revisionOf = (pair: string) => pair.repeat(20);
 // How many reads one dashboard process has under way at GitHub at most.
 export const turns = 8;
 
@@ -38,25 +37,34 @@ const turnsDescribed = makeMe.aRepository
     files: Object.fromEntries(seedPaths.map((path) => [path, `# ${path}\n`])),
   })
   .please();
-export const publishedAt = (revision: string) =>
-  publishes(backlogApart(describedRevision(turnsDescribed, revision)));
+export const publishedTurns = () =>
+  publishes({
+    files: describedFiles(turnsDescribed),
+    committed: Object.fromEntries(
+      seedPaths.map((path) => [path, new Date("2026-10-01T08:00:00Z")]),
+    ),
+  });
 
-export const seedRead = (revision: string, path: string) =>
-  `&revision=${revision}&path=${encodeURIComponent(path)}`;
 export const asked = (revision: string, paths: readonly string[]) =>
-  paths.map((path) => `content ${path}@${revision}`);
+  paths.map((path) => `commit-list ${path}@${revision}`);
 export const isSeed = (request: GhRequest) =>
-  request.kind === "content" && seedPaths.includes(request.path);
+  request.kind === "commit-list" && seedPaths.includes(request.path);
 
 // Serves `revision` with its backlog already read, then holds every seed
 // read until released one at a time.
-export async function servedInTurn(server: DashboardServer, revision: string) {
-  const published = publishedAt(revision);
+export async function servedInTurn(
+  server: Pick<DashboardServer, "baseURL" | "origin" | "github">,
+) {
+  const published = publishedTurns();
   server.github.serve(everyRepository, published);
-  expect((await readAt(server, `&revision=${revision}`)).status).toBe(200);
+  await verifyPublishedBacklog(server, published.revision);
   const held = heldInTurn(published, isSeed);
   server.github.serve(everyRepository, held.answer);
-  return { ...held, before: server.github.calls.length };
+  return {
+    ...held,
+    before: server.github.calls.length,
+    revision: published.revision,
+  };
 }
 
 export const arrived = (

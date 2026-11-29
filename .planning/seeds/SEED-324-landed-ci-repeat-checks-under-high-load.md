@@ -27,14 +27,14 @@ This seed now holds its correction.
 {"schemaVersion":1,"identity":"SEED-324#close-landed-ci-repeat-check-gaps","dependencies":[{"supplier":{"identity":"SEED-332#answer-fake-gh-reads-in-process","href":"seeds/SEED-332-answer-fake-gh-in-process.md#answer-fake-gh-reads-in-process"},"implementation":"SEED-332 owns the shared fake-GitHub read transport and fixture/staging efficiency work. SEED-324 consumes its published interfaces and retains its own coverage/refactoring implementation and acceptance.","rationale":"Slice 3 repeatedly exhausted default budgets in shared fixture/history work. SEED-332 already owns that receiving repair and has composed this correction's offered history and lifetime changes. Parallel edits would duplicate an active repair; common design and reconciliation alone cannot establish the stable published supplier outcome and its proof.","condition":"SEED-332 completes and publishes its reusable fake-GitHub/fixture efficiency outcome with its required stability evidence and real native CLI controls intact. Integrating that outcome and proving this correction's own stage, race, kept-proof, ancestry and load observations remain SEED-324 work.","state":"satisfied","resolution":{"revision":"fe1d1b851247f7d0a5d726e7e575f0b9ab32a036","path":".planning/seeds/SEED-332-answer-fake-gh-in-process.md#answer-fake-gh-reads-in-process","summary":"SEED-332 completed its reusable default in-process fake-GitHub transport and fixture/staging efficiency outcome, with production transport unchanged and real native CLI PID/signal/replacement controls intact. Completed PLAN610 and linked proof at this recoverable revision retain controlled136/136 under measured53.22% totalCPU contention, admitted full2793+one expected opt-in skip, current group/native receiving85/85, repaired stream15/15 and exact CI9e4ace82/run43553974482/1 success; completionfe1d1b85/run43554534505/1 also succeeded. This outcome was accepted on origin/main atc5a700892faf556137e6b48c61f365a8742833a8. The supplier prerequisite is fulfilled. SEED-324 retains its own integration, stage/race/kept-proof/ancestry coverage, three-pass family and natural-load/25-second acceptance; those unfinished consumer promises are not claimed complete. Its distinct not-ready natural-load preparation reason remains unchanged.\nCondition satisfied: SEED-332 completes and publishes its reusable fake-GitHub/fixture efficiency outcome with its required stability evidence and real native CLI controls intact. Integrating that outcome and proving this correction's own stage, race, kept-proof, ancestry and load observations remain SEED-324 work.\nAccepted integration: c5a700892faf556137e6b48c61f365a8742833a8 on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md","assessment":"not-ready","reasons":["Final acceptance requires a natural CPU-bound one-minute load of 30–50 (host condition; observed 8.6–10.7 on 2026-11-27), and no bounded way to obtain that window is decided; the plan stops and reports when it is absent.","Slice 8 sizing: G3 (custom comparison reading) and G6 (scope timing refresh) are undiagnosed E2E timeouts under natural load that slices 3–7 do not change; a reproduction in the final window needs a repair of unknown size."],"basis":{"document":"3143445923aa0c5ffac1cdae25ed28fda9e5e8295d9062c87f0bfdbcd27cceca","plan":"bf4cc9343be3c66124ca00d2699e43c97c6d900ab264fbe342fc775da7e0cfd5"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"7bc1cae3a5a4cae15ad52f0882b0a12db1afeab98f422fe572cc667d0fa36378","plan":"e269453bc80104abdb0e16d2f26c885db832108f7a731e43a0958c891c73f48e"}}
 ```
 
-**Goal.** A maintainer who changes automatic CI follow-up, or the support
-the landed CI repeat checks share, gets a failing check for each regression
-those checks caught before
-the high-load story (`854a1ae30:.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#pass-landed-ci-repeat-checks-under-high-load`) moved
-them to kept state, and finds one owner for each support responsibility.
+**Goal.** Maintainers can change automatic CI follow-up and its shared test
+support with checks that catch the regressions lost when the
+[high-load story](https://github.com/terryyin/open-dough/blob/854a1ae30/.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#pass-landed-ci-repeat-checks-under-high-load)
+moved the checks to kept state. Each remaining support responsibility has one
+owner.
 
 **Scope.** Bounded retrospective correction of
 Make landed CI repeat checks pass under moderately high load (`854a1ae30:.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#pass-landed-ci-repeat-checks-under-high-load`).
@@ -42,9 +42,11 @@ Its checks regain a dashboard check for a second dashboard's spend, a queued
 repeat read as progress, and sideways scroll across the whole comparison on a
 phone. A check ties the kept scope proof to what collection keeps. Rerun
 answering, provider layering, the automatic-repeat spec and start-origin
-preparation each get one owner. A later start-origin revision may name the
-first revision as its parent. No product behavior changes, and no new product
-promise. Every check still passes at load 30–50 within the default timeouts.
+preparation each get one owner. The ancestry check covers a later start-origin
+revision naming the first revision as its parent. This correction preserves
+existing product behavior. The selected checks still pass at natural one-minute
+load 30–50 within the default timeouts. That load is the one-minute average from
+other work when each run starts. The run's end load is recorded, not bounded.
 **Approved scope extension (Terry, 2026-11-13 & 2026-11-19).** The correction
 may optimize repeated immutable completion/claim-history reads in the existing
 product history-read path, and under the
@@ -75,9 +77,16 @@ complete earlier record remains recoverable in Git.
 owns the shared fake-GitHub/fixture efficiency and stability work needed before
 this correction resumes. This correction consumes its published interfaces and
 keeps ownership of its stage coverage, race, kept-proof, ancestry and lifetime
-refactoring checks. Its own three-pass family and natural-load/25-second proof
-remain required. Quiet supplier diagnostics do not satisfy those observations,
-and no open-ended monitoring is part of the next execution.
+refactoring checks. Its own three consecutive family passes and final two-worker
+acceptance remain required. Final acceptance needs naturally occurring CPU load
+with a one-minute average of 30–50 when each group run starts, and every case
+must pass within 25 seconds.
+
+**Load profile revision (Terry, 2026-11-29).** Terry delegated the threshold to
+the preparing agent's recommendation. The 30–50 bound applies when each run
+starts. The run's own end load is recorded but not bounded. A two-worker browser
+run raised the load from 47.37 to 63.20, and another run ended at 26.41 when
+other work finished. Neither end value says how much load the checks faced.
 
 **Key examples.**
 

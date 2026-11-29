@@ -63,7 +63,7 @@ async function main(): Promise<void> {
     chain.handle(req, res);
   });
   initializeProjectConfiguration(environment);
-  const mounted: BoundaryReady[] = localBoundaries.map(({ install }) =>
+  const mounted: BoundaryReady[] = localBoundaries().map(({ install }) =>
     installBoundary(install, chain, server),
   );
   let closing: Promise<void> | undefined;

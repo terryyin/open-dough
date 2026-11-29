@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "4fa8be44-01ef-478c-a244-607a1edabeae",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T02:03:54.803Z",
+  "story": "SEED-413#remaining-landing-capture-via-vitest",
+  "ranges": [
+    {
+      "base": "45e5c1efc10bb10d8c4e8a01e1d11efe419c615b",
+      "candidate": "94fd32f3794d4ca3511c80d4e1a6557c3ede31b2"
+    }
+  ]
+}

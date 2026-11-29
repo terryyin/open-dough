@@ -1,13 +1,9 @@
 // While the dashboard reads a new revision, an open story inspection keeps its
 // purpose and focus, and each assignment it already shows keeps its agent,
 // its credited human, and its portrait on the card and in the agent roster,
-// until that revision answers for them. A record's reads, or GitHub's account
-// of what changed, are held so the read stays under way to be seen. The fake
-// GitHub only publishes the commits, records, and histories
-// (../../dashboard/test-support/publishedOrigin.ts,
-// ../../dashboard/test-support/publishedFiles.ts,
-// ../../dashboard/test-support/assignmentCreditRecords.ts); the page decides what is
-// shown.
+// until that revision answers for them. Hold its pinned canonical or profile
+// request to observe the reading phase. The page reads the real publications
+// and their profile histories, then decides what to show.
 
 import type { Page } from "@playwright/test";
 import {
@@ -19,7 +15,6 @@ import {
 import {
   expectMembership,
   expectSettledPage,
-  shortRevision,
   parts,
   rosterParts,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -29,11 +24,16 @@ import { inspectedDetail } from "../../dashboard/test-support/storyCardControls.
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { expectNoPlaceholderShown } from "../../dashboard/test-support/retainedFacts.ts";
 import {
-  contentReads,
   openSettledAtA,
   passTimeUntilChecked,
   queueStory,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import {
+  expectRefreshReadHeld,
+  holdRefreshRead,
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
 import { titlesOfB } from "../../dashboard/test-support/refreshJourney.ts";
 import {
   agents,
@@ -45,6 +45,10 @@ import {
   repository,
   titleOf,
 } from "../../dashboard/test-support/assignmentCreditRecords.ts";
+
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
 
 const syncRecord = ".planning/seeds/SEED-008-sync.md";
 
@@ -94,14 +98,16 @@ test("assignments keep their agents, credited humans, and portraits on cards and
   const before = await credits(page);
   const portraits = await credit(taken).portrait.count();
 
-  const release = origin.holdComparisons();
+  const profiles = await holdRefreshRead(
+    page,
+    toB.at.revision,
+    (query) => query.get("agents") === "profiles",
+  );
   origin.moveTrunk(toB.at, toB.by);
   await passTimeUntilChecked(page);
 
-  await test.step("while B's account of what changed is held, every credit and portrait stays as shown", async () => {
-    await expect(parts(page).readRevision).toContainText(
-      shortRevision(toB.at.revision),
-    );
+  await test.step("while B's profiles read is held, every credit and portrait stays as shown", async () => {
+    await expectRefreshReadHeld(page, toB.at.revision, profiles);
     expect(await cardCredits(page)).toEqual(before.cards);
     expect(await credits(page)).toEqual(before);
     await expectNoPlaceholderShown(page, [
@@ -112,7 +118,7 @@ test("assignments keep their agents, credited humans, and portraits on cards and
   });
 
   await test.step("once B answers, the same credits show", async () => {
-    release();
+    profiles.release();
     await expectSettledPage(page);
     expect(await credits(page)).toEqual(before);
   });
@@ -131,25 +137,20 @@ test("an inspection open at A keeps its purpose while B is read", async ({
   await expect(detail).toContainText(`${queueStory}, as published at A.`);
   const toggle = queueCard.getByRole("button", { name: "Hide detail" });
   await toggle.focus();
-  const release = origin.hold(syncRecord);
+  const held = await holdRefreshRecord(page, revisionB, syncRecord);
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
 
   await test.step("while B's record is held, the inspection keeps A's purpose and focus", async () => {
     await expectMembership(page, titlesOfB);
-    await expect(parts(page).readRevision).toContainText(
-      shortRevision(revisionB),
-    );
-    await expect
-      .poll(() => contentReads(origin.requests))
-      .toContain(`${syncRecord}?ref=${revisionB}`);
+    await expectRefreshReadHeld(page, revisionB, held);
     await expect(detail).toContainText(`${queueStory}, as published at A.`);
     await expect(detail).not.toContainText("Reading purpose…");
     await expect(toggle).toBeFocused();
   });
 
   await test.step("B's answer replaces the purpose in place", async () => {
-    release();
+    held.release();
     await expect(detail).toContainText(`${queueStory}, as published at B.`);
     await expectSettledPage(page, titlesOfB);
     await expect(toggle).toBeFocused();

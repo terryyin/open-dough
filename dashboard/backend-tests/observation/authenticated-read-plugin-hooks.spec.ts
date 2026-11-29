@@ -10,17 +10,16 @@ import {
   processAlive,
   readPid,
 } from "../../test-support/support/processGroup.ts";
-import {
-  everyRepository,
-  hangs,
-} from "../../test-support/support/fakeGitHub.ts";
 import { waitUntil } from "../../test-support/support/waitUntil.ts";
 import {
   abandonedRequest,
   rawRequest,
 } from "../../test-support/support/rawHttp.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
-import { pinnedRead, readUrl } from "../../test-support/support/sharedReads.ts";
+import {
+  readUrl,
+  stalledCommitTime,
+} from "../../test-support/support/sharedReads.ts";
 
 test.describe("authenticated read boundary: closeServer/closePreviewServer hook wiring", () => {
   // This is the specific defect a coordinator review found: this project's
@@ -44,9 +43,14 @@ test.describe("authenticated read boundary: closeServer/closePreviewServer hook 
     });
     const { gh, github } = boundary;
     try {
-      github.serve(everyRepository, hangs);
+      const query = await stalledCommitTime({
+        baseURL: boundary.origin,
+        origin: boundary.origin,
+        github,
+      });
+      const before = github.calls.length;
       abandonedRequest({
-        url: readUrl(boundary.origin, pinnedRead),
+        url: readUrl(boundary.origin, query),
         headers: { Origin: boundary.origin },
       });
       const becameAlive = await waitUntil(
@@ -66,10 +70,10 @@ test.describe("authenticated read boundary: closeServer/closePreviewServer hook 
       expect(died).toBe(true);
       // The killed `gh` can still deliver its question after the process is
       // gone. Let that delivery land, then the closing answer must not ask.
-      await waitUntil(() => github.calls.length > 0, { timeoutMs: 1_000 });
+      await waitUntil(() => github.calls.length > before, { timeoutMs: 1_000 });
       const calls = github.calls.length;
       const later = await rawRequest({
-        url: readUrl(boundary.origin, pinnedRead),
+        url: readUrl(boundary.origin, query),
         headers: { Origin: boundary.origin },
       });
       expect(later.status).toBe(503);

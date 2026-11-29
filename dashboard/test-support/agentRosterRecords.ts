@@ -23,6 +23,7 @@ import { publishes } from "./support/fakeGitHub.ts";
 import { openUntilRead } from "./pageRequestNotes.ts";
 import { describedBacklog, describedRevision } from "./describedRevisions.ts";
 import { backlogPath } from "./publishedOriginBasics.ts";
+import { holdAuthenticatedReadsWhere } from "./holdAuthenticatedReads.ts";
 
 const agents = ".planning/agents";
 
@@ -143,12 +144,23 @@ export function publishUnlistableProfiles(page: Page): string {
 const pygardon = { repository: "terryyin/pygardon", files: {} };
 
 // Publishes each roster project, returning the revisions committed.
-export function publishRosterOrigins(page: Page) {
+export async function publishRosterOrigins(page: Page) {
   const { revision } = publishCommittedFiles(page, {
     repository: openDough.repository,
     files: openDoughFiles,
   });
   const doughnutRevision = publishUnlistableProfiles(page);
+  const profiles = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("revision") === doughnutRevision &&
+      query.get("agents") === "profiles",
+    [],
+  );
+  profiles.failWith(
+    { error: "Published agent profiles are unavailable." },
+    { persistent: true },
+  );
   publishCommittedFiles(page, pygardon);
   return { openDough: revision, doughnut: doughnutRevision };
 }

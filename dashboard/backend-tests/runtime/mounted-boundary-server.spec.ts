@@ -14,8 +14,8 @@ vi.mock(import("../../server/incidentRecord.ts"), () => ({}));
 const aDashboard = () => ({ close: () => Promise.resolve() });
 
 test("the mounted server mounts every local boundary but the incident record lifecycle", () => {
-  expect(mountedBoundaries(localBoundaries).map(({ name }) => name)).toEqual(
-    localBoundaries
+  expect(mountedBoundaries(localBoundaries()).map(({ name }) => name)).toEqual(
+    localBoundaries()
       .map(({ name }) => name)
       .filter((name) => name !== "dough-incident-record"),
   );

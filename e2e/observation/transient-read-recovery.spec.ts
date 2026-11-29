@@ -9,7 +9,6 @@
 import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import {
   expect,
-  githubFor,
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
@@ -18,7 +17,7 @@ import {
   expectWholeSnapshot,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { detailContentPaths } from "../../dashboard/test-support/publishedOrigin.ts";
+import { observeRefreshRecordRequests } from "../../dashboard/test-support/refreshRecordRequests.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import {
   isCheck,
@@ -133,6 +132,7 @@ test("a stalled read at the wait bound recovers on its own without a reload", as
   afterGitHubStops,
   dashboard,
 }) => {
+  const records = observeRefreshRecordRequests(page);
   await page.clock.install({ time: opened });
   const origin = await publishMovingHistory(page, rawA, "A", afterGitHubStops);
   const { A: revisionA } = origin.revisions;
@@ -186,13 +186,13 @@ test("a stalled read at the wait bound recovers on its own without a reload", as
     expect(opens).toHaveLength(2);
     // Membership is Git's; detail is established absence, not lost.
     expect(restMembershipAsked(origin.requests)).toEqual([]);
-    expect(detailContentPaths(githubFor(page).calls).sort()).toEqual(
+    await untilPageReadsAnswered(page);
+    expect(records.since(0).sort()).toEqual(
       [
-        `PLAN.md?ref=${revisionA}`,
-        `SEED-021-progress.md?ref=${revisionA}`,
-        `SEED-008-sync.md?ref=${revisionA}`,
-        `open-dough.json?ref=${revisionA}`,
-      ].sort(),
+        ".planning/seeds/SEED-008-sync.md",
+        ".planning/seeds/SEED-021-progress.md",
+        ".planning/slice-plans/059-installer-update-report/PLAN.md",
+      ].map((path) => `${path}?revision=${revisionA}`),
     );
   });
 });

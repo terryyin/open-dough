@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import type { DashboardServer } from "./dashboardServer.ts";
 import {
   everyRepository,
+  hangs,
   publishes,
   type RepositoryAnswerer,
 } from "./fakeGitHub.ts";
@@ -19,21 +20,31 @@ import { waitUntil } from "./waitUntil.ts";
 import { headsAnswer, type OriginAnswer } from "../originAnswers.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
+  describedFiles,
   describedRevision,
   withBacklogFallback,
 } from "../describedRevisions.ts";
 
 export const sharedSeedPath = ".planning/seeds/SEED-shared.md";
 export const otherSeedPath = ".planning/seeds/SEED-other.md";
-export const sharedSeedText = "# Shared\n\n**Identity:** SEED-shared#one\n";
-export const otherSeedText = "# Other\n\n**Identity:** SEED-other#two\n";
+const sharedSeedText = "# Shared\n\n**Identity:** SEED-shared#one\n";
+const otherSeedText = "# Other\n\n**Identity:** SEED-other#two\n";
 
 // The query reading the shared seed pinned to `revision`.
 export const sharedSeedRead = (revision: string) =>
   `&revision=${revision}&path=${encodeURIComponent(sharedSeedPath)}`;
 
+export const commitTimeRead = (revision: string, path = sharedSeedPath) =>
+  `&revision=${revision}&path=${encodeURIComponent(path)}&committed=last`;
+
+export const isSharedCommitTime = (request: GhRequest) =>
+  request.kind === "commit-list" && request.path === sharedSeedPath;
+
+export const sharedSeedCommittedAt = "2026-10-01T08:00:00.000Z";
+export const otherSeedCommittedAt = "2026-10-02T08:00:00.000Z";
+
 // The story branches the profiles record, and the head each names.
-export const heads: Readonly<Record<string, string>> = {
+const heads: Readonly<Record<string, string>> = {
   "story/one": "e1".repeat(20),
   "story/two": "e2".repeat(20),
 };
@@ -79,22 +90,47 @@ export function sharedReadsPublished(revision: string): RepositoryAnswerer {
       : published(call);
 }
 
-// Serves `revision`, answering the reads in `warm` unheld, then holding
-// every answer `isHeld` picks; `before` counts the calls made until then.
-// Once released, the first held answer is `firstHeld` when given, and every
-// other one as published.
-export async function servedHolding(
+export function sharedCommitTimesPublished(
+  files: Readonly<Record<string, string>> = {},
+  committed: Readonly<Record<string, Date>> = {},
+) {
+  const facts = sharedReadsFacts();
+  return publishes({
+    files: describedFiles({ ...facts, files: { ...facts.files, ...files } }),
+    committed: {
+      [sharedSeedPath]: new Date(sharedSeedCommittedAt),
+      [otherSeedPath]: new Date(otherSeedCommittedAt),
+      ...committed,
+    },
+  });
+}
+
+// Opens the Board through the production check so subsequent reads can use
+// the verified backlog for this revision.
+export async function verifyPublishedBacklog(
   server: BoundaryAt,
   revision: string,
+  source = "open-dough",
+): Promise<void> {
+  const answer = await readAt(server, { source, query: "&fresh=1" });
+  assert.equal(answer.status, 200, answer.body);
+  const observed = JSON.parse(answer.body) as { revision?: unknown };
+  assert.equal(observed.revision, revision);
+}
+
+// Opens a Board, then holds one or more GitHub answers at its verified pin.
+export async function servedHolding(
+  server: BoundaryAt,
   isHeld: (request: GhRequest) => boolean,
-  warm: readonly string[] = [],
   firstHeld?: OriginAnswer,
-): Promise<{ readonly release: () => void; readonly before: number }> {
-  const published = sharedReadsPublished(revision);
+  published = sharedCommitTimesPublished(),
+): Promise<{
+  readonly release: () => void;
+  readonly before: number;
+  readonly revision: string;
+}> {
   server.github.serve(everyRepository, published);
-  for (const query of warm) {
-    assert.equal((await readAt(server, query)).status, 200, query);
-  }
+  await verifyPublishedBacklog(server, published.revision);
   const held = holdingAnswer(
     firstHeld === undefined
       ? published
@@ -102,7 +138,19 @@ export async function servedHolding(
     isHeld,
   );
   server.github.serve(everyRepository, held.answer);
-  return { release: held.release, before: server.github.calls.length };
+  return {
+    release: held.release,
+    before: server.github.calls.length,
+    revision: published.revision,
+  };
+}
+
+export async function stalledCommitTime(server: BoundaryAt) {
+  const published = sharedCommitTimesPublished();
+  server.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, published.revision);
+  server.github.serve(everyRepository, hangs);
+  return commitTimeRead(published.revision);
 }
 
 // A boundary over real HTTP, launched or in process, and its fake GitHub.
@@ -127,36 +175,6 @@ export function readAt(
     url: readUrl(server.baseURL, read),
     headers: { Origin: server.origin },
   });
-}
-
-// A revision no published answer names: the one a revision check was shown
-// and a pinned read pins.
-const unnamedRevision = "ab".repeat(20);
-
-// The query asking whether main still names a revision shown, as the page's
-// scheduled checks ask it: one listing of the published branch heads, then
-// main alone when that listing fails.
-export const revisionCheck = `&since=${unnamedRevision}`;
-
-// A revision check of `source` (by default open-dough). A failure arranged at
-// `gh` fails the listing and then main, so it answers as a failed read of main
-// after asking GitHub twice.
-export function checkedAt(
-  server: Pick<DashboardServer, "baseURL" | "origin">,
-  source = "open-dough",
-): Promise<RawResponse> {
-  return readAt(server, { source, query: revisionCheck });
-}
-
-// The query reading the shared seed pinned to the unnamed revision.
-export const pinnedRead = sharedSeedRead(unnamedRevision);
-
-// A pinned read of open-dough's shared seed. It asks GitHub once, so a failure
-// arranged at `gh` answers it as one failed content read.
-export function pinnedAt(
-  server: Pick<DashboardServer, "baseURL" | "origin">,
-): Promise<RawResponse> {
-  return readAt(server, pinnedRead);
 }
 
 // A request the boundary refuses before asking GitHub. Once it is answered,

@@ -20,7 +20,6 @@ import {
   type ProgressiveEntry,
 } from "./recentlyDoneProgressive.ts";
 import { githubFor } from "./dashboardTest.ts";
-import type { FakeGitHub, RepositoryAnswerer } from "./support/fakeGitHub.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
 
 // A done story outside the first publication, placed `place` hours and a
@@ -75,10 +74,6 @@ export async function movingMain(
   first: readonly ProgressiveEntry[],
   beside: Readonly<Record<string, string>> | undefined,
   { afterGitHubStops, later }: ProgressiveHistory,
-  wrapAnswer: (
-    answer: RepositoryAnswerer,
-    revision: string,
-  ) => RepositoryAnswerer,
   workspaceTaken: boolean,
 ) {
   let previous = publishedWithCatalog(now, first, beside, workspaceTaken);
@@ -97,7 +92,6 @@ export async function movingMain(
     repository,
     trunk: "A",
     afterGitHubStops,
-    wrapAnswer,
   });
   const github = githubFor(page);
   const firstRevision = published.at("A").revision;
@@ -123,15 +117,3 @@ export async function refreshedTo(page: Page, revision: string) {
     });
   }).toPass({ timeout: 45_000 });
 }
-
-// The done records whose reads reached GitHub at `revision`, by path, in
-// order; the catalog is not a record.
-export const recordsAskedAt = (github: FakeGitHub, revision: string) =>
-  github.calls.flatMap(({ request }) =>
-    request.kind === "content" &&
-    request.revision === revision &&
-    request.path.startsWith(`${doneDirectory}/`) &&
-    !request.path.endsWith("/.catalog.json")
-      ? [request.path]
-      : [],
-  );

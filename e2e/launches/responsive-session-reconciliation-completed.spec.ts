@@ -15,6 +15,7 @@ import {
   attemptsInHistory,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
@@ -116,6 +117,7 @@ test("a start whose server closed while its session launched reconciles once tha
     expect((await attempts(restarted))[0]?.reconciledAt).toBeUndefined();
 
     // Trunk moved past the published Take: the next full read reconciles it.
+    const reads = collectAuthenticatedReads(page);
     reconnect();
     const descendant = await commitOn(origin, publication.revision);
     publishMain(origin.origin, descendant);
@@ -150,9 +152,10 @@ test("a start whose server closed while its session launched reconciles once tha
     expect((await attemptsInHistory(restarted)).map(({ id }) => id)).toEqual([
       launching?.id,
     ]);
-    expect(published.compares).toContain(
-      `${publication.revision}...${descendant}`,
+    expect(reads.map((url) => new URL(url).search)).toContain(
+      `?source=open-dough&revision=${descendant}&contains=${publication.revision}`,
     );
+    expect(published.compares).toEqual([]);
 
     // A reload reads it reconciled on this machine.
     await reloadUntilRead(page);

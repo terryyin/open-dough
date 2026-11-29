@@ -6,16 +6,6 @@
 
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  backlogApart,
-  describedRevision,
-} from "../../test-support/describedRevisions.ts";
-import {
-  everyRepository,
-  hangs,
-  publishes,
-} from "../../test-support/support/fakeGitHub.ts";
-import { heldInTurn } from "../../test-support/support/heldGitHubAnswer.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
   processAlive,
@@ -25,43 +15,25 @@ import {
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
   askedSince,
-  pinnedRead,
+  commitTimeRead,
+  stalledCommitTime,
   readAt,
   readUrl,
   refusedMarker,
 } from "../../test-support/support/sharedReads.ts";
+import {
+  asked,
+  seedPaths,
+  servedInTurn,
+  turns,
+} from "../../test-support/support/turnReads.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
-const revisionOf = (pair: string) => pair.repeat(20);
 // A real CLI child under load can outlast Vitest's 5s default.
 const realCliCaseMs = 20_000;
-// How many reads one dashboard process has under way at GitHub at most.
-const turnsOpen = 8;
-const seedPaths = [...Array(12).keys()].map(
-  (index) => `.planning/seeds/SEED-close-${String(index + 1)}.md`,
-);
-const queuedReads = makeMe.aRepository
-  .withRevision("published", {
-    backlog: {
-      queued: seedPaths.map((path, index) =>
-        makeMe.aBacklogEntry
-          .with({
-            identity: `SEED-close-${String(index + 1)}#close`,
-            title: `Close ${String(index + 1)}`,
-            href: `${path.replace(".planning/", "")}#close`,
-          })
-          .please(),
-      ),
-    },
-    files: Object.fromEntries(seedPaths.map((path) => [path, `# ${path}\n`])),
-  })
-  .please();
-
 type Started = Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
 
 const ofSource = (query: string) => ({ source: source.id, query });
-const seedRead = (revision: string, path: string) =>
-  `&revision=${revision}&path=${encodeURIComponent(path)}`;
 
 function serverOf(boundary: Started) {
   return {
@@ -116,8 +88,8 @@ test(
   async () => {
     const boundary = await opened();
     try {
-      boundary.github.serve(everyRepository, hangs);
-      keepReading(boundary, pinnedRead);
+      const query = await stalledCommitTime(serverOf(boundary));
+      keepReading(boundary, query);
       const pid = await untilRunning(boundary);
       await boundary.closeBoundary();
       await released(pid);
@@ -134,17 +106,18 @@ test(
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      boundary.github.serve(everyRepository, hangs);
-      keepReading(boundary, pinnedRead);
-      keepReading(boundary, pinnedRead);
+      const query = await stalledCommitTime(server);
+      const before = server.github.calls.length;
+      keepReading(boundary, query);
+      keepReading(boundary, query);
       await refusedMarker(server);
       await expect
         .poll(() => server.github.calls.length, { timeout: 5_000 })
-        .toBeGreaterThanOrEqual(1);
+        .toBeGreaterThan(before);
       const pid = await untilRunning(boundary);
       await boundary.closeBoundary();
       await released(pid);
-      expect(server.github.calls).toHaveLength(1);
+      expect(server.github.calls).toHaveLength(before + 1);
     } finally {
       await boundary.close();
     }
@@ -157,41 +130,25 @@ test(
   async () => {
     const boundary = await opened();
     const server = serverOf(boundary);
-    const revision = revisionOf("8e");
     try {
-      const published = publishes(
-        backlogApart(describedRevision(queuedReads, revision)),
-      );
-      boundary.github.serve(everyRepository, published);
-      expect(
-        (await readAt(server, ofSource(`&revision=${revision}`))).status,
-      ).toBe(200);
-      const held = heldInTurn(
-        published,
-        (request) =>
-          request.kind === "content" && seedPaths.includes(request.path),
-      );
-      boundary.github.serve(everyRepository, held.answer);
-      const before = boundary.github.calls.length;
-      for (const path of seedPaths.slice(0, turnsOpen)) {
-        keepReading(boundary, seedRead(revision, path));
+      const { before, revision } = await servedInTurn(server);
+      for (const path of seedPaths.slice(0, turns)) {
+        keepReading(boundary, commitTimeRead(revision, path));
       }
       await expect
         .poll(() => askedSince(server, before).length, { timeout: 10_000 })
-        .toBe(turnsOpen);
-      for (const path of seedPaths.slice(turnsOpen)) {
-        keepReading(boundary, seedRead(revision, path));
+        .toBe(turns);
+      for (const path of seedPaths.slice(turns)) {
+        keepReading(boundary, commitTimeRead(revision, path));
       }
       await refusedMarker(server);
       const pid = await untilRunning(boundary);
       await boundary.closeBoundary();
       await released(pid);
-      const asked = askedSince(server, before);
-      const queued = seedPaths
-        .slice(turnsOpen)
-        .map((path) => `content ${path}@${revision}`);
-      expect(asked.filter((read) => queued.includes(read))).toEqual([]);
-      expect(asked).toHaveLength(turnsOpen);
+      const upstream = askedSince(server, before);
+      const queued = asked(revision, seedPaths.slice(turns));
+      expect(upstream.filter((read) => queued.includes(read))).toEqual([]);
+      expect(upstream).toHaveLength(turns);
     } finally {
       await boundary.close();
     }
@@ -205,15 +162,15 @@ test(
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      boundary.github.serve(everyRepository, hangs);
-      keepReading(boundary, pinnedRead);
-      await untilRunning(boundary);
-      await boundary.closeBoundary();
+      const query = await stalledCommitTime(serverOf(boundary));
+      keepReading(boundary, query);
       await expect
         .poll(() => server.github.calls.length, { timeout: 5_000 })
         .toBeGreaterThan(0);
+      await untilRunning(boundary);
+      await boundary.closeBoundary();
       const calls = server.github.calls.length;
-      const later = await readAt(server, ofSource(pinnedRead));
+      const later = await readAt(server, ofSource(query));
       expect(later.status).toBe(503);
       expect(JSON.parse(later.body)).toEqual({
         error: "This dashboard is closing.",

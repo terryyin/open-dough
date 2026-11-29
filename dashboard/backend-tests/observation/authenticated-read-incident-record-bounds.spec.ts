@@ -12,7 +12,12 @@ import path from "node:path";
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
-import { pinnedAt } from "../../test-support/support/sharedReads.ts";
+import {
+  commitTimeRead,
+  readAt,
+  sharedCommitTimesPublished,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
 import {
   incidentEntryLines,
   incidentFiles,
@@ -25,11 +30,13 @@ import {
 
 test("the incident record keeps its newest entries within its entry and byte bounds and counts what it dropped", async () => {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-incident-bounds-"));
+  const published = sharedCommitTimesPublished();
+  const query = commitTimeRead(published.revision);
   const failOnce = async (server: DashboardServer, wave: string) => {
     server.github.serve(everyRepository, () =>
       Promise.resolve(httpErrorAnswer(503, `${wave} ${secretMarker}`)),
     );
-    expect((await pinnedAt(server)).status).toBe(502);
+    expect((await readAt(server, query)).status).toBe(502);
   };
   const entryLines = () => incidentEntryLines(machine);
   const noStalls = { DOUGH_STALL_THRESHOLD_MS: String(600_000) };
@@ -42,6 +49,8 @@ test("the incident record keeps its newest entries within its entry and byte bou
     });
     let startedAt: string | undefined;
     try {
+      byCount.github.serve(everyRepository, published);
+      await verifyPublishedBacklog(byCount, published.revision);
       for (let wave = 1; wave <= 5; wave += 1)
         await failOnce(byCount, `wave-${String(wave)}`);
       await expect
@@ -73,6 +82,8 @@ test("the incident record keeps its newest entries within its entry and byte bou
       extraEnv: { ...noStalls, DOUGH_INCIDENT_RECORD_BYTES: String(bytes) },
     });
     try {
+      byBytes.github.serve(everyRepository, published);
+      await verifyPublishedBacklog(byBytes, published.revision);
       await failOnce(byBytes, "wave-6");
       await failOnce(byBytes, "wave-7");
       // Every entry written is kept or counted once pruning settles: the

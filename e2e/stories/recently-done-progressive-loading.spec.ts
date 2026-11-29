@@ -8,17 +8,13 @@
 // says so, and its retry asks again only for what was not read. Fewer than
 // ten entries, and none at all, read as before. Records wait for the saved
 // sessions: ./recently-done-progressive-after-sessions.spec.ts.
-// The fake GitHub publishes done records spelled by the shared renderer and
+// Git publishes done records spelled by the shared renderer and
 // the catalog the real backlog CLI's `catalog-done` builds from them
 // (../recentlyDoneProgressive.ts); the synthetic `claude` lists the kept
 // sessions. The local read boundary and the page decide everything shown,
-// and the `gh` calls reaching the fake GitHub show which records were read.
+// and the authenticated requests show which records the Board asked for.
 
-import {
-  expect,
-  githubFor,
-  test,
-} from "../../dashboard/test-support/dashboardTest.ts";
+import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   columnPagingControl,
   rem,
@@ -33,25 +29,29 @@ import {
   expectEntries,
   revealAction,
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
 import {
-  answeringFirst,
-  holdingAnswer,
-} from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
+  asksForDoneRecord,
+  doneRecordUnavailable,
+  failFirstDoneRead,
+  holdDoneRead,
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import {
   entryName,
   progressiveStories,
 } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
 import {
-  isRecord,
   opened,
-  recordsAsked,
   standing,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 
 // The fourth of the 35 published stories holds three retained sessions.
 const nestedIn = 4;
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 const entries = progressiveStories(35);
 const stories = (from: number, to: number) =>
   entries.slice(from - 1, to).map((entry) => entry.path);
@@ -73,15 +73,11 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
   await page.setViewportSize({ width: 80 * rem, height: 900 });
   // The thirteenth entry's record answers only once released.
   const heldPath = storyAt(13).path;
-  let release: () => void = () => undefined;
-  const { github, recent } = await opened(page, dashboard, entries, {
-    nestedIn,
-    answering: (published) => {
-      const held = holdingAnswer(published, isRecord(heldPath));
-      release = held.release;
-      return held.answer;
-    },
-  });
+  const { release, held } = await holdDoneRead(
+    page,
+    asksForDoneRecord(heldPath),
+  );
+  const { recent } = await opened(page, dashboard, entries, { nestedIn });
   const action = revealAction(recent);
 
   await test.step("the first ten entries show newest first, a story's three sessions inside its card, and only their stories' records are read", async () => {
@@ -94,14 +90,14 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
     await expect(columnCountOf(recent)).toHaveText("35 entries");
     await expect(recent).toContainText("Showing 10 of 35 entries.");
     await expect(action).toHaveText("Show 10 of 25 older entries");
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 10).toSorted());
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 10).toSorted());
   });
 
   await test.step("scrolling to the end of the shown entries, with all three columns shown, reads nothing and shows nothing more", async () => {
     await wheelToBoardEnd(page);
     await untilPageRests(page);
     await expectEntries(recent, names(10));
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 10).toSorted());
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 10).toSorted());
   });
 
   await test.step("resizing until Recently done is hidden, scrolling there, and paging the columns to it read nothing", async () => {
@@ -117,10 +113,8 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
     await page.setViewportSize({ width: 80 * rem, height: 900 });
     await untilPageRests(page);
     await expectEntries(recent, names(10));
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 10).toSorted());
-    expect(
-      github.calls.some(({ request }) => isRecord(heldPath)(request)),
-    ).toBe(false);
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 10).toSorted());
+    expect(held()).toBe(0);
   });
 
   await test.step("the action, from the keyboard, shows entries 11 to 20 in place, reads only their stories' records, and keeps the keyboard while the held one reads", async () => {
@@ -141,7 +135,7 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
     await expect(action).toHaveText("Show 10 of 15 older entries");
     await expect(action).toBeFocused();
     await expect(recent).toContainText("Showing 20 of 35 entries.");
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 20).toSorted());
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 20).toSorted());
   });
 
   await test.step("the next press shows 21 to 30, and the last the five oldest, after which every entry is said to show, each read once", async () => {
@@ -149,7 +143,7 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
     await expectEntries(recent, names(30));
     await expect(action).toHaveText("Show the 5 older entries");
     await expect(action).toBeFocused();
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 30).toSorted());
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 30).toSorted());
     const before = await standing(page, recent, 30);
     await page.keyboard.press("Enter");
     await expectEntries(recent, names(35));
@@ -158,22 +152,22 @@ test("35 entries show ten, and the reveal action shows ten more at a time, readi
     await expect(revealAction(recent)).toHaveCount(0);
     expect(await standing(page, recent, 30)).toEqual(before);
     await expect(columnCountOf(recent)).toHaveText("35 entries");
-    expect(recordsAsked(github).toSorted()).toEqual(stories(1, 35).toSorted());
+    expect(recordsAsked(page).toSorted()).toEqual(stories(1, 35).toSorted());
   });
 });
 
-test("a failed older read keeps the first ten, says so with retry, and the retry asks GitHub again only for the record that failed", async ({
+test("a failed older read keeps the first ten, says so with retry, and the retry asks only for the batch that failed", async ({
   page,
   dashboard,
 }) => {
-  // The oldest story among entries 11 to 20, read after the others there,
-  // fails once.
+  // The batch containing the oldest story among entries 11 to 20 fails once.
   const failingPath = storyAt(20).path;
-  const { github, recent } = await opened(page, dashboard, entries, {
-    nestedIn,
-    answering: (published) =>
-      answeringFirst(published, isRecord(failingPath), noConnection),
-  });
+  await failFirstDoneRead(
+    page,
+    asksForDoneRecord(failingPath),
+    doneRecordUnavailable(failingPath),
+  );
+  const { recent } = await opened(page, dashboard, entries, { nestedIn });
   const action = revealAction(recent);
   await expect(action).toHaveText("Show 10 of 25 older entries");
   await action.click();
@@ -186,22 +180,14 @@ test("a failed older read keeps the first ten, says so with retry, and the retry
   ).toContainText("This done story could not be read.");
   await expect(columnCountOf(recent)).toHaveText("35 entries");
   await expect(action).toHaveText("Show 10 of 15 older entries");
-  const failedAsked = recordsAsked(github).filter(
-    (path) => path === failingPath,
-  ).length;
-  expect(failedAsked).toBeGreaterThan(0);
+  const beforeRetry = recordsAsked(page);
+  expect(beforeRetry.toSorted()).toEqual(stories(1, 20).toSorted());
 
   await recent.getByRole("button", { name: "Retry done stories" }).click();
   await expectEntries(recent, names(20));
   await expect(recent).not.toContainText("could not be read");
-  const asked = recordsAsked(github);
-  expect(asked.filter((path) => path === failingPath)).toHaveLength(
-    failedAsked + 1,
-  );
-  expect(asked.filter((path) => path !== failingPath).toSorted()).toEqual(
-    stories(1, 20)
-      .filter((path) => path !== failingPath)
-      .toSorted(),
+  expect(recordsAsked(page).slice(beforeRetry.length).toSorted()).toEqual(
+    stories(11, 20).toSorted(),
   );
 });
 
@@ -211,27 +197,27 @@ test("six entries all show with no reveal action, and a project with no done ent
 }) => {
   await test.step("six entries: all show, every story read, nothing more offered", async () => {
     const six = progressiveStories(6);
-    const { github, recent } = await opened(page, dashboard, six, {
+    const { recent } = await opened(page, dashboard, six, {
       nestedIn,
     });
     await expectEntries(recent, six.map(entryName));
     await expect(columnCountOf(recent)).toHaveText("6 entries");
     await expect(revealAction(recent)).toHaveCount(0);
     await expect(recent).not.toContainText(/Showing|are shown/);
-    expect(recordsAsked(github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       six.map(({ path }) => path).toSorted(),
     );
   });
 
   await test.step("no done record and no kept session: the existing empty state", async () => {
-    const before = recordsAsked(githubFor(page)).length;
-    const { github, recent } = await opened(page, dashboard, []);
+    const before = recordsAsked(page).length;
+    const { recent } = await opened(page, dashboard, []);
     await expect(recent).toContainText(
       "No sessions launched from this dashboard are kept.",
     );
     await expect(columnCountOf(recent)).toHaveText("0 entries");
     await expect(revealAction(recent)).toHaveCount(0);
     await expect(recent.locator(":scope > ol")).toHaveCount(0);
-    expect(recordsAsked(github).slice(before)).toEqual([]);
+    expect(recordsAsked(page).slice(before)).toEqual([]);
   });
 });

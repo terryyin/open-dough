@@ -1,6 +1,6 @@
 // Publications of the Recently done stories (./recentlyDoneRecords.ts) whose
 // catalog or records cannot be read: no catalog, a catalog that omits a record
-// added beside it, a catalog read that fails, and malformed records beside the
+// added beside it, and malformed records beside the
 // readable ones. Each publication is its own commit: commitPublishedOrigin
 // numbers each commit message, so successive publications land at distinct
 // revisions by commit identity even when the files match, and a journey can
@@ -27,8 +27,6 @@ const misnamed = "SEED-051#misnamed";
 const recordFile = (identity: string) => basename(doneRecordPath(identity));
 
 export const doneStoryReadFailures = {
-  unansweredCatalog: (now: number) =>
-    doneStoryPublication(doneStoryRevisionFacts(now), [catalogFile]),
   // Done records published without a catalog, as a writer from before catalogs
   // would leave them.
   withoutCatalog: (now: number) =>

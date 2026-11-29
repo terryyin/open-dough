@@ -10,17 +10,14 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { AvatarImages } from "../../server/avatarImages.ts";
 import { parseAvatarRead, performAvatarAt } from "../../server/avatarRead.ts";
 import { runGh } from "../../server/ghRead.ts";
-import { PinnedTexts } from "../../server/pinnedTexts.ts";
-import { RetainedAnswers } from "../../server/retainedAnswers.ts";
-import { RevisionMemo } from "../../server/revisionMemo.ts";
 import {
   agents,
   avatarHost,
-  laterRevision,
+  avatarHistory,
   newerAvatar,
   publishedRevisions,
-  revision,
 } from "../../test-support/authenticatedAvatarRecords.ts";
+import { opened } from "../review/verifiedOriginTrunkCase.ts";
 import { avatarPng } from "../../test-support/avatarAnswers.ts";
 import type { AvatarAnswer } from "../../test-support/support/fakeGitHub.ts";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
@@ -40,6 +37,8 @@ const avatarOrigin = "https://avatars.githubusercontent.com";
 const yuiAvatar = (version: number) =>
   `${avatarOrigin}/u/301?v=${version}&s=64`;
 let boundary: Parameters<typeof performAvatarAt>[0];
+let revision: string;
+let laterRevision: string;
 
 function imageReply({ status, body, contentType }: AvatarAnswer): Response {
   return new Response(new Uint8Array(body), {
@@ -48,18 +47,27 @@ function imageReply({ status, body, contentType }: AvatarAnswer): Response {
   });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  const open = await opened(avatarHistory, source);
+  const { revisions } = open.repository;
+  ({ earlier: revision, later: laterRevision } = revisions);
+  for (const name of ["earlier", "later"] as const) {
+    await expect(open.read(name)).resolves.toMatchObject({
+      kind: "verified",
+      revision: revisions[name],
+    });
+  }
   boundary = {
-    pinned: new PinnedTexts(new RevisionMemo(new RetainedAnswers())),
+    pinned: open.pinned,
     avatars: new AvatarImages(),
     tracked: new Set(),
   };
-  const origin = publishedRevisions();
+  const answerProvider = publishedRevisions(revisions);
   upstream.mockReset().mockImplementation(async (argv) => {
     const request = parseRequest(argv);
     if (request.kind === "unknown" || request.repository !== source.repository)
       throw new Error(`Unexpected avatar provider request ${argv.join(" ")}`);
-    const response = await origin({ argv, request });
+    const response = await answerProvider({ argv, request });
     if (!("body" in response) || response.status !== 200)
       throw new Error(
         `Unexpected avatar provider response for ${argv.join(" ")}`,
@@ -227,13 +235,6 @@ test("refuses an unlisted profile before reading its attribution or image", asyn
     kind: "refused",
     status: 404,
   });
-  expect(upstream.mock.calls.map(([argv]) => parseRequest(argv))).toEqual([
-    {
-      kind: "listing",
-      repository: source.repository,
-      path: agents,
-      revision,
-    },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
   expect(fetchAvatar).not.toHaveBeenCalled();
 });

@@ -42,7 +42,7 @@ const everyAgent = agentNames.map((name) => agentIdentity(name).agent);
 test("a card's agent portrait opens the project's agent roster, and Back returns to the stories as they were left", async ({
   page,
 }) => {
-  const revisions = publishRosterOrigins(page);
+  const revisions = await publishRosterOrigins(page);
   await page.goto("/");
 
   const { taken, backlog } = parts(page);
@@ -192,7 +192,7 @@ test("a card's agent portrait opens the project's agent roster, and Back returns
 test("direct roster load, reload, unknown project fallback, and direct failure keep URL, view, and focus coherent", async ({
   page,
 }) => {
-  const revisions = publishRosterOrigins(page);
+  const revisions = await publishRosterOrigins(page);
 
   await test.step("direct roster load selects project and focuses heading, reload keeps it, and Back returns to project stories", async () => {
     await openUntilRead(page, "/?project=doughnut&view=roster");

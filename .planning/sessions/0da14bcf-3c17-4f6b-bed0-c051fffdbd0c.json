@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "0da14bcf-3c17-4f6b-bed0-c051fffdbd0c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T00:12:08.957Z",
+  "story": "SEED-413#prove-launch-attempts-with-typed-state",
+  "ranges": [
+    {
+      "base": "ee226bd71b055e5d73dec59ec78885329987980d",
+      "candidate": "88116cd802a8926946e86514d89ff642709aa592"
+    }
+  ]
+}

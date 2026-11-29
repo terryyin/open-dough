@@ -1,7 +1,7 @@
 // Whether a story's settled launch attempt (`./launchAttempts.ts`) agrees with
 // the published snapshot the page shows (`./publishedObservation.ts`). An
 // attempt whose start published at a known revision is reconciled by a fully
-// read snapshot of that revision or of one GitHub confirms contains it
+// read snapshot of that revision or of one whose local history contains it
 // (`./publicationContainment.ts`): a changed revision alone, an older snapshot
 // arriving later, or elapsed time never is. An attempt that published
 // nothing, or published at no named revision, is reconciled by a fully read

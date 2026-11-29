@@ -33,7 +33,7 @@ test("the one serving configuration delivers the brand icons and mounts every lo
   const names = pluginNames(config.plugins);
   expect(names).toContain("open-dough-brand-assets");
   expect(names.filter((name) => name.startsWith("dough-"))).toEqual(
-    localBoundaries.map(({ name }) => name),
+    localBoundaries().map(({ name }) => name),
   );
 });
 

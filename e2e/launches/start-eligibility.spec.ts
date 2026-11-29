@@ -10,6 +10,10 @@ import {
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
+  collectAuthenticatedReads,
+  readsAtRevision,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import {
   shortRevision,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -58,13 +62,14 @@ test("a ready story waits on its dependency and becomes startable once it is sat
   );
   const revision = await publishDependencies(origin);
   const readiness = storyStateRecord(origin.project);
-  const published = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: origin.project,
     revision,
     repository: "terryyin/open-dough",
     follows: true,
   });
   await pausePageClock(page);
+  const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
   const execution = card.getByRole("button", { name: "Start execution" });
@@ -98,7 +103,10 @@ test("a ready story waits on its dependency and becomes startable once it is sat
   // Only the dependency state changed; readiness was not rerecorded.
   expect(storyStateRecord(origin.project)).toBe(readiness);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
-  expect(published.requests.length).toBeGreaterThan(0);
+  const paths = readsAtRevision(reads, satisfied).map((url) =>
+    new URL(url).searchParams.get("path"),
+  );
+  expect(paths).toContain(".planning/seeds/A.md");
 });
 
 test("a Taken card's green badge waits on its dependency like a Backlog card's", async ({

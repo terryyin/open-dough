@@ -270,21 +270,60 @@ It is not queued.
 
 **Identity:** SEED-413#remaining-landing-capture-via-vitest
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md","assessment":"not-ready","reasons":["The provisional plan is awaiting story refinement and is not ready for slice-plan refinement or execution."],"basis":{"document":"dbb0b488c7090ba182f4950d64a616d9c151e4bc2072cb2305cf6c252f9d601f","plan":"4dfe012150d00a4aa28801955d3d24eaef5f9afd42ae76680b540a3987cfae70"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"03df0c1a70f24124cdaf482463d4b52464e3ee54d7af669f08e393c8b4db4bcb","plan":"3a7c2641a7e0f402c570ca07d9ed64a9e80d0d4068f8491f36f870e25474978b"}}
 ```
 ```json dough-story-dependencies
 {"schemaVersion":1,"identity":"SEED-413#remaining-landing-capture-via-vitest","dependencies":[{"supplier":{"identity":"SEED-413#landing-capture-evidence-via-vitest","href":"seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest"},"implementation":"Integrate the delivered landing-capture disposition for the ten owned legacy specs.","rationale":"The two remaining specs are identifiable only after that disposition. Trunk before it still holds the whole family, and the Node owners this story extends land with that story. Shared files alone do not create the wait; starting earlier would reclaim the specs this story must not own.","condition":"The delivered landing-capture story is integrated, and the only legacy backend specs left in this family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts.","state":"satisfied","resolution":{"revision":"079e46bf6b7d47136c435480541b9b8decd2cc29","path":".planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest","summary":"The accepted integration publishes the delivered disposition. On that tree the only dashboard/backend-tests/review specs in the one-shot-landing and story-branch-landing family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts. The other ten are deleted or moved to e2e/review.\nCondition satisfied: The delivered landing-capture story is integrated, and the only legacy backend specs left in this family are one-shot-landing-capture-admission.spec.ts and one-shot-landing-recovery-retention.spec.ts.\nAccepted integration: 86dcd4da22cfc8a395189af3b22ee923d89a9f18 on origin/refs/heads/main."}}]}
 ```
 
-- **For / why.** Dashboard developers still need proof of three installed
-  landing retries that the delivered landing story left on the legacy runner:
-  a record before any prepare, a retry that says the session was deleted while
-  that attempt is kept, and a retry of the retained pair after real attempt
-  expiry, including after the workspace is gone.
-- **Evaluation.** Those observations have a Node or end-to-end owner.
-  `one-shot-landing-capture-admission.spec.ts` and
-  `one-shot-landing-recovery-retention.spec.ts` are gone. A one-worker backend
-  selection of this family finds zero legacy cases.
+**Goal.** Give Dashboard developers fast Node Vitest proof of the three landing
+captures that the delivered landing story left on the legacy runner, so the
+family's last two legacy backend specs can be deleted and the
+[runner cutover](#retire-legacy-dashboard-backend-runner) loses this
+remainder.
+
+**Scope.**
+
+- Own three observations, each on a typed `handleLanding` path with real
+  stores, refs and a small bare origin. Compose state with MakeMe and the
+  existing `retainedLandingExpiryLaunch.ts` setup:
+  - a record that arrives before any prepare;
+  - a capture for a deleted launch while its attempt is still kept;
+  - replay of the retained pair after real attempt expiry once the workspace
+    is gone.
+- Keep the existing capture, deletion and retention rules. The change touches
+  only tests, unless an observation exposes a defect.
+- Before deleting each legacy spec, map every assertion to its current owner.
+  The Node specs from the delivered story own the refusal table, record before
+  acceptance, expiry, stale writes, replacement, late binding and pin cleanup.
+  `e2e/review/one-shot-landing-recovery.spec.ts` owns the installed retry
+  after retirement and the single accepted push. An assertion with no owner
+  gets one here before its spec is deleted.
+- Delete `one-shot-landing-capture-admission.spec.ts` and
+  `one-shot-landing-recovery-retention.spec.ts`. Then delete any test-support
+  module they alone import.
+- The installed reporting retry for the deleted launch relays that refusal.
+  It runs in process in Node through the existing installed-reporting
+  support.
+- **Scope limit.** No new end-to-end journey and no new test-support module.
+
+**Key examples.**
+
+- A launch has a workspace commit but no prepare. A record of that comparison
+  is refused with 409. The launch has no landing, its attempt holds no
+  preparations, and the refs and checkout are unchanged.
+- Two launches each prepare and record their comparisons. The first launch is
+  deleted while its attempt is still kept. A capture for it is refused with
+  "The reporting session was deleted." The second launch's record, receipt and
+  pins are unchanged, and no record is recreated.
+- A settled launch's prepared pair was accepted by origin. Its attempt
+  expires and the workspace is removed. Replaying the submission returns the
+  original receipt with `recorded`, and replaying it again returns the same
+  receipt.
+- After both legacy specs are deleted, a one-worker backend selection of
+  `one-shot-landing`, `story-branch-landing` and `story-branch-retained-landing`
+  finds zero cases.
+
 - **Prerequisite.** [Prove retained landing capture in Node Vitest](https://github.com/terryyin/open-dough/blob/079e46bf6b7d47136c435480541b9b8decd2cc29/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest)
   (`SEED-413#landing-capture-evidence-via-vitest`) is integrated. This story
   starts from that disposition, where the other ten specs are gone and the
@@ -304,16 +343,46 @@ It is not queued.
 ### Prove published Intent evidence in Node Vitest
 
 **Identity:** SEED-413#published-intent-evidence-via-vitest
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-413#published-intent-evidence-via-vitest","dependencies":[{"supplier":{"identity":"SEED-434#browse-published-intent-from-local-git","href":"seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git"},"implementation":"Publish the local Git consumers for pinned Intent candidates, location listings and scoped file reads.","rationale":"The proof migration is defined against the surviving published read boundary. The current GitHub-backed readers and their failure fixtures cannot exercise the selected Git boundary.","condition":"The published Intent readers for candidates, location settings and listing, and scoped file-at use the Review repository at the admitted revision.","state":"waiting"},{"supplier":{"identity":"SEED-435#read-published-ci-inputs-from-local-git","href":"seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git"},"implementation":"Publish the CI status path that consumes verified local branch history.","rationale":"The selected family includes the fresh CI status read and its interaction proof. Its current provider commit-list assertion exercises the path the supplier is replacing.","condition":"CI status consumes verified local Git branch history while CI run and workflow evidence still comes from its configured provider.","state":"waiting"},{"supplier":{"identity":"SEED-324#close-landed-ci-repeat-check-gaps","href":"seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps"},"implementation":"Publish the repeat correction and its final backend proof dispositions.","rationale":"The campaign assigns the repeat proof to plan 607 first. Only accepted delivery identifies its actual residual product-unit cases and avoids converting another story’s cases twice.","condition":"The repeat correction has landed and its accepted proof dispositions make the surviving backend cases and their owners recoverable.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md","assessment":"not-ready","reasons":["Slices 1–3 lack an observation of the pinned candidates, locations, and scoped-file consumers in the accepted local Git profile, including its negative results and recovery mapping.","Slice 4 lacks an observation of fresh unread and kept none at the accepted local branch-history boundary, including the provider interaction that replaces the old commit-list trace.","Slice 5 lacks the accepted post-correction runner selection and proof ownership observation needed to confirm or size residual repeat product-unit cases."],"basis":{"document":"3b04b56231f5f3572f25509dae4ff3f15f3c7d283fb2473b0142c10ae2db1ca6","plan":"bfbd5771f3d9bb4ce8fdce60d607995798416b2989348645963e51b842138020"}}
 ```
 
-- **For / why.** Give developers reading Intent fast proof that evidence comes from the selected project and revision and that unavailable evidence has an explicit outcome.
-- **Evaluation.** When a revision publishes Intent configuration and test sources, the selected scope returns its own candidates and readable locations. Missing locations and unavailable CI status keep their distinct outcomes.
-- **Boundary.** Reconcile the source move in SEED-434 and CI Git input move in SEED-435. After plan 607 lands, account for any product-unit cases the repeat correction leaves on Playwright. Plan 607 keeps its repeat behavior, obligations and load proof.
-- **Effort hypothesis.** S to M, low confidence. Recount surviving proof and size the observed cases during refinement.
-- **Safe stopping point.** Every case for this outcome has a maintained owner or a recorded replacement.
-- **Replacement trace.** [Published Dashboard reads and evidence before the split](https://github.com/terryyin/open-dough/blob/fb8983cb8eb62b38c79fbc293b491128f411bdb2/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-published-dashboard-reads-on-vitest).
+**Goal.** Give Dashboard maintainers fast Node Vitest feedback that Intent
+shows evidence from the selected published project and revision, and that its
+readers distinguish absent evidence from evidence they cannot read.
+
+**Scope.** Account for the six legacy Intent specs in the campaign inventory.
+Preserve candidate record and location selection, source-file reachability,
+unavailable and recovery outcomes, and CI status admission and fresh and kept
+reads. Use the published read boundaries delivered by
+[SEED-434](SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+and [SEED-435](SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
+After [the repeat correction](SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
+lands, account for any product-unit proof it leaves on the legacy runner.
+The source migrations, repeat behavior and load proof, browser journeys,
+and runner cutover have their own owners.
+
+**Key examples.**
+
+- A published pin has candidates and declared source patterns. Reading Intent
+  returns that pin’s fixed record and matching paths, and opening a selected
+  file returns that pin’s bytes. A neighboring file outside the selection is
+  refused before its contents are read.
+- Settings may be absent, malformed, or unreadable, and a valid location
+  may have no matching files. The locations read distinguishes those answers
+  from a failed listing. An absent candidates record and an unreadable one
+  likewise remain distinguishable, including recovery when the failure warrants it.
+- An unsafe or mixed CI status request is refused before provider work.
+  A permitted fresh read with unavailable CI evidence returns a fresh unread
+  judgment. With no answer kept for that target, the kept read returns none
+  without a provider request.
+
+The safe stopping point is a maintained proof owner or recorded replacement
+for each observed case. The six existing paths select 19 cases. The repeat
+recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
@@ -323,50 +392,172 @@ It is not queued.
 
 **Identity:** SEED-413#prove-launch-attempts-with-typed-state
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"584d95a62580346c5fa89a7e7d5e0d9bc428fd8a00a3183ad44c34fbdae16425","plan":"651c434564bc0411345e226324663fd811939f3e495aaa2a56c17554f304c7ba"}}
 ```
 
-- **For / why.** Developers changing launch recovery or drain need Node Vitest
-  cases that show which machine state drives each decision. `LaunchAttemptOwner`,
-  the attempt store, and project configuration currently pull state from the
-  environment. Launch-owner cases repeat a stubbed `HOME`, mounted project
-  configuration, and owner teardown to exercise those decisions.
-- **Evaluation.** Launch-owner decision cases compose typed attempts and
-  project state directly, without a stubbed `HOME` or mounted configuration.
-  A retry after interruption uses the retained attempt identity and request.
-  An update drain refuses new starts and continuations and waits until the
-  accepted attempt's outcome is durably recorded. The held-gate cases in
-  `agent-launch-duplicate.spec.ts` and `agent-launch-codex-duplicate.spec.ts`
-  pass under the load other local suites create. On 2026-11-27, at a load
-  average of about 17, three of them missed their 3 s wait for the native
-  launch, while each spec passed alone, both before and after the
-  published Follow up story's continuation change.
-- **Cause (plan 853 diagnosis, 2026-11-27).** Each of these cases runs the
-  real start pipeline (`execution-start.mjs draft` and `start`: two Node
-  processes and about 50 Git processes per launch, including three
-  `git fetch origin` calls and two throwaway worktree add/remove pairs)
-  inside the 5 s default test timeout; at load 15 one launch took 2.2–3.1 s,
-  and 19 of 22 local failures were that timeout rather than the 3 s poll.
-  The same signature also failed `agent-launch-{,codex-}model-boundary`,
-  `agent-launch-follow-up-file-admission`,
-  `agent-launch-incomplete-reporting-settlement`,
-  `agent-launch-codex-lifetime`, `admitted-session-start`,
-  `ad-hoc-existing-changes-start`, `execution-checkout-start-stops`,
-  `isolated-start-{after,before}-establishment` and
-  `agent-launch-preparation-continuation-refusal`, equally on base and
-  branch. Repair options found: give cases whose subject is not the start
-  a held or instant start stand-in at the server's `execution-start.mjs`
-  call and wait for its arrival; make the start cheaper (fewer fetches and
-  throwaway worktrees) for cases that test the start itself.
-- **Boundary.** Extend the typed decision and persistence split used for
-  session and landing state to launch attempts. Keep focused production
-  adapter proof for persistence and configuration, and preserve the real
-  process, Git, and native checks that observe those boundaries. Keep the
-  existing launch assertions and avoid new test-support wrappers. Runner
-  removal belongs to [runner cutover](#retire-legacy-dashboard-backend-runner).
+- **Goal.** Developers changing launch recovery, drain or the duplicate-start
+  gate get fast Node Vitest cases that show which machine state drives each
+  decision. Today the cases reach that state through the environment.
+  `LaunchAttemptOwner` and its admission, continuation, reconciliation and
+  verification read the attempt store (`launchAttemptStore.ts`, under
+  `HOME` via `machineHome.ts`) and project configuration themselves. So the
+  14 launch-owner specs in `dashboard/backend-tests/launches/` (for example
+  `agent-launch-confirmed-continuation`, `agent-launch-continuation-interrupted`,
+  `agent-launch-change-wait`, `launch-attempt-admission-close`) each repeat a
+  stubbed `HOME`, mounted configuration and owner teardown. The duplicate
+  gate cases in `agent-launch-duplicate.spec.ts` and
+  `agent-launch-codex-duplicate.spec.ts` run the real `execution-start.mjs`
+  pipeline although the start is not their subject. Under load they hold only
+  because of the 30 s waits and 60 s timeouts added at `02762fffb` (Claude),
+  or barely: at load 20 on 2026-11-29 the Codex gate case took 3.0 s
+  against its 3 s poll.
+- **Scope.**
+  - Extend the typed decision and persistence split used for session and
+    landing state to launch attempts. The owner's decisions take typed
+    attempts and project state. A thin adapter alone reads and writes the
+    machine attempt file and configuration.
+  - The 14 launch-owner specs compose typed attempts and project state with
+    MakeMe for their decisions and keep their existing assertions. They use
+    no stubbed `HOME` or mounted configuration and add no test-support
+    wrappers.
+  - Focused adapter cases keep the real attempt file's behavior: an atomic
+    replacement, an unreadable file moved aside, and a refused replacement
+    that leaves both stores intact. The real process, Git and native
+    observations stay with their current receivers.
+  - The duplicate-gate cases in both duplicate specs replace the real start
+    pipeline with a held start at the server's `execution-start.mjs` call,
+    and wait for that start to arrive. The native fake still counts native
+    launches. Remove the 30 s waits and 60 s per-test timeouts added at
+    `02762fffb` and keep the default test timeout.
+  - Out of scope: the other launch specs that share the start-pipeline load
+    signature
+    ([sibling](#start-launch-specs-without-the-start-pipeline)), request
+    admission ([typed requests](#admit-launch-requests-as-typed-values)),
+    and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
+- **Key examples.**
+  - A kept attempt with a dead worker and a pending first input is composed
+    directly. Continue reruns the same attempt ID and exact request with the
+    same effort, and no new attempt is kept.
+  - An accepted attempt's outcome write is held. Drain refuses a new Start
+    and a Continue, and drain resolves only once that outcome is durably
+    recorded.
+  - An unreadable kept-attempt state makes Start answer that evidence is
+    unreadable, and it starts nothing. Against the real file, one adapter
+    case moves the unreadable file aside.
+  - A Claude or Codex story start is held at its start call. A second
+    identical start, or one with changed choices, answers the duplicate
+    `uncertain`/`unconfirmed` result, and the native fake records no second
+    launch. Releasing the held start yields one `launched` outcome and one
+    launch record.
+  - Both duplicate specs pass at a local load average near 20 with the
+    default timeout. Measured on the baseline below, the focused selection
+    runs no slower.
 - **Baseline.** [Worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
   landed at `62522f4f`. Its focused selection ran 23 Node cases in 8.71 s.
   Use the same selection to compare runtime and check for lost observations.
+  On 2026-11-29 at load about 20, the two duplicate specs ran 13 cases, all
+  passing, with the slowest at 3.0 s (Codex) and 3.5 s (Claude) for the gate
+  kept after acceptance.
+
+**Plan.** [Prove Dashboard launch attempts with typed machine state](../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
+
+<a id="start-launch-specs-without-the-start-pipeline"></a>
+
+### Prove launch outcomes without the real start pipeline under load
+
+**Identity:** SEED-413#start-launch-specs-without-the-start-pipeline
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d266dd3c3c451b2c61909f1d61cb498e6759bf4cfcbf3ef72a5702ff2923c5e6","plan":"cbfac1b9b2109e1774d53bb0fae24ef4832f6751461d668355b00ba522bf8c45"}}
+```
+
+- **Goal.** Developers running the Dashboard backend suite on a loaded
+  machine get the same result as CI from the eleven launch specs below. Today
+  each case runs the real start pipeline inside the 5 s default test timeout:
+  `execution-start.mjs draft` and `start`, two Node processes and about 50 Git
+  processes per launch, including three `git fetch origin` calls and two
+  throwaway worktree add/remove pairs. Most of these cases test the dashboard's
+  reaction to a start answer, not the start itself.
+- **Scope.**
+  - Applies to `agent-launch-{,codex-}model-boundary`,
+    `agent-launch-follow-up-file-admission`,
+    `agent-launch-incomplete-reporting-settlement`,
+    `agent-launch-codex-lifetime`, `admitted-session-start`,
+    `ad-hoc-existing-changes-start`, `execution-checkout-start-stops`,
+    `isolated-start-{after,before}-establishment` and
+    `agent-launch-preparation-continuation-refusal` in
+    `dashboard/backend-tests/launches/`.
+  - Cases that observe the dashboard's handling of a start answer get that
+    answer from a start stand-in at the server's installed start command
+    call (`execution-start.mjs draft` and `start`). The answer can be
+    instant, held, stopped before or after establishment, timed out, or
+    unreadable. The dashboard's own start handling still runs: kept starts,
+    the origin gate, the timeout warning, refusal wording and recovery.
+    [Typed machine state](#prove-launch-attempts-with-typed-state) plans a
+    stand-in one level higher, for the whole start. This story does not wait
+    for it. Cases keep their assertions about the dashboard. An assertion
+    about the start's own effect, such as a moved origin or a worktree the
+    start made, may become an assertion on the stand-in's answer only where
+    `Distribution/tests` already prove that effect. The native fake still
+    counts native launches.
+  - A case keeps the real start only when it observes the start's own effect
+    on Git or the workspace, for example a worktree or branch that the start
+    made and Continue reuses. Each such observation keeps one case. If those
+    cases still miss the default timeout at the evaluation load, make the
+    installed start cheaper by cutting redundant fetches and throwaway
+    worktrees. Its own `Distribution/tests` must still pass, and the
+    behavior they cover stays the same.
+  - Keep the default test timeout and add no waits or per-test timeouts.
+    Where the start is the hold point, replace 3 s polls with waits on the
+    stand-in's arrival. Add no test-support wrappers. The
+    wrappers that rewrite the installed start (`recordStarts`, `holdStarts`)
+    only lose callers.
+  - Out of scope: the two duplicate specs (kept by
+    [typed machine state](#prove-launch-attempts-with-typed-state)), request
+    admission ([typed requests](#admit-launch-requests-as-typed-values)),
+    runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)),
+    and launch specs not listed above.
+- **Key examples.**
+  - The story's chosen model is sent and its alias kept
+    (`agent-launch-model-boundary`). The start answers instantly from the
+    stand-in, no `execution-start.mjs` process runs, and the native fake
+    receives the chosen model.
+  - A Start is held at admission (`admitted-session-start`). The stand-in
+    holds the start, nothing is dispatched while it is held, and once it is
+    released the session opens on the published Taken story.
+  - An execution checkout start times out
+    (`execution-checkout-start-stops`, the case that failed in the baseline
+    below). The stand-in holds the start past its timeout. The published
+    claim is kept, and Continue continues in that checkout with landing
+    authority and no second start.
+  - A start stops before any workspace existed
+    (`isolated-start-before-establishment`). The stand-in answers the stop,
+    nothing is kept, and a later Start chooses its workspace afresh.
+  - A start stopped after it made its worktree is resumed by Continue in the
+    kept workspace and branch. If the observation is the worktree that the
+    start made, the case keeps the real start, and it must pass under load
+    with the default timeout.
+  - An installed start that prints nothing readable launches nothing and
+    publishes nothing (`execution-checkout-start-stops`). The case reads the
+    installed script's output, so it keeps the real call to its replaced,
+    instant script.
+- **Evaluation.** All eleven specs pass at a local load average near 20 with
+  the default timeout. On the baseline below, the focused selection runs no
+  slower and loses no observation.
+- **Baseline (2026-11-29, `fc8c8a493`, load ≈39).** The eleven specs ran
+  44 cases in 66.3 s, and 43 passed. `execution-checkout-start-stops` "a
+  timed-out execution checkout start keeps its published claim…" failed its
+  3 s `vi.waitFor` (still `uncertain`/`unconfirmed`). Thirteen cases took
+  3.0–4.8 s against the 5 s timeout. The slowest was
+  `isolated-start-before-establishment:109` at 4.76 s. The command form was
+  `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- <the eleven specs>`.
+- **Cause (plan 853 diagnosis, 2026-11-27).** At load 15 one launch took
+  2.2–3.1 s, and 19 of 22 local failures hit the test timeout rather than the
+  3 s poll. The failures occurred equally on base and branch.
+- **Provenance.** Split from
+  [typed machine state](#prove-launch-attempts-with-typed-state) on
+  2026-11-29 at Terry's choice. That story keeps the two duplicate specs.
+
+**Plan.** [Prove launch outcomes without the real start pipeline under load](../slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
 
 <a id="admit-launch-requests-as-typed-values"></a>
 
@@ -374,25 +565,81 @@ It is not queued.
 
 **Identity:** SEED-413#admit-launch-requests-as-typed-values
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"604c9727cfb035c2672a5063423efdfc3f2cc8b3b9ff1b6e1b5f76c75735e100","plan":"1946de4b654bc7ec57bdc00eaf1b2160691bd503b6cf57bdbcea6f0969945f65"}}
 ```
 
-- **For / why.** Developers proving launch admission in Node Vitest reach
-  `answer()` in `dashboard/server/launchBoundaryAnswer.ts` by hand-building
-  a `Socket`, `IncomingMessage` and `ServerResponse`, because admission in
-  `agentLaunchAdmission.ts` (`launchRequest`) reads the request stream.
-  About ten backend files repeat that construction, for example
-  `launches/agent-launch-refusal.spec.ts`,
+- **Goal.** Developers proving a Dashboard launch admission decision in
+  Node Vitest pass a typed launch request and see that decision. Today the
+  decision sits in `launchRequest`
+  (`dashboard/server/agentLaunchAdmission.ts`), which reads the HTTP body,
+  and the accept branch of `answer()`
+  (`dashboard/server/launchBoundaryAnswer.ts`) is only reached through that
+  request. Specs that need the decision therefore build a `Socket`,
+  `IncomingMessage` and `ServerResponse`. Parsing alone is already typed
+  (`admittedLaunchRequest`). The repeated construction is the rest of
+  accept: a known project, the host, settings, selected options and the
+  session policy. The specs that still build the message for that decision
+  are `launches/agent-launch-refusal.spec.ts`,
   `launches/agent-launch-model-admission.spec.ts`,
-  `server/landingRequestAdmission.spec.ts` and
+  `launches/agent-launch-codex-options.spec.ts` and
   `sessions/agent-launch-session-refusal.spec.ts`.
-- **Evaluation.** Admission and the accept branch take a typed launch
-  request, and a thin wire adapter keeps origin checking and JSON parsing.
-  The listed specs call the typed entry for their decisions and keep one
-  wire case where status, headers or origin are the observation, without
-  new test-support wrappers.
+- **Scope.**
+  - The accept decision takes a typed launch request. It keeps today's
+    refusals and the admitted request: a malformed shape, an unknown
+    project, a host that cannot run the workflow, settings the host does
+    not offer, selected options the installation does not have, and a
+    session policy the installation cannot establish. A thin HTTP adapter
+    keeps origin checking, the method, the content type and JSON parsing,
+    then calls that decision. The accept branch still dispatches only an
+    admitted request, and still reads the host header and the
+    terminal-handoff header.
+  - These specs call the typed entry for that decision and keep the
+    refusal wording, the absence of dispatch, and any checkout or native
+    observation they already make. They build no socket for the decision
+    and add no test-support wrapper:
+    `launches/agent-launch-model-admission.spec.ts`,
+    `launches/agent-launch-codex-options.spec.ts`,
+    `sessions/agent-launch-session-refusal.spec.ts`, and the request-shape
+    and unknown-project Starts in `launches/agent-launch-refusal.spec.ts`.
+  - Cases whose observation is the HTTP status, a header, or the origin
+    stay on the adapter and keep their current assertions. In the refusal
+    spec that is a Start from another origin, with no Origin, with a
+    cross-site mark, or with a foreign Host; a non-JSON body; and a method
+    other than POST.
+  - Landing admission already takes typed values (`admitLandingRequest`).
+    This story does not redo it. The `submitLanding` cases that refuse
+    before reading a non-JSON body stay on the request stream.
+  - Out of scope: host-options catalog reads
+    (`agent-launch-codex-catalog`), session reads, attempt change reads,
+    Continue and the other non-accept routes, review, completion and
+    terminal sockets. The start-pipeline specs, including
+    `agent-launch-codex-lifetime`, stay with
+    [their story](#start-launch-specs-without-the-start-pipeline). Typed
+    attempt state stays with
+    [its story](#prove-launch-attempts-with-typed-state). Runner removal
+    stays with [runner cutover](#retire-legacy-dashboard-backend-runner).
+    This story does not remove a `HOME` stub or mounted configuration
+    where the decision still reads the installation or the host's options.
+- **Key examples.**
+  - A Claude story request with effort `extreme` is submitted as a typed
+    launch request. Admission refuses it before any Claude process starts,
+    and the message names the allowed efforts. No socket is built.
+  - An execution request that asks for one-shot automatic landing is
+    submitted as a typed request after the installed session-policy script
+    is removed. Admission refuses it before dispatch, nothing is kept, and
+    the checkout is unchanged.
+  - A Start with an empty identity, and a Start for an unknown project,
+    are refused from a typed request before dispatch.
+  - A Start whose Origin is another site is refused by the adapter with
+    status 403 before the accept decision runs. A Start whose body is not
+    JSON is refused before that decision runs.
+  - A Codex refinement that selects `--explore` when that option is not
+    installed is refused from a typed request before native creation. The
+    same request with no extra option is admitted.
 - **Provenance.** Named by the post-change refactor pass of
   [session retention, one-shot starts and input](https://github.com/terryyin/open-dough/blob/162a60bd6b5378db843deadc972fbac8728c6352/.planning/slice-plans/874-prove-session-retention-and-input-on-vitest/PLAN.md#3-refuse-a-session-policy-that-cannot-be-established).
+
+**Plan.** [Admit Dashboard launch requests as typed values](../slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md)
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
 

@@ -39,8 +39,6 @@ async function confirmedAcrossRestarts() {
       .please(),
   );
   const { a, b } = repository.revisions;
-  if (a === undefined || b === undefined)
-    throw new Error("Revisions a and b were not materialized.");
   git(repository.origin, "update-ref", "refs/heads/main", a);
   const review = reviewRepositoryPath(source);
   const uploadPacks = countedUploadPacks(

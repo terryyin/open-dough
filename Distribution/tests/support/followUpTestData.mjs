@@ -21,6 +21,7 @@ export class FollowUpBuilder {
   #identity;
   /** @type {string | undefined} */
   #revision;
+  #taken = false;
   /** @type {FollowUpFile | undefined} */
   #file;
   /** @type {FollowUpComparison | undefined} */
@@ -54,6 +55,18 @@ export class FollowUpBuilder {
     this.#kind = "story";
     this.#identity = typeof story === "string" ? story : story.identity;
     this.#revision = revision;
+    this.#taken = false;
+    return this;
+  }
+
+  /**
+   * Follows up a Taken card at the revision the page showed.
+   * @param {string | { readonly identity: string }} story
+   * @param {string} revision
+   */
+  ofTakenStory(story, revision) {
+    this.ofStory(story, revision);
+    this.#taken = true;
     return this;
   }
 
@@ -154,6 +167,7 @@ export class FollowUpBuilder {
       story: {
         identity: this.#identity,
         revision: this.#revision,
+        ...(this.#taken ? { status: "taken" } : {}),
         ...(this.#file === undefined ? {} : { file: { ...this.#file } }),
         ...(this.#comparison === undefined
           ? {}

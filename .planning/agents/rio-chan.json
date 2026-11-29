@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-430#share-one-refresh-across-board-and-review",
+  "mode": "story-branch",
+  "branch": "claude/share-one-project-refresh-across-board-and-revie",
+  "host": "claude"
+}

@@ -16,6 +16,8 @@ import { inspect } from "../../test-support/support/readDiagnostics.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
   askedSince,
+  commitTimeRead,
+  verifyPublishedBacklog,
   readAt,
   readUrl,
 } from "../../test-support/support/sharedReads.ts";
@@ -27,10 +29,8 @@ import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 import {
   asked,
   isSeed,
-  publishedAt,
-  revisionOf,
+  publishedTurns,
   seedPaths,
-  seedRead,
 } from "../../test-support/support/turnReads.ts";
 import {
   ownerAdmissionEnvironment,
@@ -44,7 +44,7 @@ type Machine = Awaited<ReturnType<typeof dashboardsOnOneOwner>>;
 
 const readOf = (query: string) => ({ source: source.id, query });
 const seedAt = (revision: string, index: number) =>
-  seedRead(revision, seedPaths[index] ?? "");
+  commitTimeRead(revision, seedPaths[index] ?? "");
 
 async function withMachine(
   run: (
@@ -65,17 +65,13 @@ async function withMachine(
   }
 }
 
-async function seedsHeld(
-  machine: Machine,
-  revision: string,
-  firstSeedAnswer?: number,
-) {
-  const published = withWorkflow(publishedAt(revision));
+async function seedsHeld(machine: Machine, firstSeedAnswer?: number) {
+  const origin = publishedTurns();
+  const { revision } = origin;
+  const published = withWorkflow(origin);
   machine.serve(published);
   for (const server of [machine.first, machine.second])
-    expect((await readAt(server, readOf(`&revision=${revision}`))).status).toBe(
-      200,
-    );
+    await verifyPublishedBacklog(server, revision);
   const held = heldInTurn(
     firstSeedAnswer === undefined
       ? published
@@ -83,7 +79,7 @@ async function seedsHeld(
     isSeed,
   );
   machine.serve(held.answer);
-  return { ...held, before: machine.github.calls.length };
+  return { ...held, before: machine.github.calls.length, revision };
 }
 
 const arrived = (machine: Machine, before: number, count: number) =>
@@ -95,9 +91,9 @@ test(
   "each dashboard records the shared refusal of a read both waited on",
   async () => {
     await withMachine(async (machine, admissionsForSeed) => {
-      const revision = revisionOf("9d");
       const { first, second } = machine;
-      const failing = await seedsHeld(machine, revision, 403);
+      const failing = await seedsHeld(machine, 403);
+      const { revision } = failing;
       const failed = [first, second].map((server) =>
         readAt(server, readOf(seedAt(revision, 0))),
       );
@@ -112,7 +108,12 @@ test(
       expect(machine.github.calls).toHaveLength(failing.before + 1);
       for (const server of [first, second])
         expect((await inspect(server, source.id)).failures).toMatchObject([
-          { cause: "http", status: 403, category: "content", pin: revision },
+          {
+            cause: "http",
+            status: 403,
+            category: "commit-time",
+            pin: revision,
+          },
         ]);
     });
   },
@@ -123,9 +124,9 @@ test(
   "abandoning a client or stopping one dashboard leaves the other dashboard's read running",
   async () => {
     await withMachine(async (machine, admissionsForSeed) => {
-      const revision = revisionOf("9e");
       const { first, second } = machine;
-      const held = await seedsHeld(machine, revision);
+      const held = await seedsHeld(machine);
+      const { revision } = held;
       const left = abandonedRequest({
         url: readUrl(first.baseURL, readOf(seedAt(revision, 1))),
         headers: { Origin: first.origin },

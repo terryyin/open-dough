@@ -19,10 +19,11 @@ import {
   publishedWithCatalog,
   repository,
 } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
+import { untilPageRests } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 import {
+  noteDoneReads,
   recordsAsked,
-  untilPageRests,
-} from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   entries,
@@ -76,13 +77,14 @@ async function openedOnFirst(page: Page) {
     source: "sample-app",
     checkout: fixture.checkout,
   });
+  noteDoneReads(page);
   await page.goto(server.baseURL);
   const recent = parts(page).recentlyDone;
   await expectEntries(recent, first.map(entryName));
   await expect(recent).not.toContainText("Reading sessions…");
   return {
     recent,
-    asked: () => recordsAsked(server.github, addedRepository),
+    asked: () => recordsAsked(page, "sample-app"),
   };
 }
 

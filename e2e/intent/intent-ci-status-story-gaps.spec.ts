@@ -23,6 +23,7 @@ import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 import { publishCommittedFiles } from "../../dashboard/test-support/committedFiles.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { doughnut } from "../../dashboard/test-support/intentCodeBrowseFixtures.ts";
 import {
   done,
@@ -158,14 +159,17 @@ test("a selected story whose agent profiles cannot be read has an unknown branch
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  // A published profile whose read fails as a lost connection would.
-  const profile = ".planning/agents/akiho-chan.json";
-  publishCommittedFiles(page, {
-    repository: doughnut.repository,
-    ref: doughnut.ref,
-    files: { ...doughnut.files, [profile]: "{}\n" },
-    unanswered: [profile],
-  });
+  publishCommittedFiles(page, doughnut);
+  const profiles = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("source") === "doughnut" && query.get("agents") === "profiles",
+    [],
+  );
+  profiles.failWith(
+    { error: "Published agent profiles are unavailable." },
+    { persistent: true },
+  );
   await openUntilRead(page, "/?project=doughnut");
   const { intent, intentChoice } = parts(page);
   await intentChoice.click();

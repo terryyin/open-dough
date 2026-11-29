@@ -29,11 +29,13 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { storyNoteVersion } from "../src/storyNote.ts";
 import { admitFollowUpFile } from "./followUpFileAdmission.ts";
 import {
-  publishedFollowUpCardStory,
+  type DoneStoryCatalogRead,
   followUpStorySessions,
-  publishedDoneStory,
+  publishedFollowUpCardStory,
   requirePublishedFollowUpSessionStory,
 } from "./followUpStory.ts";
+import { performDoneCatalogRead } from "./doneCatalogRead.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 import { keptSession, pendingInputOf } from "./launchRecordStore.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { storyFollowUpMessage } from "./storyFollowUpMessage.ts";
@@ -42,22 +44,45 @@ import { machineStoryNotesFile, waitingStoryNotes } from "./storyNotes.ts";
 
 export interface FollowUpContextInput {
   readonly notesFile: string;
-  readonly publishedDoneStory: typeof publishedDoneStory;
+  readonly publishedCardStory: (
+    source: PublishedSource,
+    card: Parameters<typeof publishedFollowUpCardStory>[1],
+  ) => ReturnType<typeof publishedFollowUpCardStory>;
   readonly followUpStorySessions: typeof followUpStorySessions;
   readonly pendingInputOf: typeof pendingInputOf;
   readonly keptSession: typeof keptSession;
-  readonly requirePublishedFollowUpSessionStory: typeof requirePublishedFollowUpSessionStory;
+  readonly requirePublishedFollowUpSessionStory: (
+    source: PublishedSource,
+    identity: string,
+  ) => Promise<void>;
 }
 
 // Accept and a retained start resolve a follow-up's context from these reads.
-export function followUpContextInput(): FollowUpContextInput {
+export function followUpContextInput(
+  refresh = new ProjectRefresh(),
+): FollowUpContextInput {
+  const catalogRead: DoneStoryCatalogRead = (source, read, signal) =>
+    performDoneCatalogRead(
+      refresh.pinned,
+      source,
+      read,
+      signal,
+      () => undefined,
+    );
   return {
     notesFile: machineStoryNotesFile(),
-    publishedDoneStory,
+    publishedCardStory: (source, card) =>
+      publishedFollowUpCardStory(source, card, refresh, catalogRead),
     followUpStorySessions,
     pendingInputOf,
     keptSession,
-    requirePublishedFollowUpSessionStory,
+    requirePublishedFollowUpSessionStory: (source, identity) =>
+      requirePublishedFollowUpSessionStory(
+        refresh,
+        source,
+        identity,
+        catalogRead,
+      ),
   };
 }
 
@@ -69,11 +94,7 @@ async function resolveStoryFollowUp(
   context: StoryFollowUpContext;
   notes?: AttachedStoryNote[];
 }> {
-  const story = await publishedFollowUpCardStory(
-    source,
-    followUp,
-    input.publishedDoneStory,
-  );
+  const story = await input.publishedCardStory(source, followUp);
   const { file, comparison } = followUp;
   if (file !== undefined)
     await admitFollowUpFile(source, followUp.identity, file);

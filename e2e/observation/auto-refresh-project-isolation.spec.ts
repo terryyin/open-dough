@@ -11,11 +11,7 @@
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import type { Locator, Page } from "@playwright/test";
-import {
-  expect,
-  githubFor,
-  test,
-} from "../../dashboard/test-support/dashboardTest.ts";
+import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { projectTab } from "../../dashboard/test-support/projectChoice.ts";
 import {
   shortRevision,
@@ -23,8 +19,6 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  callsSince,
-  contentReads,
   expectNextProjectCheck,
   openSettledAtA,
   passTimeUntilAsked,
@@ -36,18 +30,22 @@ import {
 } from "../../dashboard/test-support/doughnutProject.ts";
 import { selectSettledDoughnut } from "../../dashboard/test-support/doughnutJourney.ts";
 import { isCheck } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
+import {
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
+import { expectOnlyProjectAsked } from "../../dashboard/test-support/publishedFactsIsolationAssertions.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import {
   dashboardStory,
   refreshHistory,
   titlesOfA,
 } from "../../dashboard/test-support/refreshJourney.ts";
-import type { GhCall } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import {
-  agentProfileDirectory,
-  agentSettingsPath,
-} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
 
 test.describe("project read isolation of automatic checks", () => {
   // Doughnut still shows its own snapshot, evidence, and focus, and nothing
@@ -71,24 +69,12 @@ test.describe("project read isolation of automatic checks", () => {
     await expect(parts(page).notice).toBeEmpty();
   }
 
-  const openDoughCalls = (calls: readonly GhCall[]) =>
-    calls.filter(
-      ({ request }) =>
-        request.kind !== "unknown" &&
-        request.repository === "terryyin/open-dough",
-    );
-  // A late Open Dough answer can start no further REST detail.
-  function expectOnlyDoughnutAsked(calls: readonly GhCall[], revision: string) {
-    expect(openDoughCalls(calls)).toEqual([]);
-    const reads = contentReads(calls);
-    expect(reads.length).toBeGreaterThan(1);
-    expect(reads.every((read) => read.endsWith(`?ref=${revision}`))).toBe(true);
-  }
   test("a deselected project's outstanding revision check is abandoned, its late answer changes nothing, and only the selected project is checked from then on", async ({
     page,
     afterGitHubStops,
     dashboard,
   }) => {
+    const reads = collectAuthenticatedReads(page);
     const openDough = await openSettledAtA(page, afterGitHubStops);
     const transfer = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
     try {
@@ -105,7 +91,7 @@ test.describe("project read isolation of automatic checks", () => {
         "requestfailed",
         (request) => request === check,
       );
-      const atSwitch = githubFor(page).calls.length;
+      const atSwitch = reads.length;
       const shown = await selectSettledDoughnut(page);
       await cancelled;
 
@@ -116,7 +102,7 @@ test.describe("project read isolation of automatic checks", () => {
 
       await test.step("the next check is Doughnut's own, at its steady pace, and Open Dough is never asked again", async () => {
         await expectNextProjectCheck(page, "doughnut", shown.revision);
-        expectOnlyDoughnutAsked(callsSince(page, atSwitch), shown.revision);
+        expectOnlyProjectAsked(reads, atSwitch, "doughnut", shown.revision);
         await expectOnlyDoughnut(page, shown);
       });
     } finally {
@@ -128,6 +114,7 @@ test.describe("project read isolation of automatic checks", () => {
     page,
     afterGitHubStops,
   }) => {
+    const reads = collectAuthenticatedReads(page);
     await pausePageClock(page);
     const openDough = await publishMovingHistory(
       page,
@@ -136,36 +123,37 @@ test.describe("project read isolation of automatic checks", () => {
       afterGitHubStops,
     );
     const { A: revisionA } = openDough.revisions;
-    const releaseDetail = openDough.hold(
-      ".planning/seeds/SEED-021-progress.md",
-    );
+    const canonical = ".planning/seeds/SEED-021-progress.md";
+    const detail = await holdRefreshRecord(page, revisionA, canonical);
     await page.goto("/");
     await expectMembership(page, titlesOfA);
-    // Every detail read of A, the held one included, and the agent-profile
-    // listing and project setting file reads beside them have reached GitHub
-    // before the switch, so no read sent before it counts as asked after it.
-    // The setting file is read right after the listing, in the same
-    // request, so the listing alone does not prove it was recorded.
+    await expect.poll(detail.held).toBe(1);
     await expect
-      .poll(() => readsBesideChecks(openDoughCalls(githubFor(page).calls)))
+      .poll(() =>
+        reads.flatMap((read) => {
+          const query = new URL(read).searchParams;
+          if (
+            query.get("source") !== "open-dough" ||
+            query.get("revision") !== revisionA
+          )
+            return [];
+          return [query.get("path") ?? query.get("agents")];
+        }),
+      )
       .toEqual(
-        expect.arrayContaining(
-          [
-            "content .planning/seeds/SEED-021-progress.md",
-            "content .planning/seeds/SEED-008-sync.md",
-            "content .planning/slice-plans/059-installer-update-report/PLAN.md",
-            `listing .planning/${agentProfileDirectory}`,
-            `content ${agentSettingsPath}`,
-          ].map((read) => `${read}@${revisionA}`),
-        ),
+        expect.arrayContaining([
+          canonical,
+          ".planning/seeds/SEED-008-sync.md",
+          "profiles",
+        ]),
       );
     await expect(page.getByText("Reading preparation…")).not.toHaveCount(0);
 
-    const atSwitch = githubFor(page).calls.length;
+    const atSwitch = reads.length;
     const shown = await selectSettledDoughnut(page);
 
     await test.step("Open Dough's held detail answers late, after Doughnut is shown", async () => {
-      releaseDetail();
+      detail.release();
       await expectOnlyDoughnut(page, shown);
       const card = parts(page).backlog.getByRole("article", {
         name: doughnutSharedTitle,
@@ -180,7 +168,7 @@ test.describe("project read isolation of automatic checks", () => {
 
     await test.step("the next check is Doughnut's own, at its steady pace, and Open Dough is never asked again", async () => {
       await expectNextProjectCheck(page, "doughnut", shown.revision);
-      expectOnlyDoughnutAsked(callsSince(page, atSwitch), shown.revision);
+      expectOnlyProjectAsked(reads, atSwitch, "doughnut", shown.revision);
     });
   });
 });

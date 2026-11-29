@@ -44,6 +44,10 @@ import {
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
+import {
+  collectAuthenticatedReads,
+  readsAtRevision,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
 
 const openDoughRepository = "terryyin/open-dough";
 const doughnutRepository = "nerds-odd-e/doughnut";
@@ -64,7 +68,7 @@ async function openReadiness(
     revision: openDough.revision,
     repository: openDoughRepository,
   });
-  const doughnutOrigin = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: doughnut.directory,
     revision: doughnut.revision,
     repository: doughnutRepository,
@@ -80,7 +84,6 @@ async function openReadiness(
     openDough,
     doughnut,
     openDoughOrigin,
-    doughnutOrigin,
     ...parts(page),
   };
 }
@@ -148,15 +151,9 @@ test("story readiness keeps evidence gaps and refreshes truthful", async ({
   afterGitHubStops,
   dashboard,
 }) => {
-  const {
-    openDough,
-    doughnut,
-    openDoughOrigin,
-    doughnutOrigin,
-    backlog,
-    taken,
-    problem,
-  } = await openReadiness(page, afterGitHubStops);
+  const reads = collectAuthenticatedReads(page);
+  const { openDough, doughnut, openDoughOrigin, backlog, taken, problem } =
+    await openReadiness(page, afterGitHubStops);
 
   await test.step("failed plan retrieval keeps supported facts and names only the dependent gap", async () => {
     await expectFailedPlanKeepsSupportedFacts(
@@ -188,14 +185,15 @@ test("story readiness keeps evidence gaps and refreshes truthful", async ({
   });
 
   await test.step("malformed blocks, external navigation-only links, and old records stay truthful", async () => {
-    await expectMalformedExternalAndLegacy(backlog, doughnutOrigin);
+    await expectMalformedExternalAndLegacy(backlog);
+    const paths = readsAtRevision(reads, doughnut.revision).map((url) =>
+      new URL(url).searchParams.get("path"),
+    );
+    expect(paths).not.toContain("https://example.com/plans/external-only");
   });
 
   await test.step("no immediate re-read or unbounded retries after settlement", async () => {
-    await expectNoRereadAfterSettlement(page, [
-      doughnutOrigin,
-      openDoughOrigin,
-    ]);
+    await expectNoRereadAfterSettlement(page);
   });
 });
 

@@ -1,14 +1,10 @@
-// Reopening a project asks GitHub only what could have changed. Once a
-// project was read at the revision its configured ref still names, a reload
-// or a return to it asks which commit that ref names and which head its
-// recorded story branch names; the backlog and every record this dashboard
-// process already read at those commits are not asked again, while a record
-// GitHub answered as missing there is. After a new commit is published, the
-// same reload reads only the records GitHub's account of that commit says it
-// changed. The fake GitHub only publishes the commits (../../dashboard/test-support/publishedFiles.ts);
-// the local read boundary, its memo, and the page decide what is asked.
+// Reloading, returning, and reopening a Board request the admitted records
+// at the verified trunk and recorded story-branch head. Reopening the same
+// publication reuses history enrichment; a new trunk can supply a previously
+// missing record without changing the story branch’s progress.
 
 import type { Page } from "@playwright/test";
+import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
 import {
   expect,
   pausePageClockAt,
@@ -19,13 +15,18 @@ import {
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import type { MovingFiles } from "../../dashboard/test-support/publishedFiles.ts";
 import {
   publishCommittedFileHistory,
   publishCommittedFiles,
 } from "../../dashboard/test-support/committedFiles.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import {
+  boardPathsAt,
+  boardRecordReadsAt,
+} from "../../dashboard/test-support/boardRecordReadNotes.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import { projectTab } from "../../dashboard/test-support/projectChoice.ts";
 import {
@@ -59,12 +60,39 @@ import {
   takenTitle,
 } from "../../dashboard/test-support/reopenedProject.ts";
 
-// What Open Dough's repository was asked since its `before`th observed call,
-// revision checks aside: they keep their own pace.
-const askedSince = (origin: MovingFiles, before: number) =>
-  readsBesideChecks(origin.requests.slice(before))
-    .filter((read) => read !== "ref main")
-    .sort();
+function expectRequestedRecords(
+  reads: readonly string[],
+  revision: string,
+  branchHead: string,
+  seeds = [seedPath, missingSeedPath],
+) {
+  const atPin = boardRecordReadsAt(reads, revision);
+  expect(
+    boardPathsAt(reads, revision)
+      .filter((path) => path.startsWith(".planning/seeds/"))
+      .toSorted(),
+  ).toEqual(seeds.toSorted());
+  expect(
+    atPin.some(
+      (query) =>
+        query.get("path") === planPath &&
+        query.get("branch") === branch &&
+        query.get("head") === branchHead,
+    ),
+  ).toBe(true);
+}
+
+function missingSeedResponseAt(page: Page, revision: string) {
+  return page.waitForResponse((response) => {
+    const { pathname, searchParams } = new URL(response.url());
+    return (
+      pathname === authenticatedReadEndpoint &&
+      searchParams.get("source") === "open-dough" &&
+      searchParams.get("revision") === revision &&
+      searchParams.get("path") === missingSeedPath
+    );
+  });
+}
 
 // The page once the project's membership and every fact its cards wait on are
 // read: with every read answered, no card says it is still reading any of
@@ -86,6 +114,7 @@ async function expectSettled(
   ).toBeVisible();
   await expect(progress).toContainText("Current slice started 7 min ago");
   await expect(card).toContainText("Akiho");
+  await untilPageReadsAnswered(page);
 }
 
 // The canonical record link a card's detail gives.
@@ -95,7 +124,7 @@ async function canonicalLinkOf(page: Page, title: string) {
   );
 }
 
-test("reopening an unchanged project asks only which commits its ref and story branch name and what was missing, and a new commit reads only what it changed", async ({
+test("reopening a project preserves its admitted records and branch progress at the same pin, and a new trunk supplies the previously missing record", async ({
   page,
   dashboard,
   afterGitHubStops,
@@ -109,10 +138,6 @@ test("reopening an unchanged project asks only which commits its ref and story b
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB, head: branchHead } = origin.revisions;
-  const reopenedAtA = [
-    `content .planning/open-dough.json@${revisionA}`,
-    `content ${missingSeedPath}@${revisionA}`,
-  ].sort();
   const { revision: revisionDoughnut } = publishCommittedFiles(page, {
     repository: doughnutRepository,
     files: { [backlogPath]: doughnutBacklog, ...doughnutRecords },
@@ -127,29 +152,30 @@ test("reopening an unchanged project asks only which commits its ref and story b
   expect(await routed(branch)).toBe(branchHead);
   const { readRevision } = parts(page);
 
+  const reads = collectAuthenticatedReads(page);
+  const missing = missingSeedResponseAt(page, revisionA);
   await page.goto("/");
   await expectSettled(page, { revision: revisionA, queued: queuedTitle });
-  const firstRead = askedSince(origin, 0);
-  expect(firstRead).toEqual(
-    expect.arrayContaining([
-      `content ${seedPath}@${revisionA}`,
-      `content ${planPath}@${branchHead}`,
-      ...reopenedAtA,
-    ]),
+  expectRequestedRecords(reads, revisionA, branchHead);
+  expect((await missing).status()).toBe(404);
+  expect(readsBesideChecks(origin.requests)).toContain(
+    `commit-list ${planPath}@${branchHead}`,
   );
 
-  await test.step("a reload asks only the ref, the branch head, and the missing records, and shows the same facts", async () => {
+  await test.step("a reload shows the same facts at the same trunk and branch pins, with retained enrichment", async () => {
     const before = origin.requests.length;
+    const beforeReload = reads.length;
     await page.reload();
     await expectSettled(page, { revision: revisionA, queued: queuedTitle });
-    expect(askedSince(origin, before)).toEqual(reopenedAtA);
+    expectRequestedRecords(reads.slice(beforeReload), revisionA, branchHead);
+    expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
     await expect(await canonicalLinkOf(page, takenTitle)).toHaveAttribute(
       "href",
       `https://github.com/${repository}/blob/${revisionA}/${seedPath}#on-branch`,
     );
   });
 
-  await test.step("returning from another project asks the same and nothing more", async () => {
+  await test.step("returning from another project asks for the records at the same pins", async () => {
     await projectTab(page, "Doughnut").check();
     await expectSettledPage(page, {
       taken: [],
@@ -157,17 +183,23 @@ test("reopening an unchanged project asks only which commits its ref and story b
     });
     await expect(readRevision).toContainText(shortRevision(revisionDoughnut));
     const before = origin.requests.length;
+    const beforeReturn = reads.length;
     await projectTab(page, "Open Dough").check();
     await expectSettled(page, { revision: revisionA, queued: queuedTitle });
-    expect(askedSince(origin, before)).toEqual(reopenedAtA);
+    expectRequestedRecords(reads.slice(beforeReturn), revisionA, branchHead, [
+      missingSeedPath,
+    ]);
+    expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
   });
 
-  await test.step("after a new commit is published, a reload shows that commit's backlog from the trunk and reads only the record the commit changed", async () => {
+  await test.step("after a new commit publishes the missing record, a reload shows the new membership and canonical link", async () => {
     origin.moveTrunk(origin.published.B, [
       { ...reopenedChange, sha: revisionB },
     ]);
     expect(await routed()).toBe(revisionB);
     const before = origin.requests.length;
+    const beforeReload = reads.length;
+    const available = missingSeedResponseAt(page, revisionB);
     await page.reload();
     await expectSettled(page, {
       revision: revisionB,
@@ -177,21 +209,16 @@ test("reopening an unchanged project asks only which commits its ref and story b
     await expect(page.locator("body")).not.toContainText(
       shortRevision(revisionA),
     );
-    const asked = askedSince(origin, before);
-    expect(asked).toEqual(
-      expect.arrayContaining([
-        "compare",
-        `commit ${revisionB}`,
-        `content ${missingSeedPath}@${revisionB}`,
-      ]),
-    );
-    expect(asked).not.toContain(`content ${backlogPath}@${revisionB}`);
-    const unchangedSeed = `content ${seedPath}@${revisionB}`;
+    const asked = readsBesideChecks(origin.requests.slice(before));
     expect(
-      asked.filter(
-        (call) => call === unchangedSeed || call.includes(revisionA),
-      ),
+      asked.filter((call) => /^(content|listing|ref) /.test(call)),
     ).toEqual([]);
+    expect(asked).toEqual(
+      expect.arrayContaining(["compare", `commit ${revisionB}`]),
+    );
+    expect((await available).status()).toBe(200);
+    expectRequestedRecords(reads.slice(beforeReload), revisionB, branchHead);
+    expect(boardPathsAt(reads.slice(beforeReload), revisionA)).toEqual([]);
     await expect(await canonicalLinkOf(page, queuedAgainTitle)).toHaveAttribute(
       "href",
       `https://github.com/${repository}/blob/${revisionB}/${missingSeedPath}#missing`,

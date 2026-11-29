@@ -81,7 +81,7 @@ test("refuses a second Start while the first awaits publication", async () => {
   const first = start("first");
   let second: Promise<Started> | undefined;
   try {
-    await expect.poll(() => push.isHeld(), { timeout: 2_500 }).toBe(true);
+    await push.whenHeld();
     expect(progress.all()).toEqual([
       {
         workflow: "execution",
@@ -126,18 +126,7 @@ test("refuses a second Start while the first awaits publication", async () => {
 });
 
 test("concurrent Starts establish one launch handoff, one claim and one workspace", async () => {
-  const push = origin.holdPushes();
-  const first = start("first");
-  const second = start("second");
-  const pending = Promise.all([first, second]);
-  try {
-    await expect.poll(() => push.isHeld(), { timeout: 2_500 }).toBe(true);
-  } finally {
-    push.release();
-    await pending;
-  }
-
-  const answers = await pending;
+  const answers = await Promise.all([start("first"), start("second")]);
   expect(answers.map(({ kind }) => kind).sort()).toEqual([
     "established",
     "stopped",

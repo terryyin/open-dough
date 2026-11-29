@@ -20,6 +20,7 @@ import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAtte
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { untilPageRequestsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { removeQueuedStory } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   expectProtected,
@@ -65,6 +66,7 @@ test("a start refused because another agent took the story meanwhile publishes n
   dashboard,
   origin,
 }) => {
+  const reads = collectAuthenticatedReads(page);
   let agent = "";
   const { published, takenStory } = await startAfter(page, origin, async () => {
     ({ agent } = await origin.publishTake({
@@ -94,6 +96,7 @@ test("a start refused because another agent took the story meanwhile publishes n
       outcome: expect.objectContaining({ kind: "failed" }),
     }),
   ]);
+  expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
   expect(published.compares).toEqual([]);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
 });
@@ -133,6 +136,7 @@ test.describe("at production check reuse", () => {
     dashboard,
     origin,
   }) => {
+    const reads = collectAuthenticatedReads(page);
     dashboard.claudeScenario("held");
     const { published, story } = await openStories(page, origin);
 
@@ -178,6 +182,7 @@ test.describe("at production check reuse", () => {
     await expect(
       story.getByRole("button", { name: "Inspect story" }),
     ).toBeEnabled();
+    expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
     expect(published.compares).toEqual([]);
   });
 });

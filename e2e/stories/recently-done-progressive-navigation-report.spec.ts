@@ -2,15 +2,21 @@ import { readFinalReport } from "../../dashboard/test-support/finalReportPages.t
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { rem } from "../../dashboard/test-support/boardPage.ts";
 import { expectEntries } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import {
-  recordsAsked,
-  untilPageRests,
-} from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
+import { untilPageRests } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 import {
   openedWithTakenNativeSession,
   publishedNames,
   publishedPaths,
 } from "../../dashboard/test-support/recentlyDoneProgressiveJourney.ts";
+
+import {
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -51,7 +57,7 @@ test("Mark as done in a retired-workspace report returns to the published Taken 
   await test.step("And Recently done reads only the first ten stories", async () => {
     await expectEntries(view.recent, publishedNames(10));
     await untilPageRests(page);
-    expect(recordsAsked(view.github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(10).toSorted(),
     );
   });

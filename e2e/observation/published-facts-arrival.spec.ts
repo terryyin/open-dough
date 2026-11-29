@@ -1,6 +1,6 @@
 // Complete backlog membership precedes independent preparation, profile, and
-// done groups. These journeys hold raw GitHub answers behind the built preview's
-// real local `gh` boundary; no dashboard snapshot or product hook is supplied.
+// done groups. These journeys hold pinned Board requests in the built preview.
+// The page builds its snapshot from the real published revision.
 // Different release orders also exercise later human and clock publications.
 
 import type { Locator, Page } from "@playwright/test";
@@ -26,7 +26,12 @@ import {
   sliceProgress,
 } from "../../dashboard/test-support/storyCardFacts.ts";
 import { expectNoPlaceholderShown } from "../../dashboard/test-support/retainedFacts.ts";
+import { releaseHeldFactGroupAnswers } from "../../dashboard/test-support/support/heldFactGroupAnswers.ts";
 import { watchPageErrors } from "../../dashboard/test-support/pageErrors.ts";
+
+test.afterEach(({ page }) => {
+  releaseHeldFactGroupAnswers(page);
+});
 
 async function expectAssignments(
   page: Page,

@@ -1,12 +1,10 @@
-// Independent fact callbacks belong to one selected observation. Raw GitHub
-// answers are held behind the built preview's actual local gh boundary; page
-// selections, revision checks, interpretation, and displayed facts are real.
+// Independent fact callbacks belong to one selected observation. Held Board
+// requests still use the built preview and its real published origin.
 
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   expect,
-  githubFor,
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
@@ -19,7 +17,6 @@ import {
   passTimeUntilChecked,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
-  doughnutRepository,
   doughnutSharedGoal,
   doughnutSharedTitle,
 } from "../../dashboard/test-support/doughnutProject.ts";
@@ -47,12 +44,18 @@ import {
 } from "../../dashboard/test-support/publishedFactsIsolationJourney.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { projectTab } from "../../dashboard/test-support/projectChoice.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import { releaseHeldFactGroupAnswers } from "../../dashboard/test-support/support/heldFactGroupAnswers.ts";
 import { watchPageErrors } from "../../dashboard/test-support/pageErrors.ts";
 import {
   canonicalRecord,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { preparationFacts } from "../../dashboard/test-support/storyCardFacts.ts";
+
+test.afterEach(({ page }) => {
+  releaseHeldFactGroupAnswers(page);
+});
 
 const pendingB = ["preparation", "done"] as const;
 
@@ -62,6 +65,7 @@ test("new membership and fast B assignments replace a complete A's, while B's he
   dashboard,
 }) => {
   const errors = watchPageErrors(page);
+  const reads = collectAuthenticatedReads(page);
   await pausePageClockAt(page, opened);
   const origin = await publishFactsOrigin(page, afterGitHubStops);
   const { A: factsA, B: factsB } = origin.facts;
@@ -71,7 +75,7 @@ test("new membership and fast B assignments replace a complete A's, while B's he
       env: { HOME: dashboard.home },
       maxBuffer: 4096,
     });
-  origin.push("A");
+  await origin.push("A");
   expect(await routedTrunk()).toBe(factsA.revision);
   await page.goto("/");
   await expectMembership(page, factsA.membership);
@@ -85,12 +89,12 @@ test("new membership and fast B assignments replace a complete A's, while B's he
     "Fixture Committer",
   );
   await expect(cardsA.taken).toContainText("Current slice started 5 min ago");
-  const beforeB = githubFor(page).calls.length;
-  const current = origin.push("B", pendingB);
+  const beforeB = reads.length;
+  const current = await origin.push("B", pendingB);
   expect(await routedTrunk()).toBe(factsB.revision);
   await passTimeUntilChecked(page);
   await expectMembership(page, factsB.membership);
-  await expectHeldGroups(page, factsB, pendingB);
+  await expectHeldGroups(current, pendingB);
 
   await test.step("B's available assignments and roster are usable while A's details B has not answered stay", async () => {
     await expectCurrentFacts(page, factsB, pendingB, factsA);
@@ -111,7 +115,7 @@ test("new membership and fast B assignments replace a complete A's, while B's he
     await expect(link).toBeFocused();
   });
   await expectNextProjectCheck(page, "open-dough", factsB.revision);
-  expectOnlyProjectAsked(page, beforeB, repository, factsB.revision);
+  expectOnlyProjectAsked(reads, beforeB, "open-dough", factsB.revision);
   expect(errors).toEqual([]);
 });
 
@@ -131,7 +135,7 @@ test("the settled alternate project finishes its independent reads before a retu
   // Independent profile work can finish after everything else the reader
   // sees. Hold only its local request dispatch until Doughnut's card shows
   // its preparation and the reader's keyboard is on its canonical link; the
-  // real preview and gh still do the read.
+  // preview still reads the profile files at their local Git pin.
   await page.route(
     /__authenticated-read\?source=doughnut&.*agents=profiles$/,
     async (route) => {
@@ -157,21 +161,21 @@ for (const outcome of ["success", "failure"] as const) {
     afterGitHubStops,
   }) => {
     const errors = watchPageErrors(page);
+    const reads = collectAuthenticatedReads(page);
     const { origin, abandoned } = await openHeldPublication(
       page,
       afterGitHubStops,
     );
     const { A: factsA } = origin.facts;
-    const atSwitch = githubFor(page).calls.length;
+    const atSwitch = reads.length;
     const shown = await selectSettledDoughnut(page);
     const saved = await publishedReadState(page);
     await expectOnlyDoughnut(page, shown, factsA, saved);
     abandoned.releaseAll(outcome);
-    // Selection aborts the browser requests. Releasing the raw answers lets
-    // the fake gh finish; it does not revive a response in the selected page.
+    // The late answers leave the newly selected Board and its facts intact.
     await expectOnlyDoughnut(page, shown, factsA, saved);
     await expectNextProjectCheck(page, "doughnut", shown.revision);
-    expectOnlyProjectAsked(page, atSwitch, doughnutRepository, shown.revision);
+    expectOnlyProjectAsked(reads, atSwitch, "doughnut", shown.revision);
     await expectOnlyDoughnut(page, shown, factsA, saved);
     expect(errors).toEqual([]);
   });
@@ -181,17 +185,18 @@ for (const outcome of ["success", "failure"] as const) {
     afterGitHubStops,
   }) => {
     const errors = watchPageErrors(page);
+    const reads = collectAuthenticatedReads(page);
     const { origin, abandoned } = await openHeldPublication(
       page,
       afterGitHubStops,
     );
     const { A: factsA, B: factsB } = origin.facts;
     const shown = await selectSettledDoughnut(page);
-    const current = origin.push("B", pendingB);
-    const atReturn = githubFor(page).calls.length;
+    const current = await origin.push("B", pendingB);
+    const atReturn = reads.length;
     await projectTab(page, "Open Dough").check();
     await expectMembership(page, factsB.membership);
-    await expectHeldGroups(page, factsB, pendingB);
+    await expectHeldGroups(current, pendingB);
     const link = await focusCanonical(page, factsB);
     await expectCurrentFacts(page, factsB, pendingB);
     await expectNoEarlierFacts(page, factsA);
@@ -220,7 +225,7 @@ for (const outcome of ["success", "failure"] as const) {
       await expect(link).toBeFocused();
     });
     await expectNextProjectCheck(page, "open-dough", factsB.revision);
-    expectOnlyProjectAsked(page, atReturn, repository, factsB.revision);
+    expectOnlyProjectAsked(reads, atReturn, "open-dough", factsB.revision);
     await expectCurrentFacts(page, factsB);
     await expect(link).toBeFocused();
     expect(errors).toEqual([]);

@@ -1,10 +1,7 @@
-// Delay raw fact-group answers and choose success or failure on release. The
-// records and path classification stay with each journey's publication fixture.
-
-import { notFoundAnswer } from "../originAnswers.ts";
-import type { RepositoryAnswerer } from "./fakeGitHub.ts";
-import type { GhRequest } from "./ghRequest.ts";
-import { holdingAnswer } from "./heldGitHubAnswer.ts";
+// Delays independent Board fact requests while letting each ordinary answer
+// come from its real published revision.
+import type { Page } from "@playwright/test";
+import { holdAuthenticatedReadsWhere } from "../holdAuthenticatedReads.ts";
 
 export type FactGroup = "preparation" | "profiles" | "done";
 export const factGroups: readonly FactGroup[] = [
@@ -14,32 +11,66 @@ export const factGroups: readonly FactGroup[] = [
 ];
 type Outcome = "success" | "failure";
 
-export function holdFactGroupAnswers(
-  published: RepositoryAnswerer,
-  groupOf: (request: GhRequest) => FactGroup | undefined,
+const releases = new WeakMap<Page, (() => void)[]>();
+
+export function releaseHeldFactGroupAnswers(page: Page) {
+  for (const release of releases.get(page)?.splice(0) ?? []) release();
+}
+
+export async function holdFactGroupAnswers(
+  page: Page,
+  {
+    source,
+    revision,
+    canonicalPath,
+  }: {
+    readonly source: string;
+    readonly revision: string;
+    readonly canonicalPath: string;
+  },
   heldGroups: readonly FactGroup[] = factGroups,
 ) {
-  const failed = new Set<FactGroup>();
-  let answer: RepositoryAnswerer = (call) => {
-    const group = groupOf(call.request);
-    // A released failure is a terminal missing/refused fact for the arrival
-    // journey, not a temporary connection loss that arms detail recovery.
-    return group !== undefined && failed.has(group)
-      ? Promise.resolve(notFoundAnswer())
-      : published(call);
-  };
-  const releases = new Map<FactGroup, () => void>();
+  function groupOf(query: URLSearchParams): FactGroup | undefined {
+    if (query.get("source") !== source || query.get("revision") !== revision)
+      return undefined;
+    if (query.get("path") === canonicalPath && !query.has("committed"))
+      return "preparation";
+    if (query.get("agents") === "profiles") return "profiles";
+    if (query.get("done") === "bodies") return "done";
+    return undefined;
+  }
+  const callbacks = releases.get(page) ?? [];
+  releases.set(page, callbacks);
+  const holds = new Map<
+    FactGroup,
+    Awaited<ReturnType<typeof holdAuthenticatedReadsWhere>>
+  >();
   for (const group of heldGroups) {
-    const held = holdingAnswer(answer, (request) => groupOf(request) === group);
-    answer = held.answer;
-    releases.set(group, held.release);
+    holds.set(
+      group,
+      await holdAuthenticatedReadsWhere(
+        page,
+        (query) => groupOf(query) === group,
+        callbacks,
+      ),
+    );
   }
   const release = (group: FactGroup, outcome: Outcome = "success") => {
-    if (outcome === "failure") failed.add(group);
-    releases.get(group)?.();
+    const held = holds.get(group);
+    if (outcome === "failure") {
+      held?.failWith(
+        {
+          error: `Local Git could not read published ${group} from the Review repository.`,
+        },
+        { persistent: true },
+      );
+    } else {
+      held?.release();
+    }
   };
   return {
-    answer,
+    reached: () =>
+      heldGroups.filter((group) => (holds.get(group)?.held() ?? 0) > 0),
     release,
     releaseAll: (outcome: Outcome = "success") => {
       for (const group of heldGroups) release(group, outcome);

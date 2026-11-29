@@ -17,6 +17,7 @@ import {
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { openedSettled } from "../../dashboard/test-support/branchRefreshJourney.ts";
 import { boardConfirmation } from "../../dashboard/server/boardConfirmation.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import {
   inspectedDetail,
@@ -46,6 +47,7 @@ test("Taken cards show progress from where each story is published, or the gap t
   dashboard,
   afterGitHubStops,
 }) => {
+  const reads = collectAuthenticatedReads(page);
   const { origin } = await openedSettled(page, afterGitHubStops);
   const { taken } = parts(page);
   const { requests } = origin;
@@ -142,22 +144,32 @@ test("Taken cards show progress from where each story is published, or the gap t
       "story/plan-missing",
       "story/uninterpretable",
     ]);
-    const trunkRevisions = new Set([revision]);
-    const onBranches = requests.flatMap(({ request }) =>
-      request.kind === "content" || request.kind === "commit-list"
-        ? trunkRevisions.has(request.revision)
-          ? []
-          : [`${request.kind} ${request.path}@${request.revision}`]
-        : [],
-    );
-    expect(onBranches.sort()).toEqual(
+    const branches = reads.map((url) => new URL(url).searchParams);
+    expect(
+      branches
+        .flatMap((query) => {
+          const head = query.get("head"),
+            path = query.get("path");
+          return head && path && !query.has("committed")
+            ? [`${path}@${head}`]
+            : [];
+        })
+        .sort(),
+    ).toEqual(
       [
-        `content ${planPath("on-branch")}@${branchHead}`,
-        `commit-list ${planPath("on-branch")}@${branchHead}`,
-        `content ${planPath("plan-missing")}@${missingHead}`,
-        `content ${planPath("plan-uninterpretable")}@${unreadableHead}`,
+        `${planPath("on-branch")}@${branchHead}`,
+        `${planPath("plan-missing")}@${missingHead}`,
+        `${planPath("plan-uninterpretable")}@${unreadableHead}`,
       ].sort(),
     );
+    expect(
+      requests.some(
+        ({ request }) =>
+          request.kind === "commit-list" &&
+          request.path === planPath("on-branch") &&
+          request.revision === branchHead,
+      ),
+    ).toBe(true);
     // The Take is read on trunk, where the profile was read.
     expect(
       requests.some(

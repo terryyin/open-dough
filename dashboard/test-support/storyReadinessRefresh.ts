@@ -28,6 +28,7 @@ import {
   unrefined,
 } from "./storyReadinessFixture.ts";
 import { reloadUntilRead } from "./pageRequestNotes.ts";
+import { collectAuthenticatedReads } from "./support/historicalCreditReads.ts";
 import {
   inspectedDetail,
   slicePlanLink,
@@ -70,13 +71,17 @@ export async function expectFailedCheckKeepsPriorRevision(
   );
 
   restore();
-  const afterFail = origin.requests.length;
+  const reads = collectAuthenticatedReads(page);
   await reloadUntilRead(page);
   await expect(problem).toHaveCount(0);
   await expect(parts(page).readRevision).toContainText(
     shortRevision(retainedRevision),
   );
-  await expect.poll(() => origin.requests.length).toBeGreaterThan(afterFail);
+  expect(
+    reads.some(
+      (url) => new URL(url).searchParams.get("source") === "open-dough",
+    ),
+  ).toBe(true);
 }
 
 export async function expectProjectSwitchRejectsLateHeldRead(
@@ -127,13 +132,12 @@ export async function expectProjectSwitchRejectsLateHeldRead(
 // and answered, then until the next check is asked. Checks wait for any read
 // to settle, so a read that settlement, a retry, or the unchanged answer
 // started would already be among what these origins observed.
-export async function expectNoRereadAfterSettlement(
-  page: Page,
-  origins: readonly CommittedOrigin[],
-) {
-  const settled = origins.map((origin) => origin.requests.length);
+export async function expectNoRereadAfterSettlement(page: Page) {
+  const reads = collectAuthenticatedReads(page);
   await passTimeUntilChecked(page);
   const passed = await passTimeUntilAsked(page);
-  expect(origins.map((origin) => origin.requests.length)).toEqual(settled);
+  expect(reads.filter((url) => new URL(url).searchParams.has("path"))).toEqual(
+    [],
+  );
   expectSteadyPace(passed);
 }

@@ -1,31 +1,42 @@
-import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { readAnswer } from "../../../Distribution/src/skills/dough-execute-plan/scripts/github-request-answer.mjs";
+import { chmodSync, renameSync, writeFileSync } from "node:fs";
+import { IncomingMessage } from "node:http";
+import { Socket } from "node:net";
+import path from "node:path";
+import { beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { performContainmentRead } from "../../server/containmentRead.ts";
-import { execGh } from "../../server/ghRead.ts";
-import { reportedFailure } from "../../server/readFailureMessage.ts";
-import { readingOf } from "../../server/readingRequestedRead.ts";
+import { AvatarImages } from "../../server/avatarImages.ts";
+import { BranchHeads } from "../../server/branchHeads.ts";
+import { execGh, runGh } from "../../server/ghRead.ts";
+import { perform } from "../../server/performedRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
-import { comparisonIn } from "../../test-support/comparisonAnswers.ts";
-import {
-  noConnection,
-  rateLimitedAnswer,
-  type OriginAnswer,
-} from "../../test-support/originAnswers.ts";
-import { asGhReply } from "../../test-support/support/ghReply.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
+import { git, opened } from "../review/verifiedOriginTrunkCase.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
-vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock(import("../../server/ghRead.ts"), async (original) => ({
+  ...(await original()),
   execGh: vi.fn(),
+  runGh: vi.fn(),
 }));
 
-const source = makeMe.aPublishedSource.pygardon.please();
-const compare = vi.mocked(execGh);
+const source = makeMe.aPublishedSource.openDough.please();
 const accepted = "a1".repeat(20);
 const shown = "b2".repeat(20);
-const askedAt = "2026-09-01T09:00:00Z";
+const missing = "cc".repeat(20);
+const description = makeMe.aRepository
+  .withRevision("base", { backlog: {} })
+  .withRevision("accepted", { files: { "publication.md": "Accepted\n" } })
+  .withRevision("unrelated", {
+    parents: ["base"],
+    files: { "unrelated.md": "Unrelated\n" },
+    tags: ["unrelated"],
+  })
+  .withRevision("descendant", {
+    parents: ["accepted"],
+    files: { "publication.md": "Advanced\n" },
+  })
+  .please();
 
 function parse(accepted: string, shown: string) {
   const parameters = new URLSearchParams({
@@ -39,171 +50,152 @@ function parse(accepted: string, shown: string) {
   return read;
 }
 
-function answerComparisons(
-  answer: (base: string, head: string) => OriginAnswer,
-) {
-  compare.mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (request.kind !== "compare" || request.repository !== source.repository)
-      throw new Error("Expected a comparison in the configured repository.");
-    const { stdout, stderr, exitCode } = asGhReply(
-      ["--include", ...args],
-      request,
-      answer(request.base, request.head),
-    );
-    const decoded = readAnswer(
-      exitCode === 0 ? null : { code: exitCode },
-      stdout,
-      stderr,
-      askedAt,
-    );
-    const failure = decoded.failure;
-    if (failure?.kind === "rate-limited") {
-      const { status, waitSeconds } = failure;
-      if (waitSeconds === undefined)
-        throw new Error("Expected GitHub to direct a wait in this fixture.");
-      return Promise.resolve({
-        ...decoded,
-        failure: { kind: "rate-limited", status, waitSeconds },
-      });
-    }
-    return Promise.resolve({ ...decoded, failure });
-  });
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+type Revision = (typeof description.revisions)[number]["name"];
+
+async function openAt(...published: Revision[]) {
+  const open = await opened(description, source);
+  const { repository, pinned } = open;
+  const { revisions, fixture } = repository;
+  for (const name of published) {
+    await expect(open.read(name)).resolves.toMatchObject({
+      kind: "verified",
+      revision: revisions[name],
+    });
+  }
+  const remote = stubRemoteRequestRecording(fixture);
+  const boundary = {
+    pinned,
+    tracked: new Set<AbortController>(),
+    branches: new BranchHeads(),
+    trunks: new SharedVerifiedOriginTrunk(),
+    avatars: new AvatarImages(),
+  };
+  return {
+    pinned,
+    revisions,
+    remote,
+    review: reviewRepositoryPath(source),
+    containment: (accepted: string, shown: string) =>
+      perform(
+        new IncomingMessage(new Socket()),
+        boundary,
+        source,
+        parse(accepted, shown),
+      ),
+  };
 }
 
-beforeEach(() => {
-  compare.mockReset();
-});
-
-describe("published containment", () => {
-  const description = makeMe.aRepository
-    .withRevision("base")
-    .withRevision("accepted", { files: { "publication.md": "Accepted\n" } })
-    .withRevision("unrelated", {
-      parents: ["base"],
-      files: { "unrelated.md": "Unrelated\n" },
-      tags: ["unrelated"],
-    })
-    .withRevision("descendant", {
-      parents: ["accepted"],
-      files: { "publication.md": "Advanced\n" },
-    })
-    .please();
-  let repository: Awaited<
-    ReturnType<
-      typeof materializeRepository<
-        "base" | "accepted" | "unrelated" | "descendant"
-      >
-    >
-  >;
-
-  beforeAll(async () => {
-    repository = await materializeRepository(description);
-    return () => repository.cleanup();
-  });
-
-  test.each([
-    {
-      name: "an equal revision",
-      accepted: "accepted",
-      shown: "accepted",
-      contains: true,
-    },
-    {
-      name: "a descendant",
-      accepted: "accepted",
-      shown: "descendant",
-      contains: true,
-    },
-    {
-      name: "a behind revision",
-      accepted: "accepted",
-      shown: "base",
-      contains: false,
-    },
-    {
-      name: "a divergent revision",
-      accepted: "accepted",
-      shown: "unrelated",
-      contains: false,
-    },
-    {
-      name: "an unknown accepted commit",
-      accepted: "missing",
-      shown: "descendant",
-      contains: false,
-    },
-  ] as const)("answers containment for $name", async (row) => {
-    const revisions = { ...repository.revisions, missing: "cc".repeat(20) };
-    answerComparisons((base, head) =>
-      comparisonIn(repository.origin, base, head),
-    );
-    const accepted = revisions[row.accepted];
-    const revision = revisions[row.shown];
-    const signal = new AbortController().signal;
-
-    await expect(
-      performContainmentRead(source, parse(accepted, revision), signal),
-    ).resolves.toEqual({
-      kind: "answered",
-      answer: { revision, accepted, contained: row.contains },
-    });
-    expect(compare).toHaveBeenCalledExactlyOnceWith(
-      [
-        "api",
-        `repos/${source.repository}/compare/${accepted}...${revision}?per_page=1`,
-        "--jq",
-        ".status",
-      ],
-      signal,
-    );
-  });
-});
-
-const reading = `whether ${shown} contains ${accepted}`;
+function expectNoRemote(remote: ReturnType<typeof stubRemoteRequestRecording>) {
+  expect(execGh).not.toHaveBeenCalled();
+  expect(runGh).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
+}
 
 test.each([
-  {
-    name: "a rate limit directing a wait",
-    answer: rateLimitedAnswer(429, { "Retry-After": "120" }),
-    message:
-      `GitHub limited the rate of the local GitHub CLI's requests (HTTP 429) while reading ${reading}. ` +
-      "GitHub asked to wait 120 seconds before asking again.",
-    retryAfterSeconds: 120,
-    recovery: undefined,
-  },
-  {
-    name: "an unavailable comparison",
-    answer: noConnection,
-    message: `The local GitHub CLI could not reach GitHub while reading ${reading}.`,
-    retryAfterSeconds: undefined,
-    recovery: "transient",
-  },
-  {
-    name: "a comparison without a status",
-    answer: {
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ message: "something else" }),
-    },
-    message: `The local authenticated read failed while reading ${reading}. Check that \`gh auth status\` succeeds and that this login can read ${source.repository}, then reload the page.`,
-    retryAfterSeconds: undefined,
-    recovery: undefined,
-  },
-])(
-  "fails the read for $name",
-  async ({ answer, message, retryAfterSeconds, recovery }) => {
-    answerComparisons(() => answer);
-    const read = parse(accepted, shown);
-
-    await expect(
-      performContainmentRead(source, read, new AbortController().signal).catch(
-        (error: unknown) =>
-          reportedFailure(error, source, readingOf(source, read)),
-      ),
-    ).resolves.toEqual({ message, retryAfterSeconds, recovery });
+  ["accepted", "accepted", true],
+  ["accepted", "descendant", true],
+  ["accepted", "base", false],
+  ["accepted", "unrelated", false],
+  ["missing", "descendant", false],
+] as const)(
+  "answers for publication %s at verified %s with containment %s",
+  async (publication, shown, contained) => {
+    const { revisions, review, remote, containment } = await openAt(
+      ...(publication === "accepted" && shown !== "accepted"
+        ? (["accepted", shown] as const)
+        : [shown]),
+    );
+    const accepted = publication === "missing" ? missing : revisions.accepted;
+    if (publication !== "missing")
+      expect(git(review, "cat-file", "-t", accepted)).toBe("commit");
+    const revision = revisions[shown];
+    await expect(containment(accepted, revision)).resolves.toEqual({
+      kind: "answered",
+      answer: { revision, accepted, contained },
+    });
+    expectNoRemote(remote);
   },
 );
+
+test("keeps answering at an earlier verified revision after origin moves", async () => {
+  const {
+    revisions: { base, accepted },
+    remote,
+    containment,
+  } = await openAt("accepted", "descendant");
+  await expect(containment(base, accepted)).resolves.toMatchObject({
+    kind: "answered",
+    answer: { revision: accepted, accepted: base, contained: true },
+  });
+  expectNoRemote(remote);
+});
+
+test("refuses a shown revision only heard from a branch", async () => {
+  const {
+    pinned,
+    revisions: { base },
+    review,
+    remote,
+    containment,
+  } = await openAt("descendant");
+  expect(git(review, "cat-file", "-t", base)).toBe("commit");
+  pinned.heardNamed(source, base);
+  await expect(containment(base, base)).resolves.toEqual({
+    kind: "refused",
+    status: 409,
+    message: "That shown revision was not verified by this read boundary.",
+  });
+  expectNoRemote(remote);
+});
+
+function localFailure(accepted: string, shown: string) {
+  return {
+    kind: "failed",
+    message: `Local Git could not read whether ${shown} contains ${accepted} from the Review repository.`,
+  };
+}
+
+test("an unreadable Review repository fails even with an absent accepted commit", async () => {
+  const {
+    revisions: { descendant },
+    review,
+    remote,
+    containment,
+  } = await openAt("descendant");
+  renameSync(review, `${review}-unavailable`);
+  await expect(containment(missing, descendant)).resolves.toMatchObject(
+    localFailure(missing, descendant),
+  );
+  expectNoRemote(remote);
+});
+
+test("a corrupt accepted commit fails instead of answering absent", async () => {
+  vi.stubEnv("GIT_CONFIG_COUNT", "1");
+  vi.stubEnv("GIT_CONFIG_KEY_0", "fetch.unpackLimit");
+  vi.stubEnv("GIT_CONFIG_VALUE_0", "10000");
+  const {
+    revisions: { accepted, descendant },
+    review,
+    remote,
+    containment,
+  } = await openAt("descendant");
+  const object = path.join(
+    review,
+    "objects",
+    accepted.slice(0, 2),
+    accepted.slice(2),
+  );
+  chmodSync(object, 0o600);
+  writeFileSync(object, "Corrupt loose commit");
+  await expect(containment(accepted, descendant)).resolves.toMatchObject(
+    localFailure(accepted, descendant),
+  );
+  expectNoRemote(remote);
+});
 
 const shownParameter = `revision=${shown}`;
 const acceptedParameter = `contains=${accepted}`;

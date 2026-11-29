@@ -16,40 +16,49 @@ import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
 import { installIncidentLifecycle } from "./incidentLifecycle.ts";
 import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts";
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
 import { installUsageMiddleware } from "./usageBoundary.ts";
 
-export const localBoundaries: readonly LocalBoundary[] = [
-  {
-    name: "dough-project-configuration",
-    install: installProjectConfigurationMiddleware,
-  },
-  {
-    name: "dough-openai-configuration",
-    install: installOpenAIConfigurationMiddleware,
-  },
-  { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
-  {
-    name: "dough-feedback-maintenance",
-    install: installFeedbackMaintenanceMiddleware,
-  },
-  { name: "dough-host-status", install: installHostStatusMiddleware },
-  { name: "dough-usage", install: installUsageMiddleware },
-  {
-    name: "dough-instruction-transcription",
-    install: installInstructionTranscriptionMiddleware,
-  },
-  {
-    name: "dough-launch-attachments",
-    install: installLaunchAttachmentMiddleware,
-  },
-  {
-    name: "dough-authenticated-read",
-    install: installAuthenticatedReadMiddleware,
-  },
-  { name: "dough-agent-launch", install: installAgentLaunchMiddleware },
-  { name: "dough-incident-record", install: installIncidentLifecycle },
-];
+export function localBoundaries(): readonly LocalBoundary[] {
+  const refresh = new ProjectRefresh();
+  return [
+    {
+      name: "dough-project-configuration",
+      install: installProjectConfigurationMiddleware,
+    },
+    {
+      name: "dough-openai-configuration",
+      install: installOpenAIConfigurationMiddleware,
+    },
+    { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
+    {
+      name: "dough-feedback-maintenance",
+      install: installFeedbackMaintenanceMiddleware,
+    },
+    { name: "dough-host-status", install: installHostStatusMiddleware },
+    { name: "dough-usage", install: installUsageMiddleware },
+    {
+      name: "dough-instruction-transcription",
+      install: installInstructionTranscriptionMiddleware,
+    },
+    {
+      name: "dough-launch-attachments",
+      install: installLaunchAttachmentMiddleware,
+    },
+    {
+      name: "dough-authenticated-read",
+      install: (middlewares) =>
+        installAuthenticatedReadMiddleware(middlewares, refresh),
+    },
+    {
+      name: "dough-agent-launch",
+      install: (middlewares, server) =>
+        installAgentLaunchMiddleware(middlewares, server, refresh),
+    },
+    { name: "dough-incident-record", install: installIncidentLifecycle },
+  ];
+}

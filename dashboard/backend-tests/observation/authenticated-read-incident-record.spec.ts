@@ -18,11 +18,16 @@ import {
   everyRepository,
   failsWith,
   hangs,
-  publishes,
   startFakeGitHub,
 } from "../../test-support/support/fakeGitHub.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
-import { pinnedAt, readAt } from "../../test-support/support/sharedReads.ts";
+import {
+  commitTimeRead,
+  otherSeedPath,
+  readAt,
+  sharedCommitTimesPublished,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
 import {
   incidentEntries,
   incidentFiles,
@@ -55,9 +60,14 @@ test("a replaced server lists the failures the earlier one retained, newest firs
     try {
       // A read that succeeds starts the owner, whose record names its
       // socket and caller token.
-      const published = publishes({});
+      const published = sharedCommitTimesPublished();
       github.serve(everyRepository, published);
-      const initial = await readAt(first, `&revision=${published.revision}`);
+      await verifyPublishedBacklog(first, published.revision);
+      const query = commitTimeRead(published.revision);
+      const initial = await readAt(
+        first,
+        commitTimeRead(published.revision, otherSeedPath),
+      );
       expect(initial.status).toBe(200);
       expect(JSON.parse(initial.body)).toMatchObject({
         revision: published.revision,
@@ -85,17 +95,17 @@ test("a replaced server lists the failures the earlier one retained, newest firs
           httpErrorAnswer(403, `forbidden ${socketPath} ${secretMarker}`),
         ),
       );
-      expect((await pinnedAt(first)).status).toBe(502);
+      expect((await readAt(first, query)).status).toBe(502);
       // `gh` fails after the owner asked: where it failed is unknown.
       github.serve(
         everyRepository,
         failsWith(`fatal: dial ${socketPath}\nGH_TOKEN=${secretMarker}\n`),
       );
-      expect((await pinnedAt(first)).status).toBe(502);
+      expect((await readAt(first, query)).status).toBe(502);
       // The owner ends while the read waits on it: a local failure.
       github.serve(everyRepository, hangs);
       const callsBefore = first.ghCalls().length;
-      const held = pinnedAt(first);
+      const held = readAt(first, query);
       await expect
         .poll(() => first.ghCalls().length, { timeout: 10_000 })
         .toBeGreaterThan(callsBefore);
@@ -139,7 +149,7 @@ test("a replaced server lists the failures the earlier one retained, newest firs
         expect(entry).toMatchObject({
           kind: "failed-read",
           source: knownSourceId,
-          category: "content",
+          category: "commit-time",
           ownerPid: standing.pid,
           ownerGeneration: standing.generation,
           ownerProtocol: standing.protocol,

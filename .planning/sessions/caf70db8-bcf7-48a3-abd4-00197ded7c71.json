@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "caf70db8-bcf7-48a3-abd4-00197ded7c71",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-28T23:50:43.105Z",
+  "story": "SEED-430#share-one-refresh-across-board-and-review",
+  "ranges": [
+    {
+      "base": "1edafb2d3b03d30845a51ee2436d95554a0c4670",
+      "candidate": "29d091e7ba03574fa86a3817c67cbe7337f9419c"
+    }
+  ]
+}
