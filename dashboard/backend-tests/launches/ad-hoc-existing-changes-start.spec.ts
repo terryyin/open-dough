@@ -5,7 +5,11 @@
 // Start keeps no confirmation, hands the developer's exact text to the native
 // first input (../../server/unattachedInput.ts), and leaves the checkout's
 // index, branch and changes as they were. An unattached session takes no
-// tracking choice. The dialog's warning, Back, Cancel and Continue:
+// tracking choice. The start answers at a start command stand-in
+// (makeMe.aStartCommand); that the installed default-checkout start leaves a
+// dirty checkout as it was is proven by
+// ../../../Distribution/tests/skills/dough-execute-plan/default-checkout-session.test.mjs.
+// The dialog's warning, Back, Cancel and Continue:
 // ../../../e2e/launches/agent-launch-start-session-existing-changes.spec.ts.
 import path from "node:path";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -98,6 +102,7 @@ async function confirmedStart(changed: ChangedCheckout) {
     {
       store: (workflow) => startStore(workflow, changed.home),
       env: { ...process.env, HOME: changed.home },
+      command: makeMe.aStartCommand.please(),
     },
     "ad-hoc-attempt",
     undefined,
@@ -178,6 +183,7 @@ test("a confirmed Start without a policy records the launch without a policy or 
       {
         progress: new StartProgress(),
         doneMarks: { reported: () => undefined },
+        command: makeMe.aStartCommand.please(),
         native: () => ({
           launch: () =>
             Promise.resolve({

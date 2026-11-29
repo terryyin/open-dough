@@ -1,7 +1,12 @@
 // An execution checkout session start that stops before establishment, or
 // answers nothing readable, keeps nothing and publishes nothing. The attempt
-// run (../../server/launchRun.ts) runs the installed start against a real bare
-// origin and dispatches through a recording native collaborator. A kept start
+// run (../../server/launchRun.ts) dispatches through a recording native
+// collaborator. A stop before establishment answers at a start command
+// stand-in (makeMe.aStartCommand); that the installed start refuses a default
+// checkout on another branch without changing anything is proven by
+// ../../../Distribution/tests/skills/dough-execute-plan/default-checkout-session-refusal.test.mjs.
+// An unreadable answer runs the installed start against a real bare origin,
+// since only its own script is made unreadable. A kept start
 // and its Continue: ./execution-checkout-start-held.spec.ts. An isolated
 // start: ./isolated-start-before-establishment.spec.ts and
 // ./isolated-start-after-establishment.spec.ts.
@@ -11,7 +16,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { installedSkillPath } from "../../server/launchHosts.ts";
-import { attemptRun } from "../../server/launchRun.ts";
+import { attemptRun, type AttemptRunServices } from "../../server/launchRun.ts";
 import type { NativeDispatch } from "../../server/nativeSessionRun.ts";
 import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
@@ -75,17 +80,27 @@ const attempt = () =>
     .adHocStart({ workspace: "default-checkout", landing: "auto-land" })
     .please();
 
-const run = (kept: ReturnType<typeof attempt>) =>
+const run = (
+  kept: ReturnType<typeof attempt>,
+  command?: AttemptRunServices["command"],
+) =>
   attemptRun(source, new OwnedAttempts().own(kept.request, kept), {
     progress: new StartProgress(),
     doneMarks: { reported: vi.fn() },
     native,
+    command,
   });
 
 test("a start that stops before establishment keeps nothing and says so in the session's words", async () => {
-  git(origin.project, "switch", "-qc", "topic");
+  const command = makeMe.aStartCommand
+    .stopping(
+      "start",
+      "setup-failed",
+      "the default checkout is on branch topic, not the target branch main; switch it to main yourself, or work in an isolated workspace",
+    )
+    .please();
 
-  expect(await run(attempt())).toMatchObject({
+  expect(await run(attempt(), command)).toMatchObject({
     kind: "failed",
     reason: "start-refused",
     explanation: expect.stringMatching(

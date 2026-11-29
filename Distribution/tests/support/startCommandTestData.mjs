@@ -44,7 +44,10 @@ const printed = (result) => ({
 // the claim push. After `takenBy`, an accepted start names the agent its claim
 // assigned. After `holding`, a call of the held operation (the admission's
 // `--admit` call is a `start`) answers only once `released` settles; `arrival`
-// settles when the first such call reaches the command.
+// settles when the first such call reaches the command. After `stopping`, the
+// first call of that operation stops with that status and error before any
+// workspace, as the installed start prints a refusal; later calls answer as
+// above.
 export class StartCommandBuilder {
   #claimRefused = false;
 
@@ -76,6 +79,19 @@ export class StartCommandBuilder {
     return this;
   }
 
+  /** @type {{ operation: StartOperation, status: string, error: string } | undefined} */
+  #stop;
+
+  /**
+   * @param {StartOperation} operation
+   * @param {string} status
+   * @param {string} error
+   */
+  stopping(operation, status, error) {
+    this.#stop = { operation, status, error };
+    return this;
+  }
+
   refusingClaim() {
     this.#claimRefused = true;
     return this;
@@ -87,10 +103,16 @@ export class StartCommandBuilder {
     const agent = this.#agent;
     const hold = this.#hold;
     const arrive = this.#arrive;
+    let stop = this.#stop;
     return async (...[, args, { path: cwd }, operation = "start"]) => {
       if (hold?.operation === operation) {
         arrive();
         await hold.released;
+      }
+      if (stop?.operation === operation) {
+        const { status, error } = stop;
+        stop = undefined;
+        return printed({ ok: false, status, error });
       }
       const head = git(cwd, "rev-parse", "HEAD");
       if (operation === "draft")

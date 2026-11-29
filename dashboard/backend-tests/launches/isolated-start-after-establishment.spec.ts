@@ -1,16 +1,27 @@
 // An isolated session start kept after establishment
 // (../../server/sessionStartStore.ts) is resumed by Continue in its workspace,
 // branch and landing choice without a second installed start. The attempt run
-// (../../server/launchRun.ts) runs the installed start against a real bare
-// origin and dispatches through a recording native collaborator, and the same
-// attempt run again is its Continue. A start that stops before establishment:
+// (../../server/launchRun.ts) answers at a start command stand-in
+// (makeMe.aStartCommand), counted for its starts, and dispatches through a
+// recording native collaborator; the same attempt run again is its Continue.
+// That the installed admission publishes its owned draft as Taken to origin's
+// trunk is proven by
+// ../../../Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-owned-draft.test.mjs. A start that stops before establishment:
 // ./isolated-start-before-establishment.spec.ts. Execution checkout:
 // ./execution-checkout-start-held.spec.ts. The page's recovery:
 // ../../../e2e/launches/agent-launch-start-session-failed.spec.ts and
 // ../../../e2e/launches/agent-launch-start-session-recovery.spec.ts.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  test,
+  vi,
+  type Mock,
+} from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { installedSkillPath } from "../../server/launchHosts.ts";
@@ -18,6 +29,7 @@ import { attemptRun } from "../../server/launchRun.ts";
 import type { NativeDispatch } from "../../server/nativeSessionRun.ts";
 import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
+import type { runStartCommand } from "../../server/startCommand.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type {
   LaunchResult,
@@ -31,9 +43,9 @@ import {
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 import {
+  answeredStarts,
   git,
   isolatedSession,
-  recordStarts,
   worktrees,
 } from "../../test-support/support/startSessionLanding.ts";
 
@@ -49,6 +61,7 @@ let origin: StartOrigin;
 let unmount: () => void;
 let dispatched: Dispatched[];
 let refusals: number;
+let command: Mock<typeof runStartCommand>;
 
 // Records each native dispatch, refusing the first `refusals` of them.
 const native: NativeDispatch = () => ({
@@ -70,9 +83,6 @@ const native: NativeDispatch = () => ({
   },
 });
 
-const originMain = async () =>
-  (await origin.originGit("rev-parse", "main")).trim();
-
 beforeAll(async () => {
   const initial = await startOrigin(repository);
   try {
@@ -85,6 +95,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   dispatched = [];
   refusals = 0;
+  command = vi.fn(makeMe.aStartCommand.please());
   origin = await startOrigin(repository);
   // Kept attempts, starts and records live in this test's own machine.
   vi.stubEnv("HOME", path.join(origin.machine, "home"));
@@ -118,12 +129,11 @@ const run = (
     progress: new StartProgress(),
     doneMarks: { reported: vi.fn() },
     native,
+    command,
   });
 };
 
 test("a native stop keeps the established start, and Continue resumes its workspace, branch, landing and input", async () => {
-  const starts = recordStarts(origin);
-  const before = await originMain();
   refusals = 1;
   const attempt = isolatedAttempt("auto-land");
 
@@ -135,8 +145,7 @@ test("a native stop keeps the established start, and Continue resumes its worksp
       "The established start was kept in workspace ~/git/open-dough/.worktrees/session on branch claude/session",
     ) as unknown,
   });
-  const revision = await originMain();
-  expect(revision).not.toBe(before);
+  const revision = git(origin.project, "rev-parse", "HEAD");
   const session = isolatedSession(
     origin.project,
     "session",
@@ -162,16 +171,14 @@ test("a native stop keeps the established start, and Continue resumes its worksp
     storyIdentity: expect.any(String) as unknown,
     policy: { workspace: "isolated", landing: "auto-land" },
   });
-  expect(starts().map(({ argv }) => argv)).toEqual([
+  expect(answeredStarts(command).map(({ argv }) => argv)).toEqual([
     expect.arrayContaining(isolatedAdmissionFlags(origin.project, "session")),
   ]);
   expect(worktrees(origin.project)).toEqual(["session"]);
   expect(keptSessionStarts(origin)).toEqual({});
-  expect(await originMain()).toBe(revision);
 });
 
 test("a formatter stop keeps the established workspace, and once repaired Continue launches without a second start", async () => {
-  const starts = recordStarts(origin);
   const formatter = readFileSync(formatterPath(), "utf8");
   // Published, so the execution checkout stays clean and level with origin.
   writeFileSync(formatterPath(), "export {\n");
@@ -187,7 +194,7 @@ test("a formatter stop keeps the established workspace, and once repaired Contin
       "The session's place was established, but the installed skill's formatter could not be read, so no session was started. The Taken story was published.",
     ) as unknown,
   });
-  const revision = await originMain();
+  const revision = git(origin.project, "rev-parse", "HEAD");
   const session = isolatedSession(
     origin.project,
     "session",
@@ -204,7 +211,7 @@ test("a formatter stop keeps the established workspace, and once repaired Contin
     record: { establishedSession: session },
   });
   expect(dispatched).toHaveLength(1);
-  expect(starts().map(({ argv }) => argv)).toEqual([
+  expect(answeredStarts(command).map(({ argv }) => argv)).toEqual([
     expect.arrayContaining(isolatedAdmissionFlags(origin.project, "session")),
   ]);
   expect(worktrees(origin.project)).toEqual(["session"]);

@@ -248,7 +248,7 @@ real-start cases.
 ### 5. Answer stopped and kept starts at the command
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: the stand-in answers a stop before establishment, a stop
@@ -268,6 +268,19 @@ stay as they are.
 
 Proof: the five specs pass. A scratch change that skips keeping the start
 before the command fails "a native stop keeps the established start".
+
+Delivered: `stopping(operation, status, error)` stops the first call of that
+operation before any workspace. Corrected premise: a stop at `start --admit`
+is kept for retry, so "stops before any workspace existed" stops the `draft`
+(`source-refused`); only that keeps nothing. Both after-establishment cases
+count one `start --admit` through a `vi.fn` around the stand-in. Replaced
+start-effect assertions cite
+`workspace-publication-admission-owned-draft.test.mjs`,
+`workspace-publication-startup-source-cases.mjs` ("a failed fetch creates no
+workspace or claim"), `default-checkout-session-refusal.test.mjs` and
+`default-checkout-session.test.mjs`. Proof: 39/39 in 10 files at load ≈3;
+disabling `keepEstablishedSession` fails both after-establishment cases; a
+throwing `runStartCommand` fails exactly the three scoped real-start cases.
 
 ### 6. Refuse follow-up files under load within the default timeout
 
