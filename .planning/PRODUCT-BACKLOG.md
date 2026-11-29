@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Prove Dashboard launch attempts with typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) — SEED-413#prove-launch-attempts-with-typed-state ([plan](slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md))
 - [Close the landed CI repeat checks' coverage gaps and tidy their support](seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps) — SEED-324#close-landed-ci-repeat-check-gaps ([plan](slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md))
-- [Lint authored files in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#lint-authored-files-in-open-dough-focused-proof) — SEED-345#lint-authored-files-in-open-dough-focused-proof ([plan](slice-plans/901-lint-authored-files-in-focused-proof/PLAN.md))
 
 ## Backlog list
 
