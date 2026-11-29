@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Maki-chan",
-  "email": "maki-chan@example.org",
-  "identity": "SEED-349#explain-native-admission-substitute-empty-stream",
-  "mode": "story-branch",
-  "branch": "claude/explain-and-repair-an-empty-native-admission-sub",
-  "host": "claude"
-}

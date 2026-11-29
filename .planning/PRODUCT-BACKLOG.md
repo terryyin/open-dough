@@ -34,7 +34,6 @@ intent introduced or affected by a newly developed story.
 - [Start a project session from the Dashboard toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar) — SEED-416#put-story-actions-in-the-comment-toolbar ([plan](slice-plans/900-start-a-project-session-from-the-dashboard-toolbar/PLAN.md))
 - [Admit Dashboard launch requests as typed values](seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values) — SEED-413#admit-launch-requests-as-typed-values ([plan](slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md))
 - [Prove the remaining landing capture cases in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#remaining-landing-capture-via-vitest) — SEED-413#remaining-landing-capture-via-vitest ([plan](slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md))
-- [Explain and repair an empty native admission substitute stream](seeds/SEED-349-native-admission-substitute-empty-stream.md#explain-native-admission-substitute-empty-stream) — SEED-349#explain-native-admission-substitute-empty-stream ([plan](slice-plans/892-explain-native-admission-substitute-empty-stream/PLAN.md))
 
 ## Backlog list
 
