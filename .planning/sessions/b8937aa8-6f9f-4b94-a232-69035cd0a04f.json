@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sessionId": "b8937aa8-6f9f-4b94-a232-69035cd0a04f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T11:32:21.972Z",
+  "story": "SEED-349#explain-native-admission-substitute-empty-stream",
+  "ranges": [
+    {
+      "base": "317181779e56ebd37f7c48a63504efe296596e2d",
+      "candidate": "a0d3dd0c4573627afdcc6ec1c201b210a680f815"
+    },
+    {
+      "base": "ebfbfaeb598161085cbfc3c7471e3b7ebf84d262",
+      "candidate": "9b537b5f93e3b878e9046fc3c5a38e2307c88785"
+    }
+  ]
+}
