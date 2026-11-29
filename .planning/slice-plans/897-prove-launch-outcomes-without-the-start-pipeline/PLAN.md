@@ -130,6 +130,12 @@ different `StartCall` (recorded argv/cwd) in
 `test-support/support/startSessionLanding.ts` and
 `unattachedLaunchAssertions.ts`; rename it where a spec would import both.
 
+CI repair (run 46213564985/1, e2e shard 4): `board-refresh-recovery.spec.ts`
+"an automatic check that named B…" raced a fresh automatic check of C that
+legitimately confirms C anew; the final step now waits for answers with page
+time still. Cause, reproduction and the stale guard-discrimination claim are in
+[the diagnosis record](diagnosis-board-refresh-recovery-172.md).
+
 ### 2. Prove the chosen model and effort with an instant start
 
 Type: Behavior
