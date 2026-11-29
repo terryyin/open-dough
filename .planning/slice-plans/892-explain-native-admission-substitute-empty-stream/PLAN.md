@@ -21,7 +21,8 @@ a complete stream.
 - Slice 2 found no recurrence at the 2026-11-13 load (Learnings), so the
   plan stops for Terry's close-or-wait decision (story example 5;
   recommendation: close, since the host-exit diagnostics name any future
-  recurrence's cause). Slice 3 waits on that decision.
+  recurrence's cause). On 2026-11-29 Terry chose to close the story, so the
+  repair slice is dropped and the host-exit diagnostics stay as they are.
 - Slice 1 found no recurrence, but its load peaked at a 15-minute average of
   32, so it did not test the 2026-11-13 condition (story example 4). On
   2026-11-29 Terry kept the story open; slice 2 repeats the probe at that
@@ -99,22 +100,13 @@ result stops the plan for Terry's close-or-wait decision (story example 5;
 recommendation: close). A peak below 70 is reported as such, with the
 workload that reached it.
 
-### 3. Repair the named cause with a test that fails first
-Type: Behavior
-Status: planned
-Proof: a focused test that induces the cause slice 1 or 2 named deterministically at the
-boundary where it arises fails on the unrepaired code with the empty-stream
-signature and passes after the repair, run with
-`/opt/homebrew/bin/bash scripts/test.sh <its path>` (or the owning npm runner
-for a Node test). Then the slice 1 load loop runs the two admission checks
-at the load where it recurred for 20 minutes with no empty-stream failure, and `npm run lint` passes.
+## Execution complete
 
-Behavior: the named condition arises during an admission substitute
-run → the run either completes its stream or fails naming that condition,
-never an unexplained missing stream (story example 2). The test's layer and
-substitutes follow the
-[test boundary rule](../../../.agents/skills/dough-post-change-refactor/references/refactor-checks.md#choose-the-test-boundary)
-once the cause is known.
+Product advice: close the story as Terry decided on 2026-11-29. Two loaded
+probes, the second at the 2026-11-13 load, found no recurrence, and the
+SEED-334 host-exit diagnostics will name any future recurrence's cause. The
+180 s deadline timeouts under deliberate load fit the queued
+SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof; no new story.
 
 ## Proof map
 
@@ -122,9 +114,7 @@ once the cause is known.
 | --- | --- | --- |
 | The cause is named from a recurrence or reproduction (examples 1, 3) | Slices 1, 2 | Failing run's host-exit record in Learnings |
 | A probe below the 2026-11-13 load leaves the story open (example 4) | Slice 1 | Done: peak and Terry's decision in Current decisions |
-| The repair has a test that fails first (example 2) | Slice 3 | Focused test red before, green after |
-| The admission checks stay green under comparable load (goal) | Slice 3 | 20-minute load loop without recurrence |
-| No recurrence at that load ends with a reported decision (example 5) | Slice 2 | Run count, per-minute load, duration reported |
+| No recurrence at that load ends with a reported decision (example 5) | Slice 2 | Done: run count, per-minute load and duration in Learnings; Terry closed the story |
 
 ## Verification and delivery gates
 
