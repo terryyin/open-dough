@@ -4,6 +4,7 @@ import { expect, onTestFinished, test } from "vitest";
 import type { StoryReviewRead } from "../../src/storyReviewRead.ts";
 import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
 import { storyReviewRequest } from "../../server/storyReviewRequest.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
@@ -29,7 +30,10 @@ async function coldStory() {
     if (taken) url.searchParams.set("taken", "true");
     const request = storyReviewRequest(url);
     const input = await reviewInput(request.read, story.signal);
-    return storyReview(input, story.signal, undefined, sync);
+    return storyReview(input, story.signal, {
+      refresh: new ProjectRefresh(),
+      initialSync: sync,
+    });
   };
   return { ...story, open, observe };
 }

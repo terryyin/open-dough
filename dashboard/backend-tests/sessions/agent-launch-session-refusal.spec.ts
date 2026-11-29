@@ -29,6 +29,7 @@ import { machineFolder } from "../../server/localFolder.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   agentAcceptEndpoint,
   type SessionPolicy,
@@ -107,6 +108,7 @@ async function started(body: unknown) {
       ),
       { nudge: vi.fn() },
       new ReviewInitialSync(),
+      new ProjectRefresh(),
     );
   } finally {
     socket.destroy();

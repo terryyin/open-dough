@@ -13,6 +13,7 @@ import { launchExactReads } from "../../server/launchExactReads.ts";
 import { fetchedPublishedSessionSource } from "../../server/publishedSessionSource.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
 import {
   storyReviewEndpoint,
@@ -183,7 +184,7 @@ const reviewed = async (
     await storyReview(
       await reviewInput({ subject }, signal, syncDeadline),
       signal,
-      syncDeadline,
+      { refresh: new ProjectRefresh(), syncDeadline },
     ),
   );
 };

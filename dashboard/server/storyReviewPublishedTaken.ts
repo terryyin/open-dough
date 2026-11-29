@@ -145,6 +145,7 @@ export async function publishedTakenReview(
         storyStart,
         commits: published.commits,
         owningMerges: new Set(published.merges),
+        history,
       },
       head,
       includesTrunk ? storyStart : undefined,

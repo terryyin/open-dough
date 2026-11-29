@@ -1,6 +1,7 @@
 // Raw history acquired for published story evidence and endpoint derivation.
 // Claim recognition and owning/foreign selection stay with their consumers.
 import {
+  checkAncestry,
   isAncestor,
   runGit,
   type GitCall,
@@ -71,6 +72,10 @@ function printedBlobs(printed: string): ReadonlyMap<string, string> {
   return blobs;
 }
 
+// A full object ID names immutable history, so reads at it can be reused.
+export const isFullObjectId = (revision: string) =>
+  /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision);
+
 export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
   // Only immutable object queries belong to this recovery's reuse. Include
   // stdin: identical cat-file argv can ask for entirely different objects.
@@ -81,12 +86,7 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     input = call.input,
   ): Promise<GitOutput> => {
     const options = input === undefined ? call : { ...call, input };
-    if (
-      call.signal?.aborted ||
-      !revisions.every((revision) =>
-        /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision),
-      )
-    )
+    if (call.signal?.aborted || !revisions.every(isFullObjectId))
       return runGit(args, options);
     const key = JSON.stringify([args, input]);
     const existing = reads.get(key);
@@ -100,8 +100,6 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
         return output;
       })
       .catch((error: unknown) => {
-        // Even ancestry exit 1 can change after shallow history is deepened.
-        // Preserve false-on-error without retaining an incomplete negative.
         reads.delete(key);
         throw error;
       });
@@ -112,18 +110,35 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
   // Observe completeness once; an initially shallow reader keeps walking Git
   // after deepening, while immutable profile blobs remain reusable.
   let completeGraph: Promise<boolean> | undefined;
+  const complete = () => {
+    completeGraph ??= runGit(["rev-parse", "--is-shallow-repository"], call)
+      .then(({ stdout }) => stdout.trim() === "false")
+      .catch(() => false);
+    return completeGraph;
+  };
   const graphAt = async (
     revisions: readonly string[],
     args: readonly string[],
-  ) => {
-    completeGraph ??= runGit(
-      ["rev-parse", "--is-shallow-repository"],
-      call,
-    ).then(
-      ({ stdout }) => stdout.trim() === "false",
-      () => false,
+  ) => ((await complete()) ? readAt(revisions, args) : runGit(args, call));
+  // Ancestry between full object IDs is immutable, so a positive is kept, and
+  // a negative once the graph is complete; a failed check reads as false.
+  const ancestry = new Map<string, Promise<boolean>>();
+  const knownAncestry = (ancestor: string, descendant: string) => {
+    const key = `${ancestor} ${descendant}`;
+    const existing = ancestry.get(key);
+    if (existing !== undefined) return existing;
+    const pending = checkAncestry(ancestor, descendant, call).then(
+      async (is) => {
+        if (!is && !(await complete())) ancestry.delete(key);
+        return is;
+      },
+      () => {
+        ancestry.delete(key);
+        return false;
+      },
     );
-    return (await completeGraph) ? readAt(revisions, args) : runGit(args, call);
+    ancestry.set(key, pending);
+    return pending;
   };
   return {
     async authoredAt(head, email) {
@@ -218,9 +233,9 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
       );
     },
     isAncestor: (ancestor, descendant) =>
-      isAncestor(ancestor, descendant, call, (args) =>
-        readAt([ancestor, descendant], args),
-      ),
+      call.signal?.aborted || ![ancestor, descendant].every(isFullObjectId)
+        ? isAncestor(ancestor, descendant, call)
+        : knownAncestry(ancestor, descendant),
     async worktreeConfig(key) {
       try {
         return (

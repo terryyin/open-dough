@@ -6,16 +6,18 @@ import { beforeAll, expect, test } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { storyReview } from "../../server/storyReview.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
-import type { StoryReview } from "../../src/storyReviewContract.ts";
 import {
   completionConflictCompletedHistory,
   ownConflictExtraCompletedHistory,
 } from "../../test-support/support/completedOwnMergeHistory.ts";
 import { nonOwningForeignMergeCompletedHistory } from "../../test-support/support/completedForeignMergeHistory.ts";
-import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import {
+  doneSubject as subject,
+  publishedDoneReview,
+  type PublishedDoneReview as Published,
+} from "./doneStoryReview.ts";
 
 // Construct each description once. Rebuilding it would give the completion
 // a different timestamp and miss the prepared template.
@@ -31,9 +33,7 @@ for (const history of [
 ])
   beforeAll(() => prepareRepository(history));
 
-const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
-type Published = Extract<StoryReview, { kind: "published" }>;
 
 async function doneStory(history: RepositoryDescription<string>) {
   const { repository } = await configuredFixtureProject(history);
@@ -60,14 +60,7 @@ async function doneStory(history: RepositoryDescription<string>) {
       throw error;
     }
   };
-  const published = async () => {
-    const review = await storyReview(
-      { read: { subject, completed: true } },
-      signal,
-    );
-    if (review.kind !== "published") throw new Error("No published review");
-    return review;
-  };
+  const published = () => publishedDoneReview(signal);
   const readFile = (
     { baseline, tree }: Published,
     path: string,

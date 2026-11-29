@@ -6,10 +6,10 @@ import { storyReviewWaitMs } from "../src/storyReviewContract.ts";
 import { commonGitDirectory } from "./gitCommonDirectory.ts";
 import { commitIdSchema } from "../src/launchLanding.ts";
 import {
+  fetchGitTransport,
   GitFailure,
   readGitTransport,
   runGit,
-  runGitUntilClosed,
   type GitCall,
 } from "./gitRunner.ts";
 
@@ -133,8 +133,10 @@ export async function fetchGitTarget(
     remote,
     target,
     call.signal,
+    // The transport owns Git and its helpers through cancellation, so the
+    // repository's next mutation starts only once both have closed.
     async (signal) => {
-      await runGitUntilClosed(["fetch", "--quiet", remote, target], {
+      await fetchGitTransport(["fetch", "--quiet", remote, target], {
         ...call,
         signal,
         env: { ...call.env, GIT_TERMINAL_PROMPT: "0" },

@@ -10,11 +10,10 @@ import { performPinnedFileRead } from "../../server/performedPinnedFileRead.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
-import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
 import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
-import { opened } from "../review/verifiedOriginTrunkCase.ts";
+import { boardTrunk, opened } from "../review/verifiedOriginTrunkCase.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
@@ -222,9 +221,7 @@ test("does not borrow another source's admission for the same path", async () =>
   );
   onTestFinished(() => other.cleanup());
   routeOriginThroughHome(home, other.origin, pygardon.repository);
-  await expect(
-    verifiedOriginTrunk(pygardon, pinned, signal),
-  ).resolves.toMatchObject({
+  await expect(boardTrunk(pygardon, pinned, signal)).resolves.toMatchObject({
     kind: "verified",
     revision: other.revisions.other,
   });

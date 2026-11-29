@@ -20,8 +20,8 @@
 // gh calls: `./ghRead.ts`, `./ghRevision.ts`, and `./ghContents.ts`; path
 // reachability: `./reachablePaths.ts`, `./recordsBesideBacklog.ts`, and
 // `./branchReachability.ts`; pinned-text memo: `./pinnedTexts.ts`; revision
-// checks: `./performedRevisionCheck.ts` and `./verifiedOriginTrunk.ts`; resolved
-// branch heads: `./branchHeads.ts`; one request's wait for its `gh`
+// checks: `./performedRevisionCheck.ts` and `./originTrunkConfirmation.ts`;
+// resolved branch heads: `./branchHeads.ts`; one request's wait for its `gh`
 // answers: `./trackedGh.ts`; failure wording and any directed wait:
 // `./readFailureMessage.ts`; bounded local failure history:
 // `./readDiagnostics.ts`, kept across processes in `./incidentRecord.ts`;
@@ -37,7 +37,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
 import type { BoundaryCleanup, BoundaryMiddlewares } from "./localBoundary.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { BranchHeads } from "./branchHeads.ts";
 import { AvatarImages } from "./avatarImages.ts";
 import { performAvatarRead, type AvatarOutcome } from "./avatarRead.ts";
@@ -169,10 +169,11 @@ function respond(
 
 // Mounted identically by both Vite launch modes. Requests outside these
 // endpoints' exact paths are passed on untouched; only a request that names
-// one is ever inspected, let alone answered.
+// one is ever inspected, let alone answered. The project refresh is the
+// server's own (`./projectRefresh.ts`), shared with the launch boundary.
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
-  refresh = new ProjectRefresh(),
+  refresh: ProjectRefresh,
 ): BoundaryCleanup {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {

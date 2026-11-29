@@ -11,6 +11,7 @@ import {
   stopCursorRunner,
 } from "../server/hosts/cursor/runnerClient.ts";
 import { installAgentLaunchMiddleware } from "../server/launchBoundary.ts";
+import { ProjectRefresh } from "../server/projectRefresh.ts";
 import type { TerminalServer } from "./agentTerminalBoundary.ts";
 import { prepareCatalogProjects } from "./support/catalogProjectOrigin.ts";
 import { installFakeClaude } from "./support/fakeClaude.ts";
@@ -37,7 +38,12 @@ export async function startClaudeTerminalBoundary(
   const restoreEnv = withRestoredEnv(claude.env);
   const boundary = await startInProcessBoundaryHttp({
     name: "dough-agent-launch",
-    install: installAgentLaunchMiddleware,
+    install: (middlewares, httpServer) =>
+      installAgentLaunchMiddleware(
+        middlewares,
+        httpServer,
+        new ProjectRefresh(),
+      ),
   });
   const server = {
     baseURL: boundary.origin,

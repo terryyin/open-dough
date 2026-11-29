@@ -16,7 +16,6 @@ import {
   renderAgentProfile,
 } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { doneRecordFileName } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
-import { storyReview } from "../../server/storyReview.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { agentWorktree } from "../../test-support/support/agentAuthoredWorktree.ts";
 import {
@@ -31,6 +30,7 @@ import { shallowPublishedHistory } from "../../test-support/support/reviewReposi
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { push } from "../../test-support/support/storyReviewTrunkCommits.ts";
+import { doneSubject as subject, openDoneReview } from "./doneStoryReview.ts";
 
 // Each history's template is built before the cases that copy it.
 for (const history of [
@@ -44,7 +44,6 @@ for (const history of [
 ])
   beforeAll(() => prepareRepository(history()));
 
-const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
 const yui = agentIdentity("Yui").agent;
 const doneRecord = `.planning/done/${doneRecordFileName(queuedIdentity)}`;
@@ -65,8 +64,7 @@ async function doneStory(history: RepositoryDescription<string>) {
         agent?: string;
       }
     ).agent;
-  const open = () =>
-    storyReview({ read: { subject, completed: true } }, signal);
+  const open = () => openDoneReview(signal);
   return { origin, completion, recordedAgent, open };
 }
 

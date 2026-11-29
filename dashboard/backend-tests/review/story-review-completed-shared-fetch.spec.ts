@@ -1,5 +1,6 @@
 // Readers of one published target share one fetch into its Git directory: two
-// concurrent Done opens of one Review repository, and sibling worktrees of one
+// concurrent Done opens of one project refresh, through its verified trunk
+// check's fetch into the Review repository, and sibling worktrees of one
 // common directory. A held reference transaction makes the overlap observable.
 import { chmod, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
@@ -15,6 +16,9 @@ import {
 import { OutstandingReads } from "../../../Distribution/src/skills/dough-execute-plan/scripts/github-request-outstanding.mjs";
 import { runGit } from "../../server/gitRunner.ts";
 import { fetchGitTarget } from "../../server/gitTargetFetch.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { demandsJoined } from "./verifiedOriginTrunkCase.ts";
+import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { advanceCompletedTrunk } from "../../test-support/support/completedStoryVisibleActions.ts";
@@ -25,10 +29,13 @@ import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 for (const history of [() => ordinaryTrunkModeCompletedHistory()])
   beforeAll(() => prepareRepository(history()));
 
-// The next prepared transaction of `refs/remotes/origin/main` in the Git
-// directory `common` waits for `release`; `prepared` settles on entry and
-// `mutations` counts actual held transactions.
-async function holdTargetMutation(common: string) {
+// The next prepared transaction of `target` in the Git directory `common`
+// waits for `release`; `prepared` settles on entry and `mutations` counts
+// actual held transactions.
+async function holdTargetMutation(
+  common: string,
+  target = "refs/remotes/origin/main",
+) {
   let entered!: () => void;
   const prepared = new Promise<void>((resolve) => {
     entered = resolve;
@@ -50,7 +57,7 @@ async function holdTargetMutation(common: string) {
     [
       'import {request} from "node:http";',
       'let input=""; for await (const chunk of process.stdin) input+=chunk;',
-      'if(process.argv[2]==="prepared" && input.includes("refs/remotes/origin/main"))',
+      `if(process.argv[2]==="prepared" && input.includes(${JSON.stringify(target)}))`,
       `await new Promise((resolve,reject)=>{const req=request("http://127.0.0.1:${String(address.port)}",res=>{res.resume();res.on("end",resolve)});req.on("error",reject);req.end()});`,
       "",
     ].join("\n"),
@@ -111,20 +118,25 @@ test("two concurrent opens of a Done story's review share one held fetch", async
   const recording = stubRemoteRequestRecording(repository.fixture);
   const signal = new AbortController().signal;
   const subject = { source: "open-dough", identity: queuedIdentity };
+  vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
+  const refresh = new ProjectRefresh();
   const open = () =>
-    storyReview({ read: { subject, completed: true } }, signal);
+    storyReview({ read: { subject, completed: true } }, signal, {
+      refresh,
+      syncDeadline: new ReviewSyncDeadline(),
+    });
   const first = await open();
   expect(first.kind).toBe("published");
   const review = await realpath(homeReviewRepository(home));
   advanceCompletedTrunk({ project: repository.integration });
-  const gate = await holdTargetMutation(review);
+  const gate = await holdTargetMutation(review, "refs/open-dough/board/main");
   const fetchesBefore = recording.fetchesIn(review);
-  const readers = joinedReaders(2);
+  const joined = demandsJoined(refresh, 2);
 
   const reviews = [open()];
   await gate.prepared;
   reviews.push(open());
-  await readers.joined;
+  await joined;
   gate.release();
 
   for (const reopened of await Promise.all(reviews))
@@ -132,7 +144,6 @@ test("two concurrent opens of a Done story's review share one held fetch", async
       kind: "published",
       completion: repository.revisions.completion,
     });
-  expect(readers.keys[0]).toBe(readers.keys[1]);
   expect(gate.mutations()).toBe(1);
   expect(recording.fetchesIn(review) - fetchesBefore).toBe(1);
 });

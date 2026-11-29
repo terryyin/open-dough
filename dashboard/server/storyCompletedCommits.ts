@@ -2,10 +2,7 @@
 // edits, returning the story's commits in published history order.
 // Claim evidence (without merge decomposition) is shared with endpoint
 // recovery so CI comparison can name builds independently of Review.
-import {
-  publishedStoryHistory,
-  type PublishedStoryHistory,
-} from "./publishedStoryHistory.ts";
+import type { PublishedStoryHistory } from "./publishedStoryHistory.ts";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { gitExitedOne, runGit, type GitCall } from "./gitRunner.ts";
 import { mergeTreeOutput } from "./mergeTreeOutput.ts";
@@ -18,10 +15,13 @@ import {
 } from "./storyPublishedEvidence.ts";
 
 // The story start and the history owned by the story before merge attribution.
+// `history` is the reader that recovered it, so one open or file read
+// attributes with the same reuse.
 export type PublishedStoryCommitEvidence = {
   readonly commits: PublishedCommit[];
   readonly storyStart: string;
   readonly owningMerges: ReadonlySet<string>;
+  readonly history: PublishedStoryHistory;
 };
 
 // For a completion, the story start is the octopus base of the claims' parents.
@@ -44,7 +44,7 @@ export async function completedStoryClaimEvidence(
   agent: string,
   call: GitCall,
   doneRecordAdded: string,
-  history: PublishedStoryHistory = publishedStoryHistory(call),
+  history: PublishedStoryHistory,
 ): Promise<CompletedStoryClaimEvidence | { explanation: string }> {
   const evidenceOf = async (owner: string) => {
     const found = await publishedStoryEvidence(
@@ -100,7 +100,7 @@ export async function completedStoryClaimEvidence(
       explanation:
         "Published execution history does not establish a complete claim and its attributed commits for this completion.",
     };
-  return { commits, claims, storyStart, owningMerges };
+  return { commits, claims, storyStart, owningMerges, history };
 }
 
 // In published history order, count each owning merge's own edits as a story
@@ -110,8 +110,7 @@ export async function publishedStoryAttribution(
   head: string,
   call: GitCall,
 ): Promise<PublishedStoryAttribution | { explanation: string }> {
-  const { commits, storyStart, owningMerges } = evidence;
-  const history = publishedStoryHistory(call);
+  const { commits, storyStart, owningMerges, history } = evidence;
   // A merge resolution is not attributable by the single-parent author rule.
   // Check owning merges after the execution claims; the completion, when a
   // merge, is one of them. Other stories' merges stay trunk's: restating the
@@ -171,6 +170,7 @@ export async function publishedStoryAttribution(
       resolved,
       storyCommits,
       call,
+      history,
     );
     // The pre-claim tree includes neither writer's later contribution. Show
     // the whole resolved file from there, explicitly marked as mixed work.

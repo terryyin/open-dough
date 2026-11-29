@@ -1,5 +1,5 @@
 // Real Git and native Trace2 observe recovery facts and query reuse.
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { publishedStoryHistory } from "../../server/publishedStoryHistory.ts";
@@ -14,36 +14,7 @@ import {
   endpointAuthor,
   endpointProfilePath,
 } from "../support/comparisonEndpointPrefix.ts";
-
-async function starts(
-  file: string,
-  successfulOnly = false,
-): Promise<string[][]> {
-  const events = (await readFile(file, "utf8"))
-    .trim()
-    .split("\n")
-    .map(
-      (line) =>
-        JSON.parse(line) as {
-          event: string;
-          sid: string;
-          argv?: string[];
-          code?: number;
-        },
-    );
-  const successful = new Set(
-    events
-      .filter((event) => event.event === "exit" && event.code === 0)
-      .map((event) => event.sid),
-  );
-  return events.flatMap((event) =>
-    event.event === "start" &&
-    event.argv &&
-    (!successfulOnly || successful.has(event.sid))
-      ? [event.argv.slice(1)]
-      : [],
-  );
-}
+import { gitTrace2Starts } from "../support/gitTrace2Starts.ts";
 
 test("one completion recovery reuses immutable claim history and ancestry without changing endpoint facts", async () => {
   const repository = await materializeRepository(historyFacts);
@@ -74,7 +45,7 @@ test("one completion recovery reuses immutable claim history and ancestry withou
       },
       claim: { claims: [r.claim], storyStart: r.start },
     });
-    const calls = await starts(trace);
+    const calls = await gitTrace2Starts(trace);
     const authored = calls.filter(
       (args) => args[0] === "rev-list" && args.includes("--fixed-strings"),
     );
@@ -89,7 +60,7 @@ test("one completion recovery reuses immutable claim history and ancestry withou
     expect(new Set(agents.map((args) => JSON.stringify(args))).size).toBe(
       agents.length,
     );
-    const ancestry = (await starts(trace, true)).filter(
+    const ancestry = (await gitTrace2Starts(trace, true)).filter(
       (args) => args[0] === "merge-base" && args[1] === "--is-ancestor",
     );
     expect(ancestry.length).toBeGreaterThan(0);
@@ -134,7 +105,7 @@ test("profile batches distinguish their revision input and path while concurrent
         r.work,
       ]),
     ).toEqual(first);
-    const calls = await starts(trace);
+    const calls = await gitTrace2Starts(trace);
     expect(
       calls.filter(
         (args) => args[0] === "cat-file" && args[1] === "--batch-check",

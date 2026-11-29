@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { mergeTreeOutput } from "../../server/mergeTreeOutput.ts";
+import { publishedStoryHistory } from "../../server/publishedStoryHistory.ts";
 import { owningMergeEdits } from "../../server/storyCompletedMergeEdits.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 
@@ -74,6 +75,7 @@ test("an owning merge with story commits on both parents keeps a directory-renam
   const { cwd, merge, first, second, automatic, resolved } = story;
   try {
     expect([...automatic.inseparable]).toEqual(["profiles/other.json"]);
+    const call = { cwd, maxBuffer: 1024 * 1024 };
     const decompose = (storyCommits: string[]) =>
       owningMergeEdits(
         merge,
@@ -81,7 +83,8 @@ test("an owning merge with story commits on both parents keeps a directory-renam
         automatic,
         resolved,
         storyCommits,
-        { cwd, maxBuffer: 1024 * 1024 },
+        call,
+        publishedStoryHistory(call),
       );
     // Known story side: the suggested move is trunk's untouched profile.
     expect(await decompose([story.storyMove])).toEqual({ conflicts: [] });

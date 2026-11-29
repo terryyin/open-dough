@@ -5,9 +5,7 @@ import { beforeAll, expect, test } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { storyReview } from "../../server/storyReview.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
-import type { StoryReview } from "../../src/storyReviewContract.ts";
 import { takeoverCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import {
   foreignOctopusCompletedHistory,
@@ -15,8 +13,13 @@ import {
   unrelatedForeignMergeCompletedHistory,
 } from "../../test-support/support/completedForeignMergeHistory.ts";
 import { ownOctopusCompletedHistory } from "../../test-support/support/completedOwnMergeHistory.ts";
-import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import {
+  doneSubject as subject,
+  openDoneReview,
+  publishedDoneReview,
+  type PublishedDoneReview as Published,
+} from "./doneStoryReview.ts";
 
 // Each history's template is built before the cases that copy it.
 for (const history of [
@@ -28,9 +31,7 @@ for (const history of [
 ])
   beforeAll(() => prepareRepository(history()));
 
-const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
-type Published = Extract<StoryReview, { kind: "published" }>;
 
 async function doneStory(history: RepositoryDescription<string>) {
   const { repository } = await configuredFixtureProject(history);
@@ -41,13 +42,8 @@ async function doneStory(history: RepositoryDescription<string>) {
     return commit;
   };
   const completion = revision("completion");
-  const open = () =>
-    storyReview({ read: { subject, completed: true } }, signal);
-  const published = async () => {
-    const review = await open();
-    if (review.kind !== "published") throw new Error("No published review");
-    return review;
-  };
+  const open = () => openDoneReview(signal);
+  const published = () => publishedDoneReview(signal);
   const readFile = (
     { baseline, tree }: Published,
     path: string,

@@ -7,7 +7,9 @@
 // mounts this list as plugins in dev and preview (`../vite.config.mts`, each through
 // `./localBoundaryPlugin.ts`), and the boundary server mounts the same list
 // on a plain HTTP server for boundary tests (`./boundaryServer.ts`), so both
-// serve the same boundaries by construction.
+// serve the same boundaries by construction. Each mount asks for its own list,
+// so one server owns one project refresh (`./projectRefresh.ts`) for its
+// lifetime, shared by its authenticated read and launch boundaries.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
@@ -16,8 +18,8 @@ import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
 import { installIncidentLifecycle } from "./incidentLifecycle.ts";
 import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts";
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
@@ -56,8 +58,8 @@ export function localBoundaries(): readonly LocalBoundary[] {
     },
     {
       name: "dough-agent-launch",
-      install: (middlewares, server) =>
-        installAgentLaunchMiddleware(middlewares, server, refresh),
+      install: (middlewares, httpServer) =>
+        installAgentLaunchMiddleware(middlewares, httpServer, refresh),
     },
     { name: "dough-incident-record", install: installIncidentLifecycle },
   ];

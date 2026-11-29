@@ -12,6 +12,7 @@ import { readStoryReviewResult } from "../../server/storyReviewResultRead.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   reviewOriginHangs,
   shortSyncDeadline,
@@ -72,7 +73,9 @@ test("a legacy receipt reads the exact accepted origin pair with the execution c
     tree: accepted,
     path: literal,
   };
-  await expect(storyReview(review, signal)).resolves.toMatchObject({
+  await expect(
+    storyReview(review, signal, { refresh: new ProjectRefresh() }),
+  ).resolves.toMatchObject({
     kind: "landed",
     baseline: base,
     tree: accepted,
@@ -87,7 +90,9 @@ test("a legacy receipt reads the exact accepted origin pair with the execution c
   ).rejects.toMatchObject({ status: 409 });
 
   git(repository.origin, "update-ref", "refs/heads/main", base);
-  await expect(storyReview(review, signal)).resolves.toMatchObject({
+  await expect(
+    storyReview(review, signal, { refresh: new ProjectRefresh() }),
+  ).resolves.toMatchObject({
     kind: "landing-unavailable",
   });
   await expect(reviewedFileDiff({ read: file }, signal)).rejects.toMatchObject({
@@ -99,7 +104,9 @@ test("an opened landed run reads its files without a remote request after origin
   const { repository, base, accepted, subject, review, moveOrigin } =
     await retiredLandedRun();
   const signal = new AbortController().signal;
-  await expect(storyReview(review, signal)).resolves.toMatchObject({
+  await expect(
+    storyReview(review, signal, { refresh: new ProjectRefresh() }),
+  ).resolves.toMatchObject({
     kind: "landed",
   });
   const recording = stubRemoteRequestRecording(repository.fixture);
@@ -121,11 +128,15 @@ test("an opened landed run reads its files without a remote request after origin
 test("a synced landed run reopens offline with the same pair and files and the sync notice", async () => {
   const { base, accepted, review, moveOrigin } = await retiredLandedRun();
   const signal = new AbortController().signal;
-  const synced = await storyReview(review, signal);
+  const synced = await storyReview(review, signal, {
+    refresh: new ProjectRefresh(),
+  });
   if (synced.kind !== "landed") throw new Error("No landed review");
   moveOrigin();
 
-  const reopened = await storyReview(review, signal);
+  const reopened = await storyReview(review, signal, {
+    refresh: new ProjectRefresh(),
+  });
   expect(reopened).toMatchObject({
     kind: "landed",
     baseline: base,
@@ -140,7 +151,9 @@ test("a landed run never synced and opened offline is unavailable and names the 
   const { review, moveOrigin } = await retiredLandedRun();
   moveOrigin();
 
-  const answer = await storyReview(review, new AbortController().signal);
+  const answer = await storyReview(review, new AbortController().signal, {
+    refresh: new ProjectRefresh(),
+  });
 
   expect(answer.kind).toMatch(/unavailable/);
   expect("explanation" in answer && answer.explanation).toMatch(
@@ -155,15 +168,16 @@ const originHangs = () =>
 test("a synced landed run reopened while origin hangs shows its last synced pair, naming the timeout", async () => {
   const { base, accepted, review } = await retiredLandedRun();
   const signal = new AbortController().signal;
-  const synced = await storyReview(review, signal);
+  const synced = await storyReview(review, signal, {
+    refresh: new ProjectRefresh(),
+  });
   if (synced.kind !== "landed") throw new Error("No landed review");
   await originHangs();
 
-  const reopened = await storyReview(
-    review,
-    signal,
-    shortSyncDeadline(deadlineMs),
-  );
+  const reopened = await storyReview(review, signal, {
+    refresh: new ProjectRefresh(),
+    syncDeadline: shortSyncDeadline(deadlineMs),
+  });
 
   // The timeout names the deadline that cut the hang, well before it ends.
   expect(reopened).toMatchObject({
@@ -179,11 +193,10 @@ test("a landed run never synced and opened while origin hangs is unavailable and
   const { review } = await retiredLandedRun();
   await originHangs();
 
-  const answer = await storyReview(
-    review,
-    new AbortController().signal,
-    shortSyncDeadline(deadlineMs),
-  );
+  const answer = await storyReview(review, new AbortController().signal, {
+    refresh: new ProjectRefresh(),
+    syncDeadline: shortSyncDeadline(deadlineMs),
+  });
 
   expect(answer).toMatchObject({
     kind: "landing-unavailable",
@@ -199,7 +212,9 @@ test("a landed run never synced and opened while origin hangs is unavailable and
 test("a retired landing's admitted pair reads its text and result only for its own story", async () => {
   const { base, accepted, subject, review } = await retiredLandedRun();
   const signal = new AbortController().signal;
-  await expect(storyReview(review, signal)).resolves.toMatchObject({
+  await expect(
+    storyReview(review, signal, { refresh: new ProjectRefresh() }),
+  ).resolves.toMatchObject({
     kind: "landed",
   });
   const read = { subject, reference, baseline: base, tree: accepted };

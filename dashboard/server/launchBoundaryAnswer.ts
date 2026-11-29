@@ -40,6 +40,7 @@ import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
 import { sessionBranchEntryEndpoint } from "../src/sessionBranchResult.ts";
 import { submitSessionBranchEntry } from "./sessionBranchEntry.ts";
 import type { ReviewInitialSync } from "./reviewInitialSync.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { storyReviewResultResponse } from "./storyReviewResultRead.ts";
 
 // How long a wait for an attempt observation to change lasts. A test may
@@ -77,6 +78,7 @@ export async function answer(
   sessions: MachineSessionObservation,
   landedCi: Pick<LandedCiCollection, "nudge">,
   initialSync: ReviewInitialSync,
+  refresh: ProjectRefresh,
 ): Promise<AgentLaunchAnswer> {
   try {
     if (
@@ -105,7 +107,7 @@ export async function answer(
       case "final-report":
         return await finalReportResponse(request, res);
       case "story-review":
-        return await storyReviewResponse(request, res, initialSync);
+        return await storyReviewResponse(request, res, initialSync, refresh);
       case "story-review-file":
         return await storyReviewFileResponse(request, res);
       case "story-review-file-text":

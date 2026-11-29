@@ -4,6 +4,7 @@ import path from "node:path";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { expect, test } from "vitest";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewRunKey } from "../../src/storyReviewLandedRun.ts";
 import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { keepLaunchRecords } from "../../test-support/support/launchStore.ts";
@@ -19,7 +20,9 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
 const open = (choice: { historical?: true; run?: string } = {}) =>
-  storyReview({ read: { subject, completed: true, ...choice } }, signal);
+  storyReview({ read: { subject, completed: true, ...choice } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
 
 test("a Done story opens its published completion while its workspace has local edits", async () => {
   const { repository, home } = await configuredFixtureProject(

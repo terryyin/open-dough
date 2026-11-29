@@ -7,7 +7,6 @@ import { runGh } from "../../server/ghRead.ts";
 import { verifiedTrunk } from "../../server/performedRefRead.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
-import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
 import {
@@ -19,7 +18,7 @@ import {
   identityOf,
   publishedDone,
 } from "../../test-support/support/doneCatalogReads.ts";
-import { opened } from "../review/verifiedOriginTrunkCase.ts";
+import { boardTrunk, opened } from "../review/verifiedOriginTrunkCase.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -210,9 +209,9 @@ test("isolates catalog evidence by project even at the same pin", async () => {
   const { repository, home, revision, verify, signal } = await publish(files);
   await verify("published");
   routeOriginThroughHome(home, repository.origin, otherProject.repository);
-  await expect(
-    verifiedOriginTrunk(otherProject, pinned, signal),
-  ).resolves.toMatchObject({ kind: "verified", revision });
+  await expect(boardTrunk(otherProject, pinned, signal)).resolves.toMatchObject(
+    { kind: "verified", revision },
+  );
   const unavailable = reviewRepositoryPath(otherProject);
   renameSync(unavailable, `${unavailable}.parked`);
   await expect(read(openDough, revision)).resolves.toEqual(

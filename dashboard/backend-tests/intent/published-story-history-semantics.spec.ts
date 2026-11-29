@@ -1,6 +1,6 @@
 // Mutable repository state, unavailable objects and cancellation retain the
 // original Git boundary semantics even when immutable reads can be reused.
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
@@ -20,6 +20,7 @@ import {
   endpointIdentity,
   endpointProfilePath,
 } from "../support/comparisonEndpointPrefix.ts";
+import { gitTrace2Starts } from "../support/gitTrace2Starts.ts";
 
 test("a history reader observes later mutable refs and current worktree identity", async () => {
   const repository = await materializeRepository(historyFacts);
@@ -227,16 +228,10 @@ test("successful graph walks observe history deepened past their shallow boundar
     const after = await observeWalks();
     for (const [index, printed] of before.entries())
       expect(after[index], queries[index]?.join(" ")).not.toBe(printed);
-    const events = (await readFile(trace, "utf8"))
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as { event: string; argv?: string[] });
     expect(
-      events.filter(
-        ({ event, argv }) =>
-          event === "start" &&
-          argv?.[1] === "rev-parse" &&
-          argv[2] === "--is-shallow-repository",
+      (await gitTrace2Starts(trace)).filter(
+        ([command, option]) =>
+          command === "rev-parse" && option === "--is-shallow-repository",
       ).length,
     ).toBeLessThanOrEqual(1);
   } finally {

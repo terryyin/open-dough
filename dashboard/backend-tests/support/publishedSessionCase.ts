@@ -19,6 +19,7 @@ import { syncedReviewRepository } from "../../server/reviewRepository.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
 import { aDoneCaptureCase } from "./doneCaptureCaseBuilder.ts";
 import { fixtureRepository, stubFixtureHome } from "./fixtureHome.ts";
@@ -94,6 +95,7 @@ export const read = (
       now: new Date(),
     },
     new AbortController().signal,
+    { refresh: new ProjectRefresh() },
   );
 
 // A file read of the published session, on its first recorded pair unless

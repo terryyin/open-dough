@@ -12,6 +12,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
 
 import { publishedIdentity } from "../support/publishedSessionCase.ts";
@@ -66,6 +67,7 @@ const review = ({ source, session }: Published, now: Date) =>
       now,
     },
     new AbortController().signal,
+    { refresh: new ProjectRefresh() },
   );
 
 const readFile = ({ source, session, baseline, tree }: Published, now: Date) =>

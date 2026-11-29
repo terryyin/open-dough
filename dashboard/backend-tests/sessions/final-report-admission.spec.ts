@@ -22,6 +22,7 @@ import { machineFolder } from "../../server/localFolder.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   codexEndpoint,
   installFakeCodex,
@@ -103,6 +104,7 @@ async function finalReportBoundary() {
         sessions,
         { nudge: vi.fn() },
         initialSync,
+        new ProjectRefresh(),
       );
     } finally {
       socket.destroy();

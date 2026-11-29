@@ -2,11 +2,8 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { PinnedTexts } from "../../server/pinnedTexts.ts";
-import { RetainedAnswers } from "../../server/retainedAnswers.ts";
+import { confirmOriginTrunk } from "../../server/originTrunkConfirmation.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
-import { RevisionMemo } from "../../server/revisionMemo.ts";
-import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import {
   backlogPath,
   bareReview,
@@ -46,13 +43,8 @@ async function confirmedAcrossRestarts() {
     review,
     repository.origin,
   );
-  // A started server: its own pinned texts over the same machine records.
-  const restarted = () =>
-    verifiedOriginTrunk(
-      source,
-      new PinnedTexts(new RevisionMemo(new RetainedAnswers())),
-      signal,
-    );
+  // A started server: nothing in memory, only the same machine records.
+  const restarted = () => confirmOriginTrunk(source, signal);
   const blockedRecordWrite = path.join(
     review,
     "open-dough-board-confirmation.json.tmp",

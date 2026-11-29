@@ -104,6 +104,7 @@ async function post(endpoint: string, body: object) {
     new MachineSessionObservation(vi.fn(), vi.fn(), { waitMs: 1, reuseMs: 0 }),
     { nudge: vi.fn() },
     new ReviewInitialSync(),
+    new ProjectRefresh(),
   );
   response.emit("close");
   return result;
