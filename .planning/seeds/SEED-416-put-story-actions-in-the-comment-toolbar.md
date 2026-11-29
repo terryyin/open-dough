@@ -76,21 +76,55 @@ planning references. Git retains its history.
 
 **Identity:** SEED-416#put-story-actions-in-the-comment-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/900-start-a-project-session-from-the-dashboard-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"35bd3e917e3260fcbbfe427bcb040a3b005a1d8e9fb66f6f8409555f577aa0c9","plan":"7c3ff5fc9eb71da472740c9f751dd2f5cb7b849ee49596f938eefc24a7d9be85"}}
 ```
 
-- **For / why.** A developer can start a project session without finding a
-  control inside the Board content.
-- **Evaluation.** In the selected project, with or without a selected story,
-  Start session is at the far right of the action row directly below project
-  selection. It opens the existing project launch workflow. On wide screens,
-  toolbar text appears beneath icons. On narrow screens, the icons retain
-  accessible names and a way to discover their actions.
-- **Effort hypothesis.** M, medium confidence, assuming the current project
-  launch workflow and project context can be reused across widths.
-- **Safe stopping point.** The toolbar offers a usable project launch and
-  the old Start session placement is gone. Current review navigation and
-  card actions continue to work.
+**Goal.** A developer looking at a project's Board starts a project session
+from one predictable action row beneath project selection, rather than from a
+button inside the Board's status rows. The row gets a real purpose in this
+first increment, and the later stories in this seed add their actions to it.
+
+**Scope.**
+
+- *Required behavior.* A **Dashboard actions** row sits directly below the
+  banner's project selection whenever the Board shows, outside the Board's
+  own content. **Start session** is at its far right, with or
+  without a selected story. It opens the existing Start session dialog for the
+  selected project, and the launch then proceeds as today: the starting
+  answer or launch problem reads in whole words directly beneath the row
+  and remains the button's description, and the terminal opens from it. On wide screens each
+  action shows its text beneath its icon. On narrow screens it shows only the
+  icon, keeps its accessible name, and shows that name in the styled tooltip
+  on hover or keyboard focus, as other icon-only controls do.
+- *Moved entry.* The project row loses its Start session button. Near-future
+  direction, the feedback maintenance line, the badge legend, Checked time,
+  and Refresh stay in that row.
+- *Scope limits.* The row holds only Start session in this story. Review
+  changes, selected-story actions, and the Recent stories control arrive
+  with the later stories in this seed. The Development and Intent selectors
+  and the banner's Recent stories bookmark stay as they are. Intent and the
+  agent roster do not show the row. Card, session, and line Follow up
+  launches keep their current places.
+
+**Key examples.**
+
+1. A wide Board with no selected story: the action row under project
+   selection shows Start session at its far right, with its text under the
+   icon. Pressing it opens the Start session dialog for that project.
+2. A Taken story is selected: Start session is still at the row's far right
+   and opens the same project-level dialog, not one for that story.
+3. After an accepted start, "Starting a session in Open Dough… Local startup
+   in progress." appears beneath the row, and the terminal opens from Start
+   session as today. A refused start shows its launch problem there instead.
+4. At a phone width, Start session is an icon at the row's right end. Its
+   accessible name still names the project, and hovering or focusing it
+   shows that name in the tooltip.
+5. The project row shows Near-future direction, Checked time, and Refresh,
+   with no Start session button.
+
+**Considered.** Moving Near-future direction and Checked time into a new
+strip under the row, as the mockup does, is layout change that this launch
+does not need.
 
 <a id="review-the-current-scope-from-the-toolbar"></a>
 
