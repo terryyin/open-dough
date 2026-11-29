@@ -187,3 +187,7 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_CO
 Result: 4 files, 49 tests passed, exit 0, `real 6.49`. Run record `slice1-specs-quiet.log.run.json`. Revision `29c30d3657a46ef780771a2819c631201f98af57` with this uncommitted extraction. Observations: model effort lines 59–67 (status 400, the allowed-efforts message, `claudeCalls()` empty); session lines 115–122 and 131–139 (the existing sentences, unused accept spy, unchanged `originState`); refusal `expectDecision` lines 125–130, calls at 178 and 183 (400, 404, and the JSON array) and `expectRefusal` at 159 and 190 (403 and the non-JSON statuses) on `answer()`. The refusal file was rerun after `expect.any(String)` moved to `toHaveProperty`, 30 of 30 passed. Codex lines 127–138 (option and model refused, plain request launched).
 
 Typecheck: `npm run typecheck:dashboard`, exit 0, `slice1-typecheck.log.run.json`, same revision and product diff. Dashboard typecheck does not read the plan.
+
+## Execution complete
+
+Product advice: no change. The typed accept decision is the production function the specs call, which is the test-intent focus of the near-future direction. No correction and no new priority. Process review stays deferred until wrap-up's intent-coverage check, because the four decision specs were rewritten.
