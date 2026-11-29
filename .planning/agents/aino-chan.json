@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "identity": "SEED-413#prove-launch-attempts-with-typed-state",
+  "mode": "story-branch",
+  "branch": "cursor/prove-dashboard-launch-attempts-with-typed-machi",
+  "host": "cursor",
+  "model": "grok-4.7"
+}
