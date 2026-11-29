@@ -146,3 +146,15 @@ reserved the hosted-proof wait for callers that still need that evidence.
 One Behavior fits the 15-active-minute budget because the same guard and
 installed CLI proof cover every variant. Plan refinement was unnecessary.
 The replay identified no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The guarded delivery change covers the three repair
+examples at the deployed CLI boundary, and exact-file ownership still covers
+ordinary completion. Keep the separate directory-ownership finding in its
+existing scope.
+
+Implementation `72fd835de225443a426fd508c3f87d76e89a7813` was accepted on the
+execution branch and registered with the observer above. The independent
+refactor clarified obligation checks in the two delivery references, with
+runtime and test proof unaffected.
