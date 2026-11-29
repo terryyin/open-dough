@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "93301e30-aa35-485e-b29a-bf43a0decc46",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T11:40:12.434Z",
+  "story": "SEED-349#explain-native-admission-substitute-empty-stream",
+  "ranges": [
+    {
+      "base": "29c30d3657a46ef780771a2819c631201f98af57",
+      "candidate": "2d22474693474d5486118f4ea241035c602e94a6"
+    }
+  ]
+}
