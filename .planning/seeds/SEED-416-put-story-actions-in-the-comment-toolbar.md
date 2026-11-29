@@ -212,23 +212,61 @@ them for all stages here.
 
 **Identity:** SEED-416#resume-the-selected-taken-story-from-the-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/907-resume-the-selected-taken-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e543ecc6eeabfd4900ec9baf0864f55bbc238ccfbec630b98a98a90d39fd509f","plan":"62d4090b1601ddc6a262b488725dd2766b486b82ca666799007286aaa4e3e8d4"}}
 ```
 
-- **For / why.** A developer can return to the current work on a Taken story
-  from the same place they use other selected-story actions.
-- **Evaluation.** Selecting a Taken story with a current terminal offers
-  Open terminal in the toolbar and opens that session. Applicable
-  continuation and story Follow up are available there under their existing
-  prerequisites. Inspect story and Notes already moved with the Backlog
-  story. Selection changes retarget the toolbar.
-  Closing the terminal preserves the selected story, and an already-open
-  terminal still refers to its own session when another story is selected.
-- **Effort hypothesis.** M, medium confidence, assuming the existing current
-  session and continuation rules identify the action to present.
-- **Safe stopping point.** The primary Open terminal action for the current
-  session is in the toolbar. Session facts and other controls for specific
-  sessions stay with their entries.
+**Goal.** A developer can return to work on the Taken story they selected
+using the Dashboard action row. The same row gives them the existing ways
+to resume a kept execution start or follow up on the whole story.
+
+**Scope.**
+
+- **Open terminal** opens the newest open session of the selected Taken
+  story that offers terminal access under the existing session access rule.
+  The row replaces that session's Open terminal button on the Taken card.
+  Its entry keeps its facts and other controls. The other session entries,
+  including Done history, keep their own access and session actions.
+- **Start execution** resumes the selected story's kept execution start in
+  its saved workspace. The existing open-session, launch evidence, and
+  startup gates still apply. The same dialog carries the kept start's
+  settings and notes. The story card keeps its launch answers, startup
+  status, and session entries.
+- **Follow up** uses the existing whole-story dialog and Taken story
+  context. It stays available under the existing rule that none of the
+  story's kept sessions, including its Done history, offers a terminal.
+  A session-specific Follow up stays on its own entry.
+- The commands follow the current selection and use the row's named icon
+  form on narrow screens. Closing the Side panel keeps the selection.
+  Changing the selection leaves an already-open terminal on the session it
+  was opened for.
+- Inspect story and Notes for all stages belong to the Backlog sibling.
+  The Recently done sibling owns its whole-story actions. Session access,
+  launch eligibility, and workspace policy stay with their existing owners.
+
+**Key examples.**
+
+1. A Taken story has two attachable open sessions and a newer open session
+   whose conversation is unavailable. Selecting it offers Open terminal
+   for the newer attachable session. That entry displays its facts and
+   Session details. The older attachable session can still be opened from
+   its own entry.
+2. With story A's terminal open from the row, selecting story B retargets
+   the row while A's terminal stays attached. Closing the panel leaves B
+   selected. If A is still selected when the panel closes, focus returns
+   to the row's Open terminal. Clearing the selection removes these
+   Taken commands.
+3. A machine kept a Taken story's execution start after a refused launch.
+   Selecting that story offers Start execution and the card still explains
+   the refusal. Starting through the row resumes the saved workspace and
+   lists the session on its story card. If the story already has an open
+   session or launch evidence is unread, the kept Start is disabled and
+   its reason remains available.
+4. A retained Done session for a Taken story can still open its terminal
+   from the session entry. When its conversation becomes unavailable,
+   selecting the story offers Follow up in the row. The dialog names the
+   Taken story, while Follow up on the session still names the session.
+5. At phone width, Open terminal, kept Start execution, and Follow up
+   appear as named icons when applicable and open the same destinations.
 
 <a id="act-on-the-selected-completed-story-from-the-toolbar"></a>
 
