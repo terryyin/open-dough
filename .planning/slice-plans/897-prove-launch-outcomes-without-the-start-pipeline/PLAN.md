@@ -202,7 +202,11 @@ False premise: `agent-launch-follow-up-file-admission` never reached a start
 command (`doneStoryStart`'s run is the receiving host's fake), so it needed no
 conversion. It is still fragile under load: its refusal case (`:33`) took
 3.2–5.2 s at load ≈16–22 at both `65b14c321` and the candidate, and failed
-3 of 3 at load ≈21. Slice 6 owns that repair.
+3 of 3 at load ≈21. The developer chose, on 29 November 2026, to close this
+story without that repair and queue a follow-up story: about 58% of the case
+is reading the same published completion once per Start request, a product
+read outside the start command seam
+([diagnosis](diagnosis-follow-up-file-admission-33.md)).
 
 ### 4. Hold a start at its command to prove admission holds and timeouts
 
@@ -282,28 +286,6 @@ workspace or claim"), `default-checkout-session-refusal.test.mjs` and
 disabling `keepEstablishedSession` fails both after-establishment cases; a
 throwing `runStartCommand` fails exactly the three scoped real-start cases.
 
-### 6. Refuse follow-up files under load within the default timeout
-
-Type: Behavior
-Status: planned
-Estimate: 15 active minutes.
-
-Pre-condition: a Done story's published completion with one file, as
-`agent-launch-follow-up-file-admission`'s refusal case builds it. Trigger: a
-follow-up outside the comparison (file, line, side), then a valid one.
-Result: each refusal names its reason, the valid one is accepted, and only
-one input reaches the host, within the default timeout at load ≈20.
-
-Diagnose first what dominates the case's time (fixture Git work, repeated
-comparison reads, or the receiving host), with a trace or timing of each
-`startAt`. Then remove the cost at its cause: shared fixture state the case
-composes once, or a product read that repeats work per request. Keep the
-case count and every observation.
-
-Proof: the spec passes 3 of 3 at a recorded load of 20 or more, compared
-with `65b14c321` in the same window. A scratch change that accepts a line
-outside the comparison still fails the case.
-
 ## Proof and local gate
 
 From the checkout root, use fresh absolute proof paths. Run long checks on
@@ -339,6 +321,15 @@ uptime; caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_D
 | Unreadable installed start launches and publishes nothing | scope | `execution-checkout-start-stops` "answers nothing readable" kept real |
 | All eleven specs pass near load 20 at default timeout; no slower | final | load-recorded run against the baseline |
 | No new test-support wrapper and no added timeouts | 2–5 | `git diff --stat dashboard/test-support` shows no additions; `grep -n 'timeout' ` in the converted specs |
+
+Final evaluation (29 November 2026, interleaved in one window, 22 synthetic
+`yes` processes on 16 cores, all stopped afterwards): the twelve files' 44
+cases passed 44/44 on `65b14c321` (load 29→33; 81.2 s and 54.9 s; up to 21
+cases at 3 s or more) and on `ea5126c` (load 37→33; 29.6 s and 31.6 s; at most
+3 cases at 3 s or more, the slowest the kept real-start
+`agent-launch-preparation-continuation-refusal:188` at 4.5–4.7 s). Under
+natural load ≈21, follow-up `:33` still fails on both revisions; that repair
+is the queued follow-up story.
 
 ## Readiness
 
