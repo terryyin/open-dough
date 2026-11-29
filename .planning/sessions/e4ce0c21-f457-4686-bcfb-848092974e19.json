@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e4ce0c21-f457-4686-bcfb-848092974e19",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T22:14:36.640Z",
+  "story": "SEED-434#browse-published-intent-from-local-git",
+  "ranges": [
+    {
+      "base": "d1585ac7859d421a97658114d6d4b5a536add431",
+      "candidate": "470e4b784d5be094667b03f7dbbcbf1f5149c603"
+    }
+  ]
+}
