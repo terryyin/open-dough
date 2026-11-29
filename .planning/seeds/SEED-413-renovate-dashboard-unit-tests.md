@@ -520,6 +520,42 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove launch outcomes without the real start pipeline under load](../slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
 
+<a id="reuse-published-completion-across-follow-up-admissions"></a>
+
+### Admit file follow-ups under load without rereading the published completion
+
+**Identity:** SEED-413#reuse-published-completion-across-follow-up-admissions
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **For / why.** Developers on a loaded machine get a different result from
+  CI on `launches/agent-launch-follow-up-file-admission.spec.ts`: its
+  refusal case ("a file, line or side outside the published completion is
+  refused before acceptance") failed 3 of 3 on the 5 s default timeout at a
+  natural load of about 21, both at `65b14c321` and after the start command
+  stand-in. That case never runs the installed start.
+- **Baseline.** Timed phases at load 11–15: about 58% of the case
+  (≈2.3 s) is reading the same published completion five times — once in
+  `publishedFileAt` and once in each of four Start requests
+  (`followUpAdmission.ts` → `admitHistoricalReviewedFile` →
+  `requirePublishedCompletion`, once per request). Fixture setup is ≈29%
+  and is shared by every spec using `backend-tests/support/doneStoryStart.ts`,
+  and a redundant `synced()` before each launch is ≈11%. Under synthetic
+  load ≈33 the case passed at 3.6–3.7 s.
+- **Evaluation.** Successive Start admissions on one synced origin revision
+  reuse that revision's published completion review instead of rereading
+  it, while a moved origin is still read afresh. The refusal case passes
+  3 of 3 at a recorded load of 20 or more with the default timeout, the
+  consumers of the review read (`storyReviewResultRead`,
+  `storyReviewAdmission`, follow-up admission) keep their specs passing,
+  and a scratch change accepting a line outside the comparison still fails
+  the case.
+- **Provenance.** Split from
+  [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
+  by the developer on 29 November 2026; measurements in its
+  [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
+
 <a id="admit-launch-requests-as-typed-values"></a>
 
 ### Admit Dashboard launch requests as typed values
