@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "4a5f8bae-24f7-4e4b-b9ab-c9bcb4d37349",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T00:00:33.782Z",
+  "story": "SEED-430#read-board-records-at-published-pins",
+  "ranges": [
+    {
+      "base": "36e4850f81b82005967b378d63c58f354da99410",
+      "candidate": "b42f2d69849d847d209795eb6d45411c243642da"
+    }
+  ]
+}
