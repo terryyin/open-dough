@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "agent": "Honoka-chan",
+  "email": "honoka-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
+  "host": "claude"
+}
