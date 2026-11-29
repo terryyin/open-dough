@@ -170,7 +170,7 @@ stopped and unreadable answers as `StartCommandBuilder` operations.
 ### 3. Prove lifetime, reporting settlement and follow-up admission with an instant start
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: the instant stand-in. Trigger: each spec's existing Start or
@@ -187,6 +187,22 @@ goes through the `LaunchAttemptOwner` that
 Proof: the three specs pass. With the stand-in in place, a scratch change
 that skips the incomplete-reporting refusal fails "Continue refuses before
 dispatch and names the missing helper".
+
+Delivered: `agent-launch-codex-lifetime` (4 cases) and
+`agent-launch-incomplete-reporting-settlement` (3 cases) answer at the
+stand-in. `refusingClaim()` keeps a refused claim's workspace as recovery;
+`takenBy(agent)` names the claim's agent. "A fresh Take…" no longer observes
+origin or the Taken profile: the claim publication is proved by
+`Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-claim-cases.mjs`
+("installed startup publishes an isolated … claim to remote trunk"). "Continue
+refuses…" asserts its Continue never calls the command. Discrimination:
+skipping `refuseIncompleteKnownReporting` fails "Continue refuses…"; ignoring
+the agent in `publishedAssignment` fails "A fresh Take…".
+False premise: `agent-launch-follow-up-file-admission` never reached a start
+command (`doneStoryStart`'s run is the receiving host's fake), so it needed no
+conversion. It is still fragile under load: its refusal case (`:33`) took
+3.2–5.2 s at load ≈16–22 at both `65b14c321` and the candidate, and failed
+3 of 3 at load ≈21. Slice 6 owns that repair.
 
 ### 4. Hold a start at its command to prove admission holds and timeouts
 
@@ -233,6 +249,28 @@ stay as they are.
 
 Proof: the five specs pass. A scratch change that skips keeping the start
 before the command fails "a native stop keeps the established start".
+
+### 6. Refuse follow-up files under load within the default timeout
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes.
+
+Pre-condition: a Done story's published completion with one file, as
+`agent-launch-follow-up-file-admission`'s refusal case builds it. Trigger: a
+follow-up outside the comparison (file, line, side), then a valid one.
+Result: each refusal names its reason, the valid one is accepted, and only
+one input reaches the host, within the default timeout at load ≈20.
+
+Diagnose first what dominates the case's time (fixture Git work, repeated
+comparison reads, or the receiving host), with a trace or timing of each
+`startAt`. Then remove the cost at its cause: shared fixture state the case
+composes once, or a product read that repeats work per request. Keep the
+case count and every observation.
+
+Proof: the spec passes 3 of 3 at a recorded load of 20 or more, compared
+with `65b14c321` in the same window. A scratch change that accepts a line
+outside the comparison still fails the case.
 
 ## Proof and local gate
 

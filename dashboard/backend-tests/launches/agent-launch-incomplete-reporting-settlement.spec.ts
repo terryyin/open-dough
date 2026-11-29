@@ -34,10 +34,6 @@ import type {
 } from "../../src/agentLaunch.ts";
 import { shellCommand } from "../../src/sessionCapabilities.ts";
 import {
-  installHook,
-  removeHook,
-} from "../../test-support/keptExecutionStart.ts";
-import {
   plantIncompleteInstall,
   scriptsOf,
 } from "../../test-support/support/incompleteReportingInstall.ts";
@@ -102,8 +98,10 @@ afterEach(async () => {
   origin.cleanup();
 });
 
-function run() {
+// One start of the attempt, answered by `command`.
+function run(command = makeMe.aStartCommand.please()) {
   pending = attemptRun(source, new OwnedAttempts().own(request, attempt), {
+    command,
     progress: new StartProgress(),
     doneMarks: { reported: vi.fn() },
     native: launchHost,
@@ -112,12 +110,14 @@ function run() {
   return pending;
 }
 
+// Publishes the project's install to origin's trunk and returns its revision.
 function publishInstall(description: string) {
   const git = (...args: string[]) =>
-    execFileSync("git", args, { cwd: origin.project });
+    execFileSync("git", args, { cwd: origin.project, encoding: "utf8" }).trim();
   git("add", "-A");
   git("commit", "-m", description);
   git("push", "-q", "origin", "main");
+  return git("rev-parse", "HEAD");
 }
 
 describe("a kept start with incomplete reporting support", () => {
@@ -125,10 +125,7 @@ describe("a kept start with incomplete reporting support", () => {
   let missing: string;
 
   beforeEach(async () => {
-    installHook(origin, "echo refused >&2\nexit 1\n");
-    const first = await run().finally(() => {
-      removeHook(origin);
-    });
+    const first = await run(makeMe.aStartCommand.refusingClaim().please());
     assert(first.kind === "failed" && first.reason === "start-refused");
     const draft = await store.kept(source.id, queuedIdentity);
     assert(draft !== undefined);
@@ -137,9 +134,9 @@ describe("a kept start with incomplete reporting support", () => {
   });
 
   test("Continue refuses before dispatch and names the missing helper", async () => {
-    const before = await origin.originGit("rev-parse", "main");
+    const command = vi.fn(makeMe.aStartCommand.please());
 
-    const outcome = await run();
+    const outcome = await run(command);
 
     expect(outcome).toMatchObject({
       kind: "failed",
@@ -157,16 +154,19 @@ describe("a kept start with incomplete reporting support", () => {
     );
     expect(dispatch).not.toHaveBeenCalled();
     expect(await store.kept(source.id, queuedIdentity)).toEqual(kept);
-    expect(await origin.originGit("rev-parse", "main")).toBe(before);
+    expect(command).not.toHaveBeenCalled();
   });
 });
 
 test("a fresh Take with incomplete reporting support settles without a native launch", async () => {
   plantIncompleteInstall(origin.project);
-  publishInstall("Install landing without its sibling");
-  const before = (await origin.originGit("rev-parse", "main")).trim();
+  const head = publishInstall("Install landing without its sibling");
 
-  const result = await run();
+  // The start answers its published Take; that the installed start publishes
+  // the claim to origin's trunk is proven by
+  // workspace-publication-startup-claim-cases.mjs ("installed startup
+  // publishes an isolated … claim to remote trunk").
+  const result = await run(makeMe.aStartCommand.takenBy("Kim").please());
 
   expect(result).toMatchObject({
     kind: "failed",
@@ -175,18 +175,13 @@ test("a fresh Take with incomplete reporting support settles without a native la
   });
   assert(result.kind === "failed");
   expect(result.explanation).toContain("first-landing-expectation.mjs");
-  expect(result.explanation).toMatch(/Taken by .+; no session started/);
+  expect(result.explanation).toContain("Taken by Kim; no session started");
   expect(result.explanation).not.toMatch(/may or may not have started/i);
   expect(dispatch).not.toHaveBeenCalled();
-  const head = (await origin.originGit("rev-parse", "main")).trim();
-  expect(head).not.toBe(before);
   expect(publication).toHaveBeenCalledWith({
     kind: "published",
     revision: head,
   });
-  expect(await origin.takenProfiles()).toMatchObject([
-    { identity: queuedIdentity },
-  ]);
   expect(await store.kept(source.id, queuedIdentity)).toMatchObject({
     start: { publishedSha: head },
   });
