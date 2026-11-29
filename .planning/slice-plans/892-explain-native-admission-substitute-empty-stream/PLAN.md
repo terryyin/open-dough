@@ -18,6 +18,10 @@ a complete stream.
 - Slices 1 and 2 are early probes; a recurrence in either chooses slice 3's
   content. A recurrence whose record names a cause outside this repository
   (example 3) replaces slice 3 with recording that evidence in the story.
+- Slice 2 found no recurrence at the 2026-11-13 load (Learnings), so the
+  plan stops for Terry's close-or-wait decision (story example 5;
+  recommendation: close, since the host-exit diagnostics name any future
+  recurrence's cause). Slice 3 waits on that decision.
 - Slice 1 found no recurrence, but its load peaked at a 15-minute average of
   32, so it did not test the 2026-11-13 condition (story example 4). On
   2026-11-29 Terry kept the story open; slice 2 repeats the probe at that
@@ -74,7 +78,7 @@ close-or-wait decision (story example 4; recommendation: close).
 
 ### 2. Reproduce the empty stream at the 2026-11-13 load
 Type: Probe (early; no repository change)
-Status: planned
+Status: done
 Proof: the slice 1 loop from the job tmp, with the full suite
 (`caffeinate -s -i npm test`, Homebrew bash 5) and the same worker command.
 Start with 16 workers and add 8 every 5 minutes, up to 32, until the 1-minute
@@ -143,5 +147,9 @@ widening it. No other slice-specific concern.
 - Slice 1, 2026-11-29, revision `317181779e56ebd37f7c48a63504efe296596e2d`. Eight workers, each repeating the two admission checks, ran beside one full `npm test` (Homebrew bash 5) for 3609 seconds (11:26:47–12:26:55 +0800). 427 completed invocations exited 0. The runner prints nothing on success, so those logs are empty; each completed invocation took about a minute. Eight invocations were still in flight at the deadline. Their logs name `git-publication-native-admission-correction.sh` and `-investigation.sh` as interrupted by that stop, and they do not contain the empty-stream signature. No worker log or suite log contains `incomplete or stale native stream (missing)`.
 - Load was written at the start and the stop only: `{ 3.16 3.81 7.22 }` then `{ 30.06 31.52 31.86 }`, swap unused both times. The stop 15-minute average is 31.86. The 2026-11-13 recurrence was at a 15-minute average of 77. There is no per-minute series.
 - The suite was still running when the deadline stopped it. Its log attributes 14 checks to the 180 s safety deadline and one assertion failure in `native-comparison-baseline-reuse.sh` at line 45. Four wrap-up checks are interrupted by that stop. The story excludes those other jobs and that deadline unless the cause is shared with the empty stream. It was not, so they stay attributed and unrepaired.
+- Slice 2, 2026-11-29, revision `955c57b53663f63a155401b206f5b6b8082be47c`, 19:45:21–21:07:31 +0800 (82 minutes). One full `npm test` (Homebrew bash 5) ran beside 16 workers repeating the two admission checks, and 8 more workers were added at minute 5. The 1-minute load then stayed above 77, so no more workers were added. The 15-minute average reached 70.38 at minute 21. That workload was held for 45 minutes, then the suite and 22 workers were stopped and 2 workers ran for 15 minutes while load fell. Swap stayed at 0 throughout (`vm.swapusage` used 0.00M, `Swapouts` 0).
+- Load per minute: the 15-minute average was 70 or more for 47 minutes and peaked at 79.76. The 1-minute average peaked at 103.33. During the hold the 15-minute average ranged from 70.4 to 79.8. During the cool-down it fell from 77 to 31.4 (1-minute 6–28).
+- 676 completed invocations (one invocation runs both checks): 474 exited 0, made up of 32 during the ramp, 303 during the hold and 139 during the cool-down. 201 invocations exceeded the runner's 180 s safety deadline, 120 during the ramp and 82 during the hold. In all 201, `-correction.sh` timed out, and in 120 `-investigation.sh` did too. One more invocation at 20:51:58 was ended by the probe's own cool-down stop ("ended without recording an exit status"). No worker log, failing-run log or suite log contains `incomplete or stale native stream (missing)`. A check that hits the deadline never reaches its assessment, so those 201 invocations could not show the signature. The 335 invocations that passed under load did reach assessment.
+- The suite ran for 67 minutes and was stopped by the cool-down before it finished. Its log has 45 safety-deadline timeouts and three failures: `native-guidance-check-cleanup.sh` ("timed out after 20s waiting for the substitute hosts to enter turn 1"), `native-guidance-check-supplier-watch.sh` (line 67) and `ci-command-adapter-unavailable.test.mjs` (line 169 assertion). None of these shows the empty-stream signature or a cause shared with it, so they stay attributed to load and outside this story.
 
 ## Story obligations
