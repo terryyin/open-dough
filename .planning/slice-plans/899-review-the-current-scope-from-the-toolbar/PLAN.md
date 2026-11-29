@@ -91,7 +91,7 @@ this story's seed.
 ### 1. Review changes in the action row opens the current scope
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: the action row on the Board, with a selected Taken story that
@@ -108,9 +108,12 @@ them.
 Add the current-scope rule to the opening provider and a Review changes
 action at the left of the row that calls it.
 
-Proof: new mounted spec
-`dashboard/frontend-tests/review/review-changes-current-scope.spec.ts`
-on `mountBoardFrame`, one case per result above. Each result fails first
+Proof: mounted specs on `mountBoardFrame`, one case per result above.
+Selected-story results live in
+`dashboard/frontend-tests/review/review-changes-current-scope.spec.ts`.
+The no-selection result lives in
+`dashboard/frontend-tests/review/review-changes-project-intent.spec.ts`
+so each file stays within the 250-line check. Each result fails first
 with the action absent. `npm run typecheck:dashboard` passes.
 
 ### 2. The toolbar is the Board's one whole-story review entry
@@ -166,7 +169,7 @@ publication.
 # Mounted
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:dashboard:frontend -- \
-  'frontend-tests/(review/(review-changes-current-scope|story-review-action-mount)|navigation/accessible-board-keyboard|intent/intent-session-review-opening|stories/recently-done-session-review-mount)\.spec\.ts$'
+  'frontend-tests/(review/(review-changes-current-scope|review-changes-project-intent|story-review-action-mount)|navigation/accessible-board-keyboard|intent/intent-session-review-opening|stories/recently-done-session-review-mount)\.spec\.ts$'
 # E2E consumers of the moved entry
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:e2e -- $(grep -rlE 'openIntentReviewChanges|beginIntentReviewChanges|expectReviewChangesOffered|reviewChanges\(|\.openChanges\(|storyReadinessScan|snapshotButtons|openPublishedSessionReviewChanges' e2e --include='*.spec.ts')
@@ -178,9 +181,23 @@ npx tsc --noEmit -p e2e
 | --- | --- | --- |
 | 1. Selected Taken story → its first changed file in Intent | 1 | Mounted case: the Intent radio is checked and the path reading shows the first changed file. E2E journeys through the page object keep their Intent assertions after slice 2 |
 | 2. Selected Backlog story, no landed run → "No comparison is available." | 1 | Mounted case: the Selected story header status |
-| 3. No selection after a Project Intent file read → same file and view | 1 | Mounted case: the Project Intent path reading and the chosen view after Development and the toolbar action |
+| 3. No selection after a Project Intent file read → same file and view | 1 | Mounted case in `review-changes-project-intent.spec.ts`: the Project Intent path reading and the chosen view after Development and the toolbar action |
 | 4. Review session changes unchanged, no card Review changes | 2 | Mounted card assertion; `recently-done-session-review-mount` and `intent-session-scope` keep the session scope |
 | 5. Phone width → icon with the accessible name, same scope | 1 | Mounted case at 390 px width: accessible name "Review changes", hidden label, opens the scope |
+
+## Execution
+
+- Mode: story-branch. Checkout: `/Users/terryyin/git/open-dough/.worktrees/review-the-current-scope-from-the-toolbar`. Branch: `cursor/review-the-current-scope-from-the-toolbar`. Remote: `origin`. Trunk: `main`.
+- Published claim: `0f8c1d7c7ab6f76bba0f831e4c1d3d46885dfa20` on `origin/cursor/review-the-current-scope-from-the-toolbar`. The Take on trunk is `pendingCi: unobserved`.
+- CI: GitHub Actions, workflow `ci.yml`, display name `CI`. Observer: `/tmp/dough-ci-501/watch-QmYGCR`, watching `terryyin/open-dough` `cursor/review-the-current-scope-from-the-toolbar`.
+- Readiness: Changed since readiness review. Recorded Ready stands; this execution does not renew it.
+- At Take, `ConfiguredDashboardContent` renders `DashboardActions` as page children inside `StoryReviewOpeningProvider` in `PageFrame.tsx`. The row does not need the provider moved.
+- Slice 1 proof host: macOS, 16 cores, load 5.94 / 4.15 / 3.18 at dispatch. Run the focused mounted spec and dashboard typecheck. Reconsider if load exceeds the core count or a focused run stays unfinished for several minutes.
+
+## Learnings
+
+- The first slice attempt used 17.2 active minutes and overran once (`storyOverruns` 1). The no-selection case failed in the full file because every `boardWork` shares revision `"a".repeat(40)` and `keptAnswer` keeps the first Intent locations for that source and revision. Alone, the case passed. Its `boardWork` now uses `"b".repeat(40)`. The restarted slice used 7.8 active minutes.
+- The no-selection proof is `review-changes-project-intent.spec.ts`. The selected-story proofs stay in `review-changes-current-scope.spec.ts`. Both are under 250 lines.
 
 ## Preparation review
 

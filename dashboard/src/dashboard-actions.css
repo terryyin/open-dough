@@ -1,5 +1,6 @@
 .dashboard-actions {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   flex: none;
   margin-inline: var(--page-gutter);
@@ -12,6 +13,10 @@
 
 .dashboard-actions > .dashboard-action {
   justify-self: end;
+}
+
+.dashboard-actions > .dashboard-action:first-child {
+  justify-self: start;
 }
 
 .dashboard-action > .frame-button {
@@ -27,5 +32,6 @@
 
 .dashboard-actions > .start-session-answer {
   justify-self: end;
+  grid-column: 1 / -1;
   max-inline-size: min(28rem, 100%);
 }
