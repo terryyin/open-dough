@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "fa7bfef4-90fd-42df-9aac-573a02430a51",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T00:27:41.828Z",
+  "story": "SEED-341#make-recently-done-setup-and-claude-timeout-proof-reliable",
+  "ranges": [
+    {
+      "base": "68ce440c2a820d159d30e9b3c47d012e50ed7fa2",
+      "candidate": "bb17a255c9f11c3c527df5fcba892939933b6f48"
+    },
+    {
+      "base": "bb17a255c9f11c3c527df5fcba892939933b6f48",
+      "candidate": "98c59490fb1072b495b0d15929b27bd4ba753520"
+    },
+    {
+      "base": "98c59490fb1072b495b0d15929b27bd4ba753520",
+      "candidate": "db09e40e96654250bebfd7109e9bfc6a2c0c1d47"
+    },
+    {
+      "base": "db09e40e96654250bebfd7109e9bfc6a2c0c1d47",
+      "candidate": "83f301a5b4591152bf0a96e8dec2e93db7c3851c"
+    }
+  ]
+}
