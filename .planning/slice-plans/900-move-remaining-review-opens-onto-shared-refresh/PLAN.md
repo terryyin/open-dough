@@ -91,6 +91,11 @@ Reported: slice 3 — "A branch covered only as `required` (not watched) is not 
 Story clause: "using one observed pin throughout each open"
 Disposition: no user cost "A developer watching a Taken story, a landing, a published session or a cold project on the Board can open its Review": the Taken open reads its claim at the confirmed trunk (`takenStoryClaim` with that trunk), and `watchedBranches` (`verifiedBoardBranches.ts`) watches every Taken entry's branch from the same backlog at that trunk, so an admitted Taken branch is always covered and recorded as watched; required-only coverage is reached only when the claim is absent there, which refuses admission before any file read.
 
+### G6. The live-tip fetch's call site is reached only by typecheck
+Reported: slice 4 — "no spec drives `takenStoryEndpoints` → `liveTipOf` end to end with real Git. The new spec tests `fetchAdvertisedCommit` directly."
+Story clause: "bound the remote transport of the Taken live-tip fetch"
+Disposition: proved by slice 4: `git-target-fetch-stalled.spec.ts` "stopping an advertised-commit fetch held in upload-pack ends its helper" holds upload-pack under `fetchAdvertisedCommit`, aborts the caller and observes the helper exit (red with the former `runGit` fetch); `liveTipOf` (`takenStoryEndpoints.ts`) passes its own `GitCall`, whose signal is the caller's, straight to that function with no other change, inspected in the slice diff.
+
 ## Retrospective corrections
 
 Plan 888's retrospective (independent read of `0c20cef4..ff8504b`, rechecked at `ff8504b`) left these for this plan. Plan 888 slice 6 corrected the recorded-landing listing gap, the Done-side comparison cache, and the duplicated cold Done specs before this story was split.
@@ -145,11 +150,15 @@ Load note: during the refactor rerun two `story-review-completed-merge-gaps.spec
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: The fetch of an advertised Taken branch tip owns Git and its transport helper through `fetchGitTransport`. Stopping the caller exits that helper. Resolving the tip through `gh` or Git is unchanged, and this fetch is not the Review comparison's pin.
 
 Proof: Against a local origin, hold the upload-pack for `fetchTip`, abort the caller, and observe the helper exit. Do not require the CI adapter or an injected endpoint fact.
+
+Delivered: `fetchTip` became `fetchAdvertisedCommit(remote, commit, call)` in `gitTargetFetch.ts`, fetching through `fetchGitTransport`; `liveTipOf` calls it. Case: `git-target-fetch-stalled.spec.ts` "stopping an advertised-commit fetch held in upload-pack ends its helper".
+
+Learnings from the refactor pass: `launchLandingGit.ts` still fetches a named landing target through unbounded `runGit` (slice 5 reads landings; bound it there only if slice 5 reaches that fetch). The held-upload-pack-plus-helper-pid setup repeats in `review-repository-stalled-fetch.spec.ts`, `story-review-taken-shared-boundaries.spec.ts` and `observation/revisionStreamBoundary.ts`; a slice that adds another copy should make it one MakeMe step instead.
 
 ### 5. Open a recorded landing on the confirmed trunk
 
