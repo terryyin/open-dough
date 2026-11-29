@@ -39,7 +39,9 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
-- [Prove admit, drain, and the duplicate gate from typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate) — SEED-413#prove-admit-drain-and-duplicate-gate
+- [Admit Starts from composed kept state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate) — SEED-413#prove-admit-drain-and-duplicate-gate
+- [Settle and drain accepted attempts from composed state](seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) — SEED-413#settle-and-drain-from-composed-state
+- [Hold the duplicate-start gate with a start stand-in](seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate) — SEED-413#hold-duplicate-start-gate
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
