@@ -31,6 +31,7 @@ import {
   openedSettled,
   sevenDoneOnBranch,
 } from "../../dashboard/test-support/branchRefreshJourney.ts";
+import { observeRefreshRecordRequests } from "../../dashboard/test-support/refreshRecordRequests.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import {
   inspectedDetail,
@@ -58,6 +59,15 @@ test("the automatic check follows each recorded story branch, reading only the p
   expect(
     existsSync(path.join(dashboard.home, "git", "open-dough", ".git")),
   ).toBe(false);
+  const records = observeRefreshRecordRequests(page);
+  const noteReads = () => {
+    const fromProvider = githubFor(page).calls.length;
+    const fromBrowser = records.mark();
+    return () => [
+      ...readsBesideChecks(callsSince(page, fromProvider)),
+      ...records.since(fromBrowser),
+    ];
+  };
   const { origin, progress } = await openedSettled(page, afterGitHubStops, {
     advances: [
       {
@@ -104,8 +114,6 @@ test("the automatic check follows each recorded story branch, reading only the p
     });
   expect(await routed("main")).toBe(revision);
   expect(await routed(example)).toBe(branchHead);
-  // The card qualifies its count briefly; the exact branch head is in the
-  // story's detail, which stays open as the branch moves.
   await expect(progress).toContainText("From story branch; not in trunk.");
   const branchSource = progressSource(
     await inspectedDetail(storyCard(taken, onBranch)),
@@ -116,12 +124,12 @@ test("the automatic check follows each recorded story branch, reading only the p
   await expect(progress).toContainText("Current slice started 7 min ago");
 
   await test.step("while nothing moves, checks ask REST for no branch heads or details", async () => {
+    const reads = noteReads();
     const from = githubFor(page).calls.length;
     expectSteadyPace(await passTimeUntilChecked(page));
     expectSteadyPace(await passTimeUntilChecked(page));
-    const calls = callsSince(page, from);
-    expect(headsChecks(calls)).toEqual([]);
-    expect(readsBesideChecks(calls)).toEqual([]);
+    expect(headsChecks(callsSince(page, from))).toEqual([]);
+    expect(reads()).toEqual([]);
   });
 
   await test.step("a new slice commit on the recorded branch shows its count and a restarted clock within the check pace, reading only its plan and commit time there", async () => {
@@ -131,7 +139,7 @@ test("the automatic check follows each recorded story branch, reading only the p
       committed: { [planPath("on-branch")]: new Date(now - 2 * 60_000) },
     });
     expect(await routed(example)).toBe(moved.revision);
-    const from = githubFor(page).calls.length;
+    const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
     await expect(
       progress.getByRole("img", { name: "7 of 8 slices recorded complete" }),
@@ -141,9 +149,9 @@ test("the automatic check follows each recorded story branch, reading only the p
     );
     await expect(progress).toContainText("Current slice started 2 min ago");
     await expect(readRevision).toContainText(shortRevision(revision));
-    expect(readsBesideChecks(callsSince(page, from)).sort()).toEqual(
+    expect(reads().sort()).toEqual(
       [
-        `content ${planPath("on-branch")}@${moved.revision}`,
+        `${planPath("on-branch")}?revision=${moved.revision}`,
         `commit-list ${planPath("on-branch")}@${moved.revision}`,
       ].sort(),
     );
@@ -152,11 +160,10 @@ test("the automatic check follows each recorded story branch, reading only the p
   await test.step("an unrelated branch moving reads nothing further", async () => {
     origin.moveBranch(unrelated, origin.at("unrelated"));
     expect(await routed(unrelated)).toBe(origin.at("unrelated").revision);
-    const from = githubFor(page).calls.length;
+    const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
-    // The next check comes at the steady pace: nothing was read between.
     expectSteadyPace(await passTimeUntilChecked(page));
-    expect(readsBesideChecks(callsSince(page, from))).toEqual([]);
+    expect(reads()).toEqual([]);
     await expect(
       progress.getByRole("img", { name: "7 of 8 slices recorded complete" }),
     ).toBeVisible();
@@ -208,7 +215,7 @@ test("the automatic check follows each recorded story branch, reading only the p
       committed: { [planPath("on-branch")]: new Date(now - 60_000) },
     });
     expect(await routed(example)).toBe(completed.revision);
-    const from = githubFor(page).calls.length;
+    const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
     await expect(progress).toContainText(
       "Execution complete, awaiting wrap-up",
@@ -218,9 +225,9 @@ test("the automatic check follows each recorded story branch, reading only the p
       `From branch ${example} at ${shortRevision(completed.revision)}; not in trunk.`,
     );
     await expect(progress).not.toContainText("Current slice started");
-    expect(readsBesideChecks(callsSince(page, from)).sort()).toEqual(
+    expect(reads().sort()).toEqual(
       [
-        `content ${planPath("on-branch")}@${completed.revision}`,
+        `${planPath("on-branch")}?revision=${completed.revision}`,
         `commit-list ${planPath("on-branch")}@${completed.revision}`,
       ].sort(),
     );
@@ -229,7 +236,7 @@ test("the automatic check follows each recorded story branch, reading only the p
   await test.step("the recorded branch deleted shows, at the next check, that it is no longer published", async () => {
     origin.moveBranch(example, undefined);
     expect(await routed(example)).toBeUndefined();
-    const from = githubFor(page).calls.length;
+    const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
     await expect(progress).toContainText(
       `The recorded branch ${example} is no longer published`,
@@ -237,6 +244,6 @@ test("the automatic check follows each recorded story branch, reading only the p
     await expect(progress.getByRole("img")).toHaveCount(0);
     await expect(progress).not.toContainText("recorded complete");
     await expect(progress).not.toContainText("Current slice started");
-    expect(readsBesideChecks(callsSince(page, from))).toEqual([]);
+    expect(reads()).toEqual([]);
   });
 });

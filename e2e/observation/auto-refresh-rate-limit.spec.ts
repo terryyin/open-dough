@@ -4,16 +4,9 @@
 // says when checks resume, and asks nothing -- not even when the page is seen
 // again -- before that time; the check at that time reads what was published,
 // and the steady pace returns once the wait has passed. Other failed
-// automatic reads: ./auto-refresh-recovery.spec.ts. The page, its local authenticated read
-// boundary, the `gh` invocation, and the shared interpretation are the
-// production ones; the fake GitHub behind the synthetic `gh`
-// (../../dashboard/test-support/support/fakeGitHub.ts) only publishes commits and limits answers. The
-// page's clock is paused and advanced by the test. GitHub's wait is kept by
-// the request owner's clock alone (github-request-admission.mjs), so this
-// case's dashboard asks through an owner of its own, the released one started
-// with a time the test advances (../../dashboard/test-support/support/ownerClockTest.ts):
-// each directed wait passes when the test moves owner and page time to it,
-// and a check the page's time reaches first is refused by the owner unasked.
+// automatic reads: ./auto-refresh-recovery.spec.ts. The test drives the clocks
+// of the real request owner and the page independently, with only the
+// provider's directed response supplied by the fixture.
 
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
@@ -43,6 +36,7 @@ import {
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
+  noConnection,
   rateLimitedAnswer,
   type OriginAnswer,
 } from "../../dashboard/test-support/publishedOrigin.ts";
@@ -53,6 +47,7 @@ import {
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
 import { test } from "../../dashboard/test-support/support/ownerClockTest.ts";
+import type { RepositoryAnswerer } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
 import {
@@ -113,10 +108,22 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
   const seed = `.planning/${dashboardEntry.href.replace(/#.*/, "")}`;
   const detail = readUrl(
     endpoint,
-    `&revision=${revisionB}&path=${encodeURIComponent(seed)}`,
+    `&revision=${revisionA}&path=${encodeURIComponent(seed)}&committed=last`,
   );
   const startWait = async (answer: OriginAnswer, retryAfterSeconds: number) => {
-    const restore = origin.answerWith(seed, answer);
+    const github = githubFor(page);
+    const repository = "terryyin/open-dough";
+    const prior: RepositoryAnswerer | undefined = github.serve(
+      repository,
+      (call) => {
+        const { request } = call;
+        return request.kind === "commit-list" &&
+          request.path === seed &&
+          request.revision === revisionA
+          ? Promise.resolve(answer)
+          : (prior?.(call) ?? Promise.resolve(noConnection));
+      },
+    );
     try {
       const refused = await page.request.get(detail, {
         headers: { Origin: endpoint },
@@ -124,12 +131,12 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
       expect(refused.status()).toBe(502);
       expect(await refused.json()).toMatchObject({
         error: expect.stringContaining(
-          `while reading ${seed} at ${revisionB}.`,
+          `while reading the last commit of ${seed} at ${revisionA}.`,
         ),
         retryAfterSeconds,
       });
     } finally {
-      restore();
+      if (prior !== undefined) github.serve(repository, prior);
     }
   };
   const expectSnapshotA = async () => {
@@ -149,8 +156,6 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
     await expect(problem).not.toContainText("Retry");
     await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0);
     expect(await noticedResumeTime(page)).toBe((await failedAt(page)) + 2_000);
-    // Failed rate-limited check: status names no revision; the problem keeps
-    // the earlier retrieval time and Board membership proves A.
     await expectSnapshotA();
   });
 
@@ -167,13 +172,11 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
     const quietFrom = githubFor(page).calls.length;
     const held = await passTimeUntilLimited(page);
     expectAtDirectedTime(1_750, held.passed, 2_000);
-    // The whole wait is left by the owner's time, which has not moved.
     expect(held.retryAfterSeconds).toBe(2);
     await expect(problem).toContainText(
       "GitHub limited the rate of the local GitHub CLI's requests, so main of terryyin/open-dough was not asked of GitHub. Reading resumes in 2 seconds.",
     );
     await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0);
-    // Seen again, the page still waits out the two seconds the owner named.
     await setPageVisibility(page, "hidden");
     await setPageVisibility(page, "visible");
     await untilPageRequestsAnswered(page);
@@ -181,9 +184,7 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
     await expectSnapshotA();
   });
 
-  // GitHub's primary limit, directed by its reset time instead: longer than
-  // the steady pace, so the page's next check can only come at the directed
-  // time. Counted from the owner's time once it stands at the first wait's end.
+  // Start the provider's primary reset wait from the end of the first wait.
   owner.advanceOwnerClock(2_000);
   const resetSeconds = 18;
   const resetMs = resetSeconds * 1_000;
@@ -206,7 +207,6 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
     await expect(problem).toContainText(
       `GitHub limited the rate of the local GitHub CLI's requests, so main of terryyin/open-dough was not asked of GitHub. Reading resumes in ${String(resetSeconds)} seconds.`,
     );
-    // Past the steady pace and up to just before the reset time.
     const quietFrom = githubFor(page).calls.length;
     expect(await checksAskedWhilePassing(page, resetMs - 250)).toBe(0);
     expect(callsSince(page, quietFrom)).toEqual([]);

@@ -20,13 +20,9 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { isHeadsCheck } from "../../dashboard/test-support/originObservation.ts";
-import {
-  publishCommittedFiles,
-  serveCommitted,
-} from "../../dashboard/test-support/publishedOrigin.ts";
+import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import { callsSince } from "../../dashboard/test-support/autoRefreshJourney.ts";
-import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
   addedAt,
   pathChange,
@@ -190,11 +186,15 @@ test("when agent profiles cannot be read, the clock is a gap rather than a plan-
 }) => {
   await pausePageClockAt(page, opened);
   // The same records, but the profile directory cannot be listed.
-  const published = publishes({ files, committed, history });
-  serveCommitted(page, repository, published, (call) =>
-    call.request.kind === "listing"
-      ? Promise.resolve(noConnection)
-      : published(call),
+  publishCommittedFiles(page, { repository, files, committed, history });
+  const profiles = await holdAuthenticatedReadsWhere(
+    page,
+    (query) => query.get("agents") === "profiles",
+    [],
+  );
+  profiles.failWith(
+    { error: "Published agent profiles are unavailable." },
+    { persistent: true },
   );
 
   const { taken } = await openedTaken(page);

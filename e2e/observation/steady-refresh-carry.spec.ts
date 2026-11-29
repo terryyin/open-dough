@@ -8,7 +8,6 @@
 // by the test.
 // An open inspection and assignment credits: ./steady-refresh-inspection.spec.ts.
 
-import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectMembership,
@@ -18,12 +17,16 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { inspectedDetail } from "../../dashboard/test-support/storyCardControls.ts";
 import {
-  contentReads,
   openSettledAtA,
   passTimeUntilChecked,
   queueStory,
   recordsAt,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import {
+  expectRefreshReadHeld,
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
 import {
   backlogA,
   dashboardStory,
@@ -31,34 +34,20 @@ import {
   titlesOfB,
   workspaceStory,
 } from "../../dashboard/test-support/refreshJourney.ts";
-import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
-import type { MovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import {
   notePlaceholders,
   shownCards,
   type ShownCard,
 } from "../../dashboard/test-support/retainedFacts.ts";
 
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
+
 const dashboardRecord = ".planning/seeds/SEED-021-progress.md";
 const syncRecord = ".planning/seeds/SEED-008-sync.md";
 const claimsRecord = ".planning/seeds/SEED-040-claims.md";
 const claimsStory = "Publish shared backlog claims";
-
-// B's membership is shown, and the held record has been asked for at B.
-async function untilBShownWhileHeld(
-  page: Page,
-  origin: MovingHistory<"B">,
-  held: string,
-) {
-  const { B: revisionB } = origin.revisions;
-  await expect(parts(page).readRevision).toContainText(
-    shortRevision(revisionB),
-  );
-  await expect
-    .poll(() => contentReads(origin.requests))
-    .toContain(`${held}?ref=${revisionB}`);
-  await givePageItsTurns(page);
-}
 
 test("an unchanged revision keeps every card's content and place while it is read", async ({
   page,
@@ -71,18 +60,18 @@ test("an unchanged revision keeps every card's content and place while it is rea
   const { B: revisionB } = origin.revisions;
   const before = await shownCards(page);
   const placeholders = await notePlaceholders(page);
-  const release = origin.hold(dashboardRecord);
+  const held = await holdRefreshRecord(page, revisionB, dashboardRecord);
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
 
   await test.step("while B's record is held, every card shows what it showed, where it showed it", async () => {
-    await untilBShownWhileHeld(page, origin, dashboardRecord);
+    await expectRefreshReadHeld(page, revisionB, held);
     expect(await shownCards(page)).toEqual(before);
     expect(await placeholders()).toEqual([]);
   });
 
   await test.step("once B answers, every card still shows the same, and the source shows B", async () => {
-    release();
+    held.release();
     await expectSettledPage(page, titlesOfA);
     expect((await shownCards(page)).map(({ text }) => text)).toEqual(
       before.map(({ text }) => text),
@@ -123,12 +112,16 @@ test("only the story B changed updates, when B answers for it", async ({
   await expect(detail).toContainText(`${dashboardStory}, as published at A.`);
   const before = await shownCards(page);
   const placeholders = await notePlaceholders(page);
-  const releaseDashboard = origin.hold(dashboardRecord);
+  const heldDashboard = await holdRefreshRecord(
+    page,
+    revisionB,
+    dashboardRecord,
+  );
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
 
   await test.step("while B's record is held, the inspected purpose is still A's and no card changes", async () => {
-    await untilBShownWhileHeld(page, origin, dashboardRecord);
+    await expectRefreshReadHeld(page, revisionB, heldDashboard);
     await expect(detail).toContainText(`${dashboardStory}, as published at A.`);
     expect(pinnedAtB(await shownCards(page), revisionB)).toEqual(
       pinnedAtB(before, revisionB),
@@ -136,7 +129,7 @@ test("only the story B changed updates, when B answers for it", async ({
   });
 
   await test.step("B's answer for the changed story updates its purpose in place; the others keep theirs", async () => {
-    releaseDashboard();
+    heldDashboard.release();
     await expect(detail).toContainText(`${dashboardStory}, as published at B.`);
     const after = await shownCards(page);
     const others = (all: readonly ShownCard[]) =>
@@ -174,15 +167,19 @@ test("a new entry reads as on a first visit, a removed one leaves, and the rest 
   const queueAtA = await queueText();
   expect(queueAtA).toBeDefined();
   const placeholders = await notePlaceholders(page);
-  const releaseClaims = origin.hold(claimsRecord);
-  const releaseDashboard = origin.hold(dashboardRecord);
-  const releaseSync = origin.hold(syncRecord);
+  const heldClaims = await holdRefreshRecord(page, revisionB, claimsRecord);
+  const heldDashboard = await holdRefreshRecord(
+    page,
+    revisionB,
+    dashboardRecord,
+  );
+  const heldSync = await holdRefreshRecord(page, revisionB, syncRecord);
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
 
   await test.step("B's membership shows at once: the new claims card reads, the workspace card leaves, and the others keep their facts", async () => {
     await expectMembership(page, titlesOfB);
-    await untilBShownWhileHeld(page, origin, claimsRecord);
+    await expectRefreshReadHeld(page, revisionB, heldClaims);
     const claimsCard = backlog.getByRole("article", { name: claimsStory });
     await expect(claimsCard).toContainText("Reading preparation…");
     await expect(
@@ -213,9 +210,9 @@ test("a new entry reads as on a first visit, a removed one leaves, and the rest 
   });
 
   await test.step("once B answers, the page settles on B's membership", async () => {
-    releaseClaims();
-    releaseDashboard();
-    releaseSync();
+    heldClaims.release();
+    heldDashboard.release();
+    heldSync.release();
     await expectSettledPage(page, titlesOfB);
     await expect(parts(page).readRevision).toContainText(
       shortRevision(revisionB),

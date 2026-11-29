@@ -4,8 +4,8 @@
 // and a record file the shared reader refuses keep what they said, unread
 // again. A read failing again at the newer revision says so, with Retry. The
 // same revision asks nothing new on its own. Publications and refreshes:
-// ../recentlyDoneRefresh.ts; the `gh` calls reaching the fake GitHub show which
-// records were read, and at which revision.
+// ../recentlyDoneRefresh.ts. Authenticated requests show which records the
+// Board asks for at each revision.
 
 import { basename } from "node:path";
 import type { Page, Request } from "@playwright/test";
@@ -19,13 +19,11 @@ import {
   expectEntries,
   revealAction,
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
 import {
   doneDirectory,
   progressiveStories,
 } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
 import {
-  isRecord,
   opened,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
@@ -33,10 +31,13 @@ import {
   laterStory,
   namesOf,
   newest,
-  recordsAskedAt,
   refreshedTo,
 } from "../../dashboard/test-support/recentlyDoneRefresh.ts";
-import { answeringFirst } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
+import {
+  asksForDoneRecord,
+  doneRecordUnavailable,
+  failFirstDoneRead,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 
 test.use({ projectFolders: ["open-dough"] });
@@ -79,8 +80,7 @@ const pathsAt = (records: Demanded, revision: string) =>
 
 // The done records the page asks the local read boundary for, by path, with
 // the revision each is asked at, in order; and those whose read the boundary
-// has answered, after every `gh` call it made for them. The boundary reaches
-// GitHub only for records it has not read before.
+// has answered.
 function demandedBy(page: Page) {
   const demanded: Demanded = [];
   const answered: Demanded = [];
@@ -113,20 +113,22 @@ test("a newer revision asks once again for the failed records still shown, not f
   if (!failing) throw new Error("No story at 13");
   const failingPath = failing.path;
   let failingAgainAt = "";
-  const view = await opened(page, dashboard, entries, {
+  const asksForFailing = asksForDoneRecord(failingPath);
+  await failFirstDoneRead(
+    page,
+    asksForFailing,
+    doneRecordUnavailable(failingPath),
+  );
+  await failFirstDoneRead(
+    page,
+    (query) =>
+      query.get("revision") === failingAgainAt && asksForFailing(query),
+    doneRecordUnavailable(failingPath),
+  );
+  const { recent, main } = await opened(page, dashboard, entries, {
     beside,
     history: { afterGitHubStops, later: { B: atB, C: atC } },
-    answering: (published) =>
-      answeringFirst(
-        answeringFirst(published, isRecord(failingPath), noConnection),
-        (request) =>
-          isRecord(failingPath)(request) &&
-          request.kind === "content" &&
-          request.revision === failingAgainAt,
-        noConnection,
-      ),
   });
-  const { github, recent, main } = view;
   if (main === undefined) throw new Error("No progressive publication history");
   const failed = recent.getByRole("article", { name: failing.identity });
   const retry = recent.getByRole("button", { name: "Retry done stories" });
@@ -161,7 +163,6 @@ test("a newer revision asks once again for the failed records still shown, not f
     await expect(recent).toContainText(refusal);
     await untilPageRests(page);
     expect(demanded.at(revisionB).toSorted()).toEqual(askedAtB);
-    expect(recordsAskedAt(github, revisionB)).toContain(failingPath);
   });
 
   await test.step("the next revision asks once for the failed records still shown and their cards show; read and refused records are not asked again", async () => {
@@ -174,9 +175,6 @@ test("a newer revision asks once again for the failed records still shown, not f
     await untilPageRests(page);
     const asked = [newer.path, newest.path, ...storiesFrom(11, 18)];
     expect(demanded.at(revisionC).toSorted()).toEqual(asked.toSorted());
-    expect(recordsAskedAt(github, revisionC)).toContain(failingPath);
-    expect(
-      recordsAskedAt(github, revisionC).filter((path) => !asked.includes(path)),
-    ).toEqual([]);
+    expect(demanded.answeredAt(revisionC)).toContain(failingPath);
   });
 });

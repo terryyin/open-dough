@@ -8,7 +8,7 @@ import { passTimeUntilChecked } from "./autoRefreshJourney.ts";
 import { planHref } from "./queuedPlanNavigation.ts";
 import type { CommittedOrigin } from "./committedOrigin.ts";
 import { shortRevision, expectSettledPage, parts } from "./dashboardPage.ts";
-import { notFoundAnswer } from "./originAnswers.ts";
+import { holdAuthenticatedReadsWhere } from "./holdAuthenticatedReads.ts";
 import {
   hideDetail,
   inspectedDetail,
@@ -145,11 +145,17 @@ export async function expectFailedPlanKeepsSupportedFacts(
   openDough.advanceTo(next);
   origin.advanceTo(next);
 
-  const failPlan = origin.answerWith(
-    `.planning/${planBlockedPath}`,
-    notFoundAnswer(),
+  const plan = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("revision") === next &&
+      query.get("path") === `.planning/${planBlockedPath}`,
+    [],
   );
-  origin.requests.splice(0, origin.requests.length);
+  plan.failWith(
+    { error: "Published plan is unavailable." },
+    { persistent: true },
+  );
 
   await passTimeUntilChecked(page);
   await expectSettledPage(page);
@@ -177,5 +183,5 @@ export async function expectFailedPlanKeepsSupportedFacts(
     absent: ["Plan association conflict", "Changed since readiness review"],
   });
 
-  failPlan();
+  plan.release();
 }

@@ -209,6 +209,13 @@ isolation, and zero provider and remote Git calls. The independent pin
 reader refactor reran 76 affected cases. The full backend proof below
 accounts for every selected case and retains the one existing Node skip.
 
+Hosted CI then found residual browser fixtures that held or counted the
+retired provider record calls. The repair keeps real Git publication and
+moves browser-owned holds, gaps and request counts to their authenticated
+reads. Provider-mechanics journeys use live provider-backed history or
+another applicable retained operation. The complete 61-spec inventory
+has passing focused proof. See [CI diagnosis](./diagnosis-e2e-board-record-pins.md).
+
 ### 4. Admit follow-ups from local records
 
 Type: Behavior
@@ -318,3 +325,4 @@ Slice 1 accepted on the story branch at
 was accepted at `94b68472504f51af03f8bda865bb0a15c34f413b`.
 Slice 2 accepted at `ff1d15615c144ece61839740165e3b1c5e545a9d` and its
 fixture-lint repair at `030a4b3d7d5f714ed8472254beebf68e963b7378`.
+Slice 3 accepted at `fb3ccaf6286a64696bd0e653dd006e1fe1ae897b`.

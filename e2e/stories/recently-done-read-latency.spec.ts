@@ -17,6 +17,11 @@ import {
   openedWithHeldDoneRecord,
 } from "../../dashboard/test-support/recentlyDoneReadLatencyFixture.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { releaseDoneReads } from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test("a slow done-record read never holds back a Taken card's owner, preparation, or clock, and done cards fill in when it answers", async ({
   page,

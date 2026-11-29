@@ -1,7 +1,7 @@
 // How the progressive Recently done journeys
 // (../../e2e/stories/recently-done-progressive-loading.spec.ts) open the page over a
 // published list (./recentlyDoneProgressive.ts) and observe it: which done
-// records' reads reached the fake GitHub, where the shown entries stand, when
+// records' reads the Board requested, where the shown entries stand, when
 // the page has done what a move or an answer led it to, and the open
 // terminal. The column's range actions are ./recentlyDoneColumn.ts's. Nothing
 // here decides what the page shows or reads.
@@ -11,65 +11,35 @@ import type { LaunchRecord } from "../src/agentLaunch.ts";
 import { scrollYOf } from "./boardPage.ts";
 import { untilBoardRests } from "./boardReading.ts";
 import { serveCommitted } from "./committedFiles.ts";
-import { githubFor } from "./dashboardTest.ts";
 import { expectMembership, parts } from "./dashboardPage.ts";
 import { shownEntries } from "./recentlyDoneColumn.ts";
 import { queuedTitle } from "./recentlyDoneRecords.ts";
 import { untilPageAnsweredButChangeWaits } from "./pageRequestNotes.ts";
-import {
-  publishes,
-  type FakeGitHub,
-  type RepositoryAnswerer,
-} from "./support/fakeGitHub.ts";
+import { publishes } from "./support/fakeGitHub.ts";
 import { movingMain, type ProgressiveHistory } from "./recentlyDoneRefresh.ts";
-import type { GhRequest } from "./support/ghRequest.ts";
 import { terminalPanel } from "./terminalScreenPage.ts";
 import {
-  doneDirectory,
   keepProgressiveSessions,
   publishedWithCatalog,
   repository,
   type ProgressiveEntry,
 } from "./recentlyDoneProgressive.ts";
+import { noteDoneReads } from "./recentlyDoneReads.ts";
 
-// The done records whose content reads reached GitHub, by path, in order;
-// the catalog is not a record. Those of `repository` only, when given.
-export const recordsAsked = (github: FakeGitHub, repository?: string) =>
-  github.calls.flatMap(({ request }) =>
-    request.kind === "content" &&
-    (repository === undefined || request.repository === repository) &&
-    request.path.startsWith(`${doneDirectory}/`) &&
-    !request.path.endsWith("/.catalog.json")
-      ? [request.path]
-      : [],
-  );
-
-export const isRecord = (path: string) => (request: GhRequest) =>
-  request.kind === "content" && request.path === path;
-
-type Answering = (
-  published: RepositoryAnswerer,
-  revision: string,
-) => RepositoryAnswerer;
-
-// Opens the page over the published list, the story at `nestedIn`
-// holding three sessions, GitHub answering through `answering`. The boundary
-// keeps what it read at a revision, so each publication has a revision of
-// its own.
+// Opens the Board over the published list, the story at `nestedIn`
+// holding three sessions.
 export async function opened(
   page: Page,
   dashboard: Parameters<typeof keepProgressiveSessions>[0],
   list: readonly ProgressiveEntry[],
   {
     nestedIn,
-    answering = (published) => published,
     workspaceTaken = false,
     also,
     beside,
     history,
   }: {
     readonly nestedIn?: number;
-    readonly answering?: Answering;
     readonly workspaceTaken?: boolean;
     readonly also?: (now: number) => readonly LaunchRecord[];
     // Files published beside the list's (`publishedWithCatalog`).
@@ -81,29 +51,16 @@ export async function opened(
   keepProgressiveSessions(dashboard, now, list, nestedIn, {
     ...(also === undefined ? {} : { also: also(now) }),
   });
-  const github = githubFor(page);
+  noteDoneReads(page);
   const main =
     history === undefined
       ? undefined
-      : await movingMain(
-          page,
-          now,
-          list,
-          beside,
-          history,
-          answering,
-          workspaceTaken,
-        );
+      : await movingMain(page, now, list, beside, history, workspaceTaken);
   if (main === undefined) {
     const published = publishes({
       files: publishedWithCatalog(now, list, beside, workspaceTaken),
     });
-    serveCommitted(
-      page,
-      repository,
-      published,
-      answering(published, published.revision),
-    );
+    serveCommitted(page, repository, published, published);
   }
   await page.goto("/");
   await expectMembership(
@@ -112,7 +69,7 @@ export async function opened(
       ? { taken: [queuedTitle], backlog: [] }
       : { taken: [], backlog: [queuedTitle] },
   );
-  return { github, recent: parts(page).recentlyDone, main };
+  return { recent: parts(page).recentlyDone, main };
 }
 
 // The side panel's open terminal.

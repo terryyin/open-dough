@@ -8,9 +8,8 @@
 // it. What a refresh and other moves keep or start again:
 // ./recently-done-progressive-reset.spec.ts; what it asks again after a
 // failed read: ./recently-done-progressive-failed-read-refresh.spec.ts.
-// Publications and refreshes: ../recentlyDoneRefresh.ts; the `gh` calls
-// reaching the fake GitHub show which records were read, and at which
-// revision.
+// Publications and refreshes: ../recentlyDoneRefresh.ts. Authenticated
+// requests show which records the Board asked for at each revision.
 
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
@@ -33,7 +32,6 @@ import {
 } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
 import {
   opened,
-  recordsAsked,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 import {
@@ -47,11 +45,20 @@ import {
   namesOf,
   newest,
   pathOf,
-  recordsAskedAt,
   refreshedTo,
   retitled,
 } from "../../dashboard/test-support/recentlyDoneRefresh.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+
+import {
+  recordsAsked,
+  recordsAskedAt,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -84,7 +91,7 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
   const view = await opened(page, dashboard, entries, {
     history: { afterGitHubStops, later: { B: atB, C: atC, D: atD, E: atE } },
   });
-  const { github, recent, main } = view;
+  const { recent, main } = view;
   if (main === undefined) throw new Error("No progressive publication history");
   const routedTrunk = () =>
     remoteBranchHead(gitHubRepositoryUrl(repository), "refs/heads/main", {
@@ -98,7 +105,7 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
   await revealAction(recent).click();
   await expectEntries(recent, namesOf(entries, 20));
   await expect(revealAction(recent)).toBeFocused();
-  expect(recordsAsked(github).toSorted()).toEqual(firstTwentyPaths.toSorted());
+  expect(recordsAsked(page).toSorted()).toEqual(firstTwentyPaths.toSorted());
 
   await test.step("a newer first entry, a changed record, and a removed one: twenty still show in current order, the keyboard stays on the reveal action, and only the new and the changed record are read, at the new revision", async () => {
     const revisionB = main.publish("B");
@@ -107,10 +114,10 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
     await expectEntries(recent, namesOf(atB, 20));
     await expect(recent).toContainText("Showing 20 of 35 entries.");
     await expect(revealAction(recent)).toBeFocused();
-    expect(recordsAskedAt(github, revisionB).toSorted()).toEqual(
+    expect(recordsAskedAt(page, revisionB).toSorted()).toEqual(
       [newest.path, pathOf(retitledStory)].toSorted(),
     );
-    expect(recordsAsked(github)).toHaveLength(firstTwentyPaths.length + 2);
+    expect(recordsAsked(page)).toHaveLength(firstTwentyPaths.length + 2);
   });
 
   await test.step("the entry holding the keyboard stays shown as the 21st once a newer entry precedes it", async () => {
@@ -121,7 +128,7 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
     await expectEntries(recent, namesOf(atC, 21));
     await expect(card(focusedStory)).toBeFocused();
     await expect(recent).toContainText("Showing 21 of 36 entries.");
-    expect(recordsAskedAt(github, revisionC)).toEqual([newer.path]);
+    expect(recordsAskedAt(page, revisionC)).toEqual([newer.path]);
   });
 
   await test.step("once it is removed, the keyboard goes to the entry in its place, whose record alone is read", async () => {
@@ -130,7 +137,7 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
     await refreshedTo(page, revisionD);
     await expectEntries(recent, namesOf(atD, 21));
     await expect(card(nextStory)).toBeFocused();
-    expect(recordsAskedAt(github, revisionD)).toEqual([nextStory.path]);
+    expect(recordsAskedAt(page, revisionD)).toEqual([nextStory.path]);
   });
 
   await test.step("with the Board scrolled to its end, a shorter list keeps the scroll within the Board, and the keyboard on the last entry", async () => {
@@ -146,7 +153,7 @@ test("a refresh keeps twenty entries in their current order, reading only the ne
     const scrolled = await scrollYOf(page);
     expect(scrolled).toBeLessThan(before);
     expect(scrolled).toBeLessThanOrEqual(await bottomOf(page));
-    expect(recordsAskedAt(github, revisionE)).toEqual([]);
+    expect(recordsAskedAt(page, revisionE)).toEqual([]);
   });
 });
 
@@ -165,7 +172,7 @@ test("a refresh keeps a pending published Done destination included when its pos
     undefined,
     { B: [newest, ...entries] },
   );
-  const { github, recent, main } = view;
+  const { recent, main } = view;
   if (main === undefined) throw new Error("No progressive publication history");
   const selected = await view.chooseSession();
   await expect(selected).toBeFocused();
@@ -185,7 +192,7 @@ test("a refresh keeps a pending published Done destination included when its pos
     ...publishedNames(destination),
   ]);
   await expect(recent).toContainText("Showing 28 of 36 entries.");
-  expect([...new Set(recordsAsked(github))].toSorted()).toEqual(
+  expect([...new Set(recordsAsked(page))].toSorted()).toEqual(
     [newest.path, ...publishedPaths(destination)].toSorted(),
   );
 });

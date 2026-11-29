@@ -2,15 +2,15 @@
 // readable. The catalog places done cards and local sessions before their
 // records arrive; cards fill when answered and keep their place on timeout.
 // Timed-out record/catalog reads are Recently done gaps, retried on the detail
-// recovery schedule, without failing project membership. Fake GitHub publishes
+// recovery schedule, without failing project membership. The origin publishes
 // sliceClockRecords.ts plus two rendered done records/catalog and holds the
 // selected read. Synthetic Claude supplies sessions, page time is paused, and
-// the real local read boundary and page determine every displayed result.
+// the page and its regular authenticated requests determine the result.
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import type { Page } from "@playwright/test";
 import { serveCommitted } from "./committedFiles.ts";
-import { expect, githubFor, pausePageClockAt } from "./dashboardTest.ts";
+import { expect, pausePageClockAt } from "./dashboardTest.ts";
 import {
   expectMembership,
   parts,
@@ -18,8 +18,11 @@ import {
   sessionEntryShowing,
 } from "./dashboardPage.ts";
 import { publishes } from "./support/fakeGitHub.ts";
-import type { GhRequest } from "./support/ghRequest.ts";
-import { holdingAnswer } from "./support/heldGitHubAnswer.ts";
+import {
+  asksForDoneRecord,
+  holdDoneRead,
+  isDoneCatalog,
+} from "./recentlyDoneReads.ts";
 import { keepLaunchRecords } from "./support/launchStore.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import {
@@ -33,7 +36,6 @@ import {
   stories,
 } from "./sliceClockRecords.ts";
 import {
-  doneDirectory,
   doneRecordAt,
   executed,
   removedQueued,
@@ -42,14 +44,8 @@ import { describedRevisions } from "./describedRevisions.ts";
 import { sessionsOutsideDoneStories } from "./recentlyDoneColumn.ts";
 
 const hour = 60 * 60_000;
-// The done record whose content read GitHub answers only once released.
-const heldRecord = doneRecordAt(executed.identity);
-const isHeldRecord = (request: GhRequest) =>
-  request.kind === "content" && request.path === heldRecord;
-// The done catalog, whose content read GitHub answers only once released.
-export const isHeldCatalog = (request: GhRequest) =>
-  request.kind === "content" &&
-  request.path === `${doneDirectory}/.catalog.json`;
+const isHeldRecord = asksForDoneRecord(doneRecordAt(executed.identity));
+export const isHeldCatalog = isDoneCatalog;
 // The slice clock records, then two done records beside them with the
 // catalog completion rebuilds.
 const { done } = describedRevisions(
@@ -80,7 +76,7 @@ const { done } = describedRevisions(
 export async function openedWithHeldDoneRecord(
   page: Page,
   dashboard: DashboardServer,
-  isHeld: (request: GhRequest) => boolean = isHeldRecord,
+  isHeld: (query: URLSearchParams) => boolean = isHeldRecord,
 ) {
   const closedId = dashboard.claudeListsSession({
     name: executed.title,
@@ -105,18 +101,14 @@ export async function openedWithHeldDoneRecord(
     committed,
     history,
   });
-  const { answer, release } = holdingAnswer(published, isHeld);
-  const github = githubFor(page);
-  serveCommitted(page, repository, published, answer);
+  const { held, release } = await holdDoneRead(page, isHeld);
+  serveCommitted(page, repository, published, published);
   await page.goto("/");
   await expectMembership(page, {
     taken: stories.map(({ title }) => title),
     backlog: [],
   });
-  // The held read has reached GitHub through the local `gh`.
-  await expect
-    .poll(() => github.calls.some(({ request }) => isHeld(request)))
-    .toBe(true);
+  await expect.poll(held).toBe(1);
   const { taken, recentlyDone, problem, readRevision } = parts(page);
   // Every Taken card's detail has answered, so the held read is the only one
   // a run to the wait bound can leave unanswered.

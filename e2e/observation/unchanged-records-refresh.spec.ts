@@ -1,23 +1,18 @@
-// A newly published commit that changes none of a project's planning records
-// costs one verified trunk read and GitHub's account of that commit: once
-// the page showed revision A, the check that finds B compares A with B and
-// reads the one commit between. The backlog comes from that trunk read, and
-// the page shows B with the same facts without any seed, plan, profile,
-// setting, or done-record text or listing, done catalog, profile history, or
-// last commit time being read again. A second tab shows the verified commit
-// without a REST membership read, and a restarted dashboard process reads B
-// in full. The fake GitHub only publishes the commits
-// (../../dashboard/test-support/publishedFiles.ts); the local read boundary,
-// its memo, and the page decide what is asked and shown.
+// A code-only trunk publication keeps the displayed planning facts. The
+// Board requests their next pin through the authenticated boundary, while
+// GitHub supplies only the remaining history evidence.
 
 import {
   expect,
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import { boardRecordReadsAt } from "../../dashboard/test-support/boardRecordReadNotes.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
@@ -25,7 +20,6 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
-  doneCatalogPath,
   donePath,
   expectSettledAt,
   opened,
@@ -33,14 +27,39 @@ import {
   productCodeChange,
   refreshHistory,
   refreshDetails,
-  profilePath,
-  recordsReadAt,
   repository,
   seedPath,
-  settingsPath,
 } from "../../dashboard/test-support/unchangedRecordsRefresh.ts";
 
-test("a commit that changes no planning record is shown without reading the unchanged records again; a second tab and a restarted dashboard cost what they did", async ({
+const doneRecord = donePath.split("/").at(-1);
+function requestedBoardRecords(
+  reads: readonly string[],
+  revision: string,
+  doneFiles: readonly (string | undefined)[] = [doneRecord],
+) {
+  const records = boardRecordReadsAt(reads, revision);
+  const paths = records.flatMap((query) => {
+    const path = query.get("path");
+    return path === null ? [] : [path];
+  });
+  expect(paths).toEqual(expect.arrayContaining([seedPath, planPath]));
+  expect(
+    records.filter((query) => query.get("agents") === "profiles"),
+  ).toHaveLength(1);
+  expect(
+    records.filter((query) => query.get("done") === "catalog"),
+  ).toHaveLength(1);
+  expect(
+    records.flatMap((query) =>
+      query.get("done") === "bodies" ? query.getAll("file") : [],
+    ),
+  ).toEqual(doneFiles);
+}
+
+const boardCalls = (reads: readonly string[]) =>
+  reads.filter((call) => /^(content|listing|ref) /.test(call));
+
+test("a code-only commit preserves the Board’s planning facts across refresh, a second tab, and a dashboard restart", async ({
   page,
   github,
   dashboard,
@@ -62,22 +81,13 @@ test("a commit that changes no planning record is shown without reading the unch
     });
   expect(await routed(dashboard.home)).toBe(revisionA);
 
+  const reads = collectAuthenticatedReads(page);
   await page.goto("/");
   await expectSettledAt(page, revisionA);
-  expect(recordsReadAt(readsBesideChecks(origin.requests), revisionA)).toEqual(
-    expect.arrayContaining([
-      `content ${seedPath}@${revisionA}`,
-      `content ${planPath}@${revisionA}`,
-      `listing .planning/agents@${revisionA}`,
-      `content ${profilePath}@${revisionA}`,
-      `content ${settingsPath}@${revisionA}`,
-      `listing .planning/done@${revisionA}`,
-      `content ${doneCatalogPath}@${revisionA}`,
-      `content ${donePath}@${revisionA}`,
-    ]),
-  );
+  requestedBoardRecords(reads, revisionA);
+  expect(boardCalls(readsBesideChecks(origin.requests))).toEqual([]);
 
-  await test.step("the check finds B and the page shows it after one comparison and one commit read, reading no other record, history, or commit time", async () => {
+  await test.step("the check finds B and the page preserves the planning facts while reading records at the new pin", async () => {
     const before = origin.requests.length;
     origin.moveTrunk(origin.published.B, [
       { ...productCodeChange, sha: revisionB },
@@ -98,7 +108,11 @@ test("a commit that changes no planning record is shown without reading the unch
     expect(asked.filter((call) => call.startsWith("commit "))).toEqual([
       `commit ${revisionB}`,
     ]);
-    expect(recordsReadAt(asked, revisionB)).toEqual([]);
+    requestedBoardRecords(reads, revisionB, []);
+    await expect(parts(page).recentlyDone).toContainText(
+      `Done record ${doneRecord} is unreadable`,
+    );
+    expect(boardCalls(asked)).toEqual([]);
     // The card keeps its credited human and slice clock without listing the
     // profile's history or asking the plan's last commit time again.
     expect(asked.filter((call) => call.startsWith("commit-list "))).toEqual([]);
@@ -107,13 +121,15 @@ test("a commit that changes no planning record is shown without reading the unch
   await test.step("a second tab shows the verified commit without a REST membership read", async () => {
     const before = origin.requests.length;
     const second = await page.context().newPage();
+    const secondReads = collectAuthenticatedReads(second);
     await second.goto("/");
     await expectSettledAt(second, revisionB);
+    requestedBoardRecords(secondReads, revisionB);
     expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
     await second.close();
   });
 
-  await test.step("a restarted dashboard process holds nothing, so it reads B in full and compares nothing", async () => {
+  await test.step("a fresh machine reads B directly and needs no earlier commit to compare", async () => {
     const restarted = await startDashboardServer({
       mode: "preview",
       prebuilt: sharedDashboardBuild,
@@ -122,21 +138,13 @@ test("a commit that changes no planning record is shown without reading the unch
     try {
       expect(await routed(restarted.home)).toBe(revisionB);
       const before = origin.requests.length;
+      const beforeRestart = reads.length;
       await page.goto(restarted.baseURL);
       await expectSettledAt(page, revisionB);
       const asked = readsBesideChecks(origin.requests.slice(before));
       expect(asked).not.toContain("compare");
-      expect(recordsReadAt(asked, revisionB)).toEqual(
-        expect.arrayContaining([
-          `content ${seedPath}@${revisionB}`,
-          `content ${planPath}@${revisionB}`,
-          `listing .planning/agents@${revisionB}`,
-          `content ${profilePath}@${revisionB}`,
-          `listing .planning/done@${revisionB}`,
-          `content ${doneCatalogPath}@${revisionB}`,
-          `content ${donePath}@${revisionB}`,
-        ]),
-      );
+      expect(boardCalls(asked)).toEqual([]);
+      requestedBoardRecords(reads.slice(beforeRestart), revisionB);
     } finally {
       await restarted.close();
     }

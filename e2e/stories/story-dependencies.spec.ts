@@ -6,6 +6,10 @@ import {
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
+  collectAuthenticatedReads,
+  readsAtRevision,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import {
   shortRevision,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -67,13 +71,14 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   dashboard,
 }) => {
   const revision = (await origin.originGit("rev-parse", "main")).trim();
-  const published = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: origin.project,
     revision,
     repository: "terryyin/open-dough",
     follows: true,
   });
   await pausePageClock(page);
+  const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
   const execution = card.getByRole("button", { name: "Start execution" });
@@ -178,11 +183,12 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   await expect(card).not.toContainText(
     "Unrelated consumer design decision remains.",
   );
-  const readsBeforeDetail = published.requests.length;
+  const readsBeforeDetail = readsAtRevision(reads, both);
   await expect(await inspectedDetail(card)).toContainText(
     "Unrelated consumer design decision remains.",
   );
-  expect(published.requests.length).toBe(readsBeforeDetail);
+  expect(readsBeforeDetail.length).toBeGreaterThan(0);
+  expect(readsAtRevision(reads, both)).toEqual(readsBeforeDetail);
   // Removing the dependency gate restores the existing noted action. The
   // independent readiness judgment still refuses at the real startup command.
   const acceptance = nextAcceptedAttemptId(page);
@@ -197,7 +203,6 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   await expect(card).toContainText("published preparation is not-ready");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
-  expect(published.requests.length).toBeGreaterThan(0);
 });
 
 test("two suppliers sharing one seed display their titles and open their own stories", async ({

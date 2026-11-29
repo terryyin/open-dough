@@ -1,6 +1,7 @@
 // Scrolling Sessions-sidebar Recently done must not eagerly read older Board
 // done-story details; Board keeps its own progressive range.
 import { rem } from "../../dashboard/test-support/boardPage.ts";
+import { recordsAsked } from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { expectEntries } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import { entryName } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
 import {
@@ -8,10 +9,7 @@ import {
   firstTen,
   firstTenPaths,
 } from "../../dashboard/test-support/recentlyDoneSessionPlaced.ts";
-import {
-  opened,
-  recordsAsked,
-} from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
+import { opened } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 import {
   preferShortRecentlyDoneBody,
   revealRecentlyDoneThrough,
@@ -40,7 +38,7 @@ test("scrolling Recently done does not eagerly read older Board done-story detai
     await page.setViewportSize({ width: 80 * rem, height: 900 });
     await preferShortRecentlyDoneBody(page, recentlyDoneHeightKey);
   });
-  const { github, recent } =
+  const { recent } =
     await test.step("And forty-five retained sessions on an older Done story", () => {
       const older = entries.at(-1);
       if (!older) throw new Error("Missing an older Done story.");
@@ -51,7 +49,7 @@ test("scrolling Recently done does not eagerly read older Board done-story detai
     });
   await test.step("And the Board initially reads its latest ten stories", async () => {
     await expectEntries(recent, firstTen.map(entryName));
-    expect(recordsAsked(github).toSorted()).toEqual(firstTenPaths);
+    expect(recordsAsked(page).toSorted()).toEqual(firstTenPaths);
   });
   const shown =
     await test.step("When the developer opens the sidebar's Recently done list", () =>
@@ -63,6 +61,6 @@ test("scrolling Recently done does not eagerly read older Board done-story detai
   await test.step("Then forty sessions are visible in the sidebar", () =>
     expect(shown.entries).toHaveCount(40));
   await test.step("And the Board still has read only its latest ten stories", () => {
-    expect(recordsAsked(github).toSorted()).toEqual(firstTenPaths);
+    expect(recordsAsked(page).toSorted()).toEqual(firstTenPaths);
   });
 });

@@ -2,13 +2,9 @@
 // browser page, served by the fixture's built-preview server (the dev server
 // mounts the same boundaries: ../../dashboard/backend-tests/runtime/serving-modes.spec.ts), requesting
 // the local authenticated read boundary (`../../dashboard/server/authenticatedRead.ts`),
-// which launches a synthetic `gh` on this test's own isolated PATH
-// (../../dashboard/test-support/support/dashboardServer.ts) answering from this test's fake GitHub
-// (../../dashboard/test-support/support/fakeGitHub.ts). Nothing here stubs the boundary or hands the
-// page a prebuilt `PublishedWork`: opening, selecting, and reloading a project
-// must resolve its configured ref, read its backlog and reachable records
-// pinned to that exact revision, and render
-// them -- with no read of GitHub from the browser itself.
+// which reads the catalog's real Git origins. Opening, selecting, and
+// reloading a project resolves its configured ref, reads the backlog and
+// reachable records at its pin, and renders them through the local boundary.
 
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
@@ -25,8 +21,9 @@ import { restMembershipAsked } from "../../dashboard/test-support/originObservat
 import { refuseOriginThroughServedHomes } from "../../dashboard/test-support/support/fixtureOriginRefusal.ts";
 import {
   catalogExpectations,
-  expectPinnedGhCalls,
+  expectPinnedBoardReads,
 } from "../../dashboard/test-support/catalogProjectExpectations.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { catalogPublications } from "../../dashboard/test-support/catalogProjectRecords.ts";
 import {
   assertNoCredentialMarker,
@@ -54,6 +51,7 @@ test("authenticated project observation: each catalog project opens and reloads 
   dashboard: server,
 }) => {
   const browserRequests: string[] = [];
+  const reads = collectAuthenticatedReads(page);
   const responseBodies: string[] = [];
   page.on("request", (request) => {
     browserRequests.push(
@@ -85,7 +83,7 @@ test("authenticated project observation: each catalog project opens and reloads 
   }));
   for (const expected of pinned) {
     const calls = observed.get(expected.repository)?.requests ?? [];
-    await test.step(`${expected.label} renders its own backlog and detail read through local gh`, async () => {
+    await test.step(`${expected.label} renders its own backlog and detail from its verified Git trunk`, async () => {
       await projectTab(page, expected.label).check();
       await expectMembership(page, {
         taken: [expected.taken],
@@ -129,8 +127,9 @@ test("authenticated project observation: each catalog project opens and reloads 
       await expect(detail).toContainText(expected.purpose);
     });
 
-    await test.step(`${expected.label}'s gh calls name only its catalog repository, its resolved revision, and reachable records`, () => {
-      expectPinnedGhCalls(calls, expected);
+    await test.step(`${expected.label}'s Board reads name its catalog project, verified revision, and reachable records`, () => {
+      expectPinnedBoardReads(reads, expected);
+      expect(restMembershipAsked(calls)).toEqual([]);
     });
 
     await test.step(`reloading ${expected.label} opens ${expected.ref} again at its verified Git trunk`, async () => {

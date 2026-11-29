@@ -7,8 +7,8 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // nothing. A Running Cursor sessions row chosen from another project still
 // reveals its done entry through 27:
 // ./recently-done-progressive-navigation-cursor.spec.ts. Publications and
-// refreshes: ../recentlyDoneRefresh.ts; the `gh` calls reaching the fake
-// GitHub show which records were read, and at which revision.
+// refreshes: ../recentlyDoneRefresh.ts; the authenticated requests
+// show which records the Board asked for at each revision.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
@@ -29,16 +29,13 @@ import {
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { progressiveStories } from "../../dashboard/test-support/recentlyDoneProgressive.ts";
 import {
-  isRecord,
   opened,
-  recordsAsked,
   terminalOf,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
 import { heldPlace } from "../../dashboard/test-support/recentlyDoneProgressiveJourney.ts";
 import {
   namesOf,
-  recordsAskedAt,
   refreshedTo,
   retitled,
 } from "../../dashboard/test-support/recentlyDoneRefresh.ts";
@@ -48,14 +45,20 @@ import {
 } from "../../dashboard/test-support/sidePanelWidthPage.ts";
 import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
-  holding,
-  holdingAnswer,
-} from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
+  asksForDoneRecord,
+  holdDoneRead,
+  recordsAsked,
+  recordsAskedAt,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { publishOnePygardonStory } from "../../dashboard/test-support/pygardonProject.ts";
 
 test.use({ projectFolders: ["open-dough"] });
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 const entries = progressiveStories(35);
 const storiesThrough = (count: number) =>
@@ -74,25 +77,18 @@ test("an old revision's late record answer changes nothing; the terminal, panel 
   if (!held || !terminalStory) throw new Error("Missing a published story.");
   const changed = retitled(held);
   const atB = entries.map((entry) => (entry.place === 13 ? changed : entry));
-  let release: () => void = () => undefined;
-  const view = await opened(page, dashboard, entries, {
+  let revisionA = "";
+  const asksForHeld = asksForDoneRecord(held.path);
+  const { release } = await holdDoneRead(
+    page,
+    (query) => query.get("revision") === revisionA && asksForHeld(query),
+  );
+  const { recent, main } = await opened(page, dashboard, entries, {
     nestedIn: terminalPlace,
     history: { afterGitHubStops, later: { B: atB } },
-    answering: (published, revisionA) => {
-      const hold = holding(
-        published,
-        ({ request }) =>
-          isRecord(held.path)(request) &&
-          "revision" in request &&
-          request.revision === revisionA,
-      );
-      release = hold.release;
-      return hold.answer;
-    },
   });
-  const { github, recent, main } = view;
   if (main === undefined) throw new Error("No progressive publication history");
-  const { firstRevision: revisionA } = main;
+  revisionA = main.firstRevision;
   const twenty = namesOf(atB, 20);
 
   await revealAction(recent).click();
@@ -100,20 +96,22 @@ test("an old revision's late record answer changes nothing; the terminal, panel 
     recent.getByRole("article", { name: held.identity }),
   ).toContainText("Reading done story…");
   await expect
-    .poll(() => recordsAskedAt(github, revisionA).toSorted())
+    .poll(() => recordsAskedAt(page, revisionA).toSorted())
     .toEqual(storiesThrough(20).toSorted());
 
-  await test.step("the new revision reads the changed record there, and the old revision's answer released afterwards changes nothing", async () => {
+  await test.step("the new revision asks for the unanswered entries, including the changed record, and the old answer changes nothing", async () => {
     const revisionB = main.publish("B");
     await refreshedTo(page, revisionB);
     await expectEntries(recent, twenty);
-    expect(recordsAskedAt(github, revisionB)).toEqual([held.path]);
+    expect(recordsAskedAt(page, revisionB).toSorted()).toEqual(
+      storiesThrough(20).slice(10).toSorted(),
+    );
     release();
     await untilPageRests(page);
     await expectEntries(recent, twenty);
-    expect(recordsAsked(github)).toHaveLength(storiesThrough(20).length + 1);
+    expect(recordsAsked(page)).toHaveLength(storiesThrough(20).length + 10);
   });
-  const asked = recordsAsked(github).length;
+  const asked = recordsAsked(page).length;
 
   await test.step("opening a terminal, resizing its panel, closing it, opening and closing the sidebar, and a narrow window keep twenty, reading nothing", async () => {
     const terminal = terminalOf(page);
@@ -138,7 +136,7 @@ test("an old revision's late record answer changes nothing; the terminal, panel 
     await page.setViewportSize({ width: 80 * rem, height: 900 });
     await expectEntries(recent, twenty);
     await untilPageRests(page);
-    expect(recordsAsked(github)).toHaveLength(asked);
+    expect(recordsAsked(page)).toHaveLength(asked);
   });
 
   await test.step("a reload shows the latest ten again", async () => {
@@ -149,7 +147,7 @@ test("an old revision's late record answer changes nothing; the terminal, panel 
     );
     const tail = new Set(storiesThrough(35).slice(storiesThrough(10).length));
     expect(
-      recordsAsked(github)
+      recordsAsked(page)
         .slice(asked)
         .filter((path) => tail.has(path)),
     ).toEqual([]);
@@ -161,7 +159,7 @@ test("Show latest 10 restores the first ten published Done stories without readi
   dashboard,
   afterGitHubStops,
 }) => {
-  const { github, recent, main } =
+  const { recent, main } =
     await test.step("Given the Board opens over a published Done catalog", async () => {
       await page.setViewportSize({ width: 80 * rem, height: 900 });
       return opened(page, dashboard, entries, {
@@ -176,7 +174,7 @@ test("Show latest 10 restores the first ten published Done stories without readi
       await expectEntries(recent, namesOf(entries, 20));
       return {
         revision: main.firstRevision,
-        asked: recordsAskedAt(github, main.firstRevision),
+        asked: recordsAskedAt(page, main.firstRevision),
       };
     });
 
@@ -186,7 +184,7 @@ test("Show latest 10 restores the first ten published Done stories without readi
     expectEntries(recent, namesOf(entries, 10)));
   await test.step("And the Board does not read those stories again", async () => {
     await untilPageRests(page);
-    expect(recordsAskedAt(github, revision)).toEqual(asked);
+    expect(recordsAskedAt(page, revision)).toEqual(asked);
   });
 });
 
@@ -199,14 +197,8 @@ test("choosing another project while a revealed batch is read shows that project
   await publishOnePygardonStory(page, afterGitHubStops);
   const held = entries[heldPlace - 1];
   if (!held) throw new Error("Missing the held Done story.");
-  let release = () => {};
-  const { github, recent } = await opened(page, dashboard, entries, {
-    answering: (published) => {
-      const read = holdingAnswer(published, isRecord(held.path));
-      release = read.release;
-      return read.answer;
-    },
-  });
+  const { release } = await holdDoneRead(page, asksForDoneRecord(held.path));
+  const { recent } = await opened(page, dashboard, entries);
   const { backlog } = parts(page);
   await revealAction(recent).click();
   await expectEntries(recent, namesOf(entries, 20));
@@ -217,8 +209,9 @@ test("choosing another project while a revealed batch is read shows that project
   // Every demanded record has been asked for, the held one unanswered;
   // leaving Open Dough abandons the read.
   await expect
-    .poll(() => recordsAsked(github).toSorted())
+    .poll(() => recordsAsked(page).toSorted())
     .toEqual(storiesThrough(30).toSorted());
+  const asked = recordsAsked(page).length;
   await chooseProject(page, "Pygardon");
   await expect(backlog).toContainText("A Pygardon story");
   release();
@@ -228,7 +221,7 @@ test("choosing another project while a revealed batch is read shows that project
   await chooseProject(page, "Open Dough");
   await expectEntries(recent, namesOf(entries, 10));
   await expect(revealAction(recent)).toHaveText("Show 10 of 25 older entries");
-  expect(recordsAsked(github).toSorted()).toEqual(
-    storiesThrough(30).toSorted(),
+  expect(recordsAsked(page).slice(asked).toSorted()).toEqual(
+    storiesThrough(10).toSorted(),
   );
 });

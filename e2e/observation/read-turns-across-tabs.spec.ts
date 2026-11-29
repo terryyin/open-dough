@@ -1,6 +1,6 @@
 // Two tabs of one dashboard opening different projects never have more than
 // eight reads under way at GitHub together (github-request-admission.mjs):
-// while GitHub holds every record answer, eight reach it and the tabs' other
+// while GitHub holds every plan commit-time answer, eight reach it and the tabs' other
 // reads wait their turn; once the answers come, both tabs settle on their
 // projects' facts. The page, its local read boundary, and the `gh`
 // invocation are the production ones. The bound itself, turn by turn:
@@ -22,19 +22,17 @@ import {
 import { doughnutRepository } from "../../dashboard/test-support/doughnutProject.ts";
 import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { describedFiles } from "../../dashboard/test-support/describedRevisions.ts";
-import {
-  backlogPath,
-  defaultRepository,
-} from "../../dashboard/test-support/publishedOrigin.ts";
+import { defaultRepository } from "../../dashboard/test-support/publishedOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
+import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
 import { heldInTurn } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { noteRequestsInEveryPage } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
 
-// A project whose backlog names six stories, each in a seed of its own.
+// A project whose backlog names six Taken stories with separate plan histories.
 function project(name: string) {
   const titles = Array.from(
     Array(6).keys(),
@@ -42,10 +40,12 @@ function project(name: string) {
   );
   const seed = (index: number) =>
     `seeds/SEED-${String(900 + index)}-${name.toLowerCase()}.md`;
+  const plan = (index: number) =>
+    `slice-plans/${String(900 + index)}-${name.toLowerCase()}/PLAN.md`;
   const files: Record<string, string> = {
     ".planning/open-dough.json": "{}\n",
   };
-  const queued = titles.map((title, index) =>
+  const taken = titles.map((title, index) =>
     makeMe.aBacklogEntry
       .with({
         identity: `SEED-${String(900 + index)}#story`,
@@ -54,25 +54,53 @@ function project(name: string) {
       })
       .please(),
   );
-  queued.forEach((entry, index) => {
+  const countedPlan = renderSlicePlan(
+    makeMe.aSlicePlan
+      .with({
+        slices: [
+          makeMe.aPlanSlice
+            .with({
+              index: 1,
+              name: "First slice",
+              proof: "Read when its turn comes.",
+            })
+            .please(),
+        ],
+      })
+      .please(),
+    { heading: "Slices" },
+  );
+  taken.forEach((entry, index) => {
     files[`.planning/${seed(index)}`] = `# ${name}
 
 ${renderStorySection(entry, {
   goal: `${entry.title} is read once its turn comes.`,
 })}`;
+    files[`.planning/${plan(index)}`] = countedPlan;
   });
   return {
     published: publishes({
-      files: describedFiles({ backlog: { queued }, files }),
+      files: describedFiles({
+        backlog: { taken },
+        files,
+        storyStates: taken.map((entry, index) => ({
+          identity: entry.identity,
+          href: entry.href,
+          ...makeMe.aStoryPreparation.plannedIn(`../${plan(index)}`).please(),
+        })),
+      }),
+      committed: Object.fromEntries(
+        Array.from(taken.keys(), (index) => [
+          `.planning/${plan(index)}`,
+          new Date("2026-10-07T08:55:00.000Z"),
+        ]),
+      ),
     }),
-    membership: { taken: [], backlog: titles },
+    membership: { taken: titles, backlog: [] },
   };
 }
 
-// Every record read is held; the ref and the backlog are answered, so each
-// tab goes on to read its records together.
-const isRecordRead = (request: GhRequest) =>
-  request.kind === "content" && request.path !== backlogPath;
+const isPlanTime = (request: GhRequest) => request.kind === "commit-list";
 
 // How many reads the tabs have sent the local boundary and not yet had
 // answered.
@@ -106,8 +134,8 @@ test("two tabs opening different projects while GitHub holds its answers never h
   const github = githubFor(page);
   const openDough = project("Dough");
   const doughnut = project("Doughnut");
-  const heldDough = heldInTurn(openDough.published, isRecordRead);
-  const heldDoughnut = heldInTurn(doughnut.published, isRecordRead);
+  const heldDough = heldInTurn(openDough.published, isPlanTime);
+  const heldDoughnut = heldInTurn(doughnut.published, isPlanTime);
   github.serve(defaultRepository, heldDough.answer);
   github.serve(doughnutRepository, heldDoughnut.answer);
   const routedTrunk = (repository: string) =>
@@ -142,7 +170,7 @@ test("two tabs opening different projects while GitHub holds its answers never h
     expect(heldDough.held()).toBeGreaterThan(0);
     expect(heldDoughnut.held()).toBeGreaterThan(0);
     const pinnedReads = github.calls.flatMap(({ request }) =>
-      request.kind === "content" && isRecordRead(request)
+      request.kind === "commit-list"
         ? [`${request.repository}@${request.revision}`]
         : [],
     );
@@ -163,8 +191,14 @@ test("two tabs opening different projects while GitHub holds its answers never h
     await expect(parts(other).readRevision).toContainText(
       shortRevision(doughnut.published.revision),
     );
+    for (const tab of [page, other])
+      await expect(
+        tab.getByText("Current slice started 5 min ago", { exact: false }),
+      ).toHaveCount(6);
     expect(most()).toBe(8);
   } finally {
+    heldDough.releaseAll();
+    heldDoughnut.releaseAll();
     await otherContext.close();
   }
 });

@@ -23,7 +23,7 @@ import {
   askedOfOpenDough,
   expectGoalShown,
   openedTogether,
-  seedPath,
+  planPath,
   titles,
 } from "./sharedObserverOpen.ts";
 
@@ -39,29 +39,50 @@ async function waitingTogether(tabs: Page[], sent: Promise<unknown>[]) {
   }
 }
 
-// The seed read is recorded as the goal appears. Poll until that call is listed.
+// The clock's provider request is shared even while both tabs await it.
 async function askedOnce(page: Page, revision: string) {
-  const seedRead = `content ${seedPath}@${revision}`;
-  await expect.poll(() => askedOfOpenDough(page)).toContain(seedRead);
+  const planTime = `commit-list ${planPath}@${revision}`;
+  await expect
+    .poll(() => askedOfOpenDough(page).filter((read) => read === planTime))
+    .toEqual([planTime]);
   const asked = askedOfOpenDough(page);
   expect(asked).toEqual([...new Set(asked)]);
   expect(restMembershipReads(asked)).toEqual([]);
+}
+
+async function waitingForPlanTime(
+  opened: Awaited<ReturnType<typeof openedTogether>>,
+  page: Page,
+) {
+  const { other, origin, releaseGit } = opened;
+  const tabs = [page, other];
+  const sent = tabs.map((tab) =>
+    tab.waitForRequest((request) => {
+      const query = new URL(request.url()).searchParams;
+      return (
+        query.get("path") === planPath && query.get("committed") === "last"
+      );
+    }),
+  );
+  await releaseGit();
+  await waitingTogether(tabs, sent);
+  await askedOnce(page, origin.revisions.A);
 }
 
 async function showsProbedCommit(page: Page, revision: string) {
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));
 }
 
-test("two tabs opening one project resolve its ref once and read each record once, and both show its facts", async ({
+test("two tabs opening one project share the verified trunk and plan time, and both show its facts", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releaseSeed, releaseGit, releaseGitIfHeld } = opened;
+  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
   try {
-    await releaseGit();
-    releaseSeed();
+    await waitingForPlanTime(opened, page);
+    releasePlanTime();
     await expectGoalShown(page);
     await expectGoalShown(other);
     await showsProbedCommit(page, origin.revisions.A);
@@ -69,46 +90,46 @@ test("two tabs opening one project resolve its ref once and read each record onc
     await askedOnce(page, origin.revisions.A);
   } finally {
     await releaseGitIfHeld();
-    releaseSeed();
+    releasePlanTime();
   }
 });
 
-test("a tab closed before the seed is answered leaves the other tab's read to finish", async ({
+test("a tab closed before the plan time is answered leaves the other tab's read to finish", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releaseSeed, releaseGit, releaseGitIfHeld } = opened;
+  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
   try {
+    await waitingForPlanTime(opened, page);
     await other.close();
-    await releaseGit();
-    releaseSeed();
+    releasePlanTime();
     await expectGoalShown(page);
     await showsProbedCommit(page, origin.revisions.A);
     await askedOnce(page, origin.revisions.A);
     await expect(parts(page).problem).toHaveCount(0);
   } finally {
     await releaseGitIfHeld();
-    releaseSeed();
+    releasePlanTime();
   }
 });
 
-test("a tab switched to another project before the seed is answered leaves the other tab's read to finish", async ({
+test("a tab switched to another project before the plan time is answered leaves the other tab's read to finish", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releaseSeed, releaseGit, releaseGitIfHeld } = opened;
+  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
   try {
+    await waitingForPlanTime(opened, page);
     await projectTab(other, "Doughnut").check();
-    await releaseGit();
     await expectMembership(other, {
       taken: [],
       backlog: [doughnutSharedTitle],
     });
-    releaseSeed();
+    releasePlanTime();
     await expectGoalShown(page);
     await showsProbedCommit(page, origin.revisions.A);
     await askedOnce(page, origin.revisions.A);
@@ -119,7 +140,7 @@ test("a tab switched to another project before the seed is answered leaves the o
     });
   } finally {
     await releaseGitIfHeld();
-    releaseSeed();
+    releasePlanTime();
   }
 });
 
@@ -128,7 +149,7 @@ test("revision checks from two tabs share one Git observation when one tab is hi
   dashboard,
   afterGitHubStops,
 }) => {
-  const { other, origin, releaseSeed, releaseGit } = await openedTogether(
+  const { other, origin, releasePlanTime, releaseGit } = await openedTogether(
     page,
     dashboard.home,
     afterGitHubStops,
@@ -142,7 +163,7 @@ test("revision checks from two tabs share one Git observation when one tab is hi
       maxBuffer: 4096,
     });
   expect(await routedTrunk()).toBe(A);
-  releaseSeed();
+  releasePlanTime();
   await expectSettledPage(page, titles);
   await expectSettledPage(other, titles);
   const transfer = holdLaterTrunkTransfers(dashboard.home, repository);

@@ -4,6 +4,7 @@
 // See ../../dashboard/src/startupReconciliation.ts and ../../dashboard/test-support/support/startOrigin.ts.
 
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
@@ -124,7 +125,13 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
 
   // The accepted revision moves the story to Taken; its actions wait for
   // every fact of the snapshot.
-  const releaseSeed = published.hold(".planning/seeds/A.md");
+  const seed = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("revision") === accepted &&
+      query.get("path") === ".planning/seeds/A.md",
+    [],
+  );
   publishMain(origin.origin, accepted);
   expectServedHomesReach(dashboard.github, published.repository, accepted);
   await passTimeUntilChecked(page);
@@ -137,7 +144,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   );
   await expect(takenStory).toContainText(waiting);
   await expectProtected(takenStory);
-  releaseSeed();
+  seed.release();
   await expect(takenStory).not.toContainText(waiting);
   await expect(
     takenStory.getByRole("button", { name: "Inspect story" }),

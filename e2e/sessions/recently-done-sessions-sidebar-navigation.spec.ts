@@ -22,7 +22,7 @@ import {
   expectEntries,
   shownEntries,
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import { recordsAsked } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
+
 import {
   expectRevealsSince,
   recordReveals,
@@ -51,6 +51,15 @@ import {
 } from "../../dashboard/test-support/support/retainedReport.ts";
 import { publishOnePygardonStory } from "../../dashboard/test-support/pygardonProject.ts";
 import { finalReportParts } from "../../dashboard/test-support/finalReportPages.ts";
+
+import {
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({
   projectFolders: ["open-dough"],
@@ -105,7 +114,7 @@ test("choosing a Done session beyond Board's first ten from Pygardon reveals its
       view.release();
     };
     releaseCatalog();
-    const { github, recent } = view;
+    const { recent } = view;
     const { backlog } = parts(page);
     const boardEntry = view.destinationCard;
     const session = sessionEntryShowing(
@@ -114,9 +123,10 @@ test("choosing a Done session beyond Board's first ten from Pygardon reveals its
     );
     await expect(boardEntry).toHaveCount(0);
     await expectEntries(recent, publishedNames(10));
-    expect(recordsAsked(github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(10).toSorted(),
     );
+    const beforeReturn = recordsAsked(page).length;
     await chooseProject(page, "Pygardon");
     await expect(backlog).toContainText("A Pygardon story");
 
@@ -130,7 +140,7 @@ test("choosing a Done session beyond Board's first ten from Pygardon reveals its
       await view.showsPendingDestination();
       await expect(shownEntries(recent)).toHaveCount(destination);
       await expect
-        .poll(() => recordsAsked(github).toSorted())
+        .poll(() => recordsAsked(page).slice(beforeReturn).toSorted())
         .toEqual(publishedPaths(destination).toSorted());
       expect((await revealsOf(page)).slice(before)).toEqual([]);
     });

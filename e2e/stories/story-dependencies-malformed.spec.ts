@@ -4,7 +4,7 @@ import {
   shortRevision,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { notFoundAnswer } from "../../dashboard/test-support/originAnswers.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
   openUntilRead,
   reloadUntilRead,
@@ -35,13 +35,17 @@ test("malformed and unreadable dependency facts block execution without blocking
       ),
     },
   });
-  const published = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: origin.project,
     revision,
     repository: "terryyin/open-dough",
     follows: true,
   });
-  const releaseCanonical = published.hold(".planning/seeds/A.md");
+  const canonical = await holdAuthenticatedReadsWhere(
+    page,
+    (query) => query.get("path") === seed && query.get("revision") === revision,
+    [],
+  );
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
   const execution = card.getByRole("button", { name: "Start execution" });
@@ -52,7 +56,7 @@ test("malformed and unreadable dependency facts block execution without blocking
   await expect(
     card.getByRole("button", { name: "Start refinement" }),
   ).toBeEnabled();
-  releaseCanonical();
+  canonical.release();
   await expect(card).toContainText(
     "Dependency facts unavailable: Story dependencies: present dependency block is not valid JSON.",
   );
@@ -73,7 +77,16 @@ test("malformed and unreadable dependency facts block execution without blocking
       ".planning/observed-change.md": "Force a newly pinned observation.\n",
     },
   });
-  published.answerWith(".planning/seeds/A.md", notFoundAnswer());
+  const unread = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("path") === seed && query.get("revision") === unreadRevision,
+    [],
+  );
+  unread.failWith(
+    { error: "Published record is unavailable." },
+    { persistent: true },
+  );
   await reloadUntilRead(page);
   await expect(parts(page).readRevision).toContainText(
     shortRevision(unreadRevision),

@@ -8,7 +8,6 @@
 // clock is paused and advanced by the test. The carry itself:
 // ./steady-refresh-carry.spec.ts.
 
-import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectSettledPage,
@@ -16,34 +15,27 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { inspectedDetail } from "../../dashboard/test-support/storyCardControls.ts";
-import type { Page } from "@playwright/test";
 import {
-  contentReads,
   openSettledAtA,
   passTimeUntilChecked,
   queueStory,
   setPageVisibility,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import {
+  expectRefreshReadHeld,
+  holdRefreshRead,
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
 import { backlogA } from "../../dashboard/test-support/refreshJourney.ts";
-import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 
-import type { MovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
 
 const syncRecord = ".planning/seeds/SEED-008-sync.md";
 const gap = "The canonical record could not be read for preparation facts.";
 const unpinned = (text: string) => text.replace(/at revision [0-9a-f]{7}/g, "");
-
-// B's membership is shown, and the held record has been asked for at B.
-async function untilBShownWhileHeld(page: Page, origin: MovingHistory<"B">) {
-  const { B: revisionB } = origin.revisions;
-  await expect(parts(page).readRevision).toContainText(
-    shortRevision(revisionB),
-  );
-  await expect
-    .poll(() => contentReads(origin.requests))
-    .toContain(`${syncRecord}?ref=${revisionB}`);
-  await givePageItsTurns(page);
-}
 
 test("a story's shown facts give way to the gap when the read of its record at B is given up", async ({
   page,
@@ -59,12 +51,12 @@ test("a story's shown facts give way to the gap when the read of its record at B
   const atA = `${queueStory}, as published at A.`;
   await expect(detail).toContainText(atA);
   const shownAtA = await queueCard.innerText();
-  origin.hold(syncRecord);
+  const held = await holdRefreshRecord(page, revisionB, syncRecord);
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
 
   await test.step("while B's read of the record is under way, the story shows what it showed at A", async () => {
-    await untilBShownWhileHeld(page, origin);
+    await expectRefreshReadHeld(page, revisionB, held);
     await expect(detail).toContainText(atA);
     await expect(queueCard).not.toContainText("Reading");
     await expect(queueCard).not.toContainText(gap);
@@ -99,21 +91,21 @@ test("a story's shown facts give way to what the read itself read when a hidden 
   const queueCard = board.getByRole("article", { name: queueStory });
   const detail = await inspectedDetail(queueCard);
   const atA = `${queueStory}, as published at A.`;
-  const snapshot = await holdAuthenticatedReadsWhere(
+  const snapshot = await holdRefreshRead(
     page,
-    (params) => params.get("revision") === revisionB && params.size === 2,
-    [],
+    revisionB,
+    (query) => query.size === 2,
   );
   origin.advanceTo("B");
   await passTimeUntilChecked(page);
   await expect.poll(snapshot.held).toBe(1);
   snapshot.fail();
   await expect(problem).toContainText("this page reads it");
-  const release = origin.hold(syncRecord);
+  const held = await holdRefreshRecord(page, revisionB, syncRecord);
   await page.clock.runFor(15_250);
 
   await test.step("while the recovery read of B is under way, the story shows what it showed at A", async () => {
-    await untilBShownWhileHeld(page, origin);
+    await expectRefreshReadHeld(page, revisionB, held);
     await expect(detail).toContainText(atA);
     await expect(queueCard).not.toContainText("Reading");
   });
@@ -125,7 +117,7 @@ test("a story's shown facts give way to what the read itself read when a hidden 
   });
 
   await test.step("seen again, the page reads B and the story shows B's facts", async () => {
-    release();
+    held.release();
     await setPageVisibility(page, "visible");
     await page.clock.runFor(1);
     await expectSettledPage(page);

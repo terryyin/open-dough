@@ -21,10 +21,10 @@ import {
   placedAt,
   progressiveStories,
 } from "./recentlyDoneProgressive.ts";
-import { isRecord, opened } from "./recentlyDoneProgressivePage.ts";
+import { opened } from "./recentlyDoneProgressivePage.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import type { ProgressiveHistory } from "./recentlyDoneRefresh.ts";
-import { holdingAnswer } from "./support/heldGitHubAnswer.ts";
+import { asksForDoneRecord, holdDoneRead } from "./recentlyDoneReads.ts";
 import { idleBetweenSteps, markDoneAnyway } from "./support/markDone.ts";
 
 export const destination = 27;
@@ -52,7 +52,7 @@ export async function openedWithHeldPublishedStory(
   const nativeCursor = cursor?.session;
   if (nativeCursor !== undefined && nativeCursor.host !== "cursor")
     throw new Error("The retained running session must be Cursor.");
-  let release: () => void = () => undefined;
+  const { release } = await holdDoneRead(page, asksForDoneRecord(held.path));
   const view = await opened(page, dashboard, publishedStories, {
     history: { afterGitHubStops, later },
     also: (now) => {
@@ -86,11 +86,6 @@ export async function openedWithHeldPublishedStory(
           .please(),
       ];
     },
-    answering: (published) => {
-      const holding = holdingAnswer(published, isRecord(held.path));
-      release = holding.release;
-      return holding.answer;
-    },
   });
   const heldCard = view.recent.getByRole("article", { name: held.identity });
   const pendingDestination = view.recent.getByRole("article", {
@@ -103,9 +98,7 @@ export async function openedWithHeldPublishedStory(
   });
   return {
     ...view,
-    release: () => {
-      release();
-    },
+    release,
     heldCard,
     async showsPendingDestination() {
       await expect(heldCard).toContainText("Reading done story…");
@@ -133,7 +126,7 @@ export async function openedWithTakenNativeSession(
   const held = publishedStories[heldPlace - 1];
   if (held === undefined) throw new Error("The held story is missing.");
   let sessionId = "";
-  let release: () => void = () => undefined;
+  const { release } = await holdDoneRead(page, asksForDoneRecord(held.path));
   const view = await opened(page, dashboard, publishedStories, {
     history: { afterGitHubStops, later: {} },
     workspaceTaken: true,
@@ -163,11 +156,6 @@ export async function openedWithTakenNativeSession(
         request.inClaudeSession({ sessionId }).launchedAt(launchedAt).please(),
       ];
     },
-    answering: (published) => {
-      const holding = holdingAnswer(published, isRecord(held.path));
-      release = holding.release;
-      return holding.answer;
-    },
   });
   const card = storyCard(parts(page).taken, queuedTitle);
   const activeSession = storyCardSessions(card);
@@ -177,9 +165,7 @@ export async function openedWithTakenNativeSession(
     card,
     activeSession,
     heldCard: view.recent.getByRole("article", { name: held.identity }),
-    release: () => {
-      release();
-    },
+    release,
     markDone: async (scope: Locator = activeSession) => {
       idleBetweenSteps(dashboard, sessionId);
       await markDoneAnyway(scope);

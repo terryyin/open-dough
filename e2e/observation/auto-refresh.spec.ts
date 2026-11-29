@@ -1,16 +1,12 @@
 // A visible dashboard keeps its published work fresh by itself: at a steady
 // pace it asks only whether the selected project's `main` still names the
 // shown revision, and reads a new snapshot only when it names another. The
-// Board uses the real authenticated read boundary and a routed Git origin.
-// The page clock is paused so the cadence is observed in page time.
+// Board reads a routed Git origin. A paused page clock makes its pace visible.
 
 import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
-import {
-  backlogPath,
-  defaultRepository,
-} from "../../dashboard/test-support/publishedOriginBasics.ts";
+import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   expect,
@@ -27,12 +23,16 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   callsSince,
-  contentReads,
   expectSteadyPace,
   openSettledAtA,
   passTimeUntilChecked,
   queueStory,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import {
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
+import { observeRefreshRecordRequests } from "../../dashboard/test-support/refreshRecordRequests.ts";
 import {
   dashboardStory,
   inspectDashboardStory,
@@ -48,16 +48,21 @@ import {
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
+
 test("auto refresh: quiet main is only checked, and newly published main appears with its own detail and keeps focus", async ({
   page,
   afterGitHubStops,
 }) => {
+  const records = observeRefreshRecordRequests(page);
   const origin = await openSettledAtA(page, afterGitHubStops);
   const { A: revisionA, B: revisionB } = origin.revisions;
   const { status, problem, taken, backlog, notice, retrievedAt, readRevision } =
     parts(page);
   const retrievedA = await retrievedAt.getAttribute("datetime");
-  const settledAt = githubFor(page).calls.length;
+  const settledAt = records.mark();
 
   await test.step("several quiet checks stay on pace and read no records", async () => {
     await whileNotingChecks(page, async (askedAfter) => {
@@ -66,7 +71,7 @@ test("auto refresh: quiet main is only checked, and newly published main appears
         expect(await askedAfter()).toHaveLength(check + 1);
       }
     });
-    expect(contentReads(callsSince(page, settledAt))).toEqual([]);
+    expect(records.since(settledAt)).toEqual([]);
   });
 
   await test.step("an unchanged answer leaves membership, revision and retrieval time as they were", async () => {
@@ -88,7 +93,8 @@ test("auto refresh: quiet main is only checked, and newly published main appears
     .getByRole("article", { name: queueStory })
     .getByRole("button", { name: "Inspect story" });
   await queueControl.focus();
-  const beforeB = githubFor(page).calls.length;
+  const beforeB = records.mark();
+  const beforeProvider = githubFor(page).calls.length;
   const confirmationA = await boardConfirmedAt(page);
   origin.advanceTo("B");
 
@@ -125,22 +131,19 @@ test("auto refresh: quiet main is only checked, and newly published main appears
   });
 
   await test.step("the check leads to reads of B's pinned records", () => {
-    const calls = callsSince(page, beforeB);
+    const calls = callsSince(page, beforeProvider);
     expect(calls.filter(({ request }) => request.kind === "ref")).toEqual([]);
-    const reads = contentReads(calls).filter(
-      (read) => !read.startsWith(`${backlogPath}?`),
-    );
-    expect(reads.every((read) => read.endsWith(`?ref=${revisionB}`))).toBe(
+    const reads = records.since(beforeB);
+    expect(reads.every((read) => read.endsWith(`?revision=${revisionB}`))).toBe(
       true,
     );
     expect(reads.sort()).toEqual(
       [
-        ".planning/open-dough.json",
         ".planning/seeds/SEED-008-sync.md",
         ".planning/seeds/SEED-021-progress.md",
         ".planning/seeds/SEED-040-claims.md",
         ".planning/slice-plans/059-installer-update-report/PLAN.md",
-      ].map((path) => `${path}?ref=${revisionB}`),
+      ].map((path) => `${path}?revision=${revisionB}`),
     );
   });
 
@@ -165,6 +168,7 @@ test("auto refresh: main moving again while B's records are read leaves one snap
   afterGitHubStops,
   dashboard,
 }) => {
+  const records = observeRefreshRecordRequests(page);
   const origin = await openSettledAtA(page, afterGitHubStops);
   const { A: revisionA, B: revisionB, C: revisionC } = origin.revisions;
   expect(
@@ -180,10 +184,10 @@ test("auto refresh: main moving again while B's records are read leaves one snap
   ).toBe(revisionA);
   const { problem, readRevision } = parts(page);
   await inspectDashboardStory(page);
-  const beforeB = githubFor(page).calls.length;
+  const beforeB = records.mark();
   origin.advanceTo("B");
   const heldRecord = ".planning/seeds/SEED-021-progress.md";
-  const releaseRecordAtB = origin.hold(heldRecord);
+  const waiting = await holdRefreshRecord(page, revisionB, heldRecord);
   expect(
     await remoteBranchHead(
       gitHubRepositoryUrl(defaultRepository),
@@ -197,9 +201,7 @@ test("auto refresh: main moving again while B's records are read leaves one snap
   ).toBe(revisionB);
 
   await passTimeUntilChecked(page);
-  await expect
-    .poll(() => contentReads(callsSince(page, beforeB)))
-    .toContain(`${heldRecord}?ref=${revisionB}`);
+  await expect.poll(waiting.held).toBe(1);
   origin.advanceTo("C");
   expect(
     await remoteBranchHead(
@@ -212,7 +214,7 @@ test("auto refresh: main moving again while B's records are read leaves one snap
       },
     ),
   ).toBe(revisionC);
-  releaseRecordAtB();
+  waiting.release();
 
   await test.step("B's membership, detail, and evidence are all B's", async () => {
     await expectSettledPage(page, titlesOfB);
@@ -222,26 +224,26 @@ test("auto refresh: main moving again while B's records are read leaves one snap
       [revisionA, revisionC],
     );
     await expect(problem).toHaveCount(0);
-    const reads = contentReads(callsSince(page, beforeB));
+    const reads = records.since(beforeB);
     expect(reads.length).toBeGreaterThan(1);
-    expect(reads.every((read) => read.endsWith(`?ref=${revisionB}`))).toBe(
+    expect(reads.every((read) => read.endsWith(`?revision=${revisionB}`))).toBe(
       true,
     );
-    // B's read is whole once every read beside its backlog is answered too,
-    // so the next check's pace is measured from there.
     await untilPageRequestsAnswered(page);
   });
 
   await test.step("the next check finds C and reads it whole", async () => {
-    const beforeC = githubFor(page).calls.length;
+    const beforeC = records.mark();
     expect(await passTimeUntilChecked(page)).toBeLessThanOrEqual(15_250);
     await expectMembership(page, {
       taken: [],
       backlog: ["Publish shared backlog claims"],
     });
     await expect(readRevision).toContainText(shortRevision(revisionC));
-    const reads = contentReads(callsSince(page, beforeC));
-    expect(reads.every((read) => read.endsWith(`?ref=${revisionC}`))).toBe(
+    await untilPageRequestsAnswered(page);
+    const reads = records.since(beforeC);
+    expect(reads).not.toHaveLength(0);
+    expect(reads.every((read) => read.endsWith(`?revision=${revisionC}`))).toBe(
       true,
     );
   });
