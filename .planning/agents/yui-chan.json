@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yui-chan",
-  "email": "yui-chan@example.org",
-  "identity": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
-  "mode": "story-branch",
-  "branch": "claude/lint-authored-files-in-open-dough-s-focused-proo",
-  "host": "claude"
-}

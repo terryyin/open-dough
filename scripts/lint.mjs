@@ -15,10 +15,19 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const fix = process.argv.includes("--fix");
 const staged = process.argv.includes("--staged");
-const changed = fix && !process.argv.includes("--all");
+// --authored reports, before focused tests, the ESLint findings that the
+// formatter's own file selection would leave after its automatic fixes.
+const authored = process.argv.includes("--authored");
+const changed = (fix && !process.argv.includes("--all")) || authored;
 if (fix && staged) {
   console.error(
     "lint: --staged only checks and cannot be combined with --fix.",
+  );
+  process.exit(2);
+}
+if (authored && (fix || staged)) {
+  console.error(
+    "lint: --authored only checks and cannot be combined with --fix or --staged.",
   );
   process.exit(2);
 }
@@ -202,8 +211,11 @@ if (fix) {
   }
 }
 
-console.log("Checking lint and formatting (warnings fail)...");
-if (fix || staged) {
+if (authored) {
+  console.log("Checking authored files for findings formatting leaves...");
+  checkFiles("eslint", ["--fix-dry-run", ...eslintOptions], eslintFiles);
+} else if (fix || staged) {
+  console.log("Checking lint and formatting (warnings fail)...");
   checkFiles("eslint", eslintOptions, eslintFiles);
   checkFiles("prettier", ["--check"], prettierFiles);
   for (const file of shellFiles) {
@@ -211,6 +223,7 @@ if (fix || staged) {
     check("shfmt", ["-d", ...shfmtOptions, "--", file]);
   }
 } else {
+  console.log("Checking lint and formatting (warnings fail)...");
   await Promise.all([
     readOnlyCheck("eslint", eslintOptions, eslintFiles),
     readOnlyCheck("prettier", ["--check"], prettierFiles),
@@ -223,7 +236,9 @@ if (failed) {
   console.error(
     fix
       ? "Format failed: unresolved findings or tool failures remain."
-      : "Lint failed. Run npm run format to apply automatic fixes.",
+      : authored
+        ? "Lint failed: npm run format cannot fix these findings."
+        : "Lint failed. Run npm run format to apply automatic fixes.",
   );
 }
 process.exitCode = failed ? 1 : 0;

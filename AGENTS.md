@@ -39,6 +39,10 @@ and configuration.
 - Never use `test.slow()`.
 - Keep the default test timeout. Override it only when essential, inside the
   individual test. Suite, file, group, and hook overrides are forbidden.
+- A delegated focused proof command starts with
+  `npm run --silent lint -- --authored &&` before its runner, so ESLint
+  findings that `npm run format` cannot fix stop it before the tests. Briefs
+  and returns carry the composed command literally.
 
 ## Failing and flaky tests
 

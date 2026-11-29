@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-345_lint-authored-files-in-open-dough-focused-proof.json",
+      "identity": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
+      "completedAt": "2026-11-29T22:33:11.011Z",
+      "blob": "6480f17d53a7e8a85eca44dd094a4bdf51737057"
+    },
+    {
       "fileName": "SEED-345_deliver-repairs-without-staging-the-plan.json",
       "identity": "SEED-345#deliver-repairs-without-staging-the-plan",
       "completedAt": "2026-11-29T22:31:11.709Z",
