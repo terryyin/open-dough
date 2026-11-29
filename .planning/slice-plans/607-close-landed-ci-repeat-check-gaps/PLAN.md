@@ -137,22 +137,23 @@ typecheck remain the commit-hook gates.
 
 ### Natural-load proof
 
-Before Take, Terry identifies a bounded opportunity to run under an ordinary
-CPU workload, or decides whether to change the accepted load profile. For the
-existing profile, sample the one-minute load and CPU use before the selected
-run. Record the natural workload and the runner's before/after load. When
-the load starts or ends outside 30–50, record the attempt and stop with the
-missing observation. Resume when another qualifying opportunity is available.
+The accepted profile follows the story's
+[load profile revision](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
+of 2026-11-29. A qualifying run starts with a natural one-minute load of
+30–50 from other work, using no burners. Its end load is recorded, not
+bounded. Sample the one-minute load immediately before each run and use
+`dashboard-repeat.sh`'s before/after report. When the start load is outside
+30–50, record the attempt, do not start the run, and check again later. The
+load reached 30–51 on 2026-11-29, so a window can be found during the
+execution.
 
-Use a qualifying window to check
-`intent-ci-follow-up-custom.spec.ts` (G3) and
-`intent-project-scope-timing-refresh.spec.ts` (G6) together before taking
-the story. Use the E2E command below and retain the per-case timings. If a
-case fails or exceeds 25 seconds, keep its evidence and diagnose that journey
-under the failure policy. Use one focused `--trace=on` run if needed to
-isolate the slow operation. Size any repair from that diagnosis before
-revising the plan. Slice 3 uses the qualifying observation and rechecks both
-journeys through the changed production wiring. Slice 8 owns ancestry.
+The G3 (`intent-ci-follow-up-custom.spec.ts`) and G6
+(`intent-project-scope-timing-refresh.spec.ts`) journeys already have a
+qualifying observation (see the premise row). Slice 3 rechecks both through
+the changed production wiring. If a case fails or exceeds 25 seconds, keep
+its evidence and diagnose that journey under the failure policy. Use one
+focused `--trace=on` run if needed to isolate the slow operation, and size
+any repair from that diagnosis. Slice 8 owns ancestry.
 
 After slice 8, run the first nine entries of
 [proof-selection.txt](proof-selection.txt) plus
@@ -163,9 +164,9 @@ using `test:dashboard:backend` and `test:e2e` in sequence. Keep the default
 reporter and give each invocation a fresh absolute path outside the runner's
 output directory for its proof record
 (`OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` or `OPEN_DOUGH_E2E_PROOF_RECORD`).
-Use a separate path for any listing. The final proof requires natural CPU load
-with a one-minute average of 30–50 before and after each group, and every
-selected case must pass within 25 seconds. Then finish through ordinary
+Use a separate path for any listing. The final proof requires each group to start at
+a natural one-minute load of 30–50, with its end load recorded. Every selected
+case must pass within 25 seconds. Then finish through ordinary
 Story Branch wrap-up, confirm the accepted landing receipt, and require
 successful hosted CI for the final trunk revision and confirmed observer
 shutdown.
@@ -179,19 +180,9 @@ shutdown.
 | Follow-up collection cannot be called with typed state today | Slice 3's contract change | Read at `f2405f76b`: `collectCiFollowUps` reads `projectEnvironment()`, `readFollowUps()`, the checkout's `ciConfiguration` and `configuredRepeatProvider`. `githubRepeatProvider` reaches GitHub through `readGitHubActions`, `exactRepeatRun` and the shared `repeatGitHubWorkflow` request owner, with no seam. The card answer `followUpAnswer` is private behind `answerCiFollowUp`. | Confirmed. Slice 3 narrows these contracts |
 | The receipt stage is reachable without HTTP | Slice 5 | Read at `f2405f76b`: `deliverLanding` → `pinNewLanding` → `registerFollowUpReceipt`. `landed-ci-scope-proof-completion.spec.ts` already calls `deliverLanding` on Node Vitest | Confirmed |
 | A later start-origin revision naming the first revision as parent fails with "Unknown parent" | Slice 8 | Scratch Vitest in the job directory at `f2405f76b`: `prepareStartOrigin` with first revision `first`, `OPEN_DOUGH_START_ORIGIN_PREPARATION` set to it, then `initializeStartOrigin(..., "claude", first → second → third{parents:[first]})` | **False.** The origin's `main` has `third`'s parent equal to `first`'s commit. Slice 8 adds the missing regression check only; no fixture repair |
-| The G3 and G6 browser journeys fit the 25-second budget under the accepted profile | Natural-load proof | `7cad0c971`, 2026-11-29, AC, two workers, default reporter and `dashboard-repeat.sh` with no burners. The first run passed from 45.15 to 53.57 and only a selection record was available. A second run with a fresh proof path passed from 47.37 to 63.20. The three case times were 11.346, 16.231 and 21.649 seconds | **Diagnostic.** End load exceeded 50 on both runs. The browser proof under the accepted profile remains open |
-| A natural CPU-bound one-minute load of 30–50 holds for both groups | Final acceptance | Earlier executions sampled 8.6–10.7 on 2026-11-27 and previously recorded a 30.89–38.90 window with a G6 timeout. The 2026-11-29 runs started in range and ended above it | **Open host condition.** The completed candidate still needs a bounded qualifying opportunity |
-
-## Remaining preparation concern
-
-Slice-plan refinement retained eight slices. The G3/G6 browser proof now has
-a bounded observation before Take and wiring proof in slice 3. A qualifying
-pass can settle the need for repair. A repeated failure needs a diagnosis
-before repair can be sized.
-
-Readiness still depends on identifying a qualifying natural-load opportunity
-and observing the G3/G6 cases in that profile. See
-[natural-load proof](#natural-load-proof).
+| The G3 and G6 browser journeys fit the 25-second budget under the accepted profile | Natural-load proof | `7cad0c971`, 2026-11-29, AC, two workers, default reporter and `dashboard-repeat.sh` with no burners. The first run passed from 45.15 to 53.57 and only a selection record was available. A second run with a fresh proof path passed from 47.37 to 63.20. The three case times were 11.346, 16.231 and 21.649 seconds | **Qualifies under the revised profile.** Both started in range. The run's own load raised the end load |
+| G3 and G6 under the revised profile (start 30–50) | Natural-load proof; slice 3 wiring recheck | `daff2da99`, 2026-11-29 08:56 +0800, AC under `caffeinate -s -i`, `bash scripts/dashboard-repeat.sh 1 test:e2e e2e/intent/intent-ci-follow-up-custom.spec.ts e2e/intent/intent-project-scope-timing-refresh.spec.ts --workers=2` with a fresh `OPEN_DOUGH_E2E_PROOF_RECORD`, no burners | **Confirmed.** 3/3 passed in 3.527, 5.358 and 5.041 s. Load was 30.90 at the start and 26.41 at the end |
+| Natural one-minute load of 30–50 occurs when a group run starts | Final acceptance | `uptime` on 2026-11-29 read 45.15 and 47.37 at two run starts and 30.90–32.99 from 08:56 +0800. Earlier executions recorded 30.89–38.90 and 8.6–10.7 | **Confirmed recurring.** Final acceptance waits for such a start, as the profile describes |
 
 ## Cumulative design
 
