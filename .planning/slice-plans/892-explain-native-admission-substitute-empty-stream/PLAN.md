@@ -19,9 +19,9 @@ a complete stream.
   the plan when it finds no recurrence (story example 4). A recurrence whose
   record names a cause outside this repository (example 3) replaces slice 2
   with recording that evidence in the story.
-- Slice 1 found no recurrence. Slice 2 is not dispatched. Whether to close
-  with the diagnostics kept, or to leave the story waiting, is Terry's
-  decision (story example 4; recommendation: close).
+- Slice 1 found no recurrence. Slice 2 stays planned and is not dispatched.
+  On 2026-11-29 Terry returned this story to the top of the backlog. The
+  story and this plan stay in place for a later start.
 - The probe's scratch script and logs live in the session's job tmp, not in
   the repository; only the cause, its evidence excerpt and the load profile
   go into this plan's Learnings.
