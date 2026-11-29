@@ -56,6 +56,13 @@ promise. This plan does not restate them.
 - [ADR 0008 Dashboard UI concepts](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts)
   names no Start session placement. No clause changes.
 
+## Execution context
+
+- Story Branch Mode. Dashboard-owned workspace `/Users/terryyin/git/open-dough/.worktrees/start-a-project-session-from-the-dashboard-toolb`, branch `codex/start-a-project-session-from-the-dashboard-toolb`, integration checkout `/Users/terryyin/git/open-dough`, integration target `origin/main`.
+- Publisher `dashboard-territory.local-open-dough`, agent Shunka-chan. Starting revision `292fe807b0efce2fc64416ad23f0508fe5d7eba8`. Accepted Take on trunk and the execution branch: `04db54607418bf9b6147764677fee15fcedb2202`, also the initial candidate.
+- Node 24.21.0. `npm ci` and `npm run typecheck:dashboard` passed here. Existing replanning authority applies.
+- GitHub Actions `ci.yml` (CI). Codex coordinator `shunka-chan-416-82f2825c`, observer `/tmp/dough-ci-501/watch-MSwmBc`, PID `94090`, session `86224`, cell `g53:17`, watching the execution branch. The earlier Take on trunk is unobserved by this stream.
+
 ## Decisive premises
 
 Observed in this preparation workspace at `a6f030023`, macOS, Node 24.21.0,
@@ -76,7 +83,7 @@ It was reverted, and afterwards `git status` showed only this story's seed.
 ### 1. Start session lives in the Dashboard actions row
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: a project's Board, with or without a selected Taken story;
@@ -104,6 +111,20 @@ on `mountBoardFrame`: row below the banner, Start session at the right
 end, dialog for the project with a Taken story selected, no Start session
 in the project row, no row in Intent. It fails first while Start session is
 in the project row. The moved mounted and e2e consumers below pass.
+
+Accepted observations: `slice1-report.md` in the checkout's Git evidence
+directory links the failing-first layout case, five passing mounted specs
+(17 cases), both typechecks, and the 16 affected E2E specs proved in serial
+groups. The Board row retains its mounted launcher across perspective changes
+for pending terminal handoff. The affected E2E reader search found two more
+refusal readers in the old project row. Both moved and passed. The host
+was on AC with no swap, but overlapping native test runs raised its load
+above 80. One worker and the existing admission wait at the record boundary
+recovered the terminal tests. The Settings case's install and Preview startup
+consumed about 18 seconds before navigation during the failing run. Its
+individual budget now allows the real admission wait alongside that setup;
+the same case passed with the scoped change (`slice1-settings-budget.log.run.json`)
+and E2E TypeScript passed. Independent refactor review made no further edits.
 
 ### 2. The row's narrow form
 
@@ -173,3 +194,10 @@ Slice-plan refinement was not needed. Slice 1 moves the launch and its
 consumers in one proof loop; separating them would break CI. Slice 2's
 narrow form has its own proof loop and an acceptable interim. No remaining
 slice-specific concern was found.
+
+## Story obligations
+
+### G1. Phone label remains visible after moving the row
+Reported: slice 1 — "The relocated Start session label is visible at every width until slice 2."
+Story clause: "On narrow screens it shows only the icon, keeps its accessible name, and shows that name in the styled tooltip on hover or keyboard focus, as other icon-only controls do."
+Disposition: interim until slices 2

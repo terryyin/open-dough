@@ -155,7 +155,11 @@ export function StartSession({
                   followUp === undefined ? SquareTerminal : MessageSquarePlus
                 }
               />
-              {followUp === undefined ? "Start session" : "Follow up"}
+              {followUp === undefined ? (
+                <span className="dashboard-action-label">Start session</span>
+              ) : (
+                "Follow up"
+              )}
             </>
           )}
         </button>

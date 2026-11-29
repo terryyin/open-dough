@@ -1,7 +1,6 @@
 /* The project actions row beneath the banner: the near-future direction's
-   disclosure (./NearFutureDirection.tsx) opposite Start session, its answer
-   (./StartSession.tsx), where feedback maintenance stands
-   (./ProjectActions.tsx), and the badge legend help. */
+   disclosure (./NearFutureDirection.tsx) opposite the feedback maintenance,
+   badge legend, and refresh controls (./ProjectActions.tsx). */
 
 /* While the agent roster is shown, the stories and their direction stay in
    place behind it, keeping what was open. */
@@ -9,10 +8,8 @@
   display: none;
 }
 
-/* The direction's heading and Start session share the first row; the opened
-   direction reads across the whole row beneath both. The direction and its
-   disclosure lend their parts to this grid, the opened content included. The
-   heading keeps the width its words need; Start session's end has the rest. */
+/* The direction's heading and the project controls share the first row.
+   The opened direction reads across the whole row beneath both. */
 .project-actions {
   display: grid;
   grid-template-columns: auto minmax(min-content, 1fr);
@@ -31,7 +28,6 @@
   grid-column: 1;
 }
 
-/* Start session and the help, at the end opposite the direction. */
 .project-actions-end {
   grid-row: 1;
   grid-column: 2;
@@ -41,14 +37,6 @@
   gap: var(--space-2);
 }
 
-/* A long answer takes more lines; Start session keeps its words on one. */
-.project-actions-end > .frame-button {
-  flex-shrink: 0;
-}
-
-/* A launch problem, or where feedback maintenance stands, beside Start
-   session reads on the row, not across it. */
-.project-actions-end .start-session-answer,
 .project-actions-end .feedback-maintenance-due {
   max-width: 28rem;
   margin: 0;
@@ -61,10 +49,7 @@
   white-space: nowrap;
 }
 
-/* Where the page shows one column (./board.css), as on a phone,
-   the row has no room for an answer beside Start session: it reads whole
-   beneath Start session and the help, as wide as the two, and takes none of
-   the heading's room. */
+/* On narrow pages, project status text reads beneath the controls. */
 @container page (width < 48rem) {
   .project-actions-end {
     display: grid;

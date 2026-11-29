@@ -20,6 +20,7 @@ import {
   typeLine,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { startedSessionTerminal } from "../../dashboard/test-support/support/startedSessionTerminal.ts";
+import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 
 let fixture: ReturnType<typeof projectAddMachine>;
 test.beforeEach(() => {
@@ -29,7 +30,10 @@ test.afterEach(async () => fixture.close());
 
 test("opening settings preserves one running native session and its attached terminal context", async ({
   page,
-}) => {
+}, testInfo) => {
+  // Installing and starting the preview here shares the test's time budget
+  // with a real native admission, which has its own bounded startup wait.
+  test.setTimeout(testInfo.timeout + launchWaitMs);
   await fixture.installAddedProject();
   // The built dashboard mounts the terminal once. The dev server's React
   // StrictMode mounts it twice, and its first socket may still attach

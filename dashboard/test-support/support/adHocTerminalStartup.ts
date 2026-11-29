@@ -16,6 +16,7 @@ import { isTerminalSocket, watchTerminalSockets } from "./terminalSockets.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { openInstalledStoryBoard } from "../installedStoryCardPage.ts";
 import { catalogOrigin } from "./catalogProjectOrigin.ts";
+import { launchWaitMs } from "./launchWait.ts";
 
 // While withheld, the page reads every launch attempt of this machine as still
 // starting, though its session may already be listed: the window between the
@@ -100,12 +101,14 @@ export async function openWhileStarting(
     .click();
   await dialog.getByRole("button", { name: "Start" }).click();
   const entry = sessionEntriesIn(parts(page).taken);
-  await expect.poll(() => recordsOf(dashboard, "open-dough")).toHaveLength(1);
+  await expect
+    .poll(() => recordsOf(dashboard, "open-dough"), { timeout: launchWaitMs })
+    .toHaveLength(1);
   await passOnePace();
   await expect(entry).toHaveCount(1, { timeout: 20_000 });
   const sessionId = await sessionNamedBy(entry);
   await expect(
-    parts(page).projectActions.getByText("Admitting a story."),
+    parts(page).dashboardActions.getByText("Admitting a story."),
   ).toBeVisible();
   const openTerminal = openTerminalControl(entry);
   // The browser requests attachment before the synthetic host has necessarily

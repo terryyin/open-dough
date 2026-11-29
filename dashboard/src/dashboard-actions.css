@@ -1,0 +1,22 @@
+.dashboard-actions {
+  display: grid;
+  align-items: start;
+  flex: none;
+  margin-inline: var(--page-gutter);
+  padding-block: var(--space-1);
+}
+
+.dashboard-actions[hidden] {
+  display: none;
+}
+
+.dashboard-actions > .frame-button {
+  justify-self: end;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dashboard-actions > .start-session-answer {
+  justify-self: end;
+  max-inline-size: min(28rem, 100%);
+}

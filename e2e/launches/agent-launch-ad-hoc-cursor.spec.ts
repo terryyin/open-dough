@@ -195,7 +195,7 @@ test("a blank Cursor Start session with a chosen model is refused before create-
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
 
   await expect(dialog).toBeHidden();
-  await expect(page.locator(".project-actions .launch-problem")).toHaveText(
+  await expect(parts(page).dashboardLaunchProblem).toHaveText(
     "Launch failed: Cursor applies a chosen model with the first instruction. Add an instruction, or use your Cursor setting. Nothing was launched.",
   );
   await expect(button).toBeEnabled();
