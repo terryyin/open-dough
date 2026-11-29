@@ -62,7 +62,7 @@ All 4 Node cases passed, 1.7–2.9 s each. The scratch file was then deleted.
 ### 1. Refuse a record before prepare and a capture for a deleted launch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A settled launch with a workspace commit records before any prepare
 and is refused with 409. Its record has no landing, its attempt has no
@@ -82,6 +82,15 @@ pair go to `landingPinRecovery.spec.ts`. Pin removal for one launch only goes
 to `retained-landing-deletion.spec.ts`. The two new cases take the rest. Then
 delete the legacy spec. Run the new spec with one worker and a backend proof
 record.
+
+Delivered: both cases pass in 1.4–2.0 s each at load about 12–22, alongside
+`retained-landing-deletion.spec.ts`. The refactor moved the shared later-launch
+composition into `recordLaterLaunch` in `retainedLandingExpiryLaunch.ts`. The
+three refusals the mapping did not name (another story, a foreign remote and a
+foreign target) are owned by `story-bound-landing-capture.spec.ts`. Learning:
+at load 70–90 the shared `prepareRetainedOrigin` hook exceeds the default
+10-second hook timeout in every retained-landing spec, trunk's included. Run
+this family's proof at ordinary load.
 
 ### 2. Replay the retained pair after expiry once the workspace is gone
 
