@@ -65,9 +65,10 @@ obligations passed.
 
 **Identity:** SEED-010#prove-every-affected-consumer
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/903-prove-affected-consumers/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ba81c10b364241b341bdb432ac76a51a1724bbc50c0108d523a3bc7d8c1fadd9","plan":"0cd5c59eb69273d29035abc304a25d36c75a00f85f557626ded1d7f638ca9d82"}}
 ```
 
+- **Goal.** Before accepting a slice, the coordinator can point to focused proof of what depends on the changed behavior. An unproved dependency is returned to the implementer. Clean slices stay cheap and branch CI overlaps the next slice.
 - **Problem.** Delegated slices pass their focused proof and acceptance, then
   branch CI fails in tests that depend on the change but were never selected
   ([ODF-150](../../docs/maintainer/findings/ODF-150.md)). Terry classified
@@ -76,8 +77,8 @@ obligations passed.
 - **Evidence.** The catalog retains about 84 executions across Open Dough,
   Pygardon and Doughnut, in Claude Code, Codex and Cursor. The
   [2026-11-30 observation](../../docs/maintainer/findings/ODF-150.md#response-observation-2026-11-30)
-  adds 13 Open Dough executions on 0.3.114–0.3.117 (6 Claude Code, 7 Codex),
-  all after the latest response. Missed consumers included:
+  adds 13 Open Dough executions (6 Claude Code, 7 Codex). Twelve ran on
+  0.3.114–0.3.117 and one has an unknown release. Missed consumers included:
   - shared fixtures, including a legacy settlement fixture that calls a
     callback from a JavaScript string;
   - specs that only work under a changed default (Changes only, drawer below
@@ -89,7 +90,16 @@ obligations passed.
   - journeys that open untouched files without naming the changed terms
     (plan 838).
 
-  Each one cost branch CI repairs, parked slices or added slices.
+  Recorded costs included branch CI repairs, parked slices and added slices.
+- **Decision.** Keep focused local proof and overlap the next slice with branch
+  CI. A repair pause is an expected cost. Investigate which affected behavior
+  the local proof should have covered and what extra work the interruption caused.
+  In 73 Open Dough plans closed November 25–29, 165 first-attempt green
+  intermediate slices offered about 1,394 minutes of CI overlap. Across
+  the same branches, 66 attempts had a failed job before the final slice
+  publication. The 46 matched clean Claude Code windows put the next
+  implementer in flight for 76.5% of that sample's time. Retained work and
+  time lost specifically to interruption were unmeasured.
 - **Prior responses.** None stopped it:
   - consumer selection in 0.3.57;
   - SEED-132's indirect-consumer acceptance in 0.3.61;
@@ -97,19 +107,26 @@ obligations passed.
   - SEED-376's affected-purpose proof in 0.3.102.
 
   Pygardon's `makeme-search-run-records` on 0.3.117 is one bounded positive.
-- **Scope.** First, a deep analysis: classify every retained miss since
-  0.3.102 by why the plan, the trace and acceptance each missed it (search
-  terms, file boundary, default or viewport, runtime-only reference, provider
-  cutover, cost limit on running the found set). Then one integrated fix
-  across planning, consumer tracing, delegation and acceptance, chosen from
-  that classification rather than adding another rule to one phase. Keep
-  proof cost proportionate: a whole affected suite is acceptable where the
-  analysis shows enumeration cannot be trusted.
-- **Evaluation.** Replay a representative set of the retained misses at their
-  parent revisions: the fixed workflow must select or run each failing
-  consumer before acceptance. Clean controls must keep their proof cost within
-  a stated bound. Then count owned branch CI failures from consumers the slice
-  did not prove across the next ordinary executions in Open Dough and one
-  client. Record the actual response and first containing release at
+- **Scope.** Classify the retained misses since 0.3.102 at planning, discovery and
+  acceptance, including gaps in the evidence. Use the classification to simplify
+  the existing path from plan to proof to acceptance. Keep one shared rule and
+  one reusable observation. Remove repeated instructions and script responsibilities
+  wherever the ordinary project tools give equivalent results. Judge the total
+  reading, search output and proof work across all roles.
+- **Key examples.**
+  1. Switching Changes only on hides untouched files. Journeys opening those
+     files depend on the default even when they never name the filter (838).
+  2. Adding a Refresh control and response field reaches whole-response equality
+     and tab order. A locator search cannot justify excluding either (853).
+  3. Moving the writer to a new Git ref leaves a reader of the old ref behind.
+     Prove that recorded landing choices survive a subsequent origin advance (888).
+  4. A clean change with equivalent proof already run reuses it. A late CI
+     repair of an otherwise correctly proved slice follows the normal overlap
+     policy. Neither case requires a second trace report.
+- **Evaluation.** Replay representative misses at their original revisions.
+  Retain the simpler approach only if it covers the affected purposes, costs
+  no more on clean controls, and reduces both the guidance an agent must read
+  and the script logic maintained. Compare total proof and rework in subsequent
+  ordinary executions in Open Dough and one client, including clean plans.
+  Record the response and first containing release at
   [ODF-150](../../docs/maintainer/findings/ODF-150.md).
-- **Effort.** Large; the analysis may split the fix into ordered stories.

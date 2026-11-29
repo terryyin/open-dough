@@ -226,6 +226,8 @@ Use actual work to assess it; do not require new measurement machinery merely
 to justify the mechanism. The North Star is one such experiment, not a reason
 to make its current workflow permanent.
 
+Process retrospectives use the [exemption list shipped with Open Dough](../../Distribution/src/skills/dough-execution-retrospective/references/finding-exemptions.md) to omit accepted design choices while retaining evidence of distinct defects.
+
 ## Consequences
 
 - Output volume and adherence to a plan are insufficient evidence of success.
