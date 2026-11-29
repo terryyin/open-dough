@@ -64,11 +64,13 @@ Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: When the last waiter of a quiet Review fetch aborts while upload-pack is held, Git and the helper close and the next sync can complete without releasing that held helper. A remaining waiter can still get the result.
 
 Proof: Add a Vitest producer-boundary case on `syncedReviewRepository` with a real origin and an entered/PID gate, following the observed abort reproduction. Recheck the published Review offline, shared-fetch and initial-sync selectors above. Route this remote fetch through `fetchGitTransport`, keeping local mutations on `runGitUntilClosed`.
+
+Delivered: `review-repository-stalled-fetch.spec.ts` fails on the prior code (the helper survives) and passes now; the recheck selectors and every consumer-trace suite passed. `heldUploadPack({ abandonable: true })` with `abandonableHelper` in `verifiedOriginTrunkCase.ts` is the reusable held-helper gate for slice 2. One `story-review-offline-sync.spec.ts:80` timeout at load ~50 passed in three reruns and awaits CI's verdict. Quiet fetch failures now carry `GitFailure` "Git could not fetch the published history." with the fatal line as stderr.
 
 ### 2. Release the named-target fetch after its transport closes
 

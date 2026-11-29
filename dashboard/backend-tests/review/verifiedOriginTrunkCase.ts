@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { constants, mkdirSync, writeFileSync } from "node:fs";
+import { constants, createReadStream, mkdirSync, writeFileSync } from "node:fs";
 import { open } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
@@ -78,12 +78,14 @@ export async function opened(
 // MakeMe builders and page objects only, so the gate is not lifted there.
 // `ls-remote` and fetch both run it when the remote name is `origin`.
 // Holds each upload-pack after the first (the probe), or from the first with
-// `heldFrom: 0`, until released.
+// `heldFrom: 0`, until released. With `abandonable`, only that one upload-pack
+// is held, so later ones pass even when it ends unreleased; read its helper
+// with `abandonableHelper`.
 export function heldUploadPack(
   fixture: string,
   reviewDirectory: string,
   origin: string,
-  { heldFrom = 1 } = {},
+  { heldFrom = 1, abandonable = false } = {},
 ) {
   const log = path.join(fixture, "upload-pack.log");
   const heldFifo = path.join(fixture, "held-upload-pack");
@@ -92,6 +94,15 @@ export function heldUploadPack(
   const gate = path.join(fixture, "hold-upload-pack");
   writeFileSync(log, "");
   execFileSync("mkfifo", [heldFifo, releaseFifo]);
+  const hold = abandonable
+    ? `  : > "${released}"
+  exec 3> "${heldFifo}"
+  printf '%s\\n' "$$" >&3
+  read -r _ < "${releaseFifo}"
+  exec 3>&-`
+    : `  printf 'held\\n' > "${heldFifo}"
+  read -r _ < "${releaseFifo}"
+  : > "${released}"`;
   writeFileSync(
     gate,
     `#!/bin/sh
@@ -99,9 +110,7 @@ n=$(wc -l < "${log}" | tr -d ' ')
 printf 'call\\n' >> "${log}"
 if [ "$n" -ge ${heldFrom} ] && [ ! -f "${released}" ]; then
   printf 'held\\n' >> "${log}"
-  printf 'held\\n' > "${heldFifo}"
-  read -r _ < "${releaseFifo}"
-  : > "${released}"
+${hold}
 fi
 exec git upload-pack "$@"
 `,
@@ -109,6 +118,26 @@ exec git upload-pack "$@"
   );
   bareReview(reviewDirectory, origin, gate);
   return { log, heldFifo, releaseFifo, gate };
+}
+
+// The helper an `abandonable` held upload-pack holds: `pid` settles with its
+// process once it waits, and `gone` once it has closed, released or ended.
+// The gate keeps `heldFifo` open while it waits, so its end of stream is the
+// helper's close.
+export function abandonableHelper(heldFifo: string) {
+  const stream = createReadStream(heldFifo, { encoding: "utf8" });
+  let said = "";
+  const pid = new Promise<number>((resolve) =>
+    stream.on("data", (chunk) => {
+      said += String(chunk);
+      if (said.includes("\n")) resolve(Number(said.trim()));
+    }),
+  );
+  const gone = new Promise<void>((resolve) => stream.on("end", resolve));
+  onTestFinished(() => {
+    stream.destroy();
+  });
+  return { pid, gone };
 }
 
 export function bareReview(

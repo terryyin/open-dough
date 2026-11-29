@@ -159,8 +159,9 @@ async function fetchPublishedRef(
       "origin",
       `+refs/heads/${ref}:${trackingRef(ref)}`,
     ];
-    if (progress === undefined) await runGitUntilClosed(args, call);
-    else await fetchGitTransport(args, call, progress);
+    // The transport owns Git and its helpers through cancellation, so a
+    // departed last waiter frees the repository only once both have closed.
+    await fetchGitTransport(args, call, progress);
     const revision = await verifiedRef(repository, ref, signal);
     await record(repository, { lastSyncedAt: new Date().toISOString() });
     return revision;
