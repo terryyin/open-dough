@@ -174,7 +174,7 @@ uncommitted product edits. Refactor: none — the edit only routes
 ### 3. Continue an interrupted attempt from composed kept state
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Pre-condition: a kept attempt with a dead worker and a pending first input,
@@ -198,6 +198,20 @@ argument.
 
 Proof: the three specs pass without `HOME` stubs or mounted configuration
 except in the adapter case.
+
+Accepted against HEAD `5357931667971722de649175cfbe368b35192591` plus the
+uncommitted spec and factory edits. The clock paused at 16.3 active minutes
+with those edits in the tree. Typecheck of the earlier shape had failed;
+`mkdtempSync` was restored and the attempt document was indexed as
+`Record<string, LaunchAttemptRecord[]>` before the pause. Those fixes were
+then checked. Refactor: none — `LaunchMachineBuilder` is the MakeMe builder
+this slice adds on the existing factory, and no product file changed.
+
+- Promise: the three specs compose attempts, records, and checkout through `makeMe.aLaunchMachine` and keep their assertions, including the same attempt, no new attempt, and settlement from the record when the checkout is missing.
+- Command: `npm run typecheck:dashboard`. Boundary: `tsc --build dashboard/tsconfig.json`. Setup: the working-tree edits. Result: exit 0.
+- Command: `caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT -u FORCE_COLOR -u NO_COLOR npm run --silent test:dashboard:backend -- 'launches/agent-launch-(confirmed-continuation|open-session-continue|own-record-continuation-race)\.spec\.ts$' --workers=1`. Boundary: the three specs. Setup: `makeMe.aLaunchMachine`; the rename case uses `rootedAt` on a temporary folder. Result: 3 files, 13 tests, exit 0, 1.80s. Load before the run: 4.63, 7.66, 16.73.
+- The three files contain no `vi.stubEnv("HOME")` and no `mountProjectConfiguration`.
+- Consumer trace: `open-dough/evidence/slice-3-consumer-trace.log`. `aLaunchMachine` and `LaunchMachineBuilder` are used only by these three specs. They were run. Other listed files matched incidental terms (`PLAN.md`, `composed`, `HOME`) and do not call the builder.
 
 ### 4. Give admission its attempts, notes, attachments, and kept start
 
@@ -396,7 +410,7 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD
 - Owned workspace: `/Users/terryyin/git/open-dough/.worktrees/prove-dashboard-launch-attempts-with-typed-machi`, branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, starting revision `263427b0d89227d6a3fbb1371cb2b087b9343bd8`. Created for this identity (`refs/worktree/dough/created-for/SEED-413#prove-launch-attempts-with-typed-state`). This session reuses that workspace.
 - Integration checkout: `/Users/terryyin/git/open-dough` on local `main`. Not the publication target.
 - Remote: `origin` (`terryyin/open-dough`). Trunk: `refs/heads/main`. Story-branch publication target: `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`.
-- Retained published revisions: claim `890609829732116ed495431239944607ccbccd26` on `origin` (`origin/main` and the execution branch; trunk claim `pendingCi: unobserved`). Slice 1 `c37a3afae81e26e233c77eacc8fe24ee5707e072` accepted on `origin` `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`. Suffix base `890609829732116ed495431239944607ccbccd26`. No unpublished candidate. Observer `/tmp/dough-ci-501/watch-N2cYOv`, reused.
+- Retained published revisions: claim `890609829732116ed495431239944607ccbccd26` on `origin` (`origin/main` and the execution branch; trunk claim `pendingCi: unobserved`). Slice 1 `c37a3afae81e26e233c77eacc8fe24ee5707e072` and slice 2 `5357931667971722de649175cfbe368b35192591` accepted on `origin` `refs/heads/cursor/prove-dashboard-launch-attempts-with-typed-machi`. Suffix base `5357931667971722de649175cfbe368b35192591`. No unpublished candidate. Observer `/tmp/dough-ci-501/watch-N2cYOv`, reused.
 - Checkout preparation: Node 24.21.0 matches `.node-version`. `node scripts/setup-native.mjs npm` added 218 packages. `npm run typecheck:dashboard` passed.
 - CI: GitHub Actions workflow `ci.yml` (id 351271804, display name `CI`). `integratedStateCompletion` is `ci.yml` on `push`. Observer directory `/tmp/dough-ci-501/watch-N2cYOv` on `terryyin/open-dough` branch `cursor/prove-dashboard-launch-attempts-with-typed-machi`, with `DOUGH_CI_WORKFLOW_NAME=CI`.
 - Slice 1 of the original plan overran. See Learnings. The product edits were reverted. The revised slice 1 below is the next slice.
@@ -469,6 +483,13 @@ takes `LaunchMachine` and uses `machine.attempts.keepAttemptIf` and
 named `kept`, so it does not hide the machine. Continue passes the machine.
 `accept` still uses the default. The three continuation specs passed
 unchanged. Refactor: none — already the existing machine.
+
+Slice 3 overran at 16.3 active minutes (`storyOverruns` 4). Failed
+assumption: the MakeMe builder and the three spec conversions both finish,
+and prove, inside 15 minutes. At the pause the conversions were in the tree
+and an earlier typecheck had exited 2. The two fixes named above were
+already present. Checking them passed typecheck and the 13 tests, so the
+edits stayed. The plan remains ten slices.
 
 ## Readiness
 

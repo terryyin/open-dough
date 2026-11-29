@@ -1,26 +1,20 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
-import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
 import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
+  preContinuationAnswer,
+  type LaunchMachine,
+} from "../../server/launchPreAcceptance.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type {
   AgentLaunchRequest,
   LaunchRecord,
 } from "../../src/agentLaunch.ts";
-import {
-  keepLaunchStore,
-  launchStoreFile,
-} from "../../test-support/support/launchStore.ts";
+import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const story = {
@@ -30,34 +24,21 @@ const story = {
 };
 const request = makeMe.aLaunchRequest.refining(story).please();
 
-function continuation() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-open-continue-"));
+function continued(machine: LaunchMachine) {
   const owner = new LaunchAttemptOwner();
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
   onTestFinished(async () => {
     owner.close();
-    try {
-      await owner.drain();
-    } finally {
-      unmount();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
-    }
+    await owner.drain();
   });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
   const progress = new StartProgress();
   const before = vi.fn((id: string, request: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, request, progress),
+    preContinuationAnswer(source, id, request, progress, machine),
   );
   const run = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected launch dispatch.");
   });
   return {
-    home,
+    machine,
     before,
     run,
     continueAttempt: (id: string) =>
@@ -66,12 +47,35 @@ function continuation() {
         id,
         (request) => before(id, request),
         run,
+        machine,
       ),
   };
 }
 
+function composed(
+  attempts: LaunchAttemptRecord[],
+  records: Record<string, readonly LaunchRecord[]>,
+  checkout?: string,
+) {
+  const builder = makeMe.aLaunchMachine
+    .withAttempts(attempts)
+    .withRecords(records);
+  return continued(
+    (checkout === undefined ? builder : builder.checkingOut(checkout)).please(),
+  );
+}
+
+async function recordText(machine: LaunchMachine) {
+  return JSON.stringify(
+    Object.fromEntries((await machine.readableRecordsByProject()) ?? []),
+  );
+}
+
 test("refuses Continue for a different workflow's open session of the same story", async () => {
-  const boundary = continuation();
+  const checkout = mkdtempSync(path.join(tmpdir(), "dough-open-continue-"));
+  onTestFinished(() => {
+    rmSync(checkout, { recursive: true, force: true });
+  });
   const when = new Date();
   const attempt = makeMe.anAcceptedAttempt
     .requesting(request)
@@ -83,14 +87,13 @@ test("refuses Continue for a different workflow's open session of the same story
     })
     .settledAt(when.toISOString())
     .please();
-  await keepAttempt(attempt);
   const open = makeMe.aLaunchRecord
     .executing(story)
     .launchedAt(new Date(when.getTime() + 1).toISOString())
     .please();
-  const records = keepLaunchStore(boundary.home, { [source.id]: [open] });
-  const attemptFile = machineDashboardPath("launch-attempts.json");
-  const before = readFileSync(attemptFile, "utf8");
+  const records = { [source.id]: [open] };
+  const boundary = composed([attempt], records, checkout);
+  const before = JSON.stringify(await boundary.machine.attempts.keptAttempts());
 
   expect(await boundary.continueAttempt(attempt.id)).toMatchObject({
     kind: "failed",
@@ -98,8 +101,10 @@ test("refuses Continue for a different workflow's open session of the same story
   });
   expect(boundary.before).toHaveBeenCalledExactlyOnceWith(attempt.id, request);
   expect(boundary.run).not.toHaveBeenCalled();
-  expect(readFileSync(attemptFile, "utf8")).toBe(before);
-  expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(records);
+  expect(JSON.stringify(await boundary.machine.attempts.keptAttempts())).toBe(
+    before,
+  );
+  expect(await recordText(boundary.machine)).toBe(JSON.stringify(records));
 });
 
 test.each([
@@ -121,7 +126,6 @@ test.each([
 ])(
   "Continue settles its own confirmed session when $state without dispatch",
   async ({ arrange }) => {
-    const boundary = continuation();
     const when = new Date();
     const record = makeMe.aLaunchRecord
       .refining(story)
@@ -137,8 +141,8 @@ test.each([
       at,
       record.session,
     ).please();
-    await keepAttempt(attempt);
-    const records = keepLaunchStore(boundary.home, { [source.id]: [record] });
+    const records = { [source.id]: [record] };
+    const boundary = composed([attempt], records);
     const outcome = {
       kind: "launched",
       session: {
@@ -157,7 +161,7 @@ test.each([
         running: false,
       },
     });
-    const [settled] = (await keptAttempts()) ?? [];
+    const [settled] = (await boundary.machine.attempts.keptAttempts()) ?? [];
     expect(settled).toMatchObject({
       id: attempt.id,
       acceptedAt: attempt.acceptedAt,
@@ -168,6 +172,6 @@ test.each([
     expect(settled?.slowSince).toBeUndefined();
     expect(boundary.before).not.toHaveBeenCalled();
     expect(boundary.run).not.toHaveBeenCalled();
-    expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(records);
+    expect(await recordText(boundary.machine)).toBe(JSON.stringify(records));
   },
 );

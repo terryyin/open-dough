@@ -5,22 +5,17 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
+import { machineDocumentAt } from "../../server/machineHome.ts";
 import {
   preAcceptanceAnswer,
   preContinuationAnswer,
+  type LaunchMachine,
 } from "../../server/launchPreAcceptance.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
-import {
-  keepLaunchStore,
-  launchStoreFile,
-} from "../../test-support/support/launchStore.ts";
+import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
+import type { LaunchRecord } from "../../src/launchRecord.ts";
+import { launchStoreFile } from "../../test-support/support/launchStore.ts";
 
 let unwritable: string | undefined;
 vi.mock(import("node:fs/promises"), async (original) => {
@@ -40,58 +35,57 @@ const story = {
   identity: "SEED-052#continue",
   title: "Continue this story",
 };
+const missingCheckout = path.join(tmpdir(), "dough-missing-checkout");
 
-function machine(missingCheckout = false) {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-confirmed-attempt-"));
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
+function continued(machine: LaunchMachine) {
   const owner = new LaunchAttemptOwner();
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
     } finally {
-      unmount();
       unwritable = undefined;
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
     }
   });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject
-      .with({
-        ...source,
-        localPath: missingCheckout ? path.join(home, "missing") : home,
-      })
-      .please(),
-  );
   const progress = new StartProgress();
   const before = vi.fn((id: string, request: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, request, progress),
+    preContinuationAnswer(source, id, request, progress, machine),
   );
   const run = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected launch dispatch.");
   });
   return {
-    home,
+    machine,
     before,
     run,
-    file: machineDashboardPath("launch-attempts.json"),
     continueAttempt: (id: string) =>
       owner.continueAttempt(
         source.id,
         id,
         (request) => before(id, request),
         run,
+        machine,
       ),
   };
 }
 
-async function ownRecordCase(
+function composed(
+  attempt: LaunchAttemptRecord,
+  records: Record<string, readonly LaunchRecord[]>,
+  checkout = missingCheckout,
+) {
+  return continued(
+    makeMe.aLaunchMachine
+      .withAttempts([attempt])
+      .withRecords(records)
+      .checkingOut(checkout)
+      .please(),
+  );
+}
+
+function ownRecordCase(
   workflow: "execution" | "refinement",
   state: "interrupted" | "uncertain",
-  home: string,
   confirmed = true,
 ) {
   const request = makeMe.aLaunchRequest.ofWorkflow(workflow, story).please();
@@ -111,8 +105,6 @@ async function ownRecordCase(
       })
       .settledAt(at);
   const attempt = builder.please();
-  await keepAttempt(attempt);
-
   const launch = (
     offset: number,
     selected = workflow,
@@ -126,7 +118,7 @@ async function ownRecordCase(
   const own = (
     confirmed ? ownLaunch.withFirstInput({ state: "confirmed" }) : ownLaunch
   ).please();
-  const records = keepLaunchStore(home, {
+  const records = {
     [source.id]: [
       launch(1).please(),
       launch(3, workflow === "execution" ? "refinement" : "execution").please(),
@@ -134,13 +126,13 @@ async function ownRecordCase(
       launch(4, workflow, "SEED-053#other").please(),
       launch(-1).please(),
     ],
-  });
+  };
   return { attempt, own, records };
 }
 
 async function expectOwnSettlement(
-  boundary: ReturnType<typeof machine>,
-  { attempt, own, records }: Awaited<ReturnType<typeof ownRecordCase>>,
+  boundary: ReturnType<typeof continued>,
+  { attempt, own, records }: ReturnType<typeof ownRecordCase>,
 ) {
   const { id, acceptedAt } = attempt;
   const outcome = {
@@ -155,7 +147,7 @@ async function expectOwnSettlement(
   const answeredAttempt = "attempt" in answered ? answered.attempt : undefined;
   expect(answeredAttempt?.worker).toBeUndefined();
   expect(answeredAttempt?.slowSince).toBeUndefined();
-  const kept = await keptAttempts();
+  const kept = await boundary.machine.attempts.keptAttempts();
   expect(kept).toHaveLength(1);
   const [settled] = kept ?? [];
   expect(settled).toMatchObject({ id, acceptedAt, outcome });
@@ -164,7 +156,13 @@ async function expectOwnSettlement(
   expect(settled?.slowSince).toBeUndefined();
   expect(boundary.before).not.toHaveBeenCalled();
   expect(boundary.run).not.toHaveBeenCalled();
-  expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(records);
+  expect(
+    JSON.stringify(
+      Object.fromEntries(
+        (await boundary.machine.readableRecordsByProject()) ?? [],
+      ),
+    ),
+  ).toBe(JSON.stringify(records));
 }
 
 test.each([
@@ -174,24 +172,23 @@ test.each([
 ] as const)(
   "Continue settles the %s attempt left %s with its newest eligible record (explicit first input: %s)",
   async (workflow, state, confirmed) => {
-    const boundary = machine();
+    const evidence = ownRecordCase(workflow, state, confirmed);
     await expectOwnSettlement(
-      boundary,
-      await ownRecordCase(workflow, state, boundary.home, confirmed),
+      composed(evidence.attempt, evidence.records),
+      evidence,
     );
   },
 );
 
 test("Continue settles an interrupted execution from its record even if its checkout is missing", async () => {
-  const boundary = machine(true);
-  const evidence = await ownRecordCase(
-    "execution",
-    "interrupted",
-    boundary.home,
-    false,
-  );
+  const evidence = ownRecordCase("execution", "interrupted", false);
+  const boundary = composed(evidence.attempt, evidence.records);
   expect(
-    await preAcceptanceAnswer(source, evidence.attempt.request),
+    await preAcceptanceAnswer(
+      source,
+      evidence.attempt.request,
+      boundary.machine,
+    ),
   ).toMatchObject({
     kind: "failed",
     reason: "folder-not-found",
@@ -201,27 +198,35 @@ test("Continue settles an interrupted execution from its record even if its chec
 });
 
 test("Continue refuses an unwritable settlement and leaves both files intact", async () => {
-  const boundary = machine();
-  const { attempt, records } = await ownRecordCase(
-    "execution",
-    "interrupted",
-    boundary.home,
+  const root = mkdtempSync(path.join(tmpdir(), "dough-confirmed-attempt-"));
+  onTestFinished(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+  const { attempt, records } = ownRecordCase("execution", "interrupted");
+  const boundary = continued(
+    makeMe.aLaunchMachine
+      .withAttempts([attempt])
+      .withRecords(records)
+      .rootedAt(root)
+      .please(),
   );
-  const initial = readFileSync(boundary.file, "utf8");
-  unwritable = boundary.file;
+  const file = machineDocumentAt("launch-attempts.json", root);
+  const initial = readFileSync(file, "utf8");
+  unwritable = file;
 
   expect(await boundary.continueAttempt(attempt.id)).toMatchObject({
     kind: "failed",
     reason: "unrecorded",
   });
-  expect(readFileSync(boundary.file, "utf8")).toBe(initial);
-  expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(records);
+  expect(readFileSync(file, "utf8")).toBe(initial);
+  expect(readFileSync(launchStoreFile(root), "utf8")).toBe(
+    JSON.stringify(records),
+  );
   expect(boundary.before).not.toHaveBeenCalled();
   expect(boundary.run).not.toHaveBeenCalled();
 });
 
 test("a matching record from before acceptance cannot settle Continue", async () => {
-  const boundary = machine(true);
   const when = Date.now();
   const attempt = makeMe.anAcceptedAttempt
     .executing(story)
@@ -232,9 +237,11 @@ test("a matching record from before acceptance cannot settle Continue", async ()
     .launchedAt(new Date(when - 1).toISOString())
     .withFirstInput({ state: "confirmed" })
     .please();
-  await keepAttempt(attempt);
-  const initial = readFileSync(boundary.file, "utf8");
-  const records = keepLaunchStore(boundary.home, { [source.id]: [prior] });
+  const records = { [source.id]: [prior] };
+  const boundary = composed(attempt, records);
+  const initial = JSON.stringify(
+    await boundary.machine.attempts.keptAttempts(),
+  );
 
   expect(await boundary.continueAttempt(attempt.id)).toMatchObject({
     kind: "failed",
@@ -245,6 +252,14 @@ test("a matching record from before acceptance cannot settle Continue", async ()
     attempt.request,
   );
   expect(boundary.run).not.toHaveBeenCalled();
-  expect(readFileSync(boundary.file, "utf8")).toBe(initial);
-  expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(records);
+  expect(JSON.stringify(await boundary.machine.attempts.keptAttempts())).toBe(
+    initial,
+  );
+  expect(
+    JSON.stringify(
+      Object.fromEntries(
+        (await boundary.machine.readableRecordsByProject()) ?? [],
+      ),
+    ),
+  ).toBe(JSON.stringify(records));
 });

@@ -1,5 +1,19 @@
 // @ts-check
 // Launch/landing MakeMe builders kept as accessors for fresh-builder semantics.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { z } from "zod";
+import { launchAttemptSchema } from "../../../dashboard/src/launchOutcome.ts";
+import { machineDocumentAt } from "../../../dashboard/server/machineHome.ts";
+import {
+  acquireWriteLock,
+  releaseWriteLock,
+} from "../../../dashboard/server/machineJsonLock.ts";
+import {
+  leaveMachineJson,
+  replaceMachineJson,
+} from "../../../dashboard/server/machineJsonStore.ts";
 import { LaunchReviewedSessionBuilder } from "./launchReviewedSessionTestData.mjs";
 import { CreationRecordBuilder } from "./launchCreationTestData.mjs";
 import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
@@ -59,133 +73,203 @@ import { copyFacts } from "./factBuilder.mjs";
  * @property {import("./launchReportingAttemptTestData.mjs").ReportingAttemptBuilder} anAcceptedAttempt
  * @property {import("./launchAttemptObservationTestData.mjs").AttemptObservationBuilder} anAttemptObservation
  * @property {import("./machineAnswerTestData.mjs").MachineAnswerBuilder} aMachineAnswer
+ * @property {LaunchMachineBuilder} aLaunchMachine
  */
+
+/** @typedef {import("../../../dashboard/src/launchOutcome.ts").LaunchAttemptRecord} LaunchAttemptRecord */
+/** @typedef {import("../../../dashboard/src/launchRecord.ts").LaunchRecord} LaunchRecord */
+/** @typedef {import("../../../dashboard/server/launchPreAcceptance.ts").LaunchMachine} LaunchMachine */
+
+/**
+ * Composes the attempts, records, and checkout Continue reads.
+ * `contendingAt` waits on that lock before it reads the attempts again.
+ * A record document that does not parse is an unreadable store.
+ */
+export class LaunchMachineBuilder {
+  /** @type {LaunchAttemptRecord[]} */
+  attempts = [];
+  /** @type {Record<string, readonly LaunchRecord[]>} */
+  records = {};
+  /** @type {{ text: string } | undefined} */
+  recordDocument;
+  /** @type {string | undefined} */
+  checkoutPath;
+  /** @type {string | undefined} */
+  lock;
+  /** @type {string | undefined} */
+  root;
+
+  /** @param {LaunchAttemptRecord[]} attempts */
+  withAttempts(attempts) {
+    this.attempts = attempts;
+    return this;
+  }
+  /** @param {Record<string, readonly LaunchRecord[]>} byProject */
+  withRecords(byProject) {
+    this.records = byProject;
+    return this;
+  }
+  /** @param {{ text: string }} document */
+  withRecordDocument(document) {
+    this.recordDocument = document;
+    return this;
+  }
+  /** @param {string} folder */
+  checkingOut(folder) {
+    this.checkoutPath = folder;
+    return this;
+  }
+  /** @param {string} lock */
+  contendingAt(lock) {
+    this.lock = lock;
+    return this;
+  }
+  /** @param {string} root */
+  rootedAt(root) {
+    this.root = root;
+    return this;
+  }
+
+  /** @returns {LaunchMachine} */
+  please() {
+    const attempts = this.attempts;
+    const records = this.records;
+    const recordDocument = this.recordDocument;
+    const lock = this.lock;
+    const root = this.root;
+    const folder =
+      this.checkoutPath ?? path.join(tmpdir(), "dough-absent-checkout");
+    const attemptFile =
+      root === undefined
+        ? undefined
+        : machineDocumentAt("launch-attempts.json", root);
+    if (root !== undefined && attemptFile !== undefined) {
+      /** @type {Record<string, LaunchAttemptRecord[]>} */
+      const stored = {};
+      for (const attempt of attempts)
+        (stored[attempt.request.source] ??= []).push(attempt);
+      mkdirSync(path.dirname(attemptFile), { recursive: true });
+      writeFileSync(attemptFile, `${JSON.stringify(stored, null, 2)}\n`);
+      writeFileSync(
+        machineDocumentAt("agent-launches.json", root),
+        JSON.stringify(records),
+      );
+    }
+    const store =
+      attemptFile === undefined
+        ? undefined
+        : {
+            file: attemptFile,
+            schema: z.record(z.string(), z.array(launchAttemptSchema)),
+            empty: {},
+          };
+    /** @type {LaunchMachine["readableRecordsByProject"]} */
+    const readable = async () => {
+      if (recordDocument === undefined) return new Map(Object.entries(records));
+      try {
+        return new Map(
+          Object.entries(
+            /** @type {Record<string, readonly LaunchRecord[]>} */ (
+              JSON.parse(recordDocument.text)
+            ),
+          ),
+        );
+      } catch {
+        return undefined;
+      }
+    };
+    /** @param {LaunchAttemptRecord} attempt */
+    const remember = (attempt) => {
+      const index = attempts.findIndex((entry) => entry.id === attempt.id);
+      if (index < 0) attempts.push(attempt);
+      else attempts[index] = attempt;
+    };
+    return {
+      attempts: {
+        async keptAttempts() {
+          return attempts.slice();
+        },
+        keepAttempt(attempt) {
+          remember(attempt);
+          return Promise.resolve();
+        },
+        async keepAttemptIf(attempt, allow) {
+          if (store !== undefined) {
+            let recorded = false;
+            await replaceMachineJson(store, async (kept) => {
+              const document =
+                /** @type {Record<string, LaunchAttemptRecord[]>} */ (kept);
+              const allowed = await allow(Object.values(document).flat());
+              if (!allowed) return leaveMachineJson;
+              recorded = true;
+              const next = allowed === true ? attempt : allowed;
+              const list = document[next.request.source] ?? [];
+              const replaced = list.some((entry) => entry.id === next.id)
+                ? list.map((entry) => (entry.id === next.id ? next : entry))
+                : [...list, next];
+              return { ...document, [next.request.source]: replaced };
+            });
+            return recorded;
+          }
+          if (lock !== undefined) await acquireWriteLock(lock);
+          try {
+            const allowed = await allow(attempts.slice());
+            if (!allowed) return false;
+            remember(allowed === true ? attempt : allowed);
+            return true;
+          } finally {
+            if (lock !== undefined) releaseWriteLock(lock);
+          }
+        },
+        async withKeptAttempts(observe) {
+          return observe(await this.keptAttempts());
+        },
+        async replaceAttempts() {
+          return undefined;
+        },
+        async keptRecords(sourceId) {
+          return (await readable())?.get(sourceId) ?? [];
+        },
+        async replaceRecords() {
+          return undefined;
+        },
+      },
+      readableRecordsByProject: readable,
+      creationOf: async () => undefined,
+      checkout: () => ({ path: folder, shown: folder }),
+    };
+  }
+}
+
+/** @param {() => unknown} create */
+function fresh(create) {
+  return { enumerable: true, get: create };
+}
 
 /** @returns {PropertyDescriptorMap} */
 export function launchMakeMeProperties() {
   return {
-    aStartRecord: {
-      enumerable: true,
-      /** @returns {FactBuilder<StartRecord>} */
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aLaunchRecord: {
-      enumerable: true,
-      get() {
-        return new LaunchReviewedSessionBuilder();
-      },
-    },
-    aLaunchRequest: {
-      enumerable: true,
-      get() {
-        return new LaunchRequestBuilder();
-      },
-    },
-    aCreationRecord: {
-      enumerable: true,
-      get() {
-        return new CreationRecordBuilder();
-      },
-    },
-    aCompletionReport: {
-      enumerable: true,
-      get() {
-        return new CompletionReportBuilder();
-      },
-    },
-    aCompletionSubmission: {
-      enumerable: true,
-      get() {
-        return new CompletionSubmissionBuilder();
-      },
-    },
-    aLandingContext: {
-      enumerable: true,
-      get() {
-        return new LandingContextBuilder();
-      },
-    },
-    aLandingSubmission: {
-      enumerable: true,
-      get() {
-        return new LandingSubmissionBuilder();
-      },
-    },
-    aLandingReceipt: {
-      enumerable: true,
-      get() {
-        return new LandingReceiptBuilder();
-      },
-    },
-    aLandingAuthority: {
-      enumerable: true,
-      get() {
-        return new LandingAuthorityBuilder();
-      },
-    },
-    aLaunchLanding: {
-      enumerable: true,
-      get() {
-        return new LaunchLandingBuilder();
-      },
-    },
-    aHostSession: {
-      enumerable: true,
-      get() {
-        return hostSessionChoices;
-      },
-    },
-    aClaudeListingRow: {
-      enumerable: true,
-      get() {
-        return new ClaudeListingRowBuilder();
-      },
-    },
-    aHostStatus: {
-      enumerable: true,
-      /** @returns {FactBuilder<HostStatus>} */
-      get() {
-        return { with: copyFacts };
-      },
-    },
+    aStartRecord: fresh(() => ({ with: copyFacts })),
+    aLaunchRecord: fresh(() => new LaunchReviewedSessionBuilder()),
+    aLaunchRequest: fresh(() => new LaunchRequestBuilder()),
+    aCreationRecord: fresh(() => new CreationRecordBuilder()),
+    aCompletionReport: fresh(() => new CompletionReportBuilder()),
+    aCompletionSubmission: fresh(() => new CompletionSubmissionBuilder()),
+    aLandingContext: fresh(() => new LandingContextBuilder()),
+    aLandingSubmission: fresh(() => new LandingSubmissionBuilder()),
+    aLandingReceipt: fresh(() => new LandingReceiptBuilder()),
+    aLandingAuthority: fresh(() => new LandingAuthorityBuilder()),
+    aLaunchLanding: fresh(() => new LaunchLandingBuilder()),
+    aHostSession: fresh(() => hostSessionChoices),
+    aClaudeListingRow: fresh(() => new ClaudeListingRowBuilder()),
+    aHostStatus: fresh(() => ({ with: copyFacts })),
     ...runningCursorSessionsMakeMeProperties(),
-    aCursorCliConfig: {
-      enumerable: true,
-      get() {
-        return new CursorCliConfigBuilder();
-      },
-    },
-    aSessionState: {
-      enumerable: true,
-      get() {
-        return new SessionStateBuilder();
-      },
-    },
-    anObservedLaunch: {
-      enumerable: true,
-      get() {
-        return new ObservedLaunchBuilder();
-      },
-    },
-    anAcceptedAttempt: {
-      enumerable: true,
-      get() {
-        return new ReportingAttemptBuilder();
-      },
-    },
-    anAttemptObservation: {
-      enumerable: true,
-      get() {
-        return new AttemptObservationBuilder();
-      },
-    },
-    aMachineAnswer: {
-      enumerable: true,
-      get() {
-        return new MachineAnswerBuilder();
-      },
-    },
+    aCursorCliConfig: fresh(() => new CursorCliConfigBuilder()),
+    aSessionState: fresh(() => new SessionStateBuilder()),
+    anObservedLaunch: fresh(() => new ObservedLaunchBuilder()),
+    anAcceptedAttempt: fresh(() => new ReportingAttemptBuilder()),
+    anAttemptObservation: fresh(() => new AttemptObservationBuilder()),
+    aMachineAnswer: fresh(() => new MachineAnswerBuilder()),
+    aLaunchMachine: fresh(() => new LaunchMachineBuilder()),
   };
 }
