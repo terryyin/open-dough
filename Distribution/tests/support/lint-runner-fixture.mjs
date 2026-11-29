@@ -68,6 +68,16 @@ export function gitWith(environment) {
 
 export const git = gitWith(env);
 
+// Run the fixture's copy of the lint runner with the given arguments.
+export function lint(cwd, args = [], environment = env) {
+  const result = spawnSync("node", ["scripts/lint.mjs", ...args], {
+    cwd,
+    env: environment,
+    encoding: "utf8",
+  });
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
 export function gitOk(cwd, ...args) {
   const result = git(cwd, ...args);
   assert.equal(result.status, 0, result.output);
