@@ -36,8 +36,8 @@ promise. This plan does not restate them.
   [Board-return story](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches)
   or are unchanged.
 - Assumption: the
-  [first story's](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar)
-  action row is on trunk at Take. The story's recorded dependency holds the
+  [Dashboard action row](../../../dashboard/src/DashboardActions.tsx) is on
+  trunk at Take. The story's recorded dependency holds the
   start until then. Put Review changes in that row with the row's own
   wide and narrow forms, and add no second width rule.
 

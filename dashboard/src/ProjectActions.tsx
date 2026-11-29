@@ -2,33 +2,28 @@ import { RefreshCw } from "lucide-react";
 import { CheckedAt } from "./CheckedAt.tsx";
 import { IconButton } from "./Icon.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
-import type { OpenTerminal } from "./pageSessions.ts";
 import { NearFutureDirection } from "./NearFutureDirection.tsx";
 import { PreparationLegend } from "./PreparationLegend.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
-import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
 import { maintenanceRowText } from "./feedbackMaintenanceState.ts";
 
 // Actions for the selected project's stories, independent of a URL destination.
-// In the project feedback maintenance runs in, a line beside Start session
-// says when it is running or still due (`./feedbackMaintenanceState.ts`).
+// In the project feedback maintenance runs in, a line says when it is
+// running or still due (`./feedbackMaintenanceState.ts`).
 // Once origin confirmed the shown revision, the row ends with when, and a
 // Refresh that checks origin again, unavailable yet focusable meanwhile.
 export function ProjectActions({
   source,
   work,
-  launches,
-  presentTerminal,
+  feedbackMaintenance,
   hidden,
   checking,
   refresh,
 }: {
   readonly source: PublishedSource;
   readonly work: PublishedWork | undefined;
-  readonly launches: AdHocLaunches &
-    Pick<MachineSessions, "feedbackMaintenance">;
-  readonly presentTerminal: OpenTerminal;
+  readonly feedbackMaintenance: MachineSessions["feedbackMaintenance"];
   readonly hidden: boolean;
   readonly checking: boolean;
   readonly refresh: () => void;
@@ -38,9 +33,10 @@ export function ProjectActions({
     [...work.taken, ...work.backlog].some(
       (entry) => entry.preparation !== undefined,
     );
-  const maintenance = launches.feedbackMaintenance;
   const maintenanceRow =
-    maintenance?.source === source.id ? maintenance.row : undefined;
+    feedbackMaintenance?.source === source.id
+      ? feedbackMaintenance.row
+      : undefined;
   return (
     <div className="project-actions" hidden={hidden}>
       {work && (
@@ -52,12 +48,6 @@ export function ProjectActions({
             {maintenanceRowText(maintenanceRow)}
           </p>
         )}
-        <StartSession
-          sourceId={source.id}
-          project={source.label}
-          launches={launches}
-          presentTerminal={presentTerminal}
-        />
         {showsPreparation && <PreparationLegend />}
         {work?.confirmedAt !== undefined && (
           <>

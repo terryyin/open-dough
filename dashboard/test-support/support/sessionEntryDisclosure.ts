@@ -1,7 +1,7 @@
 // A session entry's two independent disclosures and the lifecycle actions they
 // reveal. Scope may also be a panel or an already-open question, whose existing
 // direct controls need no disclosure.
-import type { Locator } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 
 // The disclosure controls themselves, for a journey whose input or focus on
 // them is under proof.
@@ -16,6 +16,8 @@ async function disclose(scope: Locator, control: Locator): Promise<Locator> {
     (await control.count()) === 1 &&
     (await control.getAttribute("aria-expanded")) === "false"
   ) {
+    // A visible session disclosure can still be disabled during startup.
+    await expect(control).toBeEnabled();
     // Pressed from the keyboard, as the dashboard's normal cross-column
     // keyboard route does: its focus slides a paged-out Board column into
     // view, which a pointer click could miss mid-slide.

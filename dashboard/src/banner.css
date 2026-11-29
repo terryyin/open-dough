@@ -105,8 +105,13 @@
 }
 
 @container page (width >= 48rem) {
-  .perspective-name {
+  .perspective-name,
+  .dashboard-action .dashboard-action-label {
     display: inline;
+  }
+
+  .dashboard-action > .frame-tooltip {
+    visibility: hidden;
   }
 
   .recent-stories-control > .icon-button:has(.recent-stories-scope) {

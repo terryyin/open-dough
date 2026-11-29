@@ -76,7 +76,7 @@ export async function expectBlockThenAdmitReplacement(
   expect(keptRecords(home)).toHaveLength(1);
   await dialog.getByRole("button", { name: "Start anyway" }).click();
   await expect(dialog).toBeHidden({ timeout: 30_000 });
-  const problem = parts(page).projectActions.locator(".launch-problem");
+  const problem = parts(page).dashboardLaunchProblem;
   await expect(problem).toContainText(
     "Launch failed: The Cursor runner on this machine could not be reached. No agent was started.",
     { timeout: launchWaitMs },

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_put-story-actions-in-the-comment-toolbar.json",
+      "identity": "SEED-416#put-story-actions-in-the-comment-toolbar",
+      "completedAt": "2026-11-29T13:26:47.881Z",
+      "blob": "58450bccb2b64c6eba5dd8ee533f933e37beb08d"
+    },
+    {
       "fileName": "SEED-413_remaining-landing-capture-via-vitest.json",
       "identity": "SEED-413#remaining-landing-capture-via-vitest",
       "completedAt": "2026-11-29T13:13:29.663Z",

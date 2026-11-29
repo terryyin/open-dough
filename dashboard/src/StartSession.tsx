@@ -21,7 +21,7 @@ import { MessageSquarePlus, SquareTerminal } from "lucide-react";
 import type { FollowUpShown } from "./FollowUpSubject.tsx";
 import { sameFollowUpSource, type FollowUpSource } from "./followUpRequest.ts";
 import { StartSessionDialog } from "./StartSessionDialog.tsx";
-import { Icon, IconButton } from "./Icon.tsx";
+import { FrameTooltip, Icon, IconButton } from "./Icon.tsx";
 import "./agent-launch.css";
 import "./frame-controls.css";
 
@@ -37,6 +37,7 @@ export function StartSession({
   sourceId,
   launches,
   presentTerminal,
+  inDashboardActions = false,
   followUp,
   onOpen,
   autoOpen = false,
@@ -48,6 +49,7 @@ export function StartSession({
   readonly sourceId: string;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
+  readonly inDashboardActions?: boolean;
   // Set where an entry's Follow up opens the dialog.
   readonly followUp?: FollowUpShown | undefined;
   // Called as the dialog opens.
@@ -127,6 +129,32 @@ export function StartSession({
       openDialog();
     }, starting),
   };
+  const launcherName =
+    followUp === undefined
+      ? `Start session in ${project}`
+      : `Follow up ${followUp.name}`;
+  const launcherButton = (
+    <button
+      {...trigger}
+      type="button"
+      className={showTrigger ? "frame-button" : "visually-hidden"}
+      aria-label={launcherName}
+      tabIndex={showTrigger ? undefined : -1}
+    >
+      {showTrigger && (
+        <>
+          <Icon
+            icon={followUp === undefined ? SquareTerminal : MessageSquarePlus}
+          />
+          {followUp === undefined ? (
+            <span className="dashboard-action-label">Start session</span>
+          ) : (
+            "Follow up"
+          )}
+        </>
+      )}
+    </button>
+  );
   return (
     <>
       {showTrigger && followsComparison ? (
@@ -136,29 +164,13 @@ export function StartSession({
           icon={MessageSquarePlus}
           align="end"
         />
+      ) : showTrigger && inDashboardActions ? (
+        <span className="tooltip-control tooltip-end dashboard-action">
+          {launcherButton}
+          <FrameTooltip>{launcherName}</FrameTooltip>
+        </span>
       ) : (
-        <button
-          {...trigger}
-          type="button"
-          className={showTrigger ? "frame-button" : "visually-hidden"}
-          aria-label={
-            followUp === undefined
-              ? `Start session in ${project}`
-              : `Follow up ${followUp.name}`
-          }
-          tabIndex={showTrigger ? undefined : -1}
-        >
-          {showTrigger && (
-            <>
-              <Icon
-                icon={
-                  followUp === undefined ? SquareTerminal : MessageSquarePlus
-                }
-              />
-              {followUp === undefined ? "Start session" : "Follow up"}
-            </>
-          )}
-        </button>
+        launcherButton
       )}
       {attempt?.kind === "starting" && (
         <p

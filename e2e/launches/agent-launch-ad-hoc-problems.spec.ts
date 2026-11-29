@@ -1,6 +1,6 @@
-// An ad hoc launch from the project actions row whose native session did not
+// An ad hoc launch from Dashboard actions whose native session did not
 // start, or may not have started, after its story was admitted on the bare
-// origin of the installed project: the answer stays beside Start session,
+// origin of the installed project: the answer stays beneath Start session,
 // which stays enabled to start again, and it lists no session, opens no
 // terminal, and shows on no backlog card. The page's own dashboard server
 // launches the synthetic `claude`; the real one is never reached.
@@ -59,7 +59,7 @@ async function expectNothingStarted(page: Page) {
 }
 
 for (const { scenario, words } of failures) {
-  test(`${scenario}: the row says Launch failed and why beside Start session, which stays enabled with the keyboard on it, and a later start launches and clears it`, async ({
+  test(`${scenario}: the toolbar says Launch failed and why beneath Start session, which stays enabled with the keyboard on it, and a later start launches and clears it`, async ({
     page,
     dashboard,
     origin,
@@ -67,14 +67,14 @@ for (const { scenario, words } of failures) {
     dashboard.claudeScenario(scenario);
     const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
     const button = startSession(page, "Open Dough");
-    const row = parts(page).projectActions;
+    const problem = parts(page).dashboardLaunchProblem;
 
     await startAdHoc(page);
 
-    await expect(row.locator(".launch-problem")).toHaveText(words, {
+    await expect(problem).toHaveText(words, {
       timeout: launchWaitMs,
     });
-    await expect(row.locator(".launch-problem code")).toHaveText("claude");
+    await expect(problem.locator("code")).toHaveText("claude");
     await expect(button).toBeEnabled();
     await expect(button).toBeFocused();
     await expect(button).toHaveAccessibleDescription(
@@ -102,7 +102,7 @@ for (const { scenario, words } of failures) {
 test.describe("when Claude Code does not answer within the launch wait", () => {
   test.use({ launchTimeoutMs: 3_000 });
 
-  test("hang: Start session is disabled while in flight, and the row then says Launch uncertain with the claude agents advice beside an enabled button", async ({
+  test("hang: Start session is disabled while in flight, and the toolbar then says Launch uncertain with the claude agents advice beneath an enabled button", async ({
     page,
     dashboard,
     origin,
@@ -118,9 +118,7 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
     // Accepted: the dialog closes while the launch is in flight.
     await expect(dialog).toBeHidden();
     await expect(button).toBeDisabled();
-    await expect(
-      page.locator(".project-actions .launch-problem"),
-    ).toContainText(
+    await expect(parts(page).dashboardLaunchProblem).toContainText(
       "Launch uncertain: Claude Code did not answer in time, so the session may or may not have started. Check claude agents for it.",
       { timeout: launchWaitMs },
     );

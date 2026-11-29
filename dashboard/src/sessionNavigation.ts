@@ -81,13 +81,21 @@ export function useSessionNavigation(
         onSessionsSidebar,
       );
     }
-    const shown = landing(going);
+    const entry =
+      going.story === undefined
+        ? sessionEntry(sessionKey(going.to.session))
+        : null;
+    const shown = landing(going, entry);
     // Nothing to reveal yet leaves the going to a later rendering.
     if (shown === null) return;
     revealed.current = going;
     // Kept in view until the developer moves, goes elsewhere, or another
     // project's stories are shown.
-    return keepInView(shown, onSessionsSidebar);
+    return keepInView(
+      shown,
+      onSessionsSidebar,
+      shown === entry ? undefined : (entry ?? undefined),
+    );
   }, [going, selected, shownSource, range.destination]);
   const goTo: GoToSession = (record, story) => {
     setGoing(record === undefined ? undefined : { to: record, story });
@@ -98,9 +106,8 @@ export function useSessionNavigation(
 // What a going reveals, once shown: the done story's card, or the session's
 // entry, its containing active card, or its story's card. A Done disclosure
 // on an unfinished card opens so a nested entry can be kept in view.
-function landing(going: Going): HTMLElement | null {
+function landing(going: Going, entry: HTMLElement | null): HTMLElement | null {
   if (going.story !== undefined) return storyShown(going.story);
-  const entry = sessionEntry(sessionKey(going.to.session));
   const disclosure = entry?.closest<HTMLDetailsElement>(
     `details.${storyCardDoneClass}`,
   );

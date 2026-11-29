@@ -178,6 +178,11 @@ test("with Open Dough already shown, its Sessions sidebar Session entry brings i
   });
   const entry = takenSession(owner.title, older.session);
   await expect.element(entry).toBeInTheDocument();
+  const card = taken.getByRole("article", { name: title, exact: true });
+  // Leave room for a compact card, without depending on the browser's fonts
+  // to give the same card height. The session still starts below the fold.
+  const cardHeight = card.element().getBoundingClientRect().height;
+  await page.viewport(700, Math.ceil(board.room().top + cardHeight) + 8);
   await userEvent.click(sidebarButton);
   await expect
     .poll(
@@ -205,4 +210,12 @@ test("with Open Dough already shown, its Sessions sidebar Session entry brings i
   await userEvent.click(terminalClose);
   await expect.element(terminal).not.toBeInTheDocument();
   await expect.poll(() => board.inReadingRoom(entry.element())).toBe(true);
+  const heading = taken.getByRole("heading", { name: title, exact: true });
+  const columnHeading = taken.getByRole("heading", {
+    name: "Taken",
+    exact: true,
+  });
+  expect(heading.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    columnHeading.element().getBoundingClientRect().bottom,
+  );
 });

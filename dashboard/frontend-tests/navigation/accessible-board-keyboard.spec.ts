@@ -53,8 +53,9 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
     .closest("summary");
   if (!(direction instanceof HTMLElement))
     throw new Error("Direction has no disclosure.");
+  const start = button("Start session in Open Dough").element();
   const stops = [
-    button("Start session in Open Dough").element(),
+    direction,
     button("Preparation badge legend").element(),
     button("Refresh").element(),
   ];
@@ -98,7 +99,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
       }
     }
   }
-  direction.focus();
+  start.focus();
   await expectTabOrder(stops);
   expect(
     document.querySelectorAll(".board[tabindex='-1'], .board [tabindex='-1']"),
@@ -106,7 +107,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   expect(document.querySelectorAll(".board [tabindex='0']")).toHaveLength(0);
   await userEvent.tab();
   expect(stops).not.toContain(document.activeElement);
-  await expectTabOrder([...stops.toReversed(), direction], { shift: true });
+  await expectTabOrder([...stops.toReversed(), start], { shift: true });
 
   const card = board
     .column("Backlog")

@@ -5,8 +5,8 @@ import {
 // A confirmed ad hoc launch with nothing typed opens its session in the page's
 // terminal at once, on the committed origin of ../launches/agent-launch-story-card.spec.ts (../../dashboard/test-support/launchJourney.ts):
 // the keyboard is in the terminal, its toolbar names the label, "Ad hoc
-// session" and the session id, what is typed reaches the session, the project
-// actions row stays quiet (no success log), the session's entry and Sessions
+// session" and the session id, what is typed reaches the session, Dashboard
+// actions stays quiet (no success log), the session's entry and Sessions
 // sidebar Session entry show it, and the Board does not scroll. Close detaches
 // only and returns the keyboard to Start session. The synthetic `claude`
 // (./fixtures/fake-claude) echoes what is typed; the real one is never reached.
@@ -21,6 +21,7 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import { openDoughFolder } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
   terminalPanel,
   terminalScreenParts,
@@ -110,7 +111,7 @@ test("starting with nothing typed opens the session in the terminal with the key
   await dialog.getByRole("button", { name: "Start" }).click();
 
   const entry = sessionEntriesIn(taken);
-  await expect(entry).toHaveCount(1);
+  await expect(entry).toHaveCount(1, { timeout: launchWaitMs });
   const sessionId = await sessionNamedBy(entry);
   const launch = keptLaunchRecords(dashboard).find(
     (record) => "session" in record && record.session.sessionId === sessionId,

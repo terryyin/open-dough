@@ -221,12 +221,12 @@ export const startSessionField = (dialog: Locator) =>
 export const instructionField = (dialog: Locator) =>
   dialog.getByRole("textbox", { name: "Instruction (optional)" });
 
-// After an ad-hoc Start finishes local startup, the project actions row shows
+// After an ad-hoc Start finishes local startup, Dashboard actions shows
 // neither progress nor a success log. Waits as long as the start itself may
 // (./support/launchWait.ts).
 export async function expectQuietAdHocActionsRow(page: Page): Promise<void> {
   await expect(
-    parts(page).projectActions.getByText("Local startup in progress."),
+    parts(page).dashboardActions.getByText(/^Starting a session in /),
   ).toHaveCount(0, { timeout: launchWaitMs });
   await expect(parts(page).adHocStarted).toHaveCount(0);
 }

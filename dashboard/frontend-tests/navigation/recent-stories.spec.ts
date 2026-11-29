@@ -227,13 +227,21 @@ test("the bookmark reveals a selected card before opening the list and returns a
 
   await selectCard(taken.title);
   await activate(projectRadio("Doughnut"));
+  const awayCard = storyCard(doughnutTaken.title);
+  await expect
+    .poll(() => boardReading.inReadingRoom(awayCard.element()))
+    .toBe(true);
   await selectCard(doughnutTaken.title);
   await activate(projectRadio(openDough));
   const otherCard = storyCard(otherProjectStory.title);
   await expect.element(otherCard).toBeVisible();
-  const otherStart = otherCard.element().getBoundingClientRect().top;
-  expect(otherStart).toBeGreaterThan(boardReading.room().top);
-  expect(otherStart).toBeLessThan(boardReading.room().bottom);
+  await expect
+    .poll(() => {
+      const { top, bottom } = boardReading.room();
+      const start = otherCard.element().getBoundingClientRect().top;
+      return start > top && start < bottom;
+    })
+    .toBe(true);
   await showsBookmark(doughnutTaken.identity);
   await activate(recent);
   await expect.element(projectRadio("Doughnut")).toBeChecked();

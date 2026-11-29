@@ -86,7 +86,7 @@ test("direction starts collapsed and opens by pointer and keyboard without readi
   ).toEqual([]);
 });
 
-test("the opened direction reads across the whole project actions row beneath Start session, which stays in place, and closing restores the row", async ({
+test("the opened direction reads across the whole project actions row, and closing restores the row", async ({
   page,
   afterGitHubStops,
 }) => {

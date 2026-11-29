@@ -23,6 +23,35 @@ export function startIsReadable(element: Element): boolean {
   );
 }
 
+// A sidebar reveal can fit the story's start and its requested session by
+// using less of the normal clearance above the card. If they cannot share
+// the reading room, retain the story's usual reading edge.
+function scrollTopToInclude(
+  region: HTMLElement,
+  start: Element,
+  through: Element,
+): number | undefined {
+  const room = region.getBoundingClientRect();
+  const bounds = readingBounds(start);
+  const card = start.getBoundingClientRect();
+  if (card.height > room.height) return undefined;
+  const end = through.getBoundingClientRect().bottom;
+  const fitTop = bounds.bottom - (end - card.top);
+  const margin =
+    Number.parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
+  const heading = start.closest(".column")?.querySelector(".column-header");
+  const stickyBottom =
+    heading && getComputedStyle(heading).position === "sticky"
+      ? room.top + heading.getBoundingClientRect().height
+      : bounds.top;
+  if (
+    fitTop < Math.max(bounds.top, stickyBottom) ||
+    fitTop >= bounds.top + margin
+  )
+    return undefined;
+  return region.scrollTop + card.top - fitTop;
+}
+
 // Scrolls a part of the page, such as a work's card, into view, smoothly or,
 // when the developer asks for reduced motion, at once, leaving the keyboard
 // where it is; a Board Column that hides it shows first. It keeps the
@@ -34,6 +63,7 @@ export function startIsReadable(element: Element): boolean {
 export function keepInView(
   element: Element,
   except?: (event: Event) => boolean,
+  through?: Element,
 ): () => void {
   const content = element.closest(".board-row") ?? element;
   const region = readingRegionOf(element);
@@ -42,10 +72,16 @@ export function keepInView(
     window.addEventListener("scrollend", settled, true);
     showColumnHolding(element);
     const behavior = prefersReducedMotion() ? "auto" : "smooth";
-    if (
+    const covered =
       region?.matches(".board-scroll, .roster-scroll") &&
-      document.querySelector(".page-maximized") !== null
-    ) {
+      document.querySelector(".page-maximized") !== null;
+    const fitTop =
+      region && through
+        ? scrollTopToInclude(region, element, through)
+        : undefined;
+    if (region && fitTop !== undefined) {
+      region.scrollTo({ top: fitTop, behavior: covered ? "auto" : behavior });
+    } else if (region && covered) {
       // While maximized/covering, prefer scrollTop so the reading edge is set
       // even when scrollIntoView is unreliable against the hidden page column.
       const at = element.getBoundingClientRect();

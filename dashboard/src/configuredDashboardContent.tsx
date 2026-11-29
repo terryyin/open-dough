@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DashboardActions } from "./DashboardActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { BoardOrIntent } from "./boardOrIntent.tsx";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
@@ -15,9 +16,8 @@ import { StartupAnnouncer } from "./StartupAnnouncer.tsx";
 import { StartupRecovery } from "./StartupRecovery.tsx";
 import { StoryDestination, useStoryDestination } from "./StoryDestination.tsx";
 
-// Scrolled page body under the banner: board, Intent, or roster, with the
-// page-header status row. Lives beside the banner inside story-reference
-// navigation so both share that context.
+// Dashboard actions and the scrollable Board, Intent, or roster body.
+// The banner and this content share the story-reference navigation context.
 export function ConfiguredDashboardContent({
   source,
   work,
@@ -67,73 +67,80 @@ export function ConfiguredDashboardContent({
 }) {
   const { presentTerminal } = usePageSessions();
   return (
-    <PerspectiveScroll
-      perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}
-    >
-      <div className="page-header">
-        <StoryDestination
-          route={route}
-          status={destination}
-          retry={() => {
-            window.location.reload();
-          }}
-          showStories={() => {
-            showStories(source);
-          }}
-        />
-        <PublishedReadStatus
-          attempt={attempt}
-          reading={reading}
-          work={work}
-          withheld={withheld}
-          recoversAt={recoversAt}
-          limitedUntil={limitedUntil}
-          notice={notice}
-        />
-        {storyNotice}
-        <ProjectActions
+    <>
+      <DashboardActions
+        source={source}
+        launches={launches}
+        presentTerminal={presentTerminal}
+        hidden={!showsBoard}
+      />
+      <PerspectiveScroll
+        perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}
+      >
+        <div className="page-header">
+          <StoryDestination
+            route={route}
+            status={destination}
+            retry={() => {
+              window.location.reload();
+            }}
+            showStories={() => {
+              showStories(source);
+            }}
+          />
+          <PublishedReadStatus
+            attempt={attempt}
+            reading={reading}
+            work={work}
+            withheld={withheld}
+            recoversAt={recoversAt}
+            limitedUntil={limitedUntil}
+            notice={notice}
+          />
+          {storyNotice}
+          <ProjectActions
+            source={source}
+            work={work}
+            feedbackMaintenance={launches.feedbackMaintenance}
+            hidden={!showsBoard}
+            checking={reading}
+            refresh={refresh}
+          />
+          {showsBoard && (
+            <StartupRecovery
+              items={launches.recoveriesOf(source.id)}
+              evidence={launches.attemptEvidence}
+              actions={launches}
+            />
+          )}
+          <StartupAnnouncer
+            sourceId={source.id}
+            startups={launches.storyStartupsOf(source.id)}
+          />
+        </div>
+        <BoardOrIntent
           source={source}
           work={work}
           launches={launches}
-          presentTerminal={presentTerminal}
-          hidden={!showsBoard}
-          checking={reading}
-          refresh={refresh}
+          showsBoard={showsBoard}
+          showsIntent={showsIntent}
+          followUp={route.followUp}
+          visibility={visibility}
+          limitStands={limitedUntil !== undefined}
+          openRoster={openRoster}
         />
-        {showsBoard && (
-          <StartupRecovery
-            items={launches.recoveriesOf(source.id)}
-            evidence={launches.attemptEvidence}
-            actions={launches}
-          />
+        {showsRoster && (
+          <main>
+            <AgentRoster
+              source={source}
+              work={work}
+              problem={readFailure}
+              agent={rosterAgent}
+              onBack={onBack}
+            />
+          </main>
         )}
-        <StartupAnnouncer
-          sourceId={source.id}
-          startups={launches.storyStartupsOf(source.id)}
-        />
-      </div>
-      <BoardOrIntent
-        source={source}
-        work={work}
-        launches={launches}
-        showsBoard={showsBoard}
-        showsIntent={showsIntent}
-        followUp={route.followUp}
-        visibility={visibility}
-        limitStands={limitedUntil !== undefined}
-        openRoster={openRoster}
-      />
-      {showsRoster && (
-        <main>
-          <AgentRoster
-            source={source}
-            work={work}
-            problem={readFailure}
-            agent={rosterAgent}
-            onBack={onBack}
-          />
-        </main>
-      )}
-    </PerspectiveScroll>
+      </PerspectiveScroll>
+    </>
   );
 }

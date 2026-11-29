@@ -10,6 +10,8 @@ export function parts(page: Page) {
   const status = page.getByRole("status").and(page.locator(".read-status"));
   const direction = page.getByRole("region", { name: "Near-future direction" });
   const banner = page.getByRole("banner");
+  // A terminal can cover the Board while a journey checks startup has ended.
+  const dashboardActions = page.locator(".dashboard-actions");
   return {
     banner,
     // Compact title control where the tab list no longer fits the banner.
@@ -33,8 +35,10 @@ export function parts(page: Page) {
     directionToggle: page.locator(".direction summary"),
     // The direction's text, shown only while the direction is open.
     directionText: direction.locator("p"),
-    // The row holding the direction, Start session, the help, and the
-    // Board's confirmation time with its Refresh (./boardRefreshPage.ts).
+    dashboardActions,
+    dashboardLaunchProblem: dashboardActions.locator(".launch-problem"),
+    // The row holding the direction, the help, and the Board's confirmation
+    // time with its Refresh (./boardRefreshPage.ts).
     projectActions: page.locator(".project-actions"),
     preparationHelp: page.getByRole("button", {
       name: "Preparation badge legend",
