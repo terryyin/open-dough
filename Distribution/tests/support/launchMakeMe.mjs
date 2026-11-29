@@ -28,6 +28,8 @@ import { CursorCliConfigBuilder } from "./cursorCliConfigTestData.mjs";
 import { runningCursorSessionsMakeMeProperties } from "./runningCursorSessionsTestData.mjs";
 import { copyFacts } from "./factBuilder.mjs";
 
+/** @typedef {import("./launchMachineBuilder.mjs").LaunchMachineBuilder} LaunchMachineBuilder */
+
 /** @typedef {import("../../../dashboard/server/startStore.ts").StartRecord} StartRecord */
 /** @typedef {import("../../../dashboard/src/hostStatus.ts").HostStatus} HostStatus */
 /**
@@ -61,139 +63,43 @@ import { copyFacts } from "./factBuilder.mjs";
  * @property {import("./launchAttemptObservationTestData.mjs").AttemptObservationBuilder} anAttemptObservation
  * @property {import("./machineAnswerTestData.mjs").MachineAnswerBuilder} aMachineAnswer
  * @property {import("./startCommandTestData.mjs").StartCommandBuilder} aStartCommand
+ * @property {Promise<LaunchMachineBuilder>} aLaunchMachine
  */
+
+/** @param {() => unknown} create */
+function fresh(create) {
+  return { enumerable: true, get: create };
+}
 
 /** @returns {PropertyDescriptorMap} */
 export function launchMakeMeProperties() {
   return {
-    aStartRecord: {
-      enumerable: true,
-      /** @returns {FactBuilder<StartRecord>} */
-      get() {
-        return { with: copyFacts };
-      },
-    },
-    aLaunchRecord: {
-      enumerable: true,
-      get() {
-        return new LaunchReviewedSessionBuilder();
-      },
-    },
-    aLaunchRequest: {
-      enumerable: true,
-      get() {
-        return new LaunchRequestBuilder();
-      },
-    },
-    aCreationRecord: {
-      enumerable: true,
-      get() {
-        return new CreationRecordBuilder();
-      },
-    },
-    aCompletionReport: {
-      enumerable: true,
-      get() {
-        return new CompletionReportBuilder();
-      },
-    },
-    aCompletionSubmission: {
-      enumerable: true,
-      get() {
-        return new CompletionSubmissionBuilder();
-      },
-    },
-    aLandingContext: {
-      enumerable: true,
-      get() {
-        return new LandingContextBuilder();
-      },
-    },
-    aLandingSubmission: {
-      enumerable: true,
-      get() {
-        return new LandingSubmissionBuilder();
-      },
-    },
-    aLandingReceipt: {
-      enumerable: true,
-      get() {
-        return new LandingReceiptBuilder();
-      },
-    },
-    aLandingAuthority: {
-      enumerable: true,
-      get() {
-        return new LandingAuthorityBuilder();
-      },
-    },
-    aLaunchLanding: {
-      enumerable: true,
-      get() {
-        return new LaunchLandingBuilder();
-      },
-    },
-    aHostSession: {
-      enumerable: true,
-      get() {
-        return hostSessionChoices;
-      },
-    },
-    aClaudeListingRow: {
-      enumerable: true,
-      get() {
-        return new ClaudeListingRowBuilder();
-      },
-    },
-    aHostStatus: {
-      enumerable: true,
-      /** @returns {FactBuilder<HostStatus>} */
-      get() {
-        return { with: copyFacts };
-      },
-    },
+    aStartRecord: fresh(() => ({ with: copyFacts })),
+    aLaunchRecord: fresh(() => new LaunchReviewedSessionBuilder()),
+    aLaunchRequest: fresh(() => new LaunchRequestBuilder()),
+    aCreationRecord: fresh(() => new CreationRecordBuilder()),
+    aCompletionReport: fresh(() => new CompletionReportBuilder()),
+    aCompletionSubmission: fresh(() => new CompletionSubmissionBuilder()),
+    aLandingContext: fresh(() => new LandingContextBuilder()),
+    aLandingSubmission: fresh(() => new LandingSubmissionBuilder()),
+    aLandingReceipt: fresh(() => new LandingReceiptBuilder()),
+    aLandingAuthority: fresh(() => new LandingAuthorityBuilder()),
+    aLaunchLanding: fresh(() => new LaunchLandingBuilder()),
+    aHostSession: fresh(() => hostSessionChoices),
+    aClaudeListingRow: fresh(() => new ClaudeListingRowBuilder()),
+    aHostStatus: fresh(() => ({ with: copyFacts })),
     ...runningCursorSessionsMakeMeProperties(),
-    aCursorCliConfig: {
-      enumerable: true,
-      get() {
-        return new CursorCliConfigBuilder();
-      },
-    },
-    aSessionState: {
-      enumerable: true,
-      get() {
-        return new SessionStateBuilder();
-      },
-    },
-    anObservedLaunch: {
-      enumerable: true,
-      get() {
-        return new ObservedLaunchBuilder();
-      },
-    },
-    anAcceptedAttempt: {
-      enumerable: true,
-      get() {
-        return new ReportingAttemptBuilder();
-      },
-    },
-    anAttemptObservation: {
-      enumerable: true,
-      get() {
-        return new AttemptObservationBuilder();
-      },
-    },
-    aMachineAnswer: {
-      enumerable: true,
-      get() {
-        return new MachineAnswerBuilder();
-      },
-    },
-    aStartCommand: {
-      enumerable: true,
-      get() {
-        return new StartCommandBuilder();
-      },
-    },
+    aCursorCliConfig: fresh(() => new CursorCliConfigBuilder()),
+    aSessionState: fresh(() => new SessionStateBuilder()),
+    anObservedLaunch: fresh(() => new ObservedLaunchBuilder()),
+    anAcceptedAttempt: fresh(() => new ReportingAttemptBuilder()),
+    anAttemptObservation: fresh(() => new AttemptObservationBuilder()),
+    aMachineAnswer: fresh(() => new MachineAnswerBuilder()),
+    aStartCommand: fresh(() => new StartCommandBuilder()),
+    aLaunchMachine: fresh(() =>
+      import(new URL(`./launchMachineBuilder.mjs`, import.meta.url).href).then(
+        ({ LaunchMachineBuilder }) => new LaunchMachineBuilder(),
+      ),
+    ),
   };
 }

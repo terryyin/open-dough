@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-413#prove-launch-attempts-with-typed-state",
+  "title": "Prove Dashboard launch attempts with typed machine state",
+  "completedAt": "2026-11-29T23:18:43.253Z",
+  "developer": "Terry Yin",
+  "agent": "Aino-chan",
+  "host": "cursor",
+  "model": "grok-4.7",
+  "intentCoverage": {
+    "report": "# Dough Intent Coverage\n\nVerdict: Confirmed missing test path.\n\nChecked revision: db87ca835ed095ccacd4bbdb2ef6bb988e3ff8fd\nStory: .planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state\nPlan: .planning/slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md\n\nPromise: A kept attempt with a dead worker and a pending first input is composed directly. Continue reruns the same attempt ID and exact request with the same effort, and no new attempt is kept.\n\nFault: In LaunchMachineBuilder.please(), keptAttempts returned an empty list when a composed record had a pending first input for the same source, host, workflow, and story. The three receiver specs use a confirmed first input or none, and stayed green (13 tests). A scratch witness of the pending-input path received a refusal, \"This machine keeps no such launch attempt,\" and no dispatch. The witness was removed and the scratch checkout restored.\n\nDisposition: No separate correction. The successor SEED-413#prove-admit-drain-and-duplicate-gate already owns agent-launch-continuation-interrupted and agent-launch-uncertain-continuation, which keep that dead-worker, pending-first-input rerun.\n\nNext proof action: When that successor composes those specs, keep the same attempt id, request, and effort, and no new attempt.\n"
+  }
+}

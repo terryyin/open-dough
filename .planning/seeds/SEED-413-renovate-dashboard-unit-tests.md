@@ -312,58 +312,47 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="prove-launch-attempts-with-typed-state"></a>
+<a id="prove-admit-drain-and-duplicate-gate"></a>
 
-### Prove Dashboard launch attempts with typed machine state
+### Prove admit, drain, and the duplicate gate from typed machine state
 
-**Identity:** SEED-413#prove-launch-attempts-with-typed-state
+**Identity:** SEED-413#prove-admit-drain-and-duplicate-gate
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-413#prove-admit-drain-and-duplicate-gate","dependencies":[{"supplier":{"identity":"SEED-413#prove-launch-attempts-with-typed-state","href":"https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state"},"implementation":"LaunchMachine for Continue, makeMe.aLaunchMachine, and the admission reads already published on that story's branch.","rationale":"Those types are not on trunk until the continuation story lands. Starting admit, drain, or the duplicate gate before that would copy the delivered seam.","condition":"The continuation story is integrated, including LaunchMachine for Continue and the admission reads already on its branch.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"584d95a62580346c5fa89a7e7d5e0d9bc428fd8a00a3183ad44c34fbdae16425","plan":"651c434564bc0411345e226324663fd811939f3e495aaa2a56c17554f304c7ba"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md","assessment":"not-ready","reasons":["awaiting story refinement — not ready for slice-plan refinement or execution"],"basis":{"document":"ba0ecaeb423d02b91080f04049473c89d9d660b1169941cc880c805ab95395a7","plan":"f0ebeb63e2093dc764537bee56b720c405595eccc74e87332fa982123cecf93b"}}
 ```
 
-- **Goal.** Developers changing launch recovery, drain or the duplicate-start
-  gate get fast Node Vitest cases that show which machine state drives each
-  decision. Today the cases reach that state through the environment.
-  `LaunchAttemptOwner` and its admission, continuation, reconciliation and
-  verification read the attempt store (`launchAttemptStore.ts`, under
-  `HOME` via `machineHome.ts`) and project configuration themselves. So the
-  14 launch-owner specs in `dashboard/backend-tests/launches/` (for example
-  `agent-launch-confirmed-continuation`, `agent-launch-continuation-interrupted`,
-  `agent-launch-change-wait`, `launch-attempt-admission-close`) each repeat a
-  stubbed `HOME`, mounted configuration and owner teardown. The duplicate
-  gate cases in `agent-launch-duplicate.spec.ts` and
-  `agent-launch-codex-duplicate.spec.ts` run the real `execution-start.mjs`
-  pipeline although the start is not their subject. Under load they hold only
-  because of the 30 s waits and 60 s timeouts added at `02762fffb` (Claude),
-  or barely: at load 20 on 2026-11-29 the Codex gate case took 3.0 s
-  against its 3 s poll.
+- **Goal.** Developers changing admission, drain, or the duplicate-start gate
+  get fast Node Vitest cases that show which machine state drives each
+  decision. The cases still reach that state through `HOME` and mounted
+  configuration, except Continue's three proved specs.
 - **Scope.**
-  - Extend the typed decision and persistence split used for session and
-    landing state to launch attempts. The owner's decisions take typed
-    attempts and project state. A thin adapter alone reads and writes the
-    machine attempt file and configuration.
-  - The 14 launch-owner specs compose typed attempts and project state with
-    MakeMe for their decisions and keep their existing assertions. They use
-    no stubbed `HOME` or mounted configuration and add no test-support
-    wrappers.
-  - Focused adapter cases keep the real attempt file's behavior: an atomic
-    replacement, an unreadable file moved aside, and a refused replacement
-    that leaves both stores intact. The real process, Git and native
-    observations stay with their current receivers.
-  - The duplicate-gate cases in both duplicate specs replace the real start
-    pipeline with a held start at the server's `execution-start.mjs` call,
-    and wait for that start to arrive. The native fake still counts native
-    launches. Remove the 30 s waits and 60 s per-test timeouts added at
-    `02762fffb` and keep the default test timeout.
-  - Out of scope: the other launch specs that share the start-pipeline load
-    signature
-    ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
-    admission (`acceptLaunchRequest`),
-    and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
+  - Start, drain, and the duplicate gate compose kept attempts, records,
+    checkout, notes, and the held start with MakeMe. They keep their
+    assertions and drop stubbed `HOME` and mounted configuration where the
+    decision is the subject. Adapter cases keep the real attempt file.
+  - `agent-launch-continuation-interrupted` and
+    `agent-launch-uncertain-continuation` are part of this story. They call
+    `accept` and `attemptRun`, which this story still has to thread. They
+    also keep the dead-worker, pending-first-input rerun: the same attempt
+    id, request, and effort, and no new attempt. The predecessor's three
+    Continue specs do not observe that transition (intent coverage at
+    `db87ca83`).
+  - The duplicate-gate cases replace the real `execution-start.mjs` pipeline
+    with a held start and remove the 30 s waits and 60 s timeouts added at
+    `02762fffb`.
+  - Recovered from
+    [SEED-413#prove-launch-attempts-with-typed-state](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state).
+    That story keeps Continue. This story waits until that story is
+    integrated, because `LaunchMachine` and `makeMe.aLaunchMachine` are on
+    its branch. Slice 4 of that plan already published the admission reads
+    (`keptStart`, notes, attachments, and `accept`); do not redo them.
+  - Out of scope: the landed start-pipeline sibling, typed request admission,
+    and runner removal, same as the original story.
+
 - **Key examples.**
-  - A kept attempt with a dead worker and a pending first input is composed
-    directly. Continue reruns the same attempt ID and exact request with the
-    same effort, and no new attempt is kept.
   - An accepted attempt's outcome write is held. Drain refuses a new Start
     and a Continue, and drain resolves only once that outcome is durably
     recorded.
@@ -376,16 +365,12 @@ recount and the supplier boundaries are recorded in the plan.
     launch. Releasing the held start yields one `launched` outcome and one
     launch record.
   - Both duplicate specs pass at a local load average near 20 with the
-    default timeout. Measured on the baseline below, the focused selection
-    runs no slower.
-- **Baseline.** [Worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
-  landed at `62522f4f`. Its focused selection ran 23 Node cases in 8.71 s.
-  Use the same selection to compare runtime and check for lost observations.
-  On 2026-11-29 at load about 20, the two duplicate specs ran 13 cases, all
-  passing, with the slowest at 3.0 s (Codex) and 3.5 s (Claude) for the gate
-  kept after acceptance.
+    default timeout. The focused selection from plan 857 runs no slower.
+- **Baseline.** The same [worker recovery and drain](https://github.com/terryyin/open-dough/blob/23e911e465339f1b371fd9e36cc99a583c580ac1/.planning/slice-plans/857-prove-launch-worker-recovery-on-vitest/PLAN.md#execution-complete)
+  selection, 23 Node cases in 8.71 s at `62522f4f`, minus the three Continue
+  specs the predecessor already proved.
 
-**Plan.** [Prove Dashboard launch attempts with typed machine state](../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
+**Plan.** [Prove admit, drain, and the duplicate gate from typed machine state](../slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md). Awaiting story refinement. Not ready for slice-plan refinement or execution.
 
 <a id="reuse-published-completion-across-follow-up-admissions"></a>
 
@@ -422,6 +407,7 @@ recount and the supplier boundaries are recorded in the plan.
   [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
   by the developer on 29 November 2026; measurements in its
   [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
+
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
 

@@ -15,9 +15,8 @@ import {
 } from "./launchAttemptConflicts.ts";
 import { continuationRecord } from "./launchAttemptContinuation.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
-import { keepAttemptIf } from "./launchAttemptStore.ts";
 import { attemptWorker } from "./launchAttemptWorker.ts";
-import { readableRecordsByProject } from "./launchRecordStore.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import type { OwnedAttempts } from "./ownedAttempts.ts";
 import {
   rememberTerminalHandoff,
@@ -46,6 +45,7 @@ export async function admitAttempt(
   attempt: LaunchAttemptRecord,
   run: AttemptRun,
   continued?: string,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Acceptance> {
   const attachTerminal = terminalHandoffRequested();
   // The locked keep rechecks machine facts before local registration and effects.
@@ -60,41 +60,44 @@ export async function admitAttempt(
   let keptAttempt: LaunchAttemptRecord = working;
   let refusal: Unaccepted | undefined;
   try {
-    const recorded = await keepAttemptIf(working, async (machine) => {
-      const records = await readableRecordsByProject();
-      if (continued !== undefined) {
-        const selected = continuationRecord(
-          owned,
-          verifying,
-          request.source,
-          continued,
-          machine,
-          records,
-        );
-        if (!("attempt" in selected)) {
-          refusal = selected;
-          return false;
+    const recorded = await machine.attempts.keepAttemptIf(
+      working,
+      async (kept) => {
+        const records = await machine.readableRecordsByProject();
+        if (continued !== undefined) {
+          const selected = continuationRecord(
+            owned,
+            verifying,
+            request.source,
+            continued,
+            kept,
+            records,
+          );
+          if (!("attempt" in selected)) {
+            refusal = selected;
+            return false;
+          }
+          keptAttempt = selected.ownLaunch
+            ? selected.attempt
+            : {
+                ...selected.attempt,
+                worker: working.worker,
+                outcome: undefined,
+                settledAt: undefined,
+              };
+          if (selected.ownLaunch) return keptAttempt;
         }
-        keptAttempt = selected.ownLaunch
-          ? selected.attempt
-          : {
-              ...selected.attempt,
-              worker: working.worker,
-              outcome: undefined,
-              settledAt: undefined,
-            };
-        if (selected.ownLaunch) return keptAttempt;
-      }
-      refusal = conflictWithAttempts(
-        owned,
-        request,
-        machine,
-        records,
-        continued,
-        attempt.id,
-      );
-      return refusal === undefined ? keptAttempt : false;
-    });
+        refusal = conflictWithAttempts(
+          owned,
+          request,
+          kept,
+          records,
+          continued,
+          attempt.id,
+        );
+        return refusal === undefined ? keptAttempt : false;
+      },
+    );
     if (!recorded) {
       return refusal ?? unrecordedAcceptance;
     }

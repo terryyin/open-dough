@@ -21,7 +21,13 @@ import {
 import { decideRetainedLanding } from "./retainedLandingDecision.ts";
 import { registerFollowUpReceipt } from "./ciFollowUpAdmission.ts";
 import { writePins } from "./launchLandingGit.ts";
-import { replaceAttempts, withKeptAttempts } from "./launchAttemptStore.ts";
+import {
+  keepAttempt,
+  keepAttemptIf,
+  keptAttempts,
+  replaceAttempts,
+  withKeptAttempts,
+} from "./launchAttemptStore.ts";
 import {
   machineRecordStore,
   type LaunchRecordStore,
@@ -33,15 +39,21 @@ import { textBody } from "./jsonRequestBody.ts";
 import { knownSource } from "./sessionAdmission.ts";
 import type { LandedCiCollection } from "./landedCiCollection.ts";
 
-// Attempt read/replace and record read/replace the adapter persists through.
-// Optional on `handleLanding`; defaults to this machine's stores.
+// One attempt-and-record store. Landing reads and replaces; continuation also
+// lists and keeps attempts. Optional on `handleLanding`; defaults to this machine.
 export type LandingStores = LaunchRecordStore & {
+  keptAttempts: typeof keptAttempts;
+  keepAttempt: typeof keepAttempt;
+  keepAttemptIf: typeof keepAttemptIf;
   withKeptAttempts: typeof withKeptAttempts;
   replaceAttempts: typeof replaceAttempts;
 };
 
 export const machineLandingStores: LandingStores = {
   ...machineRecordStore,
+  keptAttempts,
+  keepAttempt,
+  keepAttemptIf,
   withKeptAttempts,
   replaceAttempts,
 };

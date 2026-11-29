@@ -25,6 +25,7 @@ import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { keptAttempts } from "./launchAttemptStore.ts";
 import { OwnedAttempts } from "./ownedAttempts.ts";
 import { continueAttempt } from "./launchAttemptContinuation.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import { admitAttempt, conflictWithAttempts } from "./launchAttemptAdmit.ts";
 import {
   abandonAttachmentClaims,
@@ -73,20 +74,31 @@ export class LaunchAttemptOwner {
     request: AgentLaunchRequest,
     run: AttemptRun,
     reportingOrigin?: string,
+    machine: LaunchMachine = machineLaunch,
   ): Promise<Acceptance> {
-    const kept = await keptAttempts();
+    const kept = await machine.attempts.keptAttempts();
     if (kept === undefined) {
-      abandonAttachmentClaims(request.attachmentClaims);
+      abandonAttachmentClaims(
+        request.attachmentClaims,
+        machine.attachmentFolder,
+      );
       return unreadableEvidence;
     }
     // Refuse live workers before waiting on their note; admission rechecks under lock.
     const conflict = conflictWithAttempts(this.owned, request, kept, new Map());
     if (conflict !== undefined) {
-      abandonAttachmentClaims(request.attachmentClaims);
+      abandonAttachmentClaims(
+        request.attachmentClaims,
+        machine.attachmentFolder,
+      );
       return conflict;
     }
     const id = randomUUID();
-    const recorded = recordedRequestWithMaterializedAttachments(id, request);
+    const recorded = recordedRequestWithMaterializedAttachments(
+      id,
+      request,
+      machine.attachmentFolder,
+    );
     try {
       const acceptance = await admitAttempt(
         this.owned,
@@ -102,11 +114,14 @@ export class LaunchAttemptOwner {
           },
         },
         run,
+        undefined,
+        machine,
       );
-      if (acceptance.kind !== "accepted") removeLaunchAttachments(id);
+      if (acceptance.kind !== "accepted")
+        removeLaunchAttachments(id, machine.attachmentFolder);
       return acceptance;
     } catch (error) {
-      removeLaunchAttachments(id);
+      removeLaunchAttachments(id, machine.attachmentFolder);
       throw error;
     }
   }
@@ -118,6 +133,7 @@ export class LaunchAttemptOwner {
     id: string,
     before: (request: AgentLaunchRequest) => Promise<Unaccepted | undefined>,
     run: AttemptRun,
+    machine: LaunchMachine = machineLaunch,
   ): Promise<Acceptance> {
     return continueAttempt(
       this.owned,
@@ -133,7 +149,9 @@ export class LaunchAttemptOwner {
           attempt,
           run,
           id,
+          machine,
         ),
+      machine,
     );
   }
 

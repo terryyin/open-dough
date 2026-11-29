@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_prove-launch-attempts-with-typed-state.json",
+      "identity": "SEED-413#prove-launch-attempts-with-typed-state",
+      "completedAt": "2026-11-29T23:18:43.253Z",
+      "blob": "6f832924486ae0b445b508afd13f53995343b54f"
+    },
+    {
       "fileName": "SEED-345_lint-authored-files-in-open-dough-focused-proof.json",
       "identity": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
       "completedAt": "2026-11-29T22:33:11.011Z",
