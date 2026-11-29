@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { acceptLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { answer } from "../../server/launchBoundaryAnswer.ts";
@@ -114,7 +115,15 @@ export function launchBoundary() {
     expect(continueAttempt).not.toHaveBeenCalled();
   }
 
-  return { send, expectRefusal, readSessions };
+  async function expectDecision(value: unknown, status: number) {
+    const refusal = acceptLaunchRequest(value);
+    await expect(refusal).rejects.toMatchObject({ status });
+    await expect(refusal).rejects.toHaveProperty("message", expect.any(String));
+    expect(start).not.toHaveBeenCalled();
+    expect(continueAttempt).not.toHaveBeenCalled();
+  }
+
+  return { send, expectRefusal, expectDecision, readSessions };
 }
 
 export function jsonPost(body: unknown, headers = fromDashboard) {

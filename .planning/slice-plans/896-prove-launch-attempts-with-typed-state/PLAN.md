@@ -32,8 +32,7 @@ decision instead of reaching it through `HOME` and mounted configuration.
   which landed first: its start command argument is
   `AttemptRunServices.command` (`StartCall` in
   [startCommand.ts](../../../dashboard/server/startCommand.ts)), beneath this
-  plan's start service. Request admission belongs to
-  [typed launch requests](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values).
+  plan's start service. Request admission is `acceptLaunchRequest`.
   Runner removal belongs to [runner cutover](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner).
 - Assumption: the launch E2E journeys and the deployment watcher keep
   observing the real process, Git, native and drain boundaries, so this

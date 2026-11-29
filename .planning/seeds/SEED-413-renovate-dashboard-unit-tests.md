@@ -358,7 +358,7 @@ recount and the supplier boundaries are recorded in the plan.
   - Out of scope: the other launch specs that share the start-pipeline load
     signature
     ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
-    admission ([typed requests](#admit-launch-requests-as-typed-values)),
+    admission (`acceptLaunchRequest`),
     and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
 - **Key examples.**
   - A kept attempt with a dead worker and a pending first input is composed
@@ -422,88 +422,6 @@ recount and the supplier boundaries are recorded in the plan.
   [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
   by the developer on 29 November 2026; measurements in its
   [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
-
-<a id="admit-launch-requests-as-typed-values"></a>
-
-### Admit Dashboard launch requests as typed values
-
-**Identity:** SEED-413#admit-launch-requests-as-typed-values
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"604c9727cfb035c2672a5063423efdfc3f2cc8b3b9ff1b6e1b5f76c75735e100","plan":"1946de4b654bc7ec57bdc00eaf1b2160691bd503b6cf57bdbcea6f0969945f65"}}
-```
-
-- **Goal.** Developers proving a Dashboard launch admission decision in
-  Node Vitest pass a typed launch request and see that decision. Today the
-  decision sits in `launchRequest`
-  (`dashboard/server/agentLaunchAdmission.ts`), which reads the HTTP body,
-  and the accept branch of `answer()`
-  (`dashboard/server/launchBoundaryAnswer.ts`) is only reached through that
-  request. Specs that need the decision therefore build a `Socket`,
-  `IncomingMessage` and `ServerResponse`. Parsing alone is already typed
-  (`admittedLaunchRequest`). The repeated construction is the rest of
-  accept: a known project, the host, settings, selected options and the
-  session policy. The specs that still build the message for that decision
-  are `launches/agent-launch-refusal.spec.ts`,
-  `launches/agent-launch-model-admission.spec.ts`,
-  `launches/agent-launch-codex-options.spec.ts` and
-  `sessions/agent-launch-session-refusal.spec.ts`.
-- **Scope.**
-  - The accept decision takes a typed launch request. It keeps today's
-    refusals and the admitted request: a malformed shape, an unknown
-    project, a host that cannot run the workflow, settings the host does
-    not offer, selected options the installation does not have, and a
-    session policy the installation cannot establish. A thin HTTP adapter
-    keeps origin checking, the method, the content type and JSON parsing,
-    then calls that decision. The accept branch still dispatches only an
-    admitted request, and still reads the host header and the
-    terminal-handoff header.
-  - These specs call the typed entry for that decision and keep the
-    refusal wording, the absence of dispatch, and any checkout or native
-    observation they already make. They build no socket for the decision
-    and add no test-support wrapper:
-    `launches/agent-launch-model-admission.spec.ts`,
-    `launches/agent-launch-codex-options.spec.ts`,
-    `sessions/agent-launch-session-refusal.spec.ts`, and the request-shape
-    and unknown-project Starts in `launches/agent-launch-refusal.spec.ts`.
-  - Cases whose observation is the HTTP status, a header, or the origin
-    stay on the adapter and keep their current assertions. In the refusal
-    spec that is a Start from another origin, with no Origin, with a
-    cross-site mark, or with a foreign Host; a non-JSON body; and a method
-    other than POST.
-  - Landing admission already takes typed values (`admitLandingRequest`).
-    This story does not redo it. The `submitLanding` cases that refuse
-    before reading a non-JSON body stay on the request stream.
-  - Out of scope: host-options catalog reads
-    (`agent-launch-codex-catalog`), session reads, attempt change reads,
-    Continue and the other non-accept routes, review, completion and
-    terminal sockets. The start-pipeline specs, including
-    `agent-launch-codex-lifetime`, stay with
-    [their story](#start-launch-specs-without-the-start-pipeline). Typed
-    attempt state stays with
-    [its story](#prove-launch-attempts-with-typed-state). Runner removal
-    stays with [runner cutover](#retire-legacy-dashboard-backend-runner).
-    This story does not remove a `HOME` stub or mounted configuration
-    where the decision still reads the installation or the host's options.
-- **Key examples.**
-  - A Claude story request with effort `extreme` is submitted as a typed
-    launch request. Admission refuses it before any Claude process starts,
-    and the message names the allowed efforts. No socket is built.
-  - An execution request that asks for one-shot automatic landing is
-    submitted as a typed request after the installed session-policy script
-    is removed. Admission refuses it before dispatch, nothing is kept, and
-    the checkout is unchanged.
-  - A Start with an empty identity, and a Start for an unknown project,
-    are refused from a typed request before dispatch.
-  - A Start whose Origin is another site is refused by the adapter with
-    status 403 before the accept decision runs. A Start whose body is not
-    JSON is refused before that decision runs.
-  - A Codex refinement that selects `--explore` when that option is not
-    installed is refused from a typed request before native creation. The
-    same request with no extra option is admitted.
-- **Provenance.** Named by the post-change refactor pass of
-  [session retention, one-shot starts and input](https://github.com/terryyin/open-dough/blob/162a60bd6b5378db843deadc972fbac8728c6352/.planning/slice-plans/874-prove-session-retention-and-input-on-vitest/PLAN.md#3-refuse-a-session-policy-that-cannot-be-established).
-
-**Plan.** [Admit Dashboard launch requests as typed values](../slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md)
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
 

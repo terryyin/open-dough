@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_admit-launch-requests-as-typed-values.json",
+      "identity": "SEED-413#admit-launch-requests-as-typed-values",
+      "completedAt": "2026-11-29T14:21:48.823Z",
+      "blob": "6c4ed5fede02ee7ac6daf5a9962314ba775c5a73"
+    },
+    {
       "fileName": "SEED-349_explain-native-admission-substitute-empty-stream.json",
       "identity": "SEED-349#explain-native-admission-substitute-empty-stream",
       "completedAt": "2026-11-29T13:51:11.753Z",

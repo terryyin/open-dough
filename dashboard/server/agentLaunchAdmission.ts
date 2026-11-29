@@ -145,8 +145,8 @@ export function admittedLaunchRequest(value: unknown): AgentLaunchRequest {
   return request;
 }
 
-async function launchRequest(req: IncomingMessage): Promise<Admitted> {
-  const request = admittedLaunchRequest(await jsonBody(req));
+export async function acceptLaunchRequest(value: unknown): Promise<Admitted> {
+  const request = admittedLaunchRequest(value);
   const source = knownSource(request.source);
   const host = launchHost(request.host);
   if (host === undefined) {
@@ -163,6 +163,10 @@ async function launchRequest(req: IncomingMessage): Promise<Admitted> {
     source,
     request: await withSessionPolicy(selected, project),
   };
+}
+
+async function launchRequest(req: IncomingMessage): Promise<Admitted> {
+  return acceptLaunchRequest(await jsonBody(req));
 }
 
 // The requests only a POST may make, by path.

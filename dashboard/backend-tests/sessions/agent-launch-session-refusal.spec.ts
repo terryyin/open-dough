@@ -5,8 +5,6 @@
 // without one-shot tracking.
 
 import { rmSync } from "node:fs";
-import { IncomingMessage, ServerResponse } from "node:http";
-import { Socket } from "node:net";
 import path from "node:path";
 import {
   beforeEach,
@@ -18,22 +16,16 @@ import {
 } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { acceptLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { executionCheckout } from "../../server/executionCheckout.ts";
-import { answer } from "../../server/launchBoundaryAnswer.ts";
 import { sessionPolicies } from "../../server/launchCatalog.ts";
 import { launchHost } from "../../server/launchHosts.ts";
 import { withSessionPolicy } from "../../server/launchSessionPolicy.ts";
 import { machineFolder } from "../../server/localFolder.ts";
-import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
-import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
-import { ProjectRefresh } from "../../server/projectRefresh.ts";
-import {
-  agentAcceptEndpoint,
-  type SessionPolicy,
-} from "../../src/agentLaunch.ts";
+import type { SessionPolicy } from "../../src/agentLaunch.ts";
 import {
   originState,
   queuedIdentity,
@@ -80,39 +72,14 @@ const request = (workflow: "execution" | "refinement", policy: SessionPolicy) =>
     .withPolicy(policy)
     .please();
 
-// The production answer to a Start posted from the Dashboard's own page.
 async function started(body: unknown) {
-  const socket = new Socket();
-  Object.defineProperty(socket, "remoteAddress", { value: "127.0.0.1" });
-  const req = new IncomingMessage(socket);
-  req.method = "POST";
-  req.url = agentAcceptEndpoint;
-  req.headers = {
-    host: dashboard,
-    origin: `http://${dashboard}`,
-    "content-type": "application/json",
-  };
-  req.push(Buffer.from(JSON.stringify(body)));
-  req.push(null);
-  try {
-    return await answer(
-      req,
-      new URL(agentAcceptEndpoint, `http://${dashboard}`),
-      new ServerResponse(req),
-      launches,
-      doneMarks,
-      new MachineSessionObservation(
-        () => Promise.reject(new Error("Unexpected machine session read.")),
-        () => Promise.resolve([]),
-        { waitMs: 1, reuseMs: 0 },
-      ),
-      { nudge: vi.fn() },
-      new ReviewInitialSync(),
-      new ProjectRefresh(),
-    );
-  } finally {
-    socket.destroy();
-  }
+  const decision = await acceptLaunchRequest(body);
+  if (decision.kind !== "accept") throw new Error("Expected launch admission.");
+  return launches.accept(
+    decision.source,
+    decision.request,
+    `http://${dashboard}`,
+  );
 }
 
 const oneShot: SessionPolicy = {
@@ -145,11 +112,9 @@ test("an installation without the shared session policy is refused before any st
   expect(await sessionPolicies()).toEqual([]);
   const before = await originState(origin);
   for (const workflow of ["execution", "refinement"] as const) {
-    expect(await started(request(workflow, oneShot))).toEqual({
+    await expect(started(request(workflow, oneShot))).rejects.toMatchObject({
       status: 400,
-      body: {
-        error: `Execution checkout · One-shot · Automatically land cannot be selected: the installed skills in ~/git/open-dough do not start ${workflow} with a session policy.`,
-      },
+      message: `Execution checkout · One-shot · Automatically land cannot be selected: the installed skills in ~/git/open-dough do not start ${workflow} with a session policy.`,
     });
   }
   expect(dispatch).not.toHaveBeenCalled();
@@ -163,12 +128,10 @@ test("execution checkout or automatic landing without one-shot tracking is refus
     { tracking: "standard", workspace: "default-checkout", landing: "review" },
     { tracking: "standard", workspace: "isolated", landing: "auto-land" },
   ] as const) {
-    expect(await started(request("execution", policy))).toEqual({
+    await expect(started(request("execution", policy))).rejects.toMatchObject({
       status: 400,
-      body: {
-        error:
-          "Execution checkout and Automatically land apply to one-shot sessions; standard tracking publishes through its workflow.",
-      },
+      message:
+        "Execution checkout and Automatically land apply to one-shot sessions; standard tracking publishes through its workflow.",
     });
   }
   expect(dispatch).not.toHaveBeenCalled();
