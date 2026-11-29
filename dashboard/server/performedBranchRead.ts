@@ -62,7 +62,7 @@ export async function performBranchHeadRead(
   if (verified.unrecorded || head === undefined)
     throw new GhFailure({ kind: "unavailable", part: "origin" });
   if (head !== null) {
-    branches.remember(source, read.branch, head);
+    await branches.remember(source, [{ branch: read.branch, head }], signal);
     pinned.heardNamed(source, head);
   }
   return answered({ revision: read.revision, branch: read.branch, head });

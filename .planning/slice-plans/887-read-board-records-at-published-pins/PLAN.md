@@ -244,7 +244,7 @@ mount cases passed again after it (`slice4-lint-repair.json`).
 ### 5. Keep admitted branch pins through deletion or rewrite
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: After a branch plan is opened at a remembered head, the branch is
 rewritten, then deleted, on origin and the Board refreshes. Reopening at the
 original head returns the original text, including after
@@ -253,6 +253,17 @@ only locally is refused. Evicting the head from `BranchHeads` drops its
 retained ref.
 Proof: Vitest cases beside the branch boundary case, using a real origin,
 rewrite, deletion and gc.
+
+Accepted proof: 29 focused backend cases and six browser cases. One case
+rewrites the branch to a divergent commit, deletes it and expires reflogs
+before running Git garbage collection. Only the admission ref still reaches
+the first head, whose exact plan is then reopened with a fresh memo and
+zero provider or remote Git calls. A locally present but unadmitted head
+is refused. A second case proves eviction and close release only the
+owning boundary's refs when two boundaries share the Review repository.
+The independent pass reused the boundary cleanup type and renewed
+Dashboard typecheck. See `slice5-return.md` under Git's
+`open-dough/evidence`.
 
 ### 6. Confirm accepted publication from local history
 
@@ -281,6 +292,21 @@ slice-specific concern.
 Reported: slice 4 — "Mount wiring was inspected and exercised through the browser, with no dedicated assertion for cross-boundary in-flight reuse."
 Story clause: "read locally at the revision the Board shows, without GitHub API calls for those records."
 Disposition: no user cost "read locally at the revision the Board shows, without GitHub API calls for those records.": The mount passes the same refresh to both the Board and the launch installer. The mounted Board reads and follow-up launch journeys retained their proof, and the real-origin admission cases verify a fresh Taken confirmation and the displayed Done pin, including their refusal paths. Simultaneous sharing with Review is the separately selected sibling story.
+
+### G2. Private refs can remain after forced shutdown
+Reported: slice 5 — "A killed process may leave its private refs on disk."
+Story clause: "A detail already admitted at a revision keeps its pin for its existing lifetime through branch deletion or rewrite."
+Disposition: no user cost "A detail already admitted at a revision keeps its pin for its existing lifetime through branch deletion or rewrite.": Admission is per server and ends when that server exits. The explicit head and stream paths still require the new boundary to verify and remember the head. Eviction and normal close release their refs. An unclean termination can retain objects on disk past the read lifetime.
+
+### G3. Coverage of reference write interruption
+Reported: slice 5 — "Cross-repository cleanup failure handling and interruption inside the short local reference mutation were inspected and are not separate forced-failure cases."
+Story clause: "Admission follows the configured source and the existing revision, branch, and path rules; mere object presence confers no admission."
+Disposition: no user cost "Admission follows the configured source and the existing revision, branch, and path rules; mere object presence confers no admission.": Both head reply paths await the local transaction. A failed retention leaves the prior admissions intact. An interrupted caller departs while the short transaction completes independently, and stale refs from unsuccessful cross-repository cleanup grant no admission. Branch refusal and lifecycle cases exercise HTTP and stream departure, plus shared-repository eviction and close.
+
+### G4. Two branch names at one commit
+Reported: slice 5 — "The proof directly covers concurrent independent boundaries, while one boundary retaining the same object under multiple branches follows the set of commits derived from remaining admitted keys."
+Story clause: "A detail already admitted at a revision keeps its pin for its existing lifetime through branch deletion or rewrite."
+Disposition: no user cost "A detail already admitted at a revision keeps its pin for its existing lifetime through branch deletion or rewrite.": Every explicit and watched admission uses the same mapping from remaining repository, branch and commit keys to retained commits. A ref is removed only when that repository's derived set omits it; admission remains separate for each branch. The tested eviction and close paths exercise the same map and transaction.
 
 ## Slice 3 local gate diagnosis
 
@@ -346,3 +372,4 @@ fixture-lint repair at `030a4b3d7d5f714ed8472254beebf68e963b7378`.
 Slice 3 accepted at `fb3ccaf6286a64696bd0e653dd006e1fe1ae897b`.
 Its browser fixture CI repair was accepted at
 `ebba3982e16f1ca5304c8cb804f135f5e61a251b`.
+Slice 4 accepted at `61fc808acf997f4ab65f5f62efc6656381d04389`.

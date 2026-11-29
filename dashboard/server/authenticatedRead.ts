@@ -35,7 +35,7 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
-import type { BoundaryMiddlewares } from "./localBoundary.ts";
+import type { BoundaryCleanup, BoundaryMiddlewares } from "./localBoundary.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
 import { BranchHeads } from "./branchHeads.ts";
@@ -173,7 +173,7 @@ function respond(
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
   refresh = new ProjectRefresh(),
-): () => void {
+): BoundaryCleanup {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
     tracked,
@@ -234,5 +234,6 @@ export function installAuthenticatedReadMiddleware(
       controller.abort();
     }
     boundary.tracked.clear();
+    return boundary.branches.close();
   };
 }
