@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Kaoru-chan",
-  "email": "kaoru-chan@example.org",
-  "identity": "SEED-341#make-recently-done-setup-and-claude-timeout-proof-reliable",
-  "mode": "story-branch",
-  "branch": "claude/make-recently-done-setup-traceable-and-claude-ti",
-  "host": "claude"
-}

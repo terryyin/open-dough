@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-341_make-recently-done-setup-and-claude-timeout-proof-reliable.json",
+      "identity": "SEED-341#make-recently-done-setup-and-claude-timeout-proof-reliable",
+      "completedAt": "2026-11-29T00:19:33.921Z",
+      "blob": "631783a4a690766a62422dbbc453abd683c5e130"
+    },
+    {
       "fileName": "SEED-413_github-request-lifetime-and-evidence-via-vitest.json",
       "identity": "SEED-413#github-request-lifetime-and-evidence-via-vitest",
       "completedAt": "2026-11-28T14:19:59.449Z",
@@ -3534,12 +3540,6 @@
       "identity": "SEED-179#reliable-completed-story-review",
       "completedAt": "2026-10-30T01:09:42.381Z",
       "blob": "3c6389d10cd473f304711b3fa99844e2cccd7533"
-    },
-    {
-      "fileName": "SEED-176_optimize-dashboard-test-feedback.json",
-      "identity": "SEED-176#optimize-dashboard-test-feedback",
-      "completedAt": "2026-10-30T00:18:28.449Z",
-      "blob": "69545d72ccb2f1be6de4af678bdb10af94b6b097"
     }
   ],
   "unreadable": []
