@@ -237,6 +237,22 @@ and combined preparation/review effort. Accept only a simpler result in both
 guidance and scripts with equivalent or better discovery. If a case loses
 a lead or shifts work to another phase, revise or discard the candidate.
 
+## Execution complete
+
+Product advice: no backlog change. Two choices stay with the developer
+before closure. First, the static row adds one whole-project check-only lint
+and typecheck to a clean slice whose change typed code imports (measured
+1 min 42 s plus 24 s on this machine at load 9); the story retains the
+approach only if clean controls cost no more, and the old path's script runs,
+three records and four re-inspections are gone in exchange. Second, Taken
+plans 607, 896 and 902 still direct the retired trace and need repointing
+when their executions close or before the containing release. The trials
+observed selection only: no frozen suite was rerun, and the wording changed
+after round 2 was retried on 771 alone, so effectiveness rests on the
+evaluation after delivery. `docs/maintainer/findings/ODF-150.md` line 133
+links the removed `#record-the-consumer-trace` anchor and is corrected with
+the response record. Process review is deferred into wrap-up.
+
 ## Story obligations
 
 ### G1. Open plans still direct the retired trace script
