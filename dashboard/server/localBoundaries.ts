@@ -8,8 +8,8 @@
 // `./localBoundaryPlugin.ts`), and the boundary server mounts the same list
 // on a plain HTTP server for boundary tests (`./boundaryServer.ts`), so both
 // serve the same boundaries by construction. Each mount asks for its own list,
-// so one server's authenticated read boundary owns one project refresh
-// (`./projectRefresh.ts`) for that server's lifetime.
+// so one server owns one project refresh (`./projectRefresh.ts`) for its
+// lifetime, shared by its authenticated read and launch boundaries.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";

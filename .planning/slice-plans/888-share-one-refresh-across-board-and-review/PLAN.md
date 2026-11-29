@@ -70,6 +70,11 @@ Reported: slice 5 — "after an initial-sync handoff, a Done open now always ask
 Story clause: "Keep Done comparison selection and exact-file admission."
 Disposition: owner changed "cold initial sync joining the shared check"
 
+### G3. Done Review drops recorded landing choices after origin moves
+Reported: slice 6 — "Since fc5d1a8 the Done open no longer runs the legacy sync. The shared check fetches only into `refs/open-dough/board/<ref>`, so `refs/remotes/origin/<ref>` stays at the last legacy sync"
+Story clause: "Existing callers of shared repository and fetch code retain their behavior."
+Disposition: proved by slice 6: `story-review-shared-board-trunk.spec.ts` case listing a recorded landing with the tracking ref behind origin (fails on the prior code); `story-review-prior-landing`, `-historical-choice`, `-stored-runs` and `-published-landing` pass
+
 ## Ordered slices
 
 ### 1. End a stalled quiet Review transfer
@@ -138,14 +143,24 @@ Proof: Mount the real Board and Review open handlers with the same project refre
 
 Delivered: `storyReviewConfirmedTrunk.ts` asks the server's refresh within the open's remaining wait, answers the last recorded confirmation with its notice when the check fails, and uses the legacy Review sync only before any shared confirmation. `publishedStoryEndpoints` takes the explicit trunk; the CI checkout and landing readers keep `fetchedTarget`. `story-review-shared-board-trunk.spec.ts` observes one advertisement and one fetch for a Board read and a Done open on one refresh, no fallback to moved legacy refs, legacy-only offline continuity and cold unavailability. The added check pushed the near-limit `merge-edits`/`merge-gaps` cases past the default timeout at four workers, because each named file read recomputed the whole completion review. A bounded completion memo keyed on repository, published and completion commits (`storyReviewCompletionMemo.ts`) and one history per open repaired it: the Done group now runs at 0.62× the slice 4 base. `story-review-completed-last-sync.spec.ts` and `story-review-completed-file-reuse.spec.ts` join the Done selectors; `session-attachment-admission.spec.ts` and `session-attachment-storage.spec.ts` replace `session-attachment-boundary.spec.ts`.
 
+### 6. List a Done Review's recorded landing choices at its confirmed trunk
+
+Type: Behavior
+
+Status: done
+
+Behavior: A Done open lists its recorded landing choices against the trunk revision it confirmed, not the legacy tracking ref, so a choice stays listed after origin moves past the last legacy sync. Retire the open's dead `syncFailure` guard in the completion memo and correct the `localBoundaries.ts` and `rememberedByKey.ts` headers.
+
+Source: the retrospective's independent read at `ff8504b` (finding 1, with finding 4's Done-side residue and finding 5), moved from plan 900 on 2026-11-29 at the developer's choice to correct it before landing.
+
+Proof: Extend `story-review-shared-board-trunk.spec.ts` (or the recorded-landing spec it reaches) with origin advanced past the last legacy sync and a recorded landing, and observe `runs` lists it; show it fails on the prior code. Drop the never-synced case in `story-review-completed-last-sync.spec.ts` that the shared spec's cold case already proves, and narrow its offline reopen case to its distinct file-diff claim, naming the surviving cases. Replay `story-review-prior-landing`, `story-review-historical-choice`, `story-review-stored-runs` and the Done group.
+
+Delivered: `publishedStoryReview` lists a Done open's recorded landing choices at the target the open confirmed and returns them as `review.runs`; `publishedLandings` takes that target explicitly, and `recordedLandingReview` keeps the fetched `origin/<ref>` until plan 900 moves it. `story-review-shared-board-trunk.spec.ts` holds the tracking ref behind origin and observes the landing listed; it fails on the prior code. `story-review-completed-last-sync.spec.ts` keeps "a synced Done review reopened offline reads its file diff" and "an opened Done review refuses a completion beyond its last sync without an origin request". An abort during the lookup now answers `unavailable`, as an abort during derivation already did.
+
 ## Preparation assessment
 
 Separate slice-plan refinement was unnecessary after the provisional outline
 was replaced with eight bounded slices and mapped proof. Execution split slice
-4 in two and then the story at slice 5; plan 900 holds the remainder. The sequence extends
+4 in two and then the story at slice 5; plan 900 holds the remainder. The retrospective's landing-choice regression became slice 6. The sequence extends
 the same refresh and pin contract as consumers move onto it. No remaining
 slice-specific concern was identified in the reviewed plan.
-
-## Execution complete
-
-Product advice: Keep [Follow branch heads and remaining Review opens through the shared refresh](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) first in the backlog; it now opens with the retrospective's corrections ([plan 900](../900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) slices 1–2). Landing this story as it stands ships one regression: a Done Review drops its recorded landing choices once origin moves past the last legacy Review sync (plan 900 slice 1). Decide at wrap-up whether to correct it on this branch before landing or to land and correct first in plan 900. Refine plan 900 within the slice limit: its Taken slice already holds several outcomes.

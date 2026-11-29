@@ -188,10 +188,9 @@ check covers both.
   verified revision.
 - Prove that the server's Board routes and Review routes share one check
   over HTTP, and bound the remote transport of the Taken live-tip fetch.
-- Correct the delivered Done Review: list its recorded landing choices at
-  the confirmed trunk, word a failed shared check's Review notice like the
-  existing notices, and give a cold direct open its existing window without
-  a second remote attempt.
+- Correct the delivered Done Review: word a failed shared check's Review
+  notice like the existing notices, and give a cold direct open its existing
+  window without a second remote attempt.
 - The Board record cutover, expanded Intent and CI reads, and scheduled
   feedback reads have their own stories. Existing callers of shared
   repository and fetch code retain their behavior.

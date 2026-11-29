@@ -37,7 +37,7 @@ export async function rememberedCompletion(
     return known;
   }
   const review = await derive();
-  if (review?.kind === "published" && review.syncFailure === undefined)
+  if (review?.kind === "published")
     kept.replace(key(review.completion), review);
   return review;
 }

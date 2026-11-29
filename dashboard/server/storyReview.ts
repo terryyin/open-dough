@@ -37,10 +37,7 @@ import {
 import { publishedTakenReview } from "./storyReviewPublishedTaken.ts";
 import { publishedStoryReview } from "./storyReviewPublished.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import {
-  recordedLandingChoices,
-  recordedLandingReview,
-} from "./storyReviewPublishedLanding.ts";
+import { recordedLandingReview } from "./storyReviewPublishedLanding.ts";
 
 export async function storyReviewResponse(
   { read }: AdmittedStoryReview,
@@ -153,15 +150,8 @@ export async function storyReview(
     return pending;
   const review = await answered(request, signal, syncDeadline, refresh);
   const kept = request.runs.map(reviewRunChoice);
-  const recorded =
-    "completed" in request && review.kind === "published"
-      ? await recordedLandingChoices(
-          request.completed,
-          request.identity,
-          review.landingRevision,
-          signal,
-        )
-      : [];
+  // A Done open's published review already lists its recorded landings.
+  const recorded = review.runs ?? [];
   const runs = [
     ...recorded,
     ...kept.filter(

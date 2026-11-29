@@ -20,7 +20,6 @@ import { sessionRecordDirectoryOf } from "./recordsBesideBacklog.ts";
 import { retainedCommitPairFiles } from "./retainedReviewPair.ts";
 import {
   lastSyncedReviewRepository,
-  reviewRepositoryPath,
   type ReviewRepositoryReader,
   ReviewSyncFailed,
   withSyncFailure,
@@ -28,12 +27,13 @@ import {
 import {
   fetchedTarget,
   publishedStoryEndpoints,
+  type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
 
-// Landings recorded in `repository`, which its caller has already synced.
+// Landings recorded at `target`'s published trunk, already in its repository.
 async function publishedLandings(
   source: PublishedSource,
-  repository: string,
+  { repository, published }: PublishedTarget,
   identity: string,
   landing: string,
   signal: AbortSignal,
@@ -42,7 +42,7 @@ async function publishedLandings(
   try {
     const call = { cwd: repository, signal, maxBuffer: defaultGitOutputLimit };
     const { stdout } = await runGit(
-      ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
+      ["rev-parse", "--verify", `${published}^{commit}`],
       call,
     );
     const revision = stdout.trim();
@@ -114,22 +114,17 @@ async function publishedLandings(
   }
 }
 
+// The landing choices a Done open lists, recorded at the trunk it confirmed.
 export async function recordedLandingChoices(
   source: PublishedSource,
   identity: string,
   landing: string | undefined,
+  target: PublishedTarget,
   signal: AbortSignal,
 ): Promise<ReviewRunChoice[]> {
   if (landing === undefined) return [];
-  // The published review this answers has just synced the Review repository.
   return (
-    await publishedLandings(
-      source,
-      reviewRepositoryPath(source),
-      identity,
-      landing,
-      signal,
-    )
+    await publishedLandings(source, target, identity, landing, signal)
   ).map((pair) => ({
     key: pair.reference,
     workflow: pair.workflow,
@@ -175,7 +170,7 @@ export async function recordedLandingReview(
   if (landing === undefined) return undefined;
   const [pair] = await publishedLandings(
     source,
-    repository,
+    fetchedTarget(source, repository),
     identity,
     landing,
     signal,

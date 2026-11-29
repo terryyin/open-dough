@@ -24,6 +24,7 @@ import {
   lastConfirmedTrunk,
   openedConfirmedTrunk,
 } from "./storyReviewConfirmedTrunk.ts";
+import { recordedLandingChoices } from "./storyReviewPublishedLanding.ts";
 import { trunkLess } from "./storyPublishedCommits.ts";
 import { compareOriginalTrees, listedFrom } from "./storyReviewComparison.ts";
 
@@ -67,9 +68,23 @@ export async function publishedStoryReview(
       () =>
         derivedCompletion(source, identity, target, signal, namedCompletion),
     );
-    return review?.kind === "published"
-      ? { ...review, ...withSyncFailure(syncFailure) }
-      : review;
+    if (review?.kind !== "published") return review;
+    // An open lists recorded landing choices at the trunk it confirmed.
+    const runs =
+      namedCompletion === undefined
+        ? await recordedLandingChoices(
+            source,
+            identity,
+            review.landingRevision,
+            target,
+            signal,
+          )
+        : [];
+    return {
+      ...review,
+      ...(runs.length === 0 ? {} : { runs }),
+      ...withSyncFailure(syncFailure),
+    };
   } catch (error) {
     if (error instanceof ReviewSyncFailed)
       return unavailableReview(error.message);

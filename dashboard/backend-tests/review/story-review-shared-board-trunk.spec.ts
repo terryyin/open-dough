@@ -25,8 +25,14 @@ import { knownSource } from "../../server/sessionAdmission.ts";
 import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
 import { readAt } from "../../test-support/support/sharedReads.ts";
+import {
+  pull,
+  push,
+} from "../../test-support/support/storyReviewTrunkCommits.ts";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
+import { recordPublished } from "../support/publishedSessionCase.ts";
 import {
   demandsJoined,
   git,
@@ -177,6 +183,34 @@ test("before any shared confirmation, an offline Done reopen keeps its legacy sy
     completion: repository.revisions.completion,
     syncFailure: { lastSyncedAt },
   });
+});
+
+test("a Done open lists a landing recorded after the last legacy sync at its confirmed trunk", async () => {
+  const { repository, home } = await configuredFixtureProject(
+    ordinaryTrunkModeCompletedHistory(),
+  );
+  const source = knownSource(subject.source);
+  const signal = new AbortController().signal;
+  await syncedReviewRepository(source, signal);
+  const { completion, interleaving } = repository.revisions;
+  const record = makeMe.aSessionRecord
+    .forExecutionOf(subject.identity)
+    .closing({ base: interleaving, candidate: completion })
+    .please();
+  pull(repository.integration);
+  await recordPublished(repository.integration, record);
+  push(repository.integration);
+  expect(
+    git(homeReviewRepository(home), "rev-parse", "refs/remotes/origin/main"),
+  ).toBe(repository.trunkSha);
+
+  const opened = await storyReview(
+    { read: { subject, completed: true } },
+    signal,
+    { refresh: new ProjectRefresh() },
+  );
+
+  expect(opened.runs?.map(({ key }) => key)).toEqual([record.sessionId]);
 });
 
 test("a never synced Done review opened offline explains that it could not sync", async () => {
