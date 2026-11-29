@@ -15,32 +15,25 @@ import {
 } from "../../test-support/support/dashboardServer.ts";
 import { waitUntil } from "../../test-support/support/waitUntil.ts";
 import {
-  everyRepository,
-  hangs,
-} from "../../test-support/support/fakeGitHub.ts";
-import type { GhRequest } from "../../test-support/support/ghRequest.ts";
-import {
   processAlive,
   processRunning,
 } from "../../test-support/support/processGroup.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
   askedSince,
-  pinnedRead,
+  stalledCommitTime,
   readAt,
   readUrl,
   refusedMarker,
   servedHolding,
   sharedSeedPath,
-  sharedSeedRead,
-  sharedSeedText,
+  commitTimeRead,
+  isSharedCommitTime,
+  sharedSeedCommittedAt,
 } from "../../test-support/support/sharedReads.ts";
 
 test.describe.configure({ mode: "serial" });
 
-const revisionOf = (pair: string) => pair.repeat(20);
-const isSeed = (request: GhRequest) =>
-  request.kind === "content" && request.path === sharedSeedPath;
 const ghAlive = (server: DashboardServer, alive: boolean) =>
   waitUntil(() => processAlive(server.ghPid()) === alive, {
     timeoutMs: 5_000,
@@ -56,14 +49,14 @@ const heldCallReached = async (server: DashboardServer, before: number) => {
 test.describe("authenticated read boundary: a shared read belongs to its waiters (development environment)", () => {
   let server: DashboardServer;
 
-  test.beforeAll(async () => {
+  test.beforeEach(async () => {
     server = await startDashboardServer({
       ...developmentBoundary,
       ghTransport: "cli",
     });
   });
 
-  test.afterAll(async () => {
+  test.afterEach(async () => {
     await server.close();
   });
 
@@ -74,12 +67,10 @@ test.describe("authenticated read boundary: a shared read belongs to its waiters
     });
 
   test("a read continues while one of its two requests leaves, and its other request is answered", async () => {
-    const revision = revisionOf("6a");
-    const holding = await servedHolding(server, revision, isSeed, [
-      `&revision=${revision}`,
-    ]);
-    const left = leaving(sharedSeedRead(revision));
-    const staying = readAt(server, sharedSeedRead(revision));
+    const holding = await servedHolding(server, isSharedCommitTime);
+    const { revision } = holding;
+    const left = leaving(commitTimeRead(revision));
+    const staying = readAt(server, commitTimeRead(revision));
     await refusedMarker(server);
     await heldCallReached(server, holding.before);
     left.cutAfter(0);
@@ -87,20 +78,18 @@ test.describe("authenticated read boundary: a shared read belongs to its waiters
     expect(processAlive(server.ghPid())).toBe(true);
     holding.release();
     expect(JSON.parse((await staying).body)).toMatchObject({
-      text: sharedSeedText,
+      committedAt: sharedSeedCommittedAt,
     });
     expect(askedSince(server, holding.before)).toEqual([
-      `content ${sharedSeedPath}@${revision}`,
+      `commit-list ${sharedSeedPath}@${revision}`,
     ]);
   });
 
   test("a read ends once its last request leaves, and a later request asks again", async () => {
-    const revision = revisionOf("6b");
-    const holding = await servedHolding(server, revision, isSeed, [
-      `&revision=${revision}`,
-    ]);
-    const first = leaving(sharedSeedRead(revision));
-    const last = leaving(sharedSeedRead(revision));
+    const holding = await servedHolding(server, isSharedCommitTime);
+    const { revision } = holding;
+    const first = leaving(commitTimeRead(revision));
+    const last = leaving(commitTimeRead(revision));
     await refusedMarker(server);
     await heldCallReached(server, holding.before);
     first.cutAfter(0);
@@ -110,14 +99,14 @@ test.describe("authenticated read boundary: a shared read belongs to its waiters
     expect(await ghAlive(server, false)).toBe(true);
     expect(server.ghExitedBy()).toBe("SIGTERM");
     expect(askedSince(server, holding.before)).toEqual([
-      `content ${sharedSeedPath}@${revision}`,
+      `commit-list ${sharedSeedPath}@${revision}`,
     ]);
 
     holding.release();
-    expect((await readAt(server, sharedSeedRead(revision))).status).toBe(200);
+    expect((await readAt(server, commitTimeRead(revision))).status).toBe(200);
     expect(askedSince(server, holding.before)).toEqual([
-      `content ${sharedSeedPath}@${revision}`,
-      `content ${sharedSeedPath}@${revision}`,
+      `commit-list ${sharedSeedPath}@${revision}`,
+      `commit-list ${sharedSeedPath}@${revision}`,
     ]);
   });
 });
@@ -127,14 +116,15 @@ test("closing the server ends a read two requests wait on", async () => {
     ...developmentBoundary,
     ghTransport: "cli",
   });
-  server.github.serve(everyRepository, hangs);
-  const url = readUrl(server.baseURL, pinnedRead);
+  const query = await stalledCommitTime(server);
+  const before = server.ghCalls().length;
+  const url = readUrl(server.baseURL, query);
   abandonedRequest({ url, headers: { Origin: server.origin } });
   abandonedRequest({ url, headers: { Origin: server.origin } });
   await refusedMarker(server);
-  await heldCallReached(server, 0);
+  await heldCallReached(server, before);
   const ghPid = server.ghPid();
   await server.close();
-  expect(server.ghCalls()).toHaveLength(1);
+  expect(server.ghCalls()).toHaveLength(before + 1);
   expect(processRunning(ghPid)).toBe(false);
 });

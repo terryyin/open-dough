@@ -14,13 +14,12 @@ import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
   askedSince,
   refusedMarker,
+  commitTimeRead,
 } from "../../test-support/support/sharedReads.ts";
 import {
   arrived,
   asked,
-  revisionOf,
   seedPaths,
-  seedRead,
   servedInTurn,
   turns,
 } from "../../test-support/support/turnReads.ts";
@@ -30,10 +29,10 @@ test("closing the server ends the waiting reads with the outstanding ones", asyn
     ...developmentBoundary,
     ghTransport: "cli",
   });
-  const revision = revisionOf("8e");
-  const held = await servedInTurn(server, revision);
+  const held = await servedInTurn(server);
+  const { revision } = held;
   const url = (path: string) =>
-    `${server.baseURL}/__authenticated-read?source=open-dough${seedRead(revision, path)}`;
+    `${server.baseURL}/__authenticated-read?source=open-dough${commitTimeRead(revision, path)}`;
   for (const path of seedPaths.slice(0, turns)) {
     abandonedRequest({ url: url(path), headers: { Origin: server.origin } });
   }

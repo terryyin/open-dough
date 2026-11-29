@@ -6,9 +6,8 @@
 // the read's own bound, and boundary close stay with their predecessor specs.
 
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import type { GhRequest } from "../../test-support/support/ghRequest.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
   processAlive,
@@ -22,22 +21,19 @@ import {
   refusedMarker,
   servedHolding,
   sharedSeedPath,
-  sharedSeedRead,
-  sharedSeedText,
+  commitTimeRead,
+  isSharedCommitTime,
+  sharedSeedCommittedAt,
 } from "../../test-support/support/sharedReads.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
-const revisionOf = (pair: string) => pair.repeat(20);
 // A real CLI child under load can outlast Vitest's 5s default.
 const realCliCaseMs = 20_000;
-
-const isSeed = (request: GhRequest) =>
-  request.kind === "content" && request.path === sharedSeedPath;
 
 let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
 let server: Parameters<typeof servedHolding>[0];
 
-beforeAll(async () => {
+beforeEach(async () => {
   boundary = await startInProcessAuthenticatedRead({
     ghTransport: "cli",
     extraEnv: () => ({ DOUGH_REVISION_CHECK_REUSE_MS: "0" }),
@@ -49,7 +45,7 @@ beforeAll(async () => {
   };
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await boundary.close();
 });
 
@@ -74,12 +70,10 @@ function childExitedBy(): string | undefined {
 test(
   "one departing waiter leaves the shared pinned read alive and its peer is answered",
   async () => {
-    const revision = revisionOf("6a");
-    const holding = await servedHolding(server, revision, isSeed, [
-      `&revision=${revision}`,
-    ]);
-    const left = leaving(sharedSeedRead(revision));
-    const staying = readAt(server, ofSource(sharedSeedRead(revision)));
+    const holding = await servedHolding(server, isSharedCommitTime);
+    const { revision } = holding;
+    const left = leaving(commitTimeRead(revision));
+    const staying = readAt(server, ofSource(commitTimeRead(revision)));
     try {
       await refusedMarker(server);
       await expect
@@ -94,10 +88,10 @@ test(
       expect(processAlive(pid)).toBe(true);
       holding.release();
       expect(JSON.parse((await staying).body)).toMatchObject({
-        text: sharedSeedText,
+        committedAt: sharedSeedCommittedAt,
       });
       expect(askedSince(server, holding.before)).toEqual([
-        `content ${sharedSeedPath}@${revision}`,
+        `commit-list ${sharedSeedPath}@${revision}`,
       ]);
     } finally {
       holding.release();
@@ -109,12 +103,10 @@ test(
 test(
   "the last departure releases the pinned read and a later request asks again",
   async () => {
-    const revision = revisionOf("6b");
-    const holding = await servedHolding(server, revision, isSeed, [
-      `&revision=${revision}`,
-    ]);
-    const first = leaving(sharedSeedRead(revision));
-    const last = leaving(sharedSeedRead(revision));
+    const holding = await servedHolding(server, isSharedCommitTime);
+    const { revision } = holding;
+    const first = leaving(commitTimeRead(revision));
+    const last = leaving(commitTimeRead(revision));
     try {
       await refusedMarker(server);
       await expect
@@ -133,15 +125,15 @@ test(
         .toBe(false);
       expect(childExitedBy()).toBe("SIGTERM");
       expect(askedSince(server, holding.before)).toEqual([
-        `content ${sharedSeedPath}@${revision}`,
+        `commit-list ${sharedSeedPath}@${revision}`,
       ]);
       holding.release();
       expect(
-        (await readAt(server, ofSource(sharedSeedRead(revision)))).status,
+        (await readAt(server, ofSource(commitTimeRead(revision)))).status,
       ).toBe(200);
       expect(askedSince(server, holding.before)).toEqual([
-        `content ${sharedSeedPath}@${revision}`,
-        `content ${sharedSeedPath}@${revision}`,
+        `commit-list ${sharedSeedPath}@${revision}`,
+        `commit-list ${sharedSeedPath}@${revision}`,
       ]);
     } finally {
       holding.release();

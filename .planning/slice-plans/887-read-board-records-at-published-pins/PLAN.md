@@ -122,7 +122,7 @@ zero-call assertions.
 ### 1. Exercise `gh` failure handling through a read that stays on GitHub
 
 Type: Structure
-Status: planned
+Status: done
 Internal change: consumer set (a) keeps every assertion about failure
 wording, rate limits, waits, ownership, diagnostics, incident records, and
 timing. Their vehicle changes from a contents read to the `commit-time-at`
@@ -131,6 +131,16 @@ plugin-hook cases that only need some answered read use the same vehicle.
 External behavior: unchanged.
 Enables: slice 3.
 Proof: set (a) passes unchanged in outcome, at the focused-spec level.
+
+Accepted proof: 82 cases across 29 focused backend specs passed on their
+first attempts. The independent refactor reran the seven affected timeout,
+close and request-turn cases successfully. Real origins verify the pinned
+backlog before provider holds, and an Intent-only file and its last commit
+time preserve the same-path distinction between upstream operations.
+The short product timeout fixtures use two seconds so verification can
+complete before the held GitHub read. The complete backend gate remains in
+slice 3. Worktree evidence: `slice1-final.json`, `slice1-refactor.json`,
+and `slice1-return.md` under Git's `open-dough/evidence` path.
 
 ### 2. Publish record specs through real origins
 
@@ -210,3 +220,16 @@ Slice-plan refinement was not needed. The scratch consumer run moved the
 test migration into Structure slices 1–2, ahead of the switch they enable.
 Each remaining slice has one proof loop. This review found no remaining
 slice-specific concern.
+
+## Execution context
+
+Story Branch Mode in the linked checkout on
+`codex/read-board-records-at-their-published-pins`, published to that branch on
+`origin`, with `origin/main` as the integration target. Starting revision
+`f6344f6097beae7751b9dcb8242f0ad0fd903fc6`. Dashboard Take and initial story
+branch publication accepted at `79521dd08f01eda65ae3b111af215df641e21458`.
+The checkout-bound Codex observer uses GitHub Actions `ci.yml` (CI),
+coordinator `codex-d061a020-eb3c-47de-8ab2-4f089c0e256a`, mailbox
+`/tmp/dough-ci-501/watch-G2x6Eq` (PID 19055, host cell `g3:12`,
+shell session 37884). Story-branch observation covers increments, and
+the planning-only claim on trunk has no coverage from this observer.

@@ -9,7 +9,6 @@ import {
   type DashboardServer,
 } from "../../test-support/support/dashboardServer.ts";
 import { waitUntil } from "../../test-support/support/waitUntil.ts";
-import type { GhRequest } from "../../test-support/support/ghRequest.ts";
 import { processAlive } from "../../test-support/support/processGroup.ts";
 import {
   askedSince,
@@ -17,14 +16,11 @@ import {
   refusedMarker,
   servedHolding,
   sharedSeedPath,
-  sharedSeedRead,
+  commitTimeRead,
+  isSharedCommitTime,
 } from "../../test-support/support/sharedReads.ts";
 
 test.describe.configure({ mode: "serial" });
-
-const revisionOf = (pair: string) => pair.repeat(20);
-const isSeed = (request: GhRequest) =>
-  request.kind === "content" && request.path === sharedSeedPath;
 
 const failed = (body: string) => JSON.parse(body) as unknown;
 
@@ -54,13 +50,10 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
   });
 
   test("a pinned read joined late times out within both bounds, ends its `gh` call, and is asked again", async () => {
-    const revision = revisionOf("7d");
-    const query = sharedSeedRead(revision);
-    const asked = `content ${sharedSeedPath}@${revision}`;
-    const held = await servedHolding(server, revision, isSeed, [
-      `&revision=${revision}`,
-    ]);
-    const { before } = held;
+    const held = await servedHolding(server, isSharedCommitTime);
+    const { revision, before } = held;
+    const query = commitTimeRead(revision);
+    const asked = `commit-list ${sharedSeedPath}@${revision}`;
 
     const firstAsked = Date.now();
     const first = answeredAt(server, query);
@@ -88,7 +81,7 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
       : Infinity;
 
     const timedOut = {
-      error: `The local GitHub CLI did not answer within ${String(boundMs / 1000)} seconds while reading ${sharedSeedPath} at ${revision}.`,
+      error: `The local GitHub CLI did not answer within ${String(boundMs / 1000)} seconds while reading the last commit of ${sharedSeedPath} at ${revision}.`,
       recovery: "transient",
     };
     expect([firstAnswer.status, lateAnswer.status]).toEqual([502, 502]);
