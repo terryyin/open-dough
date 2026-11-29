@@ -4,16 +4,22 @@
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { projectAddMachine } from "../../dashboard/test-support/support/projectAddMachine.ts";
 import { addProjectOnPage } from "../../dashboard/test-support/support/projectAddPage.ts";
-import { startSessionDialog } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import {
+  parts,
+  sessionEntriesIn,
+} from "../../dashboard/test-support/dashboardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import {
   back,
   settings,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import {
-  terminalPanel,
-  terminalScreenParts,
+  expectTerminalText,
+  focusTerminalInput,
+  typeLine,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { startedSessionTerminal } from "../../dashboard/test-support/support/startedSessionTerminal.ts";
 
 let fixture: ReturnType<typeof projectAddMachine>;
 test.beforeEach(() => {
@@ -33,18 +39,13 @@ test("opening settings preserves one running native session and its attached ter
   await page.goto(server.baseURL);
   await addProjectOnPage(page);
   fixture.routeAddedCheckout();
-  await page
-    .getByRole("button", { name: "Start session in Sample App" })
-    .click();
-  await startSessionDialog(page, "Sample App")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
-  const terminal = terminalPanel(page);
-  const rows = terminalScreenParts(terminal).rows;
-  await expect(rows).toContainText("attached");
-  await page.keyboard.type("before settings");
-  await page.keyboard.press("Enter");
-  await expect(rows).toContainText("echo before settings");
+  const start = await openStartSession(page, "Sample App");
+  await start.submit();
+  const session = sessionEntriesIn(parts(page).taken);
+  const terminal = await startedSessionTerminal(page, session);
+  await expectTerminalText(terminal, "attached");
+  await typeLine(page, "before settings");
+  await expectTerminalText(terminal, "echo before settings");
   const attach = server.claudeAttaches()[0];
   expect(attach).toBeDefined();
   if (attach === undefined)
@@ -72,14 +73,13 @@ test("opening settings preserves one running native session and its attached ter
   await back(page).click();
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(terminal).toBeVisible();
-  await expect(rows).toContainText("echo before settings");
+  await expectTerminalText(terminal, "echo before settings");
   await expect(
     page.getByRole("complementary", { name: "Sessions sidebar", exact: true }),
   ).toBeVisible();
-  await terminalScreenParts(terminal).input.focus();
-  await page.keyboard.type("after settings");
-  await page.keyboard.press("Enter");
-  await expect(rows).toContainText("echo after settings");
+  await focusTerminalInput(terminal);
+  await typeLine(page, "after settings");
+  await expectTerminalText(terminal, "echo after settings");
   expect(server.claudeAttaches()).toHaveLength(1);
   expect(server.claudeAttaches()[0]?.endedBy).toBeUndefined();
 });

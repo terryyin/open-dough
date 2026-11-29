@@ -142,6 +142,14 @@ complete before the held GitHub read. The complete backend gate remains in
 slice 3. Worktree evidence: `slice1-final.json`, `slice1-refactor.json`,
 and `slice1-return.md` under Git's `open-dough/evidence` path.
 
+CI repair for published `44e861b6f2da29ca612cc50bd9ecf0d61ae045e1`: the Settings terminal
+journey now waits for native startup using the existing page object before
+checking screen text. The controlled pre-fix case failed at the five-second
+prompt expectation. The repaired case passed with the same held startup and
+with ordinary startup, preserving one attach and terminal context across
+Settings. The repair touches one scenario and reuses its page helpers, so
+no separate refactor was needed. See [diagnosis](./diagnosis-e2e-settings-attach.md).
+
 ### 2. Publish record specs through real origins
 
 Type: Structure
