@@ -126,6 +126,15 @@ individual budget now allows the real admission wait alongside that setup;
 the same case passed with the scoped change (`slice1-settings-budget.log.run.json`)
 and E2E TypeScript passed. Independent refactor review made no further edits.
 
+Hosted repair: CI run `46261239500` exposed a Recent stories fixture whose
+programmatic selection left the card outside the reading room and a compact
+Taken session clipped below the Board after closing a covering terminal.
+The fixture now starts with its selection in view. The sidebar reveal fits
+the requested session and story heading where they can share the room, while
+tall cards keep their sticky reading edge. The diagnosis record beside this
+plan and `repair1-report.md` retain failing-before evidence, 21 passing mounted
+cases, Dashboard TypeScript and six passing E2E cases.
+
 ### 2. The row's narrow form
 
 Type: Behavior

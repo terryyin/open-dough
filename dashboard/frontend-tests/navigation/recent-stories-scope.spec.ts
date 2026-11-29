@@ -47,6 +47,11 @@ test("the keyboard can clear the Board to Whole project and reselect an ordered 
   await mountBoardFrame(work, viewport);
   await selectCard(first.title);
   await selectCard(latest.title);
+  const selected = storyCard(latest.title).element();
+  // This journey opens the choices from a readable selection. Selecting
+  // through the fixture does not scroll a story into the Board's viewport.
+  selected.scrollIntoView({ block: "nearest", behavior: "instant" });
+  await expect.poll(() => boardReading.inReadingRoom(selected)).toBe(true);
   focus(recent);
   await userEvent.keyboard("{Enter}{Tab}");
   await expect.element(wholeProject).toHaveFocus();
