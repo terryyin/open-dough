@@ -16,6 +16,7 @@ import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { launchStoreFile } from "../../test-support/support/launchStore.ts";
+import { ownRecordCase } from "./confirmedContinuationRecords.ts";
 
 let unwritable: string | undefined;
 vi.mock(import("node:fs/promises"), async (original) => {
@@ -83,53 +84,6 @@ function composed(
   );
 }
 
-function ownRecordCase(
-  workflow: "execution" | "refinement",
-  state: "interrupted" | "uncertain",
-  confirmed = true,
-) {
-  const request = makeMe.aLaunchRequest.ofWorkflow(workflow, story).please();
-  const when = Date.now();
-  const at = new Date(when).toISOString();
-  const builder = makeMe.anAcceptedAttempt
-    .requesting(request)
-    .acceptedAt(at)
-    .workedBy({ pid: 2147483647, step: "launch", notedAt: at })
-    .slowSince(at);
-  if (state === "uncertain")
-    builder
-      .ended({
-        kind: "uncertain",
-        reason: "unconfirmed",
-        explanation: "Interrupted handoff.",
-      })
-      .settledAt(at);
-  const attempt = builder.please();
-  const launch = (
-    offset: number,
-    selected = workflow,
-    identity = story.identity,
-  ) =>
-    makeMe.aLaunchRecord
-      .ofWorkflow(selected, { ...story, identity })
-      .launchedAt(new Date(when + offset).toISOString());
-  // A record from before explicit first-input state counts as delivered.
-  const ownLaunch = launch(2).inCodexSession({ sessionId: "latest-eligible" });
-  const own = (
-    confirmed ? ownLaunch.withFirstInput({ state: "confirmed" }) : ownLaunch
-  ).please();
-  const records = {
-    [source.id]: [
-      launch(1).please(),
-      launch(3, workflow === "execution" ? "refinement" : "execution").please(),
-      own,
-      launch(4, workflow, "SEED-053#other").please(),
-      launch(-1).please(),
-    ],
-  };
-  return { attempt, own, records };
-}
-
 async function expectOwnSettlement(
   boundary: ReturnType<typeof continued>,
   { attempt, own, records }: ReturnType<typeof ownRecordCase>,
@@ -172,7 +126,7 @@ test.each([
 ] as const)(
   "Continue settles the %s attempt left %s with its newest eligible record (explicit first input: %s)",
   async (workflow, state, confirmed) => {
-    const evidence = ownRecordCase(workflow, state, confirmed);
+    const evidence = ownRecordCase(source, story, workflow, state, confirmed);
     await expectOwnSettlement(
       composed(evidence.attempt, evidence.records),
       evidence,
@@ -181,7 +135,13 @@ test.each([
 );
 
 test("Continue settles an interrupted execution from its record even if its checkout is missing", async () => {
-  const evidence = ownRecordCase("execution", "interrupted", false);
+  const evidence = ownRecordCase(
+    source,
+    story,
+    "execution",
+    "interrupted",
+    false,
+  );
   const boundary = composed(evidence.attempt, evidence.records);
   expect(
     await preAcceptanceAnswer(
@@ -202,7 +162,12 @@ test("Continue refuses an unwritable settlement and leaves both files intact", a
   onTestFinished(() => {
     rmSync(root, { recursive: true, force: true });
   });
-  const { attempt, records } = ownRecordCase("execution", "interrupted");
+  const { attempt, records } = ownRecordCase(
+    source,
+    story,
+    "execution",
+    "interrupted",
+  );
   const boundary = continued(
     makeMe.aLaunchMachine
       .withAttempts([attempt])

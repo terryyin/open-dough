@@ -1,10 +1,5 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
-import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import { attemptWorker } from "../../server/launchAttemptWorker.ts";
 import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
 import {
@@ -12,11 +7,19 @@ import {
   releaseWriteLock,
 } from "../../server/machineJsonLock.ts";
 import { StartProgress } from "../../server/startProgress.ts";
-import type { Acceptance, AgentLaunchRequest } from "../../src/agentLaunch.ts";
-import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
+import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
+import {
+  continued,
+  ownRecordAfter,
+  waitForBlockedWrite,
+} from "./continuationRaceFixture.ts";
 
-let onBlockedWrite: { lock: string; reached: () => void } | undefined;
+const blocked = vi.hoisted(() => {
+  return {
+    write: undefined as { lock: string; reached: () => void } | undefined,
+  };
+});
 
 vi.mock(import("node:fs"), async (original) => {
   const fs = await original();
@@ -27,11 +30,11 @@ vi.mock(import("node:fs"), async (original) => {
         return fs.mkdirSync(directory, options);
       } catch (error) {
         if (
-          onBlockedWrite?.lock === directory &&
+          typeof directory === "string" &&
+          blocked.write?.lock === directory &&
           (error as NodeJS.ErrnoException).code === "EEXIST"
-        ) {
-          onBlockedWrite.reached();
-        }
+        )
+          blocked.write.reached();
         throw error;
       }
     },
@@ -45,55 +48,6 @@ const story = {
   title: "Open story",
 };
 const request = makeMe.aLaunchRequest.refining(story).please();
-
-function continued(
-  attempts: LaunchAttemptRecord[],
-  records: Record<string, LaunchRecord[]> = {},
-  checkout = false,
-) {
-  const folder = mkdtempSync(path.join(tmpdir(), "dough-continuation-race-"));
-  const lock = path.join(folder, "attempt.lock");
-  onTestFinished(() => {
-    onBlockedWrite = undefined;
-    rmSync(folder, { recursive: true, force: true });
-  });
-  const owner = new LaunchAttemptOwner();
-  onTestFinished(async () => {
-    owner.close();
-    await owner.drain();
-  });
-  const builder = makeMe.aLaunchMachine
-    .withAttempts(attempts)
-    .withRecords(records)
-    .contendingAt(lock);
-  const machine = (checkout ? builder.checkingOut(folder) : builder).please();
-  const run = vi.fn<AttemptRun>(() => {
-    throw new Error("Unexpected launch dispatch.");
-  });
-  return { owner, machine, lock, run };
-}
-
-function waitForBlockedWrite(lock: string, pending: Promise<Acceptance>) {
-  const blocked = new Promise<void>((resolve) => {
-    onBlockedWrite = { lock, reached: resolve };
-  });
-  return Promise.race([
-    blocked,
-    pending.then(() => {
-      throw new Error(
-        "Continue answered before contending for the write lock.",
-      );
-    }),
-  ]);
-}
-
-function ownRecordAfter(acceptedAt: string) {
-  return makeMe.aLaunchRecord
-    .refining(story)
-    .launchedAt(new Date(Date.parse(acceptedAt) + 1).toISOString())
-    .withFirstInput({ state: "confirmed" })
-    .please();
-}
 
 test.each([
   {
@@ -125,9 +79,15 @@ test.each([
       .acceptedAt(new Date().toISOString());
     const kept = builder.please();
     const attempts = [kept];
-    const records = { [source.id]: [ownRecordAfter(kept.acceptedAt)] };
+    const records = { [source.id]: [ownRecordAfter(story, kept.acceptedAt)] };
     const snapshot = JSON.stringify(records);
-    const { owner, machine, lock, run } = continued(attempts, records);
+    const { owner, machine, lock, run } = continued(
+      () => {
+        blocked.write = undefined;
+      },
+      attempts,
+      records,
+    );
     const before = vi.fn(() => {
       throw new Error("Unexpected pre-acceptance for newer evidence.");
     });
@@ -142,7 +102,9 @@ test.each([
     );
     const replaced = newer(builder);
     try {
-      await waitForBlockedWrite(lock, pending);
+      await waitForBlockedWrite((reached) => {
+        blocked.write = { lock, reached };
+      }, pending);
       attempts.splice(0, attempts.length, replaced);
     } finally {
       releaseWriteLock(lock);
@@ -167,8 +129,15 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
     .acceptedAt(new Date().toISOString())
     .please();
   const records: Record<string, LaunchRecord[]> = { [source.id]: [] };
-  const { owner, machine, lock, run } = continued([attempt], records, true);
-  const record = ownRecordAfter(attempt.acceptedAt);
+  const { owner, machine, lock, run } = continued(
+    () => {
+      blocked.write = undefined;
+    },
+    [attempt],
+    records,
+    true,
+  );
+  const record = ownRecordAfter(story, attempt.acceptedAt);
   let reachedPreAcceptance = () => {};
   const preAccepted = new Promise<void>((resolve) => {
     reachedPreAcceptance = resolve;
@@ -201,7 +170,9 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
         throw new Error("Continue skipped pre-acceptance.");
       }),
     ]);
-    await waitForBlockedWrite(lock, pending);
+    await waitForBlockedWrite((reached) => {
+      blocked.write = { lock, reached };
+    }, pending);
     records[source.id] = [record];
   } finally {
     if (writer.locked) releaseWriteLock(lock);
@@ -234,7 +205,9 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
 test("Continue refuses unreadable records, preserving both stores without dispatch", async () => {
   const attempt = makeMe.anAcceptedAttempt.requesting(request).please();
   const document = { text: "{ unreadable launch records" };
-  const { owner, run } = continued([]);
+  const { owner, run } = continued(() => {
+    blocked.write = undefined;
+  }, []);
   const machine = makeMe.aLaunchMachine
     .withAttempts([attempt])
     .withRecordDocument(document)
