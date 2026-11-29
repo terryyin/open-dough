@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 7. Slices 1–6 are delivered. Slices 3–8 were realigned on
+**Next slice:** 8. Slices 1–7 are delivered. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -469,12 +469,22 @@ Slice 6 proof:
 
 ### 7. The kept scope proof is what collection keeps
 Type: Structure
-Status: planned
+Status: done
 Proof: The completion spec passes three times. F28 fails it.
 Change: in `landed-ci-scope-proof-completion.spec.ts` on Node Vitest, compare
 the complete proof collected for run 63 directly with `keptScopeFileProof` for
 the same revision and files, including zero-duration file evidence. Do not
 rewrap it.
+
+Slice 7 listed one Node case. It passed three two-worker runs at
+8.32 → 8.32, 8.32 → 8.32 and 8.32 → 8.13 (0.646, 0.648 and 0.721 s).
+The native summary supplies three files. The stored run 63 proof equals the
+independent expectation in both units, including the zero-duration file.
+The scoped 300/30 ms read, retry receipt, stable ledger and single archive
+request remain asserted. F28 dropped the file unit in the expectation and
+failed the direct equality, then the helper was restored byte-for-byte.
+The subject spec reuses existing producer and expectation owners, and the
+consumer trace found no affected shared behavior or refactor candidate.
 
 ### 8. A later start-origin revision keeps the first revision as its declared parent
 Type: Structure
