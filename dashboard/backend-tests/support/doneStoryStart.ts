@@ -12,11 +12,7 @@ import {
 import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import { keptAttempts } from "../../server/launchAttemptStore.ts";
-import {
-  followUpStorySessions,
-  requirePublishedFollowUpSessionStory,
-} from "../../server/followUpStory.ts";
-import { keptSession, pendingInputOf } from "../../server/launchRecordStore.ts";
+import { followUpContextInput } from "../../server/followUpAdmission.ts";
 import { syncedReviewRepository } from "../../server/reviewRepository.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { StartProgress } from "../../server/startProgress.ts";
@@ -59,6 +55,7 @@ export async function aDoneStoryStart(
 ) {
   const { repository, home, project } = await configuredFixtureProject(history);
   const source = knownSource(project.id);
+  const followUpReads = followUpContextInput();
   const revision = (name: string) => {
     const sha = repository.revisions[name];
     if (sha === undefined) throw new Error(`No ${name} revision`);
@@ -88,7 +85,7 @@ export async function aDoneStoryStart(
     syncedReviewRepository(source, new AbortController().signal);
   const launch = async (
     followUp: FollowUp,
-    story: Pick<DoneStory, "identity" | "title" | "completedAt">,
+    story: Pick<DoneStory, "identity" | "title" | "completedAt"> | undefined,
     instruction = "Review this accepted landing",
   ) => {
     await synced();
@@ -107,12 +104,14 @@ export async function aDoneStoryStart(
       run,
       continueAttempt,
       {
+        ...followUpReads,
         notesFile: path.join(home, "story-notes.json"),
-        publishedDoneStory: () => Promise.resolve(story),
-        followUpStorySessions,
-        pendingInputOf,
-        keptSession,
-        requirePublishedFollowUpSessionStory,
+        ...(story === undefined
+          ? {}
+          : {
+              publishedCardStory: () =>
+                Promise.resolve({ ...story, status: "done" }),
+            }),
       },
     );
     await owner.drain();

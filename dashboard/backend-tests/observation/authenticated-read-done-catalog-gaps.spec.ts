@@ -1,17 +1,15 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { renameSync } from "node:fs";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { doneRecordPath } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { performDoneCatalogRead } from "../../server/doneCatalogRead.ts";
-import { GhFailure, runGh } from "../../server/ghRead.ts";
+import { runGh } from "../../server/ghRead.ts";
+import { verifiedTrunk } from "../../server/performedRefRead.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
-import { parseRequestedRead } from "../../server/requestedRead.ts";
-import { RetainedAnswers } from "../../server/retainedAnswers.ts";
-import { RevisionMemo } from "../../server/revisionMemo.ts";
+import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
-import {
-  directoryListingAnswer,
-  listedFiles,
-} from "../../test-support/listingAnswers.ts";
+import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
 import {
   catalogOf,
   catalogPath,
@@ -20,9 +18,8 @@ import {
   fileOf,
   identityOf,
   publishedDone,
-  revisionOf,
 } from "../../test-support/support/doneCatalogReads.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { opened } from "../review/verifiedOriginTrunkCase.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -31,90 +28,68 @@ vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
 
 const openDough = makeMe.aPublishedSource.openDough.please();
 const otherProject = makeMe.aPublishedSource.pygardon.please();
-const revision = revisionOf("d4");
-const earlier = revisionOf("a1");
 const upstream = vi.mocked(runGh);
 type PublishedFiles = ReturnType<typeof publishedDone>;
-const origins = new Map<string, PublishedFiles>();
-const key = (repository: string, pin: string) => `${repository}@${pin}`;
 let pinned: PinnedTexts;
 
-beforeEach(() => {
-  pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
-  origins.clear();
-  upstream.mockReset();
-  upstream.mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (request.kind !== "listing" && request.kind !== "content")
-      throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    const files = origins.get(key(request.repository, request.revision));
-    if (files === undefined)
-      throw new Error(`No publication at ${request.revision}`);
-    if (request.kind === "listing") {
-      const listing = directoryListingAnswer(request.path, listedFiles(files));
-      if (listing.status === 200) return Promise.resolve(listing.body);
-    } else {
-      const text = files[request.path];
-      if (text !== undefined) return Promise.resolve(text);
-    }
-    return Promise.reject(new GhFailure({ kind: "http", status: 404 }));
-  });
-});
-
-function publish(files: PublishedFiles, source = openDough, pin = revision) {
-  origins.set(key(source.repository, pin), files);
+async function publish(files: PublishedFiles) {
+  const open = await opened(
+    makeMe.aRepository
+      .withRevision("earlier")
+      .withRevision("published", { files })
+      .please(),
+    openDough,
+  );
+  const { revisions } = open.repository;
+  pinned = open.pinned;
+  upstream.mockClear();
+  const revision = revisions.published;
+  const verify = async (pin: "earlier" | "published") => {
+    expect(verifiedTrunk(await open.read(pin)).revision).toBe(revisions[pin]);
+  };
+  return { ...open, revision, verify };
 }
 
-function read(source: PublishedSource, pin: string, files?: readonly string[]) {
-  const params = new URLSearchParams({
-    source: source.id,
-    revision: pin,
-    done: files === undefined ? "catalog" : "bodies",
-  });
-  for (const file of files ?? []) params.append("file", file);
-  const requested = parseRequestedRead(params);
-  if (
-    requested.kind !== "done-catalog-at" &&
-    requested.kind !== "done-bodies-at"
-  )
-    throw new Error(`Unexpected read: ${requested.kind}`);
-  return performDoneCatalogRead(
+const read = (
+  source: PublishedSource,
+  revision: string,
+  files?: readonly string[],
+) =>
+  performDoneCatalogRead(
     pinned,
     source,
-    requested,
+    files === undefined
+      ? { kind: "done-catalog-at", revision }
+      : { kind: "done-bodies-at", revision, files },
     new AbortController().signal,
     vi.fn(),
   );
-}
 
-const asked = () => upstream.mock.calls.map(([args]) => parseRequest(args));
-const catalogAnswer = (catalog: string | undefined, pin = revision) => ({
+const catalogAnswer = (catalog: string | undefined, pin: string) => ({
   kind: "answered",
   answer: { revision: pin, catalog },
 });
-async function expectAgreedCatalog(files: PublishedFiles) {
+async function expectAgreedCatalog(files: PublishedFiles, revision: string) {
   await expect(read(openDough, revision)).resolves.toEqual(
-    catalogAnswer(files[catalogPath]),
+    catalogAnswer(files[catalogPath], revision),
   );
-  expect(asked()).toMatchObject([
-    { kind: "listing", path: doneDirectory },
-    { kind: "content", path: catalogPath },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
 }
 
 test("answers an empty catalog for a pin publishing no Done records", async () => {
-  publish({}, openDough, earlier);
   const stale = publishedDone({ doneRecords: doneRecords("gone", 2) });
-  publish(
+  const { verify, repository } = await publish(
     publishedDone({ files: { [catalogPath]: stale[catalogPath] ?? "" } }),
   );
   const empty = `${JSON.stringify({ schemaVersion: 1, records: [], unreadable: [] }, null, 2)}\n`;
-  for (const pin of [earlier, revision]) {
+  for (const name of ["earlier", "published"] as const) {
+    await verify(name);
+    const pin = repository.revisions[name];
     await expect(read(openDough, pin)).resolves.toEqual(
       catalogAnswer(empty, pin),
     );
   }
-  expect(asked().map(({ kind }) => kind)).toEqual(["listing", "listing"]);
+  expect(upstream).not.toHaveBeenCalled();
 });
 
 const records = doneRecords("gap", 3);
@@ -166,7 +141,8 @@ test.each([
 ] as const)(
   "reports a gap for %s and reads no record body",
   async (...[, files, problem]) => {
-    publish(files);
+    const { revision, verify } = await publish(files);
+    await verify("published");
     await expect(read(openDough, revision)).resolves.toEqual({
       kind: "answered",
       answer: { revision, gap: problem },
@@ -178,18 +154,15 @@ test.each([
       status: 404,
       message: `The done catalog at this revision lists no record to read: ${problem}.`,
     });
-    expect(
-      asked().filter(
-        (request) => request.kind === "content" && request.path !== catalogPath,
-      ),
-    ).toEqual([]);
+    expect(upstream).not.toHaveBeenCalled();
   },
 );
 
 test("refuses a name an agreeing catalog omits even beside a listed name", async () => {
   const files = publishedDone({ doneRecords: doneRecords("unlisted", 2) });
-  publish(files);
-  await expectAgreedCatalog(files);
+  const { revision, verify } = await publish(files);
+  await verify("published");
+  await expectAgreedCatalog(files, revision);
   upstream.mockClear();
   const listed = fileOf(identityOf("unlisted", 0));
   for (const named of [
@@ -209,8 +182,9 @@ test("refuses a name an agreeing catalog omits even beside a listed name", async
 test("returns the agreed catalog bytes and order without reading record bodies", async () => {
   const named = doneRecords("named", 12);
   const files = publishedDone({ doneRecords: named });
-  publish(files);
-  await expectAgreedCatalog(files);
+  const { revision, verify } = await publish(files);
+  await verify("published");
+  await expectAgreedCatalog(files, revision);
   const catalog = catalogOf(files);
   expect(catalog.records.map(({ identity }) => identity)).toEqual(
     named.map(({ identity }) => identity).reverse(),
@@ -224,27 +198,28 @@ test("keeps an unreadable published record listed at its blob", async () => {
     doneRecords: doneRecords("malformed", 2),
     files: { [path]: '{"schemaVersion":2}\n' },
   });
-  publish(files);
-  await expectAgreedCatalog(files);
+  const { revision, verify } = await publish(files);
+  await verify("published");
+  await expectAgreedCatalog(files, revision);
   const catalog = catalogOf(files);
   expect(catalog.unreadable.map(({ fileName }) => fileName)).toEqual([file]);
 });
 
 test("isolates catalog evidence by project even at the same pin", async () => {
-  const ours = publishedDone({ doneRecords: doneRecords("ours", 2) });
-  const theirs = publishedDone({ doneRecords: doneRecords("theirs", 3) });
-  publish(ours);
-  publish(theirs, otherProject);
+  const files = publishedDone({ doneRecords: doneRecords("ours", 2) });
+  const { repository, home, revision, verify, signal } = await publish(files);
+  await verify("published");
+  routeOriginThroughHome(home, repository.origin, otherProject.repository);
+  await expect(
+    verifiedOriginTrunk(otherProject, pinned, signal),
+  ).resolves.toMatchObject({ kind: "verified", revision });
+  const unavailable = reviewRepositoryPath(otherProject);
+  renameSync(unavailable, `${unavailable}.parked`);
   await expect(read(openDough, revision)).resolves.toEqual(
-    catalogAnswer(ours[catalogPath]),
+    catalogAnswer(files[catalogPath], revision),
   );
-  await expect(read(otherProject, revision)).resolves.toEqual(
-    catalogAnswer(theirs[catalogPath]),
-  );
-  expect(asked()).toMatchObject(
-    [openDough, otherProject].flatMap(({ repository }) => [
-      { kind: "listing", repository, revision, path: doneDirectory },
-      { kind: "content", repository, revision, path: catalogPath },
-    ]),
-  );
+  await expect(read(otherProject, revision)).rejects.toMatchObject({
+    kind: "unavailable",
+  });
+  expect(upstream).not.toHaveBeenCalled();
 });

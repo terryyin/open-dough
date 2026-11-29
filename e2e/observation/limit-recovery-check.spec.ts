@@ -18,7 +18,6 @@ import {
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { limiting } from "../../dashboard/test-support/limitedReadingJourney.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
-import { notFoundAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { test } from "../../dashboard/test-support/support/ownerClockTest.ts";
 import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import {
@@ -40,18 +39,16 @@ test("after a limited check, with nothing withheld, the page makes its next chec
   owner,
 }) => {
   await pausePageClockAt(page, opened);
-  const published = publishes({ files: filesBesideUnreachable });
-  const { revision } = published;
-  const answers = limiting(
-    page,
-    (call) =>
-      call.request.kind === "content" && call.request.path === unreachableSeed
-        ? // Terminal missing fact: stays a gap until reload, and must not arm
-          // project-local transient recovery that would block revision checks.
-          Promise.resolve(notFoundAnswer())
-        : published(call),
-    2,
+  // This missing record stays a gap until reload and cannot arm transient
+  // recovery that would block revision checks.
+  const files = Object.fromEntries(
+    Object.entries(filesBesideUnreachable).filter(
+      ([path]) => path !== unreachableSeed,
+    ),
   );
+  const published = publishes({ files });
+  const { revision } = published;
+  const answers = limiting(page, published, 2);
   const github = githubFor(page);
   serveCommitted(page, repository, published, answers.answer);
   await page.goto("/");

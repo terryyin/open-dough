@@ -1,11 +1,15 @@
 // Recovery keeps its visibility, shared waiter, and project boundaries.
 
-import { keepingOrigin } from "../../dashboard/test-support/support/publishedRepository.ts";
+import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
+import {
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   expect,
-  githubFor,
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
@@ -24,10 +28,6 @@ import {
   failedAt,
   limitSaid,
 } from "../../dashboard/test-support/limitNotice.ts";
-import {
-  isContent,
-  limiting,
-} from "../../dashboard/test-support/limitedReadingJourney.ts";
 import {
   filesBesideUnreachable,
   opened as limitedOpened,
@@ -56,6 +56,10 @@ import {
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import { unansweredWithinReadWait } from "../../dashboard/src/readWaitBound.ts";
 import { holdTrunkTransfer } from "../../dashboard/test-support/heldTrunkTransfer.ts";
+
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
 
 const opened = new Date("2026-09-20T08:30:00.000Z");
 
@@ -175,16 +179,23 @@ test("switching projects clears project-local recovery while a standing login li
   const published = publishes({
     files: filesBesideUnreachable,
   });
-  const answers = limiting(page, published, 2);
-  githubFor(page).serve(repository, keepingOrigin(answers.answer, published));
-  answers.limit(isContent(withheldSeed));
+  const revision = serveCommitted(page, repository, published, published);
+  const reads = collectAuthenticatedReads(page);
+  const withheld = await holdRefreshRecord(page, revision, withheldSeed);
+  withheld.failWith(
+    {
+      error: `GitHub limited the rate of the local GitHub CLI's requests (HTTP 429) while reading ${withheldSeed} at ${revision}. Reading resumes in 2 seconds.`,
+      retryAfterSeconds: 2,
+    },
+    { persistent: true },
+  );
   await page.goto("/");
   await expectSettledPage(page, titlesBesideUnreachable);
-  answers.lift();
+  withheld.release();
   await expect(parts(page).problem).toContainText(limitSaid);
   const withheldCard = storyCard(parts(page).backlog, withheldTitle);
   await expect(preparationFacts(withheldCard)).toContainText(
-    `GitHub's rate limit withheld ${withheldSeed} at ${published.revision}.`,
+    `GitHub's rate limit withheld ${withheldSeed} at ${revision}.`,
   );
   await publishMovingHistory(
     page,
@@ -193,20 +204,13 @@ test("switching projects clears project-local recovery while a standing login li
     afterGitHubStops,
     doughnutRepository,
   );
-  const beforeSwitch = githubFor(page).calls.length;
+  const beforeSwitch = reads.length;
 
   await projectTab(page, "Doughnut").check();
   await expect(parts(page).problem).toContainText(limitSaid);
   await expect(projectTab(page, "Doughnut")).toBeChecked();
-  // Login-wide limit: Doughnut is not asked of GitHub while it stands.
-  expect(
-    githubFor(page)
-      .calls.slice(beforeSwitch)
-      .filter(({ request }) => {
-        if (request.kind === "unknown") return false;
-        return request.repository === doughnutRepository;
-      }),
-  ).toEqual([]);
+  // The page carries its standing login limit across project selection.
+  expect(reads.slice(beforeSwitch)).toEqual([]);
 });
 
 test("an ordinary transient failure does not hold back another project's reads", async ({

@@ -5,6 +5,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { publishMain } from "../../test-support/committedOriginRepo.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
@@ -16,16 +18,25 @@ import * as readRules from "../../src/authenticatedReadRules.ts";
 import * as avatarPublication from "../../test-support/authenticatedAvatarRecords.ts";
 import { avatarPng } from "../../test-support/avatarAnswers.ts";
 import { refuseOriginThroughServedHomes } from "../../test-support/support/fixtureOriginRefusal.ts";
-import * as done from "../../test-support/support/doneCatalogReads.ts";
 import * as fakeGh from "../../test-support/support/fakeGh.ts";
 import * as fakeGitHub from "../../test-support/support/fakeGitHub.ts";
 import { holdingAnswer } from "../../test-support/support/heldGitHubAnswer.ts";
 import * as processGroup from "../../test-support/support/processGroup.ts";
 import {
   routeDashboardHome,
+  routeOriginThroughServedHomes,
   routeServedHomesToPublication,
 } from "../../test-support/support/fixtureOriginRoute.ts";
 import * as http from "../../test-support/support/rawHttp.ts";
+import {
+  commitTimeRead,
+  isSharedCommitTime,
+  readUrl,
+  sharedCommitTimesPublished,
+  sharedSeedCommittedAt,
+  sharedSeedPath,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
 
 const openDough = makeMe.aPublishedSource.openDough.please();
 const pygardon = makeMe.aPublishedSource.pygardon.please();
@@ -84,13 +95,12 @@ beforeEach(async () => {
 
 const urlAt = (endpoint: string, params: Record<string, string>) =>
   `${origin}${endpoint}?${new URLSearchParams(params).toString()}`;
-const avatarUrl = () =>
+const avatarUrl = (revision = shownRevision) =>
   urlAt(readRules.authenticatedAvatarEndpoint, {
     source: openDough.id,
-    revision: avatarPublication.revision,
+    revision,
     path: `${avatarPublication.agents}/yui-chan.json`,
   });
-
 function checkRevision(
   options?: Omit<http.RawRequestOptions, "url">,
   source = openDough.id,
@@ -141,11 +151,19 @@ test("refuses a foreign avatar Origin before asking GitHub or the avatar host", 
 });
 
 test("serves the matched avatar bytes with bounded image headers", async () => {
-  const image = avatarPng(4);
-  github.serve(openDough.repository, avatarPublication.publishedRevisions());
+  const avatar = await materializeRepository(avatarPublication.avatarHistory);
+  onTestFinished(avatar.cleanup);
+  const { earlier } = avatar.revisions;
+  publishMain(avatar.origin, earlier);
+  routeOriginThroughServedHomes(github, avatar.origin, openDough.repository);
+  github.serve(
+    openDough.repository,
+    avatarPublication.publishedRevisions(avatar.revisions),
+  );
+  await verifyPublishedBacklog({ baseURL: origin, origin, github }, earlier);
   github.serveAvatars(avatarPublication.avatarHost);
   const response = await http.rawRequest({
-    url: avatarUrl(),
+    url: avatarUrl(earlier),
     headers: { Origin: origin },
   });
   expect(response).toMatchObject({
@@ -155,7 +173,7 @@ test("serves the matched avatar bytes with bounded image headers", async () => {
       "x-content-type-options": "nosniff",
       "cache-control": "no-store",
     },
-    raw: image.body,
+    raw: avatarPng(4).body,
   });
 });
 
@@ -199,36 +217,22 @@ test("reports unavailable origin without forwarding raw stderr or using a REST f
   expect(github.calls).toEqual([]);
 });
 
-test("a departed Done reader ends its child and a later request reads the body", async () => {
+test("a departed commit-time reader ends its child and a later request gets its answer", async () => {
   // Observe the native gh child rather than the in-process substitute.
   vi.stubEnv("FAKE_GH_TRANSPORT", "cli");
-  const record = makeMe.aDoneRecord
-    .completed({ identity: "SEED-101#leaving" })
-    .please();
-  const path = done.pathOf(record.identity);
-  const files = done.publishedDone({ doneRecords: [record] });
-  const held = holdingAnswer(
-    fakeGitHub.publishes({ revision: shownRevision, files }),
-    (request) => request.kind === "content" && request.path === path,
-  );
+  const published = sharedCommitTimesPublished();
+  const { revision } = published;
+  github.serve(openDough.repository, published);
+  await verifyPublishedBacklog({ baseURL: origin, origin, github }, revision);
+  const held = holdingAnswer(published, isSharedCommitTime);
   github.serve(openDough.repository, held.answer);
   onTestFinished(held.release);
-  const url = urlAt(readRules.authenticatedReadEndpoint, {
-    source: openDough.id,
-    revision: shownRevision,
-    done: "bodies",
-    file: done.fileOf(record.identity),
-  });
+  const url = readUrl(origin, commitTimeRead(revision));
   const options = { url, headers: { Origin: origin } };
-  const bodyCalls = () =>
-    github.calls.filter(
-      ({ request }) =>
-        request.kind === "content" &&
-        request.path === path &&
-        request.revision === shownRevision,
-    );
+  const commitTimeCalls = () =>
+    github.calls.filter(({ request }) => isSharedCommitTime(request));
   const leaving = http.abandonedRequest(options);
-  await expect.poll(() => bodyCalls().length).toBe(1);
+  await expect.poll(() => commitTimeCalls().length).toBe(1);
   const pid = processGroup.readPid(pidPath);
   expect(processGroup.processAlive(pid)).toBe(true);
   leaving.cutAfter(0);
@@ -238,8 +242,9 @@ test("a departed Done reader ends its child and a later request reads the body",
   const response = await http.rawRequest(options);
   expect(response.status).toBe(200);
   expect(JSON.parse(response.body)).toEqual({
-    revision: shownRevision,
-    records: [{ path, text: files[path] }],
+    revision,
+    path: sharedSeedPath,
+    committedAt: sharedSeedCommittedAt,
   });
-  expect(bodyCalls()).toHaveLength(2);
+  expect(commitTimeCalls()).toHaveLength(2);
 });

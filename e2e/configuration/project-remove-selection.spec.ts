@@ -5,12 +5,11 @@
 // ./project-remove.spec.ts.
 import { readFileSync } from "node:fs";
 import type { ConfiguredProject } from "../../dashboard/server/projectConfiguration.ts";
+import { boardConfirmation } from "../../dashboard/server/boardConfirmation.ts";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { projectAddMachine } from "../../dashboard/test-support/support/projectAddMachine.ts";
-import {
-  readsOfRepository,
-  restMembershipAsked,
-} from "../../dashboard/test-support/originObservation.ts";
+import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
+import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { expectProjectChoice } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   openUntilRead,
@@ -72,7 +71,6 @@ test("removing the first project selects its next neighbor and reads that projec
   await expect(
     page.getByRole("radio", { name: removed.label, exact: true }),
   ).toBeChecked();
-  const asked = server.github.calls.length;
   await settings(page).click();
   await removeProject(page, removed.label);
   await back(page).click();
@@ -84,14 +82,13 @@ test("removing the first project selects its next neighbor and reads that projec
   // Opened from its verified Git trunk, the neighbor's records are read from
   // its own repository, and REST never resolves its ref or backlog.
   await expect
-    .poll(
-      () =>
-        readsOfRepository(
-          server.github.calls.slice(asked),
-          nextProject.repository,
-        ).length,
+    .poll(() =>
+      boardConfirmation(
+        homeReviewRepository(server.home, nextProject.repository),
+        nextProject.ref,
+      ),
     )
-    .toBeGreaterThan(0);
+    .toMatchObject({ revision: expect.stringMatching(/^[a-f0-9]{40}$/) });
   expect(restMembershipAsked(server.github.calls)).toEqual([]);
   expect(
     (JSON.parse(readFileSync(file, "utf8")) as ConfiguredProject[]).map(

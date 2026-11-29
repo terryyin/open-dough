@@ -82,9 +82,9 @@ const reporting = {
 
 const contextInput: FollowUpContextInput = {
   notesFile: "story-notes.json",
-  publishedDoneStory: () =>
+  publishedCardStory: () =>
     Promise.reject(
-      new Error("a session follow-up does not read a Done record"),
+      new Error("a session follow-up does not read a published story card"),
     ),
   followUpStorySessions: () =>
     Promise.reject(

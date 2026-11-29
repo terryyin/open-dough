@@ -69,7 +69,7 @@ export async function performIntentCandidatesRead(
   const { revision } = read;
   naming(readingPathAt(testOptimizationCandidatesPath, revision));
   try {
-    const candidates = await pinned.reader(
+    const candidates = await pinned.providerReader(
       source,
       revision,
       signal,

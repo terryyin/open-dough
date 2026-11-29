@@ -160,7 +160,7 @@ export async function perform(
             case "addition-at":
               return await performAdditionRead(pinned, source, read, signal);
             case "containment-at":
-              return await performContainmentRead(source, read, signal);
+              return await performContainmentRead(pinned, source, read, signal);
             case "branch-head-at":
               return await performBranchHeadRead(
                 { pinned, branches, trunks },

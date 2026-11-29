@@ -1,7 +1,7 @@
 // Bounds and attribution for local authenticated-read diagnostics
 // (../../server/readDiagnostics.ts): newest-100 eviction, source filtering,
 // optional/malformed/oversized metadata omission, ordinary waiter departure,
-// and admitted pin on pinned content. Cause naming, refusal, shared-waiter
+// and admitted pin on pinned commit-time. Cause naming, refusal, shared-waiter
 // count, and launch-mode mounting:
 // ./authenticated-read-diagnostics.spec.ts. The incident record's bounds:
 // ./authenticated-read-incident-record-bounds.spec.ts.
@@ -10,7 +10,6 @@ import { expect, test } from "../../test-support/support/pageTest.ts";
 import {
   everyRepository,
   failsWith,
-  hangs,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
 import {
@@ -28,8 +27,10 @@ import {
   defaultRepository,
 } from "../../test-support/publishedOriginBasics.ts";
 import {
-  pinnedAt,
-  pinnedRead,
+  commitTimeRead,
+  sharedCommitTimesPublished,
+  stalledCommitTime,
+  verifyPublishedBacklog,
   readAt,
   readUrl,
 } from "../../test-support/support/sharedReads.ts";
@@ -52,13 +53,17 @@ test("keeps only the newest 100 failures and filters by configured source", asyn
     liveServer: "separate process",
   });
   try {
+    const published = sharedCommitTimesPublished();
+    isolated.github.serve(everyRepository, published);
+    await verifyPublishedBacklog(isolated, published.revision);
+    const query = commitTimeRead(published.revision);
     for (let at = 0; at < 101; at += 1) {
       isolated.github.serve(everyRepository, () =>
         Promise.resolve(
           httpErrorAnswer(503, `wave-${String(at)} ${secretMarker}`),
         ),
       );
-      expect((await pinnedAt(isolated)).status).toBe(502);
+      expect((await readAt(isolated, query)).status).toBe(502);
     }
     const openDough = await inspect(isolated, knownSourceId);
     expect(openDough.failures).toHaveLength(100);
@@ -83,13 +88,17 @@ test("omits optional, malformed, and oversized metadata and never retains secret
     liveServer: "separate process",
   });
   try {
+    const published = sharedCommitTimesPublished();
+    isolated.github.serve(everyRepository, published);
+    await verifyPublishedBacklog(isolated, published.revision);
+    const query = commitTimeRead(published.revision);
     // CLI failure first: a following rate-limit refusal would hold later
     // reads back without another upstream call.
     isolated.github.serve(
       everyRepository,
       failsWith(`fatal: ${secretMarker}\nGH_TOKEN=${secretMarker}\n`),
     );
-    expect((await pinnedAt(isolated)).status).toBe(502);
+    expect((await readAt(isolated, query)).status).toBe(502);
 
     isolated.github.serve(everyRepository, () =>
       Promise.resolve(
@@ -104,7 +113,7 @@ test("omits optional, malformed, and oversized metadata and never retains secret
         }),
       ),
     );
-    expect((await pinnedAt(isolated)).status).toBe(502);
+    expect((await readAt(isolated, query)).status).toBe(502);
 
     const seen = await inspect(isolated);
     expect(seen.body).not.toContain(secretMarker);
@@ -132,17 +141,18 @@ test("ordinary waiter departure does not record a diagnostic failure", async () 
     liveServer: "separate process",
   });
   try {
-    isolated.github.serve(everyRepository, hangs);
+    const query = await stalledCommitTime(isolated);
+    const before = isolated.ghCalls().length;
     const abandoned = abandonedRequest({
       url: readUrl(isolated.baseURL, {
         source: knownSourceId,
-        query: pinnedRead,
+        query,
       }),
       headers: { Origin: isolated.origin },
     });
     await expect
       .poll(() => isolated.ghCalls().length, { timeout: 5_000 })
-      .toBeGreaterThanOrEqual(1);
+      .toBeGreaterThan(before);
     abandoned.cutAfter(0);
     await expect
       .poll(async () => (await inspect(isolated)).failures.length, {
@@ -154,7 +164,7 @@ test("ordinary waiter departure does not record a diagnostic failure", async () 
   }
 });
 
-test("pinned content failures carry the admitted pin without changing the shared read", async () => {
+test("pinned commit-time failures carry the admitted pin without changing the shared read", async () => {
   const server = await startDashboardServer(developmentBoundary);
   try {
     const seedPath = ".planning/seeds/SEED-diagnostics.md";
@@ -175,14 +185,12 @@ test("pinned content failures carry the admitted pin without changing the shared
     const published = publishes({ files, backlog: files[backlogPath] ?? "" });
     const { revision } = published;
     server.github.serve(defaultRepository, published);
-    const backlog = await readAt(server, `&revision=${revision}`);
-    expect(backlog.status).toBe(200);
-    expect(JSON.parse(backlog.body)).toMatchObject({ revision });
+    await verifyPublishedBacklog(server, revision);
     server.github.serve(
       defaultRepository,
       keepingOrigin(
         (call) =>
-          call.request.kind === "content" && call.request.path === seedPath
+          call.request.kind === "commit-list" && call.request.path === seedPath
             ? Promise.resolve(httpErrorAnswer(500))
             : published(call),
         published,
@@ -191,7 +199,10 @@ test("pinned content failures carry the admitted pin without changing the shared
     expect(
       (
         await rawRequest({
-          url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(seedPath)}`,
+          url: readUrl(server.baseURL, {
+            source: knownSourceId,
+            query: commitTimeRead(revision, seedPath),
+          }),
           headers: { Origin: server.origin },
         })
       ).status,
@@ -199,7 +210,7 @@ test("pinned content failures carry the admitted pin without changing the shared
     const seen = await inspect(server);
     expect(seen.failures.at(-1)).toMatchObject({
       source: knownSourceId,
-      category: "content",
+      category: "commit-time",
       pin: revision,
       cause: "http",
       status: 500,

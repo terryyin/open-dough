@@ -18,7 +18,6 @@ import {
   expectTerminalText,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
-  recordsAsked,
   terminalOf,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
@@ -35,6 +34,15 @@ import {
   publishOnePygardonStory,
   pygardonRepository,
 } from "../../dashboard/test-support/pygardonProject.ts";
+
+import {
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -80,7 +88,7 @@ test("a Taken session can open from the sidebar and mark Done on its own card wi
   await test.step("And Recently done reads only the first ten stories", async () => {
     await expectEntries(view.recent, publishedNames(10));
     await untilPageRests(page);
-    expect(recordsAsked(view.github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(10).toSorted(),
     );
   });
@@ -155,7 +163,7 @@ for (const { name, width, observe } of terminalLayouts) {
     });
     await test.step("And Recently done reads only the first ten stories", async () => {
       await untilPageRests(page);
-      expect(recordsAsked(view.github).toSorted()).toEqual(
+      expect(recordsAsked(page).toSorted()).toEqual(
         publishedPaths(10).toSorted(),
       );
     });
@@ -207,8 +215,9 @@ test("choosing another project before the entries before it are read shows that 
   // unanswered; leaving Open Dough abandons the read, which would otherwise
   // stop asking part way through.
   await expect
-    .poll(() => recordsAsked(view.github).toSorted())
+    .poll(() => recordsAsked(page).toSorted())
     .toEqual(publishedPaths(destination).toSorted());
+  const beforeReturn = recordsAsked(page).length;
   await chooseProject(page, "Pygardon");
   await expect(backlog).toContainText("A Pygardon story");
   expect(
@@ -228,7 +237,7 @@ test("choosing another project before the entries before it are read shows that 
   await expect(shownProjectControl(page)).toBeFocused();
   await chooseProject(page, "Open Dough");
   await expectEntries(view.recent, publishedNames(10));
-  expect(recordsAsked(view.github).toSorted()).toEqual(
-    publishedPaths(destination).toSorted(),
+  expect(recordsAsked(page).slice(beforeReturn).toSorted()).toEqual(
+    publishedPaths(10).toSorted(),
   );
 });

@@ -3,8 +3,9 @@
 // session was never published, and leaves out another story's session;
 // Continue retries the kept request after the matching record is gone.
 // Local sessions only: agent-launch-follow-up-selection.spec.ts.
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { runGh } from "../../server/ghRead.ts";
 import { keptAttempts } from "../../server/launchAttemptStore.ts";
 import {
   otherStory,
@@ -14,6 +15,10 @@ import {
   forgetLaunchSession,
   keepLaunchRecords,
 } from "../../test-support/support/launchStore.ts";
+import {
+  trunkThroughInterleaving,
+  yuiCompletion,
+} from "../../test-support/support/completedStoryThroughInterleaving.ts";
 import { retainedStorySession } from "../../test-support/support/storySessionPublication.ts";
 import {
   aDoneStoryStart,
@@ -21,10 +26,22 @@ import {
   storyA,
 } from "../support/doneStoryStart.ts";
 
+vi.mock(import("../../server/ghRead.ts"), async (original) => ({
+  ...(await original()),
+  runGh: vi.fn(),
+}));
+
 const instruction = "Carry these attachments";
 
 test("Start combines selected published and local facts, and Continue keeps that evidence", async () => {
-  const start = await aDoneStoryStart();
+  const start = await aDoneStoryStart(
+    trunkThroughInterleaving()
+      .withRevision("completion", {
+        ...yuiCompletion(),
+        doneRecords: [cataloguedStoryA],
+      })
+      .please(),
+  );
   const { home, tree, baseline, received, refuseNext, revision } = start;
   const first = { base: revision("shared"), candidate: revision("claim") };
   const second = { base: baseline, candidate: tree };
@@ -55,7 +72,7 @@ test("Start combines selected published and local facts, and Continue keeps that
           sessions.map((sessionId) => ({ sessionId })),
         )
         .please(),
-      cataloguedStoryA,
+      undefined,
       instruction,
     );
 
@@ -97,4 +114,5 @@ test("Start combines selected published and local facts, and Continue keeps that
   expect(degraded).not.toContain(missing.sessionId);
   expect(degraded).not.toContain(local.instruction);
   expect(continuedInput).toBe(combined);
+  expect(runGh).not.toHaveBeenCalled();
 });

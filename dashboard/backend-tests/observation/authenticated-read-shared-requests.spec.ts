@@ -9,32 +9,45 @@
 // calls: ./authenticated-read-request-turns.spec.ts; each answer's
 // `Server-Timing`: ./authenticated-read-server-timing.spec.ts.
 
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import type { RawResponse } from "../../test-support/support/rawHttp.ts";
-import { rateLimitedAnswer } from "../../test-support/originAnswers.ts";
+import {
+  httpErrorAnswer,
+  rateLimitedAnswer,
+} from "../../test-support/originAnswers.ts";
 import { untilReported } from "../../test-support/support/directedWait.ts";
+import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
+import { agentSettingsPath } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
 import {
   answeredTogether,
   askedSince,
+  commitTimeRead,
+  isSharedCommitTime,
+  otherSeedCommittedAt,
   otherSeedPath,
-  otherSeedText,
   readAt,
   servedHolding,
+  sharedCommitTimesPublished,
+  sharedSeedCommittedAt,
   sharedSeedPath,
-  sharedReadsPublished,
   sharedSeedRead,
-  sharedSeedText,
+  verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 
-const revisionOf = (pair: string) => pair.repeat(20);
+const publishWithIntent = () =>
+  sharedCommitTimesPublished({
+    [agentSettingsPath]: intentSettingsText(makeMe.intentSettings.please()),
+  });
+const intentLocations = (revision: string) =>
+  `&revision=${revision}&intent=locations`;
 
 let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
 let server: Parameters<typeof servedHolding>[0];
 
-beforeAll(async () => {
+beforeEach(async () => {
   boundary = await startInProcessAuthenticatedRead({
     ghTransport: "cli",
   });
@@ -45,7 +58,7 @@ beforeAll(async () => {
   };
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await boundary.close();
 });
 
@@ -53,142 +66,151 @@ const statuses = (answers: readonly RawResponse[]) =>
   answers.map(({ status }) => status);
 const bodyOf = ({ body }: RawResponse) => JSON.parse(body) as unknown;
 
-test("a pinned file, a directory listing and a history read are each asked once for two requests, and a kept file is not asked again", async () => {
-  const revision = revisionOf("5a");
-  const holding = await servedHolding(server, revision, () => true, [
-    `&revision=${revision}`,
-  ]);
-  const profiles = `&revision=${revision}&agents=profiles`;
-  const history = `${sharedSeedRead(revision)}&committed=last`;
+test("two commit-time reads and an Intent read each share one upstream answer, and a kept answer is not asked again", async () => {
+  const published = publishWithIntent();
+  const holding = await servedHolding(server, () => true, undefined, published);
+  const { revision } = holding;
+  const sharedTime = commitTimeRead(revision);
+  const otherTime = commitTimeRead(revision, otherSeedPath);
+  const locations = intentLocations(revision);
   const { answers, whileHeld } = await answeredTogether(
     server,
     holding,
-    [
-      sharedSeedRead(revision),
-      sharedSeedRead(revision),
-      profiles,
-      profiles,
-      history,
-      history,
-    ],
+    [sharedTime, sharedTime, otherTime, otherTime, locations, locations],
     3,
   );
   expect(statuses(answers)).toEqual([200, 200, 200, 200, 200, 200]);
   expect(bodyOf(answers[0] as RawResponse)).toMatchObject({
-    text: sharedSeedText,
+    committedAt: sharedSeedCommittedAt,
   });
   for (const pair of [0, 2, 4]) {
     expect(answers[pair + 1]?.body).toBe(answers[pair]?.body);
   }
   expect([...whileHeld].sort()).toEqual([
+    `commit-list ${otherSeedPath}@${revision}`,
     `commit-list ${sharedSeedPath}@${revision}`,
-    `content ${sharedSeedPath}@${revision}`,
-    `listing .planning/agents@${revision}`,
+    `content ${agentSettingsPath}@${revision}`,
   ]);
 
   const later = server.github.calls.length;
-  expect((await readAt(server, sharedSeedRead(revision))).status).toBe(200);
+  expect((await readAt(server, sharedTime)).status).toBe(200);
   expect(askedSince(server, later)).toEqual([]);
 });
 
 test("reads differing in repository, revision, path, or kind are asked separately and answered for their own question", async () => {
-  const revision = revisionOf("5e");
-  const otherRevision = revisionOf("5f");
+  const older = sharedCommitTimesPublished();
+  const feature = "features/shared.feature";
+  const featureText = "Feature: shared reads\n";
+  const featureCommittedAt = "2026-10-03T08:00:00.000Z";
+  const settings = makeMe.intentSettings
+    .withLocations(
+      makeMe.anIntentLocation.at("features").ofKind("gherkin").please(),
+    )
+    .please();
+  const published = sharedCommitTimesPublished(
+    {
+      [agentSettingsPath]: intentSettingsText(settings),
+      [feature]: featureText,
+    },
+    { [feature]: new Date(featureCommittedAt) },
+  );
+  const { revision } = published;
   const other = makeMe.aPublishedSource.pygardon.please();
-  const backlog = `&revision=${revision}`;
-  server.github.serve(everyRepository, sharedReadsPublished(revision));
-  const otherBacklog = await readAt(server, {
-    source: other.id,
-    query: backlog,
-  });
-  expect(otherBacklog.status).toBe(200);
-  const holding = await servedHolding(server, revision, () => true, [
-    backlog,
-    `&revision=${otherRevision}`,
-  ]);
+  server.github.serve(everyRepository, older);
+  await verifyPublishedBacklog(server, older.revision);
+  server.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision, other.id);
+  await verifyPublishedBacklog(server, revision);
+  // Resolve the admission inputs before holding the two GitHub reads of the
+  // same Intent-only path.
+  const otherSeed = new URLSearchParams({ revision, path: otherSeedPath });
+  for (const query of [
+    sharedSeedRead(revision),
+    `&${otherSeed.toString()}`,
+    intentLocations(revision),
+  ]) {
+    expect((await readAt(server, query)).status).toBe(200);
+  }
+  const detail = new URLSearchParams({ revision, path: feature });
+  const holding = await servedHolding(server, () => true, undefined, published);
   const { answers } = await answeredTogether(
     server,
     holding,
     [
-      { source: other.id, query: sharedSeedRead(revision) },
-      sharedSeedRead(otherRevision),
-      sharedSeedRead(revision),
-      `&revision=${revision}&path=${encodeURIComponent(otherSeedPath)}`,
-      `${sharedSeedRead(revision)}&committed=last`,
+      { source: other.id, query: commitTimeRead(revision) },
+      commitTimeRead(older.revision),
+      commitTimeRead(revision),
+      commitTimeRead(revision, otherSeedPath),
+      commitTimeRead(revision, feature),
+      `&${detail.toString()}`,
     ],
-    5,
+    6,
   );
-  expect(statuses(answers)).toEqual([200, 200, 200, 200, 200]);
-  const bodies = answers.map(({ body }) => JSON.parse(body) as unknown);
-  expect(bodies[0]).toMatchObject({ revision, text: sharedSeedText });
-  expect(bodies[1]).toMatchObject({
-    revision: otherRevision,
-    text: sharedSeedText,
-  });
-  expect(bodies[2]).toMatchObject({ revision, text: sharedSeedText });
-  expect(bodies[3]).toMatchObject({ revision, text: otherSeedText });
-  expect(bodies[4]).toMatchObject({
-    committedAt: "2026-10-01T08:00:00.000Z",
-  });
+  expect(statuses(answers)).toEqual([200, 200, 200, 200, 200, 200]);
+  expect(answers.map(bodyOf)).toMatchObject([
+    { revision, path: sharedSeedPath, committedAt: sharedSeedCommittedAt },
+    {
+      revision: older.revision,
+      path: sharedSeedPath,
+      committedAt: sharedSeedCommittedAt,
+    },
+    { revision, path: sharedSeedPath, committedAt: sharedSeedCommittedAt },
+    { revision, path: otherSeedPath, committedAt: otherSeedCommittedAt },
+    { revision, path: feature, committedAt: featureCommittedAt },
+    { revision, path: feature, text: featureText },
+  ]);
   const ours = (asked: string) => `terryyin/open-dough ${asked}`;
   const asked = askedSince(server, holding.before, true);
   expect(asked.sort()).toEqual(
     [
-      `${other.repository} content ${sharedSeedPath}@${revision}`,
-      ours(`content ${sharedSeedPath}@${otherRevision}`),
-      ours(`content ${sharedSeedPath}@${revision}`),
-      ours(`content ${otherSeedPath}@${revision}`),
+      `${other.repository} commit-list ${sharedSeedPath}@${revision}`,
+      ours(`commit-list ${sharedSeedPath}@${older.revision}`),
       ours(`commit-list ${sharedSeedPath}@${revision}`),
+      ours(`commit-list ${otherSeedPath}@${revision}`),
+      ours(`commit-list ${feature}@${revision}`),
+      ours(`content ${feature}@${revision}`),
     ].sort(),
   );
 });
 
 test("two requests waiting on a refused read both report the refusal, and the next request asks again and is answered", async () => {
-  const revision = revisionOf("7a");
   const holding = await servedHolding(
     server,
-    revision,
-    (request) => request.kind === "content" && request.path === sharedSeedPath,
-    [`&revision=${revision}`],
-    {
-      status: 500,
-      contentType: "application/json; charset=utf-8",
-      body: JSON.stringify({ message: "Server Error" }),
-    },
+    isSharedCommitTime,
+    httpErrorAnswer(500),
   );
+  const { revision } = holding;
   const { answers, whileHeld } = await answeredTogether(
     server,
     holding,
-    [sharedSeedRead(revision), sharedSeedRead(revision)],
+    [commitTimeRead(revision), commitTimeRead(revision)],
     1,
   );
-  expect(whileHeld).toEqual([`content ${sharedSeedPath}@${revision}`]);
+  expect(whileHeld).toEqual([`commit-list ${sharedSeedPath}@${revision}`]);
   expect(statuses(answers)).toEqual([502, 502]);
   expect(bodyOf(answers[0] as RawResponse)).toEqual({
-    error: `GitHub answered HTTP 500 to the local GitHub CLI while reading ${sharedSeedPath} at ${revision}.`,
+    error: `GitHub answered HTTP 500 to the local GitHub CLI while reading the last commit of ${sharedSeedPath} at ${revision}.`,
     recovery: "transient",
   });
   expect(answers[1]?.body).toBe(answers[0]?.body);
 
-  const next = await readAt(server, sharedSeedRead(revision));
-  expect(bodyOf(next)).toMatchObject({ text: sharedSeedText });
+  const next = await readAt(server, commitTimeRead(revision));
+  expect(bodyOf(next)).toMatchObject({ committedAt: sharedSeedCommittedAt });
   expect(askedSince(server, holding.before)).toEqual([
-    `content ${sharedSeedPath}@${revision}`,
-    `content ${sharedSeedPath}@${revision}`,
+    `commit-list ${sharedSeedPath}@${revision}`,
+    `commit-list ${sharedSeedPath}@${revision}`,
   ]);
 });
 
 test("two readers of the same history both get the wait GitHub directed, and the next reader after it asks again", async () => {
-  const revision = revisionOf("7b");
-  const history = `${sharedSeedRead(revision)}&committed=last`;
-  const askedHistory = `commit-list ${sharedSeedPath}@${revision}`;
   const holding = await servedHolding(
     server,
-    revision,
-    (request) => request.kind === "commit-list",
-    [`&revision=${revision}`],
+    isSharedCommitTime,
     rateLimitedAnswer(429, { "Retry-After": "2" }),
   );
+  const { revision } = holding;
+  const history = commitTimeRead(revision);
+  const askedHistory = `commit-list ${sharedSeedPath}@${revision}`;
   const { answers, whileHeld } = await answeredTogether(
     server,
     holding,
@@ -210,7 +232,7 @@ test("two readers of the same history both get the wait GitHub directed, and the
   expect(next.status).toBe(200);
   expect(JSON.parse(next.body)).toMatchObject({
     revision,
-    committedAt: "2026-10-01T08:00:00.000Z",
+    committedAt: sharedSeedCommittedAt,
   });
   expect(askedSince(server, holding.before)).toEqual([
     askedHistory,

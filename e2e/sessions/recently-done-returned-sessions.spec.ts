@@ -27,13 +27,15 @@ import {
   publishCommittedFileHistory,
   publishCommittedFiles,
 } from "../../dashboard/test-support/committedFiles.ts";
+import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import {
-  pathsRead,
-  restMembershipAsked,
-} from "../../dashboard/test-support/originObservation.ts";
+  doneReadsAt,
+  noteDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   at,
+  doneStories,
   publishedFiles,
   queuedIdentity,
   queuedTitle,
@@ -108,6 +110,7 @@ test("a launch returned to the backlog reads Returned to backlog under the unfin
     { repository, trunk: "queued", afterGitHubStops },
   );
   const { queued, retaken, done } = origin.revisions;
+  noteDoneReads(page);
   expectServedHomesReach(githubFor(page), repository, queued);
   await page.goto("/");
   const { board, backlog, taken, recentlyDone: recent } = parts(page);
@@ -155,7 +158,7 @@ test("a launch returned to the backlog reads Returned to backlog under the unfin
     idleBetweenSteps(dashboard, laterId);
     await markDoneAnyway(later);
     await expectEntries(recent, [queuedTitle]);
-    expect(pathsRead(origin)).toContain(`.catalog.json?ref=${done}`);
+    expect(doneReadsAt(page, done)).toContain(doneStories.catalogPath);
     const inside = storyCardSessions(storyCard(recent, queuedTitle));
     await expect(inside).toHaveCount(2);
     await expect(inside.nth(0)).toHaveAttribute("data-shows-session", laterKey);

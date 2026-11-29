@@ -15,7 +15,12 @@ import {
   answeringFirst,
   heldInTurn,
 } from "../../test-support/support/heldGitHubAnswer.ts";
-import { askedSince, readAt } from "../../test-support/support/sharedReads.ts";
+import {
+  askedSince,
+  commitTimeRead,
+  readAt,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
 import {
   dashboardsOnOneOwner,
   isWorkflowRead,
@@ -24,10 +29,8 @@ import {
 import {
   asked,
   isSeed,
-  publishedAt,
-  revisionOf,
+  publishedTurns,
   seedPaths,
-  seedRead,
   turns,
 } from "../../test-support/support/turnReads.ts";
 
@@ -39,7 +42,7 @@ type Machine = Awaited<ReturnType<typeof dashboardsOnOneOwner>>;
 
 const readOf = (query: string) => ({ source: source.id, query });
 const seedAt = (revision: string, index: number) =>
-  seedRead(revision, seedPaths[index] ?? "");
+  commitTimeRead(revision, seedPaths[index] ?? "");
 
 async function withMachine(run: (machine: Machine) => Promise<void>) {
   const machine = await dashboardsOnOneOwner("separate process");
@@ -51,16 +54,16 @@ async function withMachine(run: (machine: Machine) => Promise<void>) {
 }
 
 // Serves `revision` to both dashboards, then holds every seed read.
-async function seedsHeld(machine: Machine, revision: string) {
-  const published = withWorkflow(publishedAt(revision));
+async function seedsHeld(machine: Machine) {
+  const origin = publishedTurns();
+  const { revision } = origin;
+  const published = withWorkflow(origin);
   machine.serve(published);
   for (const server of [machine.first, machine.second])
-    expect((await readAt(server, readOf(`&revision=${revision}`))).status).toBe(
-      200,
-    );
+    await verifyPublishedBacklog(server, revision);
   const held = heldInTurn(published, isSeed);
   machine.serve(held.answer);
-  return { ...held, before: machine.github.calls.length };
+  return { ...held, before: machine.github.calls.length, revision };
 }
 
 const arrived = (machine: Machine, before: number, count: number) =>
@@ -72,8 +75,8 @@ test(
   "two dashboards and the CI engine have eight requests at GitHub between them, a read both dashboards wait on is asked once, and one owner serves all three",
   async () => {
     await withMachine(async (machine) => {
-      const revision = revisionOf("9a");
-      const held = await seedsHeld(machine, revision);
+      const held = await seedsHeld(machine);
+      const { revision } = held;
       const most = machine.github.observeUnanswered();
       const { first, second } = machine;
       const reads = [
@@ -100,7 +103,7 @@ test(
       expect(since.filter(isWorkflowRead)).toHaveLength(1);
       expect(
         askedSince(first, held.before)
-          .filter((read) => read.startsWith("content "))
+          .filter((read) => read.startsWith("commit-list "))
           .toSorted(),
       ).toEqual(asked(revision, seedPaths.slice(0, 10)).toSorted());
       expect(machine.owners()).toHaveLength(1);
@@ -113,12 +116,12 @@ test(
   "a rate limit one dashboard meets holds back the other dashboard and the CI engine with nothing asked",
   async () => {
     await withMachine(async (machine) => {
-      const revision = revisionOf("9b");
-      const published = withWorkflow(publishedAt(revision));
+      const origin = publishedTurns();
+      const { revision } = origin;
+      const published = withWorkflow(origin);
       machine.serve(published);
-      expect(
-        (await readAt(machine.first, readOf(`&revision=${revision}`))).status,
-      ).toBe(200);
+      for (const server of [machine.first, machine.second])
+        await verifyPublishedBacklog(server, revision);
       machine.serve(
         answeringFirst(
           published,
@@ -133,7 +136,7 @@ test(
       expect(refused.body).toMatchObject({ retryAfterSeconds: 600 });
       const before = machine.github.calls.length;
       expectHeldBack(
-        await timedRead(machine.second, readOf(`&revision=${revision}`)),
+        await timedRead(machine.second, readOf(seedAt(revision, 1))),
         refused,
         "the other dashboard",
       );
@@ -151,13 +154,12 @@ test(
   "when a wait ends one request goes first for both dashboards, and the others follow once it is answered",
   async () => {
     await withMachine(async (machine) => {
-      const revision = revisionOf("9c");
-      const published = withWorkflow(publishedAt(revision));
+      const origin = publishedTurns();
+      const { revision } = origin;
+      const published = withWorkflow(origin);
       machine.serve(published);
       for (const server of [machine.first, machine.second])
-        expect(
-          (await readAt(server, readOf(`&revision=${revision}`))).status,
-        ).toBe(200);
+        await verifyPublishedBacklog(server, revision);
       machine.serve(
         answeringFirst(
           published,

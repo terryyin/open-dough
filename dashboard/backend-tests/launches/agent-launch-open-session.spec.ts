@@ -6,25 +6,16 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { acceptLaunchRequest } from "../../server/agentLaunchAccept.ts";
 import * as baseCi from "../../server/baseCiJudgment.ts";
 import * as checkoutChanges from "../../server/executionCheckoutChanges.ts";
-import {
-  followUpStorySessions,
-  publishedDoneStory,
-  requirePublishedFollowUpSessionStory,
-} from "../../server/followUpStory.ts";
+import { followUpContextInput } from "../../server/followUpAdmission.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import { replaceAttempts } from "../../server/launchAttemptStore.ts";
-import {
-  deleteRecord,
-  keptSession,
-  pendingInputOf,
-} from "../../server/launchRecordStore.ts";
+import { deleteRecord } from "../../server/launchRecordStore.ts";
 import { machineDashboardPath } from "../../server/machineHome.ts";
 import {
   appendConfiguredProject,
   mountProjectConfiguration,
 } from "../../server/projectConfiguration.ts";
-import { machineStoryNotesFile } from "../../server/storyNotes.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import {
   keepLaunchStore,
@@ -84,14 +75,7 @@ async function admission() {
       () => {
         throw new Error("Unexpected continuation.");
       },
-      {
-        notesFile: machineStoryNotesFile(),
-        publishedDoneStory,
-        followUpStorySessions,
-        pendingInputOf,
-        keptSession,
-        requirePublishedFollowUpSessionStory,
-      },
+      followUpContextInput(),
     );
 
   await replaceAttempts(() => ({}));

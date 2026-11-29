@@ -10,8 +10,8 @@
 // are, and when each was done, is the done catalog published beside them; a
 // catalog that does not describe them is said with its `catalog-done` repair,
 // and only the records of the stories shown are read.
-// The fake GitHub only publishes the files ../../dashboard/test-support/recentlyDoneRecords.ts
-// and ../../dashboard/test-support/recentlyDoneReadFailures.ts declare and lists their directory; the
+// The Git origin publishes the files ../../dashboard/test-support/recentlyDoneRecords.ts
+// and ../../dashboard/test-support/recentlyDoneReadFailures.ts declare; the
 // synthetic `claude` (./fixtures/fake-claude) lists the kept sessions. The
 // local read boundary, the shared done-record reader, and the page decide
 // everything shown. That a done card holds its story's sessions is
@@ -25,10 +25,14 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
+import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import {
-  publishCommittedFiles,
-  type ObservedRequest,
-} from "../../dashboard/test-support/publishedOrigin.ts";
+  doneReadsAt,
+  failFirstDoneRead,
+  isDoneCatalog,
+  noteDoneReads,
+  recordsAskedAt,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { doneStories } from "../../dashboard/test-support/recentlyDoneRecords.ts";
@@ -54,17 +58,6 @@ function recordedCredit(story: {
     .join(" · ");
 }
 
-// The done record files read, apart from their catalog.
-function doneRecordsRead(requests: readonly ObservedRequest[]): string[] {
-  return requests.flatMap(({ request }) =>
-    request.kind === "content" &&
-    request.path.startsWith(`${doneStories.doneDirectory}/`) &&
-    !request.path.endsWith("/.catalog.json")
-      ? [request.path]
-      : [],
-  );
-}
-
 // Keeps this machine's two sessions, listed by the synthetic `claude`.
 function keepSessions(dashboard: DashboardServer, now: number) {
   keepLaunchRecords(
@@ -79,7 +72,8 @@ test("Recently done lists published Done stories, newest first, with each card's
 }) => {
   const now = Date.now();
   keepSessions(dashboard, now);
-  const { requests } = publishCommittedFiles(page, doneStories.published(now));
+  noteDoneReads(page);
+  const { revision } = publishCommittedFiles(page, doneStories.published(now));
   await page.goto("/");
   await expectMembership(page, {
     taken: [],
@@ -125,12 +119,7 @@ test("Recently done lists published Done stories, newest first, with each card's
   await test.step("a record completed 31 days before is not shown or read: only the done catalog and the shown stories' records are read", async () => {
     await expect(recent).not.toContainText(doneStories.expired.title);
     await expect(recent).not.toContainText(/could not be read|unreadable/);
-    const read = requests.flatMap(({ request }) =>
-      request.kind === "content" &&
-      request.path.startsWith(`${doneStories.doneDirectory}/`)
-        ? [request.path]
-        : [],
-    );
+    const read = doneReadsAt(page, revision);
     expect(read.toSorted()).toEqual(
       [
         doneStories.catalogPath,
@@ -147,6 +136,7 @@ test("missing and malformed Done records show their respective gaps while open s
 }) => {
   const now = Date.now();
   keepSessions(dashboard, now);
+  noteDoneReads(page);
   const { recentlyDone: recent } = parts(page);
 
   await test.step("no Done record directory: no Done story cards, with no error", async () => {
@@ -163,7 +153,15 @@ test("missing and malformed Done records show their respective gaps while open s
   });
 
   await test.step("a done catalog read that fails: the column says done stories could not be read, with its count incomplete", async () => {
-    publishCommittedFiles(page, doneStoryReadFailures.unansweredCatalog(now));
+    const { revision } = publishCommittedFiles(
+      page,
+      doneStories.published(now),
+    );
+    await failFirstDoneRead(
+      page,
+      (query) => query.get("revision") === revision && isDoneCatalog(query),
+      "The published Done catalog could not be read.",
+    );
     await page.reload();
     await expectMembership(page, {
       taken: [],
@@ -171,6 +169,7 @@ test("missing and malformed Done records show their respective gaps while open s
     });
     await expect(recent).toContainText("Done stories could not be read.");
     await expect(recent).not.toContainText("catalog-done");
+    expect(recordsAskedAt(page, revision)).toEqual([]);
     await expectEntries(recent, []);
     await expect(sessionEntriesIn(parts(page).backlog)).toHaveCount(1);
     await expect(recent.locator(".done-story")).toHaveCount(0);
@@ -178,7 +177,7 @@ test("missing and malformed Done records show their respective gaps while open s
   });
 
   await test.step("done records published without a catalog: the column names the gap and its repair, reads no record,", async () => {
-    const { requests } = publishCommittedFiles(
+    const { revision } = publishCommittedFiles(
       page,
       doneStoryReadFailures.withoutCatalog(now),
     );
@@ -192,11 +191,11 @@ test("missing and malformed Done records show their respective gaps while open s
     );
     await expectEntries(recent, []);
     await expect(columnCountOf(recent)).toHaveText("Entry count incomplete");
-    expect(doneRecordsRead(requests)).toEqual([]);
+    expect(recordsAskedAt(page, revision)).toEqual([]);
   });
 
   await test.step("a done record published beside a catalog that does not list it: the column names the stale catalog and the same repair, reads no record,", async () => {
-    const { requests } = publishCommittedFiles(
+    const { revision } = publishCommittedFiles(
       page,
       doneStoryReadFailures.staleCatalog(now),
     );
@@ -210,7 +209,7 @@ test("missing and malformed Done records show their respective gaps while open s
     );
     await expectEntries(recent, []);
     await expect(recent.locator(".done-story")).toHaveCount(0);
-    expect(doneRecordsRead(requests)).toEqual([]);
+    expect(recordsAskedAt(page, revision)).toEqual([]);
   });
 
   await test.step("malformed done records beside readable ones: the column names each file with its problem, and still shows the readable cards", async () => {

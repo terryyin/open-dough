@@ -1,22 +1,13 @@
 // Failed fact groups settle as explicit gaps while the same observation keeps
-// its completed groups. The fixture supplies raw GitHub records and held or
-// failed answers behind the built preview's real local `gh` boundary. The core
-// wait bound uses the page's paused clock; later-detail bounds retain their
+// its completed groups. The fixture publishes real revisions and holds or
+// fails the built preview's pinned Board reads. The core wait bound uses the
+// page's paused clock; later-detail bounds retain their
 // proof in recently-done-read-latency and profile-addition-latency.
 
 import type { Page } from "@playwright/test";
 import { agentNames } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
-import {
-  callsSince,
-  checksAskedWhilePassing,
-  contentReads,
-} from "../../dashboard/test-support/autoRefreshJourney.ts";
-import { inspectedDetail } from "../../dashboard/test-support/storyCardControls.ts";
-import {
-  expect,
-  githubFor,
-  test,
-} from "../../dashboard/test-support/dashboardTest.ts";
+import { checksAskedWhilePassing } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   shortRevision,
   parts,
@@ -25,7 +16,6 @@ import {
 import {
   heldFactGroups,
   takenCanonicalPath,
-  purpose,
 } from "../../dashboard/test-support/publishedFactsArrival.ts";
 import {
   expectCanonicalFacts,
@@ -39,8 +29,9 @@ import {
   badges,
   preparationFacts,
   sliceProgress,
-  storyPurpose,
 } from "../../dashboard/test-support/storyCardFacts.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import { releaseHeldFactGroupAnswers } from "../../dashboard/test-support/support/heldFactGroupAnswers.ts";
 import { watchPageErrors } from "../../dashboard/test-support/pageErrors.ts";
 
 const preparationGap =
@@ -53,6 +44,7 @@ test.beforeEach(({ page }) => {
 });
 
 test.afterEach(({ page }) => {
+  releaseHeldFactGroupAnswers(page);
   expect(pageErrors.get(page)).toEqual([]);
 });
 
@@ -66,6 +58,7 @@ test("an ordinary canonical failure keeps completed assignments and done stories
     queuedCard,
     doneCard,
     problem,
+    revision,
     release,
     fail,
   } = await heldFactGroups(page, afterGitHubStops);
@@ -87,15 +80,7 @@ test("an ordinary canonical failure keeps completed assignments and done stories
   await expect(badges(preparationFacts(branchCard))).toHaveCount(0);
   await expectStoryCardAssignments(branchCard, queuedCard);
   await expectDoneFacts(doneCard);
-  // This group's unread canonical record also prevents plan reachability.
-  // The queued canonical purpose was read; its plan/readiness remain gaps.
-  await expect(queuedCard).toContainText("Slice planned");
-  await expect(queuedCard).toContainText("Readiness unavailable");
-  const detail = await inspectedDetail(queuedCard);
-  await expect(storyPurpose(detail)).toHaveText(purpose);
-  await expect(detail).toContainText(
-    "The associated plan could not be read for readiness facts.",
-  );
+  await expectCanonicalFacts(queuedCard, revision);
   await expectNoOrphanReading(page);
   // Terminal missing fact: labeled in place; does not arm detail recovery.
   await expect(problem).toHaveCount(0);
@@ -131,7 +116,7 @@ test("an ordinary profile failure keeps preparation and done facts and makes ass
   await expect(problem).toHaveCount(0);
 
   // Without a readable assignment there is no portrait to open its roster.
-  // Visit the ordinary roster URL with the same failed GitHub answer.
+  // Visit the ordinary roster URL with the same failed profile read.
   await openUntilRead(page, "/?project=open-dough&view=roster");
   const { members, roster, back } = rosterParts(page);
   await expect(
@@ -165,7 +150,7 @@ test("an ordinary done-record failure stays in Recently done while preparation, 
     "Done stories could not be read.",
   );
   await expect(parts(page).recentlyDone).toContainText(
-    "GitHub answered HTTP 404",
+    "Local Git could not read published done from the Review repository.",
   );
   await expect(doneCard).toHaveCount(0);
   await expectCanonicalFacts(queuedCard, revision);
@@ -183,6 +168,7 @@ test("the existing 30-second core bound keeps assignments and done facts, leaves
   page,
   afterGitHubStops,
 }) => {
+  const reads = collectAuthenticatedReads(page);
   const { branchCard, queuedCard, doneCard, problem, release, revision } =
     await heldFactGroups(page, afterGitHubStops);
   release("profiles");
@@ -213,9 +199,19 @@ test("the existing 30-second core bound keeps assignments and done facts, leaves
   await expectNoOrphanReading(page);
   // Failed after-membership attempt: short revision is named in the alert (readAt).
 
-  const from = githubFor(page).calls.length;
+  const from = reads.length;
+  const canonicalReads = () =>
+    reads.slice(from).filter((read) => {
+      const query = new URL(read).searchParams;
+      return (
+        query.get("source") === "open-dough" &&
+        query.get("revision") === revision &&
+        query.get("path") === takenCanonicalPath &&
+        !query.has("committed")
+      );
+    });
   expect(await checksAskedWhilePassing(page, 14_000)).toBe(0);
-  expect(contentReads(callsSince(page, from))).toEqual([]);
+  expect(canonicalReads()).toHaveLength(0);
   await expect(problem).toContainText(readAt);
   await expect(branchCard).toContainText(preparationGap);
   await expectStoryCardAssignments(branchCard, queuedCard);
@@ -233,7 +229,5 @@ test("the existing 30-second core bound keeps assignments and done facts, leaves
   await expectNoOrphanReading(page);
   await expect(problem).toHaveCount(0);
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));
-  expect(contentReads(callsSince(page, from))).toContain(
-    `${takenCanonicalPath}?ref=${revision}`,
-  );
+  expect(canonicalReads()).toHaveLength(1);
 });

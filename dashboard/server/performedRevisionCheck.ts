@@ -78,12 +78,13 @@ export async function performRevisionCheck(
   const reported = watched.flatMap((branch) => {
     const head = heads.get(branch);
     if (head === undefined) return [];
-    if (head !== null) {
-      branches.remember(source, branch, head);
-      pinned.heardNamed(source, head);
-    }
     return [{ branch, head }];
   });
+  const named = reported.flatMap(({ branch, head }) =>
+    head === null ? [] : [{ branch, head }],
+  );
+  await branches.remember(source, named, signal);
+  for (const { head } of named) pinned.heardNamed(source, head);
   return answered(
     reported.length === watched.length
       ? { ...checked, branches: reported }

@@ -206,13 +206,9 @@ function withLastWeekRecord(now: number): RevisionFacts {
   };
 }
 
-export const doneStoryPublication = (
-  facts?: RevisionFacts,
-  unanswered?: readonly string[],
-) => ({
+export const doneStoryPublication = (facts?: RevisionFacts) => ({
   repository,
   files: publishedFiles(facts),
-  ...(unanswered === undefined ? {} : { unanswered }),
 });
 
 export const doneStoryRevisionFacts = (now: number) => doneRecordFacts(now);

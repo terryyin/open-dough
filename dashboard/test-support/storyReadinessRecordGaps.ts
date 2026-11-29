@@ -1,7 +1,6 @@
 // Observe malformed, external, and legacy records without inventing preparation
 // or associated-plan evidence. Source bytes cross the shared reader boundary.
 import { expect, type Locator } from "@playwright/test";
-import { contentPathsRead, type CommittedOrigin } from "./committedOrigin.ts";
 import { externalPlan, legacy, malformed } from "./storyReadinessFixture.ts";
 import {
   canonicalRecord,
@@ -11,10 +10,7 @@ import {
 } from "./storyCardControls.ts";
 import { expectBadges } from "./storyCardFacts.ts";
 
-export async function expectMalformedExternalAndLegacy(
-  backlog: Locator,
-  doughnutOrigin: CommittedOrigin,
-) {
+export async function expectMalformedExternalAndLegacy(backlog: Locator) {
   const malformedCard = storyCard(backlog, malformed.title);
   await expectBadges(malformedCard, {
     absent: ["Not refined", "Not recorded"],
@@ -45,10 +41,5 @@ export async function expectMalformedExternalAndLegacy(
   await expect(slicePlanLink(detail)).toHaveAttribute(
     "href",
     /example\.com\/plans\/external-only/,
-  );
-
-  const doughnutPaths = contentPathsRead(doughnutOrigin);
-  expect(doughnutPaths.some((path) => path.includes("example.com"))).toBe(
-    false,
   );
 }

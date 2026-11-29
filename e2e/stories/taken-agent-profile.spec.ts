@@ -12,6 +12,10 @@ import {
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import {
+  collectAuthenticatedReads,
+  profileListingsAt,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import {
   inspectedDetail,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
@@ -22,7 +26,6 @@ import {
   expectPortrait,
 } from "../../dashboard/test-support/agentPortrait.ts";
 import {
-  agents,
   branchStory,
   files,
   lastInRotation,
@@ -41,6 +44,7 @@ test("each Taken card shows its published agent profile, or says plainly that no
     files,
   });
 
+  const reads = collectAuthenticatedReads(page);
   await page.goto("/");
 
   const { taken, backlog: queue } = parts(page);
@@ -217,17 +221,12 @@ test("each Taken card shows its published agent profile, or says plainly that no
   });
 
   await test.step("the profile directory is listed at the revision, and only profile files are read", () => {
-    const asked = requests.flatMap(({ request }) =>
-      request.kind === "content" || request.kind === "listing"
-        ? [`${request.kind} ${request.path}?ref=${request.revision}`]
-        : [],
-    );
-    expect(asked).toContain(`listing ${agents}?ref=${revision}`);
-    for (const agent of ["akiho", "kirara", "mana", "rina", "sola", "yuma"]) {
-      expect(asked).toContain(
-        `content ${agents}/${agent}-chan.json?ref=${revision}`,
-      );
-    }
-    expect(asked).not.toContain(`content ${agents}/README.md?ref=${revision}`);
+    expect(profileListingsAt(reads, revision)).toHaveLength(1);
+    expect(
+      requests.filter(
+        ({ request }) =>
+          request.kind === "content" || request.kind === "listing",
+      ),
+    ).toEqual([]);
   });
 });

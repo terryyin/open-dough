@@ -27,10 +27,20 @@ import {
   rem,
 } from "../../dashboard/test-support/boardPage.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
+import {
+  asksForDoneRecord,
+  doneRecordUnavailable,
+  holdDoneRead,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import type { landingReceiptSchema } from "../../dashboard/src/launchLanding.ts";
 import type { z } from "zod";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 async function inspectDelivered(
   page: Page,
@@ -121,11 +131,12 @@ test("a completed queued one-shot is reviewable from its published done card aft
     origin,
     "completed",
   );
-  const published = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: receipt.revision,
     repository: "terryyin/open-dough",
   });
+  const reads = collectAuthenticatedReads(page);
   await page.setViewportSize({ width: 54 * rem, height: 900 });
   await openUntilRead(page);
   const { recentlyDone: recent, taken, backlog } = parts(page);
@@ -149,10 +160,8 @@ test("a completed queued one-shot is reviewable from its published done card aft
   await review.returnToDevelopment();
   // The deleted source cannot supply the review or done title.
   expect(
-    published.requests.filter(
-      (each) =>
-        each.request.kind === "content" &&
-        each.request.path === ".planning/seeds/A.md",
+    reads.filter(
+      (url) => new URL(url).searchParams.get("path") === ".planning/seeds/A.md",
     ),
   ).toEqual([]);
   const saved = stored(dashboard.home).find(
@@ -179,13 +188,12 @@ test("an unfinished attention session stays on its Done card and supplies review
   );
   const transport = native;
   transport.readError = true;
-  const published = await publishCommittedOrigin(page, {
+  await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: receipt.revision,
     repository: "terryyin/open-dough",
   });
-  const release = published.hold(donePath);
-  const restore = published.answerWith(donePath, noConnection);
+  const held = await holdDoneRead(page, asksForDoneRecord(donePath));
   await openUntilRead(page);
   await showColumn(page, "Recently done");
   const { recentlyDone: recent, taken } = parts(page);
@@ -205,12 +213,15 @@ test("an unfinished attention session stays on its Done card and supplies review
   const pending = await inspectDelivered(page, unread, receipt, origin.origin);
   await pending.expectStory(queuedIdentity);
   await pending.returnToDevelopment();
-  release();
+  held.failWith(
+    { error: doneRecordUnavailable(donePath) },
+    { persistent: true },
+  );
   await expect(unread).toContainText("This done story could not be read.");
   const failed = await inspectDelivered(page, unread, receipt, origin.origin);
   await failed.expectStory(queuedIdentity);
   await failed.returnToDevelopment();
-  restore();
+  held.release();
   await recent.getByRole("button", { name: "Retry done stories" }).click();
   const card = recent.getByRole("article", { name: "Story A", exact: true });
   await expect(card).toBeVisible();

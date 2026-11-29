@@ -1,21 +1,46 @@
 // What changed between two revisions of a source's configured ref, by
 // GitHub's own account, for the local authenticated read boundary's memo
 // (`./pinnedMemo.ts`) to answer a read at the later revision from what it
-// holds at the earlier one: GitHub's comparison of the two
-// (`./containmentRead.ts`) lists the commits between and names every file
-// that differs, and each commit's own record (`./ghCommit.ts`) names every
-// file it changed -- a merge's, against its first parent alone.
+// holds at the earlier one: GitHub's comparison lists the commits between
+// and names every differing file. Each commit's own record
+// (`./ghCommit.ts`) names every file it changed, against the first parent
+// for a merge.
 // Nothing else -- the ref's name, elapsed time, or identical text --
 // establishes that a path is unchanged.
 
 import { commitShaPattern } from "../src/authenticatedReadRules.ts";
-import {
-  comparisonViaGh,
-  containing,
-  notContaining,
-} from "./containmentRead.ts";
 import type { CommitRecord } from "./ghCommit.ts";
-import { GhFailure, rateLimitStop } from "./ghRead.ts";
+import { execGh, GhFailure, rateLimitStop } from "./ghRead.ts";
+
+// GitHub's comparison status for a head that is, or descends from, its base.
+const containing = new Set(["identical", "ahead"]);
+const notContaining = new Set(["behind", "diverged"]);
+
+// GitHub's comparison of `head` with `base` in `repository`, as `jq` picks
+// from it, with at most `perPage` of the commits between listed; undefined
+// when GitHub knows no such commit (`404`). Any other refusal is a failure,
+// rate-limited as GitHub directs.
+export async function comparisonViaGh(
+  repository: string,
+  { base, head }: { readonly base: string; readonly head: string },
+  { perPage, jq }: { readonly perPage: number; readonly jq: string },
+  signal: AbortSignal,
+): Promise<string | undefined> {
+  const answer = await execGh(
+    [
+      "api",
+      `repos/${repository}/compare/${base}...${head}?per_page=${String(perPage)}`,
+      "--jq",
+      jq,
+    ],
+    signal,
+  );
+  if (answer.status === 404) return undefined;
+  if (answer.failure || answer.status !== 200) {
+    throw new GhFailure(answer.failure ?? { kind: "failed" });
+  }
+  return answer.body;
+}
 
 // At most this many commits between two revisions are read for their change
 // lists; more establish nothing.

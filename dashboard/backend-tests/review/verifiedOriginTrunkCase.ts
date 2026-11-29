@@ -4,11 +4,13 @@ import { open } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { RevisionMemo } from "../../server/revisionMemo.ts";
 import { RetainedAnswers } from "../../server/retainedAnswers.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
+import { publishBranch } from "../../test-support/committedOriginRepo.ts";
 import { stubFixtureHome } from "../support/fixtureHome.ts";
 
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
@@ -51,8 +53,8 @@ export function releaseWhenFinished(
   });
 }
 
-export async function opened(
-  description: Parameters<typeof materializeRepository>[0],
+export async function opened<Name extends string>(
+  description: RepositoryDescription<Name>,
   source = makeMe.aPublishedSource.openDough.please(),
 ) {
   const repository = await materializeRepository(description);
@@ -67,10 +69,19 @@ export async function opened(
   });
   return {
     repository,
+    home,
     source,
     pinned,
     signal,
-    read: () => verifiedOriginTrunk(source, pinned, signal),
+    read: (published?: Name) => {
+      if (published !== undefined)
+        publishBranch(
+          repository.origin,
+          source.ref,
+          repository.revisions[published],
+        );
+      return verifiedOriginTrunk(source, pinned, signal);
+    },
   };
 }
 

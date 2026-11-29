@@ -14,6 +14,7 @@ import {
   readTimeoutMs,
 } from "./ghRead.ts";
 import type { UnavailableTrunkPart } from "./ghFailure.ts";
+import { PinnedRecordFailure } from "./localPinnedRecords.ts";
 
 // Upstream HTTP statuses the page may recover from on its own. Validated here
 // from GitHub's included status (`github-request-answer.mjs`), never from the
@@ -67,6 +68,16 @@ export function reportedFailure(
   reading: string,
   readTarget?: "backlog",
 ): ReportedFailure {
+  if (error instanceof PinnedRecordFailure) {
+    return {
+      message:
+        error.kind === "absent"
+          ? `The published record is missing while reading ${reading}.`
+          : `Local Git could not read ${reading} from the Review repository.`,
+      retryAfterSeconds: undefined,
+      recovery: undefined,
+    };
+  }
   const reason = failureReasonOf(error);
   return {
     message: failureMessage(reason, source, reading, readTarget),

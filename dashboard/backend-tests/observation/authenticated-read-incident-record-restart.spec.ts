@@ -12,9 +12,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
+import { answeringFirst } from "../../test-support/support/heldGitHubAnswer.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
-import { pinnedAt } from "../../test-support/support/sharedReads.ts";
+import {
+  commitTimeRead,
+  readAt,
+  sharedCommitTimesPublished,
+  verifyPublishedBacklog,
+  isSharedCommitTime,
+} from "../../test-support/support/sharedReads.ts";
 import {
   developmentBoundary,
   incidentEntries,
@@ -23,8 +30,11 @@ import {
   type DashboardServer,
 } from "../../test-support/support/readDiagnostics.ts";
 
-async function failedRead(server: DashboardServer): Promise<void> {
-  const failed = await pinnedAt(server);
+async function failedRead(
+  server: DashboardServer,
+  query: string,
+): Promise<void> {
+  const failed = await readAt(server, query);
   expect(failed.status).toBe(502);
 }
 
@@ -43,10 +53,21 @@ test("a dev server restarted in place lists both instances' failures, reads the 
     });
     const { pid } = restarted;
     try {
-      restarted.github.serve(everyRepository, () =>
-        Promise.resolve(httpErrorAnswer(503, "unavailable")),
-      );
-      await failedRead(restarted);
+      const published = sharedCommitTimesPublished();
+      restarted.github.serve(everyRepository, published);
+      await verifyPublishedBacklog(restarted, published.revision);
+      const query = commitTimeRead(published.revision);
+      const refuse = () =>
+        restarted.github.serve(
+          everyRepository,
+          answeringFirst(
+            published,
+            isSharedCommitTime,
+            httpErrorAnswer(503, "unavailable"),
+          ),
+        );
+      refuse();
+      await failedRead(restarted, query);
       await expect
         .poll(() => linesOf(pid).map((entry) => entry.kind), {
           timeout: 10_000,
@@ -59,7 +80,8 @@ test("a dev server restarted in place lists both instances' failures, reads the 
           timeout: 60_000,
         })
         .toBe(true);
-      await failedRead(restarted);
+      refuse();
+      await failedRead(restarted, query);
       // Diagnostics include this process's still-queued entries; a kill drops
       // them. Wait until both failures are on disk before SIGKILL so the
       // successor can read what the record retained.

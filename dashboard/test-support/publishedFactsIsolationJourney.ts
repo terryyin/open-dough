@@ -29,10 +29,10 @@ export async function openHeldPublication(
   await pausePageClockAt(page, opened);
   const origin = await publishFactsOrigin(page, afterGitHubStops);
   const facts = origin.facts.A;
-  const abandoned = origin.push("A", groups);
+  const abandoned = await origin.push("A", groups);
   await page.goto("/");
   await expectMembership(page, facts.membership);
-  await expectHeldGroups(page, facts, groups);
+  await expectHeldGroups(abandoned, groups);
   return { origin, abandoned };
 }
 

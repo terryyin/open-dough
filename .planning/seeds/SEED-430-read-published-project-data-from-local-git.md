@@ -38,60 +38,6 @@ and [scheduled feedback maintenance](SEED-436-check-feedback-maintenance-from-lo
 [Add Project](../../dashboard/server/projectAddition.ts) resolves the default branch
 from origin's symbolic `HEAD` when configuring a project.
 
-<a id="read-board-records-at-published-pins"></a>
-
-### Read Board records at their published pins
-
-**Identity:** SEED-430#read-board-records-at-published-pins
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-430#read-board-records-at-published-pins","dependencies":[{"supplier":{"identity":"SEED-430#follow-published-progress-from-local-git","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git"},"implementation":"Verified trunk and watched-branch observation through the shared check and its confirmation record","rationale":"Branch details are admitted only from a verified branch observation; pins cannot be admitted or retained before the check verifies branch heads.","condition":"SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.","state":"satisfied","resolution":{"revision":"00f50db1827d870ecd899ba2e3cde097f7c38300","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git","summary":"Plan 823 slices 8–10 and obligations G1–G2 verify that the Board checks trunk and the authorized watched heads in Git, validates that the objects are locally readable, and publishes those heads and time in one durable confirmation. The real HTTP and stream boundary verifies fresh demand receives the next eligible check within its own wait bound. The real-origin deletion and race cases verify unavailable or unverified heads preserve the prior confirmation.\nCondition satisfied: SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.\nAccepted integration: 57d07d1a23d4ddef7b903aaae3e5f090ace90b11 on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/887-read-board-records-at-published-pins/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6ef56ec1cf113f97706cae45fa2d3fc2d4933219ac9b59c16a23db8518a970b4","plan":"1e9f0cbb7dd5b024e92ee465ceae08d0d0f89de0b2fb40b08ed90965ee4d8b1c"}}
-```
-
-**Goal.** A developer can open the Board's published records with the
-execution checkout absent or behind, read locally at the revision the Board
-shows, without GitHub API calls for those records.
-
-**Scope.** Read reachable stories, plans, requests, documents, and the
-agent profiles listed beside the backlog, the Done catalog and bodies,
-published session records, and the pinned Done record used for follow-up
-admission, at the verified pin, from the objects the Board's check already
-holds locally. Check accepted-publication containment at the shown revision
-and reconcile a local launch only from verified containment. Preserve the
-distinction between absence and an unreadable record, and between
-publication and machine-local launch or session evidence. A detail already
-admitted at a revision keeps its pin for its existing lifetime through
-branch deletion or rewrite. Admission follows the configured source and the
-existing revision, branch, and path rules; mere object presence confers no
-admission. Retire superseded REST reads and caching only when they lose
-their last caller.
-
-**Scope limits.** Path commit times, profile addition and attribution, Intent
-reads, and avatars stay with
-[Intent and attribution](SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git);
-their GitHub readers and the unchanged-record comparison they use remain
-until that story moves them. The Board's own verified check keeps its
-remote Git operations; this story adds none.
-
-**Key examples.**
-
-- Given a confirmed Board with an absent execution checkout, open a story,
-  branch plan, agent profile, Done record, and published session. Each reads
-  the admitted pin with zero remote Git operations and zero GitHub API
-  calls; a listed path missing at the pin answers missing, and a corrupt or
-  unreadable object answers a failure, never missing.
-- Given an opened branch plan, its branch is rewritten on origin and the
-  Board refreshes. Reopening the detail during its read lifetime returns
-  the original revision; a different revision merely present locally is
-  refused.
-- Given a launch whose accepted publication is the shown revision or one of
-  its ancestors, the Board reconciles the launch with zero provider
-  comparison calls. A behind or divergent publication, or an accepted commit
-  absent from the shown revision's local history, is not contained and
-  leaves the launch unreconciled.
-
 <a id="share-one-refresh-across-board-and-review"></a>
 
 ### Share one project refresh across Board and Review

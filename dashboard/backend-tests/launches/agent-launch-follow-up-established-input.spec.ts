@@ -114,7 +114,8 @@ const kept = (
 
 const contextInput: FollowUpContextInput = {
   notesFile: "story-notes.json",
-  publishedDoneStory: () => Promise.reject(new Error("no Done record")),
+  publishedCardStory: () =>
+    Promise.reject(new Error("no published story card")),
   followUpStorySessions: () => Promise.reject(new Error("no story sessions")),
   pendingInputOf: () => Promise.resolve(undefined),
   keptSession: (sourceId, session) => Promise.resolve(kept(sourceId, session)),

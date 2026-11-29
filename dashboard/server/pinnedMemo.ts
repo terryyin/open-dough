@@ -53,7 +53,7 @@ export class PinnedMemo {
   }
 
   // Whether reads at `revision` may be answered from retained answers.
-  private retainedAt(source: PublishedSource, revision: string): boolean {
+  protected retainedAt(source: PublishedSource, revision: string): boolean {
     return this.heard.has(source, revision);
   }
 

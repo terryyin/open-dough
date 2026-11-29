@@ -21,7 +21,6 @@ import {
   callsSince,
   checkedAtOnce,
   checksAskedWhilePassing,
-  contentReads,
   expectSteadyPace,
   openSettledAtA,
   passTimeUntilAsked,
@@ -29,6 +28,11 @@ import {
   queueStory,
   setPageVisibility,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import {
+  holdRefreshRecord,
+  releaseRefreshReads,
+} from "../../dashboard/test-support/refreshReadHolds.ts";
+import { observeRefreshRecordRequests } from "../../dashboard/test-support/refreshRecordRequests.ts";
 import {
   isCheck,
   untilPageRequestsAnswered,
@@ -43,11 +47,16 @@ import {
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
 
+test.afterEach(({ page }) => {
+  releaseRefreshReads(page);
+});
+
 test("auto refresh: a hidden page makes no checks, and a page seen again checks once at once, then at its steady pace", async ({
   page,
   afterGitHubStops,
   dashboard,
 }) => {
+  const records = observeRefreshRecordRequests(page);
   const origin = await openSettledAtA(page, afterGitHubStops);
   const { A: revisionA, B: revisionB } = origin.revisions;
   const { problem, backlog, notice, retrievedAt, readRevision } = parts(page);
@@ -82,7 +91,7 @@ test("auto refresh: a hidden page makes no checks, and a page seen again checks 
     const transfer = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
     try {
       origin.advanceTo("B");
-      const beforeHidden = githubFor(page).calls.length;
+      const beforeHidden = records.mark();
       const checking = page.waitForRequest((request) => isCheck(request.url()));
       await passTimeUntilAsked(page);
       const check = await checking;
@@ -95,7 +104,7 @@ test("auto refresh: a hidden page makes no checks, and a page seen again checks 
       await cancelled;
       transfer.release();
       expect(await checksAskedWhilePassing(page, 60_000)).toBe(0);
-      expect(contentReads(callsSince(page, beforeHidden))).toEqual([]);
+      expect(records.since(beforeHidden)).toEqual([]);
       await expectMembership(page, titlesOfA);
       await expect(readRevision).toContainText(shortRevision(revisionA));
       await expect(retrievedAt).toHaveAttribute("datetime", retrievedA ?? "");
@@ -107,7 +116,7 @@ test("auto refresh: a hidden page makes no checks, and a page seen again checks 
   });
 
   await test.step("seen again, one prompt check finds B and reads its pinned records", async () => {
-    const beforeSeen = githubFor(page).calls.length;
+    const beforeSeen = records.mark();
     await whileNotingChecks(page, async (askedAfter) => {
       await setPageVisibility(page, "visible");
       await checkedAtOnce(page);
@@ -121,9 +130,9 @@ test("auto refresh: a hidden page makes no checks, and a page seen again checks 
       await untilPageRequestsAnswered(page);
       expect(await askedAfter()).toHaveLength(1);
     });
-    const reads = contentReads(callsSince(page, beforeSeen));
+    const reads = records.since(beforeSeen);
     expect(reads.length).toBeGreaterThan(1);
-    expect(reads.every((read) => read.endsWith(`?ref=${revisionB}`))).toBe(
+    expect(reads.every((read) => read.endsWith(`?revision=${revisionB}`))).toBe(
       true,
     );
   });
@@ -149,18 +158,14 @@ test("auto refresh: a page seen again while a read is under way checks once that
   const { B: revisionB, C: revisionC } = origin.revisions;
   const { readRevision } = parts(page);
   const heldRecord = ".planning/seeds/SEED-021-progress.md";
-  const releaseB = origin.hold(heldRecord);
+  const waiting = await holdRefreshRecord(page, revisionB, heldRecord);
   origin.advanceTo("B");
-  const beforeB = githubFor(page).calls.length;
   await passTimeUntilChecked(page);
-  // The check found B, whose read has reached GitHub and waits there.
-  await expect
-    .poll(() => contentReads(callsSince(page, beforeB)))
-    .toContain(`${heldRecord}?ref=${revisionB}`);
+  await expect.poll(waiting.held).toBe(1);
   await setPageVisibility(page, "hidden");
   origin.advanceTo("C");
   await setPageVisibility(page, "visible");
-  releaseB();
+  waiting.release();
   await expectSettledPage(page, titlesOfB);
   await untilPageRequestsAnswered(page);
   await whileNotingChecks(page, async (askedAfter) => {

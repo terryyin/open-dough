@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-430_read-board-records-at-published-pins.json",
+      "identity": "SEED-430#read-board-records-at-published-pins",
+      "completedAt": "2026-11-29T04:04:28.775Z",
+      "blob": "d1c3f19b33ccd26677eb476807b15e6a7944433d"
+    },
+    {
       "fileName": "SEED-450_submit-wrapped-revived-cursor-continuation.json",
       "identity": "SEED-450#submit-wrapped-revived-cursor-continuation",
       "completedAt": "2026-11-29T01:34:05.670Z",
@@ -3528,12 +3534,6 @@
       "identity": "SEED-183#claude-done-rename-titled-composer",
       "completedAt": "2026-10-30T04:26:21.745Z",
       "blob": "403915357e4f22c0abcccfaa620bbdf673d12fe1"
-    },
-    {
-      "fileName": "SEED-178_resolve-dashboard-test-optimization-candidates.json",
-      "identity": "SEED-178#resolve-dashboard-test-optimization-candidates",
-      "completedAt": "2026-10-30T01:47:28.111Z",
-      "blob": "0f01c0c60eb2f5b0c16b18b8c4e93748506d72f5"
     }
   ],
   "unreadable": []

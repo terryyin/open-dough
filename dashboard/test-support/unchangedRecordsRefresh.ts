@@ -25,7 +25,6 @@ export const planPath = ".planning/slice-plans/271-refresh/PLAN.md";
 export const profilePath = ".planning/agents/akiho-chan.json";
 export const settingsPath = ".planning/open-dough.json";
 export const donePath = ".planning/done/SEED-270_done.json";
-export const doneCatalogPath = ".planning/done/.catalog.json";
 
 export const takenTitle = "Refresh without rereading";
 export const queuedTitle = "Queued beside it";
@@ -151,11 +150,3 @@ export async function expectSettledAt(
   // only the page's own reads say that read has ended.
   await untilPageReadsAnswered(page);
 }
-
-// The record texts and listings asked at `revision` among `asked`.
-export const recordsReadAt = (asked: readonly string[], revision: string) =>
-  asked.filter(
-    (call) =>
-      (call.startsWith("content ") || call.startsWith("listing ")) &&
-      call.endsWith(`@${revision}`),
-  );

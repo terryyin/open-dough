@@ -1,10 +1,5 @@
-// Once the configured ref names a new commit B, B's backlog alone decides its
-// cards: with GitHub's account of what changed since A still unanswered, the
-// page shows B's membership under B while the details that account decides
-// are still read, a card shown at A keeping A's details meanwhile. The fake GitHub only holds the comparison
-// (../../dashboard/test-support/publishedFiles.ts); the local read boundary and the page decide what is
-// shown.
-
+// A new trunk’s membership arrives before its pinned preparation records.
+// Settled cards retain their facts while the new seed is still being read.
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import type { Page } from "@playwright/test";
@@ -19,6 +14,9 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { boardPathsAt } from "../../dashboard/test-support/boardRecordReadNotes.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
@@ -30,15 +28,13 @@ import {
   refreshHistory,
   refreshDetails,
   queuedTitle,
-  recordsReadAt,
   repository,
   seedPath,
   takenTitle,
 } from "../../dashboard/test-support/unchangedRecordsRefresh.ts";
 
-// Membership at B never waits on GitHub's account of what changed: with the
-// comparison held, B's cards show at once, under B; only a card new at B
-// reads its preparation, while the others keep what they showed at A.
+// Membership at B settles while the seed is still being read. Existing
+// cards keep their facts while a newly queued card shows pending preparation.
 async function expectCardsBeforeDetailsAt(
   page: Page,
   revision: string,
@@ -60,7 +56,23 @@ const routedTrunk = (home: string) =>
     maxBuffer: 4096,
   });
 
-test("while the comparison is held, B's cards show under B keeping the details shown at A, and released, the details are A's as B's own", async ({
+const releases: (() => void)[] = [];
+test.afterEach(() => {
+  for (const release of releases.splice(0)) release();
+});
+
+const holdSeedAt = (page: Page, revision: string) =>
+  holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("source") === "open-dough" &&
+      query.get("revision") === revision &&
+      query.get("path") === seedPath &&
+      !query.has("committed"),
+    releases,
+  );
+
+test("B’s cards keep A’s facts while their seed is read at the new pin, then settle at B", async ({
   page,
   dashboard,
   afterGitHubStops,
@@ -74,11 +86,12 @@ test("while the comparison is held, B's cards show under B keeping the details s
   });
   const { A: revisionA, B: revisionB } = origin.revisions;
   expect(await routedTrunk(dashboard.home)).toBe(revisionA);
+  const reads = collectAuthenticatedReads(page);
   await page.goto("/");
   await expectSettledAt(page, revisionA);
 
   const before = origin.requests.length;
-  const release = origin.holdComparisons();
+  const { held, release } = await holdSeedAt(page, revisionB);
   origin.moveTrunk(origin.published.B, [
     { ...productCodeChange, sha: revisionB },
   ]);
@@ -89,16 +102,22 @@ test("while the comparison is held, B's cards show under B keeping the details s
     backlog: [queuedTitle],
   });
 
+  await expect.poll(held).toBe(1);
+  expect(
+    boardPathsAt(reads, revisionB).filter((path) => path === seedPath),
+  ).toEqual([seedPath]);
   release();
   await expectSettledAt(page, revisionB);
   const asked = readsBesideChecks(origin.requests.slice(before));
-  expect(recordsReadAt(asked, revisionB)).toEqual([]);
+  expect(asked.filter((call) => /^(content|listing|ref) /.test(call))).toEqual(
+    [],
+  );
   expect(asked.filter((call) => call.startsWith("commit "))).toEqual([
     `commit ${revisionB}`,
   ]);
 });
 
-test("while the comparison is held, B's changed backlog shows its new membership at once, and released, only what B changed is read", async ({
+test("B’s changed backlog shows new membership while the new card’s seed is still being read", async ({
   page,
   dashboard,
   afterGitHubStops,
@@ -112,11 +131,12 @@ test("while the comparison is held, B's changed backlog shows its new membership
   });
   const { A: revisionA, B: revisionB } = origin.revisions;
   expect(await routedTrunk(dashboard.home)).toBe(revisionA);
+  const reads = collectAuthenticatedReads(page);
   await page.goto("/");
   await expectSettledAt(page, revisionA);
 
   const before = origin.requests.length;
-  const release = origin.holdComparisons();
+  const { held, release } = await holdSeedAt(page, revisionB);
   origin.moveTrunk(origin.published.B, [
     {
       ...productCodeChange,
@@ -136,9 +156,17 @@ test("while the comparison is held, B's changed backlog shows its new membership
     [addedTitle],
   );
 
+  await expect.poll(held).toBe(1);
+  expect(
+    boardPathsAt(reads, revisionB).filter((path) => path === seedPath),
+  ).toEqual([seedPath]);
   release();
   await expectSettledAt(page, revisionB, [queuedTitle, addedTitle]);
+  const asked = readsBesideChecks(origin.requests.slice(before));
+  expect(asked.filter((call) => /^(content|listing|ref) /.test(call))).toEqual(
+    [],
+  );
   expect(
-    recordsReadAt(readsBesideChecks(origin.requests.slice(before)), revisionB),
-  ).toEqual([`content ${seedPath}@${revisionB}`]);
+    boardPathsAt(reads, revisionB).filter((path) => path === seedPath),
+  ).toEqual([seedPath]);
 });

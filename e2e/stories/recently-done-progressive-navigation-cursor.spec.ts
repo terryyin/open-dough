@@ -28,7 +28,7 @@ import {
   expectEntries,
   shownEntries,
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import { recordsAsked } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
+
 import {
   destination,
   openedWithHeldPublishedStory,
@@ -49,6 +49,15 @@ import {
 import { publishOnePygardonStory } from "../../dashboard/test-support/pygardonProject.ts";
 
 const instruction = "hold this done session";
+
+import {
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({
   projectFolders: ["open-dough"],
@@ -108,7 +117,7 @@ test("choosing a Running Cursor sessions row from Pygardon reveals its published
       "No sessions launched from this dashboard are open.",
     );
     releaseCatalog();
-    const { github, recent } = view;
+    const { recent } = view;
     const { backlog } = parts(page);
     const entry = view.destinationCard;
     const session = sessionEntryShowing(
@@ -120,9 +129,10 @@ test("choosing a Running Cursor sessions row from Pygardon reveals its published
     // leaving Open Dough abandons a read still under way, which returning
     // would otherwise ask for again.
     await expectEntries(recent, publishedNames(10));
-    expect(recordsAsked(github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(10).toSorted(),
     );
+    const beforeReturn = recordsAsked(page).length;
     await chooseProject(page, "Pygardon");
     await expect(backlog).toContainText("A Pygardon story");
 
@@ -137,7 +147,7 @@ test("choosing a Running Cursor sessions row from Pygardon reveals its published
       await view.showsPendingDestination();
       await expect(shownEntries(recent)).toHaveCount(destination);
       await expect
-        .poll(() => recordsAsked(github).toSorted())
+        .poll(() => recordsAsked(page).slice(beforeReturn).toSorted())
         .toEqual(publishedPaths(destination).toSorted());
       expect((await revealsOf(page)).slice(before)).toEqual([]);
     });
@@ -158,7 +168,7 @@ test("choosing a Running Cursor sessions row from Pygardon reveals its published
       await expect(
         shownEntries(recent).nth(destination - 2),
       ).toHaveAccessibleName(publishedNames(destination - 1).at(-1) ?? "");
-      expect(recordsAsked(github).toSorted()).toEqual(
+      expect(recordsAsked(page).slice(beforeReturn).toSorted()).toEqual(
         publishedPaths(destination).toSorted(),
       );
     });

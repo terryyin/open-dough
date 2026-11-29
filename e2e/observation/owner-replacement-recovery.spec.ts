@@ -1,10 +1,11 @@
 // A visible Board can continue after its request owner dies with all turns
 // occupied. Git has supplied A's membership, so killing the owner before
-// its queued REST detail reaches GitHub leaves A and a local detail gap.
+// its queued plan time reaches GitHub leaves A and a local clock gap.
 // The next check can read B through the replacement owner without
 // resending an upstream call or reloading the page.
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import {
   expect,
@@ -19,7 +20,6 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   callsSince,
-  contentReads,
   expectSteadyPace,
   passTimeUntilChecked,
   pausePageClock,
@@ -30,30 +30,39 @@ import {
   inspectDashboardStory,
   recordsAt,
 } from "../../dashboard/test-support/refreshJourney.ts";
-import type { GhCall } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
-import { holdingAnswer } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
+import { heldInTurn } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
 import {
   standingOwner,
   test,
   waitingOnItsCall,
 } from "../../dashboard/test-support/support/killableRequestOwnerTest.ts";
 import { inspect } from "../../dashboard/test-support/support/readDiagnostics.ts";
-import { readAt } from "../../dashboard/test-support/support/sharedReads.ts";
-import { turns } from "../../dashboard/test-support/support/turnReads.ts";
+import {
+  commitTimeRead,
+  readAt,
+  verifyPublishedBacklog,
+} from "../../dashboard/test-support/support/sharedReads.ts";
+import {
+  isSeed,
+  publishedTurns,
+  seedPaths,
+  turns,
+} from "../../dashboard/test-support/support/turnReads.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import { doughnutRepository } from "../../dashboard/test-support/doughnutProject.ts";
+import {
+  commitListFor,
+  noConnection,
+} from "../../dashboard/test-support/originAnswers.ts";
+import { readsOfRepository } from "../../dashboard/test-support/originObservation.ts";
+import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 
-// Each synthetic pin holds one real owner turn on an unanswered backlog.
-const heldRevisions = Array.from(Array(turns).keys(), (index) =>
-  `${String(index + 1)}d`.repeat(20),
-);
-const isHeldRead = (request: GhRequest) =>
-  "revision" in request && heldRevisions.includes(request.revision);
-const isHeld = ({ request }: GhCall) => isHeldRead(request);
 const recordPath = ".planning/seeds/SEED-021-progress.md";
-const titles = { taken: [], backlog: [dashboardStory] };
+const planPath = ".planning/slice-plans/021-dashboard/PLAN.md";
+const committed = { [planPath]: new Date("2026-10-07T08:55:00.000Z") };
+const titles = { taken: [dashboardStory], backlog: [] };
 
-test("a pinned detail queued behind a killed request owner fails locally beside A, and the Board reads B through the replacement without a reload or a duplicate call", async ({
+test("a pinned plan time queued behind a killed request owner fails locally beside A, and the Board reads B through the replacement without a reload or a duplicate call", async ({
   page,
   dashboard,
   afterGitHubStops,
@@ -64,12 +73,47 @@ test("a pinned detail queued behind a killed request owner fails locally beside 
   await pausePageClock(page);
   const history = makeMe.aRepository
     .withRevision("A", {
-      backlog: { queued: [dashboardEntry] },
-      files: { [recordPath]: recordsAt("A")[recordPath] ?? "" },
+      backlog: { taken: [dashboardEntry] },
+      files: {
+        [recordPath]: recordsAt("A")[recordPath] ?? "",
+        [planPath]: renderSlicePlan(
+          makeMe.aSlicePlan
+            .with({
+              slices: [
+                makeMe.aPlanSlice
+                  .with({
+                    index: 1,
+                    name: "Read the plan",
+                    proof: "Browser proof.",
+                  })
+                  .please(),
+              ],
+            })
+            .please(),
+          { heading: "Slices" },
+        ),
+      },
+      storyStates: [
+        {
+          identity: dashboardEntry.identity,
+          href: dashboardEntry.href,
+          ...makeMe.aStoryPreparation
+            .plannedIn("../slice-plans/021-dashboard/PLAN.md")
+            .please(),
+        },
+      ],
     })
     .withRevision("B", {
-      backlog: { queued: [dashboardEntry] },
       files: { [recordPath]: recordsAt("B")[recordPath] ?? "" },
+      storyStates: [
+        {
+          identity: dashboardEntry.identity,
+          href: dashboardEntry.href,
+          ...makeMe.aStoryPreparation
+            .plannedIn("../slice-plans/021-dashboard/PLAN.md")
+            .please(),
+        },
+      ],
     })
     .please();
   const origin = await publishMovingHistory(
@@ -77,42 +121,57 @@ test("a pinned detail queued behind a killed request owner fails locally beside 
     history,
     "A",
     afterGitHubStops,
-    undefined,
-    (answerer) => holdingAnswer(answerer, isHeldRead).answer,
+    defaultRepository,
+    (answerer) => (call) =>
+      call.request.kind === "commit-list" && call.request.path === planPath
+        ? Promise.resolve(commitListFor(committed, planPath) ?? noConnection)
+        : answerer(call),
   );
   const { A: revisionA, B: revisionB } = origin.revisions;
-  const detailAtA = `${recordPath}?ref=${revisionA}`;
-  const detailAtB = `${recordPath}?ref=${revisionB}`;
+  const detailAtA = `commit-list ${planPath}@${revisionA}`;
+  const detailAtB = `commit-list ${planPath}@${revisionB}`;
+  const occupied = publishedTurns();
+  const held = heldInTurn(occupied, isSeed);
+  github.serve(doughnutRepository, held.answer);
+  await verifyPublishedBacklog(dashboard, occupied.revision, "doughnut");
   const before = github.calls.length;
-  const holding = heldRevisions.map((pin) =>
-    readAt(dashboard, `&revision=${pin}`),
+  const providerReads = () =>
+    readsOfRepository(callsSince(page, before), defaultRepository);
+  const occupiedPaths = seedPaths.slice(0, turns);
+  const holding = occupiedPaths.map((path) =>
+    readAt(dashboard, {
+      source: "doughnut",
+      query: commitTimeRead(occupied.revision, path),
+    }),
   );
-  await expect
-    .poll(() => callsSince(page, before).filter(isHeld))
-    .toHaveLength(turns);
+  await expect.poll(held.held).toBe(turns);
 
   const detail = page.waitForResponse((response) => {
     const { searchParams } = new URL(response.url());
     return (
       searchParams.get("revision") === revisionA &&
-      searchParams.get("path") === recordPath
+      searchParams.get("path") === planPath &&
+      searchParams.get("committed") === "last"
     );
   });
   await page.goto("/");
-  const { backlog, retrievedAt } = parts(page);
-  const card = storyCard(backlog, dashboardStory);
+  const { taken, retrievedAt } = parts(page);
+  const card = storyCard(taken, dashboardStory);
   await expect(card).toBeVisible();
   await expectPublishedRevision(page, revisionA);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
   expect(retrievedA).not.toBe("");
-  await waitingOnItsCall(sent, `/contents/${detailAtA}`);
-  expect(contentReads(callsSince(page, before))).not.toContain(detailAtA);
+  await waitingOnItsCall(
+    sent,
+    `/commits?sha=${revisionA}&path=${encodeURIComponent(planPath)}`,
+  );
+  expect(providerReads()).not.toContain(detailAtA);
 
   const killed = standingOwner(requestOwner);
   process.kill(killed.pid, "SIGKILL");
   const failed = await detail;
   expect(failed.status()).toBe(502);
-  const message = `The connection to the local GitHub request owner was lost while reading ${recordPath} at ${revisionA}.`;
+  const message = `The connection to the local GitHub request owner was lost while reading the last commit of ${planPath} at ${revisionA}.`;
   const failure = await failed.text();
   expect(failure).toContain(message);
   expect(JSON.parse(failure)).not.toHaveProperty("recovery");
@@ -120,11 +179,10 @@ test("a pinned detail queued behind a killed request owner fails locally beside 
     expect(failure).not.toContain(advice);
   for (const response of await Promise.all(holding))
     expect(response.status).toBe(502);
-  expect(contentReads(callsSince(page, before))).not.toContain(detailAtA);
+  held.releaseAll();
+  expect(providerReads()).not.toContain(detailAtA);
 
-  await expect(card).toContainText(
-    "The canonical record could not be read for preparation facts.",
-  );
+  await expect(card).toContainText("Current slice time unavailable:");
   await expectMembership(page, titles);
   await expect(retrievedAt).toHaveAttribute("datetime", retrievedA);
 
@@ -132,13 +190,13 @@ test("a pinned detail queued behind a killed request owner fails locally beside 
   await expect
     .poll(async () =>
       (await inspect(dashboard)).record.failures.filter(
-        ({ pin, category }) => pin === revisionA && category === "content",
+        ({ pin, category }) => pin === revisionA && category === "commit-time",
       ),
     )
     .toEqual([
       expect.objectContaining({
         kind: "failed-read",
-        category: "content",
+        category: "commit-time",
         failureCategory: "local",
         cause: "owner-unavailable",
         ownerCause: "connection-lost",
@@ -159,27 +217,27 @@ test("a pinned detail queued behind a killed request owner fails locally beside 
   await expectWholeSnapshot(page, { revision: revisionB, titles }, [revisionA]);
   await expect(retrievedAt).not.toHaveAttribute("datetime", retrievedA);
   await expect(card).toContainText(`${dashboardStory}, as published at B.`);
+  await expect(card).toContainText("Current slice started");
   expect(standingOwner(requestOwner).pid).not.toBe(killed.pid);
 
-  // The formerly unasked A detail can be read at its original pin, and
+  // The formerly unasked A plan time can be read at its original pin, and
   // the calls that reached GitHub before the kill are never sent again.
   const recovered = await readAt(
     dashboard,
-    `&revision=${revisionA}&path=${encodeURIComponent(recordPath)}`,
+    commitTimeRead(revisionA, planPath),
   );
   expect(recovered.status).toBe(200);
   expect(JSON.parse(recovered.body)).toMatchObject({
-    text: expect.stringContaining(`${dashboardStory}, as published at A.`),
+    committedAt: committed[planPath].toISOString(),
   });
-  const calls = callsSince(page, before);
   expect(
-    contentReads(calls).filter(
-      (read) => read === detailAtA || read === detailAtB,
-    ),
+    providerReads().filter((read) => read === detailAtA || read === detailAtB),
   ).toEqual([detailAtB, detailAtA]);
-  const asked = calls
-    .filter(isHeld)
-    .map(({ request }) => ("revision" in request ? request.revision : ""));
-  expect(asked.toSorted()).toEqual(heldRevisions.toSorted());
+  const asked = callsSince(page, before).flatMap(({ request }) =>
+    request.kind === "commit-list" && request.repository === doughnutRepository
+      ? [request.path]
+      : [],
+  );
+  expect(asked.toSorted()).toEqual(occupiedPaths.toSorted());
   expect(navigations).toEqual([]);
 });

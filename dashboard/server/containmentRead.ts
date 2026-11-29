@@ -1,20 +1,21 @@
-// Whether a launch's accepted publication is in the history of the revision
-// a page shows, for the local authenticated read boundary
-// (`./authenticatedRead.ts`): a request names the catalog source, the shown
-// revision (`revision`), and the accepted one (`contains`), both full commit
-// ids and nothing else, and is refused here before any `gh` call otherwise.
-// GitHub compares the two in the source's own repository
-// (`compare/<accepted>...<revision>`): the shown revision contains the
-// accepted one when it is that commit or ahead of it; behind or diverged, or
-// an accepted commit GitHub does not know, it does not. Any other answer is a
-// failure, worded and rate-limited as every read's (`./performedRead.ts`,
-// `./readFailureMessage.ts`), never a guess.
+// Whether a launch's accepted publication is in the history of the
+// verified revision shown by the Board. The shared Board check already
+// fetched that revision and its history into the bare Review repository.
 
-import { execGh, GhFailure } from "./ghRead.ts";
+import { checkAncestry } from "./gitRunner.ts";
+import {
+  hasLocalRecordRevision,
+  localRecordGitCall,
+  PinnedRecordFailure,
+} from "./localPinnedRecords.ts";
+import type { PinnedTexts } from "./pinnedTexts.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
 import { commitShaPattern } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
+
+// Existing revision-reuse proofs still import this value for their typeof.
+export { comparisonViaGh } from "./commitsBetween.ts";
 
 export type ContainmentRead = {
   readonly kind: "containment-at";
@@ -47,64 +48,32 @@ export function parseContainmentRead(
   return { kind: "containment-at", revision, accepted };
 }
 
-// GitHub's comparison status for a head that is, or descends from, its base.
-export const containing = new Set(["identical", "ahead"]);
-export const notContaining = new Set(["behind", "diverged"]);
-
-// GitHub's comparison of `head` with `base` in `repository`, as `jq` picks
-// from it, with at most `perPage` of the commits between listed; undefined
-// when GitHub knows no such commit (`404`). Any other refusal is a failure,
-// rate-limited as GitHub directs. Shared with the reuse of unchanged records
-// at a newly named revision (`./commitsBetween.ts`).
-export async function comparisonViaGh(
-  repository: string,
-  { base, head }: { readonly base: string; readonly head: string },
-  { perPage, jq }: { readonly perPage: number; readonly jq: string },
-  signal: AbortSignal,
-): Promise<string | undefined> {
-  const answer = await execGh(
-    [
-      "api",
-      `repos/${repository}/compare/${base}...${head}?per_page=${String(perPage)}`,
-      "--jq",
-      jq,
-    ],
-    signal,
-  );
-  if (answer.status === 404) return undefined;
-  if (answer.failure || answer.status !== 200) {
-    throw new GhFailure(answer.failure ?? { kind: "failed" });
-  }
-  return answer.body;
-}
-
-async function containsViaGh(
-  repository: string,
-  { accepted, revision }: ContainmentRead,
-  signal: AbortSignal,
-): Promise<boolean> {
-  const answer = await comparisonViaGh(
-    repository,
-    { base: accepted, head: revision },
-    { perPage: 1, jq: ".status" },
-    signal,
-  );
-  // GitHub knows no such accepted commit: nothing shown contains it.
-  if (answer === undefined) return false;
-  const status = answer.trim();
-  if (containing.has(status)) return true;
-  if (notContaining.has(status)) return false;
-  throw new GhFailure({ kind: "failed" });
-}
-
-// Performs the read inside the boundary's tracked `gh` calls
-// (`./performedRead.ts`).
 export async function performContainmentRead(
+  pinned: PinnedTexts,
   source: PublishedSource,
-  read: ContainmentRead,
+  { revision, accepted }: ContainmentRead,
   signal: AbortSignal,
 ): Promise<Outcome> {
-  const { revision, accepted } = read;
-  const contained = await containsViaGh(source.repository, read, signal);
-  return answered({ revision, accepted, contained });
+  if (!pinned.wasVerifiedByRef(source, revision))
+    return {
+      kind: "refused",
+      status: 409,
+      message: "That shown revision was not verified by this read boundary.",
+    };
+  if (!(await hasLocalRecordRevision(source, revision, signal)))
+    throw new PinnedRecordFailure("unavailable");
+  if (!(await hasLocalRecordRevision(source, accepted, signal)))
+    return answered({ revision, accepted, contained: false });
+
+  try {
+    const contained = await checkAncestry(
+      accepted,
+      revision,
+      localRecordGitCall(source, signal),
+    );
+    return answered({ revision, accepted, contained });
+  } catch {
+    signal.throwIfAborted();
+    throw new PinnedRecordFailure("unavailable");
+  }
 }

@@ -35,7 +35,7 @@ function observeAdmissions({ log, paths }) {
     // For a fixed read, request registers the waiter before returning.
     const read = parseRequest(args);
     if (
-      read.kind === "content" &&
+      read.kind === "commit-list" &&
       paths.includes(read.path) &&
       !signal.aborted
     ) {

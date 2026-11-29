@@ -10,6 +10,7 @@ import {
   installFakeGh,
   type FakeGhTransport,
 } from "./fakeGh.ts";
+import { routeDashboardHome } from "./fixtureOriginRoute.ts";
 import { startFakeGitHub } from "./fakeGitHub.ts";
 import { startInProcessBoundaryHttp } from "./inProcessBoundaryHttp.ts";
 import { configureDevelopmentProjects } from "./projectConfiguration.ts";
@@ -17,7 +18,7 @@ import { withRestoredEnv } from "./testEnv.ts";
 
 export async function startInProcessAuthenticatedRead({
   extraEnv = () => ({}),
-  install = installAuthenticatedReadMiddleware,
+  install = (middlewares) => installAuthenticatedReadMiddleware(middlewares),
   ghTransport,
 }: {
   readonly extraEnv?: (tempRoot: string) => Readonly<Record<string, string>>;
@@ -54,6 +55,7 @@ export async function startInProcessAuthenticatedRead({
     cleanups.push(() => endFakeGh(gh));
     const home = path.join(tempRoot, "home");
     configureDevelopmentProjects(home);
+    routeDashboardHome(home, github);
     cleanups.push(
       withRestoredEnv({
         ...fakeGhEnv(gh, github.url),

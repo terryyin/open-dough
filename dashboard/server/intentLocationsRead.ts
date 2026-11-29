@@ -106,7 +106,7 @@ export async function performIntentLocationsRead(
   const { revision } = read;
   naming(readingPathAt(agentSettingsPath, revision));
   const settings = await intentSettingsTextAt(
-    pinned.reader(source, revision, signal),
+    pinned.providerReader(source, revision, signal),
   );
   if (settings.kind === "absent") {
     return answered({ revision, locations: null });

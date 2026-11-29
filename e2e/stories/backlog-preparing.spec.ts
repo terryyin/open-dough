@@ -21,17 +21,18 @@ import {
   badgeLabels,
   expectBadges,
 } from "../../dashboard/test-support/storyCardFacts.ts";
+import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
-  contentPathsRead,
-  publishCommittedOrigin,
-} from "../../dashboard/test-support/committedOrigin.ts";
+  collectAuthenticatedReads,
+  profileListingsAt,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import {
   shortRevision,
   expectMembership,
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
   publishPreparingJourney,
   storyA,
@@ -49,13 +50,11 @@ test.beforeAll(async () => {
 test.afterAll(() => (journey as PreparingJourney | undefined)?.cleanup());
 
 const order = [storyA, storyB, storyC];
-const profileFile = (agent: string) =>
-  `.planning/agents/${agent.toLowerCase()}.json`;
-
 test("a queued card shows Preparing and its developer from published assignments until preparation lands or is abandoned", async ({
   page,
 }) => {
   const { preparers } = journey;
+  const reads = collectAuthenticatedReads(page);
   const origin = await publishCommittedOrigin(page, {
     repoDir: journey.origin,
     revision: journey.queued,
@@ -161,11 +160,8 @@ test("a queued card shows Preparing and its developer from published assignments
     await expect(taken.getByRole("article")).toHaveCount(0);
   });
 
-  await test.step("each assignment is read at the shown revision", () => {
-    const paths = contentPathsRead(origin);
-    for (const agent of [preparers.refining, preparers.reconsidering]) {
-      expect(paths).toContain(`${profileFile(agent)}?ref=${journey.announced}`);
-    }
+  await test.step("assignments are read at the shown revision", () => {
+    expect(profileListingsAt(reads, journey.announced)).toHaveLength(1);
   });
 
   await test.step("landing refinement alone ends Preparing and shows recorded refinement, not readiness", async () => {
@@ -196,7 +192,17 @@ test("a queued card shows Preparing and its developer from published assignments
   });
 
   await test.step("unreadable profiles leave Preparing unknown on each queued card", async () => {
-    const restore = origin.answerWith(".planning/agents", noConnection);
+    const profiles = await holdAuthenticatedReadsWhere(
+      page,
+      (query) =>
+        query.get("revision") === journey.conflicting &&
+        query.get("agents") === "profiles",
+      [],
+    );
+    profiles.failWith(
+      { error: "Published agent profiles are unavailable." },
+      { persistent: true },
+    );
     await show(journey.conflicting);
     for (const title of order) {
       const { gap: unknown, agent } = credit(card(title));
@@ -207,7 +213,7 @@ test("a queued card shows Preparing and its developer from published assignments
       await expectReadableContrast(unknown);
       await expect(agent).toHaveCount(0);
     }
-    restore();
+    profiles.release();
   });
 
   await test.step("two preparation assignments for one entry are shown as conflicting records", async () => {

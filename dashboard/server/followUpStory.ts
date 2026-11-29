@@ -18,30 +18,17 @@ import { storyFollowUpSessions } from "../src/followUpSessions.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import type { WorkEntry } from "../src/publishedWork.ts";
-import {
-  performDoneCatalogRead,
-  type DoneCatalogRead,
-} from "./doneCatalogRead.ts";
+import type { DoneCatalogRead } from "./doneCatalogRead.ts";
 import type { Outcome } from "./readOutcome.ts";
-import { resolveRevisionViaGh } from "./ghRevision.ts";
 import { keptRecords } from "./launchRecordStore.ts";
 import { listedReadConcurrency } from "./listedRecordsRead.ts";
 import { RefusedRequest } from "./localOrigin.ts";
-import { PinnedTexts } from "./pinnedTexts.ts";
+import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { publishedSessionRecord } from "./publishedSessionReview.ts";
 import { fetchedPublishedSessionSource } from "./publishedSessionSource.ts";
-import { RetainedAnswers } from "./retainedAnswers.ts";
 import { ReviewSyncDeadline } from "./reviewRepository.ts";
-import { RevisionMemo } from "./revisionMemo.ts";
 import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
-
-// Answers at resolved commits, kept as the read boundary keeps them; made at
-// the first follow-up of a story.
-let pinned: PinnedTexts | undefined;
-function pinnedTexts() {
-  pinned ??= new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
-  return pinned;
-}
 
 const notPublished = () =>
   new RefusedRequest(
@@ -68,25 +55,11 @@ export type DoneStoryCatalogRead = (
   signal: AbortSignal,
 ) => Promise<Outcome>;
 
-function readDoneStoryCatalog(
-  source: PublishedSource,
-  read: Extract<DoneCatalogRead, { kind: "done-bodies-at" }>,
-  signal: AbortSignal,
-): Promise<Outcome> {
-  return performDoneCatalogRead(
-    pinnedTexts(),
-    source,
-    read,
-    signal,
-    () => undefined,
-  );
-}
-
 export async function publishedDoneStory(
   source: PublishedSource,
   { identity, revision }: { identity: string; revision: string },
-  signal = admissionBound(),
-  catalogRead: DoneStoryCatalogRead = readDoneStoryCatalog,
+  signal: AbortSignal,
+  catalogRead: DoneStoryCatalogRead,
 ): Promise<DoneStory> {
   const file = doneRecordFileName(identity);
   let outcome;
@@ -111,21 +84,26 @@ export async function publishedDoneStory(
 }
 
 async function currentMembership(
+  refresh: ProjectRefresh,
   source: PublishedSource,
   identity: string,
   signal: AbortSignal,
 ) {
   try {
-    const revision = await resolveRevisionViaGh(
-      source.repository,
-      source.ref,
+    const { trunk } = await demandVerifiedTrunk(
+      refresh.trunks,
+      refresh.pinned,
+      source,
       signal,
+      { fresh: true },
     );
-    const read = pinnedTexts().reader(source, revision, signal);
-    const backlog = parseBacklog(await read(source.backlogPath));
+    const { revision, backlog, unrecorded } = verifiedTrunk(trunk);
+    if (unrecorded)
+      throw new Error("Fresh confirmation could not be recorded.");
+    const document = parseBacklog(backlog);
     return {
       revision,
-      entry: backlog.entries.find((entry) => entry.identity === identity),
+      entry: document.entries.find((entry) => entry.identity === identity),
     };
   } catch (error) {
     if (error instanceof RefusedRequest) throw error;
@@ -141,31 +119,37 @@ type FollowUpCard = Extract<FollowUp, { story: unknown }>["story"];
 export async function publishedFollowUpCardStory(
   source: PublishedSource,
   card: Pick<FollowUpCard, "identity" | "revision" | "status">,
-  readDone: typeof publishedDoneStory,
+  refresh: ProjectRefresh,
+  catalogRead: DoneStoryCatalogRead,
 ): Promise<
   | ({ readonly status: "taken" } & Pick<WorkEntry, "identity" | "title">)
   | ({ readonly status: "done" } & DoneStory)
 > {
   const signal = admissionBound();
   if (card.status !== "taken") {
-    return {
-      ...(await readDone(source, card, signal)),
-      status: "done",
-    };
+    const story = await publishedDoneStory(source, card, signal, catalogRead);
+    return { ...story, status: "done" };
   }
-  const { entry } = await currentMembership(source, card.identity, signal);
+  const { identity } = card;
+  const { entry } = await currentMembership(refresh, source, identity, signal);
   if (entry?.list !== takenHeading || typeof entry.title !== "string")
     throw notTaken();
-  return { status: "taken", identity: card.identity, title: entry.title };
+  return { status: "taken", identity, title: entry.title };
 }
 
 export async function requirePublishedFollowUpSessionStory(
+  refresh: ProjectRefresh,
   source: PublishedSource,
   identity: string,
-  catalogRead: DoneStoryCatalogRead = readDoneStoryCatalog,
+  catalogRead: DoneStoryCatalogRead,
 ): Promise<void> {
   const signal = admissionBound();
-  const { entry, revision } = await currentMembership(source, identity, signal);
+  const { entry, revision } = await currentMembership(
+    refresh,
+    source,
+    identity,
+    signal,
+  );
   if (entry?.list === takenHeading) return;
   if (entry !== undefined) throw notTaken();
   await publishedDoneStory(source, { identity, revision }, signal, catalogRead);

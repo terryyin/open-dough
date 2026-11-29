@@ -17,8 +17,9 @@ import type { RawResponse } from "../../test-support/support/rawHttp.ts";
 import {
   otherSeedPath,
   readAt,
-  sharedReadsPublished,
-  sharedSeedRead,
+  commitTimeRead,
+  sharedCommitTimesPublished,
+  verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 
 const turns = 8;
@@ -68,11 +69,11 @@ function serverTiming(
 }
 
 test("an answer's Server-Timing names admission, gh, rest and total: a held read spent the hold in gh, a queued one its wait in admission, and one answered from memory or refused spent neither", async () => {
-  const revision = "8f".repeat(20);
-  const published = sharedReadsPublished(revision);
+  const published = sharedCommitTimesPublished();
+  const { revision } = published;
   server.github.serve(everyRepository, published);
-  expect((await readAt(server, `&revision=${revision}`)).status).toBe(200);
-  const held = heldInTurn(published, ({ kind }) => kind === "content");
+  await verifyPublishedBacklog(server, revision);
+  const held = heldInTurn(published, ({ kind }) => kind === "commit-list");
   const arrivals: (() => void)[] = [];
   server.github.serve(everyRepository, (call) => {
     const answer = held.answer(call);
@@ -88,7 +89,7 @@ test("an answer's Server-Timing names admission, gh, rest and total: a held read
   // The pinned read reaches GitHub first; seven calls of this process's own
   // take the remaining turns.
   let reaching = arrival();
-  const atGitHub = readAt(server, sharedSeedRead(revision));
+  const atGitHub = readAt(server, commitTimeRead(revision));
   await reaching;
   const reachedAt = Date.now();
   const busy = [];
@@ -98,19 +99,14 @@ test("an answer's Server-Timing names admission, gh, rest and total: a held read
       execGh(
         [
           "api",
-          "-H",
-          "Accept: application/vnd.github.raw",
-          `repos/terryyin/open-dough/contents/busy-${String(index)}.md?ref=${revision}`,
+          `repos/terryyin/open-dough/commits?sha=${revision}&path=busy-${String(index)}.md&per_page=1`,
         ],
         new AbortController().signal,
       ),
     );
     await reaching;
   }
-  const queued = readAt(
-    server,
-    `&revision=${revision}&path=${encodeURIComponent(otherSeedPath)}`,
-  );
+  const queued = readAt(server, commitTimeRead(revision, otherSeedPath));
   // Answered while every turn is taken, with no `gh` call of its own.
   const refused = await readAt(server, "&revision=main");
   expect(refused.status).toBe(400);

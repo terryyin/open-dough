@@ -2,7 +2,7 @@
 // read status. These checks never provide a displayed snapshot to the page.
 
 import type { Page } from "@playwright/test";
-import { expect, githubFor } from "./dashboardTest.ts";
+import { expect } from "./dashboardTest.ts";
 import {
   shortRevision,
   expectMembership,
@@ -16,12 +16,9 @@ import {
 } from "./storyCardControls.ts";
 import { credit } from "./agentCredit.ts";
 import { sliceProgress, storyPurpose } from "./storyCardFacts.ts";
-import { contentReads } from "./autoRefreshJourney.ts";
 import { repository } from "./sliceClockRecords.ts";
-import { heldPathsReached } from "./heldReadsReached.ts";
 import {
   canonicalPath,
-  factGroupOfPath,
   planPath,
   takenTitle,
   type FactGroup,
@@ -34,22 +31,10 @@ export const factStoryCards = (page: Page, facts: PublishedFacts) => ({
 });
 
 export async function expectHeldGroups(
-  page: Page,
-  facts: PublishedFacts,
+  held: { reached: () => readonly FactGroup[] },
   groups: readonly FactGroup[],
 ) {
-  // Every held file must have reached its raw handler before the switch's
-  // request counter starts (./heldReadsReached.ts).
-  const paths = Object.keys(facts.files)
-    .filter((path) => {
-      const group = factGroupOfPath(path);
-      return group !== undefined && groups.includes(group);
-    })
-    .sort();
-  const held = { repository, revision: facts.revision, paths };
-  await expect
-    .poll(() => heldPathsReached(githubFor(page).calls, held))
-    .toEqual(paths);
+  await expect.poll(held.reached).toEqual(groups);
 }
 
 // Puts the keyboard on the Taken story's Canonical record, in its detail.
@@ -178,20 +163,15 @@ export async function expectCurrentRoster(page: Page, facts: PublishedFacts) {
 }
 
 export function expectOnlyProjectAsked(
-  page: Page,
+  reads: readonly string[],
   since: number,
-  selectedRepository: string,
+  source: string,
   revision: string,
 ) {
-  const calls = githubFor(page).calls.slice(since);
-  expect(calls.length).toBeGreaterThan(0);
-  expect(
-    calls.filter(
-      ({ request }) =>
-        request.kind === "unknown" || request.repository !== selectedRepository,
-    ),
-  ).toEqual([]);
-  expect(
-    contentReads(calls).every((read) => read.endsWith(`?ref=${revision}`)),
-  ).toBe(true);
+  const queries = reads.slice(since).map((read) => new URL(read).searchParams);
+  expect([...new Set(queries.map((query) => query.get("source")))]).toEqual([
+    source,
+  ]);
+  const pins = queries.map((query) => query.get("revision"));
+  expect([...new Set(pins.filter((pin) => pin !== null))]).toEqual([revision]);
 }

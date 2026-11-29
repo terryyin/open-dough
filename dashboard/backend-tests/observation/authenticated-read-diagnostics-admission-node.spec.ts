@@ -107,7 +107,8 @@ test("the production environment mounts the same route and asks GitHub nothing",
     const boundary = await startInProcessBoundaryHttp(
       {
         name: "dough-authenticated-read",
-        install: installAuthenticatedReadMiddleware,
+        install: (middlewares) =>
+          installAuthenticatedReadMiddleware(middlewares),
       },
       "production",
     );

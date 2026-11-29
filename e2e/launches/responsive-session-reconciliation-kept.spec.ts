@@ -17,6 +17,7 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import {
   recoveryOf,
   removeQueuedStory,
@@ -78,7 +79,7 @@ test("a reconciled Take whose story is then removed leaves no recovery after a r
       timeout: 30_000,
     })
     .toBeDefined();
-  const compares = [...published.compares];
+  const reads = collectAuthenticatedReads(page);
 
   await removeQueuedStory(origin);
   const removal = (await origin.originGit("rev-parse", "main")).trim();
@@ -92,6 +93,7 @@ test("a reconciled Take whose story is then removed leaves no recovery after a r
     await page.reload();
     await expectRemovedSettled(page, removal);
     const second = await page.context().newPage();
+    const secondReads = collectAuthenticatedReads(second);
     await second.goto("/");
     await expectRemovedSettled(second, removal);
     expect(await attempts(restarted)).toEqual([
@@ -100,7 +102,10 @@ test("a reconciled Take whose story is then removed leaves no recovery after a r
         reconciledAt: expect.any(String),
       }),
     ]);
-    expect(published.compares).toEqual(compares);
+    expect(
+      [...reads, ...secondReads].filter((url) => url.includes("&contains=")),
+    ).toEqual([]);
+    expect(published.compares).toEqual([]);
     expect(restarted.claudeLaunchCalls()).toHaveLength(1);
     expect(await recordsOf(restarted, "open-dough")).toEqual([
       expect.objectContaining({
@@ -112,7 +117,7 @@ test("a reconciled Take whose story is then removed leaves no recovery after a r
   }
 });
 
-test("a Take no page reconciled before its story was removed reconciles on a new page with one comparison", async ({
+test("a Take no page reconciled before its story was removed reconciles on a new page with one containment read", async ({
   page,
   dashboard,
   origin,
@@ -140,6 +145,7 @@ test("a Take no page reconciled before its story was removed reconciles on a new
   await removeQueuedStory(origin);
   const removal = (await origin.originGit("rev-parse", "main")).trim();
   const next = await context.newPage();
+  const reads = collectAuthenticatedReads(next);
   await next.goto("/");
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.reconciledAt, {
@@ -147,7 +153,12 @@ test("a Take no page reconciled before its story was removed reconciles on a new
     })
     .toBeDefined();
   await expectRemovedSettled(next, removal);
-  expect(published.compares).toEqual([`${accepted}...${removal}`]);
+  expect(
+    reads
+      .filter((url) => url.includes("&contains="))
+      .map((url) => new URL(url).search),
+  ).toEqual([`?source=open-dough&revision=${removal}&contains=${accepted}`]);
+  expect(published.compares).toEqual([]);
   expect(await recordsOf(dashboard, "open-dough")).toEqual([
     expect.objectContaining({
       request: expect.objectContaining({ title: "Story A" }),

@@ -30,14 +30,16 @@ import {
   knownSourceId,
   startDashboardServer,
 } from "../../dashboard/test-support/support/readDiagnostics.ts";
-import { describedBacklog } from "../../dashboard/test-support/describedRevisions.ts";
+import { describedFiles } from "../../dashboard/test-support/describedRevisions.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { routeServedHomesToPublication } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
+import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 
-// Git supplies Board membership while the reachable story's preparation
-// still needs a pinned REST read through the local request owner.
+// Git supplies Board membership and the plan. Its commit time still goes
+// through the local request owner.
 const story = makeMe.aBacklogEntry
   .with({
     identity: "SEED-021#published-detail",
@@ -46,16 +48,40 @@ const story = makeMe.aBacklogEntry
   })
   .please();
 const recordPath = ".planning/seeds/SEED-021-progress.md";
-const published = publishes({
-  backlog: describedBacklog(
-    makeMe.aRepository
-      .withRevision("A", {
-        backlog: { queued: [story] },
-      })
-      .please(),
-  ),
-  files: { [recordPath]: "# Published detail" },
-});
+const plan = "slice-plans/021-published-detail/PLAN.md";
+const planPath = `.planning/${plan}`;
+const data = makeMe.aRepository
+  .withRevision("A", {
+    backlog: { taken: [story] },
+    files: {
+      [recordPath]: renderStorySection(story),
+      [planPath]: renderSlicePlan(
+        makeMe.aSlicePlan
+          .with({
+            slices: [
+              makeMe.aPlanSlice
+                .with({
+                  index: 1,
+                  name: "Read the plan",
+                  proof: "Browser proof.",
+                })
+                .please(),
+            ],
+          })
+          .please(),
+        { heading: "Slices" },
+      ),
+    },
+    storyStates: [
+      {
+        identity: story.identity,
+        href: story.href,
+        ...makeMe.aStoryPreparation.plannedIn(`../${plan}`).please(),
+      },
+    ],
+  })
+  .please();
+const published = publishes({ files: describedFiles(data) });
 
 for (const [fault, ownerCause, message] of [
   ["privacy", "not-private", "endpoint is open to other users"],
@@ -103,7 +129,8 @@ for (const [fault, ownerCause, message] of [
         const { searchParams } = new URL(response.url());
         return (
           searchParams.get("revision") === published.revision &&
-          searchParams.get("path") === recordPath
+          searchParams.get("path") === planPath &&
+          searchParams.get("committed") === "last"
         );
       });
       await page.goto(server.baseURL);
@@ -117,28 +144,26 @@ for (const [fault, ownerCause, message] of [
       expect(JSON.parse(body)).not.toHaveProperty("recovery");
 
       await expectPublishedRevision(page, published.revision);
-      const { backlog, problem } = parts(page);
-      const card = storyCard(backlog, story.title);
-      await expect(card).toContainText(
-        "The canonical record could not be read for preparation facts.",
-      );
+      const { taken, problem } = parts(page);
+      const card = storyCard(taken, story.title);
+      await expect(card).toContainText("Current slice time unavailable:");
 
       const seen = await inspect(server);
-      const contentFailures = seen.failures.filter(
-        ({ category }) => category === "content",
+      const planTimeFailures = seen.failures.filter(
+        ({ category }) => category === "commit-time",
       );
-      expect(contentFailures).toHaveLength(1);
-      expect(contentFailures[0]).toMatchObject({
+      expect(planTimeFailures).toHaveLength(1);
+      expect(planTimeFailures[0]).toMatchObject({
         cause: "owner-unavailable",
         ownerCause,
-        category: "content",
+        category: "commit-time",
         pin: published.revision,
         source: knownSourceId,
         dispatched: false,
       });
-      expect(contentFailures[0]?.status).toBeUndefined();
+      expect(planTimeFailures[0]?.status).toBeUndefined();
       // This notice belongs to the current fallback check, independently
-      // of the pinned detail's generic preparation gap.
+      // of the pinned plan time gap.
       await passTimeUntilChecked(page, 502);
       await expect(problem).toContainText(message);
       await expect(problem).toContainText(endpointAdvice);

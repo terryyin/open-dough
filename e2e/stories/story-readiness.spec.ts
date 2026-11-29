@@ -5,10 +5,13 @@
 // text; the shared reader interprets that outcome.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
+import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
-  contentPathsRead,
-  publishCommittedOrigin,
-} from "../../dashboard/test-support/committedOrigin.ts";
+  collectAuthenticatedReads,
+  profileListingsAt,
+  readsAtRevision,
+} from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import {
   chooseProject,
   shortRevision,
@@ -65,8 +68,20 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     revision: openDough.revision,
     repository: openDoughRepository,
   });
-  const releaseSeed = openDoughOrigin.hold(
-    ".planning/seeds/SEED-075-readiness.md",
+  const reads = collectAuthenticatedReads(page);
+  const pathsAt = (revision: string) =>
+    readsAtRevision(reads, revision).flatMap((url) => {
+      const query = new URL(url).searchParams;
+      const path = query.get("path");
+      return path !== null && !query.has("committed") ? [path] : [];
+    });
+  const seed = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("revision") === openDough.revision &&
+      query.get("path") === ".planning/seeds/SEED-075-readiness.md" &&
+      !query.has("committed"),
+    [],
   );
   const doughnutOrigin = await publishCommittedOrigin(page, {
     repoDir: doughnut.directory,
@@ -88,7 +103,7 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     await expect(
       page.getByText("Unpushed local edit that must stay invisible"),
     ).toHaveCount(0);
-    releaseSeed();
+    seed.release();
   });
 
   await test.step("labeled colors and independent facts from one pinned revision", async () => {
@@ -118,27 +133,18 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     backlog,
     openDoughRepository,
     openDough,
-    () => openDoughOrigin.requests.length,
+    () => pathsAt(openDough.revision).length,
   );
   await expectAgreeingFragment(taken, openDoughRepository, openDough.revision);
 
-  await test.step("the gh request budget is S + P + 1 for three stories in one seed with two plans (the one is the agent setting file), with the backlog read from Git", () => {
+  await test.step("three stories sharing one seed and two plans ask once for each canonical source", () => {
     expect(restMembershipAsked(openDoughOrigin.requests)).toEqual([]);
-    const paths = contentPathsRead(openDoughOrigin);
-    expect(paths).toContain(
-      `.planning/seeds/SEED-075-readiness.md?ref=${openDough.revision}`,
-    );
-    expect(paths).toContain(
-      `.planning/slice-plans/075-blocked/PLAN.md?ref=${openDough.revision}`,
-    );
-    expect(paths).toContain(
-      `.planning/slice-plans/075-ready/PLAN.md?ref=${openDough.revision}`,
-    );
-    expect(paths).toContain(
-      `.planning/open-dough.json?ref=${openDough.revision}`,
-    );
-    expect(paths).toHaveLength(4);
-    expect(new Set(paths.map((path) => path.split("?")[0])).size).toBe(4);
+    expect(pathsAt(openDough.revision).sort()).toEqual([
+      ".planning/seeds/SEED-075-readiness.md",
+      ".planning/slice-plans/075-blocked/PLAN.md",
+      ".planning/slice-plans/075-ready/PLAN.md",
+    ]);
+    expect(profileListingsAt(reads, openDough.revision)).toHaveLength(1);
   });
 
   await test.step("opening already-loaded preparation facts and identity costs no extra read", async () => {
@@ -146,7 +152,7 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     // full identity, are inspected detail.
     await expect(readyCard.getByText("Approach:")).toHaveCount(0);
     await expect(readyCard).not.toContainText(plannedReady.identity);
-    const before = openDoughOrigin.requests.length;
+    const before = pathsAt(openDough.revision).length;
     const detail = await inspectedDetail(readyCard);
     await expect(detail.getByText("Approach:")).toContainText("Slice planned");
     await expect(detail.getByText("Assessment:")).toHaveText(
@@ -155,13 +161,16 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     await expect(detail.locator(".record-identity")).toHaveText(
       plannedReady.identity,
     );
-    expect(openDoughOrigin.requests.length).toBe(before);
+    expect(pathsAt(openDough.revision)).toHaveLength(before);
     await hideDetail(readyCard);
     await expect(readyCard).toBeFocused();
   });
 
   await test.step("inspecting Taken detail shows purpose and zero of five slices recorded complete without extra reads", async () => {
-    await expectReadyDetailZeroComplete(taken, openDoughOrigin);
+    await expectReadyDetailZeroComplete(
+      taken,
+      () => pathsAt(openDough.revision).length,
+    );
   });
 
   await test.step("after publishing two done slices with accepted proof, a reload shows two of five", async () => {
@@ -201,13 +210,9 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     // no card here shows as reading.
     await untilPageReadsAnswered(page);
     expect(restMembershipAsked(doughnutOrigin.requests)).toEqual([]);
-    // planless seed + legacy + malformed + external seeds + the agent
-    // setting file, each at the verified trunk.
-    const doughnutPaths = contentPathsRead(doughnutOrigin);
-    expect(doughnutPaths).toContain(
-      `.planning/open-dough.json?ref=${doughnut.revision}`,
-    );
-    expect(doughnutPaths).toHaveLength(5);
+    // Planless, legacy, malformed and external seeds, each at the verified trunk.
+    expect(pathsAt(doughnut.revision)).toHaveLength(4);
+    expect(profileListingsAt(reads, doughnut.revision)).toHaveLength(1);
   });
   await chooseProject(page, "Open Dough");
   // Preparation may arrive before profiles. The no-extra-read check below
@@ -217,7 +222,7 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     backlog,
     openDoughRepository,
     openDough,
-    () => openDoughOrigin.requests.length,
+    () => pathsAt(openDough.revision).length,
   );
   await expectPlanKeyboardDestination(page, backlog, openDough);
 });

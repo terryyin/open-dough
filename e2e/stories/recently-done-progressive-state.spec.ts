@@ -7,7 +7,7 @@
 // extend it. Publication, sessions, and the
 // held record: ../recentlyDoneProgressiveJourney.ts; the Running Cursor
 // sessions row is ./recently-done-progressive-navigation-cursor.spec.ts's.
-// The `gh` calls reaching the fake GitHub show which records were read.
+// Authenticated requests show which records the Board asked for.
 
 import type { Locator, Page } from "@playwright/test";
 import { agentTerminalEndpoint } from "../../dashboard/src/agentTerminal.ts";
@@ -32,7 +32,6 @@ import {
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
-  recordsAsked,
   terminalOf,
   untilPageRests,
 } from "../../dashboard/test-support/recentlyDoneProgressivePage.ts";
@@ -54,6 +53,15 @@ import {
   keptRecord,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
+
+import {
+  recordsAsked,
+  releaseDoneReads,
+} from "../../dashboard/test-support/recentlyDoneReads.ts";
+
+test.afterEach(({ page }) => {
+  releaseDoneReads(page);
+});
 
 test.use({ projectFolders: ["open-dough"], cursorScreen: "working" });
 
@@ -92,7 +100,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
     dashboard,
     afterGitHubStops,
   );
-  const { github, recent } = view;
+  const { recent } = view;
   const terminal = terminalOf(page);
   await expect(revealAction(recent)).toHaveText("Show 10 of 25 older entries");
   await expect(showLatestAction(recent)).toHaveCount(0);
@@ -111,10 +119,10 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
     await expect(revealAction(recent)).toHaveText("Reading done stories…");
     await expect(showLatestAction(recent)).toBeVisible();
     await expect
-      .poll(() => recordsAsked(github).toSorted())
+      .poll(() => recordsAsked(page).toSorted())
       .toEqual(publishedPaths(30).toSorted());
   });
-  const asked = recordsAsked(github).length;
+  const asked = recordsAsked(page).length;
 
   await test.step("from the keyboard, Show latest 10 shows the first ten with the heading in view, reading nothing, the terminal still open", async () => {
     await collapsedFromKeyboard(page, recent, 35, publishedNames(10));
@@ -123,7 +131,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
     );
     await expect(terminalScreenParts(terminal).rows).toContainText("attached");
     await expect(view.activeSession).toHaveCount(1);
-    expect(recordsAsked(github)).toHaveLength(asked);
+    expect(recordsAsked(page)).toHaveLength(asked);
   });
 
   await test.step("the held record answering afterwards neither extends the list nor scrolls", async () => {
@@ -134,7 +142,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
     await expectEntries(recent, publishedNames(10));
     await expect(recent).toBeFocused();
     expect(await scrollYOf(page)).toBe(scrolled);
-    expect(recordsAsked(github)).toHaveLength(asked);
+    expect(recordsAsked(page)).toHaveLength(asked);
     await expect(terminalScreenParts(terminal).rows).toContainText("attached");
   });
 
@@ -142,7 +150,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
     await revealAction(recent).click();
     await expectEntries(recent, publishedNames(20));
     await untilPageRests(page);
-    expect(recordsAsked(github)).toHaveLength(asked);
+    expect(recordsAsked(page)).toHaveLength(asked);
   });
 
   await test.step("When I mark the Taken session Done with its history open", async () => {
@@ -156,7 +164,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
   });
   await test.step("And the same twenty stories remain without additional reads", async () => {
     await expectEntries(recent, publishedNames(20));
-    expect(recordsAsked(github)).toHaveLength(asked);
+    expect(recordsAsked(page)).toHaveLength(asked);
   });
 });
 
@@ -187,7 +195,7 @@ test("Show latest 10 while a Running Cursor sessions row's published Done story 
     instruction,
     held,
   );
-  const { github, recent } = view;
+  const { recent } = view;
   const entry = view.destinationCard;
   const terminal = terminalOf(page);
   const { sidebar, button } = sessionsSidebarParts(page);
@@ -200,14 +208,14 @@ test("Show latest 10 while a Running Cursor sessions row's published Done story 
   await expect(view.heldCard).toContainText("Reading done story…");
   await expect(shownEntries(recent)).toHaveCount(destination);
   await expect
-    .poll(() => recordsAsked(github).toSorted())
+    .poll(() => recordsAsked(page).toSorted())
     .toEqual(publishedPaths(destination).toSorted());
   if (await sidebar.isVisible()) await button.click();
 
   await test.step("from the keyboard, Show latest 10 shows the first ten with the heading in view, reading nothing, the terminal still open", async () => {
     await collapsedFromKeyboard(page, recent, 35, publishedNames(10));
     await expect(terminal).toHaveCount(1);
-    expect(recordsAsked(github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(destination).toSorted(),
     );
   });
@@ -223,9 +231,7 @@ test("Show latest 10 while a Running Cursor sessions row's published Done story 
     await expect(recent).toBeFocused();
     expect((await revealsOf(page)).slice(before)).toEqual([]);
     expect(await scrollYOf(page)).toBe(scrolled);
-    expect(recordsAsked(github)).toHaveLength(
-      publishedPaths(destination).length,
-    );
+    expect(recordsAsked(page)).toHaveLength(publishedPaths(destination).length);
     await expect(terminal).toHaveCount(1);
   });
 
@@ -233,7 +239,7 @@ test("Show latest 10 while a Running Cursor sessions row's published Done story 
     await choose();
     await expect(entry).toBeInViewport();
     await expect(shownEntries(recent)).toHaveCount(destination);
-    expect(recordsAsked(github).toSorted()).toEqual(
+    expect(recordsAsked(page).toSorted()).toEqual(
       publishedPaths(destination).toSorted(),
     );
   });

@@ -1,5 +1,5 @@
 // A Done story's follow-up arranged for plain Vitest: the catalog read stands
-// in for GitHub, and the sessions are the ones this machine keeps. The spec
+// in for the published catalog, and the sessions are the ones this machine keeps. The spec
 // states the context that is sent and the refusal that stops a host.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,13 +17,14 @@ import {
   type FollowUpContextInput,
 } from "../../server/followUpAdmission.ts";
 import {
-  publishedDoneStory as readPublishedDoneStory,
+  publishedFollowUpCardStory,
   type DoneStoryCatalogRead,
 } from "../../server/followUpStory.ts";
 import { recordedRequest } from "../../server/hostLaunch.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import { keptAttempts } from "../../server/launchAttemptStore.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { storyFollowUpSessions } from "../../src/followUpSessions.ts";
 import type { FollowUp } from "../../src/followUpRequest.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
@@ -124,10 +125,11 @@ export function contextInput(
   catalogRead: DoneStoryCatalogRead,
   sessions: readonly LaunchRecord[] = keptSessions,
 ): FollowUpContextInput {
+  const refresh = new ProjectRefresh();
   return {
     notesFile: "story-notes.json",
-    publishedDoneStory: (source, story, signal) =>
-      readPublishedDoneStory(source, story, signal, catalogRead),
+    publishedCardStory: (source, card) =>
+      publishedFollowUpCardStory(source, card, refresh, catalogRead),
     followUpStorySessions: (source, identity) =>
       Promise.resolve(storyFollowUpSessions(sessions, [], source.id, identity)),
     pendingInputOf: () => Promise.resolve(undefined),

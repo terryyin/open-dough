@@ -17,6 +17,7 @@ import {
 } from "../../dashboard/test-support/dashboardTest.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 
 import {
   failing,
@@ -233,16 +234,12 @@ test("a push to the shown story branch, seen by the revision check, reads its ju
     ci.push(failing.branch, "tidied");
     expectStoryHead(tidied);
     const before = calls.length;
+    const reads = collectAuthenticatedReads(page);
     await passTimeUntilChecked(page);
     await untilPageReadsAnswered(page);
     // The moved branch's plan is read again at its new head; no judgment is.
     expect(
-      calls
-        .slice(before)
-        .some(
-          ({ request }) =>
-            request.kind === "content" && request.revision === tidied,
-        ),
+      reads.some((url) => new URL(url).searchParams.get("head") === tidied),
     ).toBe(true);
     expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
   });
