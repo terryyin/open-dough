@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "179053e1-c3b7-4893-8c0f-e380d12c8248",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T22:43:30.383Z",
+  "story": "SEED-345#deliver-repairs-without-staging-the-plan",
+  "ranges": [
+    {
+      "base": "472257b831f3c9644d9bcbb4d14362fe34bf2c93",
+      "candidate": "72fd835de225443a426fd508c3f87d76e89a7813"
+    },
+    {
+      "base": "72fd835de225443a426fd508c3f87d76e89a7813",
+      "candidate": "374d781e7c6210fd230e5902ed1fcaa9adb5e730"
+    },
+    {
+      "base": "374d781e7c6210fd230e5902ed1fcaa9adb5e730",
+      "candidate": "c7a74329c83a0904e11493a74bebca2f8590071b"
+    }
+  ]
+}
