@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-349#explain-native-admission-substitute-empty-stream",
+  "title": "Explain and repair an empty native admission substitute stream",
+  "completedAt": "2026-11-29T13:51:11.753Z",
+  "developer": "Terry Yin",
+  "agent": "Maki-chan",
+  "host": "claude"
+}
