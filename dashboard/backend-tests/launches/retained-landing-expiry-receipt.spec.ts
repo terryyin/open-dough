@@ -1,6 +1,7 @@
-// An aged retained record keeps its original receipt. Recording after normal
-// expiry stays in ./retained-landing-after-expiry.spec.ts.
-import { readFileSync } from "node:fs";
+// An aged retained record keeps its original receipt, even once the workspace
+// is gone. Recording after normal expiry stays in
+// ./retained-landing-after-expiry.spec.ts.
+import { readFileSync, rmSync } from "node:fs";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -62,8 +63,8 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-test("the original receipt survives a stale write and a native replacement, while an expired record stays read-only and is not recreated", async () => {
-  const { workspace, attempt, host, landing, base, settled } =
+test("the original receipt survives workspace removal, a stale write and a native replacement, while an expired record stays read-only and is not recreated", async () => {
+  const { workspace, retained, attempt, host, landing, base, settled } =
     await settleRetainedLaunch();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(settled.getTime() + day);
@@ -88,6 +89,10 @@ test("the original receipt survives a stale write and a native replacement, whil
     throw new Error("Expected the retained landing.");
   expect(captured.landing.receipt).toBe(recorded.receipt);
   expect(captured.completion?.receipt).toBe(completion.receipt);
+  rmSync(workspace, { recursive: true, force: true });
+  expect(await handleLanding(landing, dashboardOrigin, "record")).toEqual(
+    recorded,
+  );
   await updateRecord(source.id, clearedLanding(captured));
   const afterStale = await keptSession(source.id, host);
   expect(afterStale?.landing).toEqual(captured.landing);
@@ -147,16 +152,16 @@ test("the original receipt survives a stale write and a native replacement, whil
   );
   const recordsBefore = readFileSync(recordsPath(), "utf8");
   const attemptsBefore = readFileSync(attemptsPath(), "utf8");
-  const refsBefore = refs(workspace);
+  const refsBefore = refs(retained);
   vi.setSystemTime(Date.now() + 62 * day);
   await recordRefused(landing, 404, absent);
   expect(readFileSync(recordsPath(), "utf8")).toBe(recordsBefore);
   expect(readFileSync(attemptsPath(), "utf8")).toBe(attemptsBefore);
-  expect(refs(workspace)).toBe(refsBefore);
+  expect(refs(retained)).toBe(refsBefore);
   await updateRecord(source.id, replaced);
   expect(await keptRecords(source.id)).toEqual([]);
   await recordRefused(landing, 404, absent);
   expect(await keptRecords(source.id)).toEqual([]);
   expect((await keptAttempts())?.map(({ id }) => id)).toEqual([unrelatedId]);
-  expect(git(workspace, "cat-file", "-t", base)).toBe("commit");
+  expect(git(retained, "cat-file", "-t", base)).toBe("commit");
 });
