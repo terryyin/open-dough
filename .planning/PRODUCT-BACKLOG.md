@@ -31,7 +31,6 @@ intent introduced or affected by a newly developed story.
 - [Prove Dashboard launch attempts with typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) — SEED-413#prove-launch-attempts-with-typed-state ([plan](slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md))
 - [Share one project refresh across Board and Review](seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review) — SEED-430#share-one-refresh-across-board-and-review ([plan](slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md))
 - [Close the landed CI repeat checks' coverage gaps and tidy their support](seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps) — SEED-324#close-landed-ci-repeat-check-gaps ([plan](slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md))
-- [Prove launch outcomes without the real start pipeline under load](seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline) — SEED-413#start-launch-specs-without-the-start-pipeline ([plan](slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md))
 
 ## Backlog list
 
@@ -50,6 +49,7 @@ intent introduced or affected by a newly developed story.
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches
 - [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh
 - [Review the combined changes of selected sessions](seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together) — SEED-418#review-selected-sessions-together
+- [Admit file follow-ups under load without rereading the published completion](seeds/SEED-413-renovate-dashboard-unit-tests.md#reuse-published-completion-across-follow-up-admissions) — SEED-413#reuse-published-completion-across-follow-up-admissions
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Admit Dashboard launch requests as typed values](seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values) — SEED-413#admit-launch-requests-as-typed-values
 - [Prove the remaining landing capture cases in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#remaining-landing-capture-via-vitest) — SEED-413#remaining-landing-capture-via-vitest

@@ -7,6 +7,7 @@ import {
   storyA,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import * as baseCi from "../../server/baseCiJudgment.ts";
 import { claudeHost } from "../../server/claudeHost.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
@@ -69,7 +70,11 @@ beforeEach(async () => {
     hostFor: () => undefined,
     reportingFolder: machineFolder,
   });
-  launches = new AgentLaunches(marks);
+  launches = new AgentLaunches(
+    marks,
+    new ProjectRefresh(),
+    makeMe.aStartCommand.please(),
+  );
 });
 
 afterEach(async () => {

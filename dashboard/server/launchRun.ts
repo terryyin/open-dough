@@ -18,6 +18,7 @@ import type { OwnedAttempt } from "./ownedAttempts.ts";
 import type { AttemptRunNotes } from "./launchAttemptSettlement.ts";
 import { attemptWorker } from "./launchAttemptWorker.ts";
 import { establishedFacts } from "./startLaunch.ts";
+import type { StoryStartInputs } from "./startWorkflows.ts";
 import type { StartProgress } from "./startProgress.ts";
 import { keepAttempt } from "./launchAttemptStore.ts";
 import {
@@ -37,6 +38,8 @@ import {
 export type AttemptRunServices = NativeSessionServices & {
   readonly progress: StartProgress;
   readonly notes?: Partial<AttemptRunNotes>;
+  // The installed start command call, `runStartCommand` unless supplied.
+  readonly command?: StoryStartInputs["command"];
 };
 
 // Runs the attempt and settles its retained session establishment.
@@ -94,6 +97,7 @@ async function startedRun(
             store: (workflow) => startStore(workflow, homedir()),
             env: process.env,
             warningMs: startTimeoutMs(),
+            command: services.command,
           },
           attempt.id,
           notes?.slow,

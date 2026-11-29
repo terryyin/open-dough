@@ -34,6 +34,7 @@ import { attemptRun } from "./launchRun.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { verifyLaunch } from "./launchVerification.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
+import type { StoryStartInputs } from "./startWorkflows.ts";
 import {
   establishing,
   establishingHosts,
@@ -72,6 +73,8 @@ export class AgentLaunches {
   constructor(
     private readonly doneMarks: NativeDoneMarks,
     private readonly refresh = new ProjectRefresh(),
+    // The installed start command call, `runStartCommand` unless supplied.
+    private readonly command?: StoryStartInputs["command"],
   ) {}
 
   async machineObservation() {
@@ -210,6 +213,7 @@ export class AgentLaunches {
         doneMarks: this.doneMarks,
         native: launchHost,
         notes,
+        command: this.command,
       });
   }
 

@@ -431,7 +431,7 @@ recount and the supplier boundaries are recorded in the plan.
     `02762fffb` and keep the default test timeout.
   - Out of scope: the other launch specs that share the start-pipeline load
     signature
-    ([sibling](#start-launch-specs-without-the-start-pipeline)), request
+    ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
     admission ([typed requests](#admit-launch-requests-as-typed-values)),
     and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
 - **Key examples.**
@@ -461,103 +461,41 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove Dashboard launch attempts with typed machine state](../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
 
-<a id="start-launch-specs-without-the-start-pipeline"></a>
+<a id="reuse-published-completion-across-follow-up-admissions"></a>
 
-### Prove launch outcomes without the real start pipeline under load
+### Admit file follow-ups under load without rereading the published completion
 
-**Identity:** SEED-413#start-launch-specs-without-the-start-pipeline
+**Identity:** SEED-413#reuse-published-completion-across-follow-up-admissions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d266dd3c3c451b2c61909f1d61cb498e6759bf4cfcbf3ef72a5702ff2923c5e6","plan":"cbfac1b9b2109e1774d53bb0fae24ef4832f6751461d668355b00ba522bf8c45"}}
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-- **Goal.** Developers running the Dashboard backend suite on a loaded
-  machine get the same result as CI from the eleven launch specs below. Today
-  each case runs the real start pipeline inside the 5 s default test timeout:
-  `execution-start.mjs draft` and `start`, two Node processes and about 50 Git
-  processes per launch, including three `git fetch origin` calls and two
-  throwaway worktree add/remove pairs. Most of these cases test the dashboard's
-  reaction to a start answer, not the start itself.
-- **Scope.**
-  - Applies to `agent-launch-{,codex-}model-boundary`,
-    `agent-launch-follow-up-file-admission`,
-    `agent-launch-incomplete-reporting-settlement`,
-    `agent-launch-codex-lifetime`, `admitted-session-start`,
-    `ad-hoc-existing-changes-start`, `execution-checkout-start-stops`,
-    `isolated-start-{after,before}-establishment` and
-    `agent-launch-preparation-continuation-refusal` in
-    `dashboard/backend-tests/launches/`.
-  - Cases that observe the dashboard's handling of a start answer get that
-    answer from a start stand-in at the server's installed start command
-    call (`execution-start.mjs draft` and `start`). The answer can be
-    instant, held, stopped before or after establishment, timed out, or
-    unreadable. The dashboard's own start handling still runs: kept starts,
-    the origin gate, the timeout warning, refusal wording and recovery.
-    [Typed machine state](#prove-launch-attempts-with-typed-state) plans a
-    stand-in one level higher, for the whole start. This story does not wait
-    for it. Cases keep their assertions about the dashboard. An assertion
-    about the start's own effect, such as a moved origin or a worktree the
-    start made, may become an assertion on the stand-in's answer only where
-    `Distribution/tests` already prove that effect. The native fake still
-    counts native launches.
-  - A case keeps the real start only when it observes the start's own effect
-    on Git or the workspace, for example a worktree or branch that the start
-    made and Continue reuses. Each such observation keeps one case. If those
-    cases still miss the default timeout at the evaluation load, make the
-    installed start cheaper by cutting redundant fetches and throwaway
-    worktrees. Its own `Distribution/tests` must still pass, and the
-    behavior they cover stays the same.
-  - Keep the default test timeout and add no waits or per-test timeouts.
-    Where the start is the hold point, replace 3 s polls with waits on the
-    stand-in's arrival. Add no test-support wrappers. The
-    wrappers that rewrite the installed start (`recordStarts`, `holdStarts`)
-    only lose callers.
-  - Out of scope: the two duplicate specs (kept by
-    [typed machine state](#prove-launch-attempts-with-typed-state)), request
-    admission ([typed requests](#admit-launch-requests-as-typed-values)),
-    runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)),
-    and launch specs not listed above.
-- **Key examples.**
-  - The story's chosen model is sent and its alias kept
-    (`agent-launch-model-boundary`). The start answers instantly from the
-    stand-in, no `execution-start.mjs` process runs, and the native fake
-    receives the chosen model.
-  - A Start is held at admission (`admitted-session-start`). The stand-in
-    holds the start, nothing is dispatched while it is held, and once it is
-    released the session opens on the published Taken story.
-  - An execution checkout start times out
-    (`execution-checkout-start-stops`, the case that failed in the baseline
-    below). The stand-in holds the start past its timeout. The published
-    claim is kept, and Continue continues in that checkout with landing
-    authority and no second start.
-  - A start stops before any workspace existed
-    (`isolated-start-before-establishment`). The stand-in answers the stop,
-    nothing is kept, and a later Start chooses its workspace afresh.
-  - A start stopped after it made its worktree is resumed by Continue in the
-    kept workspace and branch. If the observation is the worktree that the
-    start made, the case keeps the real start, and it must pass under load
-    with the default timeout.
-  - An installed start that prints nothing readable launches nothing and
-    publishes nothing (`execution-checkout-start-stops`). The case reads the
-    installed script's output, so it keeps the real call to its replaced,
-    instant script.
-- **Evaluation.** All eleven specs pass at a local load average near 20 with
-  the default timeout. On the baseline below, the focused selection runs no
-  slower and loses no observation.
-- **Baseline (2026-11-29, `fc8c8a493`, load ≈39).** The eleven specs ran
-  44 cases in 66.3 s, and 43 passed. `execution-checkout-start-stops` "a
-  timed-out execution checkout start keeps its published claim…" failed its
-  3 s `vi.waitFor` (still `uncertain`/`unconfirmed`). Thirteen cases took
-  3.0–4.8 s against the 5 s timeout. The slowest was
-  `isolated-start-before-establishment:109` at 4.76 s. The command form was
-  `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- <the eleven specs>`.
-- **Cause (plan 853 diagnosis, 2026-11-27).** At load 15 one launch took
-  2.2–3.1 s, and 19 of 22 local failures hit the test timeout rather than the
-  3 s poll. The failures occurred equally on base and branch.
+- **For / why.** Developers on a loaded machine get a different result from
+  CI on `launches/agent-launch-follow-up-file-admission.spec.ts`: its
+  refusal case ("a file, line or side outside the published completion is
+  refused before acceptance") failed 3 of 3 on the 5 s default timeout at a
+  natural load of about 21, both at `65b14c321` and after the start command
+  stand-in. That case never runs the installed start.
+- **Baseline.** Timed phases at load 11–15: about 58% of the case
+  (≈2.3 s) is reading the same published completion five times — once in
+  `publishedFileAt` and once in each of four Start requests
+  (`followUpAdmission.ts` → `admitHistoricalReviewedFile` →
+  `requirePublishedCompletion`, once per request). Fixture setup is ≈29%
+  and is shared by every spec using `backend-tests/support/doneStoryStart.ts`,
+  and a redundant `synced()` before each launch is ≈11%. Under synthetic
+  load ≈33 the case passed at 3.6–3.7 s.
+- **Evaluation.** Successive Start admissions on one synced origin revision
+  reuse that revision's published completion review instead of rereading
+  it, while a moved origin is still read afresh. The refusal case passes
+  3 of 3 at a recorded load of 20 or more with the default timeout, the
+  consumers of the review read (`storyReviewResultRead`,
+  `storyReviewAdmission`, follow-up admission) keep their specs passing,
+  and a scratch change accepting a line outside the comparison still fails
+  the case.
 - **Provenance.** Split from
-  [typed machine state](#prove-launch-attempts-with-typed-state) on
-  2026-11-29 at Terry's choice. That story keeps the two duplicate specs.
-
-**Plan.** [Prove launch outcomes without the real start pipeline under load](../slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
+  [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
+  by the developer on 29 November 2026; measurements in its
+  [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
 
 <a id="admit-launch-requests-as-typed-values"></a>
 

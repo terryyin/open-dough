@@ -1,18 +1,24 @@
-// The installed execution command and formatter, shared by story starts and
-// unattached starts. The caller owns the arguments for its workflow.
+// The installed execution command and its start and session formatters, shared
+// by story starts and unattached starts. The caller owns the arguments for its
+// workflow.
 
 import type {
+  AgentLaunchRequest,
+  EstablishedSession,
   EstablishedStart,
   StoryLaunchRequest,
 } from "../src/agentLaunch.ts";
 import { installedSkillPath } from "./launchHosts.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import { installedExports, isFile, runStartCommand } from "./startLaunch.ts";
+import { callStartCommand, type StartCall } from "./startCommand.ts";
+import { installedExports, isFile } from "./startLaunch.ts";
+import { shipsSessionPolicy } from "./startPolicy.ts";
 import { readStartResult, type StartResult } from "./startResult.ts";
 
 const executePlanSkill = "dough-execute-plan";
 const startScript = "execution-start.mjs";
 const formatterScript = "established-start.mjs";
+const sessionFormatterScript = "established-session.mjs";
 
 // A script the selected host's installed execution skill ships.
 export const executePlanScript = (
@@ -32,15 +38,15 @@ export async function runStartScript(
   args: readonly string[],
   project: LocalFolder,
   host: StoryLaunchRequest["host"],
-  noteWorker?: (pid: number) => Promise<void>,
+  start: StartCall = {},
   env?: NodeJS.ProcessEnv,
 ): Promise<StartResult> {
-  const output = await runStartCommand(
+  const output = await callStartCommand(
+    start,
     executePlanScript(project, host, startScript),
     args,
     project,
     "start",
-    noteWorker,
     env,
   );
   // A command that could not run leaves no result to read. Execution start
@@ -72,4 +78,31 @@ export async function formattedStart(
     formatEstablishedStart: (start: EstablishedStart) => string;
   }>(executePlanScript(project, host, formatterScript));
   return formatter.formatEstablishedStart(start);
+}
+
+// Whether the project's installed skill can establish an unattached session:
+// it ships the start command, the session policy and the session formatter.
+export async function establishesUnattached(
+  project: LocalFolder,
+  host: AgentLaunchRequest["host"],
+): Promise<boolean> {
+  const shipped = await Promise.all([
+    shipsStartScript(project, host),
+    shipsSessionPolicy(project, host),
+    isFile(executePlanScript(project, host, sessionFormatterScript)),
+  ]);
+  return shipped.every(Boolean);
+}
+
+// The block is written by the selected installation's own formatter, read
+// anew when the skill was updated while the server runs.
+export async function formattedSession(
+  project: LocalFolder,
+  session: EstablishedSession,
+  host: AgentLaunchRequest["host"],
+): Promise<string> {
+  const formatter = await installedExports<{
+    formatEstablishedSession: (session: EstablishedSession) => string;
+  }>(executePlanScript(project, host, sessionFormatterScript));
+  return formatter.formatEstablishedSession(session);
 }

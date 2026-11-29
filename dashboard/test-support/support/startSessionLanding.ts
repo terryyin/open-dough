@@ -1,6 +1,6 @@
 // What the unattached Start session specs share on a real start origin
 // (./startOrigin.ts): the installed start's invocations recorded as they
-// happen, the start that establishes a session in the execution checkout,
+// happen, or as a start command stand-in answered them, the start that establishes a session in the execution checkout,
 // what a session in either workspace is recorded as, and the "Established
 // session" block its first input carries. An isolated session's admitting
 // start is in ./isolatedSessionAdmissionProof.ts.
@@ -14,7 +14,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import type { Mock } from "vitest";
 import { installedSkillPath } from "../../server/launchHosts.ts";
+import type { runStartCommand } from "../../server/startCommand.ts";
 import type { EstablishedSession } from "../../src/unattachedSession.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
@@ -96,6 +98,15 @@ export function recordStarts(origin: StartOrigin, host: Host = "claude") {
           .map((line) => JSON.parse(line) as StartCall)
       : [];
 }
+
+// The starts a start command stand-in (makeMe.aStartCommand) answered so far,
+// as the installed start's invocations `recordStarts` answers.
+export const answeredStarts = (
+  command: Mock<typeof runStartCommand>,
+): StartCall[] =>
+  command.mock.calls
+    .filter(([, , , operation = "start"]) => operation === "start")
+    .map(([, args, { path: cwd }]) => ({ argv: ["start", ...args], cwd }));
 
 // The start that establishes an unattached session in the project's default
 // checkout: the one-shot start with no identity or publisher, with

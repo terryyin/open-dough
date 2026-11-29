@@ -3,9 +3,13 @@
 // workspace afresh; a start whose result is unreadable after it began keeps
 // its workspace, branch and original claim (../../server/sessionStartStore.ts),
 // and Continue runs the start again there. The attempt run
-// (../../server/launchRun.ts) runs the installed start against a real bare
-// origin and dispatches through a recording native collaborator, and the same
-// attempt run again is its Continue. A start kept after establishment:
+// (../../server/launchRun.ts) dispatches through a recording native
+// collaborator, and the same attempt run again is its Continue. A definite
+// stop answers at a start command stand-in (makeMe.aStartCommand); that a
+// failed fetch creates no workspace or claim is proven by
+// ../../../Distribution/tests/skills/dough-execute-plan/workspace-publication-startup-source-cases.mjs.
+// An interrupted start runs the installed start against a real bare origin,
+// since its worker is killed. A start kept after establishment:
 // ./isolated-start-after-establishment.spec.ts. Execution checkout:
 // ./execution-checkout-start-stops.spec.ts. The page's recovery:
 // ../../../e2e/launches/agent-launch-start-session-recovery.spec.ts.
@@ -37,6 +41,7 @@ import {
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 import {
+  answeredStarts,
   git,
   isolatedSession,
   recordStarts,
@@ -96,24 +101,24 @@ const attemptFor = (landing: "review" | "auto-land") =>
 
 const run = (
   attempt: ReturnType<typeof attemptFor>,
-  notes: AttemptRunServices["notes"] = {},
+  services: Pick<AttemptRunServices, "notes" | "command"> = {},
 ): Promise<LaunchResult> => {
   return attemptRun(source, new OwnedAttempts().own(attempt.request, attempt), {
     progress: new StartProgress(),
     doneMarks: { reported: vi.fn() },
     native,
-    notes,
+    ...services,
   });
 };
 
 test("a start that stops before any workspace existed keeps nothing, and a later Start chooses its workspace afresh", async () => {
-  const starts = recordStarts(origin);
-  const before = await originMain();
-  // The origin cannot be fetched, so the start stops before a workspace.
-  const remote = git(origin.project, "config", "--get", "remote.origin.url");
-  git(origin.project, "remote", "set-url", "origin", `${origin.origin}-gone`);
+  const command = vi.fn(
+    makeMe.aStartCommand
+      .stopping("draft", "source-refused", "git fetch origin failed")
+      .please(),
+  );
 
-  expect(await run(attemptFor("review"))).toMatchObject({
+  expect(await run(attemptFor("review"), { command })).toMatchObject({
     kind: "failed",
     reason: "start-refused",
     explanation: expect.stringMatching(/Nothing was launched\.$/) as unknown,
@@ -121,24 +126,22 @@ test("a start that stops before any workspace existed keeps nothing, and a later
   expect(worktrees(origin.project)).toEqual([]);
   expect(keptSessionStarts(origin)).toEqual({});
   expect(dispatched).toEqual([]);
-  expect(await originMain()).toBe(before);
+  expect(answeredStarts(command)).toEqual([]);
 
   // Another host's branch has taken the slug since.
-  git(origin.project, "remote", "set-url", "origin", remote);
   git(origin.project, "branch", "codex/session");
-  const later = await run(attemptFor("review"));
-  const revision = await originMain();
+  const later = await run(attemptFor("review"), { command });
   const session = isolatedSession(
     origin.project,
     "session-2",
     "review",
-    revision,
+    git(origin.project, "rev-parse", "HEAD"),
   );
   expect(later).toMatchObject({
     kind: "launched",
     record: { establishedSession: session },
   });
-  expect(starts().map(({ argv }) => argv)).toEqual([
+  expect(answeredStarts(command).map(({ argv }) => argv)).toEqual([
     expect.arrayContaining(isolatedAdmissionFlags(origin.project, "session-2")),
   ]);
   expect(worktrees(origin.project)).toEqual(["session-2"]);
@@ -161,9 +164,11 @@ for (const { when, heldWorktrees, retryFlags } of interruptions) {
     const attempt = attemptFor("review");
     let workerPid: number | undefined;
     const stopping = run(attempt, {
-      worker: ({ pid }) => {
-        workerPid = pid;
-        return Promise.resolve();
+      notes: {
+        worker: ({ pid }) => {
+          workerPid = pid;
+          return Promise.resolve();
+        },
       },
     });
     try {

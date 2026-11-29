@@ -1,12 +1,10 @@
 // What every workflow's start shares, whatever its installed skill's command:
 // the answer a start gives a launch (`PlannedStart`), the gate a start passes
-// before its script runs (`gatedStart`), the one stable publisher, and the
-// subprocess that runs the command (`runStartCommand`). The workflows supply
-// the arguments. The command adapters read the results
-// (`./executionStartCommands.ts`, `./preparationStart.ts`).
+// before its script runs (`gatedStart`) and the one stable publisher. The
+// command runs through `./startCommand.ts`; the command adapters read the
+// results (`./executionStartCommands.ts`, `./preparationCommand.ts`).
 
 import { RefusedRequest } from "./localOrigin.ts";
-import { spawn } from "node:child_process";
 import { stat } from "node:fs/promises";
 import { hostname } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -25,11 +23,11 @@ import { git, repositoryOf, takenSlugs } from "./startGit.ts";
 import type { WorkflowProgress } from "./startProgress.ts";
 import type { StartRecord, StartStore } from "./startStore.ts";
 import { launchStartContext } from "./launchRecord.ts";
+import type { StartCall } from "./startCommand.ts";
 
-export type StoryStartRuntime = {
+export type StoryStartRuntime = StartCall & {
   readonly store: StartStore;
   readonly env: NodeJS.ProcessEnv;
-  readonly noteWorker?: ((pid: number) => Promise<void>) | undefined;
 };
 
 // What a workflow's start established: an execution's start or a refinement's
@@ -157,52 +155,6 @@ export function publisherId(source: PublishedSource): string {
   return `dashboard-${hostname()
     .toLowerCase()
     .replace(/[^a-z0-9.-]+/g, "-")}-${source.id}`;
-}
-
-// The command's captured stdout and stderr once it ends, or undefined for one
-// that could not run. Callers choose which stream their result reader uses.
-export type StartCommandOutput = {
-  readonly stdout: string;
-  readonly stderr: string;
-};
-
-export function runStartCommand(
-  script: string,
-  args: readonly string[],
-  project: LocalFolder,
-  operation: "start" | "continue" | "draft" = "start",
-  noteWorker: (pid: number) => Promise<void> = async () => {},
-  env: NodeJS.ProcessEnv = process.env,
-): Promise<StartCommandOutput | undefined> {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, [script, operation, ...args], {
-      cwd: project.path,
-      env,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    const noted =
-      child.pid === undefined ? Promise.resolve() : noteWorker(child.pid);
-    let stdout = "";
-    let stderr = "";
-    child.stdout.setEncoding("utf8");
-    child.stdout.on("data", (chunk: string) => {
-      stdout += chunk;
-    });
-    child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (chunk: string) => {
-      stderr += chunk;
-    });
-    child.on("error", () => {
-      void noted.then(() => {
-        resolve(undefined);
-      });
-    });
-    child.on("close", () => {
-      void noted.then(() => {
-        resolve({ stdout, stderr });
-      });
-    });
-  });
 }
 
 // Runs `start` for a story only if its project's `origin` is the catalog

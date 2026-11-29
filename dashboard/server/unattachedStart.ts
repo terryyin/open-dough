@@ -2,14 +2,13 @@ import {
   establishesSession,
   startsAdHocSession,
   unattachedPolicyOf,
-  type AgentLaunchRequest,
-  type EstablishedSession,
   type PublicationReceipt,
 } from "../src/agentLaunch.ts";
 import { admitsAdHocStory } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
-  executePlanScript,
+  establishesUnattached,
+  formattedSession,
   shipsStartScript,
 } from "./executionStartCommands.ts";
 import { adHocLabelText } from "./hostLaunch.ts";
@@ -20,8 +19,6 @@ import {
   type WorkspaceChoice,
 } from "./launchWorkspace.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import { installedExports, isFile } from "./startLaunch.ts";
-import { shipsSessionPolicy } from "./startPolicy.ts";
 import { git, takenSlugs } from "./startGit.ts";
 import { keptSessionStart } from "./sessionStartStore.ts";
 import { refusal } from "./startResult.ts";
@@ -31,6 +28,7 @@ import {
 } from "./unattachedStartScript.ts";
 import { withinStartWait } from "./startWait.ts";
 import { unattachedStartWords } from "./startWorkflows.ts";
+import type { StartCall } from "./startCommand.ts";
 import { isolatedBranchReviewRepository } from "./sessionBranchCapture.ts";
 import { directoryState } from "./sessionWorkspace.ts";
 import { executionCheckoutStart } from "./defaultLaunchStart.ts";
@@ -38,33 +36,6 @@ import {
   refuseBlankCursor,
   refuseDefaultCodexSettings,
 } from "./unattachedStartupRefusal.ts";
-
-const formatterScript = "established-session.mjs";
-
-export async function establishesUnattached(
-  project: LocalFolder,
-  host: AgentLaunchRequest["host"],
-): Promise<boolean> {
-  const shipped = await Promise.all([
-    shipsStartScript(project, host),
-    shipsSessionPolicy(project, host),
-    isFile(executePlanScript(project, host, formatterScript)),
-  ]);
-  return shipped.every(Boolean);
-}
-
-// The block is written by the selected installation's own formatter, read
-// anew when the skill was updated while the server runs.
-async function formattedSession(
-  project: LocalFolder,
-  session: EstablishedSession,
-  host: AgentLaunchRequest["host"],
-): Promise<string> {
-  const formatter = await installedExports<{
-    formatEstablishedSession: (session: EstablishedSession) => string;
-  }>(executePlanScript(project, host, formatterScript));
-  return formatter.formatEstablishedSession(session);
-}
 
 // A start that could not hand off to the native host.
 function stopped(
@@ -106,7 +77,7 @@ export async function unattachedStarted(
   project: LocalFolder,
   attempt: string,
   began: Date,
-  noteWorker: (pid: number) => Promise<void>,
+  start: StartCall,
 ): Promise<Started> {
   if (!startsAdHocSession(request)) return { kind: "none" };
   const cursorRefusal = refuseBlankCursor(request);
@@ -149,7 +120,7 @@ export async function unattachedStarted(
         chosen,
         kept !== undefined,
         began,
-        noteWorker,
+        start,
       ),
     ));
   if (result === "expired") {

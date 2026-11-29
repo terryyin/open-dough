@@ -28,8 +28,11 @@ decision instead of reaching it through `HOME` and mounted configuration.
   `AttemptRunServices` in [launchRun.ts](../../../dashboard/server/launchRun.ts),
   defaulting to `started` in [launchStart.ts](../../../dashboard/server/launchStart.ts).
 - Exclusions: the 11 other start-pipeline specs belong to
-  [the sibling story](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline),
-  which reuses this plan's start service. Request admission belongs to
+  [the sibling story](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline),
+  which landed first: its start command argument is
+  `AttemptRunServices.command` (`StartCall` in
+  [startCommand.ts](../../../dashboard/server/startCommand.ts)), beneath this
+  plan's start service. Request admission belongs to
   [typed launch requests](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values).
   Runner removal belongs to [runner cutover](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner).
 - Assumption: the launch E2E journeys and the deployment watcher keep

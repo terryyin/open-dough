@@ -89,7 +89,7 @@ async function runningPreparation(
   request: StoryLaunchRequest,
   project: LocalFolder,
   progress: WorkflowProgress,
-  { store, env, noteWorker }: StoryStartRuntime,
+  { store, env, noteWorker, command }: StoryStartRuntime,
 ): Promise<PlannedStart> {
   // A start kept from an earlier launch of the story is resumed as it was:
   // the same workspace, branch and policy, so the script answers `continued`.
@@ -176,7 +176,7 @@ async function runningPreparation(
     project,
     continuing ? "continue" : "start",
     env,
-    noteWorker,
+    { command, noteWorker },
   ).then(async (result): Promise<StartAttempt> => {
     if (result.kind === "established" || result.kind === "prepared") {
       progress.set(source.id, request.identity, {

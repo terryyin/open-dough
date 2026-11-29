@@ -91,7 +91,7 @@ failures; readable continuation refusal text is shipped.
 ## Breadcrumbs
 
 Launch attempts in `~/.open-dough/dashboard/launch-attempts.json`. Dashboard
-`preparationStart.ts`, `preparationCommand.ts`, `startLaunch.ts`
+`preparationStart.ts`, `preparationCommand.ts`, `startCommand.ts`
 `runStartCommand`, and `preparationResult.ts` `continuationRefusal`. Installed
 `preparation-assignment.mjs` catch path. Cursor `runnerCurrent.ts` and
 `runnerCurrentProof.ts`.

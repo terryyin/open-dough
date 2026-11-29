@@ -32,6 +32,7 @@ import {
   admitAdHocStory,
   type AdHocStoryAdmissionRefusal,
 } from "./adHocStoryAdmission.ts";
+import type { StartCall } from "./startCommand.ts";
 
 export type UnattachedRequest = Extract<
   AgentLaunchRequest,
@@ -63,6 +64,7 @@ async function establishedByScript(
   project: LocalFolder,
   where: Place,
   again: boolean,
+  command: StartCall["command"],
 ): Promise<EstablishedSession | Exclude<StartResult, { kind: "prepared" }>> {
   const policy = unattachedPolicyOf(request);
   const result = await runStartScript(
@@ -82,7 +84,7 @@ async function establishedByScript(
     ],
     project,
     request.host,
-    async () => {},
+    { command },
   );
   if (result.kind !== "prepared") return result;
   return {
@@ -132,7 +134,7 @@ export async function scriptSession(
   chosen: WorkspaceChoice,
   again: boolean,
   began: Date,
-  noteWorker: (pid: number) => Promise<void>,
+  start: StartCall,
 ): Promise<
   | EstablishedSession
   | AdHocStoryAdmissionRefusal
@@ -164,7 +166,7 @@ export async function scriptSession(
         project,
         attempt,
         placement,
-        noteWorker,
+        start,
       );
       if (admission.kind === "refused") return admission;
       const session: EstablishedSession = {
@@ -179,7 +181,13 @@ export async function scriptSession(
     const session =
       placement.session ??
       (establishesSession(request)
-        ? await establishedByScript(request, project, where, again)
+        ? await establishedByScript(
+            request,
+            project,
+            where,
+            again,
+            start.command,
+          )
         : await borrowedCheckout(chosen, where, policy.landing));
     if ("kind" in session) {
       await record(() => removeSessionStart(source.id, attempt));
@@ -207,7 +215,7 @@ export async function scriptSession(
       project,
       attempt,
       claimed,
-      noteWorker,
+      start,
     );
     return admission.kind === "refused" ? admission : session;
   } finally {

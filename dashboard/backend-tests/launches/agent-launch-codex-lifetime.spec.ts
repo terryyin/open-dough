@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { AgentLaunches } from "../../server/agentLaunches.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { answer } from "../../server/launchBoundaryAnswer.ts";
 import { keptRecords } from "../../server/launchRecordStore.ts";
@@ -63,7 +64,11 @@ beforeEach(async () => {
     hostFor: () => undefined,
     reportingFolder: machineFolder,
   });
-  launches = new AgentLaunches(marks);
+  launches = new AgentLaunches(
+    marks,
+    new ProjectRefresh(),
+    makeMe.aStartCommand.please(),
+  );
 });
 
 afterEach(async () => {

@@ -152,14 +152,10 @@ export async function started(
   began = new Date(),
 ): Promise<Started> {
   if (request.workflow === "ad-hoc") {
-    return unattachedStarted(
-      source,
-      request,
-      folder,
-      attemptId,
-      began,
+    return unattachedStarted(source, request, folder, attemptId, began, {
+      command: inputs.command,
       noteWorker,
-    );
+    });
   }
   const workflow = startOf(request.workflow);
   if (workflow === undefined) {
@@ -169,6 +165,7 @@ export async function started(
   const planned = await workflow.begin(source, request, folder, scoped, {
     store: inputs.store(workflow.workflow),
     env: inputs.env,
+    command: inputs.command,
     noteWorker,
   });
   if (planned.kind === "not-applicable") {

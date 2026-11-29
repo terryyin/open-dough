@@ -166,8 +166,9 @@ test("an automatic check that named B before Refresh published C cannot replace 
     });
   await test.step("Then the check settling with B leaves C and the Refresh's time", async () => {
     releaseCheck();
+    // Page time stands still, so the page asks no later check, whose answer
+    // would confirm C anew at its own time.
     await untilPageRequestsAnswered(page);
-    await passTimeUntilAsked(page);
     await expectPublishedRevision(page, origin.revisions.C);
     expect(await boardConfirmedAt(page)).toBe(refreshedAt);
   });
