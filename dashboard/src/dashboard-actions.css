@@ -10,10 +10,19 @@
   display: none;
 }
 
-.dashboard-actions > .frame-button {
+.dashboard-actions > .dashboard-action {
   justify-self: end;
+}
+
+.dashboard-action > .frame-button {
+  min-inline-size: var(--control-size);
+  padding-inline: var(--space-2);
   flex-direction: column;
   gap: var(--space-1);
+}
+
+:where(.dashboard-action) .dashboard-action-label {
+  display: none;
 }
 
 .dashboard-actions > .start-session-answer {

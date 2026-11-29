@@ -62,6 +62,8 @@ promise. This plan does not restate them.
 - Publisher `dashboard-territory.local-open-dough`, agent Shunka-chan. Starting revision `292fe807b0efce2fc64416ad23f0508fe5d7eba8`. Accepted Take on trunk and the execution branch: `04db54607418bf9b6147764677fee15fcedb2202`, also the initial candidate.
 - Node 24.21.0. `npm ci` and `npm run typecheck:dashboard` passed here. Existing replanning authority applies.
 - GitHub Actions `ci.yml` (CI). Codex coordinator `shunka-chan-416-82f2825c`, observer `/tmp/dough-ci-501/watch-MSwmBc`, PID `94090`, session `86224`, cell `g53:17`, watching the execution branch. The earlier Take on trunk is unobserved by this stream.
+- Slice 1 accepted and registered on the execution branch at `604884bc0276504daa7598edd755a29a54cfc942`.
+- Slice 1 CI repair accepted and registered on the same branch at `59daaf81e097d3207611896518c46067b8b8b052`. The paused slice 2 edits were restored.
 
 ## Decisive premises
 
@@ -138,7 +140,7 @@ cases, Dashboard TypeScript and six passing E2E cases.
 ### 2. The row's narrow form
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: the Board at phone width (390 px) and at 48rem and wider.
@@ -155,6 +157,16 @@ which fits the phone viewport the existing phone cases use.
 Proof: cases in the slice 1 spec at 390 px and 1000 px. The narrow case
 fails first while the label still shows. `frame-launch-look.spec.ts` keeps
 its narrow and 200% zoom reachability.
+
+Accepted observations: `slice2-report.md` retains the three red cases on the
+first toolbar increment and their passing results on the combined repair and
+responsive changes. At 390 px the icon is at the row end and its project name
+appears in the existing tooltip on hover and Tab focus. The label becomes
+visible at 768 px and sits below the icon at 1000 px. Phone startup and refusal
+text retain whole words and describe the button. Seventeen mounted specs (63
+cases), four touch and responsive E2E cases with one worker, and both typechecks
+passed. The mounted selection also covered Recent stories and compact and tall
+session reveals after the CI repair. Independent refactor review made no edits.
 
 ## Proof and local gate
 
@@ -209,4 +221,4 @@ slice-specific concern was found.
 ### G1. Phone label remains visible after moving the row
 Reported: slice 1 — "The relocated Start session label is visible at every width until slice 2."
 Story clause: "On narrow screens it shows only the icon, keeps its accessible name, and shows that name in the styled tooltip on hover or keyboard focus, as other icon-only controls do."
-Disposition: interim until slices 2
+Disposition: proved by slice 2: dashboard-actions-start-session.spec.ts verifies the 390 px icon, project-specific name, tooltip on hover and keyboard focus, and the 48rem label transition. See slice2-report.md in the checkout evidence directory.

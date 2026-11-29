@@ -1,16 +1,20 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { tabTo } from "../navigation/board-accessibility.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { fitsViewport } from "../navigation/frame-icon-control.ts";
 import { box } from "./launch-layout-page.ts";
 
 const wide = { width: 1000, height: 700 };
+const phone = { width: 390, height: 700 };
+const startName = "Start session in Open Dough";
 const actions = () =>
   page.getByRole("navigation", { name: "Dashboard actions", exact: true });
 const start = () =>
   actions().getByRole("button", {
-    name: "Start session in Open Dough",
+    name: startName,
     exact: true,
   });
 
@@ -31,6 +35,43 @@ test("the Board shows Start session with its text under the icon at the right en
   expect(box(label).top).toBeGreaterThanOrEqual(
     icon.getBoundingClientRect().bottom,
   );
+});
+
+test("at phone width Start session keeps its name and shows only its icon at the end of Dashboard actions", async () => {
+  await mountBoardFrame(boardWork([]), phone);
+
+  await expect.element(start()).toHaveAccessibleName(startName);
+  await expect
+    .element(start().getByText("Start session", { exact: true }))
+    .not.toBeVisible();
+  expect(start().element().querySelector("svg")?.checkVisibility()).toBe(true);
+  expect(box(start()).right).toBeCloseTo(box(actions()).right, 0);
+});
+
+test("at phone width the Start session tooltip shows the project name on hover and keyboard focus", async () => {
+  await mountBoardFrame(boardWork([]), phone);
+  const tooltip = actions().getByText(startName, { exact: true });
+
+  await expect.element(tooltip).not.toBeVisible();
+  await start().hover();
+  await expect.element(tooltip).toBeVisible();
+  expect(fitsViewport(tooltip.element())).toBe(true);
+  await userEvent.unhover(start());
+  await expect.element(tooltip).not.toBeVisible();
+
+  await tabTo(start().element());
+  await expect.element(start()).toHaveFocus();
+  await expect.element(tooltip).toBeVisible();
+  expect(fitsViewport(tooltip.element())).toBe(true);
+});
+
+test("Start session shows its text once the page reaches the banner's 48rem breakpoint", async () => {
+  await mountBoardFrame(boardWork([]), { width: 767, height: 700 });
+  const label = start().getByText("Start session", { exact: true });
+
+  await expect.element(label).not.toBeVisible();
+  await page.viewport(768, 700);
+  await expect.element(label).toBeVisible();
 });
 
 test("Start session opens the project dialog on the whole Board", async () => {

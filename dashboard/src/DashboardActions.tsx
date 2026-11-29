@@ -26,6 +26,7 @@ export function DashboardActions({
         project={source.label}
         launches={launches}
         presentTerminal={presentTerminal}
+        inDashboardActions
       />
     </nav>
   );
