@@ -139,7 +139,7 @@ time still. Cause, reproduction and the stale guard-discrimination claim are in
 ### 2. Prove the chosen model and effort with an instant start
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: a Claude or Codex story or ad hoc request with a chosen
@@ -153,6 +153,19 @@ Add the MakeMe start command output builders. Convert
 
 Proof: both specs pass. With the stand-in in place, a scratch change that
 drops the model from the native request fails the model case.
+
+Delivered: `makeMe.aStartCommand.please()`
+([startCommandTestData.mjs](../../../Distribution/tests/support/startCommandTestData.mjs))
+is the instant stand-in, passed as `new AgentLaunches(marks, …)`. Corrected
+premise: under the mounted `production` configuration an ad hoc launch is
+admitted, so its command answers `draft` (drafted, on HEAD) and then
+`start --admit` (`accepted`), not `prepared`; slices 4–5 hold or stop that
+`--admit` call. A story start makes its worktree with `git worktree add -b`.
+Proof: both specs 12/12 (0.4–1.4 s per case at load ≈31; 7.8 s for both at
+load ≈8 after refactoring); removing `--model` at
+`dashboard/server/hosts/claude/runtime.ts` failed the 4 model cases; a
+`runStartCommand` that throws left all 12 passing. Slices 3–5 add held,
+stopped and unreadable answers as `StartCommandBuilder` operations.
 
 ### 3. Prove lifetime, reporting settlement and follow-up admission with an instant start
 

@@ -6,6 +6,7 @@ import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
 import { ReportingAttemptBuilder } from "./launchReportingAttemptTestData.mjs";
 import { AttemptObservationBuilder } from "./launchAttemptObservationTestData.mjs";
 import { MachineAnswerBuilder } from "./machineAnswerTestData.mjs";
+import { StartCommandBuilder } from "./startCommandTestData.mjs";
 import {
   ObservedLaunchBuilder,
   SessionStateBuilder,
@@ -59,6 +60,7 @@ import { copyFacts } from "./factBuilder.mjs";
  * @property {import("./launchReportingAttemptTestData.mjs").ReportingAttemptBuilder} anAcceptedAttempt
  * @property {import("./launchAttemptObservationTestData.mjs").AttemptObservationBuilder} anAttemptObservation
  * @property {import("./machineAnswerTestData.mjs").MachineAnswerBuilder} aMachineAnswer
+ * @property {import("./startCommandTestData.mjs").StartCommandBuilder} aStartCommand
  */
 
 /** @returns {PropertyDescriptorMap} */
@@ -185,6 +187,12 @@ export function launchMakeMeProperties() {
       enumerable: true,
       get() {
         return new MachineAnswerBuilder();
+      },
+    },
+    aStartCommand: {
+      enumerable: true,
+      get() {
+        return new StartCommandBuilder();
       },
     },
   };

@@ -69,7 +69,7 @@ beforeEach(async () => {
     hostFor: () => undefined,
     reportingFolder: machineFolder,
   });
-  launches = new AgentLaunches(marks);
+  launches = new AgentLaunches(marks, makeMe.aStartCommand.please());
 });
 
 afterEach(async () => {
