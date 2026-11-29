@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8d474252-c371-44ca-bb63-891e9c811aee",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T22:07:25.349Z",
+  "story": "SEED-345#deliver-repairs-without-staging-the-plan",
+  "ranges": [
+    {
+      "base": "132a2814c2e0b88673d4085c1761d7206f4899bd",
+      "candidate": "2c947f3a16547ac8cb2e90d990450ac37feeac4b"
+    }
+  ]
+}
