@@ -1,5 +1,6 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { pathSelectedByIntentLocations } from "./intentLocationSelection.ts";
+import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
 import { pathReachableFromRevision } from "./reachablePaths.ts";
 import { answered, unreachable, type Outcome } from "./readOutcome.ts";
@@ -8,7 +9,10 @@ import type { RequestedRead } from "./requestedRead.ts";
 // The selected revision's backlog and Intent locations decide which files
 // and commit times can be read there.
 export async function performPinnedFileRead(
-  pinned: Pick<PinnedTexts, "reader" | "committer">,
+  pinned: Pick<
+    PinnedTexts,
+    "reader" | "providerReader" | "committer" | "usesLocalRecords"
+  >,
   source: PublishedSource,
   {
     kind,
@@ -18,17 +22,36 @@ export async function performPinnedFileRead(
   signal: AbortSignal,
 ): Promise<Outcome> {
   const readPinned = pinned.reader(source, revision, signal);
+  const readProvider = pinned.providerReader(source, revision, signal);
+  const local = await pinned.usesLocalRecords(source, revision, signal);
+  const boardRecord =
+    local &&
+    (await pathReachableFromRevision(source, revision, path, readPinned));
   if (
-    !(await pathReachableFromRevision(source, revision, path, readPinned)) &&
-    !(await pathSelectedByIntentLocations(path, readPinned))
+    !boardRecord &&
+    !(await pathSelectedByIntentLocations(
+      path,
+      local ? readPinned : readProvider,
+    ))
   ) {
     return unreachable;
   }
-  return kind === "file-at"
-    ? answered({ revision, path, text: await readPinned(path) })
-    : answered({
-        revision,
-        path,
-        committedAt: await pinned.committer(source, revision, signal)(path),
-      });
+  if (kind === "commit-time-at") {
+    return answered({
+      revision,
+      path,
+      committedAt: await pinned.committer(source, revision, signal)(path),
+    });
+  }
+  try {
+    const text = await (boardRecord ? readPinned : readProvider)(path);
+    return answered({ revision, path, text });
+  } catch (error) {
+    if (!isMissingPinnedRecord(error)) throw error;
+    return {
+      kind: "refused",
+      status: 404,
+      message: "Published record not found at this revision.",
+    };
+  }
 }

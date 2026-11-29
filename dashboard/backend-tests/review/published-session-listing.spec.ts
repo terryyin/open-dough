@@ -2,11 +2,19 @@
 // valid session close records at their own paths beside the backlog.
 
 import { randomUUID } from "node:crypto";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { performPublishedSessionsRead } from "../../server/publishedSessionsRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
+import { runGh } from "../../server/ghRead.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
+import { opened } from "./verifiedOriginTrunkCase.ts";
+
+vi.mock(import("../../server/ghRead.ts"), async (original) => ({
+  ...(await original()),
+  runGh: vi.fn(),
+}));
 
 const source = makeMe.aPublishedSource
   .with({
@@ -55,6 +63,38 @@ test("lists two valid published records in path order at the requested revision"
     kind: "answered",
     answer: { revision, sessions: [first, last] },
   });
+});
+
+test("opens a published session from the verified pin without upstream calls", async () => {
+  const project = makeMe.aPublishedSource.openDough.please();
+  const session = makeMe.aSessionRecord.please();
+  const file = sessionRecordPathBeside(project.backlogPath, session.sessionId);
+  const open = await opened(
+    makeMe.aRepository
+      .withRevision("published", { files: { [file]: JSON.stringify(session) } })
+      .please(),
+    project,
+  );
+  const { pinned, signal, repository } = open;
+  const revision = repository.revisions.published;
+  await expect(open.read()).resolves.toMatchObject({
+    kind: "verified",
+    revision,
+  });
+  const remote = stubRemoteRequestRecording(repository.fixture);
+  await expect(
+    performPublishedSessionsRead(
+      project,
+      { kind: "published-sessions-at", revision },
+      pinned.lister(project, revision, signal),
+      pinned.blobReader(project, revision, signal),
+    ),
+  ).resolves.toEqual({
+    kind: "answered",
+    answer: { revision, sessions: [session] },
+  });
+  expect(runGh).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
 });
 
 test("skips malformed records and valid records at another UUID's path", async () => {

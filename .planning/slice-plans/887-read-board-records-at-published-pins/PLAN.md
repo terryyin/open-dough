@@ -188,7 +188,7 @@ separate refactor. Evidence: `ci-repair2-return.md` under Git's
 ### 3. Open Board records from the Review repository at the verified pin
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Given a verified Board revision with no execution checkout, opening
 the backlog, a reachable story, request, or document, an agent profile, the
 Done catalog and bodies, a published session, or a branch plan at a remembered
@@ -202,6 +202,12 @@ specs, led by a new case in
 The Intent specs pass unchanged with zero Board-record
 contents calls. Local gate: the focused specs, then the full backend group, per
 [AGENTS.md](../../../AGENTS.md) (shared read path).
+
+Accepted proof: 319 applicable focused cases, including real-origin proofs
+for exact pinned Board text, missing and unreadable records, project
+isolation, and zero provider and remote Git calls. The independent pin
+reader refactor reran 76 affected cases. The full backend proof below
+accounts for every selected case and retains the one existing Node skip.
 
 ### 4. Admit follow-ups from local records
 
@@ -251,6 +257,49 @@ test migration into Structure slices 1–2, ahead of the switch they enable.
 Each remaining slice has one proof loop. This review found no remaining
 slice-specific concern.
 
+## Slice 3 local gate diagnosis
+
+The first full run at `030a4b3d7` with the uncommitted Board changes used
+two workers on the AC-powered macOS host. All 160 retained Chromium cases
+passed. Vitest reported 1,943 passed, 32 failed, and one skipped. Its log
+shows mostly test and hook timeouts, with a preparation disposition
+mismatch, failed fixture spawn, and an unhandled Cursor terminal EPIPE.
+Another worktree was running a multi-worker browser group while load rose
+from about 21 to 73 on this 16-core host. The complete log and results are
+`slice3-full.log` and `slice3-full.json` under Git's `open-dough/evidence`.
+
+One one-worker diagnostic of the 17 reported spec paths checked whether
+reducing this runner's concurrency removed the signatures. It passed 43
+of 46 cases, including the preparation and Cursor errors. The sibling
+browser run was still active, and load fluctuated around 37–50. One
+duplicate-launch case missed the 2.5-second hold-arrival poll. Two Review
+merge edit cases missed the default five-second test budget. The first
+failure calls for synchronization on the held push, and the latter two
+call for isolating test setup and proof cost. The exact baseline for those
+repairs is `slice3-load-diagnosis.log` and its matching strict test record.
+
+The taken [launch-outcomes story](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)
+already owns the slower admitted-session and Codex model launch fixtures.
+This diagnosis did not modify them. After repairing the remaining two
+failing spec paths, repeat one full backend gate at lower host contention.
+Keep the failed full run in evidence until the replacement gate passes.
+
+The duplicate tests now synchronize the held-publication case with the
+existing push-arrival event and run the simultaneous Starts without a
+separate hold. The Review test uses four stable history descriptions so
+prepared template keys match each case's private copy. The seven affected
+cases passed. The repaired Review cases ran in 1.115 s and 1.933 s.
+
+The one-worker full rerun passed 1,975 enabled Vitest cases with one existing
+skip and all 160 retained Chromium cases. The console reporter override
+suppressed the required Chromium test record, which caused the wrapper's
+nonzero exit after the passing suites. Running the complete retained
+Chromium configuration with its default reporter produced a strict pass
+for all 160 on the same candidate. The full Node result remains applicable.
+Evidence: `slice3-full-repaired.log`, `slice3-full-repaired.json` (Node),
+and `slice3-full-browser-proof.json` (Chromium). The read-only whole-tree
+lint found only formatting in the current edit, handled by guarded delivery.
+
 ## Execution context
 
 Story Branch Mode in the linked checkout on
@@ -267,3 +316,5 @@ the planning-only claim on trunk has no coverage from this observer.
 Slice 1 accepted on the story branch at
 `44e861b6f2da29ca612cc50bd9ecf0d61ae045e1`. Its Settings CI repair
 was accepted at `94b68472504f51af03f8bda865bb0a15c34f413b`.
+Slice 2 accepted at `ff1d15615c144ece61839740165e3b1c5e545a9d` and its
+fixture-lint repair at `030a4b3d7d5f714ed8472254beebf68e963b7378`.

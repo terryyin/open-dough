@@ -3,7 +3,7 @@
 // beside the agent profiles: read at the pinned revision only as part of the
 // profile read, its text returned as published, and null when the revision has
 // none. No client-supplied path reaches it. Tested in-process against real HTTP
-// with a verified Git publication and fake GitHub provider answers. What the
+// with a verified Git publication and a fake GitHub call recorder. What the
 // roster shows from it is ../../frontend-tests/stories/agent-roster-collection.spec.ts.
 
 import {
@@ -19,7 +19,6 @@ import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { publishCommittedOrigin } from "../../test-support/committedOrigin.ts";
-import { noConnection } from "../../test-support/originAnswers.ts";
 import { verifyPublishedBacklog } from "../../test-support/support/sharedReads.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -67,6 +66,7 @@ describe("authenticated agent settings read (development environment)", () => {
     const { revision } = await publish('{"nerds":true}');
     const answered = await profilesAt(revision);
     expect(answered.status).toBe(200);
+    expect(server.github.calls).toEqual([]);
     expect(JSON.parse(answered.body)).toEqual({
       revision,
       profiles: [],
@@ -74,7 +74,7 @@ describe("authenticated agent settings read (development environment)", () => {
     });
   });
 
-  test("a revision without the setting file, or one that cannot be read, answers null", async () => {
+  test("a revision without the setting file answers null", async () => {
     const { revision } = await publish();
     const absent = await profilesAt(revision);
     expect(absent.status).toBe(200);
@@ -83,16 +83,14 @@ describe("authenticated agent settings read (development environment)", () => {
       profiles: [],
       settings: null,
     });
+  });
 
-    const unreadable = await publish('{"nerds":false}');
-    unreadable.answerWith(settingsPath, noConnection);
+  test("a non-text setting file reports a local read failure", async () => {
+    const unreadable = await publish('{"nerds":false}\0');
     const failed = await profilesAt(unreadable.revision);
-    expect(failed.status).toBe(200);
-    expect(JSON.parse(failed.body)).toEqual({
-      revision: unreadable.revision,
-      profiles: [],
-      settings: null,
-    });
+    expect(failed.status).toBe(502);
+    expect(failed.body).toContain("Local Git could not read");
+    expect(server.github.calls).toEqual([]);
   });
 
   test("a client-supplied path to the setting file is refused as unreachable", async () => {

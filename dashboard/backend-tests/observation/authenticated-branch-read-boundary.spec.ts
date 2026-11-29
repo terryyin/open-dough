@@ -8,18 +8,12 @@ import {
   performOnBranch,
 } from "../../server/performedBranchRead.ts";
 import { performRevisionCheck } from "../../server/performedRevisionCheck.ts";
-import { listedAgentProfiles } from "../../server/recordsBesideBacklog.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { demandVerifiedTrunk } from "../../server/performedRefRead.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
-import {
-  listedAt,
-  publishBranch,
-  showAt,
-} from "../../test-support/committedOriginRepo.ts";
-import { directoryListingAnswer } from "../../test-support/listingAnswers.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { publishBranch } from "../../test-support/committedOriginRepo.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -29,7 +23,6 @@ vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
 }));
 
 const source = makeMe.aPublishedSource.openDough.please();
-const repositoryName = source.repository;
 const branch = "story/recorded";
 const otherBranch = "story/unrecorded";
 const seedPath = ".planning/seeds/SEED-branch.md";
@@ -89,7 +82,7 @@ const description = makeMe.aRepository
 
 test("reads recorded plans only at heads verified by Git", async () => {
   const {
-    repository: { origin, revisions },
+    repository: { origin, revisions, fixture },
     read: verifyTrunk,
     pinned,
     signal,
@@ -101,43 +94,18 @@ test("reads recorded plans only at heads verified by Git", async () => {
 
   const provider = vi.mocked(runGh);
   const heads = vi.mocked(execGh);
-  provider.mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (!("repository" in request) || request.repository !== repositoryName) {
-      throw new Error(`Unexpected GitHub repository: ${args.join(" ")}`);
-    }
-    switch (request.kind) {
-      case "content": {
-        const text = showAt(origin, request.revision, request.path);
-        return Promise.resolve(text ?? "");
-      }
-      case "listing": {
-        const files = listedAt(origin, request.revision, request.path) ?? [];
-        return Promise.resolve(
-          directoryListingAnswer(request.path, files).body,
-        );
-      }
-      default:
-        throw new Error(`Unexpected GitHub read: ${args.join(" ")}`);
-    }
-  });
+  provider.mockClear();
+  heads.mockClear();
+  const remote = stubRemoteRequestRecording(fixture);
   const readers = {
     pinned,
     branches: new BranchHeads(),
     trunks: new SharedVerifiedOriginTrunk({ reuseMs: () => 0 }),
   };
-  const readPinned = pinned.reader(source, revision, signal);
-  const listPinned = pinned.lister(source, revision, signal);
   await expect(verifyTrunk()).resolves.toMatchObject({
     kind: "verified",
     revision,
   });
-  pinned.answeredBacklog(source, revision);
-  await readPinned(seedPath);
-  for (const { path } of await listedAgentProfiles(source, listPinned)) {
-    await readPinned(path);
-  }
-  provider.mockClear();
 
   const read = (params: Record<string, string>) => {
     const request = parseRequestedRead(new URLSearchParams(params));
@@ -167,15 +135,13 @@ test("reads recorded plans only at heads verified by Git", async () => {
     read({ revision, branch, head, path });
   const check = (watch: string) => read({ since: revision, watch });
   const expectPlan = async (head: string, text: string) => {
+    const before = remote.requests();
     await expect(fileAt(head)).resolves.toEqual({
       kind: "answered",
       answer: { revision: head, path: planPath, text },
     });
-    const contents = `repos/${repositoryName}/contents/${planPath}?ref=${head}`;
-    expect(provider).toHaveBeenCalledExactlyOnceWith(
-      ["api", "-H", "Accept: application/vnd.github.raw", contents],
-      signal,
-    );
+    expect(provider).not.toHaveBeenCalled();
+    expect(remote.requests()).toEqual(before);
   };
   const unrecorded = {
     kind: "refused",

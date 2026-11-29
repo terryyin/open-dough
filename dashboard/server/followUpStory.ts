@@ -39,7 +39,18 @@ import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
 // the first follow-up of a story.
 let pinned: PinnedTexts | undefined;
 function pinnedTexts() {
-  pinned ??= new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
+  // Follow-up admission still resolves its own provider revision until it
+  // joins the Board's verified observation.
+  pinned ??= new PinnedTexts(
+    new RevisionMemo(new RetainedAnswers()),
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    "provider",
+  );
   return pinned;
 }
 

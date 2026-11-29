@@ -15,8 +15,7 @@ import { rateLimitedAnswer } from "../../test-support/originAnswers.ts";
 import {
   readAt,
   sharedReadsFacts,
-  sharedSeedRead,
-  sharedSeedPath,
+  commitTimeRead,
   verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 import {
@@ -181,7 +180,7 @@ test("a watched stream reports a standing core wait without a REST branch listin
     await streamServer(),
     async (origin, server) => {
       const { older, published } = origin.repository.revisions;
-      const originAnswer = await publishCommittedOrigin(server.github, {
+      await publishCommittedOrigin(server.github, {
         repository: "terryyin/open-dough",
         repoDir: origin.repository.origin,
         revision: older,
@@ -193,11 +192,10 @@ test("a watched stream reports a standing core wait without a REST branch listin
       expect(
         (await readAt(server, `&revision=${older}&agents=profiles`)).status,
       ).toBe(200);
-      originAnswer.answerWith(
-        sharedSeedPath,
-        rateLimitedAnswer(429, { "Retry-After": "120" }),
+      server.github.serve("terryyin/open-dough", () =>
+        Promise.resolve(rateLimitedAnswer(429, { "Retry-After": "120" })),
       );
-      expect((await readAt(server, sharedSeedRead(older))).status).toBe(502);
+      expect((await readAt(server, commitTimeRead(older))).status).toBe(502);
       const before = server.github.calls.length;
       const watched = openStream(server, `&at=${older}&watch=story%2Fone`);
       const plain = openStream(server, `&at=${older}`);

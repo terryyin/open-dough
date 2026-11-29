@@ -1,8 +1,6 @@
-// Server-side memo of repository file text, directory listings, last commit
-// times, and profile additions at a resolved commit, and of each listed Git
-// blob's text, for the local authenticated read boundary
-// (`./authenticatedRead.ts`); each is kept under its own entry shape and
-// reused across revisions as `./pinnedMemo.ts` allows.
+// Board records read from their local Git pin. Provider text, listings and
+// history keep their own memo entries and can reuse answers across pins as
+// `./pinnedMemo.ts` allows.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
@@ -21,7 +19,12 @@ import {
 } from "./ghProfileAddition.ts";
 import { touchedBetweenViaGh } from "./commitsBetween.ts";
 import { PinnedMemo } from "./pinnedMemo.ts";
-import type { RevisionMemo } from "./revisionMemo.ts";
+import { recalledAsJson, type RevisionMemo } from "./revisionMemo.ts";
+import {
+  hasLocalRecordRevision,
+  recordDirectoryAt,
+  recordTextAt,
+} from "./localPinnedRecords.ts";
 
 // A file a pinned directory listing names, by its repository path, with the
 // sha of its Git blob.
@@ -36,11 +39,12 @@ export type RepositoryFileRead = (
   signal: AbortSignal,
 ) => Promise<string>;
 
+// Provider text already retained at this path cannot answer a local Git read.
+const localRecordEntry = (path: string) => `${path}\0local-record`;
+
 export class PinnedTexts extends PinnedMemo {
-  // `readFile` defaults to GitHub, comparison to `touchedBetweenViaGh`,
-  // and directory listing, commit time, path history, and commit records to
-  // their GitHub readers, so `new PinnedTexts(memo)` and
-  // `new PinnedTexts(memo, readFile)` stay valid.
+  // Supplying a provider file or listing reader retains the provider record
+  // route for callers that own those dependencies.
   constructor(
     memo: RevisionMemo,
     private readonly readFile: RepositoryFileRead = readRepositoryFileViaGh,
@@ -49,14 +53,52 @@ export class PinnedTexts extends PinnedMemo {
     private readonly commitTime: typeof lastCommitTimeViaGh = lastCommitTimeViaGh,
     private readonly listPathCommits: typeof listPathCommitsViaGh = listPathCommitsViaGh,
     readCommit: typeof commitViaGh = commitViaGh,
+    private readonly records: "local" | "provider" = readFile ===
+      readRepositoryFileViaGh && listDirectory === listRepositoryDirectoryViaGh
+      ? "local"
+      : "provider",
   ) {
     super(memo, touchedBetween, readCommit);
   }
 
-  // The backlog is read at the revision itself, never compared: membership
-  // never waits on GitHub's account of what changed, which only the records
-  // it names wait on. That read, and a compared path, ask `readFile`.
+  // Verified backlog and profile text share the local reader's memo.
+  override remember(
+    source: PublishedSource,
+    revision: string,
+    path: string,
+    text: string,
+  ): void {
+    const entry = this.records === "local" ? localRecordEntry(path) : path;
+    super.remember(source, revision, entry, text);
+  }
+
+  // A heard pin still uses the local route if its objects become unreadable.
+  async usesLocalRecords(
+    source: PublishedSource,
+    revision: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    return (
+      this.retainedAt(source, revision) ||
+      hasLocalRecordRevision(source, revision, signal)
+    );
+  }
+
   reader(source: PublishedSource, revision: string, signal: AbortSignal) {
+    if (this.records === "provider")
+      return this.providerReader(source, revision, signal);
+    return (path: string): Promise<string> =>
+      this.recalled(source, revision, localRecordEntry(path), () =>
+        recordTextAt(source, revision, path, signal),
+      );
+  }
+
+  // Intent and the follow-up admission bridge still use GitHub here.
+  providerReader(
+    source: PublishedSource,
+    revision: string,
+    signal: AbortSignal,
+  ) {
     return (path: string): Promise<string> => {
       const read = () =>
         this.readFile(source.repository, path, revision, signal);
@@ -83,11 +125,28 @@ export class PinnedTexts extends PinnedMemo {
     );
   }
 
-  // A directory's listed files, each with its blob sha, at a commit,
-  // remembered the same way. A listing is kept under its directory with a
-  // trailing `/`, which no file path ever has, and is unchanged only when no
-  // touched path lies under it.
+  // A directory entry ends with a slash, distinct from every file entry.
   lister(source: PublishedSource, revision: string, signal: AbortSignal) {
+    if (this.records === "provider")
+      return this.providerLister(source, revision, signal);
+    return (directory: string): Promise<readonly ListedFile[]> =>
+      recalledAsJson(
+        (read) =>
+          this.recalled(
+            source,
+            revision,
+            localRecordEntry(`${directory}/`),
+            read,
+          ),
+        () => recordDirectoryAt(source, revision, directory, signal),
+      );
+  }
+
+  private providerLister(
+    source: PublishedSource,
+    revision: string,
+    signal: AbortSignal,
+  ) {
     return (directory: string): Promise<readonly ListedFile[]> =>
       this.recalledOrUnchangedJson(
         source,
@@ -118,10 +177,13 @@ export class PinnedTexts extends PinnedMemo {
       );
   }
 
-  // A listed file's text, read at a commit whose listing names it and
-  // remembered under its blob sha: any later revision whose listing names the
-  // same blob asks GitHub nothing for it.
+  // A listed file's local text is recalled by path from its pin. The
+  // provider listing can reuse text by blob SHA across revisions.
   blobReader(source: PublishedSource, revision: string, signal: AbortSignal) {
+    if (this.records === "local") {
+      const read = this.reader(source, revision, signal);
+      return ({ path }: ListedPath): Promise<string> => read(path);
+    }
     return ({ path, sha }: ListedPath): Promise<string> =>
       this.blobRecalled(source, revision, sha, () =>
         this.readFile(source.repository, path, revision, signal),

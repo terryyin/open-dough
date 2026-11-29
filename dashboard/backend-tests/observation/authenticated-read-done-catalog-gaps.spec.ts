@@ -1,14 +1,14 @@
+import { renameSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { doneRecordPath } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { performDoneCatalogRead } from "../../server/doneCatalogRead.ts";
-import { GhFailure, runGh } from "../../server/ghRead.ts";
+import { runGh } from "../../server/ghRead.ts";
 import { verifiedTrunk } from "../../server/performedRefRead.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
-import { listedAt, showAt } from "../../test-support/committedOriginRepo.ts";
-import { directoryListingAnswer } from "../../test-support/listingAnswers.ts";
 import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
 import {
   catalogOf,
@@ -19,7 +19,6 @@ import {
   identityOf,
   publishedDone,
 } from "../../test-support/support/doneCatalogReads.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
@@ -41,23 +40,9 @@ async function publish(files: PublishedFiles) {
       .please(),
     openDough,
   );
-  const { origin, revisions } = open.repository;
+  const { revisions } = open.repository;
   pinned = open.pinned;
-  upstream.mockReset().mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (request.kind !== "listing" && request.kind !== "content")
-      throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    const { path, revision } = request;
-    if (request.kind === "listing") {
-      const files = listedAt(origin, revision, path) ?? [];
-      const listing = directoryListingAnswer(path, files);
-      if (listing.status === 200) return Promise.resolve(listing.body);
-    } else {
-      const text = showAt(origin, revision, path);
-      if (text !== undefined) return Promise.resolve(text);
-    }
-    return Promise.reject(new GhFailure({ kind: "http", status: 404 }));
-  });
+  upstream.mockClear();
   const revision = revisions.published;
   const verify = async (pin: "earlier" | "published") => {
     expect(verifiedTrunk(await open.read(pin)).revision).toBe(revisions[pin]);
@@ -80,7 +65,6 @@ const read = (
     vi.fn(),
   );
 
-const asked = () => upstream.mock.calls.map(([args]) => parseRequest(args));
 const catalogAnswer = (catalog: string | undefined, pin: string) => ({
   kind: "answered",
   answer: { revision: pin, catalog },
@@ -89,10 +73,7 @@ async function expectAgreedCatalog(files: PublishedFiles, revision: string) {
   await expect(read(openDough, revision)).resolves.toEqual(
     catalogAnswer(files[catalogPath], revision),
   );
-  expect(asked()).toMatchObject([
-    { kind: "listing", path: doneDirectory },
-    { kind: "content", path: catalogPath },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
 }
 
 test("answers an empty catalog for a pin publishing no Done records", async () => {
@@ -108,7 +89,7 @@ test("answers an empty catalog for a pin publishing no Done records", async () =
       catalogAnswer(empty, pin),
     );
   }
-  expect(asked().map(({ kind }) => kind)).toEqual(["listing", "listing"]);
+  expect(upstream).not.toHaveBeenCalled();
 });
 
 const records = doneRecords("gap", 3);
@@ -173,11 +154,7 @@ test.each([
       status: 404,
       message: `The done catalog at this revision lists no record to read: ${problem}.`,
     });
-    expect(
-      asked().filter(
-        (request) => request.kind === "content" && request.path !== catalogPath,
-      ),
-    ).toEqual([]);
+    expect(upstream).not.toHaveBeenCalled();
   },
 );
 
@@ -236,15 +213,13 @@ test("isolates catalog evidence by project even at the same pin", async () => {
   await expect(
     verifiedOriginTrunk(otherProject, pinned, signal),
   ).resolves.toMatchObject({ kind: "verified", revision });
-  for (const project of [openDough, otherProject]) {
-    await expect(read(project, revision)).resolves.toEqual(
-      catalogAnswer(files[catalogPath], revision),
-    );
-  }
-  expect(asked()).toMatchObject(
-    [openDough, otherProject].flatMap(({ repository }) => [
-      { kind: "listing", repository, revision, path: doneDirectory },
-      { kind: "content", repository, revision, path: catalogPath },
-    ]),
+  const unavailable = reviewRepositoryPath(otherProject);
+  renameSync(unavailable, `${unavailable}.parked`);
+  await expect(read(openDough, revision)).resolves.toEqual(
+    catalogAnswer(files[catalogPath], revision),
   );
+  await expect(read(otherProject, revision)).rejects.toMatchObject({
+    kind: "unavailable",
+  });
+  expect(upstream).not.toHaveBeenCalled();
 });

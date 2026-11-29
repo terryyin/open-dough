@@ -1,12 +1,11 @@
 import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { performDoneCatalogRead } from "../../server/doneCatalogRead.ts";
-import { GhFailure, runGh } from "../../server/ghRead.ts";
+import { textAtTree } from "../../server/gitTreeFiles.ts";
+import { runGh } from "../../server/ghRead.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { verifiedTrunk } from "../../server/performedRefRead.ts";
 import { reportedFailure } from "../../server/readFailureMessage.ts";
-import { listedAt, showAt } from "../../test-support/committedOriginRepo.ts";
-import { directoryListingAnswer } from "../../test-support/listingAnswers.ts";
 import {
   catalogOf,
   catalogPath,
@@ -17,7 +16,7 @@ import {
   pathOf,
   publishedDone,
 } from "../../test-support/support/doneCatalogReads.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (original) => ({
@@ -25,16 +24,18 @@ vi.mock(import("../../server/ghRead.ts"), async (original) => ({
   runGh: vi.fn(),
 }));
 
+vi.mock(import("../../server/gitTreeFiles.ts"), async (original) => {
+  const git = await original();
+  return { ...git, textAtTree: vi.fn(git.textAtTree) };
+});
+
 const source = makeMe.aPublishedSource.openDough.please();
 const upstream = vi.mocked(runGh);
+const treeText = vi.mocked(textAtTree);
 let pinned: PinnedTexts;
 type Files = ReturnType<typeof publishedDone>;
 
-async function serve(
-  firstFiles: Files,
-  laterFiles = firstFiles,
-  body = (...[, text]: [string, string]) => Promise.resolve(text),
-) {
+async function serve(firstFiles: Files, laterFiles = firstFiles) {
   const open = await opened(
     makeMe.aRepository
       .withRevision("first", { files: firstFiles })
@@ -45,34 +46,18 @@ async function serve(
       .please(),
     source,
   );
-  const { origin, revisions } = open.repository;
+  const { fixture, revisions } = open.repository;
+  const remote = stubRemoteRequestRecording(fixture);
   pinned = open.pinned;
   expect(verifiedTrunk(await open.read("first")).revision).toBe(
     revisions.first,
   );
-  upstream.mockReset().mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (
-      (request.kind !== "content" && request.kind !== "listing") ||
-      request.repository !== source.repository
-    )
-      throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    const { path, revision } = request;
-    if (request.kind === "listing") {
-      const files = listedAt(origin, revision, path) ?? [];
-      return Promise.resolve(directoryListingAnswer(path, files).body);
-    }
-    const text = showAt(origin, revision, path);
-    if (text === undefined) throw new Error(`Unpublished path ${path}`);
-    return path === catalogPath ? Promise.resolve(text) : body(path, text);
-  });
-  return { ...revisions, publishLater: () => open.read("later") };
+  upstream.mockClear();
+  treeText.mockReset();
+  return { ...revisions, remote, publishLater: () => open.read("later") };
 }
 
-const contentPaths = () =>
-  upstream.mock.calls
-    .map(([args]) => parseRequest(args))
-    .flatMap((request) => (request.kind === "content" ? [request.path] : []));
+const contentPaths = () => treeText.mock.calls.map(([, , path]) => path);
 const read = (revision: string, files?: readonly string[], naming = vi.fn()) =>
   performDoneCatalogRead(
     pinned,
@@ -114,26 +99,29 @@ function holdingBodies() {
 
 test("reads just the requested catalogued records and reuses the same blobs", async () => {
   const files = publishedDone({ doneRecords: doneRecords("named", 12) });
-  const { first } = await serve(files);
+  const { first, remote } = await serve(files);
+  const before = remote.requests();
   await expect(read(first)).resolves.toEqual(catalogAnswer(first, files));
   expect(contentPaths()).toEqual([catalogPath]);
   const named = recordsIn(files).slice(0, 3);
   const next = fileOf(identityOf("named", 8));
-  upstream.mockClear();
+  treeText.mockClear();
   await expect(read(first, named)).resolves.toEqual(
     bodyAnswer(first, files, named),
   );
   expect(contentPaths()).toEqual(
     named.map((name) => `${doneDirectory}/${name}`),
   );
-  upstream.mockClear();
+  treeText.mockClear();
   await expect(read(first, [...named, next])).resolves.toEqual(
     bodyAnswer(first, files, [...named, next]),
   );
   expect(contentPaths()).toEqual([`${doneDirectory}/${next}`]);
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual(before);
 });
 
-test("a later catalog fetches only new or changed bodies and keeps the earlier pin", async () => {
+test("a later catalog opens its exact bodies and keeps the earlier pin", async () => {
   const done = doneRecords("changed", 4);
   const removed = identityOf("changed", 0);
   const changed = identityOf("changed", 1);
@@ -157,7 +145,7 @@ test("a later catalog fetches only new or changed bodies and keeps the earlier p
   await expect(read(first, oldNames)).resolves.toEqual(
     bodyAnswer(first, oldFiles, oldNames),
   );
-  upstream.mockClear();
+  treeText.mockClear();
   expect(verifiedTrunk(await publishLater()).revision).toBe(later);
   await expect(read(later)).resolves.toEqual(catalogAnswer(later, newFiles));
   const newNames = recordsIn(newFiles);
@@ -165,7 +153,7 @@ test("a later catalog fetches only new or changed bodies and keeps the earlier p
     bodyAnswer(later, newFiles, newNames),
   );
   expect(contentPaths().sort()).toEqual(
-    [catalogPath, pathOf(added), pathOf(changed)].sort(),
+    [catalogPath, ...newNames.map((name) => `${doneDirectory}/${name}`)].sort(),
   );
   upstream.mockClear();
   await expect(read(later, [fileOf(removed)])).resolves.toMatchObject({
@@ -200,12 +188,16 @@ test("reads independent record blobs together with at most four outstanding", as
   const { promise: held, resolve: release } = holdingBodies();
   let active = 0;
   let highWater = 0;
-  const { first } = await serve(files, files, async (...[, text]) => {
+  const { first } = await serve(files);
+  treeText.mockImplementation(async (...[, , path]) => {
+    const text = files[path];
+    if (text === undefined) throw new Error(`No fixture file ${path}`);
+    if (path === catalogPath) return { kind: "text", text };
     active += 1;
     highWater = Math.max(active, highWater);
     await held;
     active -= 1;
-    return text;
+    return { kind: "text", text };
   });
   const answer = read(first, names);
   try {
@@ -227,13 +219,16 @@ test.each(["before", "after"] as const)(
     const sibling = pathOf(siblingIdentity);
     const naming = vi.fn<(reading: string) => void>();
     const { promise: started, resolve: siblingStarted } = holdingBodies();
-    const { first } = await serve(files, files, async (record, text) => {
+    const { first } = await serve(files);
+    treeText.mockImplementation(async (...[, , record]) => {
       if (record === sibling) siblingStarted();
       if (record === failed) {
         await started;
-        throw new GhFailure({ kind: "unreachable" });
+        return { kind: "unavailable", explanation: "Missing blob object" };
       }
-      return text;
+      const text = files[record];
+      if (text === undefined) throw new Error(`No fixture file ${record}`);
+      return { kind: "text", text };
     });
     const names = [failedIdentity, siblingIdentity].map(fileOf);
     if (order === "before") names.reverse();
@@ -241,8 +236,8 @@ test.each(["before", "after"] as const)(
       reportedFailure(error, source, naming.mock.lastCall?.[0] ?? ""),
     );
     expect(outcome).toMatchObject({
-      message: `The local GitHub CLI could not reach GitHub while reading ${failed} at ${first}.`,
-      recovery: "transient",
+      message: `Local Git could not read ${failed} at ${first} from the Review repository.`,
+      recovery: undefined,
     });
   },
 );

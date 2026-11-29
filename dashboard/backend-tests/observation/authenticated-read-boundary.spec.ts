@@ -9,6 +9,7 @@ import { runGh } from "../../server/ghRead.ts";
 import { performPinnedFileRead } from "../../server/performedPinnedFileRead.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
@@ -35,6 +36,14 @@ const selectedText = "# Release notes\n\nCtrl+B records a literal \\u0002.\n";
 const laterText = "# Updated release notes\n";
 const selectedCommitTime = "2026-09-23T08:30:00Z";
 const laterCommitTime = "2026-09-24T18:15:00Z";
+const missingPath = "docs/missing.md";
+const missing = makeMe.aBacklogEntry
+  .with({
+    title: "Missing",
+    identity: "SEED-boundary#missing",
+    href: `/${missingPath}`,
+  })
+  .please();
 const unlistedPath = ".planning/secrets/not-in-backlog.md";
 const profilePath = ".planning/agents/yui-chan.json";
 const settingsPath = ".planning/open-dough.json";
@@ -49,7 +58,7 @@ const upstream = vi.mocked(runGh);
 let repository: Awaited<
   ReturnType<typeof materializeRepository<"selected" | "later">>
 >;
-let origins: Map<string, string>;
+let remote: ReturnType<typeof stubRemoteRequestRecording>;
 let pinned: PinnedTexts;
 let signal: AbortSignal;
 
@@ -78,6 +87,7 @@ beforeEach(async () => {
         committer: { ...integrationDeveloper, date: selectedCommitTime },
       })
       .withRevision("later", {
+        backlog: { taken: [story, missing] },
         files: { [recordPath]: laterText },
         committer: { ...integrationDeveloper, date: laterCommitTime },
       })
@@ -91,23 +101,22 @@ beforeEach(async () => {
       revision: repository.revisions[name],
     });
   }
-  origins = new Map([[openDough.repository, repository.origin]]);
+  remote = stubRemoteRequestRecording(repository.fixture);
   upstream.mockReset();
   upstream.mockImplementation((args) => {
     const request = parseRequest(args);
-    if (request.kind !== "content" && request.kind !== "commit-list") {
+    if (request.kind !== "commit-list")
       throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    }
-    const origin = origins.get(request.repository);
-    if (origin === undefined) {
-      throw new Error(`No published Git fixture for ${request.repository}`);
-    }
-    const gitArgs =
-      request.kind === "content"
-        ? ["show", `${request.revision}:${request.path}`]
-        : ["log", "-1", "--format=%cI", request.revision, "--", request.path];
+    const gitArgs = [
+      "log",
+      "-1",
+      "--format=%cI",
+      request.revision,
+      "--",
+      request.path,
+    ];
     return Promise.resolve(
-      execFileSync("git", ["--git-dir", origin, ...gitArgs], {
+      execFileSync("git", ["--git-dir", repository.origin, ...gitArgs], {
         encoding: "utf8",
       }),
     );
@@ -129,9 +138,10 @@ function readAt(
   return performPinnedFileRead(pinned, source, read, signal);
 }
 
-test("reads exact older bytes through an encoded raw contents request and reuses its pin", async () => {
+test("reads exact older and later bytes locally without an execution checkout", async () => {
   const { selected, later } = repository.revisions;
   expect(repository.trunkSha).toBe(later);
+  expect(repository.execution).toBeUndefined();
   upstream.mockClear();
 
   const first = await readAt(openDough, selected, recordPath);
@@ -141,19 +151,12 @@ test("reads exact older bytes through an encoded raw contents request and reuses
     answer: { revision: selected, path: recordPath, text: selectedText },
   });
   expect(second).toEqual(first);
-  expect(upstream).toHaveBeenCalledExactlyOnceWith(
-    [
-      "api",
-      "-H",
-      "Accept: application/vnd.github.raw",
-      `repos/${openDough.repository}/contents/docs/release%20notes/2026.md?ref=${selected}`,
-    ],
-    signal,
-  );
   await expect(readAt(openDough, later, recordPath)).resolves.toMatchObject({
     kind: "answered",
     answer: { revision: later, text: laterText },
   });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
 });
 
 test("reads the last commit time only once at the selected pin despite a later change", async () => {
@@ -200,9 +203,8 @@ test.each([
     await expect(readAt(openDough, selected, path, committed)).resolves.toEqual(
       refused,
     );
-    expect(
-      upstream.mock.calls.map(([args]) => parseRequest(args)),
-    ).not.toContainEqual(expect.objectContaining({ path }));
+    expect(upstream).not.toHaveBeenCalled();
+    expect(remote.requests()).toEqual([]);
   },
 );
 
@@ -219,7 +221,6 @@ test("does not borrow another source's admission for the same path", async () =>
       .please(),
   );
   onTestFinished(() => other.cleanup());
-  origins.set(pygardon.repository, other.origin);
   routeOriginThroughHome(home, other.origin, pygardon.repository);
   await expect(
     verifiedOriginTrunk(pygardon, pinned, signal),
@@ -235,11 +236,13 @@ test("does not borrow another source's admission for the same path", async () =>
   await expect(
     readAt(pygardon, other.revisions.other, recordPath),
   ).resolves.toEqual(refused);
-  expect(upstream.mock.calls.map(([args]) => parseRequest(args))).toMatchObject(
-    [settingsPath].map((path) => ({
-      repository: pygardon.repository,
-      revision: other.revisions.other,
-      path,
-    })),
-  );
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("a listed path absent at the pin returns not found", async () => {
+  await expect(
+    readAt(openDough, repository.revisions.later, missingPath),
+  ).resolves.toMatchObject({ kind: "refused", status: 404 });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
 });

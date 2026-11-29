@@ -15,6 +15,7 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { resolveBesideFile } from "../src/repositoryPath.ts";
 import { rateLimitStop } from "./ghRead.ts";
+import { PinnedRecordFailure } from "./localPinnedRecords.ts";
 import type { ProfileAddition } from "./ghProfileAddition.ts";
 import type { ListedPath, PinnedTexts } from "./pinnedTexts.ts";
 import type { PinnedLister, PinnedReader } from "./reachablePaths.ts";
@@ -161,6 +162,8 @@ export async function agentSettingsTextAt(
   try {
     return await readPinned(agentSettingsPath);
   } catch (error) {
+    if (error instanceof PinnedRecordFailure && error.kind === "unavailable")
+      throw error;
     if (rateLimitStop(error) !== undefined) throw error;
     return null;
   }

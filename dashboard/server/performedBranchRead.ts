@@ -7,7 +7,8 @@
 // resolved that branch to it (`./branchHeads.ts`).
 
 import type { BranchHeads } from "./branchHeads.ts";
-import { GhFailure, isNotFound, requireCoreReadsAllowed } from "./ghRead.ts";
+import { GhFailure, requireCoreReadsAllowed } from "./ghRead.ts";
+import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
 import type { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
@@ -101,7 +102,7 @@ export async function performOnBranch(
   try {
     text = await pinned.reader(source, head, signal)(read.path);
   } catch (error) {
-    if (!isNotFound(error)) {
+    if (!isMissingPinnedRecord(error)) {
       throw error;
     }
     text = null;

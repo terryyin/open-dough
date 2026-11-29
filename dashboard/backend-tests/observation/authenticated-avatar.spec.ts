@@ -235,13 +235,6 @@ test("refuses an unlisted profile before reading its attribution or image", asyn
     kind: "refused",
     status: 404,
   });
-  expect(upstream.mock.calls.map(([argv]) => parseRequest(argv))).toEqual([
-    {
-      kind: "listing",
-      repository: source.repository,
-      path: agents,
-      revision,
-    },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
   expect(fetchAvatar).not.toHaveBeenCalled();
 });

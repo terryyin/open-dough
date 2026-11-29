@@ -1,9 +1,10 @@
 // Files at one Git tree object, read literally: every blob path it tracks, or
 // one path's text. Story review results, review file text, file-anchored
 // follow-ups and Project Intent browsing share these rules.
-import { gitProblem, runGit } from "./gitRunner.ts";
+import { gitProblem, runGit, type GitCall } from "./gitRunner.ts";
 
 const outputLimit = 64 * 1024 * 1024;
+const localObjects = { GIT_NO_LAZY_FETCH: "1" };
 
 // The metadata and literal path in one NUL-delimited Git tree record.
 export function gitTreeEntry(record: string) {
@@ -42,6 +43,34 @@ export type SideRead =
   | { readonly kind: "text"; readonly text: string }
   | { readonly kind: "unavailable"; readonly explanation: string };
 
+export async function regularFilesInTreeDirectory(
+  tree: string,
+  directory: string,
+  call: GitCall,
+): Promise<readonly { name: string; sha: string }[]> {
+  const { stdout } = await runGit(
+    [
+      "--literal-pathspecs",
+      "ls-tree",
+      "--full-tree",
+      "-z",
+      tree,
+      "--",
+      `${directory}/`,
+    ],
+    { ...call, env: { ...call.env, ...localObjects } },
+  );
+  const records = stdout.split("\0");
+  if (records.pop() !== "") throw new Error("Incomplete Git tree listing.");
+  return records.flatMap((record) => {
+    const entry = gitTreeEntry(record);
+    if (entry === undefined) throw new Error("Unexpected Git tree entry.");
+    if (entry.type !== "blob" || !/^100\d{3}$/.test(entry.mode)) return [];
+    const name = entry.path.slice(directory.length + 1);
+    return !name || name.includes("/") ? [] : [{ name, sha: entry.object }];
+  });
+}
+
 // Text of one path at one tree object, or why that side cannot supply text.
 export async function textAtTree(
   repository: string,
@@ -60,7 +89,7 @@ export async function textAtTree(
         "--",
         filePath,
       ],
-      { cwd: repository, signal, maxBuffer: outputLimit },
+      { cwd: repository, signal, maxBuffer: outputLimit, env: localObjects },
     );
     if (listed === "") return { kind: "absent" };
     const entry = gitTreeEntry(listed.slice(0, listed.indexOf("\0")));
@@ -80,6 +109,7 @@ export async function textAtTree(
       cwd: repository,
       signal,
       maxBuffer: outputLimit,
+      env: localObjects,
     });
     if (stdout.includes("\0"))
       return {

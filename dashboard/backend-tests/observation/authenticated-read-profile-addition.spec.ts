@@ -4,12 +4,10 @@ import { prepareRepository } from "../../../Distribution/tests/support/repositor
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { performAdditionRead } from "../../server/additionRead.ts";
-import { GhFailure, runGh } from "../../server/ghRead.ts";
+import { runGh } from "../../server/ghRead.ts";
 import { verifiedTrunk } from "../../server/performedRefRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { committedHistoryAnswers } from "../../test-support/committedHistoryAnswers.ts";
-import { listedAt } from "../../test-support/committedOriginRepo.ts";
-import { directoryListingAnswer } from "../../test-support/listingAnswers.ts";
 import {
   commitAnswerIn,
   commitListIn,
@@ -100,13 +98,6 @@ beforeEach(async () => {
     const request = parseRequest(args);
     if (!("repository" in request) || request.repository !== source.repository)
       throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    if (request.kind === "listing") {
-      const files = listedAt(origin, request.revision, request.path) ?? [];
-      const answer = directoryListingAnswer(request.path, files);
-      if (answer.status === 404)
-        return Promise.reject(new GhFailure({ kind: "http", status: 404 }));
-      return Promise.resolve(answer.body);
-    }
     if (request.kind === "commit-list") {
       const { revision, path, perPage } = request;
       const answer = Object.hasOwn(providerOnly.history, path)
@@ -172,7 +163,6 @@ test("attributes a listed profile to its current allocation at the selected pin"
   const reply = answered(revision, yui, credit());
   await expect(readAt(yui)).resolves.toEqual(reply);
   expect(requests()).toMatchObject([
-    { ...repository, kind: "listing", path: agents },
     { ...repository, kind: "commit-list", path: yui, perPage: 10 },
     { kind: "commit", sha: pin("edited") },
     { kind: "commit", sha: pin("allocated") },
@@ -195,15 +185,12 @@ test("credits the addition time when the provider names no usable committer or a
 });
 
 test("refuses a profile absent at the pin before asking about its history", async () => {
-  const revision = pin("vacated");
   await expect(readAt(yui, "vacated")).resolves.toEqual({
     kind: "refused",
     status: 404,
     message: "That path is not reachable from this source revision.",
   });
-  expect(requests()).toMatchObject([
-    { kind: "listing", revision, path: agents },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
 });
 
 test("walks only the ten latest changes even when the actual addition lies deeper", async () => {

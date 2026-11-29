@@ -12,7 +12,7 @@ import { takenEntriesByBranch } from "./branchReachability.ts";
 import { githubGitCredentials } from "./githubGitTransport.ts";
 import { fetchGitTransport, runGit, type GitCall } from "./gitRunner.ts";
 import { remoteBranchHeads } from "./gitTargetFetch.ts";
-import { gitTreeEntry } from "./gitTreeFiles.ts";
+import { regularFilesInTreeDirectory } from "./gitTreeFiles.ts";
 
 export const branchRef = (branch: string) => `refs/heads/${branch}`;
 
@@ -36,25 +36,7 @@ async function watchedBranches(
         ? backlog
         : (await runGit(["cat-file", "blob", `${revision}:${file}`], call))
             .stdout,
-    async (directory) => {
-      const { stdout } = await runGit(
-        [
-          "--literal-pathspecs",
-          "ls-tree",
-          "-z",
-          revision,
-          "--",
-          `${directory}/`,
-        ],
-        call,
-      );
-      return stdout.split("\0").flatMap((record) => {
-        const entry = gitTreeEntry(record);
-        if (entry?.type !== "blob" || !/^100\d{3}$/.test(entry.mode)) return [];
-        const name = entry.path.slice(directory.length + 1);
-        return !name || name.includes("/") ? [] : [{ name, sha: entry.object }];
-      });
-    },
+    (directory) => regularFilesInTreeDirectory(revision, directory, call),
     { currentWatches: true },
   );
   return [...taken.keys()];

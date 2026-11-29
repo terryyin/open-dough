@@ -4,9 +4,8 @@ import { runGh } from "../../server/ghRead.ts";
 import { performListedRecordsRead } from "../../server/listedRecordsRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { listedAt, showAt } from "../../test-support/committedOriginRepo.ts";
-import { directoryListingAnswer } from "../../test-support/listingAnswers.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (original) => ({
   ...(await original()),
@@ -16,7 +15,7 @@ vi.mock(import("../../server/ghRead.ts"), async (original) => ({
 const source = makeMe.aPublishedSource.openDough.please();
 const syntacticPin = "ab".repeat(20);
 
-test("reuses unchanged profile blobs when a later pin lists them", async () => {
+test("reads the profile bytes at both verified pins without upstream operations", async () => {
   const settings = '{"nerds":true}';
   const open = await opened(
     makeMe.aRepository
@@ -44,25 +43,8 @@ test("reuses unchanged profile blobs when a later pin lists them", async () => {
   );
   expect(profiles).toHaveLength(2);
   const upstream = vi.mocked(runGh);
-  upstream.mockReset().mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (
-      (request.kind !== "listing" && request.kind !== "content") ||
-      request.repository !== source.repository ||
-      (request.revision !== first && request.revision !== later)
-    )
-      throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    if (request.kind === "listing")
-      return Promise.resolve(
-        directoryListingAnswer(
-          request.path,
-          listedAt(origin, request.revision, request.path) ?? [],
-        ).body,
-      );
-    const text = showAt(origin, request.revision, request.path);
-    if (text === undefined) throw new Error(`Unpublished path ${request.path}`);
-    return Promise.resolve(text);
-  });
+  upstream.mockReset();
+  const remote = stubRemoteRequestRecording(open.repository.fixture);
   const read = (revision: string) => {
     const request = parseRequestedRead(
       new URLSearchParams({ source: source.id, revision, agents: "profiles" }),
@@ -76,24 +58,24 @@ test("reuses unchanged profile blobs when a later pin lists them", async () => {
     kind: "verified",
     revision: first,
   });
+  const beforeFirst = remote.requests();
   await expect(read(first)).resolves.toEqual({
     kind: "answered",
     answer: { revision: first, profiles, settings },
   });
-  upstream.mockClear();
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual(beforeFirst);
   await expect(open.read("later")).resolves.toMatchObject({
     kind: "verified",
     revision: later,
   });
+  const beforeLater = remote.requests();
   await expect(read(later)).resolves.toEqual({
     kind: "answered",
     answer: { revision: later, profiles, settings },
   });
-  const requests = upstream.mock.calls.map(([args]) => parseRequest(args));
-  expect(requests).toMatchObject([
-    { kind: "listing", path: ".planning/agents", revision: later },
-    { kind: "content", path: ".planning/open-dough.json", revision: later },
-  ]);
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual(beforeLater);
 });
 
 test.each([

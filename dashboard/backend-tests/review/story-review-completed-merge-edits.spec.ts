@@ -17,14 +17,19 @@ import { nonOwningForeignMergeCompletedHistory } from "../../test-support/suppor
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 
-// Each history's template is built before the cases that copy it.
+// Construct each description once. Rebuilding it would give the completion
+// a different timestamp and miss the prepared template.
+const completionConflict = completionConflictCompletedHistory();
+const ownConflict = ownConflictExtraCompletedHistory();
+const foreignBranch = nonOwningForeignMergeCompletedHistory("story-branch");
+const foreignTrunk = nonOwningForeignMergeCompletedHistory("trunk");
 for (const history of [
-  () => completionConflictCompletedHistory(),
-  () => ownConflictExtraCompletedHistory(),
-  () => nonOwningForeignMergeCompletedHistory("story-branch"),
-  () => nonOwningForeignMergeCompletedHistory("trunk"),
+  completionConflict,
+  ownConflict,
+  foreignBranch,
+  foreignTrunk,
 ])
-  beforeAll(() => prepareRepository(history()));
+  beforeAll(() => prepareRepository(history));
 
 const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
@@ -106,7 +111,7 @@ const added = (line: string) => ({
 });
 
 test("a completion conflict keeps its resolved file mixed and other story files attributed", async () => {
-  const story = await doneStory(completionConflictCompletedHistory());
+  const story = await doneStory(completionConflict);
   expect(
     story.parentsConflict("trunk completion conflict", "branch completion"),
   ).toBe(true);
@@ -125,7 +130,7 @@ test("a completion conflict keeps its resolved file mixed and other story files 
 });
 
 test("an integration merge delivers its own edits and renames, keeps its conflict mixed and leaves restored trunk files out", async () => {
-  const story = await doneStory(ownConflictExtraCompletedHistory());
+  const story = await doneStory(ownConflict);
   expect(story.parentsConflict("implementation", "interleaving")).toBe(true);
 
   const review = await story.published();
@@ -161,7 +166,7 @@ test("an integration merge delivers its own edits and renames, keeps its conflic
 });
 
 test("an integration merge's renamed file reads from its old path and its conflict only from the mixed baseline", async () => {
-  const story = await doneStory(ownConflictExtraCompletedHistory());
+  const story = await doneStory(ownConflict);
 
   const review = await story.published();
 
@@ -182,9 +187,7 @@ test("an integration merge's renamed file reads from its old path and its confli
 });
 
 test("a non-owning resolution of a story file keeps the story-branch comparison attributed", async () => {
-  const story = await doneStory(
-    nonOwningForeignMergeCompletedHistory("story-branch"),
-  );
+  const story = await doneStory(foreignBranch);
   expect(story.parentsConflict("foreign trunk", "foreign branch")).toBe(true);
 
   const review = await story.published();
@@ -198,7 +201,7 @@ test("a non-owning resolution of a story file keeps the story-branch comparison 
 });
 
 test("a non-owning resolution of a story file keeps the trunk comparison mixed", async () => {
-  const story = await doneStory(nonOwningForeignMergeCompletedHistory("trunk"));
+  const story = await doneStory(foreignTrunk);
   expect(story.parentsConflict("foreign trunk", "foreign branch")).toBe(true);
 
   const review = await story.published();
