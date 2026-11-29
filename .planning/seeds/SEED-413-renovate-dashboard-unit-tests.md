@@ -416,7 +416,11 @@ recount and the supplier boundaries are recorded in the plan.
     decision is the subject. Adapter cases keep the real attempt file.
   - `agent-launch-continuation-interrupted` and
     `agent-launch-uncertain-continuation` are part of this story. They call
-    `accept` and `attemptRun`, which this story still has to thread.
+    `accept` and `attemptRun`, which this story still has to thread. They
+    also keep the dead-worker, pending-first-input rerun: the same attempt
+    id, request, and effort, and no new attempt. The predecessor's three
+    Continue specs do not observe that transition (intent coverage at
+    `db87ca83`).
   - The duplicate-gate cases replace the real `execution-start.mjs` pipeline
     with a held start and remove the 30 s waits and 60 s timeouts added at
     `02762fffb`.

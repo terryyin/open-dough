@@ -208,6 +208,10 @@ this slice adds on the existing factory, and no product file changed.
 - The three files contain no `vi.stubEnv("HOME")` and no `mountProjectConfiguration`.
 - Consumer trace: `open-dough/evidence/slice-3-consumer-trace.log`. `aLaunchMachine` and `LaunchMachineBuilder` are used only by these three specs. They were run. Other listed files matched incidental terms (`PLAN.md`, `composed`, `HOME`) and do not call the builder.
 
+## Execution complete
+
+Product advice: No further product change on this story. Continue's three specs compose the kept attempt, its record, and its checkout. Admit, drain, and the duplicate gate stay the queued successor, first, until this story is on main. Intent coverage at `db87ca83` found that those three specs do not observe a dead-worker attempt with a pending first input. That journey stays on the successor's interrupted and uncertain specs. No separate correction.
+
 ## Successor
 
 Slices 4–11 moved to
