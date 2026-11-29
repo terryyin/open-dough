@@ -79,7 +79,7 @@ which already lists this spec.
 ### 2. Trigger the timeout after fake Claude is ready for SIGTERM
 
 Type: Behavior
-Status: planned
+Status: done
 
 Publish the held PID from the existing [fake Claude hang fixture](../../../dashboard/test-support/fixtures/fake-claude#L186)
 after installing its termination handlers. In the
@@ -106,6 +106,21 @@ runner's normal local settings and the resulting proof.
 Local gate: run the focused checks above and
 `caffeinate -s -i npm run test:dashboard:backend` from a fully awake Mac on AC
 power per [AGENTS.md](../../../AGENTS.md).
+
+Accepted proof (2026-11-29, load average 20–23): the fake publishes its PID
+after installing handlers; the case polls `heldClaudePid()` on
+`context.signal`, asserts it live, then settles `uncertain`/`timed-out`, sees
+the process stop with the SIGTERM marker and empty records. A shared
+`uncertain(reason)` matcher keeps the spec at 250 lines. Focused backend 7/7,
+the story-card journey plus four other hang journeys (12 Chromium tests),
+dashboard typecheck and eslint passed. The full backend run under
+`caffeinate -s -i` (normal local workers) passed 1,970 of 1,971 in 312 s,
+including this case in 198 ms. Its one failure was
+`agent-launch-codex-lifetime.spec.ts:172`, which this change doesn't touch, hitting
+the 5 s test timeout. It passed alone three times in 1.4–1.9 s. The cause is the
+real start pipeline under load, as diagnosed in
+[launch attempts with typed state](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state).
+Hosted CI decides the gate. The reported worker settings weren't recovered.
 
 ## Plan review
 

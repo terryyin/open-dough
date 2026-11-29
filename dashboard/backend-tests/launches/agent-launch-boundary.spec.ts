@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   afterEach,
   beforeAll,
@@ -120,6 +121,13 @@ async function launch() {
   return settle(await accept(execution));
 }
 
+// An uncertain outcome points to Claude's own listing to find the session.
+const uncertain = (reason: string) => ({
+  kind: "uncertain",
+  reason,
+  explanation: expect.stringContaining("claude agents") as unknown,
+});
+
 test("names a missing execution checkout without starting Claude", async () => {
   const missing = configuredProject("doughnut");
   if (missing === undefined) throw new Error("Expected a configured project.");
@@ -186,11 +194,7 @@ describe("a published story launching without an installed start", () => {
 
   test("answers uncertain when the reported session is absent from Claude's listing", async () => {
     native.claudeScenario("unlisted");
-    expect(await launch()).toMatchObject({
-      kind: "uncertain",
-      reason: "unconfirmed",
-      explanation: expect.stringContaining("claude agents") as unknown,
-    });
+    expect(await launch()).toMatchObject(uncertain("unconfirmed"));
     expect(native.claudeCalls().map(({ argv }) => argv[0])).toEqual([
       "--bg",
       "agents",
@@ -198,23 +202,17 @@ describe("a published story launching without an installed start", () => {
     expect(await keptRecords(source.id)).toEqual([]);
   });
 
-  test("ends the waiting Claude process with SIGTERM when launch times out", async () => {
+  test("ends the waiting Claude process with SIGTERM when launch times out", async (context) => {
     const endWait = path.join(origin.machine, "end-launch-wait");
     vi.stubEnv("DOUGH_TEST_LAUNCH_WAIT_END_FILE", endWait);
     native.claudeScenario("hang");
     const id = await accept(execution);
-
-    await expect
-      .poll(() => native.heldClaudePid(), { timeout: 4_000 })
-      .toEqual(expect.any(Number));
-    const pid = native.heldClaudePid();
+    let pid;
+    while (!(pid = native.heldClaudePid()))
+      await delay(20, null, { signal: context.signal });
     expect(processRunning(pid)).toBe(true);
     writeFileSync(endWait, "");
-    expect(await settle(id)).toMatchObject({
-      kind: "uncertain",
-      reason: "timed-out",
-      explanation: expect.stringContaining("claude agents") as unknown,
-    });
+    expect(await settle(id)).toMatchObject(uncertain("timed-out"));
     await expect.poll(() => processRunning(pid)).toBe(false);
     expect(native.heldClaudeEndedBy()).toBe("SIGTERM");
     expect(await keptRecords(source.id)).toEqual([]);
