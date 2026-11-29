@@ -23,10 +23,15 @@ import { launchHost } from "./launchHosts.ts";
 import {
   creationOf,
   keptRecords,
-  pendingInputOf,
+  pendingInputRecord,
+  readableRecordsByProject,
 } from "./launchRecordStore.ts";
 import { unconfirmedStart } from "./launchStart.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import {
+  machineLandingStores,
+  type LandingStores,
+} from "./launchLandingReporting.ts";
 import { folderExists, localFolder, type LocalFolder } from "./localFolder.ts";
 import { keptStart } from "./startStore.ts";
 import { startOf } from "./startWorkflows.ts";
@@ -84,11 +89,28 @@ export async function replacementWriterBlock(
   };
 }
 
+// Continuation reads kept attempts, launch records, creation evidence, and the
+// checkout from one machine. Each field is today's module function.
+export type LaunchMachine = {
+  attempts: LandingStores;
+  readableRecordsByProject: typeof readableRecordsByProject;
+  creationOf: typeof creationOf;
+  checkout: typeof executionCheckout;
+};
+
+export const machineLaunch: LaunchMachine = {
+  attempts: machineLandingStores,
+  readableRecordsByProject,
+  creationOf,
+  checkout: executionCheckout,
+};
+
 export async function preAcceptanceAnswer(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
-  const folder = executionCheckout(source);
+  const folder = machine.checkout(source);
   if (!(await folderExists(folder))) {
     return {
       kind: "failed",
@@ -101,7 +123,7 @@ export async function preAcceptanceAnswer(
     boundary,
     boundary?.creationEvidence === undefined
       ? undefined
-      : await creationOf(recordedRequest(request, new Date())),
+      : await machine.creationOf(recordedRequest(request, new Date())),
   );
   if (creation !== undefined)
     return {
@@ -109,7 +131,9 @@ export async function preAcceptanceAnswer(
       reason: "unconfirmed",
       explanation: creation,
     };
-  return (await pendingInputOf(source.id, request)) === undefined
+  const records =
+    (await machine.readableRecordsByProject())?.get(source.id) ?? [];
+  return pendingInputRecord(records, request) === undefined
     ? unconfirmedStart(source, request, folder)
     : undefined;
 }
@@ -120,6 +144,7 @@ export function preContinuationAnswer(
   id: string,
   request: AgentLaunchRequest,
   progress: StartProgress,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
   const session = request.workflow === "ad-hoc";
   const running = session
@@ -127,5 +152,5 @@ export function preContinuationAnswer(
     : progress.for(request.workflow).running(source.id, request.identity);
   return running
     ? Promise.resolve(startStillRunning(session ? "session" : "story"))
-    : preAcceptanceAnswer(source, request);
+    : preAcceptanceAnswer(source, request, machine);
 }

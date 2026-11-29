@@ -353,7 +353,7 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Identity:** SEED-413#prove-launch-attempts-with-typed-state
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"584d95a62580346c5fa89a7e7d5e0d9bc428fd8a00a3183ad44c34fbdae16425","plan":"651c434564bc0411345e226324663fd811939f3e495aaa2a56c17554f304c7ba"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"584d95a62580346c5fa89a7e7d5e0d9bc428fd8a00a3183ad44c34fbdae16425","plan":"377def3a2ddd0d019dd178e66cd054db2b3b1a52eb18ba730d6b5105290ff0cb"}}
 ```
 
 - **Goal.** Developers changing launch recovery, drain or the duplicate-start

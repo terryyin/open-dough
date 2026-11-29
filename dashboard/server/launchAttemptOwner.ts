@@ -25,6 +25,7 @@ import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { keptAttempts } from "./launchAttemptStore.ts";
 import { OwnedAttempts } from "./ownedAttempts.ts";
 import { continueAttempt } from "./launchAttemptContinuation.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import { admitAttempt, conflictWithAttempts } from "./launchAttemptAdmit.ts";
 import {
   abandonAttachmentClaims,
@@ -118,6 +119,7 @@ export class LaunchAttemptOwner {
     id: string,
     before: (request: AgentLaunchRequest) => Promise<Unaccepted | undefined>,
     run: AttemptRun,
+    machine: LaunchMachine = machineLaunch,
   ): Promise<Acceptance> {
     return continueAttempt(
       this.owned,
@@ -134,6 +136,7 @@ export class LaunchAttemptOwner {
           run,
           id,
         ),
+      machine,
     );
   }
 
