@@ -1,5 +1,6 @@
 // A project's trigger admits work; discover and proof provide its evidence.
-import { requestCommandRebuild } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
+import type { requestCommandRebuild } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
+import type { discoverCommandAttempts } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-adapter.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { ciConfiguration } from "./baseCiJudgment.ts";
 import { discoverAdapterAttempts } from "./baseCiAdapterAttempts.ts";
@@ -8,10 +9,27 @@ import { wallTimeReadingOf } from "./ciWallTimeReference.ts";
 import { followUpRule } from "./ciFollowUpStore.ts";
 import type { RepeatProvider } from "./ciFollowUpProvider.ts";
 import { observeAdapterRepeat } from "./ciFollowUpAdapterObservation.ts";
+import type { LandedProofRead } from "./landedCiCollectedProof.ts";
+
+export type AdapterRepeatOperations = {
+  readonly discover: typeof discoverCommandAttempts;
+  readonly rebuild: (
+    command: readonly string[],
+    check: { repo: string; branch: string },
+    attempt: {
+      runId: string | number;
+      attemptId: string | number;
+      sha: string;
+    },
+    options: { signal: AbortSignal; cwd: string; timeoutMs: number },
+  ) => ReturnType<typeof requestCommandRebuild>;
+  readonly readProof: LandedProofRead;
+};
 
 export function adapterRepeatProvider(
   source: PublishedSource,
   folder: string,
+  operations: AdapterRepeatOperations,
   adapter?: readonly string[],
   rebuild?: readonly string[],
 ): RepeatProvider {
@@ -34,7 +52,7 @@ export function adapterRepeatProvider(
         folder,
         adapter,
         signal,
-        { comparison: true },
+        { comparison: true, discover: operations.discover },
       );
       const matches = runs.filter(
         (run) =>
@@ -80,7 +98,7 @@ export function adapterRepeatProvider(
         rebuild === undefined
       )
         throw new Error("The custom CI rebuild request is unavailable");
-      const submission = await requestCommandRebuild(
+      const submission = await operations.rebuild(
         rebuild,
         { repo: request.repository, branch: request.branch },
         { ...request.original.adapterAttempt, sha: request.original.revision },
@@ -107,6 +125,7 @@ export function adapterRepeatProvider(
         ciConfiguration(folder).adapter,
         request,
         signal,
+        operations,
       );
     },
   };

@@ -71,25 +71,6 @@ export function adapterProject(home: string) {
         JSON.stringify(answers),
       );
     },
-    enableRebuild() {
-      writeFileSync(
-        path.join(project, ".planning", "open-dough.json"),
-        JSON.stringify(
-          makeMe.projectCiSettings
-            .with({
-              ciAdapter: [process.execPath, adapter],
-              ciRebuild: [process.execPath, adapter],
-            })
-            .please(),
-        ),
-      );
-    },
-    releaseRebuild() {
-      writeFileSync(path.join(project, "adapter-release-rebuild"), "");
-    },
-    rebuildRequests(): unknown[] {
-      return requestsOf("rebuild");
-    },
     releaseProof() {
       writeFileSync(path.join(project, "adapter-release-proof"), "");
     },

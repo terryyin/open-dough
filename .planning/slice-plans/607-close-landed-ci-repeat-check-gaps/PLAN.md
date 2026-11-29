@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 6. Slices 1–5 are delivered. Slices 3–8 were realigned on
+**Next slice:** 7. Slices 1–6 are delivered. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -12,11 +12,17 @@ The 2026-11-29 execution uses Story Branch Mode on
 launch's matching worktree, with `origin/main` as integration target.
 Its published Take is `d6dbb4b5744b126d0f0880c2c0450bc6f98c7c72`.
 Codex observes the remote story branch through the verified `ci.yml` push
-workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` owns
-`/tmp/dough-ci-501/watch-ERaY5V`, PID 85900, session 50678, cell `g9:13`.
+workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` rearmed
+the observer at `/tmp/dough-ci-501/watch-rEC3ZG`, PID 13134, session 82588,
+cell `g66:3`. The prior observer stopped with zero unread events.
 
-Slice 6 is paused for the [hosted frontend connection diagnosis](diagnosis-frontend-orchestrator.md).
-Its eight draft paths are parked in CI repair stash `0135eeae1919`.
+Terry approved continuing with a CI exception for only hosted frontend run
+`46215278403`, attempt 1, on `37ff718eb`. The temporary capture was removed
+in `fe892c18d`, which passed hosted run `46218890559`. Slice 6's eight draft
+paths were restored from CI repair stash `0135eeae1919`. The remaining
+acceptance and trunk CI gates still apply. Further [frontend startup
+observation](../../seeds/SEED-451-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts)
+is separate from this execution. See the [diagnosis](diagnosis-frontend-orchestrator.md).
 
 ## Early-return handoff
 
@@ -376,7 +382,7 @@ Observed on `bc4c87a06` with the receipt and compatibility changes applied:
 
 ### 6. Adapter repeat stages are checked by calling typed collection
 Type: Structure
-Status: planned
+Status: done
 Proof: The converted cases pass three times. The interruption case observes
 retained intent with no resend after abort. The consumer trace covers
 `ciFollowUpAdapterScenario`, `ciFollowUpCollectionCommands`,
@@ -398,6 +404,68 @@ Change:
   card reader when the converted adapter cases drop their last calls. Keep
   `keepFollowUpEntries`, `savedRepeatRequest` and the run and stage data
   used by the surviving E2E journeys.
+
+Slice 6 proof:
+
+- Node Vitest listed 31 converted cases and eight GitHub cases that use the
+  shared receipt setup. All 39 passed three consecutive two-worker runs at
+  start/end loads 3.99 → 8.33, 8.33 → 10.48 and 9.96 → 8.81. The slowest
+  case took 3.218 seconds. The five raw rejection cases still invoke the
+  bounded native rebuild command. Typecheck and selective ESLint passed.
+- Four isolated scratch faults were restored after failing their named
+  assertions. Wrong accepted check and omitted original proof entry read a
+  recovered card. Saving on interruption read `uncertain` for `intent`.
+  F14 read no saved intent before the held rebuild.
+- Whole-checkout consumer tracing against `fe892c18d` found no caller of the
+  retired scenario, HTTP reader, standalone collector or its lifetime
+  fixture. The kept state utilities still serve the browser journeys. The
+  independent refactor narrowed unused case-local fixture surface and
+  preserved the setup, inputs and observing assertions of the accepted proof.
+- The pending server-lifetime case passed three times at 89.40 → 93.83,
+  93.83 → 96.51 and 96.51 → 100.59. The retained custom and phone browser
+  pair passed twice at 102.30 and 104.20. The third run at 104.51 → 104.33
+  reached the default case deadline at the custom comparison's second reload
+  (`e2e/test-results/2026-11-29T11-56-30.682Z-18761`). The phone case passed.
+  The trace shows 12.926 s in before hooks, 9.233 s of that in worker
+  preparation, and both outcomes' cards and first comparison reads returned.
+  The final reload left 0.911 s of the case budget for the comparison.
+  Hypothesis: extreme host contention consumed the case budget before the
+  final read. Run the pair once in a natural 30–50 start window with a trace,
+  checking both retained outcomes and their reloads. Stop on a failure or
+  an absent window. These runs are slice diagnostics, not final acceptance.
+- The bounded wait from 19:58:52 to 20:03:53 +0800 recorded 49 natural
+  samples from 81.14 to 94.79. The diagnostic command never started. Slice 6
+  stays unpublished at base `fe892c18d`, with its implementation, accepted
+  focused proof, and backlog follow-up draft in this worktree. Resume with
+  the single traced browser pair above, then settle its diagnosis and the
+  retained consumer gate before slice 6 delivery. Slices 7–8 and both final
+  proof gates remain pending.
+- The developer-requested retry watched from 20:35:54 to 20:45:57 +0800.
+  Its 98 natural samples ranged from 68.60 to 90.43, so the traced browser
+  pair never started. The saved implementation and published base are
+  unchanged.
+- On resume the Mac measured 3.04. Use the quiet window to run the same
+  two-worker traced browser pair once. The lower load deliberately separates
+  extreme contention from a persistent retained-read failure. Stop at the
+  first terminal result. This diagnostic does not count toward the final
+  30–50 natural-load gate.
+- The traced pair passed 2/2 at 2.27 → 2.72. The custom case completed both
+  outcome comparisons and both reloads in 3.836 s. The phone case took
+  3.375 s. The browser reads the kept ledger through the unchanged
+  `answerCiFollowUp` and `completedFollowUps` path. That path does not call
+  the adapter operations changed in this slice. The earlier trace and
+  quiet comparison isolate the deadline to elapsed host contention before
+  the final read. Use the ordinary family runs for consumer proof and the
+  separate final gate for the accepted load profile. Test behavior and
+  timeout settings stay intact.
+- The complete surviving selection passed three consecutive two-worker
+  runs per group under AC and `caffeinate -s -i`. Backend 48/48 at
+  3.05 → 3.30, 3.30 → 3.60 and 3.60 → 3.33. Browser 8/8 at 3.33 → 3.30,
+  3.30 → 3.73 and 3.73 → 3.74. Per-case maxima were 1.654 s backend and
+  6.177 s browser. Separate listings confirmed the selected counts. This
+  settles the retained consumers and the ordinary family proof for these
+  paths, subject to renewal if later changes affect the family. Final
+  natural-load acceptance remains pending.
 
 ### 7. The kept scope proof is what collection keeps
 Type: Structure
@@ -425,7 +493,7 @@ the regression check only. Run the final acceptance after this slice.
 ### G1. Adapter-comparability failures during slice 3 proof
 Reported: slice 3 — "The first focused family run, launched at natural load 67.80, has observed adapter-comparability polls timing out with stale accepted/intent explanations instead of the expected mismatch or incomplete-proof verdict. Terminal inventory and causal diagnosis remain outstanding."
 Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
-Disposition: receiving slice 6
+Disposition: proved by slice 6: the [typed comparability cases](../../../dashboard/backend-tests/intent/landed-ci-adapter-repeat-comparability.spec.ts) await collection before reading the card and ledger. Ignoring the accepted check or dropping original-entry validation made the corresponding case read a recovered card instead of an unverified card. The three ordinary passes cover the repair. Final natural-load acceptance remains separate.
 
 ### G2. Reconciliation submission observation can precede its prerequisites
 Reported: slice 3 — "The second renewed family run failed multiple-attempt reconciliation: after receipt ingestion the five-second initial rerun-count poll still read zero, at observed natural load 34.94. That is within the promised range; diagnosis and repair remain owed."
@@ -445,7 +513,7 @@ Disposition: proved by slice 5: [pending server lifetime case](../../../dashboar
 ### G5. A second fresh card read assumes continued history availability
 Reported: slice 3 — "Malformed-JSON rejection first observed its matching card, but a second fresh endpoint read supplied no card. Each read independently resolves published completion history; the first successful read does not establish the second read’s availability."
 Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
-Disposition: receiving slice 6
+Disposition: proved by slice 6: the [malformed-JSON rejection case](../../../dashboard/backend-tests/intent/landed-ci-adapter-repeat-rejections.spec.ts) runs the real rebuild command and asserts the card kind, rejection detail and no-resend text from one typed read after collection. All three ordinary passes observed those fields together, including after reader restart. Final natural-load acceptance remains separate.
 
 ### G6. Refresh proof exhausts its case budget on unrelated comparison reads
 Reported: slice 3 — "The third renewed family run had 54 passes and one refresh-case timeout at 30 seconds, with natural load 30.89 to 38.90. Trace shows an initial CI comparison read taking 9.249 seconds, later revision checking taking 5.83 seconds, and another read drain at the deadline; kept worker preparation is outside that case budget."
@@ -465,4 +533,4 @@ Disposition: proved by slice 3: [successful graph walks case](../../../dashboard
 ### G9. A standalone follow-up collector can outlive its test
 Reported: slice 3 — "Supplier full proof52807 reached the correct queued-rejection card and ledger after restart, then its final native collectFollowUps call continued past the case deadline. The native collector is started by ciFollowUpAdapterScenario through promisified execFile without fixture ownership; later continuation read adapter-requests.jsonl after origin cleanup. The pending-server-start registry does not own this separate collector child."
 Story clause: "Each remaining support responsibility has one owner."
-Disposition: proved by slice 3: [native collector lifetime case](../../../dashboard/backend-tests/intent/landed-ci-collector-lifetime.spec.ts) observes the collector and held adapter exiting before origin removal. The isolated [lifetime proof](adapter-recovery-coordination.md#g9-native-collector-lifetime-delta-offered) records native red/green, seven final focused caller/lifetime cases and typecheck. G1–G6, full family/load and delivery remain open.
+Disposition: proved by slice 6: removal of the standalone test collector, its start and teardown paths, and its lifetime spec. The consumer trace found no remaining caller. The earlier [native lifetime proof](adapter-recovery-coordination.md#g9-native-collector-lifetime-delta-offered) is recoverable with the spec at `37ff718eb`. The separate pending-server-start case still proves G4.

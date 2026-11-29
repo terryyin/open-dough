@@ -20,7 +20,7 @@ import { publishes } from "./publishedRepository.ts";
 import { originMain } from "./sessionDialog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
-export const json = (value: unknown, status = 200): OriginAnswer => ({
+const json = (value: unknown, status = 200): OriginAnswer => ({
   status,
   contentType: "application/json",
   body: JSON.stringify(value),

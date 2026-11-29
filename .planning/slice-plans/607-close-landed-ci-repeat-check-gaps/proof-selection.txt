@@ -15,4 +15,3 @@ dashboard/backend-tests/intent/landed-ci-repeat-admission.spec.ts
 dashboard/backend-tests/intent/landed-ci-repeat-reconciliation.spec.ts
 e2e/intent/intent-ci-follow-up-custom.spec.ts
 dashboard/backend-tests/intent/landed-ci-server-lifetime.spec.ts
-dashboard/backend-tests/intent/landed-ci-collector-lifetime.spec.ts

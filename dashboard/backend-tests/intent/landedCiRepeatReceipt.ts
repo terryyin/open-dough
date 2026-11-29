@@ -157,9 +157,8 @@ export async function collectReceiptBuild(
   );
 }
 
-// A receipt already recorded and measured is a starting condition for the
-// cases that call collection directly.
-export async function collectedReceipt(seconds = 105, story = storyA) {
+// Publish and record one real receipt for cases that start from recorded state.
+export async function recordRepeatReceipt(story = storyA) {
   const launch = await repeatReceiptLaunch(story);
   await deliverLanding(launch.submission, launch.reporting.origin, "prepare");
   await git(
@@ -170,6 +169,14 @@ export async function collectedReceipt(seconds = 105, story = storyA) {
     "HEAD:refs/heads/main",
   );
   await deliverLanding(launch.submission, launch.reporting.origin, "record");
+  const landing = (await keptSession(source.id, launch.record.session))
+    ?.landing;
+  if (landing === undefined) throw new Error("No recorded landing");
+  return { ...launch, landing };
+}
+
+export async function collectedReceipt(seconds = 105, story = storyA) {
+  const launch = await recordRepeatReceipt(story);
   return { ...launch, ...(await repeatReceiptPass(launch, seconds)) };
 }
 

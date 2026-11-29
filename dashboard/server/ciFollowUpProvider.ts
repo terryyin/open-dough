@@ -3,6 +3,8 @@ import {
   readGitHubActions,
   repeatGitHubWorkflow,
 } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import { discoverCommandAttempts } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-adapter.mjs";
+import { requestCommandRebuild } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { adapterRepeatProvider } from "./ciFollowUpAdapterProvider.ts";
 import { executionCheckout } from "./executionCheckout.ts";
@@ -15,6 +17,12 @@ import { readLandedProof } from "./landedCiCollectedProof.ts";
 const githubRepeatServices = {
   gh: readGitHubActions,
   repeat: repeatGitHubWorkflow,
+  readProof: readLandedProof,
+};
+
+const adapterRepeatOperations = {
+  discover: discoverCommandAttempts,
+  rebuild: requestCommandRebuild,
   readProof: readLandedProof,
 };
 
@@ -50,6 +58,7 @@ export function configuredRepeatProvider(
       : adapterRepeatProvider(
           source,
           executionCheckout(source).path,
+          adapterRepeatOperations,
           configuration.adapter,
           configuration.rebuild,
         );
@@ -66,5 +75,9 @@ export function retainedRepeatProvider(
 ): RepeatProvider {
   if (request.provider === "github")
     return githubRepeatProvider(source, request.workflow, githubRepeatServices);
-  return adapterRepeatProvider(source, executionCheckout(source).path);
+  return adapterRepeatProvider(
+    source,
+    executionCheckout(source).path,
+    adapterRepeatOperations,
+  );
 }

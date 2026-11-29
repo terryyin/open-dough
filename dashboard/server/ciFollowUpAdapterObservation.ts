@@ -5,6 +5,7 @@ import { discoverAdapterAttempts } from "./baseCiAdapterAttempts.ts";
 import { collectedProofOf } from "./landedCiCollectedProof.ts";
 import { repeatTimingVerdict } from "./ciFollowUpVerdict.ts";
 import type { AdapterRepeatRequest } from "./ciFollowUpStore.ts";
+import type { AdapterRepeatOperations } from "./ciFollowUpAdapterProvider.ts";
 import type { KeptBuild } from "./landedCiObservation.ts";
 
 const unverified = (
@@ -34,6 +35,10 @@ export async function observeAdapterRepeat(
   adapter: readonly string[] | undefined,
   request: AdapterRepeatRequest,
   signal: AbortSignal,
+  {
+    discover,
+    readProof,
+  }: Pick<AdapterRepeatOperations, "discover" | "readProof">,
 ): Promise<AdapterRepeatRequest["outcome"]> {
   if (
     request.submission.kind !== "accepted" ||
@@ -65,7 +70,7 @@ export async function observeAdapterRepeat(
       folder,
       adapter,
       signal,
-      { comparison: true },
+      { comparison: true, discover },
     );
     const matches = runs.filter(
       (run) =>
@@ -139,7 +144,7 @@ export async function observeAdapterRepeat(
       startedAt: run.startedAt,
       completedAt: run.completedAt,
     };
-    const collected = await collectedProofOf(source, repeat, signal);
+    const collected = await collectedProofOf(source, repeat, signal, readProof);
     const measured = {
       ...repeat,
       proof: collected.proof,
