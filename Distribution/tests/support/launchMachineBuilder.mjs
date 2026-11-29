@@ -127,13 +127,10 @@ export class LaunchMachineBuilder {
       if (index < 0) attempts.push(attempt);
       else attempts[index] = attempt;
     };
-    // Loaded on call. A top-level import pulls storyNotes.ts into every MakeMe
-    // consumer, and Node's strip-only loader cannot parse that module.
+    // No spec reads notes off this builder. Importing the notes module pulls
+    // in a parameter property Node's strip-only loader cannot parse.
     /** @type {LaunchMachine["storyNotes"]} */
-    const storyNotes = async (file, project, change) => {
-      const notes = await import("../../../dashboard/server/storyNotes.ts");
-      return notes.storyNotes(file, project, change);
-    };
+    const storyNotes = async () => ({ kind: "unreadable" });
     return {
       attempts: {
         async keptAttempts() {
