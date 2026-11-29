@@ -9,7 +9,7 @@
 Story Branch Mode in worktree `browse-published-intent-and-attribution-from-loc`, branch `codex/browse-published-intent-and-attribution-from-loc`.
 Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the execution branch, starting from `64af03b6e3c5cd5e559954784c50a3681ac8d57c`.
 Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
-Slice 1 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`.
+Slices 1 and 2 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09` and `635e7b933ba2a1cc4fc9ad917a752efd667cabad`.
 
 CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
 Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
@@ -162,7 +162,7 @@ checkout evidence. The after selection exercised 66 cases. All 26 Playwright cas
 
 ### 3. Hold browser provider controls on retained GitHub reads
 Type: Structure
-Status: planned
+Status: done
 Proof: browser observation specs `limit-recovery-{check,detail,tabs}`, `limited-reading-{check,detail}`, `owner-replacement-recovery`, `authenticated-read-owner-failures`, `read-turns-across-tabs`, `shared-observer-reads`, `auto-refresh-rate-limit`, and `revision-stream-lost` before and after. Include directly reached browser consumers.
 
 Keep the browser observations for limits, owner replacement, concurrency and
@@ -170,7 +170,7 @@ shared reads. Their fixture controls currently hold or fault path-specific
 `commit-list` requests. Move those controls to actual adding-SHA lookups
 and keep the outcomes at the browser boundary. Any distinct remaining
 provider vehicle must survive the local Git migration. This prepares slice 4
-with independent browser proof.
+with independent browser proof. All 20 baseline cases passed. The after selection passed 18 initially and two after moving pre-cached triggers to an uncached source under the same request owner. Authored lint and typecheck passed. Checkout evidence: `slice-3-before-e2e`, `slice-3-after-e2e`, `slice-3-rate-limit-source-retry`, `slice-3-types`, `slice-3-consumer-trace.md`. Shared matcher refactoring passed all 15 cases in the six affected browser specs.
 
 ### 4. Read path history from local Git
 Type: Behavior
@@ -186,6 +186,8 @@ and the `commitTime` constructor parameter. Extract the shared
 `publishedTree` admission here so this slice can enforce it for Intent paths.
 Keep Project browse, retained Board pins and verified branch admission intact.
 Materialize actual plan timestamps in the affected clock fixtures.
+
+The 459-line `revision-reuse-bounds.spec.ts` combines provider fixtures and five cases. Retire its synthetic branch-time case when the real verified-head case replaces it, and move the reusable provider fixture beside the four surviving comparison cases. Preserve their observations until slice 7.
 
 ### 5. Read Intent locations from the Review repository
 Type: Behavior

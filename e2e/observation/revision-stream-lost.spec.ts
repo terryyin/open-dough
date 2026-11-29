@@ -32,20 +32,16 @@ import {
   untilStreamingAt,
 } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import { openedSettled } from "../../dashboard/test-support/branchRefreshJourney.ts";
-import {
-  repository,
-  stories,
-} from "../../dashboard/test-support/branchProgressRecords.ts";
+import { stories } from "../../dashboard/test-support/branchProgressRecords.ts";
 import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
 import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSchedule.ts";
-import {
-  noConnection,
-  rateLimitedAnswer,
-  type OriginAnswer,
-} from "../../dashboard/test-support/originAnswers.ts";
+import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { test as ownerClockTest } from "../../dashboard/test-support/support/ownerClockTest.ts";
-import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
+import {
+  admittedRateLimitProfile,
+  requestRateLimitedProfile,
+} from "./rateLimitAllocation.ts";
 
 // Added to the environment the case's own `test` gives its dashboard server.
 test.use({
@@ -57,7 +53,7 @@ test.use({
 
 ownerClockTest(
   "a rate-limited stream answer shows today's notice, closes the stream, waits until T, then reopens",
-  async ({ page, afterGitHubStops, owner }) => {
+  async ({ page, dashboard, afterGitHubStops, owner }) => {
     // Retry-After long enough that an observation-start arm would leave the
     // post-wait bound short of a full silence: such an arm reports lost
     // freshness 45 seconds of page time after the limited answer, before the
@@ -87,25 +83,10 @@ ownerClockTest(
     const limited = rateLimitedAnswer(429, {
       "Retry-After": String(retryAfterSeconds),
     });
-    const seed = ".planning/seeds/SEED-092-branch.md";
-    const published = github.serve(
-      repository,
-      async (call): Promise<OriginAnswer> =>
-        call.request.kind === "commit-list" && call.request.path === seed
-          ? limited
-          : (published?.(call) ?? noConnection),
-    );
-    expect(published).toBeDefined();
-    const endpoint = new URL(page.url()).origin;
-    const seedHistory = readUrl(
-      endpoint,
-      `&revision=${revisionA}&path=${encodeURIComponent(seed)}&committed=last`,
-    );
     // Another REST read first puts the core budget on hold. The next
     // watched stream tick learns that wait without asking REST for heads.
-    const refused = await page.request.get(seedHistory, {
-      headers: { Origin: endpoint },
-    });
+    const allocation = await admittedRateLimitProfile(dashboard);
+    const refused = await requestRateLimitedProfile(page, allocation, limited);
     expect(refused.status()).toBe(502);
     expect(await refused.json()).toMatchObject({ retryAfterSeconds });
     await expect(problem).toContainText("Reading resumes in 6 seconds.");
@@ -135,7 +116,6 @@ ownerClockTest(
 
     // Fail every reopen so the bound that starts when the wait ends is visible.
     const stopFailing = await routeFailingRevisionStreams(page);
-    if (published !== undefined) github.serve(repository, published);
     // Page time passed up to two seconds before T with the stream still
     // closed and no further provider request.
     expect(streamOpens).toEqual([]);

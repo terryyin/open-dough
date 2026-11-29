@@ -17,6 +17,13 @@ export const otherAgentPath = ".planning/agents/akiho-chan.json";
 export const profileAdditionRead = (revision: string, path = sharedAgentPath) =>
   `&revision=${revision}&path=${encodeURIComponent(path)}&committed=added`;
 
+export const readsProfileAddition =
+  (revision: string, path = sharedAgentPath) =>
+  (query: URLSearchParams) =>
+    query.get("revision") === revision &&
+    query.get("path") === path &&
+    query.get("committed") === "added";
+
 export const addingCommit = (sha: string) => (request: GhRequest) =>
   request.kind === "commit" && request.sha === sha;
 

@@ -14,6 +14,7 @@ import {
   whileNotingChecks,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
+  limiting,
   openedBeside,
   waitSeconds,
   whileTheLimitStands,
@@ -25,34 +26,42 @@ import {
 import {
   files,
   opened,
-  plannedSeed,
   repository,
   titles,
 } from "../../dashboard/test-support/limitedReadingRecords.ts";
+import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
 import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
+import {
+  admittedRateLimitProfile,
+  readRateLimitProfile,
+} from "./rateLimitAllocation.ts";
 
 test("a standing REST limit holds back checks, keeps the snapshot, and says once when reading resumes", async ({
   page,
+  dashboard,
 }) => {
-  const published = publishes({ files });
-  const { answers, other } = await openedBeside(page, opened, published);
+  const { other } = await openedBeside(page, opened, publishes({ files }));
   await page.goto("/");
   await expectSettledPage(page, titles);
-  answers.limit(
-    (request) => request.kind === "commit-list" && request.path === plannedSeed,
+  const allocation = await admittedRateLimitProfile(dashboard);
+  const answers = limiting(page, allocation.published);
+  serveCommitted(
+    page,
+    allocation.source.repository,
+    allocation.published,
+    answers.answer,
   );
-  const origin = new URL(page.url()).origin;
-  const history = readUrl(
-    origin,
-    `&revision=${published.revision}&path=${encodeURIComponent(plannedSeed)}&committed=last`,
-  );
-  const limited = await page.request.get(history, {
-    headers: { Origin: origin },
+  answers.limit(allocation.matches);
+  const limited = await readRateLimitProfile(page, {
+    source: allocation.source.id,
+    query: allocation.query,
   });
   expect(limited.status()).toBe(502);
   expect(await limited.json()).toMatchObject({
+    error: expect.stringContaining(
+      `the commit that added ${allocation.path} at ${allocation.published.revision}`,
+    ),
     retryAfterSeconds: waitSeconds,
   });
   const otherChecks = await whileNotingChecks(other, async (askedAfter) => {
