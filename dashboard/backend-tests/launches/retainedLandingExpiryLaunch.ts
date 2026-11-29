@@ -81,7 +81,7 @@ export const settleRetainedLaunch = async () => {
     attempt.landingRepository === undefined
   )
     throw new Error("Expected a settled reporting launch.");
-  const { workspace } = attempt.landingRepository;
+  const { workspace, repository: retained } = attempt.landingRepository;
   const base = git(workspace, "ls-remote", "origin", "refs/heads/main").slice(
     0,
     40,
@@ -103,6 +103,7 @@ export const settleRetainedLaunch = async () => {
     .please();
   return {
     workspace,
+    retained,
     attempt,
     host,
     landing,

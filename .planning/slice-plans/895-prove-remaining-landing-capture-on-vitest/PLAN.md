@@ -95,7 +95,7 @@ this family's proof at ordinary load.
 ### 2. Replay the retained pair after expiry once the workspace is gone
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A settled launch's prepared pair was accepted by origin. Its attempt
 expires and is pruned, and the pair records. After the workspace is removed,
@@ -115,6 +115,13 @@ spec, `dashboard/test-support/support/landingRetentionClock.ts` and
 `dashboard/test-support/support/landingRetentionEvidence.ts`. Run the changed
 spec with one worker, then `npm run typecheck:dashboard`, then the family
 measurement below.
+
+Delivered: the receipt case removes the workspace and replays to the same
+`recorded` result in 1.35 s, against the legacy 3.919 s on Chromium. The five
+specs sharing `settleRetainedLaunch` pass in 1.2–2.0 s each at load about 10.
+The family selection selects zero cases; Vitest exits 1 with "No tests found".
+`settleRetainedLaunch` now also returns the `retained` repository, which
+serves the refs and base checks once the workspace is gone.
 
 ## Proof and local gate
 
