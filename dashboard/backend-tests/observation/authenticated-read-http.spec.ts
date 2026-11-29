@@ -8,6 +8,7 @@ import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   appendConfiguredProject,
   mountProjectConfiguration,
@@ -74,7 +75,9 @@ beforeEach(async () => {
     server.closeAllConnections();
     await closed;
   });
-  onTestFinished(installAuthenticatedReadMiddleware(middlewares));
+  onTestFinished(
+    installAuthenticatedReadMiddleware(middlewares, new ProjectRefresh()),
+  );
   const listening = once(server, "listening");
   server.listen(0, "127.0.0.1");
   await listening;

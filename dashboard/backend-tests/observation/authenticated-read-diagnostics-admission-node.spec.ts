@@ -20,6 +20,7 @@ import {
 } from "../../test-support/support/fakeGh.ts";
 import { startFakeGitHub } from "../../test-support/support/fakeGitHub.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { startInProcessBoundaryHttp } from "../../test-support/support/inProcessBoundaryHttp.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
@@ -107,7 +108,8 @@ test("the production environment mounts the same route and asks GitHub nothing",
     const boundary = await startInProcessBoundaryHttp(
       {
         name: "dough-authenticated-read",
-        install: installAuthenticatedReadMiddleware,
+        install: (middlewares) =>
+          installAuthenticatedReadMiddleware(middlewares, new ProjectRefresh()),
       },
       "production",
     );

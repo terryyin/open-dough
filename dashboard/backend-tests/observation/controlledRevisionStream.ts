@@ -3,6 +3,7 @@
 // or the server's observed disconnect before stepping cadence.
 import { EventEmitter, once } from "node:events";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { controlRequestTimers } from "../../test-support/support/controlledRequestTimers.ts";
 import path from "node:path";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
@@ -20,22 +21,25 @@ export async function controlledStreamServer() {
       DOUGH_REVISION_CHECK_REUSE_MS: "0",
     }),
     install: (middlewares) =>
-      installAuthenticatedReadMiddleware({
-        use: (handler) =>
-          middlewares.use((req, res, next) => {
-            const url = new URL(req.url ?? "", "http://localhost");
-            if (!url.searchParams.has("at")) {
-              handler(req, res, next);
-              return;
-            }
-            // Awaiters resume after the boundary's own synchronous close
-            // handlers have processed this response's disconnect.
-            res.once("close", () => responses.emit("disconnect"));
-            clock.inRequest(() => {
-              handler(req, res, next);
-            });
-          }),
-      }),
+      installAuthenticatedReadMiddleware(
+        {
+          use: (handler) =>
+            middlewares.use((req, res, next) => {
+              const url = new URL(req.url ?? "", "http://localhost");
+              if (!url.searchParams.has("at")) {
+                handler(req, res, next);
+                return;
+              }
+              // Awaiters resume after the boundary's own synchronous close
+              // handlers have processed this response's disconnect.
+              res.once("close", () => responses.emit("disconnect"));
+              clock.inRequest(() => {
+                handler(req, res, next);
+              });
+            }),
+        },
+        new ProjectRefresh(),
+      ),
   }).catch((error: unknown) => {
     clock.restore();
     throw error;

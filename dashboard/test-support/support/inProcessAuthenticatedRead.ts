@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import type { BoundaryInstall } from "../../server/localBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   endFakeGh,
   fakeGhEnv,
@@ -17,7 +18,8 @@ import { withRestoredEnv } from "./testEnv.ts";
 
 export async function startInProcessAuthenticatedRead({
   extraEnv = () => ({}),
-  install = installAuthenticatedReadMiddleware,
+  install = (middlewares) =>
+    installAuthenticatedReadMiddleware(middlewares, new ProjectRefresh()),
   ghTransport,
 }: {
   readonly extraEnv?: (tempRoot: string) => Readonly<Record<string, string>>;

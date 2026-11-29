@@ -1,0 +1,18 @@
+// One server's project refresh: the pinned texts the Board publishes and the
+// shared verified origin-trunk check, one generation and reuse clock per
+// configured source, origin URL and Git credential
+// (`./sharedVerifiedOriginTrunk.ts`). A server creates one for its lifetime
+// (`./localBoundaries.ts`) and hands it to the authenticated read boundary
+// (`./authenticatedRead.ts`), so a Board open, Refresh and revision
+// observation reach the same check.
+
+import { PinnedTexts } from "./pinnedTexts.ts";
+import { RetainedAnswers } from "./retainedAnswers.ts";
+import { RevisionMemo } from "./revisionMemo.ts";
+import { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
+
+export class ProjectRefresh {
+  // Answers at resolved commits outlive this process; nothing else here does.
+  readonly pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
+  readonly trunks = new SharedVerifiedOriginTrunk();
+}

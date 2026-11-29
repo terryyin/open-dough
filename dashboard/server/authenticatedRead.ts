@@ -37,10 +37,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
 import type { BoundaryMiddlewares } from "./localBoundary.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
-import { PinnedTexts } from "./pinnedTexts.ts";
-import { RetainedAnswers } from "./retainedAnswers.ts";
-import { RevisionMemo } from "./revisionMemo.ts";
-import { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { BranchHeads } from "./branchHeads.ts";
 import { AvatarImages } from "./avatarImages.ts";
 import { performAvatarRead, type AvatarOutcome } from "./avatarRead.ts";
@@ -172,16 +169,17 @@ function respond(
 
 // Mounted identically by both Vite launch modes. Requests outside these
 // endpoints' exact paths are passed on untouched; only a request that names
-// one is ever inspected, let alone answered.
+// one is ever inspected, let alone answered. The project refresh is the
+// server's own (`./projectRefresh.ts`), shared with the launch boundary.
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
+  refresh: ProjectRefresh,
 ): () => void {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
     tracked,
-    // Answers at resolved commits outlive this process; nothing else here does.
-    pinned: new PinnedTexts(new RevisionMemo(new RetainedAnswers())),
-    trunks: new SharedVerifiedOriginTrunk(),
+    pinned: refresh.pinned,
+    trunks: refresh.trunks,
     branches: new BranchHeads(),
     avatars: new AvatarImages(),
   };

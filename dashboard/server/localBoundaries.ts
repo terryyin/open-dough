@@ -7,7 +7,9 @@
 // mounts this list as plugins in dev and preview (`../vite.config.mts`, each through
 // `./localBoundaryPlugin.ts`), and the boundary server mounts the same list
 // on a plain HTTP server for boundary tests (`./boundaryServer.ts`), so both
-// serve the same boundaries by construction.
+// serve the same boundaries by construction. Each mount asks for its own list,
+// so one server's authenticated read boundary owns one project refresh
+// (`./projectRefresh.ts`) for that server's lifetime.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
@@ -17,39 +19,44 @@ import { installIncidentLifecycle } from "./incidentLifecycle.ts";
 import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts";
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
+import { ProjectRefresh } from "./projectRefresh.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
 import { installUsageMiddleware } from "./usageBoundary.ts";
 
-export const localBoundaries: readonly LocalBoundary[] = [
-  {
-    name: "dough-project-configuration",
-    install: installProjectConfigurationMiddleware,
-  },
-  {
-    name: "dough-openai-configuration",
-    install: installOpenAIConfigurationMiddleware,
-  },
-  { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
-  {
-    name: "dough-feedback-maintenance",
-    install: installFeedbackMaintenanceMiddleware,
-  },
-  { name: "dough-host-status", install: installHostStatusMiddleware },
-  { name: "dough-usage", install: installUsageMiddleware },
-  {
-    name: "dough-instruction-transcription",
-    install: installInstructionTranscriptionMiddleware,
-  },
-  {
-    name: "dough-launch-attachments",
-    install: installLaunchAttachmentMiddleware,
-  },
-  {
-    name: "dough-authenticated-read",
-    install: installAuthenticatedReadMiddleware,
-  },
-  { name: "dough-agent-launch", install: installAgentLaunchMiddleware },
-  { name: "dough-incident-record", install: installIncidentLifecycle },
-];
+export function localBoundaries(): readonly LocalBoundary[] {
+  const refresh = new ProjectRefresh();
+  return [
+    {
+      name: "dough-project-configuration",
+      install: installProjectConfigurationMiddleware,
+    },
+    {
+      name: "dough-openai-configuration",
+      install: installOpenAIConfigurationMiddleware,
+    },
+    { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
+    {
+      name: "dough-feedback-maintenance",
+      install: installFeedbackMaintenanceMiddleware,
+    },
+    { name: "dough-host-status", install: installHostStatusMiddleware },
+    { name: "dough-usage", install: installUsageMiddleware },
+    {
+      name: "dough-instruction-transcription",
+      install: installInstructionTranscriptionMiddleware,
+    },
+    {
+      name: "dough-launch-attachments",
+      install: installLaunchAttachmentMiddleware,
+    },
+    {
+      name: "dough-authenticated-read",
+      install: (middlewares) =>
+        installAuthenticatedReadMiddleware(middlewares, refresh),
+    },
+    { name: "dough-agent-launch", install: installAgentLaunchMiddleware },
+    { name: "dough-incident-record", install: installIncidentLifecycle },
+  ];
+}
