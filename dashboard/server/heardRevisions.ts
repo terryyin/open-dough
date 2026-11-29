@@ -1,23 +1,25 @@
-// The revisions of each source's repository that GitHub named to this
-// dashboard process in this run -- as the configured ref or a branch's head --
-// which alone may be answered from what other processes retained
-// (`./pinnedMemo.ts`). Kept in memory only, at most `heardLimit`, letting the
-// one heard longest ago go first.
+// A bounded set of revisions named by this process's observations. The
+// memo's default scope lets reads reuse answers by repository. Verified
+// Board admission scopes its own set to the configured project and ref.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 
-// Far more than one run's commits; one forgotten only asks GitHub again.
+// Far more than one Dashboard session typically observes.
 const heardLimit = 500;
 
 export class HeardRevisions {
   private readonly heard = new Set<string>();
 
-  private static key(source: PublishedSource, revision: string) {
-    return `${source.repository}\0${revision}`;
+  constructor(
+    private readonly scope = (source: PublishedSource) => source.repository,
+  ) {}
+
+  private key(source: PublishedSource, revision: string) {
+    return `${this.scope(source)}\0${revision}`;
   }
 
   named(source: PublishedSource, revision: string): void {
-    const key = HeardRevisions.key(source, revision);
+    const key = this.key(source, revision);
     this.heard.delete(key);
     this.heard.add(key);
     while (this.heard.size > heardLimit) {
@@ -30,6 +32,6 @@ export class HeardRevisions {
   }
 
   has(source: PublishedSource, revision: string): boolean {
-    return this.heard.has(HeardRevisions.key(source, revision));
+    return this.heard.has(this.key(source, revision));
   }
 }

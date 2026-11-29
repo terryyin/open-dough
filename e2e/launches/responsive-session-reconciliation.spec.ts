@@ -1,7 +1,6 @@
 // Real installed starts publish to the bare origin. A fully read accepted
 // snapshot or descendant restores actions after native startup settles; older
 // and unrelated ones keep protection, and reconciliation survives reload.
-// See ../../dashboard/src/startupReconciliation.ts and ../../dashboard/test-support/support/startOrigin.ts.
 
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
 import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
@@ -20,13 +19,10 @@ import {
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import {
-  noConnection,
-  rateLimitedAnswer,
-} from "../../dashboard/test-support/originAnswers.ts";
 import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   commitOn,
@@ -50,6 +46,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   dashboard,
   origin,
 }) => {
+  const reads = collectAuthenticatedReads(page);
   const before = (await origin.originGit("rev-parse", "main")).trim();
   const push = origin.holdPushes();
   dashboard.claudeScenario("held");
@@ -91,7 +88,6 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expectProtected(story);
   await transfer.untilHeld();
 
-  // The held read completes at the earlier trunk after the native Take.
   transfer.releaseAt(before);
   await expect(page.getByRole("status").first()).toContainText(
     `Published work read at revision ${before.slice(0, 7)}`,
@@ -101,25 +97,27 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expect(takenStory).toHaveCount(0);
   transfer.release();
 
-  // An unrelated revision is not the published Take; a comparison that
-  // fails proves nothing either, and is asked again for the next read.
+  // A failed check at the unrelated revision is asked again after reload.
   const unrelated = await commitOn(origin, before);
   publishMain(origin.origin, unrelated);
   expectServedHomesReach(dashboard.github, published.repository, unrelated);
-  const restoreCompare = published.answerWith("compare", noConnection);
-  await passTimeUntilChecked(page);
-  await expect(story).toContainText(
-    `The local GitHub CLI could not reach GitHub while reading whether ${unrelated} contains ${accepted}.`,
+  const failure = `Local Git could not read whether ${unrelated} contains ${accepted} from the Review repository.`;
+  const check = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("contains") === accepted && query.get("revision") === unrelated,
+    [],
   );
+  check.failWith({ error: failure }, { persistent: true });
+  await passTimeUntilChecked(page);
+  await expect(story).toContainText(failure);
   await expectProtected(story);
-  restoreCompare();
-  // Tip is still the unrelated revision; only a reload forces the compare
-  // again once the failure answer is restored.
+  check.release();
   await reloadUntilRead(page);
   await expect(page.getByRole("status").first()).toContainText(
     `Published work read at revision ${unrelated.slice(0, 7)}`,
   );
-  await expect(story).not.toContainText("could not reach GitHub");
+  await expect(story).not.toContainText(failure);
   await expect(story).toContainText(waiting);
   await expectProtected(story);
 
@@ -150,7 +148,6 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
     takenStory.getByRole("button", { name: "Inspect story" }),
   ).toBeEnabled();
 
-  // A later revision containing it keeps them.
   const descendant = await commitOn(origin, accepted);
   publishMain(origin.origin, descendant);
   expectServedHomesReach(dashboard.github, published.repository, descendant);
@@ -161,19 +158,18 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expect(
     takenStory.getByRole("button", { name: "Inspect story" }),
   ).toBeEnabled();
-  const compares = [
-    `${accepted}...${before}`,
-    `${accepted}...${unrelated}`,
-    `${accepted}...${unrelated}`,
-  ];
-  expect(published.compares).toEqual(compares);
+  const questions = () => reads.filter((url) => url.includes("&contains="));
+  const firstChecks = questions();
+  expect(firstChecks.map((url) => new URL(url).search)).toEqual(
+    [before, unrelated, unrelated].map(
+      (shown) => `?source=open-dough&revision=${shown}&contains=${accepted}`,
+    ),
+  );
 
-  // Reconciled, it stays so on this machine: a reload asks GitHub nothing
-  // again, even while GitHub would refuse the comparison.
+  // Reconciled attempts stay reconciled across reload.
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.reconciledAt)
     .toBeDefined();
-  published.answerWith("compare", rateLimitedAnswer());
   await reloadUntilRead(page);
   await expect(page.getByRole("status").first()).toContainText(
     `Published work read at revision ${descendant.slice(0, 7)}`,
@@ -184,7 +180,8 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   ).toBeEnabled();
   await expect(takenStory).not.toContainText(waiting);
   await expect(recoveryOf(page)).toHaveCount(0);
-  expect(published.compares).toEqual(compares);
+  expect(questions()).toEqual(firstChecks);
+  expect(published.compares).toEqual([]);
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 
@@ -195,6 +192,7 @@ test("a refinement's announcement, read before its session settles, keeps the st
 }) => {
   dashboard.claudeScenario("held");
   await pausePageClock(page);
+  const reads = collectAuthenticatedReads(page);
   const before = (await origin.originGit("rev-parse", "main")).trim();
   expectServedHomesReach(dashboard.github, defaultRepository, before);
   const { published, story } = await openStories(page, origin);
@@ -246,5 +244,6 @@ test("a refinement's announcement, read before its session settles, keeps the st
   await expect(
     story.getByRole("button", { name: "Inspect story" }),
   ).toBeEnabled();
+  expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
   expect(published.compares).toEqual([]);
 });

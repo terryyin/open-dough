@@ -268,7 +268,7 @@ Dashboard typecheck. See `slice5-return.md` under Git's
 ### 6. Confirm accepted publication from local history
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: For a shown verified revision, an accepted publication that is
 equal to it or an ancestor of it is contained, and the local launch
 reconciles. Behind, divergent, or absent accepted commits are not contained.
@@ -278,6 +278,22 @@ Proof: rewrite
 [authenticated-read-containment.spec.ts](../../../dashboard/backend-tests/observation/authenticated-read-containment.spec.ts)
 onto real origins, covering equal, descendant, behind, divergent, absent, and
 unreadable cases. Move `comparisonViaGh` to `commitsBetween.ts`.
+
+Accepted proof: 50 focused backend cases and nine browser cases. The
+authenticated boundary answers equal and ancestor true. It answers a
+locally present behind or divergent commit, or a missing accepted commit,
+false. An unreadable repository or corrupt accepted commit fails the read,
+and an unverified shown commit remains inadmissible. The real-origin tests
+record zero provider and remote Git calls for containment. The browser
+cases preserve launch protection and reconcile the exact or descendant
+publication, including across reload and restart.
+
+The provider comparison implementation lives in `commitsBetween.ts`.
+Two older suites still import its value to type their collaborators. A
+type-only export fails under `verbatimModuleSyntax`, so the original module
+re-exports the value for those unchanged suites. No containment path calls
+it. The independent review retained proof without edits. See
+`slice6-return.md` under Git's `open-dough/evidence`.
 
 ## Plan review
 
@@ -373,3 +389,4 @@ Slice 3 accepted at `fb3ccaf6286a64696bd0e653dd006e1fe1ae897b`.
 Its browser fixture CI repair was accepted at
 `ebba3982e16f1ca5304c8cb804f135f5e61a251b`.
 Slice 4 accepted at `61fc808acf997f4ab65f5f62efc6656381d04389`.
+Slice 5 accepted at `570df88f91659b34713d156fd6864a53d322be4d`.

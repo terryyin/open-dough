@@ -18,7 +18,10 @@ export function isMissingPinnedRecord(error: unknown): boolean {
   return error instanceof PinnedRecordFailure && error.kind === "absent";
 }
 
-function localCall(source: PublishedSource, signal: AbortSignal) {
+export function localRecordGitCall(
+  source: PublishedSource,
+  signal: AbortSignal,
+) {
   return {
     cwd: reviewRepositoryPath(source),
     signal,
@@ -34,7 +37,7 @@ export async function hasLocalRecordRevision(
   revision: string,
   signal: AbortSignal,
 ): Promise<boolean> {
-  const call = localCall(source, signal);
+  const call = localRecordGitCall(source, signal);
   try {
     await stat(call.cwd);
   } catch (error) {
@@ -86,7 +89,7 @@ export async function recordDirectoryAt(
     return await regularFilesInTreeDirectory(
       revision,
       directory,
-      localCall(source, signal),
+      localRecordGitCall(source, signal),
     );
   } catch {
     signal.throwIfAborted();

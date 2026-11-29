@@ -18,6 +18,7 @@ import {
   type ProfileAddition,
 } from "./ghProfileAddition.ts";
 import { touchedBetweenViaGh } from "./commitsBetween.ts";
+import { HeardRevisions } from "./heardRevisions.ts";
 import { PinnedMemo } from "./pinnedMemo.ts";
 import { recalledAsJson, type RevisionMemo } from "./revisionMemo.ts";
 import {
@@ -43,6 +44,10 @@ export type RepositoryFileRead = (
 const localRecordEntry = (path: string) => `${path}\0local-record`;
 
 export class PinnedTexts extends PinnedMemo {
+  private readonly verifiedTrunks = new HeardRevisions(
+    (source) => `${source.id}\0${source.repository}\0${source.ref}`,
+  );
+
   // Supplying a provider file or listing reader retains the provider record
   // route for callers that own those dependencies.
   constructor(
@@ -59,6 +64,15 @@ export class PinnedTexts extends PinnedMemo {
       : "provider",
   ) {
     super(memo, touchedBetween, readCommit);
+  }
+
+  override namedByRef(source: PublishedSource, revision: string): void {
+    this.verifiedTrunks.named(source, revision);
+    super.namedByRef(source, revision);
+  }
+
+  wasVerifiedByRef(source: PublishedSource, revision: string): boolean {
+    return this.verifiedTrunks.has(source, revision);
   }
 
   // Verified backlog and profile text share the local reader's memo.
@@ -93,7 +107,7 @@ export class PinnedTexts extends PinnedMemo {
       );
   }
 
-  // Intent and the follow-up admission bridge still use GitHub here.
+  // Intent still uses GitHub here.
   providerReader(
     source: PublishedSource,
     revision: string,
