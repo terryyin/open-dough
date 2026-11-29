@@ -7,7 +7,8 @@ import { z } from "zod";
 
 // Template-literal URLs stay out of the native import closure, which blanks
 // template text before matching imports. These dashboard modules are not
-// identity inputs. They are loaded here so please() can stay synchronous.
+// identity inputs. MakeMe loads this builder only when a spec asks for a
+// launch machine, so the shared module cache stays the one the server uses.
 const { launchAttemptSchema } = await import(
   new URL(`../../../dashboard/src/launchOutcome.ts`, import.meta.url).href
 );

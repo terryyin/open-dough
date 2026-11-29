@@ -26,7 +26,8 @@ import { ClaudeListingRowBuilder } from "./claudeListingTestData.mjs";
 import { CursorCliConfigBuilder } from "./cursorCliConfigTestData.mjs";
 import { runningCursorSessionsMakeMeProperties } from "./runningCursorSessionsTestData.mjs";
 import { copyFacts } from "./factBuilder.mjs";
-import { LaunchMachineBuilder } from "./launchMachineBuilder.mjs";
+
+/** @typedef {import("./launchMachineBuilder.mjs").LaunchMachineBuilder} LaunchMachineBuilder */
 
 /** @typedef {import("../../../dashboard/server/startStore.ts").StartRecord} StartRecord */
 /** @typedef {import("../../../dashboard/src/hostStatus.ts").HostStatus} HostStatus */
@@ -60,7 +61,7 @@ import { LaunchMachineBuilder } from "./launchMachineBuilder.mjs";
  * @property {import("./launchReportingAttemptTestData.mjs").ReportingAttemptBuilder} anAcceptedAttempt
  * @property {import("./launchAttemptObservationTestData.mjs").AttemptObservationBuilder} anAttemptObservation
  * @property {import("./machineAnswerTestData.mjs").MachineAnswerBuilder} aMachineAnswer
- * @property {LaunchMachineBuilder} aLaunchMachine
+ * @property {Promise<LaunchMachineBuilder>} aLaunchMachine
  */
 
 /** @param {() => unknown} create */
@@ -92,6 +93,10 @@ export function launchMakeMeProperties() {
     anAcceptedAttempt: fresh(() => new ReportingAttemptBuilder()),
     anAttemptObservation: fresh(() => new AttemptObservationBuilder()),
     aMachineAnswer: fresh(() => new MachineAnswerBuilder()),
-    aLaunchMachine: fresh(() => new LaunchMachineBuilder()),
+    aLaunchMachine: fresh(() =>
+      import(new URL(`./launchMachineBuilder.mjs`, import.meta.url).href).then(
+        ({ LaunchMachineBuilder }) => new LaunchMachineBuilder(),
+      ),
+    ),
   };
 }

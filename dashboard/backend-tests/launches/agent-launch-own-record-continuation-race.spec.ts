@@ -81,7 +81,7 @@ test.each([
     const attempts = [kept];
     const records = { [source.id]: [ownRecordAfter(story, kept.acceptedAt)] };
     const snapshot = JSON.stringify(records);
-    const { owner, machine, lock, run } = continued(
+    const { owner, machine, lock, run } = await continued(
       () => {
         blocked.write = undefined;
       },
@@ -129,7 +129,7 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
     .acceptedAt(new Date().toISOString())
     .please();
   const records: Record<string, LaunchRecord[]> = { [source.id]: [] };
-  const { owner, machine, lock, run } = continued(
+  const { owner, machine, lock, run } = await continued(
     () => {
       blocked.write = undefined;
     },
@@ -205,10 +205,10 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
 test("Continue refuses unreadable records, preserving both stores without dispatch", async () => {
   const attempt = makeMe.anAcceptedAttempt.requesting(request).please();
   const document = { text: "{ unreadable launch records" };
-  const { owner, run } = continued(() => {
+  const { owner, run } = await continued(() => {
     blocked.write = undefined;
   }, []);
-  const machine = makeMe.aLaunchMachine
+  const machine = (await makeMe.aLaunchMachine)
     .withAttempts([attempt])
     .withRecordDocument(document)
     .please();

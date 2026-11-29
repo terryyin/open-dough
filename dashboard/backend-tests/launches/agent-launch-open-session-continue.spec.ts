@@ -52,12 +52,12 @@ function continued(machine: LaunchMachine) {
   };
 }
 
-function composed(
+async function composed(
   attempts: LaunchAttemptRecord[],
   records: Record<string, readonly LaunchRecord[]>,
   checkout?: string,
 ) {
-  const builder = makeMe.aLaunchMachine
+  const builder = (await makeMe.aLaunchMachine)
     .withAttempts(attempts)
     .withRecords(records);
   return continued(
@@ -92,7 +92,7 @@ test("refuses Continue for a different workflow's open session of the same story
     .launchedAt(new Date(when.getTime() + 1).toISOString())
     .please();
   const records = { [source.id]: [open] };
-  const boundary = composed([attempt], records, checkout);
+  const boundary = await composed([attempt], records, checkout);
   const before = JSON.stringify(await boundary.machine.attempts.keptAttempts());
 
   expect(await boundary.continueAttempt(attempt.id)).toMatchObject({
@@ -142,7 +142,7 @@ test.each([
       record.session,
     ).please();
     const records = { [source.id]: [record] };
-    const boundary = composed([attempt], records);
+    const boundary = await composed([attempt], records);
     const outcome = {
       kind: "launched",
       session: {

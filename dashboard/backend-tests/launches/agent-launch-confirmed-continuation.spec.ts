@@ -70,13 +70,13 @@ function continued(machine: LaunchMachine) {
   };
 }
 
-function composed(
+async function composed(
   attempt: LaunchAttemptRecord,
   records: Record<string, readonly LaunchRecord[]>,
   checkout = missingCheckout,
 ) {
   return continued(
-    makeMe.aLaunchMachine
+    (await makeMe.aLaunchMachine)
       .withAttempts([attempt])
       .withRecords(records)
       .checkingOut(checkout)
@@ -128,7 +128,7 @@ test.each([
   async (workflow, state, confirmed) => {
     const evidence = ownRecordCase(source, story, workflow, state, confirmed);
     await expectOwnSettlement(
-      composed(evidence.attempt, evidence.records),
+      await composed(evidence.attempt, evidence.records),
       evidence,
     );
   },
@@ -142,7 +142,7 @@ test("Continue settles an interrupted execution from its record even if its chec
     "interrupted",
     false,
   );
-  const boundary = composed(evidence.attempt, evidence.records);
+  const boundary = await composed(evidence.attempt, evidence.records);
   expect(
     await preAcceptanceAnswer(
       source,
@@ -169,7 +169,7 @@ test("Continue refuses an unwritable settlement and leaves both files intact", a
     "interrupted",
   );
   const boundary = continued(
-    makeMe.aLaunchMachine
+    (await makeMe.aLaunchMachine)
       .withAttempts([attempt])
       .withRecords(records)
       .rootedAt(root)
@@ -203,7 +203,7 @@ test("a matching record from before acceptance cannot settle Continue", async ()
     .withFirstInput({ state: "confirmed" })
     .please();
   const records = { [source.id]: [prior] };
-  const boundary = composed(attempt, records);
+  const boundary = await composed(attempt, records);
   const initial = JSON.stringify(
     await boundary.machine.attempts.keptAttempts(),
   );

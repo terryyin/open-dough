@@ -11,7 +11,7 @@ import type { LaunchRecord } from "../../src/launchRecord.ts";
 
 type Story = { source: string; identity: string; title: string };
 
-export function continued(
+export async function continued(
   clearBlockedWrite: () => void,
   attempts: LaunchAttemptRecord[],
   records: Record<string, LaunchRecord[]> = {},
@@ -28,7 +28,7 @@ export function continued(
     owner.close();
     await owner.drain();
   });
-  const builder = makeMe.aLaunchMachine
+  const builder = (await makeMe.aLaunchMachine)
     .withAttempts(attempts)
     .withRecords(records)
     .contendingAt(lock);
