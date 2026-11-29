@@ -15,6 +15,9 @@ Codex observes the remote story branch through the verified `ci.yml` push
 workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` owns
 `/tmp/dough-ci-501/watch-ERaY5V`, PID 85900, session 50678, cell `g9:13`.
 
+Slice 6 is paused for the [hosted frontend connection diagnosis](diagnosis-frontend-orchestrator.md).
+Its eight draft paths are parked in CI repair stash `0135eeae1919`.
+
 ## Early-return handoff
 
 The early return released darren-chan without completing the story. A
