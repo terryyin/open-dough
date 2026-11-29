@@ -30,11 +30,11 @@ intent introduced or affected by a newly developed story.
 
 - [Prove Dashboard launch attempts with typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) — SEED-413#prove-launch-attempts-with-typed-state ([plan](slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md))
 - [Close the landed CI repeat checks' coverage gaps and tidy their support](seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps) — SEED-324#close-landed-ci-repeat-check-gaps ([plan](slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md))
+- [Lint authored files in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#lint-authored-files-in-open-dough-focused-proof) — SEED-345#lint-authored-files-in-open-dough-focused-proof ([plan](slice-plans/901-lint-authored-files-in-focused-proof/PLAN.md))
 
 ## Backlog list
 
 - [Find and prove every affected consumer before a slice is accepted](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-every-affected-consumer) — SEED-010#prove-every-affected-consumer
-- [Lint authored files in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#lint-authored-files-in-open-dough-focused-proof) — SEED-345#lint-authored-files-in-open-dough-focused-proof
 - [Deliver CI repairs without staging an unchanged or parked plan](seeds/SEED-345-session-token-efficiency.md#deliver-repairs-without-staging-the-plan) — SEED-345#deliver-repairs-without-staging-the-plan
 - [Follow branch heads and remaining Review opens through the shared refresh](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) — SEED-430#move-remaining-review-opens-onto-shared-refresh
 - [Browse published Intent and attribution from local Git](seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git) — SEED-434#browse-published-intent-from-local-git
