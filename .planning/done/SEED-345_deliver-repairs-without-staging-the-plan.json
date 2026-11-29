@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-345#deliver-repairs-without-staging-the-plan",
+  "title": "Deliver CI repairs without staging an unchanged or parked plan",
+  "completedAt": "2026-11-29T22:31:11.709Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

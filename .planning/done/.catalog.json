@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-345_deliver-repairs-without-staging-the-plan.json",
+      "identity": "SEED-345#deliver-repairs-without-staging-the-plan",
+      "completedAt": "2026-11-29T22:31:11.709Z",
+      "blob": "cf1f0a36951ea412b09d8aa73b88c770080bc28d"
+    },
+    {
       "fileName": "SEED-451_ad-hoc-work.json",
       "identity": "SEED-451#ad-hoc-work",
       "completedAt": "2026-11-29T16:39:26.675Z",
