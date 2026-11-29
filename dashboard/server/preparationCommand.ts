@@ -7,7 +7,8 @@ import type {
 } from "../src/agentLaunch.ts";
 import { installedSkillPath } from "./launchHosts.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import { installedExports, isFile, runStartCommand } from "./startLaunch.ts";
+import { callStartCommand, type StartCall } from "./startCommand.ts";
+import { installedExports, isFile } from "./startLaunch.ts";
 import { policyArguments } from "./startPolicy.ts";
 import {
   readPreparationResult,
@@ -36,7 +37,7 @@ export async function runPreparationCommand(
   project: LocalFolder,
   operation: "start" | "continue",
   env: NodeJS.ProcessEnv,
-  noteWorker?: (pid: number) => Promise<void>,
+  call: StartCall = {},
 ): Promise<PreparationResult> {
   const { host, model, assigned } = start;
   const args = [
@@ -67,12 +68,12 @@ export async function runPreparationCommand(
             : ["--expected-allocation", assigned.publishedSha]),
         ]),
   ];
-  const output = await runStartCommand(
+  const output = await callStartCommand(
+    call,
     installedSkillPath(host, project, refinementSkill, "scripts", startScript),
     args,
     project,
     operation,
-    noteWorker,
     env,
   );
   return output === undefined

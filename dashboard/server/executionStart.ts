@@ -51,7 +51,7 @@ async function runningStart(
   request: StoryLaunchRequest,
   project: LocalFolder,
   progress: WorkflowProgress,
-  { store, env, noteWorker }: StoryStartRuntime,
+  { store, env, noteWorker, command }: StoryStartRuntime,
 ): Promise<PlannedStart> {
   // A start kept from an earlier launch of the story is resumed as it was.
   const kept = await store.kept(source.id, request.identity);
@@ -134,7 +134,7 @@ async function runningStart(
     ],
     project,
     request.host,
-    noteWorker,
+    { command, noteWorker },
     env,
   ).then(async (result): Promise<StartAttempt> => {
     // The record follows the script's result even when the launch stopped

@@ -14,7 +14,7 @@ import { configuredProjects } from "./projectConfiguration.ts";
 import { offeredShape } from "../src/commandOptions.ts";
 import { shownStartWorkspace } from "./launchWorkspace.ts";
 import { sessionPolicyCapable } from "./launchSessionPolicy.ts";
-import { establishesUnattached } from "./unattachedStart.ts";
+import { establishesUnattached } from "./executionStartCommands.ts";
 import { readDefinition } from "./launchOptions.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import { keptStartsByProject } from "./startStore.ts";

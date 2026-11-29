@@ -14,7 +14,7 @@ real start.
 
 - The installed start command call becomes a production argument. Its
   default is today's `runStartCommand` in
-  [startLaunch.ts](../../../dashboard/server/startLaunch.ts). Every caller
+  [startCommand.ts](../../../dashboard/server/startCommand.ts). Every caller
   receives it as an input: `runStartScript` in
   [executionStartCommands.ts](../../../dashboard/server/executionStartCommands.ts)
   (story and unattached `start`) and the `draft` in
@@ -100,7 +100,7 @@ omitted.
 ### 1. Give the dashboard's start its installed command as an argument
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Thread one start command argument, defaulting to `runStartCommand`, from
@@ -111,6 +111,24 @@ the ad hoc `draft`. External behavior is unchanged. This enables slice 2.
 Proof: `npm run typecheck:dashboard`. The eleven specs and the receivers
 the consumer trace names for `runStartCommand`/`runStartScript` pass
 unchanged.
+
+Delivered: `StartCall` (`command`, `noteWorker`) and `callStartCommand` in
+[startCommand.ts](../../../dashboard/server/startCommand.ts) are the one
+home of the `runStartCommand` default. `AgentLaunches` takes the command as
+its second constructor argument and passes it as `AttemptRunServices.command`;
+`LaunchAttemptOwner` needed no change because it receives that `AttemptRun`.
+Preparation (`runningPreparation`, `runPreparationCommand`) honors the same
+argument, still defaulting to the real start. Proof: typecheck; the eleven
+specs 44/44 at load ≈22 and again 44/44 at load ≈30 after refactoring; the
+receivers `agent-launch-start`, `agent-launch-start-refusal`,
+`ad-hoc-borrowed-start`, `admitted-session-competing-claim`,
+`agent-launch-preparation-(start|stops|resume)`, `session-policy-installation`
+and `sessions/agent-launch-session-options` 34/34. One rerun at a load spike
+(30→77) failed 11 of 44 on 5 s timeouts in real-start cases, the fragility
+slices 2–5 remove. Learning for slice 2: test support already names a
+different `StartCall` (recorded argv/cwd) in
+`test-support/support/startSessionLanding.ts` and
+`unattachedLaunchAssertions.ts`; rename it where a spec would import both.
 
 ### 2. Prove the chosen model and effort with an instant start
 

@@ -29,7 +29,7 @@ import { RefusedRequest } from "./localOrigin.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { shipsSessionPolicy } from "./startPolicy.ts";
 import { startOf } from "./startWorkflows.ts";
-import { establishesUnattached } from "./unattachedStart.ts";
+import { establishesUnattached } from "./executionStartCommands.ts";
 
 // Whether the selected host's installation in the project starts the
 // workflow itself and ships the shared policy that start reads.

@@ -36,6 +36,7 @@ export type StoryStartInputs = {
   readonly store: (workflow: StartsWorkflow) => StartStore;
   readonly env: NodeJS.ProcessEnv;
   readonly warningMs?: number;
+  readonly command?: StoryStartRuntime["command"];
 };
 
 // A story launch's established start or preparation.

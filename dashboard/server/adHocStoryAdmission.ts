@@ -15,7 +15,8 @@ import {
   sessionDraftSchema,
   type SessionStart,
 } from "./sessionStartStore.ts";
-import { publisherId, runStartCommand } from "./startLaunch.ts";
+import { callStartCommand, type StartCall } from "./startCommand.ts";
+import { publisherId } from "./startLaunch.ts";
 import { readStartResult, refusal, type StartResult } from "./startResult.ts";
 import type { UnattachedRequest } from "./unattachedStartScript.ts";
 
@@ -80,7 +81,7 @@ export async function admitAdHocStory(
   project: LocalFolder,
   attempt: string,
   placement: SessionStart,
-  noteWorker: (pid: number) => Promise<void>,
+  start: StartCall,
 ): Promise<Admitted | AdHocStoryAdmissionRefusal> {
   const origin = await git(project, ["config", "--get", "remote.origin.url"]);
   if (repositoryOf(origin) !== source.repository.toLowerCase())
@@ -104,7 +105,8 @@ export async function admitAdHocStory(
 
   async function draftAdmission(): Promise<Draft | AdHocStoryAdmissionRefusal> {
     const title = admittedStoryTitle(request, new Date(placement.startedAt));
-    const answer = await runStartCommand(
+    const answer = await callStartCommand(
+      start,
       executePlanScript(project, request.host, "execution-start.mjs"),
       [
         ...remote,
@@ -115,7 +117,6 @@ export async function admitAdHocStory(
       ],
       project,
       "draft",
-      noteWorker,
     );
     const draft = readDraft(answer?.stdout ?? "");
     if (draft === undefined) {
@@ -164,7 +165,7 @@ export async function admitAdHocStory(
       ],
       project,
       request.host,
-      noteWorker,
+      start,
     );
   }
 

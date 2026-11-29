@@ -34,6 +34,7 @@ import { attemptRun } from "./launchRun.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
 import { verifyLaunch } from "./launchVerification.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
+import type { StoryStartInputs } from "./startWorkflows.ts";
 import {
   establishing,
   establishingHosts,
@@ -68,7 +69,11 @@ export class AgentLaunches {
   private readonly savedSessionServices = new SavedSessionServices();
 
   // A session bound after its quiet report has its native Done started there.
-  constructor(private readonly doneMarks: NativeDoneMarks) {}
+  constructor(
+    private readonly doneMarks: NativeDoneMarks,
+    // The installed start command call, `runStartCommand` unless supplied.
+    private readonly command?: StoryStartInputs["command"],
+  ) {}
 
   async machineObservation() {
     await this.savedSessionServices.refresh();
@@ -206,6 +211,7 @@ export class AgentLaunches {
         doneMarks: this.doneMarks,
         native: launchHost,
         notes,
+        command: this.command,
       });
   }
 
