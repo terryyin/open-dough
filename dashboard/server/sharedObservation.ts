@@ -9,7 +9,9 @@
 // observation is made under those inputs. A fresh demand is answered only by
 // an observation that began after it arrived: it skips settled reuse from
 // earlier, waits out a running observation begun before it, then shares one
-// suitable observation with concurrent fresh demand. The reuse window is
+// suitable observation with concurrent fresh demand. A demand may also refuse
+// a result that does not answer it (`answers`): it then waits for the next
+// observation, which a demand that starts it always accepts. The reuse window is
 // measured by `./observationClock.ts`.
 
 import { observationNow } from "./observationClock.ts";
@@ -96,11 +98,13 @@ export class SharedObservation<T, K extends Key = Key> {
   // running one, or a new one once none runs. Waits at most `waitMs` and
   // until `signal` ends. A failed observation rejects its own waiters. When
   // `fresh`, only an observation begun after this demand arrived may answer it.
+  // A result outside `answers` is refused unless this demand started it.
   async demand(
     key: K,
     waitMs: number,
     signal: AbortSignal,
     fresh = false,
+    answers: (value: T) => boolean = () => true,
   ): Promise<Demanded<T>> {
     const deadline = Date.now() + waitMs;
     // Generations already begun when this demand arrived; a fresh answer needs
@@ -112,7 +116,8 @@ export class SharedObservation<T, K extends Key = Key> {
         settled !== undefined &&
         sameKey(settled.key, key) &&
         observationNow() - settled.at < this.reuseMs() &&
-        begunAfter(settled.generation, after)
+        begunAfter(settled.generation, after) &&
+        answers(settled.value)
       )
         return { kind: "observed", value: settled.value };
       const running = this.running;
@@ -124,8 +129,11 @@ export class SharedObservation<T, K extends Key = Key> {
       const joined = running ?? this.start(key);
       const outcome = await waited(joined.result, deadline, signal);
       if (outcome !== "settled") return { kind: outcome };
-      if (sameKey(joined.key, key) && begunAfter(joined.generation, after))
-        return { kind: "observed", value: await joined.result };
+      if (sameKey(joined.key, key) && begunAfter(joined.generation, after)) {
+        const value = await joined.result;
+        const started = running === undefined;
+        if (started || answers(value)) return { kind: "observed", value };
+      }
     }
   }
 

@@ -81,6 +81,11 @@ Reported: slice 1 — "The timeout and refusal cases replace `refresh.trunks.dem
 Story clause: "Given a recorded confirmation, a timed-out, refused, or unverified shared check leaves the last confirmed comparison in place."
 Disposition: proved by slice 1: `story-review-shared-check-notice.spec.ts` "after a shared confirmation, a timed out check keeps it with origin's own notice" injects the exact `GhFailure({ kind: "timed-out" })` that `SharedVerifiedOriginTrunk.demand` throws at its 30s deadline (inspected at `sharedVerifiedOriginTrunk.ts:125`); the Review-wait timeout takes the `originDidNotAnswer` branch with the same wording. Refusal and unverified cases run through real Git.
 
+### G4. A required branch head is advertised but not transferred
+Reported: slice 2 — "The required branch's head is only advertised, not fetched, so its objects are not local."
+Story clause: "using one observed pin throughout each open"
+Disposition: receiving slice 3
+
 ## Retrospective corrections
 
 Plan 888's retrospective (independent read of `0c20cef4..ff8504b`, rechecked at `ff8504b`) left these for this plan. Plan 888 slice 6 corrected the recorded-landing listing gap, the Done-side comparison cache, and the duplicated cold Done specs before this story was split.
@@ -109,11 +114,13 @@ Learning for slices 3 and 6: the legacy `reviewSyncFailure` and `reviewInitialSy
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A demand that names an exact ref the running or settled check did not cover waits for the next check on the demand's original deadline. That check advertises the Board's watched refs and the required ref together. The required ref is recorded as coverage apart from `branches`, so the Board's watch set and exposure do not grow. A caller who leaves does not cancel the check another caller still needs. A fresh demand is not answered by a check that began before it asked.
 
 Proof: Extend `shared-verified-origin-trunk.spec.ts` with a held check that lacks the ref, the next check's single advertisement, a departed waiter, a fresh demand, and an unchanged `branches` list. Keep the existing shared-check cases green. Perform this slice's file reorganization of `originTrunkConfirmation.ts` before the edit crosses 250 lines.
+
+Delivered: `SharedObservation.demand` takes an `answers` predicate (a demand always accepts a check it started); `SharedVerifiedOriginTrunk.demand` takes `required` and starts each check with every waiting demand's required branches; `confirmOriginTrunk(source, signal, required)` returns `required` coverage apart from `branches` and does not record it. Cases live in `shared-origin-trunk-required-branch.spec.ts`. The record commit moved to `committedBoardConfirmation` in `boardConfirmation.ts`; the `verifiedBoardBranches` call stayed in `originTrunkConfirmation.ts` because its failure handling uses `transportOutcome`. Required heads are advertised but not yet transferred (G4, slice 3).
 
 ### 3. Open Taken Review on the confirmed branch head
 

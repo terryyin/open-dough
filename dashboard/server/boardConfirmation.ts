@@ -73,3 +73,53 @@ export async function recordBoardConfirmation(
     throw error;
   }
 }
+
+export type BoardRead = { readonly revision: string; readonly backlog: string };
+
+// The commit point: a verified read is answered only once its confirmation is
+// recorded. A failed record answers the former confirmation, marked
+// unrecorded, or fails when there is none.
+export async function committedBoardConfirmation(
+  repository: string,
+  branch: string,
+  read: BoardRead,
+  branches: readonly ConfirmedBranch[],
+  former: BoardConfirmation | undefined,
+  backlogAt: (revision: string) => Promise<string | undefined>,
+) {
+  const confirmedAt = new Date().toISOString();
+  try {
+    await recordBoardConfirmation(repository, branch, {
+      revision: read.revision,
+      confirmedAt,
+      ...(branches.length === 0 ? {} : { branches }),
+    });
+  } catch (error) {
+    const formerBacklog =
+      former === undefined ? undefined : await backlogAt(former.revision);
+    if (former === undefined || formerBacklog === undefined) throw error;
+    return {
+      ...snapshot(
+        { revision: former.revision, backlog: formerBacklog },
+        former.confirmedAt,
+        former.branches,
+      ),
+      unrecorded: true as const,
+    };
+  }
+  return snapshot(read, confirmedAt, branches);
+}
+
+function snapshot(
+  { revision, backlog }: BoardRead,
+  confirmedAt: string,
+  branches?: readonly ConfirmedBranch[],
+) {
+  return {
+    kind: "verified" as const,
+    revision,
+    backlog,
+    confirmedAt,
+    ...(branches === undefined || branches.length === 0 ? {} : { branches }),
+  };
+}
