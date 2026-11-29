@@ -54,7 +54,7 @@ Without publication authority, select local-only and retain its receipt.
    [dough-post-change-refactor](../../dough-post-change-refactor/SKILL.md),
    naming any candidate.
    Supply source, checkout/branch, slice/plan, project context, owned changed paths
-   and boundaries, accepted proof/consumer trace and inspected setup/observations,
+   and boundaries, accepted proof with its changed effect and inspected setup/observations,
    plus dispositions since the last pass and the expensive-proof decision with
    same-machine competing owned work and the [failure policy](failure-policy.md).
    State what the change touched as facts, including the count of tests edited

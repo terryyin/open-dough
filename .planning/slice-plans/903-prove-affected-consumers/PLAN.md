@@ -70,6 +70,36 @@ separate decision. Historical product repairs are fixtures for evaluation.
   identifier, which no fixture or frozen input isolates. The historical
   implementers' supplied terms are unrecoverable and no historical suite was
   rerun (runner coverage is membership plus the recorded CI result).
+- **Slice 2 result.** The shared owner is now
+  [choose proof from the changed effect](../../../Distribution/src/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect):
+  a nine-row effect-to-proof table replaces the worksheet, and the three
+  trace scripts (369 lines) with their tests and fixture (389 lines) are
+  retired; `git-changes.mjs` keeps only what `test-entry-rules.mjs` uses.
+  Withheld-verdict trials gave fresh agents only that section and each frozen
+  slice revision. Final wording selected every assessor answer: 838
+  (`e2e/review`, `e2e/intent`, sessions importers), 853 (tab-order spec,
+  `snapshotButtons` callers and whole-answer readers named individually, 571
+  spec files after the first wording selected about 760), 888 (reader at
+  `storyReviewPublishedLanding.ts:45` and a recorded-landing discriminating
+  check), 854 (`backend-tests/launches`), 868 (`dashboard-concurrent-runs.sh`),
+  771 (whole-project lint, on the third wording). The 625 control kept its
+  recorded proof with no added spec run or record; the assessor added one
+  whole-project lint. Rows changed after round 2 were retried only on 771.
+  For slice 3: the owner file grew from 1,600 to 1,688 words while the six
+  edited guidance files fell from 7,201 to 7,057; the importer trigger of
+  the static row selects the whole-project static check for most changes in
+  a typed project; assessors still found "the smallest suite" unclear
+  between named files and directories; the refactor handoff in
+  `deliver-the-change.md` still re-supplies inspected setup and observations;
+  `planning.md#own-executable-proof` remains an indirection; installed copies
+  under `.claude` and `.agents` hold the old rule until release, so replays
+  read `Distribution/src`. The refactor pass named two more candidates: the
+  obtain-or-return rule is stated twice in the owner section and again in
+  `wrap-up.md`, and `dough-post-change-refactor/SKILL.md` "Decide before
+  editing" still applies the proof rule to the incoming change as well as
+  the refactor's own edits. Trial returns are in the session; the
+  implementer's report is `slice-2-report.md` in the checkout's evidence
+  location.
 - [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
   and [ADR 0006](../../../docs/adrs/0006-write-skills-for-executing-agents-accepted.md)
   govern simplicity and one shared instruction owner.
@@ -152,7 +182,7 @@ An inconclusive comparison keeps dependent edits pending.
 ### 2. Select evidence from the changed behavior in one place
 
 Type: Behavior
-Status: planned
+Status: done
 
 Replace the per-file disposition worksheet with the smallest discovery path
 supported by slice 1. Retire the renderer and classification rules that serve
@@ -192,6 +222,13 @@ total runtime guidance words, maintained trace logic including any relocation,
 and combined preparation/review effort. Accept only a simpler result in both
 guidance and scripts with equivalent or better discovery. If a case loses
 a lead or shifts work to another phase, revise or discard the candidate.
+
+## Story obligations
+
+### G1. Open plans still direct the retired trace script
+Reported: slice 2 — "Active plans 607, 611, 612, 617, 865, 896 and 902 mention the consumer trace in their own text. I did not check how each uses it, and they are not mine to edit. Any that tell the executor to run the script will break once this change is released."
+Story clause: "Remove repeated instructions and script responsibilities"
+Disposition: receiving slice 3
 
 ## Evaluation after delivery
 
