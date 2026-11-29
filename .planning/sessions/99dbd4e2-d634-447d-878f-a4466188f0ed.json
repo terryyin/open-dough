@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "99dbd4e2-d634-447d-878f-a4466188f0ed",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T22:42:39.556Z",
+  "story": "SEED-345#lint-authored-files-in-open-dough-focused-proof",
+  "ranges": [
+    {
+      "base": "c85696f635dc4915d77f4dfd001ece72adc6cff8",
+      "candidate": "73a32d81f3d5792c43d24f7df27e5d73037259d0"
+    },
+    {
+      "base": "73a32d81f3d5792c43d24f7df27e5d73037259d0",
+      "candidate": "093b324516ccc6a74f914cc4a3064574a56c5b20"
+    },
+    {
+      "base": "093b324516ccc6a74f914cc4a3064574a56c5b20",
+      "candidate": "3ba1de83e31b3aafdc5e3fe6e0c17ca44a0112e3"
+    },
+    {
+      "base": "3ba1de83e31b3aafdc5e3fe6e0c17ca44a0112e3",
+      "candidate": "3bb5ff213d9347e19c8474790d41f42c260195a6"
+    },
+    {
+      "base": "3bb5ff213d9347e19c8474790d41f42c260195a6",
+      "candidate": "f4d0d35ea864a6727eb589362b5a1669072e464b"
+    }
+  ]
+}
