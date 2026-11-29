@@ -20,6 +20,14 @@ It was reconciled with main7a100c396 in merge694219d0b. Historical observer
 commands and elapsed-time logs are evidence, not instructions. Use this plan
 and [handoff evidence](handoff-evidence.md).
 
+## Goal and key proof
+
+Restore discriminating checks for the lost repeat and comparison coverage and
+give each shared test responsibility one owner. Preserve the original receipt
+journey and stage facts, plus the delivered phone scroll and queued-progress
+checks. The canonical story supplies the examples for the second writer, the
+kept zero-duration scope proof and the declared start-origin parent.
+
 The supplier dependency on SEED-332#answer-fake-gh-reads-in-process is
 satisfied (accepted at `c5a700892`). The story's dependency block is
 authoritative.
@@ -43,18 +51,21 @@ authoritative.
 
 Prove each stage by [calling its typed handler](../../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#design-production-code-for-testability)
 with the state and services that stage uses, in a spec that imports `test`
-from `vitest`, as the
+from `vitest`, following [ADR 0002, Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md),
+the North Star's [plain Vitest and Playwright boundaries](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
+and the
 [backend test README](../../../dashboard/backend-tests/README.md#which-entry-a-case-uses)
 describes. Follow the [North Star](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support).
 Add nothing to `dashboard/test-support/` except MakeMe builders. Delete
 support that loses its last consumer. A case needs no started server, no
 mounted boundary, no fake `gh` binary and no native collector process.
-GitHub is substituted only at the typed `gh` seam that `createGitHubActions`
-already accepts, using the shared `githubApi`/`scriptedGithub` fixtures in
+Use the typed `gh` read seam that `createGitHubActions` already accepts and
+the shared `githubApi`/`scriptedGithub` fixtures in
 `Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs`.
-The project's CI adapter is substituted only at its typed command-reader
-contract, as [`landed-ci-scope-adapter-identity.spec.ts`](../../../dashboard/backend-tests/intent/landed-ci-scope-adapter-identity.spec.ts)
-does with `ciAdapterProofReader`.
+Hold or count submissions at the typed `repeatGitHubWorkflow` seam. The
+project CI adapter cases use typed command operations, following the
+`ciAdapterProofReader` example in
+[`landed-ci-scope-adapter-identity.spec.ts`](../../../dashboard/backend-tests/intent/landed-ci-scope-adapter-identity.spec.ts).
 
 Production code may be reshaped for testability without changing behavior
 (story extension, 2026-11-19). That covers threading typed inputs and
@@ -108,6 +119,12 @@ list the current selection, because Playwright silently ignores absent paths.
 Accepting a changed case or support change needs three consecutive passes.
 E2E runs use two workers.
 
+Before final acceptance, run the surviving family in
+[proof-selection.txt](proof-selection.txt) three consecutive times, with
+two workers per group. The slice 6 retirement accounts for the removed
+collector-lifetime case. The lifetime case for the pending server remains
+in the family. Record each group's selected count, result and start/end load.
+
 For each support removal or contract change, run the
 [consumer trace](../../../.claude/skills/dough-execute-plan/scripts/consumer-trace.mjs)
 against the actual change base, with the retired exports and call forms as
@@ -118,20 +135,40 @@ Restore the edit before committing. Ledger serialization stays with
 `bash scripts/test.sh tests/support/ci-follow-up-ledger.test.mjs`. Lint and
 typecheck remain the commit-hook gates.
 
-Final acceptance runs once, after slice 8. Run the first nine entries of
-[proof-selection.txt](proof-selection.txt), plus
-`e2e/intent/intent-ci-follow-up-custom.spec.ts` for G3, through
-`bash scripts/dashboard-repeat.sh 1 <group command> <specs>`, once for each
-group they span (`test:dashboard:backend`, `test:e2e`). Use two workers, no
-reporter override, and each group's proof record
-(`OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD`, `OPEN_DOUGH_E2E_PROOF_RECORD`).
-Start only in a natural, CPU-bound window where the one-minute load is 30–50,
-and require the load to stay in range before and after. Every case must pass
-within 25 s. Burner-induced load and quiet passes do not count; Terry has not
-waived this. If no window occurs, stop and report the missing proof instead of
-waiting. Then finish through ordinary Story Branch wrap-up, confirm the
-accepted landing receipt, and require a successful hosted CI completion for the
-final trunk revision with the observer confirmed stopped.
+### Natural-load proof
+
+Before Take, Terry identifies a bounded opportunity to run under an ordinary
+CPU workload, or decides whether to change the accepted load profile. For the
+existing profile, sample the one-minute load and CPU use before the selected
+run. Record the natural workload and the runner's before/after load. When
+the load starts or ends outside 30–50, record the attempt and stop with the
+missing observation. Resume when another qualifying opportunity is available.
+
+Use a qualifying window to check
+`intent-ci-follow-up-custom.spec.ts` (G3) and
+`intent-project-scope-timing-refresh.spec.ts` (G6) together before taking
+the story. Use the E2E command below and retain the per-case timings. If a
+case fails or exceeds 25 seconds, keep its evidence and diagnose that journey
+under the failure policy. Use one focused `--trace=on` run if needed to
+isolate the slow operation. Size any repair from that diagnosis before
+revising the plan. Slice 3 uses the qualifying observation and rechecks both
+journeys through the changed production wiring. Slice 8 owns ancestry.
+
+After slice 8, run the first nine entries of
+[proof-selection.txt](proof-selection.txt) plus
+`e2e/intent/intent-ci-follow-up-custom.spec.ts` on the final candidate.
+Run each group once through
+`bash scripts/dashboard-repeat.sh 1 <group command> <specs> --workers=2`
+using `test:dashboard:backend` and `test:e2e` in sequence. Keep the default
+reporter and give each invocation a fresh absolute path outside the runner's
+output directory for its proof record
+(`OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` or `OPEN_DOUGH_E2E_PROOF_RECORD`).
+Use a separate path for any listing. The final proof requires natural CPU load
+with a one-minute average of 30–50 before and after each group, and every
+selected case must pass within 25 seconds. Then finish through ordinary
+Story Branch wrap-up, confirm the accepted landing receipt, and require
+successful hosted CI for the final trunk revision and confirmed observer
+shutdown.
 
 ## Decisive premises
 
@@ -142,24 +179,19 @@ final trunk revision with the observer confirmed stopped.
 | Follow-up collection cannot be called with typed state today | Slice 3's contract change | Read at `f2405f76b`: `collectCiFollowUps` reads `projectEnvironment()`, `readFollowUps()`, the checkout's `ciConfiguration` and `configuredRepeatProvider`. `githubRepeatProvider` reaches GitHub through `readGitHubActions`, `exactRepeatRun` and the shared `repeatGitHubWorkflow` request owner, with no seam. The card answer `followUpAnswer` is private behind `answerCiFollowUp`. | Confirmed. Slice 3 narrows these contracts |
 | The receipt stage is reachable without HTTP | Slice 5 | Read at `f2405f76b`: `deliverLanding` → `pinNewLanding` → `registerFollowUpReceipt`. `landed-ci-scope-proof-completion.spec.ts` already calls `deliverLanding` on Node Vitest | Confirmed |
 | A later start-origin revision naming the first revision as parent fails with "Unknown parent" | Slice 8 | Scratch Vitest in the job directory at `f2405f76b`: `prepareStartOrigin` with first revision `first`, `OPEN_DOUGH_START_ORIGIN_PREPARATION` set to it, then `initializeStartOrigin(..., "claude", first → second → third{parents:[first]})` | **False.** The origin's `main` has `third`'s parent equal to `first`'s commit. Slice 8 adds the missing regression check only; no fixture repair |
-| A natural one-minute load of 30–50 occurs during execution | Final acceptance | `uptime` at 07:22 and 07:25 on 2026-11-27: 8.6 and 10.7. Earlier executions saw natural loads of 30.9–38.9, 34.9 and 67.8, but never on demand | **Open host condition.** See the remaining concern |
+| The G3 and G6 browser journeys fit the 25-second budget under the accepted profile | Natural-load proof | `7cad0c971`, 2026-11-29, AC, two workers, default reporter and `dashboard-repeat.sh` with no burners. The first run passed from 45.15 to 53.57 and only a selection record was available. A second run with a fresh proof path passed from 47.37 to 63.20. The three case times were 11.346, 16.231 and 21.649 seconds | **Diagnostic.** End load exceeded 50 on both runs. The browser proof under the accepted profile remains open |
+| A natural CPU-bound one-minute load of 30–50 holds for both groups | Final acceptance | Earlier executions sampled 8.6–10.7 on 2026-11-27 and previously recorded a 30.89–38.90 window with a G6 timeout. The 2026-11-29 runs started in range and ended above it | **Open host condition.** The completed candidate still needs a bounded qualifying opportunity |
 
 ## Remaining preparation concern
 
-Slice-plan refinement ran as part of this realignment. Slices 3–8 were
-replaced and the count stays at eight. No concern was found about slice
-boundaries, cumulative design or proof ownership in slices 3–7.
+Slice-plan refinement retained eight slices. The G3/G6 browser proof now has
+a bounded observation before Take and wiring proof in slice 3. A qualifying
+pass can settle the need for repair. A repeated failure needs a diagnosis
+before repair can be sized.
 
-Slice 8 has a sizing concern. G3 and G6 were E2E timeouts under natural load
-with no causal diagnosis, and these slices do not change those journeys. If
-the final window reproduces either one, slice 8 needs a repair of unknown
-size.
-
-A further concern blocks readiness. The final acceptance needs a natural 30–50
-one-minute load window, and no bounded way to obtain one exists. The plan
-stops and reports rather than waiting. Until Terry decides how the window is
-obtained, completion depends on a host condition outside the execution's
-control.
+Readiness still depends on identifying a qualifying natural-load opportunity
+and observing the G3/G6 cases in that profile. See
+[natural-load proof](#natural-load-proof).
 
 ## Cumulative design
 
@@ -203,7 +235,9 @@ their case. The consumer trace covers `collectCiFollowUps`,
 `githubRepeatProvider`, `configuredRepeatProvider`, `answerCiFollowUp` and the
 retired support exports. The E2E journeys in proof-selection.txt that read
 cards pass three times at two workers, because they observe the production
-adapter wiring.
+adapter wiring. This includes the custom comparison (G3) and timing refresh
+(G6), with the qualifying observation from [natural-load proof](#natural-load-proof).
+Final acceptance rechecks both on the completed candidate.
 
 Weakness removed: the stage cases start a boundary server, a fake `gh`
 binary and HTTP card reads to reach logic one process can call. Under load
@@ -215,16 +249,18 @@ Change:
   the configured and retained provider resolvers, a completion check and the
   signal. Its caller in `landedCiCollection.ts` resolves the environment,
   checkout configuration, `landingCompletesStory` and the providers.
-- `githubRepeatProvider` takes a typed GitHub seam (`gh` reads and the
-  repeat submission). Production passes `readGitHubActions` and
+- `githubRepeatProvider` takes typed GitHub reads and repeat submission.
+  Thread the read seam through the existing exact-run and attempt reads in
+  preparation and observation. Production passes `readGitHubActions` and
   `repeatGitHubWorkflow`.
 - Export the card answer as a typed handler over source and ledger.
   `answerCiFollowUp` keeps request admission.
 - Convert `landed-ci-repeat-eligible-receipt` (refused, uncertain),
   `landed-ci-repeat-accepted-request` and `landed-ci-repeat-verdict` in place
   to Node Vitest. Arrange kept state with a private ledger home and MakeMe
-  ledger and history entries, script GitHub through `githubApi`, and read
-  cards through the typed handler.
+  ledger and history entries, script reads through `githubApi`, observe
+  submissions at the typed repeat function and read cards through the typed
+  handler.
 - Delete the support these specs alone used.
 
 Next Behavior enabled: slice 4's race case.
@@ -262,7 +298,7 @@ Change:
 - Delete the GitHub scenario support that no remaining consumer uses,
   including `prepareRepeatScenario`, `serve()`, OtherAnswers,
   `ciFollowUpRepeatRun`, `ciFollowUpRepeatStage` and the HTTP card reader.
-  Rerun answering and counting then belong to each case's scripted `gh`
+  Rerun answering and counting then belong to each case's typed submission
   seam, and provider layering disappears. E2E imports such as
   `keepFollowUpEntries` and `savedRepeatRequest` stay until their last
   consumer goes.
@@ -309,16 +345,11 @@ the first revision as a parent, and assert the origin `main` ancestry. The
 fixture already preserves this ancestry (see premise row), so this slice adds
 the regression check only. Run the final acceptance after this slice.
 
-G3 and G6 are E2E journeys under load that no earlier slice changes. Prove
-them in the final load window: `intent-ci-follow-up-custom` (G3) joins that
-run, and `intent-project-scope-timing-refresh` (G6) is already in it. If
-either fails there, diagnose it from a `--trace=on` run before any repair.
-
 ## Story obligations
 
 ### G1. Adapter-comparability failures during slice 3 proof
 Reported: slice 3 — "The first focused family run, launched at natural load 67.80, has observed adapter-comparability polls timing out with stale accepted/intent explanations instead of the expected mismatch or incomplete-proof verdict. Terminal inventory and causal diagnosis remain outstanding."
-Story clause: "Every check still passes at load 30–50 within the default timeouts."
+Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
 Disposition: receiving slice 6
 
 ### G2. Reconciliation submission observation can precede its prerequisites
@@ -328,35 +359,35 @@ Disposition: receiving slice 5
 
 ### G3. Custom comparison reading exceeds its case budget
 Reported: slice 3 — "The second renewed family run timed out at 30 seconds while the recovered custom comparison still read Reading retained CI follow-up, after the same case’s slow-outcome navigation. Existing bounds remain unchanged; diagnosis and repair remain owed."
-Story clause: "Every check still passes at load 30–50 within the default timeouts."
-Disposition: receiving slice 8
+Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
+Disposition: return
 
 ### G4. Teardown can lose a server whose startup is pending
 Reported: slice 3 — "The real pending-start regression failed on the old fixture with the late server still running after teardown. The original refusal timeout also reached origin cleanup while a restarted server was still starting, producing ENOTEMPTY."
-Story clause: "finds one owner for each support responsibility"
+Story clause: "Each remaining support responsibility has one owner."
 Disposition: receiving slice 5
 
 ### G5. A second fresh card read assumes continued history availability
 Reported: slice 3 — "Malformed-JSON rejection first observed its matching card, but a second fresh endpoint read supplied no card. Each read independently resolves published completion history; the first successful read does not establish the second read’s availability."
-Story clause: "Every check still passes at load 30–50 within the default timeouts."
+Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
 Disposition: receiving slice 6
 
 ### G6. Refresh proof exhausts its case budget on unrelated comparison reads
 Reported: slice 3 — "The third renewed family run had 54 passes and one refresh-case timeout at 30 seconds, with natural load 30.89 to 38.90. Trace shows an initial CI comparison read taking 9.249 seconds, later revision checking taking 5.83 seconds, and another read drain at the deadline; kept worker preparation is outside that case budget."
-Story clause: "Every check still passes at load 30–50 within the default timeouts."
-Disposition: receiving slice 8
+Story clause: "The selected checks still pass at natural one-minute load 30–50 within the default timeouts."
+Disposition: return
 
 ### G7. A shallow negative ancestry result can change after deepening
 Reported: slice 3 — "A real Git shallow boundary makes ancestry return false/exit 1 before deepening and true after removal. The prototype retained the rejected exit-1 query and incorrectly kept returning false in the same reader; the new regression reproduced this mismatch."
-Story clause: "No product behavior changes, and no new product promise."
+Story clause: "This correction preserves existing product behavior."
 Disposition: proved by slice 3: [negative ancestry deepening case](../../../dashboard/backend-tests/intent/published-story-history-semantics.spec.ts) matches real Git before and after deepening on the same reader. The preceding prototype failed and the corrected reader passed the isolated [history proof](history-read-prototype-coordination.md#existing-discriminating-proof-and-limits).
 
 ### G8. Successful walks can still describe incomplete shallow history
 Reported: slice 3 — "Real Git differentials showed ordered commits, authored commits, merges and profile-path walks change after a shallow boundary is removed, while the prototype reused their incomplete lists for the same full commit IDs. Full object names alone do not establish complete graph knowledge."
-Story clause: "No product behavior changes, and no new product promise."
+Story clause: "This correction preserves existing product behavior."
 Disposition: proved by slice 3: [successful graph walks case](../../../dashboard/backend-tests/intent/published-story-history-semantics.spec.ts) matches all four independent Git walks before and after deepening. The isolated [history proof](history-read-prototype-coordination.md#existing-discriminating-proof-and-limits) passed twelve cases plus a final graph-only check.
 
 ### G9. A standalone follow-up collector can outlive its test
 Reported: slice 3 — "Supplier full proof52807 reached the correct queued-rejection card and ledger after restart, then its final native collectFollowUps call continued past the case deadline. The native collector is started by ciFollowUpAdapterScenario through promisified execFile without fixture ownership; later continuation read adapter-requests.jsonl after origin cleanup. The pending-server-start registry does not own this separate collector child."
-Story clause: "finds one owner for each support responsibility"
+Story clause: "Each remaining support responsibility has one owner."
 Disposition: proved by slice 3: [native collector lifetime case](../../../dashboard/backend-tests/intent/landed-ci-collector-lifetime.spec.ts) observes the collector and held adapter exiting before origin removal. The isolated [lifetime proof](adapter-recovery-coordination.md#g9-native-collector-lifetime-delta-offered) records native red/green, seven final focused caller/lifetime cases and typecheck. G1–G6, full family/load and delivery remain open.
