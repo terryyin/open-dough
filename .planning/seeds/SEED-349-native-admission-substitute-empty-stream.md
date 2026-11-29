@@ -14,7 +14,7 @@ scope: story
 
 **Identity:** SEED-349#explain-native-admission-substitute-empty-stream
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/892-explain-native-admission-substitute-empty-stream/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e08c3b1beeb36e9a4087f19831324afa7302b9f94e117a6e7fdc17a5c034ed49","plan":"7cc9015568e8fd0022fc68a921d7a7d4308b090c633fbe55aa1983a580fba8ca"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/892-explain-native-admission-substitute-empty-stream/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"89d92fb05262c52ea1a9c15719fbb866a48cf54408e43ef31f661d96f7d2631d","plan":"fe1b1208881e7446a6c530a5275115883bb09f54a25620f607a115a02609ef74"}}
 ```
 
 **Goal.** A developer running `npm test` gets the same native admission
@@ -33,9 +33,18 @@ and `stderr.log` empty. A direct run minutes later failed the same way; about
 host's bash reproduces the signature. SEED-334 added host-exit diagnostics
 (`NATIVE_AGENT_EXIT_LOG`, `<run>/host-exit.log`, printed on failure) that name
 a caught signal, an errexit command and line, a KILL, or a host still running.
-No recurrence has been seen since: the native admission checks are absent from
-the last 60 `main` CI runs' failures (checked 2026-11-28), and no retained
-local `host-exit.log` records one.
+No recurrence has been seen since: no failing `main` CI run among the last
+100 (2026-11-26 to 2026-11-29) reports it, and none of about 2,700 retained
+local `host-exit.log` records shows a host ending early (checked 2026-11-29).
+
+A first loaded probe on 2026-11-29 ran 427 admission-check invocations from
+eight workers beside a full local suite for 60 minutes with no recurrence.
+Its load reached only a 15-minute average of 32, against 77 on 2026-11-13,
+and load was sampled only at start and stop. Terry then kept the story at the
+front of the queue rather than closing it. The substitute buffers its whole
+stream and writes it only after the last command, so any end of the host
+after admission leaves all three files empty; the empty `stderr.log` points
+at a signal or a command that fails silently.
 
 **Scope.**
 
@@ -43,9 +52,11 @@ local `host-exit.log` records one.
   deterministic reproduction, then repair it with a test that fails first on
   that cause, or show with evidence that the cause lies outside this
   repository.
-- Required: reaching a recurrence may use deliberate local load comparable to
-  2026-11-13 (a full local suite beside repeated runs of the two checks); it
-  is unpaid and touches no shared system.
+- Required: the next recurrence attempt reaches load comparable to
+  2026-11-13, a 15-minute average near 77, and keeps running the two checks
+  while that load falls, recording load each minute. Reaching it may use
+  deliberate local load (a full local suite beside repeated runs of the two
+  checks); it is unpaid and touches no shared system.
 - Scope limits: other load-sensitive jobs and the 180 s job deadline, unless
   the cause is shared; real (paid) native host runs; changing what the
   assessor accepts as a complete stream.
@@ -66,8 +77,12 @@ local `host-exit.log` records one.
    killing the process under memory pressure, with its system log entry) →
    the evidence is recorded in this story and it closes without a code
    change.
-4. A bounded load run produces no recurrence → the run count, load and
-   duration are reported; whether to close with the diagnostics kept or to
-   keep the story waiting for a recurrence is Terry's decision
+4. The 2026-11-29 probe peaks at a 15-minute average of 32 with no
+   recurrence → it does not test the 2026-11-13 condition, so the story stays
+   open for an attempt at that load.
+5. A bounded run that holds a 15-minute average near 77 and continues as load
+   falls produces no recurrence → the run count, per-minute load and duration
+   are reported; whether to close with the diagnostics kept or to keep the
+   story waiting for a natural recurrence is Terry's decision
    (recommendation: close, since the diagnostics already name any future
    recurrence's cause).
