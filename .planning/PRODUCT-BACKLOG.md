@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Share one project refresh across Board and Review](seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review) — SEED-430#share-one-refresh-across-board-and-review ([plan](slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md))
 - [Close the landed CI repeat checks' coverage gaps and tidy their support](seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps) — SEED-324#close-landed-ci-repeat-check-gaps ([plan](slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md))
 - [Start a project session from the Dashboard toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar) — SEED-416#put-story-actions-in-the-comment-toolbar ([plan](slice-plans/900-start-a-project-session-from-the-dashboard-toolbar/PLAN.md))
-- [Admit Dashboard launch requests as typed values](seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values) — SEED-413#admit-launch-requests-as-typed-values ([plan](slice-plans/898-admit-launch-requests-as-typed-values/PLAN.md))
 
 ## Backlog list
 
