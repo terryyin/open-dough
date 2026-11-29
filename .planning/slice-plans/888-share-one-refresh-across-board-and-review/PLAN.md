@@ -76,11 +76,13 @@ Delivered: `review-repository-stalled-fetch.spec.ts` fails on the prior code (th
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A stalled `fetchGitTarget` terminates its helper after the last waiter aborts and lets a subsequent fetch start on the same common Git directory. Existing concurrent callers still share the exact-target fetch.
 
 Proof: Drive a held upload-pack through `fetchGitTarget`, independently observe its PID exit and verify the next fetch completes. Retain the sibling-worktree held transaction and CI comparison proof through existing named-fetch callers. Run `git-target-fetch.spec.ts`, `git-target-fetch-process.spec.ts`, `story-review-completed-shared-fetch.spec.ts` and the affected CI comparison cases listed by the consumer trace.
+
+Delivered: `git-target-fetch-stalled.spec.ts` fails on the prior code and passes now; the named-fetch, shared-fetch, published-session range and `ci-comparison-*` suites passed. `takenStoryEndpoints.ts` `fetchTip` still fetches the advertised Taken head through plain `runGit`; slice 5 owns it.
 
 ### 3. Expose the Board's verified snapshot as a project refresh
 
@@ -112,7 +114,7 @@ Status: planned
 
 Behavior: Given existing watchers, branch-only progress serves two Board tabs and a Taken Review from one verified result. An authorized branch outside the running check, or a fresh demand the check started too early to answer, waits for the next eligible generation on the original deadline. Revalidate the claim at the eligible result's trunk before using the branch. Keep prior state on a fetch race or failed required check, and distinguish a successful absence from those failures.
 
-Proof: Use the shared HTTP/SSE routes and real Git to observe the Board branch head and the Review's head and local file result. Hold a generation without the Review's required ref and show the next check includes it while the timed-out request starts no later transfer of its own. Observe fresh versus already covered waiters, confirmed deletion, no cross-project reuse and no remote requests for file reads. Keep the Taken admission cases and the Board branch race and deletion cases above. Adapt the offline Review cases to hold the actual shared probe or transfer, preserving their original deadline, notice and no-extra-request outcomes with event-driven setup. Resolve same-ref force-push by the existing comparison-admission rules, using a single observed pin throughout each open.
+Proof: Use the shared HTTP/SSE routes and real Git to observe the Board branch head and the Review's head and local file result. Hold a generation without the Review's required ref and show the next check includes it while the timed-out request starts no later transfer of its own. Observe fresh versus already covered waiters, confirmed deletion, no cross-project reuse and no remote requests for file reads. Keep the Taken admission cases and the Board branch race and deletion cases above. Adapt the offline Review cases to hold the actual shared probe or transfer, preserving their original deadline, notice and no-extra-request outcomes with event-driven setup. Resolve same-ref force-push by the existing comparison-admission rules, using a single observed pin throughout each open. Retire `fetchTip` in `takenStoryEndpoints.ts`, or move it onto `fetchGitTransport` with held-helper exit proof as in slices 1–2.
 
 ### 6. Keep the chosen landing review tied to verified publication
 
