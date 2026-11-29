@@ -64,6 +64,7 @@ promise. This plan does not restate them.
 - GitHub Actions `ci.yml` (CI). Codex coordinator `shunka-chan-416-82f2825c`, observer `/tmp/dough-ci-501/watch-MSwmBc`, PID `94090`, session `86224`, cell `g53:17`, watching the execution branch. The earlier Take on trunk is unobserved by this stream.
 - Slice 1 accepted and registered on the execution branch at `604884bc0276504daa7598edd755a29a54cfc942`.
 - Slice 1 CI repair accepted and registered on the same branch at `59daaf81e097d3207611896518c46067b8b8b052`. The paused slice 2 edits were restored.
+- Slice 2 accepted and registered on the same branch at `d0a4f69ff5da9e4429d3cb5fc5bd0443055752a2`.
 
 ## Decisive premises
 
@@ -222,3 +223,15 @@ slice-specific concern was found.
 Reported: slice 1 — "The relocated Start session label is visible at every width until slice 2."
 Story clause: "On narrow screens it shows only the icon, keeps its accessible name, and shows that name in the styled tooltip on hover or keyboard focus, as other icon-only controls do."
 Disposition: proved by slice 2: dashboard-actions-start-session.spec.ts verifies the 390 px icon, project-specific name, tooltip on hover and keyboard focus, and the 48rem label transition. See slice2-report.md in the checkout evidence directory.
+
+## Execution complete
+
+Product advice: no change to the queued toolbar sequence. The Start session
+row has independent placement, responsive and accessibility proof. A real
+acceptance and terminal handoff are exercised in E2E. The Recent stories and
+Sessions sidebar continuation failures identified in hosted CI received a
+fixture repair and a bounded Dashboard layout repair with failing-before proof.
+ADR 0008 still governs these interactions as Dashboard UI presentation.
+Hosted validation of the final responsive revision remains pending. Process
+review is selected and continues during wrap-up after Intent Coverage checks
+the relocated launch-answer assertion.
