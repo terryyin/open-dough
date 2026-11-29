@@ -1,12 +1,5 @@
 import { execFileSync } from "node:child_process";
-import {
-  beforeAll,
-  beforeEach,
-  expect,
-  onTestFinished,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
   integrationDeveloper,
@@ -16,10 +9,11 @@ import { runGh } from "../../server/ghRead.ts";
 import { performPinnedFileRead } from "../../server/performedPinnedFileRead.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
-import { RetainedAnswers } from "../../server/retainedAnswers.ts";
-import { RevisionMemo } from "../../server/revisionMemo.ts";
+import { verifiedOriginTrunk } from "../../server/verifiedOriginTrunk.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
+import { opened } from "../review/verifiedOriginTrunkCase.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
@@ -59,8 +53,10 @@ let origins: Map<string, string>;
 let pinned: PinnedTexts;
 let signal: AbortSignal;
 
-beforeAll(async () => {
-  repository = await materializeRepository(
+let home: string;
+
+beforeEach(async () => {
+  const open = await opened(
     makeMe.aRepository
       .withRevision("selected", {
         backlog: { taken: [story] },
@@ -86,14 +82,16 @@ beforeAll(async () => {
         committer: { ...integrationDeveloper, date: laterCommitTime },
       })
       .please(),
+    openDough,
   );
-  return () => repository.cleanup();
-});
-
-beforeEach(() => {
+  ({ repository, pinned, signal, home } = open);
+  for (const name of ["selected", "later"] as const) {
+    await expect(open.read(name)).resolves.toMatchObject({
+      kind: "verified",
+      revision: repository.revisions[name],
+    });
+  }
   origins = new Map([[openDough.repository, repository.origin]]);
-  pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
-  signal = new AbortController().signal;
   upstream.mockReset();
   upstream.mockImplementation((args) => {
     const request = parseRequest(args);
@@ -134,7 +132,6 @@ function readAt(
 test("reads exact older bytes through an encoded raw contents request and reuses its pin", async () => {
   const { selected, later } = repository.revisions;
   expect(repository.trunkSha).toBe(later);
-  await pinned.reader(openDough, selected, signal)(openDough.backlogPath);
   upstream.mockClear();
 
   const first = await readAt(openDough, selected, recordPath);
@@ -223,6 +220,13 @@ test("does not borrow another source's admission for the same path", async () =>
   );
   onTestFinished(() => other.cleanup());
   origins.set(pygardon.repository, other.origin);
+  routeOriginThroughHome(home, other.origin, pygardon.repository);
+  await expect(
+    verifiedOriginTrunk(pygardon, pinned, signal),
+  ).resolves.toMatchObject({
+    kind: "verified",
+    revision: other.revisions.other,
+  });
   await expect(
     readAt(openDough, repository.revisions.selected, recordPath),
   ).resolves.toMatchObject({ kind: "answered" });
@@ -232,7 +236,7 @@ test("does not borrow another source's admission for the same path", async () =>
     readAt(pygardon, other.revisions.other, recordPath),
   ).resolves.toEqual(refused);
   expect(upstream.mock.calls.map(([args]) => parseRequest(args))).toMatchObject(
-    [pygardon.backlogPath, settingsPath].map((path) => ({
+    [settingsPath].map((path) => ({
       repository: pygardon.repository,
       revision: other.revisions.other,
       path,

@@ -19,10 +19,8 @@ import {
   avatarsAt,
   onAvatarHost,
 } from "./avatarAnswers.ts";
-import { backlogApart, describedRevision } from "./describedRevisions.ts";
+import { backlogApart, describedRevisions } from "./describedRevisions.ts";
 
-export const revision = "f1".repeat(20);
-export const laterRevision = "f2".repeat(20);
 export const agents = ".planning/agents";
 
 type Account = Parameters<typeof pathChange>[3];
@@ -94,43 +92,53 @@ export const avatarHost: AvatarAnswerer = (requested) =>
     ? newerAvatar
     : avatarsByPath(requested);
 
-// The revision `at` publishing an empty backlog and a preparing profile for
-// each agent in `profiles`, each added by its own commit from `firstCommit` on.
-function publication(
-  at: string,
+const avatarProfiles = (accounts: Readonly<Record<string, Account>>) =>
+  Object.keys(accounts).map((file) => {
+    const name = file.split("-")[0] ?? "";
+    return makeMe.anAgentProfile
+      .preparing({
+        name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
+        identity: "SEED-avatar#story",
+      })
+      .please();
+  });
+
+export const avatarHistory = makeMe.aRepository
+  .withRevision("earlier", { agentProfiles: avatarProfiles(additions) })
+  .withRevision("later", {
+    agentProfiles: avatarProfiles(laterAdditions),
+    remove: Object.keys(additions)
+      .filter((file) => !Object.hasOwn(laterAdditions, file))
+      .map((file) => `${agents}/${file}`),
+  })
+  .please();
+
+function additionHistory(
   profiles: Readonly<Record<string, Account>>,
   firstCommit: number,
-) {
-  const history: Record<string, readonly PathChange[]> = {};
-  const names = Object.keys(profiles).map((file) => {
-    const name = file.split("-")[0] ?? "";
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
-  });
-  Object.entries(profiles).forEach(([file, account], index) => {
-    history[`${agents}/${file}`] = [
-      pathChange(firstCommit + index + 1, "added", "Some Human", account),
-    ];
-  });
-  const published = describedRevision(
-    makeMe.aRepository
-      .withRevision("avatars", {
-        agentProfiles: names.map((name) =>
-          makeMe.anAgentProfile
-            .preparing({ name, identity: "SEED-avatar#story" })
-            .please(),
-        ),
-      })
-      .please(),
-    at,
+): Record<string, readonly PathChange[]> {
+  return Object.fromEntries(
+    Object.entries(profiles).map(([file, account], index) => [
+      `${agents}/${file}`,
+      [pathChange(firstCommit + index + 1, "added", "Some Human", account)],
+    ]),
   );
-  return { ...backlogApart(published), history };
 }
 
 // Each revision's own publication, told apart by the revision a request names
 // or the addition commit it asks about.
-export function publishedRevisions(): RepositoryAnswerer {
-  const earlier = publication(revision, additions, 0x80);
-  const later = publication(laterRevision, laterAdditions, 0xc0);
+export function publishedRevisions(
+  pins: Record<"earlier" | "later", string>,
+): RepositoryAnswerer {
+  const published = describedRevisions(avatarHistory, pins);
+  const earlier = {
+    ...backlogApart(published.earlier),
+    history: additionHistory(additions, 0x80),
+  };
+  const later = {
+    ...backlogApart(published.later),
+    history: additionHistory(laterAdditions, 0xc0),
+  };
   const laterCommits = new Set(
     Object.values(later.history).flatMap((changes) =>
       changes.map(({ sha }) => sha),
@@ -140,7 +148,7 @@ export function publishedRevisions(): RepositoryAnswerer {
   return (call) => {
     const { request } = call;
     const isLater =
-      ("revision" in request && request.revision === laterRevision) ||
+      ("revision" in request && request.revision === pins.later) ||
       (request.kind === "commit" && laterCommits.has(request.sha));
     return (isLater ? answerLater : answerEarlier)(call);
   };

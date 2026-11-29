@@ -90,14 +90,11 @@ const description = makeMe.aRepository
 test("reads recorded plans only at heads verified by Git", async () => {
   const {
     repository: { origin, revisions },
+    read: verifyTrunk,
     pinned,
     signal,
   } = await opened(description, source);
   const { trunk: revision, resolved: head, advanced: checkedHead } = revisions;
-  if (revision === undefined || head === undefined || checkedHead === undefined)
-    throw new Error(
-      "The fixture must publish trunk and both branch revisions.",
-    );
   publishBranch(origin, source.ref, revision);
   publishBranch(origin, branch, head);
   publishBranch(origin, otherBranch, checkedHead);
@@ -131,8 +128,10 @@ test("reads recorded plans only at heads verified by Git", async () => {
   };
   const readPinned = pinned.reader(source, revision, signal);
   const listPinned = pinned.lister(source, revision, signal);
-  pinned.namedByRef(source, revision);
-  await readPinned(source.backlogPath);
+  await expect(verifyTrunk()).resolves.toMatchObject({
+    kind: "verified",
+    revision,
+  });
   pinned.answeredBacklog(source, revision);
   await readPinned(seedPath);
   for (const { path } of await listedAgentProfiles(source, listPinned)) {

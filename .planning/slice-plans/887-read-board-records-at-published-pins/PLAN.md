@@ -153,7 +153,7 @@ no separate refactor was needed. See [diagnosis](./diagnosis-e2e-settings-attach
 ### 2. Publish record specs through real origins
 
 Type: Structure
-Status: planned
+Status: done
 Internal change: consumer set (b) sets up the read's revision with a real
 MakeMe origin and the production verified check, not hand-shaped `gh`
 contents answers. GitHub still answers the read. Cases about GitHub refusals
@@ -162,6 +162,19 @@ profile-addition cases keep their GitHub enrichment and attribution answers.
 External behavior: unchanged.
 Enables: slice 3.
 Proof: set (b) passes at the focused-spec level.
+
+Accepted proof: 101 cases across 17 focused backend specs passed on their
+first attempts, including the adjacent avatar HTTP consumer and existing
+verified-origin fixtures. The independent pass reused the named-pin
+fixture operation in three specs and reran their 24 cases successfully.
+Done, branch, profile and settings fixtures now verify real origins.
+Their existing provider failure observations remain on this increment.
+In slice 3, use local unreadable objects for the settings and Done
+failures, and establish the watched stream's standing provider wait
+through commit time. Verify source isolation with the same Git pin in
+both sources and one unavailable Review repository. Worktree evidence:
+`slice2-final.json`, `slice2-refactor.json` and `slice2-return.md` under
+Git's `open-dough/evidence` path.
 
 ### 3. Open Board records from the Review repository at the verified pin
 
@@ -241,3 +254,7 @@ coordinator `codex-d061a020-eb3c-47de-8ab2-4f089c0e256a`, mailbox
 `/tmp/dough-ci-501/watch-G2x6Eq` (PID 19055, host cell `g3:12`,
 shell session 37884). Story-branch observation covers increments, and
 the planning-only claim on trunk has no coverage from this observer.
+
+Slice 1 accepted on the story branch at
+`44e861b6f2da29ca612cc50bd9ecf0d61ae045e1`. Its Settings CI repair
+was accepted at `94b68472504f51af03f8bda865bb0a15c34f413b`.

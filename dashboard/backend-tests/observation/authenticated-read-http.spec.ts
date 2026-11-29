@@ -5,6 +5,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { publishMain } from "../../test-support/committedOriginRepo.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
@@ -22,6 +24,7 @@ import { holdingAnswer } from "../../test-support/support/heldGitHubAnswer.ts";
 import * as processGroup from "../../test-support/support/processGroup.ts";
 import {
   routeDashboardHome,
+  routeOriginThroughServedHomes,
   routeServedHomesToPublication,
 } from "../../test-support/support/fixtureOriginRoute.ts";
 import * as http from "../../test-support/support/rawHttp.ts";
@@ -92,13 +95,12 @@ beforeEach(async () => {
 
 const urlAt = (endpoint: string, params: Record<string, string>) =>
   `${origin}${endpoint}?${new URLSearchParams(params).toString()}`;
-const avatarUrl = () =>
+const avatarUrl = (revision = shownRevision) =>
   urlAt(readRules.authenticatedAvatarEndpoint, {
     source: openDough.id,
-    revision: avatarPublication.revision,
+    revision,
     path: `${avatarPublication.agents}/yui-chan.json`,
   });
-
 function checkRevision(
   options?: Omit<http.RawRequestOptions, "url">,
   source = openDough.id,
@@ -149,11 +151,19 @@ test("refuses a foreign avatar Origin before asking GitHub or the avatar host", 
 });
 
 test("serves the matched avatar bytes with bounded image headers", async () => {
-  const image = avatarPng(4);
-  github.serve(openDough.repository, avatarPublication.publishedRevisions());
+  const avatar = await materializeRepository(avatarPublication.avatarHistory);
+  onTestFinished(avatar.cleanup);
+  const { earlier } = avatar.revisions;
+  publishMain(avatar.origin, earlier);
+  routeOriginThroughServedHomes(github, avatar.origin, openDough.repository);
+  github.serve(
+    openDough.repository,
+    avatarPublication.publishedRevisions(avatar.revisions),
+  );
+  await verifyPublishedBacklog({ baseURL: origin, origin, github }, earlier);
   github.serveAvatars(avatarPublication.avatarHost);
   const response = await http.rawRequest({
-    url: avatarUrl(),
+    url: avatarUrl(earlier),
     headers: { Origin: origin },
   });
   expect(response).toMatchObject({
@@ -163,7 +173,7 @@ test("serves the matched avatar bytes with bounded image headers", async () => {
       "x-content-type-options": "nosniff",
       "cache-control": "no-store",
     },
-    raw: image.body,
+    raw: avatarPng(4).body,
   });
 });
 
