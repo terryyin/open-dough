@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Rina-chan",
-  "email": "rina-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-434#browse-published-intent-from-local-git",
-  "host": "claude"
-}
