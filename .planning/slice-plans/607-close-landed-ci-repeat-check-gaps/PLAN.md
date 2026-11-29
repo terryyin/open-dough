@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 8. Slices 1–7 are delivered. Slices 3–8 were realigned on
+**Next operation:** final natural-load acceptance. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -466,6 +466,9 @@ Slice 6 proof:
   settles the retained consumers and the ordinary family proof for these
   paths, subject to renewal if later changes affect the family. Final
   natural-load acceptance remains pending.
+- Hosted run `46267072097` was superseded by slice 7's `46267434148`
+  under the workflow's same-branch cancellation rule. The cancelled run
+  reported no failed jobs. The final candidate still needs hosted CI.
 
 ### 7. The kept scope proof is what collection keeps
 Type: Structure
@@ -488,7 +491,7 @@ consumer trace found no affected shared behavior or refactor candidate.
 
 ### 8. A later start-origin revision keeps the first revision as its declared parent
 Type: Structure
-Status: planned
+Status: done
 Proof: The new Node Vitest case passes three times. It fails when
 `declaredParents` is dropped from `initializeStartOrigin`'s later-revision
 commit, as a scratch edit.
@@ -497,6 +500,20 @@ on the shared-preparation path. Use a description whose later revision names
 the first revision as a parent, and assert the origin `main` ancestry. The
 fixture already preserves this ancestry (see premise row), so this slice adds
 the regression check only. Run the final acceptance after this slice.
+
+Slice 8 listed one Node case. It passed three two-worker runs at
+5.07 → 5.14, 5.14 → 5.45 and 5.45 → 5.45 (1.500, 1.056 and 1.385 s).
+It prepares only `first`, then applies the full description through the
+shared preparation path. Real Git confirms that `second` has `first` as
+its parent and bare `main` has exactly `third first`. Dropping
+`declaredParents(revision, commits)` failed the bare-origin assertion with
+`second` as the actual parent. The fixture source was restored byte-for-byte.
+The commit hook required narrowing the two named revisions before passing
+them to Git. Both still exist in the scratch fault, which changes only
+parentage. The narrowed test passed three runs in 1.032, 1.019 and 1.141 s.
+The new test uses existing owners and has no refactor candidate. Slices
+7–8 changed only their own tests, so the three ordinary family runs in
+slice 6 still apply.
 
 ## Story obligations
 
