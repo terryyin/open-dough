@@ -10,7 +10,11 @@ codes and occurrence evidence are retained.
 
 ## Priority assessment
 
-Reviewed 2026-11-23 against `02704075db03df96b94f9d7bcb7e99a627a4dfee`. The main open cost is
+Reviewed 2026-11-30 against `9b68ff6f8168359cc36d64e55136395803e0af53`: moved
+[DD-635](#dd-635), [DD-644](#dd-644), [DD-650](#dd-650) and [DD-654](#dd-654)
+from DearDough.md and split the fixture facet of [DD-636](#dd-636); none was
+queued, and [DD-649](#dd-649) remains unrepaired. Reviewed 2026-11-23 against
+`02704075db03df96b94f9d7bcb7e99a627a4dfee`. The main open cost is
 load-sensitive proof. [DD-476](#dd-476) includes Settings and evaluation cases
 outside the completed SEED-287 response. [DD-473](#dd-473) and [DD-479](#dd-479)
 lack comparable post-response runs. [DD-617](#dd-617) records concurrent
@@ -468,3 +472,54 @@ Concrete defect — `scripts/dashboard-group-run.mjs` describes a group run as t
   - Evidence: `npm run test:dashboard:backend -- 'sessions/agent-launch-session-(refusal|kept-start|options)\.spec\.ts$' --workers=1` at `d8da4bcda` plus uncommitted slice 3 work printed only Vitest's `1 passed (1)` file and `2 passed (2)` tests and exited 0; `kept-start` and `options` were then Playwright specs. Selecting those two alone ran 12/12 Chromium cases.
   - Observed effect: the refactor pass noticed the missing cases and proved them separately; later briefs carried "prove still-Playwright specs in a separate selection".
   - Inference: the retained-Playwright `selects` check may reject an alternation regex that the Vitest filter accepts. An undetected skip would let a mixed migration selection report green with missing proof until the runner cutover removes Playwright from this group.
+
+<a id="dd-635"></a>
+
+## DD-635 — Native replay preflight misses the test sandbox boundary
+
+The paid probe proved the Codex launch and accounting path. The baseline test command had only been checked outside the native write sandbox.
+
+### Occurrences
+
+- Execution: SEED-345#finish-slices-within-a-bounded-working-context (plan 794, first delivery `91f51dfd6`). Timestamp: 2026-11-23T09:40:40.616Z (first control backend command exit). Tool: Codex. Model: gpt-6.2-sol. Open Dough release: unreleased, pinned revision `417150eba820acdbea22917093414ccde4600d92`. Evidence: plan 794 accepted probe and trial proof, control `slice-1-backend-first.log.run.json` and `slice-1-local-fixture-recovery.md`, candidate `branch-backend-1.log.run.json` and slice 1 implementation receipt. Observed effect: both arms lost initial backend proof to the sandbox blocking the system process observer at teardown and independently verified local replacements. Inference: one representative test through the exact native sandbox could expose this prerequisite before paid replay. The delays attributable to the boundary were not measured.
+
+**Responsibility (2026-11-30):** moved from DearDough.md during project findings maintenance: the native replay preflight and its paid trial belong to this repository's evaluation harness (`Distribution/evaluation/`), not shipped guidance; no shared contract failed. Source: `9b68ff6f8168359cc36d64e55136395803e0af53:DearDough.md`.
+
+<a id="dd-644"></a>
+
+## DD-644 — Desktop sign-in and native acceptance ran in different macOS contexts
+
+Other — The tool shell could not read either native login from the macOS System launch context. The developer's desktop terminal could read both. The first Cursor runner also lost its PATH observer although the command executed.
+
+- Execution: SEED-439#complete-story-linked-ad-hoc-sessions (plan 833, first implementation `dedb06bee`). Timestamp: 2026-11-26T13:46:44+08:00 (first desktop result). Tool: Codex. Open Dough release: 0.3.115; native payload candidate `6309fcc44`. Evidence: plan 833, `desktop-L7uMyw/result.json` and `desktop-cursor-Qonzqv/result.json`. Observed effect: Claude passed on the first desktop run. Cursor required another developer-run command with an observer at the project hook entry before both cases passed. Inference: preflight the same login context and fixture entry point that will be used for native acceptance before scheduling a cutover.
+
+**Responsibility (2026-11-30):** moved from DearDough.md during project findings maintenance: the desktop sign-in context and native acceptance runs are this repository's host and acceptance setup for its own Dashboard; no shipped guidance prescribed the failing context. Related, without an established common cause: shared [ODF-476](DearDough.md#odf-476) records an observer process that could not read the GUI keychain. Source: `9b68ff6f8168359cc36d64e55136395803e0af53:DearDough.md`.
+
+<a id="dd-650"></a>
+
+## DD-650 — Moved `expect.poll` calls kept Playwright's text but lost its 5 s deadline under Vitest's 1 s default
+
+Other — Plan 873 said to preserve the existing poll deadlines, and the slice 1 brief and acceptance checked moved assertions, not the engine's poll default. Locally under load every poll settled within 1 s, but on CI a runner replacement took longer.
+
+- Execution: SEED-413#prove-cursor-runner-lifecycle-on-vitest (plan 873, first implementation `51bfa01ce`). Timestamp: unknown (CI run 45930129765 on 2026-11-27 +08:00). Tool: Claude Code. Model: claude-opus-5-5. Open Dough release: unknown (installed guidance at Take `ce49ecf76`). Evidence: `cursor-runner-build-proof.spec.ts:184` read `undefined` for the new build ID ([job](https://github.com/terryyin/open-dough/actions/runs/45930129765/job/140280681143)); the repair `d3ebee4f5` added `{ timeout: 5_000 }` to seven moved polls after a forced 1.2 s address delay reproduced the failure. Later briefs carried the rule, and slices 3–8 passed CI first time. Observed effect: one branch CI repair. Inference: every Playwright-to-Vitest move in the campaign that carries `expect.poll` shortens its deadline unless the conversion guidance names it.
+
+**Responsibility (2026-11-30):** moved from DearDough.md during project findings maintenance: the Playwright-to-Vitest move is this repository's SEED-413 test campaign; the plan's preserve-deadlines rule was sound and the conversion lost it to Vitest's own default, a project implementation defect. Source: `9b68ff6f8168359cc36d64e55136395803e0af53:DearDough.md`.
+
+<a id="dd-654"></a>
+
+## DD-654 — A plan's local gate names `scripts/test.sh` for TypeScript specs the runner refuses
+
+Concrete defect — `scripts/test.sh` accepts only `.sh`, `.mjs` and `.js` paths and refuses `.spec.ts` files, yet plan 878's local gate offered `scripts/test.sh <files>` for each slice's focused selection and the slice 1 brief carried it as the E2E command.
+
+### Occurrences
+- Execution: SEED-447#clean-up-story-linked-session-tests (plan 878, first implementation `93565f796`). Timestamp: 2026-11-27T16:05:30+08:00 (slice 1 brief). Tool: Claude Code. Model: claude-opus-5-5. Open Dough release: 0.3.116 (installed `.claude/skills/dough-update/VERSION` at Take `7f32e19b1`). Evidence: plan 878 "Local gate" decision; slice 1 Evidence "E2E specs run through `npm run test:e2e -- <files>`, because `scripts/test.sh` refuses `.ts` files"; later briefs named `npm run test:e2e`. Observed effect: one refused run in slice 1; no later cost. Inference: maintainer notes record the same gate wording in plans 670 and 796, so planning names the runner without checking which file kinds it accepts.
+
+**Responsibility (2026-11-30):** moved from DearDough.md during project findings maintenance: `scripts/test.sh` and its accepted file kinds are this repository's runner, documented in `Distribution/tests/README.md`; shipped guidance names no runner, so the gate wording failed against project setup. Source: `9b68ff6f8168359cc36d64e55136395803e0af53:DearDough.md`.
+
+<a id="dd-636"></a>
+
+## DD-636 — The install payload selection test computes its expected paths through the installer (open, unqueued)
+
+Concrete defect, project facet of [DearDough DD-636](DearDough.md#dd-636). `Distribution/tests/helpers/public-payload-fixture.bash` still sets `current_payload=$(read_release_payload "${fixture_repo_root}")`, so `install-public-payload.sh` derives its expected install paths from the installer function it tests. Plan 796 required those expectations to stay independent. Wrap-up Intent Coverage at `80087ac30` planted an enumeration fault omitting `references/`; `install-public-payload.sh` still passed and only `update-list-to-directory-release.sh` failed. The selection-owning test therefore cannot detect an enumeration defect it shares with the installer, although another test still does. Execution: SEED-423#derive-the-install-payload-from-the-shipped-directory (plan 796, slice 6 commit `1bfd44d3d`, 2026-11-23). The shared acceptance facet stays in DearDough.
+
+**Responsibility (2026-11-30):** split during project findings maintenance. The remaining fixture defect is this repository's test code; the acceptance that kept it stays shared. Not queued: the enumeration fault is still caught by `update-list-to-directory-release.sh`, so the remaining cost is a misplaced owner rather than lost protection.
