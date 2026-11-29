@@ -176,6 +176,15 @@ both sources and one unavailable Review repository. Worktree evidence:
 `slice2-final.json`, `slice2-refactor.json` and `slice2-return.md` under
 Git's `open-dough/evidence` path.
 
+CI repair for published `ff1d15615c144ece61839740165e3b1c5e545a9d`: run
+[46209798305, attempt 1](https://github.com/terryyin/open-dough/actions/runs/46209798305/attempts/1)
+found five lint errors at four redundant undefined guards in consumers of
+the typed verified-origin fixture. The repair removes those guards and
+preserves the setup and behavioral assertions. Repository-wide lint and
+15 focused cases passed. The scoped mechanical correction needed no
+separate refactor. Evidence: `ci-repair2-return.md` under Git's
+`open-dough/evidence` path.
+
 ### 3. Open Board records from the Review repository at the verified pin
 
 Type: Behavior
