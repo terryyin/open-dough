@@ -30,6 +30,46 @@ separate decision. Historical product repairs are fixtures for evaluation.
   Use the current focused runners, repository search and proof links before
   introducing any mechanism. One decision and one observation should survive
   all handoffs. Keep independent static, runtime and layout obligations when reached.
+- **Slice 1 result (evidence and decision; slice 2 not started).** Inputs were
+  frozen before any alternative ran, each as slice revision and parent with
+  the recorded mismatch as assessor answer: 838 Changes only
+  `78352e1b9`^`4256182d1`; 853 response and tab order
+  `a58ebe395`^`f9cc29d42`; 888 stale ref reader `fc5d1a888`^`1e821191a`;
+  854 JS-string callback `d78f43412`^`30000855d`; 868 shell regex
+  `2fc4cdd17`^`53a1e7ab6`; 771 typed lint `9906d7004`^`7ff45deab`;
+  controls Pygardon plan 553 (`c657fd721`) and plan 625 slice 2
+  `55d98f179`^`fe871dfe5`. The current trace, run with `--base <parent>` at
+  each slice revision, printed 593–1,460 rows per slice (37–84% matched only
+  by the slice's own plan path) and listed the missed consumer in one of six
+  failure inputs (771), where `git grep publishSessionClose` returned the same
+  single file and the miss was an acceptance exclusion. Plain search chosen
+  from the changed boundary found 888's reader (`origin/${` in
+  `dashboard/server`, 15 lines) and 868's shell test (`serving-modes` stem,
+  7 lines); neither aid finds 838, 853 or 854, which only the affected
+  surface's runner observes. Plain search lost no assessor consumer the trace
+  found. Decision for slice 2: retire the per-file Disposition worksheet, its
+  renderer and kind rules, and the repeated search and transcription
+  instructions in the callers. Select proof by effect: changed default or
+  visibility → every test directory opening the surface, failures counted
+  from each runner's summary (838: `e2e/review` + `e2e/intent`, 103 of 422
+  specs, plus the mounted directories); rendered row or whole answer → the
+  surface's mounted directory plus specs comparing the answer whole; typed
+  contract with runtime or string callers → the owning backend directory;
+  signature or return type → full check-only lint and typecheck; stopped
+  state writer → state-reader search, then a discriminating check; moved
+  test file → stem search including `Distribution/tests`. Term derivation is settled: retire
+  `consumer-trace-terms.mjs`. On the trace tests' own fixtures (removed
+  literal, untouched stand-in, import form, untracked reader, rename inside
+  one file) `git grep --untracked -l -i -F` over the changed paths, their
+  basenames and stems and the diff's removed quoted literals returned the
+  identical consumer sets (3, 7 and 0 files) in 0–236 bytes against 933–2,807.
+  Slice 2's withheld-verdict proof still owes two observations: an agent given
+  only the planned effect chooses the state-reader search (888) and the stem
+  search (868), since those terms were chosen here knowing the recorded
+  inference; and a consumer reachable only through a changed declared
+  identifier, which no fixture or frozen input isolates. The historical
+  implementers' supplied terms are unrecoverable and no historical suite was
+  rerun (runner coverage is membership plus the recorded CI result).
 - [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
   and [ADR 0006](../../../docs/adrs/0006-write-skills-for-executing-agents-accepted.md)
   govern simplicity and one shared instruction owner.
@@ -53,7 +93,7 @@ Use ordinary independent refactor, focused proof, publication and overlapping CI
 ### 1. Establish which proof choices lose a consumer
 
 Type: Behavior
-Status: planned
+Status: done
 
 From the linked ODF-150 catalog, account once for every retained miss on a
 known release containing 0.3.102 or later. Mark uncertain releases separately.
@@ -62,6 +102,42 @@ incorrect exclusions and unknowns. Use the recorded parent revisions and
 actual commands or returns where recoverable. Keep a compact case-to-source
 table here during execution. Bound the first pass to the catalog and linked
 evidence. If recovery outgrows a slice, divide by project before continuing.
+
+Case-to-source table (O observed omission, X incorrect exclusion, N named by
+the plan, ? unknown;
+plan / discovery / acceptance; lines are in
+[ODF-150](../../../docs/maintainer/findings/ODF-150.md)):
+
+| Case | Release | Project | Source | P / D / A |
+| --- | --- | --- | --- | --- |
+| 771 typed lint of unchanged spec | 0.3.110 | Open Dough | L170, `9906d7004` → `220f9999c` | O / X / X |
+| 773 path-scanning stream guard | 0.3.110 | Open Dough | L171, `209ef6682` → `f2de57e17` | O / X+O / O |
+| 766 install payload list | 0.3.110 | Open Dough | L172, `c4b05ec8c` → `e230e0dce` | O / O / O |
+| 747 incomplete install, evaluation fixture | 0.3.110 | Open Dough | L173, `7618eb83c`, `534819515` | O / O+X / O+X |
+| 823 REST-to-Git shared fixture | 0.3.117 | Open Dough | L198, `f20d569a4` → `2cedaf2be`, `bd0d18913` | O / O / O |
+| 853 whole response, keyboard order | 0.3.116 | Open Dough | L199, `a58ebe395` → `92ce46436`, `27835e4fe` | O / X / X |
+| 854 JS-string settlement fixture | 0.3.116 | Open Dough | L200, `d78f43412` → `c64a51f65` | O / O / O |
+| 827 Board helpers and installed route | 0.3.114 | Open Dough | L201, `7c954f1e6`, audit `6f977bf30` | N / O / O |
+| 838 browse tree | 0.3.114 | Open Dough | L202, `c01b0e95c` → `91dd9aab1`, `301516b31` | O / O / O |
+| 837 story evidence | 0.3.114 | Open Dough | L203, `c5397d479` → `d9278674b`, `56c052899` | O / O / O |
+| 837 sidebars below 52rem | 0.3.114 | Open Dough | L204, `fcefc22ac` → `a2343a170`, `47788abc2` | O / O / O |
+| 900 toolbar outside scroll container | 0.3.117 | Open Dough | L206, `604884bc0` | O / O / O |
+| 838 Changes only default | 0.3.114 | Open Dough | L207, `78352e1b9` → `ea182f834` | O / O / O |
+| 868 shell regex on moved spec | 0.3.116 | Open Dough | L208, `2fc4cdd17` → `eebacad85` | O / O / O |
+| 887 retired provider holds and counts | 0.3.117 | Open Dough | L209, `44e861b6f` → `ebba3982e` | O / O / O |
+| 888 stale ref reader | 0.3.117 | Open Dough | L210, `fc5d1a888` → `f9bf05a82` | O / O / O |
+| DD-529 typed builder, Vitest only | 0.3.105 | Pygardon | [evidence](../../../docs/maintainer/findings/ODF-150-pygardon-evidence.md#pygardon--dd-529), `41422a75` → `44a53352` | O / ? / O |
+| *Uncertain:* 858 unprobed plan decisions | unknown | Open Dough | L205, Take `7a61ef705` | O / ? / ? |
+| *Uncertain:* SEED-372 layout consumer (plan 639) | unknown | Open Dough | [evidence](../../../docs/maintainer/findings/ODF-150-open-dough-evidence.md), `1fc77eab2` | ? / X / X |
+| *Uncertain:* SEED-119 Markdown autosave | modified, base unknown | Doughnut | [evidence](../../../docs/maintainer/findings/ODF-150-doughnut-evidence.md), `3349feafb` → `c5134729b` | ? / O / O |
+
+Plan-step entries come from a keyword search of each PLAN.md for the missed
+consumer or purpose: at the slice's parent for the six frozen cases, at the
+Take revision for the other Open Dough plans (900 at `604884bc0`, its first
+revision holding the plan), and from the recorded Pygardon plan. Plan 827
+names the installed HOME route it then qualified. The three uncertain-release
+plans were not read. Original private traces and returns were not recovered,
+so discovery entries rest on the catalog wording.
 
 Proof: Freeze representative inputs before trying alternatives. Include the
 Changes only default (838), whole response and keyboard order (853), stale
