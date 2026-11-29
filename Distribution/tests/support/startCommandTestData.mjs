@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 
 /** @typedef {NonNullable<import("../../../dashboard/server/startCommand.ts").StartCall["command"]>} StartCommand */
 /** @typedef {import("../../../dashboard/server/startCommand.ts").StartCommandOutput} StartCommandOutput */
+/** @typedef {NonNullable<Parameters<StartCommand>[3]>} StartOperation */
 
 /**
  * @param {string} cwd
@@ -35,13 +36,27 @@ const printed = (result) => ({
 
 // The installed start answering at once on the project's HEAD. A draft
 // describes the story an admitted session's start would publish; an admitted
-// session's start publishes it in the borrowed checkout; a story start makes
-// its branch's worktree, unless a kept start already made it, and publishes
-// its claim. After `refusingClaim`, a story start makes its worktree and stops
-// with it as recovery, as when the origin refuses the claim push. After
-// `takenBy`, an accepted start names the agent its claim assigned.
+// session's start publishes it; an unattached start (no `--identity`) prepares
+// its workspace (the execution checkout under `--default-main`); a story or
+// admitted session's start makes its branch's worktree, unless it exists, and
+// a story start publishes its claim. After `refusingClaim`, a story start
+// makes its worktree and stops with it as recovery, as when the origin refuses
+// the claim push. After `takenBy`, an accepted start names the agent its claim
+// assigned. After `holding`, a call of the held operation (the admission's
+// `--admit` call is a `start`) answers only once `released` settles; `arrival`
+// settles when the first such call reaches the command.
 export class StartCommandBuilder {
   #claimRefused = false;
+
+  /** @type {{ operation: StartOperation, released: Promise<unknown> } | undefined} */
+  #hold;
+
+  #arrive = () => {};
+
+  /** @type {Promise<void>} */
+  arrival = new Promise((resolve) => {
+    this.#arrive = resolve;
+  });
 
   /** @type {string | undefined} */
   #agent;
@@ -49,6 +64,15 @@ export class StartCommandBuilder {
   /** @param {string} agent */
   takenBy(agent) {
     this.#agent = agent;
+    return this;
+  }
+
+  /**
+   * @param {StartOperation} operation
+   * @param {Promise<unknown>} released
+   */
+  holding(operation, released) {
+    this.#hold = { operation, released };
     return this;
   }
 
@@ -61,7 +85,13 @@ export class StartCommandBuilder {
   please() {
     const claimRefused = this.#claimRefused;
     const agent = this.#agent;
-    return async (...[, args, { path: cwd }, operation]) => {
+    const hold = this.#hold;
+    const arrive = this.#arrive;
+    return async (...[, args, { path: cwd }, operation = "start"]) => {
+      if (hold?.operation === operation) {
+        arrive();
+        await hold.released;
+      }
       const head = git(cwd, "rev-parse", "HEAD");
       if (operation === "draft")
         return printed({
@@ -75,9 +105,20 @@ export class StartCommandBuilder {
             goal: "Carry out the work requested in this session.",
           },
         });
+      if (!args.includes("--identity"))
+        return printed({
+          ok: true,
+          status: "prepared",
+          startingRevision: head,
+          fetched: head,
+          ...(args.includes("--default-main")
+            ? { role: "default-checkout" }
+            : {}),
+          ...(args.includes("--auto-land") ? { landing: "auto-land" } : {}),
+        });
       const storyStart = !args.includes("--admit");
       const workspace = argument(args, "--workspace");
-      if (storyStart && !existsSync(workspace))
+      if (!existsSync(workspace))
         git(
           cwd,
           "worktree",

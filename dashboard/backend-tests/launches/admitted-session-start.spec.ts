@@ -1,10 +1,14 @@
 // An admitted ad hoc Start opens its native session only after the installed
-// start's admission verified the Taken story it actually published to the bare
-// origin. The attempt run (../../server/launchRun.ts) dispatches through a
-// recording native collaborator, so a held admission, an origin mismatch and a
-// lost publication reply are each read against the dispatches it made. A claim
-// lost to a competitor is ./admitted-session-competing-claim.spec.ts. Real cwd,
-// one worktree and first input stay with
+// start's admission answered the Taken story it published. The attempt run
+// (../../server/launchRun.ts) answers at a start command stand-in
+// (makeMe.aStartCommand) and dispatches through a recording native
+// collaborator, so a held admission, an origin mismatch and a lost publication
+// reply are each read against the dispatches it made. That the installed
+// admission publishes its owned draft as Taken to origin's trunk, and nothing
+// before it finishes, is proven by
+// ../../../Distribution/tests/skills/dough-execute-plan/workspace-publication-admission-owned-draft.test.mjs.
+// A claim lost to a competitor is ./admitted-session-competing-claim.spec.ts.
+// Real cwd, one worktree and first input stay with
 // ../../../e2e/launches/agent-launch-start-session-isolated.spec.ts.
 import { execFile } from "node:child_process";
 import path from "node:path";
@@ -22,14 +26,16 @@ import type {
   PublicationReceipt,
   RecordedLaunchRequest,
 } from "../../src/agentLaunch.ts";
-import { admittedStory } from "../../test-support/support/isolatedSessionAdmissionProof.ts";
 import { keptSessionStarts } from "../../test-support/support/keptSessionStart.ts";
 import {
   startOrigin,
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
-import { worktree } from "../../test-support/support/startSessionLanding.ts";
+import {
+  git,
+  worktree,
+} from "../../test-support/support/startSessionLanding.ts";
 
 const exec = promisify(execFile);
 const source = makeMe.aPublishedSource.openDough.please();
@@ -46,32 +52,30 @@ type Workspace = (typeof workspaces)[number]["workspace"];
 type Dispatched = {
   readonly request: RecordedLaunchRequest;
   readonly cwd: string | undefined;
-  readonly originMain: string;
 };
+
+// The story the stand-in's draft names, published at the project's HEAD.
+const admitted = () => ({
+  identity: "SEED-900#ad-hoc-work",
+  revision: git(origin.project, "rev-parse", "HEAD"),
+});
 
 let origin: StartOrigin;
 let unmount: () => void;
 let dispatched: Dispatched[];
 let runs: Promise<LaunchResult>[];
 
-// Records each native dispatch with the origin trunk it saw, and opens it.
+// Records each native dispatch, and opens it.
 const native: NativeDispatch = () => ({
-  async launch(...[, request, , , established]) {
-    dispatched.push({
-      request,
-      cwd: established?.workspace.path,
-      originMain: await originMain(),
-    });
-    return {
+  launch(...[, request, , , established]) {
+    dispatched.push({ request, cwd: established?.workspace.path });
+    return Promise.resolve({
       kind: "launched",
       session: makeMe.aHostSession.claude({ sessionId: "claude-1" }).please(),
       sessionState: makeMe.aSessionState.loaded("working").please(),
-    };
+    });
   },
 });
-
-const originMain = async () =>
-  (await origin.originGit("rev-parse", "main")).trim();
 
 beforeAll(async () => {
   const initial = await startOrigin(repository);
@@ -103,14 +107,17 @@ const attemptFor = (title: string, workspace: Workspace) =>
     .adHocStart({ workspace, landing: "review" }, { instruction: title })
     .please();
 
+// One start of the attempt, answered by `command`.
 function run(
   attempt: ReturnType<typeof attemptFor>,
+  command: AttemptRunServices["command"],
   notes: AttemptRunServices["notes"] = {},
 ) {
   const running = attemptRun(
     source,
     new OwnedAttempts().own(attempt.request, attempt),
     {
+      command,
       progress: new StartProgress(),
       doneMarks: { reported: vi.fn() },
       native,
@@ -123,28 +130,41 @@ function run(
 
 for (const { workspace, openedIn } of workspaces) {
   test(`a ${workspace} Start dispatches nothing while its admission is held and then opens on the published Taken story`, async () => {
-    const title = "Held admission";
-    const before = await originMain();
-    const hold = origin.holdPushes();
-    const result = run(attemptFor(title, workspace));
+    let release = () => {};
+    const start = makeMe.aStartCommand.holding(
+      "start",
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+    );
+    const noted = vi.fn<(receipt: PublicationReceipt) => Promise<void>>(() =>
+      Promise.resolve(),
+    );
+    const result = run(
+      attemptFor("Held admission", workspace),
+      start.please(),
+      {
+        publication: noted,
+      },
+    );
 
     try {
-      await hold.whenHeld();
+      await start.arrival;
       expect(dispatched).toEqual([]);
-      expect(await originMain()).toBe(before);
+      expect(noted).not.toHaveBeenCalled();
     } finally {
-      hold.release();
+      release();
     }
 
     expect(await result).toMatchObject({ kind: "launched" });
-    const published = await admittedStory(origin, title);
+    const published = admitted();
+    expect(noted).toHaveBeenCalledWith({ kind: "published", ...published });
     expect(dispatched).toEqual([
       {
         request: expect.objectContaining({
           storyIdentity: published.identity,
         }) as unknown,
         cwd: openedIn(origin.project),
-        originMain: published.revision,
       },
     ]);
   });
@@ -158,10 +178,10 @@ for (const { workspace, openedIn } of workspaces) {
       "origin",
       "https://github.com/another-owner/elsewhere.git",
     ]);
-    const before = await originMain();
+    const command = vi.fn(makeMe.aStartCommand.please());
 
     expect(
-      await run(attemptFor("Mismatched admission", workspace)),
+      await run(attemptFor("Mismatched admission", workspace), command),
     ).toMatchObject({
       kind: "failed",
       reason: "start-refused",
@@ -170,17 +190,17 @@ for (const { workspace, openedIn } of workspaces) {
       ) as unknown,
     });
     expect(dispatched).toEqual([]);
-    expect(await originMain()).toBe(before);
+    expect(command).not.toHaveBeenCalled();
   });
 
   test(`a ${workspace} Start whose publication reply was lost reconciles that claim on Continue`, async () => {
-    const title = "Retry admission";
-    const attempt = attemptFor(title, workspace);
-    const lost = await run(attempt, {
+    const attempt = attemptFor("Retry admission", workspace);
+    const command = vi.fn(makeMe.aStartCommand.please());
+    const lost = await run(attempt, command, {
       publication: () =>
         Promise.reject(new Error("Cannot write the publication receipt")),
     });
-    const published = await admittedStory(origin, title);
+    const published = admitted();
 
     expect(lost).toMatchObject({
       kind: "failed",
@@ -191,21 +211,23 @@ for (const { workspace, openedIn } of workspaces) {
       claim: { publishedSha: published.revision },
     });
     expect(dispatched).toEqual([]);
+    const admissionCalls = command.mock.calls.length;
 
     const noted = vi.fn<(receipt: PublicationReceipt) => Promise<void>>(() =>
       Promise.resolve(),
     );
-    expect(await run(attempt, { publication: noted })).toMatchObject({
+    expect(await run(attempt, command, { publication: noted })).toMatchObject({
       kind: "launched",
     });
-    expect(noted).toHaveBeenCalledWith({
-      kind: "published",
-      identity: published.identity,
-      revision: published.revision,
-    });
-    expect(await originMain()).toBe(published.revision);
+    expect(noted).toHaveBeenCalledWith({ kind: "published", ...published });
+    // Continue reconciled the kept claim without another admission.
+    expect(command).toHaveBeenCalledTimes(admissionCalls);
     expect(dispatched).toEqual([
-      expect.objectContaining({ originMain: published.revision }),
+      expect.objectContaining({
+        request: expect.objectContaining({
+          storyIdentity: published.identity,
+        }) as unknown,
+      }),
     ]);
   });
 }

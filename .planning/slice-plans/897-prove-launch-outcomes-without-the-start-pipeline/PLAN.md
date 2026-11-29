@@ -207,7 +207,7 @@ conversion. It is still fragile under load: its refusal case (`:33`) took
 ### 4. Hold a start at its command to prove admission holds and timeouts
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: the stand-in holds `start` (or the admission's `draft`) on a
@@ -225,6 +225,25 @@ their hold-file polls with awaits on the stand-in's arrival.
 Proof: the converted cases pass, and the timed-out case's former 3 s wait
 is gone (observed in premises). Applying the "moved origin" assertion rule
 names the Distribution spec that owns the claim publication.
+
+Delivered: `holding(operation, released)` holds the command on the case's
+promise and exposes `arrival`. The held and timed-out cases moved, by
+responsibility, to `execution-checkout-start-held` (the stop and unreadable
+cases stay in `execution-checkout-start-stops`, which would otherwise exceed
+250 lines). The timed-out case's 3 s hold-file poll became `await
+start.arrival`, and it now also asserts "still running" before release; its
+pre-existing wait for the released start to settle remains. Replaced
+start-effect assertions cite
+`workspace-publication-admission-owned-draft.test.mjs` (owned draft published
+as Taken; nothing before an interrupted admission finishes),
+`workspace-publication-admission.test.mjs` (default-checkout admission) and
+`default-checkout-session.test.mjs` (`prepared`). Corrected premise: a
+default-checkout auto-land ad hoc start first runs an unattached
+`start --one-shot --default-main` answering `prepared`, then `draft` and
+`start --admit`; an isolated `--admit` start makes its worktree. Proof: 29/29
+across 7 files at load ≈10–12; Continue answering as released fails the
+timed-out case; a throwing `runStartCommand` fails only the two scoped
+real-start cases.
 
 ### 5. Answer stopped and kept starts at the command
 
@@ -284,7 +303,7 @@ and `AttemptRunServices`. Apply the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 to every failure and repair handoff.
 
-Final evaluation: run the eleven specs together at a recorded load average
+Final evaluation: run the eleven specs (twelve files since slice 4's split) together at a recorded load average
 of 20 or more with the default timeout, and compare them with the baseline
 premise (44 cases, 66.3 s at load ≈39). Compare relatively under matched
 load, per the project's speed-under-load practice: rerun the baseline at
@@ -293,7 +312,7 @@ case count must stay at 44, and no observation may be lost.
 
 ```sh
 proof=$(mktemp -d)
-specs='launches/(agent-launch-(codex-)?model-boundary|agent-launch-follow-up-file-admission|agent-launch-incomplete-reporting-settlement|agent-launch-codex-lifetime|admitted-session-start|ad-hoc-existing-changes-start|execution-checkout-start-stops|isolated-start-(after|before)-establishment|agent-launch-preparation-continuation-refusal)\.spec\.ts$'
+specs='launches/(agent-launch-(codex-)?model-boundary|agent-launch-follow-up-file-admission|agent-launch-incomplete-reporting-settlement|agent-launch-codex-lifetime|admitted-session-start|ad-hoc-existing-changes-start|execution-checkout-start-(stops|held)|isolated-start-(after|before)-establishment|agent-launch-preparation-continuation-refusal)\.spec\.ts$'
 uptime; caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT -u FORCE_COLOR -u NO_COLOR OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD="$proof/launch-outcomes.json" /usr/bin/time -p npm run test:dashboard:backend -- "$specs"; uptime
 ```
 

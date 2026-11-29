@@ -5,7 +5,7 @@
 // origin and dispatches through a recording native collaborator, and the same
 // attempt run again is its Continue. A start that stops before establishment:
 // ./isolated-start-before-establishment.spec.ts. Execution checkout:
-// ./execution-checkout-start-stops.spec.ts. The page's recovery:
+// ./execution-checkout-start-held.spec.ts. The page's recovery:
 // ../../../e2e/launches/agent-launch-start-session-failed.spec.ts and
 // ../../../e2e/launches/agent-launch-start-session-recovery.spec.ts.
 import { readFileSync, writeFileSync } from "node:fs";
