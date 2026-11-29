@@ -1,16 +1,16 @@
 # Near-term watch list
 
 ```json dough-feedback-review
-{"schemaVersion":1,"reviewed":"2026-11-23","reviewAfter":"2026-11-30"}
+{"schemaVersion":1,"reviewed":"2026-11-30","reviewAfter":"2026-12-07"}
 ```
 
-Reviewed 2026-11-23 (Asia/Singapore): Open Dough, Doughnut, Pygardon,
-Clipboard and Lizard supplied logs. Lizard enabled process retrospectives
-on `origin/master` before publication. Terry Talks enabled process
-retrospectives and has no canonical log. No verified execution met this
-watch’s condition.
-Doughnut DD-500 concerns classifying scope notes at wrap-up. Open Dough DD-619
-concerns approval to relax an independent restriction. The watch remains
+Reviewed 2026-11-30 (Asia/Singapore): Open Dough, Doughnut, Pygardon,
+Clipboard and Lizard supplied logs; Clipboard's is unchanged. Terry Talks
+enabled process retrospectives and has no canonical log; Mahjong's process
+retrospective is off. No verified execution met this watch's condition.
+Open Dough DD-647 ([ODF-566](findings/ODF-566.md)) is a qualified candidate:
+whether its plan gave an independent reason for the prohibition, and whether a
+structural prohibition counts as a restriction, are unknown. The watch remains
 unstarted.
 
 <a id="scope-limits-and-required-restrictions"></a>

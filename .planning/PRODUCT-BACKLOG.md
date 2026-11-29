@@ -34,6 +34,8 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Lint authored files in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#lint-authored-files-in-open-dough-focused-proof) — SEED-345#lint-authored-files-in-open-dough-focused-proof
+- [Deliver CI repairs without staging an unchanged or parked plan](seeds/SEED-345-session-token-efficiency.md#deliver-repairs-without-staging-the-plan) — SEED-345#deliver-repairs-without-staging-the-plan
 - [Follow branch heads and remaining Review opens through the shared refresh](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) — SEED-430#move-remaining-review-opens-onto-shared-refresh
 - [Browse published Intent and attribution from local Git](seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git) — SEED-434#browse-published-intent-from-local-git
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git

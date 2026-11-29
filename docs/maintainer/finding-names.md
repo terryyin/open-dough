@@ -1,20 +1,25 @@
 # Finding names and current follow-up
 
-## Combined maintenance — 2026-11-23 (Asia/Singapore)
+## Combined maintenance — 2026-11-30 (Asia/Singapore)
 
 Shared source coverage includes Open Dough, Doughnut, Pygardon, Clipboard
-and Lizard. Lizard enabled process retrospectives on `origin/master` before
-publication. Terry Talks has process retrospectives enabled and has no
-canonical log. See the
-[watch assessment](near-term-watch-list.md).
+and Lizard. Clipboard's log is unchanged since the previous cycle. Terry Talks
+has process retrospectives enabled and has no canonical log. Mahjong has no
+`open-dough.json`, so its process retrospective is off and it is outside the
+source set. See the [watch assessment](near-term-watch-list.md).
 
-[ODF-329](findings/ODF-329.md) leads after repeated late lint refusals in
-delegated work. The queued [small-test refactor trial](findings/ODF-141.md)
-follows, supported by measured repeat effort and a useful shared-support
-control. [ODF-150](findings/ODF-150.md) retains four counterexamples after its
-latest released proof guidance. [ODF-482](findings/ODF-482.md) shipped in
-v0.3.107 and still needs relevant ordinary use. Earlier priorities and
-dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/f2dc005fa61b97ac1d8f645c0e09a23a9770b475/docs/maintainer/finding-names.md).
+[ODF-329](findings/ODF-329.md) leads again: after its `v0.3.113` response, six
+Open Dough executions still met eleven lint refusals at guarded formatting,
+because Open Dough never adopted the scoped lint the response relies on.
+[ODF-562](findings/ODF-562.md) follows: five executions had CI repair
+delivery refused until the plan was edited or parked by hand.
+[ODF-150](findings/ODF-150.md) has the largest new impact (twelve Open Dough
+executions after `v0.3.102` with consumer misses and CI repairs), but its
+next response is an **Other** decision for the developer, still open after
+four delivered responses. [ODF-368](findings/ODF-368.md) (five more one-line
+plan edits) was the strongest alternative for second place; ODF-562's manual
+parking during a repair carries more risk. Earlier priorities and
+dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/dffc660442b6f288c2849a49c8aa0d0724a47554/docs/maintainer/finding-names.md).
 
 Codes are permanent. Highest allocated is ODF-572.
 

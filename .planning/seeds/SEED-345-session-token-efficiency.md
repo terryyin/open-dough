@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-14
 planted_during: Terry Yin requested Codex, Cursor and Claude Code token-efficiency audits and retention of their reconciled findings
 trigger_when: Terry selects an efficiency story for refinement
-scope: eleven stories
+scope: thirteen stories
 ---
 
 # SEED-345 — Improve session token efficiency across Open Dough projects
@@ -81,6 +81,63 @@ Each trial is judged with `dashboard/server/compareAgentEffort.ts`.
 - **Effort and boundary.** Small, medium confidence. Independent review and
   role-specific reads keep their purpose.
   [Cursor handoff evidence](https://github.com/terryyin/open-dough/blob/ffdd3dd800a7325237adcfc9c54920956bb63f7b/docs/maintainer/session-token-efficiency-research.md#c1-avoid-paying-twice-for-large-task-prompts-and-skill-re-reads)
+
+## Follow-ups from the November 30 feedback cycle
+
+<a id="lint-authored-files-in-open-dough-focused-proof"></a>
+
+### Lint authored files in Open Dough's focused proof
+
+**Identity:** SEED-345#lint-authored-files-in-open-dough-focused-proof
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Outcome.** Open Dough coordinators get delegated slices whose authored
+  files already passed read-only lint, so guarded formatting stops refusing
+  them after green proof. The released response lets a project add this check
+  to its focused command; Open Dough never did.
+- **Evidence.** After `v0.3.113`, six Open Dough executions had eleven
+  withheld or refused preparations for lint rules and coordinator reruns of up
+  to 17 cases. Where a coordinator added a changed-file `npx eslint` step to
+  the brief (plans 848 and 867), later slices delivered without the refusal.
+  [ODF-329 response observation](../../docs/maintainer/findings/ODF-329.md#response-observation-2026-11-30).
+- **Boundary.** Add read-only lint on authored paths to the project's existing
+  focused command; keep selective formatting, hook-owned lint and guarded
+  delivery with the coordinator. Change no shipped guidance unless the
+  adoption shows the released rule is insufficient.
+- **Evaluation.** Replay a retained refusal (for example plan 862 slice 2's
+  `no-return-assign`) and a clean edit through the focused command, then
+  count lint refusals at guarded formatting in the next ordinary Open Dough
+  executions. Record the actual response and adoption revision at
+  [ODF-329](../../docs/maintainer/findings/ODF-329.md).
+- **Effort.** Small.
+
+<a id="deliver-repairs-without-staging-the-plan"></a>
+
+### Deliver CI repairs without staging an unchanged or parked plan
+
+**Identity:** SEED-345#deliver-repairs-without-staging-the-plan
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **Outcome.** A coordinator repairing CI mid-story delivers only the repaired
+  files, without editing the plan to satisfy delivery or parking an unfinished
+  slice's plan edits by hand.
+- **Evidence.** Five Open Dough executions on 0.3.113–0.3.117, in Claude Code
+  and Codex, refused `fresh` repair delivery with "the plan must be included
+  in ownedPaths". Each added a plan note only to pass, or copied the plan
+  aside and restored it.
+  [ODF-562](../../docs/maintainer/findings/ODF-562.md).
+- **Boundary.** Keep the plan owned when the repair actually changes it, and
+  keep ODF-375's directory refusal separate. Parked slice edits stay out of
+  the repair commit.
+- **Evaluation.** Replay a repair with an unchanged plan and one with parked
+  plan edits: the first delivers without a plan edit; the second delivers the
+  repair and leaves the parked edits uncommitted. Record the actual response
+  and first containing release at [ODF-562](../../docs/maintainer/findings/ODF-562.md).
+- **Effort.** Small to medium.
 
 ## Ordering and scope reduction
 
