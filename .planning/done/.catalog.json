@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-450_submit-wrapped-revived-cursor-continuation.json",
+      "identity": "SEED-450#submit-wrapped-revived-cursor-continuation",
+      "completedAt": "2026-11-29T01:34:05.670Z",
+      "blob": "f9860dbf338f69cda4e9031309801fe572ddb192"
+    },
+    {
       "fileName": "SEED-341_make-recently-done-setup-and-claude-timeout-proof-reliable.json",
       "identity": "SEED-341#make-recently-done-setup-and-claude-timeout-proof-reliable",
       "completedAt": "2026-11-29T00:19:33.921Z",
@@ -3528,18 +3534,6 @@
       "identity": "SEED-178#resolve-dashboard-test-optimization-candidates",
       "completedAt": "2026-10-30T01:47:28.111Z",
       "blob": "0f01c0c60eb2f5b0c16b18b8c4e93748506d72f5"
-    },
-    {
-      "fileName": "SEED-177_optimize-dashboard-test-feedback.json",
-      "identity": "SEED-177#optimize-dashboard-test-feedback",
-      "completedAt": "2026-10-30T01:21:51.131Z",
-      "blob": "33f729e980c3e8b4f215ac7cc7b929fdcd2d2aa1"
-    },
-    {
-      "fileName": "SEED-179_reliable-completed-story-review.json",
-      "identity": "SEED-179#reliable-completed-story-review",
-      "completedAt": "2026-10-30T01:09:42.381Z",
-      "blob": "3c6389d10cd473f304711b3fa99844e2cccd7533"
     }
   ],
   "unreadable": []
