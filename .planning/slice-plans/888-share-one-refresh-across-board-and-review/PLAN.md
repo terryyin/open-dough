@@ -164,3 +164,7 @@ was replaced with eight bounded slices and mapped proof. Execution split slice
 4 in two and then the story at slice 5; plan 900 holds the remainder. The retrospective's landing-choice regression became slice 6. The sequence extends
 the same refresh and pin contract as consumers move onto it. No remaining
 slice-specific concern was identified in the reviewed plan.
+
+## Execution complete
+
+Product advice: Keep [Follow branch heads and remaining Review opens through the shared refresh](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) first in the backlog; it opens with the retrospective's remaining corrections ([plan 900](../900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) slice 1 for the shared-check notice wording, slice 5 for the cold direct-open window). The landing-choice regression was corrected before landing in slice 6. Refine plan 900 within the slice limit: its Taken slice already holds several outcomes.
