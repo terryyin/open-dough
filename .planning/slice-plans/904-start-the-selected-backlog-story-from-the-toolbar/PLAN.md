@@ -1,0 +1,295 @@
+# Start the selected Backlog story from the toolbar
+
+**Identity:** SEED-416#start-the-selected-backlog-story-from-the-toolbar
+
+**Source:** [Start the selected Backlog story from the toolbar](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar)
+
+Design evidence: the seed's
+[approved toolbar mockup](../../seeds/SEED-416-dashboard-toolbar/dashboard-action-toolbar.html).
+Its Selected story actions group (`role="group"`, name "Selected story
+actions") applies here, with Start execution (`play`), Start refinement
+(`pencil`), Inspect story (`list`, named Hide detail while open), and Notes
+(`notebook-pen`, "Notes (n)" with a count). Each has its label under the icon
+on wide pages and only the icon, with its accessible name and tooltip, on
+narrow pages. A disabled Start is described by the card's reason sentence.
+The mockup's Open terminal, Follow up, Mark as reviewed, Recent stories and
+in-page reader belong to sibling stories.
+
+## Goal and scope
+
+From the Dashboard action row, a developer prepares, starts, inspects, or
+annotates the story they selected. The seed's Scope and Key examples are the
+promise, and this plan does not restate them. Two developer decisions
+(30 November 2026) shape it. Today's Start gates stay, so not being assessed
+ready leaves Start execution offered with its note. Inspect story and Notes
+move for every stage.
+
+- Exclusions: the Taken card's kept-execution Start, Open terminal, Follow up,
+  Recently done story review state, and Review changes belong to sibling
+  stories. Launch dialogs, gates, eligibility derivation and story detail
+  content are unchanged.
+- Assumption: the Dashboard action row is on trunk (it is, at `3df75def8`).
+  [Review the current scope](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar)
+  ([plan 899](../899-review-the-current-scope-from-the-toolbar/PLAN.md))
+  adds Review changes at the row's left, and either story may land first. The
+  Selected story actions group sits after Review changes when present and
+  before Start session, so whichever lands second rebases onto the other's
+  row without a product decision.
+
+## Current decisions
+
+- [ADR 0008 Dashboard UI concepts](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts):
+  the toolbar reads the Selected story and never sets it. Inspect still opens
+  or closes the Story card's inline detail and leaves the selection as it is.
+  The Story card still holds its facts, Session entries, and the Taken and
+  Recently done story actions the sibling stories have not moved. No ADR
+  clause changes.
+- One gate rule. The Start availability now computed inside
+  [StoryCardLaunches.tsx](../../../dashboard/src/StoryCardLaunches.tsx)
+  (open session, unread evidence, startup, dependencies for a fresh
+  execution, kept one-shot and kept preparation resumption, workflow notes)
+  moves with the Backlog Starts into one toolbar component that renders
+  `StartLaunch`. It keeps the same `launches` contract, so the mounted
+  [story-card-launch-page.ts](../../../dashboard/frontend-tests/launches/story-card-launch-page.ts)
+  mounts that component instead. The card keeps its startup status,
+  dependency reason sentence, creation entries and Session entries. It keeps
+  launch answers through its existing `unshown` path, which then covers every
+  workflow because no Start remains on the card. The toolbar Start is
+  described by the card's reason element by id, as today's Start is.
+- Startup protection: while the selected story starts, its toolbar actions
+  are disabled and described by the card's startup status id. The keyboard
+  handoff at startup keeps going to the story's card (`storyCard(identity)`
+  in `StartLaunch`), unchanged.
+- Inspect from the toolbar calls `useStoryInspection(project).toggle` and,
+  when opening, reveals the card with the existing `revealStory`, so the
+  detail it opens is in view. Closing returns focus to the toolbar control,
+  which keeps focus anyway, instead of to the card.
+- Notes from the toolbar renders the existing `StoryNotes` control
+  ([StoryNotesControl.tsx](../../../dashboard/src/StoryNotesControl.tsx))
+  for the selected story. A Recently done story's title is its done record's
+  title, or its identity when there is none, as
+  [DoneStoryCard.tsx](../../../dashboard/src/DoneStoryCard.tsx) shows it.
+- The stage of the selected identity comes from the published work the row
+  already has beside it (`work` in
+  [configuredDashboardContent.tsx](../../../dashboard/src/configuredDashboardContent.tsx)).
+  A Backlog entry offers Starts. Backlog and Taken entries offer Inspect
+  story. Any entry, including a Recently done one, offers Notes. A selection
+  that no published entry names offers nothing.
+- North Star
+  [Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
+  add no test-support wrapper. Specs reach these actions only through page
+  objects. Slice 1 makes the page objects the only place that knows where a
+  story's Start, Inspect story and Notes live, so slices 3 and 5 change that
+  knowledge in one place per suite.
+- North Stars
+  [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
+  and [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows):
+  new mounted cases are plain Vitest Browser Mode on `mountBoardFrame`.
+- PFE: reuse `StartLaunch`, `LaunchDialog`, `StoryNotes`, the page's
+  selection and inspection owners, `revealStory`, and the row's icon form
+  from `StartSession`'s `dashboard-action` styling. Add no new dialog,
+  state owner, or width rule.
+- File size (250-line check): the expected edits are
+  `StoryCardLaunches.tsx` (244), `StoryCard.tsx` (243),
+  `launchStoryCardPage.ts` (243) and `dashboardPage.ts` (240). Each shrinks
+  or stays close to its size because the Starts and inspection group leave
+  the card. A file that would pass 250 is split by responsibility in the
+  slice that grows it. The new toolbar component holds the moved Start
+  rule, so it is not appended to `DashboardActions.tsx`.
+
+## Decisive premises
+
+Observed in this preparation workspace at `3df75def8`, macOS, Node 24.21.0,
+30 November 2026, after `npm ci`. Load average 10.07. The scratch edits were
+reverted, and afterwards `git status` showed only this story's seed.
+
+| Premise | Consuming operation and observation | Result |
+| --- | --- | --- |
+| The action row can read the page's Selected story and open a card's detail | Scratch: `DashboardActions` called `useStorySelection(source.id)` and `useStoryInspection(source.id).toggle`, rendering a button for the selected identity. A scratch spec on `mountBoardFrame(boardWork([story("Alpha", 7)]))` asserted that the button was absent, clicked the card's empty area, pressed the button, and expected the card's Hide detail. `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npx vitest run --config dashboard/frontend.vitest.config.mts <scratch spec>` | Passed (2.5 s). The row is inside both page owners, and inspection opened from outside the card |
+| Not being assessed ready leaves Start execution offered | `launchWorkflows.execution.note` in [launchWorkflow.ts](../../../dashboard/src/launchWorkflow.ts) and `startUnavailable` in `StoryCardLaunches.tsx` gate execution only on dependencies, open session, unread evidence and startup. This is the behavior the toolbar keeps, moved unchanged rather than re-derived | Existing proof: the `Not assessed as ready` cases in the launch specs keep passing through slice 1's page objects. Slice 2 adds the toolbar case |
+| Consumers of the card's Starts, Inspect story and Notes | `grep -rlE 'name: "Start (execution\|refinement)"' e2e dashboard/frontend-tests dashboard/test-support` gives 50 files. The inspection and notes page-object functions (`inspectedDetail`, `hideDetail`, `tapInspectStory`, `inspectionToggle`, `storyNotesControl`, `storyNotesNames.control`, `inspectionGroup`) appear in 39 files. Nine mounted specs mount `StoryCardLaunches` through `story-card-launch-page.ts` or `story-startup-page.ts` | Located, not settled. Slice 1 settles it. A scratch change to each page-object function's location must fail every spec that reaches it, and afterwards the grep finds no direct lookup outside page objects |
+
+## Ordered slices
+
+### 1. Page objects alone know where a story's Starts, Inspect story and Notes live
+
+Type: Structure
+Status: planned
+Estimate: 15 active minutes. Command time does not count.
+
+Internal change: every e2e and mounted spec reaches a story's Start
+execution, Start refinement, Inspect story or Hide detail, and Notes through
+a page-object function given the story's card, such as `storyStart(card,
+workflow)`. Today these functions return the card's own control. Spec-level
+`getByRole("button", { name: "Start execution" })` lookups on a card move
+into those functions. Assertions on card-only presentation (the card's
+launch group, tooltip placement on the card, tab order through card
+actions) are listed as the readers slices 3 and 5 change. They are not
+rewritten here.
+
+Unchanged behavior: every affected spec passes as before.
+
+Enables: slices 3 and 5, which change only these functions plus the listed
+card-presentation readers.
+
+Proof: the grep in the consumer premise finds no direct lookup outside
+`dashboard/test-support/` and the mounted page modules. A scratch change of
+each function's locator to a missing control fails the specs the grep
+listed, which records the consumer set in this plan. The full selections
+below pass. `npm run typecheck:dashboard` and `npx tsc --noEmit -p e2e`
+pass.
+
+### 2. The selected Backlog story's Starts are in the action row
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes.
+
+Pre-condition: a Board with a ready Backlog story, a story blocked by two
+dependencies, a refined but not-ready story, and a story whose startup is
+running.
+Trigger: select one of these stories, or change or clear the selection,
+then use the row's Starts.
+Result (seed examples 1–4 and 6 for Starts): the Selected story actions
+group offers Start execution and Start refinement for the selected Backlog
+story. Each opens today's dialog for that story. A blocked Start execution
+is visible, disabled, and described by the card's "Execution unavailable: 2
+blocking dependencies…" sentence. A not-ready story's Start execution is
+offered and described by "Not assessed as ready". During startup both are
+disabled and described by the startup status. A Taken selection offers no
+Starts here. Changing the selection retargets the group, and clearing it
+removes the group. At 390 px each Start is an icon with its accessible name.
+The cards' own Starts remain in this interim. Slice 3 removes them.
+
+Move the gate rule into the toolbar component, keep the card's interim
+Starts on the same rule, and mount the component in the row.
+
+Proof: new mounted spec
+`dashboard/frontend-tests/launches/selected-story-starts.spec.ts` on
+`mountBoardFrame`, one case per result above. Each fails first with the
+group absent. The nine `StoryCardLaunches` mounted specs pass through the
+moved page.
+
+### 3. Backlog cards hand their Starts to the toolbar
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes. Command time does not count.
+
+Pre-condition: the journeys that start, resume, or recover a Backlog story
+from its card.
+Trigger: look at a Backlog card, and run those journeys.
+Result: no Backlog card renders Start execution or Start refinement or its
+launch group. The dependency reason, startup status, launch answers and
+Session entries stay on the card. Every launch journey selects the story
+and presses the row's Start, with the same dialog, startup handoff to the
+card, answers, kept-start resumption and recovery outcomes.
+
+Remove the card's Starts. Change slice 1's Start functions to
+select-then-press the row, and rewrite the listed card-presentation readers
+to the row (tooltip, tab order, disabled description).
+
+Proof: a mounted assertion that a Backlog card renders no Start fails
+first while the card still renders them. The Start consumer selection below
+passes.
+
+### 4. Inspect story and Notes are in the action row for any selected story
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes.
+
+Pre-condition: a selected Backlog story, a selected Taken story with two
+notes, and a selected Recently done story.
+Trigger: press the row's Inspect story or Notes, and change or clear the
+selection.
+Result (seed examples 1, 4 and 5 for these actions): Inspect story opens
+that card's detail in view and is named Hide detail while open. Pressing it
+again closes the detail. Notes opens that story's notes dialog and is named
+"Notes (2)" for the Taken story. The Recently done story offers Notes and
+no Inspect story. The group retargets or disappears with the selection. At
+390 px both are icons with their accessible names. Card controls remain in
+this interim. Slice 5 removes them.
+
+Proof: new mounted spec
+`dashboard/frontend-tests/stories/selected-story-inspection.spec.ts` on
+`mountBoardFrame`, one case per result. Each fails first with the controls
+absent from the row.
+
+### 5. Story cards hand Inspect story and Notes to the toolbar
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes. Command time does not count.
+
+Pre-condition: the journeys that inspect a story or keep its notes from its
+card, in every stage.
+Trigger: look at Backlog, Taken and Recently done cards, and run those
+journeys.
+Result: no Story card renders Inspect story, Hide detail, Notes or its
+inspection group, except a session entry's own controls. Every journey
+selects the story and uses the row, with the same detail, notes and
+Canonical record outcomes. The reveal from story navigation still opens a
+target's detail without changing the selection.
+
+Remove the cards' inspection group. Change slice 1's Inspect and Notes
+functions to select-then-press the row, and rewrite the listed
+card-presentation readers.
+
+Proof: a mounted assertion that cards in each stage render neither control
+fails first while they still do. The inspection and notes consumer
+selection below passes.
+
+## Proof and local gate
+
+From the checkout root. Run long checks on an awake macOS machine on AC
+under `caffeinate -s -i`, per [AGENTS.md](../../../AGENTS.md). Apply the
+shared
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+to every failure and repair handoff, and carry this link into every
+delegation brief. A delegated focused proof command starts with
+`npm run --silent lint -- --authored &&`.
+
+The local gate is the new and moved mounted specs, the e2e and mounted specs
+that reach a story's Starts, Inspect story or Notes, and both typechecks.
+Slice 1 records the exact consumer set. The commands below select it by
+the page-object functions, so they still find it after slice 1 moves the
+lookups. The full frontend and e2e groups are not the gate, and hosted CI
+runs them after publication.
+
+```sh
+# Mounted: new specs and every mounted reader of the moved controls
+caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
+  npm run test:dashboard:frontend -- $(grep -rlE 'storyStart\(|story-card-launch-page|story-startup-page|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|selected-story-' dashboard/frontend-tests --include='*.spec.ts' | sed 's|^dashboard/||')
+# E2E consumers
+caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
+  npm run test:e2e -- $(grep -rlE 'storyStart\(|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|focusCanonicalRecord\(|expectStartNote\(|expectNoteTooltip\(|enabledStoryCardLaunchActions' e2e --include='*.spec.ts')
+npm run typecheck:dashboard
+npx tsc --noEmit -p e2e
+```
+
+Slice 1 replaces `storyStart(` here with the function names it actually
+introduces, if they differ.
+
+| Promise (seed key example) | Owning slice | Observation |
+| --- | --- | --- |
+| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 4 (offers); 3, 5 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
+| 2. Two blocking dependencies → Start execution disabled and described; card keeps the sentence; Start refinement available | 2, 3 | Mounted case: disabled state and accessible description; slice 3's card assertion keeps the reason sentence |
+| 3. Not assessed ready → Start execution offered with its note | 2 | Mounted case: enabled, described by "Not assessed as ready", dialog opens |
+| 4. Selection A → B retargets; clearing removes the group | 2, 4 | Mounted cases: the dialog subject names B; group absent after clearing |
+| 5. Recently done → row offers Notes; card has none; session controls stay | 4, 5 | Mounted case for the row; slice 5's card assertion; existing Recently done session specs in the e2e selection |
+| 6. Phone width → icons with accessible names behaving as 1–2 | 2, 4 | Mounted cases at 390 px |
+
+## Preparation review
+
+Slice-plan refinement was not needed. Slices 2 and 4 each add one group of
+controls with its own proof loop. Slices 3 and 5 each remove card controls
+together with their consumers, because removing them first would break CI.
+Slice 1 is the Structure that keeps those two removals to a page-object
+change. The interim duplicate controls after slices 2 and 4 are accepted
+trade-offs that slices 3 and 5 replace. No remaining slice-specific concern
+was found. The consumer count is located but not settled, and slice 1 owns
+that observation. Its result bounds slices 3 and 5 but changes neither
+outcome. If slice 1 finds card-presentation readers too many for a
+15-minute slice 3 or 5, it records them and execution splits that slice
+under the sizing rule.

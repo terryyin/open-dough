@@ -138,22 +138,73 @@ duplicate Intent. The Board-return story owns retiring the perspective.
 
 **Identity:** SEED-416#start-the-selected-backlog-story-from-the-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/904-start-the-selected-backlog-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0d9c93c5215e13dcb9e09ce4e2d6a5a796ab033556cb5dc2c657993c53af5ca3","plan":"76231fcca73bf31d7604c7b84af66062fb0e9b9257db36f59607493ddc85a140"}}
 ```
 
-- **For / why.** A developer can see how to prepare or start a queued story
-  and understand why its execution is unavailable.
-- **Evaluation.** Selecting a Backlog card puts Start execution,
-  Start refinement, and applicable Inspect story and Notes in the toolbar.
-  Start execution stays visible and explains its disabled state until the
-  story is ready and all existing launch gates allow it. Start refinement
-  and the other actions follow their own availability. Switching or clearing
-  selection removes the previous story's actions.
-- **Effort hypothesis.** M, medium confidence, assuming existing readiness,
-  dependency, and launch evidence can explain the blocked state together.
-- **Safe stopping point.** The developer can launch or inspect the correct
-  Backlog story through one entry point. Dependency and startup facts stay
-  visible and existing session controls keep their owners.
+**Goal.** From the Dashboard action row, a developer can prepare, start,
+inspect, or annotate the story they selected, and can see why a Backlog
+story's execution is unavailable. Inspect story and Notes become
+selected-story actions for every stage, so a card holds the story's facts and
+its own session entries, and the toolbar holds the story-level commands.
+
+**Scope.**
+
+- *Required behavior.* When a Backlog story is selected, the Selected story
+  actions group in the Dashboard action row offers **Start execution** and
+  **Start refinement**. They open the same dialogs as today's card Starts,
+  with the same notes, kept-start resumption and answers. When any story is
+  selected (Backlog, Taken, or Recently done), the group also offers
+  **Notes**. For Backlog and Taken stories it also offers **Inspect story**,
+  which opens or hides that card's detail and makes it visible. The label
+  switches to Hide detail as it does today. Changing or clearing the
+  selection retargets or removes the group. At narrow widths each action
+  uses the row's icon form and keeps its accessible name.
+- *Availability.* The toolbar Starts keep today's gates. A blocking
+  dependency or unreadable dependency facts disable Start execution. An open
+  session, unread launch evidence, or a startup in progress disables both
+  Starts. Each disabled Start stays visible and is described by its reason.
+  Not being assessed ready does not disable Start execution: it stays
+  offered with its "Not assessed as ready" note, which keeps the planless
+  launch route available through the dialog's instructions. While the
+  selected story starts up, its toolbar actions are disabled and described
+  by the startup status, as the card's actions are today.
+- *Moved entries.* Backlog cards lose their Start execution and Start
+  refinement buttons. Story cards in every stage lose their Inspect story
+  and Notes buttons. Cards keep the facts that explain availability:
+  preparation and readiness badges, dependencies with their unavailable
+  reason, startup status, launch answers, and session entries with their
+  own controls.
+- *Scope limits.* The Taken card's kept-execution Start, Open terminal, story
+  Follow up, and the Recently done story actions belong to the Taken and
+  Recently done stories. This story does not change launch dialogs, launch
+  gates, eligibility derivation, or story detail content.
+
+**Key examples.**
+
+1. A refined, ready Backlog story with no dependencies is selected. The
+   toolbar shows Start execution, Start refinement, Inspect story and Notes.
+   Start execution opens that story's execution dialog. The card itself has
+   no action buttons.
+2. A Backlog story blocked by two dependencies is selected. Start execution
+   is visible but disabled, described by "Execution unavailable: 2 blocking
+   dependencies…". The card still shows the dependencies and that sentence.
+   Start refinement remains available.
+3. A refined Backlog story that is not assessed ready and has no dependencies
+   is selected. Start execution is offered with "Not assessed as ready", and
+   a skip-planning instruction can be given in its dialog.
+4. Story A is selected and then story B is selected. The toolbar acts on B.
+   Clearing the selection removes the Selected story actions group.
+5. A Recently done story is selected. The toolbar offers Notes. Its card has
+   no Notes button, and its session entries keep their own controls.
+6. On a phone-width page, the selected Backlog story's actions are icons with
+   their accessible names and behave as in examples 1–2.
+
+**Considered.** Disabling Start execution until the story is assessed ready,
+as the earlier summary suggested, would remove the planless launch route
+from the Dashboard. The developer kept today's gates (2026-11-30). Moving
+Inspect story and Notes only for Backlog would leave stages behaving
+differently until the sibling stories land. The developer chose to move
+them for all stages here.
 
 <a id="resume-the-selected-taken-story-from-the-toolbar"></a>
 
@@ -167,9 +218,10 @@ duplicate Intent. The Board-return story owns retiring the perspective.
 - **For / why.** A developer can return to the current work on a Taken story
   from the same place they use other selected-story actions.
 - **Evaluation.** Selecting a Taken story with a current terminal offers
-  Open terminal in the toolbar and opens that session. Applicable Inspect
-  story, Notes, continuation, and story Follow up are available there under
-  their existing prerequisites. Selection changes retarget the toolbar.
+  Open terminal in the toolbar and opens that session. Applicable
+  continuation and story Follow up are available there under their existing
+  prerequisites. Inspect story and Notes already moved with the Backlog
+  story. Selection changes retarget the toolbar.
   Closing the terminal preserves the selected story, and an already-open
   terminal still refers to its own session when another story is selected.
 - **Effort hypothesis.** M, medium confidence, assuming the existing current
@@ -190,7 +242,8 @@ duplicate Intent. The Board-return story owns retiring the perspective.
 - **For / why.** A developer can follow up on or record a review of the
   whole completed story while retaining access to individual session work.
 - **Evaluation.** Selecting a Recently done story shows its eligible Follow
-  up, Notes, and story review-state action in the toolbar. Follow up opens
+  up and story review-state action in the toolbar beside Notes, which the
+  Backlog story already moved. Follow up opens
   that story's existing context dialog. Clearing selection removes these
   controls. On a nested session, Read final report, Mark as reviewed,
   Review session changes, Follow up, and Session details still act on
