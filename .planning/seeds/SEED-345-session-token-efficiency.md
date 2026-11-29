@@ -90,28 +90,62 @@ Each trial is judged with `dashboard/server/compareAgentEffort.ts`.
 
 **Identity:** SEED-345#lint-authored-files-in-open-dough-focused-proof
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/901-lint-authored-files-in-focused-proof/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"843662bbb1e286e6a4a054f5883482d520a961664709b0c10a6d598bca9f0984","plan":"404841685a2436ce7fe89201a427168f388ee62e796f4f13b29094c7d91965f1"}}
 ```
 
-- **Outcome.** Open Dough coordinators get delegated slices whose authored
-  files already passed read-only lint, so guarded formatting stops refusing
-  them after green proof. The released response lets a project add this check
-  to its focused command; Open Dough never did.
-- **Evidence.** After `v0.3.113`, six Open Dough executions had eleven
-  withheld or refused preparations for lint rules and coordinator reruns of up
-  to 17 cases. Where a coordinator added a changed-file `npx eslint` step to
-  the brief (plans 848 and 867), later slices delivered without the refusal.
-  [ODF-329 response observation](../../docs/maintainer/findings/ODF-329.md#response-observation-2026-11-30).
-- **Boundary.** Add read-only lint on authored paths to the project's existing
-  focused command; keep selective formatting, hook-owned lint and guarded
-  delivery with the coordinator. Change no shipped guidance unless the
-  adoption shows the released rule is insufficient.
-- **Evaluation.** Replay a retained refusal (for example plan 862 slice 2's
-  `no-return-assign`) and a clean edit through the focused command, then
-  count lint refusals at guarded formatting in the next ordinary Open Dough
-  executions. Record the actual response and adoption revision at
-  [ODF-329](../../docs/maintainer/findings/ODF-329.md).
-- **Effort.** Small.
+**Goal.** Open Dough coordinators receive delegated implementation and
+refactor returns whose authored files already pass the lint rules guarded
+formatting cannot fix, so delivery stops refusing slices after green proof and
+the coordinator stops repairing and rerunning proof. This adopts the released
+[ODF-329 response](../../docs/maintainer/findings/ODF-329.md#response-2026-11-23-scoped-lint-replay)
+in Open Dough itself, which the
+[2026-11-30 observation](../../docs/maintainer/findings/ODF-329.md#response-observation-2026-11-30)
+found missing: after `v0.3.113`, six Open Dough executions had eleven withheld
+or refused preparations and coordinator reruns of up to 17 cases, while plans
+848 and 867 stopped refusing once their briefs added a changed-file
+`npx eslint` step.
+
+**Scope.**
+
+- *Required behavior.* Open Dough gains one read-only project command that
+  checks the working tree's changed and new files with the same file selection,
+  ignores and ESLint configuration as `npm run format`, and fails only on
+  ESLint findings that `npm run format` would leave. It writes no file.
+  Open Dough's project guidance makes every delegated focused proof command
+  start with that check, joined by `&&` to the existing focused runner, so
+  tests start only after it passes and its literal form travels in the brief
+  and the return's proof evidence.
+- *Scope limits.* Prettier and shfmt style stay with the coordinator's
+  selective formatting, and shell files keep their ShellCheck findings at
+  guarded formatting, where no retained refusal came from; hook-owned staged lint, the pre-commit typecheck and
+  guarded delivery are unchanged. The focused runners themselves
+  (`scripts/test.sh`, the Dashboard frontend and backend runners and E2E) gain
+  no lint step. Shipped guidance changes only if the adoption shows the
+  released rule is insufficient.
+- *Completion.* The story completes on the adopted command, its replay and the
+  recorded response and adoption revision at
+  [ODF-329](../../docs/maintainer/findings/ODF-329.md). Refusal counts in
+  later ordinary executions are observed by later feedback cycles, not
+  awaited here.
+
+**Key examples.**
+
+- A delegated slice's spec contains `no-return-assign`, as in plan 862 slice
+  2's `authenticated-read-admission.spec.ts` → the worker runs its focused
+  command → the check fails naming the rule and file, no test starts, and the
+  worker repairs it before returning.
+- A clean authored edit → the same command → the check passes in seconds and
+  the focused tests run as before; guarded formatting then accepts it.
+- An authored file that is lint-clean but not Prettier-formatted → the check
+  passes and the file is left unchanged; formatting stays with the coordinator.
+- An authored file whose only ESLint finding `--fix` resolves → the check
+  passes; guarded formatting fixes it.
+- A refactor pass changes a checked file → its renewed focused command reruns
+  the check on the current content.
+- A clean checkout with no changed files → the check passes without invoking
+  a linter.
+
+**Effort.** Small.
 
 <a id="deliver-repairs-without-staging-the-plan"></a>
 
