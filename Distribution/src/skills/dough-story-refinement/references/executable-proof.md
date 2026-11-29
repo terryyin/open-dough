@@ -65,9 +65,10 @@ Give counts with the unit and matching retained observation.
 
 The plan names the affected behavior. The implementer chooses proof by what
 the change does to its observers and returns the effect, the literal command
-or steps, the inspected setup and assertion or signal, and the result. The
-coordinator reuses that observation or returns the slice with the specific
-purpose left unobserved.
+or steps, the inspected setup and assertion or signal, and the result. Before
+dependent acceptance or publication the coordinator reuses that observation,
+obtains the missing one, or returns the slice with the purpose, proof type,
+and gap.
 
 Each row selects the smallest suite that covers its effect. That suite is the
 slice's focused check, and other suites stay with the project workflow.
@@ -100,9 +101,6 @@ Prior proof stands when its recorded observation names the boundary and the
 change leaves that boundary as observed. Name it and why the boundary is
 unchanged, with no new run or record. Equivalent purposes share one
 sufficient proof.
-
-Before dependent acceptance or publication, obtain each missing observation
-or return the slice with the purpose, proof type, and gap.
 
 ## Accept a repair on its affected behavior
 

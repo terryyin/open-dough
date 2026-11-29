@@ -36,8 +36,7 @@ targeted return that gives the coordinator:
 - when the change altered an operation or contract, a message or value, a
   default, rendered output, or shared text: the changed effect and, under
   [choose proof from the changed effect](../../dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect),
-  each affected purpose's proof type and observation or gap, with reused
-  proof named and why its boundary is unchanged;
+  each affected purpose's proof type and observation, reuse, or gap;
 - required observations still missing or explicitly untested, named as gaps —
   a learning note alone is not acceptance evidence for those promises;
 - for expensive proof, the retained or reconsidered decision and any deferred

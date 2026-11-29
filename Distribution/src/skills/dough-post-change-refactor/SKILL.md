@@ -58,8 +58,7 @@ through them. For each candidate, identify:
 Trace the concept through its representations and orchestration, including
 untouched code that repeats its knowledge or must change for coherence. Apply
 [choose proof from the changed effect](../dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect)
-to meaningful cross-file changes in both the incoming change and your refactor
-edits. Apply [delivery scope versus implementation reach](../dough-story-refinement/references/planning.md#examples-and-constraints):
+to meaningful cross-file changes your refactor edits make. Apply [delivery scope versus implementation reach](../dough-story-refinement/references/planning.md#examples-and-constraints):
 story membership cannot exclude a necessary edit. Dependency adjacency alone
 does not establish scope. Do not initiate unrelated cleanup discovered during
 tracing.

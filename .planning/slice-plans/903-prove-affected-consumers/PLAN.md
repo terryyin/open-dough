@@ -100,6 +100,20 @@ separate decision. Historical product repairs are fixtures for evaluation.
   the refactor's own edits. Trial returns are in the session; the
   implementer's report is `slice-2-report.md` in the checkout's evidence
   location.
+- **Slice 3 result.** The six guidance files are 6,933 words (7,201 at
+  `af6bd8ea2`, 7,059 after slice 2); the owner file is 1,672 against 1,600
+  and cannot return to base without editing the nine rows. Trace logic is 72
+  lines (`git-changes.mjs`) against 513 plus 389 of tests, nothing relocated.
+  On the 625 control the old path required at least 2 script runs, 3 proof
+  records and 4 coordinator re-inspections; the candidate requires 0, 1 and
+  1, the same single test command, and one whole-project check-only static
+  command the static row adds (unknown for Pygardon 553). All six frozen
+  misses are selected, by blind selection rather than rerun suites. Queued
+  plans 611, 612, 617 and 865 now point at the effect rule; Taken plans 607
+  (L128–131), 896 (L220–222) and 902 (L101–103, L186) still direct the
+  retired trace. Verdict: simpler in guidance and scripts with no lost lead;
+  the owner-file size and the added static command are the two open points.
+  Detail is in `slice-3-report.md`.
 - [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
   and [ADR 0006](../../../docs/adrs/0006-write-skills-for-executing-agents-accepted.md)
   govern simplicity and one shared instruction owner.
@@ -205,7 +219,7 @@ retire obsolete output assertions with their consumers.
 ### 3. Carry accepted proof through the remaining handoffs once
 
 Type: Behavior
-Status: planned
+Status: done
 
 Replay a clean slice from planning through independent refactor and coordinator
 acceptance, then a repair that changes what the consumer observes. Remove
@@ -228,7 +242,7 @@ a lead or shifts work to another phase, revise or discard the candidate.
 ### G1. Open plans still direct the retired trace script
 Reported: slice 2 — "Active plans 607, 611, 612, 617, 865, 896 and 902 mention the consumer trace in their own text. I did not check how each uses it, and they are not mine to edit. Any that tell the executor to run the script will break once this change is released."
 Story clause: "Remove repeated instructions and script responsibilities"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `grep -n -i -E "consumer-trace|record-the-consumer-trace|consumer trace" .planning/slice-plans/{611,612,617,865}-*/PLAN.md` returns nothing and no shipped file under `Distribution/src` names the trace; the Taken plans 607 (L128–131), 896 (L220–222) and 902 (L101–103) belong to running executions whose installed copies keep the script until they update, and their lines are carried to wrap-up as a follow-up
 
 ## Evaluation after delivery
 

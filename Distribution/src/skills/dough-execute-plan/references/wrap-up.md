@@ -5,7 +5,7 @@ The coordinator runs this sequence after implementation, including owned CI repa
 ## Accept proof
 
 For planned Story Branch work, first [settle freshness](deliver-the-change.md#settle-freshness-before-dependent-work).
-Apply [proof ownership](../../dough-story-refinement/references/planning.md#own-executable-proof).
+Apply [proof ownership](../../dough-story-refinement/references/executable-proof.md).
 Read the complete selected story, bounded correction or quick instruction,
 including developer amendments.
 
@@ -43,17 +43,10 @@ claimed command, filter, and candidate; do not rerun solely for process.
 
 When the change alters an operation or contract, a message or value, a
 default, rendered output, or shared text, compare the return's named effect
-with the diff and the plan's affected behavior, then apply
-[choose proof from the changed effect](../../dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect)
-to it. Reuse each returned observation whose setup and assertion read the
-effect. Where the effect reaches a purpose the return leaves unobserved,
-including one left unrun for CI, name the purpose and proof type, then obtain
-the observation or return the slice before dependent acceptance or
-publication. Preserve sufficient reused proof and accepted evidence for
-unchanged boundaries. Require the suites that rule selects, not every suite.
+with the diff and the plan's affected behavior, then accept under
+[choose proof from the changed effect](../../dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect).
 A discovered failure keeps the [failure policy](failure-policy.md) and the
-consumer's legitimate promise; passing by supplying the outcome in setup or
-weakening the assertion is not sufficient proof.
+consumer's legitimate promise.
 
 For a required behavior or observation missing from the product or return, obtain
 it within authority or return it for correction before dependent acceptance. If
@@ -75,11 +68,10 @@ story's examples. Check a reshaped example in its real shape, file or input;
 green on a different fixture does not accept it. A neighbouring case's guidance
 does not authorize a different promised consequence.
 
-Retain the promise, accepted boundary, changed effect, inspected setup/assertion
-locations, results and literal commands for refactoring. When a named mismatch
-or evidence gap remains, inspect the smallest relevant callers or
-implementation for that gap. Return incomplete or contradictory evidence with the
-promise, inspected locations and gap; refactoring cannot supply missing behavior.
+When a named mismatch or evidence gap remains, inspect the smallest relevant
+callers or implementation for that gap. Return incomplete or contradictory
+evidence with the promise, inspected locations and gap; refactoring cannot
+supply missing behavior.
 
 Judge substance under [the return contract](return-report.md).
 Equivalent layouts carrying literal commands, results, owned changes, promise
