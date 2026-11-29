@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d3755ba5-8593-4cf6-95f0-3cd7b1483965",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T00:59:21.500Z",
+  "story": "SEED-324#close-landed-ci-repeat-check-gaps",
+  "ranges": [
+    {
+      "base": "daff2da99fe9a66b2a318f827fe5ab50c1f2071a",
+      "candidate": "3b542f3b6eeb55175459eda7ab556d37905bacca"
+    }
+  ]
+}
