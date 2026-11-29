@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Explain and repair an empty native admission substitute stream](seeds/SEED-349-native-admission-substitute-empty-stream.md#explain-native-admission-substitute-empty-stream) — SEED-349#explain-native-admission-substitute-empty-stream ([plan](slice-plans/892-explain-native-admission-substitute-empty-stream/PLAN.md))
 - [Read Board records at their published pins](seeds/SEED-430-read-published-project-data-from-local-git.md#read-board-records-at-published-pins) — SEED-430#read-board-records-at-published-pins ([plan](slice-plans/887-read-board-records-at-published-pins/PLAN.md))
 - [Prove Dashboard launch attempts with typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state) — SEED-413#prove-launch-attempts-with-typed-state ([plan](slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md))
-- [Share one project refresh across Board and Review](seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review) — SEED-430#share-one-refresh-across-board-and-review ([plan](slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md))
 
 ## Backlog list
 

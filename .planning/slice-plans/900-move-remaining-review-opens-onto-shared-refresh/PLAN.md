@@ -6,7 +6,7 @@
 
 **Status:** awaiting story refinement — not ready for slice-plan refinement or execution.
 
-**Split from:** [Plan 888](../888-share-one-refresh-across-board-and-review/PLAN.md), former slices 6–9 and obligations G1–G2, on 2026-11-29. Plan 888 delivered slices 1–5 on its story branch (last published `fc5d1a8884c3d4d0d5d3c994bdfb907565e4bcb6`). Resume through `dough-story-refinement` and plan realignment; the slices below are provisional input.
+**Split from:** [Plan 888](https://github.com/terryyin/open-dough/blob/cbf6cd647560f2660b0ec1b185e69f2174d637de/.planning/slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md), former slices 6–9 and obligations G1–G2, on 2026-11-29. Plan 888 delivered slices 1–5 on its story branch (last published `fc5d1a8884c3d4d0d5d3c994bdfb907565e4bcb6`). Resume through `dough-story-refinement` and plan realignment; the slices below are provisional input.
 
 ## Goal and scope
 

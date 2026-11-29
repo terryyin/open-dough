@@ -92,63 +92,6 @@ remote Git operations; this story adds none.
   absent from the shown revision's local history, is not contained and
   leaves the launch unreconciled.
 
-<a id="share-one-refresh-across-board-and-review"></a>
-
-### Share one project refresh across Board and Review
-
-**Identity:** SEED-430#share-one-refresh-across-board-and-review
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-430#share-one-refresh-across-board-and-review","dependencies":[{"supplier":{"identity":"SEED-430#follow-published-progress-from-local-git","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git"},"implementation":"Verified trunk and watched-branch observation through the shared check and its confirmation record","rationale":"Review can share only a check that already covers watched branches and fresh demand; sharing before that would join Review to a trunk-only check.","condition":"SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.","state":"satisfied","resolution":{"revision":"00f50db1827d870ecd899ba2e3cde097f7c38300","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git","summary":"Plan 823 slices 8–10 and obligations G1–G2 verify that the Board checks trunk and the authorized watched heads in Git, validates that the objects are locally readable, and publishes those heads and time in one durable confirmation. The real HTTP and stream boundary verifies fresh demand receives the next eligible check within its own wait bound. The real-origin deletion and race cases verify unavailable or unverified heads preserve the prior confirmation.\nCondition satisfied: SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.\nAccepted integration: 57d07d1a23d4ddef7b903aaae3e5f090ace90b11 on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/888-share-one-refresh-across-board-and-review/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"abed5fa488b7119a04b93a6333500ef5525db9eaafac65e0db83e1eb228a1f20","plan":"8f3a0fa25b0af0c38265f96122309c3dabb4a3352d5f3882ca5da47d9f1fb787"}}
-```
-
-**Split into:** [Follow branch heads and remaining Review opens through the shared refresh](#move-remaining-review-opens-onto-shared-refresh)
-after the fifth slice on 2026-11-29, at the developer's choice. This story
-keeps the delivered outcome.
-
-**Goal.** A developer watching a project on the Board can open a Done
-story's Review and see a comparison based on the same verified trunk the
-Board shows. Concurrent Board and Done Review demand shares one check of
-origin.
-
-**Scope.**
-
-- Share the check across Board open, manual Refresh, live observation
-  (including the HTTP fallback), and Done Review opens that need trunk.
-  Match the configured project, origin, credential context and freshness,
-  within each caller's wait bound. A departing caller leaves other waiters
-  able to receive their answer.
-- A failed or unverified check leaves the last readable confirmation and
-  time available for the existing Board recovery and Review notice. Before
-  any shared confirmation, an earlier Review sync stays readable. Keep Done
-  comparison selection and exact-file admission. Opening a file in an
-  admitted comparison uses local Git.
-- Bound the remote transport for Review and the named-target fetch it
-  shares with CI. An aborted or stalled operation ends its Git helpers
-  before releasing the repository for the next sync.
-- Required refs, Taken Review on shared branch heads, landing and published
-  session Review, cold initial sync joining the shared check, and the
-  mounted-server proof that Board and Review routes share one check move to
-  [the remainder story](#move-remaining-review-opens-onto-shared-refresh).
-  The Board record cutover, expanded Intent and CI reads, and scheduled
-  feedback reads have their own stories. Existing callers of shared
-  repository and fetch code retain their behavior.
-
-**Key examples.**
-
-- Given a Board read and a Done Review open sharing the server's project
-  refresh while origin trunk has advanced, one advertisement and one fetch
-  serve both, and the Review shows the completion at the confirmed trunk.
-  Its file switches make no remote request.
-- Given a successful confirmation followed by an unreachable origin, the
-  Board and Done Review retain the former readable state and confirmation
-  time with their existing recovery or sync notice. Cold Review without
-  usable evidence explains unavailability.
-- Given a stalled quiet fetch with no remaining waiter, abort ends its
-  transport helpers and a subsequent sync can complete.
-
 <a id="move-remaining-review-opens-onto-shared-refresh"></a>
 
 ### Follow branch heads and remaining Review opens through the shared refresh
@@ -161,7 +104,7 @@ origin.
 {"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md"}
 ```
 
-**Split from:** [Share one project refresh across Board and Review](#share-one-refresh-across-board-and-review)
+**Split from:** [Share one project refresh across Board and Review](https://github.com/terryyin/open-dough/blob/cbf6cd647560f2660b0ec1b185e69f2174d637de/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review)
 after its fifth slice on 2026-11-29. That story delivered bounded Review
 transports, one project refresh per server, and Done Review on the Board's
 confirmed trunk.
