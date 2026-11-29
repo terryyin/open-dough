@@ -393,7 +393,7 @@ recount and the supplier boundaries are recorded in the plan.
   - Out of scope: the other launch specs that share the start-pipeline load
     signature
     ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
-    admission ([typed requests](#admit-launch-requests-as-typed-values)),
+    admission (`acceptLaunchRequest`),
     and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
 - **Key examples.**
   - A kept attempt with a dead worker and a pending first input is composed

@@ -4,20 +4,25 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
-import { launchAttemptSchema } from "../../../dashboard/src/launchOutcome.ts";
-import {
-  machineDashboardDirectory,
-  machineDocumentAt,
-} from "../../../dashboard/server/machineHome.ts";
-import { keptStart } from "../../../dashboard/server/startStore.ts";
-import {
-  acquireWriteLock,
-  releaseWriteLock,
-} from "../../../dashboard/server/machineJsonLock.ts";
-import {
-  leaveMachineJson,
-  replaceMachineJson,
-} from "../../../dashboard/server/machineJsonStore.ts";
+
+// Template-literal URLs stay out of the native import closure, which blanks
+// template text before matching imports. These dashboard modules are not
+// identity inputs. They are loaded here so please() can stay synchronous.
+const { launchAttemptSchema } = await import(
+  new URL(`../../../dashboard/src/launchOutcome.ts`, import.meta.url).href
+);
+const { machineDashboardDirectory, machineDocumentAt } = await import(
+  new URL(`../../../dashboard/server/machineHome.ts`, import.meta.url).href
+);
+const { keptStart } = await import(
+  new URL(`../../../dashboard/server/startStore.ts`, import.meta.url).href
+);
+const { acquireWriteLock, releaseWriteLock } = await import(
+  new URL(`../../../dashboard/server/machineJsonLock.ts`, import.meta.url).href
+);
+const { leaveMachineJson, replaceMachineJson } = await import(
+  new URL(`../../../dashboard/server/machineJsonStore.ts`, import.meta.url).href
+);
 
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").LaunchAttemptRecord} LaunchAttemptRecord */
 /** @typedef {import("../../../dashboard/src/launchRecord.ts").LaunchRecord} LaunchRecord */
@@ -143,19 +148,24 @@ export class LaunchMachineBuilder {
         async keepAttemptIf(attempt, allow) {
           if (store !== undefined) {
             let recorded = false;
-            await replaceMachineJson(store, async (kept) => {
-              const document =
-                /** @type {Record<string, LaunchAttemptRecord[]>} */ (kept);
-              const allowed = await allow(Object.values(document).flat());
-              if (!allowed) return leaveMachineJson;
-              recorded = true;
-              const next = allowed === true ? attempt : allowed;
-              const list = document[next.request.source] ?? [];
-              const replaced = list.some((entry) => entry.id === next.id)
-                ? list.map((entry) => (entry.id === next.id ? next : entry))
-                : [...list, next];
-              return { ...document, [next.request.source]: replaced };
-            });
+            await replaceMachineJson(
+              store,
+              async (
+                /** @type {Record<string, LaunchAttemptRecord[]>} */ kept,
+              ) => {
+                const document =
+                  /** @type {Record<string, LaunchAttemptRecord[]>} */ (kept);
+                const allowed = await allow(Object.values(document).flat());
+                if (!allowed) return leaveMachineJson;
+                recorded = true;
+                const next = allowed === true ? attempt : allowed;
+                const list = document[next.request.source] ?? [];
+                const replaced = list.some((entry) => entry.id === next.id)
+                  ? list.map((entry) => (entry.id === next.id ? next : entry))
+                  : [...list, next];
+                return { ...document, [next.request.source]: replaced };
+              },
+            );
             return recorded;
           }
           if (lock !== undefined) await acquireWriteLock(lock);

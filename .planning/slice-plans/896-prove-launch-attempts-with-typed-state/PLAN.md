@@ -32,8 +32,7 @@ decision instead of reaching it through `HOME` and mounted configuration.
   which landed first: its start command argument is
   `AttemptRunServices.command` (`StartCall` in
   [startCommand.ts](../../../dashboard/server/startCommand.ts)), beneath this
-  plan's start service. Request admission belongs to
-  [typed launch requests](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values).
+  plan's start service. Request admission is `acceptLaunchRequest`.
   Runner removal belongs to [runner cutover](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner).
 - Assumption: the launch E2E journeys and the deployment watcher keep
   observing the real process, Git, native and drain boundaries, so this
@@ -533,13 +532,18 @@ is one launch-machine argument over one attempt-store type, plus one start
 service. Every decisive premise row records the consuming spec run. Ten
 slices is the in-progress split cap; this review adds no further slice.
 
-Distribution tests on `66960380` failed at load. `launchMachineBuilder.mjs`
-imported `storyNotes` at the top, and that module reaches
-`ProjectInputProblem`'s parameter property, which Node's strip-only loader
-rejects. The builder now imports `storyNotes` when the composed machine
-calls it. `launchMakeMe.mjs` loads under strip-types (exit 0).
+Distribution tests on `66960380` and `717efb6` failed in the evidence
+identity. `launchMachineBuilder.mjs` is reached from MakeMe, and the identity
+copy contains Distribution but not dashboard. A literal dashboard import makes
+that closure miss `machineJsonStore.ts`. `storyNotes.ts` stays unloaded: it
+reaches `ProjectInputProblem`'s parameter property, which Node's strip-only
+loader rejects, and no spec reads notes from this builder. The builder loads
+its other dashboard modules through template-literal URLs, which the closure
+does not follow. A Distribution-only closure of `makeMe.mjs` exits 0 and lists
+no dashboard path. `launchMakeMe.mjs` loads under strip-types (exit 0).
 `ci-rebuild-configuration.test.mjs` passes, 2 tests. The three continuation
-specs that construct `aLaunchMachine` pass: 3 files, 13 tests. Typecheck
-exits 0. `launchMachineBuilder.mjs` is 197 lines. Refactor: none — the
-import moved to the call. The landed sibling's start command stays beneath
-this plan's start service; this repair does not take that argument.
+specs that construct `aLaunchMachine` pass: 3 files, 13 tests.
+`launchMachineBuilder.mjs` is 199 lines. Refactor: none — the same builder
+loads the same modules outside the identity closure. The landed sibling's
+start command stays beneath this plan's start service; this repair does not
+take that argument.
