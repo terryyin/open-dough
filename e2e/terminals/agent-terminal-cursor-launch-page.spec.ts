@@ -1,3 +1,4 @@
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // An instructed Cursor session takes its instruction with no terminal joined.
 // Its entry's Open terminal then joins that same client: the page shows its
@@ -10,7 +11,6 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // before it knew which hosts have a terminal here, still opens its terminal.
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -79,7 +79,7 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   expect(cursor.attaches()[0]?.args).not.toContain(instruction);
   await expect.poll(() => cursor.input(pid)).toContain(instruction);
 
-  await openTerminalControl(recent).click();
+  await openCurrentTakenTerminal(recent);
   await expect(rows).toContainText("ctrl+c to stop");
   await expect(rows).toContainText("Add a follow-up");
   await expect(rows).not.toContainText(notice);
@@ -92,7 +92,7 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   await closeSidePanel(panel);
   await expect(panel).toHaveCount(0);
   expect(processRunning(pid)).toBe(true);
-  await openTerminalControl(recent).click();
+  await openCurrentTakenTerminal(recent);
   await expect(rows).toContainText("ctrl+c to stop");
   expect(cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(pid);

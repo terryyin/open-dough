@@ -86,7 +86,7 @@ are disposable.
 ### 1. Launch journeys name the current Taken terminal separately from a Session entry
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Group the E2E launch callers that ask for the current terminal of the
@@ -103,6 +103,14 @@ identified in [consumer evidence](terminal-consumers.md) still exercise
 their original starts, host attachments and saved records. Inspect any
 shared opener such as `startedSessionTerminal` at its caller. Select for
 the row in the later slice only when the subject is actually Taken.
+
+Delivered: `dashboard/test-support/currentTakenTerminal.ts` holds
+`currentTakenTerminalControl` and `openCurrentTakenTerminal`, used by the
+launch consumers and the shared `startedSessionTerminal` and
+`openWhileStarting` openers. 23 E2E cases passed. When slice 2 repoints
+them, decide whether the focus-to-reveal step still applies and update the
+"entry's Open terminal" comments and test names in the codex, instructed,
+ad hoc terminal and Cursor launch-page specs.
 
 ### 2. Open the selected Taken story's terminal from the row
 

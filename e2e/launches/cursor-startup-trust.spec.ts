@@ -1,6 +1,7 @@
 // Start's wait expires on a native-shaped unframed trust screen. The real
 // page names its cause at the launch answer, Startup recovery, and entry,
 // then the developer answers the kept client in the rendered terminal.
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
   parts,
@@ -15,7 +16,6 @@ import {
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { heldOnWorkspaceTrust } from "../../dashboard/test-support/support/keptCursorTurn.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -65,7 +65,7 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
   const pid = cursor.attaches()[0]?.pid ?? 0;
   expect(cursor.input(pid)).toBe("");
 
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "Workspace Trust Required",
