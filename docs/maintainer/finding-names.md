@@ -13,10 +13,10 @@ Open Dough executions still met eleven lint refusals at guarded formatting,
 because Open Dough never adopted the scoped lint the response relies on.
 [ODF-562](findings/ODF-562.md) follows: five executions had CI repair
 delivery refused until the plan was edited or parked by hand.
-[ODF-150](findings/ODF-150.md) has the largest new impact (twelve Open Dough
-executions after `v0.3.102` with consumer misses and CI repairs), but its
-next response is an **Other** decision for the developer, still open after
-four delivered responses. [ODF-368](findings/ODF-368.md) (five more one-line
+[ODF-150](findings/ODF-150.md) had the largest new impact (thirteen Open
+Dough executions after `v0.3.102` with consumer misses and CI repairs). Terry
+classified it as a defect and queued its deep analysis and integrated fix
+first, ahead of both. [ODF-368](findings/ODF-368.md) (five more one-line
 plan edits) was the strongest alternative for second place; ODF-562's manual
 parking during a repair carries more risk. Earlier priorities and
 dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/dffc660442b6f288c2849a49c8aa0d0724a47554/docs/maintainer/finding-names.md).

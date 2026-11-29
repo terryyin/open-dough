@@ -33,6 +33,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Find and prove every affected consumer before a slice is accepted](seeds/SEED-010-learn-from-execution-retrospectives.md#prove-every-affected-consumer) — SEED-010#prove-every-affected-consumer
 - [Lint authored files in Open Dough's focused proof](seeds/SEED-345-session-token-efficiency.md#lint-authored-files-in-open-dough-focused-proof) — SEED-345#lint-authored-files-in-open-dough-focused-proof
 - [Deliver CI repairs without staging an unchanged or parked plan](seeds/SEED-345-session-token-efficiency.md#deliver-repairs-without-staging-the-plan) — SEED-345#deliver-repairs-without-staging-the-plan
 - [Follow branch heads and remaining Review opens through the shared refresh](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) — SEED-430#move-remaining-review-opens-onto-shared-refresh
