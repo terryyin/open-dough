@@ -21,7 +21,7 @@ plan edits) was the strongest alternative for second place; ODF-562's manual
 parking during a repair carries more risk. Earlier priorities and
 dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/dffc660442b6f288c2849a49c8aa0d0724a47554/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-572.
+Codes are permanent. Highest allocated is ODF-591.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -427,3 +427,22 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-570 — [The CI diagnostic does not recognize Vitest failed-test lines](findings/ODF-570.md) <a id="odf-570"></a>
 ## ODF-571 — [Brief stop rules omit their allowed route](findings/ODF-571.md) <a id="odf-571"></a>
 ## ODF-572 — [Restarting a paused diagnosis clock opens the next round](findings/ODF-572.md) <a id="odf-572"></a>
+## ODF-573 — [Slice sizing omits the consumer and document sweep the change owns](findings/ODF-573.md) <a id="odf-573"></a>
+## ODF-574 — [A rule over real history is accepted on fixtures before a record-by-record real comparison](findings/ODF-574.md) <a id="odf-574"></a>
+## ODF-575 — [A delivery listener is installed in one process while another process writes](findings/ODF-575.md) <a id="odf-575"></a>
+## ODF-576 — [A consumer trace by removed wording misses reworded restatements of the rule](findings/ODF-576.md) <a id="odf-576"></a>
+## ODF-577 — [A first return drops a required narrow-viewport keyboard observation](findings/ODF-577.md) <a id="odf-577"></a>
+## ODF-578 — [Conversion acceptance takes a named existing owner without reading its assertion](findings/ODF-578.md) <a id="odf-578"></a>
+## ODF-579 — [A refactor pass removes support as dead after a partial-tree search](findings/ODF-579.md) <a id="odf-579"></a>
+## ODF-580 — [A planned scratch break cannot fail at the step’s own position](findings/ODF-580.md) <a id="odf-580"></a>
+## ODF-581 — [A plan prescribes a new promise as a step of another behaviour’s test](findings/ODF-581.md) <a id="odf-581"></a>
+## ODF-582 — [Acceptance takes a conversion map’s narrowed interim negative](findings/ODF-582.md) <a id="odf-582"></a>
+## ODF-583 — [A moved case is planned from its arrangement while its journey crosses another service](findings/ODF-583.md) <a id="odf-583"></a>
+## ODF-584 — [A speed goal is sized from a probe that skips the settling real cases need](findings/ODF-584.md) <a id="odf-584"></a>
+## ODF-585 — [A unit-test approach states a whole machine instead of the handler’s input](findings/ODF-585.md) <a id="odf-585"></a>
+## ODF-586 — [A typed-contract commitment is accepted from one type while sibling shapes carry more](findings/ODF-586.md) <a id="odf-586"></a>
+## ODF-587 — [A repair brief omits the plan’s cited North Star constraint on test support](findings/ODF-587.md) <a id="odf-587"></a>
+## ODF-588 — [Cases moved under a 5 s default are planned without per-case margin at routine load](findings/ODF-588.md) <a id="odf-588"></a>
+## ODF-589 — [Moves to composed state are accepted on assertion counts while setup skips the proved step](findings/ODF-589.md) <a id="odf-589"></a>
+## ODF-590 — [A speed promise covers renamed files the premises never timed](findings/ODF-590.md) <a id="odf-590"></a>
+## ODF-591 — [A completing slice overruns while writing its multi-commitment return](findings/ODF-591.md) <a id="odf-591"></a>

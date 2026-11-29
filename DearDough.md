@@ -559,14 +559,6 @@ Former local code: DD-609.
 
 [Account and evidence at ODF-538](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-538.md#evidence-2026-11-23-open-dough-dd-609).
 
-## DD-612 — Board proof used the wrong width at layout breakpoints <a id="dd-612"></a>
-
-Mounted Board checks passed locally and twice failed on Linux CI because their width assertions used a different element or ignored a classic scrollbar.
-
-### Occurrences
-
-- Execution: SEED-413#speed-dashboard-board-and-panel-proof (plan 758, first implementation `caffd17ddc119cf38cffb03c4c7ad53e1669290d`). Timestamp: unknown (the two repair records link to the failing attempts). Tool: Codex. Model: gpt-6.2-sol. Open Dough release: unknown (checkout-bound guidance at Take `c2dd0a1ed`). Evidence: `8dbc370a9034c8d35eb744036d059507510b23f9:.planning/slice-plans/758-speed-dashboard-board-and-panel-proof/PLAN.md` slices 2 and 6. A controlled 15 px track reproduced both failures. The 768 px viewport yielded a 753 px Board, and a separate 1185 px query container held a 1137 px Board. Repairs `e9687f54fa` and `3880060c0` observed rendered columns and preserved navigation and panel continuity. Observed effect: Two branch CI repair cycles interrupted subsequent slices. Both narrow reproductions and ordinary focused checks passed after repair. Inference: Exercising layout breakpoints with a consuming scrollbar before publication could expose the same class of assertion error. Time savings are unmeasured.
-
 ## ODF-539 — A `slice-clock run` stopped before its end stays open and hides all later slice time <a id="dd-614"></a>
 
 <a id="dd-614--a-slice-clock-run-stopped-before-its-end-stays-open-and-hides-all-later-slice-time"></a>

@@ -523,3 +523,15 @@ Concrete defect — `scripts/test.sh` accepts only `.sh`, `.mjs` and `.js` paths
 Concrete defect, project facet of [DearDough DD-636](DearDough.md#dd-636). `Distribution/tests/helpers/public-payload-fixture.bash` still sets `current_payload=$(read_release_payload "${fixture_repo_root}")`, so `install-public-payload.sh` derives its expected install paths from the installer function it tests. Plan 796 required those expectations to stay independent. Wrap-up Intent Coverage at `80087ac30` planted an enumeration fault omitting `references/`; `install-public-payload.sh` still passed and only `update-list-to-directory-release.sh` failed. The selection-owning test therefore cannot detect an enumeration defect it shares with the installer, although another test still does. Execution: SEED-423#derive-the-install-payload-from-the-shipped-directory (plan 796, slice 6 commit `1bfd44d3d`, 2026-11-23). The shared acceptance facet stays in DearDough.
 
 **Responsibility (2026-11-30):** split during project findings maintenance. The remaining fixture defect is this repository's test code; the acceptance that kept it stays shared. Not queued: the enumeration fault is still caught by `update-list-to-directory-release.sh`, so the remaining cost is a misplaced owner rather than lost protection.
+
+<a id="dd-612"></a>
+
+## DD-612 — Board proof used the wrong width at layout breakpoints
+
+Mounted Board checks passed locally and twice failed on Linux CI because their width assertions used a different element or ignored a classic scrollbar.
+
+### Occurrences
+
+- Execution: SEED-413#speed-dashboard-board-and-panel-proof (plan 758, first implementation `caffd17ddc119cf38cffb03c4c7ad53e1669290d`). Timestamp: unknown (the two repair records link to the failing attempts). Tool: Codex. Model: gpt-6.2-sol. Open Dough release: unknown (checkout-bound guidance at Take `c2dd0a1ed`). Evidence: `8dbc370a9034c8d35eb744036d059507510b23f9:.planning/slice-plans/758-speed-dashboard-board-and-panel-proof/PLAN.md` slices 2 and 6. A controlled 15 px track reproduced both failures. The 768 px viewport yielded a 753 px Board, and a separate 1185 px query container held a 1137 px Board. Repairs `e9687f54fa` and `3880060c0` observed rendered columns and preserved navigation and panel continuity. Observed effect: Two branch CI repair cycles interrupted subsequent slices. Both narrow reproductions and ordinary focused checks passed after repair. Inference: Exercising layout breakpoints with a consuming scrollbar before publication could expose the same class of assertion error. Time savings are unmeasured.
+
+**Responsibility (2026-11-30):** moved from DearDough.md during project findings maintenance: the mounted Board width assertions are this repository's own dashboard tests, and no shared guidance failed. Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
