@@ -100,3 +100,7 @@ adoption line, with every premise observed. This review identified no
 remaining slice-specific concern.
 
 ## Story obligations
+
+## Execution complete
+
+Product advice: no change. Whether delegated briefs that start with `npm run --silent lint -- --authored &&` stop guarded formatting refusals is counted in later feedback cycles under ODF-329.
