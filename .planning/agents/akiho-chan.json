@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Akiho-chan",
+  "email": "akiho-chan@example.org",
+  "identity": "SEED-345#deliver-repairs-without-staging-the-plan",
+  "mode": "story-branch",
+  "branch": "codex/deliver-ci-repairs-without-staging-an-unchanged",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
