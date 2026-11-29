@@ -9,23 +9,24 @@
 // fixtures used by subprocess-lifecycle and shared-waiters. The failures
 // kept across processes: ./authenticated-read-incident-record.spec.ts.
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
+import {
+  admitAllocation,
+  answerSharedAllocation,
+  expect,
+  test,
+} from "./diagnosticAllocationCase.ts";
+import { hangs } from "../../test-support/support/fakeGitHub.ts";
 import {
   httpErrorAnswer,
   rateLimitedAnswer,
 } from "../../test-support/originAnswers.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import {
-  stalledCommitTime,
-  sharedCommitTimesPublished,
-  verifyPublishedBacklog,
   readAt,
   refusedMarker,
   servedHolding,
-  commitTimeRead,
-  isSharedCommitTime,
 } from "../../test-support/support/sharedReads.ts";
+import { allocationRequestsSince } from "../../test-support/support/sharedAllocationReads.ts";
 import {
   diagnosticsUrl,
   inspect,
@@ -90,7 +91,9 @@ test.describe("authenticated read diagnostics (development environment)", () => 
     expect(server.ghCalls()).toHaveLength(callsBefore);
   });
 
-  test("names a shared timeout, an unmarked 403, and a marked rate limit with available evidence", async () => {
+  test("names a shared timeout, an unmarked 403, and a marked rate limit with available evidence", async ({
+    allocation,
+  }) => {
     // The stalled read ends at a bound of its own server, short so the test
     // is quick. The answered reads are asked of a server with the ordinary
     // bound: a read's bound covers its whole call -- the `gh` process and,
@@ -108,34 +111,35 @@ test.describe("authenticated read diagnostics (development environment)", () => 
       }),
     ]);
     try {
-      const stalledRead = await stalledCommitTime(short);
-      expect((await readAt(short, stalledRead)).status).toBe(502);
+      const { shared } = allocation;
+      await admitAllocation(short, allocation);
+      answerSharedAllocation(short, allocation, hangs);
+      expect((await readAt(short, shared.query)).status).toBe(502);
 
-      const published = sharedCommitTimesPublished();
-      answering.github.serve(everyRepository, published);
-      await verifyPublishedBacklog(answering, published.revision);
-      const query = commitTimeRead(published.revision);
+      await admitAllocation(answering, allocation);
 
-      answering.github.serve(everyRepository, () =>
-        Promise.resolve(httpErrorAnswer(403, `forbidden body ${secretMarker}`)),
+      answerSharedAllocation(
+        answering,
+        allocation,
+        httpErrorAnswer(403, `forbidden body ${secretMarker}`),
       );
-      expect((await readAt(answering, query)).status).toBe(502);
+      expect((await readAt(answering, shared.query)).status).toBe(502);
 
       const reset = Math.floor(Date.now() / 1000) + 90;
-      answering.github.serve(everyRepository, () =>
-        Promise.resolve(
-          rateLimitedAnswer(403, {
-            "Retry-After": "60",
-            "X-RateLimit-Limit": "5000",
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": String(reset),
-            "X-RateLimit-Resource": "core",
-            "X-GitHub-Request-Id": "ABCD:efgh:1234:5678",
-            "X-Secret-Header": `bearer ${secretMarker}`,
-          }),
-        ),
+      answerSharedAllocation(
+        answering,
+        allocation,
+        rateLimitedAnswer(403, {
+          "Retry-After": "60",
+          "X-RateLimit-Limit": "5000",
+          "X-RateLimit-Remaining": "0",
+          "X-RateLimit-Reset": String(reset),
+          "X-RateLimit-Resource": "core",
+          "X-GitHub-Request-Id": "ABCD:efgh:1234:5678",
+          "X-Secret-Header": `bearer ${secretMarker}`,
+        }),
       );
-      expect((await readAt(answering, query)).status).toBe(502);
+      expect((await readAt(answering, shared.query)).status).toBe(502);
 
       const stalled = await inspect(short);
       expect(stalled.status).toBe(200);
@@ -144,7 +148,7 @@ test.describe("authenticated read diagnostics (development environment)", () => 
       ]);
       expect(stalled.failures[0]).toMatchObject({
         source: knownSourceId,
-        category: "commit-time",
+        category: "addition",
         cause: "timed-out",
       });
       expect(stalled.failures[0]?.status).toBeUndefined();
@@ -163,7 +167,7 @@ test.describe("authenticated read diagnostics (development environment)", () => 
       ]);
       expect(seen.failures[0]).toMatchObject({
         source: knownSourceId,
-        category: "commit-time",
+        category: "addition",
         cause: "http",
         status: 403,
       });
@@ -171,7 +175,7 @@ test.describe("authenticated read diagnostics (development environment)", () => 
 
       expect(seen.failures[1]).toMatchObject({
         source: knownSourceId,
-        category: "commit-time",
+        category: "addition",
         cause: "rate-limited",
         status: 403,
         requestId: "ABCD:efgh:1234:5678",
@@ -188,26 +192,35 @@ test.describe("authenticated read diagnostics (development environment)", () => 
     }
   });
 
-  test("one shared read with concurrent waiters produces one diagnostic entry", async () => {
+  test("one shared read with concurrent waiters produces one diagnostic entry", async ({
+    allocation,
+  }) => {
+    const { published, revision, shared } = allocation;
     const holding = await servedHolding(
       server,
-      isSharedCommitTime,
+      shared.matches,
       httpErrorAnswer(502, `shared-failure ${secretMarker}`),
+      published,
     );
-    const { revision } = holding;
     const before = (await inspect(server)).failures.length;
-    const first = readAt(server, commitTimeRead(revision));
-    const second = readAt(server, commitTimeRead(revision));
+    const first = readAt(server, shared.query);
+    const second = readAt(server, shared.query);
     await refusedMarker(server);
+    await expect
+      .poll(() => allocationRequestsSince(server, holding.before))
+      .toEqual([shared.asked]);
     holding.release();
     expect((await first).status).toBe(502);
     expect((await second).status).toBe(502);
+    expect(allocationRequestsSince(server, holding.before)).toEqual([
+      shared.asked,
+    ]);
     const seen = await inspect(server);
     const added = seen.failures.slice(before);
     expect(added).toHaveLength(1);
     expect(added[0]).toMatchObject({
       source: knownSourceId,
-      category: "commit-time",
+      category: "addition",
       pin: revision,
       cause: "http",
       status: 502,

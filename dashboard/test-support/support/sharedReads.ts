@@ -9,7 +9,6 @@ import assert from "node:assert/strict";
 import type { DashboardServer } from "./dashboardServer.ts";
 import {
   everyRepository,
-  hangs,
   publishes,
   type RepositoryAnswerer,
 } from "./fakeGitHub.ts";
@@ -143,14 +142,6 @@ export async function servedHolding(
     before: server.github.calls.length,
     revision: published.revision,
   };
-}
-
-export async function stalledCommitTime(server: BoundaryAt) {
-  const published = sharedCommitTimesPublished();
-  server.github.serve(everyRepository, published);
-  await verifyPublishedBacklog(server, published.revision);
-  server.github.serve(everyRepository, hangs);
-  return commitTimeRead(published.revision);
 }
 
 // A boundary over real HTTP, launched or in process, and its fake GitHub.

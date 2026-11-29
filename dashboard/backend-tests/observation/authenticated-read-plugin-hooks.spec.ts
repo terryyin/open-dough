@@ -16,10 +16,8 @@ import {
   rawRequest,
 } from "../../test-support/support/rawHttp.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
-import {
-  readUrl,
-  stalledCommitTime,
-} from "../../test-support/support/sharedReads.ts";
+import { stalledAllocation } from "../../test-support/support/sharedAllocationReads.ts";
+import { readUrl } from "../../test-support/support/sharedReads.ts";
 
 test.describe("authenticated read boundary: closeServer/closePreviewServer hook wiring", () => {
   // This is the specific defect a coordinator review found: this project's
@@ -42,12 +40,15 @@ test.describe("authenticated read boundary: closeServer/closePreviewServer hook 
       ghTransport: "cli",
     });
     const { gh, github } = boundary;
+    const { query, release } = await stalledAllocation({
+      baseURL: boundary.origin,
+      origin: boundary.origin,
+      github,
+    }).catch(async (error: unknown) => {
+      await boundary.close();
+      throw error;
+    });
     try {
-      const query = await stalledCommitTime({
-        baseURL: boundary.origin,
-        origin: boundary.origin,
-        github,
-      });
       const before = github.calls.length;
       abandonedRequest({
         url: readUrl(boundary.origin, query),
@@ -82,7 +83,7 @@ test.describe("authenticated read boundary: closeServer/closePreviewServer hook 
       });
       expect(github.calls).toHaveLength(calls);
     } finally {
-      await boundary.close();
+      await boundary.close().finally(release);
     }
   });
 });

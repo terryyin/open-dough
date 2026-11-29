@@ -5,22 +5,26 @@
 // it relative to events at GitHub. Sharing between simultaneous reads:
 // ./authenticated-read-shared-requests.spec.ts.
 
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { execGh } from "../../server/ghRead.ts";
+import { commitAnswer } from "../../test-support/originAnswers.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
   everyRepository,
   type FakeGitHub,
 } from "../../test-support/support/fakeGitHub.ts";
 import { heldInTurn } from "../../test-support/support/heldGitHubAnswer.ts";
+import { keepingOrigin } from "../../test-support/support/publishedRepository.ts";
 import type { RawResponse } from "../../test-support/support/rawHttp.ts";
 import {
-  otherSeedPath,
+  allocationRequestsSince,
+  sharedAllocationsPublished,
+} from "../../test-support/support/sharedAllocationReads.ts";
+import {
   readAt,
-  commitTimeRead,
-  sharedCommitTimesPublished,
   verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
+import { trackOwnerAdmissions } from "./shared-request-owner-admission-probe.mjs";
 
 const turns = 8;
 
@@ -69,17 +73,32 @@ function serverTiming(
 }
 
 test("an answer's Server-Timing names admission, gh, rest and total: a held read spent the hold in gh, a queued one its wait in admission, and one answered from memory or refused spent neither", async () => {
-  const published = sharedCommitTimesPublished();
-  const { revision } = published;
+  const { published, revision, shared, other, cleanup } =
+    await sharedAllocationsPublished();
+  onTestFinished(cleanup);
+  const admission = trackOwnerAdmissions([other]);
+  onTestFinished(admission.close);
   server.github.serve(everyRepository, published);
   await verifyPublishedBacklog(server, revision);
-  const held = heldInTurn(published, ({ kind }) => kind === "commit-list");
+  const busyShas = Array.from(Array(turns - 1).keys(), (index) =>
+    String(index + 1).padStart(40, "0"),
+  );
+  const held = heldInTurn(
+    (call) =>
+      call.request.kind === "commit" && busyShas.includes(call.request.sha)
+        ? Promise.resolve(commitAnswer(call.request.sha))
+        : published(call),
+    ({ kind }) => kind === "commit",
+  );
   const arrivals: (() => void)[] = [];
-  server.github.serve(everyRepository, (call) => {
-    const answer = held.answer(call);
-    arrivals.shift()?.();
-    return answer;
-  });
+  server.github.serve(
+    everyRepository,
+    keepingOrigin((call) => {
+      const answer = held.answer(call);
+      arrivals.shift()?.();
+      return answer;
+    }, published),
+  );
   const arrival = () =>
     new Promise<void>((arrived) => {
       arrivals.push(arrived);
@@ -89,24 +108,22 @@ test("an answer's Server-Timing names admission, gh, rest and total: a held read
   // The pinned read reaches GitHub first; seven calls of this process's own
   // take the remaining turns.
   let reaching = arrival();
-  const atGitHub = readAt(server, commitTimeRead(revision));
+  const atGitHub = readAt(server, shared.query);
   await reaching;
   const reachedAt = Date.now();
   const busy = [];
-  for (let index = 1; index < turns; index += 1) {
+  for (const sha of busyShas) {
     reaching = arrival();
     busy.push(
       execGh(
-        [
-          "api",
-          `repos/terryyin/open-dough/commits?sha=${revision}&path=busy-${String(index)}.md&per_page=1`,
-        ],
+        ["api", `repos/terryyin/open-dough/commits/${sha}`],
         new AbortController().signal,
       ),
     );
     await reaching;
   }
-  const queued = readAt(server, commitTimeRead(revision, otherSeedPath));
+  const queued = readAt(server, other.query);
+  await expect.poll(() => admission.count(other.sha)).toBe(1);
   // Answered while every turn is taken, with no `gh` call of its own.
   const refused = await readAt(server, "&revision=main");
   expect(refused.status).toBe(400);
@@ -125,6 +142,15 @@ test("an answer's Server-Timing names admission, gh, rest and total: a held read
   const answers = await Promise.all([atGitHub, queued]);
   await Promise.all(busy);
   expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+  expect(answers.map(({ body }) => JSON.parse(body) as unknown)).toEqual([
+    shared.answer,
+    other.answer,
+  ]);
+  expect(allocationRequestsSince(server, before)).toEqual([
+    shared.asked,
+    ...busyShas.map((sha) => `commit ${sha}`),
+    other.asked,
+  ]);
 
   const [heldTiming, queuedTiming] = answers.map(serverTiming);
   for (const timing of [

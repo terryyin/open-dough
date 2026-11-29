@@ -9,17 +9,16 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
+import {
+  admitAllocation,
+  answerSharedAllocation,
+  expect,
+  test,
+} from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
-import {
-  commitTimeRead,
-  readAt,
-  sharedCommitTimesPublished,
-  verifyPublishedBacklog,
-} from "../../test-support/support/sharedReads.ts";
+import { readAt } from "../../test-support/support/sharedReads.ts";
 import {
   incidentEntries,
   inspect,
@@ -80,7 +79,9 @@ test("the next diagnostics read shows a two-second stall with its delay, load, r
   }
 });
 
-test("a clean close ends the record after its queued failure, and a successor reads a killed process as lost", async () => {
+test("a clean close ends the record after its queued failure, and a successor reads a killed process as lost", async ({
+  allocation,
+}) => {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-incident-ends-"));
   const linesOf = (pid: number) =>
     incidentEntries(machine)
@@ -93,13 +94,13 @@ test("a clean close ends the record after its queued failure, and a successor re
       machine,
     });
     try {
-      const published = sharedCommitTimesPublished();
-      closed.github.serve(everyRepository, published);
-      await verifyPublishedBacklog(closed, published.revision);
-      closed.github.serve(everyRepository, () =>
-        Promise.resolve(httpErrorAnswer(503, "unavailable")),
+      await admitAllocation(closed, allocation);
+      answerSharedAllocation(
+        closed,
+        allocation,
+        httpErrorAnswer(503, "unavailable"),
       );
-      const failed = await readAt(closed, commitTimeRead(published.revision));
+      const failed = await readAt(closed, allocation.shared.query);
       expect(failed.status).toBe(502);
     } finally {
       // Closed at once: the failure may still be queued for writing.

@@ -6,7 +6,7 @@
 // the read's own bound, and boundary close stay with their predecessor specs.
 
 import { readFileSync } from "node:fs";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
@@ -15,15 +15,14 @@ import {
 } from "../../test-support/support/processGroup.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
-  askedSince,
+  allocationRequestsSince,
+  sharedAllocationsPublished,
+} from "../../test-support/support/sharedAllocationReads.ts";
+import {
   readAt,
   readUrl,
   refusedMarker,
   servedHolding,
-  sharedSeedPath,
-  commitTimeRead,
-  isSharedCommitTime,
-  sharedSeedCommittedAt,
 } from "../../test-support/support/sharedReads.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -70,10 +69,16 @@ function childExitedBy(): string | undefined {
 test(
   "one departing waiter leaves the shared pinned read alive and its peer is answered",
   async () => {
-    const holding = await servedHolding(server, isSharedCommitTime);
-    const { revision } = holding;
-    const left = leaving(commitTimeRead(revision));
-    const staying = readAt(server, ofSource(commitTimeRead(revision)));
+    const { published, shared, cleanup } = await sharedAllocationsPublished();
+    onTestFinished(cleanup);
+    const holding = await servedHolding(
+      server,
+      shared.matches,
+      undefined,
+      published,
+    );
+    const left = leaving(shared.query);
+    const staying = readAt(server, ofSource(shared.query));
     try {
       await refusedMarker(server);
       await expect
@@ -87,11 +92,9 @@ test(
       await refusedMarker(server);
       expect(processAlive(pid)).toBe(true);
       holding.release();
-      expect(JSON.parse((await staying).body)).toMatchObject({
-        committedAt: sharedSeedCommittedAt,
-      });
-      expect(askedSince(server, holding.before)).toEqual([
-        `commit-list ${sharedSeedPath}@${revision}`,
+      expect(JSON.parse((await staying).body)).toEqual(shared.answer);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([
+        shared.asked,
       ]);
     } finally {
       holding.release();
@@ -103,10 +106,16 @@ test(
 test(
   "the last departure releases the pinned read and a later request asks again",
   async () => {
-    const holding = await servedHolding(server, isSharedCommitTime);
-    const { revision } = holding;
-    const first = leaving(commitTimeRead(revision));
-    const last = leaving(commitTimeRead(revision));
+    const { published, shared, cleanup } = await sharedAllocationsPublished();
+    onTestFinished(cleanup);
+    const holding = await servedHolding(
+      server,
+      shared.matches,
+      undefined,
+      published,
+    );
+    const first = leaving(shared.query);
+    const last = leaving(shared.query);
     try {
       await refusedMarker(server);
       await expect
@@ -124,16 +133,14 @@ test(
         .poll(() => processAlive(pid), { timeout: 5_000 })
         .toBe(false);
       expect(childExitedBy()).toBe("SIGTERM");
-      expect(askedSince(server, holding.before)).toEqual([
-        `commit-list ${sharedSeedPath}@${revision}`,
+      expect(allocationRequestsSince(server, holding.before)).toEqual([
+        shared.asked,
       ]);
       holding.release();
-      expect(
-        (await readAt(server, ofSource(commitTimeRead(revision)))).status,
-      ).toBe(200);
-      expect(askedSince(server, holding.before)).toEqual([
-        `commit-list ${sharedSeedPath}@${revision}`,
-        `commit-list ${sharedSeedPath}@${revision}`,
+      expect((await readAt(server, ofSource(shared.query))).status).toBe(200);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([
+        shared.asked,
+        shared.asked,
       ]);
     } finally {
       holding.release();

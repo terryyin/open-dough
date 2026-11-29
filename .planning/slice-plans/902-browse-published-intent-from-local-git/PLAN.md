@@ -6,19 +6,13 @@
 
 ## Execution context
 
-Story Branch Mode in the established
-`browse-published-intent-and-attribution-from-loc` worktree on
-`codex/browse-published-intent-and-attribution-from-loc`. The Take
-`2160207e7e079fc2b4b707715cf0024ef2531f8d` was accepted on
-`origin/main` and published to the execution branch. Starting revision
-`64af03b6e3c5cd5e559954784c50a3681ac8d57c`, publisher
-`dashboard-territory.local-open-dough`, agent Yua-chan. The checkout's
-locked install, authored lint and native prerequisite check passed.
+Story Branch Mode in worktree `browse-published-intent-and-attribution-from-loc`, branch `codex/browse-published-intent-and-attribution-from-loc`.
+Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the execution branch, starting from `64af03b6e3c5cd5e559954784c50a3681ac8d57c`.
+Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
+Slice 1 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`.
 
-CI observes the published execution branch in `terryyin/open-dough` using
-GitHub Actions workflow `ci.yml` (CI). Codex coordinator
-`seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`,
-PID `30061`, stream session `14637`, cell `g75:6`.
+CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
+Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
 
 ## Goal and scope
 
@@ -84,7 +78,7 @@ maintenance's `namedRevisionText` (SEED-436).
   repository with local objects only; no commit keeps today's `no-commit`
   failure, and an unreadable object is `unavailable`.
 - **Retirement.** Each slice deletes the GitHub route and memo entry it
-  replaces. Slice 6 removes the last provider consumer, so it also deletes
+  replaces. Slice 7 removes the last provider consumer, so it also deletes
   `providerReader`, the provider record mode and injected readers of
   `PinnedTexts`, `recalledOrUnchanged`/`touchedSince` reuse in `PinnedMemo`,
   `commitsBetween.ts` if no other caller remains, and the specs whose only
@@ -98,7 +92,7 @@ Observed in this workspace at `611adb5a7`, Node 24.21.0, on AC power with load
 
 | Premise (consuming operation) | Observation | Result |
 | --- | --- | --- |
-| The existing Intent backend fixtures (`publishes()` + `server.github.serve`) let a Review-repository read answer locations at the published revision, cold | Scratch: `intentLocationsRead.ts` read settings via `textAtTree` and listings via `trackedFiles` behind `publishedTree`/`syncedReviewRepository`; ran `npm run test:dashboard:backend -- authenticated-read-intent-locations.spec.ts authenticated-read-intent-locations-problems.spec.ts --workers=1 --reporter=line`; reverted | 5 of 6 passed. The failure is "answers malformed and unreadable settings distinctly from not-configured": its unreadable half faults GitHub's content call. Slice 4 re-expresses it as a corrupted local blob, following `authenticated-read-record-failures.spec.ts`. The passing "unmarked settings refusal / classified listing failure" case also faults GitHub, so slice 4 rechecks that it discriminates |
+| The existing Intent backend fixtures (`publishes()` + `server.github.serve`) let a Review-repository read answer locations at the published revision, cold | Scratch: `intentLocationsRead.ts` read settings via `textAtTree` and listings via `trackedFiles` behind `publishedTree`/`syncedReviewRepository`; ran `npm run test:dashboard:backend -- authenticated-read-intent-locations.spec.ts authenticated-read-intent-locations-problems.spec.ts --workers=1 --reporter=line`; reverted | 5 of 6 passed. The failure is "answers malformed and unreadable settings distinctly from not-configured": its unreadable half faults GitHub's content call. Slice 5 re-expresses it as a corrupted local blob, following `authenticated-read-record-failures.spec.ts`. The passing "unmarked settings refusal / classified listing failure" case also faults GitHub, so slice 5 rechecks that it discriminates |
 | Local path history reaches the shared-read, ownership and diagnostics contracts that use `committed=last` and an Intent read as their GitHub-held vehicle | Scratch: `PinnedTexts.committer` ran `git log -1 --format=%cI` locally; ran the 14 listed observation specs (backend runner, `--workers=1 --reporter=line`); reverted | 14 Vitest + 6 Playwright cases failed across `authenticated-read-{boundary,http,owned-bound,owned-lifetime,server-timing,shared-requests,diagnostics,diagnostics-bounds,incident-record,shared-failures,shared-waiters,verified-branches}` and `revision-reuse-{bounds,history}`; 23 Vitest + 4 Playwright passed. Slice 2 owns the move to a GitHub read |
 | Local Git classifies a rename into the profile path as a rename, not an addition | `git log --name-status -M -- agents/y.json` vs `… -M --full-diff …` on a scratch repository: add x, modify, `git mv x y`, modify | Pathspec-only reported the rename as `A agents/y.json`; `--full-diff -M` reported `R100 agents/x.json agents/y.json`. Slice 1 uses `--full-diff -M` |
 | The Intent journey's GitHub calls are observable in E2E | Scratch: logged `github.calls` at the end of `e2e/intent/intent-code-browse.spec.ts`; `npm run test:e2e -- e2e/intent/intent-code-browse.spec.ts --workers=1 --reporter=line`; reverted | Passed; calls: `content:.planning/open-dough.json`, `commit-list:` (pathless, CI), `tree:` ×4 (one per location). The opened source file already reads through `intent=project-file` |
@@ -126,12 +120,12 @@ in its slice entry; together they answer the story's evaluation.
 
 | Final promise | Owner and observable proof |
 | --- | --- |
-| Attribution names the adding commit, committer and date from local Git; account and avatar from GitHub for that commit only | Slice 1: `authenticated-read-profile-addition.spec.ts` over real origins asserts the answer and that the only `gh` calls are `commit` for the adding SHA; rename, removal and >10 modifications cases; `e2e/stories/agent-roster-avatar.spec.ts` unchanged |
-| GitHub-held boundary contracts keep their proof | Slice 2: the 12 observation specs above green on the new vehicle with their original assertions on sharing, bounds, ownership, diagnostics and timing |
-| Path history from local Git on trunk and verified branch heads | Slice 3: `authenticated-read-boundary.spec.ts` and `authenticated-read-verified-branches.spec.ts` cases assert `committedAt` with zero `gh` calls; no-commit and unreadable outcomes |
-| Intent locations at an admitted revision; unpublished refused; absent, malformed and unreadable settings distinct | Slice 4: Intent locations specs over real origins; zero `content`/`tree` calls asserted in `e2e/intent/intent-code-browse.spec.ts` via `github.calls` |
-| Candidates absent, unreadable, or text, locally | Slice 5: `authenticated-read-intent-candidates.spec.ts`; `e2e/intent/intent-test-optimization-candidates.spec.ts` asserts no `content` call |
-| Intent-selected file text locally; non-selected path unreachable; GitHub reuse machinery gone | Slice 6: `authenticated-read-intent-locations.spec.ts` file-at case and `authenticated-read-intent-selection.spec.ts` with zero `gh` calls; backend Board-record groups (`authenticated-read-record-failures`, `retained-answers-{heard,store}`) green after deletion |
+| Attribution names the adding commit, committer and date from local Git; account and avatar from GitHub for that commit only | Slice 1: `authenticated-read-profile-addition.spec.ts` over real origins asserts the answer and that the only `gh` calls are `commit` for the adding SHA; rename, removal and >10 modifications cases; `e2e/stories/agent-roster-avatar.spec.ts` through real allocation commits |
+| GitHub-held boundary contracts keep their proof | Slices 2–3: the backend and browser observation specs stay green on retained provider requests, preserving sharing, bounds, ownership, diagnostics and timing |
+| Path history from local Git on trunk and verified branch heads | Slice 4: `authenticated-read-boundary.spec.ts` and `authenticated-read-verified-branches.spec.ts` cases assert `committedAt` with zero `gh` calls; no-commit and unreadable outcomes |
+| Intent locations at an admitted revision; unpublished refused; absent, malformed and unreadable settings distinct | Slice 5: Intent locations specs over real origins; zero `content`/`tree` calls asserted in `e2e/intent/intent-code-browse.spec.ts` via `github.calls` |
+| Candidates absent, unreadable, or text, locally | Slice 6: `authenticated-read-intent-candidates.spec.ts`; `e2e/intent/intent-test-optimization-candidates.spec.ts` asserts no `content` call |
+| Intent-selected file text locally; non-selected path unreachable; GitHub reuse machinery gone | Slice 7: `authenticated-read-intent-locations.spec.ts` file-at case and `authenticated-read-intent-selection.spec.ts` with zero `gh` calls; backend Board-record groups (`authenticated-read-record-failures`, `retained-answers-{heard,store}`) green after deletion |
 
 ## Slices
 
@@ -149,44 +143,36 @@ record. The avatar read follows the same addition. Remove
 `listPathCommitsViaGh`, the `\0history` memo entry and the provider-status
 cases that GitHub alone produced (`changed`, omitted file).
 
-The removed constructor dependency also reaches the 467-line
-`revision-reuse-compared.spec.ts`. Keep its four comparison outcomes together
-in the spec and move the shared fixture for synthetic provider replies and
-recorded pins beside it. Slice 1 owns that split and preserves the same
-comparison, concurrency, and rename assertions until their retirement in
-slice 6.
+The removed constructor dependency reaches the 467-line `revision-reuse-compared.spec.ts`. Slice 1 moves the shared provider fixture beside the four cases. Their comparison, concurrency and rename assertions remain through slice 7.
 
-Execution proof over verified, routed Git origins found the original
-allocation after eleven modifications, stopped at rename and no-status merge,
-and rejected unreadable local history without falling back. The post-admission
-entry point took 407.10 ms cold with one adding-SHA GitHub request and no remote
-Git operations, then 0.18 ms warm with zero requests to either boundary.
-The six focused backend specs passed 44 tests. The affected browser journeys
-passed 50 tests, including roster avatars, reallocation, clock and recovery
-behavior, and reuse across server restart. Commands and observations are in
-the checkout evidence records `slice-1-final-backend-ancestry`,
-`slice-1-final-types`, `slice-1-e2e-consumers`, and
-`slice-1-retained-reload`.
-
-Independent refactoring consolidated comparison fixtures and extracted the
-allocation graph. Three affected backend specs (17 tests), the restart
-journey, and the dashboard typecheck passed after the refactor. Its typed
-read sample measured 386.37 ms cold and 0.13 ms warm with the same request
-counts. See `slice-1-refactor-return.md` in the checkout evidence.
+Real routed origins proved eleven modifications, rename and merge termination, classified corrupt history, and exact adding-SHA reuse. The typed read measured 386.37 ms cold with one GitHub request and zero remote Git operations, then 0.13 ms warm with zero calls to either boundary. The six backend specs passed 44 tests, browser journeys passed 50, and the affected refactor proof passed 17 backend tests and the restart journey. Checkout evidence: `slice-1-backend-return.md`, `slice-1-e2e-consumers`, `slice-1-retained-reload`, and `slice-1-refactor-return.md`.
 
 ### 2. Hold boundary contracts on the GitHub read this story keeps
 Type: Structure
-Status: planned
-Proof: the 12 observation specs listed under Premises, green before and after, with unchanged assertions on what each contract promises.
+Status: done
+Proof: the backend observation specs in Premises and reached ownership and incident specs, green before and after, preserving the contract assertions.
 
 Internal change: those specs hold, fault or count the adding commit's
 `commits/<sha>` lookup (`committed=added`) instead of `committed=last` and the
 Intent read. That lookup stays on GitHub permanently in this story's scope.
 Where a case needs two distinct reads, use two profiles with different adding
-commits. External behavior is unchanged. It enables slice 3, which moves
-`committed=last` off GitHub.
+commits. The baseline passed 62 tests across 20 backend specs on published
+`15f74530777980b9815f40fe7564babd650f3b09`. See `slice-2-before-backend` in the
+checkout evidence. The after selection exercised 66 cases. All 26 Playwright cases and 39 Vitest cases passed initially. The four sharing cases passed after correcting the fake avatar origin. Authored lint and typecheck passed. See `slice-2-after-lint-correction`, `slice-2-shared-avatar-origin-retry`, `slice-2-types`, and `slice-2-consumer-trace.md`. Independent consolidation of the owner test fixture passed all six selected owner and timing cases.
 
-### 3. Read path history from local Git
+### 3. Hold browser provider controls on retained GitHub reads
+Type: Structure
+Status: planned
+Proof: browser observation specs `limit-recovery-{check,detail,tabs}`, `limited-reading-{check,detail}`, `owner-replacement-recovery`, `authenticated-read-owner-failures`, `read-turns-across-tabs`, `shared-observer-reads`, `auto-refresh-rate-limit`, and `revision-stream-lost` before and after. Include directly reached browser consumers.
+
+Keep the browser observations for limits, owner replacement, concurrency and
+shared reads. Their fixture controls currently hold or fault path-specific
+`commit-list` requests. Move those controls to actual adding-SHA lookups
+and keep the outcomes at the browser boundary. Any distinct remaining
+provider vehicle must survive the local Git migration. This prepares slice 4
+with independent browser proof.
+
+### 4. Read path history from local Git
 Type: Behavior
 Status: planned
 Proof: `authenticated-read-boundary.spec.ts` last-commit-time cases and a verified story-branch case in `authenticated-read-verified-branches.spec.ts`, each asserting zero `gh` calls; `revision-reuse-bounds.spec.ts` "story branch plan read at a moved head" rewritten or removed with its subject.
@@ -196,9 +182,12 @@ branch head H → `committed=last` → answers the committer date of the newest
 commit touching it, from the Review repository. A path with no commit keeps
 the `no-commit` failure, and a missing object is `unavailable`. Remove
 `lastCommitTimeViaGh`, the `\0committed` route through `recalledOrUnchanged`,
-and the `commitTime` constructor parameter.
+and the `commitTime` constructor parameter. Extract the shared
+`publishedTree` admission here so this slice can enforce it for Intent paths.
+Keep Project browse, retained Board pins and verified branch admission intact.
+Materialize actual plan timestamps in the affected clock fixtures.
 
-### 4. Read Intent locations from the Review repository
+### 5. Read Intent locations from the Review repository
 Type: Behavior
 Status: planned
 Proof: `authenticated-read-intent-locations.spec.ts`, `authenticated-read-intent-locations-problems.spec.ts`, `intent-shared-reads.spec.ts`, `authenticated-read-project-browse.spec.ts` (shared admission unchanged), `e2e/intent/intent-code-browse.spec.ts` with a `github.calls` assertion of no `content` or `tree` call.
@@ -208,10 +197,10 @@ Behavior: a published revision R whose settings declare locations →
 locally. Absent settings → `locations: null`; malformed → `malformed`; a
 corrupted local settings blob → `unreadable` with recovery. A revision the
 target does not contain after the cold sync is refused as unpublished.
-Extract `publishedTree` for shared use with Project browse; remove
-`treeLister` and `ghTrees.ts` when no caller remains.
+Reuse the shared published-target admission and remove `treeLister` and
+`ghTrees.ts` when no caller remains.
 
-### 5. Read Test Optimization Candidates from the Review repository
+### 6. Read Test Optimization Candidates from the Review repository
 Type: Behavior
 Status: planned
 Proof: `authenticated-read-intent-candidates.spec.ts` (absent, unreadable via corrupted blob, text, unpublished); `e2e/intent/intent-test-optimization-candidates.spec.ts` with no `content` call.
@@ -219,9 +208,9 @@ Proof: `authenticated-read-intent-candidates.spec.ts` (absent, unreadable via co
 Behavior: published revision R → `intent=test-optimization-candidates` → the
 record's text, `candidates: null` when R lacks it, or `candidatesProblem:
 "unreadable"` when the local object cannot be read. All come from local Git
-under the slice 4 admission.
+through shared published-target admission.
 
-### 6. Read Intent-selected files locally and retire GitHub revision reuse
+### 7. Read Intent-selected files locally and retire GitHub revision reuse
 Type: Behavior
 Status: planned
 Proof: the file-at case in `authenticated-read-intent-locations.spec.ts` and `authenticated-read-intent-selection.spec.ts`, asserting text and zero `gh` calls; Board-record groups `authenticated-read-record-failures.spec.ts`, `authenticated-read-containment.spec.ts`, `retained-answers-heard.spec.ts`, `retained-answers-store.spec.ts` stay green; consumer trace on the deleted exports shows no remaining caller.
@@ -236,11 +225,8 @@ their harnesses), since no production read uses them any more.
 
 ## Concern evidence
 
-Refinement: not needed. Each slice holds one outcome and proof loop. Slice 2
-is the only Structure slice, and it enables slice 3. Slice 6's deletions are
-the cleanup of its own change, the last provider consumer.
-
-No remaining slice-specific concern was identified in this review. The slice 2
-vehicle (the adding commit's account lookup) is a plan decision whose fitness
-execution observes. If a contract cannot be held on it, execution reassesses
-under the execution-decision rules before slice 3.
+The execution consumer trace found browser journeys that held, timed or
+faulted path-specific `commit-list` calls. Browser provider controls have
+their own Structure slice and proof before the history reader changes. The
+plan retains seven slices and the original product scope. Path history
+extracts shared published-target admission when first needed.

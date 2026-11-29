@@ -7,10 +7,8 @@ import {
   processAlive,
   processRunning,
 } from "../../test-support/support/processGroup.ts";
-import {
-  readUrl,
-  stalledCommitTime,
-} from "../../test-support/support/sharedReads.ts";
+import { stalledAllocation } from "../../test-support/support/sharedAllocationReads.ts";
+import { readUrl } from "../../test-support/support/sharedReads.ts";
 import {
   developmentBoundary,
   startDashboardServer,
@@ -39,21 +37,25 @@ test.describe("authenticated read boundary: last-waiter disconnect ends pinned-r
   });
 
   test("terminates a held pinned read when the request is abandoned (client disconnect)", async () => {
-    const query = await stalledCommitTime(server);
-    const abandoned = abandonedRequest({
-      url: readUrl(server.baseURL, query),
-      headers: { Origin: server.origin },
-    });
-    const becameAlive = await waitUntil(() => processAlive(server.ghPid()), {
-      timeoutMs: 5_000,
-    });
-    expect(becameAlive).toBe(true);
-    abandoned.cutAfter(0);
-    const died = await waitUntil(() => !processAlive(server.ghPid()), {
-      timeoutMs: 5_000,
-    });
-    expect(died).toBe(true);
-    expect(server.ghExitedBy()).toBe("SIGTERM");
+    const { query, release } = await stalledAllocation(server);
+    try {
+      const abandoned = abandonedRequest({
+        url: readUrl(server.baseURL, query),
+        headers: { Origin: server.origin },
+      });
+      const becameAlive = await waitUntil(() => processAlive(server.ghPid()), {
+        timeoutMs: 5_000,
+      });
+      expect(becameAlive).toBe(true);
+      abandoned.cutAfter(0);
+      const died = await waitUntil(() => !processAlive(server.ghPid()), {
+        timeoutMs: 5_000,
+      });
+      expect(died).toBe(true);
+      expect(server.ghExitedBy()).toBe("SIGTERM");
+    } finally {
+      await release();
+    }
   });
 });
 
@@ -80,19 +82,23 @@ test.describe("authenticated read boundary: bounded timeout without changing the
   });
 
   test("ends a stalled pinned read at the read's own bound", async () => {
-    const query = await stalledCommitTime(server);
-    const response = await rawRequest({
-      url: readUrl(server.baseURL, query),
-      headers: { Origin: server.origin },
-    });
-    expect(response.status).toBe(502);
-    expect(response.body).toContain(
-      "The local GitHub CLI did not answer within 2 seconds while reading the last commit of",
-    );
-    const died = await waitUntil(() => !processAlive(server.ghPid()), {
-      timeoutMs: 5_000,
-    });
-    expect(died).toBe(true);
+    const { query, release } = await stalledAllocation(server);
+    try {
+      const response = await rawRequest({
+        url: readUrl(server.baseURL, query),
+        headers: { Origin: server.origin },
+      });
+      expect(response.status).toBe(502);
+      expect(response.body).toContain(
+        "The local GitHub CLI did not answer within 2 seconds while reading the commit that added",
+      );
+      const died = await waitUntil(() => !processAlive(server.ghPid()), {
+        timeoutMs: 5_000,
+      });
+      expect(died).toBe(true);
+    } finally {
+      await release();
+    }
   });
 });
 
@@ -108,19 +114,23 @@ test.describe("authenticated read boundary: subprocess ownership across server s
       liveServer: "separate process",
       ghTransport: "cli",
     });
-    const query = await stalledCommitTime(server);
-    abandonedRequest({
-      url: readUrl(server.baseURL, query),
-      headers: { Origin: server.origin },
-    });
-    const becameAlive = await waitUntil(() => processAlive(server.ghPid()), {
-      timeoutMs: 5_000,
-    });
-    expect(becameAlive).toBe(true);
-    const ghPid = server.ghPid();
-    await server.close();
-    // Already over once `close()` resolves: the harness removes the
-    // directory this `gh` writes into, so it must not outlive the close.
-    expect(processRunning(ghPid)).toBe(false);
+    const { query, release } = await stalledAllocation(server);
+    try {
+      abandonedRequest({
+        url: readUrl(server.baseURL, query),
+        headers: { Origin: server.origin },
+      });
+      const becameAlive = await waitUntil(() => processAlive(server.ghPid()), {
+        timeoutMs: 5_000,
+      });
+      expect(becameAlive).toBe(true);
+      const ghPid = server.ghPid();
+      await server.close();
+      // Already over once `close()` resolves: the harness removes the
+      // directory this `gh` writes into, so it must not outlive the close.
+      expect(processRunning(ghPid)).toBe(false);
+    } finally {
+      await release();
+    }
   });
 });
