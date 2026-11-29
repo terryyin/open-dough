@@ -242,3 +242,11 @@ startup. The hosted and local failing traces match. The existing page object
 now waits for the control to enable before pressing Enter. Seven focused E2E
 cases and both typechecks passed. See the diagnosis beside this plan and
 `repair2-report.md`. The product advice and plan obligations still hold.
+
+Hosted attempt `46265174176` found a cross-project Recent stories assertion
+sampled the old scroll offset while the returned card was rendering. Its
+test now waits for the intermediate project card to be readable before its
+programmatic selection and observes the same strict reading-room edges
+after returning. All 965 mounted cases and Dashboard TypeScript passed in
+the checkout. The Linux geometry was captured in hosted evidence and did
+not recur locally. See the adjacent diagnosis and `repair3-report.md`.
