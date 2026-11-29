@@ -151,3 +151,9 @@ macOS on AC under `caffeinate -s -i` for long local checks per
 Refinement not needed: two slices, each one proof loop over one existing
 setup, with every decisive premise observed above. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. Both remaining landing captures and the replay
+after expiry now have Node Vitest owners at 1.4–2.0 s each, so the runner
+cutover loses this family. The near-future priorities stay as queued.
