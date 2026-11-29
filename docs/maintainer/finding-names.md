@@ -21,7 +21,7 @@ plan edits) was the strongest alternative for second place; ODF-562's manual
 parking during a repair carries more risk. Earlier priorities and
 dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/dffc660442b6f288c2849a49c8aa0d0724a47554/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-591.
+Codes are permanent. Highest allocated is ODF-599.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -446,3 +446,11 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-589 — [Moves to composed state are accepted on assertion counts while setup skips the proved step](findings/ODF-589.md) <a id="odf-589"></a>
 ## ODF-590 — [A speed promise covers renamed files the premises never timed](findings/ODF-590.md) <a id="odf-590"></a>
 ## ODF-591 — [A completing slice overruns while writing its multi-commitment return](findings/ODF-591.md) <a id="odf-591"></a>
+## ODF-592 — [Fault checks overturn removals that read-only audits rated safe](findings/ODF-592.md) <a id="odf-592"></a>
+## ODF-593 — [Coordinator briefs grow a discriminating test into an exhaustive list](findings/ODF-593.md) <a id="odf-593"></a>
+## ODF-594 — [`git grep -E` word boundaries under-match on macOS, so an empty old-name check proves nothing](findings/ODF-594.md) <a id="odf-594"></a>
+## ODF-595 — [Converted test data is compared with the old form only after deleting it](findings/ODF-595.md) <a id="odf-595"></a>
+## ODF-596 — [A builder default supplies facts the story requires each case to state](findings/ODF-596.md) <a id="odf-596"></a>
+## ODF-597 — [A refactor pass drops a stated non-default value from converted test data](findings/ODF-597.md) <a id="odf-597"></a>
+## ODF-598 — [An outer wrapper time limit ends a required suite before its own completion](findings/ODF-598.md) <a id="odf-598"></a>
+## ODF-599 — [A story's construction-route count comes from named helpers, not the record type](findings/ODF-599.md) <a id="odf-599"></a>
