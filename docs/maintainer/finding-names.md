@@ -16,7 +16,7 @@ latest released proof guidance. [ODF-482](findings/ODF-482.md) shipped in
 v0.3.107 and still needs relevant ordinary use. Earlier priorities and
 dispositions are [recoverable in Git](https://github.com/terryyin/open-dough/blob/f2dc005fa61b97ac1d8f645c0e09a23a9770b475/docs/maintainer/finding-names.md).
 
-Codes are permanent. Highest allocated is ODF-549.
+Codes are permanent. Highest allocated is ODF-557.
 
 The retired review procedure closes ODF-326, 339, 367, 374, 377, 383, 391,
 434, 436, 447, 478, 481, 510, 514, 520 and 536. The
@@ -399,3 +399,11 @@ Unknown execution releases cannot establish post-fix recurrence.
 ## ODF-547 — [A refactor brief omits commitments the pass can undo](findings/ODF-547.md) <a id="odf-547"></a>
 ## ODF-548 — [Wrap-up reads scope limits as deferred promises](findings/ODF-548.md) <a id="odf-548"></a>
 ## ODF-549 — [Delegated failures are handed back despite the failure policy](findings/ODF-549.md) <a id="odf-549"></a>
+## ODF-550 — [A coordinator implements a planned slice without reading delegation guidance](findings/ODF-550.md) <a id="odf-550"></a>
+## ODF-551 — [A Story Branch start ignores the plan’s Trunk Mode decision](findings/ODF-551.md) <a id="odf-551"></a>
+## ODF-552 — [A documented dev-shell command fails without Nix flake features](findings/ODF-552.md) <a id="odf-552"></a>
+## ODF-553 — [A guidance update reaches a client trunk without consumer CI](findings/ODF-553.md) <a id="odf-553"></a>
+## ODF-554 — [A records-only commit skips the no-op formatter](findings/ODF-554.md) <a id="odf-554"></a>
+## ODF-555 — [Green implementer proof leaves a plan decision for acceptance](findings/ODF-555.md) <a id="odf-555"></a>
+## ODF-556 — [Guarded delivery reads an evidence heading as a slice](findings/ODF-556.md) <a id="odf-556"></a>
+## ODF-557 — [Default paired timing cannot settle a tight gate on a loaded host](findings/ODF-557.md) <a id="odf-557"></a>
