@@ -72,13 +72,25 @@ for `fresh` callers, including ordinary planned completion, hosted progress,
 quick work and the owned CI repair guidance. Accept proof and apply the
 existing refactor and delivery gates.
 
+## Execution context
+
+- Story Branch Mode in `.worktrees/deliver-ci-repairs-without-staging-an-unchanged`
+  under the Open Dough checkout. Publisher `dashboard-territory.local-open-dough`,
+  agent `Akiho-chan`, integration target `origin/main`.
+- Take `472257b831f3c9644d9bcbb4d14362fe34bf2c93` was accepted on
+  `origin/codex/deliver-ci-repairs-without-staging-an-unchanged` and `origin/main`.
+  Starting revision `c85696f635dc4915d77f4dfd001ece72adc6cff8`.
+- Push CI is GitHub Actions `ci.yml` in `terryyin/open-dough`. The Codex stream
+  for the execution branch is owned by `akiho-repair-179053e1`, mailbox
+  `/tmp/dough-ci-501/watch-F5SaRf`, PID `32337`, cell `g72:7`, shell session `42075`.
+
 ## Ordered slices
 
 ### 1. Publish the owned repair while preserving unrelated plan edits
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: In planned execution, after proof acceptance, submit an owned
 repair through guarded `fresh` using `progress: true`. The existing staging
@@ -108,6 +120,26 @@ Walk the taught repair through [the CI notification procedure](../../../Distribu
 and the guarded request above. Update [ODF-562](../../../docs/maintainer/findings/ODF-562.md)
 with the observed response when delivered and identify the first containing
 release when published, under [ADR 0003 — Release lifecycle and versioning](../../../docs/adrs/0003-tagged-release-versioning-accepted.md).
+
+## Accepted proof
+
+The new deployed `fresh` cases reproduced the pre-change context refusal.
+With the guard conditioned on ordinary completion, all six cases passed.
+The accepted remote revision contained only `work.txt` for unchanged and
+unstaged plan edits. The plan in the commit and index matched the published
+base, and the working plan retained its exact bytes. Whole-file and staged-only
+plan ownership carried the intended proof with slice status intact. Ordinary
+completion without whole-plan ownership and repair with an undeclared staged
+plan refused before the commit hook and preserved the index and remote tip.
+
+Both the planned AC-powered focused command and the same command wrapper for
+`execution-increment-fresh.test.mjs` exited zero. The consumer trace followed
+the shared CLI and API into `commitPreparedExecutionIncrement`. Existing
+deployed-entry cases cover ordinary completion and obligations, hosted proof
+while a slice is open, quick work and staged ownership, publication and
+recovery. The stash suite covers pause/restore. The representative guidance
+walk reached the new repair request from the CI notification procedure and
+reserved the hosted-proof wait for callers that still need that evidence.
 
 ## Preparation assessment
 
