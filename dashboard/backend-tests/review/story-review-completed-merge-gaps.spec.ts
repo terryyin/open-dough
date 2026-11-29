@@ -9,7 +9,6 @@ import { beforeAll, expect, test, vi } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { storyReview } from "../../server/storyReview.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { ordinaryStoryBranchCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import {
@@ -21,9 +20,9 @@ import {
   dropReviewRepositoryObject,
   fixtureReviewRepository,
 } from "../../test-support/support/reviewRepositoryFixture.ts";
-import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { doneSubject as subject, openDoneReview } from "./doneStoryReview.ts";
 
 // Each history's template is built before the cases that copy it.
 for (const history of [
@@ -34,9 +33,8 @@ for (const history of [
 ])
   beforeAll(() => prepareRepository(history()));
 
-const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
-const open = () => storyReview({ read: { subject, completed: true } }, signal);
+const open = () => openDoneReview(signal);
 
 async function doneStory(history: RepositoryDescription<string>) {
   const { repository } = await configuredFixtureProject(history);

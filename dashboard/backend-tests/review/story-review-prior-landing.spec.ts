@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { missingAgentTrunkCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { keepLaunchRecords } from "../../test-support/support/launchStore.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
@@ -34,18 +35,24 @@ test("a retired workspace preserves a published prior landing", async () => {
   const active = await storyReview(
     { read: { subject: { source: "open-dough", identity: queuedIdentity } } },
     signal,
+    { refresh: new ProjectRefresh() },
   );
   expect(active).toMatchObject({ kind: "landed", baseline, tree: completion });
   expect(active.selectedRun).toBe(active.runs?.[0]?.key);
 
   const absent = { source: "open-dough", identity: "SEED-B#b" };
-  expect(await storyReview({ read: { subject: absent } }, signal)).toEqual({
+  expect(
+    await storyReview({ read: { subject: absent } }, signal, {
+      refresh: new ProjectRefresh(),
+    }),
+  ).toEqual({
     kind: "unavailable",
     explanation: "No published comparison is available for this story.",
   });
   const missingRecord = await storyReview(
     { read: { subject: absent, completed: true } },
     signal,
+    { refresh: new ProjectRefresh() },
   );
   expect(missingRecord).toMatchObject({
     kind: "unavailable",

@@ -12,6 +12,7 @@ import {
 } from "../../server/reviewRepository.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import {
   reviewOriginHangs,
@@ -32,7 +33,7 @@ async function publishedStory() {
     storyReview(
       { read: { subject: reader.subject, taken: true } },
       reader.signal,
-      syncDeadline,
+      { refresh: new ProjectRefresh(), syncDeadline },
     );
   const moveOrigin = () => {
     renameSync(reader.origin, `${reader.origin}-moved`);

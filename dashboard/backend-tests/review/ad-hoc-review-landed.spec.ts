@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
 import { keepLaunchRecords } from "../../test-support/support/launchStore.ts";
 
@@ -66,6 +67,7 @@ test("a story-linked Done session whose reference never synced, opened while ori
   const review = storyReview(
     await reviewInput({ subject, reference }, signal),
     signal,
+    { refresh: new ProjectRefresh() },
   );
 
   await expect(review).resolves.toMatchObject({

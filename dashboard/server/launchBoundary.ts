@@ -89,10 +89,12 @@ import { publishedReview } from "./feedbackMaintenanceReview.ts";
 import { LandedCiCollection } from "./landedCiCollection.ts";
 import { ReviewInitialSync } from "./reviewInitialSync.ts";
 import { installReviewInitialSyncMiddleware } from "./reviewInitialSyncBoundary.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 
 export function installAgentLaunchMiddleware(
   middlewares: BoundaryMiddlewares,
   httpServer: HttpServer | null,
+  refresh: ProjectRefresh,
 ): { close: () => Promise<void>; ready: Promise<boolean> } {
   // Records this boundary's writes drop past retention retire their
   // host-local state through the same dispatch as an explicit deletion.
@@ -152,6 +154,7 @@ export function installAgentLaunchMiddleware(
       sessions,
       landedCi,
       reviewInitialSync,
+      refresh,
     ).then((outcome) => respondToLaunch(req, res, outcome), next);
   });
   return {

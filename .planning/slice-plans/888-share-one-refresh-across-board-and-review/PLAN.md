@@ -58,6 +58,18 @@ Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/
 | Published comparison selection and exact local reads | Slices 5–8. Observe Done, Taken, landed and published-session comparisons and existing refusal cases. Switch files with origin unavailable or measured idle and check diff/text. |
 | Progress-owned cold sync and exact resume | Slice 9. Observe cold status, transfer progress and expiry, retry and shutdown. Join it from Board, resume Review at the exact verified target, and count origin requests. |
 
+## Story obligations
+
+### G1. Done Review and Board sharing unobserved at the mounted server
+Reported: slice 5 — "Case 1 still mounts the real Board read middleware and calls the production `storyReview` open directly with the same refresh."
+Story clause: "Share the check across Board open, manual Refresh, live observation (including the HTTP fallback), and Review opens that need to sync."
+Disposition: receiving slice 6
+
+### G2. A Done open after an initial-sync handoff asks the shared check
+Reported: slice 5 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
+Story clause: "Keep Review's comparison selection, initial sync progress and retry, and published comparison, session and exact-file admission."
+Disposition: interim until slices 6, 7, 8, 9
+
 ## Ordered slices
 
 ### 1. End a stalled quiet Review transfer
@@ -118,11 +130,13 @@ Delivered: `projectRefresh.ts` owns the pinned texts and shared trunk check; `lo
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A Done Review that needs trunk and a compatible Board open or manual Refresh share the publication check. Review derives completion and named files from the confirmed pin. Reopen on failure keeps a readable prior comparison and its sync notice, or explains cold unavailability.
 
 Proof: Mount the real Board and Review open handlers with the same project refresh, a real origin, and a held check. Observe one advertisement, the necessary fetch, Board revision, Review completion and local files. Seed an earlier Review repository with its legacy sync state to prove preserved offline continuity until the first shared confirmation. Once a shared confirmation exists, Review reads it with no fallback to mutable legacy tracking refs. Use the explicit confirmed trunk in the shared `publishedStoryEndpoints` reader path and retain the CI checkout adapter's fetched-target behavior. Retain Done selection, tree and refusal coverage from `story-review-completed*.spec.ts`. Adapt the old reference-transaction witness to the actual verification boundary. `confirmOriginTrunk` already fetches into `refs/open-dough/board/<branch>` inside the Review repository, so Review reads the confirmed revision with no fetch of its own. The demand's `waitMs` is what remains of `storyReviewWaitMs` on the open's `ReviewSyncDeadline`. `checkoutStoryEndpoints` keeps resolving its own fetched target. The legacy `reviewRepositoryRead` serves only while no shared confirmation is recorded. Pass the `localBoundaries()` refresh to `installAgentLaunchMiddleware` here, with the Review demand that reads it.
+
+Delivered: `storyReviewConfirmedTrunk.ts` asks the server's refresh within the open's remaining wait, answers the last recorded confirmation with its notice when the check fails, and uses the legacy Review sync only before any shared confirmation. `publishedStoryEndpoints` takes the explicit trunk; the CI checkout and landing readers keep `fetchedTarget`. `story-review-shared-board-trunk.spec.ts` observes one advertisement and one fetch for a Board read and a Done open on one refresh, no fallback to moved legacy refs, legacy-only offline continuity and cold unavailability. The added check pushed the near-limit `merge-edits`/`merge-gaps` cases past the default timeout at four workers, because each named file read recomputed the whole completion review. A bounded completion memo keyed on repository, published and completion commits (`storyReviewCompletionMemo.ts`) and one history per open repaired it: the Done group now runs at 0.62× the slice 4 base. `story-review-completed-last-sync.spec.ts` and `story-review-completed-file-reuse.spec.ts` join the Done selectors; `session-attachment-admission.spec.ts` and `session-attachment-storage.spec.ts` replace `session-attachment-boundary.spec.ts`.
 
 ### 6. Follow the same branch head in Board and Taken Review
 

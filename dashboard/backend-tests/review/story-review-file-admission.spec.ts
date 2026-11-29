@@ -17,6 +17,7 @@ import { storyReview } from "../../server/storyReview.ts";
 import { readStoryReviewResult } from "../../server/storyReviewResultRead.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { publishedStoryReview } from "../../server/storyReviewPublished.ts";
 import {
   storyReviewEndpoint,
@@ -75,7 +76,7 @@ beforeAll(async () => {
     knownSource(story.source),
     story.identity,
     signal,
-    { syncDeadline: new ReviewSyncDeadline() },
+    { syncDeadline: new ReviewSyncDeadline(), refresh: new ProjectRefresh() },
   );
   if (review?.kind !== "published") throw new Error("No published completion");
   expect(review.completion).toBe(configured.repository.revisions.completion);
@@ -161,6 +162,7 @@ test("a named Done pair admits only its story, endpoints and listed paths", asyn
         url(storyReviewEndpoint, { ...story, source: "elsewhere" }),
       ),
       signal,
+      { refresh: new ProjectRefresh() },
     ),
   ).rejects.toMatchObject({ status: 404 });
   const file = { ...pair, path: "[literal]*.txt" };

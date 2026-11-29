@@ -9,22 +9,38 @@ import {
   publishedStoryAttribution,
   type PublishedStoryCommitEvidence,
 } from "./storyCompletedCommits.ts";
-import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
 import {
-  lastSyncedReviewRepository,
-  reviewRepositoryRead,
+  publishedStoryEndpoints,
+  type PublishedTarget,
+} from "./storyPublishedEndpoints.ts";
+import { rememberedCompletion } from "./storyReviewCompletionMemo.ts";
+import {
   type ReviewSyncDeadline,
   ReviewSyncFailed,
   withSyncFailure,
 } from "./reviewRepository.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
+import {
+  lastConfirmedTrunk,
+  openedConfirmedTrunk,
+} from "./storyReviewConfirmedTrunk.ts";
 import { trunkLess } from "./storyPublishedCommits.ts";
 import { compareOriginalTrees, listedFrom } from "./storyReviewComparison.ts";
 
-// An open syncs within its deadline; a named completion (a file or follow-up
-// read) reads what the last sync left.
+// An open confirms the published trunk through the project refresh within
+// its deadline; a named completion (a file or follow-up read) reads what the
+// last confirmation left.
 type PublishedStoryRead =
-  | { readonly syncDeadline: ReviewSyncDeadline }
+  | {
+      readonly syncDeadline: ReviewSyncDeadline;
+      readonly refresh: ProjectRefresh;
+    }
   | { readonly completion: string };
+
+const unavailableReview = (explanation: string): StoryReview => ({
+  kind: "unavailable",
+  explanation,
+});
 
 export async function publishedStoryReview(
   source: PublishedSource,
@@ -32,63 +48,83 @@ export async function publishedStoryReview(
   signal: AbortSignal,
   read: PublishedStoryRead,
 ): Promise<StoryReview | undefined> {
-  const unavailable = (explanation: string): StoryReview => ({
-    kind: "unavailable",
-    explanation,
-  });
   try {
     // A named completion admits a file or follow-up after an open has
     // synced: the endpoints refuse a completion beyond the synced target.
     const namedCompletion = "completion" in read ? read.completion : undefined;
-    const { repository: directory, syncFailure } = await (
+    const { syncFailure, ...target } =
       "syncDeadline" in read
-        ? reviewRepositoryRead(read.syncDeadline)
-        : lastSyncedReviewRepository
-    )(source, signal);
-    const endpoints = await publishedStoryEndpoints(
-      source,
-      directory,
-      identity,
-      signal,
+        ? await openedConfirmedTrunk(
+            source,
+            signal,
+            read.refresh,
+            read.syncDeadline,
+          )
+        : await lastConfirmedTrunk(source);
+    const review = await rememberedCompletion(
+      { source, identity, ...target },
       namedCompletion,
+      () =>
+        derivedCompletion(source, identity, target, signal, namedCompletion),
     );
-    if (endpoints.kind === "absent") return undefined;
-    if (endpoints.kind === "unavailable")
-      return unavailable(endpoints.explanation);
-    const { facts, claim } = endpoints;
-    const call: GitCall = {
-      cwd: directory,
-      signal,
-      maxBuffer: 64 * 1024 * 1024,
-    };
-    const compared = await publishedStoryComparison(
-      claim,
-      facts.completion,
-      facts.mode === "story-branch" ? facts.storyStart : undefined,
-      call,
-    );
-    if ("explanation" in compared) return unavailable(compared.explanation);
-    return {
-      kind: "published",
-      completion: facts.completion,
-      ...(facts.mode === "trunk"
-        ? { landingRevision: facts.completion }
-        : facts.landing === undefined
-          ? {}
-          : { landingRevision: facts.landing.merge }),
-      completedAt: facts.completedAt,
-      agent: facts.agent,
-      remote: "origin",
-      target: source.ref,
-      ...compared,
-      ...withSyncFailure(syncFailure),
-    };
+    return review?.kind === "published"
+      ? { ...review, ...withSyncFailure(syncFailure) }
+      : review;
   } catch (error) {
-    if (error instanceof ReviewSyncFailed) return unavailable(error.message);
-    return unavailable(
+    if (error instanceof ReviewSyncFailed)
+      return unavailableReview(error.message);
+    return unavailableReview(
       `Published completion history could not be read: ${gitProblem(error)}`,
     );
   }
+}
+
+// The comparison at the confirmed target, without the open's sync notice.
+async function derivedCompletion(
+  source: PublishedSource,
+  identity: string,
+  target: PublishedTarget,
+  signal: AbortSignal,
+  namedCompletion: string | undefined,
+): Promise<StoryReview | undefined> {
+  const directory = target.repository;
+  const endpoints = await publishedStoryEndpoints(
+    source,
+    target,
+    identity,
+    signal,
+    namedCompletion,
+  );
+  if (endpoints.kind === "absent") return undefined;
+  if (endpoints.kind === "unavailable")
+    return unavailableReview(endpoints.explanation);
+  const { facts, claim } = endpoints;
+  const call: GitCall = {
+    cwd: directory,
+    signal,
+    maxBuffer: 64 * 1024 * 1024,
+  };
+  const compared = await publishedStoryComparison(
+    claim,
+    facts.completion,
+    facts.mode === "story-branch" ? facts.storyStart : undefined,
+    call,
+  );
+  if ("explanation" in compared) return unavailableReview(compared.explanation);
+  return {
+    kind: "published",
+    completion: facts.completion,
+    ...(facts.mode === "trunk"
+      ? { landingRevision: facts.completion }
+      : facts.landing === undefined
+        ? {}
+        : { landingRevision: facts.landing.merge }),
+    completedAt: facts.completedAt,
+    agent: facts.agent,
+    remote: "origin",
+    target: source.ref,
+    ...compared,
+  };
 }
 
 // The head and the story-owned commits yield the same comparison for live and

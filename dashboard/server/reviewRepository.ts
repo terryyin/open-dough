@@ -61,6 +61,11 @@ export class ReviewSyncDeadline {
     this.verifiedTrunk = source;
   }
 
+  // What remains of `totalMs` since this open started.
+  remaining(totalMs: number) {
+    return Math.max(0, totalMs - (Date.now() - this.startedAt));
+  }
+
   covers(source: PublishedSource, ref: string) {
     const verified = this.verifiedTrunk;
     return (

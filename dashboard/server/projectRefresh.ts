@@ -3,8 +3,9 @@
 // configured source, origin URL and Git credential
 // (`./sharedVerifiedOriginTrunk.ts`). A server creates one for its lifetime
 // (`./localBoundaries.ts`) and hands it to the authenticated read boundary
-// (`./authenticatedRead.ts`), so a Board open, Refresh and revision
-// observation reach the same check.
+// (`./authenticatedRead.ts`) and the launch boundary (`./launchBoundary.ts`),
+// so a Board open, Refresh, revision observation and a Done Review open
+// (`./storyReviewConfirmedTrunk.ts`) reach the same check.
 
 import { PinnedTexts } from "./pinnedTexts.ts";
 import { RetainedAnswers } from "./retainedAnswers.ts";

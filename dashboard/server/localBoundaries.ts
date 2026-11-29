@@ -56,7 +56,11 @@ export function localBoundaries(): readonly LocalBoundary[] {
       install: (middlewares) =>
         installAuthenticatedReadMiddleware(middlewares, refresh),
     },
-    { name: "dough-agent-launch", install: installAgentLaunchMiddleware },
+    {
+      name: "dough-agent-launch",
+      install: (middlewares, httpServer) =>
+        installAgentLaunchMiddleware(middlewares, httpServer, refresh),
+    },
     { name: "dough-incident-record", install: installIncidentLifecycle },
   ];
 }

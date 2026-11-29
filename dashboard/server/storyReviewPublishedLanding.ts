@@ -25,7 +25,10 @@ import {
   ReviewSyncFailed,
   withSyncFailure,
 } from "./reviewRepository.ts";
-import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
+import {
+  fetchedTarget,
+  publishedStoryEndpoints,
+} from "./storyPublishedEndpoints.ts";
 
 // Landings recorded in `repository`, which its caller has already synced.
 async function publishedLandings(
@@ -161,7 +164,7 @@ export async function recordedLandingReview(
   const { repository, syncFailure } = synced;
   const endpoints = await publishedStoryEndpoints(
     source,
-    repository,
+    fetchedTarget(source, repository),
     identity,
     signal,
   );

@@ -21,11 +21,12 @@ export type {
   StoryExecutionMode,
 } from "./storyCompletionEndpoints.ts";
 
-// A named completion must still belong to this source's published target in
-// `repository`, which its caller has already brought up to date.
+// A named completion must still belong to the `published` revision of this
+// source's target in `repository`, which its caller has already brought up
+// to date.
 export async function publishedStoryEndpoints(
   source: PublishedSource,
-  repository: string,
+  { repository, published: target }: PublishedTarget,
   identity: string,
   signal: AbortSignal,
   namedCompletion?: string,
@@ -38,11 +39,7 @@ export async function publishedStoryEndpoints(
   const git = async (...args: string[]) =>
     (await runGit(args, call)).stdout.trim();
   try {
-    const published = await git(
-      "rev-parse",
-      "--verify",
-      `origin/${source.ref}^{commit}`,
-    );
+    const published = await git("rev-parse", "--verify", `${target}^{commit}`);
     if (namedCompletion !== undefined)
       await git("merge-base", "--is-ancestor", namedCompletion, published);
     return await storyCompletionEndpoints(
@@ -57,6 +54,18 @@ export async function publishedStoryEndpoints(
     return unavailable(error);
   }
 }
+
+// Where the published target is read, and the revision that names it there.
+export type PublishedTarget = {
+  readonly repository: string;
+  readonly published: string;
+};
+
+// The remote-tracking target a caller fetched into `repository`.
+export const fetchedTarget = (
+  source: PublishedSource,
+  repository: string,
+): PublishedTarget => ({ repository, published: `origin/${source.ref}` });
 
 const unavailable = (error: unknown): PublishedStoryEndpoints => ({
   kind: "unavailable",
@@ -91,5 +100,10 @@ export async function checkoutStoryEndpoints(
     if (signal.aborted) throw error;
     return unavailable(error);
   }
-  return publishedStoryEndpoints(source, directory, identity, signal);
+  return publishedStoryEndpoints(
+    source,
+    fetchedTarget(source, directory),
+    identity,
+    signal,
+  );
 }

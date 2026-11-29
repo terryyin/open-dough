@@ -36,6 +36,7 @@ import {
 } from "./publishedSessionReview.ts";
 import { publishedTakenReview } from "./storyReviewPublishedTaken.ts";
 import { publishedStoryReview } from "./storyReviewPublished.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   recordedLandingChoices,
   recordedLandingReview,
@@ -44,7 +45,8 @@ import {
 export async function storyReviewResponse(
   { read }: AdmittedStoryReview,
   res: ServerResponse,
-  initialSync?: ReviewInitialSync,
+  initialSync: ReviewInitialSync | undefined,
+  refresh: ProjectRefresh,
 ): Promise<AgentLaunchAnswer> {
   const body = await withResponseSignal(
     res,
@@ -53,14 +55,25 @@ export async function storyReviewResponse(
       return storyReview(
         await reviewInput(read, signal, syncDeadline),
         signal,
-        syncDeadline,
-        initialSync,
+        {
+          refresh,
+          syncDeadline,
+          initialSync,
+        },
       );
     },
     storyReviewWaitMs,
   );
   return { status: 200, body };
 }
+
+// The server's project refresh, and the open's shared deadline and initial
+// sync when its caller has them.
+export type StoryReviewContext = {
+  readonly refresh: ProjectRefresh;
+  readonly syncDeadline?: ReviewSyncDeadline | undefined;
+  readonly initialSync?: ReviewInitialSync | undefined;
+};
 
 // Answer a review for a story or one of its published sessions. A session
 // uses the fetched project source, or names the sync that failed.
@@ -69,8 +82,11 @@ export async function storyReviewResponse(
 export async function storyReview(
   input: StoryReviewInput,
   signal: AbortSignal,
-  syncDeadline: ReviewSyncDeadline = new ReviewSyncDeadline(),
-  initialSync?: ReviewInitialSync,
+  {
+    refresh,
+    syncDeadline = new ReviewSyncDeadline(),
+    initialSync,
+  }: StoryReviewContext,
 ): Promise<StoryReview> {
   const reader = reviewRepositoryRead(syncDeadline);
   if ("syncFailed" in input) return unsyncedSessionReview(input.syncFailed);
@@ -135,7 +151,7 @@ export async function storyReview(
     (await handoff(request.source))
   )
     return pending;
-  const review = await answered(request, signal, syncDeadline);
+  const review = await answered(request, signal, syncDeadline, refresh);
   const kept = request.runs.map(reviewRunChoice);
   const recorded =
     "completed" in request && review.kind === "published"
@@ -165,11 +181,13 @@ async function answered(
   request: KeptStoryReview,
   signal: AbortSignal,
   syncDeadline: ReviewSyncDeadline,
+  refresh: ProjectRefresh,
 ): Promise<StoryReview> {
   if ("completed" in request)
     return (
       (await publishedStoryReview(request.completed, request.identity, signal, {
         syncDeadline,
+        refresh,
       })) ?? {
         kind: "unavailable",
         explanation:

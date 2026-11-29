@@ -1,0 +1,32 @@
+// The Git commands a `GIT_TRACE2_EVENT` file recorded, each as its argv
+// after `git`, in start order; `successfulOnly` keeps those that exited 0.
+import { readFile } from "node:fs/promises";
+
+type Trace2Event = {
+  readonly event: string;
+  readonly sid: string;
+  readonly argv?: string[];
+  readonly code?: number;
+};
+
+export async function gitTrace2Starts(
+  file: string,
+  successfulOnly = false,
+): Promise<string[][]> {
+  const events = (await readFile(file, "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as Trace2Event);
+  const successful = new Set(
+    events
+      .filter((event) => event.event === "exit" && event.code === 0)
+      .map((event) => event.sid),
+  );
+  return events.flatMap((event) =>
+    event.event === "start" &&
+    event.argv &&
+    (!successfulOnly || successful.has(event.sid))
+      ? [event.argv.slice(1)]
+      : [],
+  );
+}

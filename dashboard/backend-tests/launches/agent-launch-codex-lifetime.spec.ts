@@ -13,6 +13,7 @@ import { machineFolder } from "../../server/localFolder.ts";
 import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { agentAcceptEndpoint } from "../../src/agentLaunch.ts";
 import { agentDeleteEndpoint } from "../../src/deleteRecord.ts";
 import {
@@ -99,6 +100,7 @@ async function post(endpoint: string, body: object) {
     new MachineSessionObservation(vi.fn(), vi.fn(), { waitMs: 1, reuseMs: 0 }),
     { nudge: vi.fn() },
     new ReviewInitialSync(),
+    new ProjectRefresh(),
   );
   response.emit("close");
   return result;

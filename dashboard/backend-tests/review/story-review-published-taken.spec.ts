@@ -10,6 +10,7 @@ import {
   reviewedFileText,
 } from "../../server/storyReviewFileResponse.ts";
 import { storyReview } from "../../server/storyReview.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { readStoryReviewResult } from "../../server/storyReviewResultRead.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { trunkModeStory } from "../../test-support/support/storyReviewTrunkMode.ts";
@@ -30,7 +31,9 @@ test("a Taken story reads its published branch and attributable merge edit witho
   const { subject, signal, writer, revisions } = await takenStoryReader();
   publishBranch(writer);
 
-  const review = await storyReview({ read: { subject, taken: true } }, signal);
+  const review = await storyReview({ read: { subject, taken: true } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
 
   expect(review).toMatchObject({
     kind: "published-taken",
@@ -54,7 +57,9 @@ test("a Taken story's unpublished branch leaves a review gap", async () => {
   const { subject, signal } = await takenStoryReader();
 
   await expect(
-    storyReview({ read: { subject, taken: true } }, signal),
+    storyReview({ read: { subject, taken: true } }, signal, {
+      refresh: new ProjectRefresh(),
+    }),
   ).resolves.toMatchObject({
     kind: "unavailable",
     explanation: `The recorded story branch ${branch} is not published on origin.`,
@@ -66,7 +71,9 @@ test("a named published branch pair admits its literal file after origin advance
   const path = "guides/[literal]*.txt";
   const firstHead = commitStoryFile(writer, path, "first published text\n");
   publishBranch(writer);
-  const review = await storyReview({ read: { subject, taken: true } }, signal);
+  const review = await storyReview({ read: { subject, taken: true } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
   if (review.kind !== "published-taken") throw new Error("No published branch");
   commitStoryFile(writer, path, "second published text\n");
   publishBranch(writer);
@@ -112,7 +119,9 @@ test("locally readable unpublished commits cannot name a published file comparis
   const { reviewRepository, subject, signal, writer } =
     await takenStoryReader();
   publishBranch(writer);
-  await storyReview({ read: { subject, taken: true } }, signal);
+  await storyReview({ read: { subject, taken: true } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
   const path = "guides/undelivered.txt";
   const unpublished = commitStoryFile(writer, path, "only present locally\n");
   const reader = reviewRepository();
@@ -135,7 +144,9 @@ test("locally readable unpublished commits cannot name a published file comparis
 test("a Taken Trunk story reads only its attributable changes from interleaved published history", async () => {
   const { subject, signal, writer, revisions } =
     await takenStoryReader(trunkStory());
-  const review = await storyReview({ read: { subject, taken: true } }, signal);
+  const review = await storyReview({ read: { subject, taken: true } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
 
   if (review.kind !== "published-taken")
     throw new Error("No published Trunk comparison");
@@ -173,7 +184,9 @@ async function openedBranchWithOriginGone() {
   const paths = ["guides/one.txt", "guides/two.txt", "guides/three.txt"];
   commitStoryFile(writer, "guides/one.txt", "story text\n", ...paths.slice(1));
   publishBranch(writer);
-  const review = await storyReview({ read: { subject, taken: true } }, signal);
+  const review = await storyReview({ read: { subject, taken: true } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
   if (review.kind !== "published-taken") throw new Error("No published branch");
   const beyond = commitStoryFile(writer, "guides/later.txt", "later\n");
   publishBranch(writer);

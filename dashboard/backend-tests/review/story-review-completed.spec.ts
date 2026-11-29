@@ -1,16 +1,11 @@
-// A Done review opens its immutable published comparison from the admitted
-// sync, and its exact file reads stay on that sync.
-import { realpathSync, renameSync } from "node:fs";
+// A Done review opens its immutable published comparison, and its exact file
+// reads stay on that comparison as trunk, worktrees and checkouts move.
 import { beforeAll, expect, test } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
-import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { storyReview } from "../../server/storyReview.ts";
-import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
-import type { StoryReview } from "../../src/storyReviewContract.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   agentWorktree,
   claimWorktree,
@@ -24,82 +19,22 @@ import {
   laterDeveloperCarriesDoneRecord,
 } from "../../test-support/support/completedStoryVisibleActions.ts";
 import {
-  homeReviewRepository,
   renameExecutionCheckout,
   trunkAdvancedPastCheckout,
 } from "../../test-support/support/reviewRepositoryFixture.ts";
-import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import {
+  diffContaining,
+  doneReviewCase as doneStory,
+  doneSubject as subject,
+} from "./doneStoryReview.ts";
 
 // Each history's template is built before the cases that copy it.
 for (const [, history] of ordinaryCompletedReviewHistories())
   beforeAll(() => prepareRepository(history));
 
-const subject = { source: "open-dough", identity: queuedIdentity };
 const signal = new AbortController().signal;
 const yui = agentIdentity("Yui").agent;
-type Published = Extract<StoryReview, { kind: "published" }>;
-
-// The described Done history on origin, configured as the open-dough project
-// whose execution checkout is the integration checkout.
-async function doneStory(history: RepositoryDescription<string>) {
-  const { repository, home } = await configuredFixtureProject(history);
-  const origin = {
-    machine: repository.fixture,
-    origin: repository.origin,
-    project: repository.integration,
-  };
-  const { completion } = repository.revisions;
-  if (completion === undefined) throw new Error("No completion revision");
-  const open = () =>
-    storyReview({ read: { subject, completed: true } }, signal);
-  const published = async () => {
-    const review = await open();
-    if (review.kind !== "published") throw new Error("No published review");
-    return review;
-  };
-  const readFile = (
-    { baseline, tree }: Published,
-    path = "[literal]*.txt",
-    at = completion,
-  ) => {
-    return reviewedFileDiff(
-      { read: { subject, completion: at, baseline, tree, path } },
-      signal,
-    );
-  };
-  // Records origin requests from here on; `since()` lists the later ones.
-  const recordOriginRequests = () => {
-    const recording = stubRemoteRequestRecording(origin.machine);
-    const reviewRepository = homeReviewRepository(realpathSync(home));
-    const mark = () => recording.requests().length;
-    let from = mark();
-    return {
-      fetches: () => recording.fetchesIn(reviewRepository),
-      startHere: () => {
-        from = mark();
-      },
-      since: () => recording.requests().slice(from),
-    };
-  };
-  const takeOriginAway = () => {
-    renameSync(origin.origin, `${origin.origin}-away`);
-  };
-  return {
-    origin,
-    completion,
-    open,
-    published,
-    readFile,
-    recordOriginRequests,
-    takeOriginAway,
-  };
-}
-
-const diffContaining = (text: string) => ({
-  kind: "diff",
-  printed: expect.stringContaining(text) as unknown,
-});
 
 for (const [mode, history] of ordinaryCompletedReviewHistories())
   test(`a ${mode} completion reads its delivered file without origin requests, leaving interleaved work out`, async () => {
@@ -183,7 +118,9 @@ test("a published completion stays fixed with competing dirty worktrees", async 
   makeMe.theWorkspace(first).writeAt("local-a.txt", "first only\n").please();
   makeMe.theWorkspace(second).writeAt("local-b.txt", "second only\n").please();
 
-  const active = await storyReview({ read: { subject } }, signal);
+  const active = await storyReview({ read: { subject } }, signal, {
+    refresh: new ProjectRefresh(),
+  });
   const historical = await story.open();
 
   expect(active).toEqual({
@@ -224,49 +161,4 @@ test("opening a published review leaves the execution checkout's tracked trunk a
     git(story.origin.project, "rev-parse", "refs/remotes/origin/main"),
   ).toBe(synced);
   expect(git(story.origin.project, "status", "--porcelain")).toBe(status);
-});
-
-test("a synced Done review reopens offline from its last sync, naming the failed sync, and reads its file diff", async () => {
-  const story = await doneStory(ordinaryTrunkModeCompletedHistory());
-  const synced = await story.published();
-  story.takeOriginAway();
-
-  const reopened = await story.published();
-
-  expect(reopened).toMatchObject({
-    completion: story.completion,
-    syncFailure: { lastSyncedAt: expect.any(String) as unknown },
-  });
-  expect(reopened.files).toEqual(synced.files);
-  expect(await story.readFile(reopened)).toMatchObject(
-    diffContaining("+delivered on another machine"),
-  );
-});
-
-test("an opened Done review refuses a completion beyond its last sync without an origin request", async () => {
-  const story = await doneStory(ordinaryTrunkModeCompletedHistory());
-  const requests = story.recordOriginRequests();
-  const review = await story.published();
-  expect(requests.fetches()).toBe(1);
-  const beyond = advanceCompletedTrunk(story.origin);
-  requests.startHere();
-
-  await expect(
-    story.readFile(review, "[literal]*.txt", beyond),
-  ).rejects.toMatchObject({ status: 409 });
-  expect(requests.since()).toEqual([]);
-});
-
-test("a Done review never synced and opened offline is unavailable and names the failed sync", async () => {
-  const story = await doneStory(ordinaryTrunkModeCompletedHistory());
-  story.takeOriginAway();
-
-  const review = await story.open();
-
-  expect(review).toMatchObject({
-    kind: "unavailable",
-    explanation: expect.stringMatching(
-      /^The review could not sync from origin/,
-    ) as unknown,
-  });
 });

@@ -9,6 +9,7 @@ import { RevisionMemo } from "../../server/revisionMemo.ts";
 import { RetainedAnswers } from "../../server/retainedAnswers.ts";
 import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { confirmOriginTrunk } from "../../server/originTrunkConfirmation.ts";
+import type { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { stubFixtureHome } from "../support/fixtureHome.ts";
 
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
@@ -138,6 +139,23 @@ export function abandonableHelper(heldFifo: string) {
     stream.destroy();
   });
   return { pid, gone };
+}
+
+// Settles once `count` demands have reached the refresh's shared check.
+export function demandsJoined(refresh: ProjectRefresh, count: number) {
+  const original = refresh.trunks.demand.bind(refresh.trunks);
+  let seen = 0;
+  return new Promise<void>((joined) => {
+    vi.spyOn(refresh.trunks, "demand").mockImplementation((...args) => {
+      const demanded = original(...args);
+      seen += 1;
+      if (seen === count) joined();
+      return demanded;
+    });
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+  });
 }
 
 export function bareReview(
