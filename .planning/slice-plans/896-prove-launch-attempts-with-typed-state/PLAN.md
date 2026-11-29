@@ -28,8 +28,11 @@ decision instead of reaching it through `HOME` and mounted configuration.
   `AttemptRunServices` in [launchRun.ts](../../../dashboard/server/launchRun.ts),
   defaulting to `started` in [launchStart.ts](../../../dashboard/server/launchStart.ts).
 - Exclusions: the 11 other start-pipeline specs belong to
-  [the sibling story](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline),
-  which reuses this plan's start service. Request admission belongs to
+  [the sibling story](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline),
+  which landed first: its start command argument is
+  `AttemptRunServices.command` (`StartCall` in
+  [startCommand.ts](../../../dashboard/server/startCommand.ts)), beneath this
+  plan's start service. Request admission belongs to
   [typed launch requests](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#admit-launch-requests-as-typed-values).
   Runner removal belongs to [runner cutover](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner).
 - Assumption: the launch E2E journeys and the deployment watcher keep
@@ -529,3 +532,14 @@ and `attemptRun`, after those paths take the machine. The cumulative design
 is one launch-machine argument over one attempt-store type, plus one start
 service. Every decisive premise row records the consuming spec run. Ten
 slices is the in-progress split cap; this review adds no further slice.
+
+Distribution tests on `66960380` failed at load. `launchMachineBuilder.mjs`
+imported `storyNotes` at the top, and that module reaches
+`ProjectInputProblem`'s parameter property, which Node's strip-only loader
+rejects. The builder now imports `storyNotes` when the composed machine
+calls it. `launchMakeMe.mjs` loads under strip-types (exit 0).
+`ci-rebuild-configuration.test.mjs` passes, 2 tests. The three continuation
+specs that construct `aLaunchMachine` pass: 3 files, 13 tests. Typecheck
+exits 0. `launchMachineBuilder.mjs` is 197 lines. Refactor: none — the
+import moved to the call. The landed sibling's start command stays beneath
+this plan's start service; this repair does not take that argument.

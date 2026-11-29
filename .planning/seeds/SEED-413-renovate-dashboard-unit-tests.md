@@ -392,7 +392,7 @@ recount and the supplier boundaries are recorded in the plan.
     `02762fffb` and keep the default test timeout.
   - Out of scope: the other launch specs that share the start-pipeline load
     signature
-    ([sibling](#start-launch-specs-without-the-start-pipeline)), request
+    ([sibling, landed](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#start-launch-specs-without-the-start-pipeline)), request
     admission ([typed requests](#admit-launch-requests-as-typed-values)),
     and runner removal ([runner cutover](#retire-legacy-dashboard-backend-runner)).
 - **Key examples.**

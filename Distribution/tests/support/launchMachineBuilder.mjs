@@ -10,7 +10,6 @@ import {
   machineDocumentAt,
 } from "../../../dashboard/server/machineHome.ts";
 import { keptStart } from "../../../dashboard/server/startStore.ts";
-import { storyNotes } from "../../../dashboard/server/storyNotes.ts";
 import {
   acquireWriteLock,
   releaseWriteLock,
@@ -127,6 +126,13 @@ export class LaunchMachineBuilder {
       const index = attempts.findIndex((entry) => entry.id === attempt.id);
       if (index < 0) attempts.push(attempt);
       else attempts[index] = attempt;
+    };
+    // Loaded on call. A top-level import pulls storyNotes.ts into every MakeMe
+    // consumer, and Node's strip-only loader cannot parse that module.
+    /** @type {LaunchMachine["storyNotes"]} */
+    const storyNotes = async (file, project, change) => {
+      const notes = await import("../../../dashboard/server/storyNotes.ts");
+      return notes.storyNotes(file, project, change);
     };
     return {
       attempts: {
