@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Submit a wrapped revived Cursor continuation](seeds/SEED-450-keep-cursor-sessions-through-runner-restart.md#submit-wrapped-revived-cursor-continuation) — SEED-450#submit-wrapped-revived-cursor-continuation
 - [Explain and repair an empty native admission substitute stream](seeds/SEED-349-native-admission-substitute-empty-stream.md#explain-native-admission-substitute-empty-stream) — SEED-349#explain-native-admission-substitute-empty-stream ([plan](slice-plans/892-explain-native-admission-substitute-empty-stream/PLAN.md))
-- [Make Recently done setup traceable and Claude timeout proof reliable](seeds/SEED-341-simplify-session-tests.md#make-recently-done-setup-and-claude-timeout-proof-reliable) — SEED-341#make-recently-done-setup-and-claude-timeout-proof-reliable ([plan](slice-plans/886-make-session-test-proof-reliable/PLAN.md))
 
 ## Backlog list
 
