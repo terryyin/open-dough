@@ -145,3 +145,7 @@ was replaced with eight bounded slices and mapped proof. Execution split slice
 4 in two and then the story at slice 5; plan 900 holds the remainder. The sequence extends
 the same refresh and pin contract as consumers move onto it. No remaining
 slice-specific concern was identified in the reviewed plan.
+
+## Execution complete
+
+Product advice: Keep [Follow branch heads and remaining Review opens through the shared refresh](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) first in the backlog; it now opens with the retrospective's corrections ([plan 900](../900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) slices 1–2). Landing this story as it stands ships one regression: a Done Review drops its recorded landing choices once origin moves past the last legacy Review sync (plan 900 slice 1). Decide at wrap-up whether to correct it on this branch before landing or to land and correct first in plan 900. Refine plan 900 within the slice limit: its Taken slice already holds several outcomes.
