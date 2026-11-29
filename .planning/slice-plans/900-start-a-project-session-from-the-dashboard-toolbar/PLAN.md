@@ -235,3 +235,10 @@ ADR 0008 still governs these interactions as Dashboard UI presentation.
 Hosted validation of the final responsive revision remains pending. Process
 review is selected and continues during wrap-up after Intent Coverage checks
 the relocated launch-answer assertion.
+
+The later E2E attempt `46264024435` found that the session disclosure page
+object could press Enter while an ancestor fieldset disabled it during
+startup. The hosted and local failing traces match. The existing page object
+now waits for the control to enable before pressing Enter. Seven focused E2E
+cases and both typechecks passed. See the diagnosis beside this plan and
+`repair2-report.md`. The product advice and plan obligations still hold.
