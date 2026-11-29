@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d588543d-2fa5-4250-a760-ede1bcdc7857",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T01:12:07.087Z",
+  "story": "SEED-413#start-launch-specs-without-the-start-pipeline",
+  "ranges": [
+    {
+      "base": "d6dbb4b5744b126d0f0880c2c0450bc6f98c7c72",
+      "candidate": "039d5eab9d810a812e5044e391839643cad3db03"
+    }
+  ]
+}
