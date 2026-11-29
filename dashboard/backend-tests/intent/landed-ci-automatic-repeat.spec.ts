@@ -1,78 +1,100 @@
-// Automatic CI repeat admission through the one receipt journey: an ingested
-// Done receipt over kept measured priors yields a rerun POST, its saved
-// intent and accepted reply, and the resulting card. Kept eligible receipts
-// start in ./landed-ci-repeat-eligible-receipt.spec.ts; saved accepted
-// requests start in ./landed-ci-repeat-verdict.spec.ts.
+import { expect, test } from "vitest";
+import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
+import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
+import { deliverLanding } from "../../server/launchLandingReporting.ts";
+import type { GithubEvidence } from "./landedCiRepeatGithubEvidence.ts";
 import {
-  expect,
-  test,
-} from "../../test-support/support/landedCiHistoryTest.ts";
-import { keepRecordedPriorsMeasured } from "../../test-support/support/ciFollowUpKeptPriors.ts";
+  repeatPassInputs,
+  repeatReceiptLaunch,
+  repeatReceiptPass,
+} from "./landedCiRepeatReceipt.ts";
 import {
-  aWholePass,
-  rerunRuns,
-  saveRepeatRequests,
-  savedRepeatRequest,
-  waitingRequest,
-} from "../../test-support/support/ciFollowUpSavedRequests.ts";
-import {
-  followUpCards,
-  prepareRepeatScenario,
-} from "../../test-support/support/ciFollowUpScenario.ts";
-import { postLanding } from "../../test-support/support/startSessionLandingCapture.ts";
+  readRepeatLedger,
+  savedRequestEntry,
+  source,
+} from "./landedCiRepeatTestData.ts";
 
-test.use({ serverMode: "boundary" });
-
-test("a Done receipt at exactly 105 seconds against five kept 100 second prior builds gets one rerun request, saved as intent before it is sent and as accepted after the reply, and reads as a card", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareRepeatScenario(origin, github, 105);
-  // The five landings the scenario published and recorded before the story's,
-  // already measured: collection has no prior build left to ask about.
-  await keepRecordedPriorsMeasured(
-    origin,
-    scenario.prior.map((run) => run.headSha),
-    100,
+test("a Done receipt at exactly 105 seconds against five kept 100 second prior builds gets one rerun request, saved as intent before it is sent and as accepted after the reply, and reads as a card", async () => {
+  const launch = await repeatReceiptLaunch();
+  const { submission, reporting, workspace } = launch;
+  const prepared = await deliverLanding(
+    submission,
+    reporting.origin,
+    "prepare",
   );
-  // The waiting request, and the scenario's provider served again over the
-  // one that answers its run.
-  await saveRepeatRequests(origin, github, [waitingRequest]);
-  scenario.serve();
-  const server = await startServer();
-  let release!: () => void;
-  const reply = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  expect(prepared.state).toBe("prepared");
+  await git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+  const recorded = await deliverLanding(submission, reporting.origin, "record");
+  expect(recorded).toEqual({ ...prepared, state: "recorded" });
+
+  const kept = await repeatReceiptPass(launch, 105);
+  const { home, key, original } = kept;
+  const waiting = savedRequestEntry(72, 120, 100);
+  const waitingRequest = waiting.request;
+  if (waitingRequest?.provider !== "github")
+    throw new Error("Expected a waiting GitHub request");
+  await changeFollowUps(
+    (ledger) => ({
+      landings: {
+        ...ledger.landings,
+        [followUpKey(source.id, waiting)]: waiting,
+      },
+    }),
+    home,
+  );
+  const runs = new Map<number, GithubEvidence>([
+    [71, { original }],
+    [72, { original: waitingRequest }],
+  ]);
   let began!: () => void;
+  let release!: () => void;
   const submitted = new Promise<void>((resolve) => {
     began = resolve;
   });
-  // What the ledger holds of the request while the provider holds its reply.
-  let heldAs: string | undefined;
-  scenario.holdSubmission(async () => {
-    heldAs ??=
-      savedRepeatRequest(server, 71)?.submission.kind ?? "nothing saved";
-    began();
-    await reply;
+  const reply = new Promise<void>((resolve) => {
+    release = resolve;
   });
-  const submission = await scenario.ingest(server);
-  await submitted;
-  expect(heldAs, "intent saved before the request is sent").toBe("intent");
-  expect(rerunRuns(github), "one rerun request").toEqual([71]);
-  expect((await postLanding(server, submission, false)).status).toBe(200);
-  release();
-  await expect
-    .poll(
-      () => savedRepeatRequest(server, 71)?.submission.kind,
-      "accepted saved after the reply",
-    )
-    .toBe("accepted");
-  const replied = github.calls.length;
-  await aWholePass(github, replied);
-  expect(rerunRuns(github), "rerun requests").toEqual([71]);
-  expect(await followUpCards(server), "accepted request's card").toMatchObject([
+  const reruns: number[] = [];
+  let heldAs: string | undefined;
+  const pass = repeatPassInputs(kept, runs, {
+    repeat: async ({ runId }) => {
+      reruns.push(runId);
+      heldAs = (await readRepeatLedger(home)).landings[key]?.request?.submission
+        .kind;
+      began();
+      await reply;
+      return { kind: "accepted", status: 201 };
+    },
+  });
+  const collection = collectCiFollowUps(pass);
+  try {
+    await Promise.race([submitted, collection]);
+    expect(reruns, "one rerun request").toEqual([71]);
+    expect(heldAs, "intent saved before the request is sent").toBe("intent");
+    expect(
+      await deliverLanding(submission, reporting.origin, "record"),
+    ).toEqual(recorded);
+  } finally {
+    release();
+    await collection;
+  }
+  expect(
+    (await readRepeatLedger(home)).landings[key]?.request?.submission.kind,
+    "accepted saved after the reply",
+  ).toBe("accepted");
+  expect((await readRepeatLedger(home)).landings[key]?.receipts).toEqual([
+    recorded.receipt,
+  ]);
+
+  await collectCiFollowUps(pass);
+  expect(reruns, "rerun requests").toEqual([71]);
+  const ledger = await readRepeatLedger(home);
+  expect(
+    (await followUpAnswer(source, ledger, pass.signal)).cards,
+    "accepted request's card",
+  ).toMatchObject([
     {
       kind: "unverified",
       explanation: "No later attempt of the original run has been observed",

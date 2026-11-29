@@ -9,6 +9,7 @@ import {
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { integrationDeveloper } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { readFollowUps } from "../../server/ciFollowUpStore.ts";
+import type { LaunchLanding } from "../../src/launchLanding.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { proofOf } from "./landedCiRepeatGithubEvidence.ts";
 
@@ -16,20 +17,20 @@ export const source = makeMe.aPublishedSource.openDough.please();
 export const workflow = "ci.yml";
 const target = `refs/heads/${source.ref}`;
 const agent = "Yui";
-const completionStory = queuedRepositoryWithTakenStoryA({
+export const takenRepeatStory = () =>
+  queuedRepositoryWithTakenStoryA({
+    agent,
+    committer: integrationDeveloper,
+  });
+export const repeatStoryCompletion = completionRevision({
+  story: storyA,
+  queued: [storyB],
+  developer: integrationDeveloper.name,
+  completedAt: "2026-11-10T00:00:00.000Z",
   agent,
-  committer: integrationDeveloper,
-})
-  .withRevision(
-    "completion",
-    completionRevision({
-      story: storyA,
-      queued: [storyB],
-      developer: integrationDeveloper.name,
-      completedAt: "2026-11-10T00:00:00.000Z",
-      agent,
-    }),
-  )
+});
+const completionStory = takenRepeatStory()
+  .withRevision("completion", repeatStoryCompletion)
   .please();
 
 export async function publishedRepeatLanding(
@@ -51,6 +52,19 @@ export async function publishedRepeatLanding(
     })
     .receivedAt("2026-11-10T06:00:00.000Z")
     .please();
+  return {
+    home,
+    landing,
+    ...repeatLandingEvidence(landing, seconds, averageSeconds),
+  };
+}
+
+export function repeatLandingEvidence(
+  landing: LaunchLanding,
+  seconds: number,
+  averageSeconds: number,
+) {
+  const { base, revision } = landing;
   const facts = repeatLedgerFacts({
     run: 71,
     seconds,
@@ -130,9 +144,9 @@ export async function publishedRepeatLanding(
     .please();
   if (original.provider !== "github")
     throw new Error("Expected a GitHub request");
+  const priorHistory = history.please();
   return {
-    home,
-    landing,
+    priorHistory,
     history: history.recording(landing, selected.key, build).please(),
     original,
   };

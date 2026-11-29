@@ -1,77 +1,91 @@
-// Receipt admission through actual ingestion: a Done receipt gets no repeat
-// below the 5% rule, for another story's Taken work, or without complete
-// original jobs.
-import {
-  expect,
-  test,
-} from "../../test-support/support/landedCiHistoryTest.ts";
-import {
-  followUpCards,
-  prepareRepeatScenario,
-} from "../../test-support/support/ciFollowUpScenario.ts";
-import { landedCiHistory } from "../../test-support/support/landedCiHistory.ts";
-test.use({ serverMode: "boundary" });
+import { expect, test } from "vitest";
+import { storyB } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
+import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
+import { collectedReceipt, repeatPassInputs } from "./landedCiRepeatReceipt.ts";
+import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 
-test("a new104-second Done original is collected with sufficient history without a repeat", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareRepeatScenario(origin, github, 104);
-  const server = await startServer();
-  await scenario.collectPriors(server);
-  await scenario.ingest(server);
-  await expect
-    .poll(() => landedCiHistory(server))
-    .toMatchObject({
-      body: {
-        reference: {
-          selected: { key: "run/71/1", ms: 104000 },
-          sampleCount: 5,
-        },
+test("a new104-second Done original is collected with sufficient history without a repeat", async () => {
+  const kept = await collectedReceipt(104);
+  const reruns: number[] = [];
+  const pass = repeatPassInputs(
+    kept,
+    new Map([[71, { original: kept.original }]]),
+    {
+      repeat: ({ runId }) => {
+        reruns.push(runId);
+        return Promise.resolve({ kind: "accepted", status: 201 });
       },
-    });
-  await server.close();
-  expect(scenario.repeatCalls).toEqual([]);
+    },
+  );
+  await collectCiFollowUps(pass);
+  expect(
+    await performIntentCiHistoryRead(source, undefined, { home: kept.home }),
+  ).toMatchObject({
+    answer: {
+      reference: {
+        selected: { key: "run/71/1", ms: 104000 },
+        sampleCount: 5,
+      },
+    },
+  });
+  expect(reruns).toEqual([]);
 });
 
-test("an otherwise eligible receipt for Taken work does not authorize a Done follow-up", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareRepeatScenario(origin, github, 105);
-  await origin.takenByAnotherAgent("SEED-B#b");
-  const server = await startServer();
-  await scenario.collectPriors(server);
-  await scenario.ingest(server, { identity: "SEED-B#b" });
-  await expect
-    .poll(() => landedCiHistory(server))
-    .toMatchObject({
-      body: {
-        reference: {
-          selected: { key: "run/71/1", ms: 105000 },
-          sampleCount: 5,
-        },
+test("an otherwise eligible receipt for Taken work does not authorize a Done follow-up", async () => {
+  const kept = await collectedReceipt(105, storyB);
+  const reruns: number[] = [];
+  const pass = repeatPassInputs(
+    kept,
+    new Map([[71, { original: kept.original }]]),
+    {
+      repeat: ({ runId }) => {
+        reruns.push(runId);
+        return Promise.resolve({ kind: "accepted", status: 201 });
       },
-    });
-  await server.close();
-  expect(scenario.repeatCalls).toEqual([]);
+    },
+  );
+  await collectCiFollowUps(pass);
+  expect(
+    await performIntentCiHistoryRead(source, undefined, { home: kept.home }),
+  ).toMatchObject({
+    answer: {
+      reference: {
+        selected: { key: "run/71/1", ms: 105000 },
+        sampleCount: 5,
+      },
+    },
+  });
+  expect(reruns).toEqual([]);
 });
 
-test("an eligible Done receipt whose original jobs are incomplete explains why and requests no repeat", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareRepeatScenario(origin, github);
-  scenario.originalJobsAvailable(false);
-  const server = await startServer();
-  await scenario.collectPriors(server);
-  await scenario.ingest(server);
-  await expect
-    .poll(async () => (await followUpCards(server))[0]?.explanation)
-    .toContain("Original exact-attempt jobs are incomplete");
-  await server.close();
-  expect(scenario.repeatCalls).toEqual([]);
+test("an eligible Done receipt whose original jobs are incomplete explains why and requests no repeat", async () => {
+  const kept = await collectedReceipt();
+  const reruns: number[] = [];
+  const pass = repeatPassInputs(
+    kept,
+    new Map([
+      [
+        71,
+        {
+          original: kept.original,
+          originalJobsAvailable: false,
+        },
+      ],
+    ]),
+    {
+      repeat: ({ runId }) => {
+        reruns.push(runId);
+        return Promise.resolve({ kind: "accepted", status: 201 });
+      },
+    },
+  );
+  await collectCiFollowUps(pass);
+  const ledger = await readRepeatLedger(kept.home);
+  const { cards } = await followUpAnswer(source, ledger, pass.signal);
+  expect(cards[0]?.explanation ?? "", "incomplete original jobs").toContain(
+    "Original exact-attempt jobs are incomplete",
+  );
+  expect(reruns).toEqual([]);
 });

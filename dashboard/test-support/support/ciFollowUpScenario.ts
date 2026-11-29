@@ -69,19 +69,15 @@ export async function prepareRepeatScenario(
     "ci-follow-up",
   );
   const provider = storyLandingRun(story.completion, 71, seconds);
-  const original = provider.original;
-  let hold: (() => Promise<void>) | undefined;
   const repeatCalls: number[] = [];
-  let fallback: RepositoryAnswerer | undefined;
-  const answerer: RepositoryAnswerer = async (call) => {
+  const answerer: RepositoryAnswerer = (call) => {
     const request = call.request;
     if (request.kind === "actions-workflow-rerun") {
       repeatCalls.push(request.runId);
-      await hold?.();
-      return json({}, 201);
+      return Promise.resolve(json({}, 201));
     }
     const exact = provider.answer(request);
-    if (exact !== undefined) return exact;
+    if (exact !== undefined) return Promise.resolve(exact);
     const proofs = {
       ...Object.fromEntries(
         prior.map((run) => [run.id ?? 0, usableProofOf(run)]),
@@ -89,32 +85,19 @@ export async function prepareRepeatScenario(
       ...provider.proofs(),
     };
     const trunk = trunkActions([...prior, provider.latest()], proofs);
-    return (
+    return Promise.resolve(
       trunk(call.argv) ??
-      fallback?.(call) ??
-      publishes({ revision: story.completion })(call)
+        fallback?.(call) ??
+        publishes({ revision: story.completion })(call),
     );
   };
-  const serve = () => {
-    const previous = github.serve("terryyin/open-dough", answerer);
-    if (previous !== answerer) fallback = previous;
-  };
-  serve();
+  const fallback = github.serve("terryyin/open-dough", answerer);
   return {
-    serve,
-    original,
     story,
     prior,
     collectPriors: (server: DashboardServer) =>
       priors.untilCollected(server.home),
     repeatCalls,
-    identity: queuedIdentity,
-    setRepeat: provider.setRepeat,
-    originalJobsAvailable: provider.originalJobsAvailable,
-    repeatProofAvailable: provider.repeatProofAvailable,
-    holdSubmission(until: () => Promise<void>) {
-      hold = until;
-    },
     async ingest(server: DashboardServer, { identity = queuedIdentity } = {}) {
       const reference = "11111111-0000-4000-8000-000000000071";
       const reporting = {

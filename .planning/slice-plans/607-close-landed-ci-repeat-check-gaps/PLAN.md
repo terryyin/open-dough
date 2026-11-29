@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next slice:** 5. Slices 1–4 are delivered. Slices 3–8 were realigned on
+**Next slice:** 6. Slices 1–5 are delivered. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -322,7 +322,7 @@ the `slice4-` listings, run records, scratch failures and consumer trace.
 
 ### 5. Receipt, admission and reconciliation stages are checked by calling typed handlers
 Type: Structure
-Status: planned
+Status: done
 Proof: The converted cases pass three times. F1, F14 and F15 fail the receipt
 journey, and the admission and reconciliation faults fail their cases. The
 consumer trace covers the retired GitHub scenario support. G2 and G4 are
@@ -349,6 +349,27 @@ Change:
   callers. The browser bundles still import `ciFollowUpRepeatRun` and
   `ciFollowUpRepeatStage` from their kept-landing fixture. Preserve the
   run and stage data those E2E journeys need and retire the unused paths.
+
+Observed on `bc4c87a06` with the receipt and compatibility changes applied:
+
+- All 14 Node cases passed three times at start loads 36.26, 35.76 and 34.16
+  (slowest 3.129 seconds), and three times after the shared GitHub test data
+  was consolidated (slowest 0.781 seconds, starts 4.61, 4.80 and 4.57).
+  Cases cover the real Git prepare/push/record and receipt retry, the held
+  provider reply, every admission and reconciliation outcome, plus earlier
+  stage callers of the shared evidence. Dashboard typecheck passed.
+- F1, F14, F15 and F8b and eight admission/reconciliation faults failed the
+  intended observations. F1 failed at zero requests. Retained intent after
+  abort, missing proof and multiple attempts, the frozen average and the
+  original after eviction each discriminated their own fault. F1 and the
+  eviction fault were renewed after the independent refactor.
+- The 33 retained legacy cases passed three times at loads 6.15 to 9.56,
+  9.56 to 16.93, and 16.93 to 10.78. The six retained browser cases passed
+  three times at loads 10.78 to 12.76, 12.76 to 12.49, and 12.49 to 12.23.
+  Both groups used two workers and default settings.
+- The `slice5-` run, trace and fault records are in the checkout's Git
+  evidence directory. The independent refactor renewed only the typed
+  cases and two faults reached by the shared fixture change.
 
 ### 6. Adapter repeat stages are checked by calling typed collection
 Type: Structure
@@ -406,7 +427,7 @@ Disposition: receiving slice 6
 ### G2. Reconciliation submission observation can precede its prerequisites
 Reported: slice 3 — "The second renewed family run failed multiple-attempt reconciliation: after receipt ingestion the five-second initial rerun-count poll still read zero, at observed natural load 34.94. That is within the promised range; diagnosis and repair remain owed."
 Story clause: "Moving the support owners preserves the existing receipt journey and stage checks."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: [typed reconciliation cases](../../../dashboard/backend-tests/intent/landed-ci-repeat-reconciliation.spec.ts) await the actual pass, observe one submitted run before reading later attempts and discriminate the incorrect exact-attempt verdict. The 14-case runs at start loads 36.26, 35.76 and 34.16 passed.
 
 ### G3. Custom comparison reading exceeds its case budget
 Reported: slice 3 — "The second renewed family run timed out at 30 seconds while the recovered custom comparison still read Reading retained CI follow-up, after the same case’s slow-outcome navigation. Existing bounds remain unchanged; diagnosis and repair remain owed."
@@ -416,7 +437,7 @@ Disposition: proved by slice 3: [qualifying browser run](#3-kept-receipt-and-sav
 ### G4. Teardown can lose a server whose startup is pending
 Reported: slice 3 — "The real pending-start regression failed on the old fixture with the late server still running after teardown. The original refusal timeout also reached origin cleanup while a restarted server was still starting, producing ENOTEMPTY."
 Story clause: "Each remaining support responsibility has one owner."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: [pending server lifetime case](../../../dashboard/backend-tests/intent/landed-ci-server-lifetime.spec.ts) confirmed the late server exited before fixture teardown finished in all three retained legacy runs. The fixture stays with the runner-cutover story.
 
 ### G5. A second fresh card read assumes continued history availability
 Reported: slice 3 — "Malformed-JSON rejection first observed its matching card, but a second fresh endpoint read supplied no card. Each read independently resolves published completion history; the first successful read does not establish the second read’s availability."

@@ -1,179 +1,190 @@
-// Retained intent and incomparable later attempts remain honest after restart.
+import { expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
+import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
+import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
+import type { GithubEvidence } from "./landedCiRepeatGithubEvidence.ts";
 import {
-  expect,
-  test,
-} from "../../test-support/support/landedCiHistoryTest.ts";
-import type { ProjectHistory } from "../../server/landedCiHistoryStore.ts";
-import {
-  followUpCards,
-  prepareRepeatScenario,
-  readFollowUpLedger,
-} from "../../test-support/support/ciFollowUpScenario.ts";
-import { landedCiHistory } from "../../test-support/support/landedCiHistory.ts";
-test.use({ serverMode: "boundary" });
+  collectReceiptBuild,
+  collectedReceipt,
+  repeatPassInputs,
+} from "./landedCiRepeatReceipt.ts";
+import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 
-test("interruption while the provider reply is lost retains intent and reconciles observed evidence without a resend", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareRepeatScenario(origin, github);
-  const first = await startServer();
+test("interruption while the provider reply is lost retains intent and reconciles observed evidence without a resend", async () => {
+  const kept = await collectedReceipt();
+  const { home, key, original } = kept;
+  const runs = new Map<number, GithubEvidence>([[71, { original }]]);
+  const stopped = new AbortController();
+  let began!: () => void;
   let release!: () => void;
+  const submitted = new Promise<void>((resolve) => {
+    began = resolve;
+  });
   const reply = new Promise<void>((resolve) => {
     release = resolve;
   });
-  scenario.holdSubmission(() => reply);
-  await scenario.collectPriors(first);
-  await scenario.ingest(first);
-  await expect.poll(() => scenario.repeatCalls.length).toBe(1);
-  expect(
-    Object.values(readFollowUpLedger(first).landings).find(
-      (landing) => landing.request,
-    )?.request?.submission.kind,
-  ).toBe("intent");
-  await first.close();
-  release();
-  scenario.setRepeat({ seconds: 106 });
-  const restarted = await startServer();
-  await expect
-    .poll(() => followUpCards(restarted))
-    .toMatchObject([{ kind: "unverified", repeatMs: 106000 }]);
-  expect((await followUpCards(restarted))[0]?.explanation).toContain(
-    "acceptance is unverified",
+  const reruns: number[] = [];
+  const first = repeatPassInputs(
+    kept,
+    runs,
+    {
+      repeat: async ({ runId }) => {
+        reruns.push(runId);
+        began();
+        await reply;
+        return { kind: "uncertain", reason: "submission-unconfirmed" };
+      },
+    },
+    stopped.signal,
   );
-  expect(scenario.repeatCalls).toEqual([71]);
+  const collection = collectCiFollowUps(first);
+  try {
+    await Promise.race([submitted, collection]);
+    expect(reruns, "request reached provider").toEqual([71]);
+    expect(
+      (await readRepeatLedger(home)).landings[key]?.request?.submission.kind,
+    ).toBe("intent");
+  } finally {
+    stopped.abort();
+    release();
+    await collection;
+  }
+  expect(
+    (await readRepeatLedger(home)).landings[key]?.request?.submission.kind,
+  ).toBe("intent");
+
+  runs.set(71, { original, repeat: { seconds: 106 } });
+  const restarted = { ...first, signal: new AbortController().signal };
+  await collectCiFollowUps(restarted);
+  const ledger = await readRepeatLedger(home);
+  const { cards } = await followUpAnswer(source, ledger, restarted.signal);
+  expect(cards).toMatchObject([{ kind: "unverified", repeatMs: 106000 }]);
+  expect(cards[0]?.explanation).toContain("acceptance is unverified");
+  expect(reruns).toEqual([71]);
 });
 
-for (const unavailable of ["repeat proof", "multiple attempts"] as const) {
-  test(`${unavailable} retains specific unverified evidence without inventing recovery`, async ({
-    origin,
-    github,
-    startServer,
-  }) => {
-    const scenario = await prepareRepeatScenario(origin, github);
-    const server = await startServer();
-    await scenario.collectPriors(server);
-    await scenario.ingest(server);
-    await expect.poll(() => scenario.repeatCalls.length).toBe(1);
-    if (unavailable === "repeat proof") scenario.repeatProofAvailable(false);
-    scenario.setRepeat({
+async function reconcileUnverified(
+  unavailable: "repeat proof" | "multiple attempts",
+) {
+  const kept = await collectedReceipt();
+  const { home, original } = kept;
+  const runs = new Map<number, GithubEvidence>([[71, { original }]]);
+  const reruns: number[] = [];
+  const pass = repeatPassInputs(kept, runs, {
+    repeat: ({ runId }) => {
+      reruns.push(runId);
+      return Promise.resolve({ kind: "accepted", status: 201 });
+    },
+    ...(unavailable === "repeat proof"
+      ? {
+          readProof: () =>
+            Promise.resolve(makeMe.aCiProof.unavailable("none").please()),
+        }
+      : {}),
+  });
+  await collectCiFollowUps(pass);
+  expect(reruns, "initial request").toEqual([71]);
+  runs.set(71, {
+    original,
+    repeat: {
       seconds: 100,
       ...(unavailable === "multiple attempts" ? { attempt: 3 } : {}),
-    });
-    await expect
-      .poll(async () => (await followUpCards(server))[0]?.explanation)
-      .toContain(
-        unavailable === "repeat proof"
-          ? "comparable CI proof is incomplete"
-          : "Multiple later attempts",
-      );
-    expect((await followUpCards(server))[0]?.kind).toBe("unverified");
+    },
   });
+  await collectCiFollowUps(pass);
+  const ledger = await readRepeatLedger(home);
+  const { cards } = await followUpAnswer(source, ledger, pass.signal);
+  expect(cards[0]?.explanation).toContain(
+    unavailable === "repeat proof"
+      ? "comparable CI proof is incomplete"
+      : "Multiple later attempts",
+  );
+  expect(cards[0]?.kind).toBe("unverified");
+  expect(reruns).toEqual([71]);
 }
 
-test("new current reference and history eviction cannot rewrite the frozen decision or substitute the faster repeat", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const { readFileSync } = await import("node:fs");
-  const { join } = await import("node:path");
-  const { makeMe } =
-    await import("../../../Distribution/tests/support/makeMe.mjs");
-  const { keepLandedCiHistory } =
-    await import("../../test-support/support/landedCiHistory.ts");
-  const scenario = await prepareRepeatScenario(origin, github, 120);
-  const server = await startServer();
-  await scenario.collectPriors(server);
-  await scenario.ingest(server);
-  await expect.poll(() => scenario.repeatCalls.length).toBe(1);
-  scenario.setRepeat({ status: "in_progress" });
-  await expect
-    .poll(() => followUpCards(server))
-    .toMatchObject([{ kind: "progress" }]);
-  const stored = (
-    JSON.parse(
-      readFileSync(
-        join(server.home, ".open-dough/dashboard/landed-ci-history.json"),
-        "utf8",
+test("repeat proof retains specific unverified evidence without inventing recovery", async () => {
+  await reconcileUnverified("repeat proof");
+});
+
+test("multiple attempts retains specific unverified evidence without inventing recovery", async () => {
+  await reconcileUnverified("multiple attempts");
+});
+
+test("new current reference and history eviction cannot rewrite the frozen decision or substitute the faster repeat", async () => {
+  const kept = await collectedReceipt(120);
+  const { home, key, original } = kept;
+  const runs = new Map<number, GithubEvidence>([[71, { original }]]);
+  const reruns: number[] = [];
+  const pass = repeatPassInputs(kept, runs, {
+    repeat: ({ runId }) => {
+      reruns.push(runId);
+      return Promise.resolve({ kind: "accepted", status: 201 });
+    },
+  });
+  await collectCiFollowUps(pass);
+  expect(reruns).toEqual([71]);
+  runs.set(71, { original, repeat: { seconds: 106, status: "in_progress" } });
+  await collectCiFollowUps(pass);
+  const cards = async () =>
+    (await followUpAnswer(source, await readRepeatLedger(home), pass.signal))
+      .cards;
+  expect(await cards()).toMatchObject([{ kind: "progress" }]);
+
+  const historyRead = () =>
+    performIntentCiHistoryRead(source, undefined, { home });
+  const history = await updateProjectHistory(
+    source.id,
+    (stored) => ({
+      ...stored,
+      builds: Object.fromEntries(
+        Object.entries(stored.builds).map(([buildKey, build]) => {
+          if (build.runId === 71 || build.startedAt === undefined)
+            return [buildKey, build];
+          return [
+            buildKey,
+            {
+              ...build,
+              completedAt: new Date(
+                Date.parse(build.startedAt) + 300000,
+              ).toISOString(),
+            },
+          ];
+        }),
       ),
-    ) as Record<string, ProjectHistory>
-  )["open-dough"];
-  if (stored?.trunkOrder === undefined)
-    throw new Error("Collected history order is missing");
-  const builder = makeMe.aLandedCiHistory.inTrunkOrder(stored.trunkOrder);
-  for (const [receipt, retained] of Object.entries(stored.landings)) {
-    if (retained.observed.kind !== "build") continue;
-    const build = stored.builds[retained.observed.build];
-    if (build === undefined || build.startedAt === undefined)
-      throw new Error("Collected build timing is missing");
-    const landing = makeMe.aLaunchLanding
-      .comparing({ base: "b".repeat(40), revision: retained.revision })
-      .capturedFrom({
-        repository: origin.project,
-        ...(retained.identity === undefined
-          ? {}
-          : { identity: retained.identity }),
-      })
-      .receivedAt(retained.receivedAt)
-      .deliveredAs({
-        receipt,
-        delivery: "00000000-0000-4000-8000-000000000001",
-      })
-      .please();
-    builder.recording(
-      landing,
-      retained.observed.build,
-      makeMe.aKeptBuild
-        .with({
-          ...build,
-          ...(build.runId === 71
-            ? {}
-            : {
-                completedAt: new Date(
-                  Date.parse(build.startedAt) + 300000,
-                ).toISOString(),
-              }),
-        })
-        .please(),
-    );
-  }
-  await keepLandedCiHistory(server.home, builder.please());
-  await expect
-    .poll(() => landedCiHistory(server))
-    .toMatchObject({ body: { reference: { averageMs: 300000 } } });
-  scenario.setRepeat({ seconds: 106 });
-  await expect
-    .poll(() => followUpCards(server))
-    .toMatchObject([
-      {
-        kind: "slow",
-        originalMs: 120000,
-        repeatMs: 106000,
-        averageMs: 100000,
-      },
-    ]);
-  expect(await landedCiHistory(server)).toMatchObject({
-    body: { reference: { selected: { key: "run/71/1", ms: 120000 } } },
+    }),
+    home,
+  );
+  expect(await historyRead()).toMatchObject({
+    answer: { reference: { averageMs: 300000 } },
   });
-  await keepLandedCiHistory(server.home, makeMe.aLandedCiHistory.please());
-  expect((await followUpCards(server))[0]).toMatchObject({
+
+  runs.set(71, { original, repeat: { seconds: 106 } });
+  await collectCiFollowUps({ ...pass, history });
+  const frozenCard = {
     kind: "slow",
-    averageMs: 100000,
     originalMs: 120000,
-  });
-  await server.close();
-  const restarted = await startServer();
-  await expect
-    .poll(() => landedCiHistory(restarted))
-    .toMatchObject({
-      body: { reference: { selected: { key: "run/71/1", ms: 120000 } } },
-    });
-  expect((await followUpCards(restarted))[0]).toMatchObject({
-    kind: "slow",
-    averageMs: 100000,
     repeatMs: 106000,
-  });
-  expect(scenario.repeatCalls).toEqual([71]);
+    averageMs: 100000,
+  };
+  expect(await cards()).toMatchObject([frozenCard]);
+  const originalPoint = {
+    answer: { reference: { selected: { key: "run/71/1", ms: 120000 } } },
+  };
+  expect(await historyRead()).toMatchObject(originalPoint);
+  const retained = (await readRepeatLedger(home)).landings[key]?.request;
+  expect(retained?.reference.averageMs).toBe(100000);
+
+  await updateProjectHistory(
+    source.id,
+    () => makeMe.aLandedCiHistory.please(),
+    home,
+  );
+  expect((await cards())[0]).toMatchObject(frozenCard);
+  await collectReceiptBuild(kept, runs);
+  expect(await historyRead()).toMatchObject(originalPoint);
+  expect((await cards())[0]).toMatchObject(frozenCard);
+  expect(reruns).toEqual([71]);
 });
