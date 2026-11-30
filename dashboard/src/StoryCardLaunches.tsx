@@ -1,4 +1,6 @@
-// Backlog offers each workflow's Start. Taken resumes its kept workspace.
+// Backlog offers each workflow's Start; a Taken story resumes its kept
+// workspace from the Dashboard actions (`./SelectedKeptStart.tsx`), and its
+// card keeps the reasons, answer and startup status that control reads.
 // Open sessions and startup evidence gate both, and a launch focuses its entry.
 
 import type { LaunchWorkflow } from "./agentLaunch.ts";
@@ -20,6 +22,7 @@ import { StoryCardSessions } from "./StoryCardSessions.tsx";
 import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
 import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
+import { storyStartGate } from "./storyStartGate.ts";
 import { sessionKey } from "./sessionReference.ts";
 import type { LaunchOffers } from "./launchOffers.ts";
 
@@ -38,7 +41,7 @@ export function StoryCardLaunches({
     Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
     Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
     Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
-  // Backlog offers every workflow; Taken offers only a kept execution.
+  // Backlog offers every workflow; Taken offers none on its card.
   offersStart: boolean;
   // Set on a Taken story's card (`./StoryCardSessions.tsx`).
   terminalInRow: boolean;
@@ -58,9 +61,6 @@ export function StoryCardLaunches({
   );
   const ids = storyReasonIds(entry.identity);
   const hasOpenSession = sessions.length > 0;
-  const keptStart = offersStart
-    ? undefined
-    : launches.keptStartOf(sourceId, entry.identity, "execution");
   const keptPreparation = offersStart
     ? launches.keptStartOf(sourceId, entry.identity, "refinement")
     : undefined;
@@ -74,15 +74,15 @@ export function StoryCardLaunches({
     const kept = workflow === "refinement" ? keptPreparation : keptOneShot;
     return kept === undefined ? {} : { resumes: kept };
   };
-  const startup = launches.storyStartupOf(sourceId, entry.identity);
+  const gate = storyStartGate(
+    launches,
+    sourceId,
+    entry.identity,
+    hasOpenSession,
+  );
+  const { startup } = gate;
   const unavailable = startup !== undefined;
-  // No Start before local evidence is read: an earlier startup may be unresolved.
-  const unoffered = unavailable || launches.attemptEvidence !== "read";
-  const evidenceId = ids.evidence;
-  const unread = !unavailable && unoffered ? evidenceId : undefined;
-  const sessionOpenId = ids.sessionOpen;
-  // A startup in need of reconciliation is answered under Startup
-  // recovery; a recording stop also keeps its failed answer beside Start.
+  // A recording stop also keeps its failed answer beside Start.
   const attemptOf = (workflow: LaunchWorkflow) => {
     const attempt = startup?.attempt;
     if (
@@ -90,30 +90,23 @@ export function StoryCardLaunches({
       attempt.request.workflow === workflow
     )
       return attempt.outcome;
-    return startup?.state === "needs-reconciliation"
-      ? undefined
-      : launches.attemptOf(sourceId, entry.identity, workflow);
+    return gate.attemptOf(workflow);
   };
   // Dependencies gate a new execution, not continuation of a kept one-shot.
   const dependencyBlocksStart =
     keptOneShot === undefined && dependencyProblem !== undefined;
   const dependencyId = ids.dependencies;
-  // Open session and unread evidence gate all Starts; dependencies gate only a
-  // fresh Backlog execution. Kept execution shares the first two gates.
-  const startBlocked = unoffered || hasOpenSession;
-  const startBlockedReason = hasOpenSession ? sessionOpenId : unread;
+  // Dependencies also gate a fresh Backlog execution; an open session's reason
+  // comes first.
+  const dependencyNamed = (workflow: LaunchWorkflow) =>
+    workflow === "execution" && dependencyBlocksStart;
   const startUnavailable = (workflow: LaunchWorkflow) =>
-    startBlocked || (workflow === "execution" && dependencyBlocksStart);
+    gate.blocked || dependencyNamed(workflow);
   const startUnavailableReason = (workflow: LaunchWorkflow) =>
-    hasOpenSession
-      ? sessionOpenId
-      : workflow === "execution" && dependencyBlocksStart
-        ? dependencyId
-        : unread;
+    !hasOpenSession && dependencyNamed(workflow) ? dependencyId : gate.reason;
   // The answers of this page's launches that no Start on the card shows.
   const unshown = launchWorkflowNames.flatMap((workflow) => {
-    if (offersStart || (workflow === "execution" && keptStart !== undefined))
-      return [];
+    if (offersStart) return [];
     const attempt = attemptOf(workflow);
     return attempt === undefined || attempt.kind === "starting"
       ? []
@@ -138,9 +131,9 @@ export function StoryCardLaunches({
           />
         </div>
       )}
-      {unread !== undefined && (
+      {gate.unread && (
         <p
-          id={unread}
+          id={ids.evidence}
           className="visually-hidden story-card-launch-evidence-reason"
         >
           Unavailable until this dashboard reads this machine&apos;s launch
@@ -149,7 +142,7 @@ export function StoryCardLaunches({
       )}
       {hasOpenSession && (
         <p
-          id={sessionOpenId}
+          id={ids.sessionOpen}
           className="visually-hidden story-card-session-open-reason"
         >
           {openSessionStartReason}
@@ -160,56 +153,40 @@ export function StoryCardLaunches({
           {dependencyProblem}
         </p>
       )}
-      {(keptStart !== undefined || offersStart) && (
+      {offersStart && (
         <div
           className="story-card-action-group story-card-launch-group"
           role="group"
           aria-label="Launch actions"
         >
-          {keptStart !== undefined && (
+          {launchWorkflowNames.map((workflow) => (
             <StartLaunch
               sourceId={sourceId}
+              key={workflow}
+              onHostChanged={launches.rereadOffers}
               work={entry}
-              workflow="execution"
-              establishesStart
-              options={undefined}
-              resumes={keptStart}
-              note={unavailable ? undefined : keptStartNote}
-              attempt={attemptOf("execution")}
-              unavailable={startBlocked}
-              unavailableReason={startBlockedReason}
-              onStart={onStart("execution")}
+              workflow={workflow}
+              establishesStart={(host) =>
+                launches.establishesStart(sourceId, workflow, host)
+              }
+              options={(host) =>
+                launches.optionsOffer(sourceId, workflow, host)
+              }
+              sessionPolicy={(host) =>
+                launches.sessionPolicyOffer(sourceId, workflow, host)
+              }
+              {...resumesOf(workflow)}
+              note={
+                "resumes" in resumesOf(workflow) && !unavailable
+                  ? keptStartNote
+                  : launchWorkflows[workflow].note(entry)
+              }
+              attempt={attemptOf(workflow)}
+              unavailable={startUnavailable(workflow)}
+              unavailableReason={startUnavailableReason(workflow)}
+              onStart={onStart(workflow)}
             />
-          )}
-          {offersStart &&
-            launchWorkflowNames.map((workflow) => (
-              <StartLaunch
-                sourceId={sourceId}
-                key={workflow}
-                onHostChanged={launches.rereadOffers}
-                work={entry}
-                workflow={workflow}
-                establishesStart={(host) =>
-                  launches.establishesStart(sourceId, workflow, host)
-                }
-                options={(host) =>
-                  launches.optionsOffer(sourceId, workflow, host)
-                }
-                sessionPolicy={(host) =>
-                  launches.sessionPolicyOffer(sourceId, workflow, host)
-                }
-                {...resumesOf(workflow)}
-                note={
-                  "resumes" in resumesOf(workflow) && !unavailable
-                    ? keptStartNote
-                    : launchWorkflows[workflow].note(entry)
-                }
-                attempt={attemptOf(workflow)}
-                unavailable={startUnavailable(workflow)}
-                unavailableReason={startUnavailableReason(workflow)}
-                onStart={onStart(workflow)}
-              />
-            ))}
+          ))}
         </div>
       )}
       {unshown.map(({ workflow, problem }) => (

@@ -270,7 +270,7 @@ whole dashboard-frontend group (968) and 7 E2E focus-handoff cases.
 ### 6. Selected kept execution starts resume the saved workspace
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Select a Taken story after a launch refused and retained the start.
@@ -295,6 +295,16 @@ the Board view. Move the Taken trigger in `agent-launch-start-taken.spec.ts`
 and the kept-start case in `agent-launch-base-ci.spec.ts` through the E2E
 page object. Keep the real same-workspace, one-claim and CI-bypass
 assertions. Assert the card has no Start execution control.
+
+Delivered: `SelectedKeptStart.tsx` is the row's kept start. It is gated
+and described by `storyStartGate.ts`, which the card shares, so the card's
+unread-evidence cases also prove the row gate; the frame cannot produce a
+kept start with unread evidence. The card keeps the answer, startup and
+reason elements. Row buttons render through `DashboardActionButton`. The
+mounted frame gained `waitForChange` for accepted launches. The row shows
+the "Started here, no session yet" note as the button's description
+rather than a tooltip. Final runs: whole dashboard-frontend group, 19 E2E
+kept-start and Taken start cases.
 
 ### 7. Follow up on the selected Taken story
 

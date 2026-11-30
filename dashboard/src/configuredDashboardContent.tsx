@@ -75,7 +75,7 @@ export function ConfiguredDashboardContent({
           <SelectedStoryActions
             sourceId={source.id}
             work={work}
-            launched={launches.launched}
+            launches={launches}
           />
         }
         launches={launches}
