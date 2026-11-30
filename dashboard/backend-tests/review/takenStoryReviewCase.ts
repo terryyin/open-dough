@@ -25,11 +25,14 @@ export async function publishedStory() {
     return head;
   };
   const head = advance("first\n");
-  const open = (syncDeadline?: ReviewSyncDeadline) =>
+  const open = (
+    syncDeadline?: ReviewSyncDeadline,
+    refresh = new ProjectRefresh(),
+  ) =>
     storyReview(
       { read: { subject: reader.subject, taken: true } },
       reader.signal,
-      { refresh: new ProjectRefresh(), syncDeadline },
+      { refresh, syncDeadline },
     );
   // When the shared origin check last confirmed the trunk.
   const confirmedAt = async () =>

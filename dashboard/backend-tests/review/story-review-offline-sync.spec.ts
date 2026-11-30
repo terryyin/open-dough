@@ -1,7 +1,12 @@
 import { realpathSync, rmSync } from "node:fs";
 import path from "node:path";
-import { beforeAll, expect, test, vi } from "vitest";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
+import {
+  heldUploadPack,
+  releaseWhenFinished,
+} from "../support/heldUploadPack.ts";
 import {
   reviewOriginHangs,
   shortSyncDeadline,
@@ -131,11 +136,12 @@ test("a never synced Taken review opened while origin hangs is unavailable and n
   expect(review.explanation).toContain(timedOutSync(deadlineMs));
 });
 
-test("an offline Taken open with no shared confirmation opens and reads a file from the last Review sync", async () => {
+// A Taken story whose last Review sync, kept apart from the shared check's
+// record, is all that remains of any confirmation.
+async function lastReviewSyncOnly() {
   const story = await publishedStory();
   await story.open();
   const review = story.reviewRepository();
-  // The last Review sync, kept apart from the shared check's record.
   git(
     review,
     "fetch",
@@ -144,6 +150,36 @@ test("an offline Taken open with no shared confirmation opens and reads a file f
     "+refs/heads/*:refs/remotes/origin/*",
   );
   rmSync(path.join(review, "open-dough-board-confirmation.json"));
+  return story;
+}
+
+test("before any confirmation, a Taken open whose check times out answers the last Review sync locally after one origin call", async () => {
+  const story = await lastReviewSyncOnly();
+  const pack = heldUploadPack(
+    story.fixture,
+    story.reviewRepository(),
+    story.origin,
+    { heldFrom: 0 },
+  );
+
+  // Long enough that the open reaches origin before its deadline.
+  const heldMs = 2_000;
+
+  const refresh = new ProjectRefresh();
+  const opening = story.open(shortSyncDeadline(heldMs), refresh);
+  releaseWhenFinished(pack.releaseFifo, [opening]);
+  onTestFinished(() => refresh.close());
+
+  expect(await opening).toMatchObject({
+    kind: "published-taken",
+    head: story.head,
+    syncFailure: { problem: timedOutSync(heldMs) },
+  });
+  expect(pack.calls()).toBe(1);
+});
+
+test("an offline Taken open with no shared confirmation opens and reads a file from the last Review sync", async () => {
+  const story = await lastReviewSyncOnly();
   story.moveOrigin();
 
   const opened = await story.open();

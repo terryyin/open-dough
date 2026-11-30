@@ -18,7 +18,6 @@ import {
   failedSyncExplanation,
   reviewRepositoryPath,
   type ReviewSyncDeadline,
-  reviewSyncFailure,
   withSyncFailure,
 } from "./reviewRepository.ts";
 import { coveredHead } from "./sharedVerifiedOriginTrunk.ts";
@@ -91,25 +90,19 @@ export async function takenPin(
     {
       verified: confirmedPin,
       recorded: (recorded, syncFailure) => pinAt(recorded, call, syncFailure),
-      lastSync: () => syncedPin(source, call, opening?.syncDeadline),
+      lastSync: (syncFailure) => syncedPin(source, call, syncFailure),
     },
   );
 }
 
 // Before any shared confirmation, the last Review sync keeps an earlier
-// sync readable, as a Done open's does, including a cold open's verified
-// initial sync. An open first runs the legacy Review sync; a file read
-// reads what it last synced.
+// sync readable, as a Done open's does, locally and with an open's failed
+// check as its notice; with no earlier sync, the failure is the answer.
 async function syncedPin(
   source: PublishedSource,
   call: ReadCall,
-  syncDeadline: ReviewSyncDeadline | undefined,
+  failure: ReviewSyncFailure | undefined,
 ): Promise<TakenPin | Unavailable> {
-  const { signal } = call;
-  const failure =
-    syncDeadline === undefined
-      ? undefined
-      : await reviewSyncFailure(source, signal, syncDeadline);
   const trunk = await syncedRef(source.ref, call);
   if (trunk === undefined)
     return unavailable(
@@ -117,25 +110,12 @@ async function syncedPin(
     );
   return {
     trunk,
-    head: async (branch) => {
-      const branchFailure =
-        failure === undefined && syncDeadline !== undefined
-          ? await reviewSyncFailure(source, signal, syncDeadline, branch)
-          : undefined;
-      if (branchFailure !== undefined && unpublishedRef(branchFailure))
-        return null;
-      return (await syncedRef(branch, call)) ?? null;
-    },
+    head: async (branch) => (await syncedRef(branch, call)) ?? null,
     ...withSyncFailure(failure),
   };
 }
 
-// Origin answered that it publishes no such ref: a deleted or never
-// published branch, not a failed sync.
-const unpublishedRef = ({ problem }: ReviewSyncFailure) =>
-  /couldn't find remote ref/i.test(problem);
-
-// A ref as last synced by the legacy Review sync; absent when never synced.
+// A ref as last synced into the Review repository; absent when never synced.
 async function syncedRef(
   ref: string,
   call: ReadCall,

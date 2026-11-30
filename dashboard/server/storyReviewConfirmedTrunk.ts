@@ -4,7 +4,8 @@
 // repository. An open joins or asks for that check within what remains of
 // its wait; a named read asks no remote. A failed check answers the last
 // recorded confirmation with the failure as a notice; before any shared
-// confirmation, the last Review sync keeps an earlier sync readable.
+// confirmation, the last Review sync answers locally with the failure as its
+// notice, and an open with no earlier sync reports the failure.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   storyReviewWaitMs,
@@ -24,9 +25,10 @@ import {
   type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
 import {
+  lastSync as lastReviewSync,
   originDidNotAnswer,
   reviewRepositoryPath,
-  reviewRepositoryRead,
+  ReviewSyncFailed,
   type ReviewSyncDeadline,
   withSyncFailure,
 } from "./reviewRepository.ts";
@@ -36,9 +38,11 @@ export type ReviewTrunk = PublishedTarget & {
 };
 
 // The published trunk in this project's Review repository for each choice.
+// Before any confirmation, the last Review sync answers locally with any
+// failure as its notice; with no earlier sync, a failure is the answer.
 const trunkIn = (
+  source: PublishedSource,
   repository: string,
-  lastSync: () => Promise<ReviewTrunk>,
 ): TrunkChoice<ReviewTrunk> => ({
   verified: (trunk) => ({ repository, published: trunk.revision }),
   recorded: (recorded, syncFailure) => ({
@@ -46,7 +50,14 @@ const trunkIn = (
     published: recorded.revision,
     ...withSyncFailure(syncFailure),
   }),
-  lastSync,
+  lastSync: (syncFailure) => {
+    if (syncFailure !== undefined && syncFailure.lastSyncedAt === undefined)
+      return Promise.reject(new ReviewSyncFailed(syncFailure));
+    return Promise.resolve({
+      ...fetchedTarget(source, repository),
+      ...withSyncFailure(syncFailure),
+    });
+  },
 });
 
 // A named completion (a file or follow-up read) reads without a remote
@@ -57,13 +68,10 @@ const trunkIn = (
 export async function lastConfirmedTrunk(
   source: PublishedSource,
 ): Promise<ReviewTrunk> {
-  const repository = reviewRepositoryPath(source);
   return chosenTrunk(
     source,
     undefined,
-    trunkIn(repository, () =>
-      Promise.resolve(fetchedTarget(source, repository)),
-    ),
+    trunkIn(source, reviewRepositoryPath(source)),
   );
 }
 
@@ -170,13 +178,14 @@ export type TrunkChoice<T> = {
     recorded: BoardConfirmation,
     syncFailure?: ReviewSyncFailure,
   ) => T;
-  readonly lastSync: () => Promise<T>;
+  readonly lastSync: (syncFailure?: ReviewSyncFailure) => Promise<T>;
 };
 
 // Every Review's choice of trunk: the verified check, the last recorded
 // confirmation with any failure as its notice, or, before any shared
-// confirmation, the last Review sync. An open asks the shared check; a named
-// read (no `opening`) reads the last recorded confirmation.
+// confirmation, the last Review sync with the failure. An open asks the
+// shared check; a named read (no `opening`) reads the last recorded
+// confirmation.
 export async function chosenTrunk<T>(
   source: PublishedSource,
   opening: ReviewOpening | undefined,
@@ -202,7 +211,10 @@ export async function chosenTrunk<T>(
   if ("trunk" in demanded) return choice.verified(demanded.trunk);
   if ("recorded" in demanded)
     return choice.recorded(demanded.recorded, demanded.syncFailure);
-  return choice.lastSync();
+  // An initial sync this open just verified answers without a notice.
+  if (syncDeadline.covers(source)) return choice.lastSync();
+  const { lastSyncedAt } = await lastReviewSync(reviewRepositoryPath(source));
+  return choice.lastSync({ problem: demanded.problem, lastSyncedAt });
 }
 
 export async function openedConfirmedTrunk(
@@ -215,10 +227,7 @@ export async function openedConfirmedTrunk(
   return chosenTrunk(
     source,
     { signal, refresh, syncDeadline, demand },
-    trunkIn(reviewRepositoryPath(source), async () => {
-      const legacy = await reviewRepositoryRead(syncDeadline)(source, signal);
-      return { ...legacy, ...fetchedTarget(source, legacy.repository) };
-    }),
+    trunkIn(source, reviewRepositoryPath(source)),
   );
 }
 

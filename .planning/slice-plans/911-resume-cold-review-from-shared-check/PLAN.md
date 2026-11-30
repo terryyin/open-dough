@@ -149,11 +149,13 @@ Wrap-up follow-up (refactor pass, not in scope): the in-flight promise set settl
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: Done, Taken, landing and published-session opens make no legacy remote Review sync. Before any confirmation, a failed or timed-out check answers the last Review sync locally with the failure notice; with no earlier sync, the open reports the failure. A cold direct Done open makes no second remote attempt.
 
 Proof: Backend cases: a project with an earlier Review sync and no confirmation opens a Done and a Taken Review offline at that sync with the notice, and the held origin sees one call; a stalled cold Done open sees one origin call. Replay `story-review-offline-sync.spec.ts`, `story-review-published-landing.spec.ts`, `published-session-shared-check.spec.ts`, `story-review-taken-shared-boundaries.spec.ts`.
+
+Accepted (2026-11-30): `story-review-shared-board-trunk.spec.ts` (Done offline at the last sync after one call; stalled cold Done reports after one call) and `story-review-offline-sync.spec.ts` (Taken offline at the last sync after one call); `s7-review2` 357 selected, all passed. `reviewRepositoryRead` is removed; `chosenTrunk`'s `lastSync` reads `fetchedTarget` locally with the check's notice. Learnings for slice 9: the initial-sync handoff (`reuseVerifiedTrunk`, `covers` in `reviewRepository.ts`, used by `storyReview.ts`) remains and is removed with the owned fetch (G2); held-origin cases must close their `ProjectRefresh` or the check's `ls-remote` outlives the case.
 
 ### 8. Bound a cold shared check by progress
 
