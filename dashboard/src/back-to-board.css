@@ -1,0 +1,50 @@
+/* Review's Back to Board (./BackToBoard.tsx) at the end of the review
+   header (./intent-page.css), beside its crumb and title so it adds no row;
+   the header's later rows span both columns. */
+
+.intent-header:has(> .review-return) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+}
+
+.intent-header:has(> .review-return) > * {
+  grid-column: 1 / -1;
+}
+
+.intent-header:has(> .review-return)
+  > :is(
+    .intent-story-crumb,
+    .intent-story-meta,
+    .intent-story-title-line,
+    .intent-browser-revision
+  ) {
+  grid-column: 1;
+}
+
+.intent-header > .review-return {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.review-return > .frame-button {
+  min-inline-size: var(--control-size);
+  padding-inline: var(--space-2);
+}
+
+.review-return-label {
+  display: none;
+}
+
+/* Where the label shows, the tooltip would only repeat it, as for the
+   toolbar's actions (./banner.css). */
+@container page (width >= 48rem) {
+  .review-return-label {
+    display: inline;
+  }
+
+  .review-return > .frame-tooltip {
+    visibility: hidden;
+  }
+}

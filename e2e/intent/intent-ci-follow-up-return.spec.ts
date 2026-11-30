@@ -2,7 +2,8 @@
 // (./intent-ci-follow-up.spec.ts): opened at its own address, its own refresh
 // and a page reload read the same comparison; opened from the card, so does a
 // revisit from the card. Each reads what the machine keeps, by a dashboard
-// that collects nothing (../../dashboard/test-support/support/ciFollowUpSettledReading.ts). A new
+// that collects nothing (../../dashboard/test-support/support/ciFollowUpSettledReading.ts). Back
+// to Board leaves it for the Board, and Back restores its reading. A new
 // selection in Development yields to normal Intent, and the card opens the
 // comparison again.
 import { expectIntentModeChosen } from "../../dashboard/test-support/intentModePage.ts";
@@ -24,6 +25,7 @@ import {
   shownCiFollowUpCard,
 } from "../../dashboard/test-support/support/ciFollowUpReadingPage.ts";
 import { browseStoryFiles } from "../../dashboard/test-support/support/intentStoryPage.ts";
+import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -37,7 +39,7 @@ const settled = {
   averageSeconds: 100,
 } as const;
 
-test("refresh and reload read a settled request's same comparison, opened at its address, without acquiring CI", async ({
+test("refresh and reload read a settled request's same comparison, opened at its address, without acquiring CI, and Back to Board leaves it", async ({
   page,
   dashboard,
   origin,
@@ -62,6 +64,12 @@ test("refresh and reload read a settled request's same comparison, opened at its
   await reloadCiFollowUp(page);
   await expect(comparison, "same after reload").toHaveText(read);
   expect(actionsRequests(github), "no CI request from reload").toEqual(before);
+  await returnToBoard(page);
+  await expect(await shownCiFollowUpCard(page, "Story A")).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("followUp")).toBeNull();
+  await page.goBack();
+  await expect(comparison, "same after Back").toHaveText(read);
+  expect(new URL(page.url()).searchParams.get("landing")).toBe(completion);
 });
 
 test("a revisit keeps the original pin while a new story or Whole project leaves it", async ({

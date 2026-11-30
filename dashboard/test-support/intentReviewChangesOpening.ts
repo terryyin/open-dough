@@ -2,6 +2,7 @@
 // toolbar's Review changes. A second click on the card's empty area clears
 // the selection, so this clicks only when the story is not already selected.
 // A session entry's Review session changes opens that session's scope.
+// The review's Back to Board returns to the Board.
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
   showColumn,
@@ -106,4 +107,14 @@ export async function openPublishedSessionReviewChanges(
     "session",
   );
   return new IntentReviewChanges(page, answer);
+}
+
+// The review's Back to Board, pressed from the keyboard, leaves review for
+// the project's Board.
+export async function returnToBoard(page: Page) {
+  await page
+    .getByRole("button", { name: "Back to Board", exact: true })
+    .press("Enter");
+  await expect(parts(page).board).toBeVisible();
+  await expect(parts(page).intent).toHaveCount(0);
 }

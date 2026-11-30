@@ -8,7 +8,9 @@
 // selected again starts at Whole story. A refresh keeps the opened session
 // and its comparison until the new revision lists its sessions.
 // The session's review is read by its UUID; the review answers, keyed by
-// `published`, own the Git judgment.
+// `published`, own the Git judgment. Back to Board from a session's review
+// returns with the story then selected, one chosen there through Recent
+// stories too.
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -43,6 +45,10 @@ import { heldReply } from "./intent-ci-evidence-page.tsx";
 import { inertCiReads, openDoughSource } from "./intent-ci-status-fixtures.ts";
 import { intentRecentStories } from "./intent-recent-stories-page.ts";
 import {
+  expectBoardWith,
+  returnToBoard,
+} from "../review/back-to-board-page.ts";
+import {
   executionName,
   intentStoryCompare,
 } from "./intent-story-compare-page.ts";
@@ -54,6 +60,21 @@ test("Review session changes on a session published from another machine opens I
   await expectIntentAt(publishedName);
   expect(reads).toContain(published.sessionId);
   expect(reads).not.toContain(retainedRecord.sessionId);
+});
+
+test("Back to Board from a session's review after choosing another story shows that story selected", async () => {
+  await mountDoneStory({ others: [other] });
+  await selectCard(other.title);
+  await selectCard(source.title);
+  await reviewSessionChanges(publishedEntry()).click();
+  await expectIntentAt(publishedName);
+
+  const recent = intentRecentStories(openDoughSource);
+  await recent.chooseRow(other.identity);
+  await recent.selects(other.identity);
+
+  await returnToBoard("keyboard");
+  await expectBoardWith(other.title);
 });
 
 test("Review session changes on a session retained here opens Intent at its key", async () => {

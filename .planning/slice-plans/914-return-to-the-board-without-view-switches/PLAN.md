@@ -63,7 +63,7 @@ Observed on 30 November 2026 in the owned preparation checkout at
 ### 1. Return from review to the current Board
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Provide a visible, named **Back to Board** in the shared review header.
@@ -85,6 +85,15 @@ a fresh visit and use the action, Back, Forward and reload to observe the
 actual destinations. Extend the retained follow-up journey to prove its
 exact landing is readable when opened by address, its explicit return is
 the Board, and the review URL can restore the reading.
+
+Delivered: `BackToBoard.tsx` (`useBackToBoard`, `BackToBoardOnPage`) in the
+review header's second grid column, icon-only below 48rem. Focus is a page
+request, so a return before published work is read still lands on Review
+changes once it shows (`review/back-to-board-story-review.spec.ts`). E2E
+`returnToBoard(page)` lives in `intentReviewChangesOpening.ts`. Learnings for
+later slices: a top-level `<header>` adds a second banner landmark, and any
+added header row breaks short-viewport and 200%-zoom Intent layout readers.
+Proof: the whole mounted frontend suite passed 1007/1007, and the three planned E2E specs passed.
 
 ### 2. Mounted proof uses Board and review actions for its setup
 

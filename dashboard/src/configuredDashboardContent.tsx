@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useBackToBoard } from "./BackToBoard.tsx";
 import { DashboardActions } from "./DashboardActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { BoardOrIntent } from "./boardOrIntent.tsx";
@@ -69,6 +70,9 @@ export function ConfiguredDashboardContent({
   readonly selectProject: (project: PublishedSource) => void;
 }) {
   const { presentTerminal } = usePageSessions();
+  const backToBoard = useBackToBoard(showsBoard, () => {
+    showStories(source);
+  });
   return (
     <>
       <DashboardActions
@@ -85,6 +89,8 @@ export function ConfiguredDashboardContent({
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
+        reviewChangesTakesFocus={backToBoard.reviewChangesTakesFocus}
+        onReviewChangesFocused={backToBoard.reviewChangesFocused}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}
@@ -140,6 +146,7 @@ export function ConfiguredDashboardContent({
           visibility={visibility}
           limitStands={limitedUntil !== undefined}
           openRoster={openRoster}
+          returnToBoard={backToBoard.returnToBoard}
         />
         {showsRoster && (
           <main>

@@ -1,0 +1,43 @@
+// Review's Back to Board (../../src/BackToBoard.tsx) and the Board it
+// returns to: the review closes, the keyboard is on the toolbar's Review
+// changes, and the named card shows the page's current selection.
+import { expect } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { dashboardActions } from "../navigation/dashboard-header-reading.ts";
+import { fitsViewport } from "../navigation/frame-icon-control.ts";
+
+export const backToBoard = page.getByRole("button", {
+  name: "Back to Board",
+  exact: true,
+});
+const intent = page.getByRole("main", { name: "Intent", exact: true });
+const reviewChanges = dashboardActions.getByRole("button", {
+  name: "Review changes",
+  exact: true,
+});
+
+// Activates Back to Board from the keyboard, or by a trusted tap where it is
+// shown whole, as on a phone.
+export async function returnToBoard(using: "keyboard" | "pointer") {
+  await expect.element(backToBoard).toBeVisible();
+  if (using === "pointer") {
+    expect(fitsViewport(backToBoard.element())).toBe(true);
+    await backToBoard.click();
+    return;
+  }
+  (backToBoard.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+}
+
+export async function expectBoardWith(selected: string | undefined) {
+  await expect.element(intent).not.toBeInTheDocument();
+  await expect.element(reviewChanges).toHaveFocus();
+  if (selected !== undefined)
+    await boardReading.expectStorySelection(storyCard(selected), true);
+  else
+    expect(
+      document.querySelector(".story-card-selected"),
+      "no story selected",
+    ).toBeNull();
+}
