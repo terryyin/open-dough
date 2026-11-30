@@ -81,7 +81,6 @@ export function ConfiguredDashboardContent({
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
-        hidden={!showsBoard}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}

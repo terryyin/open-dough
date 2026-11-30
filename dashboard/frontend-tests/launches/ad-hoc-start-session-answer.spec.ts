@@ -73,7 +73,6 @@ function projectView(project: PublishedSource) {
           work: hasWork ? work : undefined,
           launches,
           presentTerminal,
-          hidden,
         }),
         createElement(ProjectActions, {
           source,

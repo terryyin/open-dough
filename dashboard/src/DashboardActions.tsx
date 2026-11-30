@@ -34,7 +34,6 @@ export function DashboardActions({
   work,
   launches,
   presentTerminal,
-  hidden,
 }: {
   readonly source: PublishedSource;
   // The selected story's actions, which come before the project's Start
@@ -43,17 +42,12 @@ export function DashboardActions({
   readonly work: PublishedWork | undefined;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
-  readonly hidden: boolean;
 }) {
   // Review changes opens a published scope, so it waits until published work
   // is shown. Start session needs no published read, and stays for a pending
   // terminal handoff across views.
   return (
-    <nav
-      className="dashboard-actions"
-      aria-label="Dashboard actions"
-      hidden={hidden}
-    >
+    <nav className="dashboard-actions" aria-label="Dashboard actions">
       {work !== undefined && <ReviewChanges />}
       {selectedStoryActions}
       <StartSession

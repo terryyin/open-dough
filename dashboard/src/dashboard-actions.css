@@ -9,10 +9,6 @@
   padding-block: var(--space-1);
 }
 
-.dashboard-actions[hidden] {
-  display: none;
-}
-
 .dashboard-actions > .dashboard-action.tooltip-start {
   justify-self: start;
   grid-column: 1;

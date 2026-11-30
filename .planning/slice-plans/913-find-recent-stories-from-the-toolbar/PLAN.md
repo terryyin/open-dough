@@ -36,10 +36,10 @@ restate them.
 - Exclusions: the perspective selectors, the perspective URL, Back to
   Board, the list's content and storage, story-reference following, and how
   sibling stories' row actions behave in Intent.
-- Assumption: the row on trunk holds the Selected story actions group and
-  Start session, as now. Sibling stories that add Review changes or more
-  selected-story actions land in any order. Each places its control after
-  Recent stories.
+- The row holds Review changes, the Selected story actions group and Start
+  session at the Take. Review changes landed after preparation's scratch
+  check. Its current-scope handler is already shared across perspectives.
+  Recent stories precedes Review changes and the selected-story controls.
 
 ## Current decisions
 
@@ -66,17 +66,51 @@ restate them.
   sits under the row. Do not hide the row in Intent or add a special case
   for it.
 
+## Execution context
+
+Dashboard started this as Story Branch work in
+`/Users/terryyin/git/open-dough/.worktrees/find-recent-stories-from-the-toolbar`
+on `codex/find-recent-stories-from-the-toolbar`, with `origin/main` as trunk.
+Publisher `dashboard-territory.local-open-dough`, author Rio-chan. Start
+`043fabdeec6e5258c9021aeaa45d57d11ec4c39a`; branch Take accepted at
+`698b53f13775ddba7a30d42ecb0a215f5ac800df`. The Dashboard signaled a change
+since readiness review. The story and plan matched their published Take at
+the first freshness check. The local start passed locked installation and
+Dashboard type checking.
+
+GitHub Actions `ci.yml` observes the execution branch. The Codex stream for
+coordinator `rio-9fd89aaf` is `/tmp/dough-ci-501/watch-0HrNpL` (PID 98322,
+cell `g143:13`, tool session 57139).
+
 ## Ordered slices
 
 ### 1. The Dashboard action row stays in reach in Intent and the roster
 Type: Behavior
-Status: planned
+Status: done
 Proof: mounted cases in `dashboard-actions-start-session.spec.ts` changed to
 expect the row in Intent and in the roster, red against today's hiding, then
 green; `intent-ci-proof-accessibility`, `intent-story-views-narrow` and
 `intent-home-activation-scope` green with the row present;
 `development-intent-frame` and `development-intent-frame-sessions` updated
 where they assert Board-only chrome is absent from Intent.
+
+The corresponding E2E `navigation/development-intent-history.spec.ts` uses
+the existing `expectNotConfiguredIntent` to check the perspective and the
+absence of Board-only direction. It passed after that page object dropped
+its old launcher absence check.
+
+Accepted proof on the first increment: 21 focused mounted cases and 29
+mounted consumer cases passed. The visibility cases failed under the old
+gate. At 320 × 256 the visible row left 1.58 px for the Intent browser. The
+browser now keeps two control heights and uses the existing Intent scroll
+region when the viewport is short. The first whole frontend run found one
+history case calling Recent stories with a clipped selected card. A matched
+probe confirmed the expected reveal prevented the chooser from opening. The
+history case now uses the existing visible Board selection action, with its
+observations preserved in `recent-stories-history.spec.ts`. The full frontend
+rerun passed 978 tests in 340 files, after both independent refactor passes
+accepted the change. Run records are in the checkout's Git evidence directory
+under `slice1-*`.
 
 Behavior: a project is shown → the developer switches to Intent or the agent
 roster → the Dashboard actions row (Selected story actions, Start session)
@@ -91,8 +125,12 @@ Status: planned
 Proof: `recent-stories.spec.ts`, `recent-stories-scope.spec.ts`,
 `recent-stories-storage.spec.ts`, `intent-recent-stories.spec.ts`,
 `intent-bookmark-scope-label.spec.ts`, `intent-home-activation-scope.spec.ts`,
+`recent-stories-history.spec.ts`, `intent-sessions-drawer.spec.ts`,
 `dashboard-header.spec.ts` and `dashboard-header-compact.spec.ts` pass through
-the relocated page objects. Add one mounted case asserting the banner has no
+the relocated page objects. The phone Sessions drawer test needs an outside
+touch target beyond the drawer. The new leftmost Recent stories control is
+under the drawer, so use a visible banner control beyond it for that case.
+Add one mounted case asserting the banner has no
 Recent stories control and that the row's first control is Recent stories.
 Make it red before the move. The E2E specs that use
 `recentStoriesPage.ts` pass: `intent/intent-ci-follow-up-return`,

@@ -1,6 +1,7 @@
 /* The Intent perspective (./IntentPerspective.tsx,
    ./RetainedFollowUpPerspective.tsx): its `main` gives the page it shows the
-   height below the banner as a column, so the page itself does not scroll.
+   height below the banner and Dashboard actions as a column. On short
+   windows, the Intent scroll region can scroll to its reading panes.
    The persistent header names the displayed evidence context; the browser
    (./intent-browser.css) and the reading pane each scroll on their own. */
 
