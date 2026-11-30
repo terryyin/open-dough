@@ -39,6 +39,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Share startup protection with the selected story actions](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#share-startup-protection-with-the-selected-story-actions) — SEED-416#share-startup-protection-with-the-selected-story-actions
 - [Prove admit, drain, and the duplicate gate from typed machine state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate) — SEED-413#prove-admit-drain-and-duplicate-gate
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
