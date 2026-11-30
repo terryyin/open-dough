@@ -12,11 +12,7 @@ import { agentProfileDirectoryOf } from "./recordsBesideBacklog.ts";
 import { publishedStoryEvidence } from "./storyPublishedEvidence.ts";
 import { publishedStoryComparison } from "./storyReviewPublished.ts";
 import { reviewRepositoryPath, withSyncFailure } from "./reviewRepository.ts";
-import {
-  openedTakenPin,
-  recordedPin,
-  type TakenOpen,
-} from "./storyReviewTakenPin.ts";
+import { takenPin, type TakenOpen } from "./storyReviewTakenPin.ts";
 import { takenStoryClaim } from "./takenStoryEndpoints.ts";
 
 type PublishedTakenReview = Extract<
@@ -49,36 +45,34 @@ export async function publishedTakenReview(
     const namedHead = "head" in read ? read.head : undefined;
     const directory = reviewRepositoryPath(source);
     const call = { cwd: directory, signal, maxBuffer: 64 * 1024 * 1024 };
-    let pin =
-      opening === undefined
-        ? await recordedPin(source)
-        : await openedTakenPin(source, signal, opening, []);
-    if (pin === undefined)
-      return unavailable(
-        "The named comparison is not contained in published trunk.",
-      );
+    let pin = await takenPin(source, signal, opening);
     if ("kind" in pin) return pin;
     const git = async (...args: string[]) =>
       (await runGit(args, call)).stdout.trim();
     let taken = await takenStoryClaim(source, identity, call, pin.trunk);
+    const storyBranch =
+      taken.kind === "claim" &&
+      taken.facts.mode === "story-branch" &&
+      taken.facts.branch !== undefined &&
+      isSafeBranchName(taken.facts.branch)
+        ? taken.facts.branch
+        : undefined;
+    let branchHead =
+      storyBranch === undefined ? undefined : await pin.head(storyBranch);
     // A check that already covered the branch answers it; otherwise the
     // next check is asked with the branch required.
     if (
       opening !== undefined &&
       pin.syncFailure === undefined &&
-      taken.kind === "claim" &&
-      taken.facts.mode === "story-branch" &&
-      taken.facts.branch !== undefined &&
-      isSafeBranchName(taken.facts.branch) &&
-      (await pin.head(taken.facts.branch)) === undefined
+      storyBranch !== undefined &&
+      branchHead === undefined
     ) {
-      const covered = await openedTakenPin(source, signal, opening, [
-        taken.facts.branch,
-      ]);
+      const covered = await takenPin(source, signal, opening, [storyBranch]);
       if ("kind" in covered) return covered;
       if (covered.trunk !== pin.trunk)
         taken = await takenStoryClaim(source, identity, call, covered.trunk);
       pin = covered;
+      branchHead = await pin.head(storyBranch);
     }
     const { syncFailure } = pin;
     if (taken.kind === "absent")
@@ -92,7 +86,12 @@ export async function publishedTakenReview(
       return unavailable("The Taken story does not record a published branch.");
     if (!isSafeBranchName(target))
       return unavailable("The recorded branch name is not usable.");
-    const tip = mode === "trunk" ? trunk : await pin.head(target);
+    const tip =
+      mode === "trunk"
+        ? trunk
+        : target === storyBranch
+          ? branchHead
+          : await pin.head(target);
     if (tip === undefined && syncFailure !== undefined)
       return unavailable(failedSyncExplanation(syncFailure));
     if (tip === undefined || tip === null)

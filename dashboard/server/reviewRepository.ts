@@ -1,11 +1,10 @@
-// Bounded reviews share the Review repository's exact fetch and can read
-// the last successful sync when origin stops answering.
+// An open's bounded wait for origin, and the notice a failed wait leaves
+// beside the last successful sync of the Review repository.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   failedSyncExplanation,
   type ReviewSyncFailure,
 } from "../src/storyReviewContract.ts";
-import { gitProblem } from "./gitRunner.ts";
 import {
   lastSync,
   reviewRepositoryPath,
@@ -61,19 +60,19 @@ export class ReviewSyncDeadline {
     this.verifiedTrunk = source;
   }
 
-  // What remains of `totalMs` since this open started.
-  remaining(totalMs: number) {
-    return Math.max(0, totalMs - (Date.now() - this.startedAt));
-  }
-
-  covers(source: PublishedSource, ref: string) {
+  // Whether the open's initial sync just verified `source`'s trunk.
+  covers(source: PublishedSource) {
     const verified = this.verifiedTrunk;
     return (
       verified?.id === source.id &&
       verified.repository === source.repository &&
-      verified.ref === source.ref &&
-      ref === source.ref
+      verified.ref === source.ref
     );
+  }
+
+  // What remains of `totalMs` since this open started.
+  remaining(totalMs: number) {
+    return Math.max(0, totalMs - (Date.now() - this.startedAt));
   }
 
   of(source: PublishedSource) {
@@ -94,55 +93,6 @@ export class ReviewSyncDeadline {
 export const originDidNotAnswer = (seconds: number) =>
   `origin did not answer within ${String(seconds)} seconds`;
 
-// Sync `ref` within the open's deadline; when origin cannot be reached or
-// does not answer in time, the failure as a notice beside what the last
-// successful sync left. A request abort rethrows.
-export async function reviewSyncFailure(
-  source: PublishedSource,
-  signal: AbortSignal,
-  syncDeadline: ReviewSyncDeadline,
-  ref: string = source.ref,
-): Promise<ReviewSyncFailure | undefined> {
-  if (syncDeadline.covers(source, ref)) return undefined;
-  const deadline = await syncDeadline.of(source);
-  try {
-    await syncedReviewRepository(
-      source,
-      AbortSignal.any([signal, deadline.signal]),
-      ref,
-    );
-    return undefined;
-  } catch (error) {
-    if (signal.aborted) throw error;
-    const { lastSyncedAt } = await lastSync(reviewRepositoryPath(source));
-    const problem = deadline.signal.aborted
-      ? originDidNotAnswer(deadline.seconds)
-      : gitProblem(error);
-    return { problem, lastSyncedAt };
-  }
-}
-
 // A review answer carries a failed sync only when there was one.
 export const withSyncFailure = (syncFailure: ReviewSyncFailure | undefined) =>
   syncFailure === undefined ? {} : { syncFailure };
-
-// How a review reader reaches the Review repository it reads.
-export type ReviewRepositoryReader = (
-  source: PublishedSource,
-  signal: AbortSignal,
-) => Promise<{ repository: string; syncFailure?: ReviewSyncFailure }>;
-
-// Sync the target within the open's deadline, or read what the last
-// successful sync left with the failure as a notice. Throws ReviewSyncFailed
-// when the project never synced.
-export const reviewRepositoryRead =
-  (syncDeadline: ReviewSyncDeadline): ReviewRepositoryReader =>
-  async (source, signal) => {
-    const syncFailure = await reviewSyncFailure(source, signal, syncDeadline);
-    if (syncFailure !== undefined && syncFailure.lastSyncedAt === undefined)
-      throw new ReviewSyncFailed(syncFailure);
-    return {
-      repository: reviewRepositoryPath(source),
-      ...withSyncFailure(syncFailure),
-    };
-  };

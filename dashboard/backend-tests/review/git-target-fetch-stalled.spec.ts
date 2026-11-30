@@ -9,14 +9,12 @@ import {
   fetchGitTarget,
 } from "../../server/gitTargetFetch.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
+import { git, opened, published } from "./verifiedOriginTrunkCase.ts";
 import {
   abandonableHelper,
-  git,
   heldUploadPack,
-  opened,
-  published,
   releaseWhenFinished,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 // A reader of a published origin whose first upload-pack is held and may be
 // abandoned.

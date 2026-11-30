@@ -3,7 +3,7 @@
 // shown revision, and reads a new snapshot only when it names another. The
 // Board reads a routed Git origin. A paused page clock makes its pace visible.
 
-import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
+import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import {
   expect,

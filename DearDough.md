@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 665. Removed numbers are never reused.
-- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence.
+- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -56,9 +56,9 @@ Former local code: DD-259.
   - Open Dough release: 0.3.117 (installed `.claude/skills` at base `a77cccee0` unchanged since update `5b3e649ff`)
   - Evidence: each slice gate was a grep-built selection of direct page-object readers. CI then failed on slice 4 `089282669` (board-paging, board-scroll-side-panel measured from the banner after board-mount rendered the action row; run 46339470023), slice 5 `dde55bbfa` (a done-title read added a request seen by intent-bookmark-scope-label, intent-story-coverage and 5 recently-done E2E specs; run 46342542756), slice 6 `b08107b13` (read-failure's page-wide `snapshotButtons` count saw the row's Inspect; run 46349844888) and slice 8 `12f13f9ab` (board-reading-keys, board-paging:113; run 46362514397).
   - Observed effect: four repair rounds, each stashing and restoring in-flight slice work. The affected specs reached the change through a mount module, a page-wide count or a request count. Whole dashboard frontend group runs (about 2 minutes locally) caught such failures when used in slice 9.
+- Execution: SEED-430#resume-cold-review-from-shared-check (plan 911, first implementation `6a705151b`); 2026-11-30, Claude Code, claude-opus-5-5, release unknown. Slice 9's implementer returned backend-green work with its reached E2E consumers (`e2e/review/story-review-initial-sync`, `story-review-offline`) unrun; the coordinator ran them (`s9-e2e-coord`) and both failed, leading to two developer decisions and a resplit. Slice 3's first replay silently selected no Playwright observation spec until the proof record was read.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-429 — A sibling story landed first on files this story's seed says it rewrites first <a id="dd-547"></a>
 
@@ -96,7 +96,6 @@ Former local code: DD-548.
   - Observed effect: three pre-start splits and two overruns; removal slices were sized from reader lists that undercounted their consumers.
 
 [Account and evidence at ODF-573](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-573.md#evidence-2026-11-30-open-dough-dd-548).
-Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
 
 ## ODF-521 — Agents' own active-time estimates ran two to five times the measured time
 
@@ -392,6 +391,7 @@ Former local code: DD-600.
 - SEED-418#attribute-every-workflow-session-record (plan 747; first implementation `e8231e9af`)
 - SEED-420#browse-the-project-at-a-revision (plan 841, first implementation `89953945a`): slices 2 and 5 each stopped before any change (2.8 and 1.2 active minutes) because a reader change required migrating about 20 literal mounted fixtures first; both were split in place (`b225bbdf4`, `adcc4b022`).
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`). [Account and evidence at ODF-531](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-531.md#evidence-2026-11-30-open-dough-odf-531). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+- Execution: SEED-430#resume-cold-review-from-shared-check (plan 911, first implementation `6a705151b`); 2026-11-30, Claude Code, claude-opus-5-5, release unknown: slice 9 (initial sync on the shared check) stopped before any change twice for in-place splits (about 490 test lines and 13 E2E specs reached by a test hold) and returned four times; slice 3 overran at 20.4 minutes carrying three concerns; the plan hit the 10-slice cap and was resplit after slice 8.
 
 [Account and evidence at ODF-531](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-531.md#evidence-2026-11-23-open-dough-dd-600).
 

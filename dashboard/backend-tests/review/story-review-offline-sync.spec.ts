@@ -1,16 +1,12 @@
-import { realpathSync, renameSync } from "node:fs";
-import { beforeAll, expect, test, vi } from "vitest";
-import {
-  commitStoryFile,
-  publishBranch,
-  takenStoryReader,
-} from "../support/takenStoryReader.ts";
-import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import type { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
-import { knownSource } from "../../server/sessionAdmission.ts";
-import { storyReview } from "../../server/storyReview.ts";
+import { realpathSync, rmSync } from "node:fs";
+import path from "node:path";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
+import {
+  heldUploadPack,
+  releaseWhenFinished,
+} from "../support/heldUploadPack.ts";
 import {
   reviewOriginHangs,
   shortSyncDeadline,
@@ -18,35 +14,10 @@ import {
 } from "../support/hangingOrigin.ts";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
+import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import { publishedStory } from "./takenStoryReviewCase.ts";
 
 beforeAll(() => prepareRepository(takenBranchContributionHistory()));
-
-async function publishedStory() {
-  const reader = await takenStoryReader();
-  const head = commitStoryFile(reader.writer, "src/a.ts", "first\n");
-  publishBranch(reader.writer);
-  const open = (syncDeadline?: ReviewSyncDeadline) =>
-    storyReview(
-      { read: { subject: reader.subject, taken: true } },
-      reader.signal,
-      { refresh: new ProjectRefresh(), syncDeadline },
-    );
-  // When the shared origin check last confirmed the trunk.
-  const confirmedAt = async () =>
-    (
-      await boardConfirmation(
-        reader.reviewRepository(),
-        knownSource(reader.subject.source).ref,
-      )
-    )?.confirmedAt;
-  const moveOrigin = () => {
-    renameSync(reader.origin, `${reader.origin}-moved`);
-  };
-  const restoreOrigin = () => {
-    renameSync(`${reader.origin}-moved`, reader.origin);
-  };
-  return { ...reader, head, open, confirmedAt, moveOrigin, restoreOrigin };
-}
 
 test("a synced Taken review reopens offline from its last sync with a notice naming the problem and the sync time", async () => {
   const story = await publishedStory();
@@ -87,8 +58,7 @@ test("a sync after origin returns advances the comparison, records the time and 
   await story.open();
   const failedAt = await story.confirmedAt();
   story.restoreOrigin();
-  const later = commitStoryFile(story.writer, "src/a.ts", "second\n");
-  publishBranch(story.writer);
+  const later = story.advance("second\n");
 
   const refreshed = await story.open();
 
@@ -164,4 +134,59 @@ test("a never synced Taken review opened while origin hangs is unavailable and n
   });
   if (review.kind !== "unavailable") throw new Error("Shown");
   expect(review.explanation).toContain(timedOutSync(deadlineMs));
+});
+
+// A Taken story whose last Review sync, kept apart from the shared check's
+// record, is all that remains of any confirmation.
+async function lastReviewSyncOnly() {
+  const story = await publishedStory();
+  await story.open();
+  const review = story.reviewRepository();
+  git(
+    review,
+    "fetch",
+    "--quiet",
+    "origin",
+    "+refs/heads/*:refs/remotes/origin/*",
+  );
+  rmSync(path.join(review, "open-dough-board-confirmation.json"));
+  return story;
+}
+
+test("before any confirmation, a Taken open whose check times out answers the last Review sync locally after one origin call", async () => {
+  const story = await lastReviewSyncOnly();
+  const pack = heldUploadPack(
+    story.fixture,
+    story.reviewRepository(),
+    story.origin,
+    { heldFrom: 0 },
+  );
+
+  // Long enough that the open reaches origin before its deadline.
+  const heldMs = 2_000;
+
+  const refresh = new ProjectRefresh();
+  const opening = story.open(shortSyncDeadline(heldMs), refresh);
+  releaseWhenFinished(pack.releaseFifo, [opening]);
+  onTestFinished(() => refresh.close());
+
+  expect(await opening).toMatchObject({
+    kind: "published-taken",
+    head: story.head,
+    syncFailure: { problem: timedOutSync(heldMs) },
+  });
+  expect(pack.calls()).toBe(1);
+});
+
+test("an offline Taken open with no shared confirmation opens and reads a file from the last Review sync", async () => {
+  const story = await lastReviewSyncOnly();
+  story.moveOrigin();
+
+  const opened = await story.open();
+
+  expect(opened).toMatchObject({ kind: "published-taken", head: story.head });
+  await expect(story.readFile(opened)).resolves.toMatchObject({
+    kind: "diff",
+    printed: expect.stringContaining("+first") as unknown,
+  });
 });

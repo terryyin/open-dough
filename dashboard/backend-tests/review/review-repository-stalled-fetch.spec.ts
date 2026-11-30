@@ -6,15 +6,13 @@ import { expect, test } from "vitest";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { syncedReviewRepository } from "../../server/reviewRepositoryStorage.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
+import { git, opened, published } from "./verifiedOriginTrunkCase.ts";
 import {
   abandonableHelper,
-  git,
   heldUploadPack,
-  opened,
-  published,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 // A Review repository whose first upload-pack is held and may be abandoned.
 async function stalledReview() {

@@ -147,7 +147,6 @@ export function intentCiPageTree({
                       storyNotice,
                       attempt: { status: "read" },
                       reading: false,
-                      refresh: noop,
                       withheld: false,
                       recoversAt: undefined,
                       limitedUntil: undefined,

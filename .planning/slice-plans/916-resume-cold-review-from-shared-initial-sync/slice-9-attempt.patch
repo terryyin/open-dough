@@ -1,0 +1,717 @@
+diff --git a/dashboard/backend-tests/launches/agent-launch-codex-lifetime.spec.ts b/dashboard/backend-tests/launches/agent-launch-codex-lifetime.spec.ts
+index d890440ba..e0ff232c4 100644
+--- a/dashboard/backend-tests/launches/agent-launch-codex-lifetime.spec.ts
++++ b/dashboard/backend-tests/launches/agent-launch-codex-lifetime.spec.ts
+@@ -103,7 +103,7 @@ async function post(endpoint: string, body: object) {
+     marks,
+     new MachineSessionObservation(vi.fn(), vi.fn(), { waitMs: 1, reuseMs: 0 }),
+     { nudge: vi.fn() },
+-    new ReviewInitialSync(),
++    new ReviewInitialSync(new ProjectRefresh()),
+     new ProjectRefresh(),
+   );
+   response.emit("close");
+diff --git a/dashboard/backend-tests/launches/launchRefusalBoundary.ts b/dashboard/backend-tests/launches/launchRefusalBoundary.ts
+index cada28936..a1222b6fc 100644
+--- a/dashboard/backend-tests/launches/launchRefusalBoundary.ts
++++ b/dashboard/backend-tests/launches/launchRefusalBoundary.ts
+@@ -72,7 +72,7 @@ export function launchBoundary() {
+     () => Promise.resolve([]),
+     { waitMs: 1, reuseMs: 0 },
+   );
+-  const initialSync = new ReviewInitialSync();
++  const initialSync = new ReviewInitialSync(new ProjectRefresh());
+
+   async function send(
+     route: string,
+diff --git a/dashboard/backend-tests/review/review-initial-sync-admission.spec.ts b/dashboard/backend-tests/review/review-initial-sync-admission.spec.ts
+index b85871ded..2d88f54b8 100644
+--- a/dashboard/backend-tests/review/review-initial-sync-admission.spec.ts
++++ b/dashboard/backend-tests/review/review-initial-sync-admission.spec.ts
+@@ -5,6 +5,7 @@ import { expect, test, vi } from "vitest";
+ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+ import { configuredFixtureProject } from "../support/fixtureProject.ts";
+ import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
++import { ProjectRefresh } from "../../server/projectRefresh.ts";
+ import { installReviewInitialSyncMiddleware } from "../../server/reviewInitialSyncBoundary.ts";
+ import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
+ import { reviewInitialSyncEndpoint } from "../../src/reviewInitialSync.ts";
+@@ -13,7 +14,7 @@ test("the initial-sync route refuses a cross-site start before touching the conf
+   const { project } = await configuredFixtureProject(
+     makeMe.aRepository.please(),
+   );
+-  const owner = new ReviewInitialSync();
++  const owner = new ReviewInitialSync(new ProjectRefresh());
+   const socket = new Socket();
+   Object.defineProperty(socket, "remoteAddress", { value: "127.0.0.1" });
+   const request = new IncomingMessage(socket);
+diff --git a/dashboard/backend-tests/review/review-initial-sync-progress.spec.ts b/dashboard/backend-tests/review/review-initial-sync-progress.spec.ts
+index 280d8f16e..81b4c72ad 100644
+--- a/dashboard/backend-tests/review/review-initial-sync-progress.spec.ts
++++ b/dashboard/backend-tests/review/review-initial-sync-progress.spec.ts
+@@ -7,6 +7,7 @@ import {
+   ReviewInitialSync,
+   type ReviewInitialSyncRequest,
+ } from "../../server/reviewInitialSync.ts";
++import { ProjectRefresh } from "../../server/projectRefresh.ts";
+ import { admitReviewInitialSync } from "../../server/reviewInitialSyncBoundary.ts";
+ import { configuredProject } from "../../server/projectConfiguration.ts";
+ import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
+@@ -31,8 +32,12 @@ async function coldSync() {
+       .please(),
+     (fixture) => path.join(fixture.fixture, "absent-checkout"),
+   );
+-  const sync = new ReviewInitialSync(inactivityMs);
+-  onTestFinished(() => sync.close());
++  const refresh = new ProjectRefresh({ inactivityMs });
++  const sync = new ReviewInitialSync(refresh);
++  onTestFinished(async () => {
++    await sync.close();
++    await refresh.close();
++  });
+   const ask = (operation: ReviewInitialSyncRequest["operation"]) => {
+     const url = new URL(reviewInitialSyncEndpoint, "http://127.0.0.1:4173");
+     url.searchParams.set("source", project.id);
+@@ -43,7 +48,7 @@ async function coldSync() {
+       new AbortController().signal,
+     );
+   };
+-  return { repository, project, sync, ask };
++  return { repository, project, sync, refresh, ask };
+ }
+
+ test("Git advances beyond the former per-open deadline and verifies the fetched target", async () => {
+@@ -77,7 +82,7 @@ test("Git advances beyond the former per-open deadline and verifies the fetched
+   });
+   const shown = execFileSync(
+     "git",
+-    ["show", `refs/remotes/origin/${project.ref}:change.txt`],
++    ["show", `refs/open-dough/board/${project.ref}:change.txt`],
+     {
+       cwd: reviewRepositoryPath(project),
+       encoding: "utf8",
+@@ -108,7 +113,7 @@ test("unchanged counters and diagnostic traffic cannot keep Git alive, and retry
+   vi.advanceTimersByTime(1);
+   const failure = {
+     kind: "failed",
+-    problem: "Initial sync stalled: Git made no progress for 0.2 seconds.",
++    problem: "origin did not answer within 50 seconds",
+   };
+   await waitForGit(() => ask("status")).toEqual(failure);
+   expect(() => process.kill(stalled, 0)).toThrow("ESRCH");
+@@ -135,7 +140,7 @@ test("origin refusal stays visible on reopen until an explicit retry succeeds",
+     ask("start");
+     const failure = {
+       kind: "failed",
+-      problem: "fatal: Could not read from remote repository.",
++      problem: "origin's main could not be verified",
+     };
+     await waitForGit(() => ask("status")).toEqual(failure);
+     expect(ask("start")).toEqual(failure);
+@@ -149,8 +154,8 @@ test("origin refusal stays visible on reopen until an explicit retry succeeds",
+   });
+ });
+
+-test("server shutdown clears the active Git attempt and its transport process group", async () => {
+-  const { ask, repository, sync } = await coldSync();
++test("server shutdown clears the attempt, and closing the shared refresh ends its Git transport process group", async () => {
++  const { ask, repository, sync, refresh } = await coldSync();
+   const git = gatedGit(repository.fixture);
+   inactivityClock(inactivityMs);
+
+@@ -160,7 +165,9 @@ test("server shutdown clears the active Git attempt and its transport process gr
+   if (pid === undefined) throw new Error("Expected the running Git process");
+   git.send("hold-child");
+   await waitForGit(git.events).toContainEqual(expect.stringMatching(/^child /));
++  // The server closes its shared refresh last, ending the check's Git.
+   await sync.close();
++  await refresh.close();
+
+   expect(() => process.kill(pid, 0)).toThrow("ESRCH");
+   expect(() => ask("retry")).toThrow();
+diff --git a/dashboard/backend-tests/review/review-initial-sync.spec.ts b/dashboard/backend-tests/review/review-initial-sync.spec.ts
+index 4f04713a3..dd6662117 100644
+--- a/dashboard/backend-tests/review/review-initial-sync.spec.ts
++++ b/dashboard/backend-tests/review/review-initial-sync.spec.ts
+@@ -1,14 +1,5 @@
+ import { execFileSync } from "node:child_process";
+-import {
+-  closeSync,
+-  constants,
+-  existsSync,
+-  mkdirSync,
+-  openSync,
+-  readFileSync,
+-  writeFileSync,
+-  writeSync,
+-} from "node:fs";
++import { existsSync, mkdirSync } from "node:fs";
+ import path from "node:path";
+ import { expect, onTestFinished, test, vi } from "vitest";
+ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+@@ -21,19 +12,19 @@ import {
+   configuredProject,
+   mountProjectConfiguration,
+ } from "../../server/projectConfiguration.ts";
++import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
++import { ProjectRefresh } from "../../server/projectRefresh.ts";
+ import {
+-  lastSync,
+-  reviewRepositoryPath,
+-  syncedReviewRepository,
+-} from "../../server/reviewRepository.ts";
++  heldUploadPack,
++  readUntilClosed,
++  signalFifo,
++} from "../support/heldUploadPack.ts";
+ import { reviewInitialSyncEndpoint } from "../../src/reviewInitialSync.ts";
+
+ const configuredTrunk = "release";
+ const otherRef = "topic";
+ const localOrigin = "http://127.0.0.1:4173";
+ const ownerSignal = () => new AbortController().signal;
+-const fetchSpec = (ref: string) =>
+-  `+refs/heads/${ref}:refs/remotes/origin/${ref}`;
+ const git = (cwd: string, ...args: string[]) =>
+   execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+
+@@ -65,9 +56,11 @@ async function coldReview() {
+     repository.trunkSha,
+   );
+   const directory = reviewRepositoryPath(source);
+-  const sync = new ReviewInitialSync();
++  const refresh = new ProjectRefresh();
++  const sync = new ReviewInitialSync(refresh);
+   onTestFinished(async () => {
+     await sync.close();
++    await refresh.close();
+     unmount();
+     vi.unstubAllEnvs();
+     await repository.cleanup();
+@@ -82,134 +75,44 @@ async function coldReview() {
+     const request = admitReviewInitialSync({ method, url }, configuredProject);
+     return sync.answer(request, signal);
+   };
+-  return { source, directory, answer, repository };
++  return { source, directory, answer, repository, refresh };
+ }
+
+-// Wrap the Git executable at the process boundary. Fetches use the real
+-// fixture origin; in two cases the wrapper controls its entry or response.
+-function controlledFetch(root: string, behavior: "hold" | "wrong-ref") {
+-  const bin = path.join(root, "bin");
+-  const log = path.join(root, "fetches.log");
+-  const fifo = path.join(root, "release");
+-  const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+-  mkdirSync(bin);
+-  writeFileSync(log, "");
+-  execFileSync("mkfifo", [fifo]);
+-  const releaseFile = openSync(fifo, constants.O_RDWR | constants.O_NONBLOCK);
+-  onTestFinished(() => {
+-    closeSync(releaseFile);
+-  });
+-  writeFileSync(
+-    path.join(bin, "git"),
+-    `#!/bin/sh
+-case " $* " in
+-  *" fetch "*)
+-    for ref do :; done
+-    printf 'started %s\\n' "$ref" >> "$DOUGH_INITIAL_SYNC_TEST_LOG"
+-    if [ "$ref" = "${fetchSpec(configuredTrunk)}" ]; then
+-      if [ "$DOUGH_INITIAL_SYNC_TEST_BEHAVIOR" = hold ]; then
+-        read -r release < "$DOUGH_INITIAL_SYNC_TEST_FIFO" || exit 1
+-      else
+-        set -- fetch --quiet origin "${fetchSpec(otherRef)}"
+-      fi
+-    fi
+-    "$DOUGH_INITIAL_SYNC_TEST_GIT" "$@"
+-    result=$?
+-    printf 'settled %s\\n' "$ref" >> "$DOUGH_INITIAL_SYNC_TEST_LOG"
+-    exit "$result"
+-    ;;
+-esac
+-exec "$DOUGH_INITIAL_SYNC_TEST_GIT" "$@"
+-`,
+-    { mode: 0o755 },
++// The Board and initial sync share one held check: its probe passes, and
++// its transfer is held until released.
++test("initial sync joins the Board's check and stays running when its callers and a Board reader leave", async () => {
++  const { answer, directory, repository, source, refresh } =
++    await coldReview();
++  const origin = heldUploadPack(
++    repository.fixture,
++    directory,
++    repository.origin,
+   );
+-  vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH ?? ""}`);
+-  vi.stubEnv("DOUGH_INITIAL_SYNC_TEST_GIT", realGit);
+-  vi.stubEnv("DOUGH_INITIAL_SYNC_TEST_LOG", log);
+-  vi.stubEnv("DOUGH_INITIAL_SYNC_TEST_FIFO", fifo);
+-  vi.stubEnv("DOUGH_INITIAL_SYNC_TEST_BEHAVIOR", behavior);
+-  return {
+-    events: () => readFileSync(log, "utf8").trim().split("\n").filter(Boolean),
+-    release: () => writeSync(releaseFile, "released\n"),
+-  };
+-}
+-
+-test("initial sync joins other start requests and stays running when all their callers leave", async () => {
+-  const { answer, directory, repository, source } = await coldReview();
+-  const origin = controlledFetch(repository.fixture, "hold");
+   const first = new AbortController();
+   const second = new AbortController();
+-  const target = fetchSpec(source.ref);
+-  try {
+-    const started = answer("POST", first.signal);
+-    const joined = answer("POST", second.signal);
+-    first.abort();
+-    second.abort();
+-    expect(started).toEqual({ kind: "running" });
+-    expect(joined).toEqual(started);
+-    await expect
+-      .poll(origin.events, { timeout: 3_000 })
+-      .toEqual([`started ${target}`]);
+-    expect(answer("GET")).toEqual({ kind: "running" });
+-  } finally {
+-    origin.release();
+-  }
++  const reader = new AbortController();
++  const board = refresh.trunks.demand(source, refresh.pinned, reader.signal);
++  await readUntilClosed(origin.heldFifo);
++  const started = answer("POST", first.signal);
++  const joined = answer("POST", second.signal);
++  first.abort();
++  second.abort();
++  reader.abort();
++  await expect(board).resolves.toEqual({ kind: "departed" });
++  expect(started).toEqual({ kind: "running" });
++  expect(joined).toEqual(started);
++  expect(answer("GET")).toEqual({ kind: "running" });
++
++  await signalFifo(origin.releaseFifo, true);
+   await expect
+     .poll(() => answer("GET"), { timeout: 3_000 })
+-    .toEqual({
+-      kind: "ready",
+-      revision: repository.trunkSha,
+-    });
+-  expect(origin.events()).toEqual([`started ${target}`, `settled ${target}`]);
++    .toEqual({ kind: "ready", revision: repository.trunkSha });
++  expect(origin.calls()).toBe(2);
+   expect(
+-    git(directory, "show", `refs/remotes/origin/${source.ref}:review.txt`),
++    git(directory, "show", `refs/open-dough/board/${source.ref}:review.txt`),
+   ).toBe("published");
+ });
+
+-test("ordinary review joins the owned target fetch and mutates another ref only after it closes", async () => {
+-  const { answer, repository, source } = await coldReview();
+-  const origin = controlledFetch(repository.fixture, "hold");
+-  const target = fetchSpec(source.ref);
+-  const other = fetchSpec(otherRef);
+-  const third = new AbortController();
+-  const reads: Promise<string>[] = [];
+-  try {
+-    answer("POST");
+-    await expect
+-      .poll(origin.events, { timeout: 3_000 })
+-      .toEqual([`started ${target}`]);
+-    reads.push(syncedReviewRepository(source, ownerSignal()));
+-    reads.push(syncedReviewRepository(source, ownerSignal(), otherRef));
+-    const departed = syncedReviewRepository(source, third.signal);
+-    third.abort();
+-    await expect(departed).rejects.toBe(third.signal.reason);
+-  } finally {
+-    origin.release();
+-    await Promise.all(reads);
+-  }
+-  expect(origin.events()).toEqual([
+-    `started ${target}`,
+-    `settled ${target}`,
+-    `started ${other}`,
+-    `settled ${other}`,
+-  ]);
+-});
+-
+-test("a successful child that populated the wrong ref cannot advertise initial readiness", async () => {
+-  const { answer, directory, repository } = await coldReview();
+-  controlledFetch(repository.fixture, "wrong-ref");
+-
+-  answer("POST");
+-
+-  await expect
+-    .poll(() => answer("GET"), { timeout: 3_000 })
+-    .toMatchObject({ kind: "failed" });
+-  expect(git(directory, "rev-parse", `refs/remotes/origin/${otherRef}`)).toBe(
+-    repository.trunkSha,
+-  );
+-  expect((await lastSync(directory)).lastSyncedAt).toBeUndefined();
+-});
+-
+ test("an unknown project is refused before a start can reach its Review repository", async () => {
+   const { answer, directory } = await coldReview();
+
+diff --git a/dashboard/backend-tests/review/story-review-initial-sync.spec.ts b/dashboard/backend-tests/review/story-review-initial-sync.spec.ts
+index a69a66a36..d2a6bd50f 100644
+--- a/dashboard/backend-tests/review/story-review-initial-sync.spec.ts
++++ b/dashboard/backend-tests/review/story-review-initial-sync.spec.ts
+@@ -1,5 +1,4 @@
+-import { mkdirSync, renameSync } from "node:fs";
+-import path from "node:path";
++import { renameSync } from "node:fs";
+ import { expect, onTestFinished, test } from "vitest";
+ import type { StoryReviewRead } from "../../src/storyReviewRead.ts";
+ import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
+@@ -8,20 +7,24 @@ import { ProjectRefresh } from "../../server/projectRefresh.ts";
+ import { reviewInput } from "../../server/storyReviewInput.ts";
+ import { storyReviewRequest } from "../../server/storyReviewRequest.ts";
+ import { knownSource } from "../../server/sessionAdmission.ts";
+-import { git } from "../../test-support/support/storyReviewWorktree.ts";
+ import { trunkModeStory } from "../../test-support/support/storyReviewTrunkMode.ts";
+ import { takenStoryReader } from "../support/takenStoryReader.ts";
+
+ async function coldStory() {
+   const story = await takenStoryReader(trunkModeStory({ published: 2 }));
+   const source = knownSource(story.subject.source);
+-  const sync = new ReviewInitialSync();
+-  onTestFinished(() => sync.close());
++  const shared = new ProjectRefresh();
++  const sync = new ReviewInitialSync(shared);
++  onTestFinished(async () => {
++    await sync.close();
++    await shared.close();
++  });
+   const observe = (operation: "status" | "start") =>
+     sync.answer({ source, operation }, story.signal);
+   const open = async (
+     syncRequest: NonNullable<StoryReviewRead["initialSync"]>,
+     taken = true,
++    refresh = shared,
+   ) => {
+     const url = new URL("http://localhost/__agent-launch/review");
+     url.searchParams.set("source", source.id);
+@@ -29,7 +32,6 @@ async function coldStory() {
+     url.searchParams.set("initialSync", String(syncRequest));
+     if (taken) url.searchParams.set("taken", "true");
+     const request = storyReviewRequest(url);
+-    const refresh = new ProjectRefresh();
+     const input = await reviewInput(request.read, story.signal, refresh);
+     return storyReview(input, story.signal, {
+       refresh,
+@@ -51,7 +53,7 @@ test("a cold published review distinguishes its sync requirement from a story wi
+   });
+ });
+
+-test("only the retained verified target covers the exact resumed review", async () => {
++test("the resumed open answers at the confirmation, and a stale resume past the reuse window shows the check's notice", async () => {
+   const story = await coldStory();
+   const { s1: earlier, s2: verified } = story.revisions;
+   if (earlier === undefined || verified === undefined)
+@@ -69,7 +71,9 @@ test("only the retained verified target covers the exact resumed review", async
+     const resumed = await story.open(verified);
+     expect(resumed).toMatchObject({ kind: "published-taken", head: verified });
+     expect(resumed).not.toHaveProperty("syncFailure");
+-    const stale = await story.open(earlier);
++    const unreused = new ProjectRefresh({ reuseMs: () => 0 });
++    onTestFinished(() => unreused.close());
++    const stale = await story.open(earlier, true, unreused);
+     expect(stale).toMatchObject({
+       kind: "published-taken",
+       head: verified,
+@@ -80,21 +84,20 @@ test("only the retained verified target covers the exact resumed review", async
+   }
+ });
+
+-test("a failed initial attempt stays pending when Git wrote the target before the sync failed", async () => {
++test("a refused initial attempt stays pending and failed until an explicit retry", async () => {
+   const story = await coldStory();
+-  const directory = story.reviewRepository();
+-  mkdirSync(path.join(directory, "open-dough-sync.json"), { recursive: true });
+-
+-  expect(story.observe("start")).toEqual({ kind: "running" });
+-  await expect
+-    .poll(() => story.observe("status"))
+-    .toMatchObject({ kind: "failed" });
+-  expect(git(directory, "rev-parse", "refs/remotes/origin/main")).toBe(
+-    story.revisions.s2,
+-  );
+-
+-  await expect(story.open(true)).resolves.toEqual({
+-    kind: "initial-sync-required",
+-  });
+-  expect(story.observe("start")).toMatchObject({ kind: "failed" });
++  const away = `${story.origin}-away`;
++  renameSync(story.origin, away);
++  try {
++    expect(story.observe("start")).toEqual({ kind: "running" });
++    await expect
++      .poll(() => story.observe("status"))
++      .toMatchObject({ kind: "failed" });
++    await expect(story.open(true)).resolves.toEqual({
++      kind: "initial-sync-required",
++    });
++    expect(story.observe("start")).toMatchObject({ kind: "failed" });
++  } finally {
++    renameSync(away, story.origin);
++  }
+ });
+diff --git a/dashboard/backend-tests/sessions/final-report-admission.spec.ts b/dashboard/backend-tests/sessions/final-report-admission.spec.ts
+index 43727cf2a..2af675df5 100644
+--- a/dashboard/backend-tests/sessions/final-report-admission.spec.ts
++++ b/dashboard/backend-tests/sessions/final-report-admission.spec.ts
+@@ -75,7 +75,7 @@ async function finalReportBoundary() {
+     () => Promise.resolve([]),
+     { waitMs: 1, reuseMs: 0 },
+   );
+-  const initialSync = new ReviewInitialSync();
++  const initialSync = new ReviewInitialSync(new ProjectRefresh());
+   onTestFinished(async () => {
+     launches.close();
+     await launches.drain();
+diff --git a/dashboard/backend-tests/sessions/sessionAttachmentBoundary.ts b/dashboard/backend-tests/sessions/sessionAttachmentBoundary.ts
+index 741d10f1d..6d9bfb33b 100644
+--- a/dashboard/backend-tests/sessions/sessionAttachmentBoundary.ts
++++ b/dashboard/backend-tests/sessions/sessionAttachmentBoundary.ts
+@@ -83,7 +83,7 @@ export async function startSessionAttachmentBoundary() {
+       doneMarks,
+       sessions,
+       { nudge: vi.fn() },
+-      new ReviewInitialSync(),
++      new ReviewInitialSync(new ProjectRefresh()),
+       new ProjectRefresh(),
+     ).then((outcome) => respondToLaunch(req, res, outcome));
+   });
+diff --git a/dashboard/server/gitTargetFetch.ts b/dashboard/server/gitTargetFetch.ts
+index ecda50fc8..5645dbf11 100644
+--- a/dashboard/server/gitTargetFetch.ts
++++ b/dashboard/server/gitTargetFetch.ts
+@@ -66,7 +66,6 @@ export async function remoteBranchHeads(
+
+ export class GitTargetFetches {
+   private readonly outstanding = new OutstandingReads<void>(storyReviewWaitMs);
+-  private readonly owned = new Map<string, Promise<unknown>>();
+   private readonly settling = new Map<string, Promise<unknown>>();
+
+   fetch(
+@@ -78,26 +77,7 @@ export class GitTargetFetches {
+   ): Promise<void> {
+     const key = JSON.stringify([repository, remote, target]);
+     return this.outstanding.waitFor(key, waiter, async (signal) => {
+-      const owned = this.owned.get(key);
+-      if (owned !== undefined) await owned;
+-      else await this.serialize(repository, signal, start);
+-    });
+-  }
+-
+-  // The operation's owner supplies its lifetime. Ordinary request waiters
+-  // can join an owned fetch, while their departure leaves it running.
+-  fetchOwned<T>(
+-    repository: string,
+-    remote: string,
+-    target: string,
+-    lifetime: AbortSignal,
+-    start: (signal: AbortSignal) => Promise<T>,
+-  ): Promise<T> {
+-    const key = JSON.stringify([repository, remote, target]);
+-    const fetch = this.serialize(repository, lifetime, start);
+-    this.owned.set(key, fetch);
+-    return fetch.finally(() => {
+-      if (this.owned.get(key) === fetch) this.owned.delete(key);
++      await this.serialize(repository, signal, start);
+     });
+   }
+
+diff --git a/dashboard/server/launchBoundary.ts b/dashboard/server/launchBoundary.ts
+index 6a5631483..ae581ab06 100644
+--- a/dashboard/server/launchBoundary.ts
++++ b/dashboard/server/launchBoundary.ts
+@@ -122,7 +122,7 @@ export function installAgentLaunchMiddleware(
+     publishedReview(refresh),
+   );
+   const landedCi = new LandedCiCollection();
+-  const reviewInitialSync = new ReviewInitialSync();
++  const reviewInitialSync = new ReviewInitialSync(refresh);
+   const closeReviewInitialSyncRequests = installReviewInitialSyncMiddleware(
+     middlewares,
+     reviewInitialSync,
+diff --git a/dashboard/server/reviewInitialSync.ts b/dashboard/server/reviewInitialSync.ts
+index 63b3d6bea..94bda76e3 100644
+--- a/dashboard/server/reviewInitialSync.ts
++++ b/dashboard/server/reviewInitialSync.ts
+@@ -1,27 +1,41 @@
+ // The Dashboard owns one initial sync for each configured published target.
+-// A request begins or reads an attempt, then leaves without owning its Git.
++// A request begins or reads an attempt, then leaves without owning its Git:
++// the attempt starts or joins the server's shared check, and its `ready`
++// revision is the Board confirmation that check recorded.
+ import type { PublishedSource } from "../src/publishedSource.ts";
+ import type { ReviewInitialSyncStatus } from "../src/reviewInitialSync.ts";
+-import { gitProblem } from "./gitRunner.ts";
++import { boardConfirmation } from "./boardConfirmation.ts";
++import { GhFailure } from "./ghFailure.ts";
++import { GitFailure, gitProblem } from "./gitRunner.ts";
++import type { ProjectRefresh } from "./projectRefresh.ts";
+ import {
+-  fetchInitialReviewTarget,
+-  locallyReadableReviewTarget,
++  originDidNotAnswer,
+   reviewRepositoryPath,
+-} from "./reviewRepositoryStorage.ts";
++  reviewSyncBounds,
++} from "./reviewRepository.ts";
++import { refusalLine, unverified } from "./storyReviewConfirmedTrunk.ts";
+
+ export type ReviewInitialSyncRequest = {
+   readonly source: PublishedSource;
+   readonly operation: "status" | "start" | "retry";
+ };
+
++// The attempt waits on the check itself, which its own progress window or
++// the server's close ends; a finite wait keeps Node's timer from firing at
++// once.
++const attemptWaitMs = 2 ** 31 - 1;
++
++const stalled = originDidNotAnswer(reviewSyncBounds.neverSyncedMs / 1000);
++
+ export class ReviewInitialSync {
+   private readonly shutdown = new AbortController();
+   private readonly attempts = new Set<Promise<void>>();
+   private readonly statuses = new Map<string, ReviewInitialSyncStatus>();
+
+-  constructor(private readonly inactivityMs = 50_000) {}
++  constructor(private readonly refresh: ProjectRefresh) {}
+
+-  // Only an observation for this exact configured source can be reused.
++  // Whether this open still waits for the initial sync: until it is ready
++  // and the confirmation it named is still recorded.
+   async forReview(
+     source: PublishedSource,
+     request: AbortSignal,
+@@ -30,7 +44,10 @@ export class ReviewInitialSync {
+     const read = { source, operation: "status" } as const;
+     const before = this.answer(read, request);
+     if (before.kind === "running" || before.kind === "failed") return "pending";
+-    const current = await locallyReadableReviewTarget(source, request);
++    const current = (
++      await boardConfirmation(reviewRepositoryPath(source), source.ref)
++    )?.revision;
++    request.throwIfAborted();
+     const status = this.answer(read, request);
+     if (status.kind === "running" || status.kind === "failed") return "pending";
+     if (current === undefined) {
+@@ -62,13 +79,9 @@ export class ReviewInitialSync {
+
+     const running = { kind: "running" } as const;
+     this.statuses.set(key, running);
+-    const attempt = fetchInitialReviewTarget(
+-      source,
+-      this.shutdown.signal,
+-      this.inactivityMs,
+-    ).then(
+-      (revision) => {
+-        this.statuses.set(key, { kind: "ready", revision });
++    const attempt = this.attempt(source, operation === "retry").then(
++      (settled) => {
++        if (!this.shutdown.signal.aborted) this.statuses.set(key, settled);
+       },
+       (error: unknown) => {
+         this.statuses.set(key, { kind: "failed", problem: gitProblem(error) });
+@@ -84,6 +97,41 @@ export class ReviewInitialSync {
+     await Promise.all(this.attempts);
+     this.statuses.clear();
+   }
++
++  // A start joins or reuses the shared check; a retry asks a check begun
++  // after it. A failure is worded as a Review open words it.
++  private async attempt(
++    source: PublishedSource,
++    fresh: boolean,
++  ): Promise<ReviewInitialSyncStatus> {
++    const failed = (problem: string) => ({ kind: "failed", problem }) as const;
++    try {
++      const demanded = await this.refresh.trunks.demand(
++        source,
++        this.refresh.pinned,
++        this.shutdown.signal,
++        { fresh, waitMs: attemptWaitMs },
++      );
++      if (demanded.kind !== "observed") return failed(stalled);
++      if (demanded.value.trunk.kind !== "verified")
++        return failed(unverified(source));
++      const confirmed = await boardConfirmation(
++        reviewRepositoryPath(source),
++        source.ref,
++      );
++      return confirmed === undefined
++        ? failed(unverified(source))
++        : { kind: "ready", revision: confirmed.revision };
++    } catch (error) {
++      if (!(error instanceof GhFailure)) return failed(gitProblem(error));
++      if (error.reason.kind === "timed-out") return failed(stalled);
++      return failed(
++        error.cause instanceof GitFailure
++          ? refusalLine(error.cause)
++          : unverified(source),
++      );
++    }
++  }
+ }
+
+ const keyOf = (source: PublishedSource) =>
+diff --git a/dashboard/server/reviewRepositoryStorage.ts b/dashboard/server/reviewRepositoryStorage.ts
+index e92d77e8b..9cc7c3500 100644
+--- a/dashboard/server/reviewRepositoryStorage.ts
++++ b/dashboard/server/reviewRepositoryStorage.ts
+@@ -16,7 +16,6 @@ import {
+   runGit,
+   runGitUntilClosed,
+ } from "./gitRunner.ts";
+-import { whileGitProgresses } from "./gitFetchProgress.ts";
+ import {
+   githubGitCredentials,
+   githubGitEnvironment,
+@@ -193,32 +192,6 @@ export async function syncedReviewRepository(
+   return repository;
+ }
+
+-// The server's initial sync verifies only the configured published target,
+-// with the same writer and exact fetch as a bounded review.
+-export function fetchInitialReviewTarget(
+-  source: PublishedSource,
+-  lifetime: AbortSignal,
+-  inactivityMs: number,
+-): Promise<string> {
+-  const repository = reviewRepositoryPath(source);
+-  return fetches.fetchOwned(
+-    repository,
+-    "origin",
+-    source.ref,
+-    lifetime,
+-    (signal) =>
+-      whileGitProgresses(signal, inactivityMs, (fetchSignal, progress) =>
+-        fetchPublishedRef(
+-          repository,
+-          source,
+-          source.ref,
+-          fetchSignal,
+-          progress,
+-        ),
+-      ),
+-  );
+-}
+-
+ async function record(repository: string, sync: ReviewRepositorySync) {
+   await writeFile(syncRecordPath(repository), JSON.stringify(sync));
+ }
+diff --git a/dashboard/server/storyReviewConfirmedTrunk.ts b/dashboard/server/storyReviewConfirmedTrunk.ts
+index aeb4cc56a..6772ecd1a 100644
+--- a/dashboard/server/storyReviewConfirmedTrunk.ts
++++ b/dashboard/server/storyReviewConfirmedTrunk.ts
+@@ -78,7 +78,7 @@ export async function lastConfirmedTrunk(
+ // A failed check words its notice as the Review sync does: Git's own
+ // sentence, a timeout, or the trunk or story branch origin could not verify.
+ // A refusal names Git's first complaint, before its generic remote trailer.
+-const refusalLine = (failure: GitFailure) =>
++export const refusalLine = (failure: GitFailure) =>
+   failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
+   gitProblem(failure);
+ const unverifiedRef = (ref: string) => `origin's ${ref} could not be verified`;

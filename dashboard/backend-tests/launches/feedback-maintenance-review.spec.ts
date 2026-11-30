@@ -19,14 +19,13 @@ import {
   authorizeFeedbackMaintenance,
   dueWatchList,
 } from "../../test-support/support/feedbackMaintenanceDue.ts";
+import { git, opened } from "../review/verifiedOriginTrunkCase.ts";
 import {
-  git,
   heldUploadPack,
-  opened,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "../review/verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (original) => ({

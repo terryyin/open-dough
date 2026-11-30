@@ -3,7 +3,6 @@
 // check has confirmed a trunk, opens and file reads of its records answer
 // from it without a remote request. Opens before any confirmation are in
 // ./published-session-review.spec.ts.
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -21,7 +20,7 @@ import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 type Synced = Awaited<ReturnType<typeof aSyncedPublishedSession>>;
 
@@ -98,11 +97,7 @@ test("Given a Board check held while a session publishes, when that session is o
     published: { revision: await board },
   });
   // One advertisement and one transfer served the Board and the open.
-  expect(
-    readFileSync(pack.log, "utf8")
-      .split("\n")
-      .filter((line) => line === "call"),
-  ).toHaveLength(2);
+  expect(pack.calls()).toBe(2);
 });
 
 test("Given a session recorded at the confirmed trunk, when it is opened and its file read, then both answer at that trunk without a remote request", async () => {

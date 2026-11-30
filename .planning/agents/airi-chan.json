@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Airi-chan",
-  "email": "airi-chan@example.org",
-  "identity": "SEED-430#resume-cold-review-from-shared-check",
-  "mode": "story-branch",
-  "branch": "claude/resume-cold-review-from-the-shared-check",
-  "host": "claude"
-}

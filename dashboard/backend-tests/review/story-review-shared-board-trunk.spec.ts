@@ -25,20 +25,22 @@ import {
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { recordPublished } from "../support/publishedSessionCase.ts";
+import { demandsJoined, git } from "./verifiedOriginTrunkCase.ts";
 import {
-  demandsJoined,
-  git,
+  heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
+import { shortSyncDeadline, timedOutSync } from "../support/hangingOrigin.ts";
 import { sharedRefresh, subject } from "./sharedBoardRefreshCase.ts";
 
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
 
 test("a Done Review open joins the Board's held trunk check and reads its confirmed revision", async () => {
-  const { repository, pack, refresh, openReview, board } =
-    await sharedRefresh();
+  const { repository, pack, refresh, openReview, board } = await sharedRefresh(
+    ordinaryTrunkModeCompletedHistory(),
+  );
   const held = readUntilClosed(pack.heldFifo);
   const joined = demandsJoined(refresh, 2);
   const boardOpen = board();
@@ -64,7 +66,9 @@ test("a Done Review open joins the Board's held trunk check and reads its confir
 });
 
 test("after a shared confirmation, an offline reopen keeps the confirmed comparison and ignores the legacy tracking ref", async () => {
-  const { repository, review, pack, openReview } = await sharedRefresh();
+  const { repository, review, pack, openReview } = await sharedRefresh(
+    ordinaryTrunkModeCompletedHistory(),
+  );
   const held = readUntilClosed(pack.heldFifo);
   const opening = openReview();
   releaseWhenFinished(pack.releaseFifo, [opening]);
@@ -177,4 +181,54 @@ test("a never synced Done review opened offline explains that it could not sync"
   expect(review.kind).toBe("unavailable");
   if (review.kind !== "unavailable") throw new Error("Shown");
   expect(review.explanation).toMatch(/^The review could not sync from origin/);
+});
+
+// Long enough that the open's check reaches origin before its deadline.
+const heldMs = 2_000;
+
+// A project whose origin holds every upload-pack, synced earlier by the
+// Review sync or never, with no shared confirmation recorded.
+async function heldOffline({ synced }: { synced: boolean }) {
+  const { repository, home } = await configuredFixtureProject(
+    ordinaryTrunkModeCompletedHistory(),
+  );
+  const signal = new AbortController().signal;
+  if (synced) await syncedReviewRepository(knownSource(subject.source), signal);
+  const review = homeReviewRepository(home);
+  const pack = heldUploadPack(repository.fixture, review, repository.origin, {
+    heldFrom: 0,
+  });
+  const refresh = new ProjectRefresh();
+  const opened = storyReview({ read: { subject, completed: true } }, signal, {
+    refresh,
+    syncDeadline: shortSyncDeadline(heldMs),
+  });
+  releaseWhenFinished(pack.releaseFifo, [opened]);
+  onTestFinished(() => refresh.close());
+  return { repository, review, pack, opened };
+}
+
+test("before any confirmation, a Done open whose check times out answers the last Review sync locally after one origin call", async () => {
+  const { repository, review, pack, opened } = await heldOffline({
+    synced: true,
+  });
+  const { lastSyncedAt } = await lastSync(review);
+
+  expect(await opened).toMatchObject({
+    kind: "published",
+    completion: repository.revisions.completion,
+    syncFailure: { lastSyncedAt, problem: timedOutSync(heldMs) },
+  });
+  expect(pack.calls()).toBe(1);
+});
+
+test("a stalled cold Done open reports the timed-out check after one origin call", async () => {
+  const { pack, opened } = await heldOffline({ synced: false });
+
+  const review = await opened;
+
+  expect(review.kind).toBe("unavailable");
+  if (review.kind !== "unavailable") throw new Error("Shown");
+  expect(review.explanation).toContain(timedOutSync(heldMs));
+  expect(pack.calls()).toBe(1);
 });
