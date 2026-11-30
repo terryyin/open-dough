@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "15dc58ad-1052-4e37-bd48-8f35e941d213",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T07:00:13.171Z",
+  "story": "SEED-430#resume-cold-review-from-shared-check",
+  "ranges": [
+    {
+      "base": "eb036bad4ebc415eef411d41a6e5579b07547022",
+      "candidate": "b7cf1a70304cf09c2148884e7851894cd4d32320"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import {
   recent,
   recentChoice,
   selectCard,
-  showsBookmark,
+  showsRecentStoriesSelection,
   showsEmptyHistory,
   showsHistory,
   showsRevealed,
@@ -63,7 +63,7 @@ test("the keyboard can clear the Board to Whole project and reselect an ordered 
 
   await userEvent.keyboard("{Enter}");
 
-  await showsBookmark();
+  await showsRecentStoriesSelection();
   await expect.element(recent).toHaveFocus();
   await boardReading.expectStorySelection(storyCard(latest.title), false);
   await expect.element(projectRadio(label)).toBeChecked();
@@ -86,6 +86,6 @@ test("the keyboard can clear the Board to Whole project and reselect an ordered 
   await userEvent.keyboard("{Enter}");
 
   await expect.element(popover).not.toBeInTheDocument();
-  await showsBookmark(latest.identity);
+  await showsRecentStoriesSelection(latest.identity);
   await showsRevealed(storyCard(latest.title));
 });

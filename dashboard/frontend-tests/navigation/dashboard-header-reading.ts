@@ -11,7 +11,10 @@ export const sessions = banner.getByRole("button", {
 export const perspective = banner.getByRole("radiogroup", {
   name: "Perspective",
 });
-export const recentStories = banner.getByRole("button", {
+export const dashboardActions = page.getByRole("navigation", {
+  name: "Dashboard actions",
+});
+export const recentStories = dashboardActions.getByRole("button", {
   name: /^Recent stories,/,
 });
 export const projectChoices = banner.getByRole("radiogroup", {
@@ -56,7 +59,6 @@ export async function expectBannerRow(project: Locator) {
   const controls = [
     ["Sessions", sessions],
     ["Perspective", perspective],
-    ["Recent stories", recentStories],
     ["Project", project],
     ["System settings", settings],
   ] as const;

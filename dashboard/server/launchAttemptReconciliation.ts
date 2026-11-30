@@ -11,7 +11,7 @@ import {
   settled,
   type ReconciledAnswer,
 } from "../src/agentLaunch.ts";
-import { keepAttempt, keptAttempts } from "./launchAttemptStore.ts";
+import type { LandingStores } from "./launchLandingReporting.ts";
 import type { OwnedAttempts } from "./ownedAttempts.ts";
 
 // What noting an attempt reconciled is answered instead, with nothing noted.
@@ -39,8 +39,9 @@ export async function reconcileAttempt(
   owned: OwnedAttempts,
   sourceId: string,
   id: string,
+  attempts: Pick<LandingStores, "keptAttempts" | "keepAttempt">,
 ): Promise<ReconciledAnswer> {
-  const kept = await keptAttempts();
+  const kept = await attempts.keptAttempts();
   if (kept === undefined) return unreadable;
   const found = owned.held(kept, sourceId, id);
   if (found === undefined) return unknown;
@@ -50,7 +51,7 @@ export async function reconcileAttempt(
     return { kind: "reconciled", attempt: observed };
   const reconciled = { ...found, reconciledAt: new Date().toISOString() };
   try {
-    await keepAttempt(reconciled);
+    await attempts.keepAttempt(reconciled);
   } catch {
     return unrecorded;
   }

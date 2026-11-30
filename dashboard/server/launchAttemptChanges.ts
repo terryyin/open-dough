@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { ChangedAnswer } from "../src/agentLaunch.ts";
 import type { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import { workedByThisServer } from "./launchAttemptWorker.ts";
+import type { LaunchMachine } from "./launchPreAcceptance.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 
 // A wait as asked: the attempt, and how many changes the asker's observation
@@ -39,6 +40,7 @@ export async function changedAttempt(
   id: string,
   waitMs: number,
   seen?: number,
+  machine?: LaunchMachine,
 ): Promise<ChangedAnswer> {
   let expired: NodeJS.Timeout | undefined;
   const waited = new Promise<false>((resolve) => {
@@ -48,7 +50,9 @@ export async function changedAttempt(
   try {
     const observed =
       owner.observation(id) ??
-      (await owner.attempts()).attempts.find((attempt) => attempt.id === id);
+      (await owner.attempts(machine)).attempts.find(
+        (attempt) => attempt.id === id,
+      );
     const changed =
       observed?.running === true &&
       !observed.owned &&

@@ -15,7 +15,7 @@ not the real `execution-start.mjs` pipeline.
   with `makeMe.aLaunchMachine`, and keep the native fake as the launch count.
   The start service is a replaceable `started` on `AttemptRunServices`,
   defaulting to `launchStart.started`. This story adds it when
-  [settlement and drain](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state)
+  [settlement and drain](https://github.com/terryyin/open-dough/blob/74b744bedd7579bda92c296fa69c01f044630824/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state)
   has not. The existing `command` field stays the script call inside the
   real pipeline.
 - The 30 s polls and 60 s per-test timeouts come out. The Codex 3 s poll

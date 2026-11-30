@@ -56,13 +56,14 @@ type ContentProps = {
   readonly rosterAgent: string | undefined;
   readonly onBack: () => void;
   readonly showStories: (project: PublishedSource) => void;
+  readonly selectProject: (project: PublishedSource) => void;
 };
 
 // Dashboard actions and the scrollable Board, Intent, or roster body.
 // The banner and this content share the story-reference navigation context.
 // This one component stays mounted across missing published work and across
 // Board and Intent. Once work has arrived, it owns the one projection the
-// Board renders.
+// Board renders. Dashboard actions stay available in Intent and the roster.
 export function ConfiguredDashboardContent(props: ContentProps) {
   const arrived = props.work !== undefined;
   const projection = useBoardProjection({
@@ -102,6 +103,7 @@ function ConfiguredDashboardBody({
   rosterAgent,
   onBack,
   showStories,
+  selectProject,
   projection,
 }: ContentProps & { readonly projection: BoardProjection | undefined }) {
   const { presentTerminal } = usePageSessions();
@@ -109,18 +111,21 @@ function ConfiguredDashboardBody({
     <>
       <DashboardActions
         source={source}
+        perspective={route.perspective}
+        onSelectProject={selectProject}
         selectedStoryActions={
           <SelectedStoryActions
             sourceId={source.id}
             work={work}
             launches={launches}
             selectedDone={projection?.recent.selected}
+            doneDetailOf={projection?.recent.details.detailOf}
+            doneRevision={projection?.recent.revision}
           />
         }
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
-        hidden={!showsBoard}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}

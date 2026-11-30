@@ -197,9 +197,6 @@ export async function expectNotConfiguredIntent(page: Page, label: string) {
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(board).toBeHidden();
   await expect(direction).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: /^Start session in / }),
-  ).toBeHidden();
 }
 
 // Intent's Purpose of the selected file (../src/IntentFileReading.tsx).

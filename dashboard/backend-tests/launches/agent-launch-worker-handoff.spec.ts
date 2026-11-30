@@ -2,6 +2,7 @@
 // and between the script's exit and the native worker's replacement.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,13 +13,8 @@ import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import type { LaunchHost } from "../../server/launchHosts.ts";
 import { attemptRun } from "../../server/launchRun.ts";
-import * as launchStart from "../../server/launchStart.ts";
+import type { started } from "../../server/launchStart.ts";
 import { localFolder } from "../../server/localFolder.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { startOf } from "../../server/startWorkflows.ts";
 import { defaultSessionPolicy } from "../../src/agentLaunch.ts";
@@ -31,53 +27,19 @@ function held() {
   return { released, release };
 }
 
-// Holds the attempt-file replacement that records the native worker.
-let nativeNote:
-  | {
-      readonly file: string;
-      readonly reach: () => void;
-      released: Promise<void>;
-    }
-  | undefined;
-
-vi.mock(import("node:fs/promises"), async (original) => {
-  const fs = await original();
-  return {
-    ...fs,
-    rename: async (from, to) => {
-      const hold = nativeNote;
-      if (hold?.file === to) {
-        const contents = await fs.readFile(from, "utf8");
-        if (/"step":\s*"launch"/.test(contents)) {
-          nativeNote = undefined;
-          hold.reach();
-          await hold.released;
-        }
-      }
-      await fs.rename(from, to);
-    },
-  };
-});
-
 test("a live recorded server refuses a second owner before the script note and after the script exits", async () => {
   const story = { identity: "SEED-001#handoff", title: "Hand off a worker" };
   const source = makeMe.aPublishedSource.openDough.please();
   const request = makeMe.aLaunchRequest
     .executing({ ...story, source: source.id })
     .please();
-  const home = mkdtempSync(path.join(tmpdir(), "dough-worker-handoff-"));
+  const folder = mkdtempSync(path.join(tmpdir(), "dough-worker-handoff-"));
   const first = new LaunchAttemptOwner();
   const second = new LaunchAttemptOwner();
+  const scriptReady = held();
   const beforeScript = held();
+  const nativeKeepReady = held();
   const afterExit = held();
-  let reachNative = () => {};
-  const nativeReached = new Promise<void>((resolve) => {
-    reachNative = resolve;
-  });
-  let scriptReached = () => {};
-  const scriptHeld = new Promise<void>((resolve) => {
-    scriptReached = resolve;
-  });
   onTestFinished(async () => {
     beforeScript.release();
     afterExit.release();
@@ -86,25 +48,21 @@ test("a live recorded server refuses a second owner before the script note and a
     try {
       await first.drain();
     } finally {
-      nativeNote = undefined;
       vi.restoreAllMocks();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(folder, { recursive: true, force: true });
     }
   });
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  onTestFinished(mountProjectConfiguration("development"));
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
-  nativeNote = {
-    file: machineDashboardPath("launch-attempts.json"),
-    reach: reachNative,
-    released: afterExit.released,
-  };
+  const machine = (await makeMe.aLaunchMachine)
+    .checkingOut(folder)
+    .attachingIn(folder)
+    .holdingKeeps({
+      matching: (attempt) => attempt.worker?.step === "launch",
+      reach: nativeKeepReady.release,
+      released: afterExit.released,
+    })
+    .please();
 
-  const workspace = localFolder(home);
+  const workspace = localFolder(folder);
   const workflow = startOf("execution");
   const { start, session } = makeMe.aLaunchRecord
     .executing(story)
@@ -114,27 +72,25 @@ test("a live recorded server refuses a second owner before the script note and a
   assert(start !== undefined && "publishedSha" in start);
   assert(workflow !== undefined);
   let scriptPid: number | undefined;
-  vi.spyOn(launchStart, "started").mockImplementation(
-    async (...[, , , , , , , noteWorker]) => {
-      scriptReached();
-      await beforeScript.released;
-      const script = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
-      const exited = new Promise((resolve) => {
-        script.once("exit", resolve);
-      });
-      assert(script.pid !== undefined);
-      scriptPid = script.pid;
-      await noteWorker?.(script.pid);
-      await exited;
-      return {
-        kind: "established",
-        workflow,
-        policy: defaultSessionPolicy,
-        handoff: { established: { start } },
-        workspace,
-      };
-    },
-  );
+  const startWorkflow: typeof started = async (
+    ...[, , , , , , , noteWorker]
+  ) => {
+    scriptReady.release();
+    await beforeScript.released;
+    const script = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
+    const exited = once(script, "exit");
+    assert(script.pid !== undefined);
+    scriptPid = script.pid;
+    await noteWorker?.(script.pid);
+    await exited;
+    return {
+      kind: "established",
+      workflow,
+      policy: defaultSessionPolicy,
+      handoff: { established: { start } },
+      workspace,
+    };
+  };
   vi.spyOn(completionReporting, "reportingContext").mockImplementation(
     (attempt) =>
       Promise.resolve({
@@ -162,17 +118,24 @@ test("a live recorded server refuses a second owner before the script note and a
       notes,
       doneMarks: { reported: vi.fn() },
       native: () => ({ launch, recover }),
+      machine,
+      start: startWorkflow,
     });
   const competitor = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected competing dispatch.");
   });
 
-  const accepted = await first.accept(request, run);
+  const accepted = await first.accept(request, run, undefined, machine);
   assert.equal(accepted.kind, "accepted");
   const { id } = accepted.attempt;
-  const refusesBoth = async (worker: object) => {
-    expect((await second.attempts()).attempts).toMatchObject([
-      { id, owned: false, running: true, worker },
+  const refusesBoth = async (pid: number) => {
+    expect((await second.attempts(machine)).attempts).toMatchObject([
+      {
+        id,
+        owned: false,
+        running: true,
+        worker: { pid, serverPid: process.pid, step: "start" },
+      },
     ]);
     expect(
       await second.continueAttempt(
@@ -180,36 +143,33 @@ test("a live recorded server refuses a second owner before the script note and a
         id,
         () => Promise.resolve(undefined),
         competitor,
+        machine,
       ),
     ).toMatchObject({
       kind: "uncertain",
       explanation: expect.stringContaining("already running") as unknown,
     });
-    expect(await second.accept(request, competitor)).toMatchObject({
-      kind: "failed",
-      reason: "already-starting",
-    });
+    expect(
+      await second.accept(request, competitor, undefined, machine),
+    ).toMatchObject({ kind: "failed", reason: "already-starting" });
   };
 
-  await scriptHeld;
-  await refusesBoth({
-    pid: process.pid,
-    serverPid: process.pid,
-    step: "start",
-  });
+  await scriptReady.released;
+  await refusesBoth(process.pid);
   beforeScript.release();
 
-  await nativeReached;
-  assert(scriptPid !== undefined);
-  expect(() => process.kill(scriptPid ?? 0, 0)).toThrow();
-  await refusesBoth({ pid: scriptPid, serverPid: process.pid, step: "start" });
+  await nativeKeepReady.released;
+  const exitedPid = scriptPid;
+  assert(exitedPid !== undefined);
+  expect(() => process.kill(exitedPid, 0)).toThrow();
+  await refusesBoth(exitedPid);
   expect(launch).not.toHaveBeenCalled();
   afterExit.release();
 
   await first.drain();
   expect(launch).toHaveBeenCalledTimes(1);
   expect(competitor).not.toHaveBeenCalled();
-  const [settled] = (await second.attempts()).attempts;
+  const [settled] = (await second.attempts(machine)).attempts;
   expect(settled).toMatchObject({
     id,
     running: false,

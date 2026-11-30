@@ -2,16 +2,9 @@
 import { sameLaunch } from "../src/launchRequest.ts";
 import { storyOf } from "../src/launchWorkflow.ts";
 import { sessionKey, type SessionReference } from "../src/sessionReference.ts";
-import {
-  branchPinOwner,
-  keptBranchEvidence,
-} from "../src/sessionBranchResult.ts";
 import type { AgentLaunchRequest, LaunchRecord } from "../src/agentLaunch.ts";
-import {
-  readStoredRecords,
-  replaceRecords,
-  type RecordsDroppedByRetention,
-} from "./launchRecordDocument.ts";
+import { changeSessionRecord } from "./launchRecordChanges.ts";
+import { readStoredRecords, replaceRecords } from "./launchRecordDocument.ts";
 import { withinRetention } from "./launchRecordRetention.ts";
 
 // Every project's records still kept, by project id, each oldest first.
@@ -104,38 +97,7 @@ export async function pendingInputOf(
 export { bindRecord, keepRecord } from "./launchRecordBinding.ts";
 export { setRecordDoneAt } from "./recordDoneAt.ts";
 
-// Changes one kept session's record by `change`, answering the record as it
-// now is, or undefined when no such record is kept any more. Records the
-// write drops by retention go to `droppedByRetention` (`replaceRecords`).
-export async function changeSessionRecord(
-  sourceId: string,
-  session: SessionReference,
-  change: (record: LaunchRecord) => LaunchRecord | Promise<LaunchRecord>,
-  droppedByRetention?: RecordsDroppedByRetention,
-  store: Pick<LaunchRecordStore, "replaceRecords"> = machineRecordStore,
-): Promise<LaunchRecord | undefined> {
-  let changed: LaunchRecord | undefined;
-  await store.replaceRecords(async (kept) => {
-    const records = kept[sourceId];
-    if (records === undefined) return kept;
-    return {
-      ...kept,
-      [sourceId]: await Promise.all(
-        records.map(async (record) => {
-          if (
-            !("session" in record) ||
-            sessionKey(record.session) !== sessionKey(session)
-          ) {
-            return record;
-          }
-          changed = await change(record);
-          return changed;
-        }),
-      ),
-    };
-  }, droppedByRetention);
-  return changed;
-}
+export { changeSessionRecord };
 
 // Refines why pending input is still uncertain without replacing a later
 // native confirmation or any other lifecycle evidence in the kept record.
@@ -184,60 +146,7 @@ export async function setRecordReportRead(
 
 export { deleteRecord } from "./launchRecordDeletion.ts";
 
-// Replaces one kept session's record, matching the previous session key so the
-// native conversation id may change (Cursor cannot-load replacement).
-export async function replaceKeptSession(
-  sourceId: string,
-  previous: SessionReference,
-  next: LaunchRecord,
-): Promise<LaunchRecord | undefined> {
-  return changeSessionRecord(sourceId, previous, (record) => ({
-    ...next,
-    ...keptBranchEvidence(record),
-    ...(record.branchEntry !== undefined || record.branchResult !== undefined
-      ? { branchEvidenceOwner: branchPinOwner(record) }
-      : {}),
-    landing: record.landing ?? next.landing,
-    landingReporting: record.landingReporting ?? next.landingReporting,
-    dispositionChangedAt: record.dispositionChangedAt,
-    doneAt: record.doneAt,
-    doneProblem: record.doneProblem,
-  }));
-}
-
-// Lifecycle updates never recreate evidence the developer has deleted.
-export async function updateRecord(
-  sourceId: string,
-  record: LaunchRecord,
-): Promise<boolean> {
-  let updated = false;
-  await replaceRecords((kept) => ({
-    ...kept,
-    [sourceId]: (kept[sourceId] ?? []).map((entry) => {
-      if (
-        !("session" in entry) ||
-        sessionKey(entry.session) !== sessionKey(record.session)
-      )
-        return entry;
-      updated = true;
-      // Native lifecycle evidence never clears newer local done/reopen intent.
-      return {
-        ...record,
-        completion: entry.completion ?? record.completion,
-        returnedToBacklog: entry.returnedToBacklog,
-        landing: entry.landing ?? record.landing,
-        landingReporting: entry.landingReporting ?? record.landingReporting,
-        dispositionChangedAt: entry.dispositionChangedAt,
-        doneAt: entry.doneAt,
-        doneProblem: entry.doneProblem,
-        ...keptBranchEvidence(entry),
-        stopUnconfirmed: entry.stopUnconfirmed,
-        reportRead: entry.reportRead,
-      };
-    }),
-  }));
-  return updated;
-}
+export { replaceKeptSession, updateRecord } from "./launchRecordChanges.ts";
 
 export {
   creationOf,

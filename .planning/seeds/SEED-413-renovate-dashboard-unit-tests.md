@@ -312,67 +312,6 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="settle-and-drain-from-composed-state"></a>
-
-### Settle and drain accepted attempts from composed state
-
-**Identity:** SEED-413#settle-and-drain-from-composed-state
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-413#settle-and-drain-from-composed-state","dependencies":[{"supplier":{"identity":"SEED-413#prove-admit-drain-and-duplicate-gate","href":"seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate"},"implementation":"LaunchAttemptOwner.attempts, replacement-writer checkout, settlement and attemptRun reporting use the argument machine, and MakeMe serializes and can hold that machine's keeps.","rationale":"Drain and retry exercise the actual admission-to-settlement lifetime. With supplier paths still on the default store, the admitted attempt and its final write are in different stores, and a composed drain cannot witness the durable outcome. Adding that threading or builder queue here would duplicate work owned by the Taken supplier.","condition":"The admission story is integrated with machine-backed owner listing, replacement-writer checkout, settlement and attemptRun reporting writes, and a composed builder that serializes and can hold keeps.","state":"satisfied","resolution":{"revision":"959559752d516b1d32a1691eff2c75a144c61076","path":".planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate","summary":"Delivered on main at 7b7cfcfd4. LaunchAttemptOwner.attempts(machine), replacementWriterBlock checkout via machine.checkout, settlement note keeps via machine.attempts.keepAttempt, and attemptRun checkout and reporting keep via the services machine (ce6285280). The builder serializes keeps with oneAtATime and refusingKeeps (bf66b17b9), and holdingKeeps holds the next or field-matching keep (5e44768b5). Proof: the six admit specs pass on composed machines. Scratch removal of admitAttempt keep, owned.closed and conflictWithAttempts each failed the named case. Already delivered beyond the condition and overlapping plan 910 slice 5: launchRun reads pending input via pendingInputRecord(machine.attempts.keptRecords), NativeSessionServices.machine carries keepRecord stores and removeLaunchedStart, and noteSharedCheckouts takes its record read. The builder record document still ignores replaceRecords.\nCondition satisfied: The admission story is integrated with machine-backed owner listing, replacement-writer checkout, settlement and attemptRun reporting writes, and a composed builder that serializes and can hold keeps.\nAccepted integration: 7b7cfcfd4e756d5865c758f32ec0449d155afc65 on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/910-settle-and-drain-from-composed-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"15a420ea3d37b04ab0b48a75efd78035f732d2faf542252abb58e511c959f0c0","plan":"4e7633e2198a6d983506c7c9009dfb5298d9b1be6d880542228d1b320d3e0b59"}}
-```
-
-- **Goal.** Developers changing accepted launch attempts get fast Node Vitest
-  evidence for when the dashboard can answer a change, settle or reconcile an
-  attempt, continue its request, or finish draining for an update. The tests
-  declare the kept evidence and control exactly when it changes.
-- **Scope.**
-  - Convert `agent-launch-{change-wait,worker-handoff,continuation-interrupted,uncertain-continuation}`,
-    `dashboard-update-drain` and `settled-attempt-reconciliation` to
-    `makeMe.aLaunchMachine`. Preserve their observations while removing
-    stubbed `HOME`, mounted project configuration and attempt-file rename
-    mocks. Use ordinary promises to hold composed writes. A live or exited
-    worker process stays real where its liveness is what the case observes.
-  - Reconciliation, verification, and native launch record reads and writes
-    use the same machine as the attempt. A typed start service on
-    `AttemptRunServices` defaults to `launchStart.started`. The handoff and
-    drain cases supply it. Change wait calls the owner with a typed run
-    directly. The integrated admit story supplied listing, settlement and reporting
-    writes, and the serialized builder keeps.
-  - `accepted-attempt-settlement` remains the seventh measured spec and the
-    real-file adapter proof. Its two processes observe that the replaced
-    file is already readable while the writer still holds the lock. Keep
-    the private store and the rename cue there to retain that observation.
-  - Admission, duplicate-start conversion ([sibling](#hold-duplicate-start-gate)),
-    and runner removal are separate stories.
-  - The builder's record document applies its replacement. Intent coverage
-    at `1e231bae9` found that a refused open-story Start writing a record
-    through the machine still passed `agent-launch-open-session`. In a
-    scratch edit, that write must fail `expectNoAdmission`.
-- **Key examples.**
-  - Start is held while the initial attempt is being kept. Update drain
-    refuses further Start and Continue, waits through publication and
-    native confirmation, and finishes after the outcome is kept for the
-    same attempt. The launch record is kept once.
-  - A kept attempt's worker died with first input still pending. Continue
-    recovers the original conversation under the same attempt ID, confirms
-    its saved input and keeps no second attempt or conversation. This is
-    the recovery missing from the earlier Continue proof (`db87ca83`).
-  - A timed-out attempt has a kept request with explicit effort. Continue
-    runs that exact request again under its original ID and acceptance time.
-    Start refuses the retry and a settled attempt cannot continue again.
-  - A kept completion settles an attempt. Reconcile keeps its timestamp
-    once and refuses unsettled evidence. A verifiable uncertain attempt
-    keeps the outcome returned by its host verifier under its original ID.
-- **Baseline.** The seven existing specs ran 12 cases in 9.30 s on main
-  at `980e5bbab`, one Node Vitest worker, with one-minute load 29.08. Keep
-  the same cases and run the same selection no slower at similar load after
-  conversion.
-
-**Plan.** [Settle and drain accepted attempts from composed state](../slice-plans/910-settle-and-drain-from-composed-state/PLAN.md)
-
 <a id="hold-duplicate-start-gate"></a>
 
 ### Hold the duplicate-start gate with a start stand-in
@@ -390,7 +329,7 @@ recount and the supplier boundaries are recorded in the plan.
     start at the attempt run's start service and compose machine state with
     `makeMe.aLaunchMachine`. The service is a replaceable `started` on the
     attempt run, defaulting to `launchStart.started`. This story adds it if
-    [settlement and drain](#settle-and-drain-from-composed-state) has not
+    [settlement and drain](https://github.com/terryyin/open-dough/blob/74b744bedd7579bda92c296fa69c01f044630824/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) has not
     yet landed. The existing `command` field stays the script call inside
     that pipeline. The native fake still counts native launches.
   - A held start must reach the gate's kept-start read,

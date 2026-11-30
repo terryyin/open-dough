@@ -40,12 +40,14 @@ export function continueKeptAttempt(
   id: string,
   progress: StartProgress,
   run: AttemptRun,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Acceptance> {
   return owner.continueAttempt(
     source.id,
     id,
-    (request) => preContinuationAnswer(source, id, request, progress),
+    (request) => preContinuationAnswer(source, id, request, progress, machine),
     run,
+    machine,
   );
 }
 

@@ -2,9 +2,10 @@ import { expect } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 import { boardReading, storyCard } from "./board-reading-page.ts";
 import { readingTop } from "./board-session-view.ts";
+import { recentStories as recent } from "./dashboard-header-reading.ts";
 import { showsMovingCue } from "./story-destination-cue.ts";
 
-export const recent = page.getByRole("button", { name: /^Recent stories,/ });
+export { recent };
 export const popover = page.getByRole("dialog", {
   name: "Recent stories",
   exact: true,
@@ -37,22 +38,17 @@ export async function selectCard(title: string, selected = true) {
   await boardReading.expectStorySelection(card, selected);
 }
 
-export async function showsBookmark(identity?: string) {
+export async function showsRecentStoriesSelection(identity?: string) {
   const name =
     identity === undefined
       ? "Recent stories, no story selected"
       : `Recent stories, ${identity} selected`;
   await expect.element(recent).toHaveAccessibleName(name);
-  showsBookmarkFill(identity !== undefined);
+  showsRecentStoriesHighlight(identity !== undefined);
 }
 
-export function showsBookmarkFill(filled: boolean) {
-  const icons = recent.element().querySelectorAll("svg");
-  expect(icons).toHaveLength(1);
-  const icon = icons.item(0);
-  expect(icon.getAttribute("fill") ?? "none").toBe(
-    filled ? "currentColor" : "none",
-  );
+export function showsRecentStoriesHighlight(highlighted: boolean) {
+  expect(recent.element().classList.contains("is-selected")).toBe(highlighted);
 }
 
 export async function showsEmptyHistory() {

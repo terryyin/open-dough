@@ -1,5 +1,6 @@
-/* Review changes at the start. Selected story actions, then Start session, at the end. */
+/* Recent stories and Review changes at the start, then selected story actions and Start session. */
 .dashboard-actions {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-1);
@@ -9,13 +10,11 @@
   padding-block: var(--space-1);
 }
 
-.dashboard-actions[hidden] {
-  display: none;
-}
-
-.dashboard-actions > .dashboard-action.tooltip-start {
-  justify-self: start;
+.dashboard-leading-actions {
   grid-column: 1;
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
 }
 
 .dashboard-actions > .selected-story-actions {

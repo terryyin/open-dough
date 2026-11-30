@@ -12,9 +12,8 @@ import {
   unknownAttempt,
   unreadableEvidence,
 } from "./launchAttemptConflicts.ts";
-import { keptAttempts } from "./launchAttemptStore.ts";
-import { executionCheckout } from "./executionCheckout.ts";
 import { knownLaunchWorkspace } from "./knownLaunchWorkspace.ts";
+import type { LaunchMachine } from "./launchPreAcceptance.ts";
 import { applyReleaseToWorktree } from "./worktreeReleaseApply.ts";
 
 const updateNotOffered: Acceptance = {
@@ -31,18 +30,19 @@ const noWorkspace: Acceptance = {
     "This start keeps no launch worktree to update, so Update worktree and retry did nothing.",
 };
 
-export type PreparedWorktreeUpdate = {
+type PreparedWorktreeUpdate = {
   readonly kind: "ready";
   readonly workspace: string;
   readonly host: LaunchAttemptRecord["request"]["host"];
 };
 
-export async function prepareWorktreeUpdate(
+async function prepareWorktreeUpdate(
   source: PublishedSource,
   id: string,
   known: readonly AttemptObservation[],
+  machine: LaunchMachine,
 ): Promise<PreparedWorktreeUpdate | Acceptance> {
-  const read = await keptAttempts();
+  const read = await machine.attempts.keptAttempts();
   if (read === undefined) return unreadableEvidence;
   const found = read.find(
     (entry) => entry.id === id && entry.request.source === source.id,
@@ -59,17 +59,24 @@ export async function prepareWorktreeUpdate(
   const workspace = await knownLaunchWorkspace(
     source,
     found.request,
-    executionCheckout(source),
+    machine.checkout(source),
     found.id,
     undefined,
+    machine.keptStart,
   );
   if (workspace === undefined) return noWorkspace;
   return { kind: "ready", workspace: workspace.path, host: found.request.host };
 }
 
-export async function applyPreparedWorktreeUpdate(
-  prepared: PreparedWorktreeUpdate,
+// A successful update permits the controller to Continue the same attempt.
+export async function updateWorktreeBeforeRetry(
+  source: PublishedSource,
+  id: string,
+  known: readonly AttemptObservation[],
+  machine: LaunchMachine,
 ): Promise<Acceptance | undefined> {
+  const prepared = await prepareWorktreeUpdate(source, id, known, machine);
+  if (prepared.kind !== "ready") return prepared;
   const applied = await applyReleaseToWorktree(
     prepared.workspace,
     prepared.host,

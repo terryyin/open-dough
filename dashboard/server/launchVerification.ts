@@ -29,10 +29,9 @@ import {
   type SessionObservation,
 } from "./hostLaunch.ts";
 import { launchHost } from "./launchHosts.ts";
-import { keepRecord, readableRecordsByProject } from "./launchRecordStore.ts";
+import { keepRecord } from "./launchRecordStore.ts";
 import { launchRecord, launchStartContext } from "./launchRecord.ts";
-import { executionCheckout } from "./executionCheckout.ts";
-import { keptStart, removeLaunchedStart } from "./startStore.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
 
 // What a verification settles, or why the attempt stays unresolved.
@@ -65,13 +64,14 @@ export async function verifyLaunch(
   }: LaunchAttemptRecord & { request: StoryLaunchRequest },
   signal: AbortSignal,
   doneMarks: NativeDoneMarks,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Verified> {
   const host = launchHost(request.host);
   if (host?.launchedSessions === undefined)
     return unresolved(
       "This host offers no session listing to recheck the launch against, so whether its session started is still not known.",
     );
-  const records = await readableRecordsByProject();
+  const records = await machine.readableRecordsByProject();
   if (records === undefined)
     return unresolved(
       "This machine's launch records could not be read, so whether a listed session belongs to this launch is not known.",
@@ -83,8 +83,12 @@ export async function verifyLaunch(
       session: { host: own.session.host, sessionId: own.session.sessionId },
     };
   const check = host.description.uncertaintyHint ?? "";
-  const project = executionCheckout(source);
-  const kept = await keptStart(source.id, request.identity, request.workflow);
+  const project = machine.checkout(source);
+  const kept = await machine.keptStart(
+    source.id,
+    request.identity,
+    request.workflow,
+  );
   // A kept start that established its facts: the launch started in its
   // workspace, with its policy.
   const established =
@@ -138,8 +142,8 @@ export async function verifyLaunch(
     new Date().toISOString(),
   );
   try {
-    await keepRecord(source.id, record, doneMarks);
-    await removeLaunchedStart(source.id, record);
+    await keepRecord(source.id, record, doneMarks, machine.attempts);
+    await machine.removeLaunchedStart(source.id, record);
   } catch {
     return unresolved(
       "This machine's launch records could not be written, so the session this launch started was not recorded.",

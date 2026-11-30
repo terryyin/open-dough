@@ -1,10 +1,10 @@
-// The banner's Recent stories control (`./recentStories.ts` shapes the list):
-// a bookmark that shows whether a story is selected and offers the whole
-// project or a recent story. A story is revealed in the current perspective:
+// The Recent stories action (`./recentStories.ts` shapes its list) shows
+// selection with a crosshair and offers the whole project or a recent story.
+// A story is revealed in the current perspective:
 // Development via the story-reference journey and Intent at the story heading.
 
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { Bookmark } from "lucide-react";
+import { Crosshair } from "lucide-react";
 import { FrameTooltip, Icon } from "./Icon.tsx";
 import type { DashboardPerspective } from "./dashboardRouteUrl.ts";
 import { useIntentStoryTitle } from "./intentStoryTitle.tsx";
@@ -63,9 +63,10 @@ export function RecentStories({
       ? recentStoriesLabel(selected)
       : `Recent stories, ${intentScope}`;
 
+  const focusButton = () => button.current?.focus({ preventScroll: true });
   const dismiss = () => {
     setOpen(false);
-    button.current?.focus({ preventScroll: true });
+    focusButton();
   };
 
   const revealInIntent = (entry: SelectedStory, chosen = false) => {
@@ -125,13 +126,15 @@ export function RecentStories({
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        root.current?.contains(event.target)
-      ) {
-        return;
-      }
-      dismiss();
+      const target = event.target;
+      if (!(target instanceof Node) || root.current?.contains(target)) return;
+      setOpen(false);
+      // Wait out the pointer's default focus without overriding an action's
+      // own focus handoff, such as a launcher opening a dialog.
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (active === document.body || active?.contains(target)) focusButton();
+      });
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -149,36 +152,29 @@ export function RecentStories({
 
   return (
     <div
-      className="tooltip-control tooltip-center recent-stories-control"
+      className="tooltip-control tooltip-start dashboard-action recent-stories-control"
       ref={root}
       {...storyReferenceChoices}
     >
       <button
         type="button"
         ref={button}
-        className="icon-button"
+        className={
+          selected === undefined ? "frame-button" : "frame-button is-selected"
+        }
         aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? choicesId : undefined}
         onClick={onButtonClick}
       >
-        {selected === undefined ? (
-          <Icon icon={Bookmark} />
-        ) : (
-          <Bookmark
-            className="icon"
-            strokeWidth={2}
-            fill="currentColor"
-            aria-hidden="true"
-            focusable="false"
-          />
-        )}
-        {intentScope !== undefined && (
-          <span className="recent-stories-scope" aria-hidden="true">
-            {intentScope}
-          </span>
-        )}
+        <Icon icon={Crosshair} />
+        <span className="dashboard-action-label" aria-hidden="true">
+          Recent stories
+          {intentScope !== undefined && (
+            <span className="recent-stories-scope">{intentScope}</span>
+          )}
+        </span>
       </button>
       <FrameTooltip>{label}</FrameTooltip>
       {open ? (
