@@ -576,6 +576,40 @@ and added a mounted case for the cards' quieter actions (empty group
 hidden, Review changes quiet). Full gates: 37 mounted files (106 tests),
 209 e2e specs and both typechecks pass.
 
+## Awaiting developer decision: reconcile with trunk's Taken toolbar code
+
+Stopped 30 November 2026 after all 8 slices were delivered (last
+`12f13f9a`). The sibling story
+SEED-416#resume-the-selected-taken-story-from-the-toolbar landed on trunk
+(`bf89668d4`..`520ddcb57`, closed in `4b378870f`) with its own versions of
+the concepts this branch built: `SelectedStoryActions.tsx` and
+`storyStartGate.ts` (both sides added them), `storyReasons.ts` (this
+branch: `storyCardIds.ts`), `storyLaunchHandoff.tsx` (this branch:
+`storyLaunchedHere.ts`), `DashboardAction.tsx` (this branch:
+`DashboardActionButton` in `Icon.tsx`), `StartLaunchTrigger.tsx` (this
+branch: `StartLaunchButton.tsx`) and `SelectedKeptStart` (this branch keeps
+`KeptStoryStart` on the card). `git merge-tree` against `efd0ce1b4` reports
+28 conflicting files. Trunk plans 909, 912 and 913 build on trunk's
+versions. Evidence: the execution review in the worktree's
+`open-dough/evidence/retro-outcome-review.md`.
+
+Decision needed: how this branch joins trunk. Recommendation: a planned
+reconciliation slice on this branch before landing. Merge `origin/main`,
+keep trunk's versions of each shared concept, move this story's behavior
+onto them (Backlog Starts with their notes, Inspect story, Notes for every
+stage, the card removals, the whole-pixel row lines, the done-title read),
+delete this branch's duplicates, fold in the stale `offersStart` name and
+`StartLaunch.tsx` header, and rerun this plan's mounted and e2e gates and
+both typechecks. Resolving the 28 conflicts inside Dough Land instead
+risks duplicate rules or lost behavior without slice-level proof.
+
+Owed with the reconciliation: CI run 46362514397 on `12f13f9a` failed
+`dashboard-frontend` (2 of 985; `board-reading-keys` is one, the other is in
+the omitted log); its e2e shards were still running at the stop. The
+execution review's outcome and product parts are complete; its process
+review stays deferred into wrap-up, and no execution-complete record is
+written yet.
+
 ## Proof and local gate
 
 From the checkout root. Run long checks on an awake macOS machine on AC
