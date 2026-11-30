@@ -6,7 +6,7 @@
 
 **Status:** awaiting story refinement — not ready for slice-plan refinement or execution
 
-**Split from:** [Plan 900](../900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) (SEED-430#move-remaining-review-opens-onto-shared-refresh), former slice 7, obligation G2 and retrospective correction 2, on 2026-11-30. Plan 900 delivered Taken, landing and published-session opens on the shared check (slices 1–6). Its execution stopped slice 7 before editing; the stop report's premise gaps are the story's Open decisions.
+**Split from:** [Plan 900](https://github.com/terryyin/open-dough/blob/fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d/.planning/slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) (SEED-430#move-remaining-review-opens-onto-shared-refresh), former slice 7, obligation G2 and retrospective correction 2, on 2026-11-30. Plan 900 delivered Taken, landing and published-session opens on the shared check (slices 1–6). Its execution stopped slice 7 before editing; the stop report's premise gaps are the story's Open decisions.
 
 ## Provisional input
 
