@@ -270,6 +270,10 @@ Commands, with `npm run --silent lint -- --authored &&` and `caffeinate -s -i`:
 
 Refactor skipped. Follow up reuses `StoryFollowUpSession`. The files stay under 250 lines. `intent-story-follow-up.spec.ts` was not rerun: anchored Follow up does not pass `inDashboardActions`.
 
+## Execution complete
+
+Product advice: No backlog change. Near-future direction is intent protection and the cost of the tests that hold it. This story keeps that split, and the remaining toolbar outcomes already have their own queue entries. Nothing from this delivery reorders that queue or adds a story.
+
 ## Proof and local gate
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
@@ -350,6 +354,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `06f1be25c012415c5caba7db119c75bee4cd2c7e` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
+- Published: `56642c25530b595419b4475cee32ed3031190980` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `e92ee7d62eeb82ddc5fcc69b4e88e1e7a1876fa3` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.
