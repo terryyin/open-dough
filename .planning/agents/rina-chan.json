@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rina-chan",
+  "email": "rina-chan@example.org",
+  "identity": "SEED-418#review-selected-sessions-together",
+  "mode": "story-branch",
+  "branch": "claude/review-the-combined-changes-of-selected-sessions",
+  "host": "claude"
+}
