@@ -197,6 +197,20 @@ tap location, and all 19 clean story-reference cases passed. The change is
 limited to that test and leaves its keyboard, touch, and identity assertions
 intact. Run records are under `identity-*` in the Git evidence directory.
 
+## Execution complete
+
+Product advice: no change. The three delivered slices fulfill the six seed
+examples. Mounted tests drove the control and layout changes. The E2E
+journeys keep their real published-project, revision, and review boundaries.
+The last whole frontend run passed 983 tests in 341 files on `094db166a`.
+The only changes after the first prelanding run address the test's native
+scrolling preparation. The retained E2E proof and both typechecks passed.
+
+The execution review found no correction to queue. Process review is
+selected and deferred into wrap-up because the history and dismissal proof
+was relocated to a dedicated mounted case. Wrap-up will request a targeted
+check that an in-view story still opens the chooser.
+
 ## Proof and local gate
 
 Run from the checkout root. Run long checks on a fully awake Mac on AC
