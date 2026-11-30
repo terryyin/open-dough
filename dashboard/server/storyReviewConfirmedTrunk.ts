@@ -2,10 +2,7 @@
 // Board's confirmed origin trunk from the project refresh
 // (`./projectRefresh.ts`), whose check fetched it into this project's Review
 // repository. An open joins or asks for that check within what remains of
-// its wait; a named read asks no remote. A failed check answers the last
-// recorded confirmation with the failure as a notice; before any shared
-// confirmation, the last Review sync answers locally with the failure as its
-// notice, and an open with no earlier sync reports the failure.
+// its wait; a named read asks no remote.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   storyReviewWaitMs,
@@ -79,6 +76,7 @@ export async function lastConfirmedTrunk(
 // sentence, a timeout, or the trunk or story branch origin could not verify.
 // A refusal names Git's first complaint, before its generic remote trailer.
 const refusalLine = (failure: GitFailure) =>
+  failure.firstDiagnostic ??
   failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
   gitProblem(failure);
 const unverifiedRef = (ref: string) => `origin's ${ref} could not be verified`;
@@ -148,6 +146,8 @@ async function checked(
           : undefined;
     if (failed !== undefined) return { problem: unverifiedRef(failed) };
     if (trunk.kind === "verified") return { trunk };
+    if (trunk.kind === "unavailable" && trunk.failure !== undefined)
+      return { problem: refusalLine(trunk.failure) };
     return { problem: unverified(source) };
   } catch (error) {
     if (signal.aborted) throw error;

@@ -13,15 +13,17 @@
 // was never covered.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { commitIdSchema } from "../src/launchLanding.ts";
-import { GhFailure } from "./ghFailure.ts";
 import { remoteBranchHeads } from "./gitTargetFetch.ts";
 import {
   defaultGitOutputLimit,
   fetchGitTransport,
-  GitFailure,
   runGit,
   type GitCall,
 } from "./gitRunner.ts";
+import {
+  transportOutcome,
+  type OriginTrunkTransportOutcome,
+} from "./originTrunkTransport.ts";
 import {
   githubGitCredentials,
   githubGitEnvironment,
@@ -57,8 +59,7 @@ export type ConfirmedOriginTrunk =
       // answers.
       readonly unrecorded?: true;
     }
-  | { readonly kind: "missing-trunk" }
-  | { readonly kind: "unavailable" }
+  | OriginTrunkTransportOutcome
   | { readonly kind: "unreadable-backlog" }
   // `branch` names a watched story branch that moved during the check.
   | { readonly kind: "rejected"; readonly branch?: string };
@@ -78,32 +79,6 @@ const reviewGitCall = (repository: string, signal: AbortSignal): GitCall => ({
   env: { ...githubGitEnvironment, LC_ALL: "C" },
   maxBuffer: defaultGitOutputLimit,
 });
-
-// A refusal keeps Git's failure, whose own sentence a Review notice repeats.
-const refused = (status: 401 | 403, cause: GitFailure) =>
-  Object.assign(new GhFailure({ kind: "http", status }), { cause });
-
-// Match a refusal's own stderr before Git's generic remote trailer. Exit 2
-// after the probe ran, including empty stderr, is a missing trunk. Any other
-// 128, including "Repository not found" and "Authentication failed", is
-// unavailable. Refusal uses the authenticated read's HTTP failure.
-function transportOutcome(
-  error: unknown,
-  signal: AbortSignal,
-): Extract<ConfirmedOriginTrunk, { kind: "missing-trunk" | "unavailable" }> {
-  if (signal.aborted) throw error;
-  if (!(error instanceof GitFailure)) throw error;
-  if (error.stderr.includes("could not read Username"))
-    throw refused(401, error);
-  if (error.stderr.includes("returned error: 403")) throw refused(403, error);
-  const code =
-    error.cause instanceof Error && "code" in error.cause
-      ? error.cause.code
-      : undefined;
-  if (code === 2) return { kind: "missing-trunk" };
-  if (code === 128) return { kind: "unavailable" };
-  throw error;
-}
 
 export async function confirmOriginTrunk(
   source: PublishedSource,
@@ -220,8 +195,8 @@ async function confirmed(
   } catch (error) {
     // An absent target during fetch after a successful advertisement is a
     // failed verification. An explicit credential refusal retains its cause.
-    transportOutcome(error, signal);
-    return { kind: "unavailable" };
+    const outcome = transportOutcome(error, signal);
+    return outcome.kind === "unavailable" ? outcome : { kind: "unavailable" };
   }
   if ("moved" in watched) return { kind: "rejected", branch: watched.moved };
   const { branches } = watched;

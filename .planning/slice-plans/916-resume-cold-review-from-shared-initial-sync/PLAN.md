@@ -6,6 +6,12 @@
 
 **Split from:** [Plan 911](https://github.com/terryyin/open-dough/blob/2d2d5612b15c56cc2a177e9c41741921e705adbc/.planning/slice-plans/911-resume-cold-review-from-shared-check/PLAN.md) (SEED-430#resume-cold-review-from-shared-check) after its delivered slice 8 on 2026-11-30, at the slice limit; it owns plan 911's former slices 9 and 10 and obligation G2.
 
+## Execution context
+
+Story Branch Mode in `.worktrees/resume-cold-review-from-the-shared-initial-sync` on `codex/resume-cold-review-from-the-shared-initial-sync`, with `origin/main` as integration target. Kirara-chan continues the Take accepted at `a675ec9aa15e407dc206d3f72981d962a29b7b66`, based on `bc71b820e33f17c899c09d4019587e5009fd8ba0`.
+
+The checkout passed the locked install and authored lint on Node 24.21.0. GitHub Actions `ci.yml` observes the execution branch through Codex coordinator `e58a6ad4-87a3-45a2-b2a9-13ca8a9f08fa` at `/tmp/dough-ci-501/watch-f1N993`, stream cell `g179:7`, shell session `48717`, PID `88376`.
+
 ## Goal and scope
 
 See the story: cold Review's initial sync starts or joins the shared origin check and resumes from the Board confirmation it records, with one transfer reaching origin; an idle or failed transfer shows failed with the existing retry; a Done open after the handoff asks the shared check; a Git-reported origin failure shows Git's first error line in Review and initial sync.
@@ -40,11 +46,13 @@ Observed 2026-12-01 at `5acae7990` in this workspace (`npm ci` at `.node-version
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: Given a Review synced earlier, when origin becomes unreachable (Git exit 128) and the Review is reopened, its notice shows Git's first error line (for example "fatal: '…' does not appear to be a git repository") rather than "origin's main could not be verified"; an idle or deadline stop keeps the shared check's wording; the Board's presentation of the failed check is unchanged.
 
 Proof: In `e2e/review/story-review-offline.spec.ts` › "a synced Taken review stays readable while origin is unreachable…", tighten `notSynced` to require Git's `fatal:` line (observed failing before the change). Backend: in `dashboard/backend-tests/review/verified-origin-trunk.spec.ts`, an exit-128 check carries Git's failure in its outcome. Replay the Board's consumers of `unavailable` found by tracing it from `transportOutcome`.
+
+Accepted 2026-12-01. The warm browser reopen and refresh showed Git's first error, and recovery cleared the notice. The related browser replay selected 26 cases. The initial backend replay passed 101 Vitest cases and 13 backend Playwright cases. The post-probe fetch refusal reproduced the trailing diagnostic and then passed with the first one in a 32-case focused replay. The Board projection, timeout wording, legacy last-line diagnostic, and required-branch isolation passed their replay. The `s1-*` run records, implementation reports, and consumer trace are in the checkout's Git evidence directory.
 
 ### 2. Run initial sync on the shared check
 
@@ -76,6 +84,12 @@ Refinement not needed: the three slices each own one outcome and proof loop; the
 Reported: slice 3 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "A Done open after the initial-sync handoff asks the shared check and may reuse a recent result."
 Disposition: return
+
+### G3. Review shows the first diagnostic when a fetch refuses after a successful probe
+
+Reported: slice 1 — "A fetch that fails after a successful probe retains only Git’s last fatal line, so Review can still show the generic trailer."
+Story clause: "An origin refusal reaching Review or initial sync shows Git's first error line"
+Disposition: proved by slice 1: `dashboard/backend-tests/review/story-review-shared-check-notice.spec.ts` › "a fetch refusal after a successful probe keeps the confirmation with Git's first error".
 
 ## Proof and local gate
 

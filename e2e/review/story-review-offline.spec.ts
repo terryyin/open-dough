@@ -26,7 +26,8 @@ test.use({
 });
 
 const changedFile = "Modified src/a.ts";
-const notSynced = /Review not refreshed: origin could not be synced \(.+\)\./;
+const notSynced =
+  /Review not refreshed: origin could not be synced \(fatal: .+ does not appear to be a git repository\)\./;
 const lastSynced = /What is shown was last synced at \S.*\./;
 const failure =
   "The review could not sync from origin, and nothing synced earlier holds this comparison: fatal: Could not read from remote repository.";
@@ -108,7 +109,7 @@ test("a synced Taken review stays readable while origin is unreachable and advan
     offline.refreshAndAnswer());
   await test.step("Then the comparison advances and the notice clears", async () => {
     await online.files.expectTreeRows(["src", "  a.ts", "d.md", "more.md"]);
-    await online.expectNoText(notSynced);
+    await online.expectNoText("Review not refreshed:");
   });
   await test.step("And src/a.ts stays selected with its diff", async () => {
     await online.files.expectSelected(changedFile);
