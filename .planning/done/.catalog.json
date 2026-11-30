@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-434_browse-published-intent-from-local-git.json",
+      "identity": "SEED-434#browse-published-intent-from-local-git",
+      "completedAt": "2026-11-30T01:52:01.659Z",
+      "blob": "1c3e01ff7cb24aee3e4c77ce0a769596b249a55f"
+    },
+    {
       "fileName": "SEED-436_check-feedback-maintenance-from-local-git.json",
       "identity": "SEED-436#check-feedback-maintenance-from-local-git",
       "completedAt": "2026-11-30T00:23:49.139Z",

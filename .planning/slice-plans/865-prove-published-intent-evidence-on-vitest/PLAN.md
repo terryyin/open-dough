@@ -12,7 +12,7 @@ selection, refusal and recovery observations below at the production boundary
 that emits each answer. The [campaign coverage map](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#backend-vitest-replacement-coverage)
 supplies the six legacy paths at `43b6506e7` and the comparison method.
 
-[SEED-434](../../seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+[SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
 owns the move of candidates, locations and selected file reads to the Review
 repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 owns the move of CI branch history to local Git. The repeat correction

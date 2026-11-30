@@ -284,7 +284,7 @@ readers distinguish absent evidence from evidence they cannot read.
 Preserve candidate record and location selection, source-file reachability,
 unavailable and recovery outcomes, and CI status admission and fresh and kept
 reads. Use the published read boundaries delivered by
-[SEED-434](SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+[SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
 and [SEED-435](SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
 After [the repeat correction](SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 lands, account for any product-unit proof it leaves on the legacy runner.
