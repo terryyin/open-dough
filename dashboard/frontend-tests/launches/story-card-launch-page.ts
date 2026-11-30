@@ -5,6 +5,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import { StoryCardLaunches } from "../../src/StoryCardLaunches.tsx";
 import { launchOffers } from "../../src/launchOffers.ts";
+import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 
@@ -37,28 +38,29 @@ export async function mountStoryLaunches(
     attemptEvidence: StoryLaunches["attemptEvidence"] = "read",
     offersAnswered = true,
   ) =>
-    createElement(StoryCardLaunches, {
-      sourceId: source.id,
-      entry: work,
-      launches: {
-        ...launchOffers(answer, offersAnswered),
-        attemptEvidence,
-        launched: [],
-        creations: [],
-        rereadOffers: () => {
-          if (offerRead !== undefined)
-            rerender(view(work, offersStart, attemptEvidence, false));
+    createElement(StoryLaunchHandoffOnPage, {
+      children: createElement(StoryCardLaunches, {
+        sourceId: source.id,
+        entry: work,
+        launches: {
+          ...launchOffers(answer, offersAnswered),
+          attemptEvidence,
+          launched: [],
+          creations: [],
+          rereadOffers: () => {
+            if (offerRead !== undefined)
+              rerender(view(work, offersStart, attemptEvidence, false));
+          },
+          keptStartOf: () => undefined,
+          runningStartOf: () => undefined,
+          storyStartupOf: () => undefined,
+          attemptOf: () => undefined,
+          start,
         },
-        keptStartOf: () => undefined,
-        runningStartOf: () => undefined,
-        storyStartupOf: () => undefined,
-        attemptOf: () => undefined,
-        start,
-      },
-      offersStart,
-      terminalInRow: !offersStart,
-      dependencyProblem: undefined,
-      statusId: "story-startup",
+        offersStart,
+        terminalInRow: !offersStart,
+        dependencyProblem: undefined,
+      }),
     });
   const { rerender } = await mountComponent(
     offerRead?.held ? view(entry, true, "unread", false) : view(entry, true),

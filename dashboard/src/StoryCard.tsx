@@ -15,7 +15,7 @@
 // (`./protectedFrame.ts`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import { useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Icon } from "./Icon.tsx";
 import "./frame-controls.css";
@@ -49,6 +49,7 @@ import {
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { ProtectedFrameReason } from "./protectedFrame.ts";
+import { storyReasonIds } from "./storyReasons.ts";
 
 export function StoryCard({
   work,
@@ -88,11 +89,10 @@ export function StoryCard({
   const sourceId = work.source.id;
   const taken = work.taken.some(({ identity }) => identity === entry.identity);
   const cardRef = useRef<HTMLElement>(null);
-  const detailId = `story-detail-${entry.identity.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const { detail: detailId, status: statusId } = storyReasonIds(entry.identity);
   // Every startup of the story protects its frame.
   const starting =
     launches.storyStartupOf(sourceId, entry.identity) !== undefined;
-  const statusId = useId();
   const eligibility = startEligibilityOf(entry);
   const reason = starting ? statusId : undefined;
   return (
@@ -148,7 +148,6 @@ export function StoryCard({
           offersStart={offersStart}
           terminalInRow={taken}
           dependencyProblem={dependencyStartReason(eligibility)}
-          statusId={statusId}
         />
         <StoryCardDoneSessions
           sessions={doneSessions}

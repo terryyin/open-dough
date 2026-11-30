@@ -12,6 +12,7 @@ import {
 import { parseRoute } from "./dashboardRouteUrl.ts";
 import { useDashboardNavigation } from "./dashboardNavigation.ts";
 import { LaunchesOnPage } from "./pageLaunches.ts";
+import { StoryLaunchHandoffOnPage } from "./storyLaunchHandoff.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ConfiguredDashboardContent } from "./configuredDashboardContent.tsx";
 import { ConfiguredDashboardFrame } from "./configuredDashboardFrame.tsx";
@@ -139,74 +140,78 @@ function ConfiguredDashboardBody({
   return (
     <PageReadsOnPage reads={reads}>
       <LaunchesOnPage value={launches}>
-        <FollowUpNavigationOnPage value={openFollowUp}>
-          {source === undefined ? (
-            <PageFrame
-              sessions={launches}
-              showIntent={showIntent}
-              stories={stories}
-            >
-              {followUpSelection}
-              {banner}
-              <main className="frame-state">
-                <h1>All projects are hidden</h1>
-                <p>
-                  Open System settings → Projects to show a project on this
-                  dashboard.
-                </p>
-              </main>
-            </PageFrame>
-          ) : (
-            <ConfiguredDashboardFrame
-              launches={launches}
-              stories={stories}
-              showIntent={showIntent}
-              followUpSelection={followUpSelection}
-              storyReference={{
-                projects,
-                selected: source.id,
-                work,
-                reading,
-                failure: readFailure,
-                show: showStories,
-                retry: readAfresh,
-                suspended: settingsOpen || !showsBoard,
-              }}
-              banner={banner}
-            >
-              {(storyNotice) => (
-                <ConfiguredDashboardContent
-                  source={source}
-                  work={work}
-                  route={route}
-                  destination={destination}
-                  showsIntent={showsIntent}
-                  showsRoster={showsRoster}
-                  showsBoard={showsBoard}
-                  storyNotice={storyNotice}
-                  attempt={attempt}
-                  reading={reading}
-                  refresh={() => {
-                    readAfresh("refresh");
-                  }}
-                  withheld={withheld}
-                  recoversAt={recoversAt}
-                  limitedUntil={limitedUntil}
-                  notice={notice}
-                  launches={launches}
-                  visibility={visibility}
-                  readFailure={readFailure}
-                  openRoster={openRoster}
-                  rosterAgent={
-                    opening?.sourceId === source.id ? opening.agent : undefined
-                  }
-                  onBack={onBack}
-                  showStories={showStories}
-                />
-              )}
-            </ConfiguredDashboardFrame>
-          )}
-        </FollowUpNavigationOnPage>
+        <StoryLaunchHandoffOnPage>
+          <FollowUpNavigationOnPage value={openFollowUp}>
+            {source === undefined ? (
+              <PageFrame
+                sessions={launches}
+                showIntent={showIntent}
+                stories={stories}
+              >
+                {followUpSelection}
+                {banner}
+                <main className="frame-state">
+                  <h1>All projects are hidden</h1>
+                  <p>
+                    Open System settings → Projects to show a project on this
+                    dashboard.
+                  </p>
+                </main>
+              </PageFrame>
+            ) : (
+              <ConfiguredDashboardFrame
+                launches={launches}
+                stories={stories}
+                showIntent={showIntent}
+                followUpSelection={followUpSelection}
+                storyReference={{
+                  projects,
+                  selected: source.id,
+                  work,
+                  reading,
+                  failure: readFailure,
+                  show: showStories,
+                  retry: readAfresh,
+                  suspended: settingsOpen || !showsBoard,
+                }}
+                banner={banner}
+              >
+                {(storyNotice) => (
+                  <ConfiguredDashboardContent
+                    source={source}
+                    work={work}
+                    route={route}
+                    destination={destination}
+                    showsIntent={showsIntent}
+                    showsRoster={showsRoster}
+                    showsBoard={showsBoard}
+                    storyNotice={storyNotice}
+                    attempt={attempt}
+                    reading={reading}
+                    refresh={() => {
+                      readAfresh("refresh");
+                    }}
+                    withheld={withheld}
+                    recoversAt={recoversAt}
+                    limitedUntil={limitedUntil}
+                    notice={notice}
+                    launches={launches}
+                    visibility={visibility}
+                    readFailure={readFailure}
+                    openRoster={openRoster}
+                    rosterAgent={
+                      opening?.sourceId === source.id
+                        ? opening.agent
+                        : undefined
+                    }
+                    onBack={onBack}
+                    showStories={showStories}
+                  />
+                )}
+              </ConfiguredDashboardFrame>
+            )}
+          </FollowUpNavigationOnPage>
+        </StoryLaunchHandoffOnPage>
       </LaunchesOnPage>
     </PageReadsOnPage>
   );

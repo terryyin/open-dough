@@ -230,7 +230,44 @@ terminal. The whole dashboard-frontend group passed locally (968 tests).
 Readers of a changed page object need a whole-group run, not a trace of
 the slice's own files.
 
-### 5. Selected kept execution starts resume the saved workspace
+### 5. Row and card share the story's launch handoff and reasons
+
+Type: Structure
+Status: done
+Estimate: 12 active minutes
+
+A slice 5 attempt returned before editing because the plan named no shared
+owner for state that a row trigger and the card both need (developer chose
+this split on 30 November 2026). The card's `launchedHere` focus handoff is
+`useState` in `StoryCardLaunches.tsx` set only by its own `onStart`. The
+startup, unread-evidence, open-session and answer reason ids come from
+`useId` in `StoryCard.tsx`. `StartLaunch.tsx` (249 lines) renders its
+trigger, answer and dialog as one component. Evidence:
+`slice-5-report.md` in the execution evidence directory.
+
+Move the start callback and the launched-session focus target into one
+page-scoped owner keyed by story identity. `ConfiguredDashboard` provides
+it, and the Board-only mount harness supplies it too. Derive the reason
+ids from the story identity, as the `story-detail-*` id already is.
+Extract `StartLaunch`'s card trigger so a caller can supply its own
+trigger. Behavior stays unchanged.
+
+Proof: the story-card launch, startup, startup-recovery, responsive
+startup and Board paging launch-dialog mounted readers, plus the consumer
+trace's selection. Typecheck the dashboard.
+
+Delivered: `storyLaunchHandoff.tsx` owns the start callback and the
+launched-session focus target per story. `ConfiguredDashboard` provides
+it, and the mounted harnesses that render cards outside it supply
+`StoryLaunchHandoffOnPage`. The hook throws without one. The handoff
+clears once its session is listed, so later remounts don't refocus; the
+old in-card remount refocus is gone too. `storyReasons.ts` derives the
+startup, evidence, open-session, dependency and answer ids from the story
+identity. `StartLaunchTrigger.tsx` holds the card trigger, and
+`StartLaunch` accepts a supplied `trigger`. The final runs passed the
+whole dashboard-frontend group (968) and 7 E2E focus-handoff cases.
+
+### 6. Selected kept execution starts resume the saved workspace
 
 Type: Behavior
 Status: planned
@@ -245,7 +282,11 @@ and keep the callback's target stable across selection changes. A second
 Taken story without a kept start offers no Start execution. Verify the
 existing open-session, unread-evidence and startup guards and their
 descriptions on the row. Keep state and focus that outlive the selected
-trigger with the existing page/card owners.
+trigger with slice 5's page-scoped owner and the card.
+In the same mounted frame spec, observe that after a launch hands focus
+to its listed entry, a later remount of that entry does not take the
+keyboard. Use the Take moving the card to Taken, or paging away and back.
+This was carried from slice 5.
 
 Proof: mounted `launches/selected-taken-kept-start.spec.ts` for offers,
 descriptions, card answer, and a named 390 px trigger. The maintained
@@ -255,7 +296,7 @@ and the kept-start case in `agent-launch-base-ci.spec.ts` through the E2E
 page object. Keep the real same-workspace, one-claim and CI-bypass
 assertions. Assert the card has no Start execution control.
 
-### 6. Follow up on the selected Taken story
+### 7. Follow up on the selected Taken story
 
 Type: Behavior
 Status: planned
@@ -308,9 +349,9 @@ the full groups.
 | --- | --- | --- |
 | 1. Newest attachable open session and secondary entry access | 2, 4 | Exact shown host/session, entry stays present, other session's entry still opens it |
 | 2. Selection changes while open, Close preserves selection and returns focus where applicable | 2, 3 | Real selection and panel state in the mounted frame, attachment and focus behavior in changed journeys |
-| 3. Kept Start, same workspace, existing gating and card answers | 5 | Mounted descriptions, dialog and card state, E2E same workspace and persisted result |
-| 4. Whole-story and session Follow up | 6 | Mounted availability plus E2E context and resulting session |
-| 5. Responsive named icons activate existing destinations | 2, 5, 6 | Mounted 390 px layout and activation for each moved action |
+| 3. Kept Start, same workspace, existing gating and card answers | 5, 6 | Mounted descriptions, dialog and card state, E2E same workspace and persisted result |
+| 4. Whole-story and session Follow up | 7 | Mounted availability plus E2E context and resulting session |
+| 5. Responsive named icons activate existing destinations | 2, 6, 7 | Mounted 390 px layout and activation for each moved action |
 
 ## Preparation review
 

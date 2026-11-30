@@ -15,8 +15,8 @@
 // A story's Session choices (`LaunchSessionPolicy`) decide its tracking,
 // workspace and landing; the line beside Start (`StartEffects`) says what
 // follows from them. A kept start shows the policy it was started with.
-// Each Start leads with its workflow's decorative glyph (`startIcons`), noted
-// or disabled alike; its words still name it.
+// The card's trigger (`./StartLaunchTrigger.tsx`) leads with the workflow's
+// glyph; a caller may supply its own trigger.
 
 import { hostName } from "./sessionCapabilities.ts";
 import { skillInvocation } from "./hostDescription.ts";
@@ -41,19 +41,18 @@ import {
   optionsLine,
   type OptionsOffer,
 } from "./optionsOffer.ts";
-import { FrameTooltip, Icon } from "./Icon.tsx";
 import { LaunchDialog } from "./LaunchDialog.tsx";
 import { instructionTranscription } from "./instructionTranscriptionSource.ts";
 import { requestLaunchHostOptions } from "./launchHostOptionsClient.ts";
 import { storySession } from "./LaunchSessionPolicy.tsx";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
+import { useLaunchDialogLauncher } from "./launchDialogLauncher.ts";
 import {
-  openDialogFromActivation,
-  useLaunchDialogLauncher,
-} from "./launchDialogLauncher.ts";
+  CardStartTrigger,
+  type StartTriggerRender,
+} from "./StartLaunchTrigger.tsx";
 import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
 import { useFrameDescription } from "./protectedFrame.ts";
-import { startIcons } from "./startLaunchIcons.ts";
 import { storyCard } from "./storyCardFocus.ts";
 import "./agent-launch.css";
 
@@ -71,6 +70,7 @@ export function StartLaunch({
   unavailable = false,
   unavailableReason,
   onStart,
+  trigger = CardStartTrigger,
 }: {
   readonly onHostChanged?: () => void;
   readonly work: LaunchWorkItem;
@@ -106,6 +106,8 @@ export function StartLaunch({
   readonly unavailableReason?: string | undefined;
   // Answers whether the launch was accepted.
   readonly onStart: (choices: LaunchChoices) => Promise<StartAnswer>;
+  // What opens the dialog; the card's Start button by default.
+  readonly trigger?: StartTriggerRender;
 }) {
   const [selectedHost, setHost] =
     useState<AgentLaunchRequest["host"]>("claude");
@@ -150,29 +152,16 @@ export function StartLaunch({
 
   return (
     <div className="start-launch">
-      <p className="start-launch-action">
-        <span className="tooltip-control tooltip-start">
-          <button
-            ref={launcher}
-            type="button"
-            className={
-              note !== undefined
-                ? "start-launch-button start-launch-noted"
-                : "start-launch-button"
-            }
-            aria-haspopup="dialog"
-            aria-describedby={described}
-            disabled={unavailable}
-            {...openDialogFromActivation(openDialog, unavailable)}
-          >
-            <Icon icon={startIcons[workflow]} />
-            Start {named}
-          </button>
-          {note !== undefined && (
-            <FrameTooltip id={noteId}>{note}</FrameTooltip>
-          )}
-        </span>
-      </p>
+      {trigger({
+        workflow,
+        label: `Start ${named}`,
+        launcher,
+        note,
+        noteId,
+        described,
+        unavailable,
+        openDialog,
+      })}
       {attempt !== undefined && attempt.kind !== "starting" && (
         <LaunchProblemAnswer id={answerId} problem={attempt} />
       )}

@@ -1,8 +1,7 @@
 // Backlog offers each workflow's Start. Taken resumes its kept workspace.
 // Open sessions and startup evidence gate both, and a launch focuses its entry.
 
-import { useId, useState } from "react";
-import type { LaunchChoices, LaunchWorkflow } from "./agentLaunch.ts";
+import type { LaunchWorkflow } from "./agentLaunch.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import {
   storyCardSessionsOf,
@@ -16,12 +15,11 @@ import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { StartLaunch } from "./StartLaunch.tsx";
 import { StartupStatus } from "./StartupStatus.tsx";
-import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 import { CreationEntry } from "./CreationEntry.tsx";
 import { StoryCardSessions } from "./StoryCardSessions.tsx";
 import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
-import { keyboardRestsOn } from "./launchHandoff.ts";
-import { storyCard } from "./storyCardFocus.ts";
+import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
+import { storyReasonIds } from "./storyReasons.ts";
 import { sessionKey } from "./sessionReference.ts";
 import type { LaunchOffers } from "./launchOffers.ts";
 
@@ -32,7 +30,6 @@ export function StoryCardLaunches({
   offersStart,
   terminalInRow,
   dependencyProblem,
-  statusId,
 }: {
   // The project whose work item the card shows.
   sourceId: string;
@@ -47,16 +44,19 @@ export function StoryCardLaunches({
   terminalInRow: boolean;
   // Why dependencies make a new execution unavailable (`./startEligibility.ts`).
   dependencyProblem: string | undefined;
-  // The id of what says the story's startup, which the card is described by.
-  statusId: string;
 }) {
-  // The session the developer's own launch from this card just listed.
-  const [launchedHere, setLaunchedHere] = useState<string | undefined>();
   const sessions = storyCardSessionsOf(
     launches.launched,
     sourceId,
     entry.identity,
   );
+  const { launchedHere, onStart } = useStoryLaunchHandoff(
+    launches,
+    sourceId,
+    entry,
+    sessions.map((record) => sessionKey(record.session)),
+  );
+  const ids = storyReasonIds(entry.identity);
   const hasOpenSession = sessions.length > 0;
   const keptStart = offersStart
     ? undefined
@@ -78,9 +78,9 @@ export function StoryCardLaunches({
   const unavailable = startup !== undefined;
   // No Start before local evidence is read: an earlier startup may be unresolved.
   const unoffered = unavailable || launches.attemptEvidence !== "read";
-  const evidenceId = `${statusId}-evidence`;
+  const evidenceId = ids.evidence;
   const unread = !unavailable && unoffered ? evidenceId : undefined;
-  const sessionOpenId = `${statusId}-session-open`;
+  const sessionOpenId = ids.sessionOpen;
   // A startup in need of reconciliation is answered under Startup
   // recovery; a recording stop also keeps its failed answer beside Start.
   const attemptOf = (workflow: LaunchWorkflow) => {
@@ -97,7 +97,7 @@ export function StoryCardLaunches({
   // Dependencies gate a new execution, not continuation of a kept one-shot.
   const dependencyBlocksStart =
     keptOneShot === undefined && dependencyProblem !== undefined;
-  const dependencyId = `${statusId}-dependencies`;
+  const dependencyId = ids.dependencies;
   // Open session and unread evidence gate all Starts; dependencies gate only a
   // fresh Backlog execution. Kept execution shares the first two gates.
   const startBlocked = unoffered || hasOpenSession;
@@ -110,7 +110,6 @@ export function StoryCardLaunches({
       : workflow === "execution" && dependencyBlocksStart
         ? dependencyId
         : unread;
-  const answerId = useId();
   // The answers of this page's launches that no Start on the card shows.
   const unshown = launchWorkflowNames.flatMap((workflow) => {
     if (offersStart || (workflow === "execution" && keptStart !== undefined))
@@ -120,17 +119,10 @@ export function StoryCardLaunches({
       ? []
       : [{ workflow, problem: attempt }];
   });
-  const onStart =
-    (workflow: LaunchWorkflow) =>
-    (choices: LaunchChoices): Promise<StartAnswer> =>
-      launches.start(sourceId, entry, workflow, choices, (record) => {
-        if (keyboardRestsOn(storyCard(entry.identity)))
-          setLaunchedHere(sessionKey(record.session));
-      });
   return (
     <>
       {startup !== undefined && (
-        <div id={statusId} className="story-card-startup-status">
+        <div id={ids.status} className="story-card-startup-status">
           <StartupStatus
             startup={startup}
             running={launches.runningStartOf(
@@ -223,7 +215,7 @@ export function StoryCardLaunches({
       {unshown.map(({ workflow, problem }) => (
         <LaunchProblemAnswer
           key={workflow}
-          id={`${answerId}-${workflow}`}
+          id={`${ids.answer}-${workflow}`}
           problem={problem}
         />
       ))}
