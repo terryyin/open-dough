@@ -5,7 +5,10 @@
 // such as another writer's revision or a skipped session, is left out. A
 // file read is admitted only on the recomputed combination.
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
-import type { StoryReview } from "../src/storyReviewContract.ts";
+import {
+  inseparableExplanation,
+  type StoryReview,
+} from "../src/storyReviewContract.ts";
 import { sharedCheckoutUncertainty } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { RefusedRequest } from "./localOrigin.ts";
 import {
@@ -97,7 +100,11 @@ export async function combinedSessionsReview(
     return {
       kind: "landing-unavailable",
       comparison: "published-session",
-      explanation: `Session ${combined.conflicted} changes work left out of this selection, so the chosen sessions cannot be combined.`,
+      explanation: inseparableExplanation("A chosen session"),
+      inseparable: {
+        session: combined.conflicted,
+        sessions: records.map(({ sessionId }) => sessionId),
+      },
     };
   let files;
   try {

@@ -8,6 +8,7 @@ import {
 } from "./storyReviewLandedRun.ts";
 import { reviewComparisonSchema } from "./storyReviewPoints.ts";
 import type { EstablishedContext } from "./launchRecord.ts";
+import { publishedSessionIdSchema } from "./publishedSessionRecord.ts";
 
 // A failed sync from origin: its problem and when the project last synced.
 export const reviewSyncFailureSchema = z.object({
@@ -22,6 +23,11 @@ export const failedSyncExplanation = ({
   problem,
 }: Pick<ReviewSyncFailure, "problem">) =>
   `The review could not sync from origin, and nothing synced earlier holds this comparison: ${problem}`;
+
+// Why sessions chosen together cannot be combined: the chosen session named
+// `name` changes lines that only work outside the choice introduced.
+export const inseparableExplanation = (name: string) =>
+  `${name} needs changes left out of this selection, so the chosen sessions cannot be combined.`;
 
 export const storyReviewEndpoint = "/__agent-launch/review";
 // The file diff reads the same comparison as the file list. The query names
@@ -123,6 +129,15 @@ export const storyReviewSchema = z
       comparison: z.literal("published-session").optional(),
       reference: z.uuid().optional(),
       explanation: z.string().min(1),
+      // Sessions chosen together that cannot be combined: the one whose
+      // changes need work left out of the choice, and every chosen session,
+      // oldest first, each offered on its own.
+      inseparable: z
+        .object({
+          session: publishedSessionIdSchema,
+          sessions: z.array(publishedSessionIdSchema).min(2),
+        })
+        .optional(),
     }),
     z.object({
       kind: z.literal("unavailable"),

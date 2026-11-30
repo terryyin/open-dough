@@ -20,10 +20,13 @@ const lines = (second: string) => `A\n${second}\nC\n`;
 // A trunk where an execution session edits line 2 of `f.txt` and a later fix
 // session edits it again. The execution records a second range after another
 // writer's revision when `executionRangesApart`; another writer's revision
-// sits between execution and fix when `fixAfterOtherWork`.
+// sits between execution and fix when `fixAfterOtherWork`. With
+// `fixOnSkippedFollowUp`, an unchosen follow-up adds line 4 after the
+// execution and the fix edits only that line.
 async function anExecutionAndItsFix({
   executionRangesApart = false,
   fixAfterOtherWork = false,
+  fixOnSkippedFollowUp = false,
 } = {}) {
   const { checkout } = await aDoneCaptureCase().please();
   const repository = checkout.integration;
@@ -41,12 +44,17 @@ async function anExecutionAndItsFix({
   }
   const edited = await committed("f.txt", lines("B-exec"));
   executionRanges.push({ base, candidate: edited });
-  const fixBase = fixAfterOtherWork
-    ? await committed("t.txt", "trunk\n")
-    : edited;
+  const fixBase = fixOnSkippedFollowUp
+    ? await committed("f.txt", `${lines("B-exec")}D\n`)
+    : fixAfterOtherWork
+      ? await committed("t.txt", "trunk\n")
+      : edited;
   const fixRange = {
     base: fixBase,
-    candidate: await committed("f.txt", lines("B-fixed")),
+    candidate: await committed(
+      "f.txt",
+      fixOnSkippedFollowUp ? `${lines("B-exec")}D-fixed\n` : lines("B-fixed"),
+    ),
   };
   const [firstRange, ...laterRanges] = executionRanges as [Pair, ...Pair[]];
   const execution = laterRanges
@@ -133,4 +141,19 @@ test("Given an execution and its fix reviewed together, when a file of the fix's
   });
 
   await expect(own).rejects.toMatchObject({ status: 409 });
+});
+
+test("Given a fix that edits only a skipped follow-up's line, when execution and fix are reviewed together, then the review names the fix as needing left-out work and offers each session", async () => {
+  const sessions = await anExecutionAndItsFix({ fixOnSkippedFollowUp: true });
+  const [execution] = sessions.together as [string];
+
+  const review = await read(sessions, { together: [execution] });
+
+  expect(review).toMatchObject({
+    kind: "landing-unavailable",
+    inseparable: {
+      session: sessions.sessionId,
+      sessions: [execution, sessions.sessionId],
+    },
+  });
 });

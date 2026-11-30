@@ -1,7 +1,7 @@
 // @ts-check
 // Shared builder for published comparisons, sessions and evidence gaps.
 /** @typedef {import("../../../dashboard/src/storyReviewContract.ts").StoryReview} StoryReview */
-/** @typedef {Pick<Extract<StoryReview, { kind: "landing-unavailable" }>, "explanation" | "comparison">} ReviewGap */
+/** @typedef {Pick<Extract<StoryReview, { kind: "landing-unavailable" }>, "explanation" | "comparison" | "inseparable">} ReviewGap */
 /** @typedef {import("../../../dashboard/src/storyReviewContract.ts").ReviewedFile} ReviewedFile */
 /** @typedef {import("../../../dashboard/src/storyReviewLandedRun.ts").ReviewRunChoice} ReviewRunChoice */
 import {
@@ -137,6 +137,22 @@ export class StoryReviewBuilder {
   publishedSessionGap(explanation) {
     this.#kind = "landing-unavailable";
     this.#gap = { explanation, comparison: "published-session" };
+    return this;
+  }
+
+  /**
+   * Sessions chosen together that cannot be combined: `session` needs work
+   * left out of the choice; `sessions` are every chosen one, oldest first.
+   * @param {string} session
+   * @param {string[]} sessions
+   */
+  inseparableSessions(session, sessions) {
+    this.#kind = "landing-unavailable";
+    this.#gap = {
+      explanation: "A chosen session needs changes left out of this selection.",
+      comparison: "published-session",
+      inseparable: { session, sessions },
+    };
     return this;
   }
 

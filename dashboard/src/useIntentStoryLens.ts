@@ -11,6 +11,7 @@
 
 import type { AdHocSessionDetails } from "./storySessions.ts";
 import { useDoneDetails } from "./doneDetails.ts";
+import { inseparableSessionsOf } from "./IntentInseparableSessions.tsx";
 import { unreadableDoneRecord } from "./doneRecord.ts";
 import { usePublishIntentStoryTitle } from "./intentStoryTitle.tsx";
 import type { IntentDoneRecord } from "./IntentStoryCoverage.tsx";
@@ -178,7 +179,10 @@ export function useIntentStoryLens({
                       explanation: review.explanation,
                       compare,
                       ...(review.kind === "landing-unavailable"
-                        ? { unavailableLanding: true }
+                        ? {
+                            unavailableLanding: true,
+                            ...inseparableSessionsOf(review, compare?.sessions),
+                          }
                         : {}),
                     }
                   : { state: "reading", defaultReview, compare };

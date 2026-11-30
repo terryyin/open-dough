@@ -157,7 +157,7 @@ reopened scope list showed its lower options only partly on screen
 ### 4. An inseparable selection explains the gap and offers each session
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 14 active minutes
 
 Pre-condition: the fix edits lines only a skipped follow-up introduced.
@@ -169,6 +169,14 @@ the choice to that session (example 3).
 Proof: backend spec case on a real Git fixture for the conflicted
 combination's answer; mounted case for the explanation and the narrowing
 actions.
+
+Learnings: `landing-unavailable` carries optional `inseparable` (the session
+needing left-out work and every chosen session, oldest first); the client
+names the session by its scope label through `inseparableExplanation` and
+offers each chosen session as a narrowing button behind the details eye. The
+explanation names the session needing left-out work, not which left-out work.
+The Review scope members of the compare page object moved to
+`intent-review-scope-page.ts`. `IntentStoryComparison.tsx` sits at 250 lines.
 
 ### 5. Proof for a combined comparison names its ranges' evidence
 

@@ -24,6 +24,7 @@ import {
   type LensComparison,
 } from "./IntentStoryComparison.tsx";
 import type { StorySummary } from "./IntentStorySummary.tsx";
+import { InseparableSessions } from "./IntentInseparableSessions.tsx";
 import "./intent-comparison-bar.css";
 
 // The active comparison's name: the chosen sessions, the chosen landed run,
@@ -131,6 +132,7 @@ export function IntentComparisonBar({
             comparison={comparison}
             completed={summary.story.completed}
           />
+          <InseparableSessions comparison={comparison} />
           {compare !== undefined && <RefreshComparison compare={compare} />}
         </div>
       </ReviewDetails>
