@@ -28,6 +28,7 @@ import {
   unreadSessionReport,
 } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import { storyReviewStateEndpoint } from "../../dashboard/src/storyReviewState.ts";
+import { expectSelected } from "../../dashboard/test-support/storyCardSelection.ts";
 import {
   setColorScheme,
   expectFocusReadable,
@@ -131,18 +132,22 @@ test("confirmed Ad hoc and repeated story sessions share review changes while un
         })
       : route.fallback(),
   );
+  await expectSelected(a, true);
   await markAsReviewed(a).click();
   await expect(
     reviewSaveFailure(a, "The review state could not be saved."),
   ).toBeVisible();
+  await expectSelected(a, true);
   for (const name of [title, secondTitle])
     await expectSessionReviewCue(shown.row(name), true);
   await page.unroute(endpoint);
   await markAsReviewed(a).click();
   await expectReviewed(a, true);
+  await expectSelected(a, true);
   for (const name of [title, secondTitle])
     await expectSessionReviewCue(shown.row(name), false);
   await unreviewStory(a, "Unreview this story?", "mouse");
+  await expectSelected(a, true);
   for (const name of [title, secondTitle])
     await expectSessionReviewCue(shown.row(name), true);
   // One session's own mark clears its cue alone; unreviewing it restores it.

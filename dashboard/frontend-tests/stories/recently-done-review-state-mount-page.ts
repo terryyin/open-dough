@@ -2,6 +2,7 @@
 // Board, with each project's review states kept in a case-owned store and done
 // record bodies a case may hold or fail, and a done card's Story actions as
 // the review state cases operate them.
+import { expect } from "vitest";
 import type { Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
@@ -156,6 +157,9 @@ export function reviewCard(name: string) {
     name: "Unreview this story?",
     exact: true,
   });
+  // The heading is the card's empty area. Selecting it makes this story the
+  // selected story for the following whole-story review action.
+  const emptyArea = article.getByRole("heading", { level: 3 }).first();
   return {
     article,
     actions,
@@ -173,8 +177,14 @@ export function reviewCard(name: string) {
     question,
     cancel: question.getByRole("button", { name: "Cancel", exact: true }),
     confirm: question.getByRole("button", { name: "Unreview", exact: true }),
+    emptyArea,
+    selected: () => isSelected(article),
+    select: async () => {
+      await emptyArea.click();
+      await expect.poll(() => isSelected(article)).toBe(true);
+    },
   };
 }
 
-export const isSelected = (card: Locator) =>
+const isSelected = (card: Locator) =>
   card.element().classList.contains("story-card-selected");

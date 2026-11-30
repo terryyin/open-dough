@@ -67,8 +67,10 @@ test("a story with no completed session is Reviewed once marked, and a session c
     makeMe.aMachineAnswer.please(),
   );
   await onTheBoard(async () => {
+    await card.select();
     await card.markAsReviewed.click();
     await expect.element(card.reviewedButton).toBeVisible();
+    expect(card.selected()).toBe(true);
   });
 
   const later = "Completed after the mark";
@@ -89,9 +91,11 @@ test("after Unreview, a session completed before the old mark that loads afterwa
     minutesAgo(5),
   );
   await onTheBoard(async () => {
+    await card.select();
     await card.reviewedButton.click();
     await card.confirm.click();
     await expect.element(card.markAsReviewed).toBeVisible();
+    expect(card.selected()).toBe(true);
   });
 
   const earlier = "Completed before the old mark";

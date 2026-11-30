@@ -15,6 +15,10 @@ import {
 import { expectEntries } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import { refreshedTo } from "../../dashboard/test-support/recentlyDoneRefresh.ts";
 import {
+  emptyArea,
+  expectSelected,
+} from "../../dashboard/test-support/storyCardSelection.ts";
+import {
   doneStories,
   publishDoneStories,
   storyA,
@@ -40,8 +44,12 @@ test("a project refresh keeps the review state, and another page of the same ser
   await openRecentlyDone(other);
   await expectReviewed(doneCard(other, storyA.title), false);
 
-  await markAsReviewed(doneCard(page, storyA.title)).click();
-  await expectReviewed(doneCard(page, storyA.title), true);
+  const reviewed = doneCard(page, storyA.title);
+  await emptyArea(reviewed).click();
+  await expectSelected(reviewed, true);
+  await markAsReviewed(reviewed).click();
+  await expectReviewed(reviewed, true);
+  await expectSelected(reviewed, true);
 
   // The other page reads again at its next check.
   await expect(async () => {

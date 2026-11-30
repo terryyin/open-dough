@@ -72,7 +72,7 @@ Node 24.21.0 and Chromium, on 30 November 2026. Scratch changes were reverted.
 ### 1. Existing review journeys explicitly select the story they operate
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Prepare the mounted and E2E whole-story review journeys for the selected
@@ -86,6 +86,25 @@ the current selection.
 
 Proof: run the affected review readers below. Their original save, reopen,
 session and state assertions continue to distinguish their outcomes.
+
+Accepted on 30 November 2026 against `a43efad9c41106edd82c4f79f29a978db6c7c5c8`
+plus this uncommitted change. The card control still performs the operation.
+Mounted journeys call `reviewCard.select`, which clicks the heading and waits
+until `story-card-selected` is set, then `card.selected()` after the mark,
+unreview, cancel, or escape. The session-only case in
+`recently-done-session-review-mount.spec.ts` still sees that card unselected.
+End-to-end persistence, failed-save, and refresh click `emptyArea` from
+`storyCardSelection.ts` and assert `expectSelected`. The ad-hoc cue journey
+already holds the story from its session row and only observes that selection.
+`intent-done-retained-workspace.spec.ts` already chooses the card in
+`selectDoneStoryInIntent` before the mark; its page object did not change.
+
+Commands, all with `npm run --silent lint -- --authored &&` and
+`caffeinate -s -i`, records under this worktree's Git evidence directory:
+
+- Mounted `(recently-done-(review-state|session-review|review-appearance|review-coverage|review-cue)-mount)\.spec\.ts$`: `slice1-mounted-review.log.run.json` exit 0, 5 files, 28 tests. Refactor rerun `refactor-mounted-review.log.run.json` exit 0 at `--workers=1`.
+- End-to-end persistence, failed-save, and refresh at `--workers=1`: `slice1-e2e-review-state.log.run.json` exit 0, 3 tests.
+- Ad-hoc cue: `slice1-e2e-review-cue-ad-hoc-2.log.run.json` exit 0. The first run exited 1 because a second heading click cleared the selection.
 
 ### 2. Board and toolbar share the Recently done story projection
 
@@ -128,7 +147,9 @@ readers below. Add the missing selected/no-selection and target-switch
 observations at the mounted frame. Keep held/unread body, keyboard, touch,
 light/dark warning contrast and independent session/save tests. The new row
 assertions must fail without the row control and the card absence assertion
-must fail when the old control remains.
+must fail when the old control remains. A heading click toggles selection, so
+a journey that already holds the story observes that selection instead of
+clicking the heading again.
 
 ### 4. Follow up on the selected completed story in the toolbar
 
@@ -150,7 +171,9 @@ return focus, and the responsive button. Retarget the existing Done story
 Follow up E2E journey through selection and the toolbar. Retain its
 request, notes and launched-session observations. Verify the new row
 assertion and the card absence assertion discriminate the move. Run the
-session-specific and affected anchored Follow up readers below.
+session-specific and affected anchored Follow up readers below. A heading
+click toggles selection, so a journey that already holds the story observes
+that selection instead of clicking the heading again.
 
 ## Proof and local gate
 
@@ -210,3 +233,24 @@ its own proof and removes its duplicate in the same slice. Both use one
 selected entry, and the existing domain rules decide each offer. No
 slice-specific concern remained after the mounted observations and baseline
 review.
+
+## Learnings
+
+- A heading click toggles the selected story. Slice 1's ad-hoc end-to-end journey already selects the story from its session row, and a second click cleared it. Later slices observe an existing selection instead of clicking again.
+- Slice 1 used 15.3 active minutes and overran the 15-minute limit (`storyOverruns`: 1). The assumption that naming the story in the existing review journeys would fit that limit failed after the promises were already met. The completed test change stayed. This is the story's first overrun, so the remaining slices stay in this plan.
+
+## Execution
+
+- Mode: story-branch
+- Identity: SEED-416#act-on-the-selected-completed-story-from-the-toolbar
+- Publisher ID: dashboard-territory.local-open-dough
+- Agent: Maria-chan
+- Workspace: `/Users/terryyin/git/open-dough/.worktrees/act-on-the-selected-completed-story-from-the-too` (created for this identity)
+- Branch: `cursor/act-on-the-selected-completed-story-from-the-too`
+- Starting revision: `b914fd43d764ffff7bebff08b73746674ff859ef`
+- Remote: origin
+- Trunk: main
+- Integration checkout: `/Users/terryyin/git/open-dough`
+- Published: `a43efad9c41106edd82c4f79f29a978db6c7c5c8` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. That Take is also an ancestor of `origin/main`. The trunk claim stays `pendingCi: unobserved`; the story-branch observer does not cover it.
+
+Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.

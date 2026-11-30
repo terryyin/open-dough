@@ -72,9 +72,11 @@ for (const appearance of [
     await expect.element(b.markAsReviewed).toBeVisible();
     // The pointer rests off the cards wherever an earlier case left it.
     await userEvent.unhover(b.markAsReviewed);
+    await b.select();
     b.markAsReviewed.element().focus();
     await userEvent.keyboard("{Enter}");
     await expectQuietReviewed(b, appearance.quiet);
+    expect(b.selected()).toBe(true);
     await expectWarning(a, appearance);
 
     await expect.element(b.reviewedButton).toHaveFocus();
@@ -85,14 +87,18 @@ for (const appearance of [
     expect(
       paintContrast(a.markAsReviewed.element(), [ring.outlineColor]),
     ).toBeGreaterThanOrEqual(3);
+    await a.select();
+    a.markAsReviewed.element().focus();
     await userEvent.keyboard("{Enter}");
     await expectQuietReviewed(a, appearance.quiet);
+    expect(a.selected()).toBe(true);
     await expect.element(a.reviewedButton).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(a.confirm).toBeVisible();
     a.confirm.element().focus();
     await userEvent.keyboard("{Enter}");
     await expectWarning(a, appearance);
+    expect(a.selected()).toBe(true);
     await expect.element(a.markAsReviewed).toHaveFocus();
     await expectQuietReviewed(b, appearance.quiet);
   });
