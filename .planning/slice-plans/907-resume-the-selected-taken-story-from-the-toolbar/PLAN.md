@@ -391,3 +391,26 @@ observations in the [consumer evidence](terminal-consumers.md). Slice 3
 owns the observed synchronization repair. The duplicate is an interim
 trade-off with a named removal. No remaining slice-specific concern was
 identified after that review.
+
+## Execution complete
+
+Product advice:
+
+- Reconcile the Selected story actions with the Backlog (plan 904) and
+  Review changes (plan 899) siblings so each concept keeps one owner. The
+  Backlog branch creates its own `SelectedStoryActions.tsx`,
+  `storyStartGate.ts`, launch handoff, reason ids and row layout. The
+  Review changes branch has a third row layout and builds the button markup
+  that `DashboardAction` now owns. The second story to land adopts the
+  first one's owners. The correction
+  [SEED-416#share-startup-protection-with-the-selected-story-actions](../912-share-startup-protection-with-the-selected-story-actions/PLAN.md)
+  moves onto the Backlog owners if that sibling lands first.
+- Decide whether the row's kept Start shows "Started here, no session
+  yet" visibly. It is now only the button's description, while the Backlog
+  sibling shows its notes. Showing it here too keeps the wording
+  consistent.
+- Settle the group's order and alignment once during that reconciliation.
+  The mockup puts Open terminal before Start execution, after Review
+  changes on the left, while both siblings and this branch right-align the
+  group.
+- SEED-416 keeps its backlog place; no priority change.
