@@ -25,13 +25,7 @@ const now = new Date().toISOString();
 const nextStory = "SEED-366#tell-the-developer-why-an-automatic-start-was-held";
 const title = "Tell the developer why an automatic start was held";
 const policy = sessionPolicy({ tracking: "one-shot", landing: "auto-land" });
-const source = {
-  id: "open-dough",
-  label: "Open Dough",
-  repository: "terryyin/open-dough",
-  ref: "main",
-  backlogPath: ".planning/PRODUCT-BACKLOG.md",
-};
+const source = makeMe.aPublishedSource.openDough.please();
 const passing: BaseCiJudgment = {
   state: "pass",
   revision: "a0a916361ff0b6544eb7b5ab9e2dc56a51951d18",

@@ -228,7 +228,7 @@ type itself (reason "trunk build failed", detail revision and run URL).
 
 ### 6. Hold with a kept reason when the story cannot start
 Type: Behavior
-Status: planned
+Status: done
 Proof: `automatic-start.spec.ts` cases: story absent from **Backlog list** or
 in **Taken** → held "not queued"; reporting attempt's choices missing → held;
 `accept` answering `existing-changes` or a refusal → held with that answer's
@@ -239,6 +239,19 @@ and the outcome is readable from the completion after a server restart.
 
 Behavior: any hold condition in the story's scope → nothing more starts and
 the completion keeps `held` with its reason and detail.
+
+Accepted proof: `automatic-start-holds.spec.ts` (not queued, unreadable
+backlog, existing changes, refused acceptance, base CI changed before
+acceptance, a throwing `accept`, a start refused by its start script; each
+read back through the machine attempt store with one `accept` call) with
+`automatic-start.spec.ts`, the e2e journey (proof record), lint and
+typecheck. "Choices missing" needs no separate hold: admission refuses (404)
+a report without its reporting attempt, and that attempt's request always
+carries host and choices, so nothing starts. A start refused by its start
+script is read as held by `keptAutomaticStart(reporting, attempts)`
+(`dashboard/server/keptAutomaticStart.ts`), the reader the next story uses;
+it reads the started attempt's kept outcome, so it relies on that attempt
+being kept.
 
 ### 7. Turn automatic starts off
 Type: Behavior

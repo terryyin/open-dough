@@ -2,7 +2,8 @@
 // once per reporting launch, it starts that story's execution through the
 // same launch acceptance a manual start uses, with the reporting launch's
 // recorded host, model, effort, options and policy, never its instruction.
-// The answer is kept on the reporting attempt (`../src/automaticStart.ts`).
+// The answer is kept on the reporting attempt (`../src/automaticStart.ts`)
+// and read back through `./keptAutomaticStart.ts`.
 import type { AgentLaunches } from "./agentLaunches.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
 import { automaticBaseCiDecision } from "./baseCiStartGate.ts";
@@ -13,7 +14,7 @@ import type {
   AutomaticStart,
   AutomaticStartOutcome,
 } from "../src/automaticStart.ts";
-import type { LaunchAttemptRecord } from "../src/launchOutcome.ts";
+import type { Acceptance, LaunchAttemptRecord } from "../src/launchOutcome.ts";
 import type { StoryLaunchRequest } from "../src/launchRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { queueHeading } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
@@ -91,30 +92,73 @@ function executionRequest(
   };
 }
 
+// Why an acceptance other than `accepted` started nothing, in its own words.
+function notAccepted(
+  acceptance: Exclude<Acceptance, { kind: "accepted" }>,
+): AutomaticStartOutcome {
+  switch (acceptance.kind) {
+    case "existing-changes":
+      return {
+        state: "held",
+        reason: "existing changes",
+        detail: `The checkout has ${acceptance.count} uncommitted changes: ${acceptance.paths.join(", ")}`,
+      };
+    case "base-ci":
+      return {
+        state: "held",
+        reason: "trunk build unconfirmed",
+        detail: `${acceptance.revision} ${acceptance.state}`,
+      };
+    default:
+      return {
+        state: "held",
+        reason: "not accepted",
+        detail: acceptance.explanation,
+      };
+  }
+}
+
 async function decide(
   attempt: LaunchAttemptRecord,
   nextStory: string,
   inputs: AutomaticStartInputs,
 ): Promise<AutomaticStartOutcome> {
-  const entry = (await inputs.backlog())?.find(
+  const backlog = await inputs.backlog();
+  const entry = backlog?.find(
     (listed) => listed.identity === nextStory && listed.list === queueHeading,
   );
   if (entry === undefined)
-    return { state: "held", reason: "not queued", detail: nextStory };
+    return {
+      state: "held",
+      reason: "not queued",
+      detail:
+        backlog === undefined
+          ? "The published backlog could not be read."
+          : `${nextStory} is not in the published Backlog list.`,
+    };
   const decision = automaticBaseCiDecision(await inputs.baseCi());
   if (decision.state === "held") return decision;
   const { baseCi } = decision;
-  const acceptance = await inputs.accept(
-    inputs.source,
-    {
-      ...executionRequest(attempt.request, entry),
-      ...(baseCi !== undefined && { baseCi }),
-    },
-    inputs.reportingOrigin,
-  );
+  let acceptance: Acceptance;
+  try {
+    acceptance = await inputs.accept(
+      inputs.source,
+      {
+        ...executionRequest(attempt.request, entry),
+        ...(baseCi !== undefined && { baseCi }),
+      },
+      inputs.reportingOrigin,
+    );
+  } catch (error) {
+    return {
+      state: "held",
+      reason: "start failed",
+      detail: error instanceof Error ? error.message : String(error),
+    };
+  }
   return acceptance.kind === "accepted"
     ? { state: "started", attempt: acceptance.attempt.id }
-    : { state: "held", reason: "not accepted", detail: acceptance.kind };
+    : notAccepted(acceptance);
 }
 
 // Evaluates the attempt's named next story once and keeps the answer on the
