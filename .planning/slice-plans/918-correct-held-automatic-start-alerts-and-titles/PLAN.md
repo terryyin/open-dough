@@ -114,7 +114,7 @@ Observed on 1 December 2026 at `bcb6c74` with Node 24.21.0.
 ### 1. Every saved hold is alerted with its project
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 A hold is kept while the dashboard has no serving origin. The first
@@ -140,6 +140,26 @@ npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -
 
 Then run `npm run typecheck:dashboard`, because the inbox constructor gains
 a collaborator wired in `launchBoundary.ts`.
+
+Accepted proof (1 December 2026, evidence in the worktree's
+`open-dough/evidence`): the notification spec's
+"a hold found before the dashboard serves is saved and offered once it
+serves" observes an empty inbox, then one send; the first case expects
+`Open Dough · Automatic start held · …` through the injected
+`ProjectLabel`. The post-change refactor moved "configured label, else the
+project ID" into `projectLabel(id)` in `projectConfiguration.ts`, now used by
+`sessionAlerts.ts` and production wiring, and dropped the inbox-only fallback
+case; the ID fallback is observed by the unconfigured session-alert title
+cases (`session-alerts-delivery.spec.ts`,
+`session-alerts-input-continuity.spec.ts`). Session alert, notification and
+messages backend specs (50 tests), the typecheck and the E2E
+`automatic-start-messages` journey pass. The launches backend group passed
+491 of 492: `agent-launch-cursor-model-admission.spec.ts` "passes the
+composed listed model id…" timed out at 5.65 s under load 17–21; this change
+does not touch it, and it passed alone three times (2.4–3.7 s per case,
+close to the 5 s default). Delivered on that targeted proof plus CI.
+Learning: the browser keeps its own copy of the label rule,
+`projectLabel(projects, sourceId)` in `dashboard/src/projectList.tsx`.
 
 ### 2. Held messages keep the listed title and read newest first
 

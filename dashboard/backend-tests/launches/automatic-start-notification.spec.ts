@@ -1,6 +1,7 @@
 // The desktop alert for a held automatic start: the inbox's observation
 // (`../../server/automaticStartInbox.ts`) offers each newly saved message once
-// to an injected sender, after saving it, with the serving dashboard's story
+// to an injected sender, after saving it once a serving origin exists, titled
+// with the injected project label and opening the serving dashboard's story
 // URL. The sender's native protocol: ../sessions/session-alerts-delivery.spec.ts.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,6 +10,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   AutomaticStartInbox,
   observeAndNotify,
+  type ProjectLabel,
 } from "../../server/automaticStartInbox.ts";
 import {
   automaticStartMessages,
@@ -21,6 +23,8 @@ import type {
 import { evaluated, title } from "./heldStartEvaluation.ts";
 
 const origin = "http://127.0.0.1:48213";
+const openDough: ProjectLabel = () => "Open Dough";
+const destination = `${origin}/?project=open-dough&story=SEED-366%23tell-the-developer-why-an-automatic-start-was-held`;
 let home: string;
 const inboxes: AutomaticStartInbox[] = [];
 
@@ -54,6 +58,7 @@ function observing(send: TerminalNotificationSender) {
   const inbox = new AutomaticStartInbox(
     machineAutomaticStartMessagesFile(),
     () => origin,
+    openDough,
     send,
   );
   inboxes.push(inbox);
@@ -62,7 +67,7 @@ function observing(send: TerminalNotificationSender) {
 
 const saved = () => automaticStartMessages(machineAutomaticStartMessagesFile());
 
-test("a newly saved hold is offered once, opening its story on the serving dashboard", async () => {
+test("a newly saved hold is offered once, naming its project and opening its story on the serving dashboard", async () => {
   await evaluated();
   const sender = recording();
 
@@ -71,12 +76,26 @@ test("a newly saved hold is offered once, opening its story on the serving dashb
   await expect.poll(() => sender.sent.length).toBe(1);
   expect(sender.sent).toEqual([
     {
-      title: `Automatic start held · ${title}`,
+      title: `Open Dough · Automatic start held · ${title}`,
       message: "trunk build failed",
-      destination: `${origin}/?project=open-dough&story=SEED-366%23tell-the-developer-why-an-automatic-start-was-held`,
+      destination,
     },
   ]);
   expect(await saved()).toMatchObject({ messages: [{ read: false }] });
+});
+
+test("a hold found before the dashboard serves is saved and offered once it serves", async () => {
+  await evaluated();
+  const sender = recording();
+  const file = machineAutomaticStartMessagesFile();
+  const { signal } = new AbortController();
+
+  await observeAndNotify(file, () => undefined, openDough, sender.send, signal);
+  const beforeServing = await saved();
+  await observeAndNotify(file, () => origin, openDough, sender.send, signal);
+
+  expect(beforeServing).toEqual({ kind: "messages", messages: [] });
+  expect(sender.sent).toMatchObject([{ destination }]);
 });
 
 test("a reobserved hold is not offered again", async () => {
@@ -85,8 +104,8 @@ test("a reobserved hold is not offered again", async () => {
   const file = machineAutomaticStartMessagesFile();
   const { signal } = new AbortController();
 
-  await observeAndNotify(file, () => origin, sender.send, signal);
-  await observeAndNotify(file, () => origin, sender.send, signal);
+  await observeAndNotify(file, () => origin, openDough, sender.send, signal);
+  await observeAndNotify(file, () => origin, openDough, sender.send, signal);
 
   expect(sender.sent).toHaveLength(1);
   expect(await saved()).toMatchObject({ messages: [{ read: false }] });
