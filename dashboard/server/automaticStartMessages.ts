@@ -49,7 +49,7 @@ export function heldStartMessages(
         title: start.title ?? start.nextStory,
         reason: start.outcome.reason,
         detail: start.outcome.detail,
-        heldAt: start.evaluatedAt,
+        heldAt: start.decidedAt,
         read: false,
       },
     ];

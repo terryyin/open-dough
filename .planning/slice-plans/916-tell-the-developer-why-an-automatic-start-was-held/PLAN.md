@@ -114,7 +114,7 @@ automatic start, holds and machine JSON specs (35 tests), plus typecheck.
 ### 2. A later workflow refusal explains the held continuation
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 An accepted next launch has no hold yet → its actual start refusal is kept →
@@ -129,6 +129,12 @@ after a named refusal. Exercise both persisted orderings. Separately drive
 `startAfterReport` with a configured project and a removed reporting attempt,
 assert zero acceptance calls and an empty inbox. The existing start CLI case
 above independently proves where the supplier wording comes from.
+
+Delivered: `keptAutomaticStart` answers `decidedAt`, the refused child's
+settlement time, which the inbox keeps as `heldAt`. The specs split by
+concept, sharing `heldStartEvaluation.ts`; check every spec in the diff
+against the 250-line limit at delivery. Proof: the messages, refusal
+messages, holds and machine JSON specs (39 tests), plus typecheck.
 
 ### 3. A not-ready message includes the recorded readiness reasons
 

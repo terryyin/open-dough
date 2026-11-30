@@ -7,39 +7,25 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { sessionPolicy } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-policy.mjs";
-import {
-  startNextStory,
-  type AutomaticStartInputs,
-} from "../../server/automaticStart.ts";
 import { observeHeldStarts } from "../../server/automaticStartInbox.ts";
 import {
   answerAutomaticStartMessages,
   machineAutomaticStartMessagesFile,
 } from "../../server/automaticStartMessages.ts";
-import type { BaseCiJudgment } from "../../server/baseCiNearest.ts";
-import type { PublishedEntry } from "../../server/completionClosure.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
-import type { Acceptance, LaunchAttemptRecord } from "../../src/agentLaunch.ts";
-
-const reportedAt = "2026-11-30T09:15:00.000Z";
-const nextStory = "SEED-366#tell-the-developer-why-an-automatic-start-was-held";
-const title = "Tell the developer why an automatic start was held";
-const failedRevision = "6b81e1d886772961cb29ff71ab82a635d9c2b0b4";
-const runUrl = "https://github.com/terryyin/open-dough/actions/runs/7";
-const failedTrunk: BaseCiJudgment = {
-  state: "failed",
-  revision: failedRevision,
-  subject: "Hold an automatic start on a failed trunk build",
-  laterWithoutResult: 0,
+import type { Acceptance } from "../../src/agentLaunch.ts";
+import {
+  accepting,
+  evaluated,
+  failedRevision,
+  nextExecution,
+  nextStory,
+  passingTrunk,
+  reportingAttempt,
   runUrl,
-};
-const passingTrunk: BaseCiJudgment = {
-  state: "pass",
-  revision: failedRevision,
-  subject: "Hold an automatic start on a failed trunk build",
-  laterWithoutResult: 0,
-};
+  title,
+} from "./heldStartEvaluation.ts";
+
 const sameOrigin = {
   method: "GET",
   host: "127.0.0.1:4173",
@@ -47,58 +33,6 @@ const sameOrigin = {
 };
 
 let home: string;
-let accepts: number;
-let source: ReturnType<typeof makeMe.aPublishedSource.openDough.please>;
-
-function reportingAttempt(): LaunchAttemptRecord {
-  return makeMe.anAcceptedAttempt
-    .requesting(
-      makeMe.aLaunchRequest
-        .executing({ identity: "SEED-366#continue-a-ready", title: "Continue" })
-        .withPolicy(
-          sessionPolicy({ tracking: "one-shot", landing: "auto-land" }),
-        )
-        .please(),
-    )
-    .acceptedAt(reportedAt)
-    .withCompletion(
-      makeMe.aCompletionReport
-        .receivedAt(reportedAt)
-        .namingNext(nextStory)
-        .please(),
-    )
-    .please();
-}
-
-// Keeps a reporting execution naming the queued next story and evaluates it.
-async function evaluated(
-  setup: {
-    enabled?: boolean;
-    trunk?: BaseCiJudgment;
-    backlog?: readonly PublishedEntry[];
-    acceptance?: (request: { title: string }) => Promise<Acceptance>;
-  } = {},
-): Promise<LaunchAttemptRecord> {
-  const attempt = reportingAttempt();
-  await keepAttempt(attempt);
-  const inputs: AutomaticStartInputs = {
-    enabled: setup.enabled ?? true,
-    source,
-    accept(...[, request]) {
-      accepts += 1;
-      return (setup.acceptance ?? (() => Promise.reject(new Error("none"))))(
-        request as { title: string },
-      );
-    },
-    baseCi: () => Promise.resolve(setup.trunk ?? failedTrunk),
-    backlog: () =>
-      Promise.resolve(
-        setup.backlog ?? [{ identity: nextStory, title, list: "Backlog list" }],
-      ),
-  };
-  await startNextStory(attempt.id, inputs);
-  return attempt;
-}
 
 const inbox = () =>
   answerAutomaticStartMessages(sameOrigin, machineAutomaticStartMessagesFile());
@@ -106,8 +40,6 @@ const inbox = () =>
 beforeEach(() => {
   home = mkdtempSync(path.join(tmpdir(), "automatic-start-messages-"));
   vi.stubEnv("HOME", home);
-  accepts = 0;
-  source = makeMe.aPublishedSource.openDough.please();
 });
 
 afterEach(() => {
@@ -116,7 +48,7 @@ afterEach(() => {
 });
 
 test("a hold on the failed trunk build is one unread message naming the failed run", async () => {
-  const reporting = await evaluated();
+  const { reporting, accepts } = await evaluated();
   const [evaluation] = (await keptAttempts()) ?? [];
 
   await observeHeldStarts(machineAutomaticStartMessagesFile());
@@ -157,7 +89,7 @@ test("replayed and racing observations save the hold once", async () => {
 });
 
 test("the message survives expiry of its launch attempt and a reopened store", async () => {
-  const reporting = await evaluated();
+  const { reporting } = await evaluated();
   const file = machineAutomaticStartMessagesFile();
   await observeHeldStarts(file);
   // Kept evidence and the evaluation merge in; only the settlement expires.
@@ -222,28 +154,7 @@ test.each([
 test.each([
   {
     name: "a started execution",
-    setup: {
-      trunk: passingTrunk,
-      acceptance: async (request: { title: string }) => {
-        const started = makeMe.anAcceptedAttempt
-          .requesting(
-            makeMe.aLaunchRequest
-              .executing({ identity: nextStory, title: request.title })
-              .please(),
-          )
-          .acceptedAt(reportedAt)
-          .please();
-        await keepAttempt(started);
-        return {
-          kind: "accepted" as const,
-          attempt: makeMe.anAttemptObservation
-            .of(started)
-            .owned(true)
-            .running(true)
-            .please(),
-        };
-      },
-    },
+    setup: { trunk: passingTrunk, acceptance: accepting(nextExecution()) },
   },
   { name: "automatic starts off", setup: { enabled: false } },
 ])("$name saves no message", async ({ setup }) => {
@@ -264,7 +175,7 @@ test("a completion not yet evaluated saves no message", async () => {
 });
 
 test("a failed write is retried at the next observation without starting anything", async () => {
-  await evaluated();
+  const { accepts } = await evaluated();
   const file = machineAutomaticStartMessagesFile();
   mkdirSync(path.dirname(file), { recursive: true });
   mkdirSync(file);
