@@ -28,6 +28,12 @@ Former local code: DD-259.
 - Execution: SEED-413#prove-dashboard-configuration-and-serving-on-vitest (plan 868, first implementation `19fc8147f`)
 - Execution: SEED-430#read-board-records-at-published-pins (plan 887, first implementation `44e861b6f`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
+- Execution: SEED-434#browse-published-intent-from-local-git (plan 902, first implementation `15f74530777980b9815f40fe7564babd650f3b09`)
+  - Timestamp: 2026-11-30T01:27:26.859Z
+  - Tool: Codex
+  - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
+  - Evidence: The slice 7 trace and scoped Dashboard suites did not exercise the native Distribution CI history parser. Its shared reachability import pulled in local Git storage. Both maintained native checks failed before assertions on a TypeScript parameter property. [Hosted Distribution job](https://github.com/terryyin/open-dough/actions/runs/46334628720/job/141572018936).
+  - Observed effect: Branch completion required a separate repair and hosted rerun. Keeping the typed absence handling at the local file-at caller restored both native checks and 38 backend cases. [Passing repair run](https://github.com/terryyin/open-dough/actions/runs/46335947934).
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
