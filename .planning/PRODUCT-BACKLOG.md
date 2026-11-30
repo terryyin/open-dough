@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches ([plan](slice-plans/914-return-to-the-board-without-view-switches/PLAN.md))
-- [Keep combined session comparisons faithful to history](seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history) — SEED-418#order-combined-sessions-by-history ([plan](slice-plans/917-order-combined-sessions-by-history/PLAN.md))
 
 ## Backlog list
 

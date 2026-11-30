@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-418#order-combined-sessions-by-history",
+  "title": "Keep combined session comparisons faithful to history",
+  "completedAt": "2026-11-30T23:50:49.908Z",
+  "developer": "Terry Yin",
+  "agent": "Ai-chan",
+  "host": "claude"
+}
