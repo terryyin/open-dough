@@ -209,7 +209,8 @@ export function bareReview(
 ) {
   mkdirSync(directory, { recursive: true });
   git(directory, "init", "--bare", "--quiet");
-  git(directory, "remote", "add", "origin", origin);
+  if (!git(directory, "remote").split("\n").includes("origin"))
+    git(directory, "remote", "add", "origin", origin);
   if (uploadpack !== undefined)
     git(directory, "config", "remote.origin.uploadpack", uploadpack);
 }

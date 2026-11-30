@@ -6,7 +6,7 @@ import type { FollowUpFile } from "../src/followUpRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { admitPublishedSessionFile } from "./publishedSessionReview.ts";
-import { lastSyncedPublishedSessionSource } from "./publishedSessionSource.ts";
+import { lastConfirmedPublishedSessionSource } from "./publishedSessionSource.ts";
 import {
   admissionBound,
   admitHistoricalReviewedFile,
@@ -57,7 +57,7 @@ export async function admitFollowUpFile(
     ...(oldPath === undefined ? {} : { oldPath }),
   };
   if (published !== undefined) {
-    const project = await lastSyncedPublishedSessionSource(
+    const project = await lastConfirmedPublishedSessionSource(
       source,
       admissionBound(),
     );

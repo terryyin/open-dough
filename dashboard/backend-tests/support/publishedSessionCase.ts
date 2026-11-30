@@ -20,7 +20,7 @@ import { knownSource } from "../../server/sessionAdmission.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
-import { reviewInput } from "../../server/storyReviewInput.ts";
+import { reviewedFileInput } from "../../server/storyReviewInput.ts";
 import { aDoneCaptureCase } from "./doneCaptureCaseBuilder.ts";
 import { fixtureRepository, stubFixtureHome } from "./fixtureHome.ts";
 
@@ -143,6 +143,10 @@ async function aConfiguredPublishedSession() {
     files: { "notes.md": "edited\n" },
   });
   const recorded = { base: checkout.base, candidate };
+  // The trunk the shared origin check confirms publishes a backlog.
+  await commitDeclaredRevision(integration, {
+    files: { [backlogPath]: "# Product Backlog\n" },
+  });
   const record = makeMe.aSessionRecord
     .closing(recorded)
     .forStory(publishedIdentity)
@@ -207,6 +211,7 @@ export async function aSyncedPublishedSession() {
     repository,
     advanced,
     unsyncedSessionId: unsynced.sessionId,
+    writer: `${integration}-retired`,
   };
 }
 
@@ -218,7 +223,7 @@ export const readAdmittedFile = async (
   path: string,
 ) => {
   const signal = new AbortController().signal;
-  const input = await reviewInput(
+  const input = await reviewedFileInput(
     {
       subject: {
         source: "open-dough",

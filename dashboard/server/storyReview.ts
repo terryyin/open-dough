@@ -51,7 +51,7 @@ export async function storyReviewResponse(
     async (signal) => {
       const syncDeadline = openSyncDeadline(read);
       return storyReview(
-        await reviewInput(read, signal, syncDeadline),
+        await reviewInput(read, signal, refresh, syncDeadline),
         signal,
         {
           refresh,

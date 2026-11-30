@@ -96,6 +96,11 @@ Reported: slice 4 — "no spec drives `takenStoryEndpoints` → `liveTipOf` end 
 Story clause: "bound the remote transport of the Taken live-tip fetch"
 Disposition: proved by slice 4: `git-target-fetch-stalled.spec.ts` "stopping an advertised-commit fetch held in upload-pack ends its helper" holds upload-pack under `fetchAdvertisedCommit`, aborts the caller and observes the helper exit (red with the former `runGit` fetch); `liveTipOf` (`takenStoryEndpoints.ts`) passes its own `GitCall`, whose signal is the caller's, straight to that function with no other change, inspected in the slice diff.
 
+### G7. Session case observes the Board through the shared demand, not the mounted route
+Reported: slice 6 — "The Board side of the new case is the shared check's demand on the same `ProjectRefresh`, not the mounted `/__authenticated-read` route."
+Story clause: "Concurrent Board and Review demand shares one check of origin when that check covers both."
+Disposition: proved by slice 6: `published-session-shared-check.spec.ts` holds a Board demand on the mount's `ProjectRefresh` while a session publishes and observes Board and Review on one revision with one advertisement and one transfer; slice 3's `story-review-taken-shared-boundaries.spec.ts` observes that the mounted authenticated Board route answers through that same `ProjectRefresh` demand.
+
 ## Retrospective corrections
 
 Plan 888's retrospective (independent read of `0c20cef4..ff8504b`, rechecked at `ff8504b`) left these for this plan. Plan 888 slice 6 corrected the recorded-landing listing gap, the Done-side comparison cache, and the duplicated cold Done specs before this story was split.
@@ -176,11 +181,15 @@ Delivered: landing opens read through `confirmedTrunkRead` → `openedConfirmedT
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A session whose record is already at the confirmed trunk is read immediately, with no remote request. A session open that needs a sync joins the project check within its existing deadline and uses that result's trunk for the UUID, story, and comparison bounds. A file read for a record beyond confirmation stays refused without contacting origin.
 
 Proof: Replay `published-session-review.spec.ts`. Publish a session while a real check is held, then observe that Board and Review agree on the new pin and that the named file read makes zero remote requests.
+
+Delivered: session opens read through `lastConfirmedTrunk` when the confirmation already holds the record (no remote request) and otherwise join the shared check through `confirmedTrunkRead`; file reads use `reviewedFileInput` and never sync. Follow-up session reads get the mount's `ProjectRefresh`. The legacy fallback before any confirmation remains (slice 7). Cases: `published-session-shared-check.spec.ts`. Near the 250-line limit: `verifiedOriginTrunkCase.ts` 248, `publishedSessionCase.ts` 240.
+
+Learning for slice 7: the upload-pack `call`-line count is repeated in four specs (`published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts`, `observation/authenticated-read-verified-branches`). Before slice 7 adds held-transfer setup, move the upload-pack helpers (`heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo`, `releaseWhenFinished`) out of `verifiedOriginTrunkCase.ts` into their own module and give `heldUploadPack` a call-count reader.
 
 ### 7. Resume cold Review from the shared initial check
 

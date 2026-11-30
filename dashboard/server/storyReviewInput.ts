@@ -12,11 +12,16 @@ import type {
 import type { ReviewSyncFailure } from "../src/storyReviewContract.ts";
 import type { PublishedSessionSource } from "./publishedSessionReview.ts";
 import {
-  fetchedPublishedSessionSource,
-  lastSyncedPublishedSessionSource,
+  openedPublishedSessionSource,
+  lastConfirmedPublishedSessionSource,
 } from "./publishedSessionSource.ts";
 import { ReviewSyncDeadline, ReviewSyncFailed } from "./reviewRepository.ts";
 import { knownSource } from "./sessionAdmission.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
+import {
+  confirmedTrunkRead,
+  type ReviewTrunkReader,
+} from "./storyReviewConfirmedTrunk.ts";
 import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
 
 interface PublishedSessionInput<R> {
@@ -37,36 +42,39 @@ export type ReviewedFileInput =
   | { readonly read: ReviewedFileRead }
   | PublishedSessionInput<PublishedSessionFileRead>;
 
-export const openSyncDeadline = (read: StoryReviewRead | ReviewedFileRead) =>
+export const openSyncDeadline = (read: StoryReviewRead) =>
   isReviewedPublishedSessionSubject(read.subject)
     ? ReviewSyncDeadline.forSession()
     : new ReviewSyncDeadline();
 
-export async function reviewInput(
+// A file read admits against the last confirmed trunk, with no remote request.
+export async function reviewedFileInput(
   read: ReviewedFileRead,
   signal: AbortSignal,
-): Promise<ReviewedFileInput>;
+): Promise<ReviewedFileInput> {
+  const { subject } = read;
+  if (!isReviewedPublishedSessionSubject(subject)) return { read };
+  return {
+    read: { ...read, subject },
+    published: await lastConfirmedPublishedSessionSource(
+      knownSource(subject.source),
+      admissionBound(signal),
+    ),
+    now: new Date(),
+  };
+}
+
+// A session open asks the project's shared check through `refresh`.
 export async function reviewInput(
   read: StoryReviewRead,
   signal: AbortSignal,
-  syncDeadline?: ReviewSyncDeadline,
-): Promise<StoryReviewInput>;
-export async function reviewInput(
-  read: StoryReviewRead | ReviewedFileRead,
-  signal: AbortSignal,
+  refresh: ProjectRefresh,
   syncDeadline = openSyncDeadline(read),
-): Promise<StoryReviewInput | ReviewedFileInput> {
+): Promise<StoryReviewInput> {
   const { subject } = read;
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   const source = knownSource(subject.source);
   const now = new Date();
-  const admission = () => admissionBound(signal);
-  if ("path" in read)
-    return {
-      read: { ...read, subject },
-      published: await lastSyncedPublishedSessionSource(source, admission()),
-      now,
-    };
   try {
     return {
       read: { ...read, subject },
@@ -74,7 +82,7 @@ export async function reviewInput(
         source,
         subject.published,
         signal,
-        syncDeadline,
+        confirmedTrunkRead(refresh, syncDeadline),
       ),
       now,
     };
@@ -88,11 +96,11 @@ function publishedSource(
   source: PublishedSource,
   session: string,
   request: AbortSignal,
-  syncDeadline: ReviewSyncDeadline,
+  trunk: ReviewTrunkReader,
 ) {
-  return fetchedPublishedSessionSource(source, session, {
+  return openedPublishedSessionSource(source, session, {
     admission: () => admissionBound(request),
     request,
-    syncDeadline,
+    trunk,
   });
 }

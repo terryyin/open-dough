@@ -1,7 +1,9 @@
 // The adapter's read of where a published session record lives: the
-// project's Review repository at its last synced trunk. An open syncs only
-// when that ref or the UUID's record is absent, and names a failed sync that
-// leaves the record absent; a file read never syncs.
+// project's Review repository at its confirmed trunk. An open whose record
+// the last confirmation already holds reads it with no remote request; an
+// open that needs a sync asks the project's shared check within its deadline
+// and names a failed check that leaves the record absent. A file read never
+// syncs. Before any confirmation the Review sync's fetched target stands in.
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { runGit, type GitCall } from "./gitRunner.ts";
@@ -9,28 +11,28 @@ import {
   unknownSession,
   type PublishedSessionSource,
 } from "./publishedSessionReview.ts";
+import { ReviewSyncFailed, reviewRepositoryPath } from "./reviewRepository.ts";
 import {
-  type ReviewSyncDeadline,
-  ReviewSyncFailed,
-  reviewRepositoryPath,
-  reviewSyncFailure,
-} from "./reviewRepository.ts";
+  lastConfirmedTrunk,
+  type ReviewTrunk,
+  type ReviewTrunkReader,
+} from "./storyReviewConfirmedTrunk.ts";
 
-// The open's local reads each get `admission`; its sync runs under the
-// request and the open's sync deadline.
+// The open's local reads each get `admission`; its sync asks `trunk` under
+// the request.
 type PublishedSessionSourceBounds = {
   readonly admission: () => AbortSignal;
   readonly request: AbortSignal;
-  readonly syncDeadline: ReviewSyncDeadline;
+  readonly trunk: ReviewTrunkReader;
 };
 
-async function revisionAtOrigin(
-  ref: string,
+async function commitOf(
+  published: string,
   call: GitCall,
 ): Promise<string | undefined> {
   try {
     return (
-      await runGit(["rev-parse", "--verify", `origin/${ref}^{commit}`], call)
+      await runGit(["rev-parse", "--verify", `${published}^{commit}`], call)
     ).stdout.trim();
   } catch {
     return undefined;
@@ -58,14 +60,15 @@ const admissionCall = (source: PublishedSource, signal: AbortSignal) => ({
   maxBuffer: 1024 * 1024,
 });
 
-// The project's last synced trunk and whether it holds the session's record.
-async function lastSyncOf(
+// A trunk's commit and whether it holds the session's record.
+async function recordAt(
   source: PublishedSource,
+  trunk: ReviewTrunk,
   sessionId: string,
   admission: AbortSignal,
 ): Promise<{ revision?: string; recorded: boolean }> {
   const call = admissionCall(source, admission);
-  const revision = await revisionAtOrigin(source.ref, call);
+  const revision = await commitOf(trunk.published, call);
   if (revision === undefined) return { recorded: false };
   const recorded = await recordPresentAt(
     source.backlogPath,
@@ -76,7 +79,7 @@ async function lastSyncOf(
   return { revision, recorded };
 }
 
-// The source at a synced revision; a project never synced holds no session.
+// The source at a confirmed revision; a project never synced holds no session.
 const sourceAt = (
   source: PublishedSource,
   revision: string | undefined,
@@ -89,37 +92,39 @@ const sourceAt = (
   };
 };
 
-// The last synced trunk, without a remote request: a file read admits
-// against the record the open that showed it has already synced, and the
+// The last confirmed trunk, without a remote request: a file read admits
+// against the record the open that showed it has already confirmed, and the
 // record's reader refuses a session absent from it.
-export async function lastSyncedPublishedSessionSource(
+export async function lastConfirmedPublishedSessionSource(
   source: PublishedSource,
   admission: AbortSignal,
 ): Promise<PublishedSessionSource> {
+  const trunk = await lastConfirmedTrunk(source);
   return sourceAt(
     source,
-    await revisionAtOrigin(source.ref, admissionCall(source, admission)),
+    await commitOf(trunk.published, admissionCall(source, admission)),
   );
 }
 
-// Throws ReviewSyncFailed when the open's sync failed and the last synced
-// trunk still lacks the record, or the project never synced.
-export async function fetchedPublishedSessionSource(
+// Throws ReviewSyncFailed when the shared check failed and the last
+// confirmed trunk still lacks the record, or the project never synced.
+export async function openedPublishedSessionSource(
   source: PublishedSource,
   sessionId: string,
   bounds: PublishedSessionSourceBounds,
 ): Promise<PublishedSessionSource> {
-  const current = await lastSyncOf(source, sessionId, bounds.admission());
-  if (current.recorded) return sourceAt(source, current.revision);
-
-  const failure = await reviewSyncFailure(
+  const last = await recordAt(
     source,
-    bounds.request,
-    bounds.syncDeadline,
+    await lastConfirmedTrunk(source),
+    sessionId,
+    bounds.admission(),
   );
-  // Give the last synced trunk its read budget after the sync settles.
-  const synced = await lastSyncOf(source, sessionId, bounds.admission());
-  if (failure !== undefined && !synced.recorded)
-    throw new ReviewSyncFailed(failure);
-  return sourceAt(source, synced.revision);
+  if (last.recorded) return sourceAt(source, last.revision);
+
+  const trunk = await bounds.trunk(source, bounds.request);
+  // Give the answered trunk its read budget after the check settles.
+  const checked = await recordAt(source, trunk, sessionId, bounds.admission());
+  if (trunk.syncFailure !== undefined && !checked.recorded)
+    throw new ReviewSyncFailed(trunk.syncFailure);
+  return sourceAt(source, checked.revision);
 }

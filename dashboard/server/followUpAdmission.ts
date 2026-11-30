@@ -48,7 +48,11 @@ export interface FollowUpContextInput {
     source: PublishedSource,
     card: Parameters<typeof publishedFollowUpCardStory>[1],
   ) => ReturnType<typeof publishedFollowUpCardStory>;
-  readonly followUpStorySessions: typeof followUpStorySessions;
+  readonly followUpStorySessions: (
+    source: PublishedSource,
+    identity: string,
+    selected: Parameters<typeof followUpStorySessions>[2],
+  ) => ReturnType<typeof followUpStorySessions>;
   readonly pendingInputOf: typeof pendingInputOf;
   readonly keptSession: typeof keptSession;
   readonly requirePublishedFollowUpSessionStory: (
@@ -73,7 +77,8 @@ export function followUpContextInput(
     notesFile: machineStoryNotesFile(),
     publishedCardStory: (source, card) =>
       publishedFollowUpCardStory(source, card, refresh, catalogRead),
-    followUpStorySessions,
+    followUpStorySessions: (source, identity, selected) =>
+      followUpStorySessions(source, identity, selected, refresh),
     pendingInputOf,
     keptSession,
     requirePublishedFollowUpSessionStory: (source, identity) =>

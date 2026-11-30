@@ -5,7 +5,7 @@ import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { publishedSessionReview } from "../../server/publishedSessionReview.ts";
-import { lastSyncedPublishedSessionSource } from "../../server/publishedSessionSource.ts";
+import { lastConfirmedPublishedSessionSource } from "../../server/publishedSessionSource.ts";
 import { syncedReviewRepository } from "../../server/reviewRepository.ts";
 import { requirePublishedCompletion } from "../../server/storyReviewPublishedAdmission.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
@@ -65,7 +65,7 @@ export function doneStoryPublishedHistory({
     const signal = new AbortController().signal;
     await synced();
     return publishedSessionReview(
-      await lastSyncedPublishedSessionSource(source, signal),
+      await lastConfirmedPublishedSessionSource(source, signal),
       queuedIdentity,
       session,
       run,
