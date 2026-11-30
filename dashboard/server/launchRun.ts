@@ -37,6 +37,7 @@ import {
 export type AttemptRunServices = NativeSessionServices & {
   readonly progress: StartProgress;
   readonly notes?: Partial<AttemptRunNotes>;
+  readonly start?: typeof started;
   // The installed start command call, `runStartCommand` unless supplied.
   readonly command?: StoryStartInputs["command"];
 };
@@ -63,7 +64,12 @@ async function startedRun(
 ): Promise<LaunchResult> {
   const owned = own;
   const { controller, attempt } = owned;
-  const { progress, notes, machine = machineLaunch } = services;
+  const {
+    progress,
+    notes,
+    machine = machineLaunch,
+    start: startWorkflow = started,
+  } = services;
   const noteWorker = notes?.worker;
   const { request } = owned;
   if (
@@ -91,7 +97,7 @@ async function startedRun(
   if (refused !== undefined) return refused;
   const start =
     pending === undefined
-      ? await started(
+      ? await startWorkflow(
           source,
           request,
           folder,

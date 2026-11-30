@@ -3,6 +3,7 @@ import type { CreationRecord } from "../src/launchCreation.ts";
 import type { LaunchRecord } from "../src/launchRecord.ts";
 import { sameLaunch } from "../src/launchRequest.ts";
 import { readStoredRecords, replaceRecords } from "./launchRecordDocument.ts";
+import type { LaunchRecordStore } from "./launchRecordStore.ts";
 
 // A creation attempt has no session identity. Keep it in this existing document
 // until a known conversation replaces it or native creation explicitly refuses.
@@ -16,8 +17,11 @@ export async function creationOf(
       !("session" in entry) && sameLaunch(entry.request, request),
   );
 }
-export async function keepCreation(record: CreationRecord): Promise<void> {
-  await replaceRecords((kept) => ({
+export async function keepCreation(
+  record: CreationRecord,
+  store: Pick<LaunchRecordStore, "replaceRecords"> = { replaceRecords },
+): Promise<void> {
+  await store.replaceRecords((kept) => ({
     ...kept,
     [record.request.source]: [
       ...(kept[record.request.source] ?? []).filter(
@@ -30,8 +34,9 @@ export async function keepCreation(record: CreationRecord): Promise<void> {
 }
 export async function removeCreation(
   request: LaunchRecord["request"],
+  store: Pick<LaunchRecordStore, "replaceRecords"> = { replaceRecords },
 ): Promise<void> {
-  await replaceRecords((kept) => ({
+  await store.replaceRecords((kept) => ({
     ...kept,
     [request.source]: (kept[request.source] ?? []).filter(
       (entry) => "session" in entry || !sameLaunch(entry.request, request),

@@ -52,7 +52,14 @@ export async function nativeSessionRun(
     pending ??
     establishedLaunch(start)?.handoff.established ??
     (await defaultLaunchStartFacts(recording, folder));
-  const evidence = launchRecording(recording, began, facts, pending, doneMarks);
+  const evidence = launchRecording(
+    recording,
+    began,
+    facts,
+    pending,
+    doneMarks,
+    machine.attempts,
+  );
   const launched =
     pending === undefined
       ? await host.launch(

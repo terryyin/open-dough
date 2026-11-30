@@ -1,24 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import type { LaunchHost } from "../../server/launchHosts.ts";
 import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
-import { keptRecords } from "../../server/launchRecordStore.ts";
 import { attemptRun } from "../../server/launchRun.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
-import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const story = {
@@ -34,30 +26,19 @@ const policy = {
   landing: "review",
 } as const;
 
-function machine() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-interrupted-attempt-"));
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
+test("only the interrupted attempt recovers its original conversation, once, without a second input", async () => {
+  const checkout = mkdtempSync(
+    path.join(tmpdir(), "dough-interrupted-attempt-"),
+  );
   const owner = new LaunchAttemptOwner();
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
     } finally {
-      unmount();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(checkout, { recursive: true, force: true });
     }
   });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
-  return { home, owner };
-}
-
-test("only the interrupted attempt recovers its original conversation, once, without a second input", async () => {
-  const { home, owner } = machine();
   const request = makeMe.aLaunchRequest
     .refining(story)
     .withPolicy(policy)
@@ -69,8 +50,7 @@ test("only the interrupted attempt recovers its original conversation, once, wit
     .acceptedAt(acceptedAt)
     .workedBy({ pid: 2147483647, step: "launch", notedAt: acceptedAt })
     .please();
-  await keepAttempt(attempt);
-  const workspace = path.join(home, "kept-workspace");
+  const workspace = path.join(checkout, "kept-workspace");
   const pending = {
     state: "uncertain",
     instruction: story.instruction,
@@ -91,17 +71,28 @@ test("only the interrupted attempt recovers its original conversation, once, wit
     .withFirstInput(pending)
     .launchedAt(acceptedAt)
     .please();
-  keepLaunchStore(home, { [source.id]: [record] });
+  const machine = (await makeMe.aLaunchMachine)
+    .withAttempts([attempt])
+    .withRecords({ [source.id]: [record] })
+    .checkingOut(checkout)
+    .attachingIn(checkout)
+    .please();
+  const records = () => machine.attempts.keptRecords(source.id);
+  const snapshot = async () =>
+    structuredClone({
+      records: await records(),
+      attempts: await machine.attempts.keptAttempts(),
+    });
 
   const confirmed = {
     ...pending,
     state: "confirmed",
     turnId: "original-turn",
   } as const;
-  const atRecovery: unknown[] = [];
+  const atRecovery: Awaited<ReturnType<typeof snapshot>>[] = [];
   const recover = vi.fn<NonNullable<LaunchHost["recover"]>>(
     async (...[kept, , evidence]) => {
-      atRecovery.push(await keptRecords(source.id), await keptAttempts());
+      atRecovery.push(await snapshot());
       await evidence.session(kept.session, confirmed);
       return {
         kind: "launched",
@@ -120,17 +111,23 @@ test("only the interrupted attempt recovers its original conversation, once, wit
       notes,
       doneMarks: { reported: vi.fn() },
       native: () => ({ launch, recover }),
+      machine,
     }),
   );
   const before = vi.fn((id: string, kept: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, kept, progress),
+    preContinuationAnswer(source, id, kept, progress, machine),
   );
   const continuation = (project: string, id: string) =>
-    owner.continueAttempt(project, id, (kept) => before(id, kept), run);
-  const file = machineDashboardPath("launch-attempts.json");
-  const original = readFileSync(file, "utf8");
+    owner.continueAttempt(
+      project,
+      id,
+      (kept) => before(id, kept),
+      run,
+      machine,
+    );
+  const original = await snapshot();
 
-  expect((await owner.attempts()).attempts).toEqual([
+  expect((await owner.attempts(machine)).attempts).toEqual([
     { ...attempt, running: false, owned: false },
   ]);
   for (const workflow of ["execution", "refinement"] as const) {
@@ -138,7 +135,7 @@ test("only the interrupted attempt recovers its original conversation, once, wit
       .ofWorkflow(workflow, story)
       .withPolicy(policy)
       .please();
-    expect(await owner.accept(fresh, run)).toMatchObject({
+    expect(await owner.accept(fresh, run, undefined, machine)).toMatchObject({
       kind: "failed",
       reason: "already-starting",
       explanation: expect.stringContaining(
@@ -155,17 +152,17 @@ test("only the interrupted attempt recovers its original conversation, once, wit
       kind: "failed",
       reason: "refused",
     });
-    expect(await owner.reconcile(project, id)).toHaveProperty(
+    expect(await owner.reconcile(project, id, machine)).toHaveProperty(
       "kind",
       "refused",
     );
   }
   // Unsettled, it is not noted reconciled either.
-  expect(await owner.reconcile(source.id, attempt.id)).toHaveProperty(
+  expect(await owner.reconcile(source.id, attempt.id, machine)).toHaveProperty(
     "kind",
     "refused",
   );
-  expect(readFileSync(file, "utf8")).toBe(original);
+  expect(await snapshot()).toEqual(original);
   expect(before).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
 
@@ -179,18 +176,20 @@ test("only the interrupted attempt recovers its original conversation, once, wit
   expect(recover).toHaveBeenCalledOnce();
   expect(recover.mock.calls[0]?.[0]).toEqual(record);
   expect(atRecovery).toEqual([
-    [record],
-    [expect.objectContaining({ id: attempt.id, acceptedAt, request })],
+    {
+      records: [record],
+      attempts: [
+        expect.objectContaining({ id: attempt.id, acceptedAt, request }),
+      ],
+    },
   ]);
   expect(launch).not.toHaveBeenCalled();
-  expect(await keptRecords(source.id)).toEqual([
-    { ...record, firstInput: confirmed },
-  ]);
+  expect(await records()).toEqual([{ ...record, firstInput: confirmed }]);
   const outcome = {
     kind: "launched",
     session: { host: "codex", sessionId: record.session.sessionId },
   };
-  expect(await keptAttempts()).toMatchObject([
+  expect(await machine.attempts.keptAttempts()).toMatchObject([
     { id: attempt.id, acceptedAt, request, outcome },
   ]);
 
@@ -202,11 +201,18 @@ test("only the interrupted attempt recovers its original conversation, once, wit
   expect(run).toHaveBeenCalledOnce();
 
   // It is noted reconciled once; noting it again changes nothing.
-  const noted = await owner.reconcile(source.id, attempt.id);
+  const noted = await owner.reconcile(source.id, attempt.id, machine);
   assert.equal(noted.kind, "reconciled");
   expect(noted.attempt).toMatchObject({ id: attempt.id, outcome });
   expect(noted.attempt.reconciledAt).toMatch(/\S/);
-  const reconciled = readFileSync(file, "utf8");
-  expect(await owner.reconcile(source.id, attempt.id)).toEqual(noted);
-  expect(readFileSync(file, "utf8")).toBe(reconciled);
+  const reconciled = await snapshot();
+  expect(reconciled.attempts).toMatchObject([
+    { id: attempt.id, reconciledAt: noted.attempt.reconciledAt },
+  ]);
+  vi.setSystemTime(new Date(Date.now() + 60_000));
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  expect(await owner.reconcile(source.id, attempt.id, machine)).toEqual(noted);
+  expect(await snapshot()).toEqual(reconciled);
 });

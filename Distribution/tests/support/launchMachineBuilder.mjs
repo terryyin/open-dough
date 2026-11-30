@@ -3,6 +3,7 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { keepInAttemptFile } from "./launchMachineAttemptFile.mjs";
+import { launchMachineRecordDocument } from "./launchMachineRecordDocument.mjs";
 
 // Template-literal URLs stay out of the native import closure, which blanks
 // template text before matching imports. These dashboard modules are not
@@ -18,14 +19,14 @@ const { acquireWriteLock, releaseWriteLock } = await import(
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").LaunchAttemptRecord} LaunchAttemptRecord */
 /** @typedef {import("../../../dashboard/src/launchRecord.ts").LaunchRecord} LaunchRecord */
 /** @typedef {import("../../../dashboard/server/launchPreAcceptance.ts").LaunchMachine} LaunchMachine */
-/** @typedef {{ carrying?: keyof LaunchAttemptRecord, reach: () => void, released: Promise<void> }} KeepHold */
+/** @typedef {{ carrying?: keyof LaunchAttemptRecord, matching?: (attempt: LaunchAttemptRecord) => boolean, reach: () => void, released: Promise<void> }} KeepHold */
 
 /**
  * Composes the attempts, records, checkout and attachment folder Start and
  * Continue read; it keeps no start. Keeps run one at a time, as the file lock
  * runs them, and a keep `refusingKeeps` selects throws. Each of `holdingKeeps`
- * holds the next keep, or the next carrying its named field, until its
- * `released` promise resolves; `reach` tells the case the keep is held.
+ * holds the next keep that satisfies its optional field and predicate until
+ * `released` resolves; `reach` tells the case the keep is held.
  * `contendingAt` waits on that lock before it reads the attempts again.
  * A record document that does not parse is an unreadable store;
  * `withUnreadableAttempts` leaves the attempts unreadable until a keep starts anew.
@@ -105,7 +106,10 @@ export class LaunchMachineBuilder {
   please() {
     const attempts = this.attempts;
     const records = this.records;
-    const recordDocument = this.recordDocument;
+    const { readable, replaceRecords } = launchMachineRecordDocument(
+      records,
+      this.recordDocument,
+    );
     const lock = this.lock;
     const root = this.root;
     const attachments = this.attachments;
@@ -118,27 +122,13 @@ export class LaunchMachineBuilder {
       root === undefined
         ? undefined
         : keepInAttemptFile(root, attempts, records);
-    /** @type {LaunchMachine["readableRecordsByProject"]} */
-    const readable = async () => {
-      if (recordDocument === undefined) return new Map(Object.entries(records));
-      try {
-        return new Map(
-          Object.entries(
-            /** @type {Record<string, readonly LaunchRecord[]>} */ (
-              JSON.parse(recordDocument.text)
-            ),
-          ),
-        );
-      } catch {
-        return undefined;
-      }
-    };
     /** @param {LaunchAttemptRecord} attempt */
     const remember = async (attempt) => {
       const hold = holds[0];
       if (
         hold !== undefined &&
-        (hold.carrying === undefined || attempt[hold.carrying] !== undefined)
+        (hold.carrying === undefined || attempt[hold.carrying] !== undefined) &&
+        (hold.matching?.(attempt) ?? true)
       ) {
         holds.shift();
         hold.reach();
@@ -162,40 +152,47 @@ export class LaunchMachineBuilder {
       }
     };
     /** @type {Promise<unknown>} */
-    let keeping = Promise.resolve();
+    let attemptQueue = Promise.resolve();
+    /**
+     * @template T
+     * @param {() => Promise<T>} operation
+     * @returns {Promise<T>}
+     */
+    const oneAtATime = (operation) => {
+      const result = attemptQueue.then(operation);
+      attemptQueue = result.catch(() => undefined);
+      return result;
+    };
     /**
      * @template T
      * @param {LaunchAttemptRecord} attempt
      * @param {() => Promise<T>} keep
-     * @returns {Promise<T>}
      */
-    const oneAtATime = (attempt, keep) => {
-      const kept = keeping.then(() => {
+    const keepQueued = (attempt, keep) =>
+      oneAtATime(() => {
         if (refused(attempt)) throw new Error("attempt keep refused");
         if (unreadable) attempts.length = 0;
         unreadable = false;
         return keep();
       });
-      keeping = kept.catch(() => undefined);
-      return kept;
-    };
     // No spec reads notes off this builder. Importing the notes module pulls
     // in a parameter property Node's strip-only loader cannot parse.
     /** @type {LaunchMachine["storyNotes"]} */
     const storyNotes = async () => ({ kind: "unreadable" });
+    const attemptSnapshot = () => (unreadable ? undefined : attempts.slice());
     return {
       attempts: {
         async keptAttempts() {
-          return unreadable ? undefined : attempts.slice();
+          return attemptSnapshot();
         },
         keepAttempt(attempt) {
-          return oneAtATime(attempt, () => remember(attempt));
+          return keepQueued(attempt, () => remember(attempt));
         },
         keepAttemptIf(attempt, allow) {
-          return oneAtATime(attempt, () => keepIf(attempt, allow));
+          return keepQueued(attempt, () => keepIf(attempt, allow));
         },
-        async withKeptAttempts(observe) {
-          return observe(await this.keptAttempts());
+        withKeptAttempts(observe) {
+          return oneAtATime(() => observe(attemptSnapshot()));
         },
         async replaceAttempts() {
           return undefined;
@@ -203,9 +200,7 @@ export class LaunchMachineBuilder {
         async keptRecords(sourceId) {
           return (await readable())?.get(sourceId) ?? [];
         },
-        async replaceRecords() {
-          return undefined;
-        },
+        replaceRecords,
       },
       readableRecordsByProject: readable,
       creationOf: async () => undefined,

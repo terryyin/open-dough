@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_settle-and-drain-from-composed-state.json",
+      "identity": "SEED-413#settle-and-drain-from-composed-state",
+      "completedAt": "2026-11-30T06:57:33.580Z",
+      "blob": "51094ce642fbf41244acfc082d6c2b9cb798c4bf"
+    },
+    {
       "fileName": "SEED-416_share-startup-protection-with-the-selected-story-actions.json",
       "identity": "SEED-416#share-startup-protection-with-the-selected-story-actions",
       "completedAt": "2026-11-30T06:09:05.994Z",
