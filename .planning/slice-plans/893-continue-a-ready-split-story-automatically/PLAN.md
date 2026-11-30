@@ -164,7 +164,7 @@ outcome; slice 6 decides that case.
 
 ### 3. See the continued story Taken on the Board
 Type: Behavior
-Status: planned
+Status: done
 Proof: `e2e/launches/automatic-start.spec.ts`, on the served dashboard with
 the fake Claude host and a queued ready repository: a launched execution
 reports `completed` naming a second queued ready story through its real
@@ -175,6 +175,17 @@ objects per [`dashboardPage.ts`](../../../dashboard/test-support/dashboardPage.t
 Behavior: wires the evaluation into the completion endpoint beside
 `launches.accept` (`launchBoundaryAnswer.ts`), after the receipt is answered
 so the reporting turn is not held by the start.
+
+Accepted proof: `e2e/launches/automatic-start.spec.ts` (6/6 under
+`--repeat-each=6`; red with the wiring call removed) with
+`e2e/sessions/agent-completion-{execution,quiet,cursor}` and
+`e2e/review/story-branch-landing-{context,capture}`, plus the backend
+completion consumers, lint and typecheck. Learnings:
+`automaticStartAfterReport.ts` supplies production inputs (base CI is
+`judgeBranchCi(source, executionCheckout(source), source.ref)`, as the manual
+start's `launchPreAcceptance`); `completionAdmission.ts` exports
+`reportingRecord(report)`. In the e2e setup the host launch call can precede
+the kept launch record; synchronize on the record.
 
 ### 4. Give the base CI start gate its own module
 Type: Structure

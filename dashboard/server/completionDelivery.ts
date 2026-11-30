@@ -7,7 +7,6 @@ import {
   type CompletionReceipt,
 } from "../src/completionReport.ts";
 import { withKeptAttempts } from "./launchAttemptStore.ts";
-import { keptRecords } from "./launchRecordStore.ts";
 import { replaceRecords } from "./launchRecordDocument.ts";
 import {
   completionNeedsRecordWrite,
@@ -17,6 +16,7 @@ import {
 import {
   isReportingRecord,
   reportingAttempt,
+  reportingRecord,
   type CompletionSubmission,
 } from "./completionAdmission.ts";
 import { doneSessionRecord, type ReportedDone } from "./doneMarks.ts";
@@ -50,9 +50,7 @@ export async function deliverCompletion(
     const saved =
       previous?.receipt ?? (await reserveCompletion(report, origin, delivery));
     const prospectiveBranch = completedWithoutAttention(saved)
-      ? (await keptRecords(report.source)).find((entry) =>
-          isReportingRecord(entry, report),
-        )
+      ? await reportingRecord(report)
       : undefined;
     // No second attempt write follows disposition; failed writes cannot follow
     // successful disposition and turn it into a failed delivery.
@@ -62,9 +60,7 @@ export async function deliverCompletion(
       (settle) =>
         withKeptAttempts(async (attempts) => {
           const attempt = reportingAttempt(attempts, report, origin);
-          const bound = (await keptRecords(report.source)).find((entry) =>
-            isReportingRecord(entry, report),
-          );
+          const bound = await reportingRecord(report);
           if (bound === undefined) {
             if (
               attempt.outcome === undefined &&

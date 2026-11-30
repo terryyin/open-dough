@@ -9,6 +9,7 @@ import {
   type CompletionReport,
 } from "../src/completionReport.ts";
 import { sessionHostSchema } from "../src/sessionReference.ts";
+import { keptRecords } from "./launchRecordStore.ts";
 import { RefusedRequest, verifySameOrigin } from "./localOrigin.ts";
 import { knownSource } from "./sessionAdmission.ts";
 
@@ -64,6 +65,15 @@ export function isReportingRecord(
     "session" in record &&
     record.request.reporting?.reference === report.reference &&
     record.session.host === report.host
+  );
+}
+
+// The reporting launch's kept record among the report's project records.
+export async function reportingRecord(
+  report: Pick<CompletionSubmission, "source" | "reference" | "host">,
+): Promise<LaunchRecord | undefined> {
+  return (await keptRecords(report.source)).find((entry) =>
+    isReportingRecord(entry, report),
   );
 }
 

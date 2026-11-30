@@ -6,10 +6,9 @@ import type {
 } from "../src/completionReport.ts";
 import type { LaunchAttemptRecord } from "../src/agentLaunch.ts";
 import { keptAttempts, replaceAttempts } from "./launchAttemptStore.ts";
-import { keptRecords } from "./launchRecordStore.ts";
 import {
-  isReportingRecord,
   reportingAttempt,
+  reportingRecord,
   sameCompletionContent,
   type CompletionSubmission,
 } from "./completionAdmission.ts";
@@ -55,9 +54,7 @@ export async function previousCompletion(
   );
   if (duplicate === undefined) return undefined;
   sameCompletionContent(duplicate, report);
-  const record = (await keptRecords(report.source)).find((entry) =>
-    isReportingRecord(entry, report),
-  );
+  const record = await reportingRecord(report);
   if (
     report.session !== undefined &&
     report.session !== record?.session.sessionId
@@ -100,9 +97,7 @@ export async function reserveCompletion(
       report,
       origin,
     );
-    const record = (await keptRecords(report.source)).find((entry) =>
-      isReportingRecord(entry, report),
-    );
+    const record = await reportingRecord(report);
     if (
       report.session !== undefined &&
       report.session !== record?.session.sessionId
