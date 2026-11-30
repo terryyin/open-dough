@@ -1,6 +1,5 @@
 // A joined current-screen replay is restored at its held dimensions before
 // xterm fits it to the panel. This uses the actual browser consumer and PTY.
-import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
@@ -11,7 +10,6 @@ import {
   closeTerminal,
   expectTerminalText,
   insertTerminalText,
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -25,6 +23,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 // The launch wait ends once the runner holds the client on the trust prompt.
 test.use({ cursorScreen: "trust-unframed", launchWaitEnd: true });
@@ -71,9 +70,8 @@ test("a fitted terminal restores the held trust rendition and hidden cursor on j
     });
   });
   await page.goto("/");
-  const open = openTerminalControl(sessionEntriesIn(parts(page).board));
-  await showColumn(page, "Taken");
-  await open.click();
+  const entry = sessionEntriesIn(parts(page).board);
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   const { rows, screen } = terminalScreenParts(panel);
   const prompt = rows
@@ -98,8 +96,7 @@ test("a fitted terminal restores the held trust rendition and hidden cursor on j
   await closeTerminal(panel);
   await expect(panel).toHaveCount(0);
   await page.setViewportSize({ width: 1100, height: 800 });
-  await showColumn(page, "Taken");
-  await open.click();
+  await openCurrentTakenTerminal(entry);
   await expectTerminalText(panel, "[q] Quit");
   await expect(prompt).toHaveClass(/xterm-bold/);
   await expect(rows.locator(".xterm-cursor")).toHaveCount(0);

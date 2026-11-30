@@ -5,7 +5,10 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  parts,
+  storyCardSessions,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   browseStoryFiles,
   chooseStoryTab,
@@ -40,10 +43,8 @@ import {
   type StartOrigin,
 } from "../../dashboard/test-support/support/startOrigin.ts";
 import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
-import {
-  openTerminalControl,
-  terminalPanel,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 const firstFile = "Added a-tests/second-folder/second.spec.ts";
 const storyFile = "Added story.txt";
@@ -136,7 +137,7 @@ test("the Taken Story card opens the first changed file beside its terminal and 
   await files.collapseLocation("a-tests");
   await development.click();
 
-  await openTerminalControl(card).click();
+  await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
   await expect(terminal).toContainText(`attached ${session.slice(0, 8)}`);
   const attached = dashboard.claudeAttaches();
@@ -167,7 +168,7 @@ test("Review changes remembers the chosen file across views and deselection rest
     await openTakenStory(page, dashboard, origin);
   const files = intentReviewFiles(intent);
   const reading = intentDiffReading(intent);
-  await openTerminalControl(card).click();
+  await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
   await expect(terminal).toContainText(`attached ${session.slice(0, 8)}`);
 

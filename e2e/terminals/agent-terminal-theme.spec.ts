@@ -21,7 +21,6 @@ import {
   settings,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -33,6 +32,7 @@ import {
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -70,7 +70,6 @@ test("the page's terminal shows the theme chosen in System settings, live withou
   const panel = terminalPanel(page);
   const { rows } = terminalScreenParts(panel);
   const entry = sessionEntriesIn(parts(page).taken);
-  const openTerminal = openTerminalControl(entry);
 
   await page
     .getByRole("button", { name: "Start session in Open Dough" })
@@ -97,13 +96,13 @@ test("the page's terminal shows the theme chosen in System settings, live withou
 
   await closeSidePanel(panel);
   await expect(panel).toHaveCount(0);
-  await openTerminal.click();
+  await openCurrentTakenTerminal(entry);
   await expect(rows).toContainText("attached");
   await expectTheme(panel, "Solarized Dark");
 
   await page.reload();
   await expect(panel).toHaveCount(0);
-  await openTerminal.click();
+  await openCurrentTakenTerminal(entry);
   await expect(rows).toContainText("attached");
   await expectTheme(panel, "Solarized Dark");
 

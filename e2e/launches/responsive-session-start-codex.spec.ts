@@ -7,12 +7,12 @@
 // refused conversation after a published Take reconciles with that Take,
 // keeping its answer and continuation on the Taken card.
 
+import { selectKeptStart } from "../../dashboard/test-support/keptStartJourney.ts";
 import { keptStarts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   storyCardSessions,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expectOthersWork,
   expectProtected,
@@ -73,10 +73,9 @@ test("Start execution closes at acceptance while its Take is held, and continuin
     { timeout: 30_000 },
   );
   await expect(claimed).not.toContainText("Local startup in progress");
-  await expectStartNote(
-    claimed,
-    "Start execution",
-    "Started here, no session yet",
+  const keptStart = await selectKeptStart(claimed);
+  await expect(keptStart).toHaveAccessibleDescription(
+    /Started here, no session yet/,
   );
   await expect(claimed.getByRole("button", { disabled: true })).toHaveCount(0);
   expect(await keptStarts(dashboard)).toHaveLength(1);
@@ -84,7 +83,7 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   // Continuing the kept start from its Taken card.
   native.refuseCreation = false;
   native.hold = true;
-  await claimed.getByRole("button", { name: "Start execution" }).click();
+  await keptStart.click();
   const continuing = page.getByRole("dialog", {
     name: "Start execution in Codex",
   });

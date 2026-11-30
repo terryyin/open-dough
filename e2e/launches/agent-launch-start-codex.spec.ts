@@ -1,12 +1,12 @@
 // Actual card/Taken retry, installed execution-start and formatter, and bare Git
 // origin. Native refusal/acceptance answers prove our boundary, not skill use.
+import { selectKeptStart } from "../../dashboard/test-support/keptStartJourney.ts";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { keptStarts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectCodexRetryProgress } from "../../dashboard/test-support/support/codexRetryPage.ts";
 import {
   shortRevision,
@@ -154,12 +154,14 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await untilPageRequestsAnswered(page);
   await expectSettledPage(page);
   await expect(readRevision).toContainText(shortRevision(revision));
-  await expectStartNote(
-    claimed,
-    "Start execution",
-    "Started here, no session yet",
+  const keptStart = await selectKeptStart(claimed);
+  await expect(keptStart).toHaveAccessibleDescription(
+    /Started here, no session yet/,
   );
-  await claimed.getByRole("button", { name: "Start execution" }).click();
+  await expect(
+    claimed.getByRole("button", { name: "Start execution" }),
+  ).toHaveCount(0);
+  await keptStart.click();
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
   await expect(dialog).toContainText("Start publishes no second Take");
   await expect(dialog).toContainText(

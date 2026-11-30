@@ -2,14 +2,13 @@
 // Sessions, Recent stories (when a project is selected), System settings,
 // Start session, the badge legend, the Board's Refresh, each Backlog card's
 // launch actions, and each card's detail toggle and Notes, plus Review changes
-// and Follow up on Taken cards without open sessions.
+// on Taken cards.
 import { expect, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import {
   detailToggle,
   reviewChanges,
   storyCardLaunchActions,
-  storyFollowUp,
 } from "./storyCardControls.ts";
 
 export async function expectSnapshotButtons(
@@ -42,11 +41,10 @@ export async function expectSnapshotButtons(
   await expect(button("Notes")).toHaveCount(shown.cards);
   const taken = parts(page).taken;
   await expect(reviewChanges(taken)).toHaveCount(shown.takenCards);
-  await expect(storyFollowUp(taken)).toHaveCount(shown.takenCards);
   await expect(page.getByRole("button")).toHaveCount(
     fixedBannerButtons.length +
       shown.backlogCards * storyCardLaunchActions.length +
       shown.cards * 2 +
-      shown.takenCards * 2,
+      shown.takenCards,
   );
 }

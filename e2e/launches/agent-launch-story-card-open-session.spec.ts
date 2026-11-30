@@ -26,6 +26,7 @@ import {
   sessionNamedBy,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { sessionOpenExplanation } from "../../dashboard/src/launchOutcome.ts";
+import { selectKeptStart } from "../../dashboard/test-support/keptStartJourney.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   notRefinedStory,
@@ -40,10 +41,7 @@ import {
   installedStoryBoard,
   openInstalledStoryBoard,
 } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import {
-  expectStartNote,
-  launchGroup,
-} from "../../dashboard/test-support/storyCardControls.ts";
+import {} from "../../dashboard/test-support/storyCardControls.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import {
   briefDoneRenameWait,
@@ -127,7 +125,7 @@ test.describe("a story's card while its session is open", () => {
       await expectOffered(readyStory);
     });
 
-    await test.step("a Taken card's kept-start Start execution is disabled the same way", async () => {
+    await test.step("a selected Taken story's kept-start Start execution is disabled the same way", async () => {
       const storeDir = path.join(dashboard.home, ".open-dough", "dashboard");
       mkdirSync(storeDir, { recursive: true });
       writeFileSync(
@@ -175,15 +173,11 @@ test.describe("a story's card while its session is open", () => {
       });
       await settled();
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
-      const keptStart = launchGroup(takenStoryCard).getByRole("button", {
-        name: "Start execution",
-      });
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
-      await expectStartNote(
-        takenStoryCard,
-        "Start execution",
-        "Started here, no session yet",
-      );
+      const keptStart = await selectKeptStart(takenStoryCard);
+      await expect(
+        takenStoryCard.getByRole("button", { name: "Start execution" }),
+      ).toHaveCount(0);
       await expect(keptStart).toBeDisabled();
       await expect(keptStart).toHaveAccessibleDescription(
         describedBy(openSessionNote),

@@ -8,6 +8,7 @@
 // ../terminals/agent-launch-ad-hoc-terminal.spec.ts. Follow
 // up: ./agent-launch-follow-up-session.spec.ts. The synthetic `claude`
 // (../../dashboard/test-support/fixtures/fake-claude) stands for the real one.
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { readFinalReport } from "../../dashboard/test-support/finalReportPages.ts";
 
 import type { Page } from "@playwright/test";
@@ -24,7 +25,6 @@ import {
 import {
   terminalPanel,
   terminalScreenParts,
-  openTerminalFromEntry,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   expectQuietAdHocActionsRow,
@@ -74,7 +74,7 @@ async function startInstructed(page: Page) {
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
 }
 
-test("an instructed Start session leaves the open final report in the Side panel, requests no terminal, and its Taken entry's Open terminal shows the session", async ({
+test("an instructed Start session leaves the open final report in the Side panel, requests no terminal, and its selected Taken story's Open terminal shows the session", async ({
   page,
   dashboard,
   origin,
@@ -124,7 +124,7 @@ test("an instructed Start session leaves the open final report in the Side panel
   await sessions.click();
 
   const sessionId = await sessionNamedBy(entry);
-  await openTerminalFromEntry(entry);
+  await openCurrentTakenTerminal(entry);
   await expect(terminalScreenParts(panel).rows).toContainText(
     `attached ${sessionId.slice(0, 8)}`,
   );

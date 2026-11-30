@@ -15,7 +15,6 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -38,6 +37,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { openHeldCursorExecutions } from "../../dashboard/test-support/support/heldCursorExecutions.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.use({ cursorSubmitPaintMs: 300 });
 
@@ -90,7 +90,7 @@ test("recovery and terminal open resume a scoped session through its recorded sc
   await endHeldClient(page, cursor, dashboard.home);
   await page.reload();
   const attachesBeforeOpen = cursor.attaches().length;
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "Add a follow-up",
@@ -202,7 +202,7 @@ test("a missing or unreadable recorded scope refuses recovery and terminal open,
   // Missing: the whole scope is gone, so terminal open also refuses and
   // still spawns nothing against the shared configuration.
   rmSync(scope, { recursive: true, force: true });
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   await expect(panel).toContainText(scopeRefusal);
   await expect(panel).toContainText(

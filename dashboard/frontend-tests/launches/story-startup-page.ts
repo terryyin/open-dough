@@ -10,6 +10,7 @@ import type { WorkEntry } from "../../src/publishedWork.ts";
 import { StartupAnnouncer } from "../../src/StartupAnnouncer.tsx";
 import { StartupRecovery } from "../../src/StartupRecovery.tsx";
 import { StoryCard } from "../../src/StoryCard.tsx";
+import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import type { StoryNotesAnswer } from "../../src/storyNote.ts";
 import type { AttemptEvidence } from "../../src/startupRecoveries.ts";
@@ -145,13 +146,15 @@ export async function mountStoryStartup(
       value: inertPageSessions,
       children: createElement(PageReadsOnPage, {
         reads,
-        children: createElement(StartupOnPage, {
-          entry,
-          other,
-          read,
-          source,
-          reread,
-          taken,
+        children: createElement(StoryLaunchHandoffOnPage, {
+          children: createElement(StartupOnPage, {
+            entry,
+            other,
+            read,
+            source,
+            reread,
+            taken,
+          }),
         }),
       }),
     });

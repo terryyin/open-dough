@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_resume-the-selected-taken-story-from-the-toolbar.json",
+      "identity": "SEED-416#resume-the-selected-taken-story-from-the-toolbar",
+      "completedAt": "2026-11-30T04:49:37.804Z",
+      "blob": "f6ce1ee95289d06faef11062e402172e3744fded"
+    },
+    {
       "fileName": "SEED-413_prove-admit-drain-and-duplicate-gate.json",
       "identity": "SEED-413#prove-admit-drain-and-duplicate-gate",
       "completedAt": "2026-11-30T04:20:31.024Z",

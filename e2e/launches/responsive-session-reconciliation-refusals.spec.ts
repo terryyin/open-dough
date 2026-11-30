@@ -8,13 +8,13 @@
 // Afterwards the card offers what the read story allows, with the launch's
 // answer kept on it.
 
+import { selectKeptStart } from "../../dashboard/test-support/keptStartJourney.ts";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   storyCardSessions,
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
 import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
@@ -210,17 +210,14 @@ test("a Take whose session is refused reconciles with that Take: its Taken card 
     "Launch failed: Claude Code refused",
   );
   await expectSettledPage(page);
-  await expectStartNote(
-    takenStory,
-    "Start execution",
-    "Started here, no session yet",
-  );
   await expect(takenStory.getByRole("button", { disabled: true })).toHaveCount(
     0,
   );
-  await expect(
-    takenStory.getByRole("button", { name: "Start execution" }),
-  ).toBeEnabled();
+  const keptStart = await selectKeptStart(takenStory);
+  await expect(keptStart).toHaveAccessibleDescription(
+    /Started here, no session yet/,
+  );
+  await expect(keptStart).toBeEnabled();
   expect(
     (await attempts(dashboard)).map(({ publication }) => publication),
   ).toEqual([

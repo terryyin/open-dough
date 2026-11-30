@@ -15,6 +15,13 @@ export const emptyArea = (card: Locator) =>
 export const storyDetail = (scope: Locator | Page) =>
   scope.getByRole("region", { name: /^Detail for / });
 
+// Whether the card's story is the page's selection, read without waiting.
+export async function isSelected(card: Locator): Promise<boolean> {
+  return /\bstory-card-selected\b/.test(
+    (await card.getAttribute("class")) ?? "",
+  );
+}
+
 export async function expectSelected(card: Locator, on: boolean) {
   if (on) {
     await expect(card).toHaveClass(/story-card-selected/);

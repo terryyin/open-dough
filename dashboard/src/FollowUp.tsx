@@ -1,6 +1,6 @@
 // Follow up on an entry in Recently done whose earlier conversation can no
 // longer be continued (`offersFollowUp`): a Done story or a session on its
-// card. Each opens the project's
+// card, or the selected Taken story. Each opens the project's
 // Start session dialog, naming the entry and listing the context the server
 // will send with the request (`./followUpContext.ts`). The source stays as it
 // is: only a new ad hoc session is started. A Done story's file diff also
@@ -138,26 +138,30 @@ export function StoryFollowUp(props: StoryLaunch) {
   return <StoryFollowUpSession {...props} />;
 }
 
+// The selected Taken story's Follow up in the Dashboard actions
+// (`./SelectedStoryActions.tsx`), which offer it once none of the story's
+// retained sessions opens a terminal; its startup status protects it.
 export function TakenStoryFollowUp({
   story,
   revision,
   project,
   sourceId,
   launches,
-  sessions,
+  protectedBy,
 }: Launching & {
   readonly story: Pick<WorkEntry, "identity" | "title">;
   readonly revision: string;
-  readonly sessions: readonly LaunchWithState[];
+  readonly protectedBy: string | undefined;
 }) {
-  const { hostOperations, presentTerminal } = usePageSessions();
-  if (!offersFollowUp(sessions, hostOperations)) return null;
+  const { presentTerminal } = usePageSessions();
   return (
     <StartSession
       project={project}
       sourceId={sourceId}
       launches={launches}
       presentTerminal={presentTerminal}
+      inDashboardActions
+      protectedBy={protectedBy}
       followUp={{
         source: {
           story: { identity: story.identity, revision, status: "taken" },

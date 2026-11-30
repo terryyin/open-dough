@@ -27,10 +27,7 @@ import {
   showLatestAction,
   shownEntries,
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import {
-  openTerminalControl,
-  terminalScreenParts,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalScreenParts } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   terminalOf,
   untilPageRests,
@@ -58,6 +55,7 @@ import {
   recordsAsked,
   releaseDoneReads,
 } from "../../dashboard/test-support/recentlyDoneReads.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.afterEach(({ page }) => {
   releaseDoneReads(page);
@@ -105,7 +103,7 @@ test("Show latest 10 keeps an open Taken session while a held Done story read se
   await expect(revealAction(recent)).toHaveText("Show 10 of 25 older entries");
   await expect(showLatestAction(recent)).toHaveCount(0);
 
-  await openTerminalControl(view.activeSession).click();
+  await openCurrentTakenTerminal(view.activeSession);
   await expect(terminalScreenParts(terminal).rows).toContainText("attached");
   await showColumn(page, "Recently done");
 

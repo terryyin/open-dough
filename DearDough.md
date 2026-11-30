@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 660. Removed numbers are never reused.
+- Highest allocated local number: 662. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -34,6 +34,13 @@ Former local code: DD-259.
   - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
   - Evidence: The slice 7 trace and scoped Dashboard suites did not exercise the native Distribution CI history parser. Its shared reachability import pulled in local Git storage. Both maintained native checks failed before assertions on a TypeScript parameter property. [Hosted Distribution job](https://github.com/terryyin/open-dough/actions/runs/46334628720/job/141572018936).
   - Observed effect: Branch completion required a separate repair and hosted rerun. Keeping the typed absence handling at the local file-at caller restored both native checks and 38 backend cases. [Passing repair run](https://github.com/terryyin/open-dough/actions/runs/46335947934).
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T09:05:51+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 4 (`b746ea1ab`) moved shared mounted page objects. Its local selection omitted `board-scroll-side-panel.spec.ts` and E2E `agent-launch-start-cursor.spec.ts`, and CI run 46332848242 failed on both (repaired in `ce02d0be4`). Slice 7's E2E selection omitted `agent-launch-start-taken.spec.ts`, which later caught a duplicate React key in the refactor pass.
+  - Observed effect: the readers outside the trace were found only by CI and the refactor pass. Whole-group mounted runs after each shared-component change found none.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -301,6 +308,13 @@ Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
 - Execution: SEED-447#clean-up-story-linked-session-tests (plan 878, first implementation `93565f796`)
 - Execution: SEED-413#fast-runtime-unit-cases (plan 879, first implementation `b7f5b8ff0`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T08:21:23+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 2 (`bf89668d4`) first returned incomplete at 8.6 of 15 active minutes with 8 of 23 E2E cases failing. The agent said each fix needed decisions for individual callers and a replay took 3.5 minutes. After coordinator guidance it finished within the same clock.
+  - Observed effect: one extra coordinator round. None of the four failure kinds needed a human decision.
 
 [Account and evidence at ODF-521](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-521.md#evidence-2026-11-30-open-dough-dd-608).
 Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
@@ -922,3 +936,29 @@ Concrete defect — `deliver-the-change.md` step 1 skips the fresh refactor pass
   - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
   - Evidence: `8090c7ea0` (slice 4); coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2` shows the edit made by the coordinator, one blind trial, link and install checks, then delivery.
   - Observed effect: the slice was implemented locally at the developer's request after the execution-complete handoff and reached the branch 1.2 active minutes later. Branch CI passed. No defect is known from the missing pass.
+
+## DD-661 — A plan moves a card control to the toolbar without naming an owner for the card-held state it needs <a id="dd-661"></a>
+Other — Plan 907 said the moved kept-start control keeps "state and focus that outlive the selected trigger with the existing page/card owners". No owner reachable from the toolbar existed.
+
+### Occurrences
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T11:07:22+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: the old slice 5 returned before any edit. The focus handoff was `useState` local to `StoryCardLaunches`, the reason ids came from `useId` in `StoryCard`, and `StartLaunch` (249 lines) fused trigger and dialog. The developer chose a split into Structure slice 5 and Behavior slice 6 (`393ad74d9`, `3e7d745f6`).
+  - Observed effect: one human question and one extra slice. The Structure slice then widened the handoff's lifetime to the whole page (see DD-662).
+  - Inference: preparation observed the terminal move with a probe but never probed the kept-start move, whose state lives inside the card.
+
+## DD-662 — Toolbar slices apply a plan's row-wide decision only to their own control <a id="dd-662"></a>
+Concrete defect — Plan 907's decision says "The row and its controls use the current card startup status." The rendered row gave startup protection to Start execution and Follow up, but never to Open terminal.
+
+### Occurrences
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T12:31:47+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 2 (`bf89668d4`) added Open terminal outside the card's `StartupFrame`. Slices 6 and 7 hand-built protection per control (`SelectedKeptStart`, `StartSession.protectedBy`). Slice 7's first return named its own startup protection as a gap. The retrospective outcome review found the unprotected Open terminal, now correction SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912).
+  - Observed effect: the defect shipped on the story branch. Each slice's acceptance checked only its own control. Also in slice 5, a "no behavior change" Structure slice moved card state to a never-cleared page map, which acceptance returned before delivery.
+  - Inference: briefs carried the decision as context, not as a promise owned by a slice, so no acceptance compared it with the whole row.

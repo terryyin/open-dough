@@ -17,6 +17,7 @@ import {
 } from "./launchJourney.ts";
 import { openStoryColumnsJourney, type Workflow } from "./storyColumnsPage.ts";
 import { openTerminalControl } from "./terminalScreenPage.ts";
+import { storyCard } from "./storyCardControls.ts";
 
 export function storyCardSessionListing(
   page: Page,
@@ -26,7 +27,7 @@ export function storyCardSessionListing(
     readonly { workflow: Workflow; session: string; key: string }[]
   >,
 ) {
-  const { board, recentlyDone: recent } = parts(page);
+  const { board, taken, recentlyDone: recent } = parts(page);
   const expectUnique = (key: string) =>
     Promise.all([
       expect(sessionEntryShowing(board, key)).toHaveCount(1),
@@ -35,24 +36,36 @@ export function storyCardSessionListing(
   // Every shown card lists exactly its own open sessions, newest first, each
   // once on the board and not in Recently done. Reading the settled page
   // changes nothing, so those checks run together; each entry's actions are
-  // then opened and checked one entry at a time, as a person would.
+  // then opened and checked one entry at a time, as a person would. A Taken
+  // story's current terminal, its newest session's here, is the selected
+  // story's action, so that entry has no Open terminal and every other entry
+  // offers its own.
   return async (shownTitles: readonly string[] = [...listed.keys()]) => {
-    const shown = shownTitles.map((title) => ({
-      entries: storyCardSessions(card(title)),
-      own: listed.get(title) ?? [],
-    }));
+    const shown = await Promise.all(
+      shownTitles.map(async (title) => ({
+        entries: storyCardSessions(card(title)),
+        own: listed.get(title) ?? [],
+        onTaken: (await storyCard(taken, title).count()) > 0,
+      })),
+    );
     await Promise.all(
       shown.map(({ entries, own }) => expect(entries).toHaveCount(own.length)),
     );
-    const each = shown.flatMap(({ entries, own }) =>
-      own.map((session, index) => ({ entry: entries.nth(index), ...session })),
+    const each = shown.flatMap(({ entries, own, onTaken }) =>
+      own.map((session, index) => ({
+        entry: entries.nth(index),
+        current: onTaken && index === 0,
+        ...session,
+      })),
     );
     await Promise.all(
-      each.flatMap(({ entry, workflow, session, key }) => [
+      each.flatMap(({ entry, current, workflow, session, key }) => [
         expect(entry).toHaveAccessibleName(storyCardSessionName(workflow)),
         expect(entry).toContainText(`Session ${session}`),
         expect(entry).toContainText(`${workflow} started in Claude Code`),
-        expect(openTerminalControl(entry)).toBeVisible(),
+        current
+          ? expect(openTerminalControl(entry)).toHaveCount(0)
+          : expect(openTerminalControl(entry)).toBeVisible(),
         expectUnique(key),
       ]),
     );
