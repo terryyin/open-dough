@@ -112,11 +112,13 @@ Accepted (2026-11-30): `s3-replay-3` (proof record: 12 selected, all expected) c
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: When the branch a Taken open required moves or fails during the shared check, that open answers at the advanced recorded confirmation with the branch's former kept head and a notice naming that branch; it neither refuses nor reads the moved head.
 
 Proof: A Taken-open boundary case in `dashboard/backend-tests/review/` holds a transfer while the required branch moves: the Taken Review opens, reads a file at the former kept head, and shows "origin's <branch> could not be verified". In the same moved-branch race, a Done open's notice names the moved branch (G5). Replay `story-review-taken-shared-boundaries.spec.ts`. Split from slice 3 at its overrun.
+
+Accepted (2026-11-30): `story-review-taken-unwatched-branch.spec.ts` › "a required branch that moves during the shared transfer keeps the Taken Review at its former kept head and the advanced confirmation, with a notice naming that branch" and the G5 Done case; `s4-proof-6` (14 selected, all passed, typecheck included). Tests only: slice 3's product already behaved as promised. Learning: `heldUploadPack`'s `heldFrom` must land on the transfer call, not the probe, or no race occurs.
 
 ### 5. One held upload-pack module counts origin calls
 
@@ -188,7 +190,7 @@ Disposition: proved by slice 3: `shared-origin-trunk-required-branch.spec.ts` �
 ### G5. Done and landing notices name a moved branch without a spec
 Reported: slice 3 — "Done and landing opens: they now also name the moved story branch in their notice. No spec asserts that wording for them."
 Story clause: "Given a watched story branch that moves during the check, the Review notice names that branch, not origin's trunk."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `story-review-shared-check-notice.spec.ts` › "after a shared confirmation, a watched story branch that moves during the check keeps it and names that branch" (`s4-proof-6`)
 
 ## Proof and local gate
 

@@ -1,7 +1,6 @@
 import { realpathSync, rmSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, expect, test, vi } from "vitest";
-import { commitStoryFile, publishBranch } from "../support/takenStoryReader.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import {
   reviewOriginHangs,
@@ -54,8 +53,7 @@ test("a sync after origin returns advances the comparison, records the time and 
   await story.open();
   const failedAt = await story.confirmedAt();
   story.restoreOrigin();
-  const later = commitStoryFile(story.writer, "src/a.ts", "second\n");
-  publishBranch(story.writer);
+  const later = story.advance("second\n");
 
   const refreshed = await story.open();
 

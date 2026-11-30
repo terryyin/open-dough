@@ -37,8 +37,9 @@ import { sharedRefresh, subject } from "./sharedBoardRefreshCase.ts";
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
 
 test("a Done Review open joins the Board's held trunk check and reads its confirmed revision", async () => {
-  const { repository, pack, refresh, openReview, board } =
-    await sharedRefresh();
+  const { repository, pack, refresh, openReview, board } = await sharedRefresh(
+    ordinaryTrunkModeCompletedHistory(),
+  );
   const held = readUntilClosed(pack.heldFifo);
   const joined = demandsJoined(refresh, 2);
   const boardOpen = board();
@@ -64,7 +65,9 @@ test("a Done Review open joins the Board's held trunk check and reads its confir
 });
 
 test("after a shared confirmation, an offline reopen keeps the confirmed comparison and ignores the legacy tracking ref", async () => {
-  const { repository, review, pack, openReview } = await sharedRefresh();
+  const { repository, review, pack, openReview } = await sharedRefresh(
+    ordinaryTrunkModeCompletedHistory(),
+  );
   const held = readUntilClosed(pack.heldFifo);
   const opening = openReview();
   releaseWhenFinished(pack.releaseFifo, [opening]);

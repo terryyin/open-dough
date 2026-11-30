@@ -1,6 +1,7 @@
 // A Board open at the mounted authenticated read boundary and a Done Review
 // open sharing one project refresh (../../server/projectRefresh.ts), with
-// origin's upload-pack held after the probe (`./verifiedOriginTrunkCase.ts`).
+// origin's upload-pack held after the probe, or from `heldFrom`
+// (`./verifiedOriginTrunkCase.ts`), over the given completed history.
 import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -10,7 +11,7 @@ import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
-import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
+import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
 import { readAt } from "../../test-support/support/sharedReads.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
@@ -19,12 +20,18 @@ import { heldUploadPack } from "./verifiedOriginTrunkCase.ts";
 
 export const subject = { source: "open-dough", identity: queuedIdentity };
 
-export async function sharedRefresh() {
-  const { repository, home } = await configuredFixtureProject(
-    ordinaryTrunkModeCompletedHistory(),
-  );
+export async function sharedRefresh<Name extends string>(
+  history: RepositoryDescription<Name>,
+  held: { readonly heldFrom?: number } = {},
+) {
+  const { repository, home } = await configuredFixtureProject(history);
   const review = homeReviewRepository(home);
-  const pack = heldUploadPack(repository.fixture, review, repository.origin);
+  const pack = heldUploadPack(
+    repository.fixture,
+    review,
+    repository.origin,
+    held,
+  );
   const refresh = new ProjectRefresh();
   // The Board's real read boundary over HTTP, beside the project
   // configuration this case already mounted.

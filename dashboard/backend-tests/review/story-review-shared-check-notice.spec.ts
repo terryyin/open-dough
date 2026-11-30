@@ -1,11 +1,15 @@
 // After a Board-shared confirmation, a Done Review reopen whose shared check
-// fails or cannot verify origin's trunk keeps the confirmed comparison, with
-// a notice worded as the Review sync words its own failures.
+// fails or cannot verify origin's trunk or a watched story branch keeps the
+// confirmed comparison, with a notice worded as the Review sync words its own
+// failures.
 import { beforeAll, expect, test, vi } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { GhFailure } from "../../server/ghFailure.ts";
-import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
+import {
+  completedThenTakenOnBranch,
+  ordinaryTrunkModeCompletedHistory,
+} from "../../test-support/support/completedStoryHistory.ts";
 import { sharedRefresh } from "./sharedBoardRefreshCase.ts";
 import {
   git,
@@ -20,7 +24,7 @@ beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
 // A Review repository holding a recorded shared confirmation, whose next
 // open asks origin again.
 async function confirmedThenReopened() {
-  const shared = await sharedRefresh();
+  const shared = await sharedRefresh(ordinaryTrunkModeCompletedHistory());
   const held = readUntilClosed(shared.pack.heldFifo);
   const opening = shared.openReview();
   releaseWhenFinished(shared.pack.releaseFifo, [opening]);
@@ -91,4 +95,38 @@ test("after a shared confirmation, an unverified trunk keeps it and names the tr
       lastSyncedAt: confirmedAt,
     },
   });
+});
+
+test("after a shared confirmation, a watched story branch that moves during the check keeps it and names that branch", async () => {
+  const branch = "claude/next-story";
+  // Holds the next check from its probe: the first open's calls pass.
+  const shared = await sharedRefresh(completedThenTakenOnBranch(branch), {
+    heldFrom: 4,
+  });
+  const { repository, openReview, board } = shared;
+  await openReview();
+  const former = await boardConfirmation(shared.review, "main");
+  vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
+  git(repository.origin, "branch", branch, "main");
+  git(repository.origin, "branch", "racing", "main~1");
+
+  const held = readUntilClosed(shared.pack.heldFifo);
+  const racing = board();
+  await expect(held).resolves.toBe("held\n");
+  const reopening = openReview();
+  git(repository.origin, "branch", "-f", branch, "racing");
+  await signalFifo(shared.pack.releaseFifo, true);
+
+  expect((await racing).status).toBe(502);
+  await expect(reopening).resolves.toMatchObject({
+    kind: "published",
+    completion: repository.revisions.completion,
+    syncFailure: {
+      problem: `origin's ${branch} could not be verified`,
+      lastSyncedAt: former?.confirmedAt,
+    },
+  });
+  await expect(boardConfirmation(shared.review, "main")).resolves.toEqual(
+    former,
+  );
 });

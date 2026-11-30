@@ -17,8 +17,14 @@ import {
 // compared file it reads, with origin movable away and back.
 export async function publishedStory() {
   const reader = await takenStoryReader();
-  const head = commitStoryFile(reader.writer, "src/a.ts", "first\n");
-  publishBranch(reader.writer);
+  const compared = "src/a.ts";
+  // Publishes the branch's next commit of the compared file.
+  const advance = (text: string) => {
+    const head = commitStoryFile(reader.writer, compared, text);
+    publishBranch(reader.writer);
+    return head;
+  };
+  const head = advance("first\n");
   const open = (syncDeadline?: ReviewSyncDeadline) =>
     storyReview(
       { read: { subject: reader.subject, taken: true } },
@@ -50,7 +56,7 @@ export async function publishedStory() {
           publishedHead: opened.head,
           baseline: opened.baseline,
           tree: opened.tree,
-          path: "src/a.ts",
+          path: compared,
         },
       },
       reader.signal,
@@ -61,6 +67,7 @@ export async function publishedStory() {
   return {
     ...reader,
     head,
+    advance,
     open,
     readFile,
     confirmedAt,
