@@ -188,6 +188,15 @@ the focused runs, 100 distinct mounted cases and both typechecks passed. The
 actual E2E chooser callers retain the same contract proven in slice 2. Run
 records are under `slice3-*` in the checkout's Git evidence directory.
 
+The prelanding suite exposed the story-reference touch failure noted during
+preparation. In a matched probe the previous destination's resize restored
+the scroll position between the link's hit test and native input. The
+identity case now scrolls back with the Board's existing native wheel action
+before tapping, as a reader would. The matched probe kept the link at the
+tap location, and all 19 clean story-reference cases passed. The change is
+limited to that test and leaves its keyboard, touch, and identity assertions
+intact. Run records are under `identity-*` in the Git evidence directory.
+
 ## Proof and local gate
 
 Run from the checkout root. Run long checks on a fully awake Mac on AC
