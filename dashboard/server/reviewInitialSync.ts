@@ -1,27 +1,46 @@
 // The Dashboard owns one initial sync for each configured published target.
-// A request begins or reads an attempt, then leaves without owning its Git.
+// A request begins or reads an attempt, then leaves without owning its Git:
+// the attempt starts or joins the server's shared check, and its `ready`
+// revision is the Board confirmation that check recorded.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { ReviewInitialSyncStatus } from "../src/reviewInitialSync.ts";
-import { gitProblem } from "./gitRunner.ts";
+import { boardConfirmation } from "./boardConfirmation.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
-  fetchInitialReviewTarget,
-  locallyReadableReviewTarget,
+  originDidNotAnswer,
   reviewRepositoryPath,
-} from "./reviewRepositoryStorage.ts";
+  reviewSyncBounds,
+} from "./reviewRepository.ts";
+import {
+  reviewSyncProblem,
+  unconfirmedTrunkProblem,
+  unverifiedRef,
+} from "./reviewSyncProblem.ts";
 
 export type ReviewInitialSyncRequest = {
   readonly source: PublishedSource;
   readonly operation: "status" | "start" | "retry";
 };
 
+// The attempt waits on the check itself, which its own progress window or
+// the server's close ends; a finite wait keeps Node's timer from firing at
+// once.
+const attemptWaitMs = 2 ** 31 - 1;
+
+const initialSyncSeconds = reviewSyncBounds.neverSyncedMs / 1000;
+
 export class ReviewInitialSync {
   private readonly shutdown = new AbortController();
   private readonly attempts = new Set<Promise<void>>();
   private readonly statuses = new Map<string, ReviewInitialSyncStatus>();
+  private readonly refresh: ProjectRefresh;
 
-  constructor(private readonly inactivityMs = 50_000) {}
+  constructor(refresh: ProjectRefresh) {
+    this.refresh = refresh;
+  }
 
-  // Only an observation for this exact configured source can be reused.
+  // A recorded Board confirmation makes the open warm, even if an earlier
+  // initial attempt failed. Only the exact initial sync revision can resume.
   async forReview(
     source: PublishedSource,
     request: AbortSignal,
@@ -29,10 +48,10 @@ export class ReviewInitialSync {
   ) {
     const read = { source, operation: "status" } as const;
     const before = this.answer(read, request);
-    if (before.kind === "running" || before.kind === "failed") return "pending";
-    const current = await locallyReadableReviewTarget(source, request);
+    const current = (
+      await boardConfirmation(reviewRepositoryPath(source), source.ref)
+    )?.revision;
     const status = this.answer(read, request);
-    if (status.kind === "running" || status.kind === "failed") return "pending";
     if (current === undefined) {
       if (status.kind === "ready" && status === before)
         this.statuses.delete(keyOf(source));
@@ -62,16 +81,9 @@ export class ReviewInitialSync {
 
     const running = { kind: "running" } as const;
     this.statuses.set(key, running);
-    const attempt = fetchInitialReviewTarget(
-      source,
-      this.shutdown.signal,
-      this.inactivityMs,
-    ).then(
-      (revision) => {
-        this.statuses.set(key, { kind: "ready", revision });
-      },
-      (error: unknown) => {
-        this.statuses.set(key, { kind: "failed", problem: gitProblem(error) });
+    const attempt = this.attempt(source, operation === "retry").then(
+      (settled) => {
+        if (!this.shutdown.signal.aborted) this.statuses.set(key, settled);
       },
     );
     this.attempts.add(attempt);
@@ -83,6 +95,37 @@ export class ReviewInitialSync {
     this.shutdown.abort();
     await Promise.all(this.attempts);
     this.statuses.clear();
+  }
+
+  // A start joins or reuses the shared check; a retry asks a check begun
+  // after it. A failure is worded as a Review open words it.
+  private async attempt(
+    source: PublishedSource,
+    fresh: boolean,
+  ): Promise<ReviewInitialSyncStatus> {
+    const failed = (problem: string) => ({ kind: "failed", problem }) as const;
+    try {
+      const demanded = await this.refresh.trunks.demand(
+        source,
+        this.refresh.pinned,
+        this.shutdown.signal,
+        { fresh, waitMs: attemptWaitMs },
+      );
+      if (demanded.kind !== "observed")
+        return failed(originDidNotAnswer(initialSyncSeconds));
+      const { trunk } = demanded.value;
+      if (trunk.kind !== "verified")
+        return failed(unconfirmedTrunkProblem(source.ref, trunk));
+      const confirmed = await boardConfirmation(
+        reviewRepositoryPath(source),
+        source.ref,
+      );
+      return confirmed === undefined
+        ? failed(unverifiedRef(source.ref))
+        : { kind: "ready", revision: confirmed.revision };
+    } catch (error) {
+      return failed(reviewSyncProblem(source.ref, error, initialSyncSeconds));
+    }
   }
 }
 

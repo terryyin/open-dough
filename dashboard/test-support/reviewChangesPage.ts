@@ -16,7 +16,6 @@ export {
   type IntentReviewChanges,
 } from "./intentReviewChangesPage.ts";
 export {
-  beginIntentReviewChanges,
   expectReviewChangesOffered,
   openIntentReviewChanges,
   openPublishedSessionReviewChanges,

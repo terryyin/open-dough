@@ -16,7 +16,6 @@ import {
   runGit,
   runGitUntilClosed,
 } from "./gitRunner.ts";
-import { whileGitProgresses } from "./gitFetchProgress.ts";
 import {
   githubGitCredentials,
   githubGitEnvironment,
@@ -122,26 +121,11 @@ async function verifiedRef(
   return commitIdSchema.parse(result.stdout.trim());
 }
 
-export async function locallyReadableReviewTarget(
-  source: PublishedSource,
-  signal: AbortSignal,
-) {
-  const repository = reviewRepositoryPath(source);
-  if (!existsSync(path.join(repository, "HEAD"))) return undefined;
-  try {
-    return await verifiedRef(repository, source.ref, signal);
-  } catch {
-    signal.throwIfAborted();
-    return undefined;
-  }
-}
-
 async function fetchPublishedRef(
   repository: string,
   source: PublishedSource,
   ref: string,
   signal: AbortSignal,
-  progress?: (chunk: string) => void,
 ): Promise<string> {
   const previous = await lastSync(repository);
   const call = {
@@ -155,13 +139,13 @@ async function fetchPublishedRef(
     const args = [
       ...githubGitCredentials,
       "fetch",
-      progress === undefined ? "--quiet" : "--progress",
+      "--quiet",
       "origin",
       `+refs/heads/${ref}:${trackingRef(ref)}`,
     ];
     // The transport owns Git and its helpers through cancellation, so a
     // departed last waiter frees the repository only once both have closed.
-    await fetchGitTransport(args, call, progress);
+    await fetchGitTransport(args, call);
     const revision = await verifiedRef(repository, ref, signal);
     await record(repository, { lastSyncedAt: new Date().toISOString() });
     return revision;
@@ -191,32 +175,6 @@ export async function syncedReviewRepository(
     await fetchPublishedRef(repository, source, ref, fetching);
   });
   return repository;
-}
-
-// The server's initial sync verifies only the configured published target,
-// with the same writer and exact fetch as a bounded review.
-export function fetchInitialReviewTarget(
-  source: PublishedSource,
-  lifetime: AbortSignal,
-  inactivityMs: number,
-): Promise<string> {
-  const repository = reviewRepositoryPath(source);
-  return fetches.fetchOwned(
-    repository,
-    "origin",
-    source.ref,
-    lifetime,
-    (signal) =>
-      whileGitProgresses(signal, inactivityMs, (fetchSignal, progress) =>
-        fetchPublishedRef(
-          repository,
-          source,
-          source.ref,
-          fetchSignal,
-          progress,
-        ),
-      ),
-  );
 }
 
 async function record(repository: string, sync: ReviewRepositorySync) {

@@ -81,15 +81,6 @@ export async function openIntentReviewChanges(page: Page, card: Locator) {
   return new IntentReviewChanges(page, answer);
 }
 
-export async function beginIntentReviewChanges(page: Page, card: Locator) {
-  const answer = await reviewAfter(
-    page,
-    await readyToolbar(page, card),
-    "keyboard",
-  );
-  return new IntentReviewChanges(page, answer);
-}
-
 export const publishedSessionReviewControl = (entry: Locator) =>
   entry.getByRole("button", { name: "Review session changes", exact: true });
 

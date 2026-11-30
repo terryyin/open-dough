@@ -106,21 +106,8 @@ export class IntentReviewChanges {
     return this;
   }
 
-  async expectRetrySyncAvailable() {
-    await expect(this.#retrySync).toBeVisible();
-    await expect(this.#retrySync).toBeEnabled();
-    return this;
-  }
-
   async expectRetrySyncUnavailable() {
     await expect(this.#retrySync).toHaveCount(0);
-    return this;
-  }
-
-  async retrySync(using: "mouse" | "keyboard" = "mouse") {
-    await (using === "keyboard"
-      ? this.#retrySync.press("Enter")
-      : this.#retrySync.click());
     return this;
   }
 
