@@ -377,6 +377,14 @@ the row does not read a done record a second time for its title; give the
 row/card form choice in `StartSession`, `StartLaunch` and `StoryNotes` one
 representation.
 
+CI repair of slice 5 (run 46342542756): the row read a selected Done
+story's record again for its title, adding a request beside the Recently
+done column's and the hidden row's read beside Intent's. Done stories read
+on the page are now kept per project in `doneStoriesRead.ts` (added by
+`doneDetails.ts`), and the row takes the title from there, reading
+nothing; until something has read the record, Notes names the identity.
+This also settles the done-title follow-up above.
+
 ### 6. Story cards hand Inspect story and Notes to the toolbar
 
 Type: Behavior

@@ -4,7 +4,7 @@
 // one. A selection no published entry names offers nothing. The row reads the
 // selection and never sets it (ADR 0008).
 import type { ReactNode } from "react";
-import { useDoneStoryFollowUp } from "./doneStoryFollowUp.ts";
+import { useDoneStoryRead } from "./doneStoriesRead.ts";
 import { useStorySelection } from "./pageStorySelection.tsx";
 import { storyStartupReason } from "./protectedFrame.ts";
 import type { PublishedWork } from "./publishedWork.ts";
@@ -38,10 +38,13 @@ function selectedEntryOf(work: PublishedWork | undefined, identity?: string) {
     return { stage: "backlog", entry: backlog } as const;
   const taken = work.taken.find((each) => each.identity === identity);
   if (taken !== undefined) return { stage: "taken", entry: taken } as const;
-  const done =
-    work.done?.status === "catalogued" &&
-    work.done.records.some((each) => each.identity === identity);
-  return done ? ({ stage: "done", identity } as const) : undefined;
+  const record =
+    work.done?.status === "catalogued"
+      ? work.done.records.find((each) => each.identity === identity)
+      : undefined;
+  return record === undefined
+    ? undefined
+    : ({ stage: "done", identity, record } as const);
 }
 
 export function SelectedStoryActions({
@@ -55,10 +58,11 @@ export function SelectedStoryActions({
 }) {
   const { selectedIdentity } = useStorySelection(sourceId);
   const selected = selectedEntryOf(work, selectedIdentity);
-  // A Recently done story's title is its done record's, once read, as its
-  // card shows it.
-  const done = useDoneStoryFollowUp(
-    selected?.stage === "done" ? selected.identity : undefined,
+  // A Recently done story's title is its done record's, once the page has
+  // read it, as its card shows it; the row reads no record itself.
+  const done = useDoneStoryRead(
+    sourceId,
+    selected?.stage === "done" ? selected.record : undefined,
   );
   if (selected === undefined) return null;
   if (selected.stage === "done")
@@ -67,7 +71,7 @@ export function SelectedStoryActions({
         <StoryNotes
           sourceId={sourceId}
           identity={selected.identity}
-          title={done?.story.title ?? selected.identity}
+          title={done?.title ?? selected.identity}
           inDashboardActions
         />
       </SelectedStoryGroup>
