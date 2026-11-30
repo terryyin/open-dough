@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sessionId": "d640ab5a-34b2-48e9-87da-2199138dec0d",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-29T23:32:39.673Z",
+  "story": "SEED-413#prove-launch-attempts-with-typed-state",
+  "ranges": [
+    {
+      "base": "890609829732116ed495431239944607ccbccd26",
+      "candidate": "c37a3afae81e26e233c77eacc8fe24ee5707e072"
+    },
+    {
+      "base": "c37a3afae81e26e233c77eacc8fe24ee5707e072",
+      "candidate": "5357931667971722de649175cfbe368b35192591"
+    },
+    {
+      "base": "5357931667971722de649175cfbe368b35192591",
+      "candidate": "2efd2b8146bbb577ef660fa8bda9a3f105784bcf"
+    },
+    {
+      "base": "2efd2b8146bbb577ef660fa8bda9a3f105784bcf",
+      "candidate": "b26ec054eaca0abf4601f4bbd06899dba138a5f2"
+    },
+    {
+      "base": "b26ec054eaca0abf4601f4bbd06899dba138a5f2",
+      "candidate": "66960380b7c94f45ee152e04e4ccb4375bf91405"
+    },
+    {
+      "base": "66960380b7c94f45ee152e04e4ccb4375bf91405",
+      "candidate": "f6eef0b17915856872239a0ef747b79415dbc835"
+    },
+    {
+      "base": "f6eef0b17915856872239a0ef747b79415dbc835",
+      "candidate": "717efb6b8f028b761ae587c2524803d5e1c71566"
+    },
+    {
+      "base": "717efb6b8f028b761ae587c2524803d5e1c71566",
+      "candidate": "4305581430eb1d4474db3b30525b71d123409755"
+    },
+    {
+      "base": "4305581430eb1d4474db3b30525b71d123409755",
+      "candidate": "bf136ea3a0345d762f7c0728b2533a59c496b984"
+    },
+    {
+      "base": "bf136ea3a0345d762f7c0728b2533a59c496b984",
+      "candidate": "db87ca835ed095ccacd4bbdb2ef6bb988e3ff8fd"
+    },
+    {
+      "base": "db87ca835ed095ccacd4bbdb2ef6bb988e3ff8fd",
+      "candidate": "643a8517bac53415d0e966dfc5a7a25fa9b8efc3"
+    },
+    {
+      "base": "643a8517bac53415d0e966dfc5a7a25fa9b8efc3",
+      "candidate": "c76a89ec97fbb28ceec268bf1ca4d532d6af2b7a"
+    },
+    {
+      "base": "a95a4278d7de1d1566b12bab275d0a3fefeb1bd4",
+      "candidate": "b776c51481261d777cfb38b6b39a2a6f3a070c37"
+    }
+  ]
+}

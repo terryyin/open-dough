@@ -16,11 +16,8 @@ import {
   unrecordedAcceptance,
   type Unaccepted,
 } from "./launchAttemptConflicts.ts";
-import { keepAttemptIf, keptAttempts } from "./launchAttemptStore.ts";
-import {
-  pendingInputRecord,
-  readableRecordsByProject,
-} from "./launchRecordStore.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
+import { pendingInputRecord } from "./launchRecordStore.ts";
 import type { OwnedAttempts } from "./ownedAttempts.ts";
 import {
   attemptWorkerRunning,
@@ -91,8 +88,9 @@ export async function continueAttempt(
   id: string,
   before: (request: AgentLaunchRequest) => Promise<Unaccepted | undefined>,
   admit: (attempt: LaunchAttemptRecord) => Promise<Acceptance>,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Acceptance> {
-  const read = await keptAttempts();
+  const read = await machine.attempts.keptAttempts();
   if (read === undefined) return unreadableEvidence;
   const found = read.find(
     (entry) => entry.id === id && entry.request.source === sourceId,
@@ -108,14 +106,14 @@ export async function continueAttempt(
   };
   let recorded: boolean;
   try {
-    recorded = await keepAttemptIf(found, async (machine) => {
+    recorded = await machine.attempts.keepAttemptIf(found, async (kept) => {
       selected = continuationRecord(
         owned,
         verifying,
         sourceId,
         id,
-        machine,
-        await readableRecordsByProject(),
+        kept,
+        await machine.readableRecordsByProject(),
       );
       // No own record leaves the attempt untouched; only readmission may run it.
       return "attempt" in selected && selected.ownLaunch

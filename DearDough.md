@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 656. Removed numbers are never reused.
+- Highest allocated local number: 657. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -846,3 +846,16 @@ Other — Plan 891 slice 3 promised a headless Playwright observation of "this c
 Concrete defect — Plan 891 decided tagged and working-tree prepared origins "never share a cache identity", but its slice 1 proof was the forward break only (empty override fails ENOENT) plus "existing working-tree preparation specs still pass", which pass with either origin. [Account at ODF-187](docs/maintainer/findings/ODF-187.md).
 
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`). [Account and evidence at ODF-187](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-187.md#evidence-2026-11-30-open-dough-odf-187). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+
+## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
+
+Concrete defect — The authored lint preview should return a usable diagnostic if it stops focused proof. In this run it reported a TypeScript serialization exception during ESLint's autofix preview, while read-only ESLint identified the source changes needed to continue.
+
+### Occurrences
+
+- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation 5372d15005896645da7aa924492f570e2ac14f15)
+  - Timestamp: 2026-11-29T23:48:58.476Z
+  - Tool: Codex
+  - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
+  - Evidence: Authored lint with ESLint 10.14.0 and TypeScript 6.0.3 stopped before the focused runner twice with normalizeSlashes reading includes from undefined. Read-only ESLint exposed shorthand void cleanup callbacks and a needless async stub.
+  - Observed effect: Explicit cleanup bodies and a Promise-returning stub let the authored gate and focused proof pass. The TypeScript error had obscured those fixes.

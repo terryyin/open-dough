@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Ai-chan",
+  "email": "ai-chan@example.org",
+  "identity": "SEED-010#prove-every-affected-consumer",
+  "mode": "story-branch",
+  "branch": "claude/find-and-prove-every-affected-consumer-before-a",
+  "host": "claude",
+  "model": "fable"
+}

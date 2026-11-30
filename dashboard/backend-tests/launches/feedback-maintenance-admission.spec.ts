@@ -1,48 +1,132 @@
+import { renameSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { boardConfirmation } from "../../server/boardConfirmation.ts";
+import {
+  agentLaunchEndpoint,
+  launchRecordsSchema,
+} from "../../src/agentLaunch.ts";
 import { feedbackWatchListPath } from "../../src/feedbackReview.ts";
 import { publishCommittedOrigin } from "../../test-support/committedOrigin.ts";
-import { expect, stored, test } from "../../test-support/support/codexStart.ts";
+import { startDashboardServer } from "../../test-support/support/dashboardServer.ts";
 import {
   authorizeFeedbackMaintenance,
   dayFromToday,
+  dueWatchList,
 } from "../../test-support/support/feedbackMaintenanceDue.ts";
-import { watchListDue } from "../../test-support/support/feedbackMaintenanceServer.ts";
 import { admittedStory } from "../../test-support/support/isolatedSessionAdmissionProof.ts";
 import { launchWaitMs } from "../../test-support/support/launchWait.ts";
+import { rawRequest } from "../../test-support/support/rawHttp.ts";
+import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
+import { startOrigin } from "../../test-support/support/startOrigin.ts";
 
-test.use({
-  serverMode: "boundary",
-  extraEnv: { DOUGH_MAINTENANCE_CHECK_MS: "100" },
-});
-
-test("due feedback maintenance starts with its due date and Taken story identity", async ({
-  dashboard,
-  codexProtocol,
-  github,
-  origin,
-}) => {
-  const native = codexProtocol;
-  if (native === undefined) throw new Error("Missing native fixture.");
+async function startScheduledMaintenance() {
+  const origin = await startOrigin(queuedReadyRepository().please(), {
+    host: "codex",
+  });
+  onTestFinished(() => {
+    origin.cleanup();
+  });
+  const dashboard = await startDashboardServer({
+    mode: "boundary",
+    machine: origin.machine,
+    projectFolders: ["open-dough"],
+    maintenanceCheckMs: 100,
+    launchTimeoutMs: launchWaitMs,
+    codex: true,
+  });
+  onTestFinished(() => dashboard.close());
   const due = dayFromToday(-1);
   const revision = await origin.publishRevision({
     message: "Schedule feedback maintenance",
-    files: { [feedbackWatchListPath]: watchListDue(due) },
+    files: { [feedbackWatchListPath]: dueWatchList(due, dayFromToday(-7)) },
   });
-  await publishCommittedOrigin(github, {
+  await publishCommittedOrigin(dashboard.github, {
     repoDir: origin.origin,
     revision,
     repository: "terryyin/open-dough",
     follows: true,
   });
+  return { dashboard, origin, due, revision };
+}
+
+let fixture: Awaited<ReturnType<typeof startScheduledMaintenance>>;
+
+beforeEach(async () => {
+  fixture = await startScheduledMaintenance();
+});
+
+async function sessions() {
+  const { dashboard } = fixture;
+  const response = await rawRequest({
+    url: `${dashboard.baseURL}${agentLaunchEndpoint}`,
+    headers: { Origin: dashboard.origin },
+  });
+  expect(response.status).toBe(200);
+  return launchRecordsSchema.parse(JSON.parse(response.body));
+}
+
+test(
+  "due feedback maintenance starts with its due date and Taken story identity",
+  { timeout: launchWaitMs },
+  async () => {
+    const { dashboard, origin, due } = fixture;
+    authorizeFeedbackMaintenance(dashboard.home, { host: "codex" });
+
+    await expect
+      .poll(
+        () =>
+          dashboard.codex.calls.filter(({ method }) => method === "turn/start"),
+        { timeout: launchWaitMs },
+      )
+      .toHaveLength(1);
+    const story = await admittedStory(origin, "Feedback maintenance");
+    await expect
+      .poll(async () => (await sessions()).records[0]?.request)
+      .toMatchObject({
+        workflow: "ad-hoc",
+        maintenance: { due },
+        storyIdentity: story.identity,
+      });
+  },
+);
+
+test("a warm Dashboard with a due watch list admits nothing after its origin disappears", async () => {
+  const { dashboard, origin, due, revision } = fixture;
+  const leftover = path.join(origin.project, "notes.txt");
+  writeFileSync(leftover, "unfinished\n");
   authorizeFeedbackMaintenance(dashboard.home, { host: "codex" });
   await expect
-    .poll(() => native.calls.filter(({ method }) => method === "turn/start"), {
-      timeout: launchWaitMs,
-    })
-    .toHaveLength(1);
-  const story = await admittedStory(origin, "Feedback maintenance");
-  expect(stored(dashboard.home)[0]?.request).toMatchObject({
-    workflow: "ad-hoc",
-    maintenance: { due },
-    storyIdentity: story.identity,
+    .poll(async () => (await sessions()).feedbackMaintenance)
+    .toMatchObject({
+      nextDue: { date: due, reached: true },
+      lastLaunch: { kind: "held" },
+    });
+
+  const review = homeReviewRepository(dashboard.home);
+  const before = await boardConfirmation(review, "main");
+  expect(before).toMatchObject({ revision });
+  const lost = `${origin.origin}-disconnected`;
+  renameSync(origin.origin, lost);
+  onTestFinished(() => {
+    renameSync(lost, origin.origin);
   });
+  rmSync(leftover);
+
+  await expect
+    .poll(async () => (await sessions()).feedbackMaintenance)
+    .toEqual({ source: "open-dough", lastLaunch: { kind: "none" } });
+  expect(await boardConfirmation(review, "main")).toMatchObject({ revision });
+  expect(
+    dashboard.codex.calls.filter(({ method }) => method === "turn/start"),
+  ).toEqual([]);
+  expect((await sessions()).records).toEqual([]);
+  expect(
+    dashboard.github.calls.filter(
+      ({ request }) =>
+        request.kind === "ref" ||
+        (request.kind === "content" && request.path === feedbackWatchListPath),
+    ),
+  ).toEqual([]);
 });

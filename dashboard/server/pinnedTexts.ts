@@ -92,13 +92,26 @@ export class PinnedTexts extends PinnedMemo {
     );
   }
 
-  reader(source: PublishedSource, revision: string, signal: AbortSignal) {
-    if (this.records === "provider")
+  reader(
+    source: PublishedSource,
+    revision: string,
+    signal: AbortSignal,
+    { requireReadable = false } = {},
+  ) {
+    if (this.records === "provider" && !requireReadable)
       return this.providerReader(source, revision, signal);
-    return (path: string): Promise<string> =>
-      this.recalled(source, revision, localRecordEntry(path), () =>
-        recordTextAt(source, revision, path, signal),
+    return async (path: string): Promise<string> => {
+      const entry = localRecordEntry(path);
+      const read = () => recordTextAt(source, revision, path, signal);
+      if (!requireReadable) return this.recalled(source, revision, entry, read);
+      // Launch authority requires readable local bytes even at a retained pin.
+      const text = await read();
+      const recalled = await this.recalled(source, revision, entry, () =>
+        Promise.resolve(text),
       );
+      if (recalled !== text) super.remember(source, revision, entry, text);
+      return text;
+    };
   }
 
   // Intent still uses GitHub here.
@@ -115,22 +128,6 @@ export class PinnedTexts extends PinnedMemo {
       }
       return this.recalledOrUnchanged(source, revision, path, signal, read);
     };
-  }
-
-  // One file at the revision the source's ref just named to this process,
-  // remembered at that revision and never compared with another: the
-  // feedback maintenance check (`./feedbackMaintenanceCheck.ts`) asks
-  // `readFile` for it once per revision.
-  namedRevisionText(
-    source: PublishedSource,
-    revision: string,
-    path: string,
-    signal: AbortSignal,
-  ): Promise<string> {
-    this.heardNamed(source, revision);
-    return this.recalled(source, revision, path, () =>
-      this.readFile(source.repository, path, revision, signal),
-    );
   }
 
   // A directory entry ends with a slash, distinct from every file entry.

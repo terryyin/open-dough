@@ -1,17 +1,14 @@
-// Reads the feedback watch list at the revision named by the project's ref,
-// using the authenticated GitHub boundary and its read diagnostics.
+// Reads the feedback watch list from local Git after a fresh, recorded
+// confirmation of the project's trunk.
 import {
   feedbackWatchListPath,
   readFeedbackReview,
   type FeedbackReview,
 } from "../src/feedbackReview.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { isNotFound } from "./ghFailure.ts";
-import { resolveRevisionViaGh } from "./ghRevision.ts";
-import { PinnedTexts } from "./pinnedTexts.ts";
-import { withReadDiagnosticContext } from "./readDiagnostics.ts";
-import { RetainedAnswers } from "./retainedAnswers.ts";
-import { RevisionMemo } from "./revisionMemo.ts";
+import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
+import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 
 // The watch list's review at a project's current revision, `unread` when a
 // read failed.
@@ -20,35 +17,30 @@ export type ReviewRead = (
   signal: AbortSignal,
 ) => Promise<FeedbackReview | { readonly kind: "unread" }>;
 
-// Reads the review through `gh` at the ref's current revision, remembering
-// the text read there.
-export function publishedReview(): ReviewRead {
-  const pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
+export function publishedReview({
+  trunks,
+  pinned,
+}: ProjectRefresh): ReviewRead {
   return async (source, signal) => {
-    let revision: string;
     try {
-      revision = await withReadDiagnosticContext(
-        { source: source.id, category: "ref" },
-        () => resolveRevisionViaGh(source.repository, source.ref, signal),
+      const { trunk } = await demandVerifiedTrunk(
+        trunks,
+        pinned,
+        source,
+        signal,
+        { fresh: true },
       );
-    } catch {
-      return { kind: "unread" };
-    }
-    try {
-      return readFeedbackReview(
-        await withReadDiagnosticContext(
-          { source: source.id, category: "content", pin: revision },
-          () =>
-            pinned.namedRevisionText(
-              source,
-              revision,
-              feedbackWatchListPath,
-              signal,
-            ),
-        ),
-      );
+      const { revision, unrecorded } = verifiedTrunk(trunk);
+      if (unrecorded) return { kind: "unread" };
+      const read = pinned.reader(source, revision, signal, {
+        requireReadable: true,
+      });
+      const text = await read(feedbackWatchListPath);
+      return readFeedbackReview(text);
     } catch (error) {
-      return isNotFound(error) ? { kind: "absent" } : { kind: "unread" };
+      return isMissingPinnedRecord(error)
+        ? { kind: "absent" }
+        : { kind: "unread" };
     }
   };
 }

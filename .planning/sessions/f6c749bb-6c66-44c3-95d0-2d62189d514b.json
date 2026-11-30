@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f6c749bb-6c66-44c3-95d0-2d62189d514b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T23:50:47.378Z",
+  "story": "SEED-413#prove-admit-drain-and-duplicate-gate",
+  "ranges": [
+    {
+      "base": "9d670aacccbb7dea4e35d95de47109994f239e67",
+      "candidate": "2dc5b4eb3713fb4567b34bd961e316cd5ddf3cfd"
+    }
+  ]
+}
