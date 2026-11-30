@@ -3,8 +3,11 @@
 **Identity:** SEED-418#order-combined-sessions-by-history
 
 **Source:** [Keep combined session comparisons faithful to history](../../seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history),
-a retrospective correction of
-[Review the combined changes of selected sessions](../../seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together).
+a retrospective correction of Review the combined changes of selected
+sessions, recoverable at
+`e8178b25d146bd858464579537adaa5d59edb72d:.planning/seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together`
+with its plan at
+`e8178b25d146bd858464579537adaa5d59edb72d:.planning/slice-plans/915-review-selected-sessions-together/PLAN.md`.
 
 ## Provenance
 

@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Resume cold Review from the shared check](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check) — SEED-430#resume-cold-review-from-shared-check ([plan](slice-plans/911-resume-cold-review-from-shared-check/PLAN.md))
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches ([plan](slice-plans/914-return-to-the-board-without-view-switches/PLAN.md))
 - [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh ([plan](slice-plans/912-rely-on-automatic-dashboard-refresh/PLAN.md))
-- [Review the combined changes of selected sessions](seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together) — SEED-418#review-selected-sessions-together ([plan](slice-plans/915-review-selected-sessions-together/PLAN.md))
 
 ## Backlog list
 
