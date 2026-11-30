@@ -189,7 +189,7 @@ asserts it.
 ### 4. A combined choice names the session without a published record
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 A reviewer chooses a published execution and a known local refinement
@@ -203,6 +203,17 @@ at the existing mounted Intent entry with its data builders and review
 substitute. Observe the combined label, no combined review request, and
 recovery to the published execution. Keep the existing single-session
 explanation check.
+
+Delivered proof: `useStorySessionScope` names the first chosen member
+without a published record through `unpublishedAmongExplanation`, which
+shares its consequence clause with `inseparableExplanation`. The new
+combined assertion failed with the hook change reverted; the mounted
+session comparison specs passed 18 tests with typecheck.
+
+Local gate on the full candidate after Slice 4: backend 65 tests in 10
+files, mounted frontend 18 tests in 3 files, and both
+`e2e/intent/intent-session-scope.spec.ts` cases passed (proof record
+outcome `expected`).
 
 ## Slice review
 
