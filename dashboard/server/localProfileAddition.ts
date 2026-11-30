@@ -1,17 +1,18 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
-import type { Committer } from "./ghCommit.ts";
+import type { CommitAccount } from "./ghCommit.ts";
 import { runGit } from "./gitRunner.ts";
 import {
   localRecordGitCall,
   PinnedRecordFailure,
 } from "./localPinnedRecords.ts";
 
-type Allocation = Pick<Committer, "committerName" | "committedAt"> & {
+type Allocation = {
   readonly commit: string;
+  readonly committerName: string | null;
+  readonly committedAt: string;
 };
 
-export type ProfileAddition =
-  (Allocation & Pick<Committer, "login" | "avatar">) | null;
+export type ProfileAddition = (Allocation & CommitAccount) | null;
 
 // Full diffs keep both sides of a rename visible when the history is
 // selected by the new path. An allocation continues through modifications.

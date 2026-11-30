@@ -15,7 +15,7 @@ import type { RequestedRead } from "./requestedRead.ts";
 // The selected revision's backlog and Intent locations decide which files
 // and commit times can be read there.
 export async function performPinnedFileRead(
-  pinned: Pick<PinnedTexts, "reader" | "providerReader" | "usesLocalRecords">,
+  pinned: Pick<PinnedTexts, "reader" | "usesLocalRecords">,
   source: PublishedSource,
   {
     kind,
@@ -25,42 +25,30 @@ export async function performPinnedFileRead(
   signal: AbortSignal,
 ): Promise<Outcome> {
   const readPinned = pinned.reader(source, revision, signal);
-  const local = await pinned.usesLocalRecords(source, revision, signal);
   const boardRecord =
-    local &&
+    (await pinned.usesLocalRecords(source, revision, signal)) &&
     (await pathReachableFromRevision(source, revision, path, readPinned));
+  const readLocal = (file: string) =>
+    recordTextAt(source, revision, file, signal);
+  if (!boardRecord) {
+    const tree = await publishedTree(source, revision, signal).catch(() => {
+      signal.throwIfAborted();
+      throw new PinnedRecordFailure("unavailable");
+    });
+    if (tree === undefined) return unpublishedRevision;
+    const selected = await pathSelectedByIntentLocations(path, readLocal);
+    signal.throwIfAborted();
+    if (!selected) return unreachable;
+  }
   if (kind === "commit-time-at") {
-    if (!boardRecord) {
-      const tree = await publishedTree(source, revision, signal).catch(() => {
-        signal.throwIfAborted();
-        throw new PinnedRecordFailure("unavailable");
-      });
-      if (tree === undefined) return unpublishedRevision;
-      if (
-        !(await pathSelectedByIntentLocations(path, (setting) =>
-          recordTextAt(source, revision, setting, signal),
-        ))
-      )
-        return unreachable;
-    }
     return answered({
       revision,
       path,
       committedAt: await recordLastCommitAt(source, revision, path, signal),
     });
   }
-  const readProvider = pinned.providerReader(source, revision, signal);
-  if (
-    !boardRecord &&
-    !(await pathSelectedByIntentLocations(
-      path,
-      local ? readPinned : readProvider,
-    ))
-  ) {
-    return unreachable;
-  }
   try {
-    const text = await (boardRecord ? readPinned : readProvider)(path);
+    const text = await (boardRecord ? readPinned : readLocal)(path);
     return answered({ revision, path, text });
   } catch (error) {
     if (!isMissingPinnedRecord(error)) throw error;

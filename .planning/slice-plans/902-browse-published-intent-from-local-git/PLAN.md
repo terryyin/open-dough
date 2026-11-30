@@ -11,6 +11,7 @@ Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the executi
 Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
 Slices 1–3 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`, `635e7b933ba2a1cc4fc9ad917a752efd667cabad`, and `dd2ea5d10c406ce373840c58c9505ff7193bb6bc`. The adding-commit [CI repair](diagnosis-duplicate-adding-commit.md) was accepted at `fe25b99ce6d8cbcde33e63333bc3fc0c465d0170`. Slice 4 accepted at `c2198f69b704207b84db6a7ce50d0ec650b49692`.
 Slice 5 accepted at `d94c45d75bc5359feb627011b89bd88b8303e6ba`. Its [fixture and Vitest teardown repair](diagnosis-intent-locations-ci-shard.md) was accepted at `cb89976b82416e390692ed39bf9e2ff08f419758`.
+Slice 6 accepted at `df14e5acd99614a8cabdae01f593a4077ccbc833`. Before slice 7, `4456b8680f4ab37e741bf180b2de9b6a731b5c46` incorporated published trunk `103bd7dbba714d74b065621ac57b6eb11f85b15a`, including SEED-436's readable-local-file rule for launches.
 
 CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
 Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
@@ -55,9 +56,9 @@ maintenance's `namedRevisionText` (SEED-436).
   Intent reads share. A warm read can use immutable durable Board confirmation as target ancestry because the Board leaves Review’s tracking ref untouched. A cold miss still syncs and rechecks Review’s tracking target. Reuse `localRecordGitCall` (`GIT_NO_LAZY_FETCH`) and
   `PinnedRecordFailure` from
   [localPinnedRecords.ts](../../../dashboard/server/localPinnedRecords.ts) for
-  absent versus unavailable objects, and `commitRecorder` in
-  [pinnedMemo.ts](../../../dashboard/server/pinnedMemo.ts) for the one
-  remembered `commits/<sha>` lookup.
+  absent versus unavailable objects, and the shared
+  [commit lookup](../../../dashboard/server/commitRecordRead.ts) for the one
+  remembered `commits/<sha>` request.
 - **Admission.** Intent-only reads (locations, candidates, Intent-selected
   file text and its path history) use the published-target admission above;
   a revision the target does not contain after the cold sync is refused 409
@@ -81,7 +82,7 @@ maintenance's `namedRevisionText` (SEED-436).
 - **Retirement.** Each slice deletes the GitHub route and memo entry it
   replaces. Slice 7 removes the last provider consumer, so it also deletes
   `providerReader`, the provider record mode and injected readers of
-  `PinnedTexts`, `recalledOrUnchanged`/`touchedSince` reuse in `PinnedMemo`,
+  `PinnedTexts`, `recalledOrUnchanged`/`touchedSince` reuse and the former `PinnedMemo`,
   `commitsBetween.ts` if no other caller remains, and the specs whose only
   subject is that reuse. SEED-436 landed by `a4b2511f5`: its local feedback and launch reads require readable bytes even at retained pins. Incorporate that sibling before slice 7 retires the provider reader and preserve `reader({ requireReadable: true })`. The tracking and default reader behavior used by slices 5–6 are unchanged.
   `pinnedTexts.ts` is at 250 lines, the limit; no slice may grow it.
@@ -225,7 +226,7 @@ The independent refactor centralized the transient admission failure mapping use
 
 ### 7. Read Intent-selected files locally and retire GitHub revision reuse
 Type: Behavior
-Status: planned
+Status: done
 Proof: the file-at case in `authenticated-read-intent-locations.spec.ts` and `authenticated-read-intent-selection.spec.ts`, asserting text and zero `gh` calls; Board-record groups `authenticated-read-record-failures.spec.ts`, `authenticated-read-containment.spec.ts`, `retained-answers-heard.spec.ts`, `retained-answers-store.spec.ts` stay green; consumer trace on the deleted exports shows no remaining caller.
 
 Behavior: a path R's Intent locations select → `file-at` at R → its text from
@@ -237,6 +238,12 @@ revision reuse (`revision-reuse*.spec.ts`, `retained-answers-moved.spec.ts`,
 their harnesses), since no production read uses them any more.
 
 The current selection spec is 245 lines and the retained-answer browser fixture is 250. Keep existing patterned-location scenarios in the selection spec. Put additional cold/warm, excluded-target, and corrupt-object proof in a distinct real-origin file-at spec if these cases would overgrow it. Trim the browser fixture to the surviving restart contract, including the on-disk answer and adding-commit reuse, and retire its comparison-only helpers. Preserve the sibling's local readable check and its Board, feedback and launch observations.
+
+The generic file-at endpoint returned the exact selected text at an older published pin without a Board backlog. The cold read took 98.74 ms with one shared Git fetch and zero GitHub calls. The warm read took 46.84 ms and called neither boundary. A Board-confirmed pin also needed neither. The cold/warm check exposed a warm-only 502 caused by missing Board backlog text. A missing backlog now authorizes no Board paths and leaves the Intent decision to that pin's settings. An unreadable backlog remains a local read failure. Focused cases verified 409 for an unpublished pin, separate 404 answers for an unselected path and a missing selected file, and 502 then recovery for damaged settings or file objects.
+
+The initial backend selection passed 77 tests. After the sparse-pin correction, 29 affected backend and three browser cases passed, with authored lint and dashboard typecheck. Backend proof reaches the generic file-at endpoint directly. The browser proofs cover Project Intent's distinct file endpoint, retained Board answers and adding-commit reuse after process restart, and the sibling's feedback launch. The retained memo keys and readable-local-file option are unchanged. GitHub now supplies only the adding commit's login and avatar for this story. Checkout evidence: `slice-7-backend-corrected`, `slice-7-no-backlog-{baseline,after}`, `slice-7-e2e`, `slice-7-types`, and `slice-7-consumer-trace.md`.
+
+The independent refactor folded heard-pin eligibility and local memo keys into `PinnedTexts`. The bounded store and shared account lookup retain their separate responsibilities. All 85 affected backend cases, the restart and feedback launch journeys, the roster avatar journey, authored lint and dashboard typecheck passed. Checkout evidence: `slice-7-refactor-return.md` and its terminal run records.
 
 ## Concern evidence
 

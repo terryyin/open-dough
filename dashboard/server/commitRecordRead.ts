@@ -5,7 +5,7 @@ import {
   OutstandingReads,
   RequestBoundReached,
 } from "../../Distribution/src/skills/dough-execute-plan/scripts/github-request-outstanding.mjs";
-import type { CommitRecord, commitViaGh } from "./ghCommit.ts";
+import type { CommitAccount, commitViaGh } from "./ghCommit.ts";
 import { GhFailure, readTimeoutMs } from "./ghRead.ts";
 import type { RevisionMemo } from "./revisionMemo.ts";
 
@@ -22,7 +22,7 @@ export class CommitRecordReads {
     commit: string,
     retained: boolean,
     waiter: AbortSignal,
-  ): Promise<CommitRecord> {
+  ): Promise<CommitAccount> {
     const key = `${repository}\0${commit}\0\0commit`;
     // A retained answer is eligible per requesting pin. Only live lookups
     // are shared across pins, and the memo keeps their successful answers.
@@ -35,7 +35,7 @@ export class CommitRecordReads {
             JSON.stringify(await this.readCommit(repository, commit, signal)),
           ),
         ));
-      return JSON.parse(text) as CommitRecord;
+      return JSON.parse(text) as CommitAccount;
     } catch (error) {
       if (error instanceof RequestBoundReached)
         throw new GhFailure({ kind: "timed-out" });

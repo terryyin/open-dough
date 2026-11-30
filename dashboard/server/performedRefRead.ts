@@ -28,7 +28,7 @@ export async function performVerifiedTrunkRead(
     signal,
     demand,
   );
-  return admit(pinned, source, observation);
+  return admit(observation);
 }
 
 export async function demandVerifiedTrunk(
@@ -50,14 +50,8 @@ export async function demandVerifiedTrunk(
   return demanded.value;
 }
 
-function admit(
-  pinned: PinnedTexts,
-  source: PublishedSource,
-  { askedAt, trunk }: AskedOriginTrunk,
-): Outcome {
+function admit({ askedAt, trunk }: AskedOriginTrunk): Outcome {
   const { revision, backlog, confirmedAt, unrecorded } = verifiedTrunk(trunk);
-  // This backlog is the revision a later trunk is compared with.
-  pinned.answeredBacklog(source, revision);
   return answered({
     revision,
     backlog,

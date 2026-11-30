@@ -14,9 +14,6 @@ import { refused, type RefusedParameters } from "./refusedParameters.ts";
 import { commitShaPattern } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 
-// Existing revision-reuse proofs still import this value for their typeof.
-export { comparisonViaGh } from "./commitsBetween.ts";
-
 export type ContainmentRead = {
   readonly kind: "containment-at";
   // The revision shown.

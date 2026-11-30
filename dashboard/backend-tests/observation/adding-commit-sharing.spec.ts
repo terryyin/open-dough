@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { CommitRecordReads } from "../../server/commitRecordRead.ts";
-import type { CommitRecord, commitViaGh } from "../../server/ghCommit.ts";
+import type { CommitAccount, commitViaGh } from "../../server/ghCommit.ts";
 import { RetainedAnswers } from "../../server/retainedAnswers.ts";
 import { RevisionMemo } from "../../server/revisionMemo.ts";
 
@@ -19,23 +19,18 @@ function retainedAnswers() {
 }
 
 const adding = "2c".repeat(20);
-const record: CommitRecord = {
-  sha: adding,
-  committerName: "Fixture Committer",
-  committedAt: "2026-11-27T12:00:00Z",
+const record: CommitAccount = {
   login: "known-allocator",
   avatar: null,
-  files: [],
-  whole: true,
 };
 
-function heldLookup(answer: CommitRecord) {
+function heldLookup(answer: CommitAccount) {
   let noteArrival: () => void = () => undefined;
   const arrived = new Promise<void>((resolve) => {
     noteArrival = resolve;
   });
   let release: () => void = () => undefined;
-  const pending = new Promise<CommitRecord>((resolve) => {
+  const pending = new Promise<CommitAccount>((resolve) => {
     release = () => {
       resolve(answer);
     };

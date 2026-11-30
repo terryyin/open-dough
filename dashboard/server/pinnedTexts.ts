@@ -1,21 +1,14 @@
-// Board records read from their local Git pin. Provider text and listings
-// keep their own memo entries and can reuse answers across pins as
-// `./pinnedMemo.ts` allows.
+// Board records are read at their local Git pin. The adding commit's
+// GitHub account is looked up separately.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
-import {
-  listRepositoryDirectoryViaGh,
-  readRepositoryFileViaGh,
-  type ListedFile,
-} from "./ghContents.ts";
+import { CommitRecordReads } from "./commitRecordRead.ts";
 import { commitViaGh } from "./ghCommit.ts";
 import {
   profileAdditionAt,
   type ProfileAddition,
 } from "./localProfileAddition.ts";
-import { touchedBetweenViaGh } from "./commitsBetween.ts";
 import { HeardRevisions } from "./heardRevisions.ts";
-import { PinnedMemo } from "./pinnedMemo.ts";
 import { recalledAsJson, type RevisionMemo } from "./revisionMemo.ts";
 import {
   hasLocalRecordRevision,
@@ -27,42 +20,32 @@ import {
 // sha of its Git blob.
 export type ListedPath = { readonly path: string; readonly sha: string };
 
-// One repository file at a resolved revision. GitHub answers it unless the
-// caller supplies the read this process should use instead.
-export type RepositoryFileRead = (
-  repository: string,
-  path: string,
-  revision: string,
-  signal: AbortSignal,
-) => Promise<string>;
-
 // Provider text already retained at this path cannot answer a local Git read.
 const localRecordEntry = (path: string) => `${path}\0local-record`;
 
-export class PinnedTexts extends PinnedMemo {
+function entryKey(source: PublishedSource, revision: string, entry: string) {
+  return `${source.repository}\0${revision}\0${entry}`;
+}
+
+export class PinnedTexts {
+  private readonly heard = new HeardRevisions();
   private readonly verifiedTrunks = new HeardRevisions(
     (source) => `${source.id}\0${source.repository}\0${source.ref}`,
   );
+  private readonly commitRecords: CommitRecordReads;
 
-  // Supplying a provider file or listing reader retains the provider record
-  // route for callers that own those dependencies.
-  constructor(
-    memo: RevisionMemo,
-    private readonly readFile: RepositoryFileRead = readRepositoryFileViaGh,
-    touchedBetween: typeof touchedBetweenViaGh = touchedBetweenViaGh,
-    private readonly listDirectory: typeof listRepositoryDirectoryViaGh = listRepositoryDirectoryViaGh,
-    readCommit: typeof commitViaGh = commitViaGh,
-    private readonly records: "local" | "provider" = readFile ===
-      readRepositoryFileViaGh && listDirectory === listRepositoryDirectoryViaGh
-      ? "local"
-      : "provider",
-  ) {
-    super(memo, touchedBetween, readCommit);
+  constructor(private readonly memo: RevisionMemo) {
+    this.commitRecords = new CommitRecordReads(memo, commitViaGh);
   }
 
-  override namedByRef(source: PublishedSource, revision: string): void {
+  // Retained answers from other processes are eligible at pins this process heard.
+  heardNamed(source: PublishedSource, revision: string): void {
+    this.heard.named(source, revision);
+  }
+
+  namedByRef(source: PublishedSource, revision: string): void {
     this.verifiedTrunks.named(source, revision);
-    super.namedByRef(source, revision);
+    this.heardNamed(source, revision);
   }
 
   wasVerifiedByRef(source: PublishedSource, revision: string): boolean {
@@ -70,14 +53,13 @@ export class PinnedTexts extends PinnedMemo {
   }
 
   // Verified backlog and profile text share the local reader's memo.
-  override remember(
+  remember(
     source: PublishedSource,
     revision: string,
     path: string,
     text: string,
   ): void {
-    const entry = this.records === "local" ? localRecordEntry(path) : path;
-    super.remember(source, revision, entry, text);
+    this.memo.kept(entryKey(source, revision, localRecordEntry(path)), text);
   }
 
   // A heard pin still uses the local route if its objects become unreadable.
@@ -87,7 +69,7 @@ export class PinnedTexts extends PinnedMemo {
     signal: AbortSignal,
   ): Promise<boolean> {
     return (
-      this.retainedAt(source, revision) ||
+      this.heard.has(source, revision) ||
       hasLocalRecordRevision(source, revision, signal)
     );
   }
@@ -98,8 +80,6 @@ export class PinnedTexts extends PinnedMemo {
     signal: AbortSignal,
     { requireReadable = false } = {},
   ) {
-    if (this.records === "provider" && !requireReadable)
-      return this.providerReader(source, revision, signal);
     return async (path: string): Promise<string> => {
       const entry = localRecordEntry(path);
       const read = () => recordTextAt(source, revision, path, signal);
@@ -109,32 +89,14 @@ export class PinnedTexts extends PinnedMemo {
       const recalled = await this.recalled(source, revision, entry, () =>
         Promise.resolve(text),
       );
-      if (recalled !== text) super.remember(source, revision, entry, text);
+      if (recalled !== text) this.remember(source, revision, path, text);
       return text;
-    };
-  }
-
-  // Intent still uses GitHub here.
-  providerReader(
-    source: PublishedSource,
-    revision: string,
-    signal: AbortSignal,
-  ) {
-    return (path: string): Promise<string> => {
-      const read = () =>
-        this.readFile(source.repository, path, revision, signal);
-      if (path === source.backlogPath) {
-        return this.recalled(source, revision, path, read);
-      }
-      return this.recalledOrUnchanged(source, revision, path, signal, read);
     };
   }
 
   // A directory entry ends with a slash, distinct from every file entry.
   lister(source: PublishedSource, revision: string, signal: AbortSignal) {
-    if (this.records === "provider")
-      return this.providerLister(source, revision, signal);
-    return (directory: string): Promise<readonly ListedFile[]> =>
+    return (directory: string) =>
       recalledAsJson(
         (read) =>
           this.recalled(
@@ -147,38 +109,14 @@ export class PinnedTexts extends PinnedMemo {
       );
   }
 
-  private providerLister(
-    source: PublishedSource,
-    revision: string,
-    signal: AbortSignal,
-  ) {
-    return (directory: string): Promise<readonly ListedFile[]> =>
-      this.recalledOrUnchangedJson(
-        source,
-        revision,
-        `${directory}/`,
-        signal,
-        () =>
-          this.listDirectory(source.repository, directory, revision, signal),
-      );
-  }
-
-  // A listed file's local text is recalled by path from its pin. The
-  // provider listing can reuse text by blob SHA across revisions.
+  // A listed file's local text is recalled by path from its pin.
   blobReader(source: PublishedSource, revision: string, signal: AbortSignal) {
-    if (this.records === "local") {
-      const read = this.reader(source, revision, signal);
-      return ({ path }: ListedPath): Promise<string> => read(path);
-    }
-    return ({ path, sha }: ListedPath): Promise<string> =>
-      this.blobRecalled(source, revision, sha, () =>
-        this.readFile(source.repository, path, revision, signal),
-      );
+    const read = this.reader(source, revision, signal);
+    return ({ path }: ListedPath): Promise<string> => read(path);
   }
 
-  // Keep local attribution separate from answers retained by the provider walk.
+  // Keep local attribution separate from entries retained by earlier readers.
   adder(source: PublishedSource, revision: string, signal: AbortSignal) {
-    const recordOf = this.commitRecorder(source, revision, signal);
     return (path: string): Promise<ProfileAddition> =>
       recalledAsJson(
         (read) => this.recalled(source, revision, `${path}\0local-added`, read),
@@ -190,9 +128,27 @@ export class PinnedTexts extends PinnedMemo {
             signal,
           );
           if (addition === null) return null;
-          const { login, avatar } = await recordOf(addition.commit);
+          const { login, avatar } = await this.commitRecords.read(
+            source.repository,
+            addition.commit,
+            this.heard.has(source, revision),
+            signal,
+          );
           return { ...addition, login, avatar };
         },
       );
+  }
+
+  private recalled(
+    source: PublishedSource,
+    revision: string,
+    entry: string,
+    read: () => Promise<string>,
+  ): Promise<string> {
+    return this.memo.recalled(
+      entryKey(source, revision, entry),
+      this.heard.has(source, revision),
+      read,
+    );
   }
 }

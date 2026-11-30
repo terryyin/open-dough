@@ -38,8 +38,7 @@ export async function pathSelectedByIntentLocations(
   readPinned: PinnedReader,
 ): Promise<boolean> {
   if (!isSafeRepositoryPath(filePath)) return false;
-  // Admission reuses the shared settings helper: absence and unread both mean
-  // no locations select the path; malformed JSON is also a refusal.
+  // Absent or malformed settings select no paths. Unreadable settings fail the read.
   const settings = await agentSettingsTextAt(readPinned);
   if (settings === null) return false;
   const declared = declaredLocations(settings);

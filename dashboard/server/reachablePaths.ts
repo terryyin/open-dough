@@ -18,7 +18,7 @@ import {
   snapshotRepositoryPath,
 } from "../src/sourceLink.ts";
 import { peekRecordedApproach } from "../src/storyPreparation.ts";
-import type { ListedFile } from "./ghContents.ts";
+import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
 import { parseBacklog } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
 
 import { isSafeRepositoryPath } from "../../Distribution/src/skills/dough-makeme/scripts/repository-path.mjs";
@@ -95,7 +95,7 @@ export type PinnedReader = (repositoryPath: string) => Promise<string>;
 // check.
 export type PinnedLister = (
   directory: string,
-) => Promise<readonly ListedFile[]>;
+) => Promise<readonly { readonly name: string; readonly sha: string }[]>;
 
 export async function pathReachableFromRevision(
   source: PublishedSource,
@@ -106,7 +106,13 @@ export async function pathReachableFromRevision(
   if (!isSafeRepositoryPath(requestedPath)) {
     return false;
   }
-  const backlogMarkdown = await readPinned(source.backlogPath);
+  const backlogMarkdown = await readPinned(source.backlogPath).catch(
+    (error: unknown) => {
+      if (!isMissingPinnedRecord(error)) throw error;
+      return undefined;
+    },
+  );
+  if (backlogMarkdown === undefined) return false;
   const canonicals = canonicalEntriesFromBacklog(
     backlogMarkdown,
     source,

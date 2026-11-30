@@ -69,6 +69,7 @@ test.describe("authenticated Intent location selection (development environment)
     });
     const { revision } = published;
     server.github.serve(everyRepository, published);
+    const callsBefore = server.ghCalls().length;
 
     const matched = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(matchedPath)}`,
@@ -81,7 +82,6 @@ test.describe("authenticated Intent location selection (development environment)
       text: matchedText,
     });
 
-    const callsBefore = server.ghCalls().length;
     const unmatched = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(unmatchedPath)}`,
       headers: { Origin: server.origin },
@@ -90,12 +90,7 @@ test.describe("authenticated Intent location selection (development environment)
     expect(JSON.parse(unmatched.body)).toMatchObject({
       error: "That path is not reachable from this source revision.",
     });
-    const after = server.ghCalls().slice(callsBefore);
-    expect(
-      after.every(
-        (argv) => !argv.join(" ").includes(`/contents/${unmatchedPath}`),
-      ),
-    ).toBe(true);
+    expect(server.ghCalls().slice(callsBefore)).toEqual([]);
 
     // Discrimination: folder-only admission would accept the unmatched path.
     // Re-check listing so the shared selection rule (not folder containment)

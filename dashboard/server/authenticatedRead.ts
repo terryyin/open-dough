@@ -17,7 +17,7 @@
 // Request refusal: `./localOrigin.ts`; which read a request asks for:
 // `./requestedRead.ts`; performing it: `./performedRead.ts`, on a story
 // branch `./performedBranchRead.ts`, and what it comes to `./readOutcome.ts`;
-// gh calls: `./ghRead.ts`, `./ghRevision.ts`, and `./ghContents.ts`; path
+// gh calls include `./ghRevision.ts` and `./ghCommit.ts` via `./ghRead.ts`; path
 // reachability: `./reachablePaths.ts`, `./recordsBesideBacklog.ts`, and
 // `./branchReachability.ts`; pinned-text memo: `./pinnedTexts.ts`; revision
 // checks: `./performedRevisionCheck.ts` and `./originTrunkConfirmation.ts`;
