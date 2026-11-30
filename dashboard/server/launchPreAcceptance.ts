@@ -39,7 +39,7 @@ import {
 import { folderExists, localFolder, type LocalFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 import { requireStartHost } from "./startLaunch.ts";
-import { keptStart } from "./startStore.ts";
+import { keptStart, removeLaunchedStart } from "./startStore.ts";
 import { storyNotes } from "./storyNotes.ts";
 import { startOf } from "./startWorkflows.ts";
 
@@ -108,6 +108,7 @@ export type LaunchMachine = {
   creationOf: typeof creationOf;
   checkout: typeof executionCheckout;
   keptStart: typeof keptStart;
+  removeLaunchedStart: typeof removeLaunchedStart;
   storyNotes: typeof storyNotes;
   readonly attachmentFolder: string;
 };
@@ -118,6 +119,7 @@ export const machineLaunch: LaunchMachine = {
   creationOf,
   checkout: executionCheckout,
   keptStart,
+  removeLaunchedStart,
   storyNotes,
   get attachmentFolder() {
     return machineDashboardDirectory();

@@ -9,56 +9,23 @@ import * as completionReporting from "../../server/completionReporting.ts";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { changedAttempt } from "../../server/launchAttemptChanges.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
-import { keptAttempts } from "../../server/launchAttemptStore.ts";
 import { launchHost } from "../../server/launchHosts.ts";
 import { attemptRun } from "../../server/launchRun.ts";
 import * as launchStart from "../../server/launchStart.ts";
 import { localFolder, machineFolder } from "../../server/localFolder.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { startOf } from "../../server/startWorkflows.ts";
 import { defaultSessionPolicy } from "../../src/agentLaunch.ts";
 
-type HeldReplacement = {
-  readonly field: "reporting" | "outcome";
+type HeldKeep = {
+  readonly carrying: "reporting" | "outcome";
   readonly reached: Promise<void>;
   readonly reach: () => void;
   readonly released: Promise<void>;
   readonly release: () => void;
 };
 
-let attemptWrite:
-  | {
-      readonly file: string;
-      readonly holds: HeldReplacement[];
-    }
-  | undefined;
-
-vi.mock(import("node:fs/promises"), async (original) => {
-  const fs = await original();
-  return {
-    ...fs,
-    rename: async (from, to) => {
-      const write = attemptWrite;
-      const hold = write?.holds[0];
-      if (write?.file === to && hold !== undefined) {
-        const contents = await fs.readFile(from, "utf8");
-        if (contents.includes(`"${hold.field}":`)) {
-          write.holds.shift();
-          hold.reach();
-          await hold.released;
-        }
-      }
-      await fs.rename(from, to);
-    },
-  };
-});
-
-function holdReplacement(field: HeldReplacement["field"]): HeldReplacement {
+function holdKeep(carrying: HeldKeep["carrying"]): HeldKeep {
   let reach = () => {};
   let release = () => {};
   const reached = new Promise<void>((resolve) => {
@@ -67,7 +34,7 @@ function holdReplacement(field: HeldReplacement["field"]): HeldReplacement {
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
-  return { field, reached, reach, released, release };
+  return { carrying, reached, reach, released, release };
 }
 
 test("keeps the running answer visible through reporting and outcome replacement", async () => {
@@ -77,10 +44,10 @@ test("keeps the running answer visible through reporting and outcome replacement
     .executing({ ...story, source: source.id })
     .please();
   const reportingOrigin = "http://127.0.0.1:4173";
-  const home = mkdtempSync(path.join(tmpdir(), "dough-kept-first-"));
+  const folder = mkdtempSync(path.join(tmpdir(), "dough-kept-first-"));
   const owner = new LaunchAttemptOwner();
-  const reportingWrite = holdReplacement("reporting");
-  const outcomeWrite = holdReplacement("outcome");
+  const reportingWrite = holdKeep("reporting");
+  const outcomeWrite = holdKeep("outcome");
   onTestFinished(async () => {
     reportingWrite.release();
     outcomeWrite.release();
@@ -88,24 +55,18 @@ test("keeps the running answer visible through reporting and outcome replacement
     try {
       await owner.drain();
     } finally {
-      attemptWrite = undefined;
       vi.restoreAllMocks();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(folder, { recursive: true, force: true });
     }
   });
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  onTestFinished(mountProjectConfiguration("development"));
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
-  attemptWrite = {
-    file: machineDashboardPath("launch-attempts.json"),
-    holds: [reportingWrite, outcomeWrite],
-  };
+  const machine = (await makeMe.aLaunchMachine)
+    .checkingOut(folder)
+    .attachingIn(folder)
+    .holdingKeeps(reportingWrite, outcomeWrite)
+    .please();
+  const keptAttempts = () => machine.attempts.keptAttempts();
 
-  const workspace = localFolder(home);
+  const workspace = localFolder(folder);
   const workflow = startOf("execution");
   const { start, session } = makeMe.aLaunchRecord
     .executing(story)
@@ -153,21 +114,23 @@ test("keeps the running answer visible through reporting and outcome replacement
         doneMarks,
         native: launchHost,
         notes,
+        machine,
       }),
     reportingOrigin,
+    machine,
   );
   assert.equal(accepted.kind, "accepted");
   const { id, changes } = accepted.attempt;
   assert(changes !== undefined);
   const readChange = () => changedAttempt(owner, id, 30_000, changes);
   const published = { kind: "published", revision: start.publishedSha };
-  const expectReplacement = ({ field, reached }: HeldReplacement) =>
+  const expectReplacement = ({ carrying, reached }: HeldKeep) =>
     Promise.race([
       reached,
       owner.drain().then(async () => {
         const [kept] = (await keptAttempts()) ?? [];
         throw new Error(
-          `The attempt settled before its ${field} replacement: ${JSON.stringify(kept?.outcome)}`,
+          `The attempt settled before its ${carrying} replacement: ${JSON.stringify(kept?.outcome)}`,
         );
       }),
     ]);

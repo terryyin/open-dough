@@ -19,7 +19,7 @@ import { attemptWorker } from "./launchAttemptWorker.ts";
 import { establishedFacts } from "./startLaunch.ts";
 import type { StoryStartInputs } from "./startWorkflows.ts";
 import type { StartProgress } from "./startProgress.ts";
-import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
+import { machineLaunch } from "./launchPreAcceptance.ts";
 import {
   prepareAttemptReporting,
   refuseIncompleteKnownReporting,
@@ -39,9 +39,6 @@ export type AttemptRunServices = NativeSessionServices & {
   readonly notes?: Partial<AttemptRunNotes>;
   // The installed start command call, `runStartCommand` unless supplied.
   readonly command?: StoryStartInputs["command"];
-  // The machine whose checkout and kept attempts the run reads; this machine
-  // unless supplied.
-  readonly machine?: LaunchMachine;
 };
 
 // Runs the attempt and settles its retained session establishment.

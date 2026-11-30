@@ -153,7 +153,7 @@ hidden that check. The composed store has no per-project document, so case
 ### 3. Hold admission's and settlement's keeps in the composed machine
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Pre-condition: a composed machine whose next keep, or next keep carrying a
@@ -169,6 +169,22 @@ rename mocks.
 Proof: both specs pass with no `HOME` stub, mounted configuration or
 `node:fs/promises` mock. In a scratch edit, removing the `owned.closed`
 answer in `admitAttempt` fails `launch-attempt-admission-close`. Revert it.
+
+Delivered: the builder's `holdingKeeps` holds the next keep, or the next
+one carrying a named field, after its check and before the write. The HOME
+probe missed the native record binding. `NativeSessionServices.machine`
+(moved from `AttemptRunServices`) now carries `keepRecord`'s stores and
+`removeLaunchedStart`, and `noteSharedCheckouts` takes its record read. An
+import cycle keeps a second listing of the binding stores in
+`launchRecordBinding.ts`. The refactor pass split the builder's attempt
+file into `launchMachineAttemptFile.mjs` to stay under the file-size
+limit. Proof: typecheck, both specs, 90 consumer files with 238 tests at
+load 8–10, and the eight machine-building and `keepRecord` specs after the
+refactor. Removing the `owned.closed` answer fails the close spec.
+Follow-up for settle and drain: move the machine store out of
+`launchLandingReporting.ts` into a standalone module. That gives it one
+home and removes the second listing, once `launchRecording.ts` and
+`launchVerification.ts` pass `machine.attempts`.
 
 ### 4. Refuse Starts from composed open and unreadable state
 
