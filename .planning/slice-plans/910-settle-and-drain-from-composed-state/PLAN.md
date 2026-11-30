@@ -152,7 +152,7 @@ Accepted proof: 75 backend cases, typecheck and both Distribution-only closure r
 ### 6. Recover a dead worker's conversation and confirm its saved input
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 A dead worker left a conversation with pending first input. Continue
@@ -166,10 +166,7 @@ move native replacement and update together under their own production
 module and retain the current exports. Convert `agent-launch-continuation-interrupted`.
 Observe the refused requests, the retained record and attempt at recovery,
 the confirmed record, and one idempotent reconciliation note.
-Proof: the case passes and omitting the pending record from dispatch fails
-the recovery assertion. Keep `agent-launch-creation-recovery` and
-`agent-launch-start-session-handoff-cursor` as default-adapter proof for
-creation and replacement.
+Accepted proof: 82 backend cases passed with authored lint and typecheck, including the retained Chromium handoff and default creation and replacement paths. Omitting the pending record only at dispatch failed the one-recovery assertion. The restored run confirmed the same persisted conversation and kept the reconciliation timestamp once.
 
 ### 7. Protect worker handoff from a second owner
 

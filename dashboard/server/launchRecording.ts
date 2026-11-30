@@ -55,25 +55,29 @@ export function launchRecording(
           request.source,
           retained.session,
           record,
+          stores,
         );
         if (replaced === undefined)
           throw new Error("The launch record was deleted.");
         retained = replaced;
         return;
       }
-      if (!(await updateRecord(request.source, record)))
+      if (!(await updateRecord(request.source, record, stores)))
         throw new Error("The launch record was deleted.");
       retained = record;
     },
     async creating(workspace: string, endpoint: string) {
-      await keepCreation({
-        request,
-        creation: { workspace, endpoint },
-        launchedAt: began.toISOString(),
-      });
+      await keepCreation(
+        {
+          request,
+          creation: { workspace, endpoint },
+          launchedAt: began.toISOString(),
+        },
+        stores,
+      );
     },
     async refused() {
-      await removeCreation(request);
+      await removeCreation(request, stores);
     },
   } satisfies LaunchRecording & { readonly retained: LaunchRecord | undefined };
 }
