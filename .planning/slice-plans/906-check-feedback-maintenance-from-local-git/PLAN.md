@@ -4,6 +4,17 @@
 
 **Identity:** SEED-436#check-feedback-maintenance-from-local-git
 
+## Execution context
+
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`, agent
+  `Maria-chan`, trunk `origin/main`.
+- Owned worktree `.worktrees/check-the-feedback-maintenance-watch-list-from-l`
+  on `codex/check-the-feedback-maintenance-watch-list-from-l`.
+- Starting revision `ad611206de44bfe64daabe13fc1fdbbe0e2d23a6`. The accepted
+  Take and initial candidate `557a2f51ca684346da2dd71c1578a401be8b83a1`
+  are on both origin targets at the start of execution.
+- GitHub Actions workflow `ci.yml` (`CI`) observes the execution branch.
+
 ## Goal and scope
 
 A maintainer who has enabled scheduled feedback maintenance gets automatic
@@ -77,6 +88,9 @@ Excluded: Intent reads (`SEED-434`, plan 902), CI Git inputs (`SEED-435`, plan
   `dashboard/server/localPinnedRecords.ts` so local reads enforce
   `GIT_NO_LAZY_FETCH=1`, memoize per revision, and distinguish `absent` from
   `unread`.
+- The local reader's `requireReadable` option reads the watch-list blob even
+  when its revision already has remembered text. The launching reader uses
+  the bytes Git read and retains them only when the memo needs updating.
 - **Retirement and sibling coordination.** Remove `refEndpoint` and
   `resolveRevisionViaGh` from `dashboard/server/ghRevision.ts` and update the
   header comment in `dashboard/server/ghRead.ts` (keep `resolveBranchHeadViaGh`
@@ -131,7 +145,7 @@ slice delivery.
 
 ### 1. Check the feedback maintenance watch list from freshly confirmed local Git
 Type: Behavior
-Status: planned
+Status: done
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run test:dashboard:backend -- feedback-maintenance-review.spec.ts feedback-maintenance-due-admission.spec.ts feedback-maintenance-admission.spec.ts retained-answers-heard.spec.ts --workers=1 --reporter=line && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run test:e2e -- e2e/launches/feedback-maintenance-launch.spec.ts e2e/launches/feedback-maintenance-launch-held.spec.ts e2e/launches/feedback-maintenance-due-row.spec.ts --workers=1 --reporter=line`
 
 Behavior: When feedback maintenance is authorized in production with no open
@@ -148,6 +162,42 @@ finds an unreadable local blob — even on a warm Dashboard. Retire
 (`pinnedTexts.ts` + `retained-answers-heard.spec.ts`), and the REST
 watch-list/ref helpers in `feedbackMaintenanceServer.ts`.
 
+#### Accepted proof
+
+All proof ran from the owned checkout on AC power. The backend runner
+selected 37 passing cases across six Vitest specs. The planned Chromium
+selection passed five cases. The feedback maintenance settings selection
+passed four more cases. Authored lint and dashboard typecheck passed.
+
+- `feedback-maintenance-review.spec.ts` uses routed local Git origins to
+  observe the published date, same-pin readability and memo reuse, fresh advancement,
+  absence, invalidity, zero `gh` calls, concurrent sharing, the earlier
+  check boundary, and cancellation of only the maintenance wait. Its warm
+  refusal and corruption cases observe `unread` and check the recorded Board
+  revision, including corruption after the same watch-list pin was memoized.
+  `verified-origin-trunk.spec.ts` and its shared-observer selection
+  observe missing trunk, unreadable backlog, and rejected fetches.
+- `feedback-maintenance-admission.spec.ts` observes the native Codex turn and
+  stored due date and Taken identity. Its warm disconnect case first observes
+  a held due read, then removes the origin and checkout hold, and observes
+  zero turns and launch records. Due-admission and retained-heard cases
+  observe the existing gates and memo behavior.
+- The launch, held-launch, and due-row Chromium specs observe the recorded
+  Git pins, launch and held state, manual start, completion, and advanced
+  settings date with zero REST ref or watch-list content requests. The two
+  settings specs observe private settings persistence and unchanged status.
+
+```sh
+caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES zsh -c 'npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && npm run test:dashboard:backend -- feedback-maintenance-review.spec.ts feedback-maintenance-due-admission.spec.ts feedback-maintenance-admission.spec.ts retained-answers-heard.spec.ts verified-origin-trunk.spec.ts --workers=1 --reporter=line && npm run test:e2e -- e2e/launches/feedback-maintenance-launch.spec.ts e2e/launches/feedback-maintenance-launch-held.spec.ts e2e/launches/feedback-maintenance-due-row.spec.ts e2e/configuration/system-settings-feedback-maintenance.spec.ts e2e/configuration/system-settings-feedback-maintenance-unchanged.spec.ts --workers=1 --reporter=line'
+caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES zsh -c 'npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && npm run test:e2e -- e2e/launches/feedback-maintenance-due-row.spec.ts --grep "the row says running while the automatic session is open" --workers=1 --reporter=line'
+```
+
+The first command passed lint, typecheck, the backend selection, and eight
+Chromium cases. Its remaining case reached the overall test timeout after
+the server accepted the manual launch request. That journey performs two
+native launches and uses their existing wait bound inside its individual test.
+The second command passed the same independent two-launch assertion.
+
 ## Preparation assessment
 
 Slice-plan refinement: not needed; the story is a single reader cutover onto
@@ -155,3 +205,11 @@ the shared `ProjectRefresh` with one cohesive Behavior slice, settled premises,
 and mapped outside-in proof.
 
 No remaining slice-specific concern was identified in this review.
+
+## Story obligations
+
+### G1. A corrupt blob at a memoized pin can supply the remembered schedule
+
+Reported: slice 1 — "The corrupt-blob case warmed the Board but did not warm the watch-list memo before corrupting the same pin."
+Story clause: "an unreadable or non-textual local watch-list blob, returns `unread` and supplies no launch authority"
+Disposition: proved by slice 1: [warm same-pin corruption case](../../../dashboard/backend-tests/launches/feedback-maintenance-review.spec.ts) obtains a scheduled answer, corrupts the same local blob, then observes `unread` and the preserved Board revision.

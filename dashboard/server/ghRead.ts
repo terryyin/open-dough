@@ -9,7 +9,7 @@
 // owner's turns at GitHub. This module owns only what is the boundary's: its bounds,
 // its local diagnostics of a failed read (`./readDiagnostics.ts`), and each
 // request's timing (`./readTiming.ts`).
-// Which commit a ref or published branch names is asked in `./ghRevision.ts`;
+// Which commit a published branch names is asked in `./ghRevision.ts`;
 // content pinned to a resolved commit is read in `./ghContents.ts`; when one
 // path was last committed, in `./ghCommitTime.ts`. Each call
 // has a fixed argument array -- never a shell string, and never a

@@ -1,12 +1,7 @@
-// REST ref resolution for readers outside the Board's verified Git check.
+// REST branch-head resolution for readers outside the shared Git check.
 
 import { GhFailure, isNotFound, runGh } from "./ghRead.ts";
 import { commitShaPattern } from "../src/authenticatedReadRules.ts";
-
-// Feedback maintenance resolves a ref before reading files at that commit. The request asks for the SHA alone.
-function refEndpoint(repository: string, ref: string): string {
-  return `repos/${repository}/commits/${ref.split("/").map(encodeURIComponent).join("/")}`;
-}
 
 function commitNamedBy(sha: string): string {
   const revision = sha.trim();
@@ -14,17 +9,6 @@ function commitNamedBy(sha: string): string {
     throw new GhFailure({ kind: "no-commit" });
   }
   return revision;
-}
-
-// Which commit `ref` names.
-export async function resolveRevisionViaGh(
-  repository: string,
-  ref: string,
-  signal: AbortSignal,
-): Promise<string> {
-  return commitNamedBy(
-    await runGh(["api", refEndpoint(repository, ref), "--jq", ".sha"], signal),
-  );
 }
 
 // Which commit the published branch `branch` names now, or undefined when

@@ -82,12 +82,9 @@ test("a PinnedTexts that has heard the revision stores the upstream text, and a 
   const signal = new AbortController().signal;
   const upstream = readerOf(text);
 
-  const stored = await pins(directory, upstream.readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
+  const first = pins(directory, upstream.readFile);
+  first.heardNamed(source, revision);
+  const stored = await first.reader(source, revision, signal)(backlogPath);
   expect(stored).toBe(text);
   expect(upstream.calls).toEqual([asked]);
 
@@ -102,13 +99,9 @@ test("a PinnedTexts on a different directory, after hearing the revision, calls 
   const held = "# Product backlog\nHeld on the first directory.\n";
   const upstreamText = "# Product backlog\nRead for the other directory.\n";
   const signal = new AbortController().signal;
-  const first = readerOf(held);
-  await pins(temporaryDirectory(), first.readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
+  const first = pins(temporaryDirectory(), readerOf(held).readFile);
+  first.heardNamed(source, revision);
+  await first.reader(source, revision, signal)(backlogPath);
 
   const upstream = readerOf(upstreamText);
   const other = pins(temporaryDirectory(), upstream.readFile);
@@ -123,12 +116,9 @@ test("a PinnedTexts that has not heard the revision calls the reader even when t
   const upstreamText = "# Product backlog\nAsked upstream unheard.\n";
   const directory = temporaryDirectory();
   const signal = new AbortController().signal;
-  await pins(directory, readerOf(held).readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
+  const first = pins(directory, readerOf(held).readFile);
+  first.heardNamed(source, revision);
+  await first.reader(source, revision, signal)(backlogPath);
 
   const upstream = readerOf(upstreamText);
   const answered = await pins(directory, upstream.readFile).reader(
@@ -144,12 +134,9 @@ test("an unheard revision whose reader rejects does not answer the text already 
   const held = "# Product backlog\nAlready on disk.\n";
   const directory = temporaryDirectory();
   const signal = new AbortController().signal;
-  await pins(directory, readerOf(held).readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
+  const first = pins(directory, readerOf(held).readFile);
+  first.heardNamed(source, revision);
+  await first.reader(source, revision, signal)(backlogPath);
 
   const loggedOut = rejectingReader(new Error("gh auth login"));
   await expect(
