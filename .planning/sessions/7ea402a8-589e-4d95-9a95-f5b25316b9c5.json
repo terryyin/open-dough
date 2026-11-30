@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "7ea402a8-589e-4d95-9a95-f5b25316b9c5",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T22:12:57.809Z",
+  "story": "SEED-430#run-cold-initial-sync-on-shared-check",
+  "ranges": [
+    {
+      "base": "8415ca2bc3ab6bd5fb25c47cbb47cd1f49278625",
+      "candidate": "d626b9a2400a264e4b6568c6333f08734a1d4186"
+    }
+  ]
+}
