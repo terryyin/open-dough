@@ -34,9 +34,9 @@ const OpeningControl = createContext<
   | undefined
 >(undefined);
 
-// Open the review of the current scope. A selected story uses the same
-// opening request as a card's Review changes, with no session. No selection
-// uses the Intent selector's showIntent.
+// Open the review of the current scope. A selected story opens that story's
+// whole-story review, with no session. No selection uses the Intent
+// selector's showIntent.
 function openReviewOfCurrentScope(
   selected: SelectedStory | undefined,
   open: (request: OpeningRequest) => void,

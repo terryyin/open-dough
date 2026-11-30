@@ -90,13 +90,6 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
         card.getByRole("button", { name: "Inspect story" }).element(),
         card.getByRole("button", { name: "Notes" }).element(),
       );
-      if (name === "Taken") {
-        stops.push(
-          card
-            .getByRole("button", { name: "Review changes", exact: true })
-            .element(),
-        );
-      }
     }
   }
   start.focus();

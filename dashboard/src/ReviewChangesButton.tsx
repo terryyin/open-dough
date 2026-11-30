@@ -1,7 +1,6 @@
 // Review changes control: GitCompare, the words, and an arrow toward the
 // panel, drawn as start-launch-button. Eligibility and the reviewed-work
-// subject stay with the caller (`./StoryReviewAction.tsx`,
-// `./PublishedSessionEntry.tsx`).
+// subject stay with the caller (`./PublishedSessionEntry.tsx`).
 
 import type { MouseEventHandler } from "react";
 import { ArrowRight, GitCompare } from "lucide-react";

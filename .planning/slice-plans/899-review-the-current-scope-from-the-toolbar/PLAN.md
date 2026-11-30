@@ -119,7 +119,7 @@ with the action absent. `npm run typecheck:dashboard` passes.
 ### 2. The toolbar is the Board's one whole-story review entry
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes. Command time does not count.
 
 Pre-condition: Taken and Recently done stories that offer review today, and
@@ -189,6 +189,7 @@ npx tsc --noEmit -p e2e
 
 - Mode: story-branch. Checkout: `/Users/terryyin/git/open-dough/.worktrees/review-the-current-scope-from-the-toolbar`. Branch: `cursor/review-the-current-scope-from-the-toolbar`. Remote: `origin`. Trunk: `main`.
 - Published claim: `0f8c1d7c7ab6f76bba0f831e4c1d3d46885dfa20` on `origin/cursor/review-the-current-scope-from-the-toolbar`. The Take on trunk is `pendingCi: unobserved`.
+- Slice 1 accepted revision: `0f03254093254bf6eeff8ca768fcff8eb4f56e0e` on `refs/heads/cursor/review-the-current-scope-from-the-toolbar`. Suffix base: `0f8c1d7c7ab6f76bba0f831e4c1d3d46885dfa20`. Observer reused: `/tmp/dough-ci-501/watch-QmYGCR`.
 - CI: GitHub Actions, workflow `ci.yml`, display name `CI`. Observer: `/tmp/dough-ci-501/watch-QmYGCR`, watching `terryyin/open-dough` `cursor/review-the-current-scope-from-the-toolbar`.
 - Readiness: Changed since readiness review. Recorded Ready stands; this execution does not renew it.
 - At Take, `ConfiguredDashboardContent` renders `DashboardActions` as page children inside `StoryReviewOpeningProvider` in `PageFrame.tsx`. The row does not need the provider moved.
@@ -198,6 +199,8 @@ npx tsc --noEmit -p e2e
 
 - The first slice attempt used 17.2 active minutes and overran once (`storyOverruns` 1). The no-selection case failed in the full file because every `boardWork` shares revision `"a".repeat(40)` and `keptAnswer` keeps the first Intent locations for that source and revision. Alone, the case passed. Its `boardWork` now uses `"b".repeat(40)`. The restarted slice used 7.8 active minutes.
 - The no-selection proof is `review-changes-project-intent.spec.ts`. The selected-story proofs stay in `review-changes-current-scope.spec.ts`. Both are under 250 lines.
+- Slice 1's published toolbar button was visible on a failed read with no snapshot, so `snapshotDependentControls` counted 1. Repair `ef9f802eb` renders Review changes only while published work is shown.
+- Slice 2 stays in this story: the card button and its journeys ship together. The first two slice 2 attempts overran before the journeys passed (`storyOverruns` 3). `expectReviewChangesOffered` now waits until the story card is visible, so a later offline read still finds the card that was on the Board. `selectStory` pages that card's column into view before clicking its heading, which is what a 390px Board needs when Taken is off screen. The restarted proof passed.
 
 ## Preparation review
 

@@ -2,8 +2,9 @@
 // journeys in every browser test group. The Intent review
 // (./intentReviewChangesPage.ts) owns where each of the review's controls
 // lives, so a change to the review's layout edits those objects, not the
-// journeys. `openPublishedSessionReviewChanges` opens Intent at a session
-// entry's session (./intentReviewChangesOpening.ts).
+// journeys. Opening a story selects it, then presses the toolbar's Review
+// changes (./intentReviewChangesOpening.ts). `openPublishedSessionReviewChanges`
+// opens Intent at a session entry's session.
 
 export type { Using } from "./reviewChangesComparison.ts";
 export { intentReviewFiles } from "./intentReviewFiles.ts";
@@ -19,5 +20,7 @@ export {
   expectReviewChangesOffered,
   openIntentReviewChanges,
   openPublishedSessionReviewChanges,
+  pressToolbarReviewChanges,
   publishedSessionReviewControl,
+  toolbarReviewChanges,
 } from "./intentReviewChangesOpening.ts";
