@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { contrastRatio } from "../../test-support/composedColours.ts";
@@ -7,12 +7,7 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-import { tapWhereShown } from "./board-touch-page.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-} from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 type Card = ReturnType<typeof page.getByRole>;
 
@@ -71,17 +66,11 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
     ...makeMe.aMachineAnswer.observingUnavailable(closed).please(),
   };
   const { done, doneReads } = makeMe.aDoneCatalog.holding([completed]).please();
-  const accept = vi.fn(() =>
-    Promise.resolve({
-      kind: "failed" as const,
-      explanation: "Story card selection does not accept launches.",
-    }),
-  );
   await mountBoardFrame(
     boardWork([activeStory], { taken: [], done }),
     { width: 1280, height: 900 },
     "stories",
-    { answer, accept },
+    { answer },
     { done: doneReads },
   );
 
@@ -122,12 +111,6 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
 
   await activeArea.click();
   await board.expectStoryHighlight(active);
-  const start = storyStart(active, "execution");
-  await expect.element(start).toBeDisabled();
-  await tapWhereShown(start.element());
-  await board.expectStoryHighlight(active);
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-  expect(accept).not.toHaveBeenCalled();
 
   await doneArea.click();
   await board.expectStoryHighlight(doneCard);

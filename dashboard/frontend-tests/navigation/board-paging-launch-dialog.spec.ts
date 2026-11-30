@@ -53,7 +53,7 @@ test("opening and leaving Start execution on a shown Taken card keeps the view o
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
-  await storyStart(card, "execution").click();
+  await (await storyStart(card, "execution")).click();
   await expect.element(dialog).toBeVisible();
   await expect
     .poll(() => dialog.element().contains(document.activeElement))

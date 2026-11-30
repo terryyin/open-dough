@@ -17,7 +17,10 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
-import { storyStart } from "../page-objects/storyActions.ts";
+import { startIn } from "../page-objects/storyActions.ts";
+import { storyActionNames as names } from "../../test-support/storyActionNames.ts";
+import { BacklogStoryStarts } from "../../src/SelectedStoryStarts.tsx";
+import "../../src/dashboard-actions.css";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const work = makeMe.aPublishedWork.of(project).at("a".repeat(40)).please();
@@ -97,6 +100,17 @@ function StartupOnPage({
     "main",
     null,
     createElement(CardSituation, { entry, launches, taken }),
+    taken
+      ? null
+      : createElement(
+          "nav",
+          { className: "dashboard-actions", "aria-label": "Dashboard actions" },
+          createElement(BacklogStoryStarts, {
+            sourceId: project.id,
+            entry,
+            launches,
+          }),
+        ),
     other === undefined
       ? null
       : createElement(CardSituation, { entry: other, launches, taken: false }),
@@ -162,14 +176,17 @@ export async function mountStoryStartup(
     viewport === undefined ? undefined : { viewport },
   );
   const card = page.getByRole("article", { name: entry.title, exact: true });
-  const actions = card.getByRole("group", { name: "Launch actions" });
+  // The Dashboard action row's Starts for the story, as when it is selected.
+  const actions = page.getByRole("group", {
+    name: names.selectedStoryActions,
+  });
   return {
     accept,
     reread,
     card,
     actions,
-    execution: storyStart(actions, "execution"),
-    refinement: storyStart(actions, "refinement"),
+    execution: startIn(actions, "execution"),
+    refinement: startIn(actions, "refinement"),
     recovery: page.getByRole("region", { name: "Startup recovery" }),
     announcement: page.getByRole("log", { name: "Startup announcements" }),
     read: (next: MachineAnswer) => {

@@ -42,7 +42,10 @@ import { test as installedTest } from "../../dashboard/test-support/support/prep
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { admittedStory } from "../../dashboard/test-support/support/isolatedSessionAdmissionProof.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  storyCard,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { serveInstalledCatalogProject } from "../../dashboard/test-support/installedCatalogPublication.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
@@ -106,10 +109,11 @@ installedTest.describe("installed catalog", () => {
       await expect(
         parts(page).board.getByRole("list", { name: "Sessions" }),
       ).toHaveCount(1);
-      for (const start of ["Start execution", "Start refinement"]) {
-        await expect(
-          parts(page).backlog.getByRole("button", { name: start }),
-        ).toHaveCount(2);
+      // The ad hoc session leaves each Backlog story's Starts offered.
+      for (const title of [readyStory, notRefinedStory]) {
+        const card = storyCard(parts(page).backlog, title);
+        for (const workflow of ["execution", "refinement"] as const)
+          await expect(await storyStart(card, workflow)).toBeEnabled();
       }
 
       const { button, entries, titles } = sessionsSidebarParts(page);

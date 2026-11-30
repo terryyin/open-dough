@@ -2,6 +2,7 @@
 // the board follows. Claude's process is synthetic and records its input.
 import { realpathSync } from "node:fs";
 import path from "node:path";
+import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   queuedRepositoryWithRoughStory,
   roughStoryC,
@@ -146,7 +147,9 @@ test("rough refinement publishes its Preparing assignment and opens its worktree
   const board = await openInstalledStoryBoard(page, origin);
   await expectMembership(page, queued);
   await board.settled();
-  await expect(board.card(notRefinedStory)).toContainText(
+  await expectStartNote(
+    board.card(notRefinedStory),
+    "execution",
     "Not assessed as ready",
   );
   const own = "Focus on the empty-state wording";

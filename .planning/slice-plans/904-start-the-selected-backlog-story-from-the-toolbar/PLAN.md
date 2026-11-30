@@ -284,7 +284,7 @@ action after another selection or a reload.
 ### 4. Backlog cards hand their Starts to the toolbar
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes. Command time does not count.
 
 Pre-condition: a Board with Backlog stories, one blocked and one starting.
@@ -301,6 +301,28 @@ readers slice 3 left (listed in its result).
 Proof: a mounted assertion that a Backlog card renders no Start fails
 first while the card still renders them. The Start consumer selection below
 passes.
+
+Learning for slices 5–6: the mounted `storyStart` selects by dispatching a
+click at the heading's centre, because a programmatic `click()` at (0, 0)
+falls inside a hidden control's empty rectangle and the card ignores it.
+`board-mount.ts` mounts the row (`SelectedStoryStarts` in a "Dashboard
+actions" nav), so the row's Inspect and Notes join it there.
+
+Slice 4 result (30 November 2026): Backlog cards render no Start or
+launch group; the Taken card's kept Start is `KeptStoryStart`, the row's
+is `StoryStarts`. A failed row launch's answer shows once, on the card,
+and describes the row Start through `storyCardIds(identity).launchAnswer`.
+On no-hover pages row Starts are icons with the note under the noted
+Start, and the row keeps a gap before Start session. Proof: new
+`selected-story-starts` cases (no card Start, answer once, phone no-hover
+form) failed first; 35 mounted files (105 tests), the 196-spec e2e
+selection and both typechecks pass; screenshots `s4r-visual-*` in the
+evidence directory. Open design choice for the developer: on a touch phone
+the note under Start execution spaces the refinement icon about 110 px
+away; packing the icons as the mockup does needs the note out of the row's
+layout. Recommendation: keep it. Follow-up: `StartLaunch`'s
+`inDashboardActions` and `answerId`, like `StartSession`'s paired props,
+encode one choice.
 
 ### 5. Inspect story and Notes are in the action row for any selected story
 

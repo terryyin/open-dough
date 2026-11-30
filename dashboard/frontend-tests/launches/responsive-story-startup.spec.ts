@@ -4,11 +4,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { browserSession, emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-} from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const instruction = "Keep this exact instruction.";
 const story = makeMe.aWorkEntry
@@ -86,11 +82,9 @@ test("a keyboard start protects the selected story, announces each transition on
       .toHaveAccessibleDescription(new RegExp(unavailable));
   }
   const otherCard = page.getByRole("article", { name: other.title });
-  const otherStart = storyStart(otherCard, "execution");
-  await expect.element(otherStart).toBeEnabled();
-  expect(otherStart.element().getAttribute("aria-describedby")).not.toBe(
-    ui.execution.element().getAttribute("aria-describedby"),
-  );
+  await expect
+    .element(otherCard)
+    .not.toHaveAccessibleDescription(new RegExp(unavailable));
   const availableStatus = ui.card.getByText(unavailable, { exact: true });
   await expect.element(availableStatus).toBeVisible();
   const status = availableStatus.element().parentElement;

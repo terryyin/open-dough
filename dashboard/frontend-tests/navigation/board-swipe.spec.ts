@@ -1,6 +1,5 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import type { MachineSessions } from "../../src/agentLaunches.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
@@ -14,11 +13,7 @@ import {
   useTouchScreen,
 } from "./board-touch-page.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-} from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const readyStory = story("Record the ready interaction", 81, {
   preparation: {
@@ -96,17 +91,14 @@ test("short and cancelled gestures leave the view alone, and the next swipe work
   await atTaken();
 });
 
-test("swiping from a card or action does not select, inspect or launch it; taps still work", async () => {
-  const startLaunch = vi.fn<MachineSessions["start"]>();
+test("swiping from a card or its action does not select or inspect it; taps still work", async () => {
   await reducedBoardMotion();
-  await mountPhoneBoard(work, { start: startLaunch });
+  await mountPhoneBoard(work);
   await atBacklog();
 
   const title = card().getByRole("heading", { name: readyStory.title });
-  const start = storyStart(card(), "execution");
   const inspect = storyInspect(card());
-  await expect.element(start).toBeEnabled();
-  for (const target of [title, start]) {
+  for (const target of [title, inspect]) {
     const touched = target.element();
     touched.scrollIntoView({ block: "nearest" });
     await swipe("left", { target: touched });
@@ -119,8 +111,6 @@ test("swiping from a card or action does not select, inspect or launch it; taps 
     await board.expectStorySelection(card(), false);
     await expect.element(detail()).not.toBeInTheDocument();
     await expect.element(inspect).toHaveAttribute("aria-expanded", "false");
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    expect(startLaunch).not.toHaveBeenCalled();
     await tapIndicator("Backlog");
     await atBacklog();
   }

@@ -113,7 +113,6 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expectEarlierSnapshotKept(page, retrievedA);
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
-      backlogCards: 3,
       takenCards: 1,
       cards: 4,
     });
@@ -156,7 +155,6 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     );
     await expect(problem).toHaveCount(0);
     await expectSnapshotButtons(page, {
-      backlogCards: 2,
       takenCards: 2,
       cards: 4,
     });

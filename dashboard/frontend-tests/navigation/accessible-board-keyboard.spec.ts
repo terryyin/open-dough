@@ -72,16 +72,6 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
       const card = board
         .column(name)
         .getByRole("article", { name: title, exact: true });
-      if (name === "Backlog") {
-        const execution = storyStart(card, "execution");
-        await expect.element(execution).toBeDisabled();
-        await expect
-          .element(execution)
-          .toHaveAccessibleDescription(/dependency facts could not be read/);
-        const refinement = storyStart(card, "refinement");
-        await expect.element(refinement).toBeEnabled();
-        stops.push(refinement.element());
-      }
       if (name === "Taken") {
         stops.push(card.getByRole("button", { name: /^Follow up / }).element());
       }
@@ -137,4 +127,13 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   await userEvent.keyboard("{Enter}");
   focusedAndVisible(card.element());
   expect(card.getByRole("link").elements()).toHaveLength(0);
+
+  // The selected Backlog story's Starts are in the row, described by the
+  // card's reason.
+  const execution = await storyStart(card, "execution");
+  await expect.element(execution).toBeDisabled();
+  await expect
+    .element(execution)
+    .toHaveAccessibleDescription(/dependency facts could not be read/);
+  await expect.element(await storyStart(card, "refinement")).toBeEnabled();
 });

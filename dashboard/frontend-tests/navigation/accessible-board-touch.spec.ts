@@ -219,8 +219,12 @@ test("an open session's disabled Start reason is readable without hover and does
   await expect.element(reason).toBeVisible();
   expect(board.inReadingRoom(explanation)).toBe(true);
   expect(textFitsInCard(explanation, card.element())).toBe(true);
-  for (const workflow of ["execution", "refinement"] as const) {
-    const button = storyStart(card, workflow);
+  // The selected story's row Starts are disabled and described by the reason.
+  const starts = [
+    await storyStart(card, "execution"),
+    await storyStart(card, "refinement"),
+  ];
+  for (const button of starts) {
     await expect.element(button).toBeDisabled();
     await expect
       .element(button)
@@ -230,4 +234,5 @@ test("an open session's disabled Start reason is readable without hover and does
   }
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   expect(start).not.toHaveBeenCalled();
+  await board.expectStorySelection(card, true);
 });

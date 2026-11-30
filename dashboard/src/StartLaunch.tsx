@@ -66,6 +66,7 @@ export function StartLaunch({
   attempt,
   unavailable = false,
   unavailableReason,
+  answerId: answerShownElsewhere,
   onStart,
   inDashboardActions = false,
 }: {
@@ -101,6 +102,9 @@ export function StartLaunch({
   // The id of what says why the action is unavailable, when the story's
   // protected frame does not (`./protectedFrame.ts`).
   readonly unavailableReason?: string | undefined;
+  // The id of the answer the story's card shows for this Start outside it;
+  // without it the Start shows its answer below itself.
+  readonly answerId?: string;
   // Answers whether the launch was accepted.
   readonly onStart: (choices: LaunchChoices) => Promise<StartAnswer>;
   // Whether the Start takes the Dashboard action row's form.
@@ -140,7 +144,7 @@ export function StartLaunch({
   const words = { workflow, policy, establishesStart, resumes };
   const refused = useRef(false);
   const noteId = `${id}-note`;
-  const answerId = `${id}-answer`;
+  const answerId = answerShownElsewhere ?? `${id}-answer`;
   const described = useFrameDescription(
     note !== undefined ? noteId : undefined,
     attempt !== undefined && !starting ? answerId : undefined,
@@ -162,9 +166,11 @@ export function StartLaunch({
           inDashboardActions={inDashboardActions}
         />
       </p>
-      {attempt !== undefined && attempt.kind !== "starting" && (
-        <LaunchProblemAnswer id={answerId} problem={attempt} />
-      )}
+      {answerShownElsewhere === undefined &&
+        attempt !== undefined &&
+        attempt.kind !== "starting" && (
+          <LaunchProblemAnswer id={answerId} problem={attempt} />
+        )}
       {opening !== undefined && (
         <LaunchDialog
           key={opening}

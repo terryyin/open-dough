@@ -130,7 +130,7 @@ test("accepted refinement without an establishing skill says Starting refinement
 const missingFolder =
   "The execution checkout ~/git/open-dough was not found on this machine. Nothing was launched.";
 
-test("a missing folder explanation stays below Start execution and focus returns to that offer", async () => {
+test("a missing folder explanation shows on the card, describes Start execution, and focus returns to that offer", async () => {
   const { accept, card, execution, refinement } =
     await mountStoryStartup(story());
   accept.mockResolvedValueOnce({ kind: "failed", explanation: missingFolder });
@@ -144,14 +144,13 @@ test("a missing folder explanation stays below Start execution and focus returns
   await expect
     .element(execution)
     .toHaveAccessibleDescription(`Launch failed: ${missingFolder}`);
-  expect(box(execution).bottom).toBeLessThanOrEqual(box(answer).top);
-  expect(box(answer).bottom).toBeLessThanOrEqual(box(refinement).top);
+  await expect.element(refinement).toHaveAccessibleDescription("");
   await expect
     .element(card.getByRole("list", { name: "Sessions" }))
     .not.toBeInTheDocument();
 });
 
-test("a refinement refusal describes Start refinement alone and sits below both desktop offers", async () => {
+test("a refinement refusal describes Start refinement alone and shows once, on the card", async () => {
   const { accept, card, actions, execution, refinement } =
     await mountStoryStartup(story(), {
       viewport: { width: 1440, height: 900 },
@@ -168,10 +167,9 @@ test("a refinement refusal describes Start refinement alone and sits below both 
     .toHaveAccessibleDescription(`Launch failed: ${missingFolder}`);
   await expect.element(execution).toBeEnabled();
   await expect.element(execution).toHaveAccessibleDescription("");
-  expect(actions.element().querySelectorAll(".launch-answer")).toHaveLength(1);
+  expect(document.querySelectorAll(".launch-answer")).toHaveLength(1);
+  expect(actions.element().querySelector(".launch-answer")).toBeNull();
   expect(box(execution).top).toBeCloseTo(box(refinement).top, 0);
-  expect(box(refinement).bottom).toBeLessThanOrEqual(box(answer).top);
-  expect(box(answer).bottom).toBeLessThanOrEqual(box(actions).bottom);
 });
 
 test("a progressing startup with no worker phase names its host and workflow, and Preparing when the installed skill establishes the start", async () => {

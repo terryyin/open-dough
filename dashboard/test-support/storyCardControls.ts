@@ -1,8 +1,8 @@
-// What a card offers: its launch actions in its launch group, and in its
-// inspection group Inspect story and Notes. Inspect story opens its detail
-// from the snapshot already read and is named Hide detail while that detail
-// is open. Each card's detail opens on its own, and several can be open at
-// once.
+// What a card offers: a Taken card's kept Start, and in its inspection group
+// Inspect story and Notes; a Backlog story's Starts are the action row's.
+// Inspect story opens its detail from the snapshot already read and is named
+// Hide detail while that detail is open. Each card's detail opens on its own,
+// and several can be open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
@@ -18,11 +18,6 @@ import { storyReviewNames } from "./storyReviewNames.ts";
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
   region.getByRole("article", { name: title, exact: true });
-
-// The launch actions every Backlog card offers, in the order it offers them.
-export const storyCardLaunchActions = (
-  ["execution", "refinement"] as const
-).map(names.start);
 
 // A click on the card's own heading is a click on its empty area, which
 // selects its story or clears that selection.
@@ -45,6 +40,8 @@ export async function selectStory(card: Locator) {
 export async function storyStart(card: Locator, workflow: StoryWorkflow) {
   const name = names.start(workflow);
   const { backlog, dashboardActions } = parts(card.page());
+  // Which column holds the card is read once it shows.
+  await card.waitFor();
   if ((await card.and(backlog.getByRole("article")).count()) === 0)
     return card.getByRole("button", { name });
   await selectStory(card);
@@ -126,10 +123,8 @@ export async function pointerDownOn(action: Locator) {
   await action.page().mouse.down();
 }
 
-// A card's launch group (its Starts) and its inspection group (Inspect story
-// and Notes, plus Review changes when offered).
-export const launchGroup = (card: Locator) =>
-  card.getByRole("group", { name: "Launch actions" });
+// A card's inspection group (Inspect story and Notes, plus Review changes when
+// offered).
 export const inspectionGroup = (card: Locator) =>
   card.getByRole("group", { name: "Inspection actions" });
 

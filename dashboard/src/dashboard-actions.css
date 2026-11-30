@@ -3,6 +3,7 @@
 .dashboard-actions {
   display: grid;
   grid-template-columns: 1fr auto;
+  column-gap: var(--space-1);
   align-items: start;
   flex: none;
   margin-inline: var(--page-gutter);
@@ -27,6 +28,18 @@
 
 .selected-story-actions .start-launch-action {
   margin: 0;
+}
+
+/* Without hover a Start's note shows beside it (./agent-launch.css). A row
+   Start keeps its icon form there: only its note shows, beneath it, as on wide
+   pages (./banner.css). */
+@media (hover: none) {
+  .selected-story-actions
+    .dashboard-action:not(.dashboard-action-noted)
+    > .frame-tooltip,
+  .selected-story-actions .dashboard-action-tooltip-name {
+    display: none;
+  }
 }
 
 .dashboard-actions > .dashboard-action {

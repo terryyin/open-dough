@@ -28,7 +28,6 @@ import {
   storyInspect,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
 
 // Story A waits on Story B and needs a decision about Story C, and is not
 // ready for an unrelated reason.
@@ -61,7 +60,12 @@ test("touch inspection reads dependency, readiness and Start limitations without
   const card = storyCard(parts(page).backlog, consumer.title);
   const execution = await storyStart(card, "execution");
   await expect(execution).toBeDisabled();
-  await expectBadges(card, { shown: ["Not assessed as ready"] });
+  // The selected story's row Start reads its note without hovering.
+  await expect(
+    parts(page).dashboardActions.getByText("Not assessed as ready", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(card.locator(".dependency-start-reason")).toContainText(
     "2 blocking dependencies",
   );

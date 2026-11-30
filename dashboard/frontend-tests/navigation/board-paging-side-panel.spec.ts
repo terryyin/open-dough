@@ -127,7 +127,7 @@ test("starting a ready Backlog story beside the terminal keeps the view and its 
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
 
   const card = backlogCard(ready.title);
-  await storyStart(card, "execution").click();
+  await (await storyStart(card, "execution")).click();
   await page
     .getByRole("dialog", { name: "Start execution in Claude Code" })
     .getByRole("button", { name: "Start", exact: true })

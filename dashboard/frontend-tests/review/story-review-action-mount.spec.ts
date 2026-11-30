@@ -1,8 +1,8 @@
 // Review changes on a Backlog or Taken story's card, in the mounted Board
 // frame: it follows Inspect story and Notes in the card's inspection group,
-// below the launch group's Starts, wraps in reading order, and the keyboard
-// reaches it from Inspect story. Opening it shows Intent's Changes for that
-// story with the Changes tab focused. Which inputs offer it is the production
+// wraps in reading order, and the keyboard reaches it from Inspect story.
+// Opening it shows Intent's Changes for that story with the Changes tab
+// focused. Which inputs offer it is the production
 // rule's (`storyComparisonOffered`, proven in
 // ../../backend-tests/review/story-review-workspace.spec.ts); these cases
 // render a launch, a preparation, a claim and no workspace across the columns.
@@ -105,20 +105,16 @@ test.each([
   { width: 1920, height: 900, oneLine: true },
   { width: 320, height: 900, oneLine: false },
 ])(
-  "at $width px the inspection group sits below the Starts in reading order, and the keyboard reaches Review changes from Inspect story and focuses the comparison feedback",
+  "at $width px the inspection group reads in order, and the keyboard reaches Review changes from Inspect story and focuses the comparison feedback",
   async ({ width, height, oneLine }) => {
     const card = await mountCard("Backlog", sources.launch(), {
       width,
       height,
     });
-    const starts = card.getByRole("group", { name: "Launch actions" });
     const inspect = storyInspect(inspection(card));
     const notes = storyNotes(inspection(card));
     const action = reviewChanges(card);
     await expect.element(action).toBeVisible();
-    expect(box(inspection(card)).top).toBeGreaterThanOrEqual(
-      box(starts).bottom,
-    );
     const [a, b, c] = [box(inspect), box(notes), box(action)] as const;
     const inOrder = (x: DOMRect, y: DOMRect) =>
       y.top >= x.bottom - 1 || (Math.abs(y.top - x.top) < 4 && y.left > x.left);

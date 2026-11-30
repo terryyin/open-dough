@@ -3,6 +3,7 @@ import { page, userEvent, type Locator } from "vitest/browser";
 import { boardReading, storyCard } from "./board-reading-page.ts";
 import { readingTop } from "./board-session-view.ts";
 import { showsMovingCue } from "./story-destination-cue.ts";
+import { clickStoryHeading } from "../page-objects/storyActions.ts";
 
 export const recent = page.getByRole("button", { name: /^Recent stories,/ });
 export const popover = page.getByRole("dialog", {
@@ -33,7 +34,7 @@ export async function activate(control: Locator) {
 
 export async function selectCard(title: string, selected = true) {
   const card = storyCard(title);
-  await activate(card.getByRole("heading", { level: 3 }).first());
+  await clickStoryHeading(card);
   await boardReading.expectStorySelection(card, selected);
 }
 

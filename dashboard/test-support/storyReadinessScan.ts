@@ -1,5 +1,5 @@
 // The story readiness scan view at reading widths: a card reads whole beside
-// its badges and its action groups in reading order, and the keyboard goes
+// its badges and its inspection actions in reading order, and the keyboard goes
 // from the card to its detail and back.
 
 import { expect, type Locator, type Page } from "@playwright/test";
@@ -16,10 +16,8 @@ import {
 import {
   canonicalRecord,
   storyCard,
-  storyCardLaunchActions,
   detailToggle,
   inspectionGroup,
-  launchGroup,
   reviewChanges,
   storyFollowUp,
   storyNotesControl,
@@ -56,13 +54,10 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expectBadges(readyCard, { shown: ["Ready for execution"] });
     await expect(blockedCard.getByText("Priority 2")).toBeVisible();
     await expectBadges(blockedCard, { shown: ["Not ready"] });
-    // Not ready does not itself disable Start execution, and the Backlog
-    // card's Starts and Inspect story read in order, whole, within the card.
+    // Not ready leaves the row's Start execution enabled, and the Backlog
+    // card's Inspect story and Notes read in order, whole, within the card.
     await expect(await storyStart(blockedCard, "execution")).toBeEnabled();
     await expectInReadingOrder(blockedCard, [
-      ...storyCardLaunchActions.map((name) =>
-        launchGroup(blockedCard).getByRole("button", { name }),
-      ),
       inspectionGroup(blockedCard).getByRole("button", {
         name: detailToggle,
       }),

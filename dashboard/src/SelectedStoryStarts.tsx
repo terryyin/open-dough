@@ -4,7 +4,7 @@
 // are described by its card's startup status, as the card's frame does.
 import { useStorySelection } from "./pageStorySelection.tsx";
 import { ProtectedFrameReason } from "./protectedFrame.ts";
-import type { PublishedWork } from "./publishedWork.ts";
+import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import {
   dependencyStartReason,
   startEligibilityOf,
@@ -27,6 +27,21 @@ export function SelectedStoryStarts({
     ({ identity }) => identity === selectedIdentity,
   );
   if (entry === undefined) return null;
+  return (
+    <BacklogStoryStarts sourceId={sourceId} entry={entry} launches={launches} />
+  );
+}
+
+// The row's Starts for a Backlog story.
+export function BacklogStoryStarts({
+  sourceId,
+  entry,
+  launches,
+}: {
+  readonly sourceId: string;
+  readonly entry: WorkEntry;
+  readonly launches: StoryStartLaunches;
+}) {
   const statusId = storyCardIds(entry.identity).startupStatus;
   const starting = launches.storyStartupOf(sourceId, entry.identity);
   return (
@@ -35,11 +50,8 @@ export function SelectedStoryStarts({
         sourceId={sourceId}
         entry={entry}
         launches={launches}
-        offersStart
         dependencyProblem={dependencyStartReason(startEligibilityOf(entry))}
         statusId={statusId}
-        label="Selected story actions"
-        inDashboardActions
       />
     </ProtectedFrameReason>
   );

@@ -1,9 +1,8 @@
-// A story card's launch facts: startup status, the reasons its Starts are
-// described by (`./storyStartGate.ts`), its Starts (`./StoryStarts.tsx`), the
-// answers no Start shows, creation entries and Session entries. A launch
-// focuses its entry.
+// A story card's launch facts: startup status, the reasons the story's Starts
+// are described by (`./storyStartGate.ts`), a Taken story's kept Start
+// (`./StoryStarts.tsx`), the answers no Start on the card shows, creation
+// entries and Session entries. A launch focuses its entry.
 
-import { useId } from "react";
 import { launchWorkflowNames, openSessionStartReason } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { StartupStatus } from "./StartupStatus.tsx";
@@ -12,7 +11,8 @@ import { StoryCardSessions } from "./StoryCardSessions.tsx";
 import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
 import { useStoryLaunchedHere } from "./storyLaunchedHere.ts";
 import { startGateOf, type StoryStartsOf } from "./storyStartGate.ts";
-import { StoryStarts } from "./StoryStarts.tsx";
+import { KeptStoryStart } from "./StoryStarts.tsx";
+import { storyCardIds } from "./storyCardIds.ts";
 
 export function StoryCardLaunches(of: StoryStartsOf) {
   const {
@@ -36,11 +36,9 @@ export function StoryCardLaunches(of: StoryStartsOf) {
     dependencyId,
     attemptOf,
   } = startGateOf(of);
-  const answerId = useId();
   // The answers of this page's launches that no Start on the card shows.
   const unshown = launchWorkflowNames.flatMap((workflow) => {
-    if (offersStart || (workflow === "execution" && keptStart !== undefined))
-      return [];
+    if (workflow === "execution" && keptStart !== undefined) return [];
     const attempt = attemptOf(workflow);
     return attempt === undefined || attempt.kind === "starting"
       ? []
@@ -87,11 +85,11 @@ export function StoryCardLaunches(of: StoryStartsOf) {
           {dependencyProblem}
         </p>
       )}
-      <StoryStarts {...of} label="Launch actions" />
+      {!offersStart && <KeptStoryStart {...of} />}
       {unshown.map(({ workflow, problem }) => (
         <LaunchProblemAnswer
           key={workflow}
-          id={`${answerId}-${workflow}`}
+          id={storyCardIds(entry.identity).launchAnswer(workflow)}
           problem={problem}
         />
       ))}

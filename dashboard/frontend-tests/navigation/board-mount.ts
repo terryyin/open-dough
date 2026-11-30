@@ -3,6 +3,8 @@ import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import { Board } from "../../src/Board.tsx";
+import { SelectedStoryStarts } from "../../src/SelectedStoryStarts.tsx";
+import "../../src/dashboard-actions.css";
 import { DashboardBanner } from "../../src/DashboardBanner.tsx";
 import { LaunchesOnPage } from "../../src/pageLaunches.ts";
 import { PageFrame } from "../../src/PageFrame.tsx";
@@ -77,6 +79,20 @@ function ReadingBoard({
             onSelect: choose,
             onSelectPerspective: unexpected,
           }),
+          // The action row's Starts for the selected Backlog story.
+          createElement(
+            "nav",
+            {
+              key: "actions",
+              className: "dashboard-actions",
+              "aria-label": "Dashboard actions",
+            },
+            createElement(SelectedStoryStarts, {
+              sourceId: work.source.id,
+              work,
+              launches: sessions,
+            }),
+          ),
           createElement(
             PerspectiveScroll,
             { key: "board", perspective: "board" },

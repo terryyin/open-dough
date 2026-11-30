@@ -13,6 +13,8 @@ import {
   selectedStoryActions,
   selectedStoryStart,
 } from "../page-objects/storyActions.ts";
+import { storyCard } from "../navigation/board-reading-page.ts";
+import { emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { box } from "./launch-layout-page.ts";
 
@@ -32,7 +34,7 @@ async function expectInlineBeforeStartSession() {
   const row = box(selectedStoryStart("execution"));
   const session = box(startSession);
   expect(row.top).toBeCloseTo(session.top, 0);
-  expect(box(selectedStoryActions()).right).toBeLessThanOrEqual(session.left);
+  expect(box(selectedStoryActions()).right).toBeLessThan(session.left);
 }
 
 async function selectOnBoard(
@@ -109,6 +111,55 @@ test("while the selected story starts, the row's Starts are disabled and describ
   }
 });
 
+// A Backlog card holds no Start and no launch group; what describes the row's
+// Starts stays on it.
+function expectCardWithoutStarts(card: ReturnType<typeof storyCard>) {
+  expect(card.getByRole("button", { name: /^Start / }).elements()).toEqual([]);
+  expect(
+    card.getByRole("group", { name: "Launch actions" }).elements(),
+  ).toEqual([]);
+}
+
+test("a blocked Backlog card keeps its dependency sentence and hands its Starts to the row", async () => {
+  await selectOnBoard(blocked);
+  const card = storyCard(blocked.title);
+  const reason = card.getByText(/^Execution unavailable: 2 blocking/);
+  await expect.element(reason).toBeVisible();
+  await expect
+    .element(selectedStoryStart("execution"))
+    .toHaveAccessibleDescription(/Execution unavailable: 2 blocking/);
+  expectCardWithoutStarts(card);
+});
+
+test("a starting Backlog card keeps its startup status and holds no Start", async () => {
+  await selectOnBoard(offered, wide, { accept: () => new Promise(() => {}) });
+  const card = storyCard(offered.title);
+  await activate(selectedStoryStart("refinement"));
+  await activate(launchDialog("Start refinement in Claude Code").start);
+  await expect
+    .element(card.getByText(/^Starting refinement in Claude Code…/))
+    .toBeVisible();
+  expectCardWithoutStarts(card);
+});
+
+test("a failed row launch's answer shows once, on the story's card", async () => {
+  const explanation = "The checkout was not found. Nothing was launched.";
+  await selectOnBoard(offered, wide, {
+    accept: () => Promise.resolve({ kind: "failed", explanation }),
+  });
+  await activate(selectedStoryStart("execution"));
+  await activate(launchDialog("Start execution in Claude Code").start);
+  const answer = `Launch failed: ${explanation}`;
+  await expect
+    .element(storyCard(offered.title).getByText(answer))
+    .toBeVisible();
+  expect(page.getByText(answer).elements()).toHaveLength(1);
+  // The row Start is described by its note and by the card's answer.
+  await expect
+    .element(selectedStoryStart("execution"))
+    .toHaveAccessibleDescription(`Not assessed as ready ${answer}`);
+});
+
 test("a Taken selection offers no Starts in the action row", async () => {
   await selectOnBoard(blocked, wide, {}, true);
   await expect.element(selectedStoryStart("execution")).toBeVisible();
@@ -146,4 +197,21 @@ test("at phone width each row Start is its icon with its accessible name", async
       new RegExp(glyph),
     );
   }
+});
+
+test("without hover, a phone row Start keeps its icon form and shows only its note beneath it", async () => {
+  await emulateMedia([{ name: "hover", value: "none" }]);
+  await selectOnBoard(offered, phone);
+  const note = selectedStoryActions().getByText("Not assessed as ready", {
+    exact: true,
+  });
+  await expect.element(note).toBeVisible();
+  expect(box(note).top).toBeGreaterThanOrEqual(
+    box(selectedStoryStart("execution")).bottom,
+  );
+  const shownNames = selectedStoryActions()
+    .getByText(/^Start (execution|refinement)$/)
+    .elements()
+    .filter((name) => name.checkVisibility());
+  expect(shownNames).toEqual([]);
 });

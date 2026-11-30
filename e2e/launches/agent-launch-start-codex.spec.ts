@@ -79,7 +79,6 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await expect(
     queued.getByText("Changed since readiness review", { exact: true }),
   ).toBeVisible();
-  await expect(queued).not.toContainText("Not assessed as ready");
   await expect(await storyStart(queued, "execution")).not.toHaveClass(
     /start-launch-noted/,
   );
