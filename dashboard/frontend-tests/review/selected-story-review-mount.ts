@@ -15,6 +15,7 @@ import { intentStoryCompare } from "../intent/intent-story-compare-page.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { backToBoard, reviewChanges } from "./back-to-board-page.ts";
 
 export const wide = { width: 1000, height: 700 };
 export const phone = { width: 390, height: 700 };
@@ -26,15 +27,7 @@ const projectSource = "kept source line\n";
 export const taken = story("Review the selected Taken story", 416);
 export const backlog = story("Review a Backlog story with no landed run", 417);
 
-export const actions = () =>
-  page.getByRole("navigation", { name: "Dashboard actions", exact: true });
-export const reviewChanges = () =>
-  actions().getByRole("button", { name: "Review changes", exact: true });
 const intent = page.getByRole("main", { name: "Intent", exact: true });
-export const intentChoice = page.getByRole("radio", {
-  name: "Intent",
-  exact: true,
-});
 
 function locationsSelecting(...paths: readonly string[]) {
   return makeMe.anIntentLocationsAnswer
@@ -106,7 +99,7 @@ export async function mountTakenReview(viewport: {
 
 export async function expectFirstChangedFile(asked: readonly ReviewQuery[]) {
   const storyView = intentStoryCompare();
-  await expect.element(intentChoice).toBeChecked();
+  await expect.element(backToBoard).toBeVisible();
   await expect
     .element(intent)
     .toHaveAttribute("data-selected-story", taken.identity);
@@ -143,8 +136,8 @@ export async function openBacklogReview() {
     },
   );
   await selectStory(backlog.title);
-  await expect.element(reviewChanges()).toBeVisible();
-  await reviewChanges().click();
+  await expect.element(reviewChanges).toBeVisible();
+  await reviewChanges.click();
 }
 
 export const noComparison = () =>

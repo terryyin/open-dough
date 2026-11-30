@@ -15,6 +15,7 @@ import {
   backToBoard,
   expectBoardWith,
   returnToBoard,
+  reviewChanges,
 } from "./back-to-board-page.ts";
 import {
   backlog,
@@ -23,7 +24,6 @@ import {
   noComparison,
   openBacklogReview,
   phone,
-  reviewChanges,
   selectStory,
   taken,
   wide,
@@ -43,7 +43,7 @@ test("at 390px a tap on Back to Board returns from the story's comparison with t
   const asked = await mountTakenReview(wide);
   await selectStory(taken.title);
   await page.viewport(phone.width, phone.height);
-  await reviewChanges().click();
+  await reviewChanges.click();
   await expectFirstChangedFile(asked);
 
   await returnToBoard("pointer");
@@ -74,10 +74,10 @@ test("Back to Board pressed on a review address before published work is read fo
     { initialSnapshot: held.snapshot, ci: inertCiReads() },
   );
   await expect.element(backToBoard).toBeVisible();
-  expect(reviewChanges().query()).toBeNull();
+  expect(reviewChanges.query()).toBeNull();
 
   await returnToBoard("keyboard");
-  expect(reviewChanges().query()).toBeNull();
+  expect(reviewChanges.query()).toBeNull();
   held.release();
   await expectBoardWith(undefined);
   await expect.element(storyCard(backlog.title)).toBeVisible();

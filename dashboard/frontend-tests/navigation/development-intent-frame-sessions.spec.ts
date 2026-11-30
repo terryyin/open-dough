@@ -13,9 +13,7 @@ import {
 } from "./board-session-view.ts";
 import {
   currentHistoryIndex,
-  development,
   intent,
-  intentChoice,
   mountPerspectiveFrame,
   openDoughStory,
   params,
@@ -24,6 +22,7 @@ import {
 } from "./development-intent-frame-page.ts";
 import { showsChosenProject } from "./dashboard-header-reading.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
+import { returnToBoard, reviewChanges } from "../review/back-to-board-page.ts";
 
 test("a Sessions sidebar entry from Intent goes to its project's Development stories and session, and the terminal stays attached across perspectives", async () => {
   withWidthStorage();
@@ -51,7 +50,7 @@ test("a Sessions sidebar entry from Intent goes to its project's Development sto
     { machine: { answer } },
   );
 
-  await intentChoice.click();
+  await reviewChanges.click();
   await showsUnconfiguredIntent("Open Dough");
   await sessions.click();
   await expect
@@ -66,7 +65,6 @@ test("a Sessions sidebar entry from Intent goes to its project's Development sto
   const before = currentHistoryIndex();
   await openSidebarSession(pygardonStory.title);
   await expect.poll(() => showsChosenProject("Pygardon")).toBe(true);
-  await expect.element(development).toBeChecked();
   await expect.element(intent).not.toBeInTheDocument();
   expect(params().get("project")).toBe("pygardon");
   expect(params().get("view")).toBeNull();
@@ -83,7 +81,7 @@ test("a Sessions sidebar entry from Intent goes to its project's Development sto
   await expect.element(entry).toHaveAttribute("aria-current", "true");
   const screen = terminal.element();
 
-  await intentChoice.click();
+  await reviewChanges.click();
   await expect
     .element(intent)
     .toHaveAttribute("data-selected-story", pygardonStory.identity);
@@ -93,17 +91,16 @@ test("a Sessions sidebar entry from Intent goes to its project's Development sto
     )
     .toBeInTheDocument();
   expect(terminal.element()).toBe(screen);
-  await development.click();
+  await returnToBoard("pointer");
   await expect.element(intent).not.toBeInTheDocument();
   expect(terminal.element()).toBe(screen);
 
-  await intentChoice.click();
+  await reviewChanges.click();
   await expect.element(intent).toBeVisible();
   const from = currentHistoryIndex();
   const alreadyRevealed = reveal.mock.contexts.length;
   await entry.click();
   await expect.element(intent).not.toBeInTheDocument();
-  await expect.element(development).toBeChecked();
   expect(currentHistoryIndex()).toBe(from + 1);
   await expect
     .poll(() =>

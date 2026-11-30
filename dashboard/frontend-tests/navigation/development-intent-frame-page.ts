@@ -1,4 +1,5 @@
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { backToBoard } from "../review/back-to-board-page.ts";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
@@ -79,8 +80,7 @@ export function currentHistoryIndex() {
 }
 
 export async function showsUnconfiguredIntent(label: string) {
-  await expect.element(intentChoice).toBeChecked();
-  await expect.element(development).not.toBeChecked();
+  await expect.element(backToBoard).toBeVisible();
   const explanation = intent.getByText(
     `No Intent locations are configured for ${label}. Add an intent.locations setting to .planning/open-dough.json to publish test-source folders for Intent to read.`,
     { exact: true },

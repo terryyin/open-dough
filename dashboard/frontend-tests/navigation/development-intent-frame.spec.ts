@@ -14,6 +14,8 @@ import {
   showsProjectBoard,
   showsUnconfiguredIntent,
 } from "./development-intent-frame-page.ts";
+import { changePageAddress } from "../configuration/system-settings-frame.ts";
+import { returnToBoard } from "../review/back-to-board-page.ts";
 import { compactProject } from "./dashboard-header-reading.ts";
 
 test("Development and Intent keep their names, marks and selected project's published work", async () => {
@@ -132,11 +134,11 @@ test("with the published read failed, Intent still says only that no intent loca
   }
   await expectFailedDevelopmentRead();
 
-  await intentChoice.click();
+  changePageAddress("project=open-dough&perspective=intent");
   await showsUnconfiguredIntent("Open Dough");
   await expect
     .element(problem.getByText(message, { exact: true }))
     .toBeVisible();
-  await development.click();
+  await returnToBoard("pointer");
   await expectFailedDevelopmentRead();
 });

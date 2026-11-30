@@ -8,7 +8,6 @@ import { doneRecordFileName } from "../../../Distribution/src/skills/dough-produ
 import {
   adHocTitle,
   checkAgain,
-  development,
   intent,
   linked,
   openSelection,
@@ -17,6 +16,7 @@ import {
   readInIntent,
   takenTitle,
 } from "./recently-done-selection-mount-page.ts";
+import { expectBoard } from "../review/back-to-board-page.ts";
 
 test("an unanswered catalog check says checking until a later choice supersedes it, and a failed one is said apart from a miss, leaving project and Open usable", async () => {
   const catalog = pygardonCatalog();
@@ -116,7 +116,7 @@ test("another row's Open while a linked row is still checked abandons the check 
   await expect.poll(() => shown.choiceStatus(linked.title)).toBeTruthy();
   await shown.open(takenTitle).click();
 
-  await expect.element(development()).toBeChecked();
+  await expectBoard();
   await expect
     .element(shown.select(linked.title))
     .toHaveAttribute("aria-pressed", "false");

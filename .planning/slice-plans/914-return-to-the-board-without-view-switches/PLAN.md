@@ -103,7 +103,7 @@ macOS fonts hide wraps that CI's fonts produce.
 ### 2. Mounted proof uses Board and review actions for its setup
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 14 active minutes
 
 Retarget mounted setup and assertions that only use the banner selector to
@@ -118,6 +118,15 @@ Proof: run the reached mounted specs from the consumer trace and verify
 they still observe what they did before the setup move. In particular,
 keep the separate whole-project read, comparison or no-comparison
 explanation, and terminal or final report continuity observations.
+
+Delivered: mounted setup now reaches review through Review changes, the
+session entry, or Back to Board. The shared helpers are `reviewChanges`,
+`expectBoard` and `expectBoardWith` in
+`review/back-to-board-page.ts`. The published-read-failure case uses the
+direct `perspective=intent` address, because the failed read shows no toolbar.
+Stand-in mounts built on `mountIntentCiPage` move their route through props,
+so they use the fixture's `showDevelopment` and `showIntent`. Proof: 114
+focused mounted tests passed.
 
 ### 3. Retained browser page objects reach the named destinations
 
@@ -171,6 +180,13 @@ banner wiring, and selector-only proof. Keep the existing route address
 reader, Board and review composition, project selector CSS and contextual
 actions. Update comments that ascribe a remaining route or review entry to
 the retired selector, including the project review opening path.
+
+`intent/intent-project-visit-selection.spec.ts` and its fixtures still use the
+radios. That case's promise is that a story reselected on the Board opens at CI
+comparison through the Intent radio. Review changes instead opens the review
+comparison. Retire that radio-only promise here, and keep the in-Intent
+selection, Optimization Candidates and CI status observations through Review
+changes or Recent stories.
 
 Proof: the mounted frame proves the radios are absent, both review actions
 are reachable in context, and the remaining banner and toolbar controls fit

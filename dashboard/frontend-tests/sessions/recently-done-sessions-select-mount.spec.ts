@@ -8,7 +8,6 @@ import { authenticatedSessionServices } from "../../src/sessionServices.ts";
 import { compactProject } from "../navigation/dashboard-header-reading.ts";
 import { doneCard } from "./recently-done-column-page.ts";
 import {
-  development,
   intent,
   linked,
   openSelection,
@@ -17,6 +16,7 @@ import {
   report,
   terminal,
 } from "./recently-done-selection-mount-page.ts";
+import { expectBoard } from "../review/back-to-board-page.ts";
 
 test("selecting a linked done row in Development shows its project's Board with its story selected and opens no terminal", async () => {
   const shown = await openSelection();
@@ -28,7 +28,7 @@ test("selecting a linked done row in Development shows its project's Board with 
   await expect
     .element(shown.select(linked.title))
     .toHaveAttribute("aria-pressed", "true");
-  await expect.element(development()).toBeChecked();
+  await expectBoard();
   expect(terminal().query()).toBeNull();
 });
 
@@ -38,9 +38,6 @@ test("selecting a linked done row from Intent shows that project's story in Inte
 
   await shown.select(linked.title).click();
   await expect.element(projectShown()).toHaveAccessibleName("Pygardon");
-  await expect
-    .element(page.getByRole("radio", { name: "Intent", exact: true }))
-    .toBeChecked();
   await expect
     .element(intent())
     .toHaveAttribute("data-selected-story", linked.identity);

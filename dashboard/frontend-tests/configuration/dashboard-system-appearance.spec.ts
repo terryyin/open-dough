@@ -32,6 +32,7 @@ import {
   plainText,
   sourceReads,
 } from "./system-appearance-source.ts";
+import { backToBoard, reviewChanges } from "../review/back-to-board-page.ts";
 import { settingsColourScheme } from "./system-settings-browser.ts";
 import {
   backToDashboard,
@@ -181,12 +182,7 @@ test("system appearance changes frame chrome and Intent source without losing th
   if (!sidebar.query()?.checkVisibility()) await userEvent.click(sessions);
   await expect.element(sessionsHeading).toBeVisible();
 
-  const intentChoice = page.getByRole("radio", { name: "Intent", exact: true });
-  const development = page.getByRole("radio", {
-    name: "Development",
-    exact: true,
-  });
-  await userEvent.click(intentChoice);
+  await userEvent.click(reviewChanges);
   await chooseWholeProject();
   const source = highlightedSourceReading(await openHighlightedSource(), {
     keyword: /^export$/,
@@ -212,8 +208,7 @@ test("system appearance changes frame chrome and Intent source without losing th
       .toBe(true);
     expectSurface(scheme);
     await expect.poll(() => showsChosenProject("Open Dough")).toBe(true);
-    await expect.element(intentChoice).toBeChecked();
-    await expect.element(development).not.toBeChecked();
+    await expect.element(backToBoard).toBeVisible();
     await expect.element(intent).toBeVisible();
     await expect.element(panelHeading).toBeVisible();
     textContrast(panelHeading.element());

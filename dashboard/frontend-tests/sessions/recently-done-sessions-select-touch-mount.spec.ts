@@ -14,8 +14,6 @@ import {
 import { doneCard } from "./recently-done-column-page.ts";
 import { sidebarButton } from "./session-card-page.ts";
 import {
-  development,
-  intent,
   linked,
   openSelection,
   pygardonCatalog,
@@ -23,6 +21,7 @@ import {
   report,
   terminal,
 } from "./recently-done-selection-mount-page.ts";
+import { expectBoard } from "../review/back-to-board-page.ts";
 
 test("on a phone's touch screen Select keeps the Sessions overlay and opens nothing, the separate Open reads the final report in its place, and closing the report gives the Sessions button the keyboard", async () => {
   await useTouchScreen();
@@ -94,6 +93,5 @@ test("at phone width a linked selection in Development is in view, selected, onc
   const card = doneCard(linked.title);
   await expect.element(card).toHaveClass(/story-card-selected/);
   await expect.element(card).toBeInViewport();
-  await expect.element(development()).toBeChecked();
-  expect(intent().query()).toBeNull();
+  await expectBoard();
 });

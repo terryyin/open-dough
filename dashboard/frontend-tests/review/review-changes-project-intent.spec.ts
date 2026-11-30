@@ -12,22 +12,18 @@ import {
 import { intentReadsPublishing } from "../intent/intent-revision-fixtures.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
-import { expectBoardWith, returnToBoard } from "./back-to-board-page.ts";
+import {
+  backToBoard,
+  expectBoard,
+  expectBoardWith,
+  returnToBoard,
+  reviewChanges,
+} from "./back-to-board-page.ts";
 
 const wide = { width: 1000, height: 700 };
 const projectPath = "dashboard/tests/kept.spec.ts";
 const projectSource = "kept source line\n";
-
-const actions = () =>
-  page.getByRole("navigation", { name: "Dashboard actions", exact: true });
-const reviewChanges = () =>
-  actions().getByRole("button", { name: "Review changes", exact: true });
 const intent = page.getByRole("main", { name: "Intent", exact: true });
-const intentChoice = page.getByRole("radio", { name: "Intent", exact: true });
-const development = page.getByRole("radio", {
-  name: "Development",
-  exact: true,
-});
 
 function locationsSelecting(...paths: readonly string[]) {
   return makeMe.anIntentLocationsAnswer
@@ -63,7 +59,7 @@ const noStorySelected = page.getByRole("heading", {
 
 test("with nothing selected Review changes keeps the Project Intent file and view", async () => {
   await mountProjectBoard();
-  await intentChoice.click();
+  await reviewChanges.click();
   const files = page.getByRole("list", { name: "Repository files" });
   const file = () =>
     page.getByRole("button", { name: projectPath, exact: true });
@@ -78,12 +74,13 @@ test("with nothing selected Review changes keeps the Project Intent file and vie
   const proof = page.getByRole("tab", { name: "Proof", exact: true });
   await proof.click();
   await expect.element(proof).toHaveAttribute("aria-selected", "true");
-  await development.click();
+  await returnToBoard("pointer");
+  await expectBoard();
 
-  await expect.element(reviewChanges()).toBeVisible();
-  await reviewChanges().click();
+  await expect.element(reviewChanges).toBeVisible();
+  await reviewChanges.click();
 
-  await expect.element(intentChoice).toBeChecked();
+  await expect.element(backToBoard).toBeVisible();
   await expect.element(noStorySelected).toBeVisible();
   await expect
     .element(page.getByRole("button", { name: projectPath, exact: true }))
@@ -96,8 +93,8 @@ test("with nothing selected Review changes keeps the Project Intent file and vie
 
 test("Back to Board from Project Intent returns to the Board with nothing selected, and Back and Forward move between them", async () => {
   await mountProjectBoard();
-  await expect.element(reviewChanges()).toBeVisible();
-  await reviewChanges().click();
+  await expect.element(reviewChanges).toBeVisible();
+  await reviewChanges.click();
   await expect.element(noStorySelected).toBeVisible();
 
   await returnToBoard("keyboard");

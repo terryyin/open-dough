@@ -1,6 +1,7 @@
-// Review's Back to Board (../../src/BackToBoard.tsx) and the Board it
-// returns to: the review closes, the keyboard is on the toolbar's Review
-// changes, and the named card shows the page's current selection.
+// The toolbar's Review changes, review's Back to Board
+// (../../src/BackToBoard.tsx) and the Board it returns to: the review closes,
+// the keyboard is on Review changes, and the named card shows the page's
+// current selection.
 import { expect } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
@@ -12,7 +13,7 @@ export const backToBoard = page.getByRole("button", {
   exact: true,
 });
 const intent = page.getByRole("main", { name: "Intent", exact: true });
-const reviewChanges = dashboardActions.getByRole("button", {
+export const reviewChanges = dashboardActions.getByRole("button", {
   name: "Review changes",
   exact: true,
 });
@@ -30,8 +31,13 @@ export async function returnToBoard(using: "keyboard" | "pointer") {
   await userEvent.keyboard("{Enter}");
 }
 
-export async function expectBoardWith(selected: string | undefined) {
+// The Board is shown: review is closed.
+export async function expectBoard() {
   await expect.element(intent).not.toBeInTheDocument();
+}
+
+export async function expectBoardWith(selected: string | undefined) {
+  await expectBoard();
   await expect.element(reviewChanges).toHaveFocus();
   if (selected !== undefined)
     await boardReading.expectStorySelection(storyCard(selected), true);
