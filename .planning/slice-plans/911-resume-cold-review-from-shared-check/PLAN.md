@@ -78,7 +78,7 @@ Status: planned
 
 Behavior: When a required branch races or fails during a shared check, the check records trunk and the watched branches and answers the Board; only the demand that required the branch keeps its former state with a notice. When a watched story branch moves during the check, the Review notice names that branch rather than origin's trunk; the confirmation time and former readable state are kept as now.
 
-Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`. Correction findings 5–6.
+Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Add a required branch absent on origin answered as a confirmed absence (`head: null`); SEED-435's dependency waits on that proof and this isolation. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`. Correction findings 5–6.
 
 ### 4. Resume cold Review from the shared initial check
 
