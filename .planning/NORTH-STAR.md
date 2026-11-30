@@ -21,11 +21,10 @@ establishes the shared observation, and the
 [shared Board and Review refresh](https://github.com/terryyin/open-dough/blob/cbf6cd647560f2660b0ec1b185e69f2174d637de/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review), and
 [remaining Review opens](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
 stories extend it to branches, records, and Review. The
-[Intent](seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git),
-[CI](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git),
-and [feedback maintenance](seeds/SEED-436-check-feedback-maintenance-from-local-git.md#check-feedback-maintenance-from-local-git)
-stories carry the remaining inventory. Retire this topic once all of those
-readers use the shared Git boundary where their scope requires it.
+[Intent](seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+and [CI](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+stories carry the remaining inventory alongside Review. Retire this topic
+once those readers use the shared Git boundary where their scope requires it.
 
 ## Make production code directly testable instead of growing test support
 

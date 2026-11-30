@@ -1,4 +1,7 @@
 // The row and settings explain why the automatic launch was held.
+import { boardConfirmation } from "../../dashboard/server/boardConfirmation.ts";
+import { feedbackWatchListPath } from "../../dashboard/src/feedbackReview.ts";
+import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -8,7 +11,6 @@ import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
-  afterFurtherChecks,
   launchedInput,
   serveWatchListHistory,
   serverOn,
@@ -38,9 +40,9 @@ test("a launch held because Open Dough's execution checkout has existing changes
     server.claudeScenario("launched");
     writeFileSync(leftover, "unfinished\n");
     turnOn(origin);
-    await afterFurtherChecks(moving);
-    await afterFurtherChecks(moving);
-    expect(server.claudeLaunchCalls()).toEqual([]);
+    await expect
+      .poll(() => boardConfirmation(homeReviewRepository(server.home), "main"))
+      .toMatchObject({ revision });
 
     const reason = "execution checkout has existing changes (1 changed path)";
     await openDashboard(page, server, revision);
@@ -52,10 +54,19 @@ test("a launch held because Open Dough's execution checkout has existing changes
       `Due since ${due}. Last automatic launch: not started (due ${due}): ${reason}.`,
     );
 
+    expect(server.claudeLaunchCalls()).toEqual([]);
     rmSync(leftover);
     await launchedInput(server);
     await openDashboard(page, server, await moving.descendantOf(revision));
     await expect(row(page)).toHaveText("Feedback maintenance is running");
+    expect(
+      moving.requests.filter(
+        ({ request }) =>
+          request.kind === "ref" ||
+          (request.kind === "content" &&
+            request.path === feedbackWatchListPath),
+      ),
+    ).toEqual([]);
     expect(server.notifierCalls()).toEqual([]);
   } finally {
     await server.close();
