@@ -1,6 +1,7 @@
 // Where a mounted story's actions live: its Starts in the Dashboard action
 // row once the story is selected, and Inspect story (named Hide detail while
-// its detail is open) and Notes on the story's card.
+// its detail is open) and Notes on the story's card and, for the selected
+// story, in the row.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
 import {
@@ -73,3 +74,12 @@ export const selectedStoryActions = () =>
 
 export const selectedStoryStart = (workflow: StoryWorkflow) =>
   startIn(selectedStoryActions(), workflow);
+
+// The row's Inspect story for the selected story, by either name it holds.
+export const selectedStoryInspection = () =>
+  selectedStoryActions().getByRole("button", { name: names.inspection });
+
+export const selectedStoryNotes = () =>
+  selectedStoryActions().getByRole("button", {
+    name: storyNotesNames.control,
+  });

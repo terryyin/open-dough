@@ -19,6 +19,7 @@ import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
 import { startIn } from "../page-objects/storyActions.ts";
 import { storyActionNames as names } from "../../test-support/storyActionNames.ts";
+import { SelectedStoryGroup } from "../../src/SelectedStoryActions.tsx";
 import { BacklogStoryStarts } from "../../src/SelectedStoryStarts.tsx";
 import "../../src/dashboard-actions.css";
 
@@ -105,11 +106,15 @@ function StartupOnPage({
       : createElement(
           "nav",
           { className: "dashboard-actions", "aria-label": "Dashboard actions" },
-          createElement(BacklogStoryStarts, {
-            sourceId: project.id,
-            entry,
-            launches,
-          }),
+          createElement(
+            SelectedStoryGroup,
+            null,
+            createElement(BacklogStoryStarts, {
+              sourceId: project.id,
+              entry,
+              launches,
+            }),
+          ),
         ),
     other === undefined
       ? null

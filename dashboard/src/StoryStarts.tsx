@@ -36,18 +36,15 @@ function startOf({ sourceId, entry, launches }: StartsOf) {
       });
 }
 
-// The selected Backlog story's Start for each workflow, in the row's form.
+// The selected Backlog story's Start for each workflow, in the row's form, for
+// the row's selected story group (`./SelectedStoryActions.tsx`).
 export function StoryStarts(of: StartsOf) {
   const { sourceId, entry, launches } = of;
   const gate = startGateOf({ ...of, offersStart: true });
   const { unavailable, resumesOf } = gate;
   const onStart = startOf(of);
   return (
-    <div
-      className="selected-story-actions"
-      role="group"
-      aria-label="Selected story actions"
-    >
+    <>
       {launchWorkflowNames.map((workflow) => (
         <StartLaunch
           sourceId={sourceId}
@@ -76,7 +73,7 @@ export function StoryStarts(of: StartsOf) {
           inDashboardActions
         />
       ))}
-    </div>
+    </>
   );
 }
 

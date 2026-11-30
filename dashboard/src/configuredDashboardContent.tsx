@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { DashboardActions } from "./DashboardActions.tsx";
-import { SelectedStoryStarts } from "./SelectedStoryStarts.tsx";
+import { SelectedStoryActions } from "./SelectedStoryActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { BoardOrIntent } from "./boardOrIntent.tsx";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
@@ -75,7 +75,7 @@ export function ConfiguredDashboardContent({
         presentTerminal={presentTerminal}
         hidden={!showsBoard}
         selectedStory={
-          <SelectedStoryStarts
+          <SelectedStoryActions
             sourceId={source.id}
             work={work}
             launches={launches}

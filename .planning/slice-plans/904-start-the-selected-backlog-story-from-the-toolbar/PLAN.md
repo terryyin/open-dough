@@ -61,9 +61,9 @@ move for every stage.
   handoff at startup keeps going to the story's card (`storyCard(identity)`
   in `StartLaunch`), unchanged.
 - Inspect from the toolbar calls `useStoryInspection(project).toggle` and,
-  when opening, reveals the card with the existing `revealStory`, so the
-  detail it opens is in view. Closing returns focus to the toolbar control,
-  which keeps focus anyway, instead of to the card.
+  when opening, brings the card into view with `bringStoryIntoView`, the
+  part of `revealStory` that leaves focus alone, so the detail it opens is
+  in view and focus stays on the toolbar control.
 - Notes from the toolbar renders the existing `StoryNotes` control
   ([StoryNotesControl.tsx](../../../dashboard/src/StoryNotesControl.tsx))
   for the selected story. A Recently done story's title is its done record's
@@ -335,7 +335,7 @@ shard's headroom is owed a separate decision (rebalance or budget).
 ### 5. Inspect story and Notes are in the action row for any selected story
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: a selected Backlog story, a selected Taken story with two
@@ -354,6 +354,28 @@ Proof: new mounted spec
 `dashboard/frontend-tests/stories/selected-story-inspection.spec.ts` on
 `mountBoardFrame`, one case per result. Each fails first with the controls
 absent from the row.
+
+Learning for slice 6: the row's group is `SelectedStoryActions.tsx` (Inspect
+in `SelectedStoryInspect.tsx`, Notes as `StoryNotes` with
+`inDashboardActions`); `mountBoardFrame` takes `storyNotes`. While card
+controls remain, a story's notes waiting or unreadable status shows twice
+(card and row); removing the card's control leaves the row's.
+
+Slice 5 result (30 November 2026): `SelectedStoryActions.tsx` derives the
+selected entry's stage from `work` and renders one Selected story actions
+group: Starts (Backlog), Inspect story (Backlog, Taken;
+`SelectedStoryInspect.tsx`, aria-controls the card's detail id) and Notes
+(any published entry; `StoryNotes` row form). While the story starts all
+of them are disabled and described by `storyStartupReason`. The row's
+Notes shows waiting or unreadable notes as its note and description, not
+as a status paragraph. Proof: `selected-story-inspection` (7 cases, each
+failed first), 70 mounted files (264 tests), 16 e2e specs and both
+typechecks pass; screenshots `s5r-visual-after2-*`. For slice 6: the e2e
+`storyNotesPage.expectWaiting` reads the card's status and moves to the
+row Notes' description. Follow-ups: make done-record details page-held so
+the row does not read a done record a second time for its title; give the
+row/card form choice in `StartSession`, `StartLaunch` and `StoryNotes` one
+representation.
 
 ### 6. Story cards hand Inspect story and Notes to the toolbar
 

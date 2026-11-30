@@ -3,7 +3,7 @@ import { onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import { Board } from "../../src/Board.tsx";
-import { SelectedStoryStarts } from "../../src/SelectedStoryStarts.tsx";
+import { SelectedStoryActions } from "../../src/SelectedStoryActions.tsx";
 import "../../src/dashboard-actions.css";
 import { DashboardBanner } from "../../src/DashboardBanner.tsx";
 import { LaunchesOnPage } from "../../src/pageLaunches.ts";
@@ -79,7 +79,7 @@ function ReadingBoard({
             onSelect: choose,
             onSelectPerspective: unexpected,
           }),
-          // The action row's Starts for the selected Backlog story.
+          // The action row's actions for the selected story.
           createElement(
             "nav",
             {
@@ -87,7 +87,7 @@ function ReadingBoard({
               className: "dashboard-actions",
               "aria-label": "Dashboard actions",
             },
-            createElement(SelectedStoryStarts, {
+            createElement(SelectedStoryActions, {
               sourceId: work.source.id,
               work,
               launches: sessions,

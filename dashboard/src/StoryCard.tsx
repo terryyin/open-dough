@@ -49,7 +49,7 @@ import {
 } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
-import { ProtectedFrameReason } from "./protectedFrame.ts";
+import { ProtectedFrameReason, storyStartupReason } from "./protectedFrame.ts";
 
 export function StoryCard({
   work,
@@ -93,10 +93,9 @@ export function StoryCard({
     entry.identity,
   );
   // Every startup of the story protects its frame.
-  const starting =
-    launches.storyStartupOf(sourceId, entry.identity) !== undefined;
+  const reason = storyStartupReason(launches, sourceId, entry.identity);
+  const starting = reason !== undefined;
   const eligibility = startEligibilityOf(entry);
-  const reason = starting ? statusId : undefined;
   return (
     <article
       ref={cardRef}

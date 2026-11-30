@@ -3,6 +3,7 @@ import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
+import { SelectedStoryGroup } from "../../src/SelectedStoryActions.tsx";
 import { StoryStarts } from "../../src/StoryStarts.tsx";
 import "../../src/dashboard-actions.css";
 import { launchOffers } from "../../src/launchOffers.ts";
@@ -65,7 +66,7 @@ export async function mountStoryLaunches(
     createElement(
       "nav",
       { className: "dashboard-actions", "aria-label": "Dashboard actions" },
-      starts,
+      createElement(SelectedStoryGroup, null, starts),
     );
   const { rerender } = await mountComponent(
     inRow(offerRead?.held ? view(entry, "unread", false) : view(entry)),

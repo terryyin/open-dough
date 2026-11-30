@@ -164,7 +164,12 @@ test("a Taken selection offers no Starts in the action row", async () => {
   await selectOnBoard(blocked, wide, {}, true);
   await expect.element(selectedStoryStart("execution")).toBeVisible();
   await selectCard(supplier.title);
-  await expect.element(selectedStoryActions()).not.toBeInTheDocument();
+  await expect.element(selectedStoryActions()).toBeVisible();
+  expect(
+    selectedStoryActions()
+      .getByRole("button", { name: /^Start / })
+      .elements(),
+  ).toEqual([]);
 });
 
 test("the row's Starts follow the selection to another story and leave with it", async () => {

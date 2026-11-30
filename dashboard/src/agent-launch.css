@@ -188,7 +188,8 @@
   }
 }
 
-/* Without hover, read a Start's existing limitation beside its action. The
+/* Without hover, read a Start's existing limitation, or the note of another
+   noted action in the Dashboard action row (Notes), beside its action. The
    tooltip remains that action's single accessible description; no launch or
    second disclosure is needed to discover the note. */
 @media (hover: none) {
@@ -197,7 +198,7 @@
     min-width: 0;
   }
 
-  .start-launch-action .tooltip-control {
+  :is(.start-launch-action .tooltip-control, .dashboard-action-noted) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -205,7 +206,7 @@
     min-width: 0;
   }
 
-  .start-launch-action .frame-tooltip {
+  :is(.start-launch-action, .dashboard-action-noted) .frame-tooltip {
     display: block;
     position: static;
     width: auto;
@@ -213,7 +214,7 @@
     contain: none;
   }
 
-  .start-launch-action .frame-tooltip > span {
+  :is(.start-launch-action, .dashboard-action-noted) .frame-tooltip > span {
     position: static;
     display: block;
     width: auto;

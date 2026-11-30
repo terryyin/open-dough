@@ -18,6 +18,7 @@ import type { PublishedObservationReadSource } from "../../src/publishedObservat
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
+import type { StoryNotesReadSource } from "../../src/storyNotesReadSource.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
 import {
   authenticatedSessionServices,
@@ -73,6 +74,7 @@ export async function mountBoardFrame(
     ci,
     review,
     reviewStates,
+    storyNotes,
     doneCatalog,
     listPublishedSessions,
     sessions = authenticatedSessionServices,
@@ -90,6 +92,8 @@ export async function mountBoardFrame(
     review?: ReviewSource;
     // Each project's story review states, read and changed.
     reviewStates?: StoryReviewStatesReadSource;
+    // Each project's machine-local story notes.
+    storyNotes?: StoryNotesReadSource;
     // A case-owned published done catalog read for every project.
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // A case-owned published sessions list for every project.
@@ -135,6 +139,7 @@ export async function mountBoardFrame(
     ...(ci === undefined ? {} : { ci }),
     ...(review === undefined ? {} : { review }),
     ...(reviewStates === undefined ? {} : { reviewStates }),
+    ...(storyNotes === undefined ? {} : { storyNotes }),
   });
   const dashboard =
     settingsSources === undefined
