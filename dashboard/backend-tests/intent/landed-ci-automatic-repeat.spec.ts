@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
@@ -6,6 +6,7 @@ import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
 import { deliverLanding } from "../../server/launchLandingReporting.ts";
 import type { GithubEvidence } from "./landedCiRepeatGithubEvidence.ts";
 import {
+  prepareRepeatReceiptLaunch,
   repeatPassInputs,
   repeatReceiptLaunch,
   repeatReceiptPass,
@@ -15,6 +16,8 @@ import {
   savedRequestEntry,
   source,
 } from "./landedCiRepeatTestData.ts";
+
+beforeAll(prepareRepeatReceiptLaunch);
 
 test("a Done receipt at exactly 105 seconds against five kept 100 second prior builds gets one rerun request, saved as intent before it is sent and as accepted after the reply, and reads as a card", async () => {
   const launch = await repeatReceiptLaunch();

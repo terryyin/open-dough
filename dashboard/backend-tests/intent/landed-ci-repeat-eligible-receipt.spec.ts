@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { githubRequest } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { spendRepeat } from "../../server/ciFollowUpAdmission.ts";
@@ -13,12 +13,15 @@ import {
   type GithubEvidence,
 } from "./landedCiRepeatGithubEvidence.ts";
 import {
+  preparePublishedRepeatLanding,
   publishedRepeatLanding,
   readRepeatLedger,
   savedRequestEntry,
   source,
   workflow,
 } from "./landedCiRepeatTestData.ts";
+
+beforeAll(preparePublishedRepeatLanding);
 
 const beside120And100 = { originalMs: 120000, averageMs: 100000 };
 

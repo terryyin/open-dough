@@ -6,7 +6,10 @@ import {
   storyB,
   takeRevision,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
-import { integrationDeveloper } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import {
+  integrationDeveloper,
+  prepareRepository,
+} from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { followUpKey } from "../../server/ciFollowUpStore.ts";
 import type { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
@@ -58,6 +61,10 @@ function receiptHistory(story: typeof storyA) {
       backlog: anotherTake.backlog,
     })
     .please();
+}
+
+export function prepareRepeatReceiptLaunch() {
+  return prepareRepository(receiptHistory(storyA));
 }
 
 // A completed story in a real launch worktree and a matching

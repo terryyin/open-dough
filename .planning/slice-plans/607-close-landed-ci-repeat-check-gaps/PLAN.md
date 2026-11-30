@@ -222,6 +222,56 @@ from 3.77 to 23.03, with the same seven backend cases listed. The SEED-452
 records commit carries the previously published runtime from `1613adedd`.
 Run the pending groups on the current published candidate before closure.
 
+The first qualifying backend attempt on `f4d5564f7` started at 30.14
+and ended at 32.80. Five of seven cases passed. The real receipt and accepted
+request cases reached Vitest's 5-second default before completing. The kept
+result is `dashboard/backend-tests/test-results/vitest-2026-11-30T00-05-41.429Z-56125/vitest.json`.
+Hypothesis: these two cases accumulate enough serialized real Git commands
+in fixture setup and published-history reads to use up the case budget.
+Run the two failed cases once with native Git Trace2 and their default
+timeouts. Inspect the elapsed commands and stop after the first result.
+This diagnostic cannot qualify as final acceptance.
+
+The isolated Trace2 diagnostic passed 2/2 at 28.36 → 29.05 in 2.074 s and
+1.744 s. Native Git recorded 168 command invocations including children and
+runner setup. Its slowest single command took 0.200 s. That run did not
+reproduce the deadline. The next experiment uses the original seven-case
+group and two workers, with stage markers in only the two timed-out cases.
+Compare template setup, durable receipt, collection and retained-history
+reads once in the natural 30–50 window. Restore both specs after the attempt.
+The 08:09:56–08:19:57 +0800 wait saw 118 samples from 4.02 to 11.23.
+Run the marked seven-case group once in the current quiet window to measure
+each phase without extra contention. This can rank repair candidates. The
+failed qualifying run remains the acceptance baseline.
+
+The marked seven-case group passed at 9.22 → 9.45, with both specs restored
+afterward. The cold repository setup took 0.917 s of the receipt case's
+2.039 s and 0.664 s of the accepted request case's 1.197 s. The receipt
+recorded at 1.191 s and the accepted case reached its first collection at
+0.736 s. This supports a narrow repair experiment on the already delivered
+slice 5 boundary. The existing `prepareRepository` builds the same immutable
+template before test cases, and `materializeRepository` still gives each case
+its private origin, working tree, home and cleanup. Reuse that split for
+the two failed cases and the first eligible-receipt case that shared the
+kept-completion template and passed the qualifying run in 4.942 s.
+
+Measure the exact seven-case group in three consecutive ordinary runs and
+capture one instrumented cold-versus-warm case timing comparison. Keep all
+receipt, ledger, card and history assertions, the default hook and case
+timeouts, and the existing acceptance selection and load bounds. Deliver
+this as a repair to slice 5, then prove the final natural-load gate on the
+published result. The observed quiet timings rank the repair candidate;
+success at natural load remains required.
+
+The repair prepares the same immutable Git descriptions before cases in the
+three affected spec files. Their setup still takes private mutable copies.
+All seven selected cases passed three consecutive two-worker runs at
+8.19 → 8.25, 8.25 → 8.25 and 8.25 → 8.55. The slowest cases took 0.504,
+0.513 and 0.625 s. The marked comparison at 9.00 → 9.24 saw prepared
+fixture milestones at 96 ms and 176 ms, versus cold 917 ms and 664 ms.
+The seven cases passed, and the temporary marks were restored. The final
+natural-load groups still need to run on the published repair.
+
 ## Outcome review before final acceptance
 
 The outcome review covers `53acc1ced`, `bc4c87a06`,

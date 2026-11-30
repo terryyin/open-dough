@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
@@ -12,12 +12,15 @@ import {
   type GithubEvidence,
 } from "./landedCiRepeatGithubEvidence.ts";
 import {
+  preparePublishedRepeatLanding,
   publishedRepeatLanding,
   readRepeatLedger,
   savedRequestEntry,
   source,
   workflow,
 } from "./landedCiRepeatTestData.ts";
+
+beforeAll(preparePublishedRepeatLanding);
 
 test("a kept accepted request asks for no rerun, reads its repeat in progress, then a possible slowdown at 106 seconds beside the 105 second original and 100 second average, and keeps the original in history", async () => {
   const { home, landing, history, original } = await publishedRepeatLanding(

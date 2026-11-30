@@ -7,7 +7,10 @@ import {
   storyA,
   storyB,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
-import { integrationDeveloper } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import {
+  integrationDeveloper,
+  prepareRepository,
+} from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { readFollowUps } from "../../server/ciFollowUpStore.ts";
 import type { LaunchLanding } from "../../src/launchLanding.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
@@ -32,6 +35,10 @@ export const repeatStoryCompletion = completionRevision({
 const completionStory = takenRepeatStory()
   .withRevision("completion", repeatStoryCompletion)
   .please();
+
+export function preparePublishedRepeatLanding() {
+  return prepareRepository(completionStory);
+}
 
 export async function publishedRepeatLanding(
   seconds: number,
