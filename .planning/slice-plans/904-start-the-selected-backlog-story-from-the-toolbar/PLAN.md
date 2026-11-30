@@ -659,6 +659,22 @@ noted-action rules, dropped the moved Recent stories rules) and
 (343 files) and 239 e2e specs (this plan's selection, trunk's new specs
 and every reader of the row or the button count) pass.
 
+## Execution complete
+
+Product advice: The Dashboard action row now keeps the seed's promise: every
+action on a selected story is in the toolbar, reads the Selected story, and
+keeps today's Start gates; no Story card carries an action of its own. The
+Backlog and Taken toolbar stories ran in parallel and each built its own row
+code; slice 9 reconciled them on trunk's versions, so the rest of the
+SEED-416 sequence (completed-story actions, startup protection, view
+switches, Refresh) starts from one Selected story actions group. No priority
+change. Follow-ups: give the row/card form choice in `StartSession` and
+`StoryNotes` one representation; the touch-phone note spacing stays as is
+unless the developer wants the mockup's tight packing; the row order puts
+the kept Start before Open terminal, where the mockup puts Open terminal
+first; Distribution Tests shard 2 headroom (trunk-wide) is a separate
+rebalance decision.
+
 ## Proof and local gate
 
 From the checkout root. Run long checks on an awake macOS machine on AC
