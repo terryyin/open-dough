@@ -8,6 +8,7 @@ import {
   expectImmediateMotion,
   expectReadableContrast,
   politeRegionsOfferedThenMarked,
+  reachByKeyboard,
   zoomedWindow,
 } from "./accessibleReading.ts";
 import { passTimeUntilChecked } from "./autoRefreshJourney.ts";
@@ -30,7 +31,7 @@ import {
   inspectedDetail,
   slicePlanLink,
   storyCard,
-  cardControls,
+  inspectionToggle,
 } from "./storyCardControls.ts";
 import { badge, expectBadges } from "./storyCardFacts.ts";
 import {
@@ -49,30 +50,24 @@ export async function expectKeyboardOpensAndClosesDetail(
   taken: Locator,
 ) {
   const readyCard = storyCard(taken, plannedReady.title);
-  const inspect = cardControls(readyCard).inspect;
-  await inspect.focus();
-  await expectFocusedAndIndicated(page, inspect);
+  // The row's Inspect story keeps the keyboard as it opens and hides detail.
+  const toggle = await inspectionToggle(readyCard);
+  await reachByKeyboard(toggle);
+  await expectFocusedAndIndicated(page, toggle);
 
   await page.keyboard.press("Space");
   const detail = readyCard.getByRole("region", {
     name: `Detail for ${plannedReady.title}`,
   });
   await expect(detail).toBeVisible();
-  await expect(cardControls(readyCard).hideDetail).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(detail).toContainText("0 of 5 slices recorded complete");
   await expect(detail).toContainText("Prospective proof recipe:");
 
   await page.keyboard.press("Space");
   await expect(detail).toHaveCount(0);
-  await expect(readyCard).toBeFocused();
-  await expectFocusedAndIndicated(page, readyCard);
-  await expect(cardControls(readyCard).inspect).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  await expectFocusedAndIndicated(page, toggle);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 }
 
 export async function expectNewSnapshotPreservesOrAnnouncesIdentity(
@@ -221,6 +216,5 @@ export async function expectBadgeTextContrastAndReducedMotion(
   const detail = await inspectedDetail(readyCard);
   await expectImmediateMotion(detail);
   await hideDetail(readyCard);
-  await expect(readyCard).toBeFocused();
   await expect(detail).toHaveCount(0);
 }

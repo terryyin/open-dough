@@ -93,7 +93,6 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   await expect(await storyStart(card, "refinement")).toBeEnabled();
   await inspectedDetail(card);
   await hideDetail(card);
-  await expect(card).toBeFocused();
   // Start eligibility counts the dependencies beside the assessment.
   await expectBadges(card, {
     shown: ["Slice planned", "Not ready", "Blocked by 2 dependencies"],

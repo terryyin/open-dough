@@ -51,7 +51,6 @@ export async function expectQueuedPlanStoryCardAndDetail(
   );
   expect(readCount()).toBe(reads);
   await hideDetail(card);
-  await expect(card).toBeFocused();
   await expect(card.getByRole("link")).toHaveCount(0);
 }
 
@@ -103,5 +102,4 @@ export async function expectAgreeingFragment(
   );
   await expectBadges(card, { absent: ["Plan association conflict"] });
   await hideDetail(card);
-  await expect(card).toBeFocused();
 }

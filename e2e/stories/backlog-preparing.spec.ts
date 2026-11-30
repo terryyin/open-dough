@@ -76,11 +76,7 @@ test("a queued card shows Preparing and its developer from published assignments
   };
   // The scan view names each preparing developer beside its portrait with
   // its credited human, tool, and model; the human's explanation is in the
-  // story's detail. Hiding it returns the keyboard to the card.
-  const hidden = async (title: string) => {
-    await hideDetail(card(title));
-    await expect(card(title)).toBeFocused();
-  };
+  // story's detail.
 
   await expectMembership(page, { taken: [], backlog: order });
   await expectBadges(card(storyB), { shown: ["Ready for execution"] });
@@ -136,14 +132,14 @@ test("a queued card shows Preparing and its developer from published assignments
     // The detail keeps the host beside its mark.
     await expect(detailC.host).toHaveText("Claude Code");
     await expect(detailC.hostMark).toHaveCount(1);
-    await hidden(storyC);
+    await hideDetail(card(storyC));
     // No tool or model was recorded: each stays a text gap with no mark.
     const detailB = credit(await inspectedDetail(card(storyB)));
     await expect(detailB.summary).toHaveText(
       `${preparers.reconsidering} · host not recorded · model not recorded`,
     );
     await expect(detailB.hostMark).toHaveCount(0);
-    await hidden(storyB);
+    await hideDetail(card(storyB));
     await expect(card(storyA)).not.toContainText("Preparing");
     // The same priorities and preparation facts as before preparation began.
     for (const [index, title] of order.entries()) {

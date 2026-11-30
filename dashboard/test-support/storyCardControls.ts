@@ -109,12 +109,11 @@ export async function inspectedDetail(card: Locator): Promise<Locator> {
   return detail;
 }
 
-// Closes a card's open detail with the card's own Hide detail, which returns
-// the keyboard to the card; the card then offers Inspect story again.
+// Closes a card's open detail with the action row's Hide detail; the keyboard
+// stays on that control, which offers Inspect story again.
 export async function hideDetail(card: Locator) {
-  const { hideDetail, inspect } = cardControls(card);
-  await hideDetail.click();
-  await expect(inspect).toBeVisible();
+  await (await storyHideDetail(card)).click();
+  await expect(await storyInspect(card)).toBeFocused();
 }
 
 // The Canonical record link to a story's published source, within `scope`.

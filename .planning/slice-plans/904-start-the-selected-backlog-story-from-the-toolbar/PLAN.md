@@ -79,7 +79,7 @@ move for every stage.
   [Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
   add no test-support wrapper. Specs reach these actions only through page
   objects. Slice 1 makes the page objects the only place that knows where a
-  story's Start, Inspect story and Notes live, so slices 3, 4, 6 and 7 change that
+  story's Start, Inspect story and Notes live, so slices 3, 4, 6, 7 and 8 change that
   knowledge in one place per suite.
 - North Stars
   [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
@@ -129,7 +129,7 @@ rewritten here.
 
 Unchanged behavior: every affected spec passes as before.
 
-Enables: slices 3, 4, 6 and 7, which change only these functions plus the listed
+Enables: slices 3, 4, 6, 7 and 8, which change only these functions plus the listed
 card-presentation readers.
 
 Proof: the grep in the consumer premise finds no direct lookup outside
@@ -348,7 +348,7 @@ again closes the detail. Notes opens that story's notes dialog and is named
 "Notes (2)" for the Taken story. The Recently done story offers Notes and
 no Inspect story. The group retargets or disappears with the selection. At
 390 px both are icons with their accessible names. Card controls remain in
-this interim. Slice 7 removes them.
+this interim. Slice 8 removes them.
 
 Proof: new mounted spec
 `dashboard/frontend-tests/stories/selected-story-inspection.spec.ts` on
@@ -451,7 +451,68 @@ files (94 tests), e2e 131 specs, both typechecks pass; a scratch break of
 the row's Inspect story and Notes failed 12 mounted tests in 4 files and
 6 of 6 e2e specs.
 
-### 7. Story cards hand Inspect story and Notes to the toolbar
+### 7. The card's remaining inspection and notes readers use the row
+
+Type: Structure
+Status: done
+Estimate: 15 active minutes. Command time does not count.
+
+Split from the original slice 7 at execution (30 November 2026), because
+slice 6 left about 25 card readers besides the removal.
+
+Internal change: every reader slice 6 left on `cardControls(card)` reads
+the row instead. Journeys that expected Hide detail to return focus to the
+card follow the Current decision: focus stays on the row's control.
+Selection-neutral inspection journeys select the story first, unless the
+journey's promise is that the selection stays; such a journey, and a
+journey that needs several details open at once, is returned for a
+decision rather than rewritten. The mounted keyboard, touch, scroll, swipe
+and clamp stops read the row's controls in their place in the reading
+order. The `mountStoryStartup` row offers Inspect story and Notes where the
+specs need them. Before moving `published-facts-reading:88` and
+`branch-progress-reading:38`, reproduce through the row the focused
+Canonical record leaving the viewport as facts arrive; a reproduced scroll
+is a product defect this slice fixes. The cards' controls still render.
+
+Unchanged behavior: the same detail, notes, Canonical record, focus as
+decided, and reading-order outcomes, through the row.
+
+Proof: the inspection and notes consumer selection passes with no
+`cardControls` caller left except the slice 8 card assertions.
+
+Slice 7 result (30 November 2026), a partial green boundary: Playwright
+`hideDetail` goes through the row, and focus stays on the row's Inspect
+story. Its card-focus callers (`backlog-preparing`, `story-dependencies`,
+`story-readiness`, `storyReadinessGaps`, `queuedPlanNavigation`,
+`storyReadinessAccessible`) assert that now. Also moved to the row:
+`storyReadinessAccessible`'s keyboard open and close, `story-dependencies-touch`,
+`published-facts-reading` and
+`branch-progress-reading`; mounted `accessible-board-touch`, plus
+`board-clamp`, which now reads the last card itself. Repro: through the row,
+the focused Canonical record left the viewport 30 of 30 times
+(`--repeat-each 10`, load about 3 to 7). The row Inspect's reveal keeper kept
+the card's start in view as facts resized it, and focus inside the card did
+not end it. Fix: `SelectedStoryInspect` ends that keeping once the keyboard
+enters the opened detail. After the fix it passed 30 of 30 at load about 6.5.
+Returned for a decision, because these journeys promise the selection stays:
+`story-card-inspection` (several open details do hold per identity through
+the row), `auto-refresh-recovery` (`snapshotButtons` counts the page's
+Inspect buttons, and selecting adds the row's), and `side-panel-content-switching` through the `storyCardPages`
+inspect and hideDetail cues and `expectInspected`. `intent-selection-reads`
+selecting the queued story broke its kept feature selection.
+`responsive-session-refinement-restart:61` needs the card readable while
+another story's Hide detail keeps focus. `board-swipe` swipes from the
+card's own Inspect while asserting no selection. `story-url-arrival` counts
+reveals. Left for slice 8 (card order or layout): `accessible-board-keyboard`,
+`-scroll` (the card's own top under the sticky heading),
+`-announcements`, `board-height` (1 px Board extent after Hide detail
+through the row, even when selected first), `story-card-selection`,
+`story-reference-navigation`/`-done-page`, `story-review-action-mount`,
+`storyReadinessScan`, and the `mountStoryStartup` specs. Their mount has
+local selection and inspection, so reusing `SelectedStoryActions` there
+needs the page selection and inspection providers.
+
+### 8. Story cards hand Inspect story and Notes to the toolbar
 
 Type: Behavior
 Status: planned
@@ -467,13 +528,16 @@ Canonical record outcomes. The reveal from story navigation still opens a
 target's detail without changing the selection. The notes waiting state
 shows once, in the row.
 
-Remove the cards' inspection group and rewrite the card-presentation
-readers slice 6 leaves. Journeys that expected Hide detail to return focus
-to the card follow the Current decision instead: focus stays on the row's
-control. Before removal, reproduce through the row the case slice 6 left
-on the card where a focused Canonical record link left the viewport as new
-facts arrived (`published-facts-reading:88`, `branch-progress-reading:38`
-at load about 30); a reproduced scroll is a defect this slice fixes.
+Remove the cards' inspection group and the interim `cardControls`.
+Rewrite the readers slice 7 returned or left (its result lists them).
+Coordinator decision (30 November 2026, within the approved scope): with
+no Inspect story on a card, inspecting means selecting the story and using
+the row, so a journey's step that promised inspecting leaves the
+selection unchanged is retired behavior. Each such journey selects first
+and keeps its own promise (side panel content, kept feature selection,
+button counts including the row's, swipe and reveal counts); a promise
+that cannot then hold is returned. `board-height`'s 1 px shorter Board
+after Hide detail through the row is diagnosed, not tolerated.
 
 Proof: a mounted assertion that cards in each stage render neither control
 fails first while they still do. The inspection and notes consumer
@@ -512,11 +576,11 @@ introduces, if they differ.
 
 | Promise (seed key example) | Owning slice | Observation |
 | --- | --- | --- |
-| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 5 (offers); 4, 7 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
+| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 5 (offers); 4, 8 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
 | 2. Two blocking dependencies → Start execution disabled and described; card keeps the sentence; Start refinement available | 2, 4 | Mounted case: disabled state and accessible description; slice 4's card assertion keeps the reason sentence |
 | 3. Not assessed ready → Start execution offered with its note | 2 | Mounted case: enabled, described by "Not assessed as ready", dialog opens |
 | 4. Selection A → B retargets; clearing removes the group | 2, 5 | Mounted cases: the dialog subject names B; group absent after clearing |
-| 5. Recently done → row offers Notes; card has none; session controls stay | 5, 7 | Mounted case for the row; slice 7's card assertion; existing Recently done session specs in the e2e selection |
+| 5. Recently done → row offers Notes; card has none; session controls stay | 5, 8 | Mounted case for the row; slice 8's card assertion; existing Recently done session specs in the e2e selection |
 | 6. Phone width → icons with accessible names behaving as 1–2 | 2, 5 | Mounted cases at 390 px |
 
 ## Preparation review

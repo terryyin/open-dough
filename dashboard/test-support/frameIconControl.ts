@@ -18,6 +18,7 @@ import {
   colorBehind,
   contrastRatio,
   expectReadableContrast,
+  reachByKeyboard,
 } from "./accessibleReading.ts";
 import { box } from "./pageLayout.ts";
 import { expectSessionsProductMark } from "./productMark.ts";
@@ -101,9 +102,7 @@ export async function expectFrameIconControl(
   await expect(tip).toBeHidden();
 
   // Reached with the keyboard, as a developer tabbing through the frame does.
-  await control.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
+  await reachByKeyboard(control);
   await expect(control).toBeFocused();
   await expect(tip).toBeVisible();
   await expect(tip).toBeInViewport({ ratio: 1 });

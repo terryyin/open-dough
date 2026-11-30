@@ -63,6 +63,14 @@ export async function tabTo(page: Page, target: Locator) {
   throw new Error("Tab never reached the target");
 }
 
+// Puts the keyboard on `control` as a developer tabbing to it does, so its
+// focus shows as keyboard focus even after a pointer last acted on the page.
+export async function reachByKeyboard(control: Locator) {
+  await control.focus();
+  await control.page().keyboard.press("Shift+Tab");
+  await control.page().keyboard.press("Tab");
+}
+
 // Escape closes the dialog and returns the keyboard to the action that opened
 // it at once; a Tab right after it moves on to `next`, and the dialog's
 // closing does not take the keyboard back.

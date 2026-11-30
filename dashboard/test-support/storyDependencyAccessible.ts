@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import {
   expectFocusedAndIndicated,
   expectReadableContrast,
+  reachByKeyboard,
   zoomedWindow,
 } from "./accessibleReading.ts";
 import {
@@ -26,9 +27,7 @@ export async function expectDependencyAccessibly(
 ) {
   const summary = dependencySummary(card);
   const list = dependencyList(card);
-  await summary.focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Shift+Tab");
+  await reachByKeyboard(summary);
   await expectFocusedAndIndicated(page, summary);
   await page.keyboard.press("Space");
   await expect(list).toBeVisible();
