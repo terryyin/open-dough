@@ -10,7 +10,7 @@ import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "../backend-tests/review/verifiedOriginTrunkCase.ts";
+} from "../backend-tests/support/heldUploadPack.ts";
 import { routedOrigin } from "./support/fixtureOriginRoute.ts";
 import { homeReviewRepository } from "./support/reviewRepositoryFixture.ts";
 

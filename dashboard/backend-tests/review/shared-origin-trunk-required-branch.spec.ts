@@ -8,14 +8,16 @@ import { keptHead } from "../../server/verifiedBoardBranches.ts";
 import {
   freshPin,
   git,
-  heldUploadPack,
   observedTrunk,
   opened,
   published,
+} from "./verifiedOriginTrunkCase.ts";
+import {
+  heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 const branch = "story/feature";
 

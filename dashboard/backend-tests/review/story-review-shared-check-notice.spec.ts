@@ -11,13 +11,13 @@ import {
   ordinaryTrunkModeCompletedHistory,
 } from "../../test-support/support/completedStoryHistory.ts";
 import { sharedRefresh } from "./sharedBoardRefreshCase.ts";
+import { git } from "./verifiedOriginTrunkCase.ts";
 import {
-  git,
   readUntilClosed,
   refusingUploadPack,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
 

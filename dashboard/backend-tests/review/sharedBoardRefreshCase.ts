@@ -1,7 +1,7 @@
 // A Board open at the mounted authenticated read boundary and a Done Review
 // open sharing one project refresh (../../server/projectRefresh.ts), with
 // origin's upload-pack held after the probe, or from `heldFrom`
-// (`./verifiedOriginTrunkCase.ts`), over the given completed history.
+// (`../support/heldUploadPack.ts`), over the given completed history.
 import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -16,7 +16,7 @@ import { homeReviewRepository } from "../../test-support/support/reviewRepositor
 import { readAt } from "../../test-support/support/sharedReads.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
-import { heldUploadPack } from "./verifiedOriginTrunkCase.ts";
+import { heldUploadPack } from "../support/heldUploadPack.ts";
 
 export const subject = { source: "open-dough", identity: queuedIdentity };
 

@@ -13,7 +13,7 @@ import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 beforeAll(() => prepareRepository(takenBranchContributionHistory()));
 

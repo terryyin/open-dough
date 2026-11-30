@@ -25,13 +25,12 @@ import {
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { recordPublished } from "../support/publishedSessionCase.ts";
+import { demandsJoined, git } from "./verifiedOriginTrunkCase.ts";
 import {
-  demandsJoined,
-  git,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 import { sharedRefresh, subject } from "./sharedBoardRefreshCase.ts";
 
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));

@@ -6,14 +6,16 @@ import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import {
   freshPin,
-  heldUploadPack,
   observedTrunk,
   opened,
   published,
+} from "./verifiedOriginTrunkCase.ts";
+import {
+  heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 // Processes whose command line names `script`, such as a held gate.
 const processesRunning = (script: string) =>

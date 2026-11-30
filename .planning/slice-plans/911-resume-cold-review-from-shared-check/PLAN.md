@@ -124,11 +124,13 @@ Accepted (2026-11-30): `story-review-taken-unwatched-branch.spec.ts` › "a requ
 
 Type: Structure
 
-Status: planned
+Status: done
 
 Change: Move `heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo` and `releaseWhenFinished` out of `backend-tests/review/verifiedOriginTrunkCase.ts` into their own module, and give `heldUploadPack` a call-count reader that replaces the upload-pack `call`-line counts repeated in `published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts` and `observation/authenticated-read-verified-branches`. Enables slice 6's held-transfer shutdown case and slices 7–9's "one remote attempt" assertions.
 
 Proof: Every spec importing the moved helpers (37 importers of `verifiedOriginTrunkCase.ts`) passes unchanged in outcome; the four call-count sites read the new counter.
+
+Accepted (2026-11-30): helpers live in `dashboard/backend-tests/support/heldUploadPack.ts` with `calls()`; 20 importers import it directly; `s5-importers` (192 selected, all passed, typecheck included) and `s5-e2e` (`project-read-recovery`, `transient-read-recovery`). Refactor pass skipped: this Structure slice is the planned test-helper refactor and moved the helpers unchanged.
 
 ### 6. Stop the shared refresh at server shutdown
 

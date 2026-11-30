@@ -4,10 +4,7 @@
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import {
-  readUntilClosed,
-  signalFifo,
-} from "../review/verifiedOriginTrunkCase.ts";
+import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
 import {
   controlledPaceMs,
   controlledStreamServer,
