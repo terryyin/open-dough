@@ -192,6 +192,8 @@ Each slice runs its focused proof through the project runners, composed as
 before landing run the full dashboard backend group locally (AGENTS.md local
 gate; full suites only where planned). Open defect owned by this execution: `observation/authenticated-read-incident-record-restart.spec.ts` failed once ("socket hang up" right after `Restarted`, load ~12, `s6-proof-2`) and passed in 19 later runs including the same broad group and load 14–21 (`s6-repro-1..3`); no path from slice 6's close was found (Vite closes the old HTTP server before close hooks). The local gate's full backend run must pass it; any recurrence is diagnosed with server output captured before landing.
 
+Local gate (2026-11-30, at `c70e1bd16`, load 17–20 from other worktrees; `gate-backend`, 2191 selected): 9 failed. The restart spec passed. `shared-origin-trunk-cold-progress.spec.ts` (2) failed alone too: `waitForGit`'s 1s default poll did not cover the check's probe and Git start under load; repaired with a 4s poll (6/6 under load 14–18, `gate-poll-1..6`), its unhandled `gh did not answer`/`kill EPERM` errors were that failure's fallout. `agent-launch-codex-duplicate.spec.ts` (3) is repaired on trunk by plan 910 (`ba2bfc145`), absorbed at integration. `story-review-taken-shared-boundaries.spec.ts:114`, `agent-completion-binding.spec.ts:220`, `retained-landing-capture-refusals.spec.ts:63` and `agent-launch-cursor-model-admission.spec.ts:149` hit 5s timeouts at that load and passed rerun alone (`gate-rerun`); CI gives the verdict.
+
 Follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 for every failing or flaky test.

@@ -68,7 +68,9 @@ export function inactivityClock(inactivityMs: number) {
 }
 
 // Vitest advances mocked time by the poll interval. Child-process receipts
-// use real I/O, so they wait without spending any of Git's virtual budget.
+// use real I/O, so they wait without spending any of Git's virtual budget;
+// the real wait covers the check's probe and process starts on a loaded
+// machine, inside the default test timeout.
 export function waitForGit<T>(read: () => T) {
-  return expect.poll(read, { interval: 0 });
+  return expect.poll(read, { interval: 0, timeout: 4_000 });
 }
