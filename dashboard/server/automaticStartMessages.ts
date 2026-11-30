@@ -10,7 +10,6 @@ import {
 } from "../src/automaticStartMessage.ts";
 import type { LaunchAttemptRecord } from "../src/launchOutcome.ts";
 import { keptAutomaticStart } from "./keptAutomaticStart.ts";
-import { verifySameOrigin, RefusedRequest } from "./localOrigin.ts";
 import { machineDashboardPath } from "./machineHome.ts";
 import {
   leaveMachineJson,
@@ -74,7 +73,8 @@ export async function saveAutomaticStartMessages(
   return saved;
 }
 
-// The typed inbox read: every saved message, newest first.
+// The typed inbox read: every saved message, newest first. The launch
+// boundary admits its same-origin GET (`./launchExactReads.ts`).
 export async function automaticStartMessages(
   file: string,
 ): Promise<AutomaticStartMessagesAnswer> {
@@ -86,22 +86,4 @@ export async function automaticStartMessages(
       b.heldAt.localeCompare(a.heldAt),
     ),
   };
-}
-
-// An inbox read as the wire hands it over.
-export interface AutomaticStartMessagesRequest {
-  readonly method: string | undefined;
-  readonly host: string | undefined;
-  readonly origin: string | undefined;
-  readonly fetchSite?: string | string[] | undefined;
-}
-
-// Admits a same-origin GET and answers the inbox.
-export async function answerAutomaticStartMessages(
-  { method, host, origin, fetchSite }: AutomaticStartMessagesRequest,
-  file: string,
-): Promise<AutomaticStartMessagesAnswer> {
-  if (method !== "GET") throw new RefusedRequest(405, "Only GET is accepted.");
-  verifySameOrigin(origin, host, fetchSite);
-  return automaticStartMessages(file);
 }

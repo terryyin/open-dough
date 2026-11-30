@@ -1,0 +1,46 @@
+/* Messages (./AutomaticStartMessages.tsx): the unread count is one of the
+   control's corner counts (./icon-control.css); the list opens under the
+   pinned banner at its far end and scrolls on its own. */
+
+.messages-panel {
+  position: fixed;
+  top: var(--banner-height);
+  right: var(--page-gutter);
+  z-index: 6;
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
+  max-height: calc(100dvh - var(--banner-height) - var(--space-3));
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--raised-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.messages-panel ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messages-panel h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.messages-panel p {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.messages-context,
+.messages-panel time {
+  font-size: var(--text-sm);
+}
+
+.messages-detail {
+  white-space: pre-wrap;
+}

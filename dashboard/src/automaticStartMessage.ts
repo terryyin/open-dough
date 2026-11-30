@@ -3,6 +3,9 @@
 // evidence it came from, keyed by the reporting attempt that evaluated it.
 import { z } from "zod";
 
+export const automaticStartMessagesEndpoint =
+  "/__agent-launch/automatic-start-messages";
+
 export const automaticStartMessageSchema = z.strictObject({
   id: z.string().min(1),
   project: z.string().min(1),
@@ -18,9 +21,14 @@ export type AutomaticStartMessage = z.infer<typeof automaticStartMessageSchema>;
 
 // Every saved message across projects, newest first, or that the machine
 // store could not be read.
-export type AutomaticStartMessagesAnswer =
-  | {
-      readonly kind: "messages";
-      readonly messages: readonly AutomaticStartMessage[];
-    }
-  | { readonly kind: "unreadable" };
+export const automaticStartMessagesAnswerSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("messages"),
+    messages: z.array(automaticStartMessageSchema).readonly(),
+  }),
+  z.strictObject({ kind: z.literal("unreadable") }),
+]);
+
+export type AutomaticStartMessagesAnswer = z.infer<
+  typeof automaticStartMessagesAnswerSchema
+>;

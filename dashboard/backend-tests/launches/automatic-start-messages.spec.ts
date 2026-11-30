@@ -1,6 +1,7 @@
 // The inbox of held automatic starts: the server-owned observation saves each
-// kept hold once (`../../server/automaticStartInbox.ts`) and the same-origin
-// read answers it (`../../server/automaticStartMessages.ts`).
+// kept hold once (`../../server/automaticStartInbox.ts`) and the typed read
+// answers it (`../../server/automaticStartMessages.ts`), admitted only from
+// this dashboard's own page on the launch boundary.
 // Why a start is held: ./automatic-start-holds.spec.ts.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,11 +10,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { observeHeldStarts } from "../../server/automaticStartInbox.ts";
 import {
-  answerAutomaticStartMessages,
+  automaticStartMessages,
   machineAutomaticStartMessagesFile,
 } from "../../server/automaticStartMessages.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import type { Acceptance } from "../../src/agentLaunch.ts";
+import { automaticStartMessagesEndpoint } from "../../src/automaticStartMessage.ts";
 import {
   accepting,
   evaluated,
@@ -25,17 +27,11 @@ import {
   runUrl,
   title,
 } from "./heldStartEvaluation.ts";
-
-const sameOrigin = {
-  method: "GET",
-  host: "127.0.0.1:4173",
-  origin: "http://127.0.0.1:4173",
-};
+import { host, launchBoundary } from "./launchRefusalBoundary.ts";
 
 let home: string;
 
-const inbox = () =>
-  answerAutomaticStartMessages(sameOrigin, machineAutomaticStartMessagesFile());
+const inbox = () => automaticStartMessages(machineAutomaticStartMessagesFile());
 
 beforeEach(() => {
   home = mkdtempSync(path.join(tmpdir(), "automatic-start-messages-"));
@@ -108,9 +104,9 @@ test("the message survives expiry of its launch attempt and a reopened store", a
   expect(await observeHeldStarts(file)).toEqual([]);
   vi.resetModules();
   const reopened = await import("../../server/automaticStartMessages.ts");
-  expect(
-    await reopened.answerAutomaticStartMessages(sameOrigin, file),
-  ).toMatchObject({ messages: [{ id: reporting.id, read: false }] });
+  expect(await reopened.automaticStartMessages(file)).toMatchObject({
+    messages: [{ id: reporting.id, read: false }],
+  });
 });
 
 test.each([
@@ -195,11 +191,13 @@ test("an unreadable inbox is answered as unreadable", async () => {
   expect(await inbox()).toEqual({ kind: "unreadable" });
 });
 
-test("a cross-origin read is refused", async () => {
-  await expect(
-    answerAutomaticStartMessages(
-      { ...sameOrigin, origin: "https://elsewhere.example" },
-      machineAutomaticStartMessagesFile(),
-    ),
-  ).rejects.toMatchObject({ status: 403 });
+test("the launch boundary answers the inbox read from this dashboard and refuses it from another site", async () => {
+  const boundary = launchBoundary();
+  expect(await boundary.send(automaticStartMessagesEndpoint)).toEqual({
+    status: 200,
+    body: { kind: "messages", messages: [] },
+  });
+  await boundary.expectRefusal(automaticStartMessagesEndpoint, 403, {
+    headers: { host, origin: "https://elsewhere.example" },
+  });
 });

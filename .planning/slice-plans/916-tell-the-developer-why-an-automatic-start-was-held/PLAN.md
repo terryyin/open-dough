@@ -170,7 +170,7 @@ later edit needs a cohesive split first.
 ### 4. Read the held story and its explanation from the banner
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 A message is available on the dashboard → a developer opens Messages on a
@@ -191,6 +191,16 @@ routing admission (`agentLaunchAdmission.ts` or `localJsonEndpoints.ts`),
 reduce the handler to the typed `automaticStartMessages(file)` read, delete
 slice 1's `AutomaticStartMessagesRequest` with its own method and origin
 checks, and move the cross-origin case to that owner's admission proof.
+
+Delivered: `AutomaticStartMessages.tsx` in the banner reads through
+`launchExactReads.ts` and `launchBoundaryAnswer.ts`; the Sessions and Messages
+counts share `.control-count` in `icon-control.css`; mounted specs build
+messages with `makeMe.anAutomaticStartMessage`. Every mounted frame makes one
+messages read. Proof: the new mounted spec, the inbox admission through
+`launchBoundary()`, navigation, header and banner consumers, the sessions
+sidebar E2E pair, and typecheck. Named follow-up for wrap-up: about ten
+backend specs hand-build a loopback `IncomingMessage` and could share one
+helper.
 
 ### 5. Marking a hold read updates every frontend
 
