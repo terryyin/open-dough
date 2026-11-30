@@ -122,7 +122,9 @@ test("opening an inspection adds its full purpose to the reading room and closin
 test("Done stories arriving in the hidden column leave the shown Board's length unchanged", async () => {
   await reducedBoardMotion();
   const viewport = { width: 864, height: 600 };
-  const backlog = longBacklog.slice(0, 4);
+  // Ten done cards, without a Review changes button, still have to reach
+  // below the shown Board. Two backlog stories keep that Board shorter.
+  const backlog = longBacklog.slice(0, 2);
   const arriving = publishedDone(41);
   const reading = await mountBoard(
     [boardWork(backlog, { done: { status: "loading" } })],

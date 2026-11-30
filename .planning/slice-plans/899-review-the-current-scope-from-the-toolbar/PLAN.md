@@ -201,6 +201,7 @@ npx tsc --noEmit -p e2e
 - The no-selection proof is `review-changes-project-intent.spec.ts`. The selected-story proofs stay in `review-changes-current-scope.spec.ts`. Both are under 250 lines.
 - Slice 1's published toolbar button was visible on a failed read with no snapshot, so `snapshotDependentControls` counted 1. Repair `ef9f802eb` renders Review changes only while published work is shown.
 - Slice 2 stays in this story: the card button and its journeys ship together. The first two slice 2 attempts overran before the journeys passed (`storyOverruns` 3). `expectReviewChangesOffered` now waits until the story card is visible, so a later offline read still finds the card that was on the Board. `selectStory` pages that card's column into view before clicking its heading, which is what a 390px Board needs when Taken is off screen. The restarted proof passed.
+- CI run 46346540212 on `3ade177a2` failed `board-height.spec.ts`: ten done cards without Review changes end at 1856, and four backlog stories made the shown Board 1925 tall, so Show older no longer sat 48px below it. That case now shows two backlog stories. The done column's end stays 1856, and two stories leave the shown Board near 929 locally.
 
 ## Preparation review
 
