@@ -95,14 +95,24 @@ evidence from an explicit negative result.
 | Side panel | The auxiliary region, normally to the Board's right, showing one terminal or final report at a time. |
 | Panel divider | The resize control between the Board and Side panel when they appear side by side. |
 | Scrollbar | A control that scrolls its owning region; qualify it by that region, such as Board scrollbar or Side panel scrollbar. |
-| Selected story | The page's one story, or none, that the dashboard is showing. Opening its review in Intent or its content in the Side panel, clicking an empty area of its Story card, choosing one of its sessions in Recently done, or choosing a Recent stories row can set it. Closing the Side panel preserves the current selection. Clicking an empty area of the selected Story card clears it. Intent reads it. |
+| Selected story | The page's one story, or none, shared by the Board and review. Opening its review or its content in the Side panel, clicking an empty area of its Story card, choosing one of its sessions in Recently done, or choosing a Recent stories row can set it. Closing the Side panel preserves the current selection. Clicking an empty area of the selected Story card clears it. |
 | Recent stories | The Dashboard actions control and its list of recently set Selected stories in this browser. The crosshair is highlighted while a story is selected; its name and tooltip name the selected story. The list is most recent first, each project and story pair once, and clearing the Selected story leaves the list as it is. |
 | Highlight | The selected story's visual indication on its Story card. |
 | Inspect | Opening or closing a Story card's inline detail, which leaves the Selected story as it is. |
 
-Choosing a session in Recently done selects its story. The selection updates
-the current perspective and leaves the Side panel as it was. Development shows
-the Selected story on the Board. Intent uses the Selected story for its reading.
+The Board is the Dashboard's default workspace. The banner provides project
+selection, access to the Sessions sidebar, and System settings. **Review changes**
+in Dashboard actions opens the Selected story's comparison or Project Intent
+and its repository browser when no story is selected. A session-specific review
+action opens that session's comparison. **Back to Board** returns to the current
+project's Board with the current Selected story, including a selection changed
+during review.
+Existing bookmarks, story references, retained CI follow-up links, and browser
+history continue to reach their supported destinations.
+
+Choosing a session in Recently done selects its story and leaves the Side
+panel as it was. The Board shows the selection on the Story card. Review
+reads it as part of its scope.
 
 Use these names directly across UI language, architecture, code, tests, and
 documentation, adapting casing only to programming syntax. Each concept has
@@ -147,8 +157,8 @@ of that local evidence.
 flowchart LR
     G["Git origin: records, branches, history"] --> V["Derived project view"]
     L["Local operational evidence"] -.-> V
-    V --> D["Development perspective: current work view"]
-    V -.-> I["Product intent perspective: design direction"]
+    V --> D["Development: Board"]
+    V --> I["Product intent: review"]
     I --> P["Purpose"]
     I --> E["Proof"]
     V -.-> A["Structural perspective: design direction"]
@@ -214,8 +224,8 @@ machine without becoming the authority for project state. Current capabilities
 are documented by the dashboard's code, automated tests, and configuration
 ([ADR 0000](./0000-use-adrs-accepted.md)).
 
-Intent already reads test source and CI observations. The shared review
-interface is described in the
+Intent reads repository source and CI observations. Further review interface
+direction is described in the
 [Dashboard UX/UI North Star](../dashboard-ux-ui-north-star.md#review-in-intent).
 Structure remains a separate design direction.
 

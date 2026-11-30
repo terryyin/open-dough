@@ -8,9 +8,10 @@ implemented yet.
 ## Three perspectives
 
 Development, Product intent, and Structure are independent related perspectives.
-The dashboard presents Development and a test-focused Intent reader. The
-unified review design extends Intent to repository files. Structure remains
-a separate future perspective.
+The Dashboard presents development work on the Board and reads Product intent
+and repository evidence in review. Structure remains a separate future
+perspective. See [Dashboard UI concepts in ADR 0008](adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts)
+for the navigation between the Board and review.
 
 <a id="product-intent-perspective-the-current-product"></a>
 
@@ -39,8 +40,6 @@ describes navigation and file filters.
 - Whether and how architectural direction belongs in the structural perspective.
 - Whether to introduce a commit mailbox and timeout-based handover, including
   how to transfer ownership safely when the former agent might still be active.
-- Whether **Start session** belongs only in Development or stays visible across
-  perspectives. Structure's later interface remains separate design work.
 
 Further design keeps published progress distinct from local activity. This
 document selects no new storage schema, service, or dashboard control.

@@ -11,14 +11,13 @@ Still ahead:
 
 - Zoom and a movable viewport, in
   [Dashboard spatial-reading direction](dashboard-spatial-reading.md).
-- Whether **Start session** stays in Development or becomes a project-level
-  action visible across perspectives.
 - The Structure perspective. It is deferred; its later interface is separate
   design work.
 
 ## Review in Intent
 
-**Review changes** opens Intent at the selected story's cumulative diff.
+Board and review navigation follows the
+[Dashboard UI concepts in ADR 0008](adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts).
 
 - **Sessions and Compare.** A story opens as a whole. Choose individual
   refinements, execution sessions or follow-ups, including several together.
