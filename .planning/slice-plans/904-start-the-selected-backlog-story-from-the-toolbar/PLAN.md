@@ -79,7 +79,7 @@ move for every stage.
   [Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
   add no test-support wrapper. Specs reach these actions only through page
   objects. Slice 1 makes the page objects the only place that knows where a
-  story's Start, Inspect story and Notes live, so slices 3, 4 and 6 change that
+  story's Start, Inspect story and Notes live, so slices 3, 4, 6 and 7 change that
   knowledge in one place per suite.
 - North Stars
   [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
@@ -124,12 +124,12 @@ workflow)`. Today these functions return the card's own control. Spec-level
 `getByRole("button", { name: "Start execution" })` lookups on a card move
 into those functions. Assertions on card-only presentation (the card's
 launch group, tooltip placement on the card, tab order through card
-actions) are listed as the readers slices 3 and 6 change. They are not
+actions) are listed as the readers slices 3, 4, 6 and 7 change. They are not
 rewritten here.
 
 Unchanged behavior: every affected spec passes as before.
 
-Enables: slices 3, 4 and 6, which change only these functions plus the listed
+Enables: slices 3, 4, 6 and 7, which change only these functions plus the listed
 card-presentation readers.
 
 Proof: the grep in the consumer premise finds no direct lookup outside
@@ -348,7 +348,7 @@ again closes the detail. Notes opens that story's notes dialog and is named
 "Notes (2)" for the Taken story. The Recently done story offers Notes and
 no Inspect story. The group retargets or disappears with the selection. At
 390 px both are icons with their accessible names. Card controls remain in
-this interim. Slice 6 removes them.
+this interim. Slice 7 removes them.
 
 Proof: new mounted spec
 `dashboard/frontend-tests/stories/selected-story-inspection.spec.ts` on
@@ -370,7 +370,7 @@ of them are disabled and described by `storyStartupReason`. The row's
 Notes shows waiting or unreadable notes as its note and description, not
 as a status paragraph. Proof: `selected-story-inspection` (7 cases, each
 failed first), 70 mounted files (264 tests), 16 e2e specs and both
-typechecks pass; screenshots `s5r-visual-after2-*`. For slice 6: the e2e
+typechecks pass; screenshots `s5r-visual-after2-*`. For slice 6 or 7: the e2e
 `storyNotesPage.expectWaiting` reads the card's status and moves to the
 row Notes' description. Follow-ups: make done-record details page-held so
 the row does not read a done record a second time for its title; give the
@@ -385,25 +385,90 @@ on the page are now kept per project in `doneStoriesRead.ts` (added by
 nothing; until something has read the record, Notes names the identity.
 This also settles the done-title follow-up above.
 
-### 6. Story cards hand Inspect story and Notes to the toolbar
+### 6. Inspection and notes journeys and their readers use the row
+
+Type: Structure
+Status: done
+Estimate: 15 active minutes. Command time does not count.
+
+Split from the original slice 6 at execution (30 November 2026), as slice
+3 was, because the inspection and notes functions reach about 40 specs.
+
+Internal change: slice 1's Inspect and Notes functions (Playwright
+`storyInspect`, `storyHideDetail`, `inspectionToggle`, `inspectedDetail`,
+`hideDetail`, `storyNotesControl` and the notes page objects; mounted
+`storyInspect`, `storyHideDetail`, `inspectionToggle`, `storyNotes`)
+select the story and return the row's control, as slice 3 did for Starts,
+except where a reveal from story navigation opens a target's detail
+without changing the selection. The e2e `storyNotesPage.expectWaiting`
+reads the row Notes' description. Readers of the card's inspection group
+(`story-review-action-mount` placement, keyboard and touch stops,
+`story-card-inspection` several open details, `snapshotButtons`,
+`storyReadinessScan` reading order) are listed and rewritten in slice 7
+unless they already read through these functions. The cards' controls
+still render.
+
+Unchanged behavior: every inspection and notes journey keeps its detail,
+notes and Canonical record outcomes through the row.
+
+Proof: the inspection and notes consumer selection below passes with the
+functions pointing at the row, and a scratch break of the row's Inspect
+story and Notes fails it.
+
+Slice 6 result (30 November 2026): Playwright and mounted `storyInspect`,
+`storyHideDetail`, `inspectionToggle`, `storyNotesControl`/`storyNotes`
+are async, select the story and return the row's control; `inspectedDetail`,
+`focusCanonicalRecord`, `tapInspectStory` and the notes page follow, and
+`storyNotesPage.expectWaiting` reads the row Notes' description. Readers
+of the card's own controls use an interim `cardControls(card)` (both
+suites), which slice 7 removes. Open design question (focus): the card's
+Hide detail returns the keyboard to the card; the row's keeps it on the
+row. So `hideDetail` stays on the card, as do `storyReadinessAccessible`,
+`story-dependencies-touch` and the `hideDetail` callers asserting card
+focus (`story-dependencies`, `backlog-preparing`, `queuedPlanNavigation`,
+`storyReadinessGaps`, `story-readiness*`). Through the row, a scrolled
+inspection's focused Canonical record left the viewport as facts arrived
+(`published-facts-reading:88`, `branch-progress-reading:38`); both stay on
+the card pending that answer. Card readers left for slice 7: the above;
+selection-neutral inspection (`story-card-inspection`, `storyCardSelection`
+`expectInspected`, the `storyCardPages` inspect and hideDetail cues for
+`side-panel-content-switching`, `auto-refresh-recovery` with
+`snapshotButtons`, `responsive-session-refinement-restart:61`,
+`intent-selection-reads`); `storyReadinessScan`; mounted keyboard, touch,
+scroll, swipe and clamp stops (`accessible-board-keyboard`, `-touch`,
+`-scroll`, `-announcements`, `board-clamp`, `board-swipe`, `board-height`
+with a 1 px scroll end through the row), `story-card-selection`,
+`story-reference-navigation`/`-done-page`, `story-url-arrival` (the row's
+Inspect reveals), `story-review-action-mount`, and the `mountStoryStartup`
+specs (`follow-up-note-handoff`, `responsive-story-startup`,
+`startup-recovery-reads`), whose row renders only Starts. Proof: mounted 35
+files (94 tests), e2e 131 specs, both typechecks pass; a scratch break of
+the row's Inspect story and Notes failed 12 mounted tests in 4 files and
+6 of 6 e2e specs.
+
+### 7. Story cards hand Inspect story and Notes to the toolbar
 
 Type: Behavior
 Status: planned
 Estimate: 15 active minutes. Command time does not count.
 
-Pre-condition: the journeys that inspect a story or keep its notes from its
-card, in every stage.
-Trigger: look at Backlog, Taken and Recently done cards, and run those
-journeys.
+Pre-condition: Backlog, Taken and Recently done cards, one with waiting
+notes.
+Trigger: look at the cards, and run the inspection and notes journeys.
 Result: no Story card renders Inspect story, Hide detail, Notes or its
 inspection group, except a session entry's own controls. Every journey
 selects the story and uses the row, with the same detail, notes and
 Canonical record outcomes. The reveal from story navigation still opens a
-target's detail without changing the selection.
+target's detail without changing the selection. The notes waiting state
+shows once, in the row.
 
-Remove the cards' inspection group. Change slice 1's Inspect and Notes
-functions to select-then-press the row, and rewrite the listed
-card-presentation readers.
+Remove the cards' inspection group and rewrite the card-presentation
+readers slice 6 leaves. Journeys that expected Hide detail to return focus
+to the card follow the Current decision instead: focus stays on the row's
+control. Before removal, reproduce through the row the case slice 6 left
+on the card where a focused Canonical record link left the viewport as new
+facts arrived (`published-facts-reading:88`, `branch-progress-reading:38`
+at load about 30); a reproduced scroll is a defect this slice fixes.
 
 Proof: a mounted assertion that cards in each stage render neither control
 fails first while they still do. The inspection and notes consumer
@@ -442,11 +507,11 @@ introduces, if they differ.
 
 | Promise (seed key example) | Owning slice | Observation |
 | --- | --- | --- |
-| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 5 (offers); 4, 6 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
+| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 5 (offers); 4, 7 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
 | 2. Two blocking dependencies → Start execution disabled and described; card keeps the sentence; Start refinement available | 2, 4 | Mounted case: disabled state and accessible description; slice 4's card assertion keeps the reason sentence |
 | 3. Not assessed ready → Start execution offered with its note | 2 | Mounted case: enabled, described by "Not assessed as ready", dialog opens |
 | 4. Selection A → B retargets; clearing removes the group | 2, 5 | Mounted cases: the dialog subject names B; group absent after clearing |
-| 5. Recently done → row offers Notes; card has none; session controls stay | 5, 6 | Mounted case for the row; slice 6's card assertion; existing Recently done session specs in the e2e selection |
+| 5. Recently done → row offers Notes; card has none; session controls stay | 5, 7 | Mounted case for the row; slice 7's card assertion; existing Recently done session specs in the e2e selection |
 | 6. Phone width → icons with accessible names behaving as 1–2 | 2, 5 | Mounted cases at 390 px |
 
 ## Preparation review

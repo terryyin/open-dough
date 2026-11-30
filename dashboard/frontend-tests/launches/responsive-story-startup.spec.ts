@@ -4,7 +4,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { browserSession, emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 
 const instruction = "Keep this exact instruction.";
 const story = makeMe.aWorkEntry
@@ -50,10 +50,10 @@ test("a keyboard start protects the selected story, announces each transition on
   });
   ui.accept.mockResolvedValueOnce({ kind: "accepted", attempt: observe(true) });
 
-  const inspect = storyInspect(ui.card);
+  const inspect = cardControls(ui.card).inspect;
   inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = storyHideDetail(ui.card);
+  const hide = cardControls(ui.card).hideDetail;
   await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   const detail = ui.card.getByRole("region", {
     name: `Detail for ${story.title}`,
@@ -126,11 +126,11 @@ test("a keyboard start protects the selected story, announces each transition on
     false,
   );
 
-  const inspectOther = storyInspect(otherCard);
+  const inspectOther = cardControls(otherCard).inspect;
   await expect.element(inspectOther).toBeEnabled();
   inspectOther.element().focus();
   await userEvent.keyboard("{Enter}");
-  const otherTask = storyHideDetail(otherCard);
+  const otherTask = cardControls(otherCard).hideDetail;
   await expect.element(otherTask).toHaveFocus();
 
   const published = "7".repeat(40);

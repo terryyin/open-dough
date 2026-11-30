@@ -91,7 +91,7 @@ test("a start refused because another agent took the story meanwhile publishes n
   await expect(takenStory.getByRole("button", { disabled: true })).toHaveCount(
     0,
   );
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   expect(agent).not.toBe("");
   expect(await attempts(dashboard)).toEqual([
     expect.objectContaining({
@@ -176,7 +176,7 @@ test.describe("at production check reuse", () => {
     await expect(startExecution).toHaveAccessibleDescription(
       openSessionDescription,
     );
-    await expect(storyInspect(story)).toBeEnabled();
+    await expect(await storyInspect(story)).toBeEnabled();
     expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
     expect(published.compares).toEqual([]);
   });

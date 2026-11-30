@@ -15,14 +15,12 @@ import {
 } from "./pageLayout.ts";
 import {
   canonicalRecord,
+  cardControls,
   storyCard,
   detailToggle,
   inspectionGroup,
   reviewChanges,
   storyFollowUp,
-  storyNotesControl,
-  storyHideDetail,
-  storyInspect,
   storyStart,
 } from "./storyCardControls.ts";
 import { expectBadges } from "./storyCardFacts.ts";
@@ -41,7 +39,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
   const blockedCard = storyCard(backlog, plannedBlocked.title);
   for (const window of [narrowWindow, twiceZoomedWindow]) {
     await page.setViewportSize(window);
-    const hide = storyHideDetail(readyCard);
+    const hide = cardControls(readyCard).hideDetail;
     if ((await hide.count()) > 0) {
       await hide.focus();
       await page.keyboard.press("Enter");
@@ -61,7 +59,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
       inspectionGroup(blockedCard).getByRole("button", {
         name: detailToggle,
       }),
-      storyNotesControl(blockedCard),
+      cardControls(blockedCard).notes,
     ]);
     // Secondary facts wait in the detail.
     await expect(readyCard).not.toContainText(plannedReady.identity);
@@ -70,7 +68,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     // From the card, shown by its column's paging control, the keyboard visits
     // Follow up before Inspect story.
     await showColumn(page, "Taken");
-    const inspect = storyInspect(readyCard);
+    const inspect = cardControls(readyCard).inspect;
     await readyCard.focus();
     await expectTabOrder(page, [storyFollowUp(readyCard), inspect]);
     await page.keyboard.press("Enter");
@@ -79,7 +77,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     });
     await expect(detail).toContainText(plannedReady.identity);
     const canonical = canonicalRecord(detail);
-    const notes = storyNotesControl(readyCard);
+    const notes = cardControls(readyCard).notes;
     const review = reviewChanges(readyCard);
     await expectTabOrder(page, [notes, review, canonical]);
     await expect(canonical).toBeInViewport({ ratio: 1 });

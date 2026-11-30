@@ -114,7 +114,7 @@ test("Start refinement in Claude Code commits at Start and closes at acceptance 
   dashboard.releaseHeldClaude();
   await expect(storyCardSessions(story)).toHaveCount(1, { timeout: 30_000 });
   await expect(story).not.toContainText("Local startup in progress");
-  await expect(storyInspect(story)).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 
@@ -153,7 +153,7 @@ test("Start execution in Claude Code keeps its story protected as its Take moves
     timeout: 30_000,
   });
   await expect(takenStory).not.toContainText("Local startup in progress");
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 

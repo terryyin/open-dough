@@ -11,9 +11,9 @@ import { storyHideDetail, storyInspect } from "./storyCardControls.ts";
 // Opens the card's detail by keyboard, a task of the developer's own, and
 // answers its Hide detail, which then holds the keyboard.
 export async function inspectByKeyboard(page: Page, card: Locator) {
-  await storyInspect(card).focus();
+  await (await storyInspect(card)).focus();
   await page.keyboard.press("Enter");
-  const hide = storyHideDetail(card);
+  const hide = await storyHideDetail(card);
   await expect(hide).toBeFocused();
   return hide;
 }

@@ -102,7 +102,7 @@ export async function expectGoalShown(page: Page) {
   await expectSettledPage(page, titles);
   const card = storyCard(parts(page).taken, title);
   await expect(card).toContainText("Current slice started 5 min ago");
-  await storyInspect(card).click();
+  await (await storyInspect(card)).click();
   await expect(card).toContainText(goal);
 }
 

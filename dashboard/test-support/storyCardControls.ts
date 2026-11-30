@@ -1,8 +1,9 @@
 // What a card offers: a Taken card's kept Start, and in its inspection group
-// Inspect story and Notes; a Backlog story's Starts are the action row's.
-// Inspect story opens its detail from the snapshot already read and is named
-// Hide detail while that detail is open. Each card's detail opens on its own,
-// and several can be open at once.
+// Inspect story and Notes. A Backlog story's Starts, and a selected story's
+// Inspect story and Notes, are the action row's. Inspect story opens its
+// detail from the snapshot already read and is named Hide detail while that
+// detail is open. Each card's detail opens on its own, and several can be
+// open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
@@ -34,20 +35,26 @@ export async function selectStory(card: Locator) {
   await expect(card).toHaveClass(selectedCard);
 }
 
+// The Dashboard action row's control named `name` for the card's story,
+// reached by selecting the story. Re-find it after another selection.
+async function selectedStoryAction(card: Locator, name: string | RegExp) {
+  await selectStory(card);
+  return parts(card.page())
+    .dashboardActions.getByRole("group", { name: names.selectedStoryActions })
+    .getByRole("button", { name });
+}
+
 // A story's Start for `workflow`. A Backlog story's Starts are the Dashboard
 // action row's, reached by selecting the story; a Taken story's kept Start
 // stays on its card.
 export async function storyStart(card: Locator, workflow: StoryWorkflow) {
   const name = names.start(workflow);
-  const { backlog, dashboardActions } = parts(card.page());
+  const { backlog } = parts(card.page());
   // Which column holds the card is read once it shows.
   await card.waitFor();
   if ((await card.and(backlog.getByRole("article")).count()) === 0)
     return card.getByRole("button", { name });
-  await selectStory(card);
-  return dashboardActions
-    .getByRole("group", { name: names.selectedStoryActions })
-    .getByRole("button", { name });
+  return selectedStoryAction(card, name);
 }
 
 // Presses a story's Start for `workflow`, reached as `storyStart` reaches it.
@@ -55,18 +62,28 @@ export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
   await (await storyStart(card, workflow)).click();
 }
 
-// A story's Inspect story, and its Hide detail while the detail is open.
+// A story's Inspect story, and its Hide detail while the detail is open, in
+// the action row once the story is selected.
 export const storyInspect = (card: Locator) =>
-  card.getByRole("button", { name: names.inspect });
+  selectedStoryAction(card, names.inspect);
 export const storyHideDetail = (card: Locator) =>
-  card.getByRole("button", { name: names.hideDetail });
+  selectedStoryAction(card, names.hideDetail);
 
-// A card's Inspect story, by either name it holds.
+// A story's Inspect story, by either name it holds.
 export const detailToggle = names.inspection;
 export const inspectionToggle = (card: Locator) =>
-  card.getByRole("button", { name: detailToggle });
+  selectedStoryAction(card, detailToggle);
 export const storyNotesControl = (card: Locator) =>
-  card.getByRole("button", { name: storyNotesNames.control });
+  selectedStoryAction(card, storyNotesNames.control);
+
+// The card's own Inspect story and Notes, for readers of the card's
+// inspection group; pressing them leaves the selection as it is.
+export const cardControls = (card: Locator) => ({
+  inspect: card.getByRole("button", { name: names.inspect }),
+  hideDetail: card.getByRole("button", { name: names.hideDetail }),
+  inspection: card.getByRole("button", { name: detailToggle }),
+  notes: card.getByRole("button", { name: storyNotesNames.control }),
+});
 
 export const storyFollowUpSelector =
   '.story-card-frame > button[aria-haspopup="dialog"][aria-label^="Follow up "]';
@@ -74,7 +91,7 @@ export const storyFollowUp = (scope: Locator) =>
   scope.locator(storyFollowUpSelector);
 
 export async function tapInspectStory(card: Locator, page?: Page) {
-  await tapWhereShown(inspectionToggle(card), page);
+  await tapWhereShown(await inspectionToggle(card), page);
 }
 
 // The card's Review changes action; pressing and waiting stay with its caller.
@@ -83,18 +100,21 @@ export const reviewChanges = (card: Locator) =>
 
 // A card's detail, opened unless it is already open.
 export async function inspectedDetail(card: Locator): Promise<Locator> {
-  const toggle = inspectionToggle(card);
+  const toggle = await inspectionToggle(card);
   await expect(toggle).toBeVisible();
-  if ((await toggle.textContent()) === names.inspect) await toggle.click();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true")
+    await toggle.click();
   const detail = card.getByRole("region", { name: /^Detail for / });
   await expect(detail).toBeVisible();
   return detail;
 }
 
-// Closes a card's open detail; the card then offers Inspect story again.
+// Closes a card's open detail with the card's own Hide detail, which returns
+// the keyboard to the card; the card then offers Inspect story again.
 export async function hideDetail(card: Locator) {
-  await storyHideDetail(card).click();
-  await expect(storyInspect(card)).toBeVisible();
+  const { hideDetail, inspect } = cardControls(card);
+  await hideDetail.click();
+  await expect(inspect).toBeVisible();
 }
 
 // The Canonical record link to a story's published source, within `scope`.

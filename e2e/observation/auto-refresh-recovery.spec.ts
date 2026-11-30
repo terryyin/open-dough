@@ -18,7 +18,8 @@ import {
   passTimeUntilChecked,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
-  focusCanonicalRecord,
+  canonicalRecord,
+  cardControls,
   slicePlanLink,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
@@ -98,9 +99,11 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
   expect(await routedTrunk()).toBe(revisionA);
   const { board, problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-  const canonicalOfDashboardStory = await focusCanonicalRecord(
-    storyCard(board, dashboardStory),
-  );
+  // The card's own Inspect story opens the detail with no story selected.
+  const dashboardCard = storyCard(board, dashboardStory);
+  await cardControls(dashboardCard).inspect.click();
+  const canonicalOfDashboardStory = canonicalRecord(dashboardCard);
+  await canonicalOfDashboardStory.focus();
   origin.advanceTo("B");
   expect(await routedTrunk()).toBe(malformedRevision);
 

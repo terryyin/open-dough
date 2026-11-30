@@ -23,8 +23,8 @@ import {
 } from "../../dashboard/test-support/storyReference.ts";
 import {
   canonicalRecord,
+  cardControls,
   storyCard,
-  storyHideDetail,
   storyInspect,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
@@ -78,7 +78,7 @@ test("touch inspection reads dependency, readiness and Start limitations without
     await text.scrollIntoViewIfNeeded();
     await expect(text).toBeInViewport({ ratio: 1 });
   }
-  const inspect = storyInspect(card);
+  const inspect = await storyInspect(card);
   await inspect.scrollIntoViewIfNeeded();
   await tapWhereShown(inspect);
   const detail = card.getByRole("region", { name: "Detail for Story A" });
@@ -97,7 +97,7 @@ test("touch inspection reads dependency, readiness and Start limitations without
   await expect(detail).toBeVisible();
   await expectNoSidewaysScrollAndWholeText(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const hide = storyHideDetail(card);
+  const hide = cardControls(card).hideDetail;
   await hide.scrollIntoViewIfNeeded();
   await tapWhereShown(hide);
   await expect(card).toBeFocused();

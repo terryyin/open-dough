@@ -91,7 +91,7 @@ test("accessible Board reflows long published work for a narrow window and page 
     const heading = card.getByRole("heading", { name: longTitle });
     await expect.element(heading).toBeVisible();
     expect(readsWhole(heading.element(), card.element())).toBe(true);
-    const inspect = storyInspect(card).element();
+    const inspect = (await storyInspect(card)).element();
     if (!(inspect instanceof HTMLButtonElement))
       throw new Error("Inspect is missing.");
     inspect.focus();
@@ -107,7 +107,7 @@ test("accessible Board reflows long published work for a narrow window and page 
     await expect.element(plan).toHaveAttribute("href", longPlanUrl);
     expect(readsWhole(identity.element(), card.element())).toBe(true);
     expect(readsWhole(plan.element(), card.element())).toBe(true);
-    await storyHideDetail(card).click();
+    await (await storyHideDetail(card)).click();
     await expect.element(detail).not.toBeInTheDocument();
 
     await board.wheelTo(0);
@@ -120,7 +120,7 @@ test("accessible Board reflows long published work for a narrow window and page 
       const item = board
         .column("Backlog")
         .getByRole("article", { name: entry.title });
-      await storyInspect(item).click();
+      await (await storyInspect(item)).click();
       const record = item.getByText(target, { exact: true });
       await expect.element(record).toBeVisible();
       expect(readsWhole(record.element(), item.element())).toBe(true);
@@ -143,7 +143,7 @@ test("accessible Board reflows long published work for a narrow window and page 
           )
           .not.toBeInTheDocument();
       }
-      await storyHideDetail(item).click();
+      await (await storyHideDetail(item)).click();
     }
     expectDocumentStill();
     await board.wheelTo(0);

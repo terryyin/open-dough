@@ -73,7 +73,7 @@ test.describe("Command+B and the Sessions sidebar", () => {
 
     await test.step("from the page, the keyboard stays where it was and the browser's default is taken", async () => {
       const commandB = await watchCommandShortcut(page, "Meta+b");
-      const inspect = storyInspect(card(takenStory));
+      const inspect = await storyInspect(card(takenStory));
       await inspect.focus();
       expect(await markKeyboardPlace(page)).toBe("BUTTON");
       await page.keyboard.press("Meta+b");

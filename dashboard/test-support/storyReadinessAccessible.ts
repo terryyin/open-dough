@@ -30,8 +30,7 @@ import {
   inspectedDetail,
   slicePlanLink,
   storyCard,
-  storyHideDetail,
-  storyInspect,
+  cardControls,
 } from "./storyCardControls.ts";
 import { badge, expectBadges } from "./storyCardFacts.ts";
 import {
@@ -50,7 +49,7 @@ export async function expectKeyboardOpensAndClosesDetail(
   taken: Locator,
 ) {
   const readyCard = storyCard(taken, plannedReady.title);
-  const inspect = storyInspect(readyCard);
+  const inspect = cardControls(readyCard).inspect;
   await inspect.focus();
   await expectFocusedAndIndicated(page, inspect);
 
@@ -59,7 +58,7 @@ export async function expectKeyboardOpensAndClosesDetail(
     name: `Detail for ${plannedReady.title}`,
   });
   await expect(detail).toBeVisible();
-  await expect(storyHideDetail(readyCard)).toHaveAttribute(
+  await expect(cardControls(readyCard).hideDetail).toHaveAttribute(
     "aria-expanded",
     "true",
   );
@@ -70,7 +69,7 @@ export async function expectKeyboardOpensAndClosesDetail(
   await expect(detail).toHaveCount(0);
   await expect(readyCard).toBeFocused();
   await expectFocusedAndIndicated(page, readyCard);
-  await expect(storyInspect(readyCard)).toHaveAttribute(
+  await expect(cardControls(readyCard).inspect).toHaveAttribute(
     "aria-expanded",
     "false",
   );

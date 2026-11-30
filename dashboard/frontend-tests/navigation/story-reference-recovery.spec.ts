@@ -63,7 +63,7 @@ async function missingReference(otherWork = [pygardon]) {
 
 test("one live region distinguishes missing, reading and failed references and retry reaches a newly published block", async () => {
   const { frame, published, status } = await missingReference();
-  await expect.element(inspectionToggle(consumerCard)).toBeEnabled();
+  await expect.element(await inspectionToggle(consumerCard)).toBeEnabled();
   let fail: (problem: Error) => void = () => {};
   const answer = new Promise<never>((...[, reject]) => {
     fail = reject;
@@ -131,7 +131,7 @@ test("choosing another inspection during a pending reference keeps it when the d
   await expect
     .element(referenceNotice.getByText(reading, { exact: true }))
     .toBeVisible();
-  const action = inspectionToggle(consumerCard);
+  const action = await inspectionToggle(consumerCard);
   await action.click();
   const ownDetail = detail("Story A");
   await expect.element(ownDetail).toBeVisible();

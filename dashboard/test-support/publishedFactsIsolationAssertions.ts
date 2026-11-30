@@ -69,7 +69,7 @@ export async function expectCurrentFacts(
   const { preparing } = credit(queued);
   await expect(preparing).toContainText(`${facts.preparer}-chan`);
   await expect(preparing).toContainText(`preparer-at-${facts.label}`);
-  await expect(storyHideDetail(taken)).toBeVisible();
+  await expect(await storyHideDetail(taken)).toBeVisible();
   await expect(canonicalRecord(taken)).toHaveAttribute(
     "href",
     `https://github.com/${repository}/blob/${facts.revision}/${canonicalPath}#shared-story`,

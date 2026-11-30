@@ -74,7 +74,7 @@ test("a card's agent portrait opens the project's agent roster, and Back returns
     expectRoute(page, { view: null });
     await expect(roster).toBeHidden();
     await expect(taken).toBeVisible();
-    await expect(storyHideDetail(takenStoryCard)).toHaveAttribute(
+    await expect(await storyHideDetail(takenStoryCard)).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -96,7 +96,7 @@ test("a card's agent portrait opens the project's agent roster, and Back returns
     await expect(roster).toHaveCount(0);
     await expect(taken).toBeVisible();
     expectRoute(page, { view: null });
-    await expect(storyHideDetail(takenStoryCard)).toHaveAttribute(
+    await expect(await storyHideDetail(takenStoryCard)).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -122,7 +122,7 @@ test("a card's agent portrait opens the project's agent roster, and Back returns
     await expect(backlog).toBeVisible();
     expectRoute(page, { view: null });
     await expect(opener("Kirara-chan")).toBeFocused();
-    await expect(storyHideDetail(takenStoryCard)).toBeVisible();
+    await expect(await storyHideDetail(takenStoryCard)).toBeVisible();
   });
 
   await test.step("selecting another project replaces the roster's source, and history back restores the previous project and view", async () => {

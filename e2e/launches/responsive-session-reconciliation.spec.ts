@@ -149,7 +149,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expectProtected(takenStory);
   seed.release();
   await expect(takenStory).not.toContainText(waiting);
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
 
   const descendant = await commitOn(origin, accepted);
   publishMain(origin.origin, descendant);
@@ -158,7 +158,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expect(page.getByRole("status").first()).toContainText(
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   const questions = () => reads.filter((url) => url.includes("&contains="));
   const firstChecks = questions();
   expect(firstChecks.map((url) => new URL(url).search)).toEqual(
@@ -176,7 +176,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   await expect(takenStory).not.toContainText(waiting);
   await expect(recoveryOf(page)).toHaveCount(0);
   expect(questions()).toEqual(firstChecks);
@@ -236,7 +236,7 @@ test("a refinement's announcement, read before its session settles, keeps the st
   await expect(startExecution).toHaveAccessibleDescription(
     openSessionDescription,
   );
-  await expect(storyInspect(story)).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
   expect(published.compares).toEqual([]);
 });

@@ -3,7 +3,7 @@ import { page, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 
 const story = makeMe.aWorkEntry
   .with({
@@ -29,7 +29,7 @@ async function expectProtected(card: Locator) {
 
 test("story starts wait for launch evidence while inspection works and an unanswered read can be rechecked", async () => {
   const ui = await mountStoryStartup(story, { evidence: "unread" });
-  const inspect = storyInspect(ui.card);
+  const inspect = cardControls(ui.card).inspect;
   await expect.element(ui.card).toBeVisible();
   for (const action of [ui.execution, ui.refinement]) {
     await expect.element(action).toBeDisabled();
@@ -41,7 +41,7 @@ test("story starts wait for launch evidence while inspection works and an unansw
   }
   await expect.element(inspect).toBeEnabled();
   await inspect.click();
-  await expect.element(storyHideDetail(ui.card)).toBeEnabled();
+  await expect.element(cardControls(ui.card).hideDetail).toBeEnabled();
   const read = makeMe.aMachineAnswer.please();
   ui.read(read);
   await expect.element(ui.execution).toBeEnabled();

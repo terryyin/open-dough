@@ -9,12 +9,7 @@ import {
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-  storyNotes,
-} from "../page-objects/storyActions.ts";
+import { cardControls, storyStart } from "../page-objects/storyActions.ts";
 
 const revision = "b".repeat(40);
 const record = "seeds/SEED-008-sync.md";
@@ -76,7 +71,10 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
         stops.push(card.getByRole("button", { name: /^Follow up / }).element());
       }
       expect(card.getByRole("link").elements()).toHaveLength(0);
-      stops.push(storyInspect(card).element(), storyNotes(card).element());
+      stops.push(
+        cardControls(card).inspect.element(),
+        cardControls(card).notes.element(),
+      );
       if (name === "Taken") {
         stops.push(
           card
@@ -99,12 +97,12 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   const card = board
     .column("Backlog")
     .getByRole("article", { name: first.title, exact: true });
-  const inspect = storyInspect(card);
+  const inspect = cardControls(card).inspect;
   await tabTo(inspect.element());
   await userEvent.keyboard("{Enter}");
-  const hide = storyHideDetail(card);
+  const hide = cardControls(card).hideDetail;
   await expect.element(hide).toHaveFocus();
-  const notes = storyNotes(card);
+  const notes = cardControls(card).notes;
   const canonical = card.getByRole("link", {
     name: `Canonical record ${record}`,
     exact: true,

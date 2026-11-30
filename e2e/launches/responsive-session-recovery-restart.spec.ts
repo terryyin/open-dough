@@ -113,7 +113,7 @@ test("a start a closed server left unsettled stays protected after restart, relo
     expect((await settledOutcome(restarted, running.id)).kind).toBe("launched");
     await passCheckPace(second);
     await expect(storyCardSessions(secondTaken)).toHaveCount(1);
-    await expect(storyInspect(secondTaken)).toBeEnabled();
+    await expect(await storyInspect(secondTaken)).toBeEnabled();
     await expect(recoveryOf(second)).toHaveCount(0);
     await passCheckPace(page);
     await expect(storyCardSessions(takenStory)).toHaveCount(1);

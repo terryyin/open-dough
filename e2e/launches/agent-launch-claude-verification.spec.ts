@@ -111,7 +111,7 @@ test("Recheck records the one session the uncertain launch started, and the card
   await expect(start).toBeDisabled();
   await expect(start).toHaveAccessibleDescription(openSessionDescription);
   await showPublished();
-  await expect(storyInspect(card)).toBeEnabled();
+  await expect(await storyInspect(card)).toBeEnabled();
   expect((await attemptOf(dashboard, attemptId)).outcome).toEqual({
     kind: "launched",
     session: { host: "claude", sessionId: listed?.sessionId },

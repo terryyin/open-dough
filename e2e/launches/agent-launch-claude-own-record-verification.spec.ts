@@ -103,7 +103,7 @@ for (const count of [1, 2]) {
     await expect(start).toBeDisabled();
     await expect(start).toHaveAccessibleDescription(openSessionDescription);
     await showPublished();
-    await expect(storyInspect(card)).toBeEnabled();
+    await expect(await storyInspect(card)).toBeEnabled();
     const settled = await attemptOf(dashboard, attemptId);
     expect(settled.outcome).toEqual({
       kind: "launched",

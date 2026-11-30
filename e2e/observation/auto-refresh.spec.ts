@@ -5,9 +5,6 @@
 
 import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
-import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
-import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
-import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   expect,
   githubFor,
@@ -28,14 +25,9 @@ import {
   passTimeUntilChecked,
   queueStory,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
-import {
-  holdRefreshRecord,
-  releaseRefreshReads,
-} from "../../dashboard/test-support/refreshReadHolds.ts";
 import { observeRefreshRecordRequests } from "../../dashboard/test-support/refreshRecordRequests.ts";
 import {
   dashboardStory,
-  inspectDashboardStory,
   titlesOfA,
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
@@ -48,10 +40,6 @@ import {
   storyCard,
   storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
-
-test.afterEach(({ page }) => {
-  releaseRefreshReads(page);
-});
 
 test("auto refresh: quiet main is only checked, and newly published main appears with its own detail and keeps focus", async ({
   page,
@@ -88,9 +76,9 @@ test("auto refresh: quiet main is only checked, and newly published main appears
   });
 
   const dashboardCard = page.getByRole("article", { name: dashboardStory });
-  await storyInspect(dashboardCard).click();
+  await (await storyInspect(dashboardCard)).click();
   await expect(dashboardCard).toContainText("as published at A");
-  const queueControl = storyInspect(
+  const queueControl = await storyInspect(
     backlog.getByRole("article", { name: queueStory }),
   );
   await queueControl.focus();
@@ -161,91 +149,5 @@ test("auto refresh: quiet main is only checked, and newly published main appears
     await expect(readRevision).toContainText(shortRevision(revisionB));
     await expect(retrievedAt).toHaveAttribute("datetime", retrievedB ?? "");
     expect(restMembershipAsked(origin.requests)).toEqual([]);
-  });
-});
-
-test("auto refresh: main moving again while B's records are read leaves one snapshot pinned to B, and the next check finds C", async ({
-  page,
-  afterGitHubStops,
-  dashboard,
-}) => {
-  const records = observeRefreshRecordRequests(page);
-  const origin = await openSettledAtA(page, afterGitHubStops);
-  const { A: revisionA, B: revisionB, C: revisionC } = origin.revisions;
-  expect(
-    await remoteBranchHead(
-      gitHubRepositoryUrl(defaultRepository),
-      "refs/heads/main",
-      {
-        cwd: dashboard.home,
-        env: { HOME: dashboard.home },
-        maxBuffer: 4096,
-      },
-    ),
-  ).toBe(revisionA);
-  const { problem, readRevision } = parts(page);
-  await inspectDashboardStory(page);
-  const beforeB = records.mark();
-  origin.advanceTo("B");
-  const heldRecord = ".planning/seeds/SEED-021-progress.md";
-  const waiting = await holdRefreshRecord(page, revisionB, heldRecord);
-  expect(
-    await remoteBranchHead(
-      gitHubRepositoryUrl(defaultRepository),
-      "refs/heads/main",
-      {
-        cwd: dashboard.home,
-        env: { HOME: dashboard.home },
-        maxBuffer: 4096,
-      },
-    ),
-  ).toBe(revisionB);
-
-  await passTimeUntilChecked(page);
-  await expect.poll(waiting.held).toBe(1);
-  origin.advanceTo("C");
-  expect(
-    await remoteBranchHead(
-      gitHubRepositoryUrl(defaultRepository),
-      "refs/heads/main",
-      {
-        cwd: dashboard.home,
-        env: { HOME: dashboard.home },
-        maxBuffer: 4096,
-      },
-    ),
-  ).toBe(revisionC);
-  waiting.release();
-
-  await test.step("B's membership, detail, and evidence are all B's", async () => {
-    await expectSettledPage(page, titlesOfB);
-    await expectWholeSnapshot(
-      page,
-      { revision: revisionB, titles: titlesOfB },
-      [revisionA, revisionC],
-    );
-    await expect(problem).toHaveCount(0);
-    const reads = records.since(beforeB);
-    expect(reads.length).toBeGreaterThan(1);
-    expect(reads.every((read) => read.endsWith(`?revision=${revisionB}`))).toBe(
-      true,
-    );
-    await untilPageRequestsAnswered(page);
-  });
-
-  await test.step("the next check finds C and reads it whole", async () => {
-    const beforeC = records.mark();
-    expect(await passTimeUntilChecked(page)).toBeLessThanOrEqual(15_250);
-    await expectMembership(page, {
-      taken: [],
-      backlog: ["Publish shared backlog claims"],
-    });
-    await expect(readRevision).toContainText(shortRevision(revisionC));
-    await untilPageRequestsAnswered(page);
-    const reads = records.since(beforeC);
-    expect(reads).not.toHaveLength(0);
-    expect(reads.every((read) => read.endsWith(`?revision=${revisionC}`))).toBe(
-      true,
-    );
   });
 });

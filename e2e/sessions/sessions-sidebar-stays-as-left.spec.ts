@@ -124,7 +124,7 @@ test.describe("the Sessions sidebar as left", () => {
       const { roster, back } = rosterParts(page);
       await show(columnsJourney.taken);
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
-      await storyInspect(takenStoryCard).click();
+      await (await storyInspect(takenStoryCard)).click();
       await takenStoryCard
         .getByRole("button", { name: /in the agent roster$/ })
         .first()

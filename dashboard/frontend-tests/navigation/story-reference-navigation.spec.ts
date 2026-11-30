@@ -22,7 +22,7 @@ import {
   referenceNotice,
   showsReached,
 } from "./story-reference-frame.ts";
-import { inspectionToggle } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 import {
   canonicalTexts,
   consumer,
@@ -147,8 +147,8 @@ test("a dependency opens its active story at the reading edge and restarts the c
   await expect
     .element(canonicalRecord(supplierCard))
     .toHaveAttribute("target", "_blank");
-  await inspectionToggle(supplierCard).click();
-  const consumerInspect = inspectionToggle(storyCard(consumer.title));
+  await cardControls(supplierCard).inspection.click();
+  const consumerInspect = cardControls(storyCard(consumer.title)).inspection;
   focus(consumerInspect);
   const revision = "c4".repeat(20);
   await expect.poll(frame.subscriptionCount).toBe(1);
@@ -181,7 +181,7 @@ test("a reference reveals a story with a running accepted start while its protec
     detailFile: filesAt(canonicalTexts()),
     machine: { answer },
   });
-  await expect.element(inspectionToggle(supplierCard)).toBeDisabled();
+  await expect.element(cardControls(supplierCard).inspection).toBeDisabled();
 
   await openDependencies();
   await followReference(supplier.title);
@@ -198,7 +198,8 @@ test("a reference reveals a story with a running accepted start while its protec
     .poll(() => {
       vi.advanceTimersByTime(checkIntervalMs);
       return (
-        inspectionToggle(supplierCard).query()?.matches(":enabled") ?? false
+        cardControls(supplierCard).inspection.query()?.matches(":enabled") ??
+        false
       );
     })
     .toBe(true);

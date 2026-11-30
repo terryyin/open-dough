@@ -50,7 +50,7 @@ async function prepareReading(
   const card = backlogCard(longRead.title);
   await expect.element(card).toBeInTheDocument();
   if (inspect) {
-    await storyInspect(card).click();
+    await (await storyInspect(card)).click();
     await expect
       .element(
         card.getByRole("region", { name: `Detail for ${longRead.title}` }),

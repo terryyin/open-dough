@@ -82,11 +82,11 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await expect(await storyStart(queued, "execution")).not.toHaveClass(
     /start-launch-noted/,
   );
-  await storyInspect(queued).click();
+  await (await storyInspect(queued)).click();
   await expect(
     queued.getByRole("region", { name: "Detail for Story A" }),
   ).toContainText("Changed since readiness review");
-  await storyHideDetail(queued).click();
+  await (await storyHideDetail(queued)).click();
   await pressStoryStart(queued, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");

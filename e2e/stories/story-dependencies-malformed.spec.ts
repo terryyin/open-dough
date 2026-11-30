@@ -99,5 +99,5 @@ test("malformed and unreadable dependency facts block execution without blocking
   );
   // The reload cleared the selection, so the Start is reached again.
   await expect(await storyStart(card, "execution")).toBeDisabled();
-  await expect(storyInspect(card)).toBeEnabled();
+  await expect(await storyInspect(card)).toBeEnabled();
 });

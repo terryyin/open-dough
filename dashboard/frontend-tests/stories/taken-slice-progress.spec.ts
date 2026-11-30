@@ -100,7 +100,7 @@ test("each Taken card shows recorded slice progress or its plan's gap as the pla
     .element(taken.getByText("Reading plan slices…"))
     .not.toBeInTheDocument();
 
-  await storyInspect(progress).click();
+  await (await storyInspect(progress)).click();
   const detail = page.getByRole("region", {
     name: `Detail for ${counted}`,
     exact: true,
@@ -115,7 +115,7 @@ test("each Taken card shows recorded slice progress or its plan's gap as the pla
     )
     .toBeVisible();
 
-  await storyHideDetail(progress).click();
+  await (await storyHideDetail(progress)).click();
   const laterStatuses = ["done", "done", "planned"] as const;
   await board.showWork(
     makeMe.aPublishedWork

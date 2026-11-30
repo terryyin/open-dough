@@ -5,7 +5,7 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, longBacklog } from "./board-work.ts";
-import { storyInspect } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 
 test("accessible Board reads a backlog longer than one screen by scrolling the Board", async () => {
   await reducedBoardMotion();
@@ -21,7 +21,7 @@ test("accessible Board reads a backlog longer than one screen by scrolling the B
     exact: true,
   });
   const last = cards.last();
-  const inspect = storyInspect(last);
+  const inspect = cardControls(last).inspect;
   expect(board.inReadingRoom(inspect.element())).toBe(false);
   await userEvent.keyboard("{End}");
   await expect.poll(() => board.inReadingRoom(inspect.element())).toBe(true);
@@ -42,7 +42,7 @@ test("accessible Board reads a backlog longer than one screen by scrolling the B
   const start = inspect.element();
   if (!(start instanceof HTMLElement)) throw new Error("Inspect is missing.");
   start.focus();
-  const first = storyInspect(cards.first()).element();
+  const first = cardControls(cards.first()).inspect.element();
   for (let step = 0; step < 60 && document.activeElement !== first; step += 1) {
     await userEvent.tab({ shift: true });
     const stop = document.activeElement;

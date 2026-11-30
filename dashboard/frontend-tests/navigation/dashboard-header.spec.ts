@@ -65,7 +65,7 @@ test("the selected project banner stays pinned and reachable across wide, mid an
       otherWork: [doughnut, pygardon, terryTalks],
     },
   );
-  const last = storyInspect(
+  const last = await storyInspect(
     boardReading
       .column("Backlog")
       .getByRole("article", { name: record.title, exact: true }),

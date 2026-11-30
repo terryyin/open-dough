@@ -103,7 +103,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   await expect(sessionUnreadReportOf(cardA)).toHaveText(unreadWords);
   // Reconcile both starts before advancing page time beyond the read bound.
   for (const card of [cardA, cardB])
-    await expect(storyInspect(card)).toBeEnabled();
+    await expect(await storyInspect(card)).toBeEnabled();
 
   // New instruction: Working by launch time, still unread, with no attention.
   dashboard.claudeSessionBecomes(sessionA, "working");

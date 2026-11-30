@@ -94,7 +94,7 @@ test("Recheck trusts the start's own record after its kept start was removed, ev
 
   await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   expect((await attempts(dashboard))[0]?.outcome).toEqual({
     kind: "launched",
     session: { host: "claude", sessionId: listed?.sessionId },
@@ -208,7 +208,7 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
 
   await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
   await expect(storyCardSessions(story)).toHaveCount(1);
-  await expect(storyInspect(story)).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   const record = onlyKeptLaunch(dashboard);
   expect(record.request.workflow).toBe("execution");
   expect(

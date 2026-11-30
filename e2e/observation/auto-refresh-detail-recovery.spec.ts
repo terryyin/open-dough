@@ -55,7 +55,7 @@ async function expectGapClosedAtB(page: Page, revisionB: string) {
   await expectSettledPage(page);
   await expectOwnersNotRecorded(page);
   await expect(claimsCard).not.toContainText(gap);
-  await storyInspect(claimsCard).click();
+  await (await storyInspect(claimsCard)).click();
   await expect(claimsCard).toContainText(`${claimsStory}, as published at B.`);
   await expect(readRevision).toContainText(shortRevision(revisionB));
   await expect(problem).toHaveCount(0);
@@ -191,7 +191,7 @@ test("auto refresh recovery: a detail of B still unread at the wait bound is lab
     await expectSettledPage(page);
     await expectOwnersNotRecorded(page);
     await expect(claimsCard).not.toContainText(gap);
-    await storyInspect(claimsCard).click();
+    await (await storyInspect(claimsCard)).click();
     await expect(claimsCard).toContainText(
       `${claimsStory}, as published at B.`,
     );

@@ -13,11 +13,7 @@ import {
 } from "./board-touch-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { compactProject } from "./dashboard-header-reading.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-} from "../page-objects/storyActions.ts";
+import { cardControls, storyStart } from "../page-objects/storyActions.ts";
 
 const identity = `SEED-090#${"a-long-anchor-".repeat(6)}end`;
 const title = `Keep a title with ${"Uninterruptedlyconcatenated".repeat(5)} and ordinary words readable across the Board`;
@@ -128,7 +124,7 @@ test("project and column navigation keep a long story readable and its detail op
   const heading = card.getByRole("heading", { name: title, exact: true });
   await expect.element(heading).toBeVisible();
   expect(textFitsInCard(heading.element(), card.element())).toBe(true);
-  const inspect = storyInspect(card).element();
+  const inspect = cardControls(card).inspect.element();
   inspect.scrollIntoView({ block: "nearest" });
   await tapWhereShown(inspect);
   const detail = card.getByRole("region", { name: `Detail for ${title}` });
@@ -143,7 +139,7 @@ test("project and column navigation keep a long story readable and its detail op
     rendered.scrollIntoView({ block: "center" });
     await expect.poll(() => board.inReadingRoom(rendered)).toBe(true);
   }
-  const hide = storyHideDetail(card);
+  const hide = cardControls(card).hideDetail;
   const twoColumnWidth =
     48 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   for (const size of [

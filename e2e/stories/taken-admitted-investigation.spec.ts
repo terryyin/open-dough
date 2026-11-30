@@ -46,7 +46,7 @@ test("an admitted investigation that was never queued shows its purpose, owner, 
     card.getByText("Ready for execution", { exact: true }),
   ).toHaveCount(0);
   // The assignment's records, preparation facts, and purpose are detail.
-  await storyInspect(card).click();
+  await (await storyInspect(card)).click();
   const detail = card.getByRole("region", {
     name: `Detail for ${admitted.title}`,
   });

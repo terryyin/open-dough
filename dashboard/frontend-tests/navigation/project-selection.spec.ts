@@ -72,7 +72,7 @@ const doughnut = projectWithSharedStory({
 
 async function showsOwnCanonicalRecord(work: PublishedWork, title: string) {
   const card = storyCard(title);
-  await storyInspect(card).click();
+  await (await storyInspect(card)).click();
   const link = card
     .getByRole("region", { name: `Detail for ${title}` })
     .getByRole("link", { name: /^Canonical record/ });

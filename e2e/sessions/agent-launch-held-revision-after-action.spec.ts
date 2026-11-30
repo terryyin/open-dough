@@ -63,7 +63,7 @@ test("an action that changes a session clears the held revision so a machine ret
   const onStoryCard = storyCardSessionOf(story, "Execution");
 
   await expectSessionShown(onStoryCard, "Working", false);
-  await expect(storyInspect(card(readyStory))).toBeEnabled();
+  await expect(await storyInspect(card(readyStory))).toBeEnabled();
   expect(await sessionNamedBy(onStoryCard)).toBe(session);
   await markNotReloaded(page);
 

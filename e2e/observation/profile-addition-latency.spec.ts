@@ -182,7 +182,7 @@ test("a Taken profile's addition walk still unanswered at the wait bound is its 
   );
   // The scan view warns beside the developer before inspection; the detail
   // explains why.
-  await expect(storyInspect(card)).toBeVisible();
+  await expect(await storyInspect(card)).toBeVisible();
   await expect(credit(card).humanGap).toHaveText("Human developer unknown");
   await expect(card).not.toContainText(
     "while reading the commit that added this agent profile",

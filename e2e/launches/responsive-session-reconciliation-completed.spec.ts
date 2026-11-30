@@ -129,7 +129,7 @@ test("a start whose server closed while its session launched reconciles once tha
     );
     await expect(takenStory).not.toContainText(waiting);
     await expect(takenStory).not.toContainText(needsReconciliation);
-    await expect(storyInspect(takenStory)).toBeEnabled();
+    await expect(await storyInspect(takenStory)).toBeEnabled();
     await expect(recoveryOf(page)).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
     await expect
@@ -159,7 +159,7 @@ test("a start whose server closed while its session launched reconciles once tha
     // A reload reads it reconciled on this machine.
     await reloadUntilRead(page);
     await expect(takenStory).not.toContainText(waiting);
-    await expect(storyInspect(takenStory)).toBeEnabled();
+    await expect(await storyInspect(takenStory)).toBeEnabled();
     await expect(recoveryOf(page)).toHaveCount(0);
   } finally {
     await restarted.close();

@@ -30,6 +30,7 @@ import {
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
 import {
+  cardControls,
   storyInspect,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
@@ -58,7 +59,9 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
   dashboard.releaseHeldClaude();
   const entry = storyCardSessions(story);
   await expect(entry).toHaveCount(1, { timeout: 30_000 });
-  await expect(storyInspect(story)).toBeEnabled({ timeout: 30_000 });
+  await expect(cardControls(story).inspection).toBeEnabled({
+    timeout: 30_000,
+  });
   await expect(otherHide).toBeFocused();
   await openTerminalControl(entry).click();
   await expect(entry).toContainText("Shown in terminal");
@@ -91,5 +94,5 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
   await expect(storyCardSessions(takenStory)).toHaveCount(1, {
     timeout: 30_000,
   });
-  await expect(storyInspect(takenStory)).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
 });

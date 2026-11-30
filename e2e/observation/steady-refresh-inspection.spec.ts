@@ -138,7 +138,7 @@ test("an inspection open at A keeps its purpose while B is read", async ({
   });
   const detail = await inspectedDetail(queueCard);
   await expect(detail).toContainText(`${queueStory}, as published at A.`);
-  const toggle = storyHideDetail(queueCard);
+  const toggle = await storyHideDetail(queueCard);
   await toggle.focus();
   const held = await holdRefreshRecord(page, revisionB, syncRecord);
   origin.advanceTo("B");

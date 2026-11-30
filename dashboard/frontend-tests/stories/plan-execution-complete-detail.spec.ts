@@ -52,7 +52,7 @@ test("the story detail shows recorded advice as text, a completion gap, or no co
       name: title,
       exact: true,
     });
-    await storyInspect(card).click();
+    await (await storyInspect(card)).click();
     const detail = page.getByRole("region", {
       name: `Detail for ${title}`,
       exact: true,

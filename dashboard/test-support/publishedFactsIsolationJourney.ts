@@ -69,7 +69,7 @@ export async function expectOnlyDoughnut(
     shortRevision(shown.revision),
   );
   await expect(shown.card).toContainText(doughnutSharedGoal);
-  await expect(storyHideDetail(shown.card)).toBeVisible();
+  await expect(await storyHideDetail(shown.card)).toBeVisible();
   await expect(shown.link).toHaveAttribute(
     "href",
     `https://github.com/${doughnutRepository}/blob/${shown.revision}/.planning/seeds/SEED-777-shared.md#shared-story`,

@@ -53,7 +53,7 @@ export async function expectStaticallyProtected(card: Locator) {
   await expect(card).toHaveAccessibleDescription(
     new RegExp(needsReconciliation),
   );
-  await expect(storyInspect(card)).toHaveAccessibleDescription(
+  await expect(await storyInspect(card)).toHaveAccessibleDescription(
     new RegExp(needsReconciliation),
   );
   await expect(card.locator(".launch-problem")).toHaveCount(0);

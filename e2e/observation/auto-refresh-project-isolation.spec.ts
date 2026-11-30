@@ -160,7 +160,7 @@ test.describe("project read isolation of automatic checks", () => {
         name: doughnutSharedTitle,
       });
       // Its detail, opened while Doughnut was selected, stays open.
-      await expect(storyHideDetail(card)).toBeVisible();
+      await expect(await storyHideDetail(card)).toBeVisible();
       await expect(card).toContainText(doughnutSharedGoal);
       await expect(page.locator("body")).not.toContainText("as published at");
     });

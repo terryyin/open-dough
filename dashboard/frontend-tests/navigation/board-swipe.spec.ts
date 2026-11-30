@@ -13,7 +13,7 @@ import {
   useTouchScreen,
 } from "./board-touch-page.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
-import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 
 const readyStory = story("Record the ready interaction", 81, {
   preparation: {
@@ -97,7 +97,7 @@ test("swiping from a card or its action does not select or inspect it; taps stil
   await atBacklog();
 
   const title = card().getByRole("heading", { name: readyStory.title });
-  const inspect = storyInspect(card());
+  const inspect = cardControls(card()).inspect;
   for (const target of [title, inspect]) {
     const touched = target.element();
     touched.scrollIntoView({ block: "nearest" });
@@ -119,7 +119,7 @@ test("swiping from a card or its action does not select or inspect it; taps stil
   await tapWhereShown(disclosure);
   await expect.element(detail()).toBeVisible();
   await expect
-    .element(storyHideDetail(card()))
+    .element(cardControls(card()).hideDetail)
     .toHaveAttribute("aria-expanded", "true");
   const heading = title.element();
   heading.scrollIntoView({ block: "nearest" });
@@ -142,7 +142,7 @@ test("swipes and indicators share a chosen column while rotation keeps inspectio
   await mountPhoneBoard(work);
   await atBacklog();
   expect(matchMedia("(prefers-reduced-motion: reduce)").matches).toBe(true);
-  await tapWhereShown(storyInspect(card()).element());
+  await tapWhereShown(cardControls(card()).inspect.element());
   await expect.element(detail()).toBeVisible();
   await board.expectStorySelection(card(), false);
   await tapWhereShown(

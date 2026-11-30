@@ -72,11 +72,11 @@ export async function expectStartProgress(
     await expect(await storyStart(backlogCard, "execution")).not.toHaveClass(
       /start-launch-noted/,
     );
-    await storyInspect(backlogCard).click();
+    await (await storyInspect(backlogCard)).click();
     await expect(
       backlogCard.getByRole("region", { name: "Detail for Story A" }),
     ).toContainText("Changed since readiness review");
-    await storyHideDetail(backlogCard).click();
+    await (await storyHideDetail(backlogCard)).click();
   }
   await pressStoryStart(backlogCard, workflow);
   const dialog = page.getByRole("dialog");

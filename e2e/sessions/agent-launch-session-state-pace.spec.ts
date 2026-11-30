@@ -57,7 +57,7 @@ async function openWorkingStory(
   const { card } = await openTakenBacklog(page, launchJourney);
   const entry = storyCardSessionOf(card(readyStory), "Execution");
   await expectSessionShown(entry, "Working", false);
-  await expect(storyInspect(card(readyStory))).toBeEnabled();
+  await expect(await storyInspect(card(readyStory))).toBeEnabled();
   await markNotReloaded(page);
   expect(await sessionNamedBy(entry)).toBe(session);
   return { ...reads, entry, session };

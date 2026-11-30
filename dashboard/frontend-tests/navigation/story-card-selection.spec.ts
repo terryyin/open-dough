@@ -7,7 +7,7 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
+import { cardControls } from "../page-objects/storyActions.ts";
 
 type Card = ReturnType<typeof page.getByRole>;
 
@@ -18,7 +18,7 @@ const heading = (card: Card, title: string) =>
 
 async function inspected(card: Card, open: boolean) {
   await expect
-    .element((open ? storyHideDetail : storyInspect)(card))
+    .element(cardControls(card)[open ? "hideDetail" : "inspect"])
     .toHaveAttribute("aria-expanded", String(open));
   if (open) await expect.element(detail(card)).toBeVisible();
   else await expect.element(detail(card)).not.toBeInTheDocument();
@@ -89,8 +89,8 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
   await board.expectStorySelection(active, false);
   await inspected(active, false);
 
-  const inspect = storyInspect(active);
-  const hide = storyHideDetail(active);
+  const inspect = cardControls(active).inspect;
+  const hide = cardControls(active).hideDetail;
   await inspectionChevronPoints(inspect, /^none$/);
   await inspect.click();
   await inspected(active, true);
