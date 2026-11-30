@@ -1,5 +1,5 @@
 // @ts-check
-// The launch machine a continuation spec composes, including the real attempt file the rename adapter observes.
+// The launch machine a Start or Continue spec composes, including the real attempt file the rename adapter observes.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -15,9 +15,6 @@ const { launchAttemptSchema } = await import(
 const { machineDashboardDirectory, machineDocumentAt } = await import(
   new URL(`../../../dashboard/server/machineHome.ts`, import.meta.url).href
 );
-const { keptStart } = await import(
-  new URL(`../../../dashboard/server/startStore.ts`, import.meta.url).href
-);
 const { acquireWriteLock, releaseWriteLock } = await import(
   new URL(`../../../dashboard/server/machineJsonLock.ts`, import.meta.url).href
 );
@@ -30,7 +27,9 @@ const { leaveMachineJson, replaceMachineJson } = await import(
 /** @typedef {import("../../../dashboard/server/launchPreAcceptance.ts").LaunchMachine} LaunchMachine */
 
 /**
- * Composes the attempts, records, and checkout Continue reads.
+ * Composes the attempts, records, checkout and attachment folder Start and
+ * Continue read; it keeps no start. Keeps run one at a time, as the file lock
+ * runs them, and a keep `refusingKeeps` selects throws.
  * `contendingAt` waits on that lock before it reads the attempts again.
  * A record document that does not parse is an unreadable store.
  */
@@ -43,6 +42,10 @@ export class LaunchMachineBuilder {
   recordDocument;
   /** @type {string | undefined} */
   checkoutPath;
+  /** @type {string | undefined} */
+  attachments;
+  /** @type {(attempt: LaunchAttemptRecord) => boolean} */
+  refused = () => false;
   /** @type {string | undefined} */
   lock;
   /** @type {string | undefined} */
@@ -68,6 +71,16 @@ export class LaunchMachineBuilder {
     this.checkoutPath = folder;
     return this;
   }
+  /** @param {string} folder */
+  attachingIn(folder) {
+    this.attachments = folder;
+    return this;
+  }
+  /** @param {(attempt: LaunchAttemptRecord) => boolean} which */
+  refusingKeeps(which) {
+    this.refused = which;
+    return this;
+  }
   /** @param {string} lock */
   contendingAt(lock) {
     this.lock = lock;
@@ -86,6 +99,8 @@ export class LaunchMachineBuilder {
     const recordDocument = this.recordDocument;
     const lock = this.lock;
     const root = this.root;
+    const attachments = this.attachments;
+    const refused = this.refused;
     const folder =
       this.checkoutPath ?? path.join(tmpdir(), "dough-absent-checkout");
     const attemptFile =
@@ -133,6 +148,54 @@ export class LaunchMachineBuilder {
       if (index < 0) attempts.push(attempt);
       else attempts[index] = attempt;
     };
+    /** @type {LaunchMachine["attempts"]["keepAttemptIf"]} */
+    const keepIf = async (attempt, allow) => {
+      if (store !== undefined) {
+        let recorded = false;
+        await replaceMachineJson(
+          store,
+          async (/** @type {Record<string, LaunchAttemptRecord[]>} */ kept) => {
+            const document =
+              /** @type {Record<string, LaunchAttemptRecord[]>} */ (kept);
+            const allowed = await allow(Object.values(document).flat());
+            if (!allowed) return leaveMachineJson;
+            recorded = true;
+            const next = allowed === true ? attempt : allowed;
+            const list = document[next.request.source] ?? [];
+            const replaced = list.some((entry) => entry.id === next.id)
+              ? list.map((entry) => (entry.id === next.id ? next : entry))
+              : [...list, next];
+            return { ...document, [next.request.source]: replaced };
+          },
+        );
+        return recorded;
+      }
+      if (lock !== undefined) await acquireWriteLock(lock);
+      try {
+        const allowed = await allow(attempts.slice());
+        if (!allowed) return false;
+        remember(allowed === true ? attempt : allowed);
+        return true;
+      } finally {
+        if (lock !== undefined) releaseWriteLock(lock);
+      }
+    };
+    /** @type {Promise<unknown>} */
+    let keeping = Promise.resolve();
+    /**
+     * @template T
+     * @param {LaunchAttemptRecord} attempt
+     * @param {() => Promise<T>} keep
+     * @returns {Promise<T>}
+     */
+    const oneAtATime = (attempt, keep) => {
+      const kept = keeping.then(() => {
+        if (refused(attempt)) throw new Error("attempt keep refused");
+        return keep();
+      });
+      keeping = kept.catch(() => undefined);
+      return kept;
+    };
     // No spec reads notes off this builder. Importing the notes module pulls
     // in a parameter property Node's strip-only loader cannot parse.
     /** @type {LaunchMachine["storyNotes"]} */
@@ -143,41 +206,10 @@ export class LaunchMachineBuilder {
           return attempts.slice();
         },
         keepAttempt(attempt) {
-          remember(attempt);
-          return Promise.resolve();
+          return oneAtATime(attempt, async () => remember(attempt));
         },
-        async keepAttemptIf(attempt, allow) {
-          if (store !== undefined) {
-            let recorded = false;
-            await replaceMachineJson(
-              store,
-              async (
-                /** @type {Record<string, LaunchAttemptRecord[]>} */ kept,
-              ) => {
-                const document =
-                  /** @type {Record<string, LaunchAttemptRecord[]>} */ (kept);
-                const allowed = await allow(Object.values(document).flat());
-                if (!allowed) return leaveMachineJson;
-                recorded = true;
-                const next = allowed === true ? attempt : allowed;
-                const list = document[next.request.source] ?? [];
-                const replaced = list.some((entry) => entry.id === next.id)
-                  ? list.map((entry) => (entry.id === next.id ? next : entry))
-                  : [...list, next];
-                return { ...document, [next.request.source]: replaced };
-              },
-            );
-            return recorded;
-          }
-          if (lock !== undefined) await acquireWriteLock(lock);
-          try {
-            const allowed = await allow(attempts.slice());
-            if (!allowed) return false;
-            remember(allowed === true ? attempt : allowed);
-            return true;
-          } finally {
-            if (lock !== undefined) releaseWriteLock(lock);
-          }
+        keepAttemptIf(attempt, allow) {
+          return oneAtATime(attempt, () => keepIf(attempt, allow));
         },
         async withKeptAttempts(observe) {
           return observe(await this.keptAttempts());
@@ -195,10 +227,10 @@ export class LaunchMachineBuilder {
       readableRecordsByProject: readable,
       creationOf: async () => undefined,
       checkout: () => ({ path: folder, shown: folder }),
-      keptStart,
+      keptStart: async () => undefined,
       storyNotes,
       get attachmentFolder() {
-        return machineDashboardDirectory();
+        return attachments ?? machineDashboardDirectory();
       },
     };
   }

@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import type { LaunchResult } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { publicationOf, started, startTimeoutMs } from "./launchStart.ts";
-import { pendingInputOf } from "./launchRecordStore.ts";
+import { pendingInputRecord } from "./launchRecordStore.ts";
 import { startStore } from "./startStore.ts";
 import {
   publicationRecordingFailure,
@@ -79,13 +79,17 @@ async function startedRun(
   const folder = machine.checkout(source);
   const began = new Date(attempt.acceptedAt);
   const requested = recordedRequest(request, began);
-  const pending = await pendingInputOf(source.id, request);
+  const pending = pendingInputRecord(
+    await machine.attempts.keptRecords(source.id),
+    request,
+  );
   const refused = await refuseIncompleteKnownReporting(
     source,
     request,
     folder,
     attempt,
     pending,
+    machine.keptStart,
   );
   if (refused !== undefined) return refused;
   const start =

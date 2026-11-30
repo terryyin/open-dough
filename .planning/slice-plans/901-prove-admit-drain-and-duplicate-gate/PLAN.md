@@ -119,7 +119,7 @@ caller until slice 2 supplies one. The refactor pass made no change.
 ### 2. Accept and settle one Start from a composed machine
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Pre-condition: a composed machine with no kept attempt and no kept start,
@@ -137,6 +137,18 @@ attempts. Keep the `launchStart.started` spy.
 Proof: the spec passes with no `HOME` stub, mounted configuration or
 `node:fs/promises` mock. In a scratch edit, skipping the keep in
 `admitAttempt` still fails its first case. Revert it.
+
+Delivered: the spec composes `checkingOut` and `attachingIn` and passes the
+machine to `accept`, `attempts` and `attemptRun`. The builder gained
+`attachingIn`, `refusingKeeps`, keeps that run one at a time, and no
+`keptStart` by default. The HOME probe missed one read: `startedRun`'s
+pending input. It now reads `machine.attempts.keptRecords` and passes
+`machine.keptStart` as `readKeptStart` to the known-workspace check. Proof:
+typecheck, the spec 3/3, and the 78 consumer-trace backend specs, 203 tests,
+at load 11–15. Skipping the keep fails all three cases only after case 3
+asserts the attempt kept before publication. Comparing empty lists had
+hidden that check. The composed store has no per-project document, so case
+1 no longer checks the per-project key. The adapter specs still cover it.
 
 ### 3. Hold admission's and settlement's keeps in the composed machine
 
