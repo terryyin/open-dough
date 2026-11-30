@@ -34,13 +34,13 @@ intent introduced or affected by a newly developed story.
 - [Share startup protection with the selected story actions](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#share-startup-protection-with-the-selected-story-actions) — SEED-416#share-startup-protection-with-the-selected-story-actions ([plan](slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md))
 - [Settle and drain accepted attempts from composed state](seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) — SEED-413#settle-and-drain-from-composed-state ([plan](slice-plans/910-settle-and-drain-from-composed-state/PLAN.md))
 - [Hold the duplicate-start gate with a start stand-in](seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate) — SEED-413#hold-duplicate-start-gate ([plan](slice-plans/910-hold-the-duplicate-start-gate/PLAN.md))
+- [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))
 
 ## Backlog list
 
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
-- [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar
 - [Find recent stories from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#find-recent-stories-from-the-toolbar) — SEED-416#find-recent-stories-from-the-toolbar
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches
 - [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh
