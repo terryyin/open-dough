@@ -35,6 +35,7 @@ import {
   publishedSessionReview,
   unsyncedSessionReview,
 } from "./publishedSessionReview.ts";
+import { combinedSessionsReview } from "./publishedSessionsCombined.ts";
 import { publishedTakenReview } from "./storyReviewPublishedTaken.ts";
 import { publishedStoryReview } from "./storyReviewPublished.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
@@ -88,15 +89,25 @@ export async function storyReview(
 ): Promise<StoryReview> {
   const reader = confirmedTrunkRead(refresh, syncDeadline);
   if ("syncFailed" in input) return unsyncedSessionReview(input.syncFailed);
-  if ("published" in input)
-    return publishedSessionReview(
-      input.published,
-      input.read.subject.identity,
-      input.read.subject.published,
-      input.read.run,
-      input.now,
-      signal,
-    );
+  if ("published" in input) {
+    const { identity, published, together } = input.read.subject;
+    return together === undefined
+      ? publishedSessionReview(
+          input.published,
+          identity,
+          published,
+          input.read.run,
+          input.now,
+          signal,
+        )
+      : combinedSessionsReview(
+          input.published,
+          identity,
+          [published, ...together],
+          input.now,
+          signal,
+        );
+  }
   const handoff = async (source: PublishedSource) => {
     if (initialSync === undefined || input.read.initialSync === undefined)
       return false;

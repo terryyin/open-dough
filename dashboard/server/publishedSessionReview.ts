@@ -111,6 +111,20 @@ function selectedRange(
   return range;
 }
 
+// A published review whose recorded changes could not be read.
+export const unreadPublishedChanges = (
+  missing: "repository" | "objects" | "changes",
+): StoryReview => ({
+  kind: "landing-unavailable",
+  comparison: "published-session",
+  explanation: {
+    repository: "This project's Review repository is missing or unreadable.",
+    objects:
+      "This session's published commits are not in this project's Review repository.",
+    changes: "This session's published changes could not be read.",
+  }[missing],
+});
+
 export async function publishedSessionReview(
   source: PublishedSessionSource,
   identity: string,
@@ -123,18 +137,7 @@ export async function publishedSessionReview(
   requireStoryMembership(record, identity);
   const range = selectedRange(record, run);
   const read = await recordedPairFiles(source, range, signal);
-  if ("missing" in read)
-    return {
-      kind: "landing-unavailable",
-      comparison: "published-session",
-      explanation: {
-        repository:
-          "This project's Review repository is missing or unreadable.",
-        objects:
-          "This session's published commits are not in this project's Review repository.",
-        changes: "This session's published changes could not be read.",
-      }[read.missing],
-    };
+  if ("missing" in read) return unreadPublishedChanges(read.missing);
   return {
     kind: "published-session",
     session: {
@@ -154,7 +157,7 @@ export async function publishedSessionReview(
   };
 }
 
-function requireStoryMembership(
+export function requireStoryMembership(
   record: PublishedSessionRecord,
   identity: string,
 ): void {

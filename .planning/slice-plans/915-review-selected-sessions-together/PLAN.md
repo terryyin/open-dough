@@ -100,7 +100,7 @@ listed under Proof and local gate pass unchanged; `npm run typecheck:dashboard`.
 ### 2. A review of several published sessions answers their net comparison
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Pre-condition: a story's execution and fix sessions are published, with
@@ -113,6 +113,18 @@ file read of that pair is admitted and one of another pair is refused.
 Proof: new backend spec beside `published-session-ranges.spec.ts` on a real
 Git fixture: adjacent pair, gapped pair, and a session with two ranges
 chosen with another session.
+
+Learnings: the published-session subject carries the other chosen UUIDs as
+optional `together` (query `together`, comma-joined) beside `published`;
+without it the request takes today's single-session path. A conflicted step
+already answers `landing-unavailable` naming the session's UUID through
+`restatedPoint`'s inseparable paths (slice 4 owns
+its wording, proof and offered sessions). Follow-up reads
+(`StoryAnchoredFollowUp`, follow-up file admission) still pass only
+`published`; slice 3 carries `together` there when the client sends it.
+`backend-tests/support/publishedSessionCase.ts` sits at the 250-line limit.
+Four `story-review-*` backend cases timed out at 5 s under load ~20 and passed
+together at load ~10; they do not reach the changed path.
 
 ### 3. Choose several sessions in Intent and see their combined comparison
 

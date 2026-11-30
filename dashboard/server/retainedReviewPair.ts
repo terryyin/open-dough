@@ -9,6 +9,17 @@ interface RetainedPair {
   readonly revision: string;
 }
 
+// A Git call that reads only `repository`'s own objects, never fetching.
+export const retainedObjectsCall = (
+  repository: string,
+  signal: AbortSignal,
+): GitCall => ({
+  cwd: repository,
+  signal,
+  maxBuffer: 64 * 1024 * 1024,
+  env: { GIT_NO_LAZY_FETCH: "1" },
+});
+
 export async function retainedCommitPairFiles(
   pair: RetainedPair,
   signal: AbortSignal,
@@ -18,12 +29,7 @@ export async function retainedCommitPairFiles(
 > {
   if (directoryState(pair.repository).kind !== "available")
     return { missing: "repository" };
-  const call: GitCall = {
-    cwd: pair.repository,
-    signal,
-    maxBuffer: 64 * 1024 * 1024,
-    env: { GIT_NO_LAZY_FETCH: "1" },
-  };
+  const call = retainedObjectsCall(pair.repository, signal);
   try {
     for (const object of [pair.base, pair.revision]) {
       const kind = (

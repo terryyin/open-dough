@@ -30,6 +30,7 @@ export function queriedPublishedSessionSubject(
   const parsed = reviewedPublishedSessionSubjectSchema.safeParse({
     ...queriedStorySubject(url),
     published: url.searchParams.get("published"),
+    together: url.searchParams.get("together")?.split(","),
   });
   if (!parsed.success)
     throw new RefusedRequest(400, "The review session is malformed.");
