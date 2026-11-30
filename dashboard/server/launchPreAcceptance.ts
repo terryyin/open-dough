@@ -15,7 +15,7 @@ import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { StopUnconfirmedFound } from "../src/sessionStop.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { existingChanges } from "./executionCheckoutChanges.ts";
-import { baseCiFound, judgeBranchCi } from "./baseCiJudgment.ts";
+import { baseCiStartAnswer } from "./baseCiStartGate.ts";
 import { recordedRequest } from "./hostLaunch.ts";
 import {
   startStillRunning,
@@ -150,9 +150,7 @@ export async function startWorkspace(
 // What a launch's start answers before the launch is accepted, with nothing
 // run: a kept start another host owns is refused; changes in the default
 // checkout the request did not confirm, or that changed since, are answered
-// first; then a new execution start whose origin-target CI is not a pass is
-// answered for the developer to confirm. Kept or established starts are not
-// asked about the base.
+// first; then the base CI start gate (`./baseCiStartGate.ts`).
 export async function unconfirmedStart(
   source: PublishedSource,
   request: AgentLaunchRequest,
@@ -167,22 +165,7 @@ export async function unconfirmedStart(
     if (found !== undefined && found.fingerprint !== request.existingChanges)
       return found;
   }
-  if (request.workflow !== "execution") return undefined;
-  if (
-    (await readKeptStart(source.id, request.identity, request.workflow)) !==
-    undefined
-  )
-    return undefined;
-  const judgment = await judgeBranchCi(source, folder, source.ref);
-  if (judgment.state === "pass") return undefined;
-  const confirmed = request.baseCi;
-  if (
-    confirmed !== undefined &&
-    confirmed.revision === judgment.revision &&
-    confirmed.state === judgment.state
-  )
-    return undefined;
-  return baseCiFound(source.ref, judgment);
+  return baseCiStartAnswer(source, request, folder, readKeptStart);
 }
 
 export async function preAcceptanceAnswer(

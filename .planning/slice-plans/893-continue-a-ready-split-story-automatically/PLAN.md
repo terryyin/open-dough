@@ -51,8 +51,9 @@ change to the manual start's base CI confirmation.
 - **Setting.** One machine file beside `feedback-maintenance.json`, absent
   meaning on, served through `localJsonEndpoints.ts`; its control joins the
   existing machine settings UI.
-- **File size.** `dashboard/server/launchStart.ts` (250 lines) and
-  `dashboard/server/feedbackMaintenanceCheck.ts` (250) are at the limit.
+- **File size.** `dashboard/server/launchPreAcceptance.ts` (236 lines; the
+  start gate moved there from `launchStart.ts` on trunk after planning) and
+  `dashboard/server/feedbackMaintenanceCheck.ts` (250) are near the limit.
   Slice 4 moves the base CI start gate (`unconfirmedStart`'s CI half and
   `baseCiFound`) into its own module by responsibility before slice 5 adds to
   it; `feedbackMaintenanceCheck.ts` is not edited.
@@ -189,14 +190,19 @@ the kept launch record; synchronize on the record.
 
 ### 4. Give the base CI start gate its own module
 Type: Structure
-Status: planned
+Status: done
 Proof: `npm run test:dashboard:backend -- dashboard/backend-tests/launches/agent-launch-boundary.spec.ts`
 and `npm run test:e2e -- e2e/launches/agent-launch-base-ci.spec.ts e2e/launches/agent-launch-base-ci-completed-history.spec.ts`
-stay green; `launchStart.ts` falls under 250 lines.
+stay green.
 
 Structure: move the base CI half of `unconfirmedStart` and `baseCiFound`
-from `launchStart.ts` into a base CI start gate module, behavior unchanged.
+from `launchPreAcceptance.ts` and `baseCiJudgment.ts` into a base CI start gate module, behavior unchanged.
 Enables slice 5, which adds the automatic start's decision there.
+
+Accepted proof: `agent-launch-boundary` and six consumer specs (39 tests),
+both base CI e2e specs (6 selected, proof record passed) and typecheck.
+The gate is `dashboard/server/baseCiStartGate.ts` (`baseCiStartAnswer`,
+private `baseCiFound`).
 
 ### 5. Hold on a failed finished trunk build and tolerate a running one
 Type: Behavior
