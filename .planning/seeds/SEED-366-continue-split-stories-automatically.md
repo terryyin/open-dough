@@ -183,6 +183,11 @@ developer messages; deleting messages; browser or phone push delivery.
 - Given an automatic start that started, or a next story named while the
   setting is off →
   no message is written.
+- Given a completion whose reporting attempt is gone before its automatic
+  start is evaluated → nothing starts and no message is written; a backend
+  case drives `startAfterReport` with the attempt absent and asserts launch
+  acceptance is never called. Intent Coverage at `a6daa0e36` confirmed that
+  window has no maintained proof.
 
 **UI.** The banner carries a Messages control with the unread count. It opens
 the list of developer messages, newest first; each shows the story's title,
