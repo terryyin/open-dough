@@ -46,6 +46,7 @@ import {
 import {
   canonicalRecord,
   storyCard,
+  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.afterEach(({ page }) => {
@@ -87,11 +88,11 @@ test("auto refresh: quiet main is only checked, and newly published main appears
   });
 
   const dashboardCard = page.getByRole("article", { name: dashboardStory });
-  await dashboardCard.getByRole("button", { name: "Inspect story" }).click();
+  await storyInspect(dashboardCard).click();
   await expect(dashboardCard).toContainText("as published at A");
-  const queueControl = backlog
-    .getByRole("article", { name: queueStory })
-    .getByRole("button", { name: "Inspect story" });
+  const queueControl = storyInspect(
+    backlog.getByRole("article", { name: queueStory }),
+  );
   await queueControl.focus();
   const beforeB = records.mark();
   const beforeProvider = githubFor(page).calls.length;

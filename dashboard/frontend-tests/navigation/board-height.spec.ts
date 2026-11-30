@@ -3,6 +3,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { boardReading as board } from "./board-reading-page.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 function publishedDone(count: number) {
   const now = Date.now();
@@ -89,7 +90,7 @@ test("opening an inspection adds its full purpose to the reading room and closin
     .column("Backlog")
     .getByRole("article", { name: inspected.title });
   const before = board.extent();
-  await card.getByRole("button", { name: "Inspect story" }).click();
+  await storyInspect(card).click();
   const detail = card.getByRole("region", {
     name: `Detail for ${inspected.title}`,
   });
@@ -113,7 +114,7 @@ test("opening an inspection adds its full purpose to the reading room and closin
   expect(lines.bottom).toBeLessThanOrEqual(board.room().bottom);
 
   await board.wheelTo(0);
-  await card.getByRole("button", { name: "Hide detail" }).click();
+  await storyHideDetail(card).click();
   await expect.element(detail).not.toBeInTheDocument();
   await expect.poll(board.extent).toBe(before);
   await board.endsWith(["Backlog", "Taken"]);

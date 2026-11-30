@@ -12,7 +12,10 @@ import {
   storyCardSessions,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expectOthersWork,
   expectProtected,
@@ -40,7 +43,7 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   const { story, takenStory: claimed, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await story.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(story, "execution").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
@@ -84,7 +87,7 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   // Continuing the kept start from its Taken card.
   native.refuseCreation = false;
   native.hold = true;
-  await claimed.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(claimed, "execution").click();
   const continuing = page.getByRole("dialog", {
     name: "Start execution in Codex",
   });

@@ -20,6 +20,7 @@ import { originMain } from "../../dashboard/test-support/support/sessionDialog.t
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
 
@@ -41,7 +42,7 @@ test("a passing nearest result starts with no question when the head has none", 
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(card, "execution").click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -85,7 +86,7 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(card, "execution").click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

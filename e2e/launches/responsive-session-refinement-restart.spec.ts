@@ -29,6 +29,10 @@ import {
   idleBetweenSteps,
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
+import {
+  storyInspect,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({
   projectFolders: ["open-dough"],
@@ -43,7 +47,7 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
 }) => {
   dashboard.claudeScenario("held");
   const { story, other } = await openStories(page, origin);
-  await story.getByRole("button", { name: "Start refinement" }).click();
+  await storyStart(story, "refinement").click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Start", exact: true })
@@ -54,9 +58,7 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
   dashboard.releaseHeldClaude();
   const entry = storyCardSessions(story);
   await expect(entry).toHaveCount(1, { timeout: 30_000 });
-  await expect(
-    story.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled({ timeout: 30_000 });
+  await expect(storyInspect(story)).toBeEnabled({ timeout: 30_000 });
   await expect(otherHide).toBeFocused();
   await openTerminalControl(entry).click();
   await expect(entry).toContainText("Shown in terminal");
@@ -89,7 +91,5 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
   await expect(storyCardSessions(takenStory)).toHaveCount(1, {
     timeout: 30_000,
   });
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(storyInspect(takenStory)).toBeEnabled();
 });

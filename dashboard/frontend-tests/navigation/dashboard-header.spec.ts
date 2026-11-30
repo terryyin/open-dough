@@ -26,6 +26,7 @@ import {
   showsProjectBoard,
   terryTalks,
 } from "./project-navigation-frame.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const wide = { width: 1280, height: 800 };
 
@@ -64,10 +65,11 @@ test("the selected project banner stays pinned and reachable across wide, mid an
       otherWork: [doughnut, pygardon, terryTalks],
     },
   );
-  const last = boardReading
-    .column("Backlog")
-    .getByRole("article", { name: record.title, exact: true })
-    .getByRole("button", { name: "Inspect story", exact: true });
+  const last = storyInspect(
+    boardReading
+      .column("Backlog")
+      .getByRole("article", { name: record.title, exact: true }),
+  );
   await expect.element(last).toBeVisible();
   await expect
     .element(page.getByText("Reading preparation…"))

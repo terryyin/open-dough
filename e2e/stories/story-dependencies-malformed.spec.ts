@@ -14,7 +14,11 @@ import {
   test,
   twoDependencies,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  storyCard,
+  storyInspect,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
 
 test("malformed and unreadable dependency facts block execution without blocking refinement", async ({
@@ -48,14 +52,12 @@ test("malformed and unreadable dependency facts block execution without blocking
   );
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = card.getByRole("button", { name: "Start execution" });
+  const execution = storyStart(card, "execution");
   await expect(execution).toBeDisabled();
   await expect(execution).toHaveAccessibleDescription(
     /dependency facts are being read/,
   );
-  await expect(
-    card.getByRole("button", { name: "Start refinement" }),
-  ).toBeEnabled();
+  await expect(storyStart(card, "refinement")).toBeEnabled();
   canonical.release();
   await expect(card).toContainText(
     "Dependency facts unavailable: Story dependencies: present dependency block is not valid JSON.",
@@ -69,9 +71,7 @@ test("malformed and unreadable dependency facts block execution without blocking
   await expect(execution).toHaveAccessibleDescription(
     /dependency facts could not be read/,
   );
-  await expect(
-    card.getByRole("button", { name: "Start refinement" }),
-  ).toBeEnabled();
+  await expect(storyStart(card, "refinement")).toBeEnabled();
   const unreadRevision = await origin.publishRevision({
     files: {
       ".planning/observed-change.md": "Force a newly pinned observation.\n",
@@ -98,7 +98,5 @@ test("malformed and unreadable dependency facts block execution without blocking
     "Dependency facts unavailable",
   );
   await expect(execution).toBeDisabled();
-  await expect(
-    card.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(storyInspect(card)).toBeEnabled();
 });

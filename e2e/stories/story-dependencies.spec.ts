@@ -43,6 +43,7 @@ import {
   hideDetail,
   inspectedDetail,
   storyCard,
+  storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   blockedByAnyDependency,
@@ -81,16 +82,14 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = card.getByRole("button", { name: "Start execution" });
+  const execution = storyStart(card, "execution");
   const summary = dependencySummary(card);
   await expect(summary).toHaveText("Dependencies · 2 blocking");
   await expect(execution).toBeDisabled();
   await expect(execution).toHaveAccessibleDescription(
     /2 blocking dependencies/,
   );
-  await expect(
-    card.getByRole("button", { name: "Start refinement" }),
-  ).toBeEnabled();
+  await expect(storyStart(card, "refinement")).toBeEnabled();
   await inspectedDetail(card);
   await hideDetail(card);
   await expect(card).toBeFocused();
@@ -100,7 +99,7 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
     absent: ["Ready for execution"],
   });
   await expect(card.getByText("Priority 1")).toBeVisible();
-  await card.getByRole("button", { name: "Start refinement" }).click();
+  await storyStart(card, "refinement").click();
   await expect(
     page.getByRole("dialog", { name: "Start refinement in Claude Code" }),
   ).toBeVisible();
@@ -114,14 +113,10 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
       includeHidden: true,
     }),
   ).toHaveCount(0);
-  await expect(
-    card.getByRole("button", { name: "Start refinement" }),
-  ).toBeFocused();
+  await expect(storyStart(card, "refinement")).toBeFocused();
   const supplierCard = storyCard(parts(page).backlog, "Story B");
   await expect(dependencyDisclosure(supplierCard)).toHaveCount(0);
-  await expect(
-    supplierCard.getByRole("button", { name: "Start execution" }),
-  ).toBeEnabled();
+  await expect(storyStart(supplierCard, "execution")).toBeEnabled();
 
   const list = dependencyList(card);
   await expectDependencyAccessibly(page, card, revision);

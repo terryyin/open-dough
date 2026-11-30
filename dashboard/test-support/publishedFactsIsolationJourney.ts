@@ -21,6 +21,7 @@ import {
   expectHeldGroups,
   expectNoEarlierFacts,
 } from "./publishedFactsIsolationAssertions.ts";
+import { storyHideDetail } from "./storyCardControls.ts";
 
 export async function openHeldPublication(
   page: Page,
@@ -68,9 +69,7 @@ export async function expectOnlyDoughnut(
     shortRevision(shown.revision),
   );
   await expect(shown.card).toContainText(doughnutSharedGoal);
-  await expect(
-    shown.card.getByRole("button", { name: "Hide detail" }),
-  ).toBeVisible();
+  await expect(storyHideDetail(shown.card)).toBeVisible();
   await expect(shown.link).toHaveAttribute(
     "href",
     `https://github.com/${doughnutRepository}/blob/${shown.revision}/.planning/seeds/SEED-777-shared.md#shared-story`,

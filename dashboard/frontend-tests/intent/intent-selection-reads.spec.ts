@@ -19,6 +19,7 @@ import {
   workWithPublishedDetail,
 } from "./intent-read-recovery-page.tsx";
 import { activateButton } from "../page-objects/activateButton.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const featurePath = pygardonFeatures.jobs;
 const featureFiles = makeMe.somePublishedFiles.ofPygardonFeatures
@@ -106,7 +107,7 @@ test("a feature selected while startup detail completes stays selected with its 
   await expect
     .element(card.getByText("Reading preparation…", { exact: true }))
     .not.toBeInTheDocument();
-  await activateButton(card.getByRole("button", { name: "Inspect story" }));
+  await activateButton(storyInspect(card));
   await expect
     .element(card.getByRole("region", { name: "Detail for Queued seed" }))
     .toBeVisible();

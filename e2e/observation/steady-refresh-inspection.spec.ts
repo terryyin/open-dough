@@ -20,7 +20,10 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { avatarHost } from "../../dashboard/test-support/agentAttributionRecords.ts";
-import { inspectedDetail } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  inspectedDetail,
+  storyHideDetail,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { expectNoPlaceholderShown } from "../../dashboard/test-support/retainedFacts.ts";
 import {
@@ -135,7 +138,7 @@ test("an inspection open at A keeps its purpose while B is read", async ({
   });
   const detail = await inspectedDetail(queueCard);
   await expect(detail).toContainText(`${queueStory}, as published at A.`);
-  const toggle = queueCard.getByRole("button", { name: "Hide detail" });
+  const toggle = storyHideDetail(queueCard);
   await toggle.focus();
   const held = await holdRefreshRecord(page, revisionB, syncRecord);
   origin.advanceTo("B");

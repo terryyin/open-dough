@@ -18,6 +18,7 @@ const baseCiUnreadHeading = "Base CI could not be read";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 test("a rate-limited Actions answer asks without CI result and never shows a pass", async ({
   page,
@@ -41,7 +42,7 @@ test("a rate-limited Actions answer asks without CI result and never shows a pas
   });
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(card, "execution").click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -88,7 +89,7 @@ test("an empty Actions listing asks without CI result for no readable check", as
   published.serveActions(actionsForRuns([]));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(card, "execution").click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

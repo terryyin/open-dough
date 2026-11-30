@@ -42,6 +42,7 @@ import {
   sessionsSidebarParts,
 } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import { openStoryColumnsJourney } from "../../dashboard/test-support/storyColumnsPage.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 const queued = {
   taken: [],
@@ -123,9 +124,7 @@ test.describe("the Sessions sidebar as left", () => {
       const { roster, back } = rosterParts(page);
       await show(columnsJourney.taken);
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
-      await takenStoryCard
-        .getByRole("button", { name: "Inspect story" })
-        .click();
+      await storyInspect(takenStoryCard).click();
       await takenStoryCard
         .getByRole("button", { name: /in the agent roster$/ })
         .first()

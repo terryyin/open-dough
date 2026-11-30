@@ -42,7 +42,7 @@ import {
 } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
   expectStartNote,
-  launchGroup,
+  storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import {
@@ -175,9 +175,7 @@ test.describe("a story's card while its session is open", () => {
       });
       await settled();
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
-      const keptStart = launchGroup(takenStoryCard).getByRole("button", {
-        name: "Start execution",
-      });
+      const keptStart = storyStart(takenStoryCard, "execution");
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
       await expectStartNote(
         takenStoryCard,

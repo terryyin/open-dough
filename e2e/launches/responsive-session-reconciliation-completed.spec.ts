@@ -34,6 +34,7 @@ import {
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { reportingChild } from "../../dashboard/test-support/support/completionRecovery.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -128,9 +129,7 @@ test("a start whose server closed while its session launched reconciles once tha
     );
     await expect(takenStory).not.toContainText(waiting);
     await expect(takenStory).not.toContainText(needsReconciliation);
-    await expect(
-      takenStory.getByRole("button", { name: "Inspect story" }),
-    ).toBeEnabled();
+    await expect(storyInspect(takenStory)).toBeEnabled();
     await expect(recoveryOf(page)).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
     await expect
@@ -160,9 +159,7 @@ test("a start whose server closed while its session launched reconciles once tha
     // A reload reads it reconciled on this machine.
     await reloadUntilRead(page);
     await expect(takenStory).not.toContainText(waiting);
-    await expect(
-      takenStory.getByRole("button", { name: "Inspect story" }),
-    ).toBeEnabled();
+    await expect(storyInspect(takenStory)).toBeEnabled();
     await expect(recoveryOf(page)).toHaveCount(0);
   } finally {
     await restarted.close();

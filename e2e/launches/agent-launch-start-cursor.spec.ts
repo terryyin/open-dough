@@ -17,6 +17,7 @@ import {
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
 
@@ -44,7 +45,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     name: "Story A",
     exact: true,
   });
-  await queued.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(queued, "execution").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
   await expect(dialog).toHaveAccessibleName("Start execution in Cursor");

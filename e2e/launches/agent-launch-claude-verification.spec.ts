@@ -31,6 +31,7 @@ import {
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { keepMoreLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 const openSessionDescription = new RegExp(
   openSessionStartReason.replace(/[.]/g, "\\."),
@@ -110,9 +111,7 @@ test("Recheck records the one session the uncertain launch started, and the card
   await expect(start).toBeDisabled();
   await expect(start).toHaveAccessibleDescription(openSessionDescription);
   await showPublished();
-  await expect(
-    card.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(storyInspect(card)).toBeEnabled();
   expect((await attemptOf(dashboard, attemptId)).outcome).toEqual({
     kind: "launched",
     session: { host: "claude", sessionId: listed?.sessionId },

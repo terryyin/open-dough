@@ -43,6 +43,7 @@ import {
   keepLaunchStoreText,
   launchStoreFile,
 } from "../../dashboard/test-support/support/launchStore.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -62,9 +63,7 @@ test("an action that changes a session clears the held revision so a machine ret
   const onStoryCard = storyCardSessionOf(story, "Execution");
 
   await expectSessionShown(onStoryCard, "Working", false);
-  await expect(
-    card(readyStory).getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(storyInspect(card(readyStory))).toBeEnabled();
   expect(await sessionNamedBy(onStoryCard)).toBe(session);
   await markNotReloaded(page);
 

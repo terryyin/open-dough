@@ -8,6 +8,11 @@ import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { tapWhereShown } from "./board-touch-page.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../page-objects/storyActions.ts";
 
 type Card = ReturnType<typeof page.getByRole>;
 
@@ -18,11 +23,7 @@ const heading = (card: Card, title: string) =>
 
 async function inspected(card: Card, open: boolean) {
   await expect
-    .element(
-      card.getByRole("button", {
-        name: open ? "Hide detail" : "Inspect story",
-      }),
-    )
+    .element((open ? storyHideDetail : storyInspect)(card))
     .toHaveAttribute("aria-expanded", String(open));
   if (open) await expect.element(detail(card)).toBeVisible();
   else await expect.element(detail(card)).not.toBeInTheDocument();
@@ -99,8 +100,8 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
   await board.expectStorySelection(active, false);
   await inspected(active, false);
 
-  const inspect = active.getByRole("button", { name: "Inspect story" });
-  const hide = active.getByRole("button", { name: "Hide detail" });
+  const inspect = storyInspect(active);
+  const hide = storyHideDetail(active);
   await inspectionChevronPoints(inspect, /^none$/);
   await inspect.click();
   await inspected(active, true);
@@ -121,7 +122,7 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
 
   await activeArea.click();
   await board.expectStoryHighlight(active);
-  const start = active.getByRole("button", { name: "Start execution" });
+  const start = storyStart(active, "execution");
   await expect.element(start).toBeDisabled();
   await tapWhereShown(start.element());
   await board.expectStoryHighlight(active);

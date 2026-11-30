@@ -41,6 +41,7 @@ import {
   markDone,
 } from "../../dashboard/test-support/support/markDone.ts";
 import { workspaceMissing } from "../../dashboard/src/sessionAccess.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 test.use({ projectFolders: ["open-dough"] });
 let journey: StoryColumnsJourney;
 test.beforeAll(async () => {
@@ -120,9 +121,7 @@ test("retired Claude preparation opens retained report after refresh without wak
   await expect(doneEntry).toContainText("Done");
   await expect(card(notRefinedStory)).toBeVisible();
   await expect(card(notRefinedStory)).toContainText("Not assessed as ready");
-  await expect(
-    card(notRefinedStory).getByRole("button", { name: "Start execution" }),
-  ).toBeEnabled();
+  await expect(storyStart(card(notRefinedStory), "execution")).toBeEnabled();
   await expect(storyCardSessions(card(notRefinedStory))).toHaveCount(0);
   await readFinalReport(doneEntry);
   await expect(reportText).toHaveText(report);

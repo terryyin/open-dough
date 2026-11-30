@@ -17,6 +17,7 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
+import { storyStart } from "../page-objects/storyActions.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const work = makeMe.aPublishedWork.of(project).at("a".repeat(40)).please();
@@ -167,8 +168,8 @@ export async function mountStoryStartup(
     reread,
     card,
     actions,
-    execution: actions.getByRole("button", { name: "Start execution" }),
-    refinement: actions.getByRole("button", { name: "Start refinement" }),
+    execution: storyStart(actions, "execution"),
+    refinement: storyStart(actions, "refinement"),
     recovery: page.getByRole("region", { name: "Startup recovery" }),
     announcement: page.getByRole("log", { name: "Startup announcements" }),
     read: (next: MachineAnswer) => {

@@ -12,7 +12,10 @@ import { expectServedHomesReach } from "../../dashboard/test-support/support/fix
 import { expectCodexRetryProgress } from "../../dashboard/test-support/support/codexRetryPage.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expect,
   test,
@@ -54,7 +57,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     name: "Story A",
     exact: true,
   });
-  await card.getByRole("button", { name: "Start refinement" }).click();
+  await storyStart(card, "refinement").click();
   await page.getByLabel("Host", { exact: true }).selectOption("codex");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Codex",
@@ -155,7 +158,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     expect(wrongHost.status).toBe(400);
     expect(wrongHost.body).toContain("belongs to codex");
     expect(restarted.claudeLaunchCalls()).toEqual([]);
-    await card.getByRole("button", { name: "Start refinement" }).click();
+    await storyStart(card, "refinement").click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Host", { exact: true })).toHaveValue(
       "codex",

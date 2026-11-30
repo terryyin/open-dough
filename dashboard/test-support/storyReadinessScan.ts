@@ -23,6 +23,9 @@ import {
   reviewChanges,
   storyFollowUp,
   storyNotesControl,
+  storyHideDetail,
+  storyInspect,
+  storyStart,
 } from "./storyCardControls.ts";
 import { expectBadges } from "./storyCardFacts.ts";
 import { plannedBlocked, plannedReady } from "./storyReadinessFixture.ts";
@@ -40,7 +43,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
   const blockedCard = storyCard(backlog, plannedBlocked.title);
   for (const window of [narrowWindow, twiceZoomedWindow]) {
     await page.setViewportSize(window);
-    const hide = readyCard.getByRole("button", { name: "Hide detail" });
+    const hide = storyHideDetail(readyCard);
     if ((await hide.count()) > 0) {
       await hide.focus();
       await page.keyboard.press("Enter");
@@ -55,11 +58,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expectBadges(blockedCard, { shown: ["Not ready"] });
     // Not ready does not itself disable Start execution, and the Backlog
     // card's Starts and Inspect story read in order, whole, within the card.
-    await expect(
-      launchGroup(blockedCard).getByRole("button", {
-        name: "Start execution",
-      }),
-    ).toBeEnabled();
+    await expect(storyStart(blockedCard, "execution")).toBeEnabled();
     await expectInReadingOrder(blockedCard, [
       ...storyCardLaunchActions.map((name) =>
         launchGroup(blockedCard).getByRole("button", { name }),
@@ -76,7 +75,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     // From the card, shown by its column's paging control, the keyboard visits
     // Follow up before Inspect story.
     await showColumn(page, "Taken");
-    const inspect = readyCard.getByRole("button", { name: "Inspect story" });
+    const inspect = storyInspect(readyCard);
     await readyCard.focus();
     await expectTabOrder(page, [storyFollowUp(readyCard), inspect]);
     await page.keyboard.press("Enter");

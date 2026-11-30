@@ -5,7 +5,12 @@ import { expect } from "../dashboardTest.ts";
 import { keptStarts, runningStarts } from "../agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import { installedStoryBoard } from "../installedStoryCardPage.ts";
-import { expectStartNote } from "../storyCardControls.ts";
+import {
+  expectStartNote,
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../storyCardControls.ts";
 import { parts } from "../dashboardPage.ts";
 import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
@@ -64,14 +69,14 @@ export async function expectStartProgress(
       backlogCard.getByText("Changed since readiness review", { exact: true }),
     ).toBeVisible();
     await expect(backlogCard).not.toContainText("Not assessed as ready");
-    await expect(
-      backlogCard.getByRole("button", { name: "Start execution" }),
-    ).not.toHaveClass(/start-launch-noted/);
-    await backlogCard.getByRole("button", { name: "Inspect story" }).click();
+    await expect(storyStart(backlogCard, "execution")).not.toHaveClass(
+      /start-launch-noted/,
+    );
+    await storyInspect(backlogCard).click();
     await expect(
       backlogCard.getByRole("region", { name: "Detail for Story A" }),
     ).toContainText("Changed since readiness review");
-    await backlogCard.getByRole("button", { name: "Hide detail" }).click();
+    await storyHideDetail(backlogCard).click();
   }
   await backlogCard.getByRole("button", { name: `Start ${workflow}` }).click();
   const dialog = page.getByRole("dialog");

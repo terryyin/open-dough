@@ -39,6 +39,7 @@ import {
 } from "./pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
 import { settledOutcome } from "./acceptedAttempts.ts";
+import { storyStart } from "./storyCardControls.ts";
 
 export const test = base.extend<StartOriginFixtures>({
   originRepository: queuedOriginRepository,
@@ -65,8 +66,7 @@ export const test = base.extend<StartOriginFixtures>({
 
 export const workspaceShown = "~/git/open-dough/.worktrees/story-a";
 
-export const startAction = (card: Locator) =>
-  card.getByRole("button", { name: "Start execution" });
+export const startAction = (card: Locator) => storyStart(card, "execution");
 
 // Story B is Taken by another agent and Story A is queued; Story A's refused
 // first launch publishes its Take and keeps the start, and once origin shows

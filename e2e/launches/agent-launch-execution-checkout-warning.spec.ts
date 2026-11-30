@@ -32,6 +32,7 @@ import {
   originMain,
   radio,
 } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 for (const [workflow, landing, landingLine] of [
   [
@@ -181,7 +182,7 @@ test("a clean execution checkout starts without a warning", async ({
   origin,
 }) => {
   const card = await openBacklog(page, origin);
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(card, "execution").click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

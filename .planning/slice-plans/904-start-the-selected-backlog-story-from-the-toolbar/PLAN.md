@@ -114,7 +114,7 @@ reverted, and afterwards `git status` showed only this story's seed.
 ### 1. Page objects alone know where a story's Starts, Inspect story and Notes live
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes. Command time does not count.
 
 Internal change: every e2e and mounted spec reaches a story's Start
@@ -138,6 +138,50 @@ each function's locator to a missing control fails the specs the grep
 listed, which records the consumer set in this plan. The full selections
 below pass. `npm run typecheck:dashboard` and `npx tsc --noEmit -p e2e`
 pass.
+
+Consumer set (settled in slice 1). Location functions: Playwright
+`storyStart`, `storyInspect`, `storyHideDetail` beside `inspectionToggle`,
+`storyNotesControl` in `dashboard/test-support/storyCardControls.ts`;
+mounted `storyStart`, `storyInspect`, `storyHideDetail`, `storyNotes` in
+`dashboard/frontend-tests/page-objects/storyActions.ts`. Spec files that
+call each directly (e2e / mounted / support modules): `storyStart` 31 / 7 /
+9, `storyInspect` 24 / 20 / 7, `storyHideDetail` 7 / 12 / 7, `storyNotes`
+0 / 3 / 0, `inspectedDetail` 20 / 0 / 13, `hideDetail` 7 / 0 / 6. About 73
+more e2e specs reach the Starts only through support modules
+(`launchStoryCardPage.ts` `backlogLaunchers`, `startProgressPage.ts`,
+`cursorSessionRecovery.ts`, `responsiveStart.ts`, `keptStartJourney.ts`),
+so the e2e gate adds the importers of those modules.
+
+Card-presentation readers for slices 3 and 5 (read the card's own layout,
+not a story action): mounted `launches/story-card-launch-page.ts` and
+`story-startup-page.ts` (mount `StoryCardLaunches`; their nine specs, with
+`story-card-launch-dialogs` and `story-card-launch-offers` asserting Start
+names and tooltips); `navigation/frame-launch-look` (page-level Start
+refinement); `review/story-review-action-mount` (Launch actions and
+Inspection actions group placement and order); `navigation/accessible-board-keyboard`,
+`accessible-board-scroll`, `board-clamp`, `board-reading-keys` (tab and key
+stops through card actions); e2e `launchGroup`/`expectStartNote`/
+`expectNoteTooltip`/`enabledStoryCardLaunchActions` in `storyCardControls.ts`
+and their nine launch specs (start note and tooltip on the card,
+`agent-launch-story-card-open-session` tab order); `agent-launch-ad-hoc`
+(Backlog column Start count); `stories/story-card-inspection` (several
+cards' details open at once); `snapshotButtons.ts` (page-wide detail
+toggle count). Slice 3 owns the Start rows and slice 5 the inspection
+rows. Each is a one-place edit except the tab-order and group-placement
+readers, which slice 3 or 5 rewrites against the row. The refactor pass
+put the action names in `dashboard/test-support/storyActionNames.ts` and
+added a mounted `inspectionToggle` to `storyActions.ts`.
+
+Slice 1 proof (30 November 2026, evidence in the worktree's
+`open-dough/evidence`): mounted gate 31 files, 83 tests pass; both
+typechecks and lint pass; e2e gate 148 specs pass except
+`agent-launch-codex.spec.ts:127` (5 s wait for the session entry after the
+dialog's Start, load 15), which then passed 6/6 alone at load 7–13. At
+load 28 the refactor's focused e2e run also missed fixed waits in
+`agent-launch-story-card-open-session`, `side-panel-content-switching` and
+`story-readiness-accessible`, all green on rerun. None fails at a changed
+line; these load-sensitive bounds are test defects owed a separate repair,
+and hosted CI judges this revision.
 
 ### 2. The selected Backlog story's Starts are in the action row
 
@@ -260,10 +304,10 @@ runs them after publication.
 ```sh
 # Mounted: new specs and every mounted reader of the moved controls
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
-  npm run test:dashboard:frontend -- $(grep -rlE 'storyStart\(|story-card-launch-page|story-startup-page|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|selected-story-' dashboard/frontend-tests --include='*.spec.ts' | sed 's|^dashboard/||')
+  npm run test:dashboard:frontend -- $(grep -rlE 'storyStart\(|storyInspect\(|storyHideDetail\(|storyNotes\(|story-card-launch-page|story-startup-page|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|selected-story-' dashboard/frontend-tests --include='*.spec.ts' | sed 's|^dashboard/||')
 # E2E consumers
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
-  npm run test:e2e -- $(grep -rlE 'storyStart\(|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|focusCanonicalRecord\(|expectStartNote\(|expectNoteTooltip\(|enabledStoryCardLaunchActions' e2e --include='*.spec.ts')
+  npm run test:e2e -- $(grep -rlE 'storyStart\(|storyInspect\(|storyHideDetail\(|inspectedDetail\(|hideDetail\(|tapInspectStory\(|inspectionToggle\(|storyNotesControl\(|focusCanonicalRecord\(|expectStartNote\(|expectNoteTooltip\(|enabledStoryCardLaunchActions|/(launchStoryCardPage|startProgressPage|cursorSessionRecovery|responsiveStart|responsiveRecovery|keptStartJourney|storyReadinessAccessible|publishedFactsIsolationJourney|sharedObserverOpen|installedStoryCardPage|fileFollowUpPage|sessionFollowUpPage|startedAdHocSession|startedSessionTerminal|terminalVoicePage|voiceRecovery|heldCursorExecutions|cursorRunnerReplacement|cursorSessionReading|cursorUnconfirmedStop|feedbackMaintenanceDuePage)\.ts' e2e --include='*.spec.ts')
 npm run typecheck:dashboard
 npx tsc --noEmit -p e2e
 ```

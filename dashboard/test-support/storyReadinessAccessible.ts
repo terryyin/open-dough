@@ -30,6 +30,8 @@ import {
   inspectedDetail,
   slicePlanLink,
   storyCard,
+  storyHideDetail,
+  storyInspect,
 } from "./storyCardControls.ts";
 import { badge, expectBadges } from "./storyCardFacts.ts";
 import {
@@ -48,7 +50,7 @@ export async function expectKeyboardOpensAndClosesDetail(
   taken: Locator,
 ) {
   const readyCard = storyCard(taken, plannedReady.title);
-  const inspect = readyCard.getByRole("button", { name: "Inspect story" });
+  const inspect = storyInspect(readyCard);
   await inspect.focus();
   await expectFocusedAndIndicated(page, inspect);
 
@@ -57,9 +59,10 @@ export async function expectKeyboardOpensAndClosesDetail(
     name: `Detail for ${plannedReady.title}`,
   });
   await expect(detail).toBeVisible();
-  await expect(
-    readyCard.getByRole("button", { name: "Hide detail" }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await expect(storyHideDetail(readyCard)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(detail).toContainText("0 of 5 slices recorded complete");
   await expect(detail).toContainText("Prospective proof recipe:");
 
@@ -67,9 +70,10 @@ export async function expectKeyboardOpensAndClosesDetail(
   await expect(detail).toHaveCount(0);
   await expect(readyCard).toBeFocused();
   await expectFocusedAndIndicated(page, readyCard);
-  await expect(
-    readyCard.getByRole("button", { name: "Inspect story" }),
-  ).toHaveAttribute("aria-expanded", "false");
+  await expect(storyInspect(readyCard)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
 }
 
 export async function expectNewSnapshotPreservesOrAnnouncesIdentity(

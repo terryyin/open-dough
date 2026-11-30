@@ -11,6 +11,7 @@ import {
 import { card, cardSession, recentExecution } from "./session-card-page.ts";
 import { terminal, terminalClose } from "./session-terminal-page.ts";
 import { terminalSocket } from "./session-terminal-socket.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 test("a compact session discloses technical details and secondary actions without hiding attention or terminal access", async () => {
   const launch = makeMe.aLaunchRecord
@@ -28,10 +29,7 @@ test("a compact session discloses technical details and secondary actions withou
     openTerminal: () => terminalSocket("attached to execution").socket,
   });
   const ready = card.getByText("Ready for execution", { exact: true });
-  const inspect = card.getByRole("button", {
-    name: "Inspect story",
-    exact: true,
-  });
+  const inspect = storyInspect(card);
   const assessment = card.getByText(/^Assessment: Ready/);
   await expect.element(ready).toBeVisible();
   const revealWork = revealPage();
@@ -60,7 +58,7 @@ test("a compact session discloses technical details and secondary actions withou
   await expect.element(ready).not.toBeInTheDocument();
   await userEvent.click(inspect);
   await expect.element(assessment).toBeVisible();
-  await userEvent.click(card.getByRole("button", { name: "Hide detail" }));
+  await userEvent.click(storyHideDetail(card));
   await expect.element(session.open).toBeVisible();
   await expect.element(session.done).not.toBeInTheDocument();
 

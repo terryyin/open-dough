@@ -21,9 +21,10 @@ import {
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { pausePageClock } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
-  detailToggle,
   hideDetail,
+  inspectionToggle,
   storyCard,
+  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   emptyArea,
@@ -75,10 +76,10 @@ test("Inspect story and a dependency reference open details beside each other wi
   };
 
   await test.step("with no selected story, opening and closing detail selects none", async () => {
-    await a.getByRole("button", { name: "Inspect story" }).click();
+    await storyInspect(a).click();
     await expectInspected(a, true);
     await expectNoneSelected();
-    await b.getByRole("button", { name: "Inspect story" }).click();
+    await storyInspect(b).click();
     await hideDetail(b);
     await expectInspected(b, false);
     await expectNoneSelected();
@@ -87,7 +88,7 @@ test("Inspect story and a dependency reference open details beside each other wi
   await test.step("with Story C selected, Story B's detail opens and closes and C stays selected", async () => {
     await emptyArea(c).click();
     await expectSelected(c, true);
-    const inspectB = b.getByRole("button", { name: detailToggle });
+    const inspectB = inspectionToggle(b);
     await inspectB.click();
     await expect(inspectB).toHaveAttribute("aria-expanded", "true");
     await expectSelected(c, true);
@@ -95,7 +96,7 @@ test("Inspect story and a dependency reference open details beside each other wi
     await inspectB.click();
     await expect(inspectB).toHaveAttribute("aria-expanded", "false");
     await expectSelected(c, true);
-    await c.getByRole("button", { name: "Inspect story" }).click();
+    await storyInspect(c).click();
     await expectInspected(a, true);
     await expectInspected(c, true);
   });

@@ -16,6 +16,7 @@ import {
   storyInAddress,
   wide,
 } from "./story-url-frame.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 test("a cold story URL waits for the named project's read, then reveals and focuses its encoded story", async () => {
   const held = holdPublishedSnapshot(doughnut);
@@ -55,10 +56,8 @@ test("a cold story URL waits for the named project's read, then reveals and focu
     .not.toBeInTheDocument();
 
   const beforeInspect = reveals().length;
-  await card.getByRole("button", { name: "Inspect story" }).click();
-  await expect
-    .element(card.getByRole("button", { name: "Hide detail" }))
-    .toBeVisible();
+  await storyInspect(card).click();
+  await expect.element(storyHideDetail(card)).toBeVisible();
   // The expansion has passed layout, including any reveal keeper's resize read.
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => setTimeout(resolve, 0)),

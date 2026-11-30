@@ -21,7 +21,10 @@ import {
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { dependencyDisclosure } from "../../dashboard/test-support/storyReference.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  storyCard,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 test("a blocker published after the card rendered refuses real startup before claim or native launch", async ({
   page,
@@ -38,7 +41,7 @@ test("a blocker published after the card rendered refuses real startup before cl
   await openUntilRead(page);
   await expectSettledPage(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const start = card.getByRole("button", { name: "Start execution" });
+  const start = storyStart(card, "execution");
   await expect(start).toBeEnabled();
   await expect(
     card.getByText("Ready for execution", { exact: true }),

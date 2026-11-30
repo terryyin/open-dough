@@ -11,6 +11,7 @@ import {
   readsDirection,
   showsProjectBoard,
 } from "./project-navigation-frame.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const identity = "SEED-777#shared-story";
 const canonicalPath = "seeds/SEED-777-shared.md#shared-story";
@@ -71,9 +72,7 @@ const doughnut = projectWithSharedStory({
 
 async function showsOwnCanonicalRecord(work: PublishedWork, title: string) {
   const card = storyCard(title);
-  await card
-    .getByRole("button", { name: "Inspect story", exact: true })
-    .click();
+  await storyInspect(card).click();
   const link = card
     .getByRole("region", { name: `Detail for ${title}` })
     .getByRole("link", { name: /^Canonical record/ });

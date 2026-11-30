@@ -10,6 +10,7 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const direction = () =>
   page.getByRole("heading", { name: "Near-future direction" });
@@ -90,9 +91,7 @@ test("accessible Board reflows long published work for a narrow window and page 
     const heading = card.getByRole("heading", { name: longTitle });
     await expect.element(heading).toBeVisible();
     expect(readsWhole(heading.element(), card.element())).toBe(true);
-    const inspect = card
-      .getByRole("button", { name: "Inspect story" })
-      .element();
+    const inspect = storyInspect(card).element();
     if (!(inspect instanceof HTMLButtonElement))
       throw new Error("Inspect is missing.");
     inspect.focus();
@@ -108,7 +107,7 @@ test("accessible Board reflows long published work for a narrow window and page 
     await expect.element(plan).toHaveAttribute("href", longPlanUrl);
     expect(readsWhole(identity.element(), card.element())).toBe(true);
     expect(readsWhole(plan.element(), card.element())).toBe(true);
-    await card.getByRole("button", { name: "Hide detail" }).click();
+    await storyHideDetail(card).click();
     await expect.element(detail).not.toBeInTheDocument();
 
     await board.wheelTo(0);
@@ -121,7 +120,7 @@ test("accessible Board reflows long published work for a narrow window and page 
       const item = board
         .column("Backlog")
         .getByRole("article", { name: entry.title });
-      await item.getByRole("button", { name: "Inspect story" }).click();
+      await storyInspect(item).click();
       const record = item.getByText(target, { exact: true });
       await expect.element(record).toBeVisible();
       expect(readsWhole(record.element(), item.element())).toBe(true);
@@ -144,7 +143,7 @@ test("accessible Board reflows long published work for a narrow window and page 
           )
           .not.toBeInTheDocument();
       }
-      await item.getByRole("button", { name: "Hide detail" }).click();
+      await storyHideDetail(item).click();
     }
     expectDocumentStill();
     await board.wheelTo(0);

@@ -13,6 +13,11 @@ import {
 } from "./board-touch-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { compactProject } from "./dashboard-header-reading.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../page-objects/storyActions.ts";
 
 const identity = `SEED-090#${"a-long-anchor-".repeat(6)}end`;
 const title = `Keep a title with ${"Uninterruptedlyconcatenated".repeat(5)} and ordinary words readable across the Board`;
@@ -123,7 +128,7 @@ test("project and column navigation keep a long story readable and its detail op
   const heading = card.getByRole("heading", { name: title, exact: true });
   await expect.element(heading).toBeVisible();
   expect(textFitsInCard(heading.element(), card.element())).toBe(true);
-  const inspect = card.getByRole("button", { name: "Inspect story" }).element();
+  const inspect = storyInspect(card).element();
   inspect.scrollIntoView({ block: "nearest" });
   await tapWhereShown(inspect);
   const detail = card.getByRole("region", { name: `Detail for ${title}` });
@@ -138,7 +143,7 @@ test("project and column navigation keep a long story readable and its detail op
     rendered.scrollIntoView({ block: "center" });
     await expect.poll(() => board.inReadingRoom(rendered)).toBe(true);
   }
-  const hide = card.getByRole("button", { name: "Hide detail" });
+  const hide = storyHideDetail(card);
   const twoColumnWidth =
     48 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   for (const size of [
@@ -214,8 +219,8 @@ test("an open session's disabled Start reason is readable without hover and does
   await expect.element(reason).toBeVisible();
   expect(board.inReadingRoom(explanation)).toBe(true);
   expect(textFitsInCard(explanation, card.element())).toBe(true);
-  for (const name of ["Start execution", "Start refinement"]) {
-    const button = card.getByRole("button", { name });
+  for (const workflow of ["execution", "refinement"] as const) {
+    const button = storyStart(card, workflow);
     await expect.element(button).toBeDisabled();
     await expect
       .element(button)

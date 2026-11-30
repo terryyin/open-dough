@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { boardReading as board } from "./board-reading-page.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 test("paging down a long Backlog clamps at the shorter columns' end and restores the Backlog's length", async () => {
   await reducedBoardMotion();
@@ -17,7 +18,7 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
   });
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
   const last = board.column("Backlog").getByRole("article").last();
-  const lastControl = last.getByRole("button", { name: "Inspect story" });
+  const lastControl = storyInspect(last);
 
   await board.wheelTo(1500);
   await board.control("Recently done").click();

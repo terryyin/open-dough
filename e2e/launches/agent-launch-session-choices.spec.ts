@@ -10,7 +10,10 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expect,
   test,
@@ -30,7 +33,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   origin,
 }) => {
   const card = await openBacklog(page, origin);
-  await card.getByRole("button", { name: "Start refinement" }).click();
+  await storyStart(card, "refinement").click();
   let dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });
@@ -80,7 +83,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
     "Start refinement",
     "Started here, no session yet",
   );
-  await reloaded.getByRole("button", { name: "Start refinement" }).click();
+  await storyStart(reloaded, "refinement").click();
   await expect(dialog.getByRole("group", { name: "Session" })).toContainText(
     "Isolated workspace · One-shot · Wait for review, as this kept start was started.",
   );

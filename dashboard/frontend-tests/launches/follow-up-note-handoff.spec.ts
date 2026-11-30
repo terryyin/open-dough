@@ -7,6 +7,7 @@ import {
   openStoryFollowUp,
 } from "./follow-up-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
+import { storyNotes } from "../page-objects/storyActions.ts";
 
 const story = makeMe.aWorkEntry
   .with({
@@ -154,8 +155,9 @@ test("a Taken card keeps its waiting notes visible beside story Follow up", asyn
   await expect
     .element(card.getByRole("status"))
     .toHaveTextContent("1 note waiting");
+  await expect.element(storyNotes(card)).toHaveAccessibleName("Notes (1)");
   await expect
-    .element(card.getByRole("button", { name: "Notes (1)" }))
+    .element(storyNotes(card))
     .toHaveAccessibleDescription("1 note waiting");
   await expect
     .element(card.getByRole("button", { name: /Follow up/ }))

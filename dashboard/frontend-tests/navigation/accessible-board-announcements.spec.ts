@@ -11,6 +11,7 @@ import {
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const earlierStory = story("Read the earlier work", 10);
 const updatedStory = story("Read the updated work", 11);
@@ -158,9 +159,7 @@ test("accessible Board keeps a read problem and the retained work reachable in a
   const problemText = problem.getByText(missing, { exact: true }).element();
   problemText.scrollIntoView({ block: "nearest" });
   await expect.poll(() => board.inReadingRoom(problemText)).toBe(true);
-  const inspect = card(earlierStory.title)
-    .getByRole("button", { name: "Inspect story" })
-    .element();
+  const inspect = storyInspect(card(earlierStory.title)).element();
   inspect.scrollIntoView({ block: "nearest" });
   await expect.poll(() => board.inReadingRoom(inspect)).toBe(true);
   expectDocumentStill();

@@ -6,13 +6,14 @@
 import type { Locator, Page } from "@playwright/test";
 import { agentLaunchEndpoint } from "../src/agentLaunch.ts";
 import { expect } from "./dashboardTest.ts";
+import { storyHideDetail, storyInspect } from "./storyCardControls.ts";
 
 // Opens the card's detail by keyboard, a task of the developer's own, and
 // answers its Hide detail, which then holds the keyboard.
 export async function inspectByKeyboard(page: Page, card: Locator) {
-  await card.getByRole("button", { name: "Inspect story" }).focus();
+  await storyInspect(card).focus();
   await page.keyboard.press("Enter");
-  const hide = card.getByRole("button", { name: "Hide detail" });
+  const hide = storyHideDetail(card);
   await expect(hide).toBeFocused();
   return hide;
 }

@@ -24,7 +24,10 @@ import {
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
@@ -54,7 +57,7 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   const card = backlog.getByRole("article", { name: "Story A" });
   const otherCard = backlog.getByRole("article", { name: "Story B" });
   const dialogOf = (from: typeof card) =>
-    from.getByRole("button", { name: "Start refinement" }).click();
+    storyStart(from, "refinement").click();
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });

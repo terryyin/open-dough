@@ -9,6 +9,12 @@ import {
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+  storyNotes,
+} from "../page-objects/storyActions.ts";
 
 const revision = "b".repeat(40);
 const record = "seeds/SEED-008-sync.md";
@@ -67,18 +73,12 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
         .column(name)
         .getByRole("article", { name: title, exact: true });
       if (name === "Backlog") {
-        const execution = card.getByRole("button", {
-          name: "Start execution",
-          exact: true,
-        });
+        const execution = storyStart(card, "execution");
         await expect.element(execution).toBeDisabled();
         await expect
           .element(execution)
           .toHaveAccessibleDescription(/dependency facts could not be read/);
-        const refinement = card.getByRole("button", {
-          name: "Start refinement",
-          exact: true,
-        });
+        const refinement = storyStart(card, "refinement");
         await expect.element(refinement).toBeEnabled();
         stops.push(refinement.element());
       }
@@ -86,10 +86,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
         stops.push(card.getByRole("button", { name: /^Follow up / }).element());
       }
       expect(card.getByRole("link").elements()).toHaveLength(0);
-      stops.push(
-        card.getByRole("button", { name: "Inspect story" }).element(),
-        card.getByRole("button", { name: "Notes" }).element(),
-      );
+      stops.push(storyInspect(card).element(), storyNotes(card).element());
       if (name === "Taken") {
         stops.push(
           card
@@ -112,12 +109,12 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   const card = board
     .column("Backlog")
     .getByRole("article", { name: first.title, exact: true });
-  const inspect = card.getByRole("button", { name: "Inspect story" });
+  const inspect = storyInspect(card);
   await tabTo(inspect.element());
   await userEvent.keyboard("{Enter}");
-  const hide = card.getByRole("button", { name: "Hide detail" });
+  const hide = storyHideDetail(card);
   await expect.element(hide).toHaveFocus();
-  const notes = card.getByRole("button", { name: "Notes" });
+  const notes = storyNotes(card);
   const canonical = card.getByRole("link", {
     name: `Canonical record ${record}`,
     exact: true,

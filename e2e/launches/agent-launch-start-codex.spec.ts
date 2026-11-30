@@ -6,7 +6,12 @@ import path from "node:path";
 import { keptStarts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { expectCodexRetryProgress } from "../../dashboard/test-support/support/codexRetryPage.ts";
 import {
   shortRevision,
@@ -74,15 +79,15 @@ test("Codex card start publishes one claim and retries its retained workspace be
     queued.getByText("Changed since readiness review", { exact: true }),
   ).toBeVisible();
   await expect(queued).not.toContainText("Not assessed as ready");
-  await expect(
-    queued.getByRole("button", { name: "Start execution" }),
-  ).not.toHaveClass(/start-launch-noted/);
-  await queued.getByRole("button", { name: "Inspect story" }).click();
+  await expect(storyStart(queued, "execution")).not.toHaveClass(
+    /start-launch-noted/,
+  );
+  await storyInspect(queued).click();
   await expect(
     queued.getByRole("region", { name: "Detail for Story A" }),
   ).toContainText("Changed since readiness review");
-  await queued.getByRole("button", { name: "Hide detail" }).click();
-  await queued.getByRole("button", { name: "Start execution" }).click();
+  await storyHideDetail(queued).click();
+  await storyStart(queued, "execution").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
@@ -159,7 +164,7 @@ test("Codex card start publishes one claim and retries its retained workspace be
     "Start execution",
     "Started here, no session yet",
   );
-  await claimed.getByRole("button", { name: "Start execution" }).click();
+  await storyStart(claimed, "execution").click();
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
   await expect(dialog).toContainText("Start publishes no second Take");
   await expect(dialog).toContainText(
@@ -226,14 +231,10 @@ test("Codex card start publishes one claim and retries its retained workspace be
   ]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
-  await expect(
-    claimed.getByRole("button", { name: "Start execution" }),
-  ).toHaveCount(0);
+  await expect(storyStart(claimed, "execution")).toHaveCount(0);
   await reloadUntilRead(page);
   await expectSettledPage(page);
   await expect(sessions).toContainText("Execution started in Codex");
-  await expect(
-    claimed.getByRole("button", { name: "Start execution" }),
-  ).toHaveCount(0);
+  await expect(storyStart(claimed, "execution")).toHaveCount(0);
   expect(stored(dashboard.home)).toHaveLength(1);
 });

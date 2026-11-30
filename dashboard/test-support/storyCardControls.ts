@@ -8,6 +8,10 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { tooltipOf } from "./frameIconControl.ts";
 import { box } from "./partArrangement.ts";
 import { tapWhereShown } from "./pageLayout.ts";
+import {
+  storyActionNames as names,
+  type StoryWorkflow,
+} from "./storyActionNames.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
 import { storyReviewNames } from "./storyReviewNames.ts";
 
@@ -16,7 +20,9 @@ export const storyCard = (region: Locator, title: string) =>
   region.getByRole("article", { name: title, exact: true });
 
 // The launch actions every Backlog card offers, in the order it offers them.
-export const storyCardLaunchActions = ["Start execution", "Start refinement"];
+export const storyCardLaunchActions = (
+  ["execution", "refinement"] as const
+).map(names.start);
 
 // Disabled launch actions remain visible but are outside the keyboard order.
 export async function enabledStoryCardLaunchActions(card: Locator) {
@@ -28,8 +34,18 @@ export async function enabledStoryCardLaunchActions(card: Locator) {
   return enabled;
 }
 
+// A story's Start for `workflow`, reached from its card.
+export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
+  card.getByRole("button", { name: names.start(workflow) });
+
+// A story's Inspect story, and its Hide detail while the detail is open.
+export const storyInspect = (card: Locator) =>
+  card.getByRole("button", { name: names.inspect });
+export const storyHideDetail = (card: Locator) =>
+  card.getByRole("button", { name: names.hideDetail });
+
 // A card's Inspect story, by either name it holds.
-export const detailToggle = /^(?:Inspect story|Hide detail)$/;
+export const detailToggle = names.inspection;
 export const inspectionToggle = (card: Locator) =>
   card.getByRole("button", { name: detailToggle });
 export const storyNotesControl = (card: Locator) =>
@@ -52,7 +68,7 @@ export const reviewChanges = (card: Locator) =>
 export async function inspectedDetail(card: Locator): Promise<Locator> {
   const toggle = inspectionToggle(card);
   await expect(toggle).toBeVisible();
-  if ((await toggle.textContent()) === "Inspect story") await toggle.click();
+  if ((await toggle.textContent()) === names.inspect) await toggle.click();
   const detail = card.getByRole("region", { name: /^Detail for / });
   await expect(detail).toBeVisible();
   return detail;
@@ -60,10 +76,8 @@ export async function inspectedDetail(card: Locator): Promise<Locator> {
 
 // Closes a card's open detail; the card then offers Inspect story again.
 export async function hideDetail(card: Locator) {
-  await card.getByRole("button", { name: "Hide detail" }).click();
-  await expect(
-    card.getByRole("button", { name: "Inspect story" }),
-  ).toBeVisible();
+  await storyHideDetail(card).click();
+  await expect(storyInspect(card)).toBeVisible();
 }
 
 // The Canonical record link to a story's published source, within `scope`.

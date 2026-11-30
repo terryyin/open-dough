@@ -17,6 +17,11 @@ import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { emptyMachineAnswer } from "../navigation/board-frame-observation-supply.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyNotes,
+} from "../page-objects/storyActions.ts";
 
 type Region = ReturnType<typeof page.getByRole>;
 
@@ -107,12 +112,8 @@ test.each([
       height,
     });
     const starts = card.getByRole("group", { name: "Launch actions" });
-    const inspect = inspection(card).getByRole("button", {
-      name: "Inspect story",
-    });
-    const notes = inspection(card).getByRole("button", {
-      name: /^Notes(?: \(\d+\))?$/,
-    });
+    const inspect = storyInspect(inspection(card));
+    const notes = storyNotes(inspection(card));
     const action = reviewChanges(card);
     await expect.element(action).toBeVisible();
     expect(box(inspection(card)).top).toBeGreaterThanOrEqual(
@@ -139,9 +140,7 @@ test.each([
     }
     inspect.element().focus();
     await userEvent.keyboard("{Enter}");
-    await expect
-      .element(inspection(card).getByRole("button", { name: "Hide detail" }))
-      .toHaveFocus();
+    await expect.element(storyHideDetail(inspection(card))).toHaveFocus();
     await expect
       .element(
         card.getByRole("region", { name: `Detail for ${subject.title}` }),

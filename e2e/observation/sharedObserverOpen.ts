@@ -33,7 +33,10 @@ import {
   noConnection,
 } from "../../dashboard/test-support/originAnswers.ts";
 import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  storyCard,
+  storyInspect,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 const seedPath = ".planning/seeds/SEED-263-shared.md";
 export const planPath = ".planning/slice-plans/263-shared/PLAN.md";
@@ -99,7 +102,7 @@ export async function expectGoalShown(page: Page) {
   await expectSettledPage(page, titles);
   const card = storyCard(parts(page).taken, title);
   await expect(card).toContainText("Current slice started 5 min ago");
-  await card.getByRole("button", { name: "Inspect story" }).click();
+  await storyInspect(card).click();
   await expect(card).toContainText(goal);
 }
 

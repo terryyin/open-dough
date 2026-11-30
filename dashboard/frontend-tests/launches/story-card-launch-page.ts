@@ -7,6 +7,7 @@ import { StoryCardLaunches } from "../../src/StoryCardLaunches.tsx";
 import { launchOffers } from "../../src/launchOffers.ts";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
+import { storyStart } from "../page-objects/storyActions.ts";
 
 type StoryLaunches = ComponentProps<typeof StoryCardLaunches>["launches"];
 
@@ -65,8 +66,8 @@ export async function mountStoryLaunches(
   const group = page.getByRole("group", { name: "Launch actions" });
   return {
     group,
-    execution: group.getByRole("button", { name: "Start execution" }),
-    refinement: group.getByRole("button", { name: "Start refinement" }),
+    execution: storyStart(group, "execution"),
+    refinement: storyStart(group, "refinement"),
     start,
     show: (work: WorkEntry, offersStart = true) => {
       rerender(view(work, offersStart));

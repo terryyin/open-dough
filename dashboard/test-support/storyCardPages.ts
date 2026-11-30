@@ -12,7 +12,12 @@ import type { Locator } from "@playwright/test";
 import { parts, storyCardSessions } from "./dashboardParts.ts";
 import { PageObject } from "./fluentPageObject.ts";
 import type { SidePanelPages } from "./sidePanelPages.ts";
-import { hideDetail, reviewChanges, storyCard } from "./storyCardControls.ts";
+import {
+  hideDetail,
+  reviewChanges,
+  storyCard,
+  storyInspect,
+} from "./storyCardControls.ts";
 import {
   emptyArea,
   expectInspected,
@@ -78,12 +83,6 @@ export class StoryCard extends PageObject {
     return `Story card "${this.#title}"`;
   }
 
-  #press(name: string) {
-    return this.cueHere(`${this.#named}: ${name}`, () =>
-      this.#card.getByRole("button", { name }).click(),
-    );
-  }
-
   #expect(state: string, expectation: () => Promise<void>) {
     return this.cueHere(`${this.#named}: ${state}`, expectation);
   }
@@ -118,7 +117,9 @@ export class StoryCard extends PageObject {
   }
 
   inspect() {
-    return this.#press("Inspect story");
+    return this.cueHere(`${this.#named}: Inspect story`, () =>
+      storyInspect(this.#card).click(),
+    );
   }
 
   hideDetail() {

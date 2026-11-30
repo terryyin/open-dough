@@ -65,8 +65,6 @@ export const detail = (title: string) =>
     name: `Detail for ${title}`,
     exact: true,
   });
-export const inspection = (card: Locator) =>
-  card.getByRole("button", { name: /^(Inspect story|Hide detail)$/ });
 export const canonicalRecord = (card: Locator) =>
   card.getByRole("link", { name: /^Canonical record / });
 export const reference = (name: string) =>

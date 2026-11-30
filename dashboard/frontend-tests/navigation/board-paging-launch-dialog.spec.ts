@@ -6,6 +6,7 @@ import { boardReading as board } from "./board-reading-page.ts";
 import { sessions, sidebar } from "./board-session-view.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
 import { boardWork, story } from "./board-work.ts";
+import { storyStart } from "../page-objects/storyActions.ts";
 
 test("opening and leaving Start execution on a shown Taken card keeps the view on Taken and Recently done", async () => {
   withWidthStorage();
@@ -52,9 +53,7 @@ test("opening and leaving Start execution on a shown Taken card keeps the view o
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
-  await card
-    .getByRole("button", { name: "Start execution", exact: true })
-    .click();
+  await storyStart(card, "execution").click();
   await expect.element(dialog).toBeVisible();
   await expect
     .poll(() => dialog.element().contains(document.activeElement))

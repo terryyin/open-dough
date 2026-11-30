@@ -27,7 +27,10 @@ import {
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
 import { recordAssessed } from "../../dashboard/test-support/storyReadinessCli.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  storyCard,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   blockedByAnyDependency,
   expectBadges,
@@ -72,7 +75,7 @@ test("a ready story waits on its dependency and becomes startable once it is sat
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = card.getByRole("button", { name: "Start execution" });
+  const execution = storyStart(card, "execution");
   await expectBadges(card, {
     shown: ["Blocked by 1 dependency"],
     absent: ["Ready for execution", "Not ready"],

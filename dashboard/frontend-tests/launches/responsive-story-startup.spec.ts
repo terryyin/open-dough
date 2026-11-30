@@ -4,6 +4,11 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { browserSession, emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../page-objects/storyActions.ts";
 
 const instruction = "Keep this exact instruction.";
 const story = makeMe.aWorkEntry
@@ -49,10 +54,10 @@ test("a keyboard start protects the selected story, announces each transition on
   });
   ui.accept.mockResolvedValueOnce({ kind: "accepted", attempt: observe(true) });
 
-  const inspect = ui.card.getByRole("button", { name: "Inspect story" });
+  const inspect = storyInspect(ui.card);
   inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = ui.card.getByRole("button", { name: "Hide detail" });
+  const hide = storyHideDetail(ui.card);
   await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   const detail = ui.card.getByRole("region", {
     name: `Detail for ${story.title}`,
@@ -81,7 +86,7 @@ test("a keyboard start protects the selected story, announces each transition on
       .toHaveAccessibleDescription(new RegExp(unavailable));
   }
   const otherCard = page.getByRole("article", { name: other.title });
-  const otherStart = otherCard.getByRole("button", { name: "Start execution" });
+  const otherStart = storyStart(otherCard, "execution");
   await expect.element(otherStart).toBeEnabled();
   expect(otherStart.element().getAttribute("aria-describedby")).not.toBe(
     ui.execution.element().getAttribute("aria-describedby"),
@@ -127,11 +132,11 @@ test("a keyboard start protects the selected story, announces each transition on
     false,
   );
 
-  const inspectOther = otherCard.getByRole("button", { name: "Inspect story" });
+  const inspectOther = storyInspect(otherCard);
   await expect.element(inspectOther).toBeEnabled();
   inspectOther.element().focus();
   await userEvent.keyboard("{Enter}");
-  const otherTask = otherCard.getByRole("button", { name: "Hide detail" });
+  const otherTask = storyHideDetail(otherCard);
   await expect.element(otherTask).toHaveFocus();
 
   const published = "7".repeat(40);

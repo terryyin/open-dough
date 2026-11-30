@@ -10,6 +10,7 @@ import {
 import { intentStoryCompare } from "../intent/intent-story-compare-page.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const counted = "Count recorded slices on the card";
 const planless = "Taken before plans were associated";
@@ -99,7 +100,7 @@ test("each Taken card shows recorded slice progress or its plan's gap as the pla
     .element(taken.getByText("Reading plan slices…"))
     .not.toBeInTheDocument();
 
-  await progress.getByRole("button", { name: "Inspect story" }).click();
+  await storyInspect(progress).click();
   const detail = page.getByRole("region", {
     name: `Detail for ${counted}`,
     exact: true,
@@ -114,7 +115,7 @@ test("each Taken card shows recorded slice progress or its plan's gap as the pla
     )
     .toBeVisible();
 
-  await progress.getByRole("button", { name: "Hide detail" }).click();
+  await storyHideDetail(progress).click();
   const laterStatuses = ["done", "done", "planned"] as const;
   await board.showWork(
     makeMe.aPublishedWork

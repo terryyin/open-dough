@@ -9,6 +9,7 @@ import {
   canonicalRecord,
   inspectedDetail,
   storyCard,
+  storyHideDetail,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { progressSource } from "../../dashboard/test-support/storyCardFacts.ts";
 import {
@@ -105,9 +106,7 @@ test("moved branch progress keeps a scrolled inspection and its visible focused 
     `From branch story/example at ${shortRevision(moved.revision)}; not in trunk.`,
   );
   await expect(progress).toContainText("Current slice started 2 min ago");
-  await expect(
-    card.getByRole("button", { name: "Hide detail" }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await expect(storyHideDetail(card)).toHaveAttribute("aria-expanded", "true");
   await expect(detail.locator(".record-identity")).toHaveText(
     "SEED-092#on-branch",
   );
