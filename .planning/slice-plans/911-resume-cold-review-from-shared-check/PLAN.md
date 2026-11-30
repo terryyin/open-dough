@@ -161,11 +161,13 @@ Accepted (2026-11-30): `story-review-shared-board-trunk.spec.ts` (Done offline a
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: With no recorded confirmation, the shared check's transfer continues while Git reports progress and ends only after 50s without it; a synced project keeps the 30s deadline. A Board reader leaves at its 30s wait while the cold transfer continues, and a later demand joins it. A cold direct Done open waits the never-synced window on the check and, when origin stalls, reports "origin did not answer within 50 seconds".
 
 Proof: Backend cases with an injected inactivity window: a progressing held transfer outlives the Board's wait and confirms; an idle one fails at the window; the cold Done notice carries the 50-second wording. Replay `shared-origin-trunk-required-branch.spec.ts` and `authenticated-read-verified-branches.spec.ts`.
+
+Accepted (2026-11-30): `shared-origin-trunk-cold-progress.spec.ts` (progressing cold transfer outlives the Board's wait and a later demand joins; idle cold transfer fails at the window; cold Done names the 50-second window) and `verified-origin-trunk-deadline.spec.ts` (synced keeps 30s); `s8-proof-1`, `s8-proof-4` (review + observation 614/614), `s8-proof-3` (launches, sessions, intent). `story-review-shared-board-trunk.spec.ts` offline cases now give the open 2s, since the check reads the local confirmation before its probe (10 repeats under load, `s8-proof-5`).
 
 ### 9. Resume cold Review from the shared initial check
 

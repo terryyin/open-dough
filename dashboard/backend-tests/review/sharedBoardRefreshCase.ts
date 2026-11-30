@@ -9,6 +9,7 @@ import { onTestFinished } from "vitest";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import type { SharedVerifiedOriginTrunkOptions } from "../../server/sharedVerifiedOriginTrunk.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
@@ -23,6 +24,7 @@ export const subject = { source: "open-dough", identity: queuedIdentity };
 export async function sharedRefresh<Name extends string>(
   history: RepositoryDescription<Name>,
   held: { readonly heldFrom?: number } = {},
+  checks: SharedVerifiedOriginTrunkOptions = {},
 ) {
   const { repository, home } = await configuredFixtureProject(history);
   const review = homeReviewRepository(home);
@@ -32,7 +34,8 @@ export async function sharedRefresh<Name extends string>(
     repository.origin,
     held,
   );
-  const refresh = new ProjectRefresh();
+  const refresh = new ProjectRefresh(checks);
+  onTestFinished(() => refresh.close());
   // The Board's real read boundary over HTTP, beside the project
   // configuration this case already mounted.
   const middlewares = boundaryMiddlewareChain();

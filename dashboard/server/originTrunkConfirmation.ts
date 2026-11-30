@@ -109,6 +109,8 @@ export async function confirmOriginTrunk(
   source: PublishedSource,
   signal: AbortSignal,
   required: readonly string[] = [],
+  // Given for a cold check, which fetches with Git's progress reports.
+  report?: (chunk: string) => void,
 ): Promise<ConfirmedOriginTrunk> {
   const repository = await ensureReviewRepository(source, signal);
   const call = reviewGitCall(repository, signal);
@@ -151,13 +153,14 @@ export async function confirmOriginTrunk(
       [
         ...githubGitCredentials,
         "fetch",
-        "--quiet",
+        report === undefined ? "--quiet" : "--progress",
         "--no-write-fetch-head",
         "--refmap=",
         "origin",
         `+${ref}:${boardRef}`,
       ],
       call,
+      report,
     );
   } catch (error) {
     return transportOutcome(error, signal);

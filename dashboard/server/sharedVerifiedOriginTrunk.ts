@@ -2,9 +2,11 @@
 // project, origin URL and Git credential. A single SharedObservation waits
 // out a different key before starting it, so each key keeps its own
 // observation and a second project can proceed while another transfer is
-// held. The check uses the first demand's pinned texts and its own deadline:
-// a waiter's signal ends only that wait, and a transfer still running at the
-// Board's read deadline is ended so the next demand starts a new check. A
+// held. The check uses the first demand's pinned texts and its own bound: a
+// waiter's signal ends only that wait. With a recorded confirmation, a
+// transfer still running at the Board's read deadline is ended so the next
+// demand starts a new check; with none, the cold transfer runs while Git
+// reports progress and ends after the never-synced inactivity window. A
 // fresh demand is answered only by a check begun after it asked. A demand
 // that requires exact branches is answered only by a check that covered them;
 // it waits for the next check, which advertises every waiting demand's
@@ -25,6 +27,9 @@ import {
   type ConfirmedOriginTrunk,
 } from "./originTrunkConfirmation.ts";
 import { projectOnBoard } from "./verifiedOriginTrunk.ts";
+import { boardConfirmation } from "./boardConfirmation.ts";
+import { whileGitProgresses } from "./gitFetchProgress.ts";
+import { reviewRepositoryPath, reviewSyncBounds } from "./reviewRepository.ts";
 
 // Zero lets boundary cases require every demand to observe origin.
 function revisionCheckReuseMs(): number {
@@ -60,6 +65,9 @@ export type SharedVerifiedOriginTrunkOptions = {
   // Ends one check's Git calls when it aborts. Defaults to the Board's read
   // wait limit from the check's start.
   readonly deadline?: () => AbortSignal;
+  // How long a cold check may go without Git progress. Defaults to the
+  // never-synced Review window.
+  readonly inactivityMs?: number;
 };
 
 export type OriginTrunkDemand = {
@@ -107,15 +115,18 @@ export class SharedVerifiedOriginTrunk {
   private readonly observations = new Map<string, KeyedCheck>();
   private readonly reuseMs: () => number;
   private readonly deadline: () => AbortSignal;
+  private readonly inactivityMs: number;
   private readonly closing = new AbortController();
   private readonly running = new Set<Promise<unknown>>();
 
   constructor({
     reuseMs = revisionCheckReuseMs,
     deadline = () => AbortSignal.timeout(readWaitLimitMs),
+    inactivityMs = reviewSyncBounds.neverSyncedMs,
   }: SharedVerifiedOriginTrunkOptions = {}) {
     this.reuseMs = reuseMs;
     this.deadline = deadline;
+    this.inactivityMs = inactivityMs;
   }
 
   demand(
@@ -178,20 +189,36 @@ export class SharedVerifiedOriginTrunk {
   }
 
   // The waiter's signal is not the check's. Aborting one waiter leaves the
-  // Git check running for the others; only the deadline or close ends it, as
-  // a timed out read. A thrown GhFailure rejects the observation's waiters.
+  // Git check running for the others; only its bound or close ends it, as a
+  // timed out read. A thrown GhFailure rejects the observation's waiters.
   private async confirmed(
     source: PublishedSource,
     pinned: PinnedTexts,
     required: readonly string[],
   ): Promise<AskedOriginTrunk> {
     const askedAt = new Date().toISOString();
-    const deadline = AbortSignal.any([this.deadline(), this.closing.signal]);
+    const cold =
+      (await boardConfirmation(reviewRepositoryPath(source), source.ref)) ===
+      undefined;
+    let bound = this.closing.signal;
     try {
-      const confirmed = await confirmOriginTrunk(source, deadline, required);
+      const confirmed = cold
+        ? await whileGitProgresses(
+            this.closing.signal,
+            this.inactivityMs,
+            (signal, report) => {
+              bound = signal;
+              return confirmOriginTrunk(source, signal, required, report);
+            },
+          )
+        : await confirmOriginTrunk(
+            source,
+            (bound = AbortSignal.any([this.deadline(), this.closing.signal])),
+            required,
+          );
       return { askedAt, trunk: projectOnBoard(source, pinned, confirmed) };
     } catch (error) {
-      if (deadline.aborted) throw new GhFailure({ kind: "timed-out" });
+      if (bound.aborted) throw new GhFailure({ kind: "timed-out" });
       throw error;
     }
   }

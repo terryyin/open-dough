@@ -1,13 +1,15 @@
-// A shared trunk check held past its read deadline: what it leaves running,
-// and what the next open does.
+// A synced project's shared trunk check held past its read deadline: what it
+// leaves running, and what the next open does.
 import { expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import {
+  backlogPath,
   freshPin,
+  git,
   observedTrunk,
   opened,
-  published,
 } from "./verifiedOriginTrunkCase.ts";
 import {
   gateProcesses,
@@ -17,9 +19,28 @@ import {
   signalFifo,
 } from "../support/heldUploadPack.ts";
 
-test("a transfer held past the read deadline is ended and the next open starts a new check", async () => {
+// A project whose check recorded `former`, with origin since moved to `later`.
+async function synced() {
   const backlog = "Published membership.\n";
-  const { repository, source, pinned } = await opened(published(backlog));
+  const opening = await opened(
+    makeMe.aRepository
+      .withRevision("former", { files: { [backlogPath]: "Former.\n" } })
+      .withRevision("later", { files: { [backlogPath]: backlog } })
+      .please(),
+  );
+  await opening.read("former");
+  const { origin, revisions } = opening.repository;
+  git(
+    origin,
+    "update-ref",
+    `refs/heads/${opening.source.ref}`,
+    revisions.later,
+  );
+  return { ...opening, backlog, later: revisions.later };
+}
+
+test("a synced transfer held past the read deadline is ended and the next open starts a new check", async () => {
+  const { repository, source, pinned, backlog, later } = await synced();
   const { heldFifo, releaseFifo } = heldUploadPack(
     repository.fixture,
     reviewRepositoryPath(source),
@@ -50,13 +71,11 @@ test("a transfer held past the read deadline is ended and the next open starts a
   releaseWhenFinished(releaseFifo, [reopened]);
   await expect(heldAgain).resolves.toBe("held\n");
   await signalFifo(releaseFifo, true);
-  await expect(reopened).resolves.toEqual(
-    observedTrunk(repository.trunkSha, backlog),
-  );
+  await expect(reopened).resolves.toEqual(observedTrunk(later, backlog));
 });
 
-test("a probe held past the read deadline is ended with its transport", async () => {
-  const { repository, source, pinned } = await opened(published("Held.\n"));
+test("a synced probe held past the read deadline is ended with its transport", async () => {
+  const { repository, source, pinned } = await synced();
   const { heldFifo, releaseFifo, gate } = heldUploadPack(
     repository.fixture,
     reviewRepositoryPath(source),

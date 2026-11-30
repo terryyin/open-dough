@@ -183,6 +183,9 @@ test("a never synced Done review opened offline explains that it could not sync"
   expect(review.explanation).toMatch(/^The review could not sync from origin/);
 });
 
+// Long enough that the open's check reaches origin before its deadline.
+const heldMs = 2_000;
+
 // A project whose origin holds every upload-pack, synced earlier by the
 // Review sync or never, with no shared confirmation recorded.
 async function heldOffline({ synced }: { synced: boolean }) {
@@ -198,7 +201,7 @@ async function heldOffline({ synced }: { synced: boolean }) {
   const refresh = new ProjectRefresh();
   const opened = storyReview({ read: { subject, completed: true } }, signal, {
     refresh,
-    syncDeadline: shortSyncDeadline(500),
+    syncDeadline: shortSyncDeadline(heldMs),
   });
   releaseWhenFinished(pack.releaseFifo, [opened]);
   onTestFinished(() => refresh.close());
@@ -214,7 +217,7 @@ test("before any confirmation, a Done open whose check times out answers the las
   expect(await opened).toMatchObject({
     kind: "published",
     completion: repository.revisions.completion,
-    syncFailure: { lastSyncedAt, problem: timedOutSync(500) },
+    syncFailure: { lastSyncedAt, problem: timedOutSync(heldMs) },
   });
   expect(pack.calls()).toBe(1);
 });
@@ -226,6 +229,6 @@ test("a stalled cold Done open reports the timed-out check after one origin call
 
   expect(review.kind).toBe("unavailable");
   if (review.kind !== "unavailable") throw new Error("Shown");
-  expect(review.explanation).toContain(timedOutSync(500));
+  expect(review.explanation).toContain(timedOutSync(heldMs));
   expect(pack.calls()).toBe(1);
 });
