@@ -324,6 +324,14 @@ layout. Recommendation: keep it. Follow-up: `StartLaunch`'s
 `inDashboardActions` and `answerId`, like `StartSession`'s paired props,
 encode one choice.
 
+CI repair of slice 4 (run 46339470023): `board-paging` and
+`board-scroll-side-panel` measured the Board from the banner, but the
+mount now holds the action row, as the real app always has; they now
+check banner → row → Board. Distribution Tests (2/3) hit the run deadline
+on a uniformly slower runner (median test 1.47× the green branch run, no
+outlier); main's shard 2 recently used 277–285 s of about 305 s, so that
+shard's headroom is owed a separate decision (rebalance or budget).
+
 ### 5. Inspect story and Notes are in the action row for any selected story
 
 Type: Behavior

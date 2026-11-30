@@ -63,11 +63,13 @@ export const inspectionToggle = (card: Locator) =>
 export const storyNotes = (card: Locator) =>
   card.getByRole("button", { name: storyNotesNames.control });
 
+// The Dashboard action row, between the banner and the Board.
+export const dashboardActions = () =>
+  page.getByRole("navigation", { name: "Dashboard actions", exact: true });
+
 // The Dashboard action row's group for the page's selected story.
 export const selectedStoryActions = () =>
-  page
-    .getByRole("navigation", { name: "Dashboard actions", exact: true })
-    .getByRole("group", { name: names.selectedStoryActions });
+  dashboardActions().getByRole("group", { name: names.selectedStoryActions });
 
 export const selectedStoryStart = (workflow: StoryWorkflow) =>
   startIn(selectedStoryActions(), workflow);

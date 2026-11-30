@@ -5,6 +5,7 @@ import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { scroller } from "./board-session-view.ts";
 import { longBacklog } from "./board-work.ts";
+import { dashboardActions } from "../page-objects/storyActions.ts";
 import {
   banner,
   button,
@@ -42,10 +43,16 @@ test("the Board alone scrolls with an open Side panel at 1400×420", async () =>
   const initial = {
     panel: bounds(panel.element()),
     banner: bounds(banner.element()),
+    actions: bounds(dashboardActions().element()),
     region: bounds(region),
   };
-  expect(initial.region.y).toBeCloseTo(
+  // The Dashboard action row sits between the banner and the Board.
+  expect(initial.actions.y).toBeCloseTo(
     initial.banner.y + initial.banner.height,
+    0,
+  );
+  expect(initial.region.y).toBeCloseTo(
+    initial.actions.y + initial.actions.height,
     0,
   );
   expect(document.documentElement.scrollHeight).toBe(innerHeight);
@@ -57,6 +64,7 @@ test("the Board alone scrolls with an open Side panel at 1400×420", async () =>
   const stationary = () => {
     expect(bounds(panel.element())).toEqual(initial.panel);
     expect(bounds(banner.element())).toEqual(initial.banner);
+    expect(bounds(dashboardActions().element())).toEqual(initial.actions);
     expect(bounds(region)).toEqual(initial.region);
     expectDocumentStill();
   };
