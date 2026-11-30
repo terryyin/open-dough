@@ -36,6 +36,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Keep combined session comparisons faithful to history](seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history) — SEED-418#order-combined-sessions-by-history
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
 - [Admit file follow-ups under load without rereading the published completion](seeds/SEED-413-renovate-dashboard-unit-tests.md#reuse-published-completion-across-follow-up-admissions) — SEED-413#reuse-published-completion-across-follow-up-admissions

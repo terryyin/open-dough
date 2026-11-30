@@ -28,6 +28,7 @@ Former local code: DD-259.
 - Execution: SEED-413#prove-dashboard-configuration-and-serving-on-vitest (plan 868, first implementation `19fc8147f`)
 - Execution: SEED-430#read-board-records-at-published-pins (plan 887, first implementation `44e861b6f`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
+- Execution: SEED-418#review-selected-sessions-together (plan 915, first implementation `3955741f5`); 2026-11-30, Claude Code, claude-opus-5-5, release 0.3.117: slice 2 added `together` to the review subject and proved it through handler-level backend specs and keyed mounted answers; the HTTP query adapters (`storyReviewRequest.ts`, `storyReviewFileRequest.ts`) refused it with 400 until slice 6's E2E reached them.
 - Execution: SEED-434#browse-published-intent-from-local-git (plan 902, first implementation `15f74530777980b9815f40fe7564babd650f3b09`)
   - Timestamp: 2026-11-30T01:27:26.859Z
   - Tool: Codex
@@ -115,6 +116,7 @@ Former local code: DD-551.
 
 - Execution: SEED-388#count-claude-code-work-after-a-developer-reply (plan 665; first implementation dcd69ec7b)
 - Execution: SEED-379#keep-default-main-session-changes-for-review (plan 693; first implementation 5cdf62a89)
+- Execution: SEED-418#review-selected-sessions-together (plan 915; first implementation 3955741f5); 2026-11-30, Claude Code, claude-opus-5-5, release 0.3.117: the combination rule ordered sessions by `closedAt`, settled on scratch and fixtures that closed in landing order; the retrospective showed close order differing from landing order drops a session's changes (correction SEED-418#order-combined-sessions-by-history).
 
 [Account and evidence at ODF-574](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-574.md#evidence-2026-11-30-open-dough-dd-551).
 
