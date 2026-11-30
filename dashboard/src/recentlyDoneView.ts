@@ -152,12 +152,23 @@ export function useRecentlyDone({
   });
   const { shown, older } = shownPrefix(listed, requested);
   const unreadable = done?.status === "catalogued" ? done.unreadable : [];
-  // Shown records, and a selected record paging has collapsed off the page,
-  // read once at this catalog revision. A body already cached is not asked
+  const shownRecords = shown.map(({ record }) => record);
+  // Shown records, and, after Show latest 10, the selected record that
+  // collapse left outside those ten, read once at this catalog revision. A
+  // project-return window does not add it. A pending destination extends
+  // the shown prefix before it is asked. A body already cached is not asked
   // again. Unreadable catalog files are read for the problem their text says,
   // once the sessions have placed the stories.
-  const shownRecords = shown.map(({ record }) => record);
+  const pending = range.wanted(sourceId);
+  const pendingAt =
+    pending === undefined
+      ? -1
+      : listed.findIndex((each) => holdsEntry(each, pending.entry));
+  const destinationInside =
+    pending === undefined || (pendingAt >= 0 && pendingAt < requested);
   const selectedOffPage =
+    range.collapsedToLatest(sourceId) &&
+    destinationInside &&
     selected !== undefined &&
     shownRecords.every((record) => record.identity !== selected.record.identity)
       ? selected.record

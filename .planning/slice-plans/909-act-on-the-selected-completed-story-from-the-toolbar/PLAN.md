@@ -274,6 +274,8 @@ Refactor skipped. Follow up reuses `StoryFollowUpSession`. The files stay under 
 
 Product advice: No backlog change. Near-future direction is intent protection and the cost of the tests that hold it. This story keeps that split, and the remaining toolbar outcomes already have their own queue entries. Nothing from this delivery reorders that queue or adds a story.
 
+CI repair of `56642c25530b595419b4475cee32ed3031190980`: a mounted projection kept the previous project's settled done bodies, and a still-selected story past the first ten was read on a fresh window. Returning to a project forgets those bodies on that render. The off-page record joins the one body read only after Show latest 10. Intent coverage, Show latest 10, the progressive read journeys, and toolbar Follow up passed on this tree. Shard 1's suite timeout on that run was the 450-second deadline cutting off `e2e/launches/agent-launch-unconfirmed-input.spec.ts`, with no named assertion. Diagnosis: `diagnosis-intent-and-progressive-reads.md`.
+
 ## Proof and local gate
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
@@ -354,6 +356,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `56642c25530b595419b4475cee32ed3031190980` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `e92ee7d62eeb82ddc5fcc69b4e88e1e7a1876fa3` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
+- Published: `c669b837536ffd5ab3f4586c9610fa8a753aebec` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `7b5e239e140755eab2852b4fb140cae65f7e3706` keeps the Backlog toolbar with this story and parents the read repair. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.

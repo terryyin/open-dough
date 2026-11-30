@@ -100,12 +100,25 @@ test("Intent coverage waits for the done record, then distinguishes a failed rea
       done,
     })
     .please();
-  const held =
-    heldReply<Awaited<ReturnType<DoneRecordReadSource["readBodies"]>>>();
-  const readBodies = vi
-    .fn(doneReads.readBodies)
-    .mockImplementationOnce(doneReads.readBodies)
-    .mockImplementationOnce(() => held.promise);
+  const pending: Array<
+    ReturnType<
+      typeof heldReply<Awaited<ReturnType<DoneRecordReadSource["readBodies"]>>>
+    >
+  > = [];
+  // The Board read and Intent's read start in tree order. Hold every one so
+  // coverage waits on Intent's read whichever of them asks first.
+  let answerReads = false;
+  const readBodies = vi.fn<DoneRecordReadSource["readBodies"]>(
+    (source, revision, files, signal) => {
+      if (answerReads) {
+        return doneReads.readBodies(source, revision, files, signal);
+      }
+      const held =
+        heldReply<Awaited<ReturnType<DoneRecordReadSource["readBodies"]>>>();
+      pending.push(held);
+      return held.promise;
+    },
+  );
   const bodyRequests = () =>
     readBodies.mock.calls.map(([source, revision, files]) => ({
       source,
@@ -133,7 +146,8 @@ test("Intent coverage waits for the done record, then distinguishes a failed rea
     .toHaveTextContent("Reading done story…");
   expect(bodyRequests()).toEqual([expectedRead, expectedRead]);
 
-  held.reject(new Error("Done body request failed"));
+  for (const held of pending)
+    held.reject(new Error("Done body request failed"));
   await expect
     .element(coverage.getByText(unknown, { exact: true }))
     .toBeVisible();
@@ -147,6 +161,7 @@ test("Intent coverage waits for the done record, then distinguishes a failed rea
     .element(coverage.getByText("Unavailable", { exact: true }))
     .not.toBeInTheDocument();
 
+  answerReads = true;
   await coverage.getByRole("button", { name: "Retry done story" }).click();
   await showsReport(report);
   expect(bodyRequests()).toEqual([expectedRead, expectedRead, expectedRead]);
