@@ -276,7 +276,7 @@ System settings plus the feedback maintenance and automatic start journeys
 
 ### 8. A closing session names its ready follow-on story
 Type: Behavior
-Status: planned
+Status: done
 Proof: the guidance tests under `Distribution/tests/skills/` for
 dough-land, dough-story-wrap-up and dough-execute-plan pass with cases added
 for the new rule (`bash scripts/test.sh <path>`), and the
@@ -298,6 +298,16 @@ and the split remainder are the candidates),
 `dough-product-backlog/SKILL.md` (eligibility alone starts nothing; the
 dashboard's automatic start is the one start without a developer's
 instruction). Removed prohibitions are deleted, not negated.
+
+Accepted proof: the author-open-dough-skills behavior review of each edited
+passage (examples 1 and 3 name the story; example 4 names none; at most the
+first in the backlog) and `payload-declaration-links.sh`, with lint. The
+rule lives once in `completion-attention.md#name-the-next-story`; the
+others link to it. Deviations: no guidance test case was added, because the
+guidance tests check documented examples against scripts and none reads
+judgment prose; `record-preparation.md` (266 lines, over the limit) is not
+edited, because its sentence already holds and `dough-product-backlog/SKILL.md`
+carries the automatic start.
 
 ## Concerns
 
