@@ -10,7 +10,11 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { ciConfiguration } from "./baseCiJudgment.ts";
 import { resolveBranchHeadViaGh } from "./ghRevision.ts";
 import { runGit, gitProblem, type GitCall } from "./gitRunner.ts";
-import { fetchGitTarget, remoteBranchHead } from "./gitTargetFetch.ts";
+import {
+  fetchAdvertisedCommit,
+  fetchGitTarget,
+  remoteBranchHead,
+} from "./gitTargetFetch.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import { agentProfileDirectoryOf } from "./recordsBesideBacklog.ts";
 import type { StoryExecutionMode } from "./storyPublishedEndpointDerived.ts";
@@ -92,7 +96,7 @@ async function liveTipOf(
         explanation: `The recorded story branch ${branch} is no longer published on ${adapter ? "origin" : "GitHub"}.`,
       };
     }
-    await fetchTip(head, fetch);
+    await fetchAdvertisedCommit("origin", head, fetch);
     return head;
   } catch (error) {
     return {
@@ -101,31 +105,26 @@ async function liveTipOf(
   }
 }
 
-// Fetch exactly the advertised commit, also in readers that only track trunk.
-async function fetchTip(head: string, call: GitCall): Promise<void> {
-  await runGit(
-    ["fetch", "--quiet", "--no-write-fetch-head", "origin", head],
-    call,
-  );
-  await runGit(["rev-parse", "--verify", `${head}^{commit}`], call);
-}
-
 // Both Review and CI recover the claim and its story-start bound from the
-// configured target as last fetched into the repository `call` reads. The
-// caller owns fetching it and resolving the story branch's tip.
+// configured target: Review at the trunk it confirmed, CI as last fetched
+// into the repository `call` reads. The caller owns fetching it and
+// resolving the story branch's tip.
 export async function takenStoryClaim(
   source: PublishedSource,
   identity: string,
   call: GitCall & { readonly signal: AbortSignal },
+  confirmedTrunk?: string,
 ): Promise<
   { readonly kind: "claim"; readonly facts: TakenClaim } | TakenClaimGap
 > {
-  const trunk = (
-    await runGit(
-      ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
-      call,
-    )
-  ).stdout.trim();
+  const trunk =
+    confirmedTrunk ??
+    (
+      await runGit(
+        ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
+        call,
+      )
+    ).stdout.trim();
   const story: ReviewedStory = {
     identity,
     profileDirectory: agentProfileDirectoryOf(source),

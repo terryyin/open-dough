@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Follow branch heads and remaining Review opens through the shared refresh](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh) — SEED-430#move-remaining-review-opens-onto-shared-refresh ([plan](slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md))
 - [Review the current scope from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar) — SEED-416#review-the-current-scope-from-the-toolbar ([plan](slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md))
 - [Start the selected Backlog story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar) — SEED-416#start-the-selected-backlog-story-from-the-toolbar ([plan](slice-plans/904-start-the-selected-backlog-story-from-the-toolbar/PLAN.md))
 - [Share startup protection with the selected story actions](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#share-startup-protection-with-the-selected-story-actions) — SEED-416#share-startup-protection-with-the-selected-story-actions ([plan](slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md))
@@ -38,6 +37,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Resume cold Review from the shared check](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check) — SEED-430#resume-cold-review-from-shared-check
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held

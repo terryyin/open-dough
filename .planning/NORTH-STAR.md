@@ -18,10 +18,11 @@ check. The
 establishes the shared observation, and the
 [published-progress](https://github.com/terryyin/open-dough/blob/00f50db1827d870ecd899ba2e3cde097f7c38300/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git),
 [pinned records](https://github.com/terryyin/open-dough/blob/d87a0a87e63612378a454e378606cb00bd49dcbf/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#read-board-records-at-published-pins),
-[shared Board and Review refresh](https://github.com/terryyin/open-dough/blob/cbf6cd647560f2660b0ec1b185e69f2174d637de/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review), and
-[published Intent](https://github.com/terryyin/open-dough/blob/9131c4e8407c83cd64e0275f2357ff2047c9455a/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+[shared Board and Review refresh](https://github.com/terryyin/open-dough/blob/cbf6cd647560f2660b0ec1b185e69f2174d637de/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review),
+[published Intent](https://github.com/terryyin/open-dough/blob/9131c4e8407c83cd64e0275f2357ff2047c9455a/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git), and
+[remaining Review opens](https://github.com/terryyin/open-dough/blob/fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
 stories extend it to branches, records, Review, and Intent.
-[Remaining Review opens](seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
+[Cold Review](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check)
 and [CI](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 carry the remaining inventory. Retire this topic once those readers use the
 shared Git boundary where their scope requires it.

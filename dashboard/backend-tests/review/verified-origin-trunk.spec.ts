@@ -1,5 +1,3 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-fixture.mjs";
@@ -16,6 +14,7 @@ import {
   heldUploadPack,
   opened,
   readUntilClosed,
+  refusingUploadPack,
   signalFifo,
 } from "./verifiedOriginTrunkCase.ts";
 
@@ -131,15 +130,11 @@ test("401 and 403 stderr are refusal, and another 128 is unavailable", async () 
       })
       .please(),
   );
-  const said = path.join(repository.fixture, "remote-stderr");
-  const gate = path.join(repository.fixture, "refusing-upload-pack");
-  writeFileSync(gate, `#!/bin/sh\ncat "${said}" >&2\nexit 128\n`, {
-    mode: 0o755,
-  });
+  const { gate, say } = refusingUploadPack(repository.fixture);
   bareReview(reviewRepositoryPath(source), repository.origin, gate);
   const trailer = "fatal: Could not read from remote repository.\n";
   const whenRemoteSays = async (stderr: string) => {
-    writeFileSync(said, stderr);
+    say(stderr);
     return read();
   };
   const expectRefusal = async (stderr: string, status: number) => {

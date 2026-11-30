@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 662. Removed numbers are never reused.
+- Highest allocated local number: 663. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -41,6 +41,13 @@ Former local code: DD-259.
   - Open Dough release: unknown
   - Evidence: slice 4 (`b746ea1ab`) moved shared mounted page objects. Its local selection omitted `board-scroll-side-panel.spec.ts` and E2E `agent-launch-start-cursor.spec.ts`, and CI run 46332848242 failed on both (repaired in `ce02d0be4`). Slice 7's E2E selection omitted `agent-launch-start-taken.spec.ts`, which later caught a duplicate React key in the refactor pass.
   - Observed effect: the readers outside the trace were found only by CI and the refactor pass. Whole-group mounted runs after each shared-component change found none.
+- Execution: SEED-430#move-remaining-review-opens-onto-shared-refresh (plan 900, first implementation `eed789723`)
+  - Timestamp: 2026-11-30T00:38:40Z
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: slice 6 `0bfdf19c6` changed `lastSyncedPublishedSessionSource`'s authority (tracking ref → last Board confirmation); its trace and refactor pass followed the rename, not the meaning, and missed `followUpFileAdmission.ts`; CI run 46329727414 e2e `intent-published-range-source.spec.ts` failed; repaired at `860253ce7`.
+  - Observed effect: a follow-up launch admitted a record origin no longer published until CI caught it.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -743,6 +750,13 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
 - Execution: SEED-417#use-sidebars-consistently-across-the-dashboard (plan 837, slice 4 `9e88e5e64`)
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`)
 - Execution: SEED-413#start-launch-specs-without-the-start-pipeline (plan 897, first implementation `6129e4d3b`)
+- Execution: SEED-430#move-remaining-review-opens-onto-shared-refresh (plan 900, first implementation `eed789723`)
+  - Timestamp: 2026-11-30
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: slice 7 brief carried the plan's decision that cold initial sync "starts or joins this check"; the implementer stopped before editing (`slice-7-report`) because the shared check writes neither the tracking ref nor the sync record that resume reads, and `ProjectRefresh` has no shutdown or per-demand deadline. Split to plan 911 on developer decision.
+  - Observed effect: the last slice could not start; five premises became open decisions.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -962,3 +976,18 @@ Concrete defect — Plan 907's decision says "The row and its controls use the c
   - Evidence: slice 2 (`bf89668d4`) added Open terminal outside the card's `StartupFrame`. Slices 6 and 7 hand-built protection per control (`SelectedKeptStart`, `StartSession.protectedBy`). Slice 7's first return named its own startup protection as a gap. The retrospective outcome review found the unprotected Open terminal, now correction SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912).
   - Observed effect: the defect shipped on the story branch. Each slice's acceptance checked only its own control. Also in slice 5, a "no behavior change" Structure slice moved card state to a never-cleared page map, which acceptance returned before delivery.
   - Inference: briefs carried the decision as context, not as a promise owned by a slice, so no acceptance compared it with the whole row.
+
+## DD-663 — A "no user cost" obligation closed on one claim reader without comparing it to the Board's watch rule
+
+Concrete defect — [story obligations](.claude/skills/dough-execute-plan/references/story-obligations.md#check-the-paths-before-closing-a-gap) require inspecting what can produce a gap's state before `no user cost`. Plan 900's G5 reasoned that a Taken branch is always Board-watched; the Board watch (`branchReachability.ts`) requires a unique `execution` profile in the Taken list, while Taken opens' claim reader (`takenStoryLiveClaims.ts`) does not, so required-only branches are reachable and their files unreadable.
+
+### Occurrences
+- Execution: SEED-430#move-remaining-review-opens-onto-shared-refresh (plan 900, first implementation `eed789723`)
+  - Timestamp: 2026-11-30
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: plan 900 G5 disposition (slice 3 acceptance); independent outcome review found the divergence; correction is plan 911 slice 2.
+  - Observed effect: a delivered defect passed acceptance and reached the retrospective.
+  - Inference: the coordinator checked only the producer it already knew (`watchedBranches`) rather than both readers' admission rules.
+

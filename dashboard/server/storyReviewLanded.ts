@@ -20,12 +20,11 @@ import {
   defaultGitOutputLimit,
   gitProblem,
 } from "./gitRunner.ts";
+import { ReviewSyncFailed, withSyncFailure } from "./reviewRepository.ts";
 import {
-  lastSyncedReviewRepository,
-  type ReviewRepositoryReader,
-  ReviewSyncFailed,
-  withSyncFailure,
-} from "./reviewRepository.ts";
+  lastConfirmedTrunk,
+  type ReviewTrunkReader,
+} from "./storyReviewConfirmedTrunk.ts";
 
 export type LandingReviewSource = {
   readonly record: LaunchRecord;
@@ -36,7 +35,7 @@ export async function landedStoryReview(
   run: LandingReviewSource,
   signal: AbortSignal,
   source: PublishedSource,
-  reader: ReviewRepositoryReader,
+  reader: ReviewTrunkReader,
 ): Promise<StoryReview> {
   const { record } = run;
   const reference = landingReportingReference(record);
@@ -63,9 +62,10 @@ export async function landedStoryReview(
   let repository: string;
   let syncFailure: ReviewSyncFailure | undefined;
   try {
-    ({ repository, syncFailure } = await reader(source, signal));
+    let published: string;
+    ({ repository, published, syncFailure } = await reader(source, signal));
     const call = { cwd: repository, signal, maxBuffer: defaultGitOutputLimit };
-    if (!(await checkAncestry(landing.revision, `origin/${source.ref}`, call)))
+    if (!(await checkAncestry(landing.revision, published, call)))
       return unavailable(
         "The configured origin target does not contain this accepted landing.",
       );
@@ -105,10 +105,10 @@ export async function landedStoryReview(
   };
 }
 
-// A landed run's pair from what the last sync left: file reads make no remote
-// request, since the open that showed the file has already synced.
+// A landed run's pair at the last recorded confirmation: file reads make no
+// remote request, since the open that showed the file has already confirmed.
 export const landedFileReview = (
   run: LandingReviewSource,
   signal: AbortSignal,
   source: PublishedSource,
-) => landedStoryReview(run, signal, source, lastSyncedReviewRepository);
+) => landedStoryReview(run, signal, source, lastConfirmedTrunk);

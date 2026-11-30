@@ -36,6 +36,8 @@ import {
 } from "./followUpStory.ts";
 import { performDoneCatalogRead } from "./doneCatalogRead.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
+import { ReviewSyncDeadline } from "./reviewRepository.ts";
+import { confirmedTrunkRead } from "./storyReviewConfirmedTrunk.ts";
 import { keptSession, pendingInputOf } from "./launchRecordStore.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { storyFollowUpMessage } from "./storyFollowUpMessage.ts";
@@ -48,7 +50,16 @@ export interface FollowUpContextInput {
     source: PublishedSource,
     card: Parameters<typeof publishedFollowUpCardStory>[1],
   ) => ReturnType<typeof publishedFollowUpCardStory>;
-  readonly followUpStorySessions: typeof followUpStorySessions;
+  readonly admitFile: (
+    source: PublishedSource,
+    identity: string,
+    file: Parameters<typeof admitFollowUpFile>[2],
+  ) => Promise<void>;
+  readonly followUpStorySessions: (
+    source: PublishedSource,
+    identity: string,
+    selected: Parameters<typeof followUpStorySessions>[2],
+  ) => ReturnType<typeof followUpStorySessions>;
   readonly pendingInputOf: typeof pendingInputOf;
   readonly keptSession: typeof keptSession;
   readonly requirePublishedFollowUpSessionStory: (
@@ -56,6 +67,20 @@ export interface FollowUpContextInput {
     identity: string,
   ) => Promise<void>;
 }
+
+// A launch asks the shared check afresh whether origin still publishes the
+// file's session, rather than trusting the confirmation its Review read.
+export const launchFileAdmission =
+  (refresh: ProjectRefresh): FollowUpContextInput["admitFile"] =>
+  (source, identity, file) =>
+    admitFollowUpFile(
+      source,
+      identity,
+      file,
+      confirmedTrunkRead(refresh, ReviewSyncDeadline.forSession(), {
+        fresh: true,
+      }),
+    );
 
 // Accept and a retained start resolve a follow-up's context from these reads.
 export function followUpContextInput(
@@ -73,7 +98,9 @@ export function followUpContextInput(
     notesFile: machineStoryNotesFile(),
     publishedCardStory: (source, card) =>
       publishedFollowUpCardStory(source, card, refresh, catalogRead),
-    followUpStorySessions,
+    admitFile: launchFileAdmission(refresh),
+    followUpStorySessions: (source, identity, selected) =>
+      followUpStorySessions(source, identity, selected, refresh),
     pendingInputOf,
     keptSession,
     requirePublishedFollowUpSessionStory: (source, identity) =>
@@ -97,7 +124,7 @@ async function resolveStoryFollowUp(
   const story = await input.publishedCardStory(source, followUp);
   const { file, comparison } = followUp;
   if (file !== undefined)
-    await admitFollowUpFile(source, followUp.identity, file);
+    await input.admitFile(source, followUp.identity, file);
   if (comparison !== undefined)
     await admitStoryComparison(source, followUp.identity, comparison);
   const sessions = await input.followUpStorySessions(

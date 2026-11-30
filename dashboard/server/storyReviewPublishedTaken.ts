@@ -1,22 +1,22 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
+  failedSyncExplanation,
   objectIdSchema,
-  type ReviewSyncFailure,
   type StoryReview,
 } from "../src/storyReviewContract.ts";
 import { isSafeBranchName } from "../src/authenticatedReadRules.ts";
-import { gitProblem, runGit, type GitCall } from "./gitRunner.ts";
+import { gitProblem, runGit } from "./gitRunner.ts";
+import { rememberedByKey } from "./rememberedByKey.ts";
 import { publishedStoryHistory } from "./publishedStoryHistory.ts";
 import { agentProfileDirectoryOf } from "./recordsBesideBacklog.ts";
 import { publishedStoryEvidence } from "./storyPublishedEvidence.ts";
 import { publishedStoryComparison } from "./storyReviewPublished.ts";
+import { reviewRepositoryPath, withSyncFailure } from "./reviewRepository.ts";
 import {
-  failedSyncExplanation,
-  reviewRepositoryPath,
-  type ReviewSyncDeadline,
-  reviewSyncFailure,
-  withSyncFailure,
-} from "./reviewRepository.ts";
+  openedTakenPin,
+  recordedPin,
+  type TakenOpen,
+} from "./storyReviewTakenPin.ts";
 import { takenStoryClaim } from "./takenStoryEndpoints.ts";
 
 type PublishedTakenReview = Extract<
@@ -29,69 +29,58 @@ const unavailable = (explanation: string): PublishedTakenReview => ({
   explanation,
 });
 
-// Comparisons already built for a head over the same synced refs: the named
-// head is immutable, and the source's target and backlog with the refs fix the
-// claim and published bound, so a file read reuses the comparison its open
-// built instead of rebuilding it. The oldest kept goes first.
-const builtComparisons = new Map<string, PublishedTakenReview>();
-const builtComparisonLimit = 32;
+// Comparisons already built at an observed pin: the named head, the
+// confirmed trunk that fixes the claim and the covered branch head. A file
+// read reuses the comparison its open built instead of rebuilding it.
+const builtComparisons = rememberedByKey<PublishedTakenReview>(32);
 
-function keepBuiltComparison(key: string, review: PublishedTakenReview) {
-  builtComparisons.delete(key);
-  builtComparisons.set(key, review);
-  for (const oldest of builtComparisons.keys()) {
-    if (builtComparisons.size <= builtComparisonLimit) break;
-    builtComparisons.delete(oldest);
-  }
-}
-
-// A live open syncs the target and the story branch into the Review
-// repository by exact ref. A named head (a file read) makes no remote request:
-// it is usable only while the last synced target or branch contains it. Git
-// may already hold the object locally, which does not establish publication.
-// Both syncs of an open share its deadline.
+// An open asks the project's shared origin check for the trunk, reads the
+// claim there, and asks again with the story branch required: one check
+// covers both when the Board already watches that branch. The claim is
+// revalidated at the trunk of the check that covered the branch.
 export async function publishedTakenReview(
   source: PublishedSource,
   identity: string,
   signal: AbortSignal,
-  read:
-    { readonly syncDeadline: ReviewSyncDeadline } | { readonly head: string },
+  read: TakenOpen | { readonly head: string },
 ): Promise<PublishedTakenReview> {
   try {
-    const syncDeadline = "syncDeadline" in read ? read.syncDeadline : undefined;
+    const opening = "refresh" in read ? read : undefined;
     const namedHead = "head" in read ? read.head : undefined;
     const directory = reviewRepositoryPath(source);
     const call = { cwd: directory, signal, maxBuffer: 64 * 1024 * 1024 };
-    // A failed live sync keeps the last synced refs readable, with a notice.
-    let syncFailure: ReviewSyncFailure | undefined;
-    const attemptSync = async (deadline: ReviewSyncDeadline, ref: string) => {
-      const failure = await reviewSyncFailure(source, signal, deadline, ref);
-      if (failure !== undefined && !unpublishedRef(failure))
-        syncFailure = failure;
-    };
-    if (syncDeadline !== undefined) await attemptSync(syncDeadline, source.ref);
-    if (syncFailure !== undefined && !(await syncedRef(source.ref, call)))
-      return unavailableAfterFailedSync(syncFailure);
+    let pin =
+      opening === undefined
+        ? await recordedPin(source)
+        : await openedTakenPin(source, signal, opening, []);
+    if (pin === undefined)
+      return unavailable(
+        "The named comparison is not contained in published trunk.",
+      );
+    if ("kind" in pin) return pin;
     const git = async (...args: string[]) =>
       (await runGit(args, call)).stdout.trim();
-    const comparisonKey = async (head: string) =>
-      [
-        directory,
-        source.ref,
-        source.backlogPath,
-        identity,
-        head,
-        await git(
-          "for-each-ref",
-          "--format=%(refname) %(objectname)",
-          "refs/remotes/origin",
-        ),
-      ].join("\n");
-    if (namedHead !== undefined) {
-      const built = builtComparisons.get(await comparisonKey(namedHead));
-      if (built !== undefined) return built;
+    let taken = await takenStoryClaim(source, identity, call, pin.trunk);
+    // A check that already covered the branch answers it; otherwise the
+    // next check is asked with the branch required.
+    if (
+      opening !== undefined &&
+      pin.syncFailure === undefined &&
+      taken.kind === "claim" &&
+      taken.facts.mode === "story-branch" &&
+      taken.facts.branch !== undefined &&
+      isSafeBranchName(taken.facts.branch) &&
+      (await pin.head(taken.facts.branch)) === undefined
+    ) {
+      const covered = await openedTakenPin(source, signal, opening, [
+        taken.facts.branch,
+      ]);
+      if ("kind" in covered) return covered;
+      if (covered.trunk !== pin.trunk)
+        taken = await takenStoryClaim(source, identity, call, covered.trunk);
+      pin = covered;
     }
-    const taken = await takenStoryClaim(source, identity, call);
+    const { syncFailure } = pin;
     if (taken.kind === "absent")
       return unavailable(
         "Origin does not record an execution claim for this Taken story.",
@@ -103,15 +92,19 @@ export async function publishedTakenReview(
       return unavailable("The Taken story does not record a published branch.");
     if (!isSafeBranchName(target))
       return unavailable("The recorded branch name is not usable.");
-    if (mode === "story-branch" && syncDeadline !== undefined)
-      await attemptSync(syncDeadline, target);
-    const tip = mode === "trunk" ? trunk : await syncedRef(target, call);
+    const tip = mode === "trunk" ? trunk : await pin.head(target);
     if (tip === undefined && syncFailure !== undefined)
-      return unavailableAfterFailedSync(syncFailure);
-    if (tip === undefined)
+      return unavailable(failedSyncExplanation(syncFailure));
+    if (tip === undefined || tip === null)
       return unavailable(
         `The recorded story branch ${target} is not published on origin.`,
       );
+    const comparisonKey = (head: string) =>
+      [directory, source.backlogPath, identity, head, trunk, tip].join("\n");
+    if (namedHead !== undefined) {
+      const built = builtComparisons.get(comparisonKey(namedHead));
+      if (built !== undefined) return built;
+    }
 
     const history = publishedStoryHistory(call);
     if (namedHead !== undefined) {
@@ -162,38 +155,12 @@ export async function publishedTakenReview(
       ...compared,
       ...withSyncFailure(syncFailure),
     };
-    keepBuiltComparison(await comparisonKey(head), review);
+    builtComparisons.replace(comparisonKey(head), review);
     return review;
   } catch (error) {
     if (signal.aborted) throw error;
     return unavailable(
       `Published Taken story changes could not be read: ${gitProblem(error)}`,
     );
-  }
-}
-
-// Origin answered that it publishes no such ref: a deleted or never
-// published branch, not a failed sync.
-const unpublishedRef = ({ problem }: ReviewSyncFailure) =>
-  /couldn't find remote ref/i.test(problem);
-
-const unavailableAfterFailedSync = (failure: ReviewSyncFailure) =>
-  unavailable(failedSyncExplanation(failure));
-
-// A ref as last synced into the Review repository; absent when never synced.
-async function syncedRef(
-  ref: string,
-  call: GitCall & { readonly signal: AbortSignal },
-): Promise<string | undefined> {
-  try {
-    return (
-      await runGit(
-        ["rev-parse", "--verify", `refs/remotes/origin/${ref}^{commit}`],
-        call,
-      )
-    ).stdout.trim();
-  } catch (error) {
-    if (call.signal.aborted) throw error;
-    return undefined;
   }
 }

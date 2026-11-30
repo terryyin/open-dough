@@ -181,6 +181,7 @@ export function sessionContextInput(
       Promise.reject(
         new Error("a session follow-up does not read a published story card"),
       ),
+    admitFile: () => Promise.reject(new Error("no file admission")),
     followUpStorySessions: () =>
       Promise.reject(
         new Error("a session follow-up does not read story sessions"),

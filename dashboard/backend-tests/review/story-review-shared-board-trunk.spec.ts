@@ -4,19 +4,13 @@
 // and one fetch, and Review reads completion and files from the confirmed
 // revision. Once confirmed, an open with origin gone keeps that comparison
 // with its notice and ignores the mutable legacy tracking ref.
-import { once } from "node:events";
 import { readFileSync, renameSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   lastSync,
-  ReviewSyncDeadline,
   syncedReviewRepository,
 } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
@@ -24,61 +18,23 @@ import { requirePublishedCompletion } from "../../server/storyReviewPublishedAdm
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
-import { readAt } from "../../test-support/support/sharedReads.ts";
 import {
   pull,
   push,
 } from "../../test-support/support/storyReviewTrunkCommits.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { recordPublished } from "../support/publishedSessionCase.ts";
 import {
   demandsJoined,
   git,
-  heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
 } from "./verifiedOriginTrunkCase.ts";
+import { sharedRefresh, subject } from "./sharedBoardRefreshCase.ts";
 
 beforeAll(() => prepareRepository(ordinaryTrunkModeCompletedHistory()));
-
-const subject = { source: "open-dough", identity: queuedIdentity };
-
-async function sharedRefresh() {
-  const { repository, home } = await configuredFixtureProject(
-    ordinaryTrunkModeCompletedHistory(),
-  );
-  const review = homeReviewRepository(home);
-  const pack = heldUploadPack(repository.fixture, review, repository.origin);
-  const refresh = new ProjectRefresh();
-  // The Board's real read boundary over HTTP, beside the project
-  // configuration this case already mounted.
-  const middlewares = boundaryMiddlewareChain();
-  const closeBoard = installAuthenticatedReadMiddleware(middlewares, refresh);
-  const http = createServer((req, res) => {
-    middlewares.handle(req, res);
-  });
-  http.listen(0, "127.0.0.1");
-  await once(http, "listening");
-  onTestFinished(async () => {
-    await closeBoard();
-    http.close();
-    await once(http, "close");
-  });
-  const { port } = http.address() as AddressInfo;
-  const boundary = { origin: `http://127.0.0.1:${String(port)}` };
-  const signal = new AbortController().signal;
-  const openReview = () =>
-    storyReview({ read: { subject, completed: true } }, signal, {
-      refresh,
-      syncDeadline: new ReviewSyncDeadline(),
-    });
-  const board = () =>
-    readAt({ baseURL: boundary.origin, origin: boundary.origin }, "");
-  return { repository, review, pack, refresh, openReview, board };
-}
 
 test("a Done Review open joins the Board's held trunk check and reads its confirmed revision", async () => {
   const { repository, pack, refresh, openReview, board } =

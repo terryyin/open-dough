@@ -94,7 +94,17 @@ export async function verifiedBoardBranches(
       needsFetch.push({ branch, head });
     }
   }
-  if (needsFetch.length === 0) return result;
+  return (await transferredBranchHeads(needsFetch, call)) ? result : undefined;
+}
+
+// Fetch each branch into its Board-owned ref, which keeps the head's objects
+// reachable, and verify that the ref is the advertised head. False when
+// origin moved a branch between the advertisement and the fetch.
+export async function transferredBranchHeads(
+  heads: readonly { readonly branch: string; readonly head: string }[],
+  call: GitCall,
+): Promise<boolean> {
+  if (heads.length === 0) return true;
   await fetchGitTransport(
     [
       ...githubGitCredentials,
@@ -103,19 +113,55 @@ export async function verifiedBoardBranches(
       "--no-write-fetch-head",
       "--refmap=",
       "origin",
-      ...needsFetch.map(
+      ...heads.map(
         ({ branch }) => `+${branchRef(branch)}:${boardBranchRef(branch)}`,
       ),
     ],
     call,
   );
-  for (const { branch, head } of needsFetch) {
+  for (const { branch, head } of heads) {
     const { stdout } = await runGit(
       ["rev-parse", "--verify", `${boardBranchRef(branch)}^{commit}`],
       call,
     );
     if (stdout.trim() !== head || !(await readableHead(head, call)))
-      return undefined;
+      return false;
   }
-  return result;
+  return true;
+}
+
+// Advertised heads a Board-owned ref does not already keep readable; a
+// confirmed absence needs nothing.
+export async function untransferred(
+  advertised: readonly ConfirmedBranch[],
+  call: GitCall,
+) {
+  const heads: { branch: string; head: string }[] = [];
+  for (const { branch, head } of advertised)
+    if (head !== null && (await keptHead(branch, call)) !== head)
+      heads.push({ branch, head });
+  return heads;
+}
+
+// The head a Board-owned branch ref keeps readable, if any.
+async function keptHead(
+  branch: string,
+  call: GitCall,
+): Promise<string | undefined> {
+  try {
+    const { stdout } = await runGit(
+      [
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        `${boardBranchRef(branch)}^{commit}`,
+      ],
+      call,
+    );
+    const head = stdout.trim();
+    return (await readableHead(head, call)) ? head : undefined;
+  } catch (error) {
+    if (call.signal?.aborted) throw error;
+    return undefined;
+  }
 }

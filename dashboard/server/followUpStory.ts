@@ -26,8 +26,9 @@ import { RefusedRequest } from "./localOrigin.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import { publishedSessionRecord } from "./publishedSessionReview.ts";
-import { fetchedPublishedSessionSource } from "./publishedSessionSource.ts";
+import { openedPublishedSessionSource } from "./publishedSessionSource.ts";
 import { ReviewSyncDeadline } from "./reviewRepository.ts";
+import { confirmedTrunkRead } from "./storyReviewConfirmedTrunk.ts";
 import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
 
 const notPublished = () =>
@@ -160,6 +161,7 @@ export async function requirePublishedFollowUpSessionStory(
 async function readSelectedPublications(
   source: PublishedSource,
   selected: readonly FollowUpSessionChoice[],
+  refresh: ProjectRefresh,
 ): Promise<PublishedSessionRecord[]> {
   const ids = [
     ...new Set(
@@ -171,13 +173,13 @@ async function readSelectedPublications(
   if (ids.length === 0) return [];
   const now = new Date();
   const signal = admissionBound();
-  const syncDeadline = ReviewSyncDeadline.forSession();
+  const trunk = confirmedTrunkRead(refresh, ReviewSyncDeadline.forSession());
   const records = await mapPool(ids, listedReadConcurrency, async (id) => {
     try {
-      const published = await fetchedPublishedSessionSource(source, id, {
+      const published = await openedPublishedSessionSource(source, id, {
         admission: () => signal,
         request: signal,
-        syncDeadline,
+        trunk,
       });
       return await publishedSessionRecord(published, id, now, signal);
     } catch {
@@ -191,10 +193,11 @@ export async function followUpStorySessions(
   source: PublishedSource,
   identity: string,
   selected: readonly FollowUpSessionChoice[],
+  refresh: ProjectRefresh,
 ) {
   const [kept, published] = await Promise.all([
     keptRecords(source.id),
-    readSelectedPublications(source, selected),
+    readSelectedPublications(source, selected, refresh),
   ]);
   return storyFollowUpSessions(kept, published, source.id, identity);
 }

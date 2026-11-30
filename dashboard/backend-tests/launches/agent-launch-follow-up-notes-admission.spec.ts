@@ -107,6 +107,7 @@ describe("the first input to a story follow-up", () => {
     return withFollowUpContext(admittedLaunchRequest(start), source, {
       notesFile,
       publishedCardStory: () => Promise.resolve({ ...story, status: "done" }),
+      admitFile: () => Promise.reject(new Error("no file admission")),
       followUpStorySessions: () => Promise.resolve([]),
       pendingInputOf: () => Promise.resolve(undefined),
       keptSession: () => Promise.resolve(undefined),

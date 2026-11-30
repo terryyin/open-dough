@@ -1,7 +1,7 @@
 // A bounded in-process map by key: past `limit` the oldest entry is
 // forgotten, far more than one dashboard shows. Disposable derived answers
-// (CI proof summaries, kept CI status, completed Review comparisons) share
-// this under ADR 0008.
+// (CI proof summaries, kept CI status, completed and Taken Review
+// comparisons by their observed pin) share this under ADR 0008.
 
 export type RememberedByKey<T> = {
   readonly get: (key: string) => T | undefined;
