@@ -1,4 +1,5 @@
-import { Board } from "./Board.tsx";
+import { BoardRegion } from "./Board.tsx";
+import type { BoardProjection } from "./boardProjection.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
 import { IntentOnPage } from "./IntentPerspective.tsx";
@@ -20,6 +21,7 @@ export function BoardOrIntent({
   visibility,
   limitStands,
   openRoster,
+  projection,
 }: {
   readonly source: PublishedSource;
   readonly work: PublishedWork | undefined;
@@ -30,17 +32,21 @@ export function BoardOrIntent({
   readonly visibility: Visibility;
   readonly limitStands: boolean;
   readonly openRoster: (agent: string, element: HTMLElement) => void;
+  // The composition's shared projection. Absent until published work arrives,
+  // while the project launcher stays mounted above this body.
+  readonly projection: BoardProjection | undefined;
 }) {
   return (
     <>
-      {work && (
+      {work && projection && (
         <main hidden={!showsBoard}>
-          <Board
+          <BoardRegion
             sourceId={source.id}
             project={source.label}
             work={work}
             launches={launches}
             onOpenRoster={openRoster}
+            projection={projection}
           />
         </main>
       )}

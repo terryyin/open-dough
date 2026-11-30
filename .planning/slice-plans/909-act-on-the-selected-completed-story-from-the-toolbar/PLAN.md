@@ -106,26 +106,66 @@ Commands, all with `npm run --silent lint -- --authored &&` and
 - End-to-end persistence, failed-save, and refresh at `--workers=1`: `slice1-e2e-review-state.log.run.json` exit 0, 3 tests.
 - Ad-hoc cue: `slice1-e2e-review-cue-ad-hoc-2.log.run.json` exit 0. The first run exited 1 because a second heading click cleared the selection.
 
-### 2. Board and toolbar share the Recently done story projection
+### 2. Keep Dashboard actions mounted while the page shares the projection
+
+Type: Structure
+Status: done
+Estimate: 12 active minutes
+
+The parked lift already calls `useBoardProjection` from a child that exists
+only after published work arrives, so `ConfiguredDashboardContent` changes
+component type and the Start session button is a new element after Intent.
+Keep one Dashboard actions component mounted across missing work and across
+Board and Intent. The page still owns one projection when work is present,
+and a Board mounted alone still owns its own. Leave Follow up and the
+whole-story review control on the card.
+
+Proof: `dashboard-actions-start-session.spec.ts` "Intent hides Dashboard
+actions and the Board keeps its launcher when it returns" sees the same Start
+session button. Membership and paging readers still pass.
+
+Accepted on 30 November 2026 against `0a270b8fb3833c3706806156385b671d21e59562`
+plus this uncommitted change. `ConfiguredDashboardContent` stays one component
+and calls `useBoardProjection` on every render. Until published work arrives,
+`ready` is false and the Board receives no projection. A Board mounted alone
+still owns its own projection. Follow up and the whole-story review control
+stay on the card. Trunk `b9de957180f7d104bd19cff8f6132c54fc3bc3fa` had landed
+startup protection and Review changes on this action row; the local merge
+`0a270b8fb` keeps `StartupFrame` around the selected story's actions and
+passes `work` into `DashboardActions`.
+
+The focused command, with `npm run --silent lint -- --authored &&` and
+`caffeinate -s -i`, is recorded in `slice2-reconcile-proof.log.run.json`:
+exit 0, 13 files, 43 tests, then `npm run typecheck:dashboard`. The filter
+covers the launcher identity (`toBe(launcher)`), membership, paging, the
+selected-story startup readers, and Review changes.
+
+Refactor: the pass removed `completedStoryActions` and `selectedEntry`. Both existed only for
+later toolbar slices, and slice 3 reads shown bodies through the existing
+detail hook. `absentWork` stays, because a missing catalog does not read
+bodies. The pass edited no tests. `npm run format` exited 0 and left the
+files unchanged. The accepted command was not rerun: the Start session
+button, shown records, paging, startup frame, and Review changes boundary
+did not change. No further refactor candidate.
+
+### 3. The shared projection reads each shown body once
 
 Type: Structure
 Status: planned
 Estimate: 12 active minutes
 
-Lift the Board's placement and Recently done view to the common composition
-owner, retaining the existing production Board entry for Board-only readers.
-Let the row consume the selected listed entry and its pinned body from that
-view. Keep the project launcher mounted even before published work arrives,
-keep the Board's loading and carried facts, and preserve membership, paging,
-counts, destination settlement and the read batch's observable behavior.
-Keep the review-state store keyed by project.
+Shown records still read at their catalog revision. Selecting an already
+visible record does not request that same body again. Project switch leaves
+the review-state store keyed by project. A path set of requested bodies does
+not by itself prove a repeated read of one file was skipped.
 
-Proof: rerun the paging, card membership and project launcher readers. Observe
-that shown records still read at their catalog revision and that selection of an
-already visible record does not cause a second body request. Preserve project
-switch and Board/Intent transitions.
+Proof: the catalog-revision reader in
+`e2e/stories/recently-done-stories.spec.ts` and a mounted observation that
+an already visible selection does not issue a second request for that body.
+Preserve the project-switch and Board/Intent journeys already covered by
+slice 2.
 
-### 3. Review the selected completed story in the toolbar
+### 4. Review the selected completed story in the toolbar
 
 Type: Behavior
 Status: planned
@@ -151,7 +191,7 @@ must fail when the old control remains. A heading click toggles selection, so
 a journey that already holds the story observes that selection instead of
 clicking the heading again.
 
-### 4. Follow up on the selected completed story in the toolbar
+### 5. Follow up on the selected completed story in the toolbar
 
 Type: Behavior
 Status: planned
@@ -220,10 +260,10 @@ before each publication. Hosted CI owns the full groups.
 
 | Seed example | Owner | Observation |
 | --- | --- | --- |
-| 1. Eligible story Follow up, source attachments and separate session Follow up | 4 | Mounted toolbar and card offers and E2E dialog, request and launched session |
-| 2. Partial review, aggregate save and unreview, cancel/refusal and a changed selection | 3 | Mounted review state, focus and announcements, E2E persistence, refusal and retry |
-| 3. Held body, older selection and clearing it | 2, 3, 4 | One pinned projection, actual held body release, collapse and clearing in mounted Board |
-| 4. Responsive controls and independent session destinations | 3, 4 | Named icons activate at phone width; retained session entry and comparison journeys |
+| 1. Eligible story Follow up, source attachments and separate session Follow up | 5 | Mounted toolbar and card offers and E2E dialog, request and launched session |
+| 2. Partial review, aggregate save and unreview, cancel/refusal and a changed selection | 4 | Mounted review state, focus and announcements, E2E persistence, refusal and retry |
+| 3. Held body, older selection and clearing it | 3, 4, 5 | One pinned projection, actual held body release, collapse and clearing in mounted Board |
+| 4. Responsive controls and independent session destinations | 4, 5 | Named icons activate at phone width; retained session entry and comparison journeys |
 
 ## Preparation review
 
@@ -237,7 +277,9 @@ review.
 ## Learnings
 
 - A heading click toggles the selected story. Slice 1's ad-hoc end-to-end journey already selects the story from its session row, and a second click cleared it. Later slices observe an existing selection instead of clicking again.
-- Slice 1 used 15.3 active minutes and overran the 15-minute limit (`storyOverruns`: 1). The assumption that naming the story in the existing review journeys would fit that limit failed after the promises were already met. The completed test change stayed. This is the story's first overrun, so the remaining slices stay in this plan.
+- Slice 1 used 15.3 active minutes and overran the 15-minute limit. The assumption that naming the story in the existing review journeys would fit that limit failed after the promises were already met. The completed test change stayed.
+- Slice 2 used 16.1 active minutes and is the story's second overrun. The story stays one story: slice 1's published test change is not a user-visible outcome that can close on its own, and the goal, examples, and scope are unchanged. The failed assumption is that lifting the projection and proving every preserved read fit in one slice. Sharing it by switching component type when work arrives remounts Dashboard actions, so `dashboard-actions-start-session.spec.ts` line 147 sees a new Start session button after Intent. The unfinished lift stays in the working tree. The old slice 2 is replaced by slice 2 (stable mount) and slice 3 (one body read).
+- The narrowed slice 2 finished in 13.4 active minutes. Trunk had protected the selected story's actions with `StartupFrame` and shown Review changes only after published work arrives. The story branch merges that trunk before publishing the shared projection, and the same launcher, startup, and Review changes readers pass. The toolbar does not receive a completed-story target until the slice that moves each control.
 
 ## Execution
 
@@ -251,6 +293,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `a43efad9c41106edd82c4f79f29a978db6c7c5c8` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. That Take is also an ancestor of `origin/main`. The trunk claim stays `pendingCi: unobserved`; the story-branch observer does not cover it.
+- Published: `7a9c6bb66391bb62939faf32d1ee3ac6288042db` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused for the slice 1 publication.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.

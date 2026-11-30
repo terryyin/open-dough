@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DashboardActions } from "./DashboardActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
+import { useBoardProjection, type BoardProjection } from "./boardProjection.ts";
 import { BoardOrIntent } from "./boardOrIntent.tsx";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
 import type { useObservationAttempt } from "./observationAttempt.ts";
@@ -17,32 +18,22 @@ import { StartupAnnouncer } from "./StartupAnnouncer.tsx";
 import { StartupRecovery } from "./StartupRecovery.tsx";
 import { StoryDestination, useStoryDestination } from "./StoryDestination.tsx";
 
-// Dashboard actions and the scrollable Board, Intent, or roster body.
-// The banner and this content share the story-reference navigation context.
-export function ConfiguredDashboardContent({
-  source,
-  work,
-  route,
-  destination,
-  showsIntent,
-  showsRoster,
-  showsBoard,
-  storyNotice,
-  attempt,
-  reading,
-  refresh,
-  withheld,
-  recoversAt,
-  limitedUntil,
-  notice,
-  launches,
-  visibility,
-  readFailure,
-  openRoster,
-  rosterAgent,
-  onBack,
-  showStories,
-}: {
+const absentRetrievedAt = new Date(0);
+
+// Same hook calls before published work arrives. No catalog, so the shared
+// view does not read bodies or move the page range.
+function absentWork(source: PublishedSource): PublishedWork {
+  return {
+    source,
+    revision: "",
+    retrievedAt: absentRetrievedAt,
+    direction: "",
+    taken: [],
+    backlog: [],
+  };
+}
+
+type ContentProps = {
   readonly source: PublishedSource;
   readonly work: PublishedWork | undefined;
   readonly route: DashboardRoute;
@@ -65,7 +56,54 @@ export function ConfiguredDashboardContent({
   readonly rosterAgent: string | undefined;
   readonly onBack: () => void;
   readonly showStories: (project: PublishedSource) => void;
-}) {
+};
+
+// Dashboard actions and the scrollable Board, Intent, or roster body.
+// The banner and this content share the story-reference navigation context.
+// This one component stays mounted across missing published work and across
+// Board and Intent. Once work has arrived, it owns the one projection the
+// Board renders.
+export function ConfiguredDashboardContent(props: ContentProps) {
+  const arrived = props.work !== undefined;
+  const projection = useBoardProjection({
+    sourceId: props.source.id,
+    work: props.work ?? absentWork(props.source),
+    launches: props.launches,
+    ready: arrived,
+  });
+  return (
+    <ConfiguredDashboardBody
+      {...props}
+      projection={arrived ? projection : undefined}
+    />
+  );
+}
+
+function ConfiguredDashboardBody({
+  source,
+  work,
+  route,
+  destination,
+  showsIntent,
+  showsRoster,
+  showsBoard,
+  storyNotice,
+  attempt,
+  reading,
+  refresh,
+  withheld,
+  recoversAt,
+  limitedUntil,
+  notice,
+  launches,
+  visibility,
+  readFailure,
+  openRoster,
+  rosterAgent,
+  onBack,
+  showStories,
+  projection,
+}: ContentProps & { readonly projection: BoardProjection | undefined }) {
   const { presentTerminal } = usePageSessions();
   return (
     <>
@@ -137,6 +175,7 @@ export function ConfiguredDashboardContent({
           visibility={visibility}
           limitStands={limitedUntil !== undefined}
           openRoster={openRoster}
+          projection={projection}
         />
         {showsRoster && (
           <main>
