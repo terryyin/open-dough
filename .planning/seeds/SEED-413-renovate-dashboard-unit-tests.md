@@ -318,36 +318,54 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Identity:** SEED-413#reuse-published-completion-across-follow-up-admissions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"08864aa497c0f3d83afe4e7ce637106e5e9a9501ad4e157aa5d65b2999dccde7","plan":"a88c5f84c9f083ae024d05ed41bb1d1cf41c8b0b561cd9952558158bab340c92"}}
 ```
 
-- **For / why.** Developers on a loaded machine get a different result from
-  CI on `launches/agent-launch-follow-up-file-admission.spec.ts`: its
-  refusal case ("a file, line or side outside the published completion is
-  refused before acceptance") failed 3 of 3 on the 5 s default timeout at a
-  natural load of about 21, both at `65b14c321` and after the start command
-  stand-in. That case never runs the installed start.
-- **Baseline.** Timed phases at load 11–15: about 58% of the case
-  (≈2.3 s) is reading the same published completion five times — once in
-  `publishedFileAt` and once in each of four Start requests
-  (`followUpAdmission.ts` → `admitHistoricalReviewedFile` →
-  `requirePublishedCompletion`, once per request). Fixture setup is ≈29%
-  and is shared by every spec using `backend-tests/support/doneStoryStart.ts`,
-  and a redundant `synced()` before each launch is ≈11%. Under synthetic
-  load ≈33 the case passed at 3.6–3.7 s.
-- **Evaluation.** Successive Start admissions on one synced origin revision
-  reuse that revision's published completion review instead of rereading
-  it, while a moved origin is still read afresh. The refusal case passes
-  3 of 3 at a recorded load of 20 or more with the default timeout, the
-  consumers of the review read (`storyReviewResultRead`,
-  `storyReviewAdmission`, follow-up admission) keep their specs passing,
-  and a scratch change accepting a line outside the comparison still fails
-  the case.
-- **Provenance.** Split from
-  [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
-  by the developer on 29 November 2026; measurements in its
-  [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
+**Goal.** Give Dashboard maintainers on a loaded machine the same result
+CI gives for `launches/agent-launch-follow-up-file-admission.spec.ts`: Start
+admits successive file follow-ups on one synced published completion without
+deriving its comparison again for each request.
 
+**Scope.** The server already keeps a derived published completion
+(`storyReviewCompletionMemo.ts`) at its Review repository, published commit,
+completion, story and source. A named read before any Board confirmation
+answers from the last Review sync, whose target is the ref
+`origin/<ref>` rather than a commit, so the memo is bypassed and every Start
+admission derives the comparison again. That last-sync target names the
+synced commit instead, so successive admissions at one synced revision reuse
+the kept comparison and a sync that moves origin derives afresh. Consumers of
+the published review read (`storyReviewResultRead`, `storyReviewAdmission`,
+follow-up file admission) keep their behavior and specs. The refusal case
+passes 3 of 3 at a recorded 1-minute load of 20 or more with the default
+timeout, and a scratch change accepting a line outside the comparison still
+fails it. The fixture cost shared through `backend-tests/support/doneStoryStart.ts`
+and its per-launch `synced()` are not promised; if reuse alone misses the load
+target, that is an execution learning, not added scope.
+
+**Key examples.**
+
+- A Done story's completion is synced and no Board confirmation exists. Start
+  admits a file follow-up, then refuses three requests naming a file, line or
+  side outside it, then accepts the valid file. The comparison is derived once;
+  the later admissions answer from the kept one with the same refusals and
+  acceptance.
+- Origin advances and the Review repository syncs again. The next admission
+  derives the comparison at the new commit instead of answering from the one
+  kept at the old commit.
+- With a recorded Board confirmation, named reads keep answering at the
+  confirmed commit as they do now.
+
+**Provenance.** Split from
+[launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
+by the developer on 29 November 2026. Its
+[diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md)
+measured, at load 11–15, about 58% of the case (≈2.3 s) in five derivations
+of the same completion, ≈29% in fixture setup and ≈11% in the per-launch
+`synced()`; at natural load ≈21 the case failed 3 of 3 on the 5 s timeout.
+The completion memo landed afterwards (`fc5d1a888`) but keys only full
+commit IDs, which the fixture's last-sync path does not supply.
+
+**Plan.** [Admit file follow-ups under load without rereading the published completion](../slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md)
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
 
