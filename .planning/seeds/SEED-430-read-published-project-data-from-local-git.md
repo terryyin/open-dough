@@ -134,9 +134,21 @@ no second remote attempt once the check has reached origin.
   reuse a recent result.
 - Existing callers of shared repository and fetch code, including project
   browse, retain their behavior.
+- First correct the opens SEED-430#move-remaining-review-opens-onto-shared-refresh
+  delivered (its retrospective, 2026-11-30): a Taken Review whose branch is
+  covered only as a required ref reads its files; a Taken file read before
+  any shared confirmation reads the last Review sync without a remote
+  request; a follow-up launch whose fresh check times out admits from the
+  last confirmation.
 
 **Key examples.**
 
+- Given a Taken story whose profile the Board does not watch, its Review
+  opens on the shared check's required head and a file read in it makes no
+  remote request.
+- Given an origin that hangs while a follow-up launch asks the shared check,
+  the launch admits a published-session file from the last confirmation
+  instead of refusing it as unpublished.
 - Given a cold Review, an initial sync can keep running while history is
   arriving, even after its initiating caller and a Board reader leave. Its
   verified revision answers the corresponding resumed open.

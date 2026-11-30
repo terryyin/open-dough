@@ -30,16 +30,45 @@ The shared check's deadline is `readWaitLimitMs` (30s) while a never-synced Revi
 
 The upload-pack `call`-line count is repeated in four specs (`published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts`, `observation/authenticated-read-verified-branches`). Before a slice adds held-transfer setup, move the upload-pack helpers (`heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo`, `releaseWhenFinished`) out of `verifiedOriginTrunkCase.ts` into their own module and give `heldUploadPack` a call-count reader. Plan 900 slices 3, 5 and 6 kept a legacy remote sync before any shared confirmation in the Taken (`storyReviewTakenPin.ts`), landing and session opens (`openedConfirmedTrunk`, `publishedSessionSource.ts`).
 
+## Correction findings
+
+From the execution retrospective of SEED-430#move-remaining-review-opens-onto-shared-refresh (independent read of `64af03b6e..860253ce7`, rechecked at `79df489a7`, 2026-11-30). Provenance: plan 900 slices 3 and 6 and its CI repair `860253ce7`.
+
+1. **Fresh launch admission refuses on a slow origin.** `followUpFileAdmission.ts` passes one `admissionBound()` signal to `publishedSessionSourceAt`, which spends it on the trunk demand and then on `commitOf`; a hanging origin returns the recorded fallback with the bound nearly spent, `commitOf` swallows the abort, and `sourceAt` throws `unknownSession()` ("This project published no such session."). `openedPublishedSessionSource` already gives the answered trunk its own read budget (`bounds.admission()` after the check settles).
+2. **Required-only Taken branch files are refused.** The Board watch (`branchReachability.ts`) requires an `execution` profile with a unique claim in the Taken list; `liveClaimsAt` (`takenStoryLiveClaims.ts`) does not, so a Taken open can require a branch the Board does not watch. Required coverage is not recorded (`originTrunkConfirmation.ts`), and file reads use `recordedPin`, which reads only recorded watched `branches`, so the read refuses "not published on origin". Plan 900's G5 "no user cost" judgment missed this divergence.
+3. **Taken file reads lost the last-sync fallback.** With no recorded confirmation the open uses `legacyPin` (`refs/remotes/origin/*`) but the file read uses `recordedPin`, which answers nothing; Done, landing and session file reads fall back through `lastConfirmedTrunk` → `fetchedTarget`. The legacy open also calls `pin.head(branch)` twice, fetching the branch twice.
+4. The trunk/recorded/legacy three-way is duplicated between `openedTakenPin` and `openedConfirmedTrunk`; findings 2–3 diverge there. `storyReviewConfirmedTrunk.ts`'s header and `ReviewTrunkReader` comment still name only Done and landing.
+
 ## Story obligations
 
 ### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
-Reported: slice 1 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
+Reported: slice 3 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "Let cold Review's initial sync start or join the shared check, keep its progress and retry, and answer the corresponding resumed open from its verified revision."
 Disposition: return
 
 ## Ordered slices
 
-### 1. Resume cold Review from the shared initial check
+### 1. Admit a follow-up file from the last confirmation when the fresh check times out
+
+Type: Behavior
+
+Status: planned
+
+Behavior: A follow-up launch naming a published-session file asks the shared check fresh; when that check times out or fails, the launch reads the record at the last confirmation with its own read budget and admits it, rather than refusing it as unpublished. A record origin no longer publishes is still refused when the check answers.
+
+Proof: A backend case on `launchFileAdmission` / `admitFollowUpFile` (none exists; the launch backend tests stub `admitFile`): a held origin whose check ends at its bound admits at the recorded trunk; an answered check that no longer publishes the record refuses. Replay `e2e/intent/intent-published-range-source.spec.ts`. Correction finding 1.
+
+### 2. Read a Taken Review's files at the head its open used
+
+Type: Behavior
+
+Status: planned
+
+Behavior: A Taken Review opened on a branch the shared check covered only as a required ref reads its files from the Board-owned kept head with no remote request; before any shared confirmation, a Taken file read uses the last Review sync locally, and the legacy open fetches the branch once. Done, landing, session and Taken opens share one recorded-pin reader for the trunk/recorded/legacy choice.
+
+Proof: Backend Taken cases: a profile the Board does not watch opens and reads a file with zero remote requests; an offline Taken open with no confirmation opens and reads a file; the legacy open makes one branch fetch. Replay `story-review-taken-shared-boundaries.spec.ts`, `story-review-published-taken.spec.ts`, `story-review-offline-sync.spec.ts`. Correction findings 2–4.
+
+### 3. Resume cold Review from the shared initial check
 
 Type: Behavior
 

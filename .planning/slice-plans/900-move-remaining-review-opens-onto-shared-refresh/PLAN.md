@@ -189,3 +189,7 @@ CI repair (run 46329727414, e2e `intent-published-range-source.spec.ts` "a stale
 Slice-plan refinement was not needed: the provisional branch-head slice held four independent outcomes, and this plan already gives each its own slice and maps every story promise above to one owner.
 
 Split on 2026-11-30 after slice 6: former slice 7, obligation G2 and retrospective correction 2 moved to [plan 911](../911-resume-cold-review-from-shared-check/PLAN.md) when execution found five undecided premises (recorded in that story's Open decisions).
+
+## Execution complete
+
+Product advice: Taken, landing and published-session Review opens now read the Board's shared origin check, so one advertisement serves Board and Review. The retrospective found three delivered defects (a fresh follow-up launch refusing on a slow origin, a Taken branch covered only as a required ref unreadable in file reads, and Taken file reads losing the last-sync fallback); they are folded into [plan 911](../911-resume-cold-review-from-shared-check/PLAN.md) as correction slices 1–2 ahead of cold Review, which stays first in the queue. Two choices remain with the developer: whether a required branch's race or transport failure should fail the whole shared check including the Board's answer (recommend recording the trunk and watched branches and failing only the requiring demand), and whether a story branch moving during the check should keep the notice "origin's main could not be verified" (recommend naming the branch).
