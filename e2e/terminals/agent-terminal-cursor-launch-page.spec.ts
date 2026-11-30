@@ -1,7 +1,7 @@
 import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // An instructed Cursor session takes its instruction with no terminal joined.
-// Its entry's Open terminal then joins that same client: the page shows its
+// Its selected story's Open terminal then joins that same client: the page shows its
 // output and accepts typing. There is no launch-wait notice and no second
 // agent. Closing and opening again shows that run. A start with nothing
 // typed and an attached image still sends Cursor a prompt, and that start

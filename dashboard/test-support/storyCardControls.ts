@@ -15,6 +15,10 @@ import { storyReviewNames } from "./storyReviewNames.ts";
 export const storyCard = (region: Locator, title: string) =>
   region.getByRole("article", { name: title, exact: true });
 
+// The Story card holding `part`, such as one of its Session entries.
+export const storyCardOf = (part: Locator) =>
+  part.locator("xpath=ancestor::article[1]");
+
 // The launch actions every Backlog card offers, in the order it offers them.
 export const storyCardLaunchActions = ["Start execution", "Start refinement"];
 

@@ -74,7 +74,7 @@ async function startInstructed(page: Page) {
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
 }
 
-test("an instructed Start session leaves the open final report in the Side panel, requests no terminal, and its Taken entry's Open terminal shows the session", async ({
+test("an instructed Start session leaves the open final report in the Side panel, requests no terminal, and its selected Taken story's Open terminal shows the session", async ({
   page,
   dashboard,
   origin,

@@ -1,5 +1,8 @@
+/* Selected story actions, then the project's Start session, at the row's end. */
 .dashboard-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-1);
   align-items: start;
   flex: none;
   margin-inline: var(--page-gutter);
@@ -10,7 +13,15 @@
   display: none;
 }
 
+.dashboard-actions > .selected-story-actions {
+  grid-area: 1 / 1;
+  justify-self: end;
+  display: flex;
+  gap: var(--space-1);
+}
+
 .dashboard-actions > .dashboard-action {
+  grid-area: 1 / 2;
   justify-self: end;
 }
 
@@ -26,6 +37,7 @@
 }
 
 .dashboard-actions > .start-session-answer {
+  grid-column: 1 / -1;
   justify-self: end;
   max-inline-size: min(28rem, 100%);
 }

@@ -55,3 +55,16 @@ export function offersFollowUp(
     (record) => sessionAccess(record, operations) !== "terminal",
   );
 }
+
+// The session whose terminal a story's current-terminal control opens: the
+// newest of its card's open sessions (`storyCardSessionsOf`, oldest first)
+// with terminal access. A later unavailable or report-only session does not
+// displace it.
+export function currentTerminalOf(
+  sessions: readonly LaunchWithState[],
+  operations: HostOperations,
+): LaunchWithState | undefined {
+  return sessions.findLast(
+    (record) => sessionAccess(record, operations) === "terminal",
+  );
+}

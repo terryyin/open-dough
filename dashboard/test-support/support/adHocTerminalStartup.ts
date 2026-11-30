@@ -7,7 +7,10 @@ import { recordsOf } from "../agentLaunchBoundary.ts";
 import { expect, pausePageClockAt } from "../dashboardTest.ts";
 import { parts, sessionNamedBy, sessionEntriesIn } from "../dashboardPage.ts";
 import { watchRecordReads } from "../sessionStatePace.ts";
-import { currentTakenTerminalControl } from "../currentTakenTerminal.ts";
+import {
+  currentTakenTerminalControl,
+  selectTakenStory,
+} from "../currentTakenTerminal.ts";
 import { terminalPanel, terminalScreenParts } from "../terminalScreenPage.ts";
 import { isTerminalSocket, watchTerminalSockets } from "./terminalSockets.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
@@ -107,6 +110,8 @@ export async function openWhileStarting(
   await expect(
     parts(page).dashboardActions.getByText("Admitting a story."),
   ).toBeVisible();
+  // The admitted story is already a Taken card; its row opens the terminal.
+  await selectTakenStory(entry);
   const openTerminal = currentTakenTerminalControl(entry);
   // The browser requests attachment before the synthetic host has necessarily
   // started or written its record. Observe that causal request so an immediate

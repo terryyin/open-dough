@@ -12,6 +12,7 @@ import { usePageSessions } from "./pageSessions.ts";
 import { PerspectiveScroll } from "./perspectiveScroll.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
+import { SelectedStoryActions } from "./SelectedStoryActions.tsx";
 import { StartupAnnouncer } from "./StartupAnnouncer.tsx";
 import { StartupRecovery } from "./StartupRecovery.tsx";
 import { StoryDestination, useStoryDestination } from "./StoryDestination.tsx";
@@ -70,6 +71,13 @@ export function ConfiguredDashboardContent({
     <>
       <DashboardActions
         source={source}
+        selectedStoryActions={
+          <SelectedStoryActions
+            sourceId={source.id}
+            work={work}
+            launched={launches.launched}
+          />
+        }
         launches={launches}
         presentTerminal={presentTerminal}
         hidden={!showsBoard}

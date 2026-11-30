@@ -115,7 +115,7 @@ ad hoc terminal and Cursor launch-page specs.
 ### 2. Open the selected Taken story's terminal from the row
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Select a Taken story with open sessions. Its row offers Open terminal for the
@@ -137,6 +137,15 @@ panel heading and focus. First run it without the new row action and
 observe its failure at the expected trigger. The 390 px case observes
 named icon presentation and opens the terminal. Replay slice 1's affected
 E2E journeys with the new opener and the same attachment assertions.
+
+Delivered: `SelectedStoryActions.tsx` renders the Selected story actions
+group through the shared `DashboardAction` presentation, and
+`currentTerminalOf` in `sessionAccess.ts` makes the current-terminal choice
+that slice 4 reuses for the card. E2E journeys select the Taken story with
+`selectTakenStory` in `currentTakenTerminal.ts`, which pages to Taken first
+at narrow widths. Mounted `boardReading.selectStory` is the mounted
+selection gesture. Use `DashboardAction` for Start execution and Follow up.
+The Codex launch spec timed out once at load 18 and passed at lower load.
 
 ### 3. Existing-session journeys keep addressing the intended session
 

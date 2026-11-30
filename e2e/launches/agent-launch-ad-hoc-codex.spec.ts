@@ -151,7 +151,7 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
     ]);
     await closeSidePanel(panel);
     // Close returns the keyboard to what opened the terminal: the start
-    // itself with nothing typed, the entry's Open terminal otherwise.
+    // itself with nothing typed, the selected story's Open terminal otherwise.
     await expect(
       blank ? start : currentTakenTerminalControl(recent),
     ).toBeFocused();
