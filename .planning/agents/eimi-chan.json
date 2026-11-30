@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Eimi-chan",
+  "email": "eimi-chan@example.org",
+  "identity": "SEED-366#continue-a-ready-split-story-automatically",
+  "mode": "story-branch",
+  "branch": "claude/continue-a-ready-split-story-automatically-after",
+  "host": "claude"
+}
