@@ -432,7 +432,7 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Identity:** SEED-413#hold-duplicate-start-gate
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0797741833de9d5926e4c9b0cdce85fbb63f0787da553d4f32d6b7197f068e8a","plan":"b0d92ecbce4a4f5c0c9f303a84d541adddcd5c96971c0cae85744f6206393196"}}
 ```
 
 - **Goal.** Developers changing the duplicate-start gate get cases that
@@ -441,9 +441,11 @@ recount and the supplier boundaries are recorded in the plan.
 - **Scope.**
   - `agent-launch-duplicate` and `agent-launch-codex-duplicate` hold the
     start at the attempt run's start service and compose machine state with
-    `makeMe.aLaunchMachine`. This story adds that service if
+    `makeMe.aLaunchMachine`. The service is a replaceable `started` on the
+    attempt run, defaulting to `launchStart.started`. This story adds it if
     [settlement and drain](#settle-and-drain-from-composed-state) has not
-    yet landed. The native fake still counts native launches.
+    yet landed. The existing `command` field stays the script call inside
+    that pipeline. The native fake still counts native launches.
   - Remove the 30 s waits and 60 s per-test timeouts added at `02762fffb`.
     The Codex spec's 3 s poll becomes a wait for the start to arrive.
   - The start-less case removes `preparation-assignment.mjs`, so the real
@@ -455,14 +457,18 @@ recount and the supplier boundaries are recorded in the plan.
     identical start, or one with changed choices, answers the duplicate
     `uncertain`/`unconfirmed` result, and the native fake records no second
     launch. Releasing the held start yields one `launched` outcome and one
-    launch record.
+    launch record. The held start does not write `preparation`; the real
+    start does, and the start-less case keeps that start.
   - Both duplicate specs pass at a local load average near 20 with the
     default timeout.
-- **Baseline.** On 2026-11-29 at a load average of about 20, the two specs
-  ran 13 cases and all passed. The slowest were the gate cases kept after
-  acceptance, at 3.0 s (Codex) and 3.5 s (Claude). The stand-in
-  observations are among
-  [the predecessor's decisive premises](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md#decisive-premises).
+- **Baseline.** At `4fea3768e` on 30 November 2026, load average about 21,
+  the two specs ran 13 cases and all passed in 47.9 s at one worker. The
+  Claude gate case took 5.2 s, past the 5 s default, on its 60 s timeout.
+  The start-less cases took 0.6 s and 0.3 s. A session start naming a
+  published story, in place of `started`, brought the slow Claude cases
+  under 0.7 s and wrote no `preparation`.
+
+**Plan.** [Hold the duplicate-start gate with a start stand-in](../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md)
 
 <a id="reuse-published-completion-across-follow-up-admissions"></a>
 
