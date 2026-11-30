@@ -8,19 +8,12 @@
 // and ../../../e2e/launches/agent-launch-second-server.spec.ts.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { changedAttempt } from "../../server/launchAttemptChanges.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
-import { keepAttempt } from "../../server/launchAttemptStore.ts";
+import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import { attemptWorker } from "../../server/launchAttemptWorker.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 
 const story = { identity: "SEED-001#wait", title: "Wait for a change" };
 const source = makeMe.aPublishedSource.openDough.please();
@@ -29,28 +22,6 @@ const request = makeMe.aLaunchRequest
   .please();
 // Long enough that only a wrong branch could reach it in a passing test.
 const unreachedBoundMs = 60_000;
-
-function privateMachine(): LaunchAttemptOwner {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-change-wait-"));
-  const owner = new LaunchAttemptOwner();
-  onTestFinished(async () => {
-    owner.close();
-    try {
-      await owner.drain();
-    } finally {
-      vi.useRealTimers();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  onTestFinished(mountProjectConfiguration("development"));
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
-  return owner;
-}
 
 function tracked<T>(promise: Promise<T>) {
   const state = { settled: false };
@@ -65,34 +36,41 @@ function held() {
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
-  onTestFinished(release);
   return { released, release };
 }
 
 test("a stale count answers at once with the newer worker; the current count waits for the next note or settlement", async () => {
-  const owner = privateMachine();
+  const owner = new LaunchAttemptOwner();
+  const machine = (await makeMe.aLaunchMachine).please();
   const notedWorker = held();
   const publish = held();
   const settle = held();
+  onTestFinished(async () => {
+    owner.close();
+    publish.release();
+    settle.release();
+    await owner.drain();
+  });
   const record = makeMe.anObservedLaunch
     .of(makeMe.aLaunchRecord.executing(story).please())
     .withSessionState(makeMe.aSessionState.unknown().please())
     .please();
-  const accepted = await owner.accept(request, async (...[, notes]) => {
+  const run: AttemptRun = async (...[, notes]) => {
     await notes.worker(attemptWorker("launch"));
     notedWorker.release();
     await publish.released;
     await notes.publication({ kind: "none" });
     await settle.released;
     return { kind: "launched", record };
-  });
+  };
+  const accepted = await owner.accept(request, run, undefined, machine);
   assert.equal(accepted.kind, "accepted");
   const { id, changes: acceptedCount } = accepted.attempt;
   expect(accepted.attempt).toMatchObject({ changes: 0 });
   const nextChange = async (seen: number, cue: () => void) => {
-    const answer = changedAttempt(owner, id, unreachedBoundMs, seen);
+    const answer = changedAttempt(owner, id, unreachedBoundMs, seen, machine);
     const waiting = tracked(answer);
-    await owner.attempts();
+    await owner.attempts(machine);
     expect(waiting.settled).toBe(false);
     cue();
     return answer;
@@ -105,6 +83,7 @@ test("a stale count answers at once with the newer worker; the current count wai
     id,
     unreachedBoundMs,
     acceptedCount,
+    machine,
   );
   expect(missed).toMatchObject({
     changed: true,
@@ -131,7 +110,7 @@ test("a stale count answers at once with the newer worker; the current count wai
 });
 
 test("a different live server's worker keeps the wait pending until its bound and answers unchanged", async () => {
-  const owner = privateMachine();
+  const owner = new LaunchAttemptOwner();
   const other = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e9)"], {
     stdio: "ignore",
   });
@@ -140,27 +119,31 @@ test("a different live server's worker keeps the wait pending until its bound an
   });
   assert(other.pid !== undefined);
   const id = "00000000-0000-4000-8000-0000000000c2";
-  await keepAttempt(
-    makeMe.anAcceptedAttempt
-      .withId(id)
-      .requesting(request)
-      .workedBy({
-        pid: other.pid,
-        serverPid: other.pid,
-        step: "start",
-        notedAt: new Date().toISOString(),
-      })
-      .please(),
-  );
-  expect((await owner.attempts()).attempts).toMatchObject([
+  const attempt = makeMe.anAcceptedAttempt
+    .withId(id)
+    .requesting(request)
+    .workedBy({
+      pid: other.pid,
+      serverPid: other.pid,
+      step: "start",
+      notedAt: new Date().toISOString(),
+    })
+    .please();
+  const machine = (await makeMe.aLaunchMachine)
+    .withAttempts([attempt])
+    .please();
+  expect((await owner.attempts(machine)).attempts).toMatchObject([
     { id, owned: false, running: true },
   ]);
 
   const boundMs = 500;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const answer = changedAttempt(owner, id, boundMs);
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const answer = changedAttempt(owner, id, boundMs, undefined, machine);
   const waiting = tracked(answer);
-  await owner.attempts();
+  await owner.attempts(machine);
   await vi.advanceTimersByTimeAsync(boundMs - 1);
   expect(waiting.settled).toBe(false);
   await vi.advanceTimersByTimeAsync(1);
@@ -171,19 +154,20 @@ test("a different live server's worker keeps the wait pending until its bound an
 // attempt in memory; a wait asked in between must not take the bound for a
 // change this server is about to tell.
 test("a persisted worker of this server answers at once before local ownership", async () => {
-  const owner = privateMachine();
+  const owner = new LaunchAttemptOwner();
   const id = "00000000-0000-4000-8000-0000000000c1";
-  await keepAttempt(
-    makeMe.anAcceptedAttempt
-      .withId(id)
-      .requesting(request)
-      .workedBy(attemptWorker("start"))
-      .please(),
-  );
-  expect((await owner.attempts()).attempts).toMatchObject([
+  const attempt = makeMe.anAcceptedAttempt
+    .withId(id)
+    .requesting(request)
+    .workedBy(attemptWorker("start"))
+    .please();
+  const machine = (await makeMe.aLaunchMachine)
+    .withAttempts([attempt])
+    .please();
+  expect((await owner.attempts(machine)).attempts).toMatchObject([
     { id, owned: false, running: true },
   ]);
-  expect(await changedAttempt(owner, id, unreachedBoundMs)).toEqual({
-    changed: true,
-  });
+  expect(
+    await changedAttempt(owner, id, unreachedBoundMs, undefined, machine),
+  ).toEqual({ changed: true });
 });

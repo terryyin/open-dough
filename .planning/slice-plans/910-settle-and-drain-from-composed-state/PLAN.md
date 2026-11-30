@@ -98,7 +98,7 @@ Accepted proof: 10 backend cases passed with authored lint and typecheck, includ
 ### 3. Answer attempt waits from the owner's kept and live evidence
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes.
 
 An observer with a stale count gets the newer worker at once. A current
@@ -106,9 +106,8 @@ observer waits through the next publication or settlement. A worker from a
 different live server waits to the bound. This server's own recorded worker
 answers at once even before local ownership. Give `changedAttempt`'s fallback
 the same machine as `owner.attempts` and convert `agent-launch-change-wait`.
-Use typed `AttemptRun` notes, the existing clock control and the real child PID
-for foreign liveness. Proof: the three cases keep their current counts,
-signals and answers. Also run the forked `accepted-attempt-settlement`.
+Use typed `AttemptRun` notes, the existing clock control and a real child PID
+for foreign liveness. Accepted proof: 53 backend cases passed with authored lint and typecheck. The three composed waits preserved counts and answers, and the forked reader saw the kept outcome while the writer still held its lock.
 
 ### 4. Continue a timed-out start with its exact kept effort
 
