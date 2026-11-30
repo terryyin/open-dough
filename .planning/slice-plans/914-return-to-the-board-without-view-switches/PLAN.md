@@ -47,6 +47,14 @@ destination formats are outside the story.
   reload and history in E2E. Keep E2E control knowledge in the existing
   Dashboard and review page objects.
 
+- Decided on 30 November 2026 during slice 3: Review changes opens a selected
+  story's review, not Story Home. Shared helpers reach Story Home through an
+  existing route, with no product change. They choose the story through Recent
+  stories in review, which opens a new selection at CI comparison. They reach
+  Project Intent home through Review changes with nothing selected. A case with
+  no existing route uses a direct address as its precondition. A case with no
+  route at all stops for another decision.
+
 ## Decisive premises
 
 Observed on 30 November 2026 in the owned preparation checkout at
@@ -90,7 +98,7 @@ Delivered: `BackToBoard.tsx` (`useBackToBoard`, `BackToBoardOnPage`) in the
 review header's second grid column, icon-only below 48rem. Focus is a page
 request, so a return before published work is read still lands on Review
 changes once it shows (`review/back-to-board-story-review.spec.ts`). E2E
-`returnToBoard(page)` lives in `intentReviewChangesOpening.ts`. Learnings for
+`returnToBoard(page)` lives in `intentReviewChangesPage.ts`. Learnings for
 later slices: a top-level `<header>` adds a second banner landmark, and any
 added header row breaks short-viewport and 200%-zoom Intent layout readers.
 Proof: the whole mounted frontend suite passed 1007/1007, and the three planned E2E specs passed.
@@ -131,7 +139,7 @@ focused mounted tests passed.
 ### 3. Retained browser page objects reach the named destinations
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 13 active minutes
 
 Move shared browser page-object mechanics that currently route through
@@ -148,6 +156,17 @@ CI and repository-reading cases behind the changed page objects. Verify
 their project, artifact, comparison, and read assertions at the same
 boundaries.
 
+Delivered: `reviewCurrentScope` (`intentReviewChangesOpening.ts`) and
+`openSelectedStoryHome` (`recentStoriesPage.ts`) are the routes to Project Intent home and Story Home,
+and side-panel journeys return through `Intent.backToBoard()`. Eight Intent,
+CI and summary helpers now reach Intent without the selector. Proof: 81 E2E
+specs plus reruns passed.
+`support/selectDoneStoryInIntent.ts` and `intentCiStoryRecords.ts` still use
+the selector and move to slice 4. On the Recent stories route, a Done story's
+first answer is `initial-sync-required`, because the story-review read comes
+before Story Home. `toggleOnDevelopment` adds CI reads and downloads that the
+specs count.
+
 ### 4. Browser cases reach project, story and session review directly
 
 Type: Structure
@@ -160,6 +179,11 @@ links, and navigation through Settings, roster and project hide or change.
 Read the actual Board or Intent heading or story and named project at each
 transition. Keep independently asserted read counts and states. Leave the
 one selector-specific presentation check for slice 5.
+
+Move `support/selectDoneStoryInIntent.ts` and
+`intentCiStoryRecords.ts` off the selector through an existing direct
+address precondition, keeping their first-answer, read and download counts.
+Rename `returnToDevelopment` after its callers move.
 
 Proof: run remaining direct consumers in E2E. Retain and replay the
 project-history, CI follow-up and cross-project source-reading cases below.

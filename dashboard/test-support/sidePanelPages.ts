@@ -1,5 +1,5 @@
-// The Perspective choice, the Intent perspective's content and the Panel
-// divider, as fluent page objects for the Side panel journeys
+// The Perspective choice, the review's content with its Back to Board, and
+// the Panel divider, as fluent page objects for the Side panel journeys
 // (../../e2e/navigation/side-panel-content-replacement.spec.ts,
 // ../../e2e/navigation/side-panel-content-switching.spec.ts); and the phases those
 // journeys run them in, each with its own page-object set. The set is built
@@ -18,6 +18,7 @@ import { parts } from "./dashboardParts.ts";
 import {
   expectIntentReviewFocused,
   intentReviewComparison,
+  returnToBoard,
 } from "./reviewChangesPage.ts";
 import { FinalReport } from "./finalReportPages.ts";
 import { PageObject } from "./fluentPageObject.ts";
@@ -38,7 +39,8 @@ import { SessionsSidebar, Terminal } from "./terminalPages.ts";
 
 type Perspective = "Development" | "Intent";
 
-// The banner's choice between the Development and Intent perspectives.
+// The banner's choice between the Development and Intent perspectives, kept
+// for the history journeys that still choose it.
 export class PerspectiveChoice extends PageObject {
   #radio(name: Perspective) {
     const { development, intentChoice } = parts(this.page);
@@ -58,10 +60,19 @@ export class PerspectiveChoice extends PageObject {
   }
 }
 
-// The Intent perspective's content, shown in place of the Board.
+// The review's content, shown in place of the Board.
 export class Intent extends PageObject {
   get #intent() {
     return parts(this.page).intent;
+  }
+
+  // Back to Board leaves review for the project's Board.
+  backToBoard() {
+    return this.cue(
+      "Intent: Back to Board",
+      () => returnToBoard(this.page),
+      this.pages.board,
+    );
   }
 
   expectText(text: string) {

@@ -165,8 +165,7 @@ export class IntentReviewChanges {
   }
 
   async returnToDevelopment() {
-    await parts(this.page).development.click();
-    await expect(parts(this.page).intent).toBeHidden();
+    await returnToBoard(this.page);
   }
 
   async expectFilesHidden() {
@@ -223,3 +222,13 @@ export const expectIntentReviewFocused = (
 
 export const returnToIntentReviewHome = (intent: Locator) =>
   goToStoryHome(intent, "keyboard");
+
+// The review's Back to Board, pressed from the keyboard, leaves review for
+// the project's Board.
+export async function returnToBoard(page: Page) {
+  await page
+    .getByRole("button", { name: "Back to Board", exact: true })
+    .press("Enter");
+  await expect(parts(page).board).toBeVisible();
+  await expect(parts(page).intent).toHaveCount(0);
+}

@@ -1,6 +1,7 @@
 // Open a published Done story with historical sessions in Intent, and for a
 // case that counts local history navigation, finish its existing comparison
 // reads first.
+import { openSelectedStoryHome } from "../recentStoriesPage.ts";
 import type { Page } from "@playwright/test";
 import { comparisonReading } from "../intentCiComparisonPage.ts";
 import { showColumn } from "../boardPage.ts";
@@ -14,7 +15,7 @@ import { expect } from "./preparationPage.ts";
 export async function openDoneStoryIntent(page: Page, address = "/") {
   await page.goto(address);
   await showColumn(page, "Recently done");
-  const { recentlyDone, intentChoice, intent } = parts(page);
+  const { recentlyDone } = parts(page);
   const card = recentlyDone.getByRole("article", {
     name: "Story A",
     exact: true,
@@ -23,7 +24,7 @@ export async function openDoneStoryIntent(page: Page, address = "/") {
   // heading, which names the published Done story above those sessions.
   await card.locator(":scope > h3").click();
   await expect(card).toHaveClass(/story-card-selected/);
-  await intentChoice.click();
+  const intent = await openSelectedStoryHome(page);
   const panel = intent.getByRole("region", {
     name: "CI timing comparison",
     exact: true,

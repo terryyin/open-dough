@@ -5,6 +5,7 @@
 // ancestor's proof, and every source body read Intent makes of its
 // locations.
 
+import { reviewCurrentScope } from "./reviewChangesPage.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
 import { parts } from "./dashboardPage.ts";
@@ -174,8 +175,8 @@ export async function openPublishedIntent<
       bodyReads.push(path);
   });
   await openUntilRead(page);
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  const { intent } = parts(page);
+  await reviewCurrentScope(page);
   const home = await chooseCiStatus(intent);
   return { project, ci, intent, home, bodyReads };
 }

@@ -170,14 +170,8 @@ export async function expectIntentGroupsCollapsed(intent: Locator) {
 // destination. CI status of the judged branch sits beside the explanation as
 // Intent's homepage (may name Failed, Proof, Check again).
 export async function expectNotConfiguredIntent(page: Page, label: string) {
-  const { board, development, direction, intent, intentChoice, perspective } =
-    parts(page);
-  await expect(perspective.getByRole("radio")).toHaveCount(2);
-  await expect(
-    perspective.getByRole("radio", { checked: true }),
-  ).toHaveAccessibleName("Intent");
-  await expect(intentChoice).toBeChecked();
-  await expect(development).not.toBeChecked();
+  const { board, direction, intent } = parts(page);
+  await expect(intent).toBeVisible();
   await expect(
     intent.getByRole("heading", { name: "No story selected", exact: true }),
   ).toBeVisible();

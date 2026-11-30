@@ -30,14 +30,18 @@ import {
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 
-// Intent reads the Selected story; the page then goes back to the Board.
+// Review changes on the selected story's card reads it in Intent; Back to
+// Board then returns to the Board.
 function intentReads(
-  { perspective, intent }: SidePanelPages,
+  { board }: SidePanelPages,
+  title: string,
   identity: string,
 ) {
-  perspective.choose("Intent");
-  intent.expectSelectedStory(identity);
-  perspective.choose("Development");
+  board
+    .storyCard(title)
+    .openChanges("keyboard")
+    .expectSelectedStory(identity)
+    .backToBoard();
 }
 
 test("a session's changes open in Intent while the terminal keeps the one side panel beside a usable Board", async ({
@@ -87,7 +91,7 @@ test("a session's changes open in Intent while the terminal keeps the one side p
       terminal.typeLine("keep this line").expectText("echo keep this line");
       board.storyCard("Story A").expectShownInTerminal().expectSelected();
       board.storyCard("Story B").expectNotSelected();
-      intentReads(pages, queuedIdentity);
+      intentReads(pages, "Story A", queuedIdentity);
     },
   );
   const splitPanel = await journey.shownRoom();
@@ -116,8 +120,8 @@ test("a session's changes open in Intent while the terminal keeps the one side p
   await journey.phase(
     "inspecting a story through the action row selects only it, and reopening the session's changes leaves the active stories unselected",
     (pages) => {
-      const { board, perspective } = pages;
-      perspective.choose("Development");
+      const { board, intent } = pages;
+      intent.backToBoard();
       board
         .storyCard("Story A")
         .inspect()
@@ -130,8 +134,8 @@ test("a session's changes open in Intent while the terminal keeps the one side p
       board.storyCard("Story B").expectNotSelected();
       board
         .reviewPublishedSession(published)
-        .expectSessionChosen("1 changed file");
-      perspective.choose("Development");
+        .expectSessionChosen("1 changed file")
+        .backToBoard();
       board.storyCard("Story B").expectNotSelected();
     },
   );
@@ -177,7 +181,7 @@ test("a session's changes open in Intent while the terminal keeps the one side p
       board.storyCard("Story B").clickEmptyArea().expectSelected();
       board.storyCard("Story A").expectNotSelected();
       terminal.expectText(attachedA);
-      intentReads(pages, otherQueuedIdentity);
+      intentReads(pages, "Story B", otherQueuedIdentity);
       board.storyCard("Story B").clickEmptyArea().expectNotSelected();
       board.storyCard("Story A").expectNotSelected();
       terminal.expectShown();

@@ -1,6 +1,7 @@
 // Select a Taken Story A and open Intent's CI timing comparison panel for
 // the Taken provisional journeys in ../../../e2e/intent/intent-ci-comparison-taken.spec.ts.
 
+import { openSelectedStoryHome } from "../recentStoriesPage.ts";
 import { expect } from "./preparationPage.ts";
 import { parts } from "../dashboardPage.ts";
 import { showColumn } from "../boardPage.ts";
@@ -15,12 +16,11 @@ export async function selectTakenStoryForCiComparison(
 ) {
   await page.goto("/");
   await showColumn(page, "Taken");
-  const { taken, intentChoice, intent } = parts(page);
+  const { taken } = parts(page);
   const card = storyCard(taken, title);
   await emptyArea(card).click();
   await expectSelected(card, true);
-  await intentChoice.click();
-  await expect(intent).toBeVisible();
+  const intent = await openSelectedStoryHome(page);
   // A new selection opens the story at its CI comparison.
   await expectStoryTab(intent, "CI comparison");
   const panel = intent.getByRole("region", {
