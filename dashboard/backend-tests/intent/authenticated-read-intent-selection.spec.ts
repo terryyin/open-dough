@@ -18,6 +18,7 @@ import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { describedBacklog } from "../../test-support/describedRevisions.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
+import type { IntentLocationsAnswer } from "../../server/intentLocationsRead.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -220,7 +221,14 @@ test.describe("authenticated Intent location selection (development environment)
       headers: { Origin: server.origin },
     });
     expect(listed.status).toBe(200);
-    expect(JSON.parse(listed.body)).toEqual({
+    const answer = JSON.parse(listed.body) as IntentLocationsAnswer;
+    expect({
+      ...answer,
+      locations: answer.locations?.map((location) => ({
+        ...location,
+        files: location.files.toSorted(),
+      })),
+    }).toEqual({
       revision,
       locations: [
         {
@@ -229,7 +237,7 @@ test.describe("authenticated Intent location selection (development environment)
             { include: ["**/*.test"], syntax: "shell" },
             { include: ["**/*.test.mjs"], syntax: "javascript" },
           ],
-          files: [shellTest, nodeTest],
+          files: [nodeTest, shellTest],
         },
       ],
     });

@@ -76,7 +76,7 @@ export function reportedFailure(
         "no-commit": `Local Git history does not name a commit while reading ${reading}.`,
       }[error.kind],
       retryAfterSeconds: undefined,
-      recovery: undefined,
+      recovery: error.recovery,
     };
   }
   const reason = failureReasonOf(error);

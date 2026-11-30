@@ -1,7 +1,11 @@
-// Intent settings problems retain classified transient eligibility, while
-// location-listing failures keep the common whole-read response.
+// The authenticated locations boundary admits a published Git pin and reads
+// settings and subtrees from that pin's local objects.
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import {
   backlog,
   featurePath,
@@ -11,125 +15,230 @@ import {
   settingsPath,
 } from "../../test-support/intentLocationsBoundaryFixtures.ts";
 import {
-  httpErrorAnswer,
-  noConnection,
-} from "../../test-support/originAnswers.ts";
-import {
-  developmentBoundary,
-  startDashboardServer,
-  type DashboardServer,
-} from "../../test-support/support/dashboardServer.ts";
-import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
-import { rawRequest } from "../../test-support/support/rawHttp.ts";
+import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
+import {
+  readAt,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
+import { git } from "../review/verifiedOriginTrunkCase.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
-test.describe.configure({ mode: "serial" });
+let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
+let server: Parameters<typeof verifyPublishedBacklog>[0];
+let remote: ReturnType<typeof stubRemoteRequestRecording>;
 
-test.describe("authenticated Intent locations problems (development environment)", () => {
-  let server: DashboardServer;
+const source = makeMe.aPublishedSource.openDough.please();
+const location = "e2e_test/features";
 
-  test.beforeAll(async () => {
-    server = await startDashboardServer(developmentBoundary);
+beforeEach(async () => {
+  boundary = await startInProcessAuthenticatedRead({
+    extraEnv: () => ({
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "fetch.unpackLimit",
+      GIT_CONFIG_VALUE_0: "10000",
+    }),
   });
+  server = {
+    baseURL: boundary.origin,
+    origin: boundary.origin,
+    github: boundary.github,
+  };
+  remote = stubRemoteRequestRecording(boundary.tempRoot);
+});
 
-  test.afterAll(async () => {
-    await server.close();
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await boundary.close();
+});
+
+function publishedLocations() {
+  return publishes({
+    backlog,
+    files: {
+      [settingsPath]: intentSettingsText(settings),
+      [featurePath]: featureText,
+    },
   });
+}
 
-  test("answers malformed and unreadable settings distinctly from not-configured", async () => {
-    const published = publishes({
-      backlog,
-      files: { [settingsPath]: "{not json\n" },
-    });
-    const { revision: malformedRevision } = published;
-    server.github.serve(everyRepository, published);
-    const malformed = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${malformedRevision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
-    expect(malformed.status).toBe(200);
-    expect(JSON.parse(malformed.body)).toEqual({
-      revision: malformedRevision,
+function readLocations(revision: string) {
+  return readAt(server, {
+    source: knownSourceId,
+    query: `&revision=${revision}&intent=locations`,
+  });
+}
+
+function damageObject(revision: string, objectPath: string) {
+  const repository = reviewRepositoryPath(source);
+  const oid = git(repository, "rev-parse", `${revision}:${objectPath}`);
+  const objectFile = path.join(
+    repository,
+    "objects",
+    oid.slice(0, 2),
+    oid.slice(2),
+  );
+  const original = readFileSync(objectFile);
+  chmodSync(objectFile, 0o600);
+  writeFileSync(objectFile, "Corrupt loose object");
+  return () => {
+    writeFileSync(objectFile, original);
+  };
+}
+
+test("a cold locations read fetches the published target and a warm read stays local", async () => {
+  const published = publishedLocations();
+  const { revision } = published;
+  boundary.github.serve(everyRepository, published);
+
+  const started = performance.now();
+  const cold = await readLocations(revision);
+  const coldMs = performance.now() - started;
+
+  expect(cold.status).toBe(200);
+  expect(JSON.parse(cold.body)).toEqual({
+    revision,
+    locations: [{ path: location, kind: "gherkin", files: [featurePath] }],
+  });
+  expect(remote.requests().map(({ command }) => command)).toEqual(["fetch"]);
+
+  const warmStarted = performance.now();
+  const warm = await readLocations(revision);
+  const warmMs = performance.now() - warmStarted;
+  expect(warm.status).toBe(200);
+  expect(warm.body).toBe(cold.body);
+  expect(remote.requests()).toHaveLength(1);
+  expect(boundary.github.calls).toEqual([]);
+  console.info(
+    `Intent locations: cold ${coldMs.toFixed(2)} ms, 0 GitHub calls, 1 remote Git operation. Warm ${warmMs.toFixed(2)} ms, 0 GitHub calls, 0 remote Git operations.`,
+  );
+});
+
+test("a confirmed Board pin lists its exact location without a target sync", async () => {
+  const published = publishedLocations();
+  const { revision } = published;
+  boundary.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision);
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = boundary.github.calls.length;
+
+  const response = await readLocations(revision);
+
+  expect(response.status).toBe(200);
+  expect(JSON.parse(response.body)).toEqual({
+    revision,
+    locations: [{ path: location, kind: "gherkin", files: [featurePath] }],
+  });
+  expect(remote.requests().slice(firstOperation)).toEqual([]);
+  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test("refuses a locally present revision that the fetched target excludes", async () => {
+  const candidate = publishedLocations();
+  const published = publishes({ backlog });
+  boundary.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, published.revision);
+  const { revision } = candidate;
+  git(
+    reviewRepositoryPath(source),
+    "fetch",
+    "--quiet",
+    "--no-write-fetch-head",
+    candidate.origin,
+    revision,
+  );
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = boundary.github.calls.length;
+
+  const response = await readLocations(revision);
+
+  expect(response.status).toBe(409);
+  expect(JSON.parse(response.body)).toEqual({
+    error: "That revision is not published on this project's target.",
+  });
+  expect(
+    remote
+      .requests()
+      .slice(firstOperation)
+      .map(({ command }) => command),
+  ).toEqual(["fetch"]);
+  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test.each([
+  { state: "absent", files: {}, problem: {} },
+  {
+    state: "malformed",
+    files: { [settingsPath]: "{not json\n" },
+    problem: { settingsProblem: "malformed" },
+  },
+] as const)(
+  "answers $state settings distinctly",
+  async ({ files, problem }) => {
+    const published = publishes({ backlog, files });
+    const { revision } = published;
+    boundary.github.serve(everyRepository, published);
+
+    const response = await readLocations(revision);
+
+    expect(response.status).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({
+      revision,
       locations: null,
-      settingsProblem: "malformed",
+      ...problem,
     });
+    expect(boundary.github.calls).toEqual([]);
+  },
+);
 
-    const unreadableSettings = publishes({
-      backlog,
-      files: { [settingsPath]: "{}\n" },
-    });
-    const { revision: unreadableRevision } = unreadableSettings;
-    server.github.serve(everyRepository, async (call) => {
-      if (
-        call.request.kind === "content" &&
-        call.request.path === settingsPath
-      ) {
-        return noConnection;
-      }
-      return unreadableSettings(call);
-    });
-    const unreadable = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${unreadableRevision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
-    expect(unreadable.status).toBe(200);
-    expect(JSON.parse(unreadable.body)).toEqual({
-      revision: unreadableRevision,
-      locations: null,
-      settingsProblem: "unreadable",
-      recovery: "transient",
-    });
+test("classifies corrupt settings as unreadable and rereads the repaired object", async () => {
+  const published = publishedLocations();
+  const { revision } = published;
+  boundary.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision);
+  const restore = damageObject(revision, settingsPath);
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = boundary.github.calls.length;
+
+  const response = await readLocations(revision);
+
+  expect(response.status).toBe(200);
+  expect(JSON.parse(response.body)).toEqual({
+    revision,
+    locations: null,
+    settingsProblem: "unreadable",
+    recovery: "transient",
   });
-
-  test("keeps an unmarked settings refusal and a classified whole-read listing failure distinct", async () => {
-    const refused = publishes({
-      backlog,
-      files: { [settingsPath]: intentSettingsText(settings) },
-    });
-    const listing = publishes({
-      backlog,
-      files: {
-        [settingsPath]: intentSettingsText(settings),
-        [featurePath]: featureText,
-      },
-    });
-    const refusedRevision = refused.revision;
-    const listingRevision = listing.revision;
-    server.github.serve(everyRepository, (call) => {
-      const { request } = call;
-      if (request.kind === "content" && request.path === settingsPath) {
-        return request.revision === refusedRevision
-          ? Promise.resolve(httpErrorAnswer(403))
-          : listing(call);
-      }
-      if (request.kind === "tree" && request.path === "e2e_test/features") {
-        return Promise.resolve(httpErrorAnswer(503));
-      }
-      return refused(call);
-    });
-
-    const settingsResponse = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${refusedRevision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
-    expect(settingsResponse.status).toBe(200);
-    expect(JSON.parse(settingsResponse.body)).toEqual({
-      revision: refusedRevision,
-      locations: null,
-      settingsProblem: "unreadable",
-    });
-
-    const listingResponse = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${listingRevision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
-    expect(listingResponse.status).toBe(502);
-    expect(JSON.parse(listingResponse.body)).toEqual({
-      error: `GitHub answered HTTP 503 to the local GitHub CLI while reading e2e_test/features at ${listingRevision}.`,
-      recovery: "transient",
-    });
+  restore();
+  const recovered = await readLocations(revision);
+  expect(recovered.status).toBe(200);
+  expect(JSON.parse(recovered.body)).toEqual({
+    revision,
+    locations: [{ path: location, kind: "gherkin", files: [featurePath] }],
   });
+  expect(remote.requests().slice(firstOperation)).toEqual([]);
+  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test("a corrupt configured subtree fails the locations read with its own path context", async () => {
+  const published = publishedLocations();
+  const { revision } = published;
+  boundary.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision);
+  damageObject(revision, location);
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = boundary.github.calls.length;
+
+  const response = await readLocations(revision);
+
+  expect(response.status).toBe(502);
+  expect(JSON.parse(response.body)).toEqual({
+    error: `Local Git could not read ${location} at ${revision} from the Review repository.`,
+    recovery: "transient",
+  });
+  expect(remote.requests().slice(firstOperation)).toEqual([]);
+  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
 });

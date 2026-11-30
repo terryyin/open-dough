@@ -59,6 +59,7 @@ test.describe("authenticated Intent locations read (development environment)", (
     });
     const { revision } = published;
     server.github.serve(everyRepository, published);
+    const priorCalls = server.ghCalls().length;
     const response = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=locations`,
       headers: { Origin: server.origin },
@@ -75,6 +76,7 @@ test.describe("authenticated Intent locations read (development environment)", (
         },
       ],
     });
+    expect(server.ghCalls().slice(priorCalls)).toEqual([]);
   });
 
   test("answers not-configured when the settings omit intent locations", async () => {

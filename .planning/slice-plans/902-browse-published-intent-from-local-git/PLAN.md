@@ -9,7 +9,7 @@
 Story Branch Mode in worktree `browse-published-intent-and-attribution-from-loc`, branch `codex/browse-published-intent-and-attribution-from-loc`.
 Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the execution branch, starting from `64af03b6e3c5cd5e559954784c50a3681ac8d57c`.
 Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
-Slices 1–3 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`, `635e7b933ba2a1cc4fc9ad917a752efd667cabad`, and `dd2ea5d10c406ce373840c58c9505ff7193bb6bc`. The adding-commit [CI repair](diagnosis-duplicate-adding-commit.md) was accepted at `fe25b99ce6d8cbcde33e63333bc3fc0c465d0170`.
+Slices 1–3 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`, `635e7b933ba2a1cc4fc9ad917a752efd667cabad`, and `dd2ea5d10c406ce373840c58c9505ff7193bb6bc`. The adding-commit [CI repair](diagnosis-duplicate-adding-commit.md) was accepted at `fe25b99ce6d8cbcde33e63333bc3fc0c465d0170`. Slice 4 accepted at `c2198f69b704207b84db6a7ce50d0ec650b49692`.
 
 CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
 Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
@@ -82,7 +82,7 @@ maintenance's `namedRevisionText` (SEED-436).
   `providerReader`, the provider record mode and injected readers of
   `PinnedTexts`, `recalledOrUnchanged`/`touchedSince` reuse in `PinnedMemo`,
   `commitsBetween.ts` if no other caller remains, and the specs whose only
-  subject is that reuse. `readFile` stays for `namedRevisionText`.
+  subject is that reuse. SEED-436 landed by `a4b2511f5`: its local feedback and launch reads require readable bytes even at retained pins. Incorporate that sibling before slice 7 retires the provider reader and preserve `reader({ requireReadable: true })`. The tracking and default reader behavior used by slices 5–6 are unchanged.
   `pinnedTexts.ts` is at 250 lines, the limit; no slice may grow it.
 
 ## Premises
@@ -193,7 +193,7 @@ The combined candidate passed 29 backend and 68 browser cases plus authored lint
 
 ### 5. Read Intent locations from the Review repository
 Type: Behavior
-Status: planned
+Status: done
 Proof: `authenticated-read-intent-locations.spec.ts`, `authenticated-read-intent-locations-problems.spec.ts`, `intent-shared-reads.spec.ts`, `authenticated-read-project-browse.spec.ts` (shared admission unchanged), `e2e/intent/intent-code-browse.spec.ts` with a `github.calls` assertion of no `content` or `tree` call.
 
 Behavior: a published revision R whose settings declare locations →
@@ -205,6 +205,8 @@ Reuse the shared published-target admission and remove `treeLister` and
 `ghTrees.ts` when no caller remains. Retarget
 `e2e/intent/intent-read-boundary-recovery.spec.ts` to local read failures and
 verify locations still answer during a standing GitHub limit.
+
+Intent locations took 494.55 ms cold with zero GitHub calls and one shared Git fetch, then 34.59 ms warm with no calls to either boundary. The Board-confirmed case also made zero calls to both. The backend selection proved 31 distinct cases across the initial run and fixture-order correction. All eight browser cases, authored lint and dashboard typecheck passed. See checkout evidence `slice-5-proof`, `slice-5-order-retry-and-browser`, and `slice-5-consumer-trace.md`. Reusing the common repository-path membership rule passed 14 backend and five browser cases.
 
 ### 6. Read Test Optimization Candidates from the Review repository
 Type: Behavior

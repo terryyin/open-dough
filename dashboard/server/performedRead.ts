@@ -117,7 +117,6 @@ export async function perform(
               );
             case "intent-locations-at":
               return await performIntentLocationsRead(
-                pinned,
                 source,
                 read,
                 signal,

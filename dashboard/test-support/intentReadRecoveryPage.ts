@@ -56,8 +56,12 @@ export async function openDoughnut(page: Page, revision: string) {
   await untilPageRequestsAnswered(page);
   await expectPublishedRevision(page, revision);
   const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
-  return intent;
+  return {
+    async openIntent() {
+      await intentChoice.click();
+      return intent;
+    },
+  };
 }
 
 export async function advanceRecoveryClock(page: Page, milliseconds: number) {

@@ -6,7 +6,10 @@ import { regularFilesInTreeDirectory, textAtTree } from "./gitTreeFiles.ts";
 import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 
 export class PinnedRecordFailure extends Error {
-  constructor(readonly kind: "absent" | "unavailable" | "no-commit") {
+  constructor(
+    readonly kind: "absent" | "unavailable" | "no-commit",
+    readonly recovery?: "transient",
+  ) {
     super(
       {
         absent: "Published record not found.",

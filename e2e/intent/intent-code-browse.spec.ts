@@ -12,7 +12,11 @@ import {
 // omitted, group headers, and exact text with kind styling. Doughnut and
 // Pygardon kinds: ./intent-code-browse-projects.spec.ts.
 
-import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import {
+  expect,
+  githubFor,
+  test,
+} from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
   shortRevision,
@@ -212,4 +216,10 @@ test("Intent lists matched code test files under include patterns, omits helpers
     await expect(source).toContainText("echo ok");
     await expectKeywordAndStringColours(source, /^echo$/, /^ok$/);
   });
+
+  expect(
+    githubFor(page).calls.filter(
+      ({ request }) => request.kind === "content" || request.kind === "tree",
+    ),
+  ).toEqual([]);
 });
