@@ -63,6 +63,7 @@ export async function openDoneReferences({
     return record.fileName;
   };
   const farPath = pathOf(farDone);
+  const nearPath = pathOf(nearDone);
   const entriesFor = (suppliers: readonly (typeof farDone)[]) =>
     suppliers.map(({ identity }) => {
       const href = `seeds/${identity.replace("#", ".md#")}`;
@@ -217,5 +218,6 @@ export async function openDoneReferences({
     titlesThrough,
     pathsThrough,
     farPath,
+    nearPath,
   };
 }

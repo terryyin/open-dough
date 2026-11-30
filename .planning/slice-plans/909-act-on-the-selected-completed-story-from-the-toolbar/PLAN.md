@@ -151,7 +151,7 @@ did not change. No further refactor candidate.
 ### 3. The shared projection reads each shown body once
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Shown records still read at their catalog revision. Selecting an already
@@ -164,6 +164,26 @@ Proof: the catalog-revision reader in
 an already visible selection does not issue a second request for that body.
 Preserve the project-switch and Board/Intent journeys already covered by
 slice 2.
+
+Accepted on 30 November 2026 against `62fa9d077ce5e05e3298eeaea1e5a335c8d49215`
+plus this uncommitted change. No production file changed. `useDoneDetails`
+already reads each needed body once at the catalog revision. The new mounted
+test counts requests: `fixture.reads(fixture.nearPath)` is 1 after the first
+10 titles show and still 1 after `boardReading.selectStory(nearDone.title)`.
+`requestedBodies()` stays a path set and is not this proof. The catalog
+reader's `doneReadsAt` still equals the catalog path plus the two shown
+record paths. The review store was not edited; `useStoryReviewStates` keeps
+`heldOnPagePerKey`, and slice 2's Board and Intent readers were not rerun.
+
+Commands, both with `npm run --silent lint -- --authored &&` and
+`caffeinate -s -i`, records under this worktree's Git evidence directory:
+
+- Mounted `story-reference-done-reveal.spec.ts`: `slice3-visible-selection-body-read.log.run.json` exit 0, 1 file, 3 tests.
+- End-to-end `stories/recently-done-stories.spec.ts` at `--workers=1`: `slice3-catalog-revision.log.run.json` exit 0, 2 tests. Load before it was 6.98, 5.84, and 4.83.
+
+Refactor skipped. The change adds the request count on the existing fixture
+and the subject spec. It introduces no production representation. `reads`
+already counted requests for one path.
 
 ### 4. Review the selected completed story in the toolbar
 
@@ -280,6 +300,7 @@ review.
 - Slice 1 used 15.3 active minutes and overran the 15-minute limit. The assumption that naming the story in the existing review journeys would fit that limit failed after the promises were already met. The completed test change stayed.
 - Slice 2 used 16.1 active minutes and is the story's second overrun. The story stays one story: slice 1's published test change is not a user-visible outcome that can close on its own, and the goal, examples, and scope are unchanged. The failed assumption is that lifting the projection and proving every preserved read fit in one slice. Sharing it by switching component type when work arrives remounts Dashboard actions, so `dashboard-actions-start-session.spec.ts` line 147 sees a new Start session button after Intent. The unfinished lift stays in the working tree. The old slice 2 is replaced by slice 2 (stable mount) and slice 3 (one body read).
 - The narrowed slice 2 finished in 13.4 active minutes. Trunk had protected the selected story's actions with `StartupFrame` and shown Review changes only after published work arrives. The story branch merges that trunk before publishing the shared projection, and the same launcher, startup, and Review changes readers pass. The toolbar does not receive a completed-story target until the slice that moves each control.
+- Slice 3 used 6.9 active minutes. The shared projection already read each shown body once. The proof that matters is a request count for that file, not the set of paths.
 
 ## Execution
 
@@ -293,6 +314,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `7a9c6bb66391bb62939faf32d1ee3ac6288042db` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused for the slice 1 publication.
+- Published: `62fa9d077ce5e05e3298eeaea1e5a335c8d49215` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.
