@@ -164,7 +164,7 @@ Learning: the browser keeps its own copy of the label rule,
 ### 2. Held messages keep the listed title and read newest first
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 The backlog lists the named story outside the queue with its title. The
@@ -183,6 +183,14 @@ holds spec, because it reads the kept `automaticStart.title`.
 ```sh
 npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- 'backend-tests/launches/automatic-start(-holds|-messages|-message-reads)?\.spec\.ts$'
 ```
+
+Accepted proof (1 December 2026): with the sort removed from
+`automaticStartMessages()` the reads spec failed 3 of 3 on order, and passes
+with it restored; the "a story no longer queued" case observes the listed
+title. The focused command (32 tests), the refusal-messages and notification
+specs, the typecheck, and the whole launches backend group (492 tests at
+load 6–8) pass. The post-change refactor pass was skipped: the change
+loosens one lookup in `decide()` and adds no new representation.
 
 ## Proof and local gate
 

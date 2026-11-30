@@ -114,7 +114,7 @@ test.each([
     name: "a story no longer queued",
     setup: { backlog: [{ identity: nextStory, title, list: "Taken" }] },
     message: {
-      title: nextStory,
+      title,
       reason: "not queued",
       detail: `${nextStory} is not in the published Backlog list.`,
     },
