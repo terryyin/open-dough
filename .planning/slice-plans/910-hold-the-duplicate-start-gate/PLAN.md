@@ -302,3 +302,12 @@ Disposition: owner changed "For changed story choices, a second Start answers `u
 Reported: slice 1 — "`dashboard/server/launchRecording.ts` still binds Codex's first-input evidence through the default store, and MakeMe's `replaceRecords` currently does not write."
 Story clause: "compose machine state with `makeMe.aLaunchMachine`"
 Disposition: proved by slice 4: Claude and Codex cases read `machine.attempts.keptRecords` after real native dispatch using the binding integrated at `eb036bad4`. The Codex gate-release case observes persisted confirmed first input. See `s3-return.md`, `s4-return.md`, and `s4-loaded-both.log`.
+
+## Execution complete
+
+Product advice: No change. Keep the held-start cases for duplicate admission
+and the post-publication cases for changed choices. The two start-less cases
+still exercise the real preparation workflow through the selected machine.
+All 13 cases passed at the default timeout under the measured load. The
+published work adds a typed store input without changing the default or the
+end-to-end journeys. Process review continues in wrap-up after intent coverage.
