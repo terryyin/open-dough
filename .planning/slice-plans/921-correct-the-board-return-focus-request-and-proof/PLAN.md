@@ -4,9 +4,9 @@
 
 **Source:** [Correct the Board return's focus request and proof](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#correct-the-board-return-focus-request-and-proof),
 a bounded retrospective correction of
-[Return to the Board without view switches](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches)
+Return to the Board without view switches (`7eb65c0ed:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
 (SEED-416#return-to-the-board-without-view-switches), executed under
-[plan 914](../914-return-to-the-board-without-view-switches/PLAN.md) in commits
+plan 914 (`7eb65c0ed:.planning/slice-plans/914-return-to-the-board-without-view-switches/PLAN.md`) in commits
 `f6037f41`, `f6ff7e47`, `df639e35`, `cfd07187`, `9e0ba2d0`, `2ccf0e80`,
 `0e6d5931` and `4c2de4e2` (range `e2ee1a44..4c2de4e2`). The findings come from
 that execution's outcome review. Each finding below was rechecked against
