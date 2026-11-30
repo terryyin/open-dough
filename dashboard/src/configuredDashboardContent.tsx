@@ -70,6 +70,7 @@ export function ConfiguredDashboardContent({
     <>
       <DashboardActions
         source={source}
+        work={work}
         launches={launches}
         presentTerminal={presentTerminal}
         hidden={!showsBoard}

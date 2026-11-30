@@ -1,8 +1,10 @@
 // Every button a shown snapshot offers, and nothing else: the banner's
 // Sessions, Recent stories (when a project is selected), System settings,
-// Start session, the badge legend, the Board's Refresh, each Backlog card's
-// launch actions, and each card's detail toggle and Notes, plus Review changes
-// and Follow up on Taken cards without open sessions.
+// the toolbar's Review changes and Start session, the badge legend, the
+// Board's Refresh, each Backlog card's launch actions, and each card's
+// detail toggle and Notes, plus Review changes and Follow up on Taken cards
+// without open sessions. The toolbar's Review changes is absent until a
+// snapshot is shown.
 import { expect, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import {
@@ -26,6 +28,10 @@ export async function expectSnapshotButtons(
     button("Sessions"),
     parts(page).recentStories,
     button("System settings"),
+    parts(page).dashboardActions.getByRole("button", {
+      name: "Review changes",
+      exact: true,
+    }),
     page.getByRole("button", { name: /^Start session in / }),
     parts(page).preparationHelp,
     button("Refresh"),

@@ -3,6 +3,7 @@ import { FrameTooltip, Icon } from "./Icon.tsx";
 import { useOpenCurrentScopeReview } from "./pageStoryReviewOpening.tsx";
 import type { OpenTerminal } from "./pageSessions.ts";
 import type { PublishedSource } from "./publishedSource.ts";
+import type { PublishedWork } from "./publishedWork.ts";
 import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
 import "./dashboard-actions.css";
 
@@ -28,23 +29,27 @@ function ReviewChanges() {
 
 export function DashboardActions({
   source,
+  work,
   launches,
   presentTerminal,
   hidden,
 }: {
   readonly source: PublishedSource;
+  readonly work: PublishedWork | undefined;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
   readonly hidden: boolean;
 }) {
-  // Keep the launcher available for the pending terminal handoff across views.
+  // Review changes opens a published scope, so it waits until published work
+  // is shown. Start session needs no published read, and stays for a pending
+  // terminal handoff across views.
   return (
     <nav
       className="dashboard-actions"
       aria-label="Dashboard actions"
       hidden={hidden}
     >
-      <ReviewChanges />
+      {work !== undefined && <ReviewChanges />}
       <StartSession
         sourceId={source.id}
         project={source.label}

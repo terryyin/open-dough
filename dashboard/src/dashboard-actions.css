@@ -11,12 +11,14 @@
   display: none;
 }
 
-.dashboard-actions > .dashboard-action {
-  justify-self: end;
+.dashboard-actions > .dashboard-action.tooltip-start {
+  justify-self: start;
+  grid-column: 1;
 }
 
-.dashboard-actions > .dashboard-action:first-child {
-  justify-self: start;
+.dashboard-actions > .dashboard-action.tooltip-end {
+  justify-self: end;
+  grid-column: 2;
 }
 
 .dashboard-action > .frame-button {
