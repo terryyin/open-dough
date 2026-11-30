@@ -13,6 +13,8 @@ import { IntentCiComparisonPreference } from "../../src/IntentCiComparisonPrefer
 import { IntentCiEvidenceProvider } from "../../src/IntentCiEvidence.tsx";
 import { IntentCiStatus } from "../../src/IntentCiStatus.tsx";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
+import type { CiComparisonRange } from "../../src/selectedCiComparison.ts";
+import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import {
@@ -37,6 +39,35 @@ export function heldReply<T>() {
     reject = onReject;
   });
   return { promise, resolve, reject };
+}
+
+// A selected CI comparison read that records each range ASKED and measures
+// it between two builds.
+export function measuringSelections(asked: CiComparisonRange[]) {
+  const builds = makeMe.aComparedStory
+    .withBaseline({ revision: "3".repeat(40), runId: 81, runAttempt: 1 })
+    .withLanded({ revision: "4".repeat(40), runId: 82, runAttempt: 1 })
+    .please().answer;
+  return {
+    readSelectedComparison: (
+      ...[source, identity, selected]: Parameters<
+        NonNullable<IntentCiReadSource["readSelectedComparison"]>
+      >
+    ) => {
+      asked.push(selected);
+      return Promise.resolve(
+        makeMe.aSelectedCiComparison
+          .with({
+            source: source.id,
+            identity,
+            range: selected,
+            baseline: builds.baseline,
+            selection: builds.landed,
+          })
+          .please(),
+      );
+    },
+  };
 }
 
 // Each read the evidence owner asks, whether it was abandoned, and the answer

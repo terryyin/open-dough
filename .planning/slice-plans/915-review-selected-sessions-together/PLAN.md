@@ -181,7 +181,7 @@ The Review scope members of the compare page object moved to
 ### 5. Proof for a combined comparison names its ranges' evidence
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 14 active minutes
 
 Pre-condition: execution and fix are chosen and combined. Trigger: the
@@ -193,6 +193,13 @@ single chosen session does today (example 5).
 Proof: extend `intent-story-compare-session-evidence.spec.ts`: the combined
 choice asks no combined measurement, lists both ranges, and choosing one
 asks `readSelectedComparison` for exactly that range.
+
+Learnings: the chosen ranges come from the published records the client
+already holds (`SessionScope.ranges`), in the Review scope's list order, so
+they also show for an inseparable choice. Story Home's CI comparison lists
+them; a file's Proof tab shows the no-build text or the chosen range's
+measurement without the list. CI-view and file-Proof page-object members moved
+to `intent-story-evidence-page.ts`.
 
 ### 6. A second machine combines published sessions
 

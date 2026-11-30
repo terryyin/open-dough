@@ -4,7 +4,7 @@
 // Refresh, and each chosen session offered on its own), its Compare group
 // (the Review scope dropdown (./intent-review-scope-page.ts), the comparison
 // choice, the story's commits, the uncommitted check and the range read),
-// Story Home's evidence tabs,
+// Story Home's tabs and evidence (./intent-story-evidence-page.ts),
 // the story's file browser (./intent-story-files-page.ts) and the diff.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
@@ -15,6 +15,7 @@ import {
 } from "./intent-browser-page.ts";
 import { fileLayout } from "./intent-file-layout-page.ts";
 import { intentReviewScope } from "./intent-review-scope-page.ts";
+import { intentStoryEvidence } from "./intent-story-evidence-page.ts";
 import { intentStoryFiles } from "./intent-story-files-page.ts";
 import { activateButton, pressButton } from "../page-objects/activateButton.ts";
 
@@ -67,16 +68,6 @@ export function intentStoryCompare() {
     const id = viewTab(name).query()?.getAttribute("aria-controls");
     return id === undefined || id === null ? null : document.getElementById(id);
   };
-  const proof = intent.getByRole("region", { name: "Proof", exact: true });
-  const fileTabs = intent.getByRole("tablist", {
-    name: "Purpose and Proof",
-    exact: true,
-  });
-  type CiView = "CI comparison" | "Intent coverage" | "Proof";
-  const ciView = (name: CiView) =>
-    name === "Proof"
-      ? intent.query()?.querySelector(".intent-proof")
-      : view(name);
   const alert = header.getByRole("alert");
   const retryControl = alert.getByRole("button", { name: "Retry" });
   const summary = header.getByRole("group", { name: "Comparison summary" });
@@ -111,41 +102,7 @@ export function intentStoryCompare() {
     chooseRun: (key: string) => activateComparisonControl(runChoice(key)),
     chooseLatestLanding: () =>
       activateComparisonControl(landingChoices.first()),
-    // A CI view's text, Proof that of the selected file's Proof tab.
-    viewText: (name: CiView) => textOf(ciView(name)),
-    // What a CI view says while another comparison than the default is
-    // chosen: the whole-story note, and the build its `code` names.
-    noteIn: (name: CiView) =>
-      ciView(name)?.querySelector('[role="note"]')?.textContent ?? null,
-    noteBuild: (name: CiView) =>
-      ciView(name)?.querySelector('[role="note"] code')?.textContent ?? null,
-    // Chooses the selected file's Proof tab.
-    chooseProof: () =>
-      activateComparisonControl(
-        fileTabs.getByRole("tab", { name: "Proof", exact: true }),
-      ),
-    choosePurpose: () =>
-      activateComparisonControl(
-        fileTabs.getByRole("tab", { name: "Purpose", exact: true }),
-      ),
-    // The CI comparison identity labels Proof reads for `identity`.
-    proofLabels: (identity: string) =>
-      [
-        ...proof
-          .getByRole("list", {
-            name: `CI timing comparison of ${identity}`,
-            exact: true,
-          })
-          .element()
-          .querySelectorAll("li"),
-      ].map(textOf),
-    // The CI comparison's landed endpoint, its third measured build.
-    landedEndpoint: () =>
-      textOf(
-        view("CI comparison")?.querySelectorAll(
-          ".intent-ci-comparison-identity",
-        )[2],
-      ),
+    ...intentStoryEvidence(intent, view, activateComparisonControl),
     // How many of Intent's controls are pressed, as a selected file is.
     pressedControlCount: () =>
       intent.element().querySelectorAll('[aria-pressed="true"]').length,

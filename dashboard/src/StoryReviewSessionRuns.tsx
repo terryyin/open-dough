@@ -5,6 +5,11 @@ export function publishedRangeKeys(ranges: number) {
   return Array.from(positions, String);
 }
 
+// A range's place among its published close record's ranges, from 1.
+export function publishedRangeWords(position: number, of: number) {
+  return `Published range ${String(position)} of ${String(of)}`;
+}
+
 // The ranges a published close record names, chosen by position.
 export function PublishedRangeSwitch({
   ranges,
@@ -20,7 +25,7 @@ export function PublishedRangeSwitch({
       label="Published ranges"
       choices={publishedRangeKeys(ranges).map((key, position) => ({
         key,
-        label: `Published range ${String(position + 1)} of ${String(ranges)}`,
+        label: publishedRangeWords(position + 1, ranges),
       }))}
       shown={selected}
       onChoose={onSelect}

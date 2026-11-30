@@ -9,6 +9,8 @@ import {
   type LensComparison,
 } from "./IntentStoryComparison.tsx";
 import type { IntentDoneRecord } from "./IntentStoryCoverage.tsx";
+import type { StoryCompare } from "./IntentStoryCompare.tsx";
+import type { ChosenSessionRange } from "./intentCiEvidenceModel.ts";
 import type { AdHocSessionDetails } from "./storySessions.ts";
 import { commitShaPattern } from "./authenticatedReadRules.ts";
 import type { CiComparisonRange } from "./selectedCiComparison.ts";
@@ -143,10 +145,37 @@ function ciRangeEvidenceOf(
     : {};
 }
 
+// Sessions chosen together, each with its published record, offer every
+// chosen recorded range, by session as the scope lists them.
+function combinedRangesOf(
+  compare: StoryCompare | undefined,
+): readonly ChosenSessionRange[] | undefined {
+  const chosen = compare?.chosen ?? [];
+  const listed =
+    compare?.sessions?.filter(({ key }) => chosen.includes(key)) ?? [];
+  if (
+    chosen.length < 2 ||
+    listed.length < chosen.length ||
+    listed.some(({ ranges }) => ranges === undefined)
+  )
+    return undefined;
+  return listed.flatMap(({ label, ranges = [] }) =>
+    ranges.map(({ base, candidate }, index) => ({
+      session: label,
+      position: index + 1,
+      of: ranges.length,
+      range: { start: base, end: candidate },
+    })),
+  );
+}
+
 // A chosen session measures its chosen recorded range; while that range is
 // read, or without one, it measures nothing and says why, rather than
-// measuring the whole story.
+// measuring the whole story. Sessions chosen together have no build of their
+// own and measure the one of their ranges chosen in Proof.
 function sessionEvidenceOf(comparison: LensComparison) {
+  const combinedRanges = combinedRangesOf(comparison.compare);
+  if (combinedRanges !== undefined) return { combinedRanges };
   if (comparison.state === "reading")
     return { selectedRangeGap: storyChangesGapWords.reading };
   if (comparison.state === "compared")
