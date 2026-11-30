@@ -177,7 +177,7 @@ returning undefined fails the first case. Revert it.
 ### 4. Hold Codex duplicate starts at the start service
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Apply both publication phases from slice 3 to Codex. For identical ad-hoc
@@ -250,6 +250,19 @@ slice-specific concern.
   `alreadySubmitted` disabled, then the scratch edit was restored. The
   subject-spec-only review found no refactor candidate. See `s3-return`
   and the `s3-*` run records. G3 retains its Codex proof in slice 4.
+- Slice 4 passed all six Codex cases in 9.95 s. The held cue replaced the
+  3-second native poll. The tests observed the real refinement store for the
+  start-less case, the original changed-choice request and confirmed first
+  input in the composed records, and no turn for blank starts. The named
+  instruction case accepted a duplicate when `alreadySubmitted` was disabled.
+  The gate was restored byte-for-byte. Only the subject spec changed and its
+  review found no refactor candidate. See `s4-return` and the `s4-*` runs.
+- Final comparison used one worker, both specs, Mac on AC and the default
+  timeout. All 13 cases passed in 16.86 s versus 47.88 s in preparation. A
+  short bounded low-priority CPU workload raised the one-minute load average
+  to 19.36 at launch and 26.18 at finish. The slowest case took 1635 ms. The
+  original baseline was naturally loaded, so the wall-time comparison is
+  observational. See `s4-loaded-both.log` and its run record.
 - Refinement requests matching a held pre-publication start reach
   `alreadySubmitted` in `dashboard/server/launchAttemptConflicts.ts` while the
   owned attempt's publication is `unknown`. The answer is `failed` /
@@ -276,7 +289,7 @@ slice-specific concern.
 
 Reported: slice 1 — "The existing Codex instruction case timed out waiting for its native turn at the 3-second poll."
 Story clause: "The Codex spec's 3 s poll becomes a wait for the start to arrive."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: Codex's `held` waits for the start-service cue, and `rejectDuplicateWhileHeld` observes no native calls before release. The instruction case passed at the default timeout in `s4-loaded-both.log` and caught a second accepted request in `s4-break-gate.log`.
 
 ### G2. The changed-choice answer depends on the publication phase
 
@@ -288,4 +301,4 @@ Disposition: owner changed "For changed story choices, a second Start answers `u
 
 Reported: slice 1 — "`dashboard/server/launchRecording.ts` still binds Codex's first-input evidence through the default store, and MakeMe's `replaceRecords` currently does not write."
 Story clause: "compose machine state with `makeMe.aLaunchMachine`"
-Disposition: interim until slices 3, 4
+Disposition: proved by slice 4: Claude and Codex cases read `machine.attempts.keptRecords` after real native dispatch using the binding integrated at `eb036bad4`. The Codex gate-release case observes persisted confirmed first input. See `s3-return.md`, `s4-return.md`, and `s4-loaded-both.log`.
