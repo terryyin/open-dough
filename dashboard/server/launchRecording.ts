@@ -15,6 +15,7 @@ import {
 } from "./launchRecordStore.ts";
 import { launchRecord, type LaunchStartFacts } from "./launchRecord.ts";
 import type { ReportedDone } from "./doneMarks.ts";
+import type { LandingStores } from "./launchLandingReporting.ts";
 
 export type LaunchRecording = {
   session(session: HostSession, evidence: FirstInput): Promise<void>;
@@ -27,6 +28,7 @@ export function launchRecording(
   facts: LaunchStartFacts,
   previous: LaunchRecord | undefined,
   doneMarks: ReportedDone,
+  stores: LandingStores,
 ) {
   let retained = previous;
   return {
@@ -44,7 +46,7 @@ export function launchRecording(
         firstInput,
       };
       if (retained === undefined) {
-        await keepRecord(request.source, record, doneMarks);
+        await keepRecord(request.source, record, doneMarks, stores);
         retained = record;
         return;
       }

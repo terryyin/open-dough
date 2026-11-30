@@ -126,7 +126,7 @@ snapshot. Accepted proof: nine backend cases passed with authored lint and typec
 ### 5. Put native record selection and binding on the attempt's store
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 The admission supplier already moved `launchRun` pending-input reads, the
@@ -147,6 +147,7 @@ visibility, and the three previously converted Continue cases. A scratch
 record write on a refused open-story Start must fail `expectNoAdmission`. Verify the
 Distribution-only MakeMe import closure using the
 [predecessor's identity proof](https://github.com/terryyin/open-dough/blob/db87ca83/.planning/slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md#readiness).
+Accepted proof: 75 backend cases, typecheck and both Distribution-only closure roots passed. The scratch refused-record write failed six record rereads and was restored. A held binding observed the prior keep, blocked the later keep and exposed one committed record through both readers.
 
 ### 6. Recover a dead worker's conversation and confirm its saved input
 
