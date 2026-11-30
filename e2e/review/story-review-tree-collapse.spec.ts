@@ -137,7 +137,7 @@ test("a story's review folders collapse and expand", async ({
   });
 
   await test.step("returning to Intent restores the kept expansion and diff", async () => {
-    await review.returnToDevelopment();
+    await review.backToBoard();
     const reopened = await openIntentReviewChanges(page, card);
     await expect(reopened.files.folder("server")).toHaveAttribute(
       "aria-expanded",

@@ -4,6 +4,7 @@
 // (../../dashboard/src/recentlyDoneSelection.ts). In Development it reveals the
 // card even beyond the Board's default 30-day window
 // (../../dashboard/src/recentlyDoneView.ts). An unbound record stays out.
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import {
@@ -115,7 +116,7 @@ test("selecting a completed ad hoc session opens its Done story in Intent with h
     await test.step("Given retained sessions and their Done story are published", () =>
       publishRetainedSessions(page, dashboard, origin));
 
-  const { shown, intentChoice, intent, reportText } =
+  const { shown, intent, reportText } =
     await test.step("Given Recently done is open in Intent", async () => {
       await page.setViewportSize({ width: 1600, height: 900 });
       await page.goto("/?perspective=intent");
@@ -129,8 +130,7 @@ test("selecting a completed ad hoc session opens its Done story in Intent with h
   await test.step("Open a report in the Side panel, then return to Intent", async () => {
     await shown.open(reportTitle).click();
     await expect(reportText).toHaveText(reportMessage);
-    await intentChoice.click();
-    await expect(intent).toBeVisible();
+    await reviewCurrentScope(page);
   });
 
   await test.step("Select opens the saved story, keeps Intent and the report, and reads only its Done body", async () => {
@@ -150,7 +150,7 @@ test("selecting a completed ad hoc session opens its Done story in Intent with h
       "true",
     );
     await expectProjectChoice(page, "Open Dough");
-    await expect(intentChoice).toBeChecked();
+    await expect(intent).toBeVisible();
     await expect(intent).toHaveAttribute(
       "data-selected-story",
       linked.identity,

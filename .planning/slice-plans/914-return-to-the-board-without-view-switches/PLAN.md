@@ -54,6 +54,9 @@ destination formats are outside the story.
   Project Intent home through Review changes with nothing selected. A case with
   no existing route uses a direct address as its precondition. A case with no
   route at all stops for another decision.
+  A direct-address precondition first reads Project Intent. Specs that count
+  a Done story's reads therefore take their baseline once the precondition is
+  reached. The expected values for that story stay unchanged.
 
 ## Decisive premises
 
@@ -82,7 +85,7 @@ selection. Preserve the Board's placement rules and existing review opening
 focus. Move focus on explicit return to the toolbar's **Review changes**.
 Keep browser Back and Forward working from the resulting entries, including
 after a direct review arrival. The banner selectors stay usable through
-slice 4's test migration and are retired in slice 5.
+slice 5's test migration and are retired in slice 6.
 
 Proof: extend the focused mounted Review changes, Recent stories in Intent,
 and session opening journeys to act on the visible return. Observe the
@@ -120,7 +123,7 @@ direct address according to the promise. Preserve the story and project
 scope, reading place, CI requests, selection, session continuity, failure
 and appearance observations. Use the existing test entry to supply a
 precondition when the review-opening action itself is outside the boundary.
-Keep the selector's own frame coverage until slice 5.
+Keep the selector's own frame coverage until slice 6.
 
 Proof: run the reached mounted specs from the consumer trace and verify
 they still observe what they did before the setup move. In particular,
@@ -170,7 +173,7 @@ specs count.
 ### 4. Browser cases reach project, story and session review directly
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 14 active minutes
 
 Convert direct E2E callers of the radios to the destinations and operations
@@ -178,19 +181,54 @@ owned in slice 3. Preserve bookmarked Intent URL inputs, retained follow-up
 links, and navigation through Settings, roster and project hide or change.
 Read the actual Board or Intent heading or story and named project at each
 transition. Keep independently asserted read counts and states. Leave the
-one selector-specific presentation check for slice 5.
+one selector-specific presentation check for slice 6.
 
-Move `support/selectDoneStoryInIntent.ts` and
-`intentCiStoryRecords.ts` off the selector through an existing direct
-address precondition, keeping their first-answer, read and download counts.
-Rename `returnToDevelopment` after its callers move.
+Move `intentCiStoryRecords.ts` off the selector, keeping its first-answer,
+read and download counts. Rename `returnToDevelopment` after its callers move.
 
 Proof: run remaining direct consumers in E2E. Retain and replay the
 project-history, CI follow-up and cross-project source-reading cases below.
 The route and read checks remain about the project and evidence selected by
 the user.
 
-### 5. Enter review without the banner view switches
+Delivered: `backToBoard()` replaces `returnToDevelopment()`, and
+`toggleOnBoard` replaces `toggleOnDevelopment` without extra reads. CI
+follow-up now uses Back to Board and Review changes. The side-panel journeys use
+`Board.reviewChanges()` and `Intent.backToBoard()`, and about 40 direct callers
+are converted. Proof: E2E batches 2 and 3 passed, and so did the project-history,
+CI follow-up and cross-project cases. `support/selectDoneStoryInIntent.ts` still
+uses the selector and moves to slice 5.
+Its direct-address precondition with a counting baseline was tried and saved
+in the evidence folder as `s4-done-precondition-attempt.patch`. A trace showed that
+review rebuilt by browser Back with a Done story selected reads the project
+head's files before the story's own. The radio reads only the completion.
+The slice clock records 452 minutes for this slice because it kept running
+while the developer's decision was pending. About 11 of those minutes were
+active, so this slice is not a real overrun.
+
+### 5. Review opened with a selected story reads only that story
+
+Type: Behavior
+Status: planned
+Estimate: 15 active minutes
+
+Authorized by the developer on 1 December 2026. When review mounts with a
+story already selected, including arrival through browser Back, it reads that
+story's evidence and skips the project head's repository files. A Done story's
+first file-browser read is its completion, as it was through the radio. Then
+move `support/selectDoneStoryInIntent.ts` off the selector through the
+direct-address precondition, reapplying the saved
+`s4-done-precondition-attempt.patch`. Server GitHub call counts in the
+fixtures' `serveActions` and `interceptActions` take their baseline once the
+precondition is reached, and the specs keep their expected values. Remove the
+`development` and `intentChoice` part locators when no caller remains.
+
+Proof: a focused mounted case shows that review mounted with a selected Done
+story makes no project-head locations read, and that it fails without the fix.
+The 29 specs in `s4-specs4.txt` pass with unchanged expected values.
+`intent-done-project-refresh` reads only the completion.
+
+### 6. Enter review without the banner view switches
 
 Type: Behavior
 Status: planned
@@ -264,9 +302,9 @@ Apply post-change refactoring before publication. Hosted CI runs the full groups
 | Seed promise | Owner | Observable proof |
 | --- | --- | --- |
 | Story review and return with current project and story, including a changed selection | 1, 2 | Mounted comparison and actual selected Board card after changing Recent stories and returning |
-| Project and session review, phone control, keyboard return | 1, 2, 5 | Mounted named action and real Board focus, Project Intent repository browser and exact session comparison |
-| Direct bookmarks and browser history, roster, settings, and story references | 1, 3, 4 | Real browser address and content after navigation and reload, mounted story-reference and roster focus and recovery |
-| Ordinary Board entry and removal of the banner view switches | 5 | Mounted default Board and scoped review flow with the old radiogroup absent at both widths |
+| Project and session review, phone control, keyboard return | 1, 2, 6 | Mounted named action and real Board focus, Project Intent repository browser and exact session comparison |
+| Direct bookmarks and browser history, roster, settings, and story references | 1, 3, 4, 5 | Real browser address and content after navigation and reload, mounted story-reference and roster focus and recovery |
+| Ordinary Board entry and removal of the banner view switches | 6 | Mounted default Board and scoped review flow with the old radiogroup absent at both widths |
 
 ## Preparation review
 

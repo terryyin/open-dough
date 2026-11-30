@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import {
   expectCiScope,
@@ -44,7 +45,7 @@ import {
   failedRun,
   mainRun,
   publishStoryCi,
-  toggleOnDevelopment,
+  toggleOnBoard,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { httpErrorAnswer } from "../../dashboard/test-support/originAnswers.ts";
@@ -73,8 +74,8 @@ test("CI status that could not be read names main and the reason; Check again re
       : ci(call),
   );
   await openUntilRead(page);
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   const panel = await chooseCiStatus(intent);
   const heading = panel.getByRole("heading", { name: "CI status of main" });
 
@@ -195,7 +196,7 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
 
   await test.step("a story branch with no result of its own: Passed at the shared commit, run on main; main's head is not in its history", async () => {
     const before = calls.length;
-    const panel = await toggleOnDevelopment(page, planningOnly.title);
+    const panel = await toggleOnBoard(page, planningOnly.title);
     await expectCiScope(panel, planningOnly.branch);
     await expectCiAnswer(
       panel,
@@ -211,7 +212,7 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
   });
 
   await test.step("a failed result of the story branch's own nearer the head reads Failed", async () => {
-    const panel = await toggleOnDevelopment(page, failing.title);
+    const panel = await toggleOnBoard(page, failing.title);
     await expectCiScope(panel, failing.branch);
     await expectCiAnswer(
       panel,

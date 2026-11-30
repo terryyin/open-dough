@@ -54,5 +54,5 @@ test("keyboard choices show each retained captured or legacy run from their reco
       (record) => record.session.sessionId === choices.legacy.session.sessionId,
     )?.request.reporting,
   ).toBeUndefined();
-  await review.returnToDevelopment();
+  await review.backToBoard();
 });

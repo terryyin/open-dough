@@ -164,7 +164,7 @@ export class IntentReviewChanges {
     return filesColumn(this.#intent);
   }
 
-  async returnToDevelopment() {
+  async backToBoard() {
     await returnToBoard(this.page);
   }
 

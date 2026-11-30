@@ -157,7 +157,7 @@ test("a completed queued one-shot is reviewable from its published done card aft
   await expect(sessionStateOf(card)).toHaveText("Done");
   const review = await inspectDelivered(page, card, receipt, origin.origin);
   await review.expectStory("Story A");
-  await review.returnToDevelopment();
+  await review.backToBoard();
   // The deleted source cannot supply the review or done title.
   expect(
     reads.filter(
@@ -212,7 +212,7 @@ test("an unfinished attention session stays on its Done card and supplies review
   );
   const pending = await inspectDelivered(page, unread, receipt, origin.origin);
   await pending.expectStory(queuedIdentity);
-  await pending.returnToDevelopment();
+  await pending.backToBoard();
   held.failWith(
     { error: doneRecordUnavailable(donePath) },
     { persistent: true },
@@ -220,7 +220,7 @@ test("an unfinished attention session stays on its Done card and supplies review
   await expect(unread).toContainText("This done story could not be read.");
   const failed = await inspectDelivered(page, unread, receipt, origin.origin);
   await failed.expectStory(queuedIdentity);
-  await failed.returnToDevelopment();
+  await failed.backToBoard();
   held.release();
   await recent.getByRole("button", { name: "Retry done stories" }).click();
   const card = recent.getByRole("article", { name: "Story A", exact: true });

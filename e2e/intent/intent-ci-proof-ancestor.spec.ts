@@ -1,3 +1,4 @@
+import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import {
   ciProofReading,
@@ -47,7 +48,7 @@ import {
   mainRun,
   publishStoryCi,
   repository,
-  toggleOnDevelopment,
+  toggleOnBoard,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
@@ -129,7 +130,7 @@ test("a running story branch shows its completed ancestor's run's proof, and sho
   await expectAttemptAt(trunkProof, "Run 11 · attempt 1", shortSha(login));
   await expect(ciProofReading(trunkProof).unavailable).toBeVisible();
   const before = proofCalls(calls).length;
-  const panel = await toggleOnDevelopment(page, running.title);
+  const panel = await toggleOnBoard(page, running.title);
   const proof = proofOf(panel);
 
   await test.step("Proof names the ancestor's revision and run, not the running commit", async () => {
@@ -200,9 +201,8 @@ test("a running story branch shows its completed ancestor's run's proof, and sho
       ({ request }) => request.kind === "actions-runs",
     ).length;
     const proofBefore = proofCalls(calls).length;
-    const { development, intentChoice } = parts(page);
-    await development.click();
-    await intentChoice.click();
+    await returnToBoard(page);
+    await page.goBack();
     // Kept answer shows the proof at once; wait for the fresh judgment so
     // the re-read's actions-runs are counted before asserting.
     await expectProofRows(proof, [checksRow]);

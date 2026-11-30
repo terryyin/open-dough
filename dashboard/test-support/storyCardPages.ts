@@ -12,7 +12,10 @@ import type { Locator } from "@playwright/test";
 import { parts, storyCardSessions } from "./dashboardParts.ts";
 import { PageObject } from "./fluentPageObject.ts";
 import type { SidePanelPages } from "./sidePanelPages.ts";
-import { pressToolbarReviewChanges } from "./reviewChangesPage.ts";
+import {
+  pressToolbarReviewChanges,
+  reviewCurrentScope,
+} from "./reviewChangesPage.ts";
 import {
   storyCard,
   storyHideDetail,
@@ -46,6 +49,15 @@ export class Board extends PageObject {
         const action = this.#publishedReview(session);
         await (using === "keyboard" ? action.press("Enter") : action.click());
       },
+      this.pages.intent,
+    );
+  }
+
+  // The toolbar's Review changes opens review of the current scope.
+  reviewChanges() {
+    return this.cue(
+      "Board: Review changes",
+      () => reviewCurrentScope(this.page),
       this.pages.intent,
     );
   }

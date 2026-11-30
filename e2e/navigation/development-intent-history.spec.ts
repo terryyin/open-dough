@@ -1,9 +1,9 @@
-// The browser's Back, Forward and reload follow the developer's project and
-// perspective choices, and System settings returns to the page it was opened
-// from, even after a reload. Open Dough and Doughnut publish catalog stories
+// The browser's Back, Forward and reload follow the developer's project
+// choice, Review changes and Back to Board, and System settings returns to
+// the page it was opened from, even after a reload. Open Dough and Doughnut publish catalog stories
 // that neither configures Intent locations for. A review bookmark opened on
 // a fresh visit returns to its own project's Board. The mounted
-// development-intent-frame specs cover each perspective's content.
+// development-intent-frame specs cover the Board and review content.
 
 import { catalogPublications } from "../../dashboard/test-support/catalogProjectRecords.ts";
 import {
@@ -34,7 +34,7 @@ test.use({
   viewport: { width: 1440, height: 900 },
 });
 
-test("Back, Forward, reload and System settings return to the chosen project and perspective", async ({
+test("Back, Forward, reload and System settings return to the chosen project and its Board or review", async ({
   page,
 }) => {
   const view =
@@ -49,9 +49,7 @@ test("Back, Forward, reload and System settings return to the chosen project and
       return sidePanelPages(page);
     });
   await test.step("When I read Open Dough's Intent and then choose Doughnut", async () => {
-    await view.phase("Choose Intent", ({ perspective }) =>
-      perspective.choose("Intent"),
-    );
+    await view.phase("Review changes", ({ board }) => board.reviewChanges());
     await expectNotConfiguredIntent(page, "Open Dough");
     await chooseProject(page, "Doughnut");
     await expectNotConfiguredIntent(page, "Doughnut");
@@ -64,7 +62,7 @@ test("Back, Forward, reload and System settings return to the chosen project and
   });
   await test.step("Then I see Open Dough's Board at the default address", async () => {
     await expectCatalogStories(page, openDoughProject);
-    await expect(parts(page).development).toBeChecked();
+    await expect(parts(page).board).toBeVisible();
     expectAddress(page, { project: null, perspective: null });
   });
   await test.step("When I go Forward twice and reload", async () => {
@@ -95,15 +93,13 @@ test("Back, Forward, reload and System settings return to the chosen project and
     await expect(settings(page)).toBeFocused();
     expectAddress(page, { project: "doughnut", perspective: "intent" });
   });
-  await test.step("When I return to Development and reload", async () => {
-    await view.phase("Choose Development", ({ perspective }) =>
-      perspective.choose("Development"),
-    );
+  await test.step("When I go Back to Board and reload", async () => {
+    await view.phase("Back to Board", ({ intent }) => intent.backToBoard());
     await page.reload();
   });
-  await test.step("Then Development shows Doughnut's own Board", async () => {
+  await test.step("Then Doughnut's own Board shows", async () => {
     await expectProjectChoice(page, "Doughnut");
-    await expect(parts(page).development).toBeChecked();
+    await expect(parts(page).board).toBeVisible();
     await expectCatalogStories(page, doughnutProject);
     await expect(parts(page).board).not.toContainText(openDoughProject.taken);
   });

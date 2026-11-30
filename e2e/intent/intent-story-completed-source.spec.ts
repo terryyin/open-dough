@@ -6,7 +6,6 @@
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { trackStoryResultReads } from "../../dashboard/test-support/support/storyResultRequests.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { sourceRevision } from "../../dashboard/test-support/intentCodeBrowsePage.ts";
 import { filesColumn } from "../../dashboard/test-support/intentModePage.ts";
 import {
@@ -16,6 +15,7 @@ import {
 import {
   expectIntentReviewFocused,
   openIntentReviewChanges,
+  returnToBoard,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   completedChanges as changed,
@@ -183,8 +183,7 @@ test("a completed story whose comparison cannot be recovered keeps saved coverag
         .getByRole("region", { name: "Intent coverage" })
         .locator(".intent-story-coverage-text"),
     ).toHaveText(coverageReport));
-  await test.step("When I return to Development", () =>
-    parts(page).development.click());
+  await test.step("When I go Back to Board", () => returnToBoard(page));
   const review = await test.step("And I open Review changes for Story A", () =>
     openIntentReviewChanges(page, card));
   await test.step("Then Review changes shows the history problem without offering a sync retry", async () => {

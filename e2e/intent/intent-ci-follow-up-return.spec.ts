@@ -4,7 +4,7 @@
 // revisit from the card. Each reads what the machine keeps, by a dashboard
 // that collects nothing (../../dashboard/test-support/support/ciFollowUpSettledReading.ts). Back
 // to Board leaves it for the Board, and Back restores its reading. A new
-// selection in Development yields to normal Intent, and the card opens the
+// selection on the Board yields to its normal review, and the card opens the
 // comparison again.
 import { expectIntentModeChosen } from "../../dashboard/test-support/intentModePage.ts";
 import { chooseWholeProject } from "../../dashboard/test-support/recentStoriesPage.ts";
@@ -25,7 +25,11 @@ import {
   shownCiFollowUpCard,
 } from "../../dashboard/test-support/support/ciFollowUpReadingPage.ts";
 import { browseStoryFiles } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
+import {
+  returnToBoard,
+  reviewCurrentScope,
+} from "../../dashboard/test-support/reviewChangesPage.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -88,7 +92,7 @@ test("a revisit keeps the original pin while a new story or Whole project leaves
       );
       return { completion, before: actionsRequests(github) };
     });
-  const { intent, development, intentChoice, comparison, reference } =
+  const { intent, comparison, reference } =
     await test.step("When I open the pinned comparison from Story A", async () => {
       await page.goto(dashboard.baseURL);
       await openCiFollowUp(
@@ -116,26 +120,30 @@ test("a revisit keeps the original pin while a new story or Whole project leaves
       before,
     );
   });
-  await test.step("When I select Story B in Development", async () => {
+  await test.step("When I select Story B on the Board", async () => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await development.check();
+    await returnToBoard(page);
     await emptyArea(
       page.getByRole("article", { name: "Story B", exact: true }),
     ).click();
   });
-  await test.step("Then Development keeps the new selection and drops the pin", async () => {
+  await test.step("Then the Board keeps the new selection and drops the pin", async () => {
     await expect
       .poll(() => new URL(page.url()).searchParams.get("followUp"))
       .toBeNull();
-    await expect(development, "still in Development").toBeChecked();
+    await expect(parts(page).board, "still on the Board").toBeVisible();
+    await expect(
+      page.getByRole("article", { name: "Story B", exact: true }),
+    ).toHaveClass(/story-card-selected/);
   });
-  await test.step("When I open Intent for Story B", () => intentChoice.check());
+  await test.step("When I review changes for Story B", () =>
+    reviewCurrentScope(page));
   await test.step("Then Intent reads Story B independently", async () => {
     await expect(intent).toHaveAttribute("data-selected-story", "SEED-B#b");
     await expect(comparison).toHaveCount(0);
   });
   await test.step("When I reopen the retained comparison from Story A", async () => {
-    await development.check();
+    await returnToBoard(page);
     await openCiFollowUp(ciFollowUpCard(page, "Story A"), "pointer");
   });
   await test.step("Then the card still arrives at its pinned comparison", async () => {

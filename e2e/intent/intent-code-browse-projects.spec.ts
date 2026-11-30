@@ -22,6 +22,7 @@ import {
 } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import { expectKeywordAndStringColours } from "../../dashboard/test-support/pageColours.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   aspyPage,
   devicesSpec,
@@ -53,8 +54,8 @@ test("Intent lists Doughnut javascript and Pygardon TypeScript/Python matches, o
   }).revision;
 
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await expectIntentGroupsCollapsed(intent);
   await chooseIntentOnly(intent);
 

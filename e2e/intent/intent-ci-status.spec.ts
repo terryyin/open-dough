@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { readFailure } from "../../dashboard/test-support/intentReadRecoveryPage.ts";
 import {
   expectCiAnswer,
@@ -59,8 +60,8 @@ test("CI status names main, its nearest Passed result, later commits without a r
     ]),
   );
   await openUntilRead(page);
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   const tabs = intentModeViews(intent);
   await expect(tabs.getByRole("tab")).toHaveText([
     "CI status",
@@ -127,8 +128,8 @@ test("CI status is shown without Intent locations and with unreadable Intent set
   });
   pygardonCi.serveCi(trunkCi(pygardonCi.revision, () => []));
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
 
   await test.step("no Intent locations: CI status beside the explanation", async () => {
     await expect(intent).toContainText(

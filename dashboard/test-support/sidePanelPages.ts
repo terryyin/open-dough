@@ -1,5 +1,5 @@
-// The Perspective choice, the review's content with its Back to Board, and
-// the Panel divider, as fluent page objects for the Side panel journeys
+// The review's content with its Back to Board, and the Panel divider, as
+// fluent page objects for the Side panel journeys
 // (../../e2e/navigation/side-panel-content-replacement.spec.ts,
 // ../../e2e/navigation/side-panel-content-switching.spec.ts); and the phases those
 // journeys run them in, each with its own page-object set. The set is built
@@ -36,29 +36,6 @@ import { expect } from "./support/preparationPage.ts";
 import { sidePanelContents } from "./support/sidePanelContents.ts";
 import { Board } from "./storyCardPages.ts";
 import { SessionsSidebar, Terminal } from "./terminalPages.ts";
-
-type Perspective = "Development" | "Intent";
-
-// The banner's choice between the Development and Intent perspectives, kept
-// for the history journeys that still choose it.
-export class PerspectiveChoice extends PageObject {
-  #radio(name: Perspective) {
-    const { development, intentChoice } = parts(this.page);
-    return name === "Intent" ? intentChoice : development;
-  }
-
-  choose(name: Perspective) {
-    return this.cueHere(`Perspective: choose ${name}`, () =>
-      this.#radio(name).click(),
-    );
-  }
-
-  expectChosen(name: Perspective) {
-    return this.cueHere(`Perspective: ${name} is chosen`, () =>
-      expect(this.#radio(name)).toBeChecked(),
-    );
-  }
-}
 
 // The review's content, shown in place of the Board.
 export class Intent extends PageObject {
@@ -147,7 +124,6 @@ export class SidePanelPages {
   readonly page: Page;
   readonly cues: CueSheet;
   readonly board = new Board(this);
-  readonly perspective = new PerspectiveChoice(this);
   readonly intent = new Intent(this);
   readonly sidePanel = new SidePanel(this);
   readonly finalReport = new FinalReport(this);

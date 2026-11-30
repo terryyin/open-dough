@@ -77,14 +77,12 @@ export async function openCiFollowUp(
 
 // Read retained evidence without selecting or refreshing it.
 export function retainedCiFollowUpReading(page: Page) {
-  const { intent, development, intentChoice } = parts(page);
+  const { intent } = parts(page);
   const comparison = page.getByRole("region", {
     name: "Retained CI follow-up comparison",
   });
   return {
     intent,
-    development,
-    intentChoice,
     comparison,
     original: comparison.getByRole("region", { name: "Original CI attempt" }),
     repeat: comparison.getByRole("region", { name: "Repeat CI attempt" }),

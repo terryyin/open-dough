@@ -1,5 +1,8 @@
 import { listStoryRevision } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { openIntentReviewChanges } from "../../dashboard/test-support/reviewChangesPage.ts";
+import {
+  openIntentReviewChanges,
+  returnToBoard,
+} from "../../dashboard/test-support/reviewChangesPage.ts";
 import { filesColumn } from "../../dashboard/test-support/intentModePage.ts";
 import { sourceRevision } from "../../dashboard/test-support/intentCodeBrowsePage.ts";
 // Both the banner and the Done card read the immutable completion even
@@ -14,7 +17,6 @@ import {
   expectReviewed,
   markAsReviewed,
 } from "../../dashboard/test-support/doneStoryReviewPage.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import {
   expandIntentGroup,
@@ -129,7 +131,7 @@ test("a readable Done workspace cannot replace published locations, inventory, u
   await expandIntentGroup(intent, "tests");
   const originalRename = await intentDiff(intent, renamed);
   expect(originalRename).toContain("renamed at completion");
-  await parts(page).development.click();
+  await returnToBoard(page);
   await showColumn(page, "Recently done");
   await expectReviewed(card, false);
   await markAsReviewed(card).click();
@@ -143,7 +145,7 @@ test("a readable Done workspace cannot replace published locations, inventory, u
   await expect(intentFile(intent, "dashboard/tests/local.spec.ts")).toHaveCount(
     0,
   );
-  await review.returnToDevelopment();
+  await review.backToBoard();
   await showColumn(page, "Recently done");
   await expectReviewed(card, true);
 });

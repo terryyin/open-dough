@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   chooseIntentOnly,
   fileSource,
@@ -56,8 +57,8 @@ test("Intent browses Doughnut and Pygardon Gherkin locations, reads exact text w
   }).revision;
 
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await expect(
     intent.getByRole("heading", { name: "No story selected", exact: true }),
   ).toBeVisible();

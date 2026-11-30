@@ -85,8 +85,7 @@ test("a Done story offers its exact accepted landing from published history besi
   });
   await test.step("And the review shows the accepted landing revision", () =>
     review.landedRun.expectShown(accepted));
-  await test.step("When I return to Development", () =>
-    review.returnToDevelopment());
+  await test.step("When I go Back to Board", () => review.backToBoard());
   await test.step("Then the execution still records the same landing", async () => {
     expect((await claimedRecord(dashboard)).landing).toEqual(record.landing);
   });
