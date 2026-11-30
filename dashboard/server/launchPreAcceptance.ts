@@ -75,9 +75,10 @@ async function replacementWorkspace(
 export async function replacementWriterBlock(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<StopUnconfirmedFound | undefined> {
   if (request.overrideStopUnconfirmed === true) return undefined;
-  const folder = executionCheckout(source);
+  const folder = machine.checkout(source);
   const workspace = await replacementWorkspace(source, request, folder);
   if (workspace === undefined) return undefined;
   const blocked = (await keptRecords(source.id)).find((record) => {
@@ -96,8 +97,9 @@ export async function replacementWriterBlock(
   };
 }
 
-// Admission and continuation read kept attempts, launch records, creation
-// evidence, the checkout, the kept start, and story notes from one machine.
+// Admission, continuation, listing, settlement and an accepted run read kept
+// attempts, launch records, creation evidence, the checkout, the kept start,
+// and story notes from one machine.
 // Each of those is today's module function. The attachment folder is this
 // machine's dashboard directory, read on each access.
 export type LaunchMachine = {

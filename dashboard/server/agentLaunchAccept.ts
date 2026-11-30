@@ -69,7 +69,7 @@ export async function acceptLaunchRequest(
   if (submitted !== undefined)
     return answerWithoutAttachmentClaims(claims, () => submitted);
   if (identified.workflow === "ad-hoc") {
-    const { attempts } = await owner.attempts();
+    const { attempts } = await owner.attempts(machine);
     const retained = attempts
       .filter((attempt) => sameLaunch(attempt.request, identified))
       .reduce<AttemptObservation | undefined>(laterAttempt, undefined);
@@ -96,7 +96,7 @@ export async function acceptLaunchRequest(
     abandonAttachmentClaims(claims);
     throw error;
   }
-  const blocked = await replacementWriterBlock(source, resolved);
+  const blocked = await replacementWriterBlock(source, resolved, machine);
   if (blocked !== undefined)
     return answerWithoutAttachmentClaims(claims, () => blocked);
   const answer = await preAcceptanceAnswer(source, resolved, machine);

@@ -9,7 +9,8 @@ import type {
   PublicationReceipt,
 } from "../src/agentLaunch.ts";
 import { HostOperationFailure } from "./hostLaunch.ts";
-import { attemptOutcome, keepAttempt } from "./launchAttemptStore.ts";
+import { attemptOutcome } from "./launchAttemptStore.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 import type { OwnedAttempt, OwnedAttempts } from "./ownedAttempts.ts";
 
 export type AttemptRunNotes = {
@@ -36,6 +37,7 @@ async function note(
   owned: OwnedAttempts,
   id: string,
   change: Partial<LaunchAttemptRecord>,
+  machine: LaunchMachine,
 ): Promise<void> {
   const own = owned.get(id);
   if (own === undefined) return;
@@ -43,7 +45,7 @@ async function note(
   let recordingError: Error | undefined;
   if (!owned.closed) {
     try {
-      await keepAttempt(changed);
+      await machine.attempts.keepAttempt(changed);
     } catch (error) {
       recordingError =
         error instanceof Error ? error : new Error(String(error));
@@ -62,10 +64,13 @@ export async function settleAttempt(
   owned: OwnedAttempts,
   own: OwnedAttempt,
   run: AttemptRun,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<void> {
   let pending = Promise.resolve();
   const change = (fields: Partial<LaunchAttemptRecord>) => {
-    const written = pending.then(() => note(owned, own.attempt.id, fields));
+    const written = pending.then(() =>
+      note(owned, own.attempt.id, fields, machine),
+    );
     pending = written.catch(() => undefined);
     return written;
   };

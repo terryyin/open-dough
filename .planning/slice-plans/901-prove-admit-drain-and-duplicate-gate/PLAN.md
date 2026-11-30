@@ -81,7 +81,7 @@ files.
 ### 1. List, run and settle accepted attempts on admission's machine
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Thread the existing `LaunchMachine`, defaulting to `machineLaunch`, through
@@ -102,6 +102,19 @@ specs, Continue's three specs, `agent-launch-{continuation-interrupted,uncertain
 `dashboard-update-drain`, `accepted-attempt-settlement` and
 `retained-landing-after-expiry` pass unchanged. Record a consumer trace for
 `attempts(`, `settle(`, `settleAttempt` and `attemptRun(`.
+
+Delivered: typecheck passed. Focused run of 37 files (the named selection
+plus 20 specs the trace showed calling `settleAttempt` or `attemptRun`):
+104 passed. `sessions/agent-completion-binding.spec.ts:181` timed out at
+5.4 s at load 37, and passed alone at 1.5 s at load 27. That is a
+load-sensitive test defect outside this slice, to settle at wrap-up. The
+boundary consumers (`agent-launch-boundary`, `settled-attempt-reconciliation`,
+`feedback-maintenance-due-admission`,
+`agent-launch-follow-up-{notes-delivery,continuation,attempt-identity}`,
+`launch-attempt-retention`, `sessions/agent-launch-sessions-listing`):
+29 passed. `settleAttempt` keeps its `machineLaunch` default because
+specs call it directly. `AttemptRunServices.machine` has no production
+caller until slice 2 supplies one. The refactor pass made no change.
 
 ### 2. Accept and settle one Start from a composed machine
 
