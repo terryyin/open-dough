@@ -20,6 +20,8 @@ export type AutomaticStartOutcome = z.infer<typeof automaticStartOutcomeSchema>;
 
 export const automaticStartSchema = z.strictObject({
   nextStory: z.string().min(1),
+  // The next story's title from the backlog answer the evaluation read.
+  title: z.string().min(1).optional(),
   evaluatedAt: z.iso.datetime(),
   outcome: automaticStartOutcomeSchema.optional(),
 });

@@ -86,7 +86,7 @@ are listed without their `caffeinate -s -i` prefix.
 ### 1. A recorded failed start has a durable inbox entry
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 An evaluated completion holds a queued story on the failed trunk build → a
@@ -103,6 +103,13 @@ in setup. Exercise same-origin read admission and an unreadable store response
 through the boundary. The observer retries a failed write without starting
 anything. Slice 2 completes later refusals and slice 4 exposes the list in the
 browser.
+
+Delivered: `dashboard/server/automaticStartMessages.ts` keeps
+`automatic-start-messages.json` keyed by reporting attempt ID; the next
+story's title is now kept on the automatic start record from the same backlog
+answer. `dashboard/server/automaticStartInbox.ts` observes every 5 s through
+`withKeptAttempts`. Proof: `automatic-start-messages.spec.ts` with the
+automatic start, holds and machine JSON specs (35 tests), plus typecheck.
 
 ### 2. A later workflow refusal explains the held continuation
 
@@ -162,6 +169,12 @@ work/navigation collaborators at the banner and frame. Check accessible names,
 keyboard operation, focus return, narrow one-row header and an unavailable
 destination. Rerun reached banner and story navigation consumers. Slice 5 adds
 the mark action and proves the shared change on already-open frontends.
+
+When wiring the inbox read's route, register it with the existing local
+routing admission (`agentLaunchAdmission.ts` or `localJsonEndpoints.ts`),
+reduce the handler to the typed `automaticStartMessages(file)` read, delete
+slice 1's `AutomaticStartMessagesRequest` with its own method and origin
+checks, and move the cross-origin case to that owner's admission proof.
 
 ### 5. Marking a hold read updates every frontend
 
