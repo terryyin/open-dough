@@ -99,7 +99,7 @@ The stand-in edit was reverted. `git status` afterwards was clean.
 ### 1. Offer the attempt run's start as a service
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Add optional `start` on `AttemptRunServices`, defaulting to the current
@@ -111,9 +111,11 @@ Read `dashboard/server/launchRun.ts` and `dashboard/server/agentLaunches.ts`
 only. If settlement has already added this service, stop after confirming
 the default is `launchStart.started`.
 
-Proof: `npm run typecheck:dashboard`. The two duplicate specs and
-`agent-launch-worker-handoff`, `agent-launch-change-wait`, and
-`dashboard-update-drain` pass unchanged.
+The settlement story landed this seam in `eb036bad4`. The dashboard typecheck
+passed at the resumed base `0f9598f67`. The settlement story's worker handoff,
+attempt wait and update drain proof covers the landed consumers. Run the
+duplicate specs with the held start in slices 3 and 4 to settle the known
+3-second poll defect on the repaired cases.
 
 ### 2. Read admission and the run from one machine
 
@@ -137,8 +139,11 @@ enables slices 3 and 4.
 Read `dashboard/server/agentLaunchAccept.ts`, `launchAttemptOwner.ts`,
 `launchPreAcceptance.ts`, and `launchRun.ts` only.
 
-Proof: `npm run typecheck:dashboard`. Both duplicate specs pass unchanged
-on the default machine.
+Settlement landed the forwarding and composed native records. The remaining
+change lets the machine supply the real start's store while preserving its
+default. Proof: `npm run typecheck:dashboard` and the landed consumers at the
+default. The converted start-less cases exercise the real start using the
+composed machine in slices 3 and 4.
 
 ### 3. Hold Claude duplicate starts at the start service
 
@@ -146,13 +151,14 @@ Type: Behavior
 Status: planned
 Estimate: within 15 active minutes.
 
-Pre-condition: a composed machine whose checkout is the origin project, and
-a start service that does not resolve until the case releases it. Trigger:
-a Claude Start, then a second identical Start or one with changed choices,
-then release. Result: the second Start is `uncertain` / `unconfirmed`, the
-native fake does not gain a launch while the start is held, and release
-yields one `launched` outcome and one record. The changed-choices case
-keeps the original instruction and does not require `preparation`.
+Use a composed machine whose checkout is the origin project. Hold the first
+Claude ad-hoc start until the identical Start answers `uncertain` /
+`unconfirmed`. Observe zero native launches before release and one launch
+and one record after it. For changed story choices, release the start to
+publish and wait for the native fake to receive the launch. Hold native
+confirmation while the changed Start answers `uncertain` / `unconfirmed`.
+The single launch and its record retain the original instruction, with no
+`preparation` from the stand-in.
 
 The start-less case deletes `preparation-assignment.mjs`, passes no
 stand-in, and still asserts one launch and no `preparation`.
@@ -174,10 +180,13 @@ Type: Behavior
 Status: planned
 Estimate: within 15 active minutes.
 
-The same rule for Codex. The 3 s poll on thread or turn calls becomes the
-wait until the stand-in is entered. Blank starts still record no turn.
-Changed choices keep the original instruction and do not require
-`preparation`. The start-less case keeps the real start.
+Apply both publication phases from slice 3 to Codex. For identical ad-hoc
+starts, the 3 s poll on thread or turn calls becomes the wait until the
+stand-in is entered. Blank starts still record no turn. For changed story
+choices, observe the native fake's dispatch after the stand-in publishes,
+assert `uncertain` / `unconfirmed` while native confirmation is held, and
+check the original instruction and the absence of `preparation`. The
+start-less case keeps the real start.
 
 Convert `agent-launch-codex-duplicate` the same way as slice 3.
 
@@ -212,3 +221,59 @@ machine seam those cases use; slices 3 and 4 are one rule on two hosts,
 split so each slice reads one spec. The stand-in shape and the
 `preparation` boundary were observed. This review found no remaining
 slice-specific concern.
+
+## Execution state
+
+- Story Branch Mode in the established `codex/hold-the-duplicate-start-gate-with-a-start-stand`
+  worktree. The accepted Take is `b914fd43d764ffff7bebff08b73746674ff859ef`
+  on `origin/main` and the execution branch. The starting revision is
+  `0b5de3db102b80d4c1ca8efb8e5049c4573d4335`. Readiness changed since review.
+- GitHub Actions `ci.yml` observes the execution branch for coordinator
+  `nao-205f8951` in `/tmp/dough-ci-501/watch-Kue5zm`, PID `91452`, Codex cell
+  `g159:8`. The older observer stopped with zero unread events.
+- The branch fast-forwarded to `0f9598f67` on resume. The prior start seam is
+  preserved in the Git evidence directory and superseded by the landed seam.
+  The five-spec proof passed 17 of 18. The existing Codex instruction case
+  timed out waiting for its native turn at the 3-second poll. An isolated run
+  passed in 2368 ms after the same case took 3556 ms in the five-spec run. The
+  timing defect remains open. The worktree's Git evidence directory holds the
+  `s1-focused`, `s1-typecheck-fixed`, and `s1-codex-instruction-retry` run records.
+- Refinement requests matching a held pre-publication start reach
+  `alreadySubmitted` in `dashboard/server/launchAttemptConflicts.ts` while the
+  owned attempt's publication is `unknown`. The answer is `failed` /
+  `already-starting`. The existing changed-choice cases wait for native dispatch
+  and observe `uncertain` / `unconfirmed` after publication. The developer
+  chose to preserve that observation for changed choices in both hosts.
+- The completed [settlement story](../../done/SEED-413_settle-and-drain-from-composed-state.json)
+  published initial native record binding and MakeMe record replacement in
+  `cf00250ff` and later Codex first-input and creation writes in `2d63c074f`
+  and integrated them on `origin/main` at `eb036bad4`.
+- A disposable checkout of `2d63c074f` confirmed the proposed arrangement.
+  Both duplicate specs passed all 13 cases in 5.83 s at one worker with the
+  default timeout, at a natural load around 3. The two instruction cases
+  each returned `accepted` instead of `uncertain` when `alreadySubmitted`
+  temporarily returned undefined. The scratch checkout was restored. The
+  reusable diff is `supplier-2d63c074f-probe.patch` in the execution
+  worktree's Git evidence directory. This observation covers the reworked
+  tests on the published supplier branch. Renew proof on the actual execution
+  candidate after integration, including the planned load comparison.
+
+## Story obligations
+
+### G1. Codex instruction launch times out before its turn
+
+Reported: slice 1 — "The existing Codex instruction case timed out waiting for its native turn at the 3-second poll."
+Story clause: "The Codex spec's 3 s poll becomes a wait for the start to arrive."
+Disposition: receiving slice 4
+
+### G2. The changed-choice answer depends on the publication phase
+
+Reported: slice 1 — "The existing changed-choice cases wait for native dispatch and observe `uncertain` / `unconfirmed` after publication."
+Story clause: "For changed story choices, a second Start answers `uncertain` / `unconfirmed` after publication while native work is held."
+Disposition: owner changed "For changed story choices, a second Start answers `uncertain` / `unconfirmed` after publication while native work is held."
+
+### G3. Native record writes still reach the default store
+
+Reported: slice 1 — "`dashboard/server/launchRecording.ts` still binds Codex's first-input evidence through the default store, and MakeMe's `replaceRecords` currently does not write."
+Story clause: "compose machine state with `makeMe.aLaunchMachine`"
+Disposition: interim until slices 3, 4

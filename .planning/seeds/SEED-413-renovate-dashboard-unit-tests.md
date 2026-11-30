@@ -344,12 +344,15 @@ recount and the supplier boundaries are recorded in the plan.
   - Out of scope: the other start-pipeline specs (landed sibling) and
     runner removal.
 - **Key examples.**
-  - A Claude or Codex story start is held at its start call. A second
-    identical start, or one with changed choices, answers the duplicate
-    `uncertain`/`unconfirmed` result, and the native fake records no second
-    launch. Releasing the held start yields one `launched` outcome and one
-    launch record. The held start does not write `preparation`; the real
-    start does, and the start-less case keeps that start.
+  - An identical Claude or Codex ad-hoc start answers `uncertain` /
+    `unconfirmed` while the first start is held. No native launch runs until
+    release. The first attempt then yields one `launched` outcome and one
+    launch record.
+  - For changed story choices, a second Start answers `uncertain` /
+    `unconfirmed` after publication while native work is held. The one native
+    launch keeps the original instruction. The held start does not write
+    `preparation`; the real start does, and the start-less case keeps that
+    start.
   - Both duplicate specs pass at a local load average near 20 with the
     default timeout.
 - **Baseline.** At `4fea3768e` on 30 November 2026, load average about 21,
