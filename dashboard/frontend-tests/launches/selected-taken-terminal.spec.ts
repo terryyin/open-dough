@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
+import { changingBoardMachine } from "../navigation/changing-board-machine.ts";
 import {
   boardReading,
   selectedStoryAction,
@@ -161,4 +162,44 @@ test("the Taken card keeps its current session's entry without the row's Open te
   await page.elementLocator(doneHistory).click();
   await entryTerminal("claude:done").click();
   await expectShownTerminal(running.title, "claude:done");
+});
+
+test("while the selected Taken story starts here, the row's Open terminal is unavailable and described by the card's startup status", async () => {
+  answerTerminal();
+  const accepted = makeMe.anAcceptedAttempt.executing({
+    ...running,
+    source: "open-dough",
+  });
+  const open = session(running, "current", 2);
+  const { machine, answer } = changingBoardMachine(
+    makeMe.aMachineAnswer
+      .answeringAttempts(
+        makeMe.anAttemptObservation
+          .of(accepted.please())
+          .owned(true)
+          .running(true)
+          .please(),
+      )
+      .observingOpen(open)
+      .please(),
+  );
+  await mountBoardFrame(
+    boardWork([], { taken: [running] }),
+    wide,
+    "stories",
+    machine,
+  );
+  await boardReading.selectStory(running.title);
+  const startingHere = "Starting execution in Claude Code…";
+  await expect
+    .element(storyCard(running.title).getByText(startingHere))
+    .toBeVisible();
+  await expect.element(openTerminal).toBeDisabled();
+  await expect
+    .element(openTerminal)
+    .toHaveAccessibleDescription(new RegExp(startingHere));
+
+  // The machine no longer reports the startup; its session stays open.
+  answer(makeMe.aMachineAnswer.observingOpen(open).please());
+  await expect.element(openTerminal).toBeEnabled();
 });

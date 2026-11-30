@@ -140,18 +140,16 @@ export function StoryFollowUp(props: StoryLaunch) {
 
 // The selected Taken story's Follow up in the Dashboard actions
 // (`./SelectedStoryActions.tsx`), which offer it once none of the story's
-// retained sessions opens a terminal; its startup status protects it.
+// retained sessions opens a terminal; the row's startup frame protects it.
 export function TakenStoryFollowUp({
   story,
   revision,
   project,
   sourceId,
   launches,
-  protectedBy,
 }: Launching & {
   readonly story: Pick<WorkEntry, "identity" | "title">;
   readonly revision: string;
-  readonly protectedBy: string | undefined;
 }) {
   const { presentTerminal } = usePageSessions();
   return (
@@ -161,7 +159,6 @@ export function TakenStoryFollowUp({
       launches={launches}
       presentTerminal={presentTerminal}
       inDashboardActions
-      protectedBy={protectedBy}
       followUp={{
         source: {
           story: { identity: story.identity, revision, status: "taken" },

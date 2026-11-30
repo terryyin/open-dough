@@ -1,11 +1,11 @@
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import {
   mountBoardFrame,
   type BoardFrameMachine,
 } from "../navigation/board-frame-mount.ts";
+import { changingBoardMachine } from "../navigation/changing-board-machine.ts";
 import {
   boardReading,
   selectedStoryAction,
@@ -134,24 +134,10 @@ test("a refused resume keeps its answer on the card; the retry explains its star
     .fn<NonNullable<BoardFrameMachine["accept"]>>()
     .mockResolvedValueOnce({ kind: "failed", explanation })
     .mockResolvedValue({ kind: "accepted", attempt: running });
-  let change: (changed: boolean) => void = () => undefined;
-  const changed = new Promise<boolean>((resolve) => {
-    change = resolve;
-  });
-  let answer: MachineAnswer & { revision: string } = {
-    ...makeMe.aMachineAnswer.keepingStarts(keptStart).please(),
-    revision: "1".repeat(40),
-  };
-  await mountKeptStart(undefined, {
-    read: (held) =>
-      Promise.resolve(
-        held === answer.revision
-          ? { unchanged: true, revision: answer.revision }
-          : answer,
-      ),
-    accept,
-    waitForChange: () => changed,
-  });
+  const { machine, answer } = changingBoardMachine(
+    makeMe.aMachineAnswer.keepingStarts(keptStart).please(),
+  );
+  await mountKeptStart(undefined, { ...machine, accept });
   await boardReading.selectStory(kept.title);
   const card = storyCard(kept.title);
   const resume = async () => {
@@ -183,8 +169,8 @@ test("a refused resume keeps its answer on the card; the retry explains its star
     .executing(kept)
     .inClaudeSession({ sessionId: "resumed" })
     .please();
-  answer = {
-    ...makeMe.aMachineAnswer
+  answer(
+    makeMe.aMachineAnswer
       .answeringAttempts(
         makeMe.anAttemptObservation
           .of(accepted.launched(record.session).please())
@@ -194,9 +180,7 @@ test("a refused resume keeps its answer on the card; the retry explains its star
       )
       .observingOpen(record)
       .please(),
-    revision: "2".repeat(40),
-  };
-  change(true);
+  );
   const entry = () =>
     document.querySelector('[data-shows-session="claude:resumed"]');
   await expect.poll(() => entry() !== null).toBe(true);

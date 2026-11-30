@@ -46,8 +46,8 @@ export function SelectedKeptStart({
   // The card shows the answer; the row passes only a starting attempt, which
   // times the keyboard's handoff to the card.
   const answered = attempt !== undefined && attempt.kind !== "starting";
+  // The row's startup frame adds the story's startup status.
   const reasons = [
-    startup === undefined ? undefined : ids.status,
     reason,
     answered ? `${ids.answer}-execution` : undefined,
   ].filter((id) => id !== undefined);

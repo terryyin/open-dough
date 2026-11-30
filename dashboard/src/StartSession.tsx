@@ -22,6 +22,7 @@ import type { FollowUpShown } from "./FollowUpSubject.tsx";
 import { sameFollowUpSource, type FollowUpSource } from "./followUpRequest.ts";
 import { StartSessionDialog } from "./StartSessionDialog.tsx";
 import { DashboardAction } from "./DashboardAction.tsx";
+import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
 import { Icon, IconButton } from "./Icon.tsx";
 import "./agent-launch.css";
 import "./frame-controls.css";
@@ -43,7 +44,6 @@ export function StartSession({
   onOpen,
   autoOpen = false,
   showTrigger = true,
-  protectedBy,
   onClosed,
 }: {
   // The selected project's name.
@@ -61,8 +61,6 @@ export function StartSession({
   // When false, keep a visually hidden launcher for focus return and
   // terminal handoff without a second Follow up control in the heading.
   readonly showTrigger?: boolean;
-  // The id of the startup status that protects this launcher, if any.
-  readonly protectedBy?: string | undefined;
   readonly onClosed?: () => void;
 }) {
   const [host, setHost] = useState<AgentLaunchRequest["host"]>("claude");
@@ -123,14 +121,17 @@ export function StartSession({
     );
   };
 
+  // A protected frame (`./protectedFrame.ts`) disables this launcher and
+  // describes it by its startup status.
+  const protectedBy = useFrameReason();
   const unavailable = starting || protectedBy !== undefined;
-  const described = [protectedBy, attempt === undefined ? undefined : answerId]
-    .filter((id) => id !== undefined)
-    .join(" ");
+  const described = useFrameDescription(
+    attempt === undefined ? undefined : answerId,
+  );
   const trigger = {
     ref: launcher,
     "aria-haspopup": "dialog" as const,
-    "aria-describedby": described === "" ? undefined : described,
+    "aria-describedby": described,
     disabled: unavailable,
     ...openDialogFromActivation(() => {
       onOpen?.();

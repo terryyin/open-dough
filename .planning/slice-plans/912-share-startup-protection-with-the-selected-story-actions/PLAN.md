@@ -149,7 +149,7 @@ afterwards.
 ### 1. Every selected story action takes the story's startup protection
 
 Type: Behavior
-Status: not started
+Status: done
 Estimate: 15 active minutes
 
 The Selected story actions group gets one startup frame. Open terminal,
@@ -174,10 +174,34 @@ Also rerun the card startup readers: `story-card-startup`,
 `startup-recovery`, `startup-recovery-reads`, `responsive-story-startup`,
 `responsive-unattached-startup` and `follow-up-availability`. Typecheck the dashboard.
 
+Delivered:
+
+- `StartupFrame.tsx` now owns the frame. Its class is `startup-frame`, and
+  it imports `agent-launch.css` itself. `DashboardActionButton` and
+  `StartSession` (through `useFrameReason`) read the frame.
+  `useFrameDescription` lists each id once, because the kept Start's
+  description already holds the startup status when it passes through
+  `DashboardActionButton`.
+- Learning: an attempt answered as launched and no longer running keeps the
+  story `reconciling` until a published snapshot read. The row stays
+  protected then, as the card does. So the new case ends the startup by
+  answering only the open session.
+- `frontend-tests/navigation/changing-board-machine.ts` stands in for the
+  machine service whose answer a case changes. It is not a mount wrapper.
+  The new case and kept-start case 4 use it. Slice 2's resume case reuses
+  it.
+- Proof on the refactored candidate (load 16–19):
+  - Red at `toBeDisabled` before the product change.
+  - The focused command passed: 9 files, 33 tests.
+  - `npm run typecheck:dashboard` and `npx tsc --noEmit -p e2e` passed.
+  - The whole dashboard-frontend group passed: 336 files, 976 tests. It
+    ran on the candidate before the refactor. The refactor renamed the CSS
+    class and moved test setup, and the focused readers reran green.
+
 ### 2. The row's Start reads the card's answer, and the row is proved after a resume
 
 Type: Behavior
-Status: not started
+Status: planned
 Estimate: 12 active minutes
 
 Move the recording-stop rule into `storyStartGate.attemptOf` and delete the
