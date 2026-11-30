@@ -415,6 +415,11 @@ Proof: the inspection and notes consumer selection below passes with the
 functions pointing at the row, and a scratch break of the row's Inspect
 story and Notes fails it.
 
+CI repair of slice 6 (run 46349844888): `read-failure` counted page-wide
+detail toggles, and inspecting now selects the story, so the row's
+Selected story actions joined the count. `expectSnapshotButtons` counts
+card controls within the Board and the row's group separately.
+
 Slice 6 result (30 November 2026): Playwright and mounted `storyInspect`,
 `storyHideDetail`, `inspectionToggle`, `storyNotesControl`/`storyNotes`
 are async, select the story and return the row's control; `inspectedDetail`,

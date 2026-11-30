@@ -208,6 +208,7 @@ test("read failure and retry publishes the first snapshot and withdraws the fail
   await expectSnapshotButtons(page, {
     takenCards: 1,
     cards: 4,
+    selectedActions: 4,
   });
   expect(restMembershipAsked(origin.requests)).toEqual([]);
 });
