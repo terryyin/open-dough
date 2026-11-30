@@ -67,7 +67,7 @@ Chromium, 30 November 2026, load average 7–11. Scratch edits were reverted.
 | --- | --- |
 | The mounted readers of the Board's Refresh are known. | Scratch removal of the `IconButton` in `ProjectActions.tsx`, then `npm run --silent test:dashboard:frontend` (whole group): 2 failed, 1000 passed of 343 files. Failing: `dashboard-actions-start-session.spec.ts:109` (row keeps Refresh) and `accessible-board-keyboard.spec.ts:50` (keyboard order lists Refresh). `ad-hoc-start-session-answer.spec.ts` mounts `ProjectActions` with the props and passed. |
 | The E2E readers of the Board's Refresh are known. | Same scratch, `npm run --silent test:e2e -- e2e/observation e2e/stories/direction-disclosure.spec.ts`: failures from the change were the 3 Refresh cases (`board-refresh-recovery` ×2, `board-refresh-unchanged`), `auto-refresh-recovery.spec.ts:78` and `read-failure.spec.ts:134,159`, all through `expectSnapshotButtons` in `dashboard/test-support/snapshotButtons.ts` counting `button("Refresh")`. `direction-disclosure` passed. Other E2E matches for `Checked ` outside these folders go through `passTimeUntilChecked` (automatic) and do not reach the button. |
-| A remaining trigger can drive the late-check race. | **Open; slice 1 settles it.** A scratch mounted case of `useRevisionCheckSchedule` alone, with fake timers and `delivery: "check"`, asked no check within `checkIntervalMs`, so it discriminated nothing. `dashboard-connection-logo.spec.ts` shows the Board frame mount (`mountBoardFrame` with `revisionCheck`) does hold a check after `checkIntervalMs`. |
+| A remaining trigger can drive the late-check race. | **Settled by slice 1.** **Retry story reference** drives it in the Board frame mount: `dashboard/frontend-tests/navigation/late-revision-check.spec.ts` holds a check naming B, Retry reads C, then the released check leaves C and C's Checked time. With both `checking.signal.aborted` guards replaced by `if (false)` the case failed (read at b2b2b2b, Story C no longer listed); reverted. |
 
 Known pre-existing failure: `e2e/observation/revision-stream.spec.ts:116`
 ("seven pages of one context…") failed alone at the unchanged base, with the
@@ -81,7 +81,7 @@ this attribution is no exemption: the executor diagnoses and repairs it.
 ### 1. The late-check guard is proven without the Board's Refresh
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Internal change: add a mounted case that holds an automatic check that will
@@ -98,6 +98,12 @@ can drive the race in a mounted or E2E case, stop before slice 2 and replan.
 Proof: the new case passes, and fails with `if (checking.signal.aborted)`
 replaced by `if (false)` at both settlements of `revisionCheckSchedule.ts`
 (record that scratch run and revert it).
+
+Accepted proof: the new case and its consumers (`dashboard-connection-logo`,
+`story-reference-identity`, `-navigation`, `-recovery`) pass under the focused
+`test:dashboard:frontend` run; the scratch guard removal fails the new case,
+rechecked after the refactor moved held-check handling into
+`holdRevisionChecks` in `revision-check-delivery.ts`.
 
 ### 2. The project row relies on automatic checks without Refresh
 
