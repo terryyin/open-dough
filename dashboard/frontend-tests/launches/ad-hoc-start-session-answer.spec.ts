@@ -6,6 +6,7 @@ import { DashboardActions } from "../../src/DashboardActions.tsx";
 import { ProjectActions } from "../../src/ProjectActions.tsx";
 import "../../src/side-panel.css";
 import type { LaunchAttempt } from "../../src/launchAttempts.ts";
+import { ProjectsOnPage } from "../../src/projectList.tsx";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { adHocLaunches, startSession } from "./ad-hoc-launch-page.ts";
@@ -68,12 +69,17 @@ function projectView(project: PublishedSource) {
       createElement(
         "div",
         { className: "page-column" },
-        createElement(DashboardActions, {
-          source,
-          work: hasWork ? work : undefined,
-          launches,
-          presentTerminal,
-          hidden,
+        createElement(ProjectsOnPage, {
+          projects: [source],
+          replaceProjects: () => undefined,
+          children: createElement(DashboardActions, {
+            source,
+            perspective: "development",
+            onSelectProject: () => undefined,
+            work: hasWork ? work : undefined,
+            launches,
+            presentTerminal,
+          }),
         }),
         createElement(ProjectActions, {
           source,

@@ -4,49 +4,69 @@
 
 **Identity:** SEED-430#resume-cold-review-from-shared-check
 
-**Status:** awaiting story refinement — not ready for slice-plan refinement or execution
+**Split from:** [Plan 900](https://github.com/terryyin/open-dough/blob/fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d/.planning/slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) (SEED-430#move-remaining-review-opens-onto-shared-refresh), former slice 7, obligation G2 and its retrospective corrections, on 2026-11-30.
 
-**Split from:** [Plan 900](https://github.com/terryyin/open-dough/blob/fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d/.planning/slice-plans/900-move-remaining-review-opens-onto-shared-refresh/PLAN.md) (SEED-430#move-remaining-review-opens-onto-shared-refresh), former slice 7, obligation G2 and retrospective correction 2, on 2026-11-30. Plan 900 delivered Taken, landing and published-session opens on the shared check (slices 1–6). Its execution stopped slice 7 before editing; the stop report's premise gaps are the story's Open decisions.
+## Goal and scope
 
-## Provisional input
+A developer opening Review on a never-synced project gets one shared origin
+check: its initial sync starts or joins the Board's check, keeps progress and
+retry, and resumes at the Board confirmation that check records, with no
+second remote attempt. Corrections to the opens plan 900 delivered come first.
 
-Everything below is carried from plan 900 as input for story refinement and replanning. Old slice readiness does not apply.
+Included: the story's Scope and Key examples. Excluded: changing project
+browse, Intent or CI reads beyond stopping the shared refresh at shutdown;
+SEED-435's CI inputs (its dependency waits on slice 3's proof).
 
-### Former decision
+## Current decisions
 
-- A cold initial sync starts or joins this check and remains server-owned. The ordinary check stays bounded by the Board's read wait (`readWaitLimitMs`, 30s). A cold open keeps the existing never-synced window (50s): when the shared attempt reaches its bound, initial sync continues through the next owned, progress-bounded attempt. After a shared attempt has reached origin, a cold direct Done open does not start the legacy sync. Shutdown still stops the owned transport.
-
-### Former retrospective correction
-
-The shared check's deadline is `readWaitLimitMs` (30s) while a never-synced Review gets 50s, and a timed-out check with no confirmation then runs the legacy sync. Slice 7 gives the cold open its existing window and makes no second remote attempt after the shared attempt reached origin.
-
-### Former proof row
-
-| Final promise | Owner and observable proof |
-| --- | --- |
-| Cold Review joins the shared check and resumes from its verified revision | Slice 7. Hold one initial transfer and observe a Board caller and Review share it; retry after an idle failure; resume at the exact verified target; shutdown after the owned transport has closed. A cold direct Done open keeps the never-synced window and does not start a legacy fetch after the shared attempt reached origin. Run `review-initial-sync.spec.ts`, `review-initial-sync-progress.spec.ts`, `story-review-initial-sync.spec.ts`, and `e2e/review/story-review-initial-sync.spec.ts`. Replay `authenticated-read-project-browse.spec.ts` unchanged. |
-
-### Learning
-
-The upload-pack `call`-line count is repeated in four specs (`published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts`, `observation/authenticated-read-verified-branches`). Before a slice adds held-transfer setup, move the upload-pack helpers (`heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo`, `releaseWhenFinished`) out of `verifiedOriginTrunkCase.ts` into their own module and give `heldUploadPack` a call-count reader. Plan 900 slices 3, 5 and 6 kept a legacy remote sync before any shared confirmation in the Taken (`storyReviewTakenPin.ts`), landing and session opens (`openedConfirmedTrunk`, `publishedSessionSource.ts`).
+- **Resume from the Board confirmation.** Initial sync's `ready` revision is
+  the confirmation the shared check records under `refs/open-dough/board/*`;
+  `forReview` compares the resume against that confirmation, and Review keeps
+  no second trunk tracking record (developer, 2026-11-30).
+- **The shared refresh closes at shutdown.** `ProjectRefresh` gains `close()`;
+  `SharedVerifiedOriginTrunk` aborts running checks and awaits their Git
+  transport. The launch boundary's close (`launchBoundary.ts`, which already
+  awaits `reviewInitialSync.close()`) or the server owner in
+  `localBoundaries.ts` awaits it (developer, 2026-11-30).
+- **A cold check is progress-bounded.** With no recorded confirmation, the
+  check's fetch runs with `--progress` under `whileGitProgresses` and the
+  never-synced inactivity window (50s, `reviewSyncBounds.neverSyncedMs`);
+  otherwise it keeps `readWaitLimitMs` (30s). Waiters keep their own waits.
+  "Reached origin" means the check's `ls-remote` probe answered (developer,
+  2026-11-30).
+- **No legacy remote Review sync.** Every open asks only the shared check;
+  before any confirmation a failed check answers the last Review sync locally
+  (`fetchedTarget`) with the failure notice (developer, 2026-11-30).
+- Required-branch failure fails only its demand; a moved watched branch is
+  named in the notice (developer, 2026-11-30).
+- Per the North Star's test-support rule, test changes add no wrapper; slice 4
+  moves existing helpers and removes the four repeated call-line counts.
 
 ## Correction findings
 
 From the execution retrospective of SEED-430#move-remaining-review-opens-onto-shared-refresh (independent read of `64af03b6e..860253ce7`, rechecked at `79df489a7`, 2026-11-30). Provenance: plan 900 slices 3 and 6 and its CI repair `860253ce7`.
 
 1. **Fresh launch admission refuses on a slow origin.** `followUpFileAdmission.ts` passes one `admissionBound()` signal to `publishedSessionSourceAt`, which spends it on the trunk demand and then on `commitOf`; a hanging origin returns the recorded fallback with the bound nearly spent, `commitOf` swallows the abort, and `sourceAt` throws `unknownSession()` ("This project published no such session."). `openedPublishedSessionSource` already gives the answered trunk its own read budget (`bounds.admission()` after the check settles).
-2. **Required-only Taken branch files are refused.** The Board watch (`branchReachability.ts`) requires an `execution` profile with a unique claim in the Taken list; `liveClaimsAt` (`takenStoryLiveClaims.ts`) does not, so a Taken open can require a branch the Board does not watch. Required coverage is not recorded (`originTrunkConfirmation.ts`), and file reads use `recordedPin`, which reads only recorded watched `branches`, so the read refuses "not published on origin". Plan 900's G5 "no user cost" judgment missed this divergence.
-3. **Taken file reads lost the last-sync fallback.** With no recorded confirmation the open uses `legacyPin` (`refs/remotes/origin/*`) but the file read uses `recordedPin`, which answers nothing; Done, landing and session file reads fall back through `lastConfirmedTrunk` → `fetchedTarget`. The legacy open also calls `pin.head(branch)` twice, fetching the branch twice.
+2. **Required-only Taken branch files are refused.** The Board watch (`branchReachability.ts`) requires an `execution` profile with a unique claim in the Taken list; `liveClaimsAt` (`takenStoryLiveClaims.ts`) does not, so a Taken open can require a branch the Board does not watch. Required coverage is not recorded (`originTrunkConfirmation.ts`), and file reads use `recordedPin`, which reads only recorded watched `branches`, so the read refuses "not published on origin".
+3. **Taken file reads lost the last-sync fallback.** With no recorded confirmation the open uses `legacyPin` (`refs/remotes/origin/*`) but the file read uses `recordedPin`, which answers nothing; Done, landing and session file reads fall back through `lastConfirmedTrunk` → `fetchedTarget`. The legacy open also calls `pin.head(branch)` twice.
 4. The trunk/recorded/legacy three-way is duplicated between `openedTakenPin` and `openedConfirmedTrunk`; findings 2–3 diverge there. `storyReviewConfirmedTrunk.ts`'s header and `ReviewTrunkReader` comment still name only Done and landing.
-5. **A required branch's failure fails the whole check.** In `confirmed()` (`originTrunkConfirmation.ts`), a required head that moved during transfer returns `rejected` and a transport error `unavailable` for the whole check, before `committedBoardConfirmation`; a Board reader sharing it gets 502 and the confirmation does not advance. Developer decision (2026-11-30): record the trunk and watched branches and fail only the demand that required the branch.
-6. **The notice blames trunk for a moved story branch.** A watched branch racing the transfer makes `verifiedBoardBranches` return undefined and every Review shows "origin's main could not be verified" (asserted in `story-review-taken-shared-boundaries.spec.ts`). Developer decision (2026-11-30): name the branch that moved.
+5. **A required branch's failure fails the whole check.** In `confirmed()` (`originTrunkConfirmation.ts`), a required head that moved during transfer returns `rejected` and a transport error `unavailable` for the whole check, before `committedBoardConfirmation`; a Board reader sharing it gets 502 and the confirmation does not advance.
+6. **The notice blames trunk for a moved story branch.** A watched branch racing the transfer makes `verifiedBoardBranches` return undefined and every Review shows "origin's main could not be verified" (asserted in `story-review-taken-shared-boundaries.spec.ts`).
 
-## Story obligations
+## Decisive premises
 
-### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
-Reported: slice 4 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
-Story clause: "Let cold Review's initial sync start or join the shared check, keep its progress and retry, and answer the corresponding resumed open from its verified revision."
-Disposition: return
+Observed 2026-11-30 at `043fabdee` in this workspace (Node 24.21.0, after
+`npm ci` exit 0; Homebrew Bash first on `PATH`; `caffeinate -s -i`;
+`NO_COLOR`, `FORCE_COLOR`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` unset; load 5–6).
+No scratch edit was made.
+
+| Premise and consuming operation | Result-bearing observation | Remainder |
+| --- | --- | --- |
+| Focused backend proof runs green before edits (slices 1–8) | `npm run --silent test:dashboard:backend -- backend-tests/review/review-initial-sync.spec.ts backend-tests/review/review-initial-sync-progress.spec.ts backend-tests/review/story-review-initial-sync.spec.ts backend-tests/review/shared-origin-trunk-required-branch.spec.ts backend-tests/review/story-review-taken-shared-boundaries.spec.ts backend-tests/intent/authenticated-read-project-browse.spec.ts`: 6 files, 21/21 passed, 16.4 s. | None. |
+| E2E initial-sync journey runs green before edits (slice 8) | `npm run --silent test:e2e -- e2e/review/story-review-initial-sync.spec.ts` exit 0, 11 s. | None. |
+| Initial sync resumes from Review's tracking ref, not the confirmation (slice 8) | `ReviewInitialSync.forReview` (`reviewInitialSync.ts`) compares `locallyReadableReviewTarget` (`verifiedRef` on `refs/remotes/origin/<ref>`) with its `ready` revision from `fetchInitialReviewTarget`; the shared check fetches only `+refs/heads/<ref>:refs/open-dough/board/<ref>` with `--refmap=` (`originTrunkConfirmation.ts`). | The change replaces this path, so slice 8's proof observes the new resume directly. |
+| The shared check has a wall-clock deadline and no shutdown (slices 5, 7) | `SharedVerifiedOriginTrunk` defaults `deadline` to `AbortSignal.timeout(readWaitLimitMs)`; `ProjectRefresh` holds only `pinned` and `trunks`; `launchBoundary.ts` close awaits `reviewInitialSync.close()` alone. | Slice 5's held-transfer case observes shutdown. |
+| The E2E initial-sync spec bypasses the Board check (slice 8) | `e2e/review/story-review-initial-sync.spec.ts:40` holds with `{ reviewOnly: true }`, which lets the Board probe and fetch through (`dashboard/test-support/laterTrunkTransfers.ts`). | Slice 8 removes the option. |
 
 ## Ordered slices
 
@@ -66,9 +86,9 @@ Type: Behavior
 
 Status: planned
 
-Behavior: A Taken Review opened on a branch the shared check covered only as a required ref reads its files from the Board-owned kept head with no remote request; before any shared confirmation, a Taken file read uses the last Review sync locally, and the legacy open fetches the branch once. Done, landing, session and Taken opens share one recorded-pin reader for the trunk/recorded/legacy choice.
+Behavior: A Taken Review opened on a branch the shared check covered only as a required ref reads its files from the Board-owned kept head with no remote request; before any shared confirmation, a Taken file read uses the last Review sync locally. Done, landing, session and Taken opens share one reader for the trunk/recorded/last-sync choice, and the comments name all four.
 
-Proof: Backend Taken cases: a profile the Board does not watch opens and reads a file with zero remote requests; an offline Taken open with no confirmation opens and reads a file; the legacy open makes one branch fetch. Replay `story-review-taken-shared-boundaries.spec.ts`, `story-review-published-taken.spec.ts`, `story-review-offline-sync.spec.ts`. Correction findings 2–4.
+Proof: Backend Taken cases: a profile the Board does not watch opens and reads a file with zero remote requests; an offline Taken open with no confirmation opens and reads a file. Replay `story-review-taken-shared-boundaries.spec.ts`, `story-review-published-taken.spec.ts`, `story-review-offline-sync.spec.ts`. Correction findings 2–4.
 
 ### 3. Keep the Board's confirmation when a required branch fails, and name a moved branch
 
@@ -80,12 +100,79 @@ Behavior: When a required branch races or fails during a shared check, the check
 
 Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Add a required branch absent on origin answered as a confirmed absence (`head: null`); SEED-435's dependency waits on that proof and this isolation. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`. Correction findings 5–6.
 
-### 4. Resume cold Review from the shared initial check
+### 4. One held upload-pack module counts origin calls
+
+Type: Structure
+
+Status: planned
+
+Change: Move `heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo` and `releaseWhenFinished` out of `backend-tests/review/verifiedOriginTrunkCase.ts` into their own module, and give `heldUploadPack` a call-count reader that replaces the upload-pack `call`-line counts repeated in `published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts` and `observation/authenticated-read-verified-branches`. Enables slice 5's held-transfer shutdown case and slices 6–8's "one remote attempt" assertions.
+
+Proof: Every spec importing the moved helpers (37 importers of `verifiedOriginTrunkCase.ts`) passes unchanged in outcome; the four call-count sites read the new counter.
+
+### 5. Stop the shared refresh at server shutdown
 
 Type: Behavior
 
 Status: planned
 
-Behavior: Initial sync starts or joins the same project refresh and remains alive while history progresses even if its initiating caller leaves. The exact verified target answers the corresponding resume. An idle or failed attempt keeps the existing status and retry, and shutdown stops the owned transport. A Board reader can leave at its shorter wait while the cold attempt continues. A cold direct Done open uses the existing never-synced window on this check and does not start a legacy remote fetch after the shared attempt has reached origin. A Done open after the handoff asks the shared check and may reuse a recent result.
+Behavior: A server closing while a shared check holds a transfer aborts that check; shutdown completes only after its Git transport has closed. Waiters on the check are answered as departed or failed, never left hanging.
 
-Proof: At the real initial-sync and Review endpoints, hold one initial transfer and observe the shared Board and Review wait, retry after an idle failure, exact verified resume, and shutdown after the owned transport has closed. Run `review-initial-sync.spec.ts`, `review-initial-sync-progress.spec.ts`, `story-review-initial-sync.spec.ts`, and `e2e/review/story-review-initial-sync.spec.ts`. Remove the `reviewOnly` bypass in `holdLaterTrunkTransfers`. Replay `authenticated-read-project-browse.spec.ts` with its current behavior. This is G2.
+Proof: A backend case holds one shared transfer, closes the server boundary, and observes the held upload-pack's transport closed before close resolves (`readUntilClosed`). Replay `authenticated-read-project-browse.spec.ts` and `review-initial-sync.spec.ts`.
+
+### 6. Every Review open asks only the shared check
+
+Type: Behavior
+
+Status: planned
+
+Behavior: Done, Taken, landing and published-session opens make no legacy remote Review sync. Before any confirmation, a failed or timed-out check answers the last Review sync locally with the failure notice; with no earlier sync, the open reports the failure. A cold direct Done open makes no second remote attempt.
+
+Proof: Backend cases: a project with an earlier Review sync and no confirmation opens a Done and a Taken Review offline at that sync with the notice, and the held origin sees one call; a stalled cold Done open sees one origin call. Replay `story-review-offline-sync.spec.ts`, `story-review-published-landing.spec.ts`, `published-session-shared-check.spec.ts`, `story-review-taken-shared-boundaries.spec.ts`.
+
+### 7. Bound a cold shared check by progress
+
+Type: Behavior
+
+Status: planned
+
+Behavior: With no recorded confirmation, the shared check's transfer continues while Git reports progress and ends only after 50s without it; a synced project keeps the 30s deadline. A Board reader leaves at its 30s wait while the cold transfer continues, and a later demand joins it. A cold direct Done open waits the never-synced window on the check and, when origin stalls, reports "origin did not answer within 50 seconds".
+
+Proof: Backend cases with an injected inactivity window: a progressing held transfer outlives the Board's wait and confirms; an idle one fails at the window; the cold Done notice carries the 50-second wording. Replay `shared-origin-trunk-required-branch.spec.ts` and `authenticated-read-verified-branches.spec.ts`.
+
+### 8. Resume cold Review from the shared initial check
+
+Type: Behavior
+
+Status: planned
+
+Behavior: Initial sync starts or joins the shared check and stays alive while history progresses even after its initiating caller and a Board reader leave. Its `ready` revision is the recorded Board confirmation, which answers the corresponding resumed open. An idle or failed attempt shows failed with the existing retry, which starts a new shared check. A Done open after the handoff asks the shared check and may reuse a recent result. The `ReviewInitialSync` owned fetch is removed.
+
+Proof: At the real initial-sync and Review endpoints, hold one initial transfer and observe the Board and Review share it (one origin call), retry after an idle failure, and the exact verified resume. Run `review-initial-sync.spec.ts`, `review-initial-sync-progress.spec.ts`, `story-review-initial-sync.spec.ts`, and `e2e/review/story-review-initial-sync.spec.ts` with the `reviewOnly` option removed from `holdLaterTrunkTransfers`. Replay `authenticated-read-project-browse.spec.ts` unchanged. Owns G2.
+
+## Story obligations
+
+### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
+Reported: slice 4 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
+Story clause: "A Done open after the initial-sync handoff asks the shared check and may reuse a recent result."
+Disposition: receiving slice 8
+
+## Proof and local gate
+
+Each slice runs its focused proof through the project runners, composed as
+`npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- <specs>`
+(E2E specs through `npm run --silent test:e2e -- <spec>`), with
+`NO_COLOR`, `FORCE_COLOR` and `GIT_ALTERNATE_OBJECT_DIRECTORIES` unset under
+`caffeinate -s -i`. Slices 6–8 change shared Review and refresh paths, so
+before landing run the full dashboard backend group locally (AGENTS.md local
+gate; full suites only where planned). Follow the
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+for every failing or flaky test.
+
+## Plan review
+
+Slice-plan refinement was not needed: slices 1–3 are independent corrections
+with their own proof loops, slice 4 is Structure for slice 5's case and the
+call-count assertions, and 5–8 build one cold-check model (shutdown, one
+read path, progress bound, initial sync on it) in dependency order. Eight
+slices is at the limit. No remaining slice-specific concern was identified.

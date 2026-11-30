@@ -7,7 +7,6 @@ import {
   type Acceptance,
   type AgentLaunchRequest,
   type ChangedAnswer,
-  type AttemptObservation,
   type KeptStart,
   type OfferedDefinition,
   type RunningStart,
@@ -30,8 +29,9 @@ import {
 import { creationView } from "./launchCreation.ts";
 import { SavedSessionServices } from "./savedSessionServices.ts";
 import { StartProgress } from "./startProgress.ts";
-import { attemptRun } from "./launchRun.ts";
+import { attemptRun, type AttemptRunServices } from "./launchRun.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
+import type { LaunchVerifier } from "./launchAttemptVerification.ts";
 import { verifyLaunch } from "./launchVerification.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
 import type { StoryStartInputs } from "./startWorkflows.ts";
@@ -43,10 +43,8 @@ import {
   sessionPolicies,
 } from "./launchCatalog.ts";
 import { executionCheckout } from "./executionCheckout.ts";
-import {
-  applyPreparedWorktreeUpdate,
-  prepareWorktreeUpdate,
-} from "./worktreeUpdateRetry.ts";
+import { updateWorktreeBeforeRetry } from "./worktreeUpdateRetry.ts";
+import { machineLaunch } from "./launchPreAcceptance.ts";
 import {
   acceptLaunchRequest,
   continueKeptAttempt,
@@ -75,6 +73,8 @@ export class AgentLaunches {
     private readonly refresh = new ProjectRefresh(),
     // The installed start command call, `runStartCommand` unless supplied.
     private readonly command?: StoryStartInputs["command"],
+    private readonly machine = machineLaunch,
+    private readonly start?: AttemptRunServices["start"],
   ) {}
 
   async machineObservation() {
@@ -137,17 +137,14 @@ export class AgentLaunches {
 
   // The attempts this machine keeps and those this server owns, and whether
   // the kept ones could be read.
-  async attempts(): Promise<{
-    readonly attempts: readonly AttemptObservation[];
-    readonly readable: boolean;
-  }> {
-    return this.owner.attempts();
+  async attempts() {
+    return this.owner.attempts(this.machine);
   }
 
   // Waits for a change after the observation counting `seen` changes, then
   // answers the attempt as this server knows it.
   changed(id: string, waitMs: number, seen?: number): Promise<ChangedAnswer> {
-    return changedAttempt(this.owner, id, waitMs, seen);
+    return changedAttempt(this.owner, id, waitMs, seen, this.machine);
   }
 
   // Accepts a launch, answering once it is accepted; the launch goes on
@@ -167,6 +164,7 @@ export class AgentLaunches {
         (id) => this.continueRequest(source, id),
         followUpContextInput(this.refresh),
         reportingOrigin,
+        this.machine,
       ),
     );
   }
@@ -185,10 +183,13 @@ export class AgentLaunches {
     id: string,
   ): Promise<Acceptance> {
     return this.admission.run(async () => {
-      const { attempts } = await this.owner.attempts();
-      const prepared = await prepareWorktreeUpdate(source, id, attempts);
-      if (prepared.kind !== "ready") return prepared;
-      const refused = await applyPreparedWorktreeUpdate(prepared);
+      const { attempts } = await this.attempts();
+      const refused = await updateWorktreeBeforeRetry(
+        source,
+        id,
+        attempts,
+        this.machine,
+      );
       return refused ?? this.continueRequest(source, id);
     });
   }
@@ -203,6 +204,7 @@ export class AgentLaunches {
       id,
       this.progress,
       this.runAttempt(source),
+      this.machine,
     );
   }
 
@@ -214,25 +216,28 @@ export class AgentLaunches {
         native: launchHost,
         notes,
         command: this.command,
+        machine: this.machine,
+        ...(this.start === undefined ? {} : { start: this.start }),
       });
   }
 
   reconcile(source: PublishedSource, id: string) {
-    return this.owner.reconcile(source.id, id);
+    return this.owner.reconcile(source.id, id, this.machine);
   }
 
   // Settles the project's story attempt `id` whose launch is uncertain from
   // its host's own session listing, read once and bounded, or answers why it
   // stays unresolved.
   verify(source: PublishedSource, id: string) {
-    return this.owner.verify(source.id, id, (attempt) =>
+    const verify: LaunchVerifier = (attempt) =>
       verifyLaunch(
         source,
         attempt,
         AbortSignal.timeout(verifyWaitMs),
         this.doneMarks,
-      ),
-    );
+        this.machine,
+      );
+    return this.owner.verify(source.id, id, verify, this.machine);
   }
 
   // Detaches native clients and ends launch waits when the server closes.

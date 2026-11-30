@@ -15,7 +15,7 @@ import {
 } from "../src/agentLaunch.ts";
 import { hostOperations } from "./launchHosts.ts";
 import type { Verified } from "./launchVerification.ts";
-import { keepAttempt, keptAttempts } from "./launchAttemptStore.ts";
+import type { LandingStores } from "./launchLandingReporting.ts";
 import type { OwnedAttempts } from "./ownedAttempts.ts";
 
 // What verifies a story attempt's launch from its host's own evidence.
@@ -51,8 +51,9 @@ async function found(
   owned: OwnedAttempts,
   sourceId: string,
   id: string,
+  attempts: Pick<LandingStores, "keptAttempts">,
 ): Promise<LaunchAttemptRecord | undefined | "unreadable"> {
-  const kept = await keptAttempts();
+  const kept = await attempts.keptAttempts();
   return kept === undefined ? "unreadable" : owned.held(kept, sourceId, id);
 }
 
@@ -65,11 +66,12 @@ export async function verifyAttempt(
   sourceId: string,
   id: string,
   verify: LaunchVerifier,
+  attempts: Pick<LandingStores, "keptAttempts" | "keepAttempt">,
 ): Promise<VerifiedAnswer> {
   if (verifying.has(id)) return rechecking;
   verifying.add(id);
   try {
-    const before = await found(owned, sourceId, id);
+    const before = await found(owned, sourceId, id, attempts);
     if (before === "unreadable") return unreadable;
     if (before === undefined) return unknown;
     const observed = owned.observed(before);
@@ -77,7 +79,7 @@ export async function verifyAttempt(
     const verified = await verify(observed);
     if (verified.kind === "unresolved") return verified;
     // Read again: a continuation may have run it meanwhile.
-    const now = await found(owned, sourceId, id);
+    const now = await found(owned, sourceId, id, attempts);
     if (now === "unreadable") return unreadable;
     if (
       now === undefined ||
@@ -93,7 +95,7 @@ export async function verifyAttempt(
       settledAt: new Date().toISOString(),
     };
     try {
-      await keepAttempt(settled);
+      await attempts.keepAttempt(settled);
     } catch {
       return unrecorded;
     }

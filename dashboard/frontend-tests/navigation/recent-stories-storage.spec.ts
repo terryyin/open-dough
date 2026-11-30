@@ -9,7 +9,7 @@ import {
   dismissWithEscape,
   recent,
   selectCard,
-  showsBookmark,
+  showsRecentStoriesSelection,
   showsEmptyHistory,
   showsHistory,
 } from "./recent-stories-frame.ts";
@@ -31,9 +31,9 @@ test("a fresh frame clears selection and recovers the ten newest entries from br
     viewport,
   );
   for (const entry of stories) await selectCard(entry.title);
-  await showsBookmark(newest.identity);
+  await showsRecentStoriesSelection(newest.identity);
   frame.remount();
-  await showsBookmark();
+  await showsRecentStoriesSelection();
   await activate(recent);
   await showsHistory(
     stories
@@ -67,7 +67,7 @@ test("refused browser storage leaves history usable for one frame with no persis
   await showsEmptyHistory();
   await dismissWithEscape();
   await selectCard(queued.title);
-  // The bookmark opens the list when the selected story is already readable.
+  // Recent stories opens the list when the selected story is already readable.
   const latestCard = storyCard(taken.title);
   await latestCard.getByRole("heading", { level: 3 }).first().click();
   await boardReading.expectStorySelection(latestCard, true);
@@ -77,7 +77,7 @@ test("refused browser storage leaves history usable for one frame with no persis
     [openDough, queued.identity, false],
   ]);
   frame.remount();
-  await showsBookmark();
+  await showsRecentStoriesSelection();
   await activate(recent);
   await showsEmptyHistory();
   expect(errors).toEqual([]);

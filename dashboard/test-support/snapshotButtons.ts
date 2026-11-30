@@ -1,10 +1,10 @@
 // Every button a shown snapshot offers, and nothing else: the banner's
-// Sessions, Recent stories (when a project is selected), System settings,
-// Start session, the badge legend, the Board's Refresh, the toolbar's
-// Review changes, and the action row's Selected story actions for a selected
-// story. The toolbar's Review changes is absent until a snapshot is shown.
-// No card offers an action of its own: a story's Starts, Inspect story, Notes,
-// Open terminal, Follow up and whole-story Review changes are the row's.
+// Sessions and System settings, Dashboard actions' Recent stories, Start
+// session and Review changes, the badge legend, the Board's Refresh, and the
+// Selected story actions for a selected story. Review changes needs a shown
+// snapshot. No card offers an action of its own: a story's Starts, Inspect
+// story, Notes, Open terminal, Follow up and whole-story Review changes are
+// the row's.
 import { expect, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import { toolbarReviewChanges } from "./reviewChangesPage.ts";
@@ -18,7 +18,7 @@ export async function expectSnapshotButtons(
 ) {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  const fixedBannerButtons = [
+  const pageButtons = [
     button("Sessions"),
     parts(page).recentStories,
     button("System settings"),
@@ -27,7 +27,7 @@ export async function expectSnapshotButtons(
     button("Refresh"),
   ];
   const toolbarButtons = [toolbarReviewChanges(page)];
-  for (const control of [...fixedBannerButtons, ...toolbarButtons]) {
+  for (const control of [...pageButtons, ...toolbarButtons]) {
     await expect(control).toHaveCount(1);
   }
   const selectedActions = shown.selectedActions ?? 0;
@@ -41,6 +41,6 @@ export async function expectSnapshotButtons(
     taken.getByRole("button", { name: "Review changes", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(
-    fixedBannerButtons.length + toolbarButtons.length + selectedActions,
+    pageButtons.length + toolbarButtons.length + selectedActions,
   );
 }

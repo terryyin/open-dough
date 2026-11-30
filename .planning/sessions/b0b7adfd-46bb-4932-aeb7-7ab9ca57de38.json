@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "b0b7adfd-46bb-4932-aeb7-7ab9ca57de38",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T07:06:17.336Z",
+  "story": "SEED-413#settle-and-drain-from-composed-state",
+  "ranges": [
+    {
+      "base": "0b5de3db102b80d4c1ca8efb8e5049c4573d4335",
+      "candidate": "70ba54128412f0b8277e89d77668274d8fe30630"
+    },
+    {
+      "base": "70ba54128412f0b8277e89d77668274d8fe30630",
+      "candidate": "bfc14104b5ffdde75a26d416f1e9e1097442e76f"
+    },
+    {
+      "base": "bfc14104b5ffdde75a26d416f1e9e1097442e76f",
+      "candidate": "e8c2cc6b2a87388ce2e8402a7323f4b40474231f"
+    },
+    {
+      "base": "e8c2cc6b2a87388ce2e8402a7323f4b40474231f",
+      "candidate": "ffb7a5d01a9f028b4fa299a53edc5055350833ad"
+    },
+    {
+      "base": "ffb7a5d01a9f028b4fa299a53edc5055350833ad",
+      "candidate": "cf00250ffd0a7d71040798cf67e91093e80bbb88"
+    },
+    {
+      "base": "cf00250ffd0a7d71040798cf67e91093e80bbb88",
+      "candidate": "2d63c074f75719b1739fe76b1c85a5dcf8539c88"
+    },
+    {
+      "base": "2d63c074f75719b1739fe76b1c85a5dcf8539c88",
+      "candidate": "68719b273e6a2878ebdbbe1e432f39b6a7fb2c62"
+    },
+    {
+      "base": "68719b273e6a2878ebdbbe1e432f39b6a7fb2c62",
+      "candidate": "cc3e21a3a2e177b76f22d4a64b0df97b906df9b5"
+    },
+    {
+      "base": "cc3e21a3a2e177b76f22d4a64b0df97b906df9b5",
+      "candidate": "74b744bedd7579bda92c296fa69c01f044630824"
+    },
+    {
+      "base": "74b744bedd7579bda92c296fa69c01f044630824",
+      "candidate": "3727cbd6560aa559d4d31632254cbd294959abef"
+    }
+  ]
+}

@@ -651,6 +651,14 @@ once the row grew) and the fix in `clickStoryHeading`. Proof on the merged
 tree: the whole dashboard frontend group (341 files, 997 tests), the e2e
 selection (236 specs) and both typechecks pass.
 
+Trunk then landed SEED-416#find-recent-stories-from-the-toolbar; a second
+merge of `4391cedab` conflicted only in `banner.css` (kept this story's
+noted-action rules, dropped the moved Recent stories rules) and
+`snapshotButtons.ts` (kept the selected-actions count under trunk's
+`pageButtons`). Lint, both typechecks, the whole dashboard frontend group
+(343 files) and 239 e2e specs (this plan's selection, trunk's new specs
+and every reader of the row or the button count) pass.
+
 ## Proof and local gate
 
 From the checkout root. Run long checks on an awake macOS machine on AC

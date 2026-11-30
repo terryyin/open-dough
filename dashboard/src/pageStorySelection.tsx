@@ -116,12 +116,12 @@ export function StorySelectionProvider({
   );
 }
 
-// The page's Recent stories history, for the banner list.
+// The page's Recent stories history, for the list in Dashboard actions.
 export function useRecentStories() {
   return useContext(RecentStoriesState);
 }
 
-// The page's selected story, or none, for banner and other page-wide readers.
+// The page's selected story, or none, for page-wide readers.
 export function useSelectedStory() {
   return useContext(StorySelectionState);
 }
