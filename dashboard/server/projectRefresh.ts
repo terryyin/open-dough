@@ -6,6 +6,7 @@
 // (`./authenticatedRead.ts`) and the launch boundary (`./launchBoundary.ts`),
 // so a Board open, Refresh, revision observation, follow-up admission and a
 // Done Review open (`./storyReviewConfirmedTrunk.ts`) reach the same check.
+// The server closes it last among them, ending a check still running.
 
 import { PinnedTexts } from "./pinnedTexts.ts";
 import { RetainedAnswers } from "./retainedAnswers.ts";
@@ -16,4 +17,8 @@ export class ProjectRefresh {
   // Answers at resolved commits outlive this process; nothing else here does.
   readonly pinned = new PinnedTexts(new RevisionMemo(new RetainedAnswers()));
   readonly trunks = new SharedVerifiedOriginTrunk();
+
+  close(): Promise<void> {
+    return this.trunks.close();
+  }
 }

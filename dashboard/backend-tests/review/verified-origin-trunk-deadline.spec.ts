@@ -1,6 +1,5 @@
 // A shared trunk check held past its read deadline: what it leaves running,
 // and what the next open does.
-import { execFileSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
@@ -11,17 +10,12 @@ import {
   published,
 } from "./verifiedOriginTrunkCase.ts";
 import {
+  gateProcesses,
   heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
 } from "../support/heldUploadPack.ts";
-
-// Processes whose command line names `script`, such as a held gate.
-const processesRunning = (script: string) =>
-  execFileSync("ps", ["-axo", "args="], { encoding: "utf8" })
-    .split("\n")
-    .filter((line) => line.includes(script));
 
 test("a transfer held past the read deadline is ended and the next open starts a new check", async () => {
   const backlog = "Published membership.\n";
@@ -82,5 +76,5 @@ test("a probe held past the read deadline is ended with its transport", async ()
   await expect(stalled).rejects.toMatchObject({
     reason: { kind: "timed-out" },
   });
-  await expect.poll(() => processesRunning(gate)).toEqual([]);
+  await expect.poll(() => gateProcesses(gate)).toEqual([]);
 });

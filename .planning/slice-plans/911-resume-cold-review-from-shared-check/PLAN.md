@@ -136,11 +136,14 @@ Accepted (2026-11-30): helpers live in `dashboard/backend-tests/support/heldUplo
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A server closing while a shared check holds a transfer aborts that check; shutdown completes only after its Git transport has closed. Waiters on the check are answered as departed or failed, never left hanging.
 
 Proof: A backend case holds one shared transfer, closes the server boundary, and observes the held upload-pack's transport closed before close resolves (`readUntilClosed`). Replay `authenticated-read-project-browse.spec.ts` and `review-initial-sync.spec.ts`.
+
+Accepted (2026-11-30): `observation/authenticated-read-shutdown.spec.ts` (red with the refresh close a no-op; `s6-red-1`); `s6-repro-2` broad group 1188/1188. `localBoundaries.ts` owns a `dough-project-refresh` close boundary; `SharedVerifiedOriginTrunk.close()` aborts and awaits running checks.
+Wrap-up follow-up (refactor pass, not in scope): the in-flight promise set settled at close now has five copies (`sharedVerifiedOriginTrunk.ts`, `doneMarks.ts`, `launchAdmission.ts`, `ownedAttempts.ts`, `reviewInitialSync.ts`).
 
 ### 7. Every Review open asks only the shared check
 
@@ -202,7 +205,9 @@ Each slice runs its focused proof through the project runners, composed as
 `NO_COLOR`, `FORCE_COLOR` and `GIT_ALTERNATE_OBJECT_DIRECTORIES` unset under
 `caffeinate -s -i`. Slices 6–8 change shared Review and refresh paths, so
 before landing run the full dashboard backend group locally (AGENTS.md local
-gate; full suites only where planned). Follow the
+gate; full suites only where planned). Open defect owned by this execution: `observation/authenticated-read-incident-record-restart.spec.ts` failed once ("socket hang up" right after `Restarted`, load ~12, `s6-proof-2`) and passed in 19 later runs including the same broad group and load 14–21 (`s6-repro-1..3`); no path from slice 6's close was found (Vite closes the old HTTP server before close hooks). The local gate's full backend run must pass it; any recurrence is diagnosed with server output captured before landing.
+
+Follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 for every failing or flaky test.
 

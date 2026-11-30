@@ -9,7 +9,9 @@
 // that requires exact branches is answered only by a check that covered them;
 // it waits for the next check, which advertises every waiting demand's
 // required branches with the Board's watched ones. A required branch that
-// check cannot confirm fails only the demands that required it.
+// check cannot confirm fails only the demands that required it. Closing
+// ends every running check as its deadline would and settles once their Git
+// transport has closed; a check started after close ends at once.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
@@ -105,6 +107,8 @@ export class SharedVerifiedOriginTrunk {
   private readonly observations = new Map<string, KeyedCheck>();
   private readonly reuseMs: () => number;
   private readonly deadline: () => AbortSignal;
+  private readonly closing = new AbortController();
+  private readonly running = new Set<Promise<unknown>>();
 
   constructor({
     reuseMs = revisionCheckReuseMs,
@@ -134,6 +138,13 @@ export class SharedVerifiedOriginTrunk {
       });
   }
 
+  // Ends the running checks and waits until each has settled, so its Git
+  // transport has closed; their waiters are answered with that failure.
+  async close(): Promise<void> {
+    this.closing.abort();
+    await Promise.allSettled([...this.running]);
+  }
+
   // The observation for this key, closed over the first demand's source and
   // pinned texts. A later demand with the same key joins it.
   private observationFor(source: PublishedSource, pinned: PinnedTexts) {
@@ -152,16 +163,30 @@ export class SharedVerifiedOriginTrunk {
     return created;
   }
 
+  private check(
+    source: PublishedSource,
+    pinned: PinnedTexts,
+    required: readonly string[],
+  ): Promise<AskedOriginTrunk> {
+    const checked = this.confirmed(source, pinned, required);
+    this.running.add(checked);
+    void checked.then(
+      () => this.running.delete(checked),
+      () => this.running.delete(checked),
+    );
+    return checked;
+  }
+
   // The waiter's signal is not the check's. Aborting one waiter leaves the
-  // Git check running for the others; only the deadline ends it, as a timed
-  // out read. A thrown GhFailure rejects the observation's waiters.
-  private async check(
+  // Git check running for the others; only the deadline or close ends it, as
+  // a timed out read. A thrown GhFailure rejects the observation's waiters.
+  private async confirmed(
     source: PublishedSource,
     pinned: PinnedTexts,
     required: readonly string[],
   ): Promise<AskedOriginTrunk> {
     const askedAt = new Date().toISOString();
-    const deadline = this.deadline();
+    const deadline = AbortSignal.any([this.deadline(), this.closing.signal]);
     try {
       const confirmed = await confirmOriginTrunk(source, deadline, required);
       return { askedAt, trunk: projectOnBoard(source, pinned, confirmed) };

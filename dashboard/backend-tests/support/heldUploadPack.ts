@@ -88,6 +88,13 @@ export function abandonableHelper(heldFifo: string) {
   return { pid, gone };
 }
 
+// Processes whose command line names `gate`: a held upload-pack still
+// running, so its transport has not closed.
+export const gateProcesses = (gate: string) =>
+  execFileSync("ps", ["-axo", "args="], { encoding: "utf8" })
+    .split("\n")
+    .filter((line) => line.includes(gate));
+
 // Lets a held upload-pack through once the case ends and waits for `pending`.
 export function releaseWhenFinished(
   releaseFifo: string,
