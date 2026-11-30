@@ -143,6 +143,7 @@ export function installAgentLaunchMiddleware(
   const alerts = new SessionAlerts(sessions, () => dashboardOrigin(httpServer));
   const heldStarts = new AutomaticStartInbox(
     machineAutomaticStartMessagesFile(),
+    () => dashboardOrigin(httpServer),
   );
   middlewares.use((req, res, next) => {
     const url = new URL(req.url ?? "", "http://placeholder");

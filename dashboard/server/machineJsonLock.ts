@@ -6,10 +6,13 @@
 // its close settles, whatever write it is in) removes every lock it holds,
 // including one whose owner record it had not written yet. A lock with no
 // owner record, or a live owner, is left until that owner releases it or a
-// human removes it after confirming no writer holds it. Lock waits are
-// bounded.
+// human removes it after confirming no writer holds it. Every removal first
+// renames the lock aside, so a process ended mid-removal (a test runner's
+// SIGTERM) leaves the whole lock or none of it, never an ownerless one. Lock
+// waits are bounded.
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -36,6 +39,18 @@ async function lockOwnerPid(lock: string): Promise<number | undefined> {
   }
 }
 
+// Frees the lock path in one step, then deletes the renamed copy.
+function removeLock(lock: string): void {
+  const aside = `${lock}.${randomUUID()}.removed`;
+  try {
+    renameSync(lock, aside);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+  rmSync(aside, { recursive: true, force: true });
+}
+
 // Removes a lock only when its recorded owner is gone. A lock with no owner
 // record stays: a human or test may be holding it without a pid file.
 async function releaseAbandonedLock(lock: string): Promise<boolean> {
@@ -43,7 +58,7 @@ async function releaseAbandonedLock(lock: string): Promise<boolean> {
   if (owner === undefined || processAlive(owner)) return false;
   try {
     // Removing a dead owner's file cannot leave an unowned directory at exit.
-    rmSync(lock, { recursive: true, force: true });
+    removeLock(lock);
     return true;
   } catch {
     return false;
@@ -54,12 +69,12 @@ async function releaseAbandonedLock(lock: string): Promise<boolean> {
 // while holding them.
 const heldLocks = new Set<string>();
 process.on("exit", () => {
-  for (const held of heldLocks) rmSync(held, { recursive: true, force: true });
+  for (const held of heldLocks) removeLock(held);
 });
 
 export function releaseWriteLock(lock: string): void {
   // Removal and dropping ownership cannot yield to a normal process exit.
-  rmSync(lock, { recursive: true, force: true });
+  removeLock(lock);
   heldLocks.delete(lock);
 }
 

@@ -234,7 +234,7 @@ spec, mounted read-mark spec, launches backend (482), navigation and sessions
 ### 6. The desktop alert opens the held story
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 A hold is saved while the developer is away → the Dashboard calls the
@@ -252,6 +252,20 @@ assert the exact evidence on mobile and desktop context, use the actual
 notification destination, then mark read on mobile and see the count clear
 on the other context while the message remains readable. Use the existing
 notification harness rather than requiring macOS permissions or real push.
+
+Delivered: `observeAndNotify` in `automaticStartInbox.ts` offers each newly
+saved hold once to the shared `TerminalNotificationSender` with
+`dashboardDestinationUrl`; `e2e/launches/automatic-start-messages.spec.ts`
+drives the served journey through `messagesPage.ts`. Proof: notification,
+inbox and session-alert backend specs, launches and sessions backend groups,
+the new journey with `automatic-start` and `session-alerts-navigation`, and
+typecheck. The launches and sessions backend group was intermittently red
+from an older cause, recorded in `diagnosis-follow-up-notes-timeouts.md`:
+three sessions specs leaked the dashboard's Codex connection into worker
+teardown, stranding a records lock. Codex fakes for in-process dashboards now
+end its connections through `backend-tests/support/inProcessCodex.ts`, and
+`machineJsonLock.ts` removes a lock by renaming it aside first; the group then
+passed five consecutive runs.
 
 ## Proof and local gate
 

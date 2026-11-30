@@ -29,7 +29,6 @@ import { mountProjectConfiguration } from "../../server/projectConfiguration.ts"
 import { StartProgress } from "../../server/startProgress.ts";
 import type { SessionPolicy } from "../../src/agentLaunch.ts";
 import { installFakeClaude } from "../../test-support/support/fakeClaude.ts";
-import { installFakeCodex } from "../../test-support/support/fakeCodex.ts";
 import { oneShot } from "../../test-support/support/oneShotLaunch.ts";
 import { expectReportingBlock } from "../../test-support/support/reportingInputAssertions.ts";
 import {
@@ -39,6 +38,7 @@ import {
   startOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
+import { installInProcessCodex } from "../support/inProcessCodex.ts";
 
 type Host = "claude" | "codex";
 type Workflow = "execution" | "refinement";
@@ -73,7 +73,7 @@ async function machineFor(host: Host) {
     { binDir: origin.machine, path: process.env["PATH"] ?? "" },
     {},
   );
-  const codex = await installFakeCodex(
+  const codex = await installInProcessCodex(
     origin.machine,
     claude.env["PATH"] ?? "",
     true,

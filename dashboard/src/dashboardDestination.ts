@@ -19,13 +19,16 @@ export function activeStoryAt(
   );
 }
 
-export function dashboardDestinationPath(
+// The serving dashboard's URL that opens this project, at its story when one
+// is named.
+export function dashboardDestinationUrl(
+  origin: string,
   project: string,
   identity?: string,
 ): string {
   const params = new URLSearchParams({ project });
   if (identity !== undefined) params.set("story", identity);
-  return `/?${params}`;
+  return `${origin}/?${params}`;
 }
 
 export function storyDestinationOf(
