@@ -18,6 +18,8 @@ See the story. Provisional input below is plan 911's mapped work; it resumes thr
 - **Cold means no Board confirmation.** A project whose Board has confirmed is not cold for Review. `e2e/review/story-review-offline.spec.ts` › "a cold Taken review retains its initial sync failure and opens the original diff after a keyboard retry" confirms the Board before origin goes away; rewrite it so origin is unreachable before any confirmation, or retire it in favour of backend proof when no browser journey can reach that state (developer, 2026-11-30).
 - **Restore Git's refusal line.** `originTrunkConfirmation.ts` `transportOutcome` turns a Git exit 128 into `{ kind: "unavailable" }` and drops Git's error text, so since plan 911 slice 7 a Review open shows "origin's main could not be verified" for a refusal. Carry Git's first error line through the outcome so Review and initial sync show it; this needs the `refused`/`transportOutcome` module split (`originTrunkConfirmation.ts` at 248 lines) and touches the Board's consumers of `unavailable` (developer, 2026-11-30).
 
+- **Fold the settle-at-close helper here (product advice at plan 911's wrap-up).** The in-flight promise set settled at close has five copies (`sharedVerifiedOriginTrunk.ts`, `doneMarks.ts`, `launchAdmission.ts`, `ownedAttempts.ts`, `reviewInitialSync.ts`); since this story rewrites `ReviewInitialSync`'s attempts and close, refinement decides whether one shared helper belongs in its slices.
+
 ## Decisive premises
 
 Observed 2026-11-30 at `043fabdee` (plan 911); recheck against current trunk before execution.
