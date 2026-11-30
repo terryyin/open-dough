@@ -6,7 +6,11 @@
 // not asked about the base.
 
 import type { AgentLaunchRequest } from "../src/agentLaunch.ts";
-import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
+import type { AutomaticStartOutcome } from "../src/automaticStart.ts";
+import type {
+  BaseCiConfirmation,
+  BaseCiFound,
+} from "../src/baseCiConfirmation.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { type BaseCiJudgment, judgeBranchCi } from "./baseCiJudgment.ts";
 import type { LocalFolder } from "./localFolder.ts";
@@ -54,4 +58,40 @@ export async function baseCiStartAnswer(
   )
     return undefined;
   return baseCiFound(source.ref, judgment);
+}
+
+// The automatic start's base CI decision: it holds on a failed finished
+// build, or on a running build whose nearest completed ancestor failed, and
+// otherwise proceeds, confirming the non-pass judgment the manual gate above
+// would ask about.
+export type AutomaticBaseCiDecision =
+  | Extract<AutomaticStartOutcome, { state: "held" }>
+  | { readonly state: "proceed"; readonly baseCi?: BaseCiConfirmation };
+
+// The finished build a judgment rests on when that build failed.
+function failedBuild(judgment: BaseCiJudgment) {
+  if (judgment.state === "failed") return judgment;
+  if (judgment.state !== "running") return undefined;
+  const ancestor = judgment.completedAncestor;
+  return ancestor?.state === "failed" ? ancestor : undefined;
+}
+
+export function automaticBaseCiDecision(
+  judgment: BaseCiJudgment,
+): AutomaticBaseCiDecision {
+  if (judgment.state === "pass") return { state: "proceed" };
+  const failed = failedBuild(judgment);
+  if (failed !== undefined)
+    return {
+      state: "held",
+      reason: "trunk build failed",
+      detail:
+        failed.runUrl === undefined
+          ? failed.revision
+          : `${failed.revision} ${failed.runUrl}`,
+    };
+  return {
+    state: "proceed",
+    baseCi: { revision: judgment.revision, state: judgment.state },
+  };
 }

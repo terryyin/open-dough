@@ -148,3 +148,59 @@ test("a completion naming no next story starts nothing", async () => {
   expect(accepted).toEqual([]);
   expect(await keptStart(attempt.id)).toBeUndefined();
 });
+
+const runUrl = "https://github.com/terryyin/open-dough/actions/runs/7";
+const ancestor = {
+  revision: "1488c47cd0000000000000000000000000000000",
+  subject: "Start the named next story after a completion receipt",
+};
+const failing = { ...passing, state: "failed" as const, runUrl };
+const running = { ...passing, state: "running" as const };
+
+async function startOn(judgment: BaseCiJudgment) {
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+  return startNextStory(attempt.id, {
+    ...inputs,
+    baseCi: () => Promise.resolve(judgment),
+  });
+}
+
+test.each([
+  { name: "a failed trunk build", judgment: failing, held: failing },
+  {
+    name: "a running build after a failed one",
+    judgment: {
+      ...running,
+      completedAncestor: { ...ancestor, state: "failed" as const, runUrl },
+    },
+    held: { ...ancestor, runUrl },
+  },
+])("$name holds the start on that build", async ({ judgment, held }) => {
+  expect(await startOn(judgment)).toEqual({
+    state: "held",
+    reason: "trunk build failed",
+    detail: `${held.revision} ${held.runUrl}`,
+  });
+  expect(accepted).toEqual([]);
+});
+
+test.each<{ name: string; judgment: BaseCiJudgment }>([
+  {
+    name: "a running build after a passing one",
+    judgment: {
+      ...running,
+      completedAncestor: { ...ancestor, state: "pass" },
+    },
+  },
+  { name: "a running build with no finished one", judgment: running },
+  {
+    name: "an unread build",
+    judgment: { ...passing, state: "unread", reason: "no checks" },
+  },
+])("$name starts, confirming that judgment", async ({ judgment }) => {
+  expect(await startOn(judgment)).toMatchObject({ state: "started" });
+  expect(accepted).toMatchObject([
+    { baseCi: { revision: judgment.revision, state: judgment.state } },
+  ]);
+});

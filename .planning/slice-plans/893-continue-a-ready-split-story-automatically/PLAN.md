@@ -206,7 +206,7 @@ private `baseCiFound`).
 
 ### 5. Hold on a failed finished trunk build and tolerate a running one
 Type: Behavior
-Status: planned
+Status: done
 Proof: `automatic-start.spec.ts` cases over supplied `judgeBranchCi`
 results: `failed` → held, reason trunk build failed, detail the revision and
 run URL, `accept` not called; `running` with a failed `completedAncestor` →
@@ -216,6 +216,15 @@ none, and `unread` → accepted with the matching `baseCi` confirmation;
 request without confirmation answered `base-ci` on `running`.
 
 Behavior: story examples 1 and 2.
+
+Accepted proof: `automatic-start.spec.ts` held and confirmed-start tables
+with `agent-launch-boundary.spec.ts` (15 tests), lint and typecheck. The
+manual gate is unchanged; no backend case shows a manual `running` request
+answered `base-ci` (`agent-launch-boundary.spec.ts` is at 250 lines), so
+that observation is `agent-launch-base-ci-completed-history.spec.ts`'s
+in-progress cases, passed with a proof record in slice 4.
+`automaticBaseCiDecision` in `baseCiStartGate.ts` answers the held outcome
+type itself (reason "trunk build failed", detail revision and run URL).
 
 ### 6. Hold with a kept reason when the story cannot start
 Type: Behavior

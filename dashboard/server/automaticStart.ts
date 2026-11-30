@@ -5,6 +5,7 @@
 // The answer is kept on the reporting attempt (`../src/automaticStart.ts`).
 import type { AgentLaunches } from "./agentLaunches.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
+import { automaticBaseCiDecision } from "./baseCiStartGate.ts";
 import type { PublishedEntry } from "./completionClosure.ts";
 import { replaceAttempts } from "./launchAttemptStore.ts";
 import { leaveMachineJson } from "./machineJsonStore.ts";
@@ -100,12 +101,15 @@ async function decide(
   );
   if (entry === undefined)
     return { state: "held", reason: "not queued", detail: nextStory };
-  const judgment = await inputs.baseCi();
-  if (judgment.state !== "pass")
-    return { state: "held", reason: "base CI", detail: judgment.revision };
+  const decision = automaticBaseCiDecision(await inputs.baseCi());
+  if (decision.state === "held") return decision;
+  const { baseCi } = decision;
   const acceptance = await inputs.accept(
     inputs.source,
-    executionRequest(attempt.request, entry),
+    {
+      ...executionRequest(attempt.request, entry),
+      ...(baseCi !== undefined && { baseCi }),
+    },
     inputs.reportingOrigin,
   );
   return acceptance.kind === "accepted"
