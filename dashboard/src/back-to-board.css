@@ -1,6 +1,9 @@
 /* Review's Back to Board (./BackToBoard.tsx) at the end of the review
-   header (./intent-page.css), beside its crumb and title so it adds no row;
-   the header's later rows span both columns. */
+   header (./intent-page.css), beside its crumb and the row after it: a
+   story's meta, or Project Intent's title, whose browser revision stays in
+   the same column below it. Every later row spans both columns, so a story's
+   title keeps the header's full width. The return sets no row's height, so
+   the header is as tall as without it. */
 
 .intent-header:has(> .review-return) {
   display: grid;
@@ -15,8 +18,7 @@
 .intent-header:has(> .review-return)
   > :is(
     .intent-story-crumb,
-    .intent-story-meta,
-    .intent-story-title-line,
+    .intent-story-crumb + *,
     .intent-browser-revision
   ) {
   grid-column: 1;
@@ -26,6 +28,7 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: start;
+  margin-block-end: calc(-1 * var(--control-size));
 }
 
 .review-return > .frame-button {

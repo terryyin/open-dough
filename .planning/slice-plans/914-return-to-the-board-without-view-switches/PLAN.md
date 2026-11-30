@@ -94,6 +94,11 @@ changes once it shows (`review/back-to-board-story-review.spec.ts`). E2E
 later slices: a top-level `<header>` adds a second banner landmark, and any
 added header row breaks short-viewport and 200%-zoom Intent layout readers.
 Proof: the whole mounted frontend suite passed 1007/1007, and the three planned E2E specs passed.
+CI repair (run 46424321185): a title pinned beside the return wrapped under
+Linux fonts at 390px. Now only the crumb and its next row share the return's
+column, and the return sets no row height, so the header is as tall as before.
+Learning: compare header geometry with a wide font such as Verdana, because
+macOS fonts hide wraps that CI's fonts produce.
 
 ### 2. Mounted proof uses Board and review actions for its setup
 
