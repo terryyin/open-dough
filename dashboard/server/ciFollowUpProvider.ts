@@ -1,4 +1,10 @@
 // The flow owns allowance and retention; a provider owns CI evidence and work.
+import {
+  readGitHubActions,
+  repeatGitHubWorkflow,
+} from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import { discoverCommandAttempts } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-adapter.mjs";
+import { requestCommandRebuild } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { adapterRepeatProvider } from "./ciFollowUpAdapterProvider.ts";
 import { executionCheckout } from "./executionCheckout.ts";
@@ -6,6 +12,19 @@ import { githubRepeatProvider } from "./ciFollowUpGithubProvider.ts";
 import type { ciConfiguration } from "./baseCiJudgment.ts";
 import type { repeatDecisionOf } from "./ciFollowUpDecision.ts";
 import type { RepeatRequest } from "./ciFollowUpStore.ts";
+import { readLandedProof } from "./landedCiCollectedProof.ts";
+
+const githubRepeatServices = {
+  gh: readGitHubActions,
+  repeat: repeatGitHubWorkflow,
+  readProof: readLandedProof,
+};
+
+const adapterRepeatOperations = {
+  discover: discoverCommandAttempts,
+  rebuild: requestCommandRebuild,
+  readProof: readLandedProof,
+};
 
 export type RepeatSubmission = {
   kind: "accepted" | "refused" | "uncertain";
@@ -39,10 +58,15 @@ export function configuredRepeatProvider(
       : adapterRepeatProvider(
           source,
           executionCheckout(source).path,
+          adapterRepeatOperations,
           configuration.adapter,
           configuration.rebuild,
         );
-  return githubRepeatProvider(source, configuration.workflow);
+  return githubRepeatProvider(
+    source,
+    configuration.workflow,
+    githubRepeatServices,
+  );
 }
 
 export function retainedRepeatProvider(
@@ -50,6 +74,10 @@ export function retainedRepeatProvider(
   request: RepeatRequest,
 ): RepeatProvider {
   if (request.provider === "github")
-    return githubRepeatProvider(source, request.workflow);
-  return adapterRepeatProvider(source, executionCheckout(source).path);
+    return githubRepeatProvider(source, request.workflow, githubRepeatServices);
+  return adapterRepeatProvider(
+    source,
+    executionCheckout(source).path,
+    adapterRepeatOperations,
+  );
 }

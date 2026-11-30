@@ -13,7 +13,6 @@ import {
 import type { FakeGitHub } from "./fakeGitHub.ts";
 import { recheckingLandedCi } from "./landedCiHistory.ts";
 import { test as base } from "./preparationPage.ts";
-import { ownFollowUpCollectionCommands } from "./ciFollowUpCollectionCommands.ts";
 
 export { expect } from "./preparationPage.ts";
 
@@ -24,21 +23,12 @@ type ServerFacts = {
   readonly github?: FakeGitHub;
   readonly environment?: "development";
   readonly observationClock?: true;
-  readonly adapterTimeoutMs?: number;
   readonly liveServer?: string;
 };
 
 export const test = base.extend<{
   startServer: (facts?: ServerFacts) => Promise<DashboardServer>;
 }>({
-  origin: async ({ origin }, use) => {
-    const collections = ownFollowUpCollectionCommands(origin);
-    try {
-      await use(origin);
-    } finally {
-      await collections.close();
-    }
-  },
   // These specs open no page, and Playwright resolves `baseURL` for every
   // test, so the page fixture's `baseURL` (../dashboardTest.ts) would start
   // its `dashboard` server in each case. With no page address here, a case
@@ -54,25 +44,18 @@ export const test = base.extend<{
     await Promise.resolve(dashboardBoundaryReady);
     // Own startup before it awaits: a case may end with a start still pending.
     const started: Promise<DashboardServer>[] = [];
-    await use(
-      ({ github: answering = github, adapterTimeoutMs, ...facts } = {}) => {
-        const starting = startDashboardServer({
-          mode: "boundary",
-          ...facts,
-          github: answering,
-          machine: origin.machine,
-          projectFolders: ["open-dough"],
-          extraEnv: {
-            ...recheckingLandedCi,
-            ...(adapterTimeoutMs === undefined
-              ? {}
-              : { DOUGH_CI_ADAPTER_TIMEOUT_MS: String(adapterTimeoutMs) }),
-          },
-        });
-        started.push(starting);
-        return starting;
-      },
-    );
+    await use(({ github: answering = github, ...facts } = {}) => {
+      const starting = startDashboardServer({
+        mode: "boundary",
+        ...facts,
+        github: answering,
+        machine: origin.machine,
+        projectFolders: ["open-dough"],
+        extraEnv: recheckingLandedCi,
+      });
+      started.push(starting);
+      return starting;
+    });
     const settled = await Promise.allSettled(started);
     await Promise.all(
       settled.flatMap((result) =>

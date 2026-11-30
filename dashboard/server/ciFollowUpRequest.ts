@@ -1,5 +1,8 @@
 // Verify the actual original workflow attempt and freeze its complete decision.
-import { createGitHubActions } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import {
+  createGitHubActions,
+  type readGitHubActions,
+} from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { completedJobs, repeatDecisionOf } from "./ciFollowUpDecision.ts";
 import { exactRepeatRun, sameRun } from "./ciFollowUpGithub.ts";
@@ -9,13 +12,14 @@ export async function prepareCiRepeat(
   workflow: string,
   decision: NonNullable<ReturnType<typeof repeatDecisionOf>>,
   signal: AbortSignal,
+  gh: typeof readGitHubActions,
 ): Promise<GithubRepeatRequest | string> {
   const { original, reference } = decision;
   const runId = original.runId,
     attempt = original.runAttempt;
   if (runId === undefined || attempt === undefined)
     return "The original run identity is incomplete";
-  const github = createGitHubActions({ repo: source.repository, workflow });
+  const github = createGitHubActions({ repo: source.repository, workflow, gh });
   const selectedWorkflow = (await github.workflow(signal)) as { id?: number };
   if (selectedWorkflow.id === undefined)
     return "The original workflow identity is unavailable";
@@ -33,7 +37,13 @@ export async function prepareCiRepeat(
     current.workflowId !== selectedWorkflow.id
   )
     return "The original run is no longer the only observed attempt of the selected workflow; automatic repeat is unverified";
-  const exact = await exactRepeatRun(source.repository, runId, attempt, signal);
+  const exact = await exactRepeatRun(
+    source.repository,
+    runId,
+    attempt,
+    signal,
+    gh,
+  );
   if (
     !sameRun(exact, requestIdentity, attempt) ||
     exact.status !== "completed" ||

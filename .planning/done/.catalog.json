@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-324_close-landed-ci-repeat-check-gaps.json",
+      "identity": "SEED-324#close-landed-ci-repeat-check-gaps",
+      "completedAt": "2026-11-30T03:06:43.372Z",
+      "blob": "4a0db6e66fc1ff52c0f9a7f66a39d17a266139ce"
+    },
+    {
       "fileName": "SEED-434_browse-published-intent-from-local-git.json",
       "identity": "SEED-434#browse-published-intent-from-local-git",
       "completedAt": "2026-11-30T01:52:01.659Z",

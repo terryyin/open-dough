@@ -9,18 +9,9 @@ import type {
   RepeatRequest,
 } from "../../server/ciFollowUpStore.ts";
 
-// "eligible receipt": measured, admitted by this machine when it recorded the
-// receipt, its allowance unspent. "accepted request": that allowance spent on
-// a rerun request the provider accepted, with no later attempt observed yet.
-// "settled request": that request settled as recovered by a full repeat that
-// passed within the rule's range of the saved average.
-export type RepeatStage =
-  "eligible receipt" | "accepted request" | "settled request";
-
-// The stage a case states for a landing, and with "settled request" how long
-// the full repeat that settled it took.
+// The two kept request states a browser case reads.
 export type AtStage =
-  | { readonly stage: Exclude<RepeatStage, "settled request"> }
+  | { readonly stage: "accepted request" }
   | { readonly stage: "settled request"; readonly repeatSeconds: number };
 
 // The explanation collection saves with an accepted reply.
@@ -61,7 +52,7 @@ function recoveredBy(
 // build's one `job`, and the `reference` frozen when the request was sent;
 // at "settled request", with the `repeat` build that settled it.
 export function heldAt(
-  stage: RepeatStage,
+  stage: AtStage["stage"],
   measured: Pick<
     GithubRepeatRequest,
     "original" | "reference" | "workflowId"
@@ -70,7 +61,6 @@ export function heldAt(
     readonly repeat?: RepeatRequest["original"];
   },
 ): Pick<FollowUpLedger["landings"][string], "request"> {
-  if (stage === "eligible receipt") return {};
   const { original, reference, workflowId, job, repeat } = measured;
   const { runId, startedAt, completedAt } = original;
   if (
