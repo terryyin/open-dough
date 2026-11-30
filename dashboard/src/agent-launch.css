@@ -140,11 +140,14 @@
   margin-top: 0.35rem;
 }
 
-/* Startup disables actions and dashes the edge without moving the card or
-   its selection marks. The indicator moves only while startup progresses. */
-.story-card-frame {
+/* A startup frame (`./StartupFrame.tsx`) disables its actions without
+   moving them. */
+.startup-frame {
   display: contents;
 }
+
+/* Startup dashes the edge without moving the card or its selection marks.
+   The indicator moves only while startup progresses. */
 
 .story-card.story-card-starting {
   border-style: dashed;

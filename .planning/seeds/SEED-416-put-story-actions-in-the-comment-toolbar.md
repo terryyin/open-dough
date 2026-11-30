@@ -146,35 +146,6 @@ Inspect story and Notes only for Backlog would leave stages behaving
 differently until the sibling stories land. The developer chose to move
 them for all stages here.
 
-<a id="share-startup-protection-with-the-selected-story-actions"></a>
-
-### Share startup protection with the selected story actions
-
-**Identity:** SEED-416#share-startup-protection-with-the-selected-story-actions
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"df6b425b3e8cdc955aa4ee9509cf132a00fb5e2b70c30d78d12871a6f51e6c4a","plan":"331644c0ea644e7dfd3f6b41f2379a490a4aaaa24fe7ff703257ab521fe41fab"}}
-```
-
-**Goal.** A developer who selects a Taken story while it starts on this
-machine finds every control in the Selected story actions group
-unavailable and described by the story card's startup status. This
-correction makes the row's Start execution read the same launch answer
-as the card and gives the row's existing behavior a fast mounted proof.
-
-**Scope.** This correction covers the retrospective findings for
-Resume the selected Taken story from the toolbar
-(`008fc91cb:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`,
-commits `b6d0cc19`–`520ddcb5`). It gives one startup protection to the
-whole Selected story actions group, including Open terminal. The card's
-publication-recording-stop answer rule moves into the shared Start gate.
-It adds a mounted check that the row is correct after a successful
-resume, and it renames one stale E2E test title. The kept Start and Follow
-up keep their current gates and descriptions. Ordering, alignment, the
-visible kept-start note and reconciliation with the sibling stories are
-out of scope.
-
-**Plan.** [Share startup protection with the selected story actions](../slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md)
-
 <a id="act-on-the-selected-completed-story-from-the-toolbar"></a>
 
 ### Act on the selected completed story from the toolbar

@@ -30,7 +30,7 @@ import { expectSettledPage } from "../../dashboard/test-support/dashboardPage.ts
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 
-test("a Taken card offers Start with the words while this machine keeps a start with no session, and Start opens the session in the same workspace", async ({
+test("the selected Taken story's row offers Start, described by the card's words, while this machine keeps a start with no session, and Start opens the session in the same workspace", async ({
   page,
   dashboard,
   origin,

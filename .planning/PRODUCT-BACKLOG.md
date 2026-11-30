@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Start the selected Backlog story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar) — SEED-416#start-the-selected-backlog-story-from-the-toolbar ([plan](slice-plans/904-start-the-selected-backlog-story-from-the-toolbar/PLAN.md))
-- [Share startup protection with the selected story actions](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#share-startup-protection-with-the-selected-story-actions) — SEED-416#share-startup-protection-with-the-selected-story-actions ([plan](slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md))
 - [Settle and drain accepted attempts from composed state](seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) — SEED-413#settle-and-drain-from-composed-state ([plan](slice-plans/910-settle-and-drain-from-composed-state/PLAN.md))
 - [Hold the duplicate-start gate with a start stand-in](seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate) — SEED-413#hold-duplicate-start-gate ([plan](slice-plans/910-hold-the-duplicate-start-gate/PLAN.md))
 - [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))

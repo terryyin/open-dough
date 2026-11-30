@@ -11,10 +11,10 @@
 // While its story starts on this machine (`./storyStartup.ts`), the card's
 // action buttons are disabled. Selection, facts and source links stay
 // available. The startup status describes the card and each unavailable action
-// (`./protectedFrame.ts`). The card holds the keyboard once a
+// (`./StartupFrame.tsx`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import { useRef, type ComponentProps, type ReactNode } from "react";
+import { useRef, type ComponentProps } from "react";
 import { ChevronRight } from "lucide-react";
 import { Icon } from "./Icon.tsx";
 import "./frame-controls.css";
@@ -42,7 +42,7 @@ import { StoryNotes } from "./StoryNotesControl.tsx";
 import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
-import { ProtectedFrameReason } from "./protectedFrame.ts";
+import { StartupFrame } from "./StartupFrame.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 
 export function StoryCard({
@@ -197,21 +197,5 @@ export function StoryCard({
         )}
       </StartupFrame>
     </article>
-  );
-}
-
-// A part of the card that its story's startup protects: disabled, with each
-// action described by the startup status `reason`, while one is given.
-function StartupFrame({
-  reason,
-  children,
-}: {
-  readonly reason: string | undefined;
-  readonly children: ReactNode;
-}) {
-  return (
-    <fieldset className="story-card-frame" disabled={reason !== undefined}>
-      <ProtectedFrameReason value={reason}>{children}</ProtectedFrameReason>
-    </fieldset>
   );
 }

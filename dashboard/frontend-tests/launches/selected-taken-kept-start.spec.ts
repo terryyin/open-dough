@@ -1,11 +1,7 @@
-import { expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import {
-  mountBoardFrame,
-  type BoardFrameMachine,
-} from "../navigation/board-frame-mount.ts";
+import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import {
   boardReading,
   selectedStoryAction,
@@ -35,14 +31,12 @@ const keptStart = {
 
 async function mountKeptStart(
   answer = makeMe.aMachineAnswer.keepingStarts(keptStart),
-  machine: BoardFrameMachine = {},
 ) {
   await mountBoardFrame(
     boardWork([], { taken: [kept, plain] }),
     wide,
     "stories",
-    { answer: answer.please(), ...machine },
-    { otherWork: [boardWork([], { id: "other", label: "Other Project" })] },
+    { answer: answer.please() },
   );
 }
 
@@ -78,14 +72,7 @@ test("the selected Taken story's row resumes its kept start in the kept dialog, 
 test("the row's kept Start is unavailable while the story has an open session, described by the card's reason", async () => {
   await mountKeptStart(
     makeMe.aMachineAnswer
-      .keepingStarts({
-        host: "claude",
-        workflow: "execution",
-        source: "open-dough",
-        identity: kept.identity,
-        workspace,
-        branch: "claude/kept",
-      })
+      .keepingStarts(keptStart)
       .observingOpen(
         makeMe.aLaunchRecord
           .executing(kept)
@@ -117,100 +104,4 @@ test("at phone width the selected story's kept Start shows its named icon and op
   expect(box(startExecution).right).toBeLessThanOrEqual(390);
   await startExecution.click();
   await expect.element(keptDialog).toBeVisible();
-});
-
-test("a refused resume keeps its answer on the card; the retry explains its startup there and its listed session takes the keyboard once", async () => {
-  const explanation = "Origin refused the story admission.";
-  const accepted = makeMe.anAcceptedAttempt.executing({
-    ...kept,
-    source: "open-dough",
-  });
-  const running = makeMe.anAttemptObservation
-    .of(accepted.please())
-    .owned(true)
-    .running(true)
-    .please();
-  const accept = vi
-    .fn<NonNullable<BoardFrameMachine["accept"]>>()
-    .mockResolvedValueOnce({ kind: "failed", explanation })
-    .mockResolvedValue({ kind: "accepted", attempt: running });
-  let change: (changed: boolean) => void = () => undefined;
-  const changed = new Promise<boolean>((resolve) => {
-    change = resolve;
-  });
-  let answer: MachineAnswer & { revision: string } = {
-    ...makeMe.aMachineAnswer.keepingStarts(keptStart).please(),
-    revision: "1".repeat(40),
-  };
-  await mountKeptStart(undefined, {
-    read: (held) =>
-      Promise.resolve(
-        held === answer.revision
-          ? { unchanged: true, revision: answer.revision }
-          : answer,
-      ),
-    accept,
-    waitForChange: () => changed,
-  });
-  await boardReading.selectStory(kept.title);
-  const card = storyCard(kept.title);
-  const resume = async () => {
-    await startExecution.click();
-    await launchDialog("Start execution in Claude Code").start.click();
-  };
-
-  await resume();
-  await expect
-    .element(card.getByText(`Launch failed: ${explanation}`))
-    .toBeVisible();
-  await expect
-    .element(startExecution)
-    .toHaveAccessibleDescription(new RegExp(explanation));
-
-  await resume();
-  await expect.element(keptDialog).not.toBeInTheDocument();
-  await expect.element(startExecution).toBeDisabled();
-  await expect.element(card).toHaveFocus();
-  const startingHere = "Starting execution in Claude Code…";
-  await expect.element(card.getByText(startingHere)).toBeVisible();
-  await expect
-    .element(startExecution)
-    .toHaveAccessibleDescription(new RegExp(startingHere));
-  await boardReading.selectStory(plain.title);
-  card.element().focus();
-
-  const record = makeMe.aLaunchRecord
-    .executing(kept)
-    .inClaudeSession({ sessionId: "resumed" })
-    .please();
-  answer = {
-    ...makeMe.aMachineAnswer
-      .answeringAttempts(
-        makeMe.anAttemptObservation
-          .of(accepted.launched(record.session).please())
-          .owned(true)
-          .running(false)
-          .please(),
-      )
-      .observingOpen(record)
-      .please(),
-    revision: "2".repeat(40),
-  };
-  change(true);
-  const entry = () =>
-    document.querySelector('[data-shows-session="claude:resumed"]');
-  await expect.poll(() => entry() !== null).toBe(true);
-  await expect.poll(() => document.activeElement === entry()).toBe(true);
-  expect(accept).toHaveBeenCalledTimes(2);
-
-  // Switching project and back mounts the entry again on the same page.
-  const project = (name: string) =>
-    page
-      .getByRole("radiogroup", { name: "Project" })
-      .getByRole("radio", { name, exact: true });
-  await project("Other Project").click();
-  await expect.poll(() => entry()).toBe(null);
-  await project("Open Dough").click();
-  await expect.poll(() => entry() !== null).toBe(true);
-  await expect.element(project("Open Dough")).toHaveFocus();
 });

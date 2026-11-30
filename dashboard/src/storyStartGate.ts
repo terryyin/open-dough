@@ -3,7 +3,10 @@
 // (`./SelectedKeptStart.tsx`). The card renders each reason a gated Start
 // names (`./storyReasons.ts`).
 
-import type { LaunchWorkflow } from "./agentLaunch.ts";
+import {
+  publicationRecordingStopped,
+  type LaunchWorkflow,
+} from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { storyReasonIds } from "./storyReasons.ts";
 
@@ -31,10 +34,18 @@ export function storyStartGate(
       : unread
         ? ids.evidence
         : undefined,
-    // A startup in need of reconciliation is answered under Startup recovery.
-    attemptOf: (workflow: LaunchWorkflow) =>
-      startup?.state === "needs-reconciliation"
+    // A startup whose publication recording stopped keeps its failed answer
+    // beside its Start; another startup in need of reconciliation is
+    // answered under Startup recovery.
+    attemptOf: (workflow: LaunchWorkflow) => {
+      if (
+        startup?.workflow === workflow &&
+        publicationRecordingStopped(startup.attempt)
+      )
+        return startup.attempt.outcome;
+      return startup?.state === "needs-reconciliation"
         ? undefined
-        : launches.attemptOf(sourceId, identity, workflow),
+        : launches.attemptOf(sourceId, identity, workflow);
+    },
   };
 }

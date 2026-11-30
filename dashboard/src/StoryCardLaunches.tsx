@@ -7,7 +7,6 @@ import type { LaunchWorkflow } from "./agentLaunch.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import {
   storyCardSessionsOf,
-  publicationRecordingStopped,
   keptStartNote,
   launchWorkflowNames,
   launchWorkflows,
@@ -80,18 +79,8 @@ export function StoryCardLaunches({
     entry.identity,
     hasOpenSession,
   );
-  const { startup } = gate;
+  const { startup, attemptOf } = gate;
   const unavailable = startup !== undefined;
-  // A recording stop also keeps its failed answer beside Start.
-  const attemptOf = (workflow: LaunchWorkflow) => {
-    const attempt = startup?.attempt;
-    if (
-      publicationRecordingStopped(attempt) &&
-      attempt.request.workflow === workflow
-    )
-      return attempt.outcome;
-    return gate.attemptOf(workflow);
-  };
   // Dependencies gate a new execution, not continuation of a kept one-shot.
   const dependencyBlocksStart =
     keptOneShot === undefined && dependencyProblem !== undefined;

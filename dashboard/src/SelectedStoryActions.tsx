@@ -12,6 +12,7 @@ import type { PublishedWork } from "./publishedWork.ts";
 import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { SelectedKeptStart } from "./SelectedKeptStart.tsx";
+import { StartupFrame } from "./StartupFrame.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 
 const terminal = sessionAccessControl.terminal;
@@ -46,55 +47,60 @@ export function SelectedStoryActions({
     (current === undefined && kept === undefined && !followsUp)
   )
     return null;
-  const starting =
-    launches.storyStartupOf(sourceId, taken.identity) !== undefined;
+  // The story's startup protects every action here, as it does its card.
+  const startup = launches.storyStartupOf(sourceId, taken.identity);
   return (
     <div
       role="group"
       aria-label="Selected story actions"
       className="selected-story-actions"
     >
-      {kept !== undefined && (
-        // Keyed by its story, so its dialog and launch stay with that story.
-        <SelectedKeptStart
-          key={taken.identity}
-          sourceId={sourceId}
-          entry={taken}
-          kept={kept}
-          hasOpenSession={sessions !== undefined && sessions.length > 0}
-          launches={launches}
-        />
-      )}
-      {/* Keyed by its session, so a Side panel opened for another session
+      <StartupFrame
+        reason={
+          startup === undefined
+            ? undefined
+            : storyReasonIds(taken.identity).status
+        }
+      >
+        {kept !== undefined && (
+          // Keyed by its story, so its dialog and launch stay with that story.
+          <SelectedKeptStart
+            key={taken.identity}
+            sourceId={sourceId}
+            entry={taken}
+            kept={kept}
+            hasOpenSession={sessions !== undefined && sessions.length > 0}
+            launches={launches}
+          />
+        )}
+        {/* Keyed by its session, so a Side panel opened for another session
           returns the keyboard to its own fallback once this one is gone. */}
-      {current !== undefined && (
-        <DashboardActionButton
-          key={sessionKey(current.session)}
-          name={terminal.label}
-          icon={terminal.icon}
-          onClick={(event) => {
-            openSession({
-              record: current,
-              control: event.currentTarget,
-              access: "terminal",
-            });
-          }}
-        />
-      )}
-      {followsUp && (
-        // Keyed by its story, apart from that story's kept start beside it.
-        <TakenStoryFollowUp
-          key={`follow-up ${taken.identity}`}
-          story={taken}
-          revision={work.revision}
-          project={work.source.label}
-          sourceId={sourceId}
-          launches={launches}
-          protectedBy={
-            starting ? storyReasonIds(taken.identity).status : undefined
-          }
-        />
-      )}
+        {current !== undefined && (
+          <DashboardActionButton
+            key={sessionKey(current.session)}
+            name={terminal.label}
+            icon={terminal.icon}
+            onClick={(event) => {
+              openSession({
+                record: current,
+                control: event.currentTarget,
+                access: "terminal",
+              });
+            }}
+          />
+        )}
+        {followsUp && (
+          // Keyed by its story, apart from that story's kept start beside it.
+          <TakenStoryFollowUp
+            key={`follow-up ${taken.identity}`}
+            story={taken}
+            revision={work.revision}
+            project={work.source.label}
+            sourceId={sourceId}
+            launches={launches}
+          />
+        )}
+      </StartupFrame>
     </div>
   );
 }
