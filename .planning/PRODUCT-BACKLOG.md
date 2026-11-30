@@ -33,11 +33,11 @@ intent introduced or affected by a newly developed story.
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches ([plan](slice-plans/914-return-to-the-board-without-view-switches/PLAN.md))
 - [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh ([plan](slice-plans/912-rely-on-automatic-dashboard-refresh/PLAN.md))
 - [Review the combined changes of selected sessions](seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together) — SEED-418#review-selected-sessions-together ([plan](slice-plans/915-review-selected-sessions-together/PLAN.md))
+- [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held ([plan](slice-plans/916-tell-the-developer-why-an-automatic-start-was-held/PLAN.md))
 
 ## Backlog list
 
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
-- [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
 - [Admit file follow-ups under load without rereading the published completion](seeds/SEED-413-renovate-dashboard-unit-tests.md#reuse-published-completion-across-follow-up-admissions) — SEED-413#reuse-published-completion-across-follow-up-admissions
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
