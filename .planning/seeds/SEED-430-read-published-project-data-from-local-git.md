@@ -55,8 +55,8 @@ after its fifth slice on 2026-11-29. That story delivered bounded Review
 transports, one project refresh per server, and Done Review on the Board's
 confirmed trunk.
 
-**Goal.** A developer watching a Taken story, a landing, a published
-session or a cold project on the Board can open its Review and see a
+**Goal.** A developer watching a Taken story, a landing or a published
+session on the Board can open its Review and see a
 comparison based on the same verified publication the Board shows.
 Concurrent Board and Review demand shares one check of origin when that
 check covers both.
@@ -72,14 +72,12 @@ check covers both.
   comparisons on the confirmed trunk and covered branch heads, using one
   observed pin throughout each open. Keep their admission and refusal
   rules. Opening a file in an admitted comparison uses local Git.
-- Let cold Review's initial sync start or join the shared check, keep its
-  progress and retry, and answer the corresponding resumed open from its
-  verified revision.
 - Prove that the server's Board routes and Review routes share one check
   over HTTP, and bound the remote transport of the Taken live-tip fetch.
 - Correct the delivered Done Review: word a failed shared check's Review
-  notice like the existing notices, and give a cold direct open its existing
-  window without a second remote attempt.
+  notice like the existing notices.
+- Cold Review moved to [Resume cold Review from the shared check](#resume-cold-review-from-shared-check)
+  on 2026-11-30, after this story's sixth slice.
 - The Board record cutover, expanded Intent and CI reads, and scheduled
   feedback reads have their own stories. Existing callers of shared
   repository and fetch code retain their behavior.
@@ -98,11 +96,71 @@ check covers both.
 - Given a branch that moves during fetch, the Board and Review retain the
   former readable state and confirmation time, with their existing recovery
   or sync notice.
-- Given a cold Review, an initial sync can keep running while history is
-  arriving. Its verified revision can answer the corresponding resumed
-  open. A cold direct Done open keeps its existing never-synced window on
-  that shared check and does not start a second remote attempt after the
-  check has reached origin.
 - Given a recorded confirmation, a timed-out, refused, or unverified shared
   check leaves the last confirmed comparison in place. Its notice uses the
   existing Review sync wording, without `gh` or an internal category name.
+
+<a id="resume-cold-review-from-shared-check"></a>
+
+### Resume cold Review from the shared check
+
+**Identity:** SEED-430#resume-cold-review-from-shared-check
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/911-resume-cold-review-from-shared-check/PLAN.md"}
+```
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-430#resume-cold-review-from-shared-check","dependencies":[{"supplier":{"identity":"SEED-430#move-remaining-review-opens-onto-shared-refresh","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh"},"implementation":"Taken, landing and published-session Review opens on the shared check: required-ref demands, the TrunkDemand reader (demandedTrunk, confirmedTrunkRead) and fresh launch admission","rationale":"Cold Review's initial sync joins the same shared check and replaces the pre-confirmation fallbacks those opens keep; starting before they land would rebuild or conflict with that unlanded structure.","condition":"SEED-430#move-remaining-review-opens-onto-shared-refresh has landed on origin/main: Taken, landing and published-session Review opens read the shared check's confirmed trunk through demandedTrunk/confirmedTrunkRead.","state":"waiting"}]}
+```
+
+**Split from:** [Follow branch heads and remaining Review opens through the shared refresh](#move-remaining-review-opens-onto-shared-refresh)
+(SEED-430#move-remaining-review-opens-onto-shared-refresh) after its sixth
+slice on 2026-11-30. That story put Taken, landing and published-session
+Review opens on the shared check's confirmed trunk and covered branch
+heads; this story owns its former slice 7 and obligation G2.
+
+**Goal.** A developer opening Review on a project the Dashboard has never
+synced sees its initial sync share the Board's origin check, keep its
+progress and retry, and resume from that check's verified revision, with
+no second remote attempt once the check has reached origin.
+
+**Scope.**
+
+- Let cold Review's initial sync start or join the shared check, keep its
+  progress and retry, and answer the corresponding resumed open from its
+  verified revision. Shutdown still stops the owned transport.
+- Give a cold direct Done open its existing never-synced window on that
+  check without a second remote attempt after the check has reached origin.
+- A Done open after the initial-sync handoff asks the shared check and may
+  reuse a recent result.
+- Existing callers of shared repository and fetch code, including project
+  browse, retain their behavior.
+
+**Key examples.**
+
+- Given a cold Review, an initial sync can keep running while history is
+  arriving, even after its initiating caller and a Board reader leave. Its
+  verified revision answers the corresponding resumed open.
+- A cold direct Done open keeps its existing never-synced window on the
+  shared check and does not start a second remote attempt after the check
+  has reached origin.
+
+**Open decisions.** Execution stopped before editing on these premises
+(observed at `0bfdf19c6`):
+
+1. The shared check fetches only into `refs/open-dough/board/*` and writes
+   the Board confirmation; initial sync's resume reads
+   `refs/remotes/origin/<ref>` and the Review sync record. Resume from the
+   Board confirmation?
+2. `ProjectRefresh` has no shutdown, and a waiter's signal only ends its
+   wait. Should the shared refresh gain a shutdown, reaching every server
+   user including project browse?
+3. The shared check has no progress bound, so an idle transfer shows only at
+   its 30s deadline. Does an idle shared attempt report failure, or continue
+   through the owned progress-bounded fetch?
+4. The check's deadline (30s) is fixed by its starter; the never-synced
+   window is 50s. A per-check deadline from the longest waiting demand, or
+   a 30s check reporting the 50s wording? What counts as "reached origin"
+   for an unanswered or departed demand?
+5. Taken, landing and published-session opens keep a legacy remote sync
+   before any shared confirmation exists. Which of them stop that fallback
+   with this story?
