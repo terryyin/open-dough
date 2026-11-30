@@ -54,6 +54,8 @@ Proof: In `e2e/review/story-review-offline.spec.ts` › "a synced Taken review s
 
 Accepted 2026-12-01. The warm browser reopen and refresh showed Git's first error, and recovery cleared the notice. The related browser replay selected 26 cases. The initial backend replay passed 101 Vitest cases and 13 backend Playwright cases. The post-probe fetch refusal reproduced the trailing diagnostic and then passed with the first one in a 32-case focused replay. The Board projection, timeout wording, legacy last-line diagnostic, and required-branch isolation passed their replay. The `s1-*` run records, implementation reports, and consumer trace are in the checkout's Git evidence directory.
 
+Published on the execution branch at `5c0ba79691628b151ba25eac31acc9abfbec8b5f`. [CI attempt 1](https://github.com/terryyin/open-dough/actions/runs/46536421119/attempts/1) rejected the parameter property in native Node. The repair uses an explicit field and assignment. Native import, backend shard 3 (599 cases), the five Review diagnostic cases, nine Distribution checks, and the Usage browser journeys passed. The same run exposed the automatic-start notification assertion's five-second budget against a five-second scan interval. The repaired assertion allows twelve seconds for the existing exact count. Its full journey passed. `ci-repair-46536421119-*` contains the commands and observations. The repair reuses the reviewed Git failure representation and the test's existing notifier observer, with no remaining refactor candidate.
+
 ### 2. Run initial sync on the shared check
 
 Type: Behavior

@@ -62,7 +62,11 @@ test("a hold on the failed trunk build alerts once, opens the held story, and it
   });
   const destination =
     await test.step("Then the sender is offered the hold once, with the held story's URL", async () => {
-      await expect.poll(() => dashboard.notifierCalls().length).toBe(1);
+      // The report returns before the hold is recorded. Allow a full
+      // five-second inbox observation interval after the hold becomes visible.
+      await expect
+        .poll(() => dashboard.notifierCalls().length, { timeout: 12_000 })
+        .toBe(1);
       const [url] = notificationUrls(dashboard);
       expect(url).toBe(
         `${dashboard.origin}/?project=open-dough&story=SEED-B%23b`,

@@ -24,15 +24,18 @@ export type GitOutput = { readonly stdout: string; readonly stderr: string };
 export class GitFailure extends Error {
   readonly stdout: string;
   readonly stderr: string;
+  readonly firstDiagnostic: string | undefined;
+
   constructor(
     cause: ExecException,
     { stdout, stderr }: GitOutput,
-    readonly firstDiagnostic?: string,
+    firstDiagnostic?: string,
   ) {
     super(cause.message, { cause });
     this.name = "GitFailure";
     this.stdout = stdout;
     this.stderr = stderr;
+    this.firstDiagnostic = firstDiagnostic;
   }
 }
 
