@@ -85,7 +85,7 @@ Git the backend runs through `execFile` in
 ### 1. The chosen review scope is one list of sessions
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Replace the single chosen-session key in

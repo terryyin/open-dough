@@ -10,6 +10,9 @@ import type { UnreadComparison } from "./StoryReviewFeedback.tsx";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { useStoryReviewSelection } from "./useStoryReviewSelection.ts";
 
+// The whole story chooses no session.
+const wholeStory: readonly string[] = [];
+
 const unpublished: UnreadComparison = {
   failed: false,
   explanation: "This session published no comparison.",
@@ -32,13 +35,19 @@ export function useStorySessionScope({
   readonly enabled: boolean;
   // A changed key returns to the whole story.
   readonly keyedBy: string;
-  // The session a card's opening chose, otherwise the whole story.
-  readonly opened?: string | undefined;
+  // The sessions a card's opening chose, otherwise the whole story.
+  readonly opened?: readonly string[] | undefined;
 }) {
-  // The chosen scope, a session's key or the whole story.
-  const { value: session, set: onSession } = useStateKeyedBy<
-    string | undefined
-  >(opened, keyedBy);
+  // The chosen scope: the chosen sessions' keys, none for the whole story.
+  const { value: chosen, set: choose } = useStateKeyedBy(
+    opened ?? wholeStory,
+    keyedBy,
+  );
+  // The one chosen session, while the scope holds at most one.
+  const session = chosen.length === 1 ? chosen[0] : undefined;
+  const onSession = (key: string | undefined) => {
+    choose(key === undefined ? wholeStory : [key]);
+  };
   const sessions = storySessionScopes(
     records,
     useCurrentPublishedSessions(source),
@@ -48,7 +57,7 @@ export function useStorySessionScope({
   const published = sessions.find(({ key }) => key === session)?.published;
   const subject: ReviewedWorkSubject | undefined =
     published === undefined ? undefined : { source, identity, published };
-  const scopeKey = JSON.stringify([keyedBy, session]);
+  const scopeKey = JSON.stringify([keyedBy, chosen]);
   const selection = useStoryReviewSelection({
     subject: subject ?? { source, identity },
     round,
@@ -58,9 +67,10 @@ export function useStorySessionScope({
   const answer = selection.defaultReview;
   return {
     sessions,
+    chosen,
     session,
     onSession,
-    // The choice's own key, which changes with the chosen session.
+    // The choice's own key, which changes with the chosen sessions.
     scopeKey,
     // The published session read, when one is chosen and listed.
     subject,
