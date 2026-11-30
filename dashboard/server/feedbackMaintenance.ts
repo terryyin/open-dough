@@ -1,19 +1,20 @@
-// The feedback-maintenance setting, kept in one file under this machine's
-// home so dev and preview share it. The file holds the On choice (host and
-// optional model and effort); no file means Off. Read afresh for every use and
-// replaced atomically, private to its owner (`0600`) because it authorizes
-// sessions no developer asked for; it is a plain setting, not a credential.
-// A read never writes: an unreadable or malformed file stays as it is until
-// an explicit save replaces it or Off removes it.
-import { mkdirSync, readFileSync, unlinkSync } from "node:fs";
-import path from "node:path";
+// The feedback-maintenance setting, a machine setting file
+// (`./machineSettingFile.ts`). The file holds the On choice (host and
+// optional model and effort); no file means Off. It is private to its owner
+// (`0600`) because it authorizes sessions no developer asked for; it is a
+// plain setting, not a credential. Off removes the file.
+import { unlinkSync } from "node:fs";
 import {
   feedbackMaintenanceChoiceSchema,
   type FeedbackMaintenanceChoice,
   type FeedbackMaintenanceSetting,
 } from "../src/feedbackMaintenanceSetting.ts";
-import { replaceFile } from "./fileReplacement.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import {
+  readMachineSetting,
+  saveMachineSetting,
+  type MachineSettingFile,
+} from "./machineSettingFile.ts";
 
 export class FeedbackMaintenanceProblem extends Error {}
 
@@ -21,37 +22,34 @@ export function feedbackMaintenanceFile(): string {
   return machineDashboardPath("feedback-maintenance.json");
 }
 
+const settingFile: MachineSettingFile<
+  FeedbackMaintenanceSetting,
+  FeedbackMaintenanceChoice
+> = {
+  file: feedbackMaintenanceFile,
+  schema: feedbackMaintenanceChoiceSchema.transform((choice) => ({
+    enabled: true as const,
+    choice,
+  })),
+  absent: { enabled: false },
+  problem: FeedbackMaintenanceProblem,
+  unreadable:
+    "The saved feedback maintenance setting could not be read. Check its file permissions, or turn feedback maintenance on or off to replace it.",
+  unknown:
+    "The saved feedback maintenance setting is not one this dashboard knows, so nothing is authorized. Turn feedback maintenance on or off to replace it.",
+  unsaved:
+    "The feedback maintenance setting could not be saved. Check the dashboard folder permissions and retry; the previous setting was kept.",
+  mode: 0o600,
+};
+
 export function readFeedbackMaintenance(): FeedbackMaintenanceSetting {
-  let value: unknown;
-  try {
-    value = JSON.parse(readFileSync(feedbackMaintenanceFile(), "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT")
-      return { enabled: false };
-    throw new FeedbackMaintenanceProblem(
-      "The saved feedback maintenance setting could not be read. Check its file permissions, or turn feedback maintenance on or off to replace it.",
-    );
-  }
-  const choice = feedbackMaintenanceChoiceSchema.safeParse(value);
-  if (!choice.success)
-    throw new FeedbackMaintenanceProblem(
-      "The saved feedback maintenance setting is not one this dashboard knows, so nothing is authorized. Turn feedback maintenance on or off to replace it.",
-    );
-  return { enabled: true, choice: choice.data };
+  return readMachineSetting(settingFile);
 }
 
 export function saveFeedbackMaintenance(
   choice: FeedbackMaintenanceChoice,
 ): void {
-  const file = feedbackMaintenanceFile();
-  try {
-    mkdirSync(path.dirname(file), { recursive: true });
-    replaceFile(file, `${JSON.stringify(choice)}\n`, 0o600);
-  } catch {
-    throw new FeedbackMaintenanceProblem(
-      "The feedback maintenance setting could not be saved. Check the dashboard folder permissions and retry; the previous setting was kept.",
-    );
-  }
+  saveMachineSetting(settingFile, choice);
 }
 
 export function removeFeedbackMaintenance(): void {

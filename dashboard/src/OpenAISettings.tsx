@@ -4,6 +4,7 @@ import {
   type OpenAIConfigurationSource,
 } from "./openAIConfigurationSource.ts";
 import "./frame-controls.css";
+import { LocalSettingProblem } from "./LocalSettingProblem.tsx";
 import { useLocalSetting } from "./useLocalSetting.ts";
 
 export function OpenAISettings({
@@ -115,19 +116,7 @@ export function OpenAISettings({
           Updating OpenAI configuration…
         </p>
       )}
-      {problem && (
-        <div role="alert" className="settings-problem">
-          {problem}{" "}
-          <button
-            type="button"
-            className="frame-button"
-            disabled={busy}
-            onClick={retryRead}
-          >
-            Retry status
-          </button>
-        </div>
-      )}
+      <LocalSettingProblem setting={{ problem, busy, retryRead }} />
     </section>
   );
 }

@@ -21,8 +21,9 @@ import { queueHeading } from "../../Distribution/src/skills/dough-product-backlo
 
 // What the evaluation reads beside the reporting attempt: the project the
 // story is published in, launch acceptance, the base CI judgment and the
-// published backlog.
+// published backlog, and whether automatic starts are on.
 export type AutomaticStartInputs = {
+  readonly enabled: boolean;
   readonly source: PublishedSource;
   readonly accept: AgentLaunches["accept"];
   readonly baseCi: () => Promise<BaseCiJudgment>;
@@ -123,6 +124,7 @@ async function decide(
   nextStory: string,
   inputs: AutomaticStartInputs,
 ): Promise<AutomaticStartOutcome> {
+  if (!inputs.enabled) return { state: "off" };
   const backlog = await inputs.backlog();
   const entry = backlog?.find(
     (listed) => listed.identity === nextStory && listed.list === queueHeading,

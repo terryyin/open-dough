@@ -36,6 +36,7 @@ function inputs(
   backlog: readonly PublishedEntry[] | undefined,
 ): AutomaticStartInputs {
   return {
+    enabled: true,
     source: makeMe.aPublishedSource.openDough.please(),
     accept() {
       accepts += 1;

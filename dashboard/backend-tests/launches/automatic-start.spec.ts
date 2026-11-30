@@ -12,6 +12,10 @@ import {
   startNextStory,
   type AutomaticStartInputs,
 } from "../../server/automaticStart.ts";
+import {
+  readAutomaticStartSetting,
+  saveAutomaticStartSetting,
+} from "../../server/automaticStartSetting.ts";
 import type { BaseCiJudgment } from "../../server/baseCiNearest.ts";
 import type { PublishedEntry } from "../../server/completionClosure.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
@@ -40,6 +44,7 @@ let home: string;
 let accepted: AgentLaunchRequest[];
 
 const inputs: AutomaticStartInputs = {
+  enabled: true,
   source,
   accept(...[, request]): Promise<Acceptance> {
     accepted.push(request);
@@ -131,6 +136,32 @@ test("a retried delivery or a later report from the same launch starts nothing m
       .please(),
   });
   expect(await startNextStory(attempt.id, inputs)).toBeUndefined();
+  expect(accepted).toHaveLength(1);
+});
+
+// The machine's setting as the production reader takes it from this HOME.
+const withSetting = () => ({
+  ...inputs,
+  enabled: readAutomaticStartSetting().enabled,
+});
+
+test("with automatic starts turned off, a named queued story waits for a manual start", async () => {
+  saveAutomaticStartSetting({ enabled: false });
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+  expect(await startNextStory(attempt.id, withSetting())).toEqual({
+    state: "off",
+  });
+  expect(accepted).toEqual([]);
+  expect((await keptStart(attempt.id))?.outcome).toEqual({ state: "off" });
+});
+
+test("with no automatic start setting saved, a named queued story starts", async () => {
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+  expect(await startNextStory(attempt.id, withSetting())).toMatchObject({
+    state: "started",
+  });
   expect(accepted).toHaveLength(1);
 });
 

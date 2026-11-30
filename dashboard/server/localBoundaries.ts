@@ -1,6 +1,6 @@
 // This dashboard's local boundaries, in the order a server mounts them: the
 // project configuration, OpenAI configuration, terminal theme, feedback
-// maintenance, host status and usage JSON endpoints, instruction transcription,
+// maintenance, automatic start, host status and usage JSON endpoints, instruction transcription,
 // launch-image claims, the authenticated read boundary, the launch boundary
 // with its terminal upgrades, and this process's incident record lifecycle,
 // last so a clean close ends the record after the others closed. Vite
@@ -12,6 +12,7 @@
 // lifetime, shared by its authenticated read and launch boundaries.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
+import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
 import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
@@ -40,6 +41,10 @@ export function localBoundaries(): readonly LocalBoundary[] {
     {
       name: "dough-feedback-maintenance",
       install: installFeedbackMaintenanceMiddleware,
+    },
+    {
+      name: "dough-automatic-start",
+      install: installAutomaticStartSettingMiddleware,
     },
     { name: "dough-host-status", install: installHostStatusMiddleware },
     { name: "dough-usage", install: installUsageMiddleware },

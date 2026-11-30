@@ -255,7 +255,7 @@ being kept.
 
 ### 7. Turn automatic starts off
 Type: Behavior
-Status: planned
+Status: done
 Proof: `automatic-start.spec.ts`: with the setting off a report naming a
 queued ready story calls no `accept` and keeps outcome `off`; with no
 setting file it starts. A frontend component spec mounts the setting's
@@ -265,6 +265,14 @@ after a reload of the setting. `npm run test:dashboard:frontend -- <spec>`.
 Behavior: story example 6; the control sits with the feedback maintenance
 setting and says that sessions' named next stories then wait for a manual
 start.
+
+Accepted proof: `automatic-start.spec.ts` reads the real `automatic-start.json`
+(off keeps `off` with no `accept`; absent starts), the feedback maintenance
+and terminal theme setting specs (shared `machineSettingFile.ts`), the
+System settings frontend specs including
+`system-settings-automatic-start.spec.ts`, and every e2e journey opening
+System settings plus the feedback maintenance and automatic start journeys
+(49 selected, proof record passed), lint and typecheck.
 
 ### 8. A closing session names its ready follow-on story
 Type: Behavior
