@@ -3,10 +3,7 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { formatEstablishedSession } from "../../../Distribution/src/skills/dough-execute-plan/scripts/established-session.mjs";
 import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
-import {
-  withFollowUpContext,
-  type FollowUpContextInput,
-} from "../../server/followUpAdmission.ts";
+import { withFollowUpContext } from "../../server/followUpAdmission.ts";
 import { recordedRequest } from "../../server/hostLaunch.ts";
 import { codexInput } from "../../server/hosts/codex/input.ts";
 import { cursorPrompt } from "../../server/hosts/cursor/prompt.ts";
@@ -17,8 +14,8 @@ import {
   launchInstructionLimit,
   type RecordedLaunchRequest,
 } from "../../src/launchRequest.ts";
-import { sessionKey } from "../../src/sessionReference.ts";
 import type { EstablishedSession } from "../../src/unattachedSession.ts";
+import { sessionContextInput } from "./followUpAttemptIdentity.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const storyIdentity = "SEED-A#a";
@@ -102,28 +99,7 @@ const reporting = {
   command: "'node' '/installed/dashboard-completion.mjs'",
 };
 
-const kept = (
-  sourceId: string,
-  session: Parameters<FollowUpContextInput["keptSession"]>[1],
-) =>
-  sourceId === project.id
-    ? sources.find(
-        (record) => sessionKey(record.session) === sessionKey(session),
-      )
-    : undefined;
-
-const contextInput: FollowUpContextInput = {
-  notesFile: "story-notes.json",
-  publishedCardStory: () =>
-    Promise.reject(new Error("no published story card")),
-  followUpStorySessions: () => Promise.reject(new Error("no story sessions")),
-  pendingInputOf: () => Promise.resolve(undefined),
-  keptSession: (sourceId, session) => Promise.resolve(kept(sourceId, session)),
-  requirePublishedFollowUpSessionStory: (source, identity) =>
-    source.id === project.id && identity === storyIdentity
-      ? Promise.resolve()
-      : Promise.reject(new Error(`unpublished story ${identity}`)),
-};
+const contextInput = sessionContextInput(project.id, sources, storyIdentity);
 
 type FollowUpChoice = {
   instruction?: string;

@@ -13,13 +13,14 @@ import type { ReviewSyncFailure } from "../src/storyReviewContract.ts";
 import type { PublishedSessionSource } from "./publishedSessionReview.ts";
 import {
   openedPublishedSessionSource,
-  lastConfirmedPublishedSessionSource,
+  publishedSessionSourceAt,
 } from "./publishedSessionSource.ts";
 import { ReviewSyncDeadline, ReviewSyncFailed } from "./reviewRepository.ts";
 import { knownSource } from "./sessionAdmission.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   confirmedTrunkRead,
+  lastConfirmedTrunk,
   type ReviewTrunkReader,
 } from "./storyReviewConfirmedTrunk.ts";
 import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
@@ -56,8 +57,9 @@ export async function reviewedFileInput(
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   return {
     read: { ...read, subject },
-    published: await lastConfirmedPublishedSessionSource(
+    published: await publishedSessionSourceAt(
       knownSource(subject.source),
+      lastConfirmedTrunk,
       admissionBound(signal),
     ),
     now: new Date(),

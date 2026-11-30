@@ -85,13 +85,9 @@ export async function openedTakenPin(
   { refresh, syncDeadline }: TakenOpen,
   required: readonly string[],
 ): Promise<TakenPin | Unavailable> {
-  const demanded = await demandedTrunk(
-    source,
-    signal,
-    refresh,
-    syncDeadline,
+  const demanded = await demandedTrunk(source, signal, refresh, syncDeadline, {
     required,
-  );
+  });
   if ("trunk" in demanded) return confirmedPin(demanded.trunk);
   if ("recorded" in demanded)
     return pinAt(demanded.recorded, demanded.syncFailure);

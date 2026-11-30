@@ -17,6 +17,7 @@ import { GhFailure } from "./ghFailure.ts";
 import { GitFailure, gitProblem } from "./gitRunner.ts";
 import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import type { OriginTrunkDemand } from "./sharedVerifiedOriginTrunk.ts";
 import {
   fetchedTarget,
   type PublishedTarget,
@@ -58,6 +59,10 @@ export const unverified = (source: PublishedSource) =>
 
 type VerifiedTrunk = Extract<ConfirmedOriginTrunk, { kind: "verified" }>;
 
+// What an open asks of the shared check beyond its wait: exact branches, or
+// an answer begun after it asked.
+export type TrunkDemand = Pick<OriginTrunkDemand, "required" | "fresh">;
+
 // An open's demand on the shared check within what remains of its wait: the
 // verified result; on failure, the last recorded confirmation with the
 // failure as its notice; before any confirmation, only the failure.
@@ -66,7 +71,7 @@ export async function demandedTrunk(
   signal: AbortSignal,
   refresh: ProjectRefresh,
   syncDeadline: ReviewSyncDeadline,
-  required: readonly string[] = [],
+  demand: TrunkDemand = {},
 ): Promise<
   | { readonly trunk: VerifiedTrunk }
   | {
@@ -75,13 +80,7 @@ export async function demandedTrunk(
     }
   | { readonly problem: string }
 > {
-  const demanded = await checked(
-    source,
-    signal,
-    refresh,
-    syncDeadline,
-    required,
-  );
+  const demanded = await checked(source, signal, refresh, syncDeadline, demand);
   if ("trunk" in demanded) return demanded;
   const recorded = await boardConfirmation(
     reviewRepositoryPath(source),
@@ -99,7 +98,7 @@ async function checked(
   signal: AbortSignal,
   refresh: ProjectRefresh,
   syncDeadline: ReviewSyncDeadline,
-  required: readonly string[],
+  demand: TrunkDemand,
 ): Promise<{ readonly trunk: VerifiedTrunk } | { readonly problem: string }> {
   const deadline = await syncDeadline.of(source);
   try {
@@ -107,7 +106,7 @@ async function checked(
       source,
       refresh.pinned,
       AbortSignal.any([signal, deadline.signal]),
-      { waitMs: syncDeadline.remaining(storyReviewWaitMs), required },
+      { ...demand, waitMs: syncDeadline.remaining(storyReviewWaitMs) },
     );
     if (signal.aborted) throw signal.reason;
     if (
@@ -140,9 +139,16 @@ export async function openedConfirmedTrunk(
   signal: AbortSignal,
   refresh: ProjectRefresh,
   syncDeadline: ReviewSyncDeadline,
+  demand: TrunkDemand = {},
 ): Promise<ReviewTrunk> {
   const repository = reviewRepositoryPath(source);
-  const demanded = await demandedTrunk(source, signal, refresh, syncDeadline);
+  const demanded = await demandedTrunk(
+    source,
+    signal,
+    refresh,
+    syncDeadline,
+    demand,
+  );
   if ("trunk" in demanded)
     return { repository, published: demanded.trunk.revision };
   if ("recorded" in demanded)
@@ -156,7 +162,8 @@ export async function openedConfirmedTrunk(
 }
 
 // How a Done or landing review reaches the published trunk it admits against:
-// an open asks the shared check, a named read the last confirmation.
+// an open asks the shared check, a named read the last confirmation. A
+// launch admission asks for a fresh answer.
 export type ReviewTrunkReader = (
   source: PublishedSource,
   signal: AbortSignal,
@@ -166,6 +173,7 @@ export const confirmedTrunkRead =
   (
     refresh: ProjectRefresh,
     syncDeadline: ReviewSyncDeadline,
+    demand: TrunkDemand = {},
   ): ReviewTrunkReader =>
   (source, signal) =>
-    openedConfirmedTrunk(source, signal, refresh, syncDeadline);
+    openedConfirmedTrunk(source, signal, refresh, syncDeadline, demand);

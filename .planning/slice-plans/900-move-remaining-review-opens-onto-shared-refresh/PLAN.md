@@ -191,6 +191,8 @@ Delivered: session opens read through `lastConfirmedTrunk` when the confirmation
 
 Learning for slice 7: the upload-pack `call`-line count is repeated in four specs (`published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts`, `observation/authenticated-read-verified-branches`). Before slice 7 adds held-transfer setup, move the upload-pack helpers (`heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo`, `releaseWhenFinished`) out of `verifiedOriginTrunkCase.ts` into their own module and give `heldUploadPack` a call-count reader.
 
+CI repair (run 46329727414, e2e `intent-published-range-source.spec.ts` "a stale line Follow up…"): slice 6 moved follow-up file admission onto the last confirmation, which nothing at launch refreshes, so a record origin no longer published was admitted. A follow-up launch naming a published-session file now asks the shared check fresh (`launchFileAdmission`), falling back to the last confirmation when the check fails; the published-session readers merged into `publishedSessionSourceAt(source, trunk, admission)`.
+
 ### 7. Resume cold Review from the shared initial check
 
 Type: Behavior

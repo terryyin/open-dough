@@ -3,7 +3,8 @@
 // the last confirmation already holds reads it with no remote request; an
 // open that needs a sync asks the project's shared check within its deadline
 // and names a failed check that leaves the record absent. A file read never
-// syncs. Before any confirmation the Review sync's fetched target stands in.
+// syncs; a launch admission asks the shared check afresh. Before any
+// confirmation the Review sync's fetched target stands in.
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { runGit, type GitCall } from "./gitRunner.ts";
@@ -92,17 +93,20 @@ const sourceAt = (
   };
 };
 
-// The last confirmed trunk, without a remote request: a file read admits
-// against the record the open that showed it has already confirmed, and the
-// record's reader refuses a session absent from it.
-export async function lastConfirmedPublishedSessionSource(
+// The source at the trunk `trunk` answers. A file read passes the last
+// confirmed trunk, with no remote request: it admits against the record the
+// open that showed it already confirmed, and the record's reader refuses a
+// session absent from it. A launch admission asks the shared check whether
+// origin still publishes the record.
+export async function publishedSessionSourceAt(
   source: PublishedSource,
+  trunk: ReviewTrunkReader,
   admission: AbortSignal,
 ): Promise<PublishedSessionSource> {
-  const trunk = await lastConfirmedTrunk(source);
+  const { published } = await trunk(source, admission);
   return sourceAt(
     source,
-    await commitOf(trunk.published, admissionCall(source, admission)),
+    await commitOf(published, admissionCall(source, admission)),
   );
 }
 
