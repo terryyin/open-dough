@@ -1,9 +1,10 @@
-// The published trunk a Done Review reads: the Board's confirmed origin trunk
-// from the project refresh (`./projectRefresh.ts`), whose check fetched it
-// into this project's Review repository. An open joins or asks for that
-// check within what remains of its wait. A failed check answers the last
+// The published trunk a Done, landing, session or Taken Review reads: the
+// Board's confirmed origin trunk from the project refresh
+// (`./projectRefresh.ts`), whose check fetched it into this project's Review
+// repository. An open joins or asks for that check within what remains of
+// its wait; a named read asks no remote. A failed check answers the last
 // recorded confirmation with the failure as a notice; before any shared
-// confirmation, the legacy Review sync keeps an earlier sync readable.
+// confirmation, the last Review sync keeps an earlier sync readable.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   storyReviewWaitMs,
@@ -27,25 +28,43 @@ import {
   reviewRepositoryPath,
   reviewRepositoryRead,
   type ReviewSyncDeadline,
+  withSyncFailure,
 } from "./reviewRepository.ts";
 
 export type ReviewTrunk = PublishedTarget & {
   readonly syncFailure?: ReviewSyncFailure;
 };
 
+// The published trunk in this project's Review repository for each choice.
+const trunkIn = (
+  repository: string,
+  lastSync: () => Promise<ReviewTrunk>,
+): TrunkChoice<ReviewTrunk> => ({
+  verified: (trunk) => ({ repository, published: trunk.revision }),
+  recorded: (recorded, syncFailure) => ({
+    repository,
+    published: recorded.revision,
+    ...withSyncFailure(syncFailure),
+  }),
+  lastSync,
+});
+
 // A named completion (a file or follow-up read) reads without a remote
 // request. Its facts and files come from the completion the request names;
 // the confirmed trunk only admits it as published, and a later confirmation
 // still contains a completion an earlier one did unless origin rewrote it.
-// Before any recorded confirmation, the legacy sync's fetched target admits it.
+// Before any recorded confirmation, the last Review sync admits it.
 export async function lastConfirmedTrunk(
   source: PublishedSource,
 ): Promise<ReviewTrunk> {
   const repository = reviewRepositoryPath(source);
-  const recorded = await boardConfirmation(repository, source.ref);
-  return recorded === undefined
-    ? fetchedTarget(source, repository)
-    : { repository, published: recorded.revision };
+  return chosenTrunk(
+    source,
+    undefined,
+    trunkIn(repository, () =>
+      Promise.resolve(fetchedTarget(source, repository)),
+    ),
+  );
 }
 
 // A failed check words its notice as the Review sync does: Git's own
@@ -66,7 +85,7 @@ export type TrunkDemand = Pick<OriginTrunkDemand, "required" | "fresh">;
 // An open's demand on the shared check within what remains of its wait: the
 // verified result; on failure, the last recorded confirmation with the
 // failure as its notice; before any confirmation, only the failure.
-export async function demandedTrunk(
+async function demandedTrunk(
   source: PublishedSource,
   signal: AbortSignal,
   refresh: ProjectRefresh,
@@ -134,14 +153,43 @@ async function checked(
   }
 }
 
-export async function openedConfirmedTrunk(
+// What an open brings to the shared check.
+export type ReviewOpening = {
+  readonly signal: AbortSignal;
+  readonly refresh: ProjectRefresh;
+  readonly syncDeadline: ReviewSyncDeadline;
+  readonly demand?: TrunkDemand;
+};
+
+// What a Review makes of each trunk it may be given.
+export type TrunkChoice<T> = {
+  readonly verified: (trunk: VerifiedTrunk) => T;
+  readonly recorded: (
+    recorded: BoardConfirmation,
+    syncFailure?: ReviewSyncFailure,
+  ) => T;
+  readonly lastSync: () => Promise<T>;
+};
+
+// Every Review's choice of trunk: the verified check, the last recorded
+// confirmation with any failure as its notice, or, before any shared
+// confirmation, the last Review sync. An open asks the shared check; a named
+// read (no `opening`) reads the last recorded confirmation.
+export async function chosenTrunk<T>(
   source: PublishedSource,
-  signal: AbortSignal,
-  refresh: ProjectRefresh,
-  syncDeadline: ReviewSyncDeadline,
-  demand: TrunkDemand = {},
-): Promise<ReviewTrunk> {
-  const repository = reviewRepositoryPath(source);
+  opening: ReviewOpening | undefined,
+  choice: TrunkChoice<T>,
+): Promise<T> {
+  if (opening === undefined) {
+    const recorded = await boardConfirmation(
+      reviewRepositoryPath(source),
+      source.ref,
+    );
+    return recorded === undefined
+      ? choice.lastSync()
+      : choice.recorded(recorded);
+  }
+  const { signal, refresh, syncDeadline, demand } = opening;
   const demanded = await demandedTrunk(
     source,
     signal,
@@ -149,21 +197,32 @@ export async function openedConfirmedTrunk(
     syncDeadline,
     demand,
   );
-  if ("trunk" in demanded)
-    return { repository, published: demanded.trunk.revision };
+  if ("trunk" in demanded) return choice.verified(demanded.trunk);
   if ("recorded" in demanded)
-    return {
-      repository,
-      published: demanded.recorded.revision,
-      syncFailure: demanded.syncFailure,
-    };
-  const legacy = await reviewRepositoryRead(syncDeadline)(source, signal);
-  return { ...legacy, ...fetchedTarget(source, legacy.repository) };
+    return choice.recorded(demanded.recorded, demanded.syncFailure);
+  return choice.lastSync();
 }
 
-// How a Done or landing review reaches the published trunk it admits against:
-// an open asks the shared check, a named read the last confirmation. A
-// launch admission asks for a fresh answer.
+export async function openedConfirmedTrunk(
+  source: PublishedSource,
+  signal: AbortSignal,
+  refresh: ProjectRefresh,
+  syncDeadline: ReviewSyncDeadline,
+  demand: TrunkDemand = {},
+): Promise<ReviewTrunk> {
+  return chosenTrunk(
+    source,
+    { signal, refresh, syncDeadline, demand },
+    trunkIn(reviewRepositoryPath(source), async () => {
+      const legacy = await reviewRepositoryRead(syncDeadline)(source, signal);
+      return { ...legacy, ...fetchedTarget(source, legacy.repository) };
+    }),
+  );
+}
+
+// How a Done, landing or session review reaches the published trunk it
+// admits against: an open asks the shared check, a named read the last
+// confirmation. A launch admission asks for a fresh answer.
 export type ReviewTrunkReader = (
   source: PublishedSource,
   signal: AbortSignal,

@@ -1,15 +1,7 @@
-import { realpathSync, renameSync } from "node:fs";
+import { realpathSync, rmSync } from "node:fs";
+import path from "node:path";
 import { beforeAll, expect, test, vi } from "vitest";
-import {
-  commitStoryFile,
-  publishBranch,
-  takenStoryReader,
-} from "../support/takenStoryReader.ts";
-import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import type { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
-import { knownSource } from "../../server/sessionAdmission.ts";
-import { storyReview } from "../../server/storyReview.ts";
-import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { commitStoryFile, publishBranch } from "../support/takenStoryReader.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import {
   reviewOriginHangs,
@@ -18,35 +10,10 @@ import {
 } from "../support/hangingOrigin.ts";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
+import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import { publishedStory } from "./takenStoryReviewCase.ts";
 
 beforeAll(() => prepareRepository(takenBranchContributionHistory()));
-
-async function publishedStory() {
-  const reader = await takenStoryReader();
-  const head = commitStoryFile(reader.writer, "src/a.ts", "first\n");
-  publishBranch(reader.writer);
-  const open = (syncDeadline?: ReviewSyncDeadline) =>
-    storyReview(
-      { read: { subject: reader.subject, taken: true } },
-      reader.signal,
-      { refresh: new ProjectRefresh(), syncDeadline },
-    );
-  // When the shared origin check last confirmed the trunk.
-  const confirmedAt = async () =>
-    (
-      await boardConfirmation(
-        reader.reviewRepository(),
-        knownSource(reader.subject.source).ref,
-      )
-    )?.confirmedAt;
-  const moveOrigin = () => {
-    renameSync(reader.origin, `${reader.origin}-moved`);
-  };
-  const restoreOrigin = () => {
-    renameSync(`${reader.origin}-moved`, reader.origin);
-  };
-  return { ...reader, head, open, confirmedAt, moveOrigin, restoreOrigin };
-}
 
 test("a synced Taken review reopens offline from its last sync with a notice naming the problem and the sync time", async () => {
   const story = await publishedStory();
@@ -164,4 +131,28 @@ test("a never synced Taken review opened while origin hangs is unavailable and n
   });
   if (review.kind !== "unavailable") throw new Error("Shown");
   expect(review.explanation).toContain(timedOutSync(deadlineMs));
+});
+
+test("an offline Taken open with no shared confirmation opens and reads a file from the last Review sync", async () => {
+  const story = await publishedStory();
+  await story.open();
+  const review = story.reviewRepository();
+  // The last Review sync, kept apart from the shared check's record.
+  git(
+    review,
+    "fetch",
+    "--quiet",
+    "origin",
+    "+refs/heads/*:refs/remotes/origin/*",
+  );
+  rmSync(path.join(review, "open-dough-board-confirmation.json"));
+  story.moveOrigin();
+
+  const opened = await story.open();
+
+  expect(opened).toMatchObject({ kind: "published-taken", head: story.head });
+  await expect(story.readFile(opened)).resolves.toMatchObject({
+    kind: "diff",
+    printed: expect.stringContaining("+first") as unknown,
+  });
 });

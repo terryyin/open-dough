@@ -1,16 +1,16 @@
-// The pin a Taken Review open or file read uses throughout: the trunk and
+// The pin a Taken Review open or file read uses throughout, chosen as every
+// Review chooses its trunk (`./storyReviewConfirmedTrunk.ts`): the trunk and
 // the story branch's covered head from the project's shared origin check
-// (`./sharedVerifiedOriginTrunk.ts`), the last recorded confirmation when a
-// check fails, or, before any confirmation, the legacy Review sync.
+// (`./sharedVerifiedOriginTrunk.ts`), the last recorded confirmation, or,
+// before any confirmation, the last Review sync. A file read asks no remote
+// and reads a branch the check covered only as required at its Board-owned
+// kept head, the head the open used.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type {
   ReviewSyncFailure,
   StoryReview,
 } from "../src/storyReviewContract.ts";
-import {
-  boardConfirmation,
-  type BoardConfirmation,
-} from "./boardConfirmation.ts";
+import type { BoardConfirmation } from "./boardConfirmation.ts";
 import { defaultGitOutputLimit, runGit, type GitCall } from "./gitRunner.ts";
 import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
@@ -22,7 +22,8 @@ import {
   withSyncFailure,
 } from "./reviewRepository.ts";
 import { coveredHead } from "./sharedVerifiedOriginTrunk.ts";
-import { demandedTrunk, unverified } from "./storyReviewConfirmedTrunk.ts";
+import { chosenTrunk, unverified } from "./storyReviewConfirmedTrunk.ts";
+import { keptHead } from "./verifiedBoardBranches.ts";
 
 type Unavailable = Extract<StoryReview, { kind: "unavailable" }>;
 
@@ -40,29 +41,18 @@ export type TakenPin = {
   readonly syncFailure?: ReviewSyncFailure;
 };
 
-// The last recorded confirmation and its watched branch heads. A named file
-// read uses it with no remote request.
-export async function recordedPin(
-  source: PublishedSource,
-): Promise<TakenPin | undefined> {
-  const recorded = await boardConfirmation(
-    reviewRepositoryPath(source),
-    source.ref,
-  );
-  return recorded === undefined ? undefined : pinAt(recorded);
-}
-
 // A recorded confirmation's pin; a failed check keeps it, with the failure
-// as a notice.
+// as a notice. A branch it does not watch reads at its kept head.
 const pinAt = (
   recorded: BoardConfirmation,
+  call: ReadCall,
   syncFailure?: ReviewSyncFailure,
 ): TakenPin => ({
   trunk: recorded.revision,
-  head: (branch) =>
-    Promise.resolve(
-      recorded.branches?.find((entry) => entry.branch === branch)?.head,
-    ),
+  head: async (branch) => {
+    const watched = recorded.branches?.find((entry) => entry.branch === branch);
+    return watched === undefined ? keptHead(branch, call) : watched.head;
+  },
   ...withSyncFailure(syncFailure),
 });
 
@@ -78,36 +68,48 @@ export type TakenOpen = {
   readonly refresh: ProjectRefresh;
 };
 
-// An open's pin from the shared check, demanding `required` branches.
-export async function openedTakenPin(
-  source: PublishedSource,
-  signal: AbortSignal,
-  { refresh, syncDeadline }: TakenOpen,
-  required: readonly string[],
-): Promise<TakenPin | Unavailable> {
-  const demanded = await demandedTrunk(source, signal, refresh, syncDeadline, {
-    required,
-  });
-  if ("trunk" in demanded) return confirmedPin(demanded.trunk);
-  if ("recorded" in demanded)
-    return pinAt(demanded.recorded, demanded.syncFailure);
-  return legacyPin(source, signal, syncDeadline);
-}
+type ReadCall = GitCall & { readonly signal: AbortSignal };
 
-// Before any shared confirmation, the legacy Review sync keeps an earlier
-// sync readable, as a Done open's does, including a cold open's verified
-// initial sync.
-async function legacyPin(
+// An open's pin from the shared check, demanding `required` branches; a
+// file read's (no `opening`) from the last confirmation or Review sync.
+export async function takenPin(
   source: PublishedSource,
   signal: AbortSignal,
-  syncDeadline: ReviewSyncDeadline,
+  opening: TakenOpen | undefined,
+  required: readonly string[] = [],
 ): Promise<TakenPin | Unavailable> {
-  const failure = await reviewSyncFailure(source, signal, syncDeadline);
   const call = {
     cwd: reviewRepositoryPath(source),
     signal,
     maxBuffer: defaultGitOutputLimit,
   };
+  return chosenTrunk<TakenPin | Unavailable>(
+    source,
+    opening === undefined
+      ? undefined
+      : { ...opening, signal, demand: { required } },
+    {
+      verified: confirmedPin,
+      recorded: (recorded, syncFailure) => pinAt(recorded, call, syncFailure),
+      lastSync: () => syncedPin(source, call, opening?.syncDeadline),
+    },
+  );
+}
+
+// Before any shared confirmation, the last Review sync keeps an earlier
+// sync readable, as a Done open's does, including a cold open's verified
+// initial sync. An open first runs the legacy Review sync; a file read
+// reads what it last synced.
+async function syncedPin(
+  source: PublishedSource,
+  call: ReadCall,
+  syncDeadline: ReviewSyncDeadline | undefined,
+): Promise<TakenPin | Unavailable> {
+  const { signal } = call;
+  const failure =
+    syncDeadline === undefined
+      ? undefined
+      : await reviewSyncFailure(source, signal, syncDeadline);
   const trunk = await syncedRef(source.ref, call);
   if (trunk === undefined)
     return unavailable(
@@ -117,7 +119,7 @@ async function legacyPin(
     trunk,
     head: async (branch) => {
       const branchFailure =
-        failure === undefined
+        failure === undefined && syncDeadline !== undefined
           ? await reviewSyncFailure(source, signal, syncDeadline, branch)
           : undefined;
       if (branchFailure !== undefined && unpublishedRef(branchFailure))
@@ -136,7 +138,7 @@ const unpublishedRef = ({ problem }: ReviewSyncFailure) =>
 // A ref as last synced by the legacy Review sync; absent when never synced.
 async function syncedRef(
   ref: string,
-  call: GitCall & { readonly signal: AbortSignal },
+  call: ReadCall,
 ): Promise<string | undefined> {
   try {
     return (

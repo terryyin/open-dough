@@ -86,11 +86,13 @@ Accepted (2026-11-30): `follow-up-published-session-admission.spec.ts` (file adm
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A Taken Review opened on a branch the shared check covered only as a required ref reads its files from the Board-owned kept head with no remote request; before any shared confirmation, a Taken file read uses the last Review sync locally. Done, landing, session and Taken opens share one reader for the trunk/recorded/last-sync choice, and the comments name all four.
 
 Proof: Backend Taken cases: a profile the Board does not watch opens and reads a file with zero remote requests; an offline Taken open with no confirmation opens and reads a file. Replay `story-review-taken-shared-boundaries.spec.ts`, `story-review-published-taken.spec.ts`, `story-review-offline-sync.spec.ts`. Correction findings 2–4.
+
+Accepted (2026-11-30): `story-review-taken-unwatched-branch.spec.ts` (unwatched Taken branch reads at its kept head with no remote request) and `story-review-offline-sync.spec.ts` (offline Taken open with no confirmation reads from the last Review sync), both red at HEAD; all `backend-tests/review` 325/325 after refactor (`s2-refactor-consumers`). `chosenTrunk` in `storyReviewConfirmedTrunk.ts` is now the one trunk/recorded/last-sync choice; Taken reads an unwatched branch through `keptHead`.
 
 ### 3. Keep the Board's confirmation when a required branch fails, and name a moved branch
 
@@ -163,6 +165,11 @@ Disposition: receiving slice 8
 Reported: slice 1 — "`dashboard/server/followUpStory.ts` `followUpStorySessions` still passes one `admissionBound()` as both request and admission to `openedPublishedSessionSource`. That has the same race and spent-budget problem."
 Story clause: "a follow-up launch whose fresh check times out admits from the last confirmation"
 Disposition: proved by slice 1: `dashboard/backend-tests/launches/follow-up-published-session-admission.spec.ts` › "a selected session at the last confirmation is still read after the fresh check ends at its bound" (fails with one shared `admissionBound()` restored)
+
+### G4. A kept head outlives a required branch deleted on origin
+Reported: slice 2 — "A kept head can outlive a branch that was later deleted, if only a required check saw the deletion."
+Story clause: "a Taken Review whose branch is covered only as a required ref reads its files"
+Disposition: receiving slice 3
 
 ## Proof and local gate
 

@@ -144,7 +144,7 @@ export async function untransferred(
 }
 
 // The head a Board-owned branch ref keeps readable, if any.
-async function keptHead(
+export async function keptHead(
   branch: string,
   call: GitCall,
 ): Promise<string | undefined> {
