@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yuma-chan",
+  "email": "yuma-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-430#run-cold-initial-sync-on-shared-check",
+  "host": "claude"
+}
