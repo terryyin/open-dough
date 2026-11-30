@@ -4,8 +4,8 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 665. Removed numbers are never reused.
-- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source).
+- Highest allocated local number: 666. Removed numbers are never reused.
+- Recovery: `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source).
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -405,6 +405,7 @@ Former local code: DD-601.
 
 ### Occurrences
 - Execution: SEED-423#install-without-the-custom-ci-adapter (plan 793; first implementation `05d51ec1b`). [Account and evidence at ODF-532](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-532.md#evidence-2026-11-30-open-dough-odf-532). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+- Execution: SEED-416#return-to-the-board-without-view-switches (plan 914, first implementation `f6037f41b`; Claude Code, claude-opus-5-5, release 0.3.117; 2026-11-30 to 2026-12-01). Slice 4's clock ran through the pending Done-read question: `pause` reported 452.5 minutes and `storyOverruns` 1 for about 11 active minutes. The first CI observer also expired at its 8-hour budget in that wait.
 
 ## ODF-533 — A CI repair's refactor pass turned exact read budgets into relative checks, and repair acceptance kept them <a id="dd-602"></a>
 
@@ -736,6 +737,7 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
   - Open Dough release: 0.3.117
   - Evidence: slice 7 brief carried the plan's decision that cold initial sync "starts or joins this check"; the implementer stopped before editing (`slice-7-report`) because the shared check writes neither the tracking ref nor the sync record that resume reads, and `ProjectRefresh` has no shutdown or per-demand deadline. Split to plan 911 on developer decision.
   - Observed effect: the last slice could not start; five premises became open decisions.
+- Execution: SEED-416#return-to-the-board-without-view-switches (plan 914, first implementation `f6037f41b`; Claude Code, claude-opus-5-5, release 0.3.117; 2026-11-30 to 2026-12-01). The premises observed Review changes opening a story comparison and Project Intent, but not whether the destinations the radio reached stayed reachable without it. Slice 3 found Story Home was not reached, and slice 4 found Done-story reads changed (plan 914 Current decisions). Effect: two developer decisions, an added product slice and two partial returns.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -902,34 +904,6 @@ Other — useful practice with a measured cost. A reworded shared proof rule was
   - Observed effect: the implementer returned the rule with "the rule's effect on agent choices is unobserved". Round 1 missed the static case and selected about 760 spec files for one change; round 2 missed the static case again; rounds 3 and 4 selected it. Three wording returns followed from the trials. The seven assessor runs used about 0.9 million subagent tokens.
   - Inference: selection was observed, not rerun suites; whether the wording holds in ordinary executions is unmeasured.
 
-## DD-659 — An execution that rewrites the shared proof rule runs under the installed older rule, which its own change makes unsatisfiable <a id="dd-659"></a>
-
-Other — friction without an established expectation. The installed delegation, return and refactor guidance required a consumer-trace record from a script the execution was deleting in source.
-
-### Occurrences
-
-- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
-  - Timestamp: unknown; 2026-11-30 in the coordinator session
-  - Tool: Claude Code
-  - Model: claude-fable-5-2
-  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
-  - Evidence: coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`: slice 2 and 3 briefs asked for the installed trace on the change itself; slice 2 trace output 1,622 lines, slice 3 973 rows with 606 naming `PLAN.md`; both refactor returns state "The installed skill copy still asks for a `consumer-trace.mjs` record; I did not produce one."
-  - Observed effect: implementers ran the installed script and wrote grouped dispositions that found nothing; both refactor agents reported under the new rule instead. No missed consumer followed; branch CI passed on each slice.
-
-## DD-660 — The coordinator delivered a one-row shipped guidance edit without the independent refactor pass <a id="dd-660"></a>
-
-Concrete defect — `deliver-the-change.md` step 1 skips the fresh refactor pass only for planning, execution, finding or research records, an accepted refactor return's traced paths, or the slice's subject specs, and says "Otherwise, or when unsure, spawn a fresh agent". Slice 4 edited one table row of `executable-proof.md`, shipped guidance, and was delivered with no pass and no recorded disposition.
-
-### Occurrences
-
-- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
-  - Timestamp: 2026-11-30T10:27:00+08:00 (approximate)
-  - Tool: Claude Code
-  - Model: claude-fable-5-2
-  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
-  - Evidence: `8090c7ea0` (slice 4); coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2` shows the edit made by the coordinator, one blind trial, link and install checks, then delivery.
-  - Observed effect: the slice was implemented locally at the developer's request after the execution-complete handoff and reached the branch 1.2 active minutes later. Branch CI passed. No defect is known from the missing pass.
-
 ## DD-661 — A plan moves a card control to the toolbar without naming an owner for the card-held state it needs <a id="dd-661"></a>
 Other — Plan 907 said the moved kept-start control keeps "state and focus that outlive the selected trigger with the existing page/card owners". No owner reachable from the toolbar existed.
 
@@ -998,3 +972,18 @@ Other — useful practice. The coordinator diagnosed failed CI runs without touc
   - Open Dough release: 0.3.117 (installed `.claude/skills` at base `a77cccee0` unchanged since update `5b3e649ff`)
   - Evidence: `ci4-diagnosis.md` (watcher-timeout diagnosis during slice work); `diagnosis-recent-stories-reveal-flake.md`: a forced reproduction found the mounted `clickStoryHeading` lacked `pointerdown`, so a Side panel keeper outlived selection (4.2 minutes).
   - Observed effect: slices kept moving through four CI repair cycles; the flake cause was found in one bounded round.
+
+## DD-666 — Mounted layout proof passes under macOS fonts while CI's Linux fonts wrap a narrowed header <a id="dd-666"></a>
+
+Other — a header control placed in a second grid column narrowed a story title. The whole mounted suite passed locally on macOS, and CI failed two above-the-fold checks by a sub-pixel margin because Linux fonts wrapped the title at 390px. Forcing Verdana in a scratch copy reproduced CI's exact value.
+
+### Occurrences
+
+- Execution: SEED-416#return-to-the-board-without-view-switches (plan 914, first implementation `f6037f41b`)
+  - Timestamp: unknown (2026-11-30)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` unchanged since update `5b3e649ff`)
+  - Evidence: CI run 46424321185, `dashboard-frontend`: `intent-home-activation-scope.spec.ts:134,152` failed with `expected 121.0625 to be less than 121`. The local `s1-full-mounted` run passed 1007 of 1007. Repair `f6ff7e47` and `ci1-report.md` (Verdana reproduction).
+  - Observed effect: one CI repair cycle with a stash and restore of the next slice's work.
+  - Inference: local layout proof cannot settle text-width geometry that CI fonts change. A wide-font probe caught it locally.

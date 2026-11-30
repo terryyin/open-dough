@@ -36,6 +36,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Correct the Board return focus request and proof](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#correct-the-board-return-focus-request-and-proof) — SEED-416#correct-the-board-return-focus-request-and-proof
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
 - [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh
