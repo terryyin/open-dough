@@ -82,7 +82,7 @@ milliseconds are per case in baseline reporter order.
 | `authenticated-read-intent-locations.spec.ts` | Nested Gherkin with trimmed label and excluded snapshots, settings without locations, selected versus outside path and no outside file read, and usable, no-match and unsupported locations in one answer. | 2, 3 | 101, 31, 38, 43 |
 | `authenticated-read-intent-locations-problems.spec.ts` | Malformed and transient unreadable settings, unmarked settings refusal, and a classified whole-read listing failure with path and revision. | 3 | 125, 61 |
 | `intent-ci-status-read-boundary.spec.ts` | Unsafe or duplicated judged branch and mixed branch or revision refused before provider work, fresh unread on configured branch with an empty run list, empty kept read, malformed or duplicate kept flag, and no extra provider work. | 4 | 618 |
-| Plan 607 residual product-unit cases | Recount against accepted delivery and name the proof owner for every path. | 5 | Pending accepted correction |
+| Plan 607 residual product-unit cases | Recount against accepted delivery and name the proof owner for every path. | 5 | Integrated `980e5bbab`: 47 Node Vitest cases across ten specs. The one Playwright backend case, `landed-ci-server-lifetime`, belongs to runner cutover. No residual repeat product-unit case depends on Playwright. |
 
 Retain [project and source browsing](../../../e2e/intent/intent-gherkin-browse.spec.ts),
 [explicit-source presentation](../../../e2e/intent/intent-code-browse-sources.spec.ts),
