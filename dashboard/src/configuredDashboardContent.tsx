@@ -78,6 +78,7 @@ export function ConfiguredDashboardContent({
             launches={launches}
           />
         }
+        work={work}
         launches={launches}
         presentTerminal={presentTerminal}
         hidden={!showsBoard}

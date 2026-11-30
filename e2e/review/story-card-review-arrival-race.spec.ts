@@ -17,9 +17,9 @@ import {
   expectIntentReviewFocused,
   expectIntentReviewOpened,
   openIntentReviewChanges,
+  pressToolbarReviewChanges,
   returnToIntentReviewHome,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
-import { reviewChanges } from "../../dashboard/test-support/storyCardControls.ts";
 import { holdStoryReviewOf } from "../../dashboard/test-support/support/holdReviewResponse.ts";
 import { intentSettingsText } from "../../dashboard/test-support/support/intentSettingsFile.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
@@ -68,7 +68,7 @@ test.use({
     .please(),
 });
 
-test("a delayed card opening cannot choose a file for the next story", async ({
+test("selecting story B and pressing Review changes while story A is opening still lands on B", async ({
   page,
   dashboard,
   origin,
@@ -100,7 +100,7 @@ test("a delayed card opening cannot choose a file for the next story", async ({
     storyB.identity,
   );
   try {
-    await reviewChanges(a).press("Enter");
+    await pressToolbarReviewChanges(page, a);
     await expectIntentReviewOpened(intent);
     await expectIntentReviewFocused(intent, "feedback");
     const answer = storyReviewSchema.parse(await (await first.reached).json());
@@ -118,7 +118,8 @@ test("a delayed card opening cannot choose a file for the next story", async ({
       await development.click();
     });
 
-    await reviewChanges(b).press("Enter");
+    await test.step("When I select story B and press Review changes while story A is opening", () =>
+      pressToolbarReviewChanges(page, b));
     await firstReview.expectStory(storyB.title);
     await expectIntentReviewOpened(intent);
     await second.reached;
@@ -148,7 +149,7 @@ test("choosing a file while the card's comparison is reading keeps that file", a
   const files = intentReviewFiles(intent);
   const held = await holdStoryReviewOf(page, dashboard.origin, queuedIdentity);
   try {
-    await reviewChanges(card).press("Enter");
+    await pressToolbarReviewChanges(page, card);
     await expectIntentReviewOpened(intent);
     await held.reached;
     await expandIntentGroup(intent, "tests");
@@ -174,7 +175,7 @@ test("returning Home while review is pending keeps the late comparison from open
   const held = await holdStoryReviewOf(page, dashboard.origin, queuedIdentity);
   try {
     await test.step("When I open the review and return Home before it settles", async () => {
-      await reviewChanges(card).press("Enter");
+      await pressToolbarReviewChanges(page, card);
       await held.reached;
       await returnToIntentReviewHome(intent);
     });

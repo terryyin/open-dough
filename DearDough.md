@@ -4,8 +4,8 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 663. Removed numbers are never reused.
-- Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
+- Highest allocated local number: 664. Removed numbers are never reused.
+- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -689,14 +689,6 @@ Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 [Account and evidence at ODF-368](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-368.md#evidence-2026-11-30-open-dough-odf-368).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
-
-## DD-639 — New launch tests used the legacy backend runner despite the typed-test direction
-
-- Execution: SEED-415#choose-clear-follow-up-context (plan 808, first implementation `33533a6ff`)
-
-[Account and evidence at ODF-213](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-213.md#evidence-2026-11-30-open-dough-dd-639).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
-
 ## ODF-563 — A plan sized fixture migration from a reach count instead of the consuming check
 
 <a id="dd-641"></a>
@@ -991,3 +983,18 @@ Concrete defect — [story obligations](.claude/skills/dough-execute-plan/refere
   - Observed effect: a delivered defect passed acceptance and reached the retrospective.
   - Inference: the coordinator checked only the producer it already knew (`watchedBranches`) rather than both readers' admission rules.
 
+
+## DD-664 — A diagnosed slice restart spends its active window rereading
+
+Other — Slice 2 already named the two e2e timeouts and their causes. The next active period made no edit and overran. The period after that applied the same diagnosis.
+
+### Occurrences
+
+- Execution: SEED-416#review-the-current-scope-from-the-toolbar (plan 899, first implementation `0f0325409`)
+  - Timestamp: unknown
+  - Tool: Cursor
+  - Model: Grok 4.7
+  - Open Dough release: unreleased; revision d60d7f959; VERSION file 0.3.117
+  - Evidence: the plan learning at `d60d7f959:.planning/slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md` records `storyOverruns` 3, a 16.3-minute period with no edit, then a 3.8-minute period that applied the diagnosis. The date is 2026-11-30; the period has no separate clock timestamp.
+  - Observed effect: one extra overrun before the written fix was edited.
+  - Inference: the active clock measured rereading. Why that period did not edit is not separately measured.

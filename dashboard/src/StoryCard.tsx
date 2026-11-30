@@ -6,8 +6,7 @@
 // launches (`./StoryCardLaunches.tsx`) and Done history follow; the current
 // session and its primary action carry the strongest emphasis. The inspection
 // group stays secondary: Inspect story opens and closes detail
-// (`./StoryDetail.tsx`, `./pageStoryInspection.tsx`), and Review changes
-// (`./StoryReviewAction.tsx`) is shown when offered. Clicking an empty area of
+// (`./StoryDetail.tsx`, `./pageStoryInspection.tsx`). Clicking an empty area of
 // the card toggles the page's selected story (`./pageStorySelection.tsx`).
 // While its story starts on this machine (`./storyStartup.ts`), the card's
 // action buttons are disabled. Selection, facts and source links stay
@@ -40,7 +39,6 @@ import {
   startEligibilityOf,
 } from "./startEligibility.ts";
 import { StoryNotes } from "./StoryNotesControl.tsx";
-import { StoryReviewAction } from "./StoryReviewAction.tsx";
 import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
@@ -187,12 +185,6 @@ export function StoryCard({
             sourceId={sourceId}
             identity={entry.identity}
             title={entry.title}
-          />
-          <StoryReviewAction
-            taken={taken}
-            records={launches.records}
-            sourceId={sourceId}
-            work={entry}
           />
         </StartupFrame>
       </div>
