@@ -279,6 +279,18 @@ radios are absent, both review actions are reachable, and the toolbar fits.
 Proof: the whole mounted suite passed 1008 out of 1008, and 51 reached E2E
 specs passed.
 
+## Execution complete
+
+Product advice: no new story now. Story Home still works but takes more
+steps than before: Review changes, then on a phone the Files toggle, then Home.
+Judge it on the next real reviews of a just-delivered story. If it proves
+awkward, add a Story Home entry to "Act on the selected completed story from
+the toolbar", or link the review header's "Selected story" crumb to Home. The
+retrospective's correction is
+[SEED-416#correct-the-board-return-focus-request-and-proof](../921-correct-the-board-return-focus-request-and-proof/PLAN.md).
+Its first fix is a Back to Board focus request that can wait out a failed
+published read and later take the keyboard.
+
 ## Proof and local gate
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)

@@ -183,6 +183,32 @@ with one action.
    the Board. Existing story references and retained follow-up addresses still
    reach their distinct targets.
 
+<a id="correct-the-board-return-focus-request-and-proof"></a>
+
+### Correct the Board return's focus request and proof
+
+**Identity:** SEED-416#correct-the-board-return-focus-request-and-proof
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"17e2b8ef0386940607fe9638bb1def99234a8e15327d9f69ea25e0b29f75d32f","plan":"f560856808a1e0bb32de00d06572f83ec8a80eb548170276fc01ce305ec9f93e"}}
+```
+
+**Goal.** A Dashboard developer who presses **Back to Board** while published
+work cannot be read keeps the keyboard where they put it when a later automatic
+check recovers. Maintainers read the Board return's browser proof without a
+shared fake that knows one helper's window, and the phone-width review check
+again observes the review below the banner.
+
+**Scope.** Bounded retrospective correction of
+[Return to the Board without view switches](#return-to-the-board-without-view-switches)
+(commits `e2ee1a44..4c2de4e2`). Back to Board's request to focus **Review
+changes** ends when the published read it waits for settles without published
+work. Restore the GitHub ask counters local to the two CI comparison specs,
+restore the 390px review placement and readability observation, and rename the
+CI status round-trip helper. Every promise of that story and every expected
+read count stay as they are.
+
+**Plan:** [921 Correct the Board return's focus request and proof](../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md)
+
 <a id="rely-on-automatic-dashboard-refresh"></a>
 
 ### Rely on automatic Dashboard refresh
