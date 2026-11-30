@@ -171,7 +171,7 @@ Accepted proof: 82 backend cases passed with authored lint and typecheck, includ
 ### 7. Protect worker handoff from a second owner
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes.
 
 Two owners share one machine. Before the workflow start notes its child
@@ -181,8 +181,7 @@ hold releases, native dispatch runs once and settlement clears the worker.
 Add or reuse `AttemptRunServices.start` typed as `typeof started`, with
 `started` as its default. Convert `agent-launch-worker-handoff` to the
 typed stand-in and the builder's held keep. Keep the child exit check.
-Proof: the case passes and removing the live server fallback still fails
-the post-exit observation.
+Accepted proof: 77 backend cases passed with authored lint and typecheck. Removing the live server fallback failed the second owner's post-exit running assertion. The restored test observed both refusals, one dispatch and a cleared worker.
 
 ### 8. Wait through durable settlement when an update drains launches
 

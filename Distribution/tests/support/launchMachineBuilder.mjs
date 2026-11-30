@@ -19,14 +19,14 @@ const { acquireWriteLock, releaseWriteLock } = await import(
 /** @typedef {import("../../../dashboard/src/launchOutcome.ts").LaunchAttemptRecord} LaunchAttemptRecord */
 /** @typedef {import("../../../dashboard/src/launchRecord.ts").LaunchRecord} LaunchRecord */
 /** @typedef {import("../../../dashboard/server/launchPreAcceptance.ts").LaunchMachine} LaunchMachine */
-/** @typedef {{ carrying?: keyof LaunchAttemptRecord, reach: () => void, released: Promise<void> }} KeepHold */
+/** @typedef {{ carrying?: keyof LaunchAttemptRecord, matching?: (attempt: LaunchAttemptRecord) => boolean, reach: () => void, released: Promise<void> }} KeepHold */
 
 /**
  * Composes the attempts, records, checkout and attachment folder Start and
  * Continue read; it keeps no start. Keeps run one at a time, as the file lock
  * runs them, and a keep `refusingKeeps` selects throws. Each of `holdingKeeps`
- * holds the next keep, or the next carrying its named field, until its
- * `released` promise resolves; `reach` tells the case the keep is held.
+ * holds the next keep that satisfies its optional field and predicate until
+ * `released` resolves; `reach` tells the case the keep is held.
  * `contendingAt` waits on that lock before it reads the attempts again.
  * A record document that does not parse is an unreadable store;
  * `withUnreadableAttempts` leaves the attempts unreadable until a keep starts anew.
@@ -127,7 +127,8 @@ export class LaunchMachineBuilder {
       const hold = holds[0];
       if (
         hold !== undefined &&
-        (hold.carrying === undefined || attempt[hold.carrying] !== undefined)
+        (hold.carrying === undefined || attempt[hold.carrying] !== undefined) &&
+        (hold.matching?.(attempt) ?? true)
       ) {
         holds.shift();
         hold.reach();
