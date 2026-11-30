@@ -97,7 +97,7 @@ fixtures are available through the successful routes above. Extend their
 observation clocks rather than substituting a mocked scheduler. No paid,
 credentialed or developer-operated probe is required for this story's proof.
 
-## Outside-in proof and consumer trace
+## Outside-in proof and affected consumers
 
 For the unit proof of waiting, retrying and recovery,
 [render the notice](../../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#design-production-code-for-testability) from the typed observation status without
@@ -122,9 +122,9 @@ under `src/skills/dough-execute-plan/scripts/`, and shared GitHub requests used
 by dashboard reads and CI observers. Inspect setup/assertions and trace changed
 protocols into those observers before selecting their focused regression proof.
 
-For each slice run the installed `dough-execute-plan/scripts/consumer-trace.mjs`
-with `--checkout <execution checkout> --base HEAD`, supplying the changed effect
-as `--term`: `revisionStreamUrl`, `Automatic checks resume then.`,
+For each slice apply the installed
+`dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect`,
+searching the project for the changed effect: `revisionStreamUrl`, `Automatic checks resume then.`,
 `limitedUntil`, `retryAfterSeconds`, and any added owner operation. Expand
 listed support/page-object exports to their journeys. Disposition each consumer
 as run, reused with matching evidence, or excluded because the effect does not

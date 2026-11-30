@@ -196,7 +196,7 @@ Use `OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` and
 time, summed time, case times against roughly 100 ms, engine counts, retries
 and the owner and cost of any moved proof. Run `npm run typecheck:dashboard`
 for TypeScript changes. Trace changed production seams and any retired
-support with the [consumer trace](../../../.agents/skills/dough-story-refinement/references/executable-proof.md#record-the-consumer-trace).
+support under [choose proof from the changed effect](../../../.agents/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect).
 Use awake macOS on AC under `caffeinate -s -i` for long checks per
 [AGENTS.md](../../../AGENTS.md). Use default timeouts and apply the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).

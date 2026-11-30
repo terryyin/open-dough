@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 657. Removed numbers are never reused.
+- Highest allocated local number: 660. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -865,3 +865,46 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
   - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
   - Evidence: Authored lint with ESLint 10.14.0 and TypeScript 6.0.3 stopped before the focused runner twice with normalizeSlashes reading includes from undefined. Read-only ESLint exposed shorthand void cleanup callbacks and a needless async stub.
   - Observed effect: Explicit cleanup bodies and a Promise-returning stub let the authored gate and focused proof pass. The TypeScript error had obscured those fixes.
+
+## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
+
+Other — useful practice with a measured cost. A reworded shared proof rule was tried by fresh agents given only the rule section and each historical slice revision, and their selections were compared with the recorded CI misses.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: 2026-11-30T07:25:00+08:00 to 2026-11-30T10:30:00+08:00 (approximate, from the coordinator session)
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: plan 903 "Slice 2 result" at `8090c7ea0`; coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`, seven assessor returns across four rounds.
+  - Observed effect: the implementer returned the rule with "the rule's effect on agent choices is unobserved". Round 1 missed the static case and selected about 760 spec files for one change; round 2 missed the static case again; rounds 3 and 4 selected it. Three wording returns followed from the trials. The seven assessor runs used about 0.9 million subagent tokens.
+  - Inference: selection was observed, not rerun suites; whether the wording holds in ordinary executions is unmeasured.
+
+## DD-659 — An execution that rewrites the shared proof rule runs under the installed older rule, which its own change makes unsatisfiable <a id="dd-659"></a>
+
+Other — friction without an established expectation. The installed delegation, return and refactor guidance required a consumer-trace record from a script the execution was deleting in source.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: unknown; 2026-11-30 in the coordinator session
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`: slice 2 and 3 briefs asked for the installed trace on the change itself; slice 2 trace output 1,622 lines, slice 3 973 rows with 606 naming `PLAN.md`; both refactor returns state "The installed skill copy still asks for a `consumer-trace.mjs` record; I did not produce one."
+  - Observed effect: implementers ran the installed script and wrote grouped dispositions that found nothing; both refactor agents reported under the new rule instead. No missed consumer followed; branch CI passed on each slice.
+
+## DD-660 — The coordinator delivered a one-row shipped guidance edit without the independent refactor pass <a id="dd-660"></a>
+
+Concrete defect — `deliver-the-change.md` step 1 skips the fresh refactor pass only for planning, execution, finding or research records, an accepted refactor return's traced paths, or the slice's subject specs, and says "Otherwise, or when unsure, spawn a fresh agent". Slice 4 edited one table row of `executable-proof.md`, shipped guidance, and was delivered with no pass and no recorded disposition.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: 2026-11-30T10:27:00+08:00 (approximate)
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: `8090c7ea0` (slice 4); coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2` shows the edit made by the coordinator, one blind trial, link and install checks, then delivery.
+  - Observed effect: the slice was implemented locally at the developer's request after the execution-complete handoff and reached the branch 1.2 active minutes later. Branch CI passed. No defect is known from the missing pass.
