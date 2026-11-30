@@ -167,17 +167,43 @@ lets the developer act on that session.
 
 **Identity:** SEED-416#rely-on-automatic-dashboard-refresh
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/912-rely-on-automatic-dashboard-refresh/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"1726143460972ccac7aa013529be798d46f38195927c1d990cc7943a9f336f3c","plan":"3584856fb22d3afec7dafa74436d1e5924476058911df53e63ac881282e069e8"}}
 ```
 
-- **For / why.** A developer relies on automatic updates and can tell when
-  the project was last checked without pressing Refresh.
-- **Evaluation.** The page retains last-checked status and responds to a
-  newly published revision through its automatic check. There is no manual
-  Refresh control.
-- **Effort hypothesis.** M, low confidence, if removing the manual path
-  affects both client and server contracts. It may be S if every backend
-  path is shared with automatic checks.
-- **Safe stopping point.** Remove manual-only code, proof, and documentation.
-  Remove a backend entry point only when its consumer check establishes it
-  is unused. Keep the automatic check and its proof.
+**Goal.** A developer relies on the Dashboard's automatic checks to show
+newly published work and reads when the project was last checked, without a
+manual Refresh to press or wonder about. The project row loses a control that
+duplicates what the page already does on its own.
+
+**Scope.**
+
+- The project row keeps the Near-future direction and its **Checked** time
+  where they are, as the approved mockup shows, and no longer offers
+  **Refresh**. The Checked time still moves forward when an automatic check
+  confirms the shown revision, and a newly published revision still appears
+  through the automatic check or revision stream.
+- A failed automatic check keeps the shown snapshot, its Checked time and the
+  read failure alert until a later automatic check recovers, as today.
+- Remove the manual-only path: the button, its pending state, the Refresh
+  bypass of a pending transient recovery wait, and the proof, page-object
+  helpers and comments whose only subject is pressing Refresh. Fresh reads
+  that other callers ask for, such as launch reconciliation and the story
+  reference's retry, keep working, so a server path is removed only when its
+  consumer check shows nothing else uses it. A guard that still protects an
+  automatic or other fresh read keeps its proof through a remaining trigger.
+- Out of scope: the Review comparison's Refresh and System settings Usage's
+  Refresh, which refresh other things; moving the Checked time into the
+  toolbar; any new pending indicator.
+
+**Key examples.**
+
+1. A Board shows revision A checked at 10:02. A later automatic check finds
+   `main` still at A. The row shows a later Checked time and no Refresh
+   button; keyboard focus passes from the direction to the next control.
+2. Origin moves to B. The next automatic check or the revision stream
+   publishes B with a later Checked time, without any manual action.
+3. An automatic check fails while origin is unreachable. A and its Checked
+   time stay beside the read failure alert; once origin answers again, a
+   later check publishes B.
+4. The Review comparison and System settings Usage still offer their own
+   Refresh.
