@@ -236,8 +236,11 @@ belongs to its page and its fake GitHub. `CommittedOrigin.actionsAsked`
 counts GitHub calls, leaving out those made while the precondition is open.
 Proof: the 29 Done specs pass with unchanged expected values, the mounted
 intent and review groups pass 466 out of 466, and 17 consumer specs pass.
-Known fragility: these expectations depend on Back to Board aborting the
-precondition's in-flight reads. Three repeated runs under load passed.
+CI repair (run 46527795448): the precondition's Project Intent reads finished
+before Back to Board on CI, and their cached answer removed a later read. The
+precondition now holds its Intent and story-review reads unanswered and aborts
+them, so the result does not depend on timing. A forced-ordering reproduction
+fails before the repair and passes after it.
 
 ### 6. Enter review without the banner view switches
 
