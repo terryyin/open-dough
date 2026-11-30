@@ -12,6 +12,7 @@ import type {
 import type { ReviewSyncFailure } from "../src/storyReviewContract.ts";
 import type { PublishedSessionSource } from "./publishedSessionReview.ts";
 import {
+  admissionBounds,
   openedPublishedSessionSource,
   publishedSessionSourceAt,
 } from "./publishedSessionSource.ts";
@@ -23,7 +24,6 @@ import {
   lastConfirmedTrunk,
   type ReviewTrunkReader,
 } from "./storyReviewConfirmedTrunk.ts";
-import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
 
 interface PublishedSessionInput<R> {
   readonly read: R;
@@ -59,8 +59,7 @@ export async function reviewedFileInput(
     read: { ...read, subject },
     published: await publishedSessionSourceAt(
       knownSource(subject.source),
-      lastConfirmedTrunk,
-      admissionBound(signal),
+      admissionBounds(lastConfirmedTrunk, signal),
     ),
     now: new Date(),
   };
@@ -100,9 +99,9 @@ function publishedSource(
   request: AbortSignal,
   trunk: ReviewTrunkReader,
 ) {
-  return openedPublishedSessionSource(source, session, {
-    admission: () => admissionBound(request),
-    request,
-    trunk,
-  });
+  return openedPublishedSessionSource(
+    source,
+    session,
+    admissionBounds(trunk, request),
+  );
 }

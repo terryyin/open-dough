@@ -74,11 +74,13 @@ No scratch edit was made.
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A follow-up launch naming a published-session file asks the shared check fresh; when that check times out or fails, the launch reads the record at the last confirmation with its own read budget and admits it, rather than refusing it as unpublished. A record origin no longer publishes is still refused when the check answers.
 
 Proof: A backend case on `launchFileAdmission` / `admitFollowUpFile` (none exists; the launch backend tests stub `admitFile`): a held origin whose check ends at its bound admits at the recorded trunk; an answered check that no longer publishes the record refuses. Replay `e2e/intent/intent-published-range-source.spec.ts`. Correction finding 1.
+
+Accepted (2026-11-30): `follow-up-published-session-admission.spec.ts` (file admission, refusal, G3 session selection); 53 related backend tests after refactor (`s1-refactor-bounds`), E2E replay passed. Learning: the check's request must not share the admission bound, or it races the equal sync deadline and rethrows instead of falling back; `admissionBounds(trunk, request?)` in `publishedSessionSource.ts` now builds every published-session bounds object.
 
 ### 2. Read a Taken Review's files at the head its open used
 
@@ -156,6 +158,11 @@ Proof: At the real initial-sync and Review endpoints, hold one initial transfer 
 Reported: slice 4 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "A Done open after the initial-sync handoff asks the shared check and may reuse a recent result."
 Disposition: receiving slice 8
+
+### G3. Follow-up session selection drops a session on a slow origin
+Reported: slice 1 — "`dashboard/server/followUpStory.ts` `followUpStorySessions` still passes one `admissionBound()` as both request and admission to `openedPublishedSessionSource`. That has the same race and spent-budget problem."
+Story clause: "a follow-up launch whose fresh check times out admits from the last confirmation"
+Disposition: proved by slice 1: `dashboard/backend-tests/launches/follow-up-published-session-admission.spec.ts` › "a selected session at the last confirmation is still read after the fresh check ends at its bound" (fails with one shared `admissionBound()` restored)
 
 ## Proof and local gate
 
