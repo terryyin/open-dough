@@ -14,6 +14,8 @@
   Take and initial candidate `557a2f51ca684346da2dd71c1578a401be8b83a1`
   are on both origin targets at the start of execution.
 - GitHub Actions workflow `ci.yml` (`CI`) observes the execution branch.
+- The execution branch accepted the implementation and slice proof at
+  `5372d15005896645da7aa924492f570e2ac14f15`.
 
 ## Goal and scope
 
@@ -197,6 +199,14 @@ Chromium cases. Its remaining case reached the overall test timeout after
 the server accepted the manual launch request. That journey performs two
 native launches and uses their existing wait bound inside its individual test.
 The second command passed the same independent two-launch assertion.
+
+## Execution complete
+
+Product advice: No change. Scheduled maintenance now uses the shared local
+Git observation under the published launch rules. Keep the shared-refresh
+direction while the named Review, Intent, and CI readers still depend on it.
+The reader and verifier cases cover the detailed Git behavior. Retain the
+runner, Board, and Settings journeys for product integration and status.
 
 ## Preparation assessment
 
