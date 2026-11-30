@@ -8,7 +8,6 @@ import { useVisibleProjects } from "./projectList.tsx";
 import {
   buildRouteUrl,
   parseRoute,
-  type DashboardPerspective,
   type DashboardRoute,
 } from "./dashboardRouteUrl.ts";
 
@@ -102,20 +101,16 @@ export function useDashboardRoute({
     selectSource(next);
   };
 
-  // Shows the selected project in another perspective, as one history entry,
-  // keeping Development's view to return to.
-  const selectPerspective = (perspective: DashboardPerspective) => {
-    if (
-      sourceId === undefined ||
-      perspective === route.perspective ||
-      suspended
-    ) {
+  // Shows the selected project's Intent, as one history entry, keeping
+  // Development's view to return to.
+  const showIntent = () => {
+    if (sourceId === undefined || route.perspective === "intent" || suspended) {
       return;
     }
     pushRoute({
       source: route.source,
       view: route.view,
-      perspective,
+      perspective: "intent",
       ...(route.followUp === undefined ? {} : { followUp: route.followUp }),
     });
   };
@@ -209,7 +204,7 @@ export function useDashboardRoute({
   return {
     route,
     selectProject,
-    selectPerspective,
+    showIntent,
     openFollowUp,
     openRoster,
     showStories,

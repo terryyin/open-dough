@@ -82,7 +82,7 @@ function ConfiguredDashboardBody({
   const {
     route,
     selectProject,
-    selectPerspective,
+    showIntent,
     openFollowUp,
     showStories,
     openRoster,
@@ -111,10 +111,8 @@ function ConfiguredDashboardBody({
     <DashboardBanner
       connection={connection}
       source={source}
-      perspective={route.perspective}
       onOpenSettings={onOpenSettings}
       onSelect={selectProject}
-      onSelectPerspective={selectPerspective}
     />
   );
 
@@ -125,9 +123,6 @@ function ConfiguredDashboardBody({
     select: selectProject,
     development: !showsIntent,
     work,
-  };
-  const showIntent = () => {
-    selectPerspective("intent");
   };
   const followUpSelection = (
     <FollowUpSelection

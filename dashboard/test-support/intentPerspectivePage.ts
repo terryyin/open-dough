@@ -1,10 +1,10 @@
 // What a journey expects of the Development and Intent perspectives
-// (../src/PerspectiveSelect.tsx, ../src/IntentPerspective.tsx,
-// ../src/dashboardRouteUrl.ts): the address that names them, Intent group
-// and folder expand helpers for the locations column, how many Intent
-// locations reads the page asks, Intent's not-configured content when the
-// project publishes no intent locations, the Purpose of the selected file,
-// and the notice of a newer revision (../src/IntentRevisionNotice.tsx).
+// (../src/IntentPerspective.tsx, ../src/dashboardRouteUrl.ts): the address
+// that names them, Intent group and folder expand helpers for the locations
+// column, how many Intent locations reads the page asks, Intent's
+// not-configured content when the project publishes no intent locations, the
+// Purpose of the selected file, and the notice of a newer revision
+// (../src/IntentRevisionNotice.tsx).
 // Reading-mode strip helpers: ./intentModePage.ts. The reading pane's scroll
 // place: ./intentReadingPlacePage.ts.
 

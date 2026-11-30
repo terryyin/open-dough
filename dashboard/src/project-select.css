@@ -1,8 +1,6 @@
-/* The project choices, and the perspective choices beside them
-   (./PerspectiveSelect.tsx): each one segmented group, the selected choice
-   filled in the accent. */
-.project-select,
-.perspective-select {
+/* The project choices: one segmented group, the selected choice filled in
+   the accent. */
+.project-select {
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -14,7 +12,7 @@
   background: var(--surface);
 }
 
-:is(.project-choice, .perspective-choice) {
+.project-choice {
   box-sizing: border-box;
   position: relative;
   display: grid;
@@ -26,15 +24,7 @@
   cursor: pointer;
 }
 
-.perspective-choice {
-  padding-inline: var(--space-2);
-}
-
-.perspective-choice:has(> input:hover, > input:focus-visible) > .frame-tooltip {
-  display: block;
-}
-
-:is(.project-choice, .perspective-choice) input {
+.project-choice input {
   appearance: none;
   position: absolute;
   inset: 0;
@@ -47,39 +37,27 @@
   cursor: pointer;
 }
 
-:is(.project-choice, .perspective-choice):hover input {
+.project-choice:hover input {
   background: var(--hover);
 }
 
-:is(.project-choice, .perspective-choice) input + span {
+.project-choice input + span {
   position: relative;
   pointer-events: none;
   white-space: nowrap;
 }
 
-.perspective-choice input + span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.perspective-choice .perspective-mark {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-:is(.project-choice, .perspective-choice) input:checked {
+.project-choice input:checked {
   background: var(--accent);
   box-shadow: var(--shadow-1);
 }
 
-:is(.project-choice, .perspective-choice) input:checked + span {
+.project-choice input:checked + span {
   color: var(--raised-surface);
 }
 
 @media (any-pointer: coarse) {
-  :is(.project-choice, .perspective-choice) {
+  .project-choice {
     min-height: var(--control-size);
   }
 }

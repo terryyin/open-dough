@@ -3,8 +3,6 @@ import { Settings } from "lucide-react";
 import { IconButton } from "./Icon.tsx";
 import { keepHeight } from "./measuredHeight.ts";
 import { ProjectSelect } from "./ProjectSelect.tsx";
-import { PerspectiveSelect } from "./PerspectiveSelect.tsx";
-import type { DashboardPerspective } from "./dashboardRouteUrl.ts";
 import { SessionsButton } from "./SessionsSidebar.tsx";
 import type { DashboardConnection } from "./dashboardConnection.ts";
 import type { PublishedSource } from "./publishedSource.ts";
@@ -12,17 +10,13 @@ import type { PublishedSource } from "./publishedSource.ts";
 export function DashboardBanner({
   connection,
   source,
-  perspective,
   onOpenSettings,
   onSelect,
-  onSelectPerspective,
 }: {
   readonly connection?: DashboardConnection | undefined;
   readonly source: PublishedSource | undefined;
-  readonly perspective: DashboardPerspective;
   readonly onOpenSettings: () => void;
   readonly onSelect: (next: PublishedSource) => void;
-  readonly onSelectPerspective: (next: DashboardPerspective) => void;
 }) {
   const banner = useRef<HTMLElement>(null);
   const connectionLabel = `Dashboard connection: ${connection === "awaiting" ? "awaiting updates since return" : connection === "connected" ? "updates received since return" : "disconnected"}`;
@@ -52,13 +46,7 @@ export function DashboardBanner({
         </span>
       )}
       {source !== undefined && (
-        <>
-          <PerspectiveSelect
-            perspective={perspective}
-            onSelect={onSelectPerspective}
-          />
-          <ProjectSelect source={source} onSelect={onSelect} />
-        </>
+        <ProjectSelect source={source} onSelect={onSelect} />
       )}
       <SettingsGear onOpen={onOpenSettings} />
     </header>

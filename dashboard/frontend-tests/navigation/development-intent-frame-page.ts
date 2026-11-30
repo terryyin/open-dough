@@ -59,13 +59,6 @@ export function mountPerspectiveFrame(
   });
 }
 
-export const perspective = page.getByRole("radiogroup", {
-  name: "Perspective",
-});
-export const development = perspective.getByRole("radio", {
-  name: "Development",
-});
-export const intentChoice = perspective.getByRole("radio", { name: "Intent" });
 export const intent = page.getByRole("main", { name: "Intent", exact: true });
 export const project = (label: string) =>
   page.getByRole("radio", { name: label, exact: true });
@@ -104,7 +97,6 @@ export async function showsUnconfiguredIntent(label: string) {
 
 export async function showsProjectBoard(work: "Open Dough" | "Doughnut") {
   const snapshot = work === "Open Dough" ? openDough : doughnut;
-  await expect.element(development).toBeChecked();
   await expect.element(intent).not.toBeInTheDocument();
   for (const [column, entries] of [
     ["Backlog", snapshot.backlog],

@@ -245,7 +245,7 @@ fails before the repair and passes after it.
 ### 6. Enter review without the banner view switches
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 On an ordinary visit at wide and phone widths, the configured project's
@@ -270,6 +270,14 @@ at phone width. Keep the published-read failure split, scoped review, direct
 link, history, settings, roster and side-panel observations from the earlier
 slices. Run affected browser consumers and type checks for the banner
 contract, including stand-in callers that mount it directly.
+
+Delivered: the banner holds Sessions, Project and System settings. The
+selector components, marks and CSS are removed. The route's `showIntent`
+replaces `selectPerspective`, and the `perspective=intent` address contract
+stays. A new two-width case in `development-intent-frame.spec.ts` proves the
+radios are absent, both review actions are reachable, and the toolbar fits.
+Proof: the whole mounted suite passed 1008 out of 1008, and 51 reached E2E
+specs passed.
 
 ## Proof and local gate
 
