@@ -10,4 +10,6 @@ export const storyActionNames = {
   hideDetail: "Hide detail",
   // Inspect story, by either name it holds.
   inspection: /^(?:Inspect story|Hide detail)$/,
+  // The Dashboard action row's group for the page's selected story.
+  selectedStoryActions: "Selected story actions",
 };

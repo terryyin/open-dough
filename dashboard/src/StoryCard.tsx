@@ -15,7 +15,7 @@
 // (`./protectedFrame.ts`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import { useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Icon } from "./Icon.tsx";
 import "./frame-controls.css";
@@ -33,6 +33,7 @@ import {
 import { storyCardMarks } from "./storyCardFocus.ts";
 import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
+import { storyCardIds } from "./storyCardIds.ts";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
 import { SessionFollowUp, TakenStoryFollowUp } from "./FollowUp.tsx";
 import {
@@ -88,11 +89,12 @@ export function StoryCard({
   const sourceId = work.source.id;
   const taken = work.taken.some(({ identity }) => identity === entry.identity);
   const cardRef = useRef<HTMLElement>(null);
-  const detailId = `story-detail-${entry.identity.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const { detail: detailId, startupStatus: statusId } = storyCardIds(
+    entry.identity,
+  );
   // Every startup of the story protects its frame.
   const starting =
     launches.storyStartupOf(sourceId, entry.identity) !== undefined;
-  const statusId = useId();
   const eligibility = startEligibilityOf(entry);
   const reason = starting ? statusId : undefined;
   return (

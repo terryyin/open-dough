@@ -91,3 +91,56 @@ export function IconButton({
     </span>
   );
 }
+
+// A control of the Dashboard action row (`./dashboard-actions.css`): its icon
+// with its label under it on wide pages, only the icon on narrow ones, where
+// the tooltip names it. A note joins the tooltip under the name, and on wide
+// pages it is the whole tooltip.
+export function DashboardActionButton({
+  name,
+  label,
+  icon,
+  note,
+  noteId,
+  className,
+  ...button
+}: {
+  // The control's accessible name, shown in its tooltip.
+  readonly name: string;
+  // The words under the icon on wide pages.
+  readonly label: string;
+  readonly icon: LucideIcon;
+  readonly note?: string | undefined;
+  // The id of the note, which the button's description can name.
+  readonly noteId?: string;
+  // Classes the button adds to the row's `frame-button`.
+  readonly className?: string | undefined;
+  readonly ref?: Ref<HTMLButtonElement>;
+} & Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-label" | "type" | "children" | "className"
+>) {
+  return (
+    <span
+      className={`tooltip-control tooltip-end dashboard-action${note !== undefined ? " dashboard-action-noted" : ""}`}
+    >
+      <button
+        type="button"
+        aria-label={name}
+        className={className ? `frame-button ${className}` : "frame-button"}
+        {...button}
+      >
+        <Icon icon={icon} />
+        <span className="dashboard-action-label">{label}</span>
+      </button>
+      <FrameTooltip>
+        <span className="dashboard-action-tooltip-name">{name}</span>
+        {note !== undefined && (
+          <span id={noteId} className="dashboard-action-tooltip-note">
+            {note}
+          </span>
+        )}
+      </FrameTooltip>
+    </span>
+  );
+}

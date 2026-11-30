@@ -1,5 +1,8 @@
+/* One row: the selected story's actions, then Start session at the right
+   end; answers take the full row beneath. */
 .dashboard-actions {
   display: grid;
+  grid-template-columns: 1fr auto;
   align-items: start;
   flex: none;
   margin-inline: var(--page-gutter);
@@ -10,8 +13,29 @@
   display: none;
 }
 
-.dashboard-actions > .dashboard-action {
+.dashboard-actions > * {
+  grid-column: 1 / -1;
+}
+
+.dashboard-actions > .selected-story-actions {
+  grid-column: 1;
+  display: flex;
   justify-self: end;
+  align-items: start;
+  gap: var(--space-1);
+}
+
+.selected-story-actions .start-launch-action {
+  margin: 0;
+}
+
+.dashboard-actions > .dashboard-action {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.dashboard-action-tooltip-note {
+  display: block;
 }
 
 .dashboard-action > .frame-button {

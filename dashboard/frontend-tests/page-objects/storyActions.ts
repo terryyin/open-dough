@@ -1,6 +1,7 @@
 // Where a mounted story's actions live: its Starts, Inspect story (named Hide
-// detail while its detail is open) and Notes, reached from the story's card.
-import type { Locator } from "vitest/browser";
+// detail while its detail is open) and Notes, reached from the story's card,
+// and the selected story's actions in the Dashboard action row.
+import { page, type Locator } from "vitest/browser";
 import {
   storyActionNames as names,
   type StoryWorkflow,
@@ -22,3 +23,12 @@ export const inspectionToggle = (card: Locator) =>
 
 export const storyNotes = (card: Locator) =>
   card.getByRole("button", { name: storyNotesNames.control });
+
+// The Dashboard action row's group for the page's selected story.
+export const selectedStoryActions = () =>
+  page
+    .getByRole("navigation", { name: "Dashboard actions", exact: true })
+    .getByRole("group", { name: names.selectedStoryActions });
+
+export const selectedStoryStart = (workflow: StoryWorkflow) =>
+  storyStart(selectedStoryActions(), workflow);

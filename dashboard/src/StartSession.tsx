@@ -21,7 +21,7 @@ import { MessageSquarePlus, SquareTerminal } from "lucide-react";
 import type { FollowUpShown } from "./FollowUpSubject.tsx";
 import { sameFollowUpSource, type FollowUpSource } from "./followUpRequest.ts";
 import { StartSessionDialog } from "./StartSessionDialog.tsx";
-import { FrameTooltip, Icon, IconButton } from "./Icon.tsx";
+import { DashboardActionButton, Icon, IconButton } from "./Icon.tsx";
 import "./agent-launch.css";
 import "./frame-controls.css";
 
@@ -165,10 +165,12 @@ export function StartSession({
           align="end"
         />
       ) : showTrigger && inDashboardActions ? (
-        <span className="tooltip-control tooltip-end dashboard-action">
-          {launcherButton}
-          <FrameTooltip>{launcherName}</FrameTooltip>
-        </span>
+        <DashboardActionButton
+          {...trigger}
+          name={launcherName}
+          label="Start session"
+          icon={SquareTerminal}
+        />
       ) : (
         launcherButton
       )}

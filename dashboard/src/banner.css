@@ -114,6 +114,14 @@
     visibility: hidden;
   }
 
+  .dashboard-action.dashboard-action-noted > .frame-tooltip {
+    visibility: visible;
+  }
+
+  .dashboard-action-noted .dashboard-action-tooltip-name {
+    display: none;
+  }
+
   .recent-stories-control > .icon-button:has(.recent-stories-scope) {
     display: inline-flex;
     width: auto;

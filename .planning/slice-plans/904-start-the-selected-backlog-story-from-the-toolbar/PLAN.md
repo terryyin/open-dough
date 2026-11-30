@@ -186,7 +186,7 @@ and hosted CI judges this revision.
 ### 2. The selected Backlog story's Starts are in the action row
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 Pre-condition: a Board with a ready Backlog story, a story blocked by two
@@ -213,6 +213,23 @@ Proof: new mounted spec
 `mountBoardFrame`, one case per result above. Each fails first with the
 group absent. The nine `StoryCardLaunches` mounted specs pass through the
 moved page.
+
+Slice 2 result (30 November 2026): the gate rule is `storyStartGate.ts`,
+read by the card and by `StoryStarts.tsx` (the Starts group, mounted in the
+row by `SelectedStoryStarts.tsx`). Card ids come from `storyCardIds.ts`
+(`.detail`, `.startupStatus`), which slice 4's Inspect can reference. A
+Start resting on its card asks the card to focus the new session through
+`storyLaunchedHere.ts`. The row is one grid row, the group before Start
+session, and a noted row Start shows its note tooltip on wide pages.
+`DashboardActionButton` in `Icon.tsx` builds row buttons. Proof: the new
+spec's 7 cases failed first with the slot removed and pass; 40 mounted
+files (118 tests), `agent-launch-story-card` e2e and the typecheck pass.
+`mountBoardFrame` has no truly ready story, so the offered case uses an
+unassessed story; the ready note is proven in `story-card-launch-offers`.
+Slice 3 moves the card-launch focus journey (`agent-launch-story-card`
+lines 107 and 161) onto the row Start. Follow-up from the refactor pass:
+`StartSession`'s `followUp` and `inDashboardActions` props encode one
+choice.
 
 ### 3. Backlog cards hand their Starts to the toolbar
 

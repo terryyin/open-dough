@@ -3,13 +3,13 @@ import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import { StoryCardLaunches } from "../../src/StoryCardLaunches.tsx";
+import { StoryStarts } from "../../src/StoryStarts.tsx";
 import { launchOffers } from "../../src/launchOffers.ts";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { storyStart } from "../page-objects/storyActions.ts";
 
-type StoryLaunches = ComponentProps<typeof StoryCardLaunches>["launches"];
+type StoryLaunches = ComponentProps<typeof StoryStarts>["launches"];
 
 export async function mountStoryLaunches(
   entry: WorkEntry,
@@ -38,7 +38,8 @@ export async function mountStoryLaunches(
     attemptEvidence: StoryLaunches["attemptEvidence"] = "read",
     offersAnswered = true,
   ) =>
-    createElement(StoryCardLaunches, {
+    createElement(StoryStarts, {
+      label: "Launch actions",
       sourceId: source.id,
       entry: work,
       launches: {
