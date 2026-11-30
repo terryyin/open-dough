@@ -1,6 +1,4 @@
-import { RefreshCw } from "lucide-react";
 import { CheckedAt } from "./CheckedAt.tsx";
-import { IconButton } from "./Icon.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { NearFutureDirection } from "./NearFutureDirection.tsx";
 import { PreparationLegend } from "./PreparationLegend.tsx";
@@ -11,22 +9,17 @@ import { maintenanceRowText } from "./feedbackMaintenanceState.ts";
 // Actions for the selected project's stories, independent of a URL destination.
 // In the project feedback maintenance runs in, a line says when it is
 // running or still due (`./feedbackMaintenanceState.ts`).
-// Once origin confirmed the shown revision, the row ends with when, and a
-// Refresh that checks origin again, unavailable yet focusable meanwhile.
+// Once origin confirmed the shown revision, the row ends with when.
 export function ProjectActions({
   source,
   work,
   feedbackMaintenance,
   hidden,
-  checking,
-  refresh,
 }: {
   readonly source: PublishedSource;
   readonly work: PublishedWork | undefined;
   readonly feedbackMaintenance: MachineSessions["feedbackMaintenance"];
   readonly hidden: boolean;
-  readonly checking: boolean;
-  readonly refresh: () => void;
 }) {
   const showsPreparation =
     work &&
@@ -50,19 +43,9 @@ export function ProjectActions({
         )}
         {showsPreparation && <PreparationLegend />}
         {work?.confirmedAt !== undefined && (
-          <>
-            <p className="quiet board-checked-at">
-              <CheckedAt at={work.confirmedAt} />
-            </p>
-            <IconButton
-              label="Refresh"
-              icon={RefreshCw}
-              aria-disabled={checking}
-              onClick={() => {
-                if (!checking) refresh();
-              }}
-            />
-          </>
+          <p className="quiet board-checked-at">
+            <CheckedAt at={work.confirmedAt} />
+          </p>
         )}
       </div>
     </div>

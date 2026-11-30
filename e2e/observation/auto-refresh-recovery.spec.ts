@@ -1,7 +1,7 @@
 // A visible Board keeps its confirmed snapshot beside failed origin checks.
 // Its existing check schedule can recover once origin reaches it again.
 
-import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
+import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";

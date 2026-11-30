@@ -4,7 +4,7 @@
 // (`./sharedVerifiedOriginTrunk.ts`). A server creates one for its lifetime
 // (`./localBoundaries.ts`) and hands it to the authenticated read boundary
 // (`./authenticatedRead.ts`) and the launch boundary (`./launchBoundary.ts`),
-// so a Board open, Refresh, revision observation, follow-up admission and a
+// so a Board open, fresh read, revision observation, follow-up admission and a
 // Done Review open (`./storyReviewConfirmedTrunk.ts`) reach the same check.
 // The server closes it last among them, ending a check still running.
 

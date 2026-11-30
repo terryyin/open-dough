@@ -10,7 +10,7 @@
 // service accepted the launch, while its work is still held; from submission
 // until the startup settles, every action button on the story's card is
 // unavailable while its facts and source links stay readable, and other
-// stories, Refresh, and project navigation work. An execution's story stays
+// stories and project navigation work. An execution's story stays
 // protected as its Take moves it to Taken. An unattached session gets
 // the same cutoff and handoff, with progress beside its own action and no
 // card. A lost acknowledgment, and Cancel or Escape before Start, are

@@ -1,6 +1,6 @@
 /* The project actions row beneath the banner: the near-future direction's
    disclosure (./NearFutureDirection.tsx) opposite the feedback maintenance,
-   badge legend, and refresh controls (./ProjectActions.tsx). */
+   badge legend, and confirmation time (./ProjectActions.tsx). */
 
 /* While the agent roster is shown, the stories and their direction stay in
    place behind it, keeping what was open. */
@@ -42,8 +42,8 @@
   margin: 0;
 }
 
-/* When origin last confirmed the shown revision, beside its Refresh; on one
-   line where the row has room (narrow rows: below). */
+/* When origin last confirmed the shown revision; on one line where the row
+   has room (narrow rows: below). */
 .project-actions-end .board-checked-at {
   margin: 0;
   white-space: nowrap;

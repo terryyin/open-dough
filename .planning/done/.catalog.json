@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_rely-on-automatic-dashboard-refresh.json",
+      "identity": "SEED-416#rely-on-automatic-dashboard-refresh",
+      "completedAt": "2026-11-30T14:43:43.261Z",
+      "blob": "e170e0df841219035d0c4312899f72fe6ba75be3"
+    },
+    {
       "fileName": "SEED-430_resume-cold-review-from-shared-check.json",
       "identity": "SEED-430#resume-cold-review-from-shared-check",
       "completedAt": "2026-11-30T14:27:17.992Z",

@@ -1,6 +1,6 @@
 // The selected project, last snapshot, latest attempt, and retained focus.
-// Reads happen on opening, selecting a project, Refresh, launch
-// reconciliation's fresh ask, and a scheduled revision check
+// Reads happen on opening, selecting a project, a fresh ask from launch
+// reconciliation or Retry story reference, and a scheduled revision check
 // (`./revisionCheckSchedule.ts`) finding the selected ref naming another
 // commit, or only moved story-branch progress. Each read is carried out by
 // `./requestedRead.ts`. Rate-limit and transient recovery scheduling:
@@ -162,7 +162,7 @@ export function usePublishedObservation(
     [work],
   );
 
-  const { checksMayRun, recoversAt, blocksFreshRead, limitedUntil } =
+  const { checksMayRun, recoversAt, freshReadBlocked, limitedUntil } =
     useLimitRecovery({
       withheld,
       readSettled,
@@ -206,10 +206,10 @@ export function usePublishedObservation(
   }, [work]);
 
   const reading = attempt.status === "reading";
-  // Launch reconciliation's fresh ask, or Refresh; an in-flight read stands
-  // for either.
-  const readAfresh = (by?: "refresh") => {
-    if (!reading && !blocksFreshRead(by)) askRead(undefined, "fresh");
+  // Launch reconciliation's or Retry story reference's fresh ask; an
+  // in-flight read stands for it.
+  const readAfresh = () => {
+    if (!reading && !freshReadBlocked) askRead(undefined, "fresh");
   };
 
   // Replace the observation whole for another project: clear local recovery
