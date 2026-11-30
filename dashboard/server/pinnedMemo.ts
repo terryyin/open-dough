@@ -9,7 +9,7 @@
 import { OutstandingReads } from "../../Distribution/src/skills/dough-execute-plan/scripts/github-request-outstanding.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { commitViaGh } from "./ghCommit.ts";
-import { readRememberedCommit } from "./commitRecordRead.ts";
+import { CommitRecordReads } from "./commitRecordRead.ts";
 import {
   touchedAt,
   touchedBetweenViaGh,
@@ -39,12 +39,15 @@ const sinceEntry = "\0since";
 export class PinnedMemo {
   private readonly heard = new HeardRevisions();
   private readonly outstanding = new OutstandingReads<string>(readTimeoutMs());
+  private readonly commitRecords: CommitRecordReads;
 
   constructor(
     private readonly memo: RevisionMemo,
     private readonly touchedBetween: typeof touchedBetweenViaGh = touchedBetweenViaGh,
-    private readonly readCommit: typeof commitViaGh = commitViaGh,
-  ) {}
+    readCommit: typeof commitViaGh = commitViaGh,
+  ) {
+    this.commitRecords = new CommitRecordReads(memo, readCommit);
+  }
 
   // Notes that GitHub named `revision` to this process, as the source's ref
   // or a branch's head.
@@ -228,20 +231,18 @@ export class PinnedMemo {
     return JSON.parse(text) as readonly string[] | null;
   }
 
-  // A commit's own record, remembered under that commit so whichever path
-  // or read asks, GitHub is asked once (`./commitRecordRead.ts`). Asked for
-  // a read at `revision`.
+  // A shared commit record with retained-answer eligibility at `revision`.
   protected commitRecorder(
     source: PublishedSource,
     revision: string,
     signal: AbortSignal,
   ) {
     return (commit: string) =>
-      readRememberedCommit(
-        this.memo,
-        PinnedMemo.key(source, commit, "\0commit"),
+      this.commitRecords.read(
+        source.repository,
+        commit,
         this.retainedAt(source, revision),
-        () => this.readCommit(source.repository, commit, signal),
+        signal,
       );
   }
 }
