@@ -252,3 +252,7 @@ faulted path-specific `commit-list` calls. Browser provider controls have
 their own Structure slice and proof before the history reader changes. The
 plan retains seven slices and the original product scope. Path history
 extracts shared published-target admission when first needed.
+
+## Execution complete
+
+Product advice: Keep the current priorities. The remaining CI input and Review opening migrations have their own active work. The local Intent reads and allocation attribution are delivered with their accepted proof.
