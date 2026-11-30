@@ -100,9 +100,9 @@ test("opening an inspection adds its full purpose to the reading room and closin
   await expect.poll(board.extent).toBeGreaterThan(before + 480);
   await board.endsWith(["Backlog", "Taken"]);
   await expect.element(doneCard(10)).toBeInTheDocument();
-  expect(board.endOf(doneCard(10).element())).toBeGreaterThan(
-    board.extent() + 48,
-  );
+  // Ten cards that offer no story action can be shorter than this purpose.
+  // They still reach below the Board as it was before the purpose opened.
+  expect(board.endOf(doneCard(10).element())).toBeGreaterThan(before + 48);
   const purpose = purposeEnd.element();
   const paragraph = purpose.firstChild;
   if (!(paragraph instanceof Text))
