@@ -296,3 +296,16 @@ and desktop notification each have a distinct observable proof loop. The
 interim backend-only result and partial refusal coverage have named replacing
 slices. Six slices fit the plan limit. No remaining slice-specific concern was
 identified in this review.
+
+## Execution complete
+
+Product advice: Both SEED-366 stories are delivered; judge the held-start
+reason wording on the first real holds, since no automatic start has run on
+this machine yet. The list and alert show reason codes ("trunk build failed",
+"not queued", "start refused") while the actionable detail appears only in the
+list; a later story could word each reason for the developer with its next
+action. Widening Messages to other notices needs entry types, and without
+deletion the inbox only grows. Correction
+[Correct held automatic start alerts and titles](../../seeds/SEED-366-continue-split-stories-automatically.md#correct-held-automatic-start-alerts-and-titles)
+covers a lost alert before the server has an origin, the missing project in
+the alert, the title fallback and the unproven newest-first order.
