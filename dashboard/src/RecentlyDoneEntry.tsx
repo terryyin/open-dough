@@ -19,7 +19,7 @@ import {
 } from "./recentlyDoneListing.ts";
 import type { Listed } from "./recentlyDoneView.ts";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
-import { StoryReviewStateAction } from "./StoryReviewStateAction.tsx";
+import { StoryReviewPartial } from "./StoryReviewStateAction.tsx";
 import type { StoryReviewStates } from "./storyReviewStates.ts";
 
 // What an entry's story card says until its record is read.
@@ -127,7 +127,7 @@ export function ListedEntry({
         />
       }
       reviewState={
-        <StoryReviewStateAction
+        <StoryReviewPartial
           identity={record.identity}
           sessions={reviewableSessions(each)}
           states={reviewStates}

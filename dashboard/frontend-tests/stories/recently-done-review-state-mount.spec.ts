@@ -41,16 +41,17 @@ const sidePanel = () =>
 test("Mark as reviewed, Cancel and Escape keep the card, its order, count and selection, and announce once", async () => {
   const board = reviewBoard();
   await board.mount();
-  const [a, b, c] = [storyA, storyB, storyC].map((story) =>
+  const [a, , c] = [storyA, storyB, storyC].map((story) =>
     reviewCard(story.title),
   ) as [Card, Card, Card];
-  await expect.element(c.markAsReviewed).toBeVisible();
-  for (const card of [a, b])
-    await expect.element(card.markAsReviewed).toBeVisible();
+  await expect.element(a.article).toBeVisible();
+  await expect.element(a.markAsReviewed).not.toBeInTheDocument();
   const order = () => topLevelEntries();
   const before = order();
   await a.select();
-  const actionsOfA = a.actions
+  await expect.element(a.markAsReviewed).toBeVisible();
+  await expect.element(a.cardReviewControl).not.toBeInTheDocument();
+  const actionsOfA = a.row
     .getByRole("button")
     .all()
     .map((button) => button.element().textContent);
@@ -59,19 +60,17 @@ test("Mark as reviewed, Cancel and Escape keep the card, its order, count and se
   await userEvent.keyboard("{Enter}");
   await expect.element(a.reviewedButton).toHaveFocus();
   await expect
-    .element(a.actions.getByRole("status").getByText("Marked as reviewed."))
+    .element(a.row.getByRole("status").getByText("Marked as reviewed."))
     .toBeVisible();
   expect(page.getByText("Marked as reviewed.").all()).toHaveLength(1);
   expect(
-    a.actions
+    a.row
       .getByRole("button")
       .all()
       .map((button) => button.element().textContent),
   ).toEqual(
     actionsOfA.map((name) => (name === "Mark as reviewed" ? "Reviewed" : name)),
   );
-  await expect.element(b.markAsReviewed).toBeVisible();
-  await expect.element(c.markAsReviewed).toBeVisible();
   expect(order()).toEqual(before);
   await expect
     .element(recentlyDone().getByText("3 entries", { exact: true }))
@@ -150,8 +149,9 @@ test("a mark covers the sessions completed by then, and a later one leaves the s
   await board.mount();
   const a = reviewCard(storyA.title);
   await expect.element(a.partiallyReviewed).toBeVisible();
-  await expect.element(a.markAsReviewed).toBeVisible();
   await a.select();
+  await expect.element(a.markAsReviewed).toBeVisible();
+  await expect.element(a.cardReviewControl).not.toBeInTheDocument();
   await a.markAsReviewed.click();
   await expect.element(a.reviewedButton).toBeVisible();
   expect(a.selected()).toBe(true);
@@ -166,6 +166,7 @@ test("a card whose record could not be read offers Mark as reviewed", async () =
   await expect
     .element(failed.article.getByText("This done story could not be read."))
     .toBeVisible();
+  await failed.select();
   await expect.element(failed.markAsReviewed).toBeVisible();
 });
 

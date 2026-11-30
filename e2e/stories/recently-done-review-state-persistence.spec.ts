@@ -47,16 +47,21 @@ test("review state survives reload and restart, with keyboard Unreview preservin
   await test.step("after a reload A is still reviewed; marking B then keeps both reviewed", async () => {
     await page.reload();
     await expectEntries(review.column, titles);
+    await emptyArea(a.article).click();
+    await expectSelected(a.article, true);
     await a.expectReviewed(true);
-    await b.expectReviewed(false);
     await expect(a.actions.getByRole("status")).toHaveText("");
     await emptyArea(b.article).click();
     await expectSelected(b.article, true);
+    await expectSelected(a.article, false);
+    await b.expectReviewed(false);
     await b.markAsReviewed.click();
     await expectSelected(b.article, true);
     await expectSelected(a.article, false);
     await page.reload();
+    await emptyArea(a.article).click();
     await a.expectReviewed(true);
+    await emptyArea(b.article).click();
     await b.expectReviewed(true);
   });
 
@@ -74,8 +79,11 @@ test("review state survives reload and restart, with keyboard Unreview preservin
     try {
       await page.reload();
       await expectEntries(review.column, titles);
+      await emptyArea(a.article).click();
       await a.expectReviewed(true);
+      await emptyArea(b.article).click();
       await b.expectReviewed(true);
+      await emptyArea(c.article).click();
       await c.expectReviewed(false);
 
       // Unreview restores Mark as reviewed, with the keyboard on it, and
@@ -98,7 +106,9 @@ test("review state survives reload and restart, with keyboard Unreview preservin
       ).toEqual([boardReviewRecords.storyB.identity]);
 
       await page.reload();
+      await emptyArea(a.article).click();
       await a.expectReviewed(false);
+      await emptyArea(b.article).click();
       await b.expectReviewed(true);
       expect(await repositoryState(origin)).toEqual(repository);
     } finally {

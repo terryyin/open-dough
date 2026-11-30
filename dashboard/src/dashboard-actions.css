@@ -22,7 +22,21 @@
   grid-column: 2;
   justify-self: end;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The unreview question replaces the icon and needs the row's full width. */
+.dashboard-actions > .selected-story-actions:has(.in-place-question) {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+.selected-story-actions .in-place-question,
+.selected-story-actions .in-place-question-actions {
+  margin-top: 0;
 }
 
 .dashboard-actions > .dashboard-action.tooltip-end {

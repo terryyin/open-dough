@@ -117,8 +117,11 @@ test("an open session neither counts toward the story's review nor carries a Nee
       .please(),
     minutesAgo(5),
   );
-  await expect.element(card.reviewedButton).toBeVisible();
-  expect(card.partiallyReviewed.query()).toBeNull();
+  await onTheBoard(async () => {
+    await card.select();
+    await expect.element(card.reviewedButton).toBeVisible();
+    expect(card.partiallyReviewed.query()).toBeNull();
+  });
   expect(openSessionRow()?.querySelector("h3")?.textContent).toBe(open);
   expect(cueOf(openSessionRow())).toBe(false);
 });
@@ -130,6 +133,7 @@ test("a kept session and its published record count once, at the published closi
   );
   await mountKeptCounterpart(store.read);
   const card = reviewCard(source.title);
+  await card.select();
   await expect.element(card.markAsReviewed).toBeVisible();
   expect(card.partiallyReviewed.query()).toBeNull();
 });

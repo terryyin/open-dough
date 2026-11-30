@@ -100,7 +100,11 @@ test("marking and unreviewing one session moves the story between partial and fu
     await expect.element(two.markAsReviewed).toBeVisible();
     await expect.element(card.partiallyReviewed).toBeVisible();
     await two.markAsReviewed.click();
+    await card.select();
     await expect.element(card.reviewedButton).toBeVisible();
+    await expect.element(card.cardReviewControl).not.toBeInTheDocument();
+    await card.emptyArea.click();
+    await expect.poll(() => card.selected()).toBe(false);
     await two.reviewedButton.click();
     await expect.element(two.question).toBeVisible();
     await two.cancel.click();

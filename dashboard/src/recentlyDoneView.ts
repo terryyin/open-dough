@@ -134,6 +134,11 @@ export function useRecentlyDone({
     sourceId,
     currentPublishedSessions(publishedSessions, now),
   );
+  // The selected entry from the listed records, before paging. A story the
+  // list does not hold supplies none.
+  const selected = listed.find(
+    (each) => each.record.identity === includeIdentity,
+  );
   // The entry holding the keyboard stays shown wherever it now stands.
   const held = range.heldIn(sourceId);
   const heldAt =
@@ -190,6 +195,7 @@ export function useRecentlyDone({
       detail: details.detailOf(record),
     })),
     shown,
+    selected,
     older,
     details,
     // The revision the shown done records are read at.

@@ -9,10 +9,13 @@ import { sessionAccessControl } from "./LaunchSession.tsx";
 import { useStorySelection } from "./pageStorySelection.tsx";
 import { usePageSessions } from "./pageSessions.ts";
 import type { PublishedWork } from "./publishedWork.ts";
+import { reviewableSessions, type Listed } from "./recentlyDoneListing.ts";
 import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { SelectedKeptStart } from "./SelectedKeptStart.tsx";
 import { StartupFrame } from "./StartupFrame.tsx";
+import { StoryReviewStateAction } from "./StoryReviewStateAction.tsx";
+import { useStoryReviewStates } from "./storyReviewStates.ts";
 import { storyReasonIds } from "./storyReasons.ts";
 
 const terminal = sessionAccessControl.terminal;
@@ -21,12 +24,16 @@ export function SelectedStoryActions({
   sourceId,
   work,
   launches,
+  selectedDone,
 }: {
   readonly sourceId: string;
   readonly work: PublishedWork | undefined;
   readonly launches: MachineSessions;
+  // The selected Recently done entry from the listed records, before paging.
+  readonly selectedDone: Listed | undefined;
 }) {
   const { selectedIdentity } = useStorySelection(sourceId);
+  const reviewStates = useStoryReviewStates(sourceId, true);
   const { openSession, hostOperations } = usePageSessions();
   const taken = work?.taken.find(
     (entry) => entry.identity === selectedIdentity,
@@ -41,66 +48,86 @@ export function SelectedStoryActions({
     taken && storySessionsOf(launches.records, sourceId, taken.identity);
   const followsUp =
     retained !== undefined && offersFollowUp(retained, hostOperations);
-  if (
-    taken === undefined ||
-    work === undefined ||
-    (current === undefined && kept === undefined && !followsUp)
-  )
-    return null;
-  // The story's startup protects every action here, as it does its card.
-  const startup = launches.storyStartupOf(sourceId, taken.identity);
+  const takenStory =
+    taken !== undefined &&
+    work !== undefined &&
+    (current !== undefined || kept !== undefined || followsUp)
+      ? { entry: taken, work, current, kept, followsUp }
+      : undefined;
+  // The click handler closes over this binding. A property read inside it is
+  // not narrowed, so the action keeps the session this render offered.
+  const terminalSession =
+    takenStory !== undefined && takenStory.current !== undefined
+      ? takenStory.current
+      : undefined;
+  if (takenStory === undefined && selectedDone === undefined) return null;
+  // The story's startup protects its Taken actions, as it does its card.
+  const startup =
+    takenStory === undefined
+      ? undefined
+      : launches.storyStartupOf(sourceId, takenStory.entry.identity);
   return (
     <div
       role="group"
       aria-label="Selected story actions"
       className="selected-story-actions"
     >
-      <StartupFrame
-        reason={
-          startup === undefined
-            ? undefined
-            : storyReasonIds(taken.identity).status
-        }
-      >
-        {kept !== undefined && (
-          // Keyed by its story, so its dialog and launch stay with that story.
-          <SelectedKeptStart
-            key={taken.identity}
-            sourceId={sourceId}
-            entry={taken}
-            kept={kept}
-            hasOpenSession={sessions !== undefined && sessions.length > 0}
-            launches={launches}
-          />
-        )}
-        {/* Keyed by its session, so a Side panel opened for another session
+      {takenStory !== undefined && (
+        <StartupFrame
+          reason={
+            startup === undefined
+              ? undefined
+              : storyReasonIds(takenStory.entry.identity).status
+          }
+        >
+          {takenStory.kept !== undefined && (
+            // Keyed by its story, so its dialog and launch stay with that story.
+            <SelectedKeptStart
+              key={takenStory.entry.identity}
+              sourceId={sourceId}
+              entry={takenStory.entry}
+              kept={takenStory.kept}
+              hasOpenSession={sessions !== undefined && sessions.length > 0}
+              launches={launches}
+            />
+          )}
+          {/* Keyed by its session, so a Side panel opened for another session
           returns the keyboard to its own fallback once this one is gone. */}
-        {current !== undefined && (
-          <DashboardActionButton
-            key={sessionKey(current.session)}
-            name={terminal.label}
-            icon={terminal.icon}
-            onClick={(event) => {
-              openSession({
-                record: current,
-                control: event.currentTarget,
-                access: "terminal",
-              });
-            }}
-          />
-        )}
-        {followsUp && (
-          // Keyed by its story, apart from that story's kept start beside it.
-          <TakenStoryFollowUp
-            key={`follow-up ${taken.identity}`}
-            story={taken}
-            revision={work.revision}
-            project={work.source.label}
-            sourceId={sourceId}
-            launches={launches}
-          />
-        )}
-      </StartupFrame>
+          {terminalSession !== undefined && (
+            <DashboardActionButton
+              key={sessionKey(terminalSession.session)}
+              name={terminal.label}
+              icon={terminal.icon}
+              onClick={(event) => {
+                openSession({
+                  record: terminalSession,
+                  control: event.currentTarget,
+                  access: "terminal",
+                });
+              }}
+            />
+          )}
+          {takenStory.followsUp && (
+            // Keyed by its story, apart from that story's kept start beside it.
+            <TakenStoryFollowUp
+              key={`follow-up ${takenStory.entry.identity}`}
+              story={takenStory.entry}
+              revision={takenStory.work.revision}
+              project={takenStory.work.source.label}
+              sourceId={sourceId}
+              launches={launches}
+            />
+          )}
+        </StartupFrame>
+      )}
+      {selectedDone !== undefined && (
+        <StoryReviewStateAction
+          key={selectedDone.record.identity}
+          identity={selectedDone.record.identity}
+          sessions={reviewableSessions(selectedDone)}
+          states={reviewStates}
+        />
+      )}
     </div>
   );
 }

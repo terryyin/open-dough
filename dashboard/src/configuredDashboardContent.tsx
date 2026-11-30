@@ -114,6 +114,7 @@ function ConfiguredDashboardBody({
             sourceId={source.id}
             work={work}
             launches={launches}
+            selectedDone={projection?.recent.selected}
           />
         }
         work={work}

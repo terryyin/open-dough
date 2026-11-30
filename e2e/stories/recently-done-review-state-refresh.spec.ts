@@ -42,7 +42,9 @@ test("a project refresh keeps the review state, and another page of the same ser
   const published = await publishDoneStories(page, origin, now);
   await openRecentlyDone(page);
   await openRecentlyDone(other);
-  await expectReviewed(doneCard(other, storyA.title), false);
+  const otherCard = doneCard(other, storyA.title);
+  await emptyArea(otherCard).click();
+  await expectReviewed(otherCard, false);
 
   const reviewed = doneCard(page, storyA.title);
   await emptyArea(reviewed).click();
@@ -54,7 +56,7 @@ test("a project refresh keeps the review state, and another page of the same ser
   // The other page reads again at its next check.
   await expect(async () => {
     await other.clock.fastForward(checkIntervalMs);
-    await expectReviewed(doneCard(other, storyA.title), true);
+    await expectReviewed(otherCard, true);
   }).toPass();
 
   // A later story is published; the refreshed column keeps A reviewed.
@@ -73,6 +75,8 @@ test("a project refresh keeps the review state, and another page of the same ser
   await expectEntries(recent, [later.title, ...titles]);
   await expect(recent.getByText("4 entries", { exact: true })).toBeVisible();
   await expectReviewed(doneCard(page, storyA.title), true);
-  await expectReviewed(doneCard(page, later.title), false);
+  const laterCard = doneCard(page, later.title);
+  await emptyArea(laterCard).click();
+  await expectReviewed(laterCard, false);
   await other.close();
 });

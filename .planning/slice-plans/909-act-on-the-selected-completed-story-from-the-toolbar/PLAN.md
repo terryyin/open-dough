@@ -188,7 +188,7 @@ already counted requests for one path.
 ### 4. Review the selected completed story in the toolbar
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 When a Recently done story is selected and local review state is known, show
@@ -210,6 +210,22 @@ assertions must fail without the row control and the card absence assertion
 must fail when the old control remains. A heading click toggles selection, so
 a journey that already holds the story observes that selection instead of
 clicking the heading again.
+
+Accepted on 30 November 2026 against `ee57d9b529b628b2e823db60eb70eb2eb7b63c24`
+plus this uncommitted change. `StoryReviewStateAction` is the toolbar control.
+The card keeps `StoryReviewPartial`. No selection, and a selected story the
+list does not hold, supply no toolbar review action. Switching stories drops
+the open question and leaves the save on the story that started it.
+
+Commands, with `npm run --silent lint -- --authored &&` and `caffeinate -s -i`,
+records under this worktree's Git evidence directory:
+
+- Mounted review, toolbar, launcher identity, and one body read: `slice4-mounted-review-2.log.run.json` exit 0, 8 files, 42 tests. The first run exited 1 (`slice4-mounted-review.log`); those failures were fixed before this run. After the unused `badge` prop was removed, `slice4-refactor-mounted.log` exit 0, the same 8 files and 42 tests, then `npm run typecheck:dashboard`.
+- End-to-end, each `--workers=1`, exit 0: persistence, failed-save, refresh, ad-hoc cue, `intent-done-retained-workspace.spec.ts` (2 tests), and `story-review-completed.spec.ts`. Logs `slice4-e2e-persistence`, `slice4-e2e-failed-save`, `slice4-e2e-refresh`, `slice4-e2e-ad-hoc`, `slice4-e2e-retained-workspace`, and `slice4-e2e-story-review-completed`.
+- `slice4-typecheck-dashboard-2.log.run.json` exit 0 after the terminal handler closed over `terminalSession`. `slice4-typecheck-e2e.log.run.json` exit 0.
+- Selected Taken readers `selected-taken-.*\.spec\.ts$`: 4 files, 15 tests, exit 0, after that handler change.
+
+Refactor: the toolbar tooltip stays on `ReviewStateControl`. `DashboardAction` would hide the review label on a phone and the tooltip on a wide page, and `DashboardActionButton` cannot keep this button's classes or question. The unused `badge` prop is removed. `PLAN.md` stays one file: the planning contract uses one executable plan, and it was already 319 lines at `ee57d9b5`. That is the file-size decision for this increment.
 
 ### 5. Follow up on the selected completed story in the toolbar
 
@@ -301,6 +317,7 @@ review.
 - Slice 2 used 16.1 active minutes and is the story's second overrun. The story stays one story: slice 1's published test change is not a user-visible outcome that can close on its own, and the goal, examples, and scope are unchanged. The failed assumption is that lifting the projection and proving every preserved read fit in one slice. Sharing it by switching component type when work arrives remounts Dashboard actions, so `dashboard-actions-start-session.spec.ts` line 147 sees a new Start session button after Intent. The unfinished lift stays in the working tree. The old slice 2 is replaced by slice 2 (stable mount) and slice 3 (one body read).
 - The narrowed slice 2 finished in 13.4 active minutes. Trunk had protected the selected story's actions with `StartupFrame` and shown Review changes only after published work arrives. The story branch merges that trunk before publishing the shared projection, and the same launcher, startup, and Review changes readers pass. The toolbar does not receive a completed-story target until the slice that moves each control.
 - Slice 3 used 6.9 active minutes. The shared projection already read each shown body once. The proof that matters is a request count for that file, not the set of paths.
+- Slice 4 used 16.9 active minutes and is the story's third overrun. The story stays one story. Slices 1 to 3 do not put a review or follow-up control in the toolbar, so they are not a place to close. The goal, examples, and scope are unchanged. The failed assumption is that moving the review control and proving both the mounted readers and the existing end-to-end journeys fit in one slice. The move and the passing mounted proof stay in the working tree. The end-to-end journeys publish with that move, because they have no separate outcome and an unrun retarget would be the CI state.
 
 ## Execution
 
@@ -314,6 +331,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `62fa9d077ce5e05e3298eeaea1e5a335c8d49215` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
+- Published: `ee57d9b529b628b2e823db60eb70eb2eb7b63c24` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.

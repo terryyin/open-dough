@@ -3,7 +3,7 @@
 // record bodies a case may hold or fail, and a done card's Story actions as
 // the review state cases operate them.
 import { expect } from "vitest";
-import type { Locator } from "vitest/browser";
+import { page, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
@@ -36,12 +36,13 @@ export function reviewStateStore(
     ]),
   );
   const changes: string[] = [];
+  let gate: Promise<void> | undefined;
   const of = (project: string) => {
     const stories = saved.get(project) ?? new Map<string, StoryReviewMark>();
     saved.set(project, stories);
     return stories;
   };
-  const read: StoryReviewStatesReadSource = (project, change) => {
+  const read: StoryReviewStatesReadSource = async (project, change) => {
     const stories = of(project);
     if (change !== undefined) {
       const { identity, session, reviewed } = change;
@@ -56,12 +57,23 @@ export function reviewStateStore(
         });
       else if (reviewed) stories.set(identity, { reviewedAt: now() });
       else stories.delete(identity);
+      if (gate !== undefined) await gate;
     }
-    return Promise.resolve(new Map(stories));
+    return new Map(stories);
   };
   return {
     read,
     changes,
+    holdNextChange: () => {
+      let release = () => {};
+      gate = new Promise<void>((resolve) => {
+        release = () => {
+          gate = undefined;
+          resolve();
+        };
+      });
+      return release;
+    },
     reviewed: (project: string) =>
       [...of(project)]
         .filter(([, mark]) => mark.reviewedAt !== undefined)
@@ -124,6 +136,7 @@ export function reviewBoard({
   return {
     reviewed: (project = "open-dough") => reviewStates.reviewed(project),
     changes: reviewStates.changes,
+    holdNextChange: reviewStates.holdNextChange,
     holdBody: (story: typeof storyA) => {
       let release = () => {};
       heldBodies.set(
@@ -153,7 +166,8 @@ export function reviewBoard({
 export function reviewCard(name: string) {
   const article = doneCard(name);
   const actions = article.getByRole("group", { name: "Story actions" });
-  const question = actions.getByRole("group", {
+  const row = page.getByRole("group", { name: "Selected story actions" });
+  const question = row.getByRole("group", {
     name: "Unreview this story?",
     exact: true,
   });
@@ -163,16 +177,20 @@ export function reviewCard(name: string) {
   return {
     article,
     actions,
-    markAsReviewed: actions.getByRole("button", {
+    row,
+    markAsReviewed: row.getByRole("button", {
       name: "Mark as reviewed",
       exact: true,
     }),
-    reviewedButton: actions.getByRole("button", {
+    reviewedButton: row.getByRole("button", {
       name: "Reviewed",
       exact: true,
     }),
     partiallyReviewed: actions.getByText("Partially reviewed", {
       exact: true,
+    }),
+    cardReviewControl: actions.getByRole("button", {
+      name: /^(Mark as reviewed|Reviewed)$/,
     }),
     question,
     cancel: question.getByRole("button", { name: "Cancel", exact: true }),

@@ -13,10 +13,10 @@
 // (`deletedEntryHome`).
 // Empty-area clicks toggle the page's selected story
 // (`./pageStorySelection.tsx`); nested controls keep their own behavior.
-// Its Story actions also hold its review state, from the identity the done
-// catalog names whether or not its record is read
+// Its Story actions hold its Partially reviewed fact, from the identity the
+// done catalog names whether or not its record is read
 // (`./StoryReviewStateAction.tsx`), and its Follow up, when one is offered
-// (`./FollowUp.tsx`).
+// (`./FollowUp.tsx`). The whole-story review control is the toolbar's.
 
 import { useId, type ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";

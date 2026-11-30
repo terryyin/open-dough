@@ -33,9 +33,9 @@ test("a change that could not be saved keeps the state last saved and says so un
   await boardReviewRecords.publish(page, origin);
   const review = await doneStoryReview(page).open();
   const a = review.card(boardReviewRecords.storyA.title);
-  await a.expectReviewed(false);
   await emptyArea(a.article).click();
   await expectSelected(a.article, true);
+  await a.expectReviewed(false);
   // The directory holding this machine's local records, made read-only so no
   // record in it can be written.
   const records = path.dirname(reviewStatesFile(dashboard));
