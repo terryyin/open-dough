@@ -1,10 +1,12 @@
 // The Dashboard actions for the page's selected story (ADR 0008): reads the
 // selection and the published Taken entry, and selects nothing itself.
 
-import { storyCardSessionsOf, storySessionsOf } from "./agentLaunch.ts";
+import { isOpen, storyCardSessionsOf, storySessionsOf } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { DashboardActionButton } from "./DashboardAction.tsx";
-import { TakenStoryFollowUp } from "./FollowUp.tsx";
+import type { DoneDetail } from "./doneDetails.ts";
+import type { NamedDoneRecord } from "./doneStories.ts";
+import { StoryFollowUp, TakenStoryFollowUp } from "./FollowUp.tsx";
 import { sessionAccessControl } from "./LaunchSession.tsx";
 import { useStorySelection } from "./pageStorySelection.tsx";
 import { usePageSessions } from "./pageSessions.ts";
@@ -25,12 +27,17 @@ export function SelectedStoryActions({
   work,
   launches,
   selectedDone,
+  doneDetailOf,
+  doneRevision = "",
 }: {
   readonly sourceId: string;
   readonly work: PublishedWork | undefined;
   readonly launches: MachineSessions;
   // The selected Recently done entry from the listed records, before paging.
   readonly selectedDone: Listed | undefined;
+  // The shared projection's cached body for that entry, read at `doneRevision`.
+  readonly doneDetailOf?: ((record: NamedDoneRecord) => DoneDetail) | undefined;
+  readonly doneRevision?: string | undefined;
 }) {
   const { selectedIdentity } = useStorySelection(sourceId);
   const reviewStates = useStoryReviewStates(sourceId, true);
@@ -61,6 +68,16 @@ export function SelectedStoryActions({
       ? takenStory.current
       : undefined;
   if (takenStory === undefined && selectedDone === undefined) return null;
+  const doneDetail =
+    selectedDone === undefined || doneDetailOf === undefined
+      ? undefined
+      : doneDetailOf(selectedDone.record);
+  const doneStory =
+    doneDetail?.status === "read" ? doneDetail.story : undefined;
+  const doneSessions =
+    selectedDone === undefined
+      ? []
+      : selectedDone.sessions.filter((session) => !isOpen(session));
   // The story's startup protects its Taken actions, as it does its card.
   const startup =
     takenStory === undefined
@@ -119,6 +136,19 @@ export function SelectedStoryActions({
             />
           )}
         </StartupFrame>
+      )}
+      {doneStory !== undefined && work !== undefined && (
+        // Keyed by its story, so an open composer and an in-flight request
+        // stay with the story that started them.
+        <StoryFollowUp
+          key={`done ${doneStory.identity}`}
+          story={doneStory}
+          revision={doneRevision}
+          sessions={doneSessions}
+          project={work.source.label}
+          sourceId={sourceId}
+          launches={launches}
+        />
       )}
       {selectedDone !== undefined && (
         <StoryReviewStateAction

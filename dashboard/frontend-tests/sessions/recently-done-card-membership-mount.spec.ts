@@ -20,6 +20,7 @@ import {
   topLevelEntries,
 } from "./recently-done-column-page.ts";
 import { mountSessions } from "./recently-done-sidebar-mount-page.ts";
+import { selectedStoryAction } from "../navigation/board-reading-page.ts";
 
 test("card and file follow-ups of one story share its Done card, newest first, and are listed once", async () => {
   const cardTitle = "Card follow-up of the pause";
@@ -118,10 +119,21 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
     name: standaloneName(followTitle),
   });
   await expect.element(nested).toBeVisible();
-  const launcher = card.getByRole("button", {
-    name: `Follow up ${source.identity} — ${source.title}`,
-    exact: true,
-  });
+  await card
+    .getByRole("heading", { name: source.title, exact: true })
+    .first()
+    .click();
+  await expect
+    .poll(() => card.element().classList.contains("story-card-selected"))
+    .toBe(true);
+  await expect
+    .element(
+      card
+        .getByRole("group", { name: "Story actions" })
+        .getByRole("button", { name: /^Follow up/ }),
+    )
+    .not.toBeInTheDocument();
+  const launcher = selectedStoryAction("Follow up");
   await launcher.click();
   const dialog = page.getByRole("dialog");
   const context = dialog.getByRole("list", { name: "Follow-up context" });

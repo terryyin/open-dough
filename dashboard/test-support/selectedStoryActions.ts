@@ -44,3 +44,32 @@ export async function selectedTakenAction(
 // retained sessions opens a terminal.
 export const selectedTakenFollowUp = (card: Locator): Promise<Locator> =>
   selectedTakenAction(card, "Follow up");
+
+// Selects a Recently done card unless it already is the selection. A heading
+// click toggles, so a journey that already holds the story does not click again.
+export async function selectDoneStory(card: Locator): Promise<void> {
+  if (await isSelected(card)) return;
+  await emptyArea(card).click();
+  await expect(card).toHaveClass(/\bstory-card-selected\b/);
+}
+
+// The whole-story Follow up that used to live in the card's Story actions.
+export const cardStoryFollowUp = (card: Locator, storyName: string): Locator =>
+  card.getByRole("group", { name: "Story actions" }).getByRole("button", {
+    name: `Follow up ${storyName}`,
+    exact: true,
+  });
+
+// Selects the done card, unless it already is, and opens its toolbar Follow up.
+export async function openSelectedDoneFollowUp(card: Locator): Promise<void> {
+  await selectDoneStory(card);
+  await selectedStoryAction(card.page(), "Follow up").click();
+}
+
+// The done list does not offer Follow up for this selected card.
+export async function expectNoCompletedStoryFollowUp(
+  card: Locator,
+): Promise<void> {
+  await selectDoneStory(card);
+  await expect(selectedStoryAction(card.page(), "Follow up")).toHaveCount(0);
+}

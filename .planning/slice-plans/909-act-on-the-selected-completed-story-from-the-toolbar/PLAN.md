@@ -230,7 +230,7 @@ Refactor: the toolbar tooltip stays on `ReviewStateControl`. `DashboardAction` w
 ### 5. Follow up on the selected completed story in the toolbar
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Selecting an eligible Recently done story offers Follow up in the row and
@@ -250,6 +250,25 @@ assertion and the card absence assertion discriminate the move. Run the
 session-specific and affected anchored Follow up readers below. A heading
 click toggles selection, so a journey that already holds the story observes
 that selection instead of clicking the heading again.
+
+Accepted on 30 November 2026 against `e92ee7d62eeb82ddc5fcc69b4e88e1e7a1876fa3`
+plus this uncommitted change. Toolbar Follow up is `StoryFollowUp` outside
+`StartupFrame`, using the pinned body. The card no longer has that button.
+Session Follow up and Taken Follow up stay. No selection, an unread body, an
+ineligible record, and a story the list does not hold offer none. A failed
+launch stays with the story that started it; the composer is modal, so a
+selection change is observed after that dialog closes. Trunk
+`178a61f8fd5d603a3e2ca5abfb5d2feefde99623` had put Recent stories at the front
+of Dashboard actions and left those actions visible in Intent and the roster.
+The local merge `e92ee7d62` keeps that row and this Follow up.
+
+Commands, with `npm run --silent lint -- --authored &&` and `caffeinate -s -i`:
+
+- Mounted follow-up, body count, launcher, membership, and Taken follow-up: `slice5-mounted-final.log.run.json` exit 0, 7 files, 37 tests, before the merge.
+- End-to-end `stories/recently-done-follow-up.spec.ts` at `--workers=1`: `slice5-e2e-follow-up-final.log.run.json` exit 0, 2 tests. Load was 4.00, 4.25, and 5.24.
+- After the merge, `slice5-reconcile.log` exit 0, 8 files, 42 tests, including Recent stories and "Dashboard actions stay below the banner in Intent", then `npm run typecheck:dashboard`. `npx tsc --noEmit -p e2e` exit 0.
+
+Refactor skipped. Follow up reuses `StoryFollowUpSession`. The files stay under 250 lines. `intent-story-follow-up.spec.ts` was not rerun: anchored Follow up does not pass `inDashboardActions`.
 
 ## Proof and local gate
 
@@ -331,6 +350,6 @@ review.
 - Remote: origin
 - Trunk: main
 - Integration checkout: `/Users/terryyin/git/open-dough`
-- Published: `ee57d9b529b628b2e823db60eb70eb2eb7b63c24` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
+- Published: `06f1be25c012415c5caba7db119c75bee4cd2c7e` on `origin/cursor/act-on-the-selected-completed-story-from-the-too`. Previously published base for the next increment: that SHA. The local trunk merge `0a270b8fb3833c3706806156385b671d21e59562` is an ancestor of that publication. Suffix base: `a43efad9c41106edd82c4f79f29a978db6c7c5c8`. The Take `a43efad9c41106edd82c4f79f29a978db6c7c5c8` remains an ancestor of `origin/main` and stays `pendingCi: unobserved`. Observer: `/tmp/dough-ci-501/watch-oME3FM`, reused. Do not pass landing context on this story branch.
 
 Slice 1 expensive proof, recorded before launch on 30 November 2026: this Mac has 16 cores, is on AC power, and showed load averages 9.20, 6.25, and 4.94. Another worktree was running one dashboard frontend file, and `start-the-selected-backlog-story-from-the-toolba` was running a broad end-to-end suite. Decision: run this slice's focused mounted review readers, then its three review-state end-to-end files at `--workers=1`, under `caffeinate -s -i`. Leave the broad suite to hosted CI. Reconsider if sustained load exceeds the core count or a run fails from contention. The slice implementer owns the commands. Logs go to this worktree's Git evidence directory, which the test runner does not clear.

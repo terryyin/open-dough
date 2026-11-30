@@ -19,7 +19,17 @@ import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { adHocLaunches, launchDialog } from "./ad-hoc-launch-page.ts";
+import {
+  eligibleDone,
+  mountDoneFollowUps,
+  otherDone,
+  withheldDone,
+} from "./follow-up-page.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
+import {
+  selectedStoryAction,
+  storyCard,
+} from "../navigation/board-reading-page.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const story = { identity: "SEED-301#queued", title: "Cache the build" };
@@ -141,4 +151,63 @@ test("once its conversation is confirmed unavailable, the session offers Follow 
     `Original request: ${quietTitle}`,
     "Final report: No final report was submitted.",
   ]);
+});
+
+test("the selected eligible story offers toolbar Follow up and its card does not; unread, ineligible, cleared, and unlisted selections offer none", async () => {
+  const mounted = await mountDoneFollowUps({
+    stories: [eligibleDone, withheldDone, otherDone],
+    unavailable: [eligibleDone],
+    reopenable: [withheldDone],
+    hold: [eligibleDone.identity],
+  });
+  const followUp = selectedStoryAction("Follow up");
+  const unread = storyCard(eligibleDone.identity);
+  await expect.element(unread).toBeVisible();
+  await unread
+    .getByRole("heading", { name: eligibleDone.identity, exact: true })
+    .click();
+  await expect.element(followUp).not.toBeInTheDocument();
+
+  mounted.release(eligibleDone.identity);
+  const card = storyCard(eligibleDone.title);
+  await expect.element(followUp).toBeVisible();
+  await expect
+    .element(
+      card
+        .getByRole("group", { name: "Story actions" })
+        .getByRole("button", { name: /^Follow up/ }),
+    )
+    .not.toBeInTheDocument();
+  await expect
+    .element(
+      card.getByRole("button", {
+        name: `Follow up ${eligibleDone.title}`,
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+
+  await storyCard(withheldDone.title)
+    .getByRole("heading", { name: withheldDone.title, exact: true })
+    .first()
+    .click();
+  await expect.element(followUp).not.toBeInTheDocument();
+  await storyCard(otherDone.title)
+    .getByRole("heading", { name: otherDone.title, exact: true })
+    .first()
+    .click();
+  await expect.element(followUp).toBeVisible();
+  await storyCard(otherDone.title)
+    .getByRole("heading", { name: otherDone.title, exact: true })
+    .first()
+    .click();
+  await expect.element(followUp).not.toBeInTheDocument();
+  await storyCard("Repair the installer's update report")
+    .getByRole("heading", {
+      name: "Repair the installer's update report",
+      exact: true,
+    })
+    .first()
+    .click();
+  await expect.element(followUp).not.toBeInTheDocument();
 });

@@ -152,13 +152,24 @@ export function useRecentlyDone({
   });
   const { shown, older } = shownPrefix(listed, requested);
   const unreadable = done?.status === "catalogued" ? done.unreadable : [];
-  // The records of the stories shown, and of the record files the catalog
-  // could not read, whose problem only their text says, read once the
-  // sessions have placed the stories.
+  // Shown records, and a selected record paging has collapsed off the page,
+  // read once at this catalog revision. A body already cached is not asked
+  // again. Unreadable catalog files are read for the problem their text says,
+  // once the sessions have placed the stories.
+  const shownRecords = shown.map(({ record }) => record);
+  const selectedOffPage =
+    selected !== undefined &&
+    shownRecords.every((record) => record.identity !== selected.record.identity)
+      ? selected.record
+      : undefined;
   const details = useDoneDetails(
     work.source,
     revision,
-    [...shown.map(({ record }) => record), ...unreadable],
+    [
+      ...shownRecords,
+      ...(selectedOffPage === undefined ? [] : [selectedOffPage]),
+      ...unreadable,
+    ],
     sessionsSettled,
   );
   useDestinationAnswer(

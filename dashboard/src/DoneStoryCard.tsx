@@ -15,8 +15,8 @@
 // (`./pageStorySelection.tsx`); nested controls keep their own behavior.
 // Its Story actions hold its Partially reviewed fact, from the identity the
 // done catalog names whether or not its record is read
-// (`./StoryReviewStateAction.tsx`), and its Follow up, when one is offered
-// (`./FollowUp.tsx`). The whole-story review control is the toolbar's.
+// (`./StoryReviewStateAction.tsx`). The whole-story review control and Follow
+// up are the toolbar's. A session entry keeps its own Follow up.
 
 import { useId, type ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
@@ -42,7 +42,6 @@ export function DoneStoryCard({
   sourceId,
   selected,
   onSelect,
-  followUp,
   actionsOf,
   publishedSessions,
   ciFollowUp,
@@ -62,8 +61,6 @@ export function DoneStoryCard({
   readonly sourceId: string;
   readonly selected: boolean;
   readonly onSelect: (identity: string) => void;
-  // The story's Follow up, when it offers one.
-  readonly followUp?: ReactNode;
   readonly actionsOf?: (record: LaunchWithState) => ReactNode;
   readonly publishedSessions: readonly ReactNode[];
   readonly ciFollowUp?: ReactNode;
@@ -146,7 +143,6 @@ export function DoneStoryCard({
       >
         <StoryNotes sourceId={sourceId} identity={identity} title={title} />
         {reviewState}
-        {followUp}
       </div>
     </article>
   );

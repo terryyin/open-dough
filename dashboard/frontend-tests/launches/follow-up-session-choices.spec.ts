@@ -5,14 +5,23 @@
 // and ../../../e2e/intent/intent-published-range-source.spec.ts.
 
 import { expect, test } from "vitest";
-import { userEvent, type Locator } from "vitest/browser";
+import { page, userEvent, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import type { PublishedSessionRecord } from "../../src/publishedSessionRecord.ts";
+import { launchDialog } from "./ad-hoc-launch-page.ts";
+import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";
 import {
+  eligibleDone,
   followUpRevision as revision,
+  mountDoneFollowUps,
   openStoryFollowUp,
 } from "./follow-up-page.ts";
+import {
+  boardReading,
+  selectedStoryAction,
+  storyCard,
+} from "../navigation/board-reading-page.ts";
 
 const story = { identity: "SEED-826#sessions", title: "Choose the sessions" };
 
@@ -147,4 +156,45 @@ test("published sessions of the story are choices with their UUID and recorded r
     }),
     false,
   );
+});
+
+test("at phone width the selected done story's Follow up shows its named icon and opens its dialog", async () => {
+  await mountDoneFollowUps({ stories: [eligibleDone] });
+  await boardReading.selectStory(eligibleDone.title);
+  await resizeLaunchViewport(phone.portrait);
+  const followUp = selectedStoryAction("Follow up");
+  await expect.element(followUp).toHaveAccessibleName("Follow up");
+  await expect
+    .element(followUp.getByText("Follow up", { exact: true }))
+    .not.toBeVisible();
+  expect(followUp.element().querySelector("svg")?.checkVisibility()).toBe(true);
+  expect(box(followUp).right).toBeLessThanOrEqual(390);
+  await followUp.click();
+  await expect
+    .element(launchDialog().dialog.getByText(/^Status: Done\./))
+    .toBeVisible();
+});
+
+test("an older selected story keeps toolbar Follow up after Show latest 10", async () => {
+  const older = { identity: "SEED-840#older", title: "Older selected story" };
+  const recent = [...new Array<number>(10).keys()].map((index) => ({
+    identity: `SEED-${String(800 + index)}#recent`,
+    title: `Recent done ${index + 1}`,
+  }));
+  await mountDoneFollowUps({ stories: [...recent, older] });
+  await page.getByRole("button", { name: "Show the 1 older entry" }).click();
+  await boardReading.selectStory(older.title);
+  const followUp = selectedStoryAction("Follow up");
+  await expect.element(followUp).toBeVisible();
+  await page.getByRole("button", { name: "Show latest 10" }).click();
+  await expect.element(storyCard(older.title)).not.toBeInTheDocument();
+  await expect.element(followUp).toBeVisible();
+  await followUp.click();
+  await expect
+    .element(
+      launchDialog().dialog.getByText(
+        `Follows up ${older.identity} — ${older.title}`,
+      ),
+    )
+    .toBeVisible();
 });
