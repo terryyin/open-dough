@@ -1,7 +1,8 @@
 // The native protocol of Open Dough's notification sender, the branded copy
 // of the separately installed helper (notifierApp.ts), run from its one stable
-// machine-local location. SessionAlerts owns when to probe/send and supplies
-// the abort signal for every diagnostic/delivery.
+// machine-local location. Its callers (session alerts and the held-start
+// inbox) own when to probe/send and supply the abort signal for every
+// diagnostic/delivery.
 import { execFile } from "node:child_process";
 import { shellCommand } from "../src/sessionCapabilities.ts";
 import { notificationActivationSource } from "./notificationActivation.ts";
@@ -80,6 +81,13 @@ export type TerminalNotificationContent = {
   readonly message: string;
   readonly destination: string;
 };
+
+// One best-effort delivery: an explanation when the sender is unavailable or
+// refused, nothing once sent or aborted.
+export type TerminalNotificationSender = (
+  content: TerminalNotificationContent,
+  signal: AbortSignal,
+) => Promise<string | undefined>;
 
 export async function sendTerminalNotification(
   { title, message, destination }: TerminalNotificationContent,

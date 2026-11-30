@@ -9,16 +9,14 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { finishAdmittedClaim } from "../../test-support/support/admittedSessionCompletion.ts";
-import {
-  installFakeCodex,
-  type FakeCodex,
-} from "../../test-support/support/fakeCodex.ts";
+import type { FakeCodex } from "../../test-support/support/fakeCodex.ts";
 import {
   startOrigin,
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 import { admitCodexLaunch } from "../support/admittedCodexLaunch.ts";
+import { installInProcessCodex } from "../support/inProcessCodex.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const repository = queuedReadyRepository().please();
@@ -38,7 +36,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   origin = await startOrigin(repository, { host: "codex" });
-  native = await installFakeCodex(
+  native = await installInProcessCodex(
     origin.machine,
     process.env["PATH"] ?? "",
     true,

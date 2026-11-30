@@ -14,10 +14,7 @@ import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { shellCommand } from "../../src/sessionCapabilities.ts";
-import {
-  installFakeCodex,
-  type FakeCodex,
-} from "../../test-support/support/fakeCodex.ts";
+import type { FakeCodex } from "../../test-support/support/fakeCodex.ts";
 import {
   admittedStory,
   isolatedAdmissionFlags,
@@ -32,6 +29,7 @@ import {
   recordStarts,
   sessionBlock,
 } from "../../test-support/support/startSessionLanding.ts";
+import { installInProcessCodex } from "../support/inProcessCodex.ts";
 
 let origin: StartOrigin;
 let home: string;
@@ -47,9 +45,12 @@ beforeEach(async ({ onTestFinished }) => {
     origin.cleanup();
   });
   home = path.join(origin.machine, "home");
-  native = await installFakeCodex(origin.machine, process.env.PATH ?? "", true);
+  native = await installInProcessCodex(
+    origin.machine,
+    process.env.PATH ?? "",
+    true,
+  );
   onTestFinished(async () => {
-    launchHost("codex")?.close?.();
     await native.close();
     expect(native.sockets.size).toBe(0);
   });

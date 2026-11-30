@@ -2,6 +2,7 @@
 // MakeMe entry a browser (page) case can load: Node-free builders only.
 // makeMe.mjs exposes, from the same definitions, the builders Node cases use.
 import { storyNoteMakeMeProperties } from "./storyNoteTestData.mjs";
+import { automaticStartMessageMakeMeProperties } from "./automaticStartMessageTestData.mjs";
 import { ciHistoryAnswerMakeMeProperties } from "./ciHistoryAnswerTestData.mjs";
 import { ciComparisonAnswerMakeMeProperties } from "./ciComparisonAnswerTestData.mjs";
 import { ciProofMakeMeProperties } from "./ciProofTestData.mjs";
@@ -37,6 +38,7 @@ import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTest
 
 /**
  * @typedef {import("./storyNoteTestData.mjs").StoryNoteMakeMe &
+ *   import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe &
  *   import("./ciHistoryAnswerTestData.mjs").CiHistoryAnswerMakeMe &
  *   import("./ciComparisonAnswerTestData.mjs").CiComparisonAnswerMakeMe &
  *   import("./ciProofTestData.mjs").CiProofMakeMe &
@@ -84,6 +86,7 @@ import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTest
 /** @type {PageMakeMe} */
 export const makeMe = Object.defineProperties(/** @type {PageMakeMe} */ ({}), {
   ...storyNoteMakeMeProperties(),
+  ...automaticStartMessageMakeMeProperties(),
   ...ciHistoryAnswerMakeMeProperties(),
   ...ciComparisonAnswerMakeMeProperties(),
   ...ciProofMakeMeProperties(),

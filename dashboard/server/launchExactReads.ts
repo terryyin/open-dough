@@ -1,5 +1,6 @@
 // Exact GET paths admitted on the launch boundary.
 import { agentChangedEndpoint } from "../src/agentLaunch.ts";
+import { automaticStartMessagesEndpoint } from "../src/automaticStartMessage.ts";
 import { finalReportEndpoint } from "../src/finalReportContract.ts";
 import {
   changedRequest,
@@ -15,7 +16,10 @@ import {
 } from "./storyReviewExactReads.ts";
 
 export type LaunchExactAdmitted =
-  AdmittedChanged | AdmittedFinalReport | StoryReviewExactRead;
+  | AdmittedChanged
+  | AdmittedFinalReport
+  | StoryReviewExactRead
+  | { readonly kind: "automatic-start-messages" };
 
 export const launchExactReads = new Map<
   string,
@@ -23,5 +27,9 @@ export const launchExactReads = new Map<
 >([
   [agentChangedEndpoint, changedRequest],
   [finalReportEndpoint, finalReportRequest],
+  [
+    automaticStartMessagesEndpoint,
+    () => ({ kind: "automatic-start-messages" }),
+  ],
   ...storyReviewExactReads,
 ]);

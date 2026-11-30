@@ -162,11 +162,11 @@ export function SessionsButton({
       onClick={toggle}
     >
       {(working > 0 || attention > 0) && (
-        <span className="sessions-toggle-counts">
+        <span className="control-counts">
           {working > 0 && (
             <span
               role="img"
-              className="sessions-toggle-working"
+              className="control-count control-count-ready"
               aria-label={workingSummary(sessions)}
             >
               {working}
@@ -175,7 +175,7 @@ export function SessionsButton({
           {attention > 0 && (
             <span
               role="img"
-              className="sessions-toggle-attention"
+              className="control-count control-count-problem"
               aria-label={attentionSummary(sessions)}
             >
               {attention}

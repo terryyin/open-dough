@@ -8,17 +8,12 @@
 // reporting script is this run's, which names a next story before a release
 // installs it.
 
-import { copyFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { storyB } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import {
-  quote,
-  reportingChild,
-} from "../../dashboard/test-support/support/completionRecovery.ts";
+import { reportedNamingNext } from "../../dashboard/test-support/support/automaticStartReport.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
@@ -28,24 +23,6 @@ import {
 import { claimedLaunchWithStoryCommit } from "../../dashboard/test-support/support/storyBranchIntegration.ts";
 
 const choices = { model: "opus", effort: "high" };
-const thisRunsScript = fileURLToPath(
-  new URL(
-    "../../Distribution/src/skills/dough-execute-plan/scripts/dashboard-completion.mjs",
-    import.meta.url,
-  ),
-);
-
-// Reports completed naming the next story through this run's reporting script
-// in place of the installed one the reporting command names.
-async function reportedNamingNext(command: string, machine: string) {
-  const script = /^'node' '([^']+)'/.exec(command)?.[1];
-  if (script === undefined) throw new Error("No reporting script");
-  copyFileSync(thisRunsScript, script);
-  return reportingChild(
-    `${command} --outcome completed --next-story ${quote(storyB.identity)}`,
-    machine,
-  );
-}
 
 // The kept launch record's request for the next story, once its session is kept.
 async function nextStoryRequest(dashboard: DashboardServer) {
@@ -74,6 +51,7 @@ test("a landed execution reporting completed with its next queued ready story st
     const reported = await reportedNamingNext(
       reporting.command,
       origin.machine,
+      storyB.identity,
     );
     expect(reported.ok, reported.stderr).toBe(true);
   });

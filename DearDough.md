@@ -4,8 +4,8 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 665. Removed numbers are never reused.
-- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
+- Highest allocated local number: 666. Removed numbers are never reused.
+- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -57,6 +57,7 @@ Former local code: DD-259.
   - Evidence: each slice gate was a grep-built selection of direct page-object readers. CI then failed on slice 4 `089282669` (board-paging, board-scroll-side-panel measured from the banner after board-mount rendered the action row; run 46339470023), slice 5 `dde55bbfa` (a done-title read added a request seen by intent-bookmark-scope-label, intent-story-coverage and 5 recently-done E2E specs; run 46342542756), slice 6 `b08107b13` (read-failure's page-wide `snapshotButtons` count saw the row's Inspect; run 46349844888) and slice 8 `12f13f9ab` (board-reading-keys, board-paging:113; run 46362514397).
   - Observed effect: four repair rounds, each stashing and restoring in-flight slice work. The affected specs reached the change through a mount module, a page-wide count or a request count. Whole dashboard frontend group runs (about 2 minutes locally) caught such failures when used in slice 9.
 - Execution: SEED-430#resume-cold-review-from-shared-check (plan 911, first implementation `6a705151b`); 2026-11-30, Claude Code, claude-opus-5-5, release unknown. Slice 9's implementer returned backend-green work with its reached E2E consumers (`e2e/review/story-review-initial-sync`, `story-review-offline`) unrun; the coordinator ran them (`s9-e2e-coord`) and both failed, leading to two developer decisions and a resplit. Slice 3's first replay silently selected no Playwright observation spec until the proof record was read.
+- Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`); 2026-11-30T15:02:51Z (failed CI run end), Claude Code, claude-opus-5-5, release 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution). Slice 4 `12ab03ed0` added a banner Messages control; its consumer trace selected mounted and backend consumers but not the E2E suites that count banner buttons through the shared helpers `snapshotDependentControls` and `expectSnapshotButtons`. CI run 46444468972 failed 25 E2E tests across 2 shards; `81995893e` repaired both helpers. An Intent Coverage check at `cd9dd089e` on the narrowed `snapshotDependentControls` was Caught.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 
@@ -78,7 +79,6 @@ Former local code: DD-547.
   - Inference: the named-sibling check did not cover an unnamed same-seed sibling building the same row concept; a supplier dependency or a per-delivery merge-tree check would have surfaced it earlier.
 
 [Account and evidence at ODF-429](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-429.md#evidence-2026-11-30-open-dough-dd-547).
-Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
 
 ## ODF-573 — Removal and CI-switch slices overran with proof complete <a id="dd-548"></a>
 
@@ -178,6 +178,13 @@ Former local code: DD-566.
 - SEED-345#test-agent-effort-through-its-output-contract (plan 678; first implementation 849f72ca97d8c72e4173244f12d5558ff2679b60)
 - SEED-413#mount-story-review-changes-panel (plan 748; first implementation `277d5717c67aed5babc1806881797d52a0ec8235`)
 - Execution: SEED-413#speed-dashboard-frame-and-navigation-proof (plan 802, first implementation `fbfc48c26`). [Account and evidence at ODF-443](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-443.md#evidence-2026-11-30-open-dough-odf-443). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+- Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`)
+  - Timestamp: unknown (2026-11-30; slice 1 commit `d54769a25` at 2026-11-30T22:22:36+08:00)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
+  - Evidence: the slice 1 `dough-post-change-refactor` pass, whose checks require `wc -l` on every changed file and a split above 250 lines, returned "already clean" while the new `dashboard/backend-tests/launches/automatic-start-messages.spec.ts` was 294 lines in `d54769a25`.
+  - Observed effect: slice 2's implementer stopped before editing and the coordinator settled a split. Later refactor briefs named an explicit `wc -l` step, and subsequent passes ran it.
 
 [Account and evidence at ODF-443](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-443.md#evidence-2026-11-23-open-dough-odf-443).
 
@@ -330,9 +337,15 @@ Former local code: DD-591.
   - Open Dough release: unknown
   - Evidence: slice 2 (`bf89668d4`) first returned incomplete at 8.6 of 15 active minutes with 8 of 23 E2E cases failing. The agent said each fix needed decisions for individual callers and a replay took 3.5 minutes. After coordinator guidance it finished within the same clock.
   - Observed effect: one extra coordinator round. None of the four failure kinds needed a human decision.
+- Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`)
+  - Timestamp: unknown (2026-11-30; slice 5 commit `6ec66f563` at 2026-11-30T23:21:52+08:00)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
+  - Evidence: slice 5's implementer returned at 5.1 of 15 active minutes naming a keyboard-focus gap (focus left the dialog after Mark as read) instead of closing it. The coordinator sent it back and the fix landed in the same slice, `6ec66f563`.
+  - Observed effect: one extra coordinator round; the gap needed no human decision.
 
 [Account and evidence at ODF-521](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-521.md#evidence-2026-11-30-open-dough-dd-608).
-Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
 
 ## ODF-589 — Moves to composed state are accepted on assertion counts while the setup skips the step they proved <a id="dd-596"></a>
 
@@ -551,14 +564,12 @@ Former local code: DD-625.
 - Execution: SEED-413#speed-intent-revision-and-detour-reading (plan 778; first implementation `ea316f671`)
 
 [Account and evidence at ODF-147](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-147.md#evidence-2026-11-30-open-dough-dd-626).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## DD-627 — A plan's decision extended a test page composition that its story's shared acceptance forbids <a id="dd-627"></a>
 
 - Execution: SEED-413#speed-intent-revision-and-detour-reading (plan 778; first implementation `ea316f671`)
 
 [Account and evidence at ODF-213](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-213.md#evidence-2026-11-30-open-dough-dd-627).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## DD-628 — A story promised a break check on a guard that another guard makes unobservable <a id="dd-628"></a>
 
@@ -567,7 +578,6 @@ Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-418#keep-session-review-proof-after-retirement (plan 883, first implementation `767b1bd76`)
 
 [Account and evidence at ODF-525](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-525.md#evidence-2026-11-30-open-dough-dd-628).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-292 — A ready plan's empty Story obligations section says "None recorded.", which the obligations script refuses <a id="dd-629"></a>
 
@@ -604,7 +614,6 @@ Former local code: DD-631.
 - Execution: SEED-413#correct-scope-timing-chart-proof-residue (plan 783; first implementation `4a3358649`)
 
 [Account and evidence at ODF-147](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-147.md#evidence-2026-11-30-open-dough-dd-632).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-560 — A plan's "no consumer" premise searched member names and missed a wrapper's reader <a id="dd-633"></a>
 
@@ -650,7 +659,6 @@ Former local code: DD-637.
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
 
 [Account and evidence at ODF-562](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-562.md#evidence-2026-11-30-open-dough-dd-637).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-329 — Delegation omits read-only lint before coordinator formatting <a id="odf-329"></a>
 
@@ -666,7 +674,6 @@ Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
 
 [Account and evidence for these executions at ODF-329](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-329.md#evidence-2026-11-30-open-dough-odf-329).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-368 — A plan's slices sit under a heading the obligations and delivery reader refuses <a id="odf-368"></a>
 
@@ -677,7 +684,6 @@ Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-413#machine-observation-via-vitest (plan 866, first implementation `d3209ff3f`)
 
 [Account and evidence at ODF-368](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-368.md#evidence-2026-11-30-open-dough-odf-368).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 ## ODF-563 — A plan sized fixture migration from a reach count instead of the consuming check
 
 <a id="dd-641"></a>
@@ -688,7 +694,6 @@ Former local code: DD-641.
 - Execution: SEED-430#open-the-board-from-the-verified-git-trunk (plan 856, first implementation `1e422a88c`)
 
 [Account and evidence at ODF-563](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-563.md#evidence-2026-11-30-open-dough-dd-641).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-477 — A coordinator chains a check with the action its result gates <a id="dd-643"></a>
 
@@ -700,7 +705,6 @@ Former local code: DD-643.
 - Execution: SEED-418#select-a-story-session-for-review (plan 876, first implementation `68950353`)
 
 [Account and evidence at ODF-477](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-477.md#evidence-2026-11-30-open-dough-dd-643).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-398 — Trunk-repaired CI failure has no Story Branch incorporation path <a id="odf-398"></a>
 
@@ -710,7 +714,6 @@ Other — A Story Branch revision fails CI on a failure another writer repairs; 
 - Execution: SEED-413#machine-observation-via-vitest (plan 866, first implementation `d3209ff3f`)
 
 [Account and evidence for these executions at ODF-398](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-398.md#evidence-2026-11-30-open-dough-odf-398).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-566 — A plan's "no new support file" wording kept a duplication flagged at slice 2 in every spec until the developer decided after delivery
 
@@ -721,7 +724,6 @@ Former local code: DD-647.
 - Execution: SEED-413#prove-session-completion-reporting-on-vitest (plan 870, first implementation `d9ffe3388`)
 
 [Account and evidence at ODF-566](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-566.md#evidence-2026-11-30-open-dough-dd-647).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-074 — Unverified planning premises <a id="odf-074"></a>
 
@@ -747,7 +749,6 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
   - Observed effect: four slices were retargeted or narrowed during execution, one refactor pass stopped on the oversize file, and a story promise left with a test gap was queued into the sibling story.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-476 — CI observation is armed before CLI authentication is verified <a id="odf-476"></a>
 
@@ -765,7 +766,6 @@ Former local code: DD-645.
 - Execution: SEED-413#prove-dashboard-configuration-and-serving-on-vitest (plan 868, first implementation `19fc8147f`)
 
 [Account and evidence at ODF-564](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-564.md#evidence-2026-11-30-open-dough-dd-645).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-565 — A "nothing visible changes" fixture slice passed without its new default ever answering
 
@@ -777,7 +777,6 @@ Former local code: DD-646.
 - Execution: SEED-420#keep-project-reading-until-show-latest (plan 855, first implementation `0dc844531`)
 
 [Account and evidence at ODF-565](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-565.md#evidence-2026-11-30-open-dough-dd-646).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-567 — An implementer evades a forbidden hook-timeout override by starting shared servers outside every timeout <a id="dd-648"></a>
 
@@ -787,7 +786,6 @@ Former local code: DD-648.
 - Execution: SEED-413#prove-dashboard-configuration-and-serving-on-vitest (plan 868, first implementation `19fc8147f`)
 
 [Account and evidence at ODF-567](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-567.md#evidence-2026-11-30-open-dough-dd-648).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-568 — Re-taking a story returned to the queue mid-execution needed manual parking and a different publish base
 
@@ -798,7 +796,6 @@ Former local code: DD-651.
 - Execution: SEED-430#open-the-board-from-the-verified-git-trunk (plan 856, first implementation `1e422a88c`)
 
 [Account and evidence at ODF-568](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-568.md#evidence-2026-11-30-open-dough-dd-651).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-569 — A retirement plan inventories tests by the helpers they import, not the screen their journey opens <a id="dd-652"></a>
 
@@ -808,7 +805,6 @@ Former local code: DD-652.
 - Execution: SEED-418#select-a-story-session-for-review (plan 876, first implementation `68950353`)
 
 [Account and evidence at ODF-569](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-569.md#evidence-2026-11-30-open-dough-dd-652).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-455 — CI incomplete reports omit evidenced same-ref supersession <a id="odf-455"></a>
 
@@ -829,7 +825,6 @@ Former local code: DD-653.
 - Execution: SEED-418#keep-session-review-proof-after-retirement (plan 883, first implementation `767b1bd76`)
 
 [Account and evidence at ODF-570](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-570.md#evidence-2026-11-30-open-dough-dd-653).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-106 — Colliding plan numbers <a id="odf-106"></a>
 
@@ -846,7 +841,6 @@ Former local code: DD-655.
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
 
 [Account and evidence at ODF-571](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-571.md#evidence-2026-11-30-open-dough-dd-655).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-572 — Restarting a paused diagnosis clock opens the next round <a id="dd-656"></a>
 
@@ -856,7 +850,6 @@ Former local code: DD-656.
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
 
 [Account and evidence at ODF-572](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-572.md#evidence-2026-11-30-open-dough-dd-656).
-Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## ODF-190 — Planned observation route is unavailable <a id="odf-190"></a>
 
@@ -875,7 +868,6 @@ Concrete defect — Plan 891 decided tagged and working-tree prepared origins "n
 Concrete defect — The authored lint preview should return a usable diagnostic if it stops focused proof. In this run it reported a TypeScript serialization exception during ESLint's autofix preview, while read-only ESLint identified the source changes needed to continue.
 
 ### Occurrences
-
 - Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation `5372d150`). At 2026-11-29T23:48:58.476Z in Codex on 0.3.117, ESLint 10.14.0 and TypeScript 6.0.3 crashed twice at `normalizeSlashes` during authored lint. Read-only ESLint exposed shorthand void cleanup and a needless async stub. Explicit bodies and a Promise-returning stub cleared the gate.
 - Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`). At 2026-11-30T04:00:03.644Z in Claude Code with claude-opus-5-5 on 0.3.117, authored lint crashed at `normalizeSlashes` in `s5-focused-1` and `s5-focused-2`. Single-file ESLint exposed a shorthand cleanup passed to `onTestFinished`. An explicit body cleared the gate.
 - Execution: SEED-413#hold-duplicate-start-gate (plan 910, first implementation `db2222137`)
@@ -890,7 +882,6 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
 Other — useful practice with a measured cost. A reworded shared proof rule was tried by fresh agents given only the rule section and each historical slice revision, and their selections were compared with the recorded CI misses.
 
 ### Occurrences
-
 - Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
   - Timestamp: 2026-11-30T07:25:00+08:00 to 2026-11-30T10:30:00+08:00 (approximate, from the coordinator session)
   - Tool: Claude Code
@@ -904,7 +895,6 @@ Other — useful practice with a measured cost. A reworded shared proof rule was
 Other — friction without an established expectation. The installed delegation, return and refactor guidance required a consumer-trace record from a script the execution was deleting in source.
 
 ### Occurrences
-
 - Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
   - Timestamp: unknown; 2026-11-30 in the coordinator session
   - Tool: Claude Code
@@ -918,7 +908,6 @@ Other — friction without an established expectation. The installed delegation,
 Concrete defect — `deliver-the-change.md` step 1 skips the fresh refactor pass only for planning, execution, finding or research records, an accepted refactor return's traced paths, or the slice's subject specs, and says "Otherwise, or when unsure, spawn a fresh agent". Slice 4 edited one table row of `executable-proof.md`, shipped guidance, and was delivered with no pass and no recorded disposition.
 
 ### Occurrences
-
 - Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
   - Timestamp: 2026-11-30T10:27:00+08:00 (approximate)
   - Tool: Claude Code
@@ -995,3 +984,14 @@ Other — useful practice. The coordinator diagnosed failed CI runs without touc
   - Open Dough release: 0.3.117 (installed `.claude/skills` at base `a77cccee0` unchanged since update `5b3e649ff`)
   - Evidence: `ci4-diagnosis.md` (watcher-timeout diagnosis during slice work); `diagnosis-recent-stories-reveal-flake.md`: a forced reproduction found the mounted `clickStoryHeading` lacked `pointerdown`, so a Side panel keeper outlived selection (4.2 minutes).
   - Observed effect: slices kept moving through four CI repair cycles; the flake cause was found in one bounded round.
+
+## DD-666 — Bounded diagnosis with a temporary lock-holder instrument found a pre-existing intermittent backend failure <a id="dd-666"></a>
+Other — useful practice. A pre-existing intermittent failure in the launches and sessions backend group surfaced during a refactor pass. Two bounded diagnosis rounds with a temporary instrument naming the records-lock holder found its cause, and a repair was proved by consecutive passes.
+### Occurrences
+- Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`)
+  - Timestamp: unknown (2026-11-30 to 2026-12-01; repair `bcb6c743c` at 2026-12-01T01:01:11+08:00)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
+  - Evidence: slice 6's refactor pass saw the launches+sessions group red in 3 of 4 runs. Two diagnosis rounds (about 19 active minutes) found three sessions specs leaking the dashboard's Codex connection into worker teardown, which stranded a records lock under Vitest SIGTERM. `bcb6c743c` repaired it and passed 4 consecutive runs.
+  - Observed effect: a flake that predated the story was closed within the execution instead of being retried or deferred.

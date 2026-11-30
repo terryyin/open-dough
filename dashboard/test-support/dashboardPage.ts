@@ -18,6 +18,7 @@ export * from "./dashboardParts.ts";
 export * from "./projectChoice.ts";
 export type { StoryMembership } from "./pageRequestNoting.ts";
 export { expectSnapshotButtons } from "./snapshotButtons.ts";
+export { messages } from "./messagesPage.ts";
 
 export async function expectPublishedRevision(page: Page, revision: string) {
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));
@@ -166,12 +167,13 @@ export async function expectWholeSnapshot(
 }
 
 // Buttons that appear only with a usable published snapshot. The banner's
-// Sessions and System settings and the Dashboard actions Recent stories and
-// Start session need no published read.
+// Sessions, Messages and System settings and the Dashboard actions Recent
+// stories and Start session need no published read.
 export const snapshotDependentControls = (page: Page) =>
   page
     .getByRole("button")
     .and(page.locator(":not([aria-label='Sessions'])"))
+    .and(page.locator(":not([aria-label='Messages'])"))
     .and(page.locator(":not([aria-label^='Recent stories'])"))
     .and(page.locator(":not([aria-label='System settings'])"))
     .filter({ hasNotText: /^Start session$/ });

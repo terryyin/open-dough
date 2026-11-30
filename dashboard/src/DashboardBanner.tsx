@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Settings } from "lucide-react";
+import { MessagesControl } from "./AutomaticStartMessages.tsx";
 import { IconButton } from "./Icon.tsx";
 import { keepHeight } from "./measuredHeight.ts";
 import { ProjectSelect } from "./ProjectSelect.tsx";
@@ -60,6 +61,7 @@ export function DashboardBanner({
           <ProjectSelect source={source} onSelect={onSelect} />
         </>
       )}
+      <MessagesControl />
       <SettingsGear onOpen={onOpenSettings} />
     </header>
   );

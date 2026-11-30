@@ -24,10 +24,7 @@ import {
   landNativeWork,
   type AdmittedCompletion,
 } from "../../test-support/support/admittedSessionCompletion.ts";
-import {
-  installFakeCodex,
-  type FakeCodex,
-} from "../../test-support/support/fakeCodex.ts";
+import type { FakeCodex } from "../../test-support/support/fakeCodex.ts";
 import {
   startOrigin,
   type StartOrigin,
@@ -36,6 +33,7 @@ import { keepStartedOrigin } from "../../test-support/support/startOriginPrepara
 import { trunkCommitFromAnotherWriter } from "../../test-support/support/storyBranchIntegration.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { admitCodexLaunch } from "../support/admittedCodexLaunch.ts";
+import { installInProcessCodex } from "../support/inProcessCodex.ts";
 import { deliverInstalled } from "../support/installedPublisher.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -56,7 +54,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   origin = await startOrigin(repository, { host: "codex" });
-  native = await installFakeCodex(
+  native = await installInProcessCodex(
     origin.machine,
     process.env["PATH"] ?? "",
     true,

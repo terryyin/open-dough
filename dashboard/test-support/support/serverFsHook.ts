@@ -21,11 +21,12 @@ syncBuiltinESMExports();`,
   return { NODE_OPTIONS: `--import=${JSON.stringify(module)}` };
 }
 
-// A synchronous filesystem probe cannot await a marker. It can observe a call
-// or refuse acquisition with EEXIST, letting the production retry yield.
+// A synchronous filesystem probe cannot await a marker. It can observe a call,
+// refuse acquisition with EEXIST, letting the production retry yield, or end
+// the process inside the call.
 export function fsSyncHook(
   module: string,
-  name: "mkdirSync" | "writeFileSync",
+  name: "mkdirSync" | "writeFileSync" | "rmSync",
   replacement: string,
 ): { NODE_OPTIONS: string } {
   writeFileSync(

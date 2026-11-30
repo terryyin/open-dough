@@ -119,25 +119,45 @@ function notAccepted(
   }
 }
 
+// The evaluation's answer and the next story's title as the same backlog
+// answer published it, when it was read.
+type Decision = {
+  readonly outcome: AutomaticStartOutcome;
+  readonly title?: string;
+};
+
 async function decide(
   attempt: LaunchAttemptRecord,
   nextStory: string,
   inputs: AutomaticStartInputs,
-): Promise<AutomaticStartOutcome> {
-  if (!inputs.enabled) return { state: "off" };
+): Promise<Decision> {
+  if (!inputs.enabled) return { outcome: { state: "off" } };
   const backlog = await inputs.backlog();
   const entry = backlog?.find(
     (listed) => listed.identity === nextStory && listed.list === queueHeading,
   );
   if (entry === undefined)
     return {
-      state: "held",
-      reason: "not queued",
-      detail:
-        backlog === undefined
-          ? "The published backlog could not be read."
-          : `${nextStory} is not in the published Backlog list.`,
+      outcome: {
+        state: "held",
+        reason: "not queued",
+        detail:
+          backlog === undefined
+            ? "The published backlog could not be read."
+            : `${nextStory} is not in the published Backlog list.`,
+      },
     };
+  return {
+    outcome: await decideQueued(attempt, entry, inputs),
+    title: entry.title,
+  };
+}
+
+async function decideQueued(
+  attempt: LaunchAttemptRecord,
+  entry: PublishedEntry,
+  inputs: AutomaticStartInputs,
+): Promise<AutomaticStartOutcome> {
   const decision = automaticBaseCiDecision(await inputs.baseCi());
   if (decision.state === "held") return decision;
   const { baseCi } = decision;
@@ -172,11 +192,19 @@ export async function startNextStory(
   const claimed = await claimEvaluation(id);
   const evaluation = claimed?.automaticStart;
   if (claimed === undefined || evaluation === undefined) return undefined;
-  const outcome = await decide(claimed, evaluation.nextStory, inputs);
+  const { outcome, title } = await decide(
+    claimed,
+    evaluation.nextStory,
+    inputs,
+  );
   await replaceAttempts((kept) =>
     withEvaluation(kept, {
       ...claimed,
-      automaticStart: { ...evaluation, outcome },
+      automaticStart: {
+        ...evaluation,
+        ...(title !== undefined && { title }),
+        outcome,
+      },
     }),
   );
   return outcome;

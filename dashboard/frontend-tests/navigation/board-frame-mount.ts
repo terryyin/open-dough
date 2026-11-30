@@ -83,6 +83,8 @@ export async function mountBoardFrame(
     awaitSessionsRead = true,
     settingsSources,
     sessionsSidebar,
+    messages,
+    messageReadMarks,
   }: {
     otherWork?: readonly PublishedWork[];
     initialSnapshot?: Error | Promise<PublishedWork>;
@@ -107,6 +109,10 @@ export async function mountBoardFrame(
     settingsSources?: DashboardSettingsSources;
     // `kept` leaves the Sessions sidebar preference the case chose.
     sessionsSidebar?: "closed" | "kept";
+    // This machine's held automatic start messages.
+    messages?: PageReads["messages"];
+    // Read marks on those messages.
+    messageReadMarks?: PageReads["messageReadMarks"];
   } = {},
 ) {
   withPagePreferences(sessionsSidebar === undefined ? {} : { sessionsSidebar });
@@ -148,6 +154,8 @@ export async function mountBoardFrame(
     ...(review === undefined ? {} : { review }),
     ...(reviewStates === undefined ? {} : { reviewStates }),
     ...(storyNotes === undefined ? {} : { storyNotes }),
+    ...(messages === undefined ? {} : { messages }),
+    ...(messageReadMarks === undefined ? {} : { messageReadMarks }),
   });
   const dashboard =
     settingsSources === undefined

@@ -35,11 +35,11 @@ import {
 import type { MachineSessionObservation } from "./machineSessionObservation.ts";
 import { configuredLimit } from "./configuredLimit.ts";
 import { repeatUntilStopped } from "./repeatingCheck.ts";
-import { dashboardDestinationPath } from "../src/dashboardDestination.ts";
+import { dashboardDestinationUrl } from "../src/dashboardDestination.ts";
 import {
   probeTerminalNotifier,
   sendTerminalNotification,
-  type TerminalNotificationContent,
+  type TerminalNotificationSender,
 } from "./terminalNotifier.ts";
 
 // How often the sessions are read. A test may shorten it through the
@@ -55,10 +55,7 @@ const noDestination =
 // helper; a case may supply its own outcomes.
 export type SessionAlertNotifier = {
   readonly probe: (signal: AbortSignal) => Promise<string | undefined>;
-  readonly send: (
-    content: TerminalNotificationContent,
-    signal: AbortSignal,
-  ) => Promise<string | undefined>;
+  readonly send: TerminalNotificationSender;
 };
 
 const productionNotifier: SessionAlertNotifier = {
@@ -151,7 +148,11 @@ export class SessionAlerts {
       {
         title: notificationTitle(session),
         message,
-        destination: `${origin}${dashboardDestinationPath(request.source, launchSubject(request).identity)}`,
+        destination: dashboardDestinationUrl(
+          origin,
+          request.source,
+          launchSubject(request).identity,
+        ),
       },
       signal,
     );

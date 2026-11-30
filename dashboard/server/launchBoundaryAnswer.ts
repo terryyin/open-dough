@@ -42,6 +42,11 @@ import { submitSessionBranchEntry } from "./sessionBranchEntry.ts";
 import type { ReviewInitialSync } from "./reviewInitialSync.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import { storyReviewResultResponse } from "./storyReviewResultRead.ts";
+import {
+  automaticStartMessages,
+  machineAutomaticStartMessagesFile,
+  markAutomaticStartMessageRead,
+} from "./automaticStartMessages.ts";
 
 // How long a wait for an attempt observation to change lasts. A test may
 // shorten it through `DOUGH_CHANGE_WAIT_MS`; production stays at 30 seconds.
@@ -119,6 +124,21 @@ export async function answer(
         return await storyReviewFileTextResponse(request, res);
       case "story-review-result":
         return await storyReviewResultResponse(request, res);
+      case "automatic-start-messages":
+        return {
+          status: 200,
+          body: await automaticStartMessages(
+            machineAutomaticStartMessagesFile(),
+          ),
+        };
+      case "automatic-start-message-read":
+        return {
+          status: 200,
+          body: await markAutomaticStartMessageRead(
+            machineAutomaticStartMessagesFile(),
+            request.id,
+          ),
+        };
       case "cursor-sessions":
         return { status: 200, body: await heldCursorSessions() };
       case "sessions":

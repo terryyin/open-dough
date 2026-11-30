@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches ([plan](slice-plans/914-return-to-the-board-without-view-switches/PLAN.md))
-- [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held ([plan](slice-plans/916-tell-the-developer-why-an-automatic-start-was-held/PLAN.md))
 
 ## Backlog list
 
+- [Correct held automatic start alerts and titles](seeds/SEED-366-continue-split-stories-automatically.md#correct-held-automatic-start-alerts-and-titles) — SEED-366#correct-held-automatic-start-alerts-and-titles
 - [Keep combined session comparisons faithful to history](seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history) — SEED-418#order-combined-sessions-by-history
 - [Resume cold Review from the shared initial sync](seeds/SEED-430-read-published-project-data-from-local-git.md#run-cold-initial-sync-on-shared-check) — SEED-430#run-cold-initial-sync-on-shared-check
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
