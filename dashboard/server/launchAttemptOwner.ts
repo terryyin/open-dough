@@ -156,8 +156,12 @@ export class LaunchAttemptOwner {
 
   // Notes that the project's settled attempt `id` reconciled with published
   // state, or answers why not.
-  reconcile(sourceId: string, id: string): Promise<ReconciledAnswer> {
-    return reconcileAttempt(this.owned, sourceId, id);
+  reconcile(
+    sourceId: string,
+    id: string,
+    machine: LaunchMachine = machineLaunch,
+  ): Promise<ReconciledAnswer> {
+    return reconcileAttempt(this.owned, sourceId, id, machine.attempts);
   }
 
   // Settles the project's story attempt `id` whose launch is uncertain from

@@ -4,6 +4,9 @@
 
 **Source:** [Settle and drain accepted attempts from composed state](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state)
 
+**Execution:** Story Branch Mode on `codex/settle-and-drain-accepted-attempts-from-composed` from the Dashboard-owned worktree of the same name. Kaoru-chan's published Take is `0b5de3db102b80d4c1ca8efb8e5049c4573d4335` on `origin/main` and the execution branch. Trunk claim CI is unobserved. Readiness changed since review.
+**Setup:** Node 24.21.0, locked native npm setup, and Dashboard typecheck. GitHub Actions `ci.yml` observer on the execution branch: `kaoru-b0b7adfd`, `/tmp/dough-ci-501/watch-8IyMK7`, PID `32393`, session `68460`, cell `g125:13`.
+
 ## Goal and scope
 
 Give developers direct, fast Node Vitest evidence for the life of an accepted
@@ -67,7 +70,7 @@ and the temporary verification case were removed.
 ### 1. Keep a reconciliation note from composed settlement evidence
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes.
 
 A kept completion already settles a story. Reconcile timestamps that
@@ -76,7 +79,7 @@ Give `LaunchAttemptOwner.reconcile` and `reconcileAttempt` the same
 machine-backed attempt operations, defaulting to the delivered machine.
 Convert the store-backed case in `settled-attempt-reconciliation` to the
 owner with MakeMe. Keep the pure settlement and read-time cases.
-Proof: the three cases pass and removing the note write fails the reread.
+Accepted proof: 10 backend cases passed across reconciliation, interrupted Continue, attempt attention and sessions history. Authored lint and typecheck passed. Removing the note write failed the composed timestamp reread. The restored default owner kept the note and answered repeats idempotently.
 
 ### 2. Keep an eligible verifier's result on the same attempt
 
