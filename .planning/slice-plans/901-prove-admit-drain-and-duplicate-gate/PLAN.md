@@ -225,7 +225,7 @@ stop spec covers the stop-unconfirmed block, and branch CI runs it.
 ### 5. Admit across two servers sharing one composed machine
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Pre-condition: two owners share one composed machine. In the follow-up
@@ -245,6 +245,21 @@ Proof: both specs pass. Only the adapter case keeps `HOME` and a forked
 process. In a scratch edit, skipping `conflictWithAttempts` inside
 `admitAttempt`'s locked keep fails "admits one start per story across
 owners". Revert it.
+
+Delivered: the two admission cases and the follow-up spec run two
+in-process owners on one composed machine. The follow-up reads its session
+through the production `keptSession(…, machine.attempts)`. The machine
+needed no new seam. `followUpCrossServer.ts` is gone. The refactor pass
+moved the forked adapter case into `launch-attempts-across-processes.spec.ts`,
+the only file with a child process and a `HOME` stub. That kept
+`cross-server-accept` under the file-size limit. A shared
+`runUntilOwnerCloses.ts` replaces three copies of the fake run. Skipping
+`conflictWithAttempts` fails "admits one start per story across owners"
+and the adapter case.
+Final comparison: the six specs ran 22 tests in 2.53 s at load about 6.5.
+Six specs plus the split adapter file ran 7 files and 22 tests. That took
+5.30 s at load about 11, against six files in 3.9–4.6 s at the same load.
+The baseline is 20 tests in 5.37 s at load 8–11.
 
 ## Proof and local gate
 
