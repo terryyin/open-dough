@@ -222,6 +222,14 @@ option. `StoryCardLaunches.tsx` is at 248 lines, so slice 5 must move
 responsibility out before adding to it. The final runs passed 75 E2E and
 69 mounted cases.
 
+CI repair of run 46332848242: `board-scroll-side-panel.spec.ts` was a
+missed reader of the width page object. It now accounts for the Dashboard
+actions row, and mounted `selectStory` pages to a column the Board does
+not show. `agent-launch-start-cursor.spec.ts` now checks the row's current
+terminal. The whole dashboard-frontend group passed locally (968 tests).
+Readers of a changed page object need a whole-group run, not a trace of
+the slice's own files.
+
 ### 5. Selected kept execution starts resume the saved workspace
 
 Type: Behavior
