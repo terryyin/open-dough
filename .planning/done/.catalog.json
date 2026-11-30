@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_resume-the-selected-taken-story-from-the-toolbar.json",
+      "identity": "SEED-416#resume-the-selected-taken-story-from-the-toolbar",
+      "completedAt": "2026-11-30T04:49:37.804Z",
+      "blob": "f6ce1ee95289d06faef11062e402172e3744fded"
+    },
+    {
       "fileName": "SEED-413_prove-launch-attempts-with-typed-state.json",
       "identity": "SEED-413#prove-launch-attempts-with-typed-state",
       "completedAt": "2026-11-29T23:18:43.253Z",
@@ -3492,12 +3498,6 @@
       "identity": "SEED-200#session-terminal-voice-input",
       "completedAt": "2026-10-31T05:06:08.823Z",
       "blob": "091c0ce1fe7f7f6f69ee1587e543fc6bf6043f77"
-    },
-    {
-      "fileName": "SEED-201_reconcile-published-admission-drafts.json",
-      "identity": "SEED-201#reconcile-published-admission-drafts",
-      "completedAt": "2026-10-31T03:23:45.940Z",
-      "blob": "1d4891db908076e88647b5e318c11086511b962a"
     }
   ],
   "unreadable": []

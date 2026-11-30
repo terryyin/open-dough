@@ -206,68 +206,6 @@ Inspect story and Notes only for Backlog would leave stages behaving
 differently until the sibling stories land. The developer chose to move
 them for all stages here.
 
-<a id="resume-the-selected-taken-story-from-the-toolbar"></a>
-
-### Resume the selected Taken story from the toolbar
-
-**Identity:** SEED-416#resume-the-selected-taken-story-from-the-toolbar
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/907-resume-the-selected-taken-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e543ecc6eeabfd4900ec9baf0864f55bbc238ccfbec630b98a98a90d39fd509f","plan":"62d4090b1601ddc6a262b488725dd2766b486b82ca666799007286aaa4e3e8d4"}}
-```
-
-**Goal.** A developer can return to work on the Taken story they selected
-using the Dashboard action row. The same row gives them the existing ways
-to resume a kept execution start or follow up on the whole story.
-
-**Scope.**
-
-- **Open terminal** opens the newest open session of the selected Taken
-  story that offers terminal access under the existing session access rule.
-  The row replaces that session's Open terminal button on the Taken card.
-  Its entry keeps its facts and other controls. The other session entries,
-  including Done history, keep their own access and session actions.
-- **Start execution** resumes the selected story's kept execution start in
-  its saved workspace. The existing open-session, launch evidence, and
-  startup gates still apply. The same dialog carries the kept start's
-  settings and notes. The story card keeps its launch answers, startup
-  status, and session entries.
-- **Follow up** uses the existing whole-story dialog and Taken story
-  context. It stays available under the existing rule that none of the
-  story's kept sessions, including its Done history, offers a terminal.
-  A session-specific Follow up stays on its own entry.
-- The commands follow the current selection and use the row's named icon
-  form on narrow screens. Closing the Side panel keeps the selection.
-  Changing the selection leaves an already-open terminal on the session it
-  was opened for.
-- Inspect story and Notes for all stages belong to the Backlog sibling.
-  The Recently done sibling owns its whole-story actions. Session access,
-  launch eligibility, and workspace policy stay with their existing owners.
-
-**Key examples.**
-
-1. A Taken story has two attachable open sessions and a newer open session
-   whose conversation is unavailable. Selecting it offers Open terminal
-   for the newer attachable session. That entry displays its facts and
-   Session details. The older attachable session can still be opened from
-   its own entry.
-2. With story A's terminal open from the row, selecting story B retargets
-   the row while A's terminal stays attached. Closing the panel leaves B
-   selected. If A is still selected when the panel closes, focus returns
-   to the row's Open terminal. Clearing the selection removes these
-   Taken commands.
-3. A machine kept a Taken story's execution start after a refused launch.
-   Selecting that story offers Start execution and the card still explains
-   the refusal. Starting through the row resumes the saved workspace and
-   lists the session on its story card. If the story already has an open
-   session or launch evidence is unread, the kept Start is disabled and
-   its reason remains available.
-4. A retained Done session for a Taken story can still open its terminal
-   from the session entry. When its conversation becomes unavailable,
-   selecting the story offers Follow up in the row. The dialog names the
-   Taken story, while Follow up on the session still names the session.
-5. At phone width, Open terminal, kept Start execution, and Follow up
-   appear as named icons when applicable and open the same destinations.
-
 <a id="share-startup-protection-with-the-selected-story-actions"></a>
 
 ### Share startup protection with the selected story actions
@@ -284,8 +222,9 @@ correction makes the row's Start execution read the same launch answer
 as the card and gives the row's existing behavior a fast mounted proof.
 
 **Scope.** This correction covers the retrospective findings for
-[Resume the selected Taken story from the toolbar](#resume-the-selected-taken-story-from-the-toolbar)
-(commits `b6d0cc19`–`520ddcb5`). It gives one startup protection to the
+Resume the selected Taken story from the toolbar
+(`008fc91cb:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`,
+commits `b6d0cc19`–`520ddcb5`). It gives one startup protection to the
 whole Selected story actions group, including Open terminal. The card's
 publication-recording-stop answer rule moves into the shared Start gate.
 It adds a mounted check that the row is correct after a successful

@@ -7,10 +7,12 @@
 ## Source and provenance
 
 This plan is a bounded retrospective correction of
-[Resume the selected Taken story from the toolbar](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#resume-the-selected-taken-story-from-the-toolbar)
+Resume the selected Taken story from the toolbar
+(`008fc91cb:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
 (SEED-416#resume-the-selected-taken-story-from-the-toolbar). It was
 executed under
-[plan 907](../907-resume-the-selected-taken-story-from-the-toolbar/PLAN.md).
+plan 907
+(`008fc91cb:.planning/slice-plans/907-resume-the-selected-taken-story-from-the-toolbar/PLAN.md`).
 The commits reviewed were `d4e78f09` (Take), then `b6d0cc19`, `bf89668d`,
 `0d0ce0cd`, `b746ea1a`, `ce02d0be`, `393ad74d`, `3e7d745f` and `520ddcb5`.
 The outcome retrospective on 30 November 2026 reviewed checkout HEAD
