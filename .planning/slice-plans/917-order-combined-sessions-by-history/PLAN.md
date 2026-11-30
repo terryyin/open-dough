@@ -215,6 +215,12 @@ files, mounted frontend 18 tests in 3 files, and both
 `e2e/intent/intent-session-scope.spec.ts` cases passed (proof record
 outcome `expected`).
 
+## Execution complete
+
+Product advice: no change. The four corrections deliver the story's
+examples without changing its direction; the queued recovery of expired
+session reviews remains the next related work.
+
 ## Slice review
 
 Refinement split the HTTP selector and Git wording outcomes because each
