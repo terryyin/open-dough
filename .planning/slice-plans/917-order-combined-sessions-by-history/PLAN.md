@@ -9,131 +9,197 @@ sessions, recoverable at
 with its plan at
 `e8178b25d146bd858464579537adaa5d59edb72d:.planning/slice-plans/915-review-selected-sessions-together/PLAN.md`.
 
-## Provenance
+## Goal and scope
 
-The reviewed execution delivered plan 915 in commits `3955741f5`,
-`c2ad6416e`, `1d536ea3f`, `310866e23`, `acb2fd06e` and `e123d72a6` on base
-`1d8c6d6b8`. Its approved decision ordered chosen sessions by `closedAt`
-and their ranges in recorded order; every fixture closed sessions in landing
-order.
+Intent reviewers see the net changes of the selected session ranges, even
+when close order differs from Git history. The comparison identifies the
+chosen session that has no published record or needs changes left out of
+the selection. Apply the source story's exact-query and wording corrections.
 
-## Current findings
+Preserve adjacent and gapped combinations, the scope's display order, the
+shared-checkout cue, refresh and narrowing, Proof's recorded runs, and the
+second-machine review. Single-session reads retain their range choice and
+wording. Recovering expired records, changing range publication or
+attribution, and redesigning the picker are outside this correction.
 
-1. **A combination drops a session's changes when close order differs from
-   landing order.** `combination()` in
-   [`publishedSessionsCombined.ts`](../../../dashboard/server/publishedSessionsCombined.ts)
-   starts from the first closed session's first range. When session B's range
-   landed after session A's but B closed first, B's base already holds A's
-   changes, A's range merges as a no-op, and A's files vanish with no
-   conflict. Observed on 30 November 2026 in a scratch repository with
-   `git version 2.50.1 (Apple Git-155)`: base → A edits `f` → B edits `g`;
-   `git merge-tree --write-tree --merge-base=<base> <B> <A>` exited 0 and
-   `git diff --name-only <A> <tree>` listed only `g`. Interleaved ranges
-   (A r1, B r2, A r3) fail the same way, and the inseparable answer can name
-   the wrong session.
-2. **A combined choice holding a session without a published record does not
-   say which session.** [`useStorySessionScope.ts`](../../../dashboard/src/useStorySessionScope.ts)
-   shows the single-session "This session published no comparison." for the
-   whole combination; plan 915's Picker decision asked for the explanation
-   "for that session". No mounted case covers it.
-3. **A combined read admits an ignored `run`.**
-   [`storyReviewRequest.ts`](../../../dashboard/server/storyReviewRequest.ts)
-   admits `run` beside `together`, and
-   [`storyReview.ts`](../../../dashboard/server/storyReview.ts) drops it on
-   the combined path, loosening the exact-query rule.
-4. **Combined read failures use single-session wording.**
-   `unreadPublishedChanges` in
-   [`publishedSessionReview.ts`](../../../dashboard/server/publishedSessionReview.ts)
-   says "This session's published commits…" for several chosen sessions.
+## Provenance and current findings
 
-## Preserved promises and constraints
+Plan 915 was delivered in `3955741f5`, `c2ad6416e`, `1d536ea3f`,
+`310866e23`, `acb2fd06e` and `e123d72a6` on base `1d8c6d6b8`.
+Its combination decision applies whole sessions by `closedAt` and each
+session's ranges in recorded order. Its mounted picker decision calls for
+explaining the specific session whose record is absent.
 
-Every example of the reviewed story keeps its behavior and proof: adjacent
-and gapped combinations, the inseparable explanation naming a session as the
-Review scope names it with each chosen session offered, refresh and
-narrowing, Proof listing each chosen range, and the second-machine journey.
-A single chosen session keeps today's per-range answer, run switch and
-wording. File admission stays on the recomputed combination.
+1. [The current combination](../../../dashboard/server/publishedSessionsCombined.ts)
+   can pick a base that already contains an earlier chosen range. That
+   range disappears from the diff. Grouping all of A's ranges before B's
+   also makes A's second range conflict when it needs B's chosen change.
+2. [Review scope](../../../dashboard/src/useStorySessionScope.ts) uses the
+   same generic unavailable message for a combined choice with a known
+   unpublished session and a choice of that session alone.
+3. [The review adapter](../../../dashboard/server/storyReviewRequest.ts)
+   admits `run` with `together`. [The handler](../../../dashboard/server/storyReview.ts)
+   drops the range selection on the combined path.
+4. [Unavailable published reads](../../../dashboard/server/publishedSessionReview.ts)
+   use single-session wording for combined commit and change failures.
 
 ## Current decisions
 
-- **History order.** Replace plan 915's `closedAt` ordering: collect every
-  chosen range with its session and order the ranges by Git ancestry of their
-  candidates (published candidates are accepted trunk revisions), then apply
-  the unchanged combination rule from the earliest range's base. The
-  inseparable answer names the session owning the conflicting range, and its
-  `sessions` list follows the same order. File admission recomputes the same
-  ordering.
-- **One explanation owner.** A combined choice's missing record is named
-  through the session's scope label, as `inseparableSessionsOf` in
-  [`IntentInseparableSessions.tsx`](../../../dashboard/src/IntentInseparableSessions.tsx)
-  names the inseparable session.
-- Tests follow the [Vitest and Playwright boundaries](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e):
-  backend cases on real Git fixtures, mounted cases through the existing
-  Intent page objects, query admission at the HTTP adapter layer
-  (`story-review-file-request.spec.ts`).
+- Reuse the combined review's range replay and its `restatedPoint` merge
+  semantics. Flatten the chosen records to their original pairs with their
+  owning UUIDs and order the ranges by full candidate ancestry. Sorting one
+  key per session cannot interleave ranges. A direct diff through the final
+  candidate would include skipped work. Adding a publication ordinal would
+  need writer changes and would leave existing records without order.
+- Use the existing [Git ancestry operation](../../../dashboard/server/gitRunner.ts)
+  with the bounded, no-fetch [retained Git call](../../../dashboard/server/retainedReviewPair.ts).
+  Full ancestry includes second parents. If available evidence cannot
+  establish the order, use the existing unavailable comparison path so the
+  reviewer sees the gap. A checked negative ancestry answer differs from an
+  unreadable Git object. Keep request cancellation and file refusal behavior.
+- Replay from the first ordered range's base. Report conflicts under that
+  step's owning UUID, offering each selected session once in order of first
+  contribution. Keep the latest close time as comparison metadata and the
+  scope's existing labels. Recompute the same baseline and tree for diff,
+  file text, and follow-up admission.
+- At the review adapter, allow a range selector for a single published
+  session. A combined subject already selects all recorded ranges. Reuse
+  the exact-query boundary for requests supplying both selectors.
+- In Intent, the existing selected scope and its `SessionScope.label`
+  supply the name of a known unpublished member. Keep one unavailable
+  combined answer and the existing picker as the recovery. Git availability
+  and restatement conflicts remain distinct from that missing-record case.
+
+[ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state)
+places published facts in Git.
+[ADR 0002 — Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
+supports reusing the existing session, range, and review contracts.
+
+Follow [Share one refresh for published Dashboard Git reads](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads)
+by reading the retained objects of the existing pinned view.
+[Review in Intent](../../../docs/dashboard-ux-ui-north-star.md#review-in-intent)
+keeps explanations in Review details with the selected scope intact.
+[Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+and [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows)
+guide the new cases through existing entries and retrying observations.
+[Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
+keeps the Git and mounted cases in their current groups and the cross-machine
+journey in E2E.
 
 ## Decisive premises
 
+Observed in the preparation workspace on 1 December 2026 at `8415ca2bc`,
+with Node 24.21.0 and Git 2.50.1 (Apple Git-155).
+
 | Consumer and premise | Observation and result |
 | --- | --- |
-| Slice 1: close order can differ from landing order and Git alone shows the loss. | The scratch observation under finding 1. |
-| Slice 1: the recorded candidates of chosen ranges are ordered by ancestry. | Unverified remainder: before relying on it, confirm on the backend fixture that `git merge-base --is-ancestor` orders the chosen candidates, and return a false premise if two chosen candidates are unrelated. |
+| 1. Reversed close times reach the same real Git review and admission path as the planned cases. | Scratch repository created with `commitDeclaredRevision` and MakeMe session records. The typed `storyReview` at the record pin returned only `b.txt` from B's base. `reviewedFileDiff` for `a.txt` on the expected pair refused with 409. |
+| 1. Interleaved ranges need ordering across sessions. | In the same probe, A1 adds `a.txt`, B2 adds `b.txt`, A3 edits `b.txt`. The existing handler called the combined choice inseparable, naming A. Replaying via production `restatedPoint` and `changedFrom` in A1, B2, A3 order yielded `a.txt` and A3's final `b.txt` with no conflicts. A skipped commit's file stayed out. |
+| 1. Branch records require full ancestry. | [Story Branch wrap-up proof](../../../Distribution/tests/skills/dough-story-wrap-up/story-branch-session-record.test.mjs) retains original branch pairs. At the pin, `git merge-base --is-ancestor faddac224a 4200310147` exited 0 and the reverse exited 1 for two published sessions of the same story. `git rev-list --first-parent HEAD` omitted `faddac224a`. The scratch handler similarly dropped a merged branch's `side.txt` when the later follow-up closed first. Replaying the original branch pair first yielded both `side.txt` and `later.txt`. A graph scan at the pin found no incomparable candidates across distinct current sessions of the same story, and the scratch `checkAncestry` returned false both ways for deliberately disconnected candidates while a missing commit rejected. |
+| 2. The redundant selector is currently ignored. | The real adapter admitted a URL with `published`, `together`, and `run=0` in the scratch observation. The typed handler answered the combined comparison. |
+| 3. Combined Git failures reach the single-session explanation. | The scratch typed review with a selected candidate absent from the fixture returned `landing-unavailable` with “This session's published changes could not be read.” |
+| 4. The failure and recovery are reachable from the mounted picker. | Temporarily extending the runs spec's locally known refinement case selected both scopes. Review details said “This session published no comparison” without the refinement label, and no session comparison was requested. The existing single-session case and focused mounted suite passed. The scratch change was removed. |
+
+The existing backend selectors for combined Git review and the request
+adapter passed 8 tests. The mounted session comparison selectors passed 18
+tests. Both second-machine cases in `e2e/intent/intent-session-scope.spec.ts`
+passed. The existing combined Git fixture uses November 1–2 close times and
+passes `new Date()` at the read boundary. The first date rolls out of the
+30-day window as this plan is prepared. Use close times relative to the
+fixture's read clock so Git cases keep testing the intended records.
 
 ## Ordered slices
 
-### 1. Chosen ranges are applied in history order
+### 1. Chosen ranges are applied in Git ancestry order
 
 Type: Behavior
 Status: planned
-Estimate: 14 active minutes
+Estimate: 15 active minutes
 
-Pre-condition: an execution and a fix session are published, the fix's range
-landed after the execution's, and the fix closed first. Trigger: a review
-request names both. Result: the combined comparison lists both sessions'
-files from the execution's base; a file read of that pair is admitted; an
-interleaved choice (A r1, B r2, A r3) keeps every range's changes; an
-inseparable answer names the session owning the conflicting range.
+A reviewer chooses two sessions whose order of landing and close differs.
+The comparison starts at the earliest selected range's base and lists the
+net changes of both sessions. The file reader admits the returned pair and
+refuses a constituent pair used as the combination. This holds for a
+merged branch followed by a trunk range and for A1, B2, A3 with A3 using
+B2's change. A range that truly needs work outside the choice names its
+owning session and offers each chosen session once.
 
-Proof: new cases in `dashboard/backend-tests/review/published-session-combined.spec.ts`
-with close times reversed and with interleaved ranges.
+Proof: real Git through the typed review and diff boundaries in
+`dashboard/backend-tests/review/published-session-combined.spec.ts`.
+Use reversed closes with a merge parent and distinct changed files, plus
+interleaved ranges whose shared path requires the right order. Reverse the
+close times for the existing skipped-work conflict case. Assert earliest
+baseline, final contents, excluded files, admitted pair and conflict
+ownership. Exercise the existing combined follow-up admission and the
+second-machine E2E journey at the local gate.
 
-### 2. Combined reads refuse a range choice and word failures for several sessions
+### 2. A combined read refuses a range choice
+
+Type: Behavior
+Status: planned
+Estimate: 6 active minutes
+
+A request naming several published sessions and `run` receives a 400 at
+query admission. Requests for all selected ranges or an individual
+session's selected range still parse.
+
+Proof: exercise `storyReviewRequest` in
+`dashboard/backend-tests/review/story-review-file-request.spec.ts` with an
+otherwise valid combined subject and a valid `run` selector. Keep the valid
+combined reads and individual range assertions.
+
+### 3. An unreadable combined comparison speaks of the chosen sessions
+
+Type: Behavior
+Status: planned
+Estimate: 8 active minutes
+
+A combined comparison whose retained Git objects or changes cannot be read
+explains that the chosen sessions' comparison is unavailable. A single
+session's equivalent failure retains its wording.
+
+Proof: exercise the published read with a missing candidate in
+`published-session-combined.spec.ts`. Verify the combined explanation
+through `storyReview` and preserve the individual failure behavior and
+project-wide repository explanation. Select the existing range and
+single-session proof at the local gate.
+
+### 4. A combined choice names the session without a published record
 
 Type: Behavior
 Status: planned
 Estimate: 10 active minutes
 
-Pre-condition: a combined review request. Trigger: it also names `run`, or a
-chosen session's commits are missing. Result: the request is refused as
-malformed; a missing-commit answer speaks of the chosen sessions.
+A reviewer chooses a published execution and a known local refinement
+without a published record. Review details name the refinement with its
+scope label. Both remain chosen until the user narrows to the execution,
+which reads its own comparison.
 
-Proof: adapter case in `dashboard/backend-tests/review/story-review-file-request.spec.ts`
-(or the review request's adapter spec) and a backend case in
-`published-session-combined.spec.ts`.
+Proof: extend the local refinement scenario in
+`dashboard/frontend-tests/intent/intent-story-compare-session-runs.spec.ts`
+at the existing mounted Intent entry with its data builders and review
+substitute. Observe the combined label, no combined review request, and
+recovery to the published execution. Keep the existing single-session
+explanation check.
 
-### 3. A combined choice names the session without a published record
+## Slice review
 
-Type: Behavior
-Status: planned
-Estimate: 12 active minutes
-
-Pre-condition: Intent shows a Done story with a published execution and a
-session without a published record. Trigger: the reviewer chooses both.
-Result: the comparison explains that the named session published no
-comparison; choosing one alone behaves as today.
-
-Proof: mounted case in `dashboard/frontend-tests/intent/intent-story-compare-sessions.spec.ts`
-through its page objects.
+Refinement split the HTTP selector and Git wording outcomes because each
+has an independent entry and proof. Ordering, file admission, and conflict
+ownership exercise the same ordered range replay. The mounted scenario
+uses the existing runs spec and scope hook, so no reorganization of the
+250-line combined mounted spec, backend support file, or comparison
+component is needed. No remaining slice concern surfaced in this review.
 
 ## Proof and local gate
 
 Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
-and carry it into any delegation or repair. Apply the selected MakeMe and
-page-object conventions before test edits. A delegated focused command
-starts with `npm run --silent lint -- --authored &&`. Keep default test
-timeouts. Run long commands on a fully awake Mac on AC under
-`caffeinate -s -i` per [AGENTS.md](../../../AGENTS.md).
+and carry it into any delegation or repair. Use MakeMe where selected.
+For browser work, the mounted runs spec selects MakeMe only, and the
+cross-machine E2E spec selects MakeMe and page objects. A delegated
+focused command starts with `npm run --silent lint -- --authored &&`.
+Keep default test timeouts. Run long commands on a fully awake Mac on AC
+under `caffeinate -s -i` per [AGENTS.md](../../../AGENTS.md).
 
 ```sh
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
@@ -144,15 +210,16 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_CO
   npm run test:e2e -- e2e/intent/intent-session-scope.spec.ts
 ```
 
-Run `npm run typecheck:dashboard`. `dashboard/frontend-tests/intent/intent-story-compare-sessions.spec.ts`,
-`dashboard/backend-tests/support/publishedSessionCase.ts` and
-`dashboard/src/IntentStoryComparison.tsx` sit at the 250-line limit:
-reorganize by responsibility before growing them. Re-run the consumer trace
-for changed symbols. Apply post-change refactoring before publication.
-Hosted CI runs the full groups.
+Run `npm run typecheck:dashboard`. Trace actual changed consumers
+including the file diff, revision file text, and file follow-up adapters
+before accepting proof. Apply post-change refactoring before publication.
 
-| Finding | Owner | Observable proof |
+| Promise | Owner | Observation |
 | --- | --- | --- |
-| 1. Close order differs from landing order | 1 | Backend reversed-close and interleaved cases |
-| 3, 4. `run` admitted; single-session wording | 2 | Adapter refusal; backend missing-commit answer |
-| 2. Unpublished session unnamed | 3 | Mounted combined choice with an unpublished session |
+| Ancestry including merges, gaps, and interleaving | 1 | Real Git combined baseline, file list and diff |
+| File admission and genuine conflict ownership | 1 | Matching pair admitted, constituent pair refused, conflicting session and narrowing actions, combined file follow-up |
+| Published review on another machine | 1 | E2E read, file diff, and reselect after reload without launch history |
+| Exact combined read shape | 2 | 400 with both selectors, valid combined and individual requests |
+| Combined and individual read failure wording | 3 | Backend review answers |
+| Named unpublished member and recovery | 4 | Mounted selection, Review details, and subsequent single-session read |
+| Choice across Refresh, recorded runs in Proof | 4 | Existing mounted combined sessions and evidence specs |
