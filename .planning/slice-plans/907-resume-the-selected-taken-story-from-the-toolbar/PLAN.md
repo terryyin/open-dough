@@ -309,7 +309,7 @@ kept-start and Taken start cases.
 ### 7. Follow up on the selected Taken story
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Move the whole-story Follow up to the row when eligible. A reopenable
@@ -325,6 +325,18 @@ and absence of the whole-story button on the card. The maintained
 `agent-launch-follow-up-session.spec.ts` presses each scope's own control
 and observes the retained `storyIdentity`, Taken context and new session.
 Session-level mounted cases retain their assertions.
+
+Delivered: `SelectedStoryActions.tsx` shows the whole-story Follow up
+after Start execution and Open terminal when `offersFollowUp` holds over
+`storySessionsOf`. It is protected by the card's startup status, and the
+card no longer offers it. A Taken story with no retained sessions offers
+Follow up, as the card did before. Sibling row actions need distinct
+React keys: a shared story key left a stale Start execution after a kept
+start, which only `agent-launch-start-taken` caught. E2E page objects for
+the row live in `dashboard/test-support/selectedStoryActions.ts`. Final
+runs: whole dashboard-frontend group, 20 kept-start and Follow up E2E
+cases, and 80 of 81 Follow up, attention and terminal E2E cases before
+the key fix, with the remaining case passing after it.
 
 ## Proof and local gate
 

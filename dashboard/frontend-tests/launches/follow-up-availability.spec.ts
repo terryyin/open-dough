@@ -1,7 +1,8 @@
-// Which Done sessions and Taken cards offer Follow up (`offersFollowUp`,
-// ../../src/sessionAccess.ts): only while no session they hold still opens its
+// Which Done sessions offer Follow up (`offersFollowUp`,
+// ../../src/sessionAccess.ts): only once their session no longer opens its
 // terminal. Each offered Follow up names its source's context, and Start
-// sends that source with the request. The integrated journey is
+// sends that source with the request. The selected Taken story's Follow up is
+// ./selected-taken-follow-up.spec.ts. The integrated journey is
 // ../../../e2e/launches/agent-launch-follow-up-session.spec.ts; the input the
 // server composes from the context is
 // ../../backend-tests/launches/agent-launch-follow-up-session-input.spec.ts.
@@ -12,7 +13,7 @@ import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchWithState } from "../../src/agentLaunch.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
-import { SessionFollowUp, TakenStoryFollowUp } from "../../src/FollowUp.tsx";
+import { SessionFollowUp } from "../../src/FollowUp.tsx";
 import { SessionsOnPage } from "../../src/pageSessions.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
@@ -22,7 +23,6 @@ import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const story = { identity: "SEED-301#queued", title: "Cache the build" };
-const revision = "7".repeat(40);
 const landed = "ab".repeat(20);
 const report = "The cache key changed; I restored it.";
 const retiredTitle = "Why is the CI slow on main?";
@@ -89,14 +89,6 @@ async function mount(render: (launching: Launching) => ReactElement) {
 
 const ofSession = (record: LaunchWithState) => (launching: Launching) =>
   createElement(SessionFollowUp, { ...launching, record });
-const ofTaken =
-  (sessions: readonly LaunchWithState[]) => (launching: Launching) =>
-    createElement(TakenStoryFollowUp, {
-      ...launching,
-      story,
-      revision,
-      sessions,
-    });
 
 const followUp = (name: string) =>
   page.getByRole("button", { name: `Follow up ${name}` });
@@ -149,25 +141,4 @@ test("once its conversation is confirmed unavailable, the session offers Follow 
     `Original request: ${quietTitle}`,
     "Final report: No final report was submitted.",
   ]);
-});
-
-test("a Taken card whose session still opens its terminal offers no Follow up", async () => {
-  await mount(ofTaken([opening(quiet).please()]));
-  await expect
-    .element(followUp(`${story.identity} — ${story.title}`))
-    .not.toBeInTheDocument();
-});
-
-test("once none of its sessions opens a terminal, a Taken card offers Follow up naming its status, and Start sends the Taken story as the source", async () => {
-  const launches = await mount(ofTaken([unavailable(quiet).please()]));
-  await followUp(`${story.identity} — ${story.title}`).click();
-  await expectContext(["Status: Taken"]);
-  await launchDialog().instruction.fill("Check the cache");
-  await launchDialog().start.click();
-  expect(launches.startAdHoc).toHaveBeenCalledWith(
-    project.id,
-    expect.objectContaining({ instruction: "Check the cache" }),
-    expect.any(Function),
-    { story: { identity: story.identity, revision, status: "taken" } },
-  );
 });

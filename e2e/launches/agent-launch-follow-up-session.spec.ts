@@ -1,11 +1,13 @@
-// The Follow up journey on a Taken card: a Done session that still opens its
+// The Follow up journey on a Taken story: a Done session that still opens its
 // terminal offers no Follow up until its conversation is confirmed
-// unavailable; the card's Follow up then starts a new session under the
-// published story. Which sessions offer Follow up and the context each names
-// are mounted in
-// ../../dashboard/frontend-tests/launches/follow-up-availability.spec.ts.
+// unavailable; the selected story's Follow up in the Dashboard actions then
+// starts a new session under the published story. Which sessions offer Follow
+// up and the context each names are mounted in
+// ../../dashboard/frontend-tests/launches/follow-up-availability.spec.ts and
+// ../../dashboard/frontend-tests/launches/selected-taken-follow-up.spec.ts.
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { selectedTakenFollowUp } from "../../dashboard/test-support/selectedStoryActions.ts";
 import {
   sessionStateOf,
   shownDoneSessionEntriesOf,
@@ -27,7 +29,7 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 
 test.use({ projectFolders: ["open-dough"] });
 
-test("a Done session offers Follow up once its conversation is confirmed unavailable, and the Taken card's Follow up starts a new session under its published story", async ({
+test("a Done session offers Follow up once its conversation is confirmed unavailable, and the selected Taken story's Follow up starts a new session under its published story", async ({
   page,
   dashboard,
   launchJourney,
@@ -39,14 +41,14 @@ test("a Done session offers Follow up once its conversation is confirmed unavail
   await openTakenBacklog(page, launchJourney);
   const board = sessionFollowUpPage(page);
   const card = board.taken(takenStory);
-  const source = `${takenIdentity} — ${takenStory}`;
   const entry = (await shownDoneSessionEntriesOf(page, takenStory)).and(
     page.getByRole("article", { name: "Ad hoc session", exact: true }),
   );
 
-  await test.step("the session that still opens its terminal offers no Follow up", async () => {
+  await test.step("the session that still opens its terminal offers no Follow up, nor does its story", async () => {
     await expect(openTerminalControl(entry)).toBeVisible();
     await expect(board.followUp(entry, quietTitle)).toHaveCount(0);
+    await expect(await selectedTakenFollowUp(card)).toHaveCount(0);
   });
 
   await test.step("once its conversation is confirmed unavailable, Follow up replaces Open terminal", async () => {
@@ -55,11 +57,17 @@ test("a Done session offers Follow up once its conversation is confirmed unavail
     await shownDoneSessionEntriesOf(page, takenStory);
     await expect(board.followUp(entry, quietTitle)).toBeVisible();
     await expect(openTerminalControl(entry)).toHaveCount(0);
+    await board.followUp(entry, quietTitle).click();
+    await expect(board.context).toContainText([
+      `Original request: ${quietTitle}`,
+    ]);
+    await page.keyboard.press("Escape");
+    await expect(board.dialog).toHaveCount(0);
   });
 
-  await test.step("the Taken card's Follow up starts a new session listed on the same card", async () => {
+  await test.step("the selected story's Follow up starts a new session listed on the same card", async () => {
     dashboard.claudeScenario("launched");
-    await board.followUp(card, source).click();
+    await (await selectedTakenFollowUp(card)).click();
     await expect(board.context).toHaveText(["Status: Taken"]);
     await board.submit("Check the cache");
     await expect(board.openedSessions(card)).toHaveCount(1, {

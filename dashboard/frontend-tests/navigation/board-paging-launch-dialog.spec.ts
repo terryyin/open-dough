@@ -3,7 +3,10 @@ import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
-import { boardReading as board } from "./board-reading-page.ts";
+import {
+  boardReading as board,
+  selectedStoryAction,
+} from "./board-reading-page.ts";
 import { sessions, sidebar } from "./board-session-view.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
 import { boardWork, story } from "./board-work.ts";
@@ -43,10 +46,7 @@ test("opening and leaving the selected Taken story's Start execution keeps the v
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
-  await page
-    .getByRole("group", { name: "Selected story actions", exact: true })
-    .getByRole("button", { name: "Start execution", exact: true })
-    .click();
+  await selectedStoryAction("Start execution").click();
   await expect.element(dialog).toBeVisible();
   await expect
     .poll(() => dialog.element().contains(document.activeElement))

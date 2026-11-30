@@ -1,16 +1,18 @@
 // The Dashboard actions for the page's selected story (ADR 0008): reads the
 // selection and the published Taken entry, and selects nothing itself.
 
-import { storyCardSessionsOf } from "./agentLaunch.ts";
+import { storyCardSessionsOf, storySessionsOf } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { DashboardActionButton } from "./DashboardAction.tsx";
+import { TakenStoryFollowUp } from "./FollowUp.tsx";
 import { sessionAccessControl } from "./LaunchSession.tsx";
 import { useStorySelection } from "./pageStorySelection.tsx";
 import { usePageSessions } from "./pageSessions.ts";
 import type { PublishedWork } from "./publishedWork.ts";
-import { currentTerminalOf } from "./sessionAccess.ts";
+import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
 import { sessionKey } from "./sessionReference.ts";
 import { SelectedKeptStart } from "./SelectedKeptStart.tsx";
+import { storyReasonIds } from "./storyReasons.ts";
 
 const terminal = sessionAccessControl.terminal;
 
@@ -33,8 +35,19 @@ export function SelectedStoryActions({
   const current = sessions && currentTerminalOf(sessions, hostOperations);
   const kept =
     taken && launches.keptStartOf(sourceId, taken.identity, "execution");
-  if (taken === undefined || (current === undefined && kept === undefined))
+  // Whole-story Follow up reads every session the story retains.
+  const retained =
+    taken && storySessionsOf(launches.records, sourceId, taken.identity);
+  const followsUp =
+    retained !== undefined && offersFollowUp(retained, hostOperations);
+  if (
+    taken === undefined ||
+    work === undefined ||
+    (current === undefined && kept === undefined && !followsUp)
+  )
     return null;
+  const starting =
+    launches.storyStartupOf(sourceId, taken.identity) !== undefined;
   return (
     <div
       role="group"
@@ -66,6 +79,20 @@ export function SelectedStoryActions({
               access: "terminal",
             });
           }}
+        />
+      )}
+      {followsUp && (
+        // Keyed by its story, apart from that story's kept start beside it.
+        <TakenStoryFollowUp
+          key={`follow-up ${taken.identity}`}
+          story={taken}
+          revision={work.revision}
+          project={work.source.label}
+          sourceId={sourceId}
+          launches={launches}
+          protectedBy={
+            starting ? storyReasonIds(taken.identity).status : undefined
+          }
         />
       )}
     </div>

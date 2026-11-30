@@ -34,18 +34,14 @@ import { storyCardMarks } from "./storyCardFocus.ts";
 import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
-import { SessionFollowUp, TakenStoryFollowUp } from "./FollowUp.tsx";
+import { SessionFollowUp } from "./FollowUp.tsx";
 import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
 import { StoryNotes } from "./StoryNotesControl.tsx";
 import { StoryReviewAction } from "./StoryReviewAction.tsx";
-import {
-  storyCardSessionsOf,
-  storySessionsOf,
-  type LaunchWithState,
-} from "./agentLaunch.ts";
+import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { ProtectedFrameReason } from "./protectedFrame.ts";
@@ -161,20 +157,6 @@ export function StoryCard({
             />
           )}
         />
-        {taken && (
-          <TakenStoryFollowUp
-            story={entry}
-            revision={work.revision}
-            project={work.source.label}
-            sourceId={sourceId}
-            launches={launches}
-            sessions={storySessionsOf(
-              launches.records,
-              sourceId,
-              entry.identity,
-            )}
-          />
-        )}
       </StartupFrame>
       <div
         className="story-card-action-group story-card-inspection-group"

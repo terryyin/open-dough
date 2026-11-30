@@ -39,7 +39,10 @@ import {
   untilPageRequestsAnswered,
 } from "./pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
-import { selectTakenStory } from "./currentTakenTerminal.ts";
+import {
+  selectedStoryAction,
+  selectedTakenAction,
+} from "./selectedStoryActions.ts";
 import { settledOutcome } from "./acceptedAttempts.ts";
 
 export const test = base.extend<StartOriginFixtures>({
@@ -72,19 +75,12 @@ export const startAction = (card: Locator) =>
 
 // The selected Taken story's Start execution, which resumes its kept start.
 export const keptStartAction = (page: Page) =>
-  parts(page)
-    .dashboardActions.getByRole("group", {
-      name: "Selected story actions",
-      exact: true,
-    })
-    .getByRole("button", { name: "Start execution", exact: true });
+  selectedStoryAction(page, "Start execution");
 
 // Selects the Taken card's story and answers its Dashboard actions' Start
 // execution.
-export async function selectKeptStart(takenCard: Locator) {
-  await selectTakenStory(takenCard.getByRole("heading").first());
-  return keptStartAction(takenCard.page());
-}
+export const selectKeptStart = (takenCard: Locator) =>
+  selectedTakenAction(takenCard, "Start execution");
 
 // Story B is Taken by another agent and Story A is queued; Story A's refused
 // first launch publishes its Take and keeps the start, and once origin shows

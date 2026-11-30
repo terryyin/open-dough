@@ -6,7 +6,11 @@ import {
   mountBoardFrame,
   type BoardFrameMachine,
 } from "../navigation/board-frame-mount.ts";
-import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import {
+  boardReading,
+  selectedStoryAction,
+  storyCard,
+} from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";
@@ -15,14 +19,7 @@ const kept = story("Resume the kept execution", 941);
 const plain = story("Follow the plain Taken story", 942);
 
 const wide = { width: 2400, height: 900 };
-const selectedActions = page.getByRole("group", {
-  name: "Selected story actions",
-  exact: true,
-});
-const startExecution = selectedActions.getByRole("button", {
-  name: "Start execution",
-  exact: true,
-});
+const startExecution = selectedStoryAction("Start execution");
 const keptDialog = launchDialog("Start execution in Claude Code").dialog;
 
 const workspace = "/tmp/selected-taken-kept-start";

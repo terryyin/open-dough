@@ -21,7 +21,6 @@ import {
   inspectionGroup,
   launchGroup,
   reviewChanges,
-  storyFollowUp,
   storyNotesControl,
 } from "./storyCardControls.ts";
 import { expectBadges } from "./storyCardFacts.ts";
@@ -73,12 +72,12 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expect(readyCard).not.toContainText(plannedReady.identity);
     await expect(readyCard.getByRole("link")).toHaveCount(0);
 
-    // From the card, shown by its column's paging control, the keyboard visits
-    // Follow up before Inspect story.
+    // From the card, shown by its column's paging control, the keyboard goes
+    // to Inspect story.
     await showColumn(page, "Taken");
     const inspect = readyCard.getByRole("button", { name: "Inspect story" });
     await readyCard.focus();
-    await expectTabOrder(page, [storyFollowUp(readyCard), inspect]);
+    await expectTabOrder(page, [inspect]);
     await page.keyboard.press("Enter");
     const detail = readyCard.getByRole("region", {
       name: `Detail for ${plannedReady.title}`,

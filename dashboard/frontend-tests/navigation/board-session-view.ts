@@ -2,7 +2,11 @@ import { expect, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
-import { boardReading as board, storyCard } from "./board-reading-page.ts";
+import {
+  boardReading as board,
+  selectedStoryAction,
+  storyCard,
+} from "./board-reading-page.ts";
 
 export const terminal = page.getByRole("region", {
   name: "Terminal",
@@ -77,9 +81,7 @@ export async function openSelectedTerminal(title: string) {
   await expect.element(card).toBeInTheDocument();
   if (!card.element().classList.contains("story-card-selected"))
     await board.selectStory(title);
-  const action = page
-    .getByRole("group", { name: "Selected story actions", exact: true })
-    .getByRole("button", { name: "Open terminal", exact: true });
+  const action = selectedStoryAction("Open terminal");
   await expect.element(action).toBeInTheDocument();
   const control = action.element();
   if (!(control instanceof HTMLElement))

@@ -43,6 +43,7 @@ export function StartSession({
   onOpen,
   autoOpen = false,
   showTrigger = true,
+  protectedBy,
   onClosed,
 }: {
   // The selected project's name.
@@ -60,6 +61,8 @@ export function StartSession({
   // When false, keep a visually hidden launcher for focus return and
   // terminal handoff without a second Follow up control in the heading.
   readonly showTrigger?: boolean;
+  // The id of the startup status that protects this launcher, if any.
+  readonly protectedBy?: string | undefined;
   readonly onClosed?: () => void;
 }) {
   const [host, setHost] = useState<AgentLaunchRequest["host"]>("claude");
@@ -120,20 +123,29 @@ export function StartSession({
     );
   };
 
+  const unavailable = starting || protectedBy !== undefined;
+  const described = [protectedBy, attempt === undefined ? undefined : answerId]
+    .filter((id) => id !== undefined)
+    .join(" ");
   const trigger = {
     ref: launcher,
     "aria-haspopup": "dialog" as const,
-    "aria-describedby": attempt !== undefined ? answerId : undefined,
-    disabled: starting,
+    "aria-describedby": described === "" ? undefined : described,
+    disabled: unavailable,
     ...openDialogFromActivation(() => {
       onOpen?.();
       openDialog();
-    }, starting),
+    }, unavailable),
   };
+  const action = followUp === undefined ? "Start session" : "Follow up";
+  // In the Dashboard actions a Follow up names only its action, as the
+  // selected story's other actions do.
   const launcherName =
     followUp === undefined
       ? `Start session in ${project}`
-      : `Follow up ${followUp.name}`;
+      : inDashboardActions
+        ? action
+        : `Follow up ${followUp.name}`;
   const launcherButton = (
     <button
       {...trigger}
@@ -147,10 +159,10 @@ export function StartSession({
           <Icon
             icon={followUp === undefined ? SquareTerminal : MessageSquarePlus}
           />
-          {followUp === undefined ? (
-            <span className="dashboard-action-label">Start session</span>
+          {followUp === undefined || inDashboardActions ? (
+            <span className="dashboard-action-label">{action}</span>
           ) : (
-            "Follow up"
+            action
           )}
         </>
       )}

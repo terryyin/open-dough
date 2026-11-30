@@ -3,7 +3,12 @@ import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
-import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import {
+  boardReading,
+  selectedStoryAction,
+  selectedStoryActions as selectedActions,
+  storyCard,
+} from "../navigation/board-reading-page.ts";
 import {
   answerTerminal,
   closeTerminal,
@@ -17,14 +22,7 @@ const other = story("Follow the other running execution", 932);
 
 // Wide enough that the open Side panel leaves every column on the Board.
 const wide = { width: 2400, height: 900 };
-const selectedActions = page.getByRole("group", {
-  name: "Selected story actions",
-  exact: true,
-});
-const openTerminal = selectedActions.getByRole("button", {
-  name: "Open terminal",
-  exact: true,
-});
+const openTerminal = selectedStoryAction("Open terminal");
 
 const session = (entry: WorkEntry, sessionId: string, minute: number) =>
   makeMe.aLaunchRecord

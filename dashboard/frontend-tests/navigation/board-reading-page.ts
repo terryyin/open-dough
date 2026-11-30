@@ -84,6 +84,14 @@ export function pointInBrowser({ x, y }: { x: number; y: number }) {
 export const storyCard = (title: string) =>
   page.getByRole("article", { name: title, exact: true });
 
+// The Dashboard actions for the selected story, and one of them by name.
+export const selectedStoryActions = page.getByRole("group", {
+  name: "Selected story actions",
+  exact: true,
+});
+export const selectedStoryAction = (name: string) =>
+  selectedStoryActions.getByRole("button", { name, exact: true });
+
 export function center(element: Element) {
   const bounds = rect(element);
   return {

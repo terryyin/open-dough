@@ -7,10 +7,8 @@ import { recordsOf } from "../agentLaunchBoundary.ts";
 import { expect, pausePageClockAt } from "../dashboardTest.ts";
 import { parts, sessionNamedBy, sessionEntriesIn } from "../dashboardPage.ts";
 import { watchRecordReads } from "../sessionStatePace.ts";
-import {
-  currentTakenTerminalControl,
-  selectTakenStory,
-} from "../currentTakenTerminal.ts";
+import { currentTakenTerminalControl } from "../currentTakenTerminal.ts";
+import { selectTakenStory } from "../selectedStoryActions.ts";
 import { terminalPanel, terminalScreenParts } from "../terminalScreenPage.ts";
 import { isTerminalSocket, watchTerminalSockets } from "./terminalSockets.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
