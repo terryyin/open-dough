@@ -21,6 +21,7 @@ import {
   machineAutomaticStartMessagesFile,
 } from "../../server/automaticStartMessages.ts";
 import { keepAttempt } from "../../server/launchAttemptStore.ts";
+import { refusal as refusalOf } from "../../server/startResult.ts";
 import {
   configuredProject,
   mountProjectConfiguration,
@@ -36,8 +37,14 @@ import {
 } from "./heldStartEvaluation.ts";
 
 const refusedAt = "2026-11-30T09:20:00.000Z";
-const refusal =
-  "SEED-366#tell-the-developer-why-an-automatic-start-was-held waits for SEED-366#continue-split-stories-automatically, which is not yet done.";
+// The start script's source refusal for a waiting supplier and recorded
+// Not ready reasons, as the launch adapter words it.
+const refusal = refusalOf({
+  kind: "stopped",
+  status: "source-refused",
+  error:
+    "execution is blocked by SEED-366#continue-split-stories-automatically; and published preparation is not-ready: Scope unresolved; Owner undecided",
+});
 
 let home: string;
 
@@ -56,7 +63,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true });
 });
 
-test("a refusal after the start was accepted is one message naming the waited-for supplier", async () => {
+test("a refusal after the start was accepted is one message naming the waited-for supplier and readiness reasons", async () => {
   const { reporting } = await evaluated({
     trunk: passingTrunk,
     acceptance: accepting(nextExecution()),
@@ -80,7 +87,8 @@ test("a refusal after the start was accepted is one message naming the waited-fo
         identity: nextStory,
         title,
         reason: "start refused",
-        detail: refusal,
+        detail:
+          "The story's published source cannot be started: execution is blocked by SEED-366#continue-split-stories-automatically; and published preparation is not-ready: Scope unresolved; Owner undecided. Nothing was launched.",
         heldAt: refusedAt,
         read: false,
       },

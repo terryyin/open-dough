@@ -139,7 +139,7 @@ messages, holds and machine JSON specs (39 tests), plus typecheck.
 ### 3. A not-ready message includes the recorded readiness reasons
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 A queued story has published Not ready reasons → the start script refuses →
@@ -156,6 +156,16 @@ the reason text intact. Keep `execution-source.mjs` within the file-size rule
 (248 lines at preparation) by keeping refusal formatting cohesive with its
 existing helpers. Apply the repository's skill authoring guidance if the
 distribution skill changes.
+
+Delivered: refusal wording moved to
+`Distribution/src/skills/dough-execute-plan/scripts/execution-start-refusal.mjs`,
+whose `preparationStatus` also serves the one-shot refusal; the source
+refusal reads `published preparation is not-ready: Scope unresolved`. The
+dashboard adapter and inbox carry it unchanged. Proof: startup readiness,
+supplier reconciliation and one-shot queued tests (18), five launch backend
+specs (40), and the story-dependencies E2E case.
+`workspace-publication-startup-dependencies-cases.mjs` is at 250 lines; a
+later edit needs a cohesive split first.
 
 ### 4. Read the held story and its explanation from the banner
 

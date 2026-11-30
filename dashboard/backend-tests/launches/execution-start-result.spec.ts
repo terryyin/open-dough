@@ -137,6 +137,14 @@ test("words every stop status the start command reports, keeping a stop's worksp
   expect(stop("source-refused", "published preparation is not-ready")).toBe(
     "The story's published source cannot be started: published preparation is not-ready. Nothing was launched.",
   );
+  expect(
+    stop(
+      "source-refused",
+      "published preparation is not-ready: Scope unresolved",
+    ),
+  ).toBe(
+    "The story's published source cannot be started: published preparation is not-ready: Scope unresolved. Nothing was launched.",
+  );
   expect(stop("source-refused", "published preparation is absent")).toBe(
     "This story has no published readiness assessment. Finish and publish its readiness assessment before starting execution. Nothing was launched.",
   );
