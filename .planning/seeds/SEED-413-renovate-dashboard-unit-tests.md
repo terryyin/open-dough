@@ -386,8 +386,24 @@ recount and the supplier boundaries are recorded in the plan.
 - **Scope.**
   - Reconciliation, verification, the owner methods that reach them, and
     `attemptRun`'s record reads use the same `LaunchMachine`. Settlement's
-    outcome write, which drain waits on, joins it in the
-    [admit story](#prove-admit-drain-and-duplicate-gate).
+    outcome write, which drain waits on, is already on the machine. The
+    builder's `holdingKeeps` already holds a keep as an ordinary promise.
+  - The composed machine's `replaceRecords` applies its change, and an
+    unreadable record document refuses it, as the file store does. Today
+    it does nothing. So `agent-launch-open-session`'s record checks in
+    `expectNoAdmission` and its unreadable-records ad hoc case cannot
+    fail, and native record binding writes no record under a composed
+    machine. Intent coverage at `1e231bae9` confirmed the gap: a refused
+    open-story Start that wrote a record through the machine still passed
+    all 13 cases. In a scratch edit, that write must fail
+    `expectNoAdmission`.
+  - `LandingStores` and its machine default move out of
+    `launchLandingReporting.ts` into a standalone store module. That
+    removes the second listing that an import cycle forces in
+    `launchRecordBinding.ts`.
+  - Decide whether an attempt run takes its machine from the admission
+    that owns it, or keeps the separate `NativeSessionServices.machine`
+    argument that a case must pass beside `accept`.
   - The attempt run gets a replaceable start service on
     `AttemptRunServices`, which defaults to `launchStart`'s `started`.
     `agent-launch-change-wait` and `agent-launch-worker-handoff` pass it
@@ -399,9 +415,10 @@ recount and the supplier boundaries are recorded in the plan.
   - The interrupted and uncertain Continue specs keep the dead-worker,
     pending-first-input rerun, which Continue's three proved specs do not
     observe (intent coverage at `db87ca83`).
-  - Out of scope: admission ([sibling](#prove-admit-drain-and-duplicate-gate)),
-    the duplicate-start gate ([sibling](#hold-duplicate-start-gate)), and
-    runner removal.
+  - Out of scope: the duplicate-start gate ([sibling](#hold-duplicate-start-gate))
+    and runner removal.
+  - `agent-launch-open-session.spec.ts` (246 lines) and
+    `agent-launch-acceptance.spec.ts` (245) are near the 250-line limit.
 - **Key examples.**
   - An accepted attempt's outcome write is held. Drain refuses a new Start
     and a Continue, and drain resolves only once that outcome is durably
@@ -431,6 +448,11 @@ recount and the supplier boundaries are recorded in the plan.
     `makeMe.aLaunchMachine`. This story adds that service if
     [settlement and drain](#settle-and-drain-from-composed-state) has not
     yet landed. The native fake still counts native launches.
+  - A held start must reach the gate's kept-start read,
+    `unconfirmedStart(…, machine.keptStart)`. `launchRun.ts` still writes
+    starts through `startStore(…, homedir())`, while the machine reads and
+    removes them. Either compose `keptStart` with the held start, or move
+    that write onto the machine or the start service.
   - Remove the 30 s waits and 60 s per-test timeouts added at `02762fffb`.
     The Codex spec's 3 s poll becomes a wait for the start to arrive.
   - The start-less case removes `preparation-assignment.mjs`, so the real
