@@ -46,7 +46,7 @@ from origin's symbolic `HEAD` when configuring a project.
 {"schemaVersion":1,"identity":"SEED-430#run-cold-initial-sync-on-shared-check","dependencies":[{"supplier":{"identity":"SEED-430#resume-cold-review-from-shared-check","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check"},"implementation":"The bounded shared check every Review open asks: shutdown close, the progress-bounded cold check, the removed legacy Review sync and the required-branch isolation (plan 911 slices 1–8)","rationale":"Initial sync is rebuilt on that shared check and its cold progress bound; starting before they land would rebuild or conflict with that unlanded structure, as the slice 9 attempt against it showed.","condition":"SEED-430#resume-cold-review-from-shared-check has landed on origin/main: Review opens ask only the shared check, which closes at shutdown and bounds a cold check by Git progress.","state":"satisfied","resolution":{"revision":"2d2d5612b15c56cc2a177e9c41741921e705adbc","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check","summary":"Plan 911 slices 1–8 (done, obligations settled) landed at 4635da0a1 on origin/main: Review opens ask only the shared check (chosenTrunk in storyReviewConfirmedTrunk.ts; reviewRepositoryRead removed), SharedVerifiedOriginTrunk.close() aborts and awaits running checks through the dough-project-refresh boundary, and a cold check is bounded by Git progress (whileGitProgresses, 50s). Proved by story-review-shared-board-trunk.spec.ts, authenticated-read-shutdown.spec.ts and shared-origin-trunk-cold-progress.spec.ts. Condition satisfied as written.\nCondition satisfied: SEED-430#resume-cold-review-from-shared-check has landed on origin/main: Review opens ask only the shared check, which closes at shutdown and bounds a cold check by Git progress.\nAccepted integration: 4635da0a1e96cf203c942c0d1227ff99555510ba on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/916-resume-cold-review-from-shared-initial-sync/PLAN.md","assessment":"not-ready","reasons":["Awaiting story refinement after the resplit from SEED-430#resume-cold-review-from-shared-check; plan 916 holds provisional slices mapped from plan 911 and the slice 9 attempt as evidence."],"basis":{"document":"a86fe0a9e3044d64d758c4f7fd5b016a093724d85271f593325b48b0848257b1","plan":"4a84f3005b87a9307c5f8c5a1c35f51efc4de1e5b9ea192127f864587e8e9b67"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/916-resume-cold-review-from-shared-initial-sync/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"46536f2e853e580b72b8238091b281f54d64292358de59468b0cb4d8f66e2742","plan":"27c85ebdc1a596c36e78e8807a4e0f93550800969b833bcf43f8c5c838b6fe39"}}
 ```
 
 **Split from:** [Keep every Review open on one bounded shared check](https://github.com/terryyin/open-dough/blob/2d2d5612b15c56cc2a177e9c41741921e705adbc/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check)
@@ -74,7 +74,15 @@ second remote attempt, and an origin refusal shown in Git's own words.
 - An origin refusal reaching Review or initial sync shows Git's first error
   line (for example "fatal: Could not read from remote repository."), as
   Review showed before the shared check; other failures keep the shared
-  check's wording.
+  check's wording. A refusal here is any failure Git itself reports for the
+  transport (exit 128, which today reaches Review only as "origin's main
+  could not be verified"); an idle or deadline stop keeps the shared check's
+  wording. The Board keeps its own presentation of the same outcome.
+
+**Scope limits.** One shared helper for the in-flight work each module
+settles at close (five copies today, including `ReviewInitialSync`) is not
+this story's: the rewrite changes only `ReviewInitialSync`'s copy, and
+post-change refactoring decides whether its new form joins the others.
 
 Developer decisions (2026-11-30): resume from the Board confirmation; a
 project whose Board has confirmed is not cold for Review, so the browser
