@@ -171,8 +171,16 @@ export class LaunchAttemptOwner {
     sourceId: string,
     id: string,
     verify: LaunchVerifier,
+    machine: LaunchMachine = machineLaunch,
   ): Promise<VerifiedAnswer> {
-    return verifyAttempt(this.owned, this.verifying, sourceId, id, verify);
+    return verifyAttempt(
+      this.owned,
+      this.verifying,
+      sourceId,
+      id,
+      verify,
+      machine.attempts,
+    );
   }
 
   // Waits for an owned attempt's next change, or none when it has changed

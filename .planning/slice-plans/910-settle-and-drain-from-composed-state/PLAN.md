@@ -84,7 +84,7 @@ Accepted proof: 10 backend cases passed across reconciliation, interrupted Conti
 ### 2. Keep an eligible verifier's result on the same attempt
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes.
 
 A settled uncertain Claude story attempt with known publication is rechecked.
@@ -93,9 +93,7 @@ ID. Route both reads and the write of `verifyAttempt` through the attempt
 operations from `LaunchAttemptOwner.verify`. Keep the second read and the
 in-flight guard. Add the positive case in `launch-attempt-verification.spec.ts`
 using the composed machine and a typed `LaunchVerifier`.
-Proof: omitting the keep fails the store reread. Run
-`agent-launch-codex-verify-boundary` for refusal without host calls and retain
-the Claude verification journeys in E2E for real host-evidence selection.
+Accepted proof: 10 backend cases passed with authored lint and typecheck, including composed Claude verification, default Codex refusal with no host call, and real verification callback with early completion binding. Omitting the keep failed the composed store reread and the write was restored. Hosted Claude verification journeys remain.
 
 ### 3. Answer attempt waits from the owner's kept and live evidence
 
