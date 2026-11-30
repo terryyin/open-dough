@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 656. Removed numbers are never reused.
+- Highest allocated local number: 657. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -846,3 +846,18 @@ Other — Plan 891 slice 3 promised a headless Playwright observation of "this c
 Concrete defect — Plan 891 decided tagged and working-tree prepared origins "never share a cache identity", but its slice 1 proof was the forward break only (empty override fails ENOENT) plus "existing working-tree preparation specs still pass", which pass with either origin. [Account at ODF-187](docs/maintainer/findings/ODF-187.md).
 
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`). [Account and evidence at ODF-187](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-187.md#evidence-2026-11-30-open-dough-odf-187). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+
+## DD-657 — A diagnosed slice restart spends its active window rereading
+
+Other — Slice 2 already named the two e2e timeouts and their causes. The next active period made no edit and overran. The period after that applied the same diagnosis.
+
+### Occurrences
+
+- Execution: SEED-416#review-the-current-scope-from-the-toolbar (plan 899, first implementation `0f0325409`)
+  - Timestamp: unknown
+  - Tool: Cursor
+  - Model: Grok 4.7
+  - Open Dough release: unreleased; revision d60d7f959; VERSION file 0.3.117
+  - Evidence: the plan learning at `d60d7f959:.planning/slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md` records `storyOverruns` 3, a 16.3-minute period with no edit, then a 3.8-minute period that applied the diagnosis. The date is 2026-11-30; the period has no separate clock timestamp.
+  - Observed effect: one extra overrun before the written fix was edited.
+  - Inference: the active clock measured rereading. Why that period did not edit is not separately measured.
