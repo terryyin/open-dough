@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-366_continue-a-ready-split-story-automatically.json",
+      "identity": "SEED-366#continue-a-ready-split-story-automatically",
+      "completedAt": "2026-11-30T13:19:23.922Z",
+      "blob": "b0a9137c7f81162fa90a3383bb164381093d049f"
+    },
+    {
       "fileName": "SEED-416_start-the-selected-backlog-story-from-the-toolbar.json",
       "identity": "SEED-416#start-the-selected-backlog-story-from-the-toolbar",
       "completedAt": "2026-11-30T08:18:58.786Z",
@@ -3510,54 +3516,6 @@
       "identity": "SEED-206#explicit-reread-freshness",
       "completedAt": "2026-10-31T15:49:41.750Z",
       "blob": "b1c336b36027da9bf4427edbe1ce59513da0c1fc"
-    },
-    {
-      "fileName": "SEED-202_consistent-shared-refresh.json",
-      "identity": "SEED-202#consistent-shared-refresh",
-      "completedAt": "2026-10-31T13:01:38.807Z",
-      "blob": "de5a22b5e8d9add118225e379b9535e3304885fa"
-    },
-    {
-      "fileName": "SEED-204_attach-image-at-launch.json",
-      "identity": "SEED-204#attach-image-at-launch",
-      "completedAt": "2026-10-31T12:10:12.357Z",
-      "blob": "94ccdf8ccd4837f82c9941ef0786833f7596d0a7"
-    },
-    {
-      "fileName": "SEED-202_bounded-dashboard-refresh.json",
-      "identity": "SEED-202#bounded-dashboard-refresh",
-      "completedAt": "2026-10-31T12:01:22.246Z",
-      "blob": "5cad9fbc0462dd0e1cf6e3431f6547962472dc84"
-    },
-    {
-      "fileName": "SEED-192_open-development-intent-frame.json",
-      "identity": "SEED-192#open-development-intent-frame",
-      "completedAt": "2026-10-31T11:43:45.483Z",
-      "blob": "1bcbc6c46e33e14bfb5ef369cb2e9ea4d0dee3bb"
-    },
-    {
-      "fileName": "SEED-198_responsive-project-header.json",
-      "identity": "SEED-198#responsive-project-header",
-      "completedAt": "2026-10-31T10:08:28.523Z",
-      "blob": "e6928d5b8de8a26c5e9589696a19b5b5c0245697"
-    },
-    {
-      "fileName": "SEED-197_optimize-dashboard-test-feedback.json",
-      "identity": "SEED-197#optimize-dashboard-test-feedback",
-      "completedAt": "2026-10-31T09:30:53.784Z",
-      "blob": "8df2a99a4bc623703c0c85201d2ae0baae6efc0c"
-    },
-    {
-      "fileName": "SEED-199_mobile-session-screen.json",
-      "identity": "SEED-199#mobile-session-screen",
-      "completedAt": "2026-10-31T09:23:04.147Z",
-      "blob": "360c55c7e045352098a199dee27f8db3620c5caf"
-    },
-    {
-      "fileName": "SEED-203_quiet-dashboard-polling.json",
-      "identity": "SEED-203#quiet-dashboard-polling",
-      "completedAt": "2026-10-31T09:09:36.066Z",
-      "blob": "815fcca5bcfc3c511b017268bc61dc3981c63519"
     }
   ],
   "unreadable": []
