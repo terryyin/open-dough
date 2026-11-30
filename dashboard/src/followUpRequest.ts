@@ -50,6 +50,8 @@ const followUpFileSchema = z
     completion: objectIdSchema.optional(),
     reference: z.uuid().optional(),
     published: publishedSessionIdSchema.optional(),
+    // Sessions reviewed together with `published` as one combined comparison.
+    together: z.array(publishedSessionIdSchema).min(1).optional(),
     line: z.number().int().positive().optional(),
     side: z.enum(["old", "new"]).optional(),
   })
@@ -63,6 +65,12 @@ const followUpFileSchema = z
         message:
           "A file anchor names a published completion, landed run or published session.",
         path: ["completion"],
+      });
+    if (file.together !== undefined && file.published === undefined)
+      ctx.addIssue({
+        code: "custom",
+        message: "Sessions reviewed together name a published session.",
+        path: ["together"],
       });
     if ((file.line === undefined) !== (file.side === undefined))
       ctx.addIssue({
@@ -160,6 +168,7 @@ export function followUpSourceKey(followUp: FollowUpSource): string {
     file.completion,
     file.reference,
     file.published,
+    file.together && [...file.together].sort(),
     file.line,
     file.side,
   ];

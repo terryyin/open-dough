@@ -129,7 +129,7 @@ together at load ~10; they do not reach the changed path.
 ### 3. Choose several sessions in Intent and see their combined comparison
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Pre-condition: Intent shows a Done story with execution and fix sessions.
@@ -142,6 +142,17 @@ story clears the choice.
 Proof: extend `intent-story-compare-sessions.spec.ts` through its page
 object with keyed answers for the combined and single requests; assert the
 request names both UUIDs.
+
+Learnings: a session option toggles membership, so choosing another session
+adds it; specs that switched sessions now remove the first. A file Follow up
+on a combined comparison carries `together` and is admitted only on the
+combined pair (`agent-launch-follow-up-file-admission.spec.ts`); no mounted
+case clicks it yet. The E2E `expectSessionChosen(position)` matches one
+option's exact text, so slice 6 needs a several-session expectation.
+`intent-story-compare-page.ts` is over the 250-line limit; reorganize it by
+responsibility before growing it. At phone width with Whole story chosen, the
+reopened scope list showed its lower options only partly on screen
+(uninvestigated).
 
 ### 4. An inseparable selection explains the gap and offers each session
 

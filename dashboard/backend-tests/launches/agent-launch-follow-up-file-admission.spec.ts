@@ -1,7 +1,7 @@
-// Start admits a file follow-up on a Done story's landed run or published
-// completion only when the file, and any named line on its side, belongs to
-// that comparison's Git text, before acceptance reaches the host. Page
-// composed context: agent-launch-follow-up-forged-context.spec.ts.
+// Start admits a file follow-up on a Done story's landed run, published
+// completion or published sessions reviewed together only when the file, and
+// any named line on its side, belongs to that comparison's Git text, before
+// acceptance reaches the host. Page composed context: agent-launch-follow-up-forged-context.spec.ts.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { aDoneStoryStart, storyA } from "../support/doneStoryStart.ts";
@@ -60,4 +60,42 @@ test("a file, line or side outside the published completion is refused before ac
 
   expect((await startAt(valid)).kind).toBe("accepted");
   expect(received).toHaveLength(1);
+});
+
+test("a file follow-up on sessions reviewed together admits only their combined pair and names them together", async () => {
+  const start = await aDoneStoryStart();
+  const { tree, received, startAt, refusal, advance } = start;
+  const execution = {
+    base: tree,
+    candidate: await advance({ [literalPath]: "execution\n" }),
+  };
+  const fix = {
+    base: execution.candidate,
+    candidate: await advance({ [literalPath]: "fixed\n" }),
+  };
+  const executionSession = await start.publishSession(
+    storyA.identity,
+    execution,
+  );
+  const fixSession = await start.publishSession(storyA.identity, fix);
+  const file = {
+    published: executionSession,
+    together: [fixSession],
+    path: literalPath,
+    baseline: execution.base,
+    tree: fix.candidate,
+  };
+
+  expect(
+    await refusal(startAt({ ...file, tree: execution.candidate })),
+  ).toMatchObject({
+    status: 409,
+    message:
+      "The file or comparison does not belong to these sessions' published changes.",
+  });
+
+  expect((await startAt(file)).kind).toBe("accepted");
+  expect(received[0]?.input ?? "").toContain(
+    `Published sessions ${executionSession}, ${fixSession} together`,
+  );
 });

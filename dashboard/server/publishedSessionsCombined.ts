@@ -9,6 +9,7 @@ import type { StoryReview } from "../src/storyReviewContract.ts";
 import { sharedCheckoutUncertainty } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { RefusedRequest } from "./localOrigin.ts";
 import {
+  admitPublishedSessionFile,
   publishedSessionRecord,
   requireStoryMembership,
   unreadPublishedChanges,
@@ -121,9 +122,45 @@ export async function combinedSessionsReview(
   };
 }
 
+// A file read of the chosen sessions: one session's recorded pairs, or
+// `published` and the sessions reviewed `together` with it as their
+// recomputed combination.
+export function admitChosenSessionsFile(
+  source: PublishedSessionSource,
+  {
+    published,
+    together,
+  }: {
+    readonly published: string;
+    readonly together?: readonly string[] | undefined;
+  },
+  file: HistoricalReviewedFileFields,
+  now: Date,
+  signal: AbortSignal,
+  expectedStory: string,
+): Promise<AdmittedReviewedFile> {
+  return together === undefined
+    ? admitPublishedSessionFile(
+        source,
+        published,
+        file,
+        now,
+        signal,
+        expectedStory,
+      )
+    : admitCombinedSessionsFile(
+        source,
+        [published, ...together],
+        file,
+        now,
+        signal,
+        expectedStory,
+      );
+}
+
 // A file read admits only a path of the chosen sessions' recomputed
 // combination.
-export async function admitCombinedSessionsFile(
+async function admitCombinedSessionsFile(
   source: PublishedSessionSource,
   sessions: readonly string[],
   file: HistoricalReviewedFileFields,

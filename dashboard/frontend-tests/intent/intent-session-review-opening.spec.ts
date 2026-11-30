@@ -152,6 +152,10 @@ test("on a phone width the scope dropdown and its list fit and a tapped session 
   await expect.element(option).toBeInViewport({ ratio: 1 });
   expect(fitsWithin(story.scopeList.element(), portrait.width)).toBe(true);
   await tapWhereShown(option.element());
+  // The opened session then leaves the choice.
+  await tapWhereShown(story.scope.element());
+  await expect.element(story.scopeOption(publishedName)).toBeVisible();
+  await tapWhereShown(story.scopeOption(publishedName).element());
 
   await expectIntentAt(retainedName, "1 changed file");
   expect(story.scopeList.query()).toBeNull();

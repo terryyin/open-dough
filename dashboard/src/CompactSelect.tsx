@@ -23,11 +23,14 @@ export type CompactSelectOption = {
 // choice. Either way focus returns to the button. Touch and keyboard share
 // this one accessible pattern. Its shared appearance is ./compact-select.css;
 // the owner supplies the options, its own styling classes and what committing
-// an option means.
+// an option means. Given `chosen`, the list is multiselectable: every chosen
+// option reads as selected and committing any option, chosen or not, lets
+// the owner toggle it.
 export function CompactSelect<Option extends CompactSelectOption>({
   name,
   options,
   value,
+  chosen,
   current,
   onCommit,
   rootClassName,
@@ -37,6 +40,7 @@ export function CompactSelect<Option extends CompactSelectOption>({
   readonly name: string;
   readonly options: readonly Option[];
   readonly value: string;
+  readonly chosen?: readonly string[] | undefined;
   readonly current: ReactNode;
   readonly onCommit: (option: Option) => void;
   readonly rootClassName: string;
@@ -95,7 +99,8 @@ export function CompactSelect<Option extends CompactSelectOption>({
   const choose = (id: string) => {
     dismiss();
     const next = options.find((option) => option.id === id);
-    if (next !== undefined && next.id !== value) onCommit(next);
+    if (next !== undefined && (chosen !== undefined || next.id !== value))
+      onCommit(next);
   };
 
   const moveActive = (step: number) => {
@@ -165,6 +170,7 @@ export function CompactSelect<Option extends CompactSelectOption>({
           className={`compact-select-list ${listClassName}`}
           role="listbox"
           aria-label={name}
+          aria-multiselectable={chosen === undefined ? undefined : true}
           tabIndex={-1}
           aria-activedescendant={`${listId}-${active}`}
           onKeyDown={(event) => {
@@ -178,7 +184,11 @@ export function CompactSelect<Option extends CompactSelectOption>({
               key={option.id}
               id={`${listId}-${option.id}`}
               role="option"
-              aria-selected={option.id === value}
+              aria-selected={
+                chosen === undefined
+                  ? option.id === value
+                  : chosen.includes(option.id)
+              }
               data-active={option.id === active ? "true" : undefined}
               onClick={() => {
                 choose(option.id);

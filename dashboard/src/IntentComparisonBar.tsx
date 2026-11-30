@@ -26,18 +26,20 @@ import {
 import type { StorySummary } from "./IntentStorySummary.tsx";
 import "./intent-comparison-bar.css";
 
-// The active comparison's name: the chosen landed run, or the comparison
-// the review read answered with, and how many files it changes.
+// The active comparison's name: the chosen sessions, the chosen landed run,
+// or the comparison the review read answered with, and how many files it
+// changes.
 export function comparisonSummaryName(
   comparison: Extract<LensComparison, { state: "compared" }>,
 ) {
   const run = comparison.compare?.selectedRun;
-  const session = comparison.compare?.sessions?.find(
-    ({ key }) => key === comparison.compare?.session,
+  const chosen = comparison.compare?.chosen ?? [];
+  const sessions = (comparison.compare?.sessions ?? []).filter(({ key }) =>
+    chosen.includes(key),
   );
   const name =
-    session !== undefined
-      ? session.label
+    sessions.length > 0
+      ? sessions.map(({ label }) => label).join(", ")
       : run !== undefined
         ? landedRunName(run)
         : comparisonName(
