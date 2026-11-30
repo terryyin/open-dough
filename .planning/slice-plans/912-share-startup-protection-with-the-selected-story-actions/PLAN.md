@@ -201,7 +201,7 @@ Delivered:
 ### 2. The row's Start reads the card's answer, and the row is proved after a resume
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Move the recording-stop rule into `storyStartGate.attemptOf` and delete the
@@ -232,6 +232,29 @@ Proof:
   Keep the E2E assertions that the row offers no Start after the launch
   and after a reload.
 
+Delivered:
+
+- `storyStartGate.attemptOf` keeps a recording stop's failed answer for
+  its workflow. The card reads the gate and has no local rule.
+- `selected-taken-kept-start.spec.ts` would have exceeded 250 lines. So
+  `selected-taken-resume.spec.ts` now holds what a resume brings to the
+  row and the card: the recording-stop case, the case after a resume, and
+  the refused-resume case, moved unchanged. The focused filter includes
+  `resume`.
+- Learning: after a resume succeeds, the story stays `reconciling` until a
+  published read, as in slice 1. So the case after a resume asserts that
+  Open terminal is visible, not that it is enabled. It still fails with the
+  shared key.
+- Proof on the refactored candidate (load 7–18):
+  - The recording-stop case was red at `toHaveAccessibleDescription`. The
+    case after a resume was red at `not.toBeInTheDocument` with the
+    shared key, and the key was reverted.
+  - The focused frontend command passed: 10 files, 35 tests.
+  - The card gate readers passed: 4 files, 18 tests.
+  - The E2E `agent-launch-start-taken`, `agent-launch-base-ci` and
+    `agent-launch-publication-receipt-failure` passed 6/6.
+  - `npm run typecheck:dashboard` and `npx tsc --noEmit -p e2e` passed.
+
 ## Proof and local gate
 
 Run from the checkout root. Run long checks on a fully awake Mac on AC
@@ -246,7 +269,7 @@ Focused commands (shell line wraps are for readability):
 
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
-  npm run test:dashboard:frontend -- '(selected-taken-(terminal|kept-start|follow-up)|follow-up-availability|story-card-startup|startup-recovery(-reads)?|responsive-(story|unattached)-startup)\.spec\.ts$' --reporter=line
+  npm run test:dashboard:frontend -- '(selected-taken-(terminal|kept-start|follow-up|resume)|follow-up-availability|story-card-startup|startup-recovery(-reads)?|responsive-(story|unattached)-startup)\.spec\.ts$' --reporter=line
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:e2e -- --workers=1 --reporter=line \
   launches/agent-launch-start-taken.spec.ts launches/agent-launch-base-ci.spec.ts \
