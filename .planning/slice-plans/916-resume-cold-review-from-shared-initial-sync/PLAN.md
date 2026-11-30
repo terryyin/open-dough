@@ -6,7 +6,7 @@
 
 **Status:** awaiting story refinement — not ready for slice-plan refinement or execution.
 
-**Split from:** [Plan 911](../911-resume-cold-review-from-shared-check/PLAN.md) (SEED-430#resume-cold-review-from-shared-check) after its delivered slice 8 on 2026-11-30, at the slice limit; it owns plan 911's former slices 9 and 10 and obligation G2. Recover the original identity from that plan's history after its cleanup.
+**Split from:** [Plan 911](https://github.com/terryyin/open-dough/blob/2d2d5612b15c56cc2a177e9c41741921e705adbc/.planning/slice-plans/911-resume-cold-review-from-shared-check/PLAN.md) (SEED-430#resume-cold-review-from-shared-check) after its delivered slice 8 on 2026-11-30, at the slice limit; it owns plan 911's former slices 9 and 10 and obligation G2. Recover the original identity from that plan's history after its cleanup.
 
 ## Goal and scope
 
