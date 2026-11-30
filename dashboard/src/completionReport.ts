@@ -1,5 +1,6 @@
 // Explicit completion evidence is independent of native session activity.
 import { z } from "zod";
+import { workIdentitySchema } from "./launchRequest.ts";
 import { sessionHostSchema } from "./sessionReference.ts";
 
 export const completionSchema = z.object({
@@ -8,6 +9,8 @@ export const completionSchema = z.object({
   reference: z.uuid(),
   outcome: z.enum(["completed", "unfinished"]),
   message: z.string().max(16000),
+  // The story a completed report names to continue with next.
+  nextStory: workIdentitySchema.optional(),
   receivedAt: z.iso.datetime(),
 });
 export type CompletionReport = z.infer<typeof completionSchema>;

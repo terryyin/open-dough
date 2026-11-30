@@ -130,6 +130,9 @@ export async function reserveCompletion(
       reference: report.reference,
       outcome: report.outcome,
       message: report.message,
+      ...(report.nextStory === undefined
+        ? {}
+        : { nextStory: report.nextStory }),
       receivedAt: new Date().toISOString(),
       state: record === undefined ? "pending-native-session" : "recorded",
       ...(record === undefined

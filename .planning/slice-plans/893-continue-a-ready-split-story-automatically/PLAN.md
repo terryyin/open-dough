@@ -108,7 +108,7 @@ Observed 2026-11-28 at `fb915f81d` in this workspace (Node 24.21.0, after
 
 ### 1. Name the next story on a completion report
 Type: Behavior
-Status: planned
+Status: done
 Proof: a new `dashboard/backend-tests/sessions/agent-completion-next-story.spec.ts`
 reports through `reportInstalled` with `--outcome completed --next-story <identity>`
 and reads the identity back from the attempt's completion and the bound
@@ -119,6 +119,16 @@ of the same `delivery` with another identity is refused 409.
 Behavior: a session with reporting context reports `completed` naming a story
 identity → the receipt is answered as today and the completion keeps the
 named next story.
+
+Accepted proof: `agent-completion-next-story.spec.ts` (5 cases) plus the
+completion consumer specs (`sessions/agent-completion-`, `admitted-session-`,
+`pending-landing-binding`, `retained-landing-capture-refusals`,
+`ad-hoc-session-quiet-done-receipts`,
+`agent-launch-incomplete-reporting-settlement`), lint and typecheck.
+Learning for slice 3: backend and e2e support install the reporting script
+from the released `.claude/skills/` copy, which lacks `--next-story` until a
+release; the slice 1 spec copies the `Distribution/src` script over the test
+workspace's installed copy, and slice 3's journey needs the same.
 
 ### 2. Start the named story with the reporting launch's choices
 Type: Behavior

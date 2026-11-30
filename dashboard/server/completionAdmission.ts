@@ -6,6 +6,7 @@ import type { CreationRecord } from "../src/launchCreation.ts";
 import {
   completedWithoutAttention,
   completionSchema,
+  type CompletionReport,
 } from "../src/completionReport.ts";
 import { sessionHostSchema } from "../src/sessionReference.ts";
 import { RefusedRequest, verifySameOrigin } from "./localOrigin.ts";
@@ -20,10 +21,12 @@ export const submissionSchema = z
     session: z.string().min(1).optional(),
     outcome: completionSchema.shape.outcome,
     message: completionSchema.shape.message,
+    nextStory: completionSchema.shape.nextStory,
   })
   .refine(
     (report) =>
-      completedWithoutAttention(report) || report.message.trim().length > 0,
+      (completedWithoutAttention(report) || report.message.trim().length > 0) &&
+      (report.outcome === "completed" || report.nextStory === undefined),
   );
 export type CompletionSubmission = z.infer<typeof submissionSchema>;
 
@@ -86,15 +89,16 @@ export function reportingAttempt(
 }
 
 export function sameCompletionContent(
-  previous: { outcome: string; message: string },
+  previous: Pick<CompletionReport, "outcome" | "message" | "nextStory">,
   report: CompletionSubmission,
 ): void {
   if (
     previous.outcome !== report.outcome ||
-    previous.message !== report.message
+    previous.message !== report.message ||
+    previous.nextStory !== report.nextStory
   )
     throw new RefusedRequest(
       409,
-      "A completion delivery cannot change its original outcome or message.",
+      "A completion delivery cannot change its original outcome, message or next story.",
     );
 }
