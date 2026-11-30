@@ -38,11 +38,13 @@ From the execution retrospective of SEED-430#move-remaining-review-opens-onto-sh
 2. **Required-only Taken branch files are refused.** The Board watch (`branchReachability.ts`) requires an `execution` profile with a unique claim in the Taken list; `liveClaimsAt` (`takenStoryLiveClaims.ts`) does not, so a Taken open can require a branch the Board does not watch. Required coverage is not recorded (`originTrunkConfirmation.ts`), and file reads use `recordedPin`, which reads only recorded watched `branches`, so the read refuses "not published on origin". Plan 900's G5 "no user cost" judgment missed this divergence.
 3. **Taken file reads lost the last-sync fallback.** With no recorded confirmation the open uses `legacyPin` (`refs/remotes/origin/*`) but the file read uses `recordedPin`, which answers nothing; Done, landing and session file reads fall back through `lastConfirmedTrunk` → `fetchedTarget`. The legacy open also calls `pin.head(branch)` twice, fetching the branch twice.
 4. The trunk/recorded/legacy three-way is duplicated between `openedTakenPin` and `openedConfirmedTrunk`; findings 2–3 diverge there. `storyReviewConfirmedTrunk.ts`'s header and `ReviewTrunkReader` comment still name only Done and landing.
+5. **A required branch's failure fails the whole check.** In `confirmed()` (`originTrunkConfirmation.ts`), a required head that moved during transfer returns `rejected` and a transport error `unavailable` for the whole check, before `committedBoardConfirmation`; a Board reader sharing it gets 502 and the confirmation does not advance. Developer decision (2026-11-30): record the trunk and watched branches and fail only the demand that required the branch.
+6. **The notice blames trunk for a moved story branch.** A watched branch racing the transfer makes `verifiedBoardBranches` return undefined and every Review shows "origin's main could not be verified" (asserted in `story-review-taken-shared-boundaries.spec.ts`). Developer decision (2026-11-30): name the branch that moved.
 
 ## Story obligations
 
 ### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
-Reported: slice 3 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
+Reported: slice 4 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "Let cold Review's initial sync start or join the shared check, keep its progress and retry, and answer the corresponding resumed open from its verified revision."
 Disposition: return
 
@@ -68,7 +70,17 @@ Behavior: A Taken Review opened on a branch the shared check covered only as a r
 
 Proof: Backend Taken cases: a profile the Board does not watch opens and reads a file with zero remote requests; an offline Taken open with no confirmation opens and reads a file; the legacy open makes one branch fetch. Replay `story-review-taken-shared-boundaries.spec.ts`, `story-review-published-taken.spec.ts`, `story-review-offline-sync.spec.ts`. Correction findings 2–4.
 
-### 3. Resume cold Review from the shared initial check
+### 3. Keep the Board's confirmation when a required branch fails, and name a moved branch
+
+Type: Behavior
+
+Status: planned
+
+Behavior: When a required branch races or fails during a shared check, the check records trunk and the watched branches and answers the Board; only the demand that required the branch keeps its former state with a notice. When a watched story branch moves during the check, the Review notice names that branch rather than origin's trunk; the confirmation time and former readable state are kept as now.
+
+Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`. Correction findings 5–6.
+
+### 4. Resume cold Review from the shared initial check
 
 Type: Behavior
 

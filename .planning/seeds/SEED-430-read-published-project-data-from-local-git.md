@@ -140,12 +140,22 @@ no second remote attempt once the check has reached origin.
   any shared confirmation reads the last Review sync without a remote
   request; a follow-up launch whose fresh check times out admits from the
   last confirmation.
+- A required branch that races or fails during a shared check fails only
+  the demand that required it; the check still confirms trunk and watched
+  branches for the Board. A watched story branch that moves during the
+  check is named in the Review notice instead of the trunk (developer
+  decisions, 2026-11-30).
 
 **Key examples.**
 
 - Given a Taken story whose profile the Board does not watch, its Review
   opens on the shared check's required head and a file read in it makes no
   remote request.
+- Given a Board read sharing a check with a Taken Review whose unwatched
+  branch moves during the transfer, the Board confirms trunk and its watched
+  branches and only that Review keeps its former state with a notice.
+- Given a watched story branch that moves during the check, the Review
+  notice names that branch, not origin's trunk.
 - Given an origin that hangs while a follow-up launch asks the shared check,
   the launch admits a published-session file from the last confirmation
   instead of refusing it as unpublished.
