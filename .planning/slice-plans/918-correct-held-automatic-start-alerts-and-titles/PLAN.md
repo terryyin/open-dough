@@ -217,3 +217,11 @@ loop. Slice 1 owns both alert findings in one module and spec. Slice 2 owns
 the two message-content findings at the evaluation and inbox read. Two slices
 fit the plan limit, and each is within 15 active minutes. This review
 identified no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. All four findings are corrected at `84046c9` and
+`0d4d818` with distinguishing proof, and the excluded attempt-store cost
+change still needs its own measured justification. The browser keeps a
+separate copy of the project-label rule in `dashboard/src/projectList.tsx`;
+merging it with the server's `projectLabel` is optional cleanup, not a defect.
