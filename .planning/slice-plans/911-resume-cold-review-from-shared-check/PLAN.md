@@ -165,6 +165,14 @@ Proof: Backend cases with an injected inactivity window: a progressing held tran
 
 Accepted (2026-11-30): `shared-origin-trunk-cold-progress.spec.ts` (progressing cold transfer outlives the Board's wait and a later demand joins; idle cold transfer fails at the window; cold Done names the 50-second window) and `verified-origin-trunk-deadline.spec.ts` (synced keeps 30s); `s8-proof-1`, `s8-proof-4` (review + observation 614/614), `s8-proof-3` (launches, sessions, intent). `story-review-shared-board-trunk.spec.ts` offline cases now give the open 2s, since the check reads the local confirmation before its probe (10 repeats under load, `s8-proof-5`).
 
+## Execution complete
+
+Product advice:
+- Keep SEED-430#run-cold-initial-sync-on-shared-check (plan 916) next: since slice 7 an origin refusal with an earlier Review sync and no confirmation shows "origin's main could not be verified" instead of Git's line, and plan 916 slice 1 restores it.
+- After this story lands, resolve SEED-435's waiting dependency citing slice 3's confirmed-absence proof in `shared-origin-trunk-required-branch.spec.ts` with the landed revision.
+- Fold one shared settle-at-close helper for the in-flight promise sets (five copies) into plan 916 at its refinement rather than a new correction.
+- No reprioritization: this reliability series is already queued.
+
 ## Story obligations
 
 ### G3. Follow-up session selection drops a session on a slow origin
