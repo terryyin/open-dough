@@ -186,7 +186,7 @@ Accepted proof: 77 backend cases passed with authored lint and typecheck. Removi
 ### 8. Wait through durable settlement when an update drains launches
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes.
 
 A Start is still keeping its admission while update drain starts. The
@@ -201,9 +201,9 @@ stand-ins and observe committed evidence after each relevant cue.
 prepare/apply retry sequence to the existing `worktreeUpdateRetry.ts` module.
 Admission around that sequence and the continuation callback stay with the
 controller. Run `agent-launch-update-worktree-retry` for that branch.
-Proof: the case passes and making the final keep fire-and-forget fails while
-the outcome write is held. Run the seven original files for the cost
-comparison and retain the forked adapter proof.
+Accepted proof: 43 focused cases passed with authored lint and typecheck. Making the final keep fire-and-forget failed while the outcome write was held. The restored test observed both 503s, the sole record and the accepted ID through durable settlement. The forked adapter still sees the outcome during the real file lock.
+
+The paired one-worker macOS run passed the same 7 files and 12 cases from `0b5de3db1` and the composed candidate. One-minute load was 3.92 and 3.77 at launch. Runner time went from 5.03 s to 2.17 s, wall time from 6.08 s to 2.54 s, and summed case time from 418 ms to 347 ms. The optional TypeScript forwarding was then narrowed without changing dispatch. This single pair gives a local comparison. The six conversions shed HOME stubs, mounted configuration and rename mocks.
 
 ## Proof and local gate
 
