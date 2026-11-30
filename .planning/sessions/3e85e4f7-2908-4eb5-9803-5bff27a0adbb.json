@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "3e85e4f7-2908-4eb5-9803-5bff27a0adbb",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T06:26:40.412Z",
+  "story": "SEED-416#share-startup-protection-with-the-selected-story-actions",
+  "ranges": [
+    {
+      "base": "469c6764bd59d7d067b881230f1995c5b20f8405",
+      "candidate": "91fab85ee239721a49e037e24a45c5ef3de09729"
+    },
+    {
+      "base": "91fab85ee239721a49e037e24a45c5ef3de09729",
+      "candidate": "abe18f4bbfe86fcaa3df63223559a11c10af141d"
+    },
+    {
+      "base": "abe18f4bbfe86fcaa3df63223559a11c10af141d",
+      "candidate": "ebb2f4eabd93aaa2eb1de5820041e716707ec927"
+    },
+    {
+      "base": "ebb2f4eabd93aaa2eb1de5820041e716707ec927",
+      "candidate": "09d0e1455a701b2952f5413a74ff956846c23458"
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 // Admit a story follow-up file using the historical or published-session
 // comparison file read, then check that a named line exists
-// on its side in that comparison's file text.
+// on its side in that comparison's file text. A published session's record
+// is read at the trunk `trunk` answers for this launch.
 import { textLines } from "../src/diffContextExpansion.ts";
 import type { FollowUpFile } from "../src/followUpRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { admitPublishedSessionFile } from "./publishedSessionReview.ts";
-import { lastSyncedPublishedSessionSource } from "./publishedSessionSource.ts";
+import { publishedSessionSourceAt } from "./publishedSessionSource.ts";
+import type { ReviewTrunkReader } from "./storyReviewConfirmedTrunk.ts";
 import {
   admissionBound,
   admitHistoricalReviewedFile,
@@ -47,6 +49,7 @@ export async function admitFollowUpFile(
   source: PublishedSource,
   identity: string,
   file: FollowUpFile,
+  trunk: ReviewTrunkReader,
 ): Promise<void> {
   const { completion, reference, published, baseline, tree, path, oldPath } =
     file;
@@ -57,8 +60,9 @@ export async function admitFollowUpFile(
     ...(oldPath === undefined ? {} : { oldPath }),
   };
   if (published !== undefined) {
-    const project = await lastSyncedPublishedSessionSource(
+    const project = await publishedSessionSourceAt(
       source,
+      trunk,
       admissionBound(),
     );
     const admitted = await admitPublishedSessionFile(

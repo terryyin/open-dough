@@ -13,6 +13,7 @@ import {
 import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
 import { acceptLaunchRequest } from "../../server/agentLaunchAccept.ts";
 import {
+  launchFileAdmission,
   withFollowUpContext,
   type FollowUpContextInput,
 } from "../../server/followUpAdmission.ts";
@@ -130,6 +131,7 @@ export function contextInput(
     notesFile: "story-notes.json",
     publishedCardStory: (source, card) =>
       publishedFollowUpCardStory(source, card, refresh, catalogRead),
+    admitFile: launchFileAdmission(refresh),
     followUpStorySessions: (source, identity) =>
       Promise.resolve(storyFollowUpSessions(sessions, [], source.id, identity)),
     pendingInputOf: () => Promise.resolve(undefined),

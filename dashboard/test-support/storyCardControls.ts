@@ -9,7 +9,6 @@ import { tooltipOf } from "./frameIconControl.ts";
 import { box } from "./partArrangement.ts";
 import { tapWhereShown } from "./pageLayout.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
-import { storyReviewNames } from "./storyReviewNames.ts";
 
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
@@ -42,10 +41,6 @@ export const storyNotesControl = (card: Locator) =>
 export async function tapInspectStory(card: Locator, page?: Page) {
   await tapWhereShown(inspectionToggle(card), page);
 }
-
-// The card's Review changes action; pressing and waiting stay with its caller.
-export const reviewChanges = (card: Locator) =>
-  card.getByRole("button", { name: storyReviewNames.cardAction });
 
 // A card's detail, opened unless it is already open.
 export async function inspectedDetail(card: Locator): Promise<Locator> {
@@ -92,7 +87,7 @@ export async function pointerDownOn(action: Locator) {
 }
 
 // A card's launch group (its Starts) and its inspection group (Inspect story
-// and Notes, plus Review changes when offered).
+// and Notes).
 export const launchGroup = (card: Locator) =>
   card.getByRole("group", { name: "Launch actions" });
 export const inspectionGroup = (card: Locator) =>

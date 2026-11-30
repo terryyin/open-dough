@@ -11,9 +11,11 @@ import {
   repositoryTree,
   changesOnly,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { intentReviewFiles } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import { reviewChanges } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  intentReviewFiles,
+  pressToolbarReviewChanges,
+} from "../../dashboard/test-support/reviewChangesPage.ts";
 import { selectTakenStoryInIntent } from "../../dashboard/test-support/support/selectTakenStoryInIntent.ts";
 import {
   kindStyles,
@@ -171,9 +173,9 @@ test("folder proof opens a former path at its destination and Board re-entry kee
         story: intentStory(intent),
       };
     });
-  await test.step("When I open Review changes from the story card", async () => {
+  await test.step("When I open Review changes", async () => {
     await development.click();
-    await reviewChanges(card).press("Enter");
+    await pressToolbarReviewChanges(page, card);
   });
   await test.step("Then the first changed file is selected", () =>
     files.expectSelected("Modified dashboard/src/App.tsx"));
@@ -192,9 +194,9 @@ test("folder proof opens a former path at its destination and Board re-entry kee
     await files.expectSelected(changed.outOf);
     await expect(story.diffReading.name).toHaveText(changed.outOf);
   });
-  await test.step("When I return to the Board and reopen Review changes from the card", async () => {
+  await test.step("When I return to the Board and open Review changes", async () => {
     await development.click();
-    await reviewChanges(card).press("Enter");
+    await pressToolbarReviewChanges(page, card);
   });
   await test.step("Then the destination row stays selected", () =>
     files.expectSelected(changed.outOf));

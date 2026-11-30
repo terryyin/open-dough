@@ -29,9 +29,10 @@ async function coldStory() {
     url.searchParams.set("initialSync", String(syncRequest));
     if (taken) url.searchParams.set("taken", "true");
     const request = storyReviewRequest(url);
-    const input = await reviewInput(request.read, story.signal);
+    const refresh = new ProjectRefresh();
+    const input = await reviewInput(request.read, story.signal, refresh);
     return storyReview(input, story.signal, {
-      refresh: new ProjectRefresh(),
+      refresh,
       initialSync: sync,
     });
   };

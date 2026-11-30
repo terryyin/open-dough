@@ -70,6 +70,7 @@ function projectView(project: PublishedSource) {
         { className: "page-column" },
         createElement(DashboardActions, {
           source,
+          work: hasWork ? work : undefined,
           launches,
           presentTerminal,
           hidden,
@@ -106,7 +107,17 @@ test("the toolbar's Start session stays at the right and names the selected proj
 test("Start session stays enabled with no published work, the input while its initial read is pending or has failed", async () => {
   const project = makeMe.aPublishedSource.openDough.please();
   await mountComponent(projectView(project).view({ hasWork: false }));
-  await expect.element(startSession(project.label)).toBeEnabled();
+  const start = startSession(project.label);
+  await expect.element(start).toBeEnabled();
+  await expect
+    .element(
+      toolbar.getByRole("button", {
+        name: "Review changes",
+        exact: true,
+      }),
+    )
+    .not.toBeInTheDocument();
+  expect(box(start).right).toBeCloseTo(box(toolbar).right, 0);
   await expect.element(directionHeading).not.toBeInTheDocument();
 });
 

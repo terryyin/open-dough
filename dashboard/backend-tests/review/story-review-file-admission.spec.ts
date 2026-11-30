@@ -18,6 +18,7 @@ import { readStoryReviewResult } from "../../server/storyReviewResultRead.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { confirmedTrunkRead } from "../../server/storyReviewConfirmedTrunk.ts";
 import { publishedStoryReview } from "../../server/storyReviewPublished.ts";
 import {
   storyReviewEndpoint,
@@ -76,7 +77,9 @@ beforeAll(async () => {
     knownSource(story.source),
     story.identity,
     signal,
-    { syncDeadline: new ReviewSyncDeadline(), refresh: new ProjectRefresh() },
+    {
+      trunk: confirmedTrunkRead(new ProjectRefresh(), new ReviewSyncDeadline()),
+    },
   );
   if (review?.kind !== "published") throw new Error("No published completion");
   expect(review.completion).toBe(configured.repository.revisions.completion);

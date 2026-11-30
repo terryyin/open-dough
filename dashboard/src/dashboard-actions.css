@@ -1,7 +1,7 @@
-/* Selected story actions, then the project's Start session, at the row's end. */
+/* Review changes at the start. Selected story actions, then Start session, at the end. */
 .dashboard-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-1);
   align-items: start;
   flex: none;
@@ -13,16 +13,21 @@
   display: none;
 }
 
+.dashboard-actions > .dashboard-action.tooltip-start {
+  justify-self: start;
+  grid-column: 1;
+}
+
 .dashboard-actions > .selected-story-actions {
-  grid-area: 1 / 1;
+  grid-column: 2;
   justify-self: end;
   display: flex;
   gap: var(--space-1);
 }
 
-.dashboard-actions > .dashboard-action {
-  grid-area: 1 / 2;
+.dashboard-actions > .dashboard-action.tooltip-end {
   justify-self: end;
+  grid-column: 3;
 }
 
 .dashboard-action > .frame-button {

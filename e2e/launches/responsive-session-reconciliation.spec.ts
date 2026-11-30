@@ -46,6 +46,9 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   dashboard,
   origin,
 }) => {
+  // Several published reads follow one launch. The file's launch budget is
+  // 60s, and the default 30s test budget ended this journey on CI.
+  test.setTimeout(60_000);
   const reads = collectAuthenticatedReads(page);
   const before = (await origin.originGit("rev-parse", "main")).trim();
   const push = origin.holdPushes();

@@ -2,6 +2,24 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_share-startup-protection-with-the-selected-story-actions.json",
+      "identity": "SEED-416#share-startup-protection-with-the-selected-story-actions",
+      "completedAt": "2026-11-30T06:09:05.994Z",
+      "blob": "b182404c3429e85a199e27e96bd045fd47caab2c"
+    },
+    {
+      "fileName": "SEED-416_review-the-current-scope-from-the-toolbar.json",
+      "identity": "SEED-416#review-the-current-scope-from-the-toolbar",
+      "completedAt": "2026-11-30T05:33:43.757Z",
+      "blob": "9dc4f7abcfe77f1fd9d5b8b0bef11f5de3772e48"
+    },
+    {
+      "fileName": "SEED-430_move-remaining-review-opens-onto-shared-refresh.json",
+      "identity": "SEED-430#move-remaining-review-opens-onto-shared-refresh",
+      "completedAt": "2026-11-30T05:30:29.543Z",
+      "blob": "eacc0fab4c57bff9cb5e0a9618d4395fa74caca5"
+    },
+    {
       "fileName": "SEED-416_resume-the-selected-taken-story-from-the-toolbar.json",
       "identity": "SEED-416#resume-the-selected-taken-story-from-the-toolbar",
       "completedAt": "2026-11-30T04:49:37.804Z",
@@ -3522,12 +3540,6 @@
       "identity": "SEED-203#quiet-dashboard-polling",
       "completedAt": "2026-10-31T09:09:36.066Z",
       "blob": "815fcca5bcfc3c511b017268bc61dc3981c63519"
-    },
-    {
-      "fileName": "SEED-200_session-terminal-voice-input.json",
-      "identity": "SEED-200#session-terminal-voice-input",
-      "completedAt": "2026-10-31T05:06:08.823Z",
-      "blob": "091c0ce1fe7f7f6f69ee1587e543fc6bf6043f77"
     }
   ],
   "unreadable": []

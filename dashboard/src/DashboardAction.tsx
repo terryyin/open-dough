@@ -5,6 +5,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { FrameTooltip, Icon } from "./Icon.tsx";
+import { useFrameDescription } from "./protectedFrame.ts";
 
 export function DashboardAction({
   name,
@@ -23,11 +24,13 @@ export function DashboardAction({
 }
 
 // A Dashboard action whose button leads with its glyph and shows its name as
-// the label the row may hide; `children` follow the button.
+// the label the row may hide; `children` follow the button. A protected
+// frame (`./protectedFrame.ts`) adds its reason to the button's description.
 export function DashboardActionButton({
   name,
   icon,
   children,
+  "aria-describedby": own,
   ...button
 }: {
   readonly name: string;
@@ -38,6 +41,7 @@ export function DashboardActionButton({
     <DashboardAction name={name}>
       <button
         {...button}
+        aria-describedby={useFrameDescription(own)}
         type="button"
         className="frame-button"
         aria-label={name}
