@@ -7,7 +7,10 @@ import type { FollowUpFile } from "../src/followUpRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { admitPublishedSessionFile } from "./publishedSessionReview.ts";
-import { publishedSessionSourceAt } from "./publishedSessionSource.ts";
+import {
+  admissionBounds,
+  publishedSessionSourceAt,
+} from "./publishedSessionSource.ts";
 import type { ReviewTrunkReader } from "./storyReviewConfirmedTrunk.ts";
 import {
   admissionBound,
@@ -62,8 +65,7 @@ export async function admitFollowUpFile(
   if (published !== undefined) {
     const project = await publishedSessionSourceAt(
       source,
-      trunk,
-      admissionBound(),
+      admissionBounds(trunk),
     );
     const admitted = await admitPublishedSessionFile(
       project,

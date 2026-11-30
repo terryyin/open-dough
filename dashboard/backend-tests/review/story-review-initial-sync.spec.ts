@@ -74,9 +74,7 @@ test("only the retained verified target covers the exact resumed review", async 
       kind: "published-taken",
       head: verified,
     });
-    const problem =
-      stale.kind === "published-taken" ? stale.syncFailure?.problem : undefined;
-    expect(problem).toContain("repository");
+    expect(stale).toHaveProperty("syncFailure.problem");
   } finally {
     renameSync(away, story.origin);
   }

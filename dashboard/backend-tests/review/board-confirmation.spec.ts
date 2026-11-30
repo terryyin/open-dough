@@ -4,12 +4,8 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { confirmOriginTrunk } from "../../server/originTrunkConfirmation.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
-import {
-  backlogPath,
-  bareReview,
-  git,
-  opened,
-} from "./verifiedOriginTrunkCase.ts";
+import { backlogPath, git, opened } from "./verifiedOriginTrunkCase.ts";
+import { bareReview } from "../support/heldUploadPack.ts";
 
 // Each upload-pack the Review repository's Git reaches origin with: one per
 // probe and one per fetch.

@@ -20,7 +20,7 @@ export type ReviewRead = (
 export function publishedReview({
   trunks,
   pinned,
-}: ProjectRefresh): ReviewRead {
+}: Pick<ProjectRefresh, "trunks" | "pinned">): ReviewRead {
   return async (source, signal) => {
     try {
       const { trunk } = await demandVerifiedTrunk(

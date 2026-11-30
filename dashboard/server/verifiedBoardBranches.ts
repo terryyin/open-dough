@@ -64,7 +64,9 @@ export async function verifiedBoardBranches(
   former: BoardConfirmation | undefined,
   advertised: ReadonlyMap<string, string>,
   call: GitCall,
-): Promise<readonly ConfirmedBranch[] | undefined> {
+): Promise<
+  { readonly branches: readonly ConfirmedBranch[] } | { readonly moved: string }
+> {
   const formerly = formerlyWatched(former);
   const watched =
     former?.revision === revision && former.branches !== undefined
@@ -94,17 +96,18 @@ export async function verifiedBoardBranches(
       needsFetch.push({ branch, head });
     }
   }
-  return (await transferredBranchHeads(needsFetch, call)) ? result : undefined;
+  const moved = await movedBranch(needsFetch, call);
+  return moved === undefined ? { branches: result } : { moved };
 }
 
 // Fetch each branch into its Board-owned ref, which keeps the head's objects
-// reachable, and verify that the ref is the advertised head. False when
-// origin moved a branch between the advertisement and the fetch.
-export async function transferredBranchHeads(
+// reachable, and verify that the ref is the advertised head. Names a branch
+// origin moved between the advertisement and the fetch.
+export async function movedBranch(
   heads: readonly { readonly branch: string; readonly head: string }[],
   call: GitCall,
-): Promise<boolean> {
-  if (heads.length === 0) return true;
+): Promise<string | undefined> {
+  if (heads.length === 0) return undefined;
   await fetchGitTransport(
     [
       ...githubGitCredentials,
@@ -125,26 +128,13 @@ export async function transferredBranchHeads(
       call,
     );
     if (stdout.trim() !== head || !(await readableHead(head, call)))
-      return false;
+      return branch;
   }
-  return true;
-}
-
-// Advertised heads a Board-owned ref does not already keep readable; a
-// confirmed absence needs nothing.
-export async function untransferred(
-  advertised: readonly ConfirmedBranch[],
-  call: GitCall,
-) {
-  const heads: { branch: string; head: string }[] = [];
-  for (const { branch, head } of advertised)
-    if (head !== null && (await keptHead(branch, call)) !== head)
-      heads.push({ branch, head });
-  return heads;
+  return undefined;
 }
 
 // The head a Board-owned branch ref keeps readable, if any.
-async function keptHead(
+export async function keptHead(
   branch: string,
   call: GitCall,
 ): Promise<string | undefined> {
@@ -164,4 +154,17 @@ async function keptHead(
     if (call.signal?.aborted) throw error;
     return undefined;
   }
+}
+
+// Restore a Board-owned branch ref to `head`, or retire it.
+export async function keepHead(
+  branch: string,
+  head: string | undefined,
+  call: GitCall,
+) {
+  const ref = boardBranchRef(branch);
+  await runGit(
+    head === undefined ? ["update-ref", "-d", ref] : ["update-ref", ref, head],
+    call,
+  );
 }

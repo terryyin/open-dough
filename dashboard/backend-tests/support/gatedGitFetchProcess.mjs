@@ -1,5 +1,6 @@
-// Hold the initial fetch at the Git process boundary. The parent spec sends
-// progress and control messages before allowing Git to reach its real origin.
+// Hold a gated `fetch --progress` at the Git process boundary. The parent spec
+// sends progress and control messages before allowing Git to reach its real
+// origin.
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";

@@ -5,17 +5,19 @@ import { materializeRepository } from "../../../Distribution/tests/support/repos
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import {
-  bareReview,
   freshPin,
   git,
-  heldUploadPack,
   observedTrunk,
   opened,
   published,
+} from "./verifiedOriginTrunkCase.ts";
+import {
+  bareReview,
+  heldUploadPack,
   readUntilClosed,
   releaseWhenFinished,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 const sharedChecks = () => new SharedVerifiedOriginTrunk({ reuseMs: () => 0 });
 

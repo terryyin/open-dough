@@ -1,5 +1,5 @@
 // Verified observations of real branch heads and confirmed deletions.
-import { readFileSync, renameSync } from "node:fs";
+import { renameSync } from "node:fs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
@@ -26,7 +26,7 @@ import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "../review/verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 import {
   openStream,
   streamServer,
@@ -52,10 +52,6 @@ test("a watched branch advancing between advertisement and fetch leaves the form
   const pack = heldUploadPack(repository.fixture, review, repository.origin, {
     heldFrom: 5,
   });
-  const operations = () =>
-    readFileSync(pack.log, "utf8")
-      .split("\n")
-      .filter((line) => line === "call").length;
   const check = () =>
     rawRequest({
       url: streamUrl(server, `&since=${trunk}&fresh=1`),
@@ -70,7 +66,7 @@ test("a watched branch advancing between advertisement and fetch leaves the form
       confirmedAt: expect.any(String),
       branches: expect.arrayContaining([{ branch, head: first }]),
     });
-    expect(operations()).toBe(4); // Trunk probe/fetch and new branches probe/fetch.
+    expect(pack.calls()).toBe(4); // Trunk probe/fetch and new branches probe/fetch.
 
     publishBranch(repository.origin, branch, racing);
     const held = readUntilClosed(pack.heldFifo);
@@ -82,7 +78,7 @@ test("a watched branch advancing between advertisement and fetch leaves the form
 
     expect((await pending).status).toBe(502);
     expect(await boardConfirmation(review, "main")).toEqual(former);
-    expect(operations()).toBe(6); // One advertisement for trunk and known branches, then fetch.
+    expect(pack.calls()).toBe(6); // One advertisement for trunk and known branches, then fetch.
 
     expect((await check()).status).toBe(200);
     const confirmed = await boardConfirmation(review, "main");
@@ -93,7 +89,7 @@ test("a watched branch advancing between advertisement and fetch leaves the form
     expect(String(confirmed?.confirmedAt) > String(former?.confirmedAt)).toBe(
       true,
     );
-    expect(operations()).toBe(8);
+    expect(pack.calls()).toBe(8);
     expect(server.github.calls).toEqual([]);
   } finally {
     await signalFifo(pack.releaseFifo, false);

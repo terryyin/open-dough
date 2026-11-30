@@ -7,16 +7,14 @@ import {
   syncedReviewRepository,
 } from "../../server/reviewRepository.ts";
 import { fixtureRepository } from "../support/fixtureHome.ts";
+import { backlogPath, git, opened } from "./verifiedOriginTrunkCase.ts";
 import {
-  backlogPath,
   bareReview,
-  git,
   heldUploadPack,
-  opened,
   readUntilClosed,
   refusingUploadPack,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 test("an initial publication pins the published commit and its backlog bytes", async () => {
   const published = "Published membership.\n";

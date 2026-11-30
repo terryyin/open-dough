@@ -26,7 +26,10 @@ import { RefusedRequest } from "./localOrigin.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import { publishedSessionRecord } from "./publishedSessionReview.ts";
-import { openedPublishedSessionSource } from "./publishedSessionSource.ts";
+import {
+  admissionBounds,
+  openedPublishedSessionSource,
+} from "./publishedSessionSource.ts";
 import { ReviewSyncDeadline } from "./reviewRepository.ts";
 import { confirmedTrunkRead } from "./storyReviewConfirmedTrunk.ts";
 import { admissionBound } from "./storyReviewHistoricalFileAdmission.ts";
@@ -172,16 +175,18 @@ async function readSelectedPublications(
   ];
   if (ids.length === 0) return [];
   const now = new Date();
-  const signal = admissionBound();
-  const trunk = confirmedTrunkRead(refresh, ReviewSyncDeadline.forSession());
+  const bounds = admissionBounds(
+    confirmedTrunkRead(refresh, ReviewSyncDeadline.forSession()),
+  );
   const records = await mapPool(ids, listedReadConcurrency, async (id) => {
     try {
-      const published = await openedPublishedSessionSource(source, id, {
-        admission: () => signal,
-        request: signal,
-        trunk,
-      });
-      return await publishedSessionRecord(published, id, now, signal);
+      const published = await openedPublishedSessionSource(source, id, bounds);
+      return await publishedSessionRecord(
+        published,
+        id,
+        now,
+        bounds.admission(),
+      );
     } catch {
       return undefined;
     }

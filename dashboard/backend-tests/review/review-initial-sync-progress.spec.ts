@@ -1,13 +1,6 @@
 import { execFileSync } from "node:child_process";
-import {
-  appendFileSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { renameSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -19,6 +12,11 @@ import { configuredProject } from "../../server/projectConfiguration.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { reviewInitialSyncEndpoint } from "../../src/reviewInitialSync.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
+import {
+  gatedGit,
+  inactivityClock,
+  waitForGit,
+} from "../support/gatedGitFetch.ts";
 
 const inactivityMs = 200;
 const scaledFormerDeadlineMs = 500;
@@ -48,70 +46,10 @@ async function coldSync() {
   return { repository, project, sync, ask };
 }
 
-// Gate the same --progress Git call the server will make, and release it to
-// the real origin once the case has observed the progress or stall behavior.
-function gatedGit(root: string) {
-  const bin = path.join(root, "bin");
-  const log = path.join(root, "sync-processes.log");
-  const gate = fileURLToPath(
-    new URL("./fixtures/review-initial-sync-git.mjs", import.meta.url),
-  );
-  const git = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
-  mkdirSync(bin);
-  writeFileSync(log, "");
-  writeFileSync(
-    path.join(bin, "git"),
-    `#!/bin/sh
-case " $* " in
-  *" fetch --progress "*) exec "$DOUGH_SYNC_TEST_NODE" "$DOUGH_SYNC_TEST_GATE" "$@" ;;
-esac
-exec "$DOUGH_SYNC_TEST_GIT" "$@"
-`,
-    { mode: 0o755 },
-  );
-  vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH ?? ""}`);
-  vi.stubEnv("DOUGH_SYNC_TEST_GIT", git);
-  vi.stubEnv("DOUGH_SYNC_TEST_LOG", log);
-  vi.stubEnv("DOUGH_SYNC_TEST_GATE", gate);
-  vi.stubEnv("DOUGH_SYNC_TEST_NODE", process.execPath);
-  const events = () => readFileSync(log, "utf8").trim().split("\n");
-  const pids = () =>
-    events()
-      .filter((event) => event.startsWith("pid "))
-      .map((event) => Number(event.slice(4)));
-  return {
-    pids,
-    events,
-    send(report: string) {
-      const pid = pids().at(-1);
-      if (pid === undefined)
-        throw new Error("Expected a Git process to receive its report");
-      appendFileSync(`${log}.${pid}`, `${report}\n`);
-    },
-  };
-}
-
-function syncClock() {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const timers = vi.spyOn(globalThis, "setTimeout");
-  onTestFinished(() => {
-    timers.mockRestore();
-    vi.useRealTimers();
-  });
-  return () =>
-    timers.mock.calls.filter(([, delay]) => delay === inactivityMs).length;
-}
-
-// Vitest advances mocked time by the poll interval. Child-process receipts
-// use real I/O, so they wait without spending any of Git's virtual budget.
-function waitForGit<T>(read: () => T) {
-  return expect.poll(read, { interval: 0 });
-}
-
 test("Git advances beyond the former per-open deadline and verifies the fetched target", async () => {
   const { ask, project, repository } = await coldSync();
   const git = gatedGit(repository.fixture);
-  const timerStarts = syncClock();
+  const timerStarts = inactivityClock(inactivityMs);
   const progress = [
     `${receive}, 256.00 KiB | 12.00 MiB/s`,
     `${receive}, 1.00 MiB | 12.00 MiB/s`,
@@ -151,7 +89,7 @@ test("Git advances beyond the former per-open deadline and verifies the fetched 
 test("unchanged counters and diagnostic traffic cannot keep Git alive, and retry joins after close", async () => {
   const { ask, repository } = await coldSync();
   const git = gatedGit(repository.fixture);
-  const timerStarts = syncClock();
+  const timerStarts = inactivityClock(inactivityMs);
 
   ask("start");
   await waitForGit(git.pids).toHaveLength(1);
@@ -190,7 +128,7 @@ test("unchanged counters and diagnostic traffic cannot keep Git alive, and retry
 
 test("origin refusal stays visible on reopen until an explicit retry succeeds", async () => {
   const { ask, repository } = await coldSync();
-  syncClock();
+  inactivityClock(inactivityMs);
   const away = `${repository.origin}-away`;
   renameSync(repository.origin, away);
   try {
@@ -214,7 +152,7 @@ test("origin refusal stays visible on reopen until an explicit retry succeeds", 
 test("server shutdown clears the active Git attempt and its transport process group", async () => {
   const { ask, repository, sync } = await coldSync();
   const git = gatedGit(repository.fixture);
-  syncClock();
+  inactivityClock(inactivityMs);
 
   ask("start");
   await waitForGit(git.pids).toHaveLength(1);

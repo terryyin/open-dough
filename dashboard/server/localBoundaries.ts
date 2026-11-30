@@ -2,7 +2,9 @@
 // project configuration, OpenAI configuration, terminal theme, feedback
 // maintenance, automatic start, host status and usage JSON endpoints, instruction transcription,
 // launch-image claims, the authenticated read boundary, the launch boundary
-// with its terminal upgrades, and this process's incident record lifecycle,
+// with its terminal upgrades, the project refresh those two share, closed
+// after them so a check still running ends with its Git transport, and this
+// process's incident record lifecycle,
 // last so a clean close ends the record after the others closed. Vite
 // mounts this list as plugins in dev and preview (`../vite.config.mts`, each through
 // `./localBoundaryPlugin.ts`), and the boundary server mounts the same list
@@ -66,6 +68,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
       install: (middlewares, httpServer) =>
         installAgentLaunchMiddleware(middlewares, httpServer, refresh),
     },
+    { name: "dough-project-refresh", install: () => () => refresh.close() },
     { name: "dough-incident-record", install: installIncidentLifecycle },
   ];
 }
