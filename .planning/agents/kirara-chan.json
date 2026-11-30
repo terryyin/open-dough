@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Kirara-chan",
-  "email": "kirara-chan@example.org",
-  "identity": "SEED-413#prove-admit-drain-and-duplicate-gate",
-  "mode": "story-branch",
-  "branch": "claude/admit-starts-from-composed-kept-state",
-  "host": "claude"
-}
