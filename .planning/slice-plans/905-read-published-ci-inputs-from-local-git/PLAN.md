@@ -26,35 +26,42 @@ CI collection and capture remain outside the migration.
   admission. Carry it through acceptance and continuation. Use the
   `fresh` demand for a new execution start, inside the existing CI wait and
   cancellation budget. Ordinary CI reads may share an eligible check.
-  A former confirmation returned with `unrecorded`, an unanswered wait, and
-  a failed check cannot supply fresh evidence. Keep the prior kept CI answer
-  on an unread refresh and keep existing launch override semantics.
+  An unanswered wait, a failed check, and a former confirmation returned
+  with `unrecorded` give an unread judgment. Keep the prior CI answer on an
+  unread refresh and preserve the explicit override after a fresh recheck.
 - A named branch needs exact verified coverage, including when outside the
   Board's watch set. Consume the required-ref demand from
-  [SEED-430](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh).
-  Insufficient coverage is unread evidence. A confirmed null head is
-  unpublished. In comparisons, a second shared demand for a required ref is
-  needed only when the first snapshot did not cover it. Re-resolve the claim
-  against the returned trunk before using its tip. Spend the original wait
-  budget across both. A raced claim or uncovered tip cannot supply a result.
+  [SEED-430](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
+  with the remaining proof in [plan 911 slice 3](../911-resume-cold-review-from-shared-check/PLAN.md#3-keep-the-boards-confirmation-when-a-required-branch-fails-and-name-a-moved-branch).
+  Use `coveredHead` for the verified SHA, confirmed `null` or uncovered result.
+  Only confirmed absence gives unpublished status. In comparisons, ask the
+  same coordinator for the exact branch when the first snapshot has no
+  coverage. Spend one wait budget across both checks. Resolve Done evidence
+  and the Taken claim in the answering snapshot before consuming its tip, so
+  a changed claim cannot pair an old claim parent with a new branch head.
 - Reuse `localRecordGitCall` for local-only Git, `baseCiRevisionGit` for
   first-parent and subject responsibilities, and `judgeNearest` for selected
   provider attempt selection. Keep the existing 30-revision judgment window,
   the limit of one history page that previously bounded this decision. Walk the
   pin's first-parent history in Git, including actual parent IDs for ancestor
-  evidence. Exact SHA membership governs which run can count. GitHub's run
-  listing may still report a shared ancestor's run from trunk.
+  evidence. This follows the sequence of changes published to the judged ref.
+  A run on a merge's side parent alone cannot establish the target's verdict.
+  Exact SHA membership governs which run can count, including shared trunk runs
+  on the story branch's first-parent history.
 - Reuse `publishedStoryEndpoints`, `takenStoryClaim`, `publishedStoryHistory`
   and `comparisonBuildSource`. Both normal and selected comparisons first look
   for Done evidence. Resolve that lookup, any Taken fallback and all subsequent
   Git operations in the same repository and at the admitted pins. That removes
   the first execution-checkout fetch as well as the later Taken fetch. Preserve
-  Done precedence and its exact-run, skip, cancellation and finality rules.
-  Give the existing lookup separate Git and settings inputs so adapter
-  discovery still runs from the execution checkout. Preserve the checkout
-  root check when adapter execution depends on it. Keep a literal confirmed
-  trunk SHA as the ceiling for later trunk builds. A selected range uses its
-  exact ends and the existing first-parent boundary.
+  Done precedence, kept comparisons, and exact-run, skip, cancellation and
+  finality rules. Give `lookupContext` separate Git and settings inputs so
+  adapter discovery can keep its execution checkout and root validation.
+  The Actions path can use the existing settings fallback with no checkout.
+  Keep a literal confirmed trunk SHA as the ceiling for later trunk builds.
+  A selected range uses its exact ends and the existing first-parent boundary.
+  `completedCiFollowUps` still needs `checkoutStoryEndpoints`, and
+  `landedCiPassRead` still needs lookup with its present checkout. Preserve
+  those callers while replacing Intent comparison acquisition.
 - Retained history starts from recorded landing and build SHAs. Offer the
   Review repository to `readLandingOrder`, which reads without a fetch, and
   keep the best supported order and current retained fallbacks for old records
@@ -64,28 +71,37 @@ CI collection and capture remain outside the migration.
   and [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows).
   Use routed origins and Vitest for new backend proof, and existing
   Playwright journeys and page objects for selection and start.
-- Slice 7 changes dispatch so `intentCiHistoryRead.ts` (250 lines) keeps its
+- Slice 8 changes dispatch so `intentCiHistoryRead.ts` (250 lines) keeps its
   order and projection responsibilities. If slice 4 needs space in
-  `launchStart.ts` (247) or `agentLaunches.ts` (245), move the pre-start base
+  `launchPreAcceptance.ts` (236) or `agentLaunches.ts` (250), move the pre-start base
   CI decision beside its judgment and preserve accept/continue proof.
   Keep fixture history projection in `committedOriginCommits.ts` beside
   `committedOrigin.ts` (243). In `intentSummaryCiProofFixtures.ts` (249),
   replace synthetic inputs with the shared fixture's Git facts. Keep the
   North Star refresh topic for its other consumers.
 
+Plan refinement ran. Trunk-based comparisons and the Taken branch cutover
+have separate proof loops in slices 6 and 7. The existing branch acquisition
+serves Taken Story Branch comparisons until slice 7 replaces it. All eight
+slices exercise the same rule: pin published Git first, then match provider
+evidence by exact revision. The freshness demand at launch protects automatic
+acceptance, and retained history starts from recorded SHAs. The slice review
+found no additional open sizing or proof ownership concerns.
+
 ## Premises
 
-Observed in the preparation worktree at `4f783d96a`, under Node 24.21.0 on
-AC power. Both production substitutions below were reverted.
+Replayed on 2026-11-30 in this preparation worktree at `755461d2b`, under
+Node 24.21.0 on AC power. The history substitution was reverted. Earlier
+comparison substitution evidence is retained at `a982d1123` in this plan.
 
 | Consuming operation | Observed result |
 | --- | --- |
-| Authenticated status refusal and fresh/kept handling, Board and Review sharing, Taken selection and stored ordering | `npm run test:dashboard:backend -- intent-ci-status-read-boundary.spec.ts story-review-shared-board-trunk.spec.ts ci-comparison-taken.spec.ts ci-comparison-taken-range.spec.ts ci-prior-build-revision-order.spec.ts landed-ci-history-read-window.spec.ts --workers=1 --reporter=line` passed 1 retained Playwright and 11 Vitest cases. The fresh status trace included Actions workflow/runs and the pathless commit list. The injected Taken range cases exercised selected build rules. The local order crossed an unrecorded measured revision and excluded a future build with the same timestamp. |
-| Real status fixtures and launch can match Actions runs to a first-parent walk from Review | Temporarily sourced `readBranchHistory` from `confirmOriginTrunk` and `git log --first-parent -n 30 --format=%H%x00%P%x00%s <pin>`. `npm run test:e2e -- e2e/launches/agent-launch-base-ci-recheck.spec.ts e2e/launches/agent-launch-base-ci-completed-history.spec.ts e2e/intent/intent-ci-status-story.spec.ts e2e/intent/intent-ci-comparison-taken.spec.ts e2e/intent/intent-ci-status.spec.ts --workers=1 --reporter=line`. All five launch cases and the Taken journey passed. Both judged-branch cases reached their Actions trace with the visible verdict already asserted and failed on the retired commit-list expectation. Both synthetic trunk status cases were unread because the provider run named the fixture-only `a1b2c3d…`. Slices 1–3 own those fixture and trace changes. |
-| The settled reusable confirmation and offline fresh demand differ while the former pin remains readable | Ran a scratch Node script with `--experimental-transform-types`, a private HOME and a real locally routed origin. The production `ProjectRefresh` confirmed a two-commit trunk. The Review Git log returned the exact SHAs and subjects. After the origin was renamed, an ordinary demand reused the confirmed head, `demand(…, { fresh: true })` returned `unavailable`, and the durable confirmation still named the former head. At the launch boundary the E2E run above reached both recheck decisions. Slice 4 owns joining these observations through acceptance. |
-| Watched-branch race and deletion handling; fresh reuse, timeout, and exact landing rules | `npm run test:dashboard:backend -- shared-verified-origin-trunk.spec.ts authenticated-read-verified-branches.spec.ts ci-comparison-exact-landing.spec.ts ci-adapter-retry-judgment.spec.ts --workers=1 --reporter=line` passed 3 retained Playwright and 9 Vitest cases. A stale branch advertisement retained the former pin, deletion required a successful check, a short waiter could leave, and fresh demand saw the newer trunk inside normal reuse. Timed-out and code-changing landings kept the exact-run distinction. Required refs outside the watch set belong to the recorded supplier. |
-| Taken comparison can walk the Review repository while provider acquisition keeps its original configuration root | Temporarily used one `confirmOriginTrunk` result for published and Taken endpoints and a local Review Git call for the ancestry and subject readers. `npm run test:e2e -- e2e/intent/intent-ci-comparison-taken.spec.ts e2e/intent/intent-ci-comparison-adapter-taken.spec.ts --workers=1 --reporter=line` passed all 3. Actions rendered both head transitions and exact job attempts. Both adapters kept provisional completed-ancestor results. The smoke observation covered current watched branches. Slice 6 owns mounted sharing, absent-checkout and selected-range evidence, with required coverage supplied separately. |
-| Review objects can recover measured order when the execution checkout has gone | A scratch `node --input-type=module` script called production `readLandingOrder` on an isolated bare clone and the removed checkout path. Git ordered four requested commits including the measured and future revisions. The absent checkout alone returned undefined. The Vitest history case above reached cohort selection. Slice 7 owns the authenticated dispatch and fallback proof. |
+| Authenticated status and comparison boundaries, sharing and stored ordering | `npm run --silent test:dashboard:backend -- intent-ci-status-read-boundary.spec.ts story-review-shared-board-trunk.spec.ts shared-origin-trunk-required-branch.spec.ts ci-comparison-taken.spec.ts ci-comparison-taken-range.spec.ts ci-comparison-exact-landing.spec.ts ci-comparison-git-root.spec.ts ci-prior-build-revision-order.spec.ts landed-ci-history-read-window.spec.ts --workers=1 --reporter=line` passed 1 retained Playwright case and 16 Vitest cases. Refused and kept status made no provider requests. A held Board check shared with Done Review. An uncovered required ref waited for the next check and never widened Board's watches. Taken selection used the claimed branch. Exact landing and wrong-root behavior held. Stored order excluded a tied-timestamp future measured build. |
+| Provider identity and launch decisions at their browser boundaries | `npm run --silent test:e2e -- e2e/launches/agent-launch-base-ci-recheck.spec.ts e2e/launches/agent-launch-base-ci-completed-history.spec.ts e2e/intent/intent-ci-status-story.spec.ts e2e/intent/intent-ci-comparison-taken.spec.ts e2e/intent/intent-ci-comparison-adapter-taken.spec.ts e2e/intent/intent-ci-status.spec.ts --workers=1 --reporter=line` passed 12 cases. Both Continue outcomes held. Actions supplied the expected story run and both adapter modes rendered their completed ancestors. |
+| Status and launch can match existing Actions answers against an actual Git history | Substituted `confirmOriginTrunk`, `coveredHead` and `git log --first-parent -n 30 --format=%H%x00%P%x00%s <pin>` for the commit-list reader in the same worktree. Replayed the previous E2E command without the two comparison specs. All five launch cases passed. The two story status cases showed the expected verdict then failed only where the trace expected a commit-list request. The two trunk status cases were unread because `a1b2c3d…` existed only in the provider fixture. Slices 1–3 own the fixture and trace changes. |
+| Shared Git acquisition distinguishes uncovered, absent, reusable and newly verified evidence | In a private fixture HOME, `node --experimental-transform-types --input-type=module` ran `ProjectRefresh.trunks.demand` on a routed origin. `coveredHead` returned `undefined` on the first snapshot and `null` after demanding an absent unwatched branch. It did not add a watch. With 60-second reuse and the origin moved away, ordinary demand returned the exact former SHA and `fresh: true` returned `unavailable`. Plan 911 still owns isolation of a failed required ref from Board progress. Slice 4 owns proof that launch consumes the fresh failure. |
+| Review supplies comparison endpoints, ancestry and retained order with a missing checkout | In the same routed probe, `publishedStoryEndpoints` at the verified trunk returned Done facts after the execution checkout was renamed. `localRecordGitCall` supplied six exact first parents and the expected completion subject. Existing `ciConfiguration` returned default Actions workflow `ci.yml` for the absent checkout path. After origin was also renamed, `readLandingOrder([review, missingCheckout], …)` returned all three requested SHAs in Git order, including the one after the named endpoint. The focused history case above reaches final cohort filtering. Slices 6–8 own mounted dispatch and coverage of the fallbacks. |
+| Taken providers can acquire alongside Review-based Git evidence | At `4f783d96a`, the reverted substitution in `a982d1123` used a single confirmation for published and Taken endpoints and local Review Git for subjects and ancestry. Both Taken E2E specs in the command above passed their three cases, including exact Actions attempts and both adapter modes. The current baseline confirms provider behavior. Slices 6–7 own the repeat against the mounted shared check, exact selected range and off-watch branch. |
 
 ## Proof and delivery
 
@@ -95,7 +111,9 @@ checks under [AGENTS.md](../../../AGENTS.md). Run focused backend specs with
 `npm run test:dashboard:backend -- <specs> --workers=1 --reporter=line` and
 browser cases with `npm run test:e2e -- <paths> --workers=1 --reporter=line`.
 Unset `NO_COLOR`, `FORCE_COLOR` and `GIT_ALTERNATE_OBJECT_DIRECTORIES` for
-those runs. Apply MakeMe and Page Objects as selected and use default timeouts.
+those runs. Apply [MakeMe](../../../.agents/skills/dough-makeme/SKILL.md) and
+[Page Objects](../../../.agents/skills/dough-page-objects/SKILL.md) as selected
+and use default timeouts.
 Run the consumer trace with the changed outputs, request names and synthetic
 fixture keys, including `commit-list`, `judgmentCalls`,
 `branchJudgmentCalls`, `trunkCi`, `localRepository` and
@@ -108,9 +126,10 @@ post-change refactor and normal per-slice delivery.
 | --- | --- |
 | Trunk status names the exact matched run, subject and skipped commits with no history API; kept and refused forms make no requests | Slices 1–2. Committed fixture history, then authenticated HTTP and project Intent browser journeys, with an earlier run and a newer real commit, shared refresh counters, empty-list versus unavailable evidence, and Actions identity/trace. |
 | Story status uses the demanded ref, including when uncovered by the Board, and distinguishes absent from failed verification | Slice 3. A mounted HTTP case and the story status journeys with the same verified head and trunk ancestor runs. Assert coverage, disappearance, unread and zero GitHub ref/history requests. |
-| A warm passing answer cannot authorize a new start when fresh Git cannot verify | Slice 4. Launch after a passing judgment with origin now unavailable, GitHub still serving success, and reuse enabled. Observe unread plus zero starts, then origin recovery and the existing confirmation recheck. |
-| Taken endpoints and first-parent/selected ancestry come from one admitted snapshot while exact provider attempts and Done rules survive | Slices 5–6. Provider-input seam first, then real Actions and adapter comparisons in both modes, a stale or absent checkout on the applicable provider path, a moved or deleted branch and matching job/attempt IDs. Replay Done and selection cases. |
-| Retained history excludes future evidence and survives an absent checkout without fetching | Slice 7. Authenticated retained history at named landing, earlier non-landing measured commit, future build with tied timestamps, and the retained-order fallback when Review lacks an object. |
+| A warm passing answer cannot authorize a new start when fresh Git cannot verify | Slice 4. Launch after a passing judgment with origin now unavailable, GitHub still serving success, and reuse enabled. Observe unread plus zero starts, then origin recovery and the existing confirmation recheck. Replay unrecorded confirmation and merged-history cases. |
+| Done and Taken Trunk endpoints use the admitted trunk while exact provider attempts and Done rules survive | Slices 5–6. Provider-input seam, real Actions comparison with absent checkout, exact selected endpoints, Done and Taken Trunk journeys, and adapter discovery from its checkout. |
+| Taken Story Branch endpoints use one admitted snapshot even when the branch needs explicit coverage | Slice 7. Mounted demand outside the Board watch with branch movement, loss of coverage or confirmed deletion. Observe claim parent, branch SHA, selected ancestry, and exact jobs and attempts in Actions and adapter journeys. |
+| Retained history excludes future evidence and survives an absent checkout without fetching | Slice 8. Authenticated retained history at named landing, earlier non-landing measured commit, future build with tied timestamps, and the retained-order fallback when Review lacks an object. |
 
 ## Ordered slices
 
@@ -186,8 +205,11 @@ The checks that identify a kept start or existing changes still take precedence.
 
 Proof. Extend the launch base CI recheck journey with the offline case in the
 proof map and preserve `agent-launch-base-ci-{completed-history,adapter,unread}`
-coverage. Assert no native call or admission on the first unread observation
-and fresh judgment on recovery. Remove `readBranchHistory` and its legacy
+coverage. Give the merged-side-only run case no first-parent pass and assert
+it cannot authorize an automatic start. Assert no native call or admission on
+the first unread observation and fresh judgment on recovery. Preserve the
+confirmation-write failure case in `board-confirmation.spec.ts` and assert
+that its unrecorded result cannot supply a base pass. Remove `readBranchHistory` and its legacy
 pathless fixture answers once callers are gone. Preserve path-limited fixture
 history still used by other stories and Actions error translation.
 
@@ -208,30 +230,48 @@ identity, exact workflow/run lookup and the same adapter working directory
 using the existing Taken and exact-landing cases. Reuse direct typed
 `GitCall` and CI provider seams already used by the comparison backend tests.
 
-### 6. Compare story CI from one verified publication
+### 6. Compare Done and Taken Trunk CI at verified trunk
 
 Type: Behavior
 Status: planned
 
-Behavior. Resolve completion or Taken facts, the claim parent, the provisional
-head and comparison history through the shared verified publication. Confirmed
-trunk supplies Trunk Mode and the exact verified branch supplies Story Branch
-Mode. The default and selected reads agree on endpoint evidence when the
-checkout is behind or absent. A disappeared branch or unreadable pin has
-unavailable evidence. A readable pin with no matching run has a missing run.
-Done comparison keeps completion priority and exact-run behavior.
+Behavior. A non-kept default or selected comparison resolves Done evidence
+first at the confirmed trunk and uses that same pin as its later-build ceiling.
+The Taken Trunk fallback uses the claim parent and confirmed trunk as its
+endpoints. Source the endpoint ancestry, workflow-at-revision and revision
+subjects from Review. Keep existing Story Branch acquisition for the Taken
+fallback through slice 7.
 
-Proof. Replay both Taken E2E journeys from the premises, the backend
-`ci-comparison-taken-range.spec.ts` and exact-landing cases, and a Done E2E
-comparison. Add mounted read proof where only Review holds the branch
-objects and the Actions checkout is absent, then move or delete the ref.
-Verify answer SHA, claim parent, provisional slot, jobs and adapter root.
-Adapt `ci-comparison-git-root.spec.ts` to verify that parent Git metadata
-never supplies published evidence. Count remote operations and verify no execution-checkout
-fetch or CI-provider ref lookup. Retire the CI checkout fetch and
-`liveTipOf` and `fetchTip` paths that have lost their callers.
+Proof. Replay a Done Actions comparison, the exact, skipped and cancelled
+landing cases and the Taken Trunk adapter journey. At the mounted read,
+exercise an Actions comparison whose objects are held only in Review and
+whose execution checkout is absent or behind. Assert endpoint SHAs,
+selected-range boundaries, exact attempt and shared origin operations. Adapt
+`ci-comparison-git-root.spec.ts` to exercise the applicable checkout root
+guard and prove a parent checkout cannot supply published evidence.
 
-### 7. Order retained CI evidence in Review Git
+### 7. Compare Taken Story Branch CI at its covered tip
+
+Type: Behavior
+Status: planned
+
+Behavior. Resolve Done precedence, the Taken claim, its parent and the
+provisional tip against the answering snapshot. Ask for the recorded branch
+through the same refresh when it was outside the first snapshot's coverage.
+Keep the original budget and use the claim from the answering trunk, with
+unavailable evidence if its current branch has no usable head. A confirmed
+deleted branch and an unreadable branch have distinct explanations. A readable
+pin with no matching run keeps its missing-run result.
+
+Proof. Exercise a mounted comparison of a branch outside the Board watch set,
+its default and selected ranges and its move or deletion. In the second check,
+vary the published claim and verify the result never combines two snapshots.
+Replay `ci-comparison-taken-range.spec.ts` and the Actions and adapter story
+branch journeys for exact endpoint, job and attempt identity. Verify no
+execution-checkout fetch or provider ref lookup for this comparison and retire
+the Taken CI fetch and `liveTipOf` paths once their callers are gone.
+
+### 8. Order retained CI evidence in Review Git
 
 Type: Behavior
 Status: planned
