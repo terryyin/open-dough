@@ -211,3 +211,12 @@ those stay together. No remaining slice-specific concern was found. The
 interim card buttons in slice 1 are an accepted trade-off that slice 2
 replaces. The dependency on the first story's action row is recorded on the
 story and is not a readiness concern.
+
+## Execution complete
+
+Product advice: no change. One toolbar Review changes opens the selected
+story's whole-story review, or Project Intent when nothing is selected.
+Cards no longer offer that action, and Review session changes still opens
+the session. The near-future direction is keeping a story's intent in the
+tests that observe it; these journeys already do that, so nothing new is
+queued.
