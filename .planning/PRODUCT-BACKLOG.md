@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))
 - [Return to the Board without view switches](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#return-to-the-board-without-view-switches) — SEED-416#return-to-the-board-without-view-switches ([plan](slice-plans/914-return-to-the-board-without-view-switches/PLAN.md))
-- [Correct held automatic start alerts and titles](seeds/SEED-366-continue-split-stories-automatically.md#correct-held-automatic-start-alerts-and-titles) — SEED-366#correct-held-automatic-start-alerts-and-titles ([plan](slice-plans/918-correct-held-automatic-start-alerts-and-titles/PLAN.md))
 
 ## Backlog list
 
