@@ -156,6 +156,7 @@ function withAttempt(
                   entry.reportingDeletedSession ??
                   attempt.reportingDeletedSession,
                 completion: entry.completion ?? attempt.completion,
+                automaticStart: entry.automaticStart ?? attempt.automaticStart,
                 landingRepository:
                   entry.landingRepository ?? attempt.landingRepository,
                 landing: entry.landing ?? attempt.landing,

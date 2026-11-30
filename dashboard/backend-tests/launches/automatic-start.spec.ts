@@ -1,0 +1,150 @@
+// The automatic start of the next story a completed report names, on the
+// reporting attempt the machine keeps, with a recording launch acceptance,
+// a supplied base CI judgment and a supplied published backlog.
+// The report naming it: ../sessions/agent-completion-next-story.spec.ts.
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { sessionPolicy } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-policy.mjs";
+import {
+  startNextStory,
+  type AutomaticStartInputs,
+} from "../../server/automaticStart.ts";
+import type { BaseCiJudgment } from "../../server/baseCiNearest.ts";
+import type { PublishedEntry } from "../../server/completionClosure.ts";
+import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
+import type {
+  Acceptance,
+  AgentLaunchRequest,
+  LaunchAttemptRecord,
+} from "../../src/agentLaunch.ts";
+
+const now = new Date().toISOString();
+const nextStory = "SEED-366#tell-the-developer-why-an-automatic-start-was-held";
+const title = "Tell the developer why an automatic start was held";
+const policy = sessionPolicy({ tracking: "one-shot", landing: "auto-land" });
+const source = {
+  id: "open-dough",
+  label: "Open Dough",
+  repository: "terryyin/open-dough",
+  ref: "main",
+  backlogPath: ".planning/PRODUCT-BACKLOG.md",
+};
+const passing: BaseCiJudgment = {
+  state: "pass",
+  revision: "a0a916361ff0b6544eb7b5ab9e2dc56a51951d18",
+  subject: "Name the next story on a completion report",
+  laterWithoutResult: 0,
+};
+const queued: PublishedEntry[] = [
+  { identity: nextStory, title, list: "Backlog list" },
+];
+
+let home: string;
+let accepted: AgentLaunchRequest[];
+
+const inputs: AutomaticStartInputs = {
+  source,
+  accept(...[, request]): Promise<Acceptance> {
+    accepted.push(request);
+    const attempt = makeMe.anAttemptObservation
+      .of(makeMe.anAcceptedAttempt.requesting(request).acceptedAt(now).please())
+      .owned(true)
+      .running(true)
+      .please();
+    return Promise.resolve({ kind: "accepted", attempt });
+  },
+  baseCi: () => Promise.resolve(passing),
+  backlog: () => Promise.resolve(queued),
+};
+
+// A Claude execution with its choices, reporting `completed` and naming
+// `named` as its next story when given.
+function reportingAttempt(named?: string): LaunchAttemptRecord {
+  const report = makeMe.aCompletionReport.receivedAt(now);
+  return makeMe.anAcceptedAttempt
+    .requesting(
+      makeMe.aLaunchRequest
+        .executing({ identity: "SEED-366#continue-a-ready", title: "Continue" })
+        .withInstruction("Keep going with the wrap-up.")
+        .requestingModel("opus")
+        .withEffort("high")
+        .withOptions(["--fast"])
+        .withPolicy(policy)
+        .please(),
+    )
+    .acceptedAt(now)
+    .withCompletion(
+      (named === undefined ? report : report.namingNext(named)).please(),
+    )
+    .please();
+}
+
+const keptStart = async (id: string) =>
+  (await keptAttempts())?.find((entry) => entry.id === id)?.automaticStart;
+
+beforeEach(() => {
+  home = mkdtempSync(path.join(tmpdir(), "automatic-start-"));
+  vi.stubEnv("HOME", home);
+  accepted = [];
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(home, { recursive: true, force: true });
+});
+
+test("a completion naming a queued story starts its execution with the reporting launch's choices", async () => {
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+
+  expect(await startNextStory(attempt.id, inputs)).toMatchObject({
+    state: "started",
+  });
+  expect(accepted).toEqual([
+    {
+      source: "open-dough",
+      identity: nextStory,
+      title,
+      workflow: "execution",
+      host: "claude",
+      model: "opus",
+      effort: "high",
+      options: ["--fast"],
+      policy,
+    },
+  ]);
+  expect(await keptStart(attempt.id)).toMatchObject({
+    nextStory,
+    outcome: { state: "started" },
+  });
+});
+
+test("a retried delivery or a later report from the same launch starts nothing more", async () => {
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+  await startNextStory(attempt.id, inputs);
+
+  expect(await startNextStory(attempt.id, inputs)).toBeUndefined();
+  await keepAttempt({
+    ...attempt,
+    completion: makeMe.aCompletionReport
+      .withReceipt("22222222-2222-4222-8222-222222222222")
+      .namingNext(nextStory)
+      .receivedAt(new Date().toISOString())
+      .please(),
+  });
+  expect(await startNextStory(attempt.id, inputs)).toBeUndefined();
+  expect(accepted).toHaveLength(1);
+});
+
+test("a completion naming no next story starts nothing", async () => {
+  const attempt = reportingAttempt();
+  await keepAttempt(attempt);
+
+  expect(await startNextStory(attempt.id, inputs)).toBeUndefined();
+  expect(accepted).toEqual([]);
+  expect(await keptStart(attempt.id)).toBeUndefined();
+});

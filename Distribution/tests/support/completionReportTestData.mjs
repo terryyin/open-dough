@@ -15,7 +15,7 @@ import {
  * The facts a final report states: its outcome and message, and, when they
  * drive the case, the receipt it was received under, when, and the reporting
  * reference and delivery it names.
- * @typedef {Pick<CompletionReport, "outcome" | "message"> & Partial<Pick<CompletionReport, "receipt" | "receivedAt" | "reference" | "delivery">>} ReportFacts
+ * @typedef {Pick<CompletionReport, "outcome" | "message"> & Partial<Pick<CompletionReport, "receipt" | "receivedAt" | "reference" | "delivery" | "nextStory">>} ReportFacts
  */
 
 /**
@@ -34,11 +34,13 @@ export function finalReport(
     outcome,
     message,
     receivedAt,
+    nextStory,
   },
   at,
 ) {
   return {
     ...(delivery && { delivery }),
+    ...(nextStory && { nextStory }),
     receipt,
     reference,
     outcome,
@@ -84,6 +86,12 @@ export class CompletionReportBuilder {
       reference,
       ...(delivery && { delivery }),
     };
+    return this;
+  }
+
+  /** @param {string} nextStory the identity of the story the report names next */
+  namingNext(nextStory) {
+    this.#report = { ...this.#report, nextStory };
     return this;
   }
 

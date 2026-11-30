@@ -132,7 +132,7 @@ workspace's installed copy, and slice 3's journey needs the same.
 
 ### 2. Start the named story with the reporting launch's choices
 Type: Behavior
-Status: planned
+Status: done
 Proof: `dashboard/backend-tests/launches/automatic-start.spec.ts` gives the
 typed evaluation a recording `accept`, a passing base CI judgment and a
 published backlog listing the story: a Claude attempt with model, effort,
@@ -145,6 +145,22 @@ naming no next story calls nothing.
 Behavior: the dashboard accepts a completion naming a queued story → that
 story's execution launch is accepted once with the reporting launch's
 choices.
+
+Accepted proof: `automatic-start.spec.ts` (3 cases) plus closure and
+completion consumers (`sessions/agent-completion-`, `pending-landing-binding`,
+`retained-landing-capture-refusals`, `ad-hoc-session-quiet-done-receipts`,
+`agent-launch-incomplete-reporting-settlement`,
+`story-review-completed-agent-recovery`, `usage-history/returned-outcome`,
+`launch-attempt-admission-close`), lint and typecheck. P3 held through the
+machine attempt store (restart not exercised; slice 6 owns it).
+Learnings for later slices: `startNextStory(attemptId, inputs)` in
+`dashboard/server/automaticStart.ts` keeps `automaticStart` on the reporting
+attempt; inputs are `source`, `accept`, `baseCi`, `backlog` and
+`reportingOrigin`; `completionClosure.ts` exports `publishedBacklog(record)`.
+Interim unproven held branches (not queued, any non-pass base CI, not
+accepted) belong to slices 5 and 6; slice 7 adds `enabled` and the `off`
+outcome. An `accept` that throws leaves the evaluation claimed with no
+outcome; slice 6 decides that case.
 
 ### 3. See the continued story Taken on the Board
 Type: Behavior
