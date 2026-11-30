@@ -26,9 +26,10 @@ test.afterEach(({ page }) => {
 test("a slow done-record read never holds back a Taken card's owner, preparation, or clock, and done cards fill in when it answers", async ({
   page,
   dashboard,
+  afterGitHubStops,
 }) => {
   const { card, recent, closed, problem, release } =
-    await openedWithHeldDoneRecord(page, dashboard);
+    await openedWithHeldDoneRecord(page, dashboard, afterGitHubStops);
 
   await test.step("while a done record's read is held, the Taken card shows its owner, preparation, and clock, and each done story holds its place and sessions under its identity", async () => {
     await expect(credit(card).line).toContainText(
@@ -67,10 +68,12 @@ test("a slow done-record read never holds back a Taken card's owner, preparation
 test("a done-record read still unanswered at the wait bound is the Recently done column's gap, not the project's read problem", async ({
   page,
   dashboard,
+  afterGitHubStops,
 }) => {
   const { card, recent, closed, problem } = await openedWithHeldDoneRecord(
     page,
     dashboard,
+    afterGitHubStops,
   );
   await expect(card).toContainText("Current slice started 12 min ago");
   await page.clock.runFor(30_000);
@@ -96,10 +99,12 @@ test("a done-record read still unanswered at the wait bound is the Recently done
 test("a done catalog read still unanswered at the wait bound is the Recently done column's gap, with detail recovery scheduled", async ({
   page,
   dashboard,
+  afterGitHubStops,
 }) => {
   const { card, recent, closed, problem } = await openedWithHeldDoneRecord(
     page,
     dashboard,
+    afterGitHubStops,
     isHeldCatalog,
   );
   await expect(card).toContainText("Current slice started 12 min ago");

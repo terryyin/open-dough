@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-324#close-landed-ci-repeat-check-gaps",
+  "title": "Close the landed CI repeat checks' coverage gaps and tidy their support",
+  "completedAt": "2026-11-30T03:06:43.372Z",
+  "developer": "Terry Yin",
+  "agent": "Hitomi-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

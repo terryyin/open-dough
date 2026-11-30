@@ -11,6 +11,7 @@ import {
 export async function updateRepeat(
   key: string,
   change: (request: RepeatRequest) => RepeatRequest,
+  home?: string,
 ): Promise<void> {
   await changeFollowUps((ledger) => {
     const landing = ledger.landings[key];
@@ -22,7 +23,7 @@ export async function updateRepeat(
         [key]: { ...landing, request: change(landing.request) },
       },
     };
-  });
+  }, home);
 }
 
 // Chart pruning can forget a build, but never select its requested faster
@@ -63,6 +64,7 @@ export async function retainRepeatAssessment(
     reference: RepeatRequest["reference"];
     explanation: string;
   },
+  home: string,
 ): Promise<void> {
   await changeFollowUps((ledger) => {
     const landing = ledger.landings[key];
@@ -76,7 +78,7 @@ export async function retainRepeatAssessment(
       ...ledger,
       landings: { ...ledger.landings, [key]: { ...landing, assessment } },
     };
-  });
+  }, home);
 }
 
 // Existing finalized subjects survive corruption, but rebuilding from a latest

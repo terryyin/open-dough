@@ -1,31 +1,25 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
-import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import { attemptWorker } from "../../server/launchAttemptWorker.ts";
 import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
 import {
   acquireWriteLock,
   releaseWriteLock,
 } from "../../server/machineJsonLock.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
-import type { Acceptance, AgentLaunchRequest } from "../../src/agentLaunch.ts";
+import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
+import type { LaunchRecord } from "../../src/launchRecord.ts";
 import {
-  keepLaunchStore,
-  keepLaunchStoreText,
-  launchStoreFile,
-} from "../../test-support/support/launchStore.ts";
+  continued,
+  ownRecordAfter,
+  waitForBlockedWrite,
+} from "./continuationRaceFixture.ts";
 
-let onBlockedWrite: { lock: string; reached: () => void } | undefined;
+const blocked = vi.hoisted(() => {
+  return {
+    write: undefined as { lock: string; reached: () => void } | undefined,
+  };
+});
 
 vi.mock(import("node:fs"), async (original) => {
   const fs = await original();
@@ -36,11 +30,11 @@ vi.mock(import("node:fs"), async (original) => {
         return fs.mkdirSync(directory, options);
       } catch (error) {
         if (
-          onBlockedWrite?.lock === directory &&
+          typeof directory === "string" &&
+          blocked.write?.lock === directory &&
           (error as NodeJS.ErrnoException).code === "EEXIST"
-        ) {
-          onBlockedWrite.reached();
-        }
+        )
+          blocked.write.reached();
         throw error;
       }
     },
@@ -54,55 +48,6 @@ const story = {
   title: "Open story",
 };
 const request = makeMe.aLaunchRequest.refining(story).please();
-
-function continuation() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-continuation-race-"));
-  const owner = new LaunchAttemptOwner();
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
-  onTestFinished(async () => {
-    owner.close();
-    try {
-      await owner.drain();
-    } finally {
-      unmount();
-      vi.unstubAllEnvs();
-      onBlockedWrite = undefined;
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
-  const run = vi.fn<AttemptRun>(() => {
-    throw new Error("Unexpected launch dispatch.");
-  });
-  const file = machineDashboardPath("launch-attempts.json");
-  return { home, owner, file, lock: `${file}.lock`, run };
-}
-
-function waitForBlockedWrite(lock: string, pending: Promise<Acceptance>) {
-  const blocked = new Promise<void>((resolve) => {
-    onBlockedWrite = { lock, reached: resolve };
-  });
-  return Promise.race([
-    blocked,
-    pending.then(() => {
-      throw new Error(
-        "Continue answered before contending for the write lock.",
-      );
-    }),
-  ]);
-}
-
-function ownRecordAfter(acceptedAt: string) {
-  return makeMe.aLaunchRecord
-    .refining(story)
-    .launchedAt(new Date(Date.parse(acceptedAt) + 1).toISOString())
-    .withFirstInput({ state: "confirmed" })
-    .please();
-}
 
 test.each([
   {
@@ -129,47 +74,70 @@ test.each([
 ])(
   "Continue preserves a newer $state attempt written under the lock",
   async ({ newer, kind, reason }) => {
-    const { home, owner, file, lock, run } = continuation();
     const builder = makeMe.anAcceptedAttempt
       .requesting(request)
       .acceptedAt(new Date().toISOString());
     const kept = builder.please();
-    await keepAttempt(kept);
-    const records = keepLaunchStore(home, {
-      [source.id]: [ownRecordAfter(kept.acceptedAt)],
-    });
+    const attempts = [kept];
+    const records = { [source.id]: [ownRecordAfter(story, kept.acceptedAt)] };
+    const snapshot = JSON.stringify(records);
+    const { owner, machine, lock, run } = await continued(
+      () => {
+        blocked.write = undefined;
+      },
+      attempts,
+      records,
+    );
     const before = vi.fn(() => {
       throw new Error("Unexpected pre-acceptance for newer evidence.");
     });
 
     await acquireWriteLock(lock);
-    const pending = owner.continueAttempt(source.id, kept.id, before, run);
-    const updated = JSON.stringify({ [source.id]: [newer(builder)] });
+    const pending = owner.continueAttempt(
+      source.id,
+      kept.id,
+      before,
+      run,
+      machine,
+    );
+    const replaced = newer(builder);
     try {
-      await waitForBlockedWrite(lock, pending);
-      writeFileSync(file, updated);
+      await waitForBlockedWrite((reached) => {
+        blocked.write = { lock, reached };
+      }, pending);
+      attempts.splice(0, attempts.length, replaced);
     } finally {
       releaseWriteLock(lock);
       await pending;
     }
 
     expect(await pending).toMatchObject({ kind, reason });
-    expect(readFileSync(file, "utf8")).toBe(updated);
-    expect(readFileSync(launchStoreFile(home), "utf8")).toBe(records);
+    expect(await machine.attempts.keptAttempts()).toEqual([replaced]);
+    expect(
+      JSON.stringify(
+        Object.fromEntries((await machine.readableRecordsByProject()) ?? []),
+      ),
+    ).toBe(snapshot);
     expect(before).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
   },
 );
 
 test("Continue sees its own confirmed record that arrived after pre-acceptance", async () => {
-  const { home, owner, lock, run } = continuation();
   const attempt = makeMe.anAcceptedAttempt
     .requesting(request)
     .acceptedAt(new Date().toISOString())
     .please();
-  await keepAttempt(attempt);
-  keepLaunchStore(home, { [source.id]: [] });
-  const record = ownRecordAfter(attempt.acceptedAt);
+  const records: Record<string, LaunchRecord[]> = { [source.id]: [] };
+  const { owner, machine, lock, run } = await continued(
+    () => {
+      blocked.write = undefined;
+    },
+    [attempt],
+    records,
+    true,
+  );
+  const record = ownRecordAfter(story, attempt.acceptedAt);
   let reachedPreAcceptance = () => {};
   const preAccepted = new Promise<void>((resolve) => {
     reachedPreAcceptance = resolve;
@@ -181,13 +149,20 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
       attempt.id,
       kept,
       new StartProgress(),
+      machine,
     );
     await acquireWriteLock(lock);
     writer.locked = true;
     reachedPreAcceptance();
     return answer;
   });
-  const pending = owner.continueAttempt(source.id, attempt.id, before, run);
+  const pending = owner.continueAttempt(
+    source.id,
+    attempt.id,
+    before,
+    run,
+    machine,
+  );
   try {
     await Promise.race([
       preAccepted,
@@ -195,8 +170,10 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
         throw new Error("Continue skipped pre-acceptance.");
       }),
     ]);
-    await waitForBlockedWrite(lock, pending);
-    keepLaunchStore(home, { [source.id]: [record] });
+    await waitForBlockedWrite((reached) => {
+      blocked.write = { lock, reached };
+    }, pending);
+    records[source.id] = [record];
   } finally {
     if (writer.locked) releaseWriteLock(lock);
     await pending;
@@ -215,7 +192,7 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
       running: false,
     },
   });
-  const [settled] = (await keptAttempts()) ?? [];
+  const [settled] = (await machine.attempts.keptAttempts()) ?? [];
   expect(settled).toMatchObject({
     id: attempt.id,
     acceptedAt: attempt.acceptedAt,
@@ -226,24 +203,29 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
 });
 
 test("Continue refuses unreadable records, preserving both stores without dispatch", async () => {
-  const { home, owner, file, run } = continuation();
   const attempt = makeMe.anAcceptedAttempt.requesting(request).please();
-  await keepAttempt(attempt);
-  const initialAttempt = readFileSync(file, "utf8");
-  const unreadable = "{ unreadable launch records";
-  keepLaunchStoreText(home, unreadable);
+  const document = { text: "{ unreadable launch records" };
+  const { owner, run } = await continued(() => {
+    blocked.write = undefined;
+  }, []);
+  const machine = (await makeMe.aLaunchMachine)
+    .withAttempts([attempt])
+    .withRecordDocument(document)
+    .please();
+  const initial = JSON.stringify(await machine.attempts.keptAttempts());
   const before = vi.fn(() => {
     throw new Error("Unexpected pre-acceptance with unreadable records.");
   });
 
   expect(
-    await owner.continueAttempt(source.id, attempt.id, before, run),
+    await owner.continueAttempt(source.id, attempt.id, before, run, machine),
   ).toMatchObject({
     kind: "failed",
     reason: "unrecorded",
   });
-  expect(readFileSync(file, "utf8")).toBe(initialAttempt);
-  expect(readFileSync(launchStoreFile(home), "utf8")).toBe(unreadable);
+  expect(JSON.stringify(await machine.attempts.keptAttempts())).toBe(initial);
+  expect(document.text).toBe("{ unreadable launch records");
+  expect(await machine.readableRecordsByProject()).toBeUndefined();
   expect(before).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
 });

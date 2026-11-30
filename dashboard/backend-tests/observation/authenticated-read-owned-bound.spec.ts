@@ -8,21 +8,21 @@
 // Departure and boundary close stay with their predecessor specs.
 
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { readingLastCommitAt } from "../../src/authenticatedReadRules.ts";
+import { readingAdditionAt } from "../../src/authenticatedReadRules.ts";
 import {
   processAlive,
   readPid,
 } from "../../test-support/support/processGroup.ts";
 import {
-  askedSince,
+  allocationRequestsSince,
+  sharedAllocationsPublished,
+} from "../../test-support/support/sharedAllocationReads.ts";
+import {
   readAt,
   refusedMarker,
   servedHolding,
-  sharedSeedPath,
-  commitTimeRead,
-  isSharedCommitTime,
 } from "../../test-support/support/sharedReads.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -91,11 +91,18 @@ const answeredAt = (query: string) =>
 test(
   "the work's own timeout releases a stalled pinned read",
   async () => {
-    const holding = await servedHolding(server, isSharedCommitTime);
-    const { revision } = holding;
-    const asked = `commit-list ${sharedSeedPath}@${revision}`;
+    const { revision, published, shared, cleanup } =
+      await sharedAllocationsPublished();
+    onTestFinished(cleanup);
+    const holding = await servedHolding(
+      server,
+      shared.matches,
+      undefined,
+      published,
+    );
+    const { asked } = shared;
     const started = Date.now();
-    const pending = readAt(server, ofSource(commitTimeRead(revision)));
+    const pending = readAt(server, ofSource(shared.query));
     try {
       await expect
         .poll(() => server.github.calls.length - holding.before, {
@@ -108,13 +115,13 @@ test(
       const response = await pending;
       expect(response.status).toBe(502);
       expect(JSON.parse(response.body)).toEqual(
-        timedOut(readingLastCommitAt(sharedSeedPath, revision)),
+        timedOut(readingAdditionAt(shared.path, revision)),
       );
       await expect
         .poll(() => processAlive(pid), { timeout: 5_000 })
         .toBe(false);
       expect(childExitedBy()).toBe("SIGTERM");
-      expect(askedSince(server, holding.before)).toEqual([asked]);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
     } finally {
       holding.release();
     }
@@ -125,10 +132,17 @@ test(
 test(
   "a late pinned read keeps its own bound and the held call is not extended or repeated",
   async () => {
-    const holding = await servedHolding(server, isSharedCommitTime);
-    const { revision } = holding;
-    const asked = `commit-list ${sharedSeedPath}@${revision}`;
-    const first = answeredAt(commitTimeRead(revision));
+    const { revision, published, shared, cleanup } =
+      await sharedAllocationsPublished();
+    onTestFinished(cleanup);
+    const holding = await servedHolding(
+      server,
+      shared.matches,
+      undefined,
+      published,
+    );
+    const { asked } = shared;
+    const first = answeredAt(shared.query);
     try {
       await refusedMarker(server);
       await expect
@@ -144,18 +158,18 @@ test(
         .toBe(true);
       expect(processAlive(pid)).toBe(true);
       const joinerDeadline = Date.now() + boundMs;
-      const late = answeredAt(commitTimeRead(revision));
+      const late = answeredAt(shared.query);
       await refusedMarker(server);
       expect(processAlive(pid)).toBe(true);
-      expect(askedSince(server, holding.before)).toEqual([asked]);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
       const { answer: firstAnswer, at: firstAnsweredAt } = await first;
       const { answer: lateAnswer, at: lateAnsweredAt } = await late;
       expect([firstAnswer.status, lateAnswer.status]).toEqual([502, 502]);
       expect(JSON.parse(firstAnswer.body)).toEqual(
-        timedOut(readingLastCommitAt(sharedSeedPath, revision)),
+        timedOut(readingAdditionAt(shared.path, revision)),
       );
       expect(JSON.parse(lateAnswer.body)).toEqual(
-        timedOut(readingLastCommitAt(sharedSeedPath, revision)),
+        timedOut(readingAdditionAt(shared.path, revision)),
       );
       expect(firstAnsweredAt).toBeLessThan(joinerDeadline);
       expect(lateAnsweredAt).toBeLessThan(joinerDeadline);
@@ -164,12 +178,13 @@ test(
         .toBe(false);
       expect(Date.now()).toBeLessThan(joinerDeadline);
       expect(childExitedBy()).toBe("SIGTERM");
-      expect(askedSince(server, holding.before)).toEqual([asked]);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
       holding.release();
-      expect(
-        (await readAt(server, ofSource(commitTimeRead(revision)))).status,
-      ).toBe(200);
-      expect(askedSince(server, holding.before)).toEqual([asked, asked]);
+      expect((await readAt(server, ofSource(shared.query))).status).toBe(200);
+      expect(allocationRequestsSince(server, holding.before)).toEqual([
+        asked,
+        asked,
+      ]);
     } finally {
       holding.release();
     }

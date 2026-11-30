@@ -8,9 +8,14 @@ import {
   recordedWorkspace,
   unattachedPolicyOf,
   type AgentLaunchRequest,
+  type ExistingChangesFound,
+  type SessionPolicy,
 } from "../src/agentLaunch.ts";
+import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { StopUnconfirmedFound } from "../src/sessionStop.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { existingChanges } from "./executionCheckoutChanges.ts";
+import { baseCiFound, judgeBranchCi } from "./baseCiJudgment.ts";
 import { recordedRequest } from "./hostLaunch.ts";
 import {
   startStillRunning,
@@ -22,23 +27,30 @@ import { creationProblem } from "./launchCreation.ts";
 import { launchHost } from "./launchHosts.ts";
 import {
   creationOf,
-  keptRecords,
-  pendingInputOf,
+  pendingInputRecord,
+  readableRecordsByProject,
 } from "./launchRecordStore.ts";
-import { unconfirmedStart } from "./launchStart.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import {
+  machineLandingStores,
+  type LandingStores,
+} from "./launchLandingReporting.ts";
 import { folderExists, localFolder, type LocalFolder } from "./localFolder.ts";
-import { keptStart } from "./startStore.ts";
+import { machineDashboardDirectory } from "./machineHome.ts";
+import { requireStartHost } from "./startLaunch.ts";
+import { keptStart, removeLaunchedStart } from "./startStore.ts";
+import { storyNotes } from "./storyNotes.ts";
 import { startOf } from "./startWorkflows.ts";
 
 // The workspace a new launch would write in, where that is known before
-// acceptance: the project's execution checkout, or a kept start's workspace
+// acceptance: the machine's execution checkout, or a kept start's workspace
 // it resumes. A fresh isolated workspace is new, so it names none here.
 async function replacementWorkspace(
   source: PublishedSource,
   request: AgentLaunchRequest,
-  folder: LocalFolder,
+  machine: LaunchMachine,
 ): Promise<string | undefined> {
+  const folder = machine.checkout(source);
   if (request.workflow === "ad-hoc") {
     return unattachedPolicyOf(request).workspace === "default-checkout"
       ? folder.path
@@ -47,7 +59,7 @@ async function replacementWorkspace(
   const kept =
     startOf(request.workflow) === undefined
       ? undefined
-      : await keptStart(source.id, request.identity, request.workflow);
+      : await machine.keptStart(source.id, request.identity, request.workflow);
   if (kept !== undefined) return localFolder(kept.workspace).path;
   return policyOf(request).workspace === "default-checkout"
     ? folder.path
@@ -63,12 +75,13 @@ async function replacementWorkspace(
 export async function replacementWriterBlock(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<StopUnconfirmedFound | undefined> {
   if (request.overrideStopUnconfirmed === true) return undefined;
-  const folder = executionCheckout(source);
-  const workspace = await replacementWorkspace(source, request, folder);
+  const workspace = await replacementWorkspace(source, request, machine);
   if (workspace === undefined) return undefined;
-  const blocked = (await keptRecords(source.id)).find((record) => {
+  const records = await machine.attempts.keptRecords(source.id);
+  const blocked = records.find((record) => {
     const recordWorkspace = recordedWorkspace(record);
     return (
       record.stopUnconfirmed !== undefined &&
@@ -84,11 +97,100 @@ export async function replacementWriterBlock(
   };
 }
 
+// Admission, continuation, listing, settlement and an accepted run read kept
+// attempts, launch records, creation evidence, the checkout, the kept start,
+// and story notes from one machine.
+// Each of those is today's module function. The attachment folder is this
+// machine's dashboard directory, read on each access.
+export type LaunchMachine = {
+  attempts: LandingStores;
+  readableRecordsByProject: typeof readableRecordsByProject;
+  creationOf: typeof creationOf;
+  checkout: typeof executionCheckout;
+  keptStart: typeof keptStart;
+  removeLaunchedStart: typeof removeLaunchedStart;
+  storyNotes: typeof storyNotes;
+  readonly attachmentFolder: string;
+};
+
+export const machineLaunch: LaunchMachine = {
+  attempts: machineLandingStores,
+  readableRecordsByProject,
+  creationOf,
+  checkout: executionCheckout,
+  keptStart,
+  removeLaunchedStart,
+  storyNotes,
+  get attachmentFolder() {
+    return machineDashboardDirectory();
+  },
+};
+
+// The workspace a launch's session runs in: an unattached session's own
+// choice, the execution checkout when it names none; a story start's policy, a
+// kept start's own, whose kept start another host owns is refused; none for a
+// story workflow with no start.
+export async function startWorkspace(
+  source: PublishedSource,
+  request: AgentLaunchRequest,
+  readKeptStart: typeof keptStart = keptStart,
+): Promise<SessionPolicy["workspace"] | undefined> {
+  if (request.workflow === "ad-hoc")
+    return unattachedPolicyOf(request).workspace;
+  if (startOf(request.workflow) === undefined) return undefined;
+  const kept = await readKeptStart(
+    source.id,
+    request.identity,
+    request.workflow,
+  );
+  requireStartHost(request.host, kept);
+  return policyOf(kept ?? request).workspace;
+}
+
+// What a launch's start answers before the launch is accepted, with nothing
+// run: a kept start another host owns is refused; changes in the default
+// checkout the request did not confirm, or that changed since, are answered
+// first; then a new execution start whose origin-target CI is not a pass is
+// answered for the developer to confirm. Kept or established starts are not
+// asked about the base.
+export async function unconfirmedStart(
+  source: PublishedSource,
+  request: AgentLaunchRequest,
+  folder: LocalFolder,
+  readKeptStart: typeof keptStart = keptStart,
+): Promise<ExistingChangesFound | BaseCiFound | undefined> {
+  if (
+    (await startWorkspace(source, request, readKeptStart)) ===
+    "default-checkout"
+  ) {
+    const found = await existingChanges(folder);
+    if (found !== undefined && found.fingerprint !== request.existingChanges)
+      return found;
+  }
+  if (request.workflow !== "execution") return undefined;
+  if (
+    (await readKeptStart(source.id, request.identity, request.workflow)) !==
+    undefined
+  )
+    return undefined;
+  const judgment = await judgeBranchCi(source, folder, source.ref);
+  if (judgment.state === "pass") return undefined;
+  const confirmed = request.baseCi;
+  if (
+    confirmed !== undefined &&
+    confirmed.revision === judgment.revision &&
+    confirmed.state === judgment.state
+  )
+    return undefined;
+  return baseCiFound(source.ref, judgment);
+}
+
 export async function preAcceptanceAnswer(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
-  const folder = executionCheckout(source);
+  const folder = machine.checkout(source);
   if (!(await folderExists(folder))) {
     return {
       kind: "failed",
@@ -101,7 +203,7 @@ export async function preAcceptanceAnswer(
     boundary,
     boundary?.creationEvidence === undefined
       ? undefined
-      : await creationOf(recordedRequest(request, new Date())),
+      : await machine.creationOf(recordedRequest(request, new Date())),
   );
   if (creation !== undefined)
     return {
@@ -109,8 +211,10 @@ export async function preAcceptanceAnswer(
       reason: "unconfirmed",
       explanation: creation,
     };
-  return (await pendingInputOf(source.id, request)) === undefined
-    ? unconfirmedStart(source, request, folder)
+  const records =
+    (await machine.readableRecordsByProject())?.get(source.id) ?? [];
+  return pendingInputRecord(records, request) === undefined
+    ? unconfirmedStart(source, request, folder, machine.keptStart)
     : undefined;
 }
 
@@ -120,6 +224,7 @@ export function preContinuationAnswer(
   id: string,
   request: AgentLaunchRequest,
   progress: StartProgress,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
   const session = request.workflow === "ad-hoc";
   const running = session
@@ -127,5 +232,5 @@ export function preContinuationAnswer(
     : progress.for(request.workflow).running(source.id, request.identity);
   return running
     ? Promise.resolve(startStillRunning(session ? "session" : "story"))
-    : preAcceptanceAnswer(source, request);
+    : preAcceptanceAnswer(source, request, machine);
 }

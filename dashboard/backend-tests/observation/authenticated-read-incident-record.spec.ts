@@ -13,21 +13,20 @@ import {
   privateRequestOwner,
   withdrawRequestOwners,
 } from "../../../Distribution/tests/skills/dough-execute-plan/github-request-owner-test-fixtures.mjs";
-import { expect, test } from "../../test-support/support/pageTest.ts";
 import {
-  everyRepository,
+  admitAllocation,
+  answerSharedAllocation,
+  expect,
+  test,
+} from "./diagnosticAllocationCase.ts";
+import {
   failsWith,
   hangs,
   startFakeGitHub,
 } from "../../test-support/support/fakeGitHub.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
-import {
-  commitTimeRead,
-  otherSeedPath,
-  readAt,
-  sharedCommitTimesPublished,
-  verifyPublishedBacklog,
-} from "../../test-support/support/sharedReads.ts";
+import { readAt } from "../../test-support/support/sharedReads.ts";
+import { allocationRequestsSince } from "../../test-support/support/sharedAllocationReads.ts";
 import {
   incidentEntries,
   incidentFiles,
@@ -38,7 +37,9 @@ import {
   startDashboardServer,
 } from "../../test-support/support/readDiagnostics.ts";
 
-test("a replaced server lists the failures the earlier one retained, newest first, with their attribution and nothing secret", async () => {
+test("a replaced server lists the failures the earlier one retained, newest first, with their attribution and nothing secret", async ({
+  allocation,
+}) => {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-incidents-"));
   const owner = privateRequestOwner();
   const github = await startFakeGitHub();
@@ -60,18 +61,12 @@ test("a replaced server lists the failures the earlier one retained, newest firs
     try {
       // A read that succeeds starts the owner, whose record names its
       // socket and caller token.
-      const published = sharedCommitTimesPublished();
-      github.serve(everyRepository, published);
-      await verifyPublishedBacklog(first, published.revision);
-      const query = commitTimeRead(published.revision);
-      const initial = await readAt(
-        first,
-        commitTimeRead(published.revision, otherSeedPath),
-      );
+      const { shared, other } = allocation;
+      await admitAllocation(first, allocation);
+      const query = shared.query;
+      const initial = await readAt(first, other.query);
       expect(initial.status).toBe(200);
-      expect(JSON.parse(initial.body)).toMatchObject({
-        revision: published.revision,
-      });
+      expect(JSON.parse(initial.body)).toEqual(other.answer);
       const [record] = owner.records() as {
         pid: number;
         protocol: number;
@@ -90,25 +85,28 @@ test("a replaced server lists the failures the earlier one retained, newest firs
       };
       // GitHub refuses: an upstream failure, whose body names the owner's
       // socket path and a token.
-      github.serve(everyRepository, () =>
-        Promise.resolve(
-          httpErrorAnswer(403, `forbidden ${socketPath} ${secretMarker}`),
-        ),
+      answerSharedAllocation(
+        first,
+        allocation,
+        httpErrorAnswer(403, `forbidden ${socketPath} ${secretMarker}`),
       );
       expect((await readAt(first, query)).status).toBe(502);
       // `gh` fails after the owner asked: where it failed is unknown.
-      github.serve(
-        everyRepository,
+      answerSharedAllocation(
+        first,
+        allocation,
         failsWith(`fatal: dial ${socketPath}\nGH_TOKEN=${secretMarker}\n`),
       );
       expect((await readAt(first, query)).status).toBe(502);
       // The owner ends while the read waits on it: a local failure.
-      github.serve(everyRepository, hangs);
-      const callsBefore = first.ghCalls().length;
+      answerSharedAllocation(first, allocation, hangs);
+      const callsBefore = github.calls.length;
       const held = readAt(first, query);
       await expect
-        .poll(() => first.ghCalls().length, { timeout: 10_000 })
-        .toBeGreaterThan(callsBefore);
+        .poll(() => allocationRequestsSince(first, callsBefore), {
+          timeout: 10_000,
+        })
+        .toEqual([shared.asked]);
       withdrawRequestOwners(owner.root);
       expect((await held).status).toBe(502);
       // Written to the record, which the request never waited for.
@@ -149,7 +147,7 @@ test("a replaced server lists the failures the earlier one retained, newest firs
         expect(entry).toMatchObject({
           kind: "failed-read",
           source: knownSourceId,
-          category: "commit-time",
+          category: "addition",
           ownerPid: standing.pid,
           ownerGeneration: standing.generation,
           ownerProtocol: standing.protocol,

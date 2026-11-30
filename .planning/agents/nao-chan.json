@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Nao-chan",
+  "email": "nao-chan@example.org",
+  "identity": "SEED-413#hold-duplicate-start-gate",
+  "mode": "story-branch",
+  "branch": "codex/hold-the-duplicate-start-gate-with-a-start-stand",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

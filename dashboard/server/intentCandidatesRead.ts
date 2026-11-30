@@ -9,15 +9,16 @@
 import { readingPathAt } from "../src/authenticatedReadRules.ts";
 import { testOptimizationCandidatesPath } from "../src/testOptimizationCandidatesPath.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { isNotFound, rateLimitStop } from "./ghFailure.ts";
-import type { PinnedTexts } from "./pinnedTexts.ts";
-import { answered, type Outcome } from "./readOutcome.ts";
+import { textAtTree } from "./gitTreeFiles.ts";
 import {
-  readFailureRecovery,
-  type ReportedFailure,
-} from "./readFailureMessage.ts";
+  publishedIntentRecordTree,
+  unpublishedRevision,
+} from "./publishedTree.ts";
+import { answered, type Outcome } from "./readOutcome.ts";
+import type { ReportedFailure } from "./readFailureMessage.ts";
 import { parsePinnedIntentRead } from "./intentReadParameters.ts";
 import type { RefusedParameters } from "./refusedParameters.ts";
+import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 
 // Test Optimization Candidates at a revision: null when absent;
 // `candidatesProblem: "unreadable"` when the fixed path could not be read;
@@ -56,35 +57,31 @@ export function readingIntentCandidatesOf({
   return readingPathAt(testOptimizationCandidatesPath, revision);
 }
 
-// Performs one candidates read: the fixed record's text, or absent /
-// unreadable when the file is missing or could not be read. Rate limits
-// still fail the whole read.
+// Reads the fixed candidates record from an admitted published tree.
 export async function performIntentCandidatesRead(
-  pinned: PinnedTexts,
   source: PublishedSource,
-  read: IntentCandidatesRead,
+  { revision }: IntentCandidatesRead,
   signal: AbortSignal,
-  naming: (reading: string) => void,
 ): Promise<Outcome> {
-  const { revision } = read;
-  naming(readingPathAt(testOptimizationCandidatesPath, revision));
-  try {
-    const candidates = await pinned.providerReader(
-      source,
-      revision,
-      signal,
-    )(testOptimizationCandidatesPath);
-    return answered({ revision, candidates });
-  } catch (error) {
-    if (rateLimitStop(error) !== undefined) throw error;
-    if (isNotFound(error)) {
-      return answered({ revision, candidates: null });
-    }
+  const tree = await publishedIntentRecordTree(source, revision, signal);
+  if (tree === undefined) return unpublishedRevision;
+  const record = await textAtTree(
+    reviewRepositoryPath(source),
+    tree,
+    testOptimizationCandidatesPath,
+    signal,
+  );
+  signal.throwIfAborted();
+  if (record.kind === "unavailable") {
     return answered({
       revision,
       candidates: null,
       candidatesProblem: "unreadable",
-      recovery: readFailureRecovery(error),
+      recovery: "transient",
     });
   }
+  return answered({
+    revision,
+    candidates: record.kind === "text" ? record.text : null,
+  });
 }

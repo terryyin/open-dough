@@ -53,6 +53,7 @@ export async function spendRepeat(
   project: string,
   landing: LandingReference,
   request: RepeatRequest,
+  home?: string,
 ): Promise<boolean> {
   let spent = false;
   await changeFollowUps((ledger) => {
@@ -69,6 +70,6 @@ export async function spendRepeat(
       ...ledger,
       landings: { ...ledger.landings, [key]: { ...admitted, request } },
     };
-  });
+  }, home);
   return spent;
 }

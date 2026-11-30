@@ -146,7 +146,7 @@ test("the notes reader explains why unreadable notes cannot be attached", async 
   );
 });
 
-test("a Taken card keeps its waiting notes visible beside story Follow up", async () => {
+test("a Taken card keeps its waiting notes visible", async () => {
   const { card } = await mountStoryStartup(story, {
     taken: true,
     notes: answer(waiting),
@@ -157,7 +157,4 @@ test("a Taken card keeps its waiting notes visible beside story Follow up", asyn
   await expect
     .element(card.getByRole("button", { name: "Notes (1)" }))
     .toHaveAccessibleDescription("1 note waiting");
-  await expect
-    .element(card.getByRole("button", { name: /Follow up/ }))
-    .toBeEnabled();
 });

@@ -29,7 +29,10 @@ import { refMoveComparisons } from "./comparisonAnswers.ts";
 import { observe, type ObservedRequest } from "./originObservation.ts";
 import { isCiJudgmentCall, type CiAnswerer } from "./support/baseCiActions.ts";
 import { isActionsRequest } from "./support/ghActionsRequest.ts";
-import type { PublishedOrigin } from "./support/publishedOrigin.ts";
+import {
+  publishedCommitAnswer,
+  type PublishedOrigin,
+} from "./support/publishedOrigin.ts";
 import type { RepositoryAnswerer } from "./support/fakeGitHub.ts";
 
 // Configured ref (default `main`) names one revision of these published files:
@@ -148,7 +151,9 @@ export function publishMovingFiles(
         observe(requests, call);
         return Promise.resolve(madeCommitAnswer(made));
       }
-      const answer = commitAnswerIn(revisions, request.sha);
+      const answer =
+        commitAnswerIn(revisions, request.sha) ??
+        publishedCommitAnswer(committedTo, request.sha);
       if (answer === undefined) {
         return Promise.resolve(noConnection);
       }

@@ -4,8 +4,9 @@
 // GitHub would (./committedOrigin.ts); the synthetic `claude` refuses the
 // first launch. The card then says "Launch failed:" and that the story is
 // Taken by the Agent its claim names, no session started, with the workspace;
-// once origin shows the story Taken and the page is reloaded, Story A's Taken
-// card offers Start execution (../../e2e/launches/agent-launch-start-taken.spec.ts).
+// once origin shows the story Taken and the page is reloaded, Story A,
+// selected, offers Start execution among the Dashboard actions rather than on
+// its card (../../e2e/launches/agent-launch-start-taken.spec.ts).
 
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -38,6 +39,10 @@ import {
   untilPageRequestsAnswered,
 } from "./pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
+import {
+  selectedStoryAction,
+  selectedTakenAction,
+} from "./selectedStoryActions.ts";
 import { settledOutcome } from "./acceptedAttempts.ts";
 
 export const test = base.extend<StartOriginFixtures>({
@@ -67,6 +72,15 @@ export const workspaceShown = "~/git/open-dough/.worktrees/story-a";
 
 export const startAction = (card: Locator) =>
   card.getByRole("button", { name: "Start execution" });
+
+// The selected Taken story's Start execution, which resumes its kept start.
+export const keptStartAction = (page: Page) =>
+  selectedStoryAction(page, "Start execution");
+
+// Selects the Taken card's story and answers its Dashboard actions' Start
+// execution.
+export const selectKeptStart = (takenCard: Locator) =>
+  selectedTakenAction(takenCard, "Start execution");
 
 // Story B is Taken by another agent and Story A is queued; Story A's refused
 // first launch publishes its Take and keeps the start, and once origin shows

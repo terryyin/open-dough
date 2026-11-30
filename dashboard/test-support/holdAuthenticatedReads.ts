@@ -2,7 +2,10 @@
 // request. The route pattern also serves Session details read observations.
 
 import type { Page, Route } from "@playwright/test";
-import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
+import {
+  authenticatedReadEndpoint,
+  readingLastCommitAt,
+} from "../src/authenticatedReadRules.ts";
 
 export const authenticatedReadRoute = `**${authenticatedReadEndpoint}?*`;
 
@@ -68,4 +71,27 @@ export async function holdAuthenticatedReadsWhere(
       finish(failure, persistent);
     },
   };
+}
+
+// A readable plan has Git history. Give the browser a terminal clock failure
+// at the read boundary while the actual plan still renders.
+export async function missingClockHistory(
+  page: Page,
+  revision: string,
+  path: string,
+) {
+  const clock = await holdAuthenticatedReadsWhere(
+    page,
+    (query) =>
+      query.get("revision") === revision &&
+      query.get("path") === path &&
+      query.get("committed") === "last",
+    [],
+  );
+  clock.failWith(
+    {
+      error: `Local Git history does not name a commit while reading ${readingLastCommitAt(path, revision)}.`,
+    },
+    { persistent: true },
+  );
 }

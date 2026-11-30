@@ -1,4 +1,4 @@
-// A limited profile history leaves its human unknown in the scan view, while
+// A limited profile addition leaves its human unknown in the scan view, while
 // its detail and the roster name the limit and its time, never a missing
 // addition or an unnamed committer; another profile's credit stays shown, and
 // the page asks nothing until the limit's time (../../dashboard/test-support/limitedReadingJourney.ts).
@@ -27,42 +27,31 @@ import {
   limitedUntil,
   noticedResumeTime,
 } from "../../dashboard/test-support/limitNotice.ts";
-import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
 import {
-  committed as clockCommitted,
-  files as clockFiles,
-  history as clockHistory,
+  creditedClockRecords,
+  isCommit,
+} from "../../dashboard/test-support/limitRecoveryCredit.ts";
+import {
   opened as clockOpened,
   afterTake,
   justTaken,
   profilePath,
-  takes,
 } from "../../dashboard/test-support/sliceClockRecords.ts";
 
-test("limiting a profile's history leaves its human unknown in the scan view, names the limit and its time in the detail and the roster, keeps another profile's credit, and asks nothing until then", async ({
+test("limiting a profile's addition leaves its human unknown in the scan view, names the limit and its time in the detail and the roster, keeps another profile's credit, and asks nothing until then", async ({
   page,
+  afterGitHubStops,
 }) => {
   const creditedHuman = "Yuri Credited";
-  const published = publishes({
-    // The project setting selects the current collection, so the roster
-    // lists its agents.
-    files: { ...clockFiles, ".planning/open-dough.json": "{}\n" },
-    committed: clockCommitted,
-    history: {
-      ...clockHistory,
-      [profilePath("Yuma")]: [{ ...takes.Yuma, committer: creditedHuman }],
-    },
-  });
+  const { published, additionOf } = await creditedClockRecords(
+    afterGitHubStops,
+    false,
+  );
   const { revision: clockRevision } = published;
   const { answers, other } = await openedBeside(page, clockOpened, published);
-  const akihoHistory = (request: GhRequest) =>
-    request.kind === "commit-list" && request.path === profilePath("Akiho");
-  // Yuma's addition is read from GitHub before Akiho's history is refused.
-  answers.limit(
-    akihoHistory,
-    (request) => request.kind === "commit" && request.sha === takes.Yuma.sha,
-  );
+  const akihoAddition = isCommit(additionOf("Akiho"));
+  // Yuma's account is read from GitHub before Akiho's is refused.
+  answers.limit(akihoAddition, isCommit(additionOf("Yuma")));
   await page.goto("/");
   await expectSettledPage(page);
   const resumesAt = clockOpened.getTime() + waitSeconds * 1_000;
@@ -92,7 +81,7 @@ test("limiting a profile's history leaves its human unknown in the scan view, na
     await expect(problem).toHaveCount(1);
     expect(await noticedResumeTime(page)).toBe(resumesAt);
     expect(
-      githubFor(page).calls.filter(({ request }) => akihoHistory(request)),
+      githubFor(page).calls.filter(({ request }) => akihoAddition(request)),
     ).toHaveLength(1);
   });
 

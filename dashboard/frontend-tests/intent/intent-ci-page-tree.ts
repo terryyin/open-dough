@@ -3,8 +3,8 @@
 // ConfiguredDashboardFrame and ConfiguredDashboardContent own frame, banner,
 // notice and scroll composition (../../src/configuredDashboardFrame.tsx,
 // ../../src/configuredDashboardContent.tsx) under the page's reads, projects,
-// launches and follow-up navigation, with handles that report the committed
-// view and the page's story selection back to the case.
+// launches, story launch handoffs and follow-up navigation, with handles that
+// report the committed view and the page's story selection back to the case.
 import { createElement, Fragment, useContext, useEffect } from "react";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
 import { FollowUpNavigationOnPage } from "../../src/ciFollowUpNavigation.tsx";
@@ -19,6 +19,7 @@ import {
   type PageStorySelection,
 } from "../../src/pageStorySelection.tsx";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
+import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import type { PublishedSource } from "../../src/publishedSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 
@@ -94,70 +95,74 @@ export function intentCiPageTree({
         LaunchesOnPage,
         { value: launches },
         createElement(
-          FollowUpNavigationOnPage,
-          { value: noop },
-          createElement(ConfiguredDashboardFrame, {
-            launches,
-            stories: {
-              selected: source.id,
-              shown: showsBoard ? source.id : undefined,
-              show: select,
-              select,
-              development: showsBoard,
-              work: shown.work,
-            },
-            storyReference: {
-              projects,
-              selected: source.id,
-              work: shown.work,
-              reading: false,
-              failure: undefined,
-              show: select,
-              retry: retryReference,
-              suspended: showsIntent,
-            },
-            banner: createElement(DashboardBanner, {
-              source,
-              perspective: route.perspective,
-              onOpenSettings: noop,
-              onSelect: select,
-              onSelectPerspective: (next) => {
-                choosePerspective(next === "intent");
+          StoryLaunchHandoffOnPage,
+          null,
+          createElement(
+            FollowUpNavigationOnPage,
+            { value: noop },
+            createElement(ConfiguredDashboardFrame, {
+              launches,
+              stories: {
+                selected: source.id,
+                shown: showsBoard ? source.id : undefined,
+                show: select,
+                select,
+                development: showsBoard,
+                work: shown.work,
               },
+              storyReference: {
+                projects,
+                selected: source.id,
+                work: shown.work,
+                reading: false,
+                failure: undefined,
+                show: select,
+                retry: retryReference,
+                suspended: showsIntent,
+              },
+              banner: createElement(DashboardBanner, {
+                source,
+                perspective: route.perspective,
+                onOpenSettings: noop,
+                onSelect: select,
+                onSelectPerspective: (next) => {
+                  choosePerspective(next === "intent");
+                },
+              }),
+              children: (storyNotice) =>
+                createElement(
+                  Fragment,
+                  null,
+                  createElement(CommittedView, { shown, onCommit }),
+                  createElement(SelectionHandle, { onSelection }),
+                  shown.opened &&
+                    createElement(ConfiguredDashboardContent, {
+                      source,
+                      work: shown.work,
+                      route,
+                      destination: undefined,
+                      showsIntent,
+                      showsRoster: false,
+                      showsBoard,
+                      storyNotice,
+                      attempt: { status: "read" },
+                      reading: false,
+                      refresh: noop,
+                      withheld: false,
+                      recoversAt: undefined,
+                      limitedUntil: undefined,
+                      notice: "",
+                      launches,
+                      visibility: "visible",
+                      readFailure: undefined,
+                      openRoster: noop,
+                      rosterAgent: undefined,
+                      onBack: noop,
+                      showStories: noop,
+                    }),
+                ),
             }),
-            children: (storyNotice) =>
-              createElement(
-                Fragment,
-                null,
-                createElement(CommittedView, { shown, onCommit }),
-                createElement(SelectionHandle, { onSelection }),
-                shown.opened &&
-                  createElement(ConfiguredDashboardContent, {
-                    source,
-                    work: shown.work,
-                    route,
-                    destination: undefined,
-                    showsIntent,
-                    showsRoster: false,
-                    showsBoard,
-                    storyNotice,
-                    attempt: { status: "read" },
-                    reading: false,
-                    refresh: noop,
-                    withheld: false,
-                    recoversAt: undefined,
-                    limitedUntil: undefined,
-                    notice: "",
-                    launches,
-                    visibility: "visible",
-                    readFailure: undefined,
-                    openRoster: noop,
-                    rosterAgent: undefined,
-                    onBack: noop,
-                    showStories: noop,
-                  }),
-              ),
-          }),
+          ),
         ),
       ),
     }),

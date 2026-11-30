@@ -22,6 +22,7 @@ import {
 import {
   beforeProfiles,
   onBranch,
+  opened,
   planPath,
   profilePath,
   repository,
@@ -73,12 +74,18 @@ test("the automatic check follows each recorded story branch, reading only the p
       {
         name: "moved",
         parent: example,
-        facts: { files: branchPlanChange(sevenDoneOnBranch) },
+        facts: branchPlanChange(
+          sevenDoneOnBranch,
+          new Date(opened.getTime() - 120_000),
+        ),
       },
       {
         name: "complete",
         parent: "moved",
-        facts: { files: branchPlanChange(completedPlan) },
+        facts: branchPlanChange(
+          completedPlan,
+          new Date(opened.getTime() + 30_000),
+        ),
       },
       { name: "unrelated", parent: "trunk" },
       {
@@ -133,11 +140,7 @@ test("the automatic check follows each recorded story branch, reading only the p
   });
 
   await test.step("a new slice commit on the recorded branch shows its count and a restarted clock within the check pace, reading only its plan and commit time there", async () => {
-    const now = await page.evaluate(() => Date.now());
-    origin.moveBranch(example, {
-      ...moved,
-      committed: { [planPath("on-branch")]: new Date(now - 2 * 60_000) },
-    });
+    origin.moveBranch(example, moved);
     expect(await routed(example)).toBe(moved.revision);
     const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
@@ -149,12 +152,9 @@ test("the automatic check follows each recorded story branch, reading only the p
     );
     await expect(progress).toContainText("Current slice started 2 min ago");
     await expect(readRevision).toContainText(shortRevision(revision));
-    expect(reads().sort()).toEqual(
-      [
-        `${planPath("on-branch")}?revision=${moved.revision}`,
-        `commit-list ${planPath("on-branch")}@${moved.revision}`,
-      ].sort(),
-    );
+    expect(reads()).toEqual([
+      `${planPath("on-branch")}?revision=${moved.revision}`,
+    ]);
   });
 
   await test.step("an unrelated branch moving reads nothing further", async () => {
@@ -209,11 +209,7 @@ test("the automatic check follows each recorded story branch, reading only the p
   });
 
   await test.step("a completion commit on the recorded branch shows the story awaiting wrap-up within the check pace, reading only its plan and commit time there", async () => {
-    const now = await page.evaluate(() => Date.now());
-    origin.moveBranch(example, {
-      ...completed,
-      committed: { [planPath("on-branch")]: new Date(now - 60_000) },
-    });
+    origin.moveBranch(example, completed);
     expect(await routed(example)).toBe(completed.revision);
     const reads = noteReads();
     expectSteadyPace(await passTimeUntilChecked(page));
@@ -225,12 +221,9 @@ test("the automatic check follows each recorded story branch, reading only the p
       `From branch ${example} at ${shortRevision(completed.revision)}; not in trunk.`,
     );
     await expect(progress).not.toContainText("Current slice started");
-    expect(reads().sort()).toEqual(
-      [
-        `${planPath("on-branch")}?revision=${completed.revision}`,
-        `commit-list ${planPath("on-branch")}@${completed.revision}`,
-      ].sort(),
-    );
+    expect(reads()).toEqual([
+      `${planPath("on-branch")}?revision=${completed.revision}`,
+    ]);
   });
 
   await test.step("the recorded branch deleted shows, at the next check, that it is no longer published", async () => {

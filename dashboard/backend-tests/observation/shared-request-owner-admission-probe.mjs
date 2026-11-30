@@ -1,18 +1,26 @@
 // Observe when the detached owner begins waiting for each test read.
 import childProcess from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { basename } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { AdmittedCalls } from "../../../Distribution/src/skills/dough-execute-plan/scripts/github-request-calls.mjs";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 
 const probeVariable = "DOUGH_TEST_OWNER_ADMISSIONS";
 const owner = "github-request-owner.mjs";
 
-export function ownerAdmissionEnvironment(log, paths) {
+function ownerAdmissionEnvironment(log, shas) {
   writeFileSync(log, "");
   return {
-    [probeVariable]: JSON.stringify({ log, paths }),
+    [probeVariable]: JSON.stringify({ log, shas }),
     NODE_OPTIONS: [
       process.env["NODE_OPTIONS"],
       `--import=${JSON.stringify(import.meta.url)}`,
@@ -22,24 +30,20 @@ export function ownerAdmissionEnvironment(log, paths) {
   };
 }
 
-export function ownerAdmissions(log, path) {
+function ownerAdmissions(log, sha) {
   return readFileSync(log, "utf8")
     .split("\n")
-    .filter((line) => line === path).length;
+    .filter((line) => line === sha).length;
 }
 
-function observeAdmissions({ log, paths }) {
+function observeAdmissions({ log, shas }) {
   const request = AdmittedCalls.prototype.request;
   AdmittedCalls.prototype.request = function (args, signal, bounds) {
     const pending = request.call(this, args, signal, bounds);
     // For a fixed read, request registers the waiter before returning.
     const read = parseRequest(args);
-    if (
-      read.kind === "commit-list" &&
-      paths.includes(read.path) &&
-      !signal.aborted
-    ) {
-      appendFileSync(log, `${read.path}\n`);
+    if (read.kind === "commit" && shas.includes(read.sha) && !signal.aborted) {
+      appendFileSync(log, `${read.sha}\n`);
     }
     return pending;
   };
@@ -64,6 +68,30 @@ function forwardProbeToOwner() {
     return spawn.apply(this, arguments);
   };
   syncBuiltinESMExports();
+  return () => {
+    childProcess.spawn = spawn;
+    syncBuiltinESMExports();
+  };
+}
+
+export function trackOwnerAdmissions(allocations) {
+  const directory = mkdtempSync(join(tmpdir(), "dough-owner-admissions-"));
+  const log = join(directory, "admissions.txt");
+  const restoreEnv = withRestoredEnv(
+    ownerAdmissionEnvironment(
+      log,
+      allocations.map(({ sha }) => sha),
+    ),
+  );
+  const restoreSpawn = forwardProbeToOwner();
+  return {
+    count: (sha) => ownerAdmissions(log, sha),
+    close: () => {
+      restoreSpawn();
+      restoreEnv();
+      rmSync(directory, { recursive: true, force: true });
+    },
+  };
 }
 
 const probe = process.env[probeVariable];

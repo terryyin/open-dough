@@ -48,6 +48,10 @@ const history = makeMe.aRepository
     },
   })
   .withRevision("B", {
+    committer: {
+      name: "Fixture Committer",
+      email: "fixture@example.com",
+    },
     agentProfiles: [
       makeMe.anAgentProfile
         .executing({

@@ -22,6 +22,7 @@ import {
 } from "./completionReporting.ts";
 import { establishedLaunch, type Started } from "./launchStart.ts";
 import { knownLaunchWorkspace } from "./knownLaunchWorkspace.ts";
+import type { keptStart } from "./startStore.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { keptStartWords } from "./startResult.ts";
 
@@ -50,6 +51,7 @@ export async function refuseIncompleteKnownReporting(
   folder: LocalFolder,
   attempt: LaunchAttemptRecord,
   pending: LaunchRecord | undefined,
+  readKeptStart: typeof keptStart,
 ): Promise<LaunchResult | undefined> {
   if (!preparesReporting(attempt) || attempt.reporting !== undefined)
     return undefined;
@@ -59,6 +61,7 @@ export async function refuseIncompleteKnownReporting(
     folder,
     attempt.id,
     pending,
+    readKeptStart,
   );
   if (known === undefined) return undefined;
   const missing = await missingReportingSupport(request.host, known);

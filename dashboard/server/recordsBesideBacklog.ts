@@ -2,7 +2,7 @@
 // authenticated read boundary may read at a pinned revision, decided only
 // from that revision's own listing of their directory. Agent profiles are
 // reachable only as the profile files the listing names, and a profile's Take
-// (`./ghProfileAddition.ts`) is asked only for a listed profile. Session
+// (`./localProfileAddition.ts`) is asked only for a listed profile. Session
 // close records are listed the same way (`listedSessionRecords`) for the
 // published-session listing (`./publishedSessionsRead.ts`). Done records
 // are read only as the record files the done catalog agreeing with their
@@ -16,7 +16,7 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { resolveBesideFile } from "../src/repositoryPath.ts";
 import { rateLimitStop } from "./ghRead.ts";
 import { PinnedRecordFailure } from "./localPinnedRecords.ts";
-import type { ProfileAddition } from "./ghProfileAddition.ts";
+import type { ProfileAddition } from "./localProfileAddition.ts";
 import type { ListedPath, PinnedTexts } from "./pinnedTexts.ts";
 import type { PinnedLister, PinnedReader } from "./reachablePaths.ts";
 import {

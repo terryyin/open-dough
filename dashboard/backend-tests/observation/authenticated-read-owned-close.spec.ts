@@ -4,7 +4,7 @@
 // read is refused before GitHub is asked. In process over Node HTTP with the
 // real CLI `gh`. Departure and the read's own bound stay with predecessor specs.
 
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
@@ -14,19 +14,21 @@ import {
 } from "../../test-support/support/processGroup.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
+  allocationRequestsSince,
+  stalledAllocation,
+} from "../../test-support/support/sharedAllocationReads.ts";
+import {
   askedSince,
-  commitTimeRead,
-  stalledCommitTime,
   readAt,
   readUrl,
   refusedMarker,
 } from "../../test-support/support/sharedReads.ts";
 import {
-  asked,
-  seedPaths,
-  servedInTurn,
+  publishedAllocationTurns,
+  servedAllocationTurns,
   turns,
 } from "../../test-support/support/turnReads.ts";
+import { trackOwnerAdmissions } from "./shared-request-owner-admission-probe.mjs";
 
 const source = makeMe.aPublishedSource.openDough.please();
 // A real CLI child under load can outlast Vitest's 5s default.
@@ -88,7 +90,8 @@ test(
   async () => {
     const boundary = await opened();
     try {
-      const query = await stalledCommitTime(serverOf(boundary));
+      const { query, release } = await stalledAllocation(serverOf(boundary));
+      onTestFinished(release);
       keepReading(boundary, query);
       const pid = await untilRunning(boundary);
       await boundary.closeBoundary();
@@ -106,7 +109,8 @@ test(
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      const query = await stalledCommitTime(server);
+      const { query, release } = await stalledAllocation(server);
+      onTestFinished(release);
       const before = server.github.calls.length;
       keepReading(boundary, query);
       keepReading(boundary, query);
@@ -128,27 +132,43 @@ test(
 test(
   "closing ends outstanding reads and the waits still queued behind them",
   async () => {
+    const publication = await publishedAllocationTurns();
+    onTestFinished(publication.cleanup);
+    const { allocations } = publication;
+    const admission = trackOwnerAdmissions(allocations);
+    onTestFinished(admission.close);
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      const { before, revision } = await servedInTurn(server);
-      for (const path of seedPaths.slice(0, turns)) {
-        keepReading(boundary, commitTimeRead(revision, path));
+      const { before, releaseAll } = await servedAllocationTurns(
+        server,
+        publication,
+      );
+      onTestFinished(releaseAll);
+      for (const { query } of allocations.slice(0, turns)) {
+        keepReading(boundary, query);
       }
       await expect
         .poll(() => askedSince(server, before).length, { timeout: 10_000 })
         .toBe(turns);
-      for (const path of seedPaths.slice(turns)) {
-        keepReading(boundary, commitTimeRead(revision, path));
+      for (const { query } of allocations.slice(turns)) {
+        keepReading(boundary, query);
       }
-      await refusedMarker(server);
+      await expect
+        .poll(() =>
+          allocations.slice(turns).map(({ sha }) => admission.count(sha)),
+        )
+        .toEqual([1, 1, 1, 1]);
       const pid = await untilRunning(boundary);
       await boundary.closeBoundary();
       await released(pid);
-      const upstream = askedSince(server, before);
-      const queued = asked(revision, seedPaths.slice(turns));
-      expect(upstream.filter((read) => queued.includes(read))).toEqual([]);
-      expect(upstream).toHaveLength(turns);
+      expect(allocationRequestsSince(server, before).toSorted()).toEqual(
+        allocations
+          .slice(0, turns)
+          .map(({ sha }) => `commit ${sha}`)
+          .toSorted(),
+      );
+      expect(askedSince(server, before)).toHaveLength(turns);
     } finally {
       await boundary.close();
     }
@@ -162,7 +182,8 @@ test(
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      const query = await stalledCommitTime(serverOf(boundary));
+      const { query, release } = await stalledAllocation(serverOf(boundary));
+      onTestFinished(release);
       keepReading(boundary, query);
       // The held read has reached GitHub before close, so close cannot end
       // its CLI child before it asks.

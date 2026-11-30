@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect } from "@playwright/test";
 import { recordsOf } from "../agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
-import { defaultRepository, type MovingOrigin } from "../publishedOrigin.ts";
+import { defaultRepository } from "../publishedOrigin.ts";
 import { feedbackWatchListPath as watchList } from "../../src/feedbackReview.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import {
@@ -29,8 +29,6 @@ export const invocation = "/maintain-feedback-cycle";
 // The watch list reviewed a week ago with its next review due `reviewAfter`.
 export const watchListDue = (reviewAfter: string) =>
   dueWatchList(reviewAfter, dayFromToday(-7));
-
-type FeedbackMaintenanceReads = Pick<MovingOrigin, "requests">;
 
 // Git and REST follow the same origin, including story admissions that occur
 // between the cycle's watch-list publications.
@@ -93,26 +91,6 @@ export function serverOn(
     doneRenameWaitMs: 100,
   });
 }
-
-// How often the server has resolved Open Dough's main.
-const refReads = (moving: FeedbackMaintenanceReads) =>
-  moving.requests.filter(({ request }) => request.kind === "ref").length;
-
-// Waits until the server has checked GitHub twice more.
-export async function afterFurtherChecks(
-  moving: FeedbackMaintenanceReads,
-): Promise<void> {
-  const before = refReads(moving);
-  await expect.poll(() => refReads(moving)).toBeGreaterThanOrEqual(before + 2);
-}
-
-// The watch list reads the server asked for, by revision.
-export const watchListReads = (moving: FeedbackMaintenanceReads) =>
-  moving.requests.flatMap(({ request }) =>
-    request.kind === "content" && request.path === watchList
-      ? [request.revision]
-      : [],
-  );
 
 export async function maintenanceRecords(
   server: DashboardServer,

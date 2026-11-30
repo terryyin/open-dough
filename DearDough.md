@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 657. Removed numbers are never reused.
+- Highest allocated local number: 663. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -28,6 +28,19 @@ Former local code: DD-259.
 - Execution: SEED-413#prove-dashboard-configuration-and-serving-on-vitest (plan 868, first implementation `19fc8147f`)
 - Execution: SEED-430#read-board-records-at-published-pins (plan 887, first implementation `44e861b6f`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
+- Execution: SEED-434#browse-published-intent-from-local-git (plan 902, first implementation `15f74530777980b9815f40fe7564babd650f3b09`)
+  - Timestamp: 2026-11-30T01:27:26.859Z
+  - Tool: Codex
+  - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
+  - Evidence: The slice 7 trace and scoped Dashboard suites did not exercise the native Distribution CI history parser. Its shared reachability import pulled in local Git storage. Both maintained native checks failed before assertions on a TypeScript parameter property. [Hosted Distribution job](https://github.com/terryyin/open-dough/actions/runs/46334628720/job/141572018936).
+  - Observed effect: Branch completion required a separate repair and hosted rerun. Keeping the typed absence handling at the local file-at caller restored both native checks and 38 backend cases. [Passing repair run](https://github.com/terryyin/open-dough/actions/runs/46335947934).
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T09:05:51+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 4 (`b746ea1ab`) moved shared mounted page objects. Its local selection omitted `board-scroll-side-panel.spec.ts` and E2E `agent-launch-start-cursor.spec.ts`, and CI run 46332848242 failed on both (repaired in `ce02d0be4`). Slice 7's E2E selection omitted `agent-launch-start-taken.spec.ts`, which later caught a duplicate React key in the refactor pass.
+  - Observed effect: the readers outside the trace were found only by CI and the refactor pass. Whole-group mounted runs after each shared-component change found none.
 - Execution: SEED-430#move-remaining-review-opens-onto-shared-refresh (plan 900, first implementation `eed789723`)
   - Timestamp: 2026-11-30T00:38:40Z
   - Tool: Claude Code
@@ -302,6 +315,13 @@ Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
 - Execution: SEED-447#clean-up-story-linked-session-tests (plan 878, first implementation `93565f796`)
 - Execution: SEED-413#fast-runtime-unit-cases (plan 879, first implementation `b7f5b8ff0`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T08:21:23+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 2 (`bf89668d4`) first returned incomplete at 8.6 of 15 active minutes with 8 of 23 E2E cases failing. The agent said each fix needed decisions for individual callers and a replay took 3.5 minutes. After coordinator guidance it finished within the same clock.
+  - Observed effect: one extra coordinator round. None of the four failure kinds needed a human decision.
 
 [Account and evidence at ODF-521](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-521.md#evidence-2026-11-30-open-dough-dd-608).
 Source recovery: `2c947f3a16547ac8cb2e90d990450ac37feeac4b:DearDough.md`.
@@ -809,6 +829,13 @@ Other — A same-ref cancelled CI run reaches the coordinator as an unexplained 
 ### Occurrences
 
 - Execution: SEED-413#fast-runtime-unit-case-cleanup (plan 884, first implementation `a7e3119ee`). [Account and evidence at ODF-455](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-455.md#evidence-2026-11-30-open-dough-odf-455). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
+  - Timestamp: unknown (delivered on 2026-11-30, between the publications of slices 2 and 3)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (checkout's installed version at Take)
+  - Evidence: mailbox event `CI_INCOMPLETE` for run 46346427784 on `ce6285280` with `conclusion: cancelled` and no supersession fact. The coordinator's next push, `bf66b17b9`, was on the same execution branch.
+  - Observed effect: the coordinator inferred supersession from its own push order and continued. The completion receipt later covered it through `not_required_basis` success on `96e389c99`.
 
 ## ODF-570 — The CI diagnostic does not recognize Vitest's failed-test lines <a id="dd-653"></a>
 
@@ -861,7 +888,96 @@ Concrete defect — Plan 891 decided tagged and working-tree prepared origins "n
 
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`). [Account and evidence at ODF-187](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-187.md#evidence-2026-11-30-open-dough-odf-187). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
-## DD-657 — A "no user cost" obligation closed on one claim reader without comparing it to the Board's watch rule
+## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
+
+Concrete defect — The authored lint preview should return a usable diagnostic if it stops focused proof. In this run it reported a TypeScript serialization exception during ESLint's autofix preview, while read-only ESLint identified the source changes needed to continue.
+
+### Occurrences
+
+- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation 5372d15005896645da7aa924492f570e2ac14f15)
+  - Timestamp: 2026-11-29T23:48:58.476Z
+  - Tool: Codex
+  - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
+  - Evidence: Authored lint with ESLint 10.14.0 and TypeScript 6.0.3 stopped before the focused runner twice with normalizeSlashes reading includes from undefined. Read-only ESLint exposed shorthand void cleanup callbacks and a needless async stub.
+  - Observed effect: Explicit cleanup bodies and a Promise-returning stub let the authored gate and focused proof pass. The TypeScript error had obscured those fixes.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
+  - Timestamp: 2026-11-30T04:00:03.644Z
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (checkout's installed version at Take)
+  - Evidence: slice 5's authored lint (ESLint 10.14.0, TypeScript 6.0.3) stopped the focused runs `s5-focused-1` and `s5-focused-2` with `TypeError … reading 'includes'` at `normalizeSlashes`. ESLint run on the single file showed a void-returning arrow passed to `onTestFinished`.
+  - Observed effect: two focused attempts were spent before the implementer found the real finding. An explicit cleanup body let the gate pass.
+
+## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
+
+Other — useful practice with a measured cost. A reworded shared proof rule was tried by fresh agents given only the rule section and each historical slice revision, and their selections were compared with the recorded CI misses.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: 2026-11-30T07:25:00+08:00 to 2026-11-30T10:30:00+08:00 (approximate, from the coordinator session)
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: plan 903 "Slice 2 result" at `8090c7ea0`; coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`, seven assessor returns across four rounds.
+  - Observed effect: the implementer returned the rule with "the rule's effect on agent choices is unobserved". Round 1 missed the static case and selected about 760 spec files for one change; round 2 missed the static case again; rounds 3 and 4 selected it. Three wording returns followed from the trials. The seven assessor runs used about 0.9 million subagent tokens.
+  - Inference: selection was observed, not rerun suites; whether the wording holds in ordinary executions is unmeasured.
+
+## DD-659 — An execution that rewrites the shared proof rule runs under the installed older rule, which its own change makes unsatisfiable <a id="dd-659"></a>
+
+Other — friction without an established expectation. The installed delegation, return and refactor guidance required a consumer-trace record from a script the execution was deleting in source.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: unknown; 2026-11-30 in the coordinator session
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`: slice 2 and 3 briefs asked for the installed trace on the change itself; slice 2 trace output 1,622 lines, slice 3 973 rows with 606 naming `PLAN.md`; both refactor returns state "The installed skill copy still asks for a `consumer-trace.mjs` record; I did not produce one."
+  - Observed effect: implementers ran the installed script and wrote grouped dispositions that found nothing; both refactor agents reported under the new rule instead. No missed consumer followed; branch CI passed on each slice.
+
+## DD-660 — The coordinator delivered a one-row shipped guidance edit without the independent refactor pass <a id="dd-660"></a>
+
+Concrete defect — `deliver-the-change.md` step 1 skips the fresh refactor pass only for planning, execution, finding or research records, an accepted refactor return's traced paths, or the slice's subject specs, and says "Otherwise, or when unsure, spawn a fresh agent". Slice 4 edited one table row of `executable-proof.md`, shipped guidance, and was delivered with no pass and no recorded disposition.
+
+### Occurrences
+
+- Execution: SEED-010#prove-every-affected-consumer (plan 903, first implementation `506ac161d`)
+  - Timestamp: 2026-11-30T10:27:00+08:00 (approximate)
+  - Tool: Claude Code
+  - Model: claude-fable-5-2
+  - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
+  - Evidence: `8090c7ea0` (slice 4); coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2` shows the edit made by the coordinator, one blind trial, link and install checks, then delivery.
+  - Observed effect: the slice was implemented locally at the developer's request after the execution-complete handoff and reached the branch 1.2 active minutes later. Branch CI passed. No defect is known from the missing pass.
+
+## DD-661 — A plan moves a card control to the toolbar without naming an owner for the card-held state it needs <a id="dd-661"></a>
+Other — Plan 907 said the moved kept-start control keeps "state and focus that outlive the selected trigger with the existing page/card owners". No owner reachable from the toolbar existed.
+
+### Occurrences
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T11:07:22+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: the old slice 5 returned before any edit. The focus handoff was `useState` local to `StoryCardLaunches`, the reason ids came from `useId` in `StoryCard`, and `StartLaunch` (249 lines) fused trigger and dialog. The developer chose a split into Structure slice 5 and Behavior slice 6 (`393ad74d9`, `3e7d745f6`).
+  - Observed effect: one human question and one extra slice. The Structure slice then widened the handoff's lifetime to the whole page (see DD-662).
+  - Inference: preparation observed the terminal move with a probe but never probed the kept-start move, whose state lives inside the card.
+
+## DD-662 — Toolbar slices apply a plan's row-wide decision only to their own control <a id="dd-662"></a>
+Concrete defect — Plan 907's decision says "The row and its controls use the current card startup status." The rendered row gave startup protection to Start execution and Follow up, but never to Open terminal.
+
+### Occurrences
+- Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
+  - Timestamp: 2026-11-30T12:31:47+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: slice 2 (`bf89668d4`) added Open terminal outside the card's `StartupFrame`. Slices 6 and 7 hand-built protection per control (`SelectedKeptStart`, `StartSession.protectedBy`). Slice 7's first return named its own startup protection as a gap. The retrospective outcome review found the unprotected Open terminal, now correction SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912).
+  - Observed effect: the defect shipped on the story branch. Each slice's acceptance checked only its own control. Also in slice 5, a "no behavior change" Structure slice moved card state to a never-cleared page map, which acceptance returned before delivery.
+  - Inference: briefs carried the decision as context, not as a promise owned by a slice, so no acceptance compared it with the whole row.
+
+## DD-663 — A "no user cost" obligation closed on one claim reader without comparing it to the Board's watch rule
 
 Concrete defect — [story obligations](.claude/skills/dough-execute-plan/references/story-obligations.md#check-the-paths-before-closing-a-gap) require inspecting what can produce a gap's state before `no user cost`. Plan 900's G5 reasoned that a Taken branch is always Board-watched; the Board watch (`branchReachability.ts`) requires a unique `execution` profile in the Taken list, while Taken opens' claim reader (`takenStoryLiveClaims.ts`) does not, so required-only branches are reachable and their files unreadable.
 

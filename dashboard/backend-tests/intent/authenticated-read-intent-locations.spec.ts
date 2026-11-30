@@ -59,6 +59,7 @@ test.describe("authenticated Intent locations read (development environment)", (
     });
     const { revision } = published;
     server.github.serve(everyRepository, published);
+    const priorCalls = server.ghCalls().length;
     const response = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=locations`,
       headers: { Origin: server.origin },
@@ -75,6 +76,7 @@ test.describe("authenticated Intent locations read (development environment)", (
         },
       ],
     });
+    expect(server.ghCalls().slice(priorCalls)).toEqual([]);
   });
 
   test("answers not-configured when the settings omit intent locations", async () => {
@@ -106,6 +108,7 @@ test.describe("authenticated Intent locations read (development environment)", (
     });
     const { revision } = published;
     server.github.serve(everyRepository, published);
+    const callsBefore = server.ghCalls().length;
     const inside = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(featurePath)}`,
       headers: { Origin: server.origin },
@@ -117,7 +120,6 @@ test.describe("authenticated Intent locations read (development environment)", (
       text: featureText,
     });
 
-    const callsBefore = server.ghCalls().length;
     const outside = await rawRequest({
       url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(outsidePath)}`,
       headers: { Origin: server.origin },
@@ -126,12 +128,7 @@ test.describe("authenticated Intent locations read (development environment)", (
     expect(JSON.parse(outside.body)).toMatchObject({
       error: "That path is not reachable from this source revision.",
     });
-    const after = server.ghCalls().slice(callsBefore);
-    expect(
-      after.every(
-        (argv) => !argv.join(" ").includes(`/contents/${outsidePath}`),
-      ),
-    ).toBe(true);
+    expect(server.ghCalls().slice(callsBefore)).toEqual([]);
   });
 
   test("marks empty, missing, and unsupported locations while listing usable ones", async () => {

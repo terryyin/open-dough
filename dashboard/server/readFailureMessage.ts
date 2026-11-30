@@ -54,14 +54,6 @@ function failureReasonOf(error: unknown): GhFailureReason {
   return error instanceof GhFailure ? error.reason : { kind: "failed" };
 }
 
-// Partial answers keep recovery eligibility without replacing their own
-// problem wording with the whole-read failure message.
-export function readFailureRecovery(
-  error: unknown,
-): ReportedFailure["recovery"] {
-  return recoveryOf(failureReasonOf(error));
-}
-
 export function reportedFailure(
   error: unknown,
   source: PublishedSource,
@@ -70,12 +62,13 @@ export function reportedFailure(
 ): ReportedFailure {
   if (error instanceof PinnedRecordFailure) {
     return {
-      message:
-        error.kind === "absent"
-          ? `The published record is missing while reading ${reading}.`
-          : `Local Git could not read ${reading} from the Review repository.`,
+      message: {
+        absent: `The published record is missing while reading ${reading}.`,
+        unavailable: `Local Git could not read ${reading} from the Review repository.`,
+        "no-commit": `Local Git history does not name a commit while reading ${reading}.`,
+      }[error.kind],
       retryAfterSeconds: undefined,
-      recovery: undefined,
+      recovery: error.recovery,
     };
   }
   const reason = failureReasonOf(error);

@@ -10,18 +10,15 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import { everyRepository } from "../../test-support/support/fakeGitHub.ts";
-import { answeringFirst } from "../../test-support/support/heldGitHubAnswer.ts";
+import {
+  admitAllocation,
+  answerSharedAllocation,
+  expect,
+  test,
+} from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
-import {
-  commitTimeRead,
-  readAt,
-  sharedCommitTimesPublished,
-  verifyPublishedBacklog,
-  isSharedCommitTime,
-} from "../../test-support/support/sharedReads.ts";
+import { readAt } from "../../test-support/support/sharedReads.ts";
 import {
   developmentBoundary,
   incidentEntries,
@@ -38,7 +35,9 @@ async function failedRead(
   expect(failed.status).toBe(502);
 }
 
-test("a dev server restarted in place lists both instances' failures, reads the closed instance as ended and the running one as current, and a kill after the restart as lost", async () => {
+test("a dev server restarted in place lists both instances' failures, reads the closed instance as ended and the running one as current, and a kill after the restart as lost", async ({
+  allocation,
+}) => {
   const machine = mkdtempSync(path.join(tmpdir(), "dough-incident-restart-"));
   // A loaded machine may add stalls of its own.
   const linesOf = (pid: number) =>
@@ -53,20 +52,13 @@ test("a dev server restarted in place lists both instances' failures, reads the 
     });
     const { pid } = restarted;
     try {
-      const published = sharedCommitTimesPublished();
-      restarted.github.serve(everyRepository, published);
-      await verifyPublishedBacklog(restarted, published.revision);
-      const query = commitTimeRead(published.revision);
-      const refuse = () =>
-        restarted.github.serve(
-          everyRepository,
-          answeringFirst(
-            published,
-            isSharedCommitTime,
-            httpErrorAnswer(503, "unavailable"),
-          ),
-        );
-      refuse();
+      await admitAllocation(restarted, allocation);
+      const query = allocation.shared.query;
+      answerSharedAllocation(
+        restarted,
+        allocation,
+        httpErrorAnswer(503, "unavailable"),
+      );
       await failedRead(restarted, query);
       await expect
         .poll(() => linesOf(pid).map((entry) => entry.kind), {
@@ -80,7 +72,6 @@ test("a dev server restarted in place lists both instances' failures, reads the 
           timeout: 60_000,
         })
         .toBe(true);
-      refuse();
       await failedRead(restarted, query);
       // Diagnostics include this process's still-queued entries; a kill drops
       // them. Wait until both failures are on disk before SIGKILL so the

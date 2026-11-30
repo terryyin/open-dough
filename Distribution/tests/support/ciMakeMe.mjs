@@ -28,6 +28,7 @@ import { copyFacts } from "./factBuilder.mjs";
 import { comparedStoryMakeMeProperties } from "./comparedStoryTestData.mjs";
 
 /** @typedef {import("../../../dashboard/src/storyCiComparisonEntries.ts").ComparisonEndpointProof} ComparisonEndpointProof */
+/** @typedef {import("../../../dashboard/server/ciFollowUpStore.ts").RepeatRequest} RepeatRequest */
 /**
  * @template {object} Facts
  * @typedef {import("./factBuilder.mjs").FactBuilder<Facts>} FactBuilder
@@ -41,7 +42,8 @@ import { comparedStoryMakeMeProperties } from "./comparedStoryTestData.mjs";
 /**
  * @typedef {object} CiOwnMakeMe
  * @property {FactBuilder<import("../../../dashboard/server/ciFollowUpStore.ts").FollowUpLedger["landings"][string] & { at?: string }>} aCiFollowUpEntry
- * @property {FactBuilder<import("../../../dashboard/server/ciFollowUpStore.ts").RepeatRequest>} aCiRepeatRequest
+ * @property {FactBuilder<RepeatRequest>} aCiRepeatRequest
+ * @property {(request: RepeatRequest) => { with(facts: Pick<RepeatRequest, "reference" | "submission">): { please(): RepeatRequest } }} theCiRepeatRequest
  * @property {FactBuilder<ComparisonEndpointProof>} aComparisonEndpointProof
  * @property {import("./landedCiProofTestData.mjs").LandedCiResolutionBuilder} aLandedCiResolution
  * @property {import("./ciComparisonTestData.mjs").PublishedStoryEndpointBuilder} aPublishedStoryEndpoint
@@ -74,6 +76,15 @@ export function ciMakeMeProperties() {
       get() {
         return { with: copyFacts };
       },
+    },
+    theCiRepeatRequest: {
+      enumerable: true,
+      /** @type {CiOwnMakeMe["theCiRepeatRequest"]} */
+      value: (request) => ({
+        with: (facts) => ({
+          please: () => structuredClone({ ...request, ...facts }),
+        }),
+      }),
     },
     ...ciProofMakeMeProperties(),
     aComparisonEndpointProof: {

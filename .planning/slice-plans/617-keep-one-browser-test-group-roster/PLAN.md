@@ -164,8 +164,8 @@ as written, including failures attributed to earlier work and CI failures on
 published revisions. Before test edits run the installed
 `test-entry-rules.mjs` on the exact paths; MakeMe applies to `Distribution/tests/` and the
 dashboard roots, page objects to the browser roots. No wall-clock sleeps,
-`test.slow()` or suite/file/group/hook timeouts. Trace removed names and
-literals with the installed consumer-trace tooling; run the independent
+`test.slow()` or suite/file/group/hook timeouts. Search removed names and
+literals under the installed `dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect`; run the independent
 post-change refactor before each commit. No whole local suite is required:
 `runner-ownership.spec.ts` drives every group by npm and direct
 configuration, and hosted CI runs all four producers on the published

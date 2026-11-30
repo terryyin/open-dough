@@ -17,7 +17,6 @@ import {
   shortRevision,
   sessionEntryShowing,
 } from "./dashboardPage.ts";
-import { publishes } from "./support/fakeGitHub.ts";
 import {
   asksForDoneRecord,
   holdDoneRead,
@@ -27,9 +26,8 @@ import { keepLaunchRecords } from "./support/launchStore.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import {
   afterTake,
-  committed,
+  committedClockRecords,
   files,
-  history,
   opened,
   repository,
   revision,
@@ -76,6 +74,7 @@ const { done } = describedRevisions(
 export async function openedWithHeldDoneRecord(
   page: Page,
   dashboard: DashboardServer,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   isHeld: (query: URLSearchParams) => boolean = isHeldRecord,
 ) {
   const closedId = dashboard.claudeListsSession({
@@ -96,10 +95,8 @@ export async function openedWithHeldDoneRecord(
       .please(),
   ]);
   await pausePageClockAt(page, opened);
-  const published = publishes({
-    files: done.files,
-    committed,
-    history,
+  const { published } = await committedClockRecords(afterGitHubStops, {
+    contents: done.files,
   });
   const { held, release } = await holdDoneRead(page, isHeld);
   serveCommitted(page, repository, published, published);

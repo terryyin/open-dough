@@ -21,12 +21,9 @@ import { readsBesideChecks } from "../../dashboard/test-support/originObservatio
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   addedTitle,
-  backlogPath,
   expectSettledAt,
   opened,
-  productCodeChange,
   refreshHistory,
-  refreshDetails,
   queuedTitle,
   repository,
   seedPath,
@@ -81,7 +78,6 @@ test("B’s cards keep A’s facts while their seed is read at the new pin, then
   const origin = await publishCommittedFileHistory(page, refreshHistory(), {
     repository,
     trunk: "A",
-    details: refreshDetails,
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB } = origin.revisions;
@@ -92,9 +88,7 @@ test("B’s cards keep A’s facts while their seed is read at the new pin, then
 
   const before = origin.requests.length;
   const { held, release } = await holdSeedAt(page, revisionB);
-  origin.moveTrunk(origin.published.B, [
-    { ...productCodeChange, sha: revisionB },
-  ]);
+  origin.moveTrunk(origin.published.B);
   expect(await routedTrunk(dashboard.home)).toBe(revisionB);
   await passTimeUntilChecked(page);
   await expectCardsBeforeDetailsAt(page, revisionB, {
@@ -108,13 +102,7 @@ test("B’s cards keep A’s facts while their seed is read at the new pin, then
   ).toEqual([seedPath]);
   release();
   await expectSettledAt(page, revisionB);
-  const asked = readsBesideChecks(origin.requests.slice(before));
-  expect(asked.filter((call) => /^(content|listing|ref) /.test(call))).toEqual(
-    [],
-  );
-  expect(asked.filter((call) => call.startsWith("commit "))).toEqual([
-    `commit ${revisionB}`,
-  ]);
+  expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
 });
 
 test("B’s changed backlog shows new membership while the new card’s seed is still being read", async ({
@@ -126,7 +114,6 @@ test("B’s changed backlog shows new membership while the new card’s seed is 
   const origin = await publishCommittedFileHistory(page, refreshHistory(true), {
     repository,
     trunk: "A",
-    details: refreshDetails,
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB } = origin.revisions;
@@ -137,16 +124,7 @@ test("B’s changed backlog shows new membership while the new card’s seed is 
 
   const before = origin.requests.length;
   const { held, release } = await holdSeedAt(page, revisionB);
-  origin.moveTrunk(origin.published.B, [
-    {
-      ...productCodeChange,
-      sha: revisionB,
-      files: [
-        { filename: backlogPath, status: "modified" },
-        { filename: seedPath, status: "modified" },
-      ],
-    },
-  ]);
+  origin.moveTrunk(origin.published.B);
   expect(await routedTrunk(dashboard.home)).toBe(revisionB);
   await passTimeUntilChecked(page);
   await expectCardsBeforeDetailsAt(
@@ -162,10 +140,7 @@ test("B’s changed backlog shows new membership while the new card’s seed is 
   ).toEqual([seedPath]);
   release();
   await expectSettledAt(page, revisionB, [queuedTitle, addedTitle]);
-  const asked = readsBesideChecks(origin.requests.slice(before));
-  expect(asked.filter((call) => /^(content|listing|ref) /.test(call))).toEqual(
-    [],
-  );
+  expect(readsBesideChecks(origin.requests.slice(before))).toEqual([]);
   expect(
     boardPathsAt(reads, revisionB).filter((path) => path === seedPath),
   ).toEqual([seedPath]);

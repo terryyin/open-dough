@@ -1,170 +1,89 @@
-// A later PinnedTexts answers a pin it has heard from the retained directory
-// (../../server/pinnedTexts.ts). Another directory reads afresh. A revision
-// this process has not heard asks the file reader even when the text is
-// already on disk, and a rejected reader of that unheard pin answers none
-// of that text.
-
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Retained Board text is eligible only at revisions this process has heard.
+import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  PinnedTexts,
-  type RepositoryFileRead,
-} from "../../server/pinnedTexts.ts";
+import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { RetainedAnswers } from "../../server/retainedAnswers.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { RevisionMemo } from "../../server/revisionMemo.ts";
+import {
+  backlogPath,
+  git,
+  opened,
+  published,
+} from "../review/verifiedOriginTrunkCase.ts";
 
-const revision = "b7e1a4c0d19f4e2a8c6b0d3e5f7a9c1b2d4e6f80";
-const backlogPath = ".planning/PRODUCT-BACKLOG.md";
-const repository = "terryyin/open-dough";
+const source = makeMe.aPublishedSource.openDough.please();
+const text = "# Product backlog\nPublished at the verified pin.\n";
+const pins = (retained: RetainedAnswers) =>
+  new PinnedTexts(new RevisionMemo(retained));
 
-const source = makeMe.aPublishedSource
-  .with({
-    ...makeMe.aPublishedSource.openDough.please(),
-    backlogPath,
-  })
-  .please();
+async function retainedBacklog() {
+  vi.stubEnv("GIT_CONFIG_COUNT", "1");
+  vi.stubEnv("GIT_CONFIG_KEY_0", "fetch.unpackLimit");
+  vi.stubEnv("GIT_CONFIG_VALUE_0", "10000");
+  const { repository, signal, read } = await opened(published(text), source);
+  const revision = repository.revisions.published;
+  await expect(read()).resolves.toMatchObject({ kind: "verified", revision });
 
-function temporaryDirectory(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "heard-pins-"));
-  onTestFinished(() => {
-    rmSync(directory, { recursive: true, force: true });
-  });
-  return directory;
-}
+  const file = (reader: PinnedTexts) =>
+    reader.reader(source, revision, signal)(backlogPath);
+  const store = (name = "retained") =>
+    new RetainedAnswers({ directory: path.join(repository.fixture, name) });
+  const writer = pins(store());
+  writer.heardNamed(source, revision);
+  await expect(file(writer)).resolves.toBe(text);
 
-function pins(directory: string, readFile: RepositoryFileRead): PinnedTexts {
-  return new PinnedTexts(
-    new RevisionMemo(new RetainedAnswers({ directory })),
-    readFile,
-  );
-}
-
-function readerOf(answer: string): {
-  readonly calls: string[];
-  readonly readFile: RepositoryFileRead;
-} {
-  const calls: string[] = [];
-  const readFile: RepositoryFileRead = (
-    readRepository,
-    filePath,
-    fileRevision,
-  ) => {
-    calls.push(`${readRepository} ${filePath}@${fileRevision}`);
-    return Promise.resolve(answer);
-  };
-  return { calls, readFile };
-}
-
-function rejectingReader(reason: Error): {
-  readonly calls: string[];
-  readonly readFile: RepositoryFileRead;
-} {
-  const calls: string[] = [];
-  const readFile: RepositoryFileRead = (
-    readRepository,
-    filePath,
-    fileRevision,
-  ) => {
-    calls.push(`${readRepository} ${filePath}@${fileRevision}`);
-    return Promise.reject(reason);
-  };
-  return { calls, readFile };
-}
-
-const asked = `${repository} ${backlogPath}@${revision}`;
-
-test("a PinnedTexts that has heard the revision stores the upstream text, and a second on the same directory returns it without reading again", async () => {
-  const text = "# Product backlog\nHeard upstream.\n";
-  const directory = temporaryDirectory();
-  const signal = new AbortController().signal;
-  const upstream = readerOf(text);
-
-  const stored = await pins(directory, upstream.readFile).namedRevisionText(
-    source,
+  return {
     revision,
-    backlogPath,
-    signal,
-  );
-  expect(stored).toBe(text);
-  expect(upstream.calls).toEqual([asked]);
+    file,
+    store,
+    corruptBacklog: () => {
+      const review = reviewRepositoryPath(source);
+      const oid = git(review, "rev-parse", `${revision}:${backlogPath}`);
+      const blob = path.join(review, "objects", oid.slice(0, 2), oid.slice(2));
+      chmodSync(blob, 0o600);
+      writeFileSync(blob, "Corrupt loose object");
+    },
+  };
+}
 
-  const later = pins(directory, upstream.readFile);
+test("a new reader that heard the pin answers retained text when the local blob is unreadable", async () => {
+  const { corruptBacklog, file, revision, store } = await retainedBacklog();
+  corruptBacklog();
+  const later = pins(store());
   later.heardNamed(source, revision);
-  const answered = await later.reader(source, revision, signal)(backlogPath);
-  expect(answered).toBe(text);
-  expect(upstream.calls).toEqual([asked]);
+  await expect(file(later)).resolves.toBe(text);
 });
 
-test("a PinnedTexts on a different directory, after hearing the revision, calls the reader", async () => {
-  const held = "# Product backlog\nHeld on the first directory.\n";
-  const upstreamText = "# Product backlog\nRead for the other directory.\n";
-  const signal = new AbortController().signal;
-  const first = readerOf(held);
-  await pins(temporaryDirectory(), first.readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
-
-  const upstream = readerOf(upstreamText);
-  const other = pins(temporaryDirectory(), upstream.readFile);
+test("a different retained directory reads the local blob even at a heard pin", async () => {
+  const { corruptBacklog, file, revision, store } = await retainedBacklog();
+  corruptBacklog();
+  const other = pins(store("other-retained"));
   other.heardNamed(source, revision);
-  const answered = await other.reader(source, revision, signal)(backlogPath);
-  expect(upstream.calls).toEqual([asked]);
-  expect(answered).toBe(upstreamText);
+  await expect(file(other)).rejects.toMatchObject({ kind: "unavailable" });
 });
 
-test("a PinnedTexts that has not heard the revision calls the reader even when that directory already holds the text", async () => {
-  const held = "# Product backlog\nAlready on disk.\n";
-  const upstreamText = "# Product backlog\nAsked upstream unheard.\n";
-  const directory = temporaryDirectory();
-  const signal = new AbortController().signal;
-  await pins(directory, readerOf(held).readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
+test("an unheard pin reads local bytes and writes its answer again", async () => {
+  const { file, store, revision } = await retainedBacklog();
+  const retained = store();
+  const kept = vi.spyOn(retained, "kept");
+  await expect(file(pins(retained))).resolves.toBe(text);
+  expect(kept).toHaveBeenCalledWith(
+    `${source.repository}\0${revision}\0${backlogPath}\0local-record`,
+    text,
   );
-
-  const upstream = readerOf(upstreamText);
-  const answered = await pins(directory, upstream.readFile).reader(
-    source,
-    revision,
-    signal,
-  )(backlogPath);
-  expect(upstream.calls).toEqual([asked]);
-  expect(answered).toBe(upstreamText);
 });
 
-test("an unheard revision whose reader rejects does not answer the text already on disk", async () => {
-  const held = "# Product backlog\nAlready on disk.\n";
-  const directory = temporaryDirectory();
-  const signal = new AbortController().signal;
-  await pins(directory, readerOf(held).readFile).namedRevisionText(
-    source,
-    revision,
-    backlogPath,
-    signal,
-  );
+test("an unheard pin's read failure leaves its retained answer available for a later heard pin", async () => {
+  const { corruptBacklog, file, revision, store } = await retainedBacklog();
+  corruptBacklog();
+  await expect(file(pins(store()))).rejects.toMatchObject({
+    kind: "unavailable",
+  });
 
-  const loggedOut = rejectingReader(new Error("gh auth login"));
-  await expect(
-    pins(directory, loggedOut.readFile).reader(
-      source,
-      revision,
-      signal,
-    )(backlogPath),
-  ).rejects.toThrow("gh auth login");
-  expect(loggedOut.calls).toEqual([asked]);
-
-  const later = readerOf("# Product backlog\nWould replace the pin.\n");
-  const heard = pins(directory, later.readFile);
+  const heard = pins(store());
   heard.heardNamed(source, revision);
-  const answered = await heard.reader(source, revision, signal)(backlogPath);
-  expect(answered).toBe(held);
-  expect(later.calls).toEqual([]);
+  await expect(file(heard)).resolves.toBe(text);
 });

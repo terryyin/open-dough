@@ -20,16 +20,6 @@ function tokenColour(token: string) {
   return colour;
 }
 
-function openTerminalIn(session: HTMLElement) {
-  const button = [...session.querySelectorAll("button")].find((each) =>
-    /Open terminal/i.test(
-      each.textContent + (each.getAttribute("aria-label") ?? ""),
-    ),
-  );
-  if (button === undefined) throw new Error("Expected Open terminal");
-  return button;
-}
-
 export function scanEmphasisCard(card: Element) {
   const doneDisclosure = get(card, "details.story-card-done");
   const openSession = get(card, ".story-card-sessions .session-entry");
@@ -39,7 +29,7 @@ export function scanEmphasisCard(card: Element) {
     progress: get(card, ".story-card-meta .story-card-progress"),
     sliceBar: get(card, ".story-card-meta .slice-bar"),
     openSession,
-    openTerminal: openTerminalIn(openSession),
+    sessionDetails: get(openSession, ".session-details-toggle"),
     doneDisclosure,
     doneSummary: get(doneDisclosure, "summary"),
     inspectionGroup: get(card, ".story-card-inspection-group"),

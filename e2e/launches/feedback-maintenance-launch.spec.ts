@@ -9,9 +9,11 @@
 // ../../dashboard/backend-tests/launches/feedback-maintenance-due-admission.spec.ts. Real
 // start, launch, installed reporting command, store and gh path; Claude,
 // GitHub and the notification sender are fakes. Checks run every 100 ms;
-// "nothing more" is asserted only after the server has asked GitHub, or
-// listed the sessions, again, never after a sleep.
+// "nothing more" is asserted after a Git confirmation or a new sessions list.
 
+import { boardConfirmation } from "../../dashboard/server/boardConfirmation.ts";
+import { feedbackWatchListPath } from "../../dashboard/src/feedbackReview.ts";
+import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { openDoughFolder } from "../../dashboard/test-support/agentLaunchBoundary.ts";
@@ -26,7 +28,6 @@ import { afterFurtherListings } from "../../dashboard/test-support/support/sessi
 import { startOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
-  afterFurtherChecks,
   invocation,
   launchedInput,
   maintenanceRecords,
@@ -34,7 +35,6 @@ import {
   serverOn,
   turnOn,
   watchListDue,
-  watchListReads,
 } from "../../dashboard/test-support/support/feedbackMaintenanceServer.ts";
 
 async function sessionsSidebar(page: Page, server: DashboardServer) {
@@ -56,7 +56,10 @@ test("a reached due date starts one Feedback maintenance session in Open Dough's
   try {
     server.claudeScenario("launched");
     turnOn(origin);
+    const confirmation = () =>
+      boardConfirmation(homeReviewRepository(server.home), "main");
     const input = await launchedInput(server);
+    expect(await confirmation()).toMatchObject({ revision: first });
     const [call] = server.claudeLaunchCalls();
     expect(call?.cwd).toBe(openDoughFolder(server));
     expect(input.split("\n\n")[0]).toBe(invocation);
@@ -102,21 +105,27 @@ test("a reached due date starts one Feedback maintenance session in Open Dough's
     await expect
       .poll(async () => (await maintenanceRecords(server))[0]?.doneAt)
       .toEqual(expect.any(String));
-    await afterFurtherChecks(moving);
+    await expect.poll(confirmation).toMatchObject({ revision: admitted });
     await afterFurtherListings(server);
     expect(server.claudeLaunchCalls()).toHaveLength(1);
     expect(server.notifierCalls()).toEqual([]);
-    // Each observed revision's watch list is read once.
-    expect(watchListReads(moving)).toEqual([first, admitted]);
 
-    // The cycle advances its due date: read once at the new revision, not due.
+    // The cycle advances its due date.
+    const former = await confirmation();
     const advanced = await moving.publish(watchListDue(dayFromToday(1)));
     expectServedHomesReach(github, defaultRepository, advanced);
+    await expect.poll(confirmation).toMatchObject({ revision: advanced });
     await expect
-      .poll(() => watchListReads(moving))
-      .toEqual([first, admitted, advanced]);
-    await afterFurtherChecks(moving);
-    expect(watchListReads(moving)).toEqual([first, admitted, advanced]);
+      .poll(async () => Date.parse((await confirmation())?.confirmedAt ?? ""))
+      .toBeGreaterThan(Date.parse(former?.confirmedAt ?? ""));
+    expect(
+      moving.requests.filter(
+        ({ request }) =>
+          request.kind === "ref" ||
+          (request.kind === "content" &&
+            request.path === feedbackWatchListPath),
+      ),
+    ).toEqual([]);
     expect(server.claudeLaunchCalls()).toHaveLength(1);
     expect(await maintenanceRecords(server)).toHaveLength(1);
     expect(server.notifierCalls()).toEqual([]);

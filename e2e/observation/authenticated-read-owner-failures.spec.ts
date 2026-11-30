@@ -17,6 +17,8 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { preholdRevisionStreamSlots } from "../../dashboard/test-support/support/revisionStreamSlots.ts";
+import { detailHuman } from "../../dashboard/test-support/agentCredit.ts";
+import { readsProfileAddition } from "../../dashboard/test-support/support/sharedAllocationReads.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { sharedDashboardBuild } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
@@ -38,8 +40,8 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 
-// Git supplies Board membership and the plan. Its commit time still goes
-// through the local request owner.
+// Git supplies Board membership, the plan, and the Take. GitHub enrichment
+// for that Take goes through the local request owner.
 const story = makeMe.aBacklogEntry
   .with({
     identity: "SEED-021#published-detail",
@@ -53,6 +55,11 @@ const planPath = `.planning/${plan}`;
 const data = makeMe.aRepository
   .withRevision("A", {
     backlog: { taken: [story] },
+    agentProfiles: [
+      makeMe.anAgentProfile
+        .executing({ name: "Yui", identity: story.identity })
+        .please(),
+    ],
     files: {
       [recordPath]: renderStorySection(story),
       [planPath]: renderSlicePlan(
@@ -125,14 +132,10 @@ for (const [fault, ownerCause, message] of [
     try {
       await preholdRevisionStreamSlots(page);
       await pausePageClock(page);
-      const detail = page.waitForResponse((response) => {
-        const { searchParams } = new URL(response.url());
-        return (
-          searchParams.get("revision") === published.revision &&
-          searchParams.get("path") === planPath &&
-          searchParams.get("committed") === "last"
-        );
-      });
+      const pinnedAddition = readsProfileAddition(published.revision);
+      const detail = page.waitForResponse((response) =>
+        pinnedAddition(new URL(response.url()).searchParams),
+      );
       await page.goto(server.baseURL);
       const response = await detail;
       const body = await response.text();
@@ -149,21 +152,23 @@ for (const [fault, ownerCause, message] of [
       await expect(card).toContainText("Current slice time unavailable:");
 
       const seen = await inspect(server);
-      const planTimeFailures = seen.failures.filter(
-        ({ category }) => category === "commit-time",
+      await expect(await detailHuman(card)).toContainText(message);
+
+      const additionFailures = seen.failures.filter(
+        ({ category }) => category === "addition",
       );
-      expect(planTimeFailures).toHaveLength(1);
-      expect(planTimeFailures[0]).toMatchObject({
+      expect(additionFailures).toHaveLength(1);
+      expect(additionFailures[0]).toMatchObject({
         cause: "owner-unavailable",
         ownerCause,
-        category: "commit-time",
+        category: "addition",
         pin: published.revision,
         source: knownSourceId,
         dispatched: false,
       });
-      expect(planTimeFailures[0]?.status).toBeUndefined();
+      expect(additionFailures[0]?.status).toBeUndefined();
       // This notice belongs to the current fallback check, independently
-      // of the pinned plan time gap.
+      // of the pinned allocation gap.
       await passTimeUntilChecked(page, 502);
       await expect(problem).toContainText(message);
       await expect(problem).toContainText(endpointAdvice);

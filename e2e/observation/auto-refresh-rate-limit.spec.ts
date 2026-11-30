@@ -36,25 +36,25 @@ import {
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
-  noConnection,
   rateLimitedAnswer,
   type OriginAnswer,
 } from "../../dashboard/test-support/publishedOrigin.ts";
 import {
-  dashboardEntry,
   inspectDashboardStory,
   titlesOfA,
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
 import { test } from "../../dashboard/test-support/support/ownerClockTest.ts";
-import type { RepositoryAnswerer } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
 import {
   failedAt,
   limitSaid,
   noticedResumeTime,
 } from "../../dashboard/test-support/limitNotice.ts";
+import {
+  admittedRateLimitProfile,
+  requestRateLimitedProfile,
+} from "./rateLimitAllocation.ts";
 
 // A check asked after `passed` more page time, `quiet` of it having passed
 // already, came at the directed time, within one step of it.
@@ -103,41 +103,17 @@ test("auto refresh waits out a standing REST limit without offering Retry, then 
   const { problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
   await inspectDashboardStory(page);
+  const allocation = await admittedRateLimitProfile(dashboard);
   origin.advanceTo("B");
-  const endpoint = new URL(page.url()).origin;
-  const seed = `.planning/${dashboardEntry.href.replace(/#.*/, "")}`;
-  const detail = readUrl(
-    endpoint,
-    `&revision=${revisionA}&path=${encodeURIComponent(seed)}&committed=last`,
-  );
   const startWait = async (answer: OriginAnswer, retryAfterSeconds: number) => {
-    const github = githubFor(page);
-    const repository = "terryyin/open-dough";
-    const prior: RepositoryAnswerer | undefined = github.serve(
-      repository,
-      (call) => {
-        const { request } = call;
-        return request.kind === "commit-list" &&
-          request.path === seed &&
-          request.revision === revisionA
-          ? Promise.resolve(answer)
-          : (prior?.(call) ?? Promise.resolve(noConnection));
-      },
-    );
-    try {
-      const refused = await page.request.get(detail, {
-        headers: { Origin: endpoint },
-      });
-      expect(refused.status()).toBe(502);
-      expect(await refused.json()).toMatchObject({
-        error: expect.stringContaining(
-          `while reading the last commit of ${seed} at ${revisionA}.`,
-        ),
-        retryAfterSeconds,
-      });
-    } finally {
-      if (prior !== undefined) github.serve(repository, prior);
-    }
+    const refused = await requestRateLimitedProfile(page, allocation, answer);
+    expect(refused.status()).toBe(502);
+    expect(await refused.json()).toMatchObject({
+      error: expect.stringContaining(
+        `while reading the commit that added ${allocation.path} at ${allocation.published.revision}.`,
+      ),
+      retryAfterSeconds,
+    });
   };
   const expectSnapshotA = async () => {
     await expectMembership(page, titlesOfA);

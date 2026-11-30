@@ -19,11 +19,12 @@ import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourn
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { defaultRepository as repository } from "../../dashboard/test-support/publishedOrigin.ts";
 import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
+import { readsProfileAddition } from "../../dashboard/test-support/support/sharedAllocationReads.ts";
 import {
   askedOfOpenDough,
   expectGoalShown,
   openedTogether,
-  planPath,
+  takenProfile,
   titles,
 } from "./sharedObserverOpen.ts";
 
@@ -39,28 +40,30 @@ async function waitingTogether(tabs: Page[], sent: Promise<unknown>[]) {
   }
 }
 
-// The clock's provider request is shared even while both tabs await it.
-async function askedOnce(page: Page, revision: string) {
-  const planTime = `commit-list ${planPath}@${revision}`;
+// The allocation's provider request is shared even while both tabs await it.
+async function askedOnce(page: Page, addingSha: string) {
+  const allocation = `commit ${addingSha}`;
   await expect
-    .poll(() => askedOfOpenDough(page).filter((read) => read === planTime))
-    .toEqual([planTime]);
+    .poll(() => askedOfOpenDough(page).filter((read) => read === allocation))
+    .toEqual([allocation]);
   const asked = askedOfOpenDough(page);
   expect(asked).toEqual([...new Set(asked)]);
   expect(restMembershipReads(asked)).toEqual([]);
 }
 
-async function waitingForPlanTime(
+async function waitingForAllocation(
   opened: Awaited<ReturnType<typeof openedTogether>>,
   page: Page,
 ) {
   const { other, origin, releaseGit } = opened;
   const tabs = [page, other];
+  const pinnedAddition = readsProfileAddition(origin.revisions.A, takenProfile);
   const sent = tabs.map((tab) =>
     tab.waitForRequest((request) => {
-      const query = new URL(request.url()).searchParams;
+      const url = new URL(request.url());
       return (
-        query.get("path") === planPath && query.get("committed") === "last"
+        url.pathname === authenticatedReadEndpoint &&
+        pinnedAddition(url.searchParams)
       );
     }),
   );
@@ -73,16 +76,16 @@ async function showsProbedCommit(page: Page, revision: string) {
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));
 }
 
-test("two tabs opening one project share the verified trunk and plan time, and both show its facts", async ({
+test("two tabs opening one project share the verified trunk and Take lookup, and both show its facts", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
+  const { other, origin, releaseAllocation, releaseGitIfHeld } = opened;
   try {
-    await waitingForPlanTime(opened, page);
-    releasePlanTime();
+    await waitingForAllocation(opened, page);
+    releaseAllocation();
     await expectGoalShown(page);
     await expectGoalShown(other);
     await showsProbedCommit(page, origin.revisions.A);
@@ -90,46 +93,46 @@ test("two tabs opening one project share the verified trunk and plan time, and b
     await askedOnce(page, origin.revisions.A);
   } finally {
     await releaseGitIfHeld();
-    releasePlanTime();
+    releaseAllocation();
   }
 });
 
-test("a tab closed before the plan time is answered leaves the other tab's read to finish", async ({
+test("a tab closed before the Take lookup is answered leaves the other tab's read to finish", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
+  const { other, origin, releaseAllocation, releaseGitIfHeld } = opened;
   try {
-    await waitingForPlanTime(opened, page);
+    await waitingForAllocation(opened, page);
     await other.close();
-    releasePlanTime();
+    releaseAllocation();
     await expectGoalShown(page);
     await showsProbedCommit(page, origin.revisions.A);
     await askedOnce(page, origin.revisions.A);
     await expect(parts(page).problem).toHaveCount(0);
   } finally {
     await releaseGitIfHeld();
-    releasePlanTime();
+    releaseAllocation();
   }
 });
 
-test("a tab switched to another project before the plan time is answered leaves the other tab's read to finish", async ({
+test("a tab switched to another project before the Take lookup is answered leaves the other tab's read to finish", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
   const opened = await openedTogether(page, dashboard.home, afterGitHubStops);
-  const { other, origin, releasePlanTime, releaseGitIfHeld } = opened;
+  const { other, origin, releaseAllocation, releaseGitIfHeld } = opened;
   try {
-    await waitingForPlanTime(opened, page);
+    await waitingForAllocation(opened, page);
     await projectTab(other, "Doughnut").check();
     await expectMembership(other, {
       taken: [],
       backlog: [doughnutSharedTitle],
     });
-    releasePlanTime();
+    releaseAllocation();
     await expectGoalShown(page);
     await showsProbedCommit(page, origin.revisions.A);
     await askedOnce(page, origin.revisions.A);
@@ -140,7 +143,7 @@ test("a tab switched to another project before the plan time is answered leaves 
     });
   } finally {
     await releaseGitIfHeld();
-    releasePlanTime();
+    releaseAllocation();
   }
 });
 
@@ -149,7 +152,7 @@ test("revision checks from two tabs share one Git observation when one tab is hi
   dashboard,
   afterGitHubStops,
 }) => {
-  const { other, origin, releasePlanTime, releaseGit } = await openedTogether(
+  const { other, origin, releaseAllocation, releaseGit } = await openedTogether(
     page,
     dashboard.home,
     afterGitHubStops,
@@ -163,11 +166,11 @@ test("revision checks from two tabs share one Git observation when one tab is hi
       maxBuffer: 4096,
     });
   expect(await routedTrunk()).toBe(A);
-  releasePlanTime();
+  releaseAllocation();
   await expectSettledPage(page, titles);
   await expectSettledPage(other, titles);
   const transfer = holdLaterTrunkTransfers(dashboard.home, repository);
-  origin.advanceTo("B");
+  origin.moveTrunk(origin.at("B"));
   expect(await routedTrunk()).toBe(B);
   const tabs = [page, other];
   const checks = tabs.map((tab) =>

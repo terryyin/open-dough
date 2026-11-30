@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8af3a96c-c64b-43f9-aba0-49241a9d9131",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-29T23:46:18.246Z",
+  "story": "SEED-441#retire-cursor-exit-file-proof-wait",
+  "ranges": [
+    {
+      "base": "edf123f13864b70bbbc8dddd818f0b6aa3de1879",
+      "candidate": "98aa4415bcd632531875e2bf2f2a26e3bba1a016"
+    }
+  ]
+}

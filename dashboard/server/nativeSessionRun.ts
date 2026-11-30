@@ -17,7 +17,7 @@ import { keepRecord } from "./launchRecordStore.ts";
 import { establishedLaunch, type Started } from "./launchStart.ts";
 import { shownLaunchWorkspace } from "./launchWorkspace.ts";
 import type { LocalFolder } from "./localFolder.ts";
-import { removeLaunchedStart } from "./startStore.ts";
+import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 
 // The native dispatch a session opens or recovers through: the delivered host
 // registry (`./launchHosts.ts`) in production.
@@ -29,6 +29,9 @@ export type NativeDispatch = (
 export type NativeSessionServices = {
   readonly doneMarks: ReportedDone;
   readonly native: NativeDispatch;
+  // The machine whose checkout, attempts, records and starts the run reads and
+  // keeps; this machine unless supplied.
+  readonly machine?: LaunchMachine;
 };
 
 export async function nativeSessionRun(
@@ -38,7 +41,7 @@ export async function nativeSessionRun(
   began: Date,
   start: Exclude<Started, { kind: "stopped" }>,
   controller: AbortController,
-  { doneMarks, native }: NativeSessionServices,
+  { doneMarks, native, machine = machineLaunch }: NativeSessionServices,
   pending?: LaunchRecord,
 ): Promise<LaunchResult> {
   const host = native(recording.host);
@@ -80,8 +83,8 @@ export async function nativeSessionRun(
     evidence.retained ??
     launchRecord(recording, launched.session, facts, new Date().toISOString());
   if (evidence.retained === undefined)
-    await keepRecord(source.id, record, doneMarks);
-  await removeLaunchedStart(source.id, record);
+    await keepRecord(source.id, record, doneMarks, machine.attempts);
+  await machine.removeLaunchedStart(source.id, record);
   return {
     kind: "launched",
     record: {

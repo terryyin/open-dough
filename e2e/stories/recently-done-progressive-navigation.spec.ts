@@ -13,10 +13,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { rem, showColumn } from "../../dashboard/test-support/boardPage.ts";
 import { expectEntries } from "../../dashboard/test-support/recentlyDoneColumn.ts";
-import {
-  openTerminalControl,
-  expectTerminalText,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { expectTerminalText } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   terminalOf,
   untilPageRests,
@@ -39,6 +36,7 @@ import {
   recordsAsked,
   releaseDoneReads,
 } from "../../dashboard/test-support/recentlyDoneReads.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.afterEach(({ page }) => {
   releaseDoneReads(page);
@@ -106,7 +104,7 @@ test("Mark as done in a terminal returns focus to its story when Done history is
     afterGitHubStops,
   );
   await view.showsCollapsedDoneHistory();
-  await openTerminalControl(view.activeSession).click();
+  await openCurrentTakenTerminal(view.activeSession);
   const terminal = terminalOf(page);
   await expectTerminalText(terminal, "attached");
 
@@ -147,7 +145,7 @@ for (const { name, width, observe } of terminalLayouts) {
     });
     const terminal =
       await test.step("And open the session terminal", async () => {
-        await openTerminalControl(view.activeSession).click();
+        await openCurrentTakenTerminal(view.activeSession);
         return terminalOf(page);
       });
     await test.step("Then the terminal attaches in the selected layout", async () => {

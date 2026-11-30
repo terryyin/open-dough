@@ -4,6 +4,7 @@
 // the first process’s retained seed and enrichment at the verified pin.
 
 import { readFileSync, statSync } from "node:fs";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   expectSettledPage,
   parts,
@@ -13,18 +14,15 @@ import {
   sharedDashboardBuild,
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
-import {
-  named,
-  seedPath,
-} from "../../dashboard/test-support/revisionReuseOrigin.ts";
 import { boardPathsAt } from "../../dashboard/test-support/boardRecordReadNotes.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { describedExactly } from "../../dashboard/test-support/revisionReuseCalls.ts";
+import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
+import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
+import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   entryFile,
   expect,
-  published,
   test,
 } from "../../dashboard/test-support/retainedAnswersJourney.ts";
 
@@ -35,10 +33,13 @@ test.describe("a page outliving its dashboard process (preview launch mode)", ()
     github,
     machine,
   }) => {
-    const project = published("page", named("b5"));
-    const revision = project.publication.revision;
-    project.serve(github);
-    project.expectRef(github);
+    const { files, seed: seedPath } = makeMe.aProjectRevision
+      .labeled("page")
+      .please();
+    const publication = publishes({ files });
+    const { revision } = publication;
+    github.serve(defaultRepository, publication);
+    expectServedHomesReach(github, defaultRepository, revision);
     const reads = collectAuthenticatedReads(page);
     await page.goto("/");
     await expectSettledPage(page);
@@ -49,9 +50,15 @@ test.describe("a page outliving its dashboard process (preview launch mode)", ()
     const said = async () =>
       ((await board.textContent()) ?? "").replace(/\s+/g, " ");
     const cards = await said();
+    expect(cards).toContain("Fixture Committer");
+    expect(
+      github.calls.filter(
+        ({ request }) => request.kind === "commit" && request.sha === revision,
+      ),
+    ).toHaveLength(1);
     const firstRetrievedAt = await retrievedAt.getAttribute("datetime");
     expect(boardPathsAt(reads, revision)).toContain(seedPath);
-    const seed = project.publication.revisions.get(revision)?.[seedPath];
+    const seed = files[seedPath];
     if (seed === undefined) throw new Error("Missing published seed.");
     const retainedSeed = entryFile(
       machine,
@@ -74,7 +81,7 @@ test.describe("a page outliving its dashboard process (preview launch mode)", ()
       port: Number(new URL(dashboard.baseURL).port),
     });
     try {
-      project.expectRef(restarted.github);
+      expectServedHomesReach(restarted.github, defaultRepository, revision);
       await page.reload();
       await expectSettledPage(page);
       await untilPageReadsAnswered(page);
@@ -95,8 +102,7 @@ test.describe("a page outliving its dashboard process (preview launch mode)", ()
             ({ request }) =>
               request.kind !== "matching-refs" && request.kind !== "ref",
           )
-          .map(describedExactly)
-          .sort(),
+          .map(({ request }) => request),
       ).toEqual([]);
     } finally {
       await restarted.close();

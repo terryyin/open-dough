@@ -84,7 +84,7 @@ export async function collectedProofOf(
   return { proof, pending };
 }
 
-const readLandedProof: LandedProofRead = (source, subject, signal) =>
+export const readLandedProof: LandedProofRead = (source, subject, signal) =>
   readIntentCiProof(
     source,
     subject,

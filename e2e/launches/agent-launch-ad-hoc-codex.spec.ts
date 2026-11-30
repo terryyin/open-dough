@@ -1,3 +1,4 @@
+import { currentTakenTerminalControl } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import {
   closeSidePanel,
   sidePanelNamesOf,
@@ -150,8 +151,10 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
     ]);
     await closeSidePanel(panel);
     // Close returns the keyboard to what opened the terminal: the start
-    // itself with nothing typed, the entry's Open terminal otherwise.
-    await expect(blank ? start : openTerminalControl(recent)).toBeFocused();
+    // itself with nothing typed, the selected story's Open terminal otherwise.
+    await expect(
+      blank ? start : currentTakenTerminalControl(recent),
+    ).toBeFocused();
     await expect
       .poll(() => codexEnded(native, attached?.pid ?? 0))
       .toBe("SIGHUP");

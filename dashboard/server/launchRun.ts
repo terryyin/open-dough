@@ -5,9 +5,8 @@
 import { homedir } from "node:os";
 import type { LaunchResult } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { executionCheckout } from "./executionCheckout.ts";
 import { publicationOf, started, startTimeoutMs } from "./launchStart.ts";
-import { pendingInputOf } from "./launchRecordStore.ts";
+import { pendingInputRecord } from "./launchRecordStore.ts";
 import { startStore } from "./startStore.ts";
 import {
   publicationRecordingFailure,
@@ -20,7 +19,7 @@ import { attemptWorker } from "./launchAttemptWorker.ts";
 import { establishedFacts } from "./startLaunch.ts";
 import type { StoryStartInputs } from "./startWorkflows.ts";
 import type { StartProgress } from "./startProgress.ts";
-import { keepAttempt } from "./launchAttemptStore.ts";
+import { machineLaunch } from "./launchPreAcceptance.ts";
 import {
   prepareAttemptReporting,
   refuseIncompleteKnownReporting,
@@ -64,7 +63,7 @@ async function startedRun(
 ): Promise<LaunchResult> {
   const owned = own;
   const { controller, attempt } = owned;
-  const { progress, notes } = services;
+  const { progress, notes, machine = machineLaunch } = services;
   const noteWorker = notes?.worker;
   const { request } = owned;
   if (
@@ -74,16 +73,20 @@ async function startedRun(
   )
     return refusedUnboundStart("The retained follow-up");
   const attachTerminal = takeTerminalHandoff(attempt.id);
-  const folder = executionCheckout(source);
+  const folder = machine.checkout(source);
   const began = new Date(attempt.acceptedAt);
   const requested = recordedRequest(request, began);
-  const pending = await pendingInputOf(source.id, request);
+  const pending = pendingInputRecord(
+    await machine.attempts.keptRecords(source.id),
+    request,
+  );
   const refused = await refuseIncompleteKnownReporting(
     source,
     request,
     folder,
     attempt,
     pending,
+    machine.keptStart,
   );
   if (refused !== undefined) return refused;
   const start =
@@ -148,7 +151,7 @@ async function startedRun(
     if (prepared !== undefined) {
       // Kept before this server answers it.
       const withReporting = { ...owned.attempt, ...prepared };
-      await keepAttempt(withReporting);
+      await machine.attempts.keepAttempt(withReporting);
       owned.attempt = withReporting;
     }
     const recording =

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-416#share-startup-protection-with-the-selected-story-actions",
+  "mode": "story-branch",
+  "branch": "claude/share-startup-protection-with-the-selected-story",
+  "host": "claude"
+}

@@ -1,31 +1,12 @@
-// Landings the origin's machine keeps, each at a stage of its automatic CI
-// repeat, before a dashboard starts there: what a real receipt journey
-// (./ciFollowUpScenario.ts) leaves in the follow-up ledger
-// (../../server/ciFollowUpStore.ts), the landed CI history
-// (../../server/landedCiHistoryStore.ts) and the launch records, with the
-// provider's facts for each landing's run (./ciFollowUpRepeatRun.ts). A case
-// starts real collection and reading from the stage it states.
-//
-// `keepRepeatLanding` keeps the landing of Story A, which the origin already
-// holds published as completed (./keptPublishedStory.ts), after five measured
-// prior builds (./ciFollowUpKeptPriors.ts), at the stage the case states
-// (./ciFollowUpRepeatStage.ts). `keepRepeats` keeps any landings' ledger
-// entries and serves their runs; saved requests for landings no story
-// published (./ciFollowUpSavedRequests.ts) state theirs to it. A dashboard
-// may already run on the machine, as a page's does: the provider answers
-// before the ledger names its runs, and the ledger is kept as that
-// dashboard's own writers keep it (`keepFollowUpEntries`,
-// ./ciFollowUpScenario.ts).
+// Story A's published landing and its measured priors as the machine keeps
+// them before the browser reads its accepted or settled repeat request.
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { CiProofEntry } from "../../src/ciProof.ts";
-import type { FollowUpLedger } from "../../server/ciFollowUpStore.ts";
 import { machineHome } from "../machineLaunchRecords.ts";
 import {
   keptAttempt,
-  serveRepeatRuns,
+  serveRepeatRun,
   storyLandingRun,
-  type OtherAnswers,
-  type providerRepeatRun,
 } from "./ciFollowUpRepeatRun.ts";
 import { heldAt, type AtStage } from "./ciFollowUpRepeatStage.ts";
 import { keepFollowUpEntries } from "./ciFollowUpScenario.ts";
@@ -41,43 +22,6 @@ import { keepLandedCiHistory, minutesAgo } from "./landedCiHistory.ts";
 import { commonGitDir, git } from "./launchLanding.ts";
 import { keepMoreLaunchRecords } from "./launchStore.ts";
 import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
-
-type LedgerEntry = FollowUpLedger["landings"][string];
-
-// One kept landing: the run of its landed revision, the ledger entry the
-// machine holds for it, and the provider's facts for that run.
-export type KeptRepeat = {
-  readonly run: number;
-  readonly entry: LedgerEntry;
-  readonly provider: ReturnType<typeof providerRepeatRun>;
-};
-
-// `kept` held by the origin's machine in that order, and the provider serving
-// each kept landing's run, with `otherwise` for the repository's other
-// answers: the provider's facts for one of those runs.
-export async function keepRepeats(
-  origin: StartOrigin,
-  github: FakeGitHub,
-  kept: readonly KeptRepeat[],
-  otherwise?: OtherAnswers,
-) {
-  serveRepeatRuns(
-    github,
-    origin,
-    kept.map(({ provider }) => provider),
-    otherwise,
-  );
-  await keepFollowUpEntries(
-    { home: machineHome(origin.machine) },
-    kept.map(({ entry }) => entry),
-  );
-  return (run: number) => {
-    const found = kept.find((each) => each.run === run);
-    if (found === undefined)
-      throw new Error(`No kept landing names run ${String(run)}.`);
-    return found.provider;
-  };
-}
 
 // What a case states of Story A's landing: measured by `run`, whose first
 // attempt passed in `seconds`, after five prior landings whose builds each
@@ -96,19 +40,13 @@ export type RepeatLandingFacts = {
 // started from (./keptPublishedStory.ts), as the machine keeps it at the
 // stage `facts` state: recorded for the story's execution and measured as
 // they state, every build with its CI proof; the story's receipt admitted by
-// this machine, which recorded it. `beside` are other landings the machine keeps, and
-// `otherwise` the repository's answers beside the provider's. Answers the
-// provider's facts by run, and the story's completion.
+// this machine, which recorded it. Answers the provider's facts at the run.
 export async function keepRepeatLanding(
   origin: StartOrigin,
   github: FakeGitHub,
-  facts: RepeatLandingFacts &
-    AtStage & {
-      readonly beside?: readonly KeptRepeat[];
-      readonly otherwise?: OtherAnswers;
-    },
+  facts: RepeatLandingFacts & AtStage,
 ) {
-  const { run, seconds, averageSeconds, excludedPrior, beside = [] } = facts;
+  const { run, seconds, averageSeconds, excludedPrior } = facts;
   const home = machineHome(origin.machine);
   const target = "refs/heads/main";
   const completion = await keptStoryCompletion(origin);
@@ -189,13 +127,14 @@ export async function keepRepeatLanding(
       }),
     })
     .please();
+  serveRepeatRun(github, origin, provider);
+  await keepFollowUpEntries({ home }, [entry]);
   return {
     completion,
-    provider: await keepRepeats(
-      origin,
-      github,
-      [{ run, entry, provider }, ...beside],
-      facts.otherwise,
-    ),
+    provider: (asked: number) => {
+      if (asked !== run)
+        throw new Error(`No kept landing names run ${String(asked)}.`);
+      return provider;
+    },
   };
 }

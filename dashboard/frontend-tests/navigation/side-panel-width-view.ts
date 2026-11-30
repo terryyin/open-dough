@@ -7,12 +7,13 @@ import {
   withFramePreference,
 } from "../../test-support/component-mount/framePreferences.ts";
 import { browserSession } from "../review/browser-session.ts";
-import { mountBoard } from "./board-mount.ts";
-import { boardReading, center } from "./board-reading-page.ts";
+import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { mountBoardFrame } from "./board-frame-mount.ts";
+import { center } from "./board-reading-page.ts";
 import {
   answerTerminal,
-  machineWorking,
   openRecord,
+  openSelectedTerminal,
 } from "./board-session-view.ts";
 import { boardWork, story } from "./board-work.ts";
 
@@ -42,33 +43,18 @@ export const sessions = page.getByRole("button", { name: /^Sessions\b/ });
 export const button = (name: string) =>
   panel.getByRole("button", { name, exact: true });
 
-export async function openTerminal() {
-  const action = boardReading
-    .column("Taken")
-    .getByRole("article", { name: taken.title, exact: true })
-    .getByRole("button", { name: "Open terminal", exact: true });
-  await expect.element(action).toBeInTheDocument();
-  const control = action.element();
-  if (!(control instanceof HTMLElement))
-    throw new Error("Open terminal is not focusable.");
-  control.focus();
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .element(
-      panel.getByRole("heading", { level: 2, name: taken.title, exact: true }),
-    )
-    .toBeVisible();
-}
+export const openTerminal = () => openSelectedTerminal(taken.title);
 
 export async function mountWidthTerminal(
   viewport = wide,
   backlog: readonly WorkEntry[] = [],
 ) {
   answerTerminal();
-  const frame = await mountBoard(
-    [boardWork(backlog, { taken: [taken] })],
+  const frame = await mountBoardFrame(
+    boardWork(backlog, { taken: [taken] }),
     viewport,
-    machineWorking(openRecord(taken)),
+    "stories",
+    { answer: makeMe.aMachineAnswer.observingOpen(openRecord(taken)).please() },
     { sessionsSidebar: "kept" },
   );
   await openTerminal();

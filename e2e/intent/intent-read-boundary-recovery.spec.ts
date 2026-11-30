@@ -1,15 +1,16 @@
-// Boundary-classified settings and listing failures recover through Intent's
-// existing locations Retry path at the same published revision.
+// Intent reads the Board's local Git revision, including while GitHub is
+// holding back other reads. Repaired Git objects can be read at the same pin.
 
 import {
   expect,
+  githubFor,
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
-import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
 import {
   doughnut,
   doughnutSettings,
+  publishIntentProject,
 } from "../../dashboard/test-support/intentCodeBrowseFixtures.ts";
 import {
   countLocationsReads,
@@ -20,109 +21,161 @@ import {
   locationFiles,
   openDoughnut,
   opened,
-  settingsPath,
   readFailure,
+  readRetry,
+  settingsPath,
 } from "../../dashboard/test-support/intentReadRecoveryPage.ts";
-import {
-  httpErrorAnswer,
-  noConnection,
-} from "../../dashboard/test-support/originAnswers.ts";
-import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import { limiting } from "../../dashboard/test-support/limitedReadingJourney.ts";
-import { noticedResumeTime } from "../../dashboard/test-support/limitNotice.ts";
-import { untilReported } from "../../dashboard/test-support/support/directedWait.ts";
+import { rateLimitedAnswer } from "../../dashboard/test-support/publishedOrigin.ts";
 import { whileNotingChecks } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { intentSettingsText } from "../../dashboard/test-support/support/intentSettingsFile.ts";
+import { readAt } from "../../dashboard/test-support/support/sharedReads.ts";
+import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
+import {
+  admittedRateLimitProfile,
+  requestRateLimitedProfile,
+} from "../observation/rateLimitAllocation.ts";
+import {
+  damageReviewObject,
+  looseReviewObjects,
+} from "./intentReviewObject.ts";
 
-const publishedLocations = () =>
-  publishes({
-    files: {
-      ...doughnut.files,
-      [settingsPath]: intentSettingsText(doughnutSettings),
-      ...locationFiles,
-    },
-  });
+test.use({ extraEnv: looseReviewObjects });
+
+function locationsAt(revision: string) {
+  return (response: { url(): string }) => {
+    const { pathname, searchParams } = new URL(response.url());
+    return (
+      pathname === authenticatedReadEndpoint &&
+      searchParams.get("intent") === "locations" &&
+      searchParams.get("revision") === revision
+    );
+  };
+}
+
+const location = { path: "scripts", files: ["scripts/example.test.mjs"] };
 
 for (const failure of ["settings", "listing"] as const) {
-  test(`a boundary-classified transient Intent ${failure} failure recovers at the same revision`, async ({
+  test(`Intent recovers from an unreadable local ${failure} object at the same revision`, async ({
     page,
+    dashboard,
   }) => {
     await pausePageClockAt(page, opened);
-    const published = publishedLocations();
-    let unavailable = true;
-    const revision = serveCommitted(
+    const { revision } = publishIntentProject(
       page,
-      doughnut.repository,
-      published,
-      async (call) => {
-        const { request } = call;
-        if (unavailable) {
-          if (
-            failure === "settings" &&
-            request.kind === "content" &&
-            request.path === settingsPath
-          ) {
-            return noConnection;
-          }
-          if (
-            failure === "listing" &&
-            request.kind === "tree" &&
-            request.path === "scripts"
-          ) {
-            return httpErrorAnswer(503);
-          }
-        }
-        return published(call);
-      },
+      doughnut,
+      doughnutSettings,
+      locationFiles,
     );
+    const board = await openDoughnut(page, revision);
     const reads = countLocationsReads(page);
-    const intent = await openDoughnut(page, revision);
-    await expect(readFailure(intent)).toContainText(
-      failure === "settings"
-        ? `${settingsPath} could not be read`
-        : "GitHub answered HTTP 503",
+    const github = githubFor(page);
+    const before = github.calls.length;
+    const settings = failure === "settings";
+    const listingError = `Local Git could not read scripts at ${revision} from the Review repository.`;
+    const damaged = damageReviewObject(
+      dashboard.home,
+      doughnut.repository,
+      revision,
+      settings ? settingsPath : location.path,
     );
-    unavailable = false;
-    await whileNotingChecks(page, async (askedAfter) => {
-      await advanceRecoveryClock(page, 14_999);
-      expect(reads()).toBe(1);
-      expect(await askedAfter()).toEqual([]);
-      await advanceRecoveryClock(page, 251);
-      expect(reads()).toBe(2);
-      expect(await askedAfter()).toHaveLength(1);
-    });
-    await expect(intentLocationName(intent, "scripts")).toBeVisible();
-    await expect(readFailure(intent)).toHaveCount(0);
+    try {
+      const failing = page.waitForResponse(locationsAt(revision));
+      const intent = await board.openIntent();
+      await expect(readFailure(intent)).toContainText(
+        settings ? `${settingsPath} could not be read` : listingError,
+      );
+      await expect(readRetry(readFailure(intent))).toBeVisible();
+      const failureResponse = await failing;
+      expect(failureResponse.status()).toBe(settings ? 200 : 502);
+      expect(await failureResponse.json()).toEqual(
+        settings
+          ? {
+              revision,
+              locations: null,
+              settingsProblem: "unreadable",
+              recovery: "transient",
+            }
+          : { error: listingError, recovery: "transient" },
+      );
+
+      damaged.restore();
+      const recovering = page.waitForResponse(locationsAt(revision));
+      await whileNotingChecks(page, async (askedAfter) => {
+        await advanceRecoveryClock(page, 14_999);
+        expect(reads()).toBe(1);
+        expect(await askedAfter()).toEqual([]);
+        await advanceRecoveryClock(page, 251);
+        expect(reads()).toBe(2);
+        expect(await askedAfter()).toHaveLength(1);
+      });
+      const recovered = await recovering;
+      expect(recovered.status()).toBe(200);
+      expect(await recovered.json()).toMatchObject({
+        revision,
+        locations: [location],
+      });
+      await expect(intentLocationName(intent, location.path)).toBeVisible();
+      await expect(readFailure(intent)).toHaveCount(0);
+      expect(
+        github.calls
+          .slice(before)
+          .filter(
+            ({ request }) =>
+              request.kind === "content" || request.kind === "tree",
+          ),
+      ).toEqual([]);
+    } finally {
+      damaged.restore();
+    }
   });
 }
 
-test("rate-limited Intent locations reread when the standing limit ends", async ({
+test("Intent shows local locations while a standing GitHub limit holds back the Board check", async ({
   page,
+  dashboard,
 }) => {
   await pausePageClockAt(page, opened);
-  const published = publishedLocations();
-  const directedSeconds = 2;
-  const answers = limiting(page, published, directedSeconds);
-  answers.limit(
-    (request) => request.kind === "tree" && request.path === "scripts",
-  );
-  const revision = serveCommitted(
+  const { revision } = publishIntentProject(
     page,
-    doughnut.repository,
-    published,
-    answers.answer,
+    doughnut,
+    doughnutSettings,
+    locationFiles,
   );
-  const reads = countLocationsReads(page);
+  const board = await openDoughnut(page, revision);
+  const allocation = await admittedRateLimitProfile(dashboard);
+  const limited = await requestRateLimitedProfile(
+    page,
+    allocation,
+    rateLimitedAnswer(429, { "Retry-After": "900" }),
+  );
+  expect(limited.status()).toBe(502);
+  expect(await limited.json()).toMatchObject({ retryAfterSeconds: 900 });
 
-  const intent = await openDoughnut(page, revision);
-  await expect(readFailure(intent)).toContainText("GitHub limited the rate");
-  const resumesAt = await noticedResumeTime(page);
-  const limitSeenAt = answers.lift();
+  const check = await readAt(dashboard, {
+    source: "doughnut",
+    query: `&since=${revision}&fresh=1`,
+  });
+  expect(check.status).toBe(502);
+  expect(check.body).toContain(
+    `main of ${doughnut.repository} was not asked of GitHub`,
+  );
 
-  await advanceRecoveryClock(page, resumesAt - opened.getTime() - 1);
-  expect(reads()).toBe(1);
-  await untilReported(limitSeenAt, directedSeconds);
-  await advanceRecoveryClock(page, 251);
-  expect(reads()).toBe(2);
-  await expect(intentLocationName(intent, "scripts")).toBeVisible();
+  const github = githubFor(page);
+  const before = github.calls.length;
+  const locations = page.waitForResponse(locationsAt(revision));
+  const intent = await board.openIntent();
+  const response = await locations;
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({
+    revision,
+    locations: [location],
+  });
+  await expect(intentLocationName(intent, location.path)).toBeVisible();
+  await expect(readFailure(intent)).toHaveCount(0);
+  expect(
+    github.calls
+      .slice(before)
+      .filter(
+        ({ request }) => request.kind === "content" || request.kind === "tree",
+      ),
+  ).toEqual([]);
 });

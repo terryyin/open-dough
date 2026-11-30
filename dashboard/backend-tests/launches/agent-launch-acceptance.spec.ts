@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -7,37 +7,17 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { NativeDoneMarks } from "../../server/doneMarks.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keptAttempts } from "../../server/launchAttemptStore.ts";
 import * as hosts from "../../server/launchHosts.ts";
 import { attemptRun } from "../../server/launchRun.ts";
 import * as launchStart from "../../server/launchStart.ts";
 import { localFolder, machineFolder } from "../../server/localFolder.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { startOf } from "../../server/startWorkflows.ts";
 import {
   defaultSessionPolicy,
+  type LaunchAttemptRecord,
   type PublicationReceipt,
 } from "../../src/agentLaunch.ts";
-
-let deniedFile: string | undefined;
-
-vi.mock(import("node:fs/promises"), async (importOriginal) => {
-  const fs = await importOriginal();
-  return {
-    ...fs,
-    rename: async (source, destination) => {
-      if (destination === deniedFile) {
-        throw new Error("attempt replacement denied");
-      }
-      await fs.rename(source, destination);
-    },
-  };
-});
 
 const story = { identity: "SEED-052#launch", title: "Keep this story's start" };
 const request = makeMe.aLaunchRequest
@@ -46,23 +26,30 @@ const request = makeMe.aLaunchRequest
   .please();
 const reportingOrigin = "http://127.0.0.1:4173";
 
-function privateMachine() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-attempt-acceptance-"));
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
+// A machine keeping no attempt and no start, its checkout and attachment
+// folder private to the case; `refused` selects the keeps it cannot make.
+async function privateMachine(
+  refused: (attempt: LaunchAttemptRecord) => boolean = () => false,
+) {
+  const folder = mkdtempSync(path.join(tmpdir(), "dough-attempt-acceptance-"));
+  const machine = (await makeMe.aLaunchMachine)
+    .checkingOut(folder)
+    .attachingIn(folder)
+    .refusingKeeps(refused)
+    .please();
   const owner = new LaunchAttemptOwner();
   onTestFinished(async () => {
     try {
       await owner.drain();
     } finally {
       owner.close();
-      deniedFile = undefined;
       vi.restoreAllMocks();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(folder, { recursive: true, force: true });
     }
   });
-  return { home, owner, file: machineDashboardPath("launch-attempts.json") };
+  const kept = async () =>
+    structuredClone((await machine.attempts.keptAttempts()) ?? []);
+  return { owner, machine, kept };
 }
 
 function heldHandoff() {
@@ -74,7 +61,7 @@ function heldHandoff() {
 }
 
 test("keeps one exact attempt before its effects and settles it after acceptance returns", async () => {
-  const { owner, file } = privateMachine();
+  const { owner, machine, kept: keptNow } = await privateMachine();
   const refinement = makeMe.aLaunchRequest.refining(story).please();
   const record = makeMe.anObservedLaunch
     .of(makeMe.aLaunchRecord.executing(story).please())
@@ -92,9 +79,7 @@ test("keeps one exact attempt before its effects and settles it after acceptance
   const run = vi.fn<AttemptRun>(
     async (own, { publication: notePublication }) => {
       id = own.attempt.id;
-      atDispatch = existsSync(file)
-        ? (JSON.parse(readFileSync(file, "utf8")) as unknown)
-        : undefined;
+      atDispatch = await keptNow();
       receiptWrite = publish.wait.then(() => notePublication(publication));
       await receiptWrite;
       await confirmNative.wait;
@@ -103,7 +88,7 @@ test("keeps one exact attempt before its effects and settles it after acceptance
   );
 
   try {
-    const accepted = await owner.accept(request, run, reportingOrigin);
+    const accepted = await owner.accept(request, run, reportingOrigin, machine);
     assert.equal(accepted.kind, "accepted");
     const { acceptedAt, worker } = accepted.attempt;
     expect(id).toBe(accepted.attempt.id);
@@ -124,10 +109,12 @@ test("keeps one exact attempt before its effects and settles it after acceptance
       publication: { kind: "unknown" },
       worker,
     };
-    expect(atDispatch).toEqual({ [request.source]: [exactKeptAttempt] });
+    expect(atDispatch).toEqual([exactKeptAttempt]);
 
     for (const competitor of [request, refinement]) {
-      expect(await owner.accept(competitor, run)).toMatchObject({
+      expect(
+        await owner.accept(competitor, run, undefined, machine),
+      ).toMatchObject({
         kind: "failed",
         reason: "already-starting",
       });
@@ -135,14 +122,16 @@ test("keeps one exact attempt before its effects and settles it after acceptance
 
     publish.release();
     await receiptWrite;
-    const [awaitingNative] = (await keptAttempts()) ?? [];
+    const [awaitingNative] = await keptNow();
     expect(awaitingNative).toMatchObject({ id, publication });
     expect(awaitingNative?.outcome).toBeUndefined();
-    expect(await owner.accept(refinement, run)).toMatchObject({
+    expect(
+      await owner.accept(refinement, run, undefined, machine),
+    ).toMatchObject({
       kind: "failed",
       reason: "already-starting",
     });
-    expect(await owner.accept(request, run)).toMatchObject({
+    expect(await owner.accept(request, run, undefined, machine)).toMatchObject({
       kind: "uncertain",
       reason: "unconfirmed",
     });
@@ -153,40 +142,37 @@ test("keeps one exact attempt before its effects and settles it after acceptance
     await owner.drain();
   }
 
-  const kept = await keptAttempts();
+  const kept = await keptNow();
   const { host, sessionId } = record.session;
   const outcome = { kind: "launched", session: { host, sessionId } };
   expect(kept).toMatchObject([{ id, request, publication, outcome }]);
-  expect(kept?.[0]?.worker).toBeUndefined();
-  expect((await owner.attempts()).attempts).toMatchObject([
+  expect(kept[0]?.worker).toBeUndefined();
+  expect((await owner.attempts(machine)).attempts).toMatchObject([
     { id, running: false, owned: false },
   ]);
 });
 
 test("refuses a launch with no dispatch when the initial attempt cannot be kept", async () => {
-  const { owner, file } = privateMachine();
-  deniedFile = file;
+  const { owner, machine, kept } = await privateMachine(() => true);
   const run = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected launch dispatch.");
   });
 
-  expect(await owner.accept(request, run)).toMatchObject({
+  expect(await owner.accept(request, run, undefined, machine)).toMatchObject({
     kind: "failed",
     reason: "unrecorded",
   });
   expect(run).not.toHaveBeenCalled();
-  expect(existsSync(file)).toBe(false);
-  expect((await owner.attempts()).attempts).toEqual([]);
+  expect(await kept()).toEqual([]);
+  expect((await owner.attempts(machine)).attempts).toEqual([]);
 });
 
 test("a failed receipt write stops native launch and keeps the publication known to its owner", async () => {
-  const { home, owner, file } = privateMachine();
+  const { owner, machine, kept } = await privateMachine(
+    ({ publication }) => publication.kind === "published",
+  );
   const workspace = localFolder("~/story");
   const source = makeMe.aPublishedSource.openDough.please();
-  onTestFinished(mountProjectConfiguration("development"));
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
   const { start } = makeMe.aLaunchRecord
     .executing(story)
     .onStoryBranch({
@@ -201,7 +187,6 @@ test("a failed receipt write stops native launch and keeps the publication known
   const publish = heldHandoff();
   vi.spyOn(launchStart, "started").mockImplementation(async () => {
     await publish.wait;
-    deniedFile = file;
     return {
       kind: "established",
       workflow,
@@ -224,16 +209,24 @@ test("a failed receipt write stops native launch and keeps the publication known
     const accepted = await owner.accept(
       request,
       (own, notes) =>
-        attemptRun(source, own, { progress, doneMarks, native, notes }),
+        attemptRun(source, own, {
+          progress,
+          doneMarks,
+          native,
+          notes,
+          machine,
+        }),
       reportingOrigin,
+      machine,
     );
     assert.equal(accepted.kind, "accepted");
-    const beforePublication = readFileSync(file, "utf8");
+    const beforePublication = await kept();
+    expect(beforePublication).toMatchObject([{ id: accepted.attempt.id }]);
     publish.release();
     await owner.drain();
 
     expect(native).not.toHaveBeenCalled();
-    const [observed] = (await owner.attempts()).attempts;
+    const [observed] = (await owner.attempts(machine)).attempts;
     expect(observed).toMatchObject({
       id: accepted.attempt.id,
       owned: false,
@@ -245,7 +238,7 @@ test("a failed receipt write stops native launch and keeps the publication known
       "explanation",
       expect.stringContaining("Publication succeeded (Taken by Story agent"),
     );
-    expect(readFileSync(file, "utf8")).toBe(beforePublication);
+    expect(await kept()).toEqual(beforePublication);
   } finally {
     publish.release();
   }

@@ -1,7 +1,6 @@
-// A profile history or addition-walk step that fails temporarily recovers on
-// its own at an unchanged revision: human credit and Take clock share one
-// addition, answered walk steps are not asked again, and card, inspection,
-// and roster update without reload. Page time is paused.
+// An adding commit's account that fails temporarily recovers at an
+// unchanged revision. Human credit and Take clock share one addition, and
+// card, inspection, and roster update without reload. Page time is paused.
 
 import {
   expect,
@@ -22,65 +21,44 @@ import {
 } from "../../dashboard/test-support/agentCredit.ts";
 import {
   askedSince,
+  creditedClockRecords,
   expectRecovered,
   isCommit,
-  isYumaHistory,
-  yumaAddition,
 } from "../../dashboard/test-support/limitRecoveryCredit.ts";
 import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
-  pathChange,
-  type PathChange,
-} from "../../dashboard/test-support/pathHistoryAnswers.ts";
-import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
-import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
-import {
-  committed,
-  files,
-  history,
   opened,
   justTaken,
-  profilePath,
+  planPath,
   repository,
-  takes,
 } from "../../dashboard/test-support/sliceClockRecords.ts";
+import { missingClockHistory } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { detailRecovery } from "../../dashboard/test-support/transientRecoveryPage.ts";
 
 type Page = Parameters<typeof parts>[0];
 
-// Opens the clock records (../../dashboard/test-support/limitRecoveryCredit.ts) with Yuma's profile
-// history `yumaHistory` and Sola's `solaHistory`; GitHub cannot be reached for
-// each request `refused` picks until `heal` is called. The page shows the
-// snapshot with Yuma's human and clock unknown, and says it reads them again.
+// The fake provider refuses Yuma's adding commit until healed. The
+// dashboard keeps the snapshot and schedules retrying its unknown credit
+// and Take clock.
 async function openWithYumaRefused(
   page: Page,
-  {
-    yumaHistory,
-    solaHistory,
-    refused,
-  }: {
-    readonly yumaHistory: readonly PathChange[];
-    readonly solaHistory: readonly PathChange[];
-    readonly refused: (request: GhRequest) => boolean;
-  },
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+  modified: boolean,
 ) {
   await pausePageClockAt(page, opened);
   let refuse = true;
-  const published = publishes({
-    files: { ...files, ".planning/open-dough.json": "{}\n" },
-    committed,
-    history: {
-      ...history,
-      [profilePath("Yuma")]: yumaHistory,
-      [profilePath("Sola")]: solaHistory,
-    },
-  });
+  const { published, additionOf } = await creditedClockRecords(
+    afterGitHubStops,
+    modified,
+  );
+  const refused = isCommit(additionOf("Yuma"));
   const revision = serveCommitted(page, repository, published, (call) =>
     refuse && refused(call.request)
       ? Promise.resolve(noConnection)
       : published(call),
   );
+  await missingClockHistory(page, revision, planPath("time-unread"));
   await page.goto("/");
   await expectSettledPage(page);
   await expectPublishedRevision(page, revision);
@@ -97,18 +75,19 @@ async function openWithYumaRefused(
       refuse = false;
     },
     asked: githubFor(page).calls.length,
-    revision,
+    addingCommit: additionOf("Yuma"),
   };
 }
 
-test("a refused profile history recovers human credit and Take clock from one shared addition without reload", async ({
+test("a refused profile addition recovers human credit and Take clock without reload", async ({
   page,
+  afterGitHubStops,
 }) => {
-  const { heal, asked, revision } = await openWithYumaRefused(page, {
-    yumaHistory: [yumaAddition],
-    solaHistory: [pathChange(0x53, "added", "   ")],
-    refused: isYumaHistory,
-  });
+  const { heal, asked, addingCommit } = await openWithYumaRefused(
+    page,
+    afterGitHubStops,
+    false,
+  );
   heal();
   await page.clock.runFor(15_250);
   await untilPageReadsAnswered(page);
@@ -120,23 +99,18 @@ test("a refused profile history recovers human credit and Take clock from one sh
     askedSince(page, asked)
       .filter((read) => read !== "ref main")
       .sort(),
-  ).toEqual(
-    [
-      `commit-list ${profilePath("Yuma")}@${revision}`,
-      `commit ${takes.Yuma.sha}`,
-    ].sort(),
-  );
+  ).toEqual([`commit ${addingCommit}`]);
 });
 
-test("a refused addition commit mid-walk recovers without re-asking answered history steps", async ({
+test("a modified profile recovers by asking GitHub only for its adding commit", async ({
   page,
+  afterGitHubStops,
 }) => {
-  const modified = pathChange(0x54, "modified", "Another Committer");
-  const { heal, asked } = await openWithYumaRefused(page, {
-    yumaHistory: [modified, yumaAddition],
-    solaHistory: [pathChange(0x53, "modified", "Another Committer")],
-    refused: isCommit(takes.Yuma.sha),
-  });
+  const { heal, asked, addingCommit } = await openWithYumaRefused(
+    page,
+    afterGitHubStops,
+    true,
+  );
   heal();
   await page.clock.runFor(15_250);
   await untilPageReadsAnswered(page);
@@ -148,5 +122,5 @@ test("a refused addition commit mid-walk recovers without re-asking answered his
     askedSince(page, asked)
       .filter((read) => read !== "ref main")
       .sort(),
-  ).toEqual([`commit ${takes.Yuma.sha}`]);
+  ).toEqual([`commit ${addingCommit}`]);
 });

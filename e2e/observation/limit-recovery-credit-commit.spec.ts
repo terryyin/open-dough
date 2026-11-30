@@ -1,32 +1,24 @@
-// A profile's addition commit GitHub's rate limit refused partway through
-// the walk back from a trunk revision that does not move is read on its own
-// once the wait ends: the history listing and the commit walked before the
-// refusal are not asked again, and the human appears on its card, detail,
-// and roster, with its Take clock beside it (../../dashboard/test-support/limitRecoveryCredit.ts).
+// GitHub's rate limit withholds the account at the adding commit of a
+// profile that was later modified. The same commit supplies its credit
+// and Take clock once the wait ends.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   askedSince,
   expectRecovered,
-  isCommit,
   openedWithYumaWithheld,
   waitedOut,
-  yumaAddition,
 } from "../../dashboard/test-support/limitRecoveryCredit.ts";
-import { pathChange } from "../../dashboard/test-support/pathHistoryAnswers.ts";
-import { takes } from "../../dashboard/test-support/sliceClockRecords.ts";
 
-test("an addition commit limited during the walk is read once the wait ends, reusing the steps already answered", async ({
+test("a modified profile reads only the adding commit once its GitHub limit ends", async ({
   page,
+  afterGitHubStops,
 }) => {
-  // Yuma's profile was modified after the commit that added it.
-  const modified = pathChange(0x54, "modified", "Another Committer");
-  const { limitSeenAt, asked } = await openedWithYumaWithheld(page, {
-    yumaHistory: [modified, yumaAddition],
-    // Sola's recent history only modifies its profile.
-    solaHistory: [pathChange(0x53, "modified", "Another Committer")],
-    refused: isCommit(takes.Yuma.sha),
-  });
+  const { addingCommit, limitSeenAt, asked } = await openedWithYumaWithheld(
+    page,
+    afterGitHubStops,
+    true,
+  );
   await waitedOut(page, limitSeenAt);
   await expectRecovered(
     page,
@@ -36,5 +28,5 @@ test("an addition commit limited during the walk is read once the wait ends, reu
     askedSince(page, asked)
       .filter((read) => read !== "ref main")
       .sort(),
-  ).toEqual([`commit ${takes.Yuma.sha}`]);
+  ).toEqual([`commit ${addingCommit}`]);
 });

@@ -16,14 +16,11 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
-import { limiting } from "../../dashboard/test-support/limitedReadingJourney.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
 import { test } from "../../dashboard/test-support/support/ownerClockTest.ts";
-import { readUrl } from "../../dashboard/test-support/support/sharedReads.ts";
 import {
   filesBesideUnreachable,
   opened,
-  plannedSeed,
   repository,
   titlesBesideUnreachable,
   unreachableSeed,
@@ -31,11 +28,17 @@ import {
   unreachableTitle,
 } from "../../dashboard/test-support/limitedReadingRecords.ts";
 import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
+import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  admittedRateLimitProfile,
+  requestRateLimitedProfile,
+} from "./rateLimitAllocation.ts";
 
 test("after a limited check, with nothing withheld, the page makes its next check once the wait ends and reads nothing else", async ({
   page,
+  dashboard,
   owner,
 }) => {
   await pausePageClockAt(page, opened);
@@ -48,27 +51,26 @@ test("after a limited check, with nothing withheld, the page makes its next chec
   );
   const published = publishes({ files });
   const { revision } = published;
-  const answers = limiting(page, published, 2);
   const github = githubFor(page);
-  serveCommitted(page, repository, published, answers.answer);
+  serveCommitted(page, repository, published, published);
   await page.goto("/");
   await expectSettledPage(page, titlesBesideUnreachable);
   const { backlog, problem, readRevision } = parts(page);
   const unreachableCard = storyCard(backlog, unreachableTitle);
   await expect(unreachableCard).toContainText(unreachableGap);
-  answers.limit(
-    (request) => request.kind === "commit-list" && request.path === plannedSeed,
+  const allocation = await admittedRateLimitProfile(dashboard);
+  const limited = await requestRateLimitedProfile(
+    page,
+    allocation,
+    rateLimitedAnswer(429, { "Retry-After": "2" }),
   );
-  const origin = new URL(page.url()).origin;
-  const history = readUrl(
-    origin,
-    `&revision=${revision}&path=${encodeURIComponent(plannedSeed)}&committed=last`,
-  );
-  const limited = await page.request.get(history, {
-    headers: { Origin: origin },
-  });
   expect(limited.status()).toBe(502);
-  expect(await limited.json()).toMatchObject({ retryAfterSeconds: 2 });
+  expect(await limited.json()).toMatchObject({
+    error: expect.stringContaining(
+      `the commit that added ${allocation.path} at ${allocation.published.revision}`,
+    ),
+    retryAfterSeconds: 2,
+  });
   await passTimeUntilChecked(page, 502);
   await expect(problem).toContainText("Automatic checks resume then.");
   const asked = github.calls.length;

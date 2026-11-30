@@ -1,8 +1,9 @@
-// A claim published without a session offers Start on its Taken card
-// (../../dashboard/server/agentLaunches.ts, ../../dashboard/src/StoryCardLaunches.tsx), reached through a
-// refused first launch (../../dashboard/test-support/keptStartJourney.ts). That Taken card offers Start
-// execution with "Started here, no session yet", and no other Taken card
-// does. Start there opens the session in the same workspace, never a second
+// A claim published without a session offers Start for its selected Taken
+// story among the Dashboard actions (../../dashboard/server/agentLaunches.ts,
+// ../../dashboard/src/SelectedKeptStart.tsx), reached through a refused first
+// launch (../../dashboard/test-support/keptStartJourney.ts). That story offers
+// Start execution described by "Started here, no session yet", its card
+// offers none, and no other selected Taken story does. Start there opens the session in the same workspace, never a second
 // claim, and the offer goes. The refused launch's answer and kept start at
 // the boundary: ../../dashboard/backend-tests/launches/agent-launch-start-taken-refused.spec.ts.
 
@@ -11,11 +12,12 @@ import { keptLaunchRecords } from "../../dashboard/test-support/support/launchSt
 import { machineHome } from "../../dashboard/test-support/machineLaunchRecords.ts";
 import path from "node:path";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
+  keptStartAction,
   reachKeptStart,
+  selectKeptStart,
   startAction,
   test,
   workspaceShown,
@@ -39,18 +41,19 @@ test("a Taken card offers Start with the words while this machine keeps a start 
     origin,
   );
   await expectSettledPage(page);
-  await expectStartNote(
-    takenStoryCard,
-    "Start execution",
-    "Started here, no session yet",
-  );
-  await expect(startAction(takenStoryCard)).toBeVisible();
-  await expect(startAction(otherTakenCard)).toHaveCount(0);
+  await selectKeptStart(otherTakenCard);
+  await expect(keptStartAction(page)).toHaveCount(0);
   await expect(otherTakenCard).not.toContainText("Started here");
+  const keptStart = await selectKeptStart(takenStoryCard);
+  await expect(keptStart).toBeVisible();
+  await expect(keptStart).toHaveAccessibleDescription(
+    /Started here, no session yet/,
+  );
+  await expect(startAction(takenStoryCard)).toHaveCount(0);
 
   // Start there opens the session in the same workspace, with no second claim.
   dashboard.claudeScenario("launched");
-  await startAction(takenStoryCard).click();
+  await keptStart.click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -67,6 +70,7 @@ test("a Taken card offers Start with the words while this machine keeps a start 
   await expect(
     takenStoryCard.getByRole("list", { name: "Sessions" }),
   ).toContainText(`Workspace ${workspaceShown}`, { timeout: launchWaitMs });
+  await expect(keptStartAction(page)).toHaveCount(0);
   await expect(startAction(takenStoryCard)).toHaveCount(0);
   await expect(takenStoryCard).not.toContainText("Started here");
 
@@ -99,5 +103,7 @@ test("a Taken card offers Start with the words while this machine keeps a start 
   await reloadUntilRead(page);
   await expectSettledPage(page);
   await expect(takenStoryCard).toBeVisible();
+  await selectKeptStart(takenStoryCard);
+  await expect(keptStartAction(page)).toHaveCount(0);
   await expect(startAction(takenStoryCard)).toHaveCount(0);
 });

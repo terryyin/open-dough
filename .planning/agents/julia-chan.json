@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "identity": "SEED-416#start-the-selected-backlog-story-from-the-toolbar",
+  "mode": "story-branch",
+  "branch": "claude/start-the-selected-backlog-story-from-the-toolba",
+  "host": "claude"
+}

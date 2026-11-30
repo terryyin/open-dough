@@ -72,18 +72,10 @@ export async function perform(
         withTrackedGh(req, tracked, async (signal) => {
           // The backlog at a resolved commit: one this process already read there
           // is answered from the memo, which keeps it for the reachability checks
-          // of that revision's later detail reads. It is read at the revision
-          // itself; only those detail reads at a revision the ref names next are
-          // compared with the last one answered here (`./pinnedTexts.ts`).
+          // of that revision's later detail reads.
           const backlogAt = async (revision: string) => {
             readTarget = "backlog";
-            const backlog = await pinned.reader(
-              source,
-              revision,
-              signal,
-            )(source.backlogPath);
-            pinned.answeredBacklog(source, revision);
-            return backlog;
+            return pinned.reader(source, revision, signal)(source.backlogPath);
           };
           switch (read.kind) {
             case "revision-check":
@@ -117,20 +109,13 @@ export async function perform(
               );
             case "intent-locations-at":
               return await performIntentLocationsRead(
-                pinned,
                 source,
                 read,
                 signal,
                 naming,
               );
             case "intent-candidates-at":
-              return await performIntentCandidatesRead(
-                pinned,
-                source,
-                read,
-                signal,
-                naming,
-              );
+              return await performIntentCandidatesRead(source, read, signal);
             case "intent-ci-status":
               return await performIntentCiStatusRead(source, read, signal);
             case "intent-ci-proof":

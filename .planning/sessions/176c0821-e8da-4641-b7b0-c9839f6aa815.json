@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "176c0821-e8da-4641-b7b0-c9839f6aa815",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T00:51:03.455Z",
+  "story": "SEED-436#check-feedback-maintenance-from-local-git",
+  "ranges": [
+    {
+      "base": "557a2f51ca684346da2dd71c1578a401be8b83a1",
+      "candidate": "5372d15005896645da7aa924492f570e2ac14f15"
+    },
+    {
+      "base": "5372d15005896645da7aa924492f570e2ac14f15",
+      "candidate": "65847b6b92aec52d7b742344d502342f4d509dda"
+    },
+    {
+      "base": "65847b6b92aec52d7b742344d502342f4d509dda",
+      "candidate": "57d5959757ab94a75a7501d3816514762221d472"
+    }
+  ]
+}

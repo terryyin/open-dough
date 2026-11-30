@@ -1,20 +1,25 @@
+import { chmodSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { renderAgentProfile } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { performAdditionRead } from "../../server/additionRead.ts";
 import { runGh } from "../../server/ghRead.ts";
 import { verifiedTrunk } from "../../server/performedRefRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
-import { committedHistoryAnswers } from "../../test-support/committedHistoryAnswers.ts";
-import {
-  commitAnswerIn,
-  commitListIn,
-  pathChange,
-} from "../../test-support/pathHistoryAnswers.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import { madeCommitAnswer } from "../../test-support/pathHistoryAnswers.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { parseRequest } from "../../test-support/support/ghRequest.ts";
+import {
+  akiho,
+  maki,
+  profileAllocationHistory,
+  rina,
+  sola,
+  yui,
+} from "./profileAllocationHistory.ts";
 
 vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -22,66 +27,10 @@ vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
 }));
 
 const source = makeMe.aPublishedSource.openDough.please();
-const agents = ".planning/agents";
-const yui = `${agents}/yui-chan.json`;
-const akiho = `${agents}/akiho-chan.json`;
-const sola = `${agents}/sola-chan.json`;
-const rina = `${agents}/rina-chan.json`;
-const nana = `${agents}/nana-chan.json`;
-const maki = `${agents}/maki-chan.json`;
-const profiles = (...names: string[]) =>
-  names.map((name) => makeMe.anAgentProfile.preparing({ name }).please());
-const allocator = {
-  name: "Current Allocator",
-  email: "allocator@example.test",
-  date: "2026-09-23T08:30:00Z",
-};
-const changes = makeMe.aRepository
-  .withRevision("older", { agentProfiles: profiles("Yui", "Rina") })
-  .withRevision("vacated", { remove: [yui] })
-  .withRevision("allocated", {
-    agentProfiles: profiles("Yui", "Sola", "Nana", "Maki"),
-    committer: allocator,
-  })
-  .withRevision("edited", {
-    agentProfiles: [
-      makeMe.anAgentProfile
-        .executing({ name: "Yui", identity: "SEED-001#work", mode: "trunk" })
-        .please(),
-    ],
-  })
-  .withRevision("pinned", {
-    agentProfiles: profiles("Akiho"),
-    committer: { ...allocator, date: "2026-09-24T08:30:00Z" },
-  })
-  .withRevision("later", { remove: [yui, sola] });
-const [boundedProfile] = profiles("Rina");
-if (boundedProfile === undefined) throw new Error("Missing bounded profile");
-const profileText = renderAgentProfile(boundedProfile);
-const edits = Array.from(Array(10).keys(), (index) => `edit-${index + 1}`);
-const description = edits
-  .reduce<RepositoryBuilder<string>>(
-    (history, name, index) =>
-      history.withRevision(name, {
-        files: { [rina]: profileText + "\n".repeat(index + 1) },
-      }),
-    changes,
-  )
-  .please();
-
-const addedPastChanged = pathChange(0xb1, "added", "Earlier Committer");
-const omitted = pathChange(0xc0, null, "No matching file");
-const providerOnly = {
-  history: {
-    [nana]: [pathChange(0xb0, "changed", "Later Editor"), addedPastChanged],
-    [maki]: [omitted, pathChange(0xc1, "added", "Unreachable Adder")],
-  },
-};
-
 const upstream = vi.mocked(runGh);
 let verification: Awaited<ReturnType<typeof opened>>;
 let verified: string | undefined;
-beforeAll(() => prepareRepository(description));
+beforeAll(() => prepareRepository(profileAllocationHistory));
 
 function pin(name: string): string {
   const sha = verification.repository.revisions[name];
@@ -90,50 +39,48 @@ function pin(name: string): string {
 }
 
 beforeEach(async () => {
-  verification = await opened(description, source);
-  const { origin } = verification.repository;
+  verification = await opened(profileAllocationHistory, source);
   verified = undefined;
-  const git = committedHistoryAnswers(origin);
   upstream.mockReset().mockImplementation((args) => {
     const request = parseRequest(args);
     if (!("repository" in request) || request.repository !== source.repository)
       throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    if (request.kind === "commit-list") {
-      const { revision, path, perPage } = request;
-      const answer = Object.hasOwn(providerOnly.history, path)
-        ? commitListIn(providerOnly, path, perPage)
-        : git.list(revision, path, perPage);
-      if ("body" in answer) return Promise.resolve(answer.body);
-    }
     if (request.kind === "commit") {
       const { sha } = request;
-      const supplied = commitAnswerIn([providerOnly], sha);
-      if (supplied !== undefined) return Promise.resolve(supplied.body);
-      const answer = git.commit(sha);
-      const record = JSON.parse(answer.body) as {
-        commit: { committer: { name: string } };
-        committer: { login: string; avatar_url: string } | null;
-      };
-      if (sha === pin("allocated"))
-        record.committer = {
-          login: "current-allocator",
-          avatar_url: "https://avatars.githubusercontent.com/u/1",
-        };
-      if (sha === pin("pinned")) record.commit.committer.name = " ";
-      return Promise.resolve(JSON.stringify(record));
+      const account =
+        sha === pin("allocated")
+          ? {
+              login: "current-allocator",
+              avatarUrl: "https://avatars.githubusercontent.com/u/1",
+            }
+          : {};
+      return Promise.resolve(
+        madeCommitAnswer({
+          sha,
+          committer: "Provider-only name",
+          committedAt: new Date("2000-01-01T00:00:00Z"),
+          files: [],
+          ...account,
+        }).body,
+      );
     }
     throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
   });
 });
 
-async function readAt(path: string, publication = "pinned") {
-  const { pinned, signal } = verification;
+async function verify(publication: string) {
   const revision = pin(publication);
   if (verified !== revision) {
     const trunk = verifiedTrunk(await verification.read(publication));
     expect(trunk.revision).toBe(revision);
     verified = revision;
   }
+  return revision;
+}
+
+async function readAt(path: string, publication = "pinned") {
+  const { pinned, signal } = verification;
+  const revision = await verify(publication);
   const read = parseRequestedRead(
     new URLSearchParams({ revision, path, committed: "added" }),
   );
@@ -158,21 +105,26 @@ const credit = () => ({
 });
 
 test("attributes a listed profile to its current allocation at the selected pin", async () => {
-  const revision = pin("pinned");
-  const repository = { repository: source.repository, revision };
+  const revision = await verify("pinned");
+  const remote = stubRemoteRequestRecording(verification.home);
   const reply = answered(revision, yui, credit());
+  const coldStarted = performance.now();
   await expect(readAt(yui)).resolves.toEqual(reply);
-  expect(requests()).toMatchObject([
-    { ...repository, kind: "commit-list", path: yui, perPage: 10 },
-    { kind: "commit", sha: pin("edited") },
-    { kind: "commit", sha: pin("allocated") },
-  ]);
+  const coldMs = performance.now() - coldStarted;
+  expect(requests()).toMatchObject([{ kind: "commit", sha: pin("allocated") }]);
+  expect(remote.requests()).toEqual([]);
   upstream.mockClear();
+  const warmStarted = performance.now();
   await expect(readAt(yui)).resolves.toEqual(reply);
+  const warmMs = performance.now() - warmStarted;
   expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
+  console.info(
+    `Allocation read cold ${coldMs.toFixed(2)} ms, warm ${warmMs.toFixed(2)} ms`,
+  );
 });
 
-test("credits the addition time when the provider names no usable committer or account", async () => {
+test("credits the addition time when the local committer name is blank and GitHub names no account", async () => {
   const revision = pin("pinned");
   await expect(readAt(akiho)).resolves.toEqual(
     answered(revision, akiho, {
@@ -193,36 +145,53 @@ test("refuses a profile absent at the pin before asking about its history", asyn
   expect(upstream).not.toHaveBeenCalled();
 });
 
-test("walks only the ten latest changes even when the actual addition lies deeper", async () => {
-  const revision = pin("edit-10");
-  await expect(readAt(rina, "edit-10")).resolves.toEqual(
-    answered(revision, rina, null),
-  );
-  expect(requests().find(({ kind }) => kind === "commit-list")).toMatchObject({
-    perPage: 10,
-    revision,
-    path: rina,
-  });
-  expect(commits()).toEqual(edits.toReversed().map(pin));
-});
-
-test("continues past a provider's changed status to the addition", async () => {
-  const revision = pin("pinned");
-  await expect(readAt(nana)).resolves.toEqual(
-    answered(revision, nana, {
-      commit: addedPastChanged.sha,
-      committerName: "Earlier Committer",
-      committedAt: "2026-09-20T08:00:00.000Z",
+test("finds the addition beyond ten modifications", async () => {
+  const revision = pin("edit-11");
+  await expect(readAt(rina, "edit-11")).resolves.toEqual(
+    answered(revision, rina, {
+      commit: pin("readded"),
+      committerName: "Replacement Allocator",
+      committedAt: "2026-09-23T08:30:00.000Z",
       login: null,
     }),
   );
+  expect(commits()).toEqual([pin("readded")]);
 });
 
-test("stops when a listed commit's file response omits the profile", async () => {
+test("a rename into the listed profile stops the allocation walk", async () => {
   await expect(readAt(maki)).resolves.toEqual(
     answered(pin("pinned"), maki, null),
   );
-  expect(commits()).toEqual([omitted.sha]);
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("a merge naming no status for the listed profile stops the allocation walk", async () => {
+  await expect(readAt(rina, "merged")).resolves.toEqual(
+    answered(pin("merged"), rina, null),
+  );
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("the identical profile re-added at a later pin credits the replacement allocation", async () => {
+  const previous = await readAt(rina, "pinned");
+  expect(previous).toMatchObject(
+    answered(pin("pinned"), rina, {
+      commit: pin("older"),
+      committerName: "Older Allocator",
+      committedAt: "2026-09-22T08:30:00.000Z",
+      login: null,
+    }),
+  );
+  upstream.mockClear();
+  await expect(readAt(rina, "readded")).resolves.toMatchObject(
+    answered(pin("readded"), rina, {
+      commit: pin("readded"),
+      committerName: "Replacement Allocator",
+      committedAt: "2026-09-23T08:30:00.000Z",
+      login: null,
+    }),
+  );
+  expect(commits()).toEqual([pin("readded")]);
 });
 
 test("fetches a shared addition commit once for two profiles", async () => {
@@ -231,5 +200,26 @@ test("fetches a shared addition commit once for two profiles", async () => {
     answered(revision, sola, credit()),
   );
   await expect(readAt(yui)).resolves.toEqual(answered(revision, yui, credit()));
-  expect(commits()).toEqual([pin("allocated"), pin("edited")]);
+  expect(commits()).toEqual([pin("allocated")]);
+});
+
+test("an unreadable local allocation fails without a provider fallback", async () => {
+  vi.stubEnv("GIT_CONFIG_COUNT", "1");
+  vi.stubEnv("GIT_CONFIG_KEY_0", "fetch.unpackLimit");
+  vi.stubEnv("GIT_CONFIG_VALUE_0", "10000");
+  await verify("pinned");
+  const olderCommit = pin("older");
+  const object = path.join(
+    reviewRepositoryPath(source),
+    "objects",
+    olderCommit.slice(0, 2),
+    olderCommit.slice(2),
+  );
+  chmodSync(object, 0o600);
+  writeFileSync(object, "Corrupt loose object");
+  const remote = stubRemoteRequestRecording(verification.home);
+
+  await expect(readAt(rina)).rejects.toMatchObject({ kind: "unavailable" });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
 });

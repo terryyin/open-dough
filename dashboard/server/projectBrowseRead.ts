@@ -10,21 +10,14 @@ import {
   readingTrackedFilesAt,
 } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import {
-  defaultGitOutputLimit as maxBuffer,
-  gitProblem,
-  isAncestor,
-  runGit,
-} from "./gitRunner.ts";
+import { gitProblem } from "./gitRunner.ts";
 import { textAtTree, trackedFiles, type SideRead } from "./gitTreeFiles.ts";
 import { parsePinnedIntentRead } from "./intentReadParameters.ts";
+import { publishedTree, unpublishedRevision } from "./publishedTree.ts";
 import { parseSafeRepositoryPath } from "./reachablePaths.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
-import {
-  reviewRepositoryPath,
-  syncedReviewRepository,
-} from "./reviewRepositoryStorage.ts";
+import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 
 export type ProjectBrowseRead =
   | { readonly kind: "project-tree-at"; readonly revision: string }
@@ -51,12 +44,6 @@ export type ProjectTreeAnswer =
 export type ProjectFileAnswer = SideRead & {
   readonly revision: string;
   readonly path: string;
-};
-
-const unpublishedRevision: Extract<Outcome, { readonly kind: "refused" }> = {
-  kind: "refused",
-  status: 409,
-  message: "That revision is not published on this project's target.",
 };
 
 const browseRefusal =
@@ -99,27 +86,6 @@ export function readingProjectBrowseOf(
     : readingTrackedFilesAt(source.repository, read.revision);
 }
 
-// The revision's tree when the target last fetched into `repository`
-// contains it; undefined otherwise, including before any fetch.
-async function publishedTree(
-  repository: string,
-  source: PublishedSource,
-  revision: string,
-  signal: AbortSignal,
-): Promise<string | undefined> {
-  const call = { cwd: repository, signal, maxBuffer };
-  const contained = await isAncestor(
-    revision,
-    `refs/remotes/origin/${source.ref}`,
-    call,
-  );
-  signal.throwIfAborted();
-  if (!contained) return undefined;
-  return (
-    await runGit(["rev-parse", "--verify", `${revision}^{tree}`], call)
-  ).stdout.trim();
-}
-
 export async function performProjectBrowseRead(
   source: PublishedSource,
   read: ProjectBrowseRead,
@@ -129,11 +95,7 @@ export async function performProjectBrowseRead(
   const repository = reviewRepositoryPath(source);
   let tree: string | undefined;
   try {
-    tree =
-      (await publishedTree(repository, source, revision, signal)) ??
-      (await syncedReviewRepository(source, signal).then((synced) =>
-        publishedTree(synced, source, revision, signal),
-      ));
+    tree = await publishedTree(source, revision, signal);
   } catch (error) {
     signal.throwIfAborted();
     return answered({
