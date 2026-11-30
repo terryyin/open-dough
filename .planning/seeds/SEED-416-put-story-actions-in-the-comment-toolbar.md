@@ -51,9 +51,10 @@ review access at each stopping point.
 ## Open decision
 
 [ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts)
-currently describes perspective-based UI navigation and the banner bookmark.
-Resolve the applicable clauses through the human-owned ADR process before
-planning the story finder and view-selector retirement for execution. The
+currently describes perspective-based UI navigation. Resolve the applicable
+clauses through the human-owned ADR process before planning the view-selector
+retirement for execution. Its Recent stories clause already names the toolbar
+crosshair. The
 approved design retains the shared review scope and the distinct Development
 and Product intent concepts. Review itself can gain a shared entry while the
 existing selectors still work.
@@ -303,21 +304,65 @@ lets the developer act on that session.
 
 **Identity:** SEED-416#find-recent-stories-from-the-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/913-find-recent-stories-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"2e05b1c7157053eb4e2ec5602747b6e2646bc664c9ba470eaebb45bc946fa236","plan":"eead96b3b69aec7093ddd0404f4c35d1deedc3aec00c6abe042c652984a242a7"}}
 ```
 
-- **For / why.** A developer can return to the current story or pick a
-  previous one while staying oriented to the action row.
-- **Evaluation.** The crosshair replaces the banner bookmark. It reveals an
-  offscreen selected story and opens Recent stories when the selected story
-  is already visible or there is no selection. Choosing a recent story
-  reveals it. Choosing Whole project clears the selection. The control
-  works with keyboard and touch at both toolbar widths.
-- **Effort hypothesis.** M, medium confidence, assuming existing reveal,
-  history, and project-switch behavior can be reused.
-- **Safe stopping point.** Selection, reveal, recent-story navigation, and
-  the whole-project choice work with the current Board and reader. Resolve
-  the banner bookmark clause of ADR 0008 before executable planning.
+**Goal.** A developer returns to the selected story or picks a recent one
+from the Dashboard action row, so finding a story starts where its actions
+are. The crosshair replaces the banner bookmark, and the row stays in reach
+while reading Intent.
+
+**Scope.**
+
+- *Required behavior.* **Recent stories** is the first control on the left
+  of the Dashboard action row, with the crosshair icon. On wide pages its
+  label sits under the icon. On narrow pages it is the icon with its
+  accessible name and tooltip. It is highlighted while a story is selected,
+  and its name and tooltip name the selected story, or the Intent scope in
+  Intent, as the bookmark's do today.
+- *Reveal or list.* Pressing it reveals the selected story when that story
+  is out of view: its card on the Board, paging or switching project as
+  following a story reference does, or its heading in Intent. When the
+  selected story is in view, or none is selected, it opens Recent stories.
+  The list keeps today's content and rules: **Whole project** first, then
+  recently set Selected stories in this browser, newest first, each project
+  and story pair once, with its project.
+- *Choices.* Choosing a recent story selects and reveals it, switching
+  project when needed. Choosing Whole project clears the selection, and in
+  Intent shows Project Intent as today. Escape or a press outside closes the
+  list and returns focus to the crosshair. Keyboard and touch work at both
+  widths.
+- *Row in Intent.* The Dashboard action row is shown wherever the bookmark
+  was shown, including Intent. Its other actions there do what they do on the
+  Board.
+- *Moved entry.* The banner loses the bookmark. ADR 0008's Recent stories
+  concept names the Dashboard actions control and the crosshair (amended
+  2026-11-30 with the developer's approval).
+- *Scope limits.* The Development and Intent selectors, the perspective URL,
+  and Back to Board stay. The Board-return story owns them. Selection rules,
+  the list's storage, and story-reference following do not change. Sibling
+  stories that add row actions own how those actions behave in Intent.
+
+**Key examples.**
+
+1. A Taken story is selected and its card is scrolled out of view. Pressing
+   the crosshair scrolls the card into view. Pressing again, with the card
+   visible, opens Recent stories with that story marked current.
+2. No story is selected. The crosshair is not highlighted, and pressing it
+   opens the list with Whole project marked current.
+3. The list shows a story from another project. Choosing it switches to that
+   project and reveals the story's card, which is selected.
+4. In Intent with a story selected, the row is visible and the crosshair
+   shows the story as the Intent scope. Choosing Whole project shows Project
+   Intent and clears the selection.
+5. At phone width the crosshair is an icon named Recent stories. Tapping it
+   opens the list, and choosing a row behaves as in examples 1–3.
+6. The banner has no bookmark.
+
+**Considered.** Keeping the bookmark in the banner while in Intent would leave
+two controls for one concept until the Board-return story. Showing only the
+crosshair in Intent would make the row's contents depend on the view. The
+developer chose to show the whole row in Intent (2026-11-30).
 
 <a id="return-to-the-board-without-view-switches"></a>
 
