@@ -117,7 +117,9 @@ test.describe("the Sessions sidebar's reading", () => {
     await button.click();
 
     const own = storyCardSessions(boardPage.card(readyStory));
-    await expect(boardPage.action(readyStory, "Execution")).toBeDisabled();
+    await expect(
+      await boardPage.action(readyStory, "Execution"),
+    ).toBeDisabled();
     for (const place of [sidebar, recentlyDone]) {
       await expect(place).toContainText("Reading sessions…");
     }

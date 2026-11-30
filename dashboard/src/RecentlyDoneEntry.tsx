@@ -74,7 +74,6 @@ export function ListedEntry({
       said={unreadWords(detail, record.fileName)}
       sessions={sessions}
       followUps={followUps}
-      sourceId={sourceId}
       actionsOf={(session) => {
         const comparison = publishedOf(session);
         const reviewable = reviewableSession(session, comparison);

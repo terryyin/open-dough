@@ -28,7 +28,6 @@ import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { StorySessions } from "./SessionLists.tsx";
-import { StoryNotes } from "./StoryNotesControl.tsx";
 import "./agent-assignment.css";
 import "./agent-launch.css";
 
@@ -39,7 +38,6 @@ export function DoneStoryCard({
   said,
   sessions,
   followUps,
-  sourceId,
   selected,
   onSelect,
   followUp,
@@ -59,7 +57,6 @@ export function DoneStoryCard({
   readonly sessions: readonly LaunchWithState[];
   // Ad hoc follow-ups of this story, oldest first.
   readonly followUps: readonly LaunchWithState[];
-  readonly sourceId: string;
   readonly selected: boolean;
   readonly onSelect: (identity: string) => void;
   // The story's Follow up, when it offers one.
@@ -140,11 +137,10 @@ export function DoneStoryCard({
         </ol>
       )}
       <div
-        className="story-card-action-group story-card-inspection-group"
+        className="story-card-action-group story-card-quiet-actions"
         role="group"
         aria-label="Story actions"
       >
-        <StoryNotes sourceId={sourceId} identity={identity} title={title} />
         {reviewState}
         {followUp}
       </div>

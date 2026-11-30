@@ -5,6 +5,7 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, longBacklog } from "./board-work.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const region = () => page.getByRole("region", { name: "Board", exact: true });
 const legend = () =>
@@ -36,10 +37,11 @@ test("body reading keys use native Board scrolling while focused controls and mo
   await userEvent.keyboard("{PageUp}");
   await expect.poll(board.position).toBeLessThan(down);
 
-  const control = board
-    .column("Backlog")
-    .getByRole("button", { name: "Inspect story" })
-    .first();
+  // A focused control keeps its keys: the first Backlog story's Inspect
+  // story, which the row offers once that story is selected.
+  const control = await storyInspect(
+    board.column("Backlog").getByRole("article").first(),
+  );
   const button = control.element();
   if (!(button instanceof HTMLButtonElement))
     throw new Error("Inspect is missing.");

@@ -3,13 +3,16 @@ import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import { StoryCardLaunches } from "../../src/StoryCardLaunches.tsx";
+import { SelectedBacklogStarts } from "../../src/SelectedBacklogStarts.tsx";
+import "../../src/dashboard-actions.css";
 import { launchOffers } from "../../src/launchOffers.ts";
 import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
+import { startIn } from "../page-objects/storyActions.ts";
+import { storyActionNames as names } from "../../test-support/storyActionNames.ts";
 
-type StoryLaunches = ComponentProps<typeof StoryCardLaunches>["launches"];
+type StoryLaunches = ComponentProps<typeof SelectedBacklogStarts>["launches"];
 
 export async function mountStoryLaunches(
   entry: WorkEntry,
@@ -34,48 +37,58 @@ export async function mountStoryLaunches(
   const answer = offerRead?.answer ?? read.please();
   const view = (
     work: WorkEntry,
-    offersStart: boolean,
     attemptEvidence: StoryLaunches["attemptEvidence"] = "read",
     offersAnswered = true,
   ) =>
     createElement(StoryLaunchHandoffOnPage, {
-      children: createElement(StoryCardLaunches, {
+      children: createElement(SelectedBacklogStarts, {
         sourceId: source.id,
         entry: work,
+        hasOpenSession: false,
+        dependencyProblem: undefined,
         launches: {
           ...launchOffers(answer, offersAnswered),
           attemptEvidence,
-          launched: [],
-          creations: [],
           rereadOffers: () => {
             if (offerRead !== undefined)
-              rerender(view(work, offersStart, attemptEvidence, false));
+              rerender(inRow(view(work, attemptEvidence, false)));
           },
           keptStartOf: () => undefined,
-          runningStartOf: () => undefined,
           storyStartupOf: () => undefined,
           attemptOf: () => undefined,
           start,
         },
-        offersStart,
-        terminalInRow: !offersStart,
-        dependencyProblem: undefined,
       }),
     });
+  // The Starts sit in the Dashboard action row, as for the selected story.
+  const inRow = (starts: ReturnType<typeof view>) =>
+    createElement(
+      "nav",
+      { className: "dashboard-actions", "aria-label": "Dashboard actions" },
+      createElement(
+        "div",
+        {
+          role: "group",
+          "aria-label": names.selectedStoryActions,
+          className: "selected-story-actions",
+        },
+        starts,
+      ),
+    );
   const { rerender } = await mountComponent(
-    offerRead?.held ? view(entry, true, "unread", false) : view(entry, true),
+    inRow(offerRead?.held ? view(entry, "unread", false) : view(entry)),
   );
-  const group = page.getByRole("group", { name: "Launch actions" });
+  const group = page.getByRole("group", { name: names.selectedStoryActions });
   return {
     group,
-    execution: group.getByRole("button", { name: "Start execution" }),
-    refinement: group.getByRole("button", { name: "Start refinement" }),
+    execution: startIn(group, "execution"),
+    refinement: startIn(group, "refinement"),
     start,
-    show: (work: WorkEntry, offersStart = true) => {
-      rerender(view(work, offersStart));
+    show: (work: WorkEntry) => {
+      rerender(inRow(view(work)));
     },
     readingLaunches: () => {
-      rerender(view(entry, true, "unread"));
+      rerender(inRow(view(entry, "unread")));
     },
   };
 }

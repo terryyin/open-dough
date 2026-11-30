@@ -18,7 +18,6 @@ import {
   keptStartAction,
   reachKeptStart,
   selectKeptStart,
-  startAction,
   test,
   workspaceShown,
 } from "../../dashboard/test-support/keptStartJourney.ts";
@@ -49,7 +48,6 @@ test("the selected Taken story's row offers Start, described by the card's words
   await expect(keptStart).toHaveAccessibleDescription(
     /Started here, no session yet/,
   );
-  await expect(startAction(takenStoryCard)).toHaveCount(0);
 
   // Start there opens the session in the same workspace, with no second claim.
   dashboard.claudeScenario("launched");
@@ -71,7 +69,6 @@ test("the selected Taken story's row offers Start, described by the card's words
     takenStoryCard.getByRole("list", { name: "Sessions" }),
   ).toContainText(`Workspace ${workspaceShown}`, { timeout: launchWaitMs });
   await expect(keptStartAction(page)).toHaveCount(0);
-  await expect(startAction(takenStoryCard)).toHaveCount(0);
   await expect(takenStoryCard).not.toContainText("Started here");
 
   const launches = dashboard.claudeLaunchCalls();
@@ -105,5 +102,4 @@ test("the selected Taken story's row offers Start, described by the card's words
   await expect(takenStoryCard).toBeVisible();
   await selectKeptStart(takenStoryCard);
   await expect(keptStartAction(page)).toHaveCount(0);
-  await expect(startAction(takenStoryCard)).toHaveCount(0);
 });

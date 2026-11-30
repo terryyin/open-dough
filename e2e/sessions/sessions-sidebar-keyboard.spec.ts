@@ -37,6 +37,7 @@ import {
   markKeyboardPlace,
   watchCommandShortcut,
 } from "../../dashboard/test-support/pageShortcutsPage.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough", "doughnut"] });
 
@@ -72,9 +73,7 @@ test.describe("Command+B and the Sessions sidebar", () => {
 
     await test.step("from the page, the keyboard stays where it was and the browser's default is taken", async () => {
       const commandB = await watchCommandShortcut(page, "Meta+b");
-      const inspect = card(takenStory).getByRole("button", {
-        name: "Inspect story",
-      });
+      const inspect = await storyInspect(card(takenStory));
       await inspect.focus();
       expect(await markKeyboardPlace(page)).toBe("BUTTON");
       await page.keyboard.press("Meta+b");
@@ -130,7 +129,7 @@ test.describe("Command+B and the Sessions sidebar", () => {
       const dialog = page.getByRole("dialog", {
         name: "Start execution in Claude Code",
       });
-      await action(readyStory, "Execution").click();
+      await (await action(readyStory, "Execution")).click();
       await expect(dialog).toBeVisible();
       await page.keyboard.press("Meta+b");
       await expect(dialog).toBeVisible();

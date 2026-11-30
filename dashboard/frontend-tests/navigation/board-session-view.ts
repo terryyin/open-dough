@@ -2,11 +2,8 @@ import { expect, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
-import {
-  boardReading as board,
-  selectedStoryAction,
-  storyCard,
-} from "./board-reading-page.ts";
+import { boardReading as board, storyCard } from "./board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 
 export const terminal = page.getByRole("region", {
   name: "Terminal",

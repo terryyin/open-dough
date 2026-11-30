@@ -158,11 +158,11 @@ test("accessible Board keeps a read problem and the retained work reachable in a
   const problemText = problem.getByText(missing, { exact: true }).element();
   problemText.scrollIntoView({ block: "nearest" });
   await expect.poll(() => board.inReadingRoom(problemText)).toBe(true);
-  const inspect = card(earlierStory.title)
-    .getByRole("button", { name: "Inspect story" })
+  const heading = card(earlierStory.title)
+    .getByRole("heading", { level: 3 })
     .element();
-  inspect.scrollIntoView({ block: "nearest" });
-  await expect.poll(() => board.inReadingRoom(inspect)).toBe(true);
+  heading.scrollIntoView({ block: "nearest" });
+  await expect.poll(() => board.inReadingRoom(heading)).toBe(true);
   expectDocumentStill();
   await expect.element(settings()).toHaveFocus();
 });

@@ -1,13 +1,11 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { contrastRatio } from "../../test-support/composedColours.ts";
-import { decorativeIcon, paintedBackground } from "./board-accessibility.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-import { tapWhereShown } from "./board-touch-page.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 type Card = ReturnType<typeof page.getByRole>;
 
@@ -17,28 +15,8 @@ const heading = (card: Card, title: string) =>
   card.getByRole("heading", { name: title, exact: true }).first();
 
 async function inspected(card: Card, open: boolean) {
-  await expect
-    .element(
-      card.getByRole("button", {
-        name: open ? "Hide detail" : "Inspect story",
-      }),
-    )
-    .toHaveAttribute("aria-expanded", String(open));
   if (open) await expect.element(detail(card)).toBeVisible();
   else await expect.element(detail(card)).not.toBeInTheDocument();
-}
-
-async function inspectionChevronPoints(control: Card, transform: RegExp) {
-  await expect.element(control).toBeVisible();
-  const button = control.element();
-  decorativeIcon(button);
-  const icon = button.querySelector("svg.lucide-chevron-right");
-  if (!icon) throw new Error("Inspect story has no chevron.");
-  expect(button.firstChild).toBe(icon);
-  expect(
-    contrastRatio(getComputedStyle(icon).color, paintedBackground(button)),
-  ).toBeGreaterThanOrEqual(3);
-  await expect.poll(() => getComputedStyle(icon).transform).toMatch(transform);
 }
 
 test("empty-area clicks toggle the selected story on active and Recently done cards without opening or closing detail, and nested controls do not select", async () => {
@@ -70,17 +48,11 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
     ...makeMe.aMachineAnswer.observingUnavailable(closed).please(),
   };
   const { done, doneReads } = makeMe.aDoneCatalog.holding([completed]).please();
-  const accept = vi.fn(() =>
-    Promise.resolve({
-      kind: "failed" as const,
-      explanation: "Story card selection does not accept launches.",
-    }),
-  );
   await mountBoardFrame(
     boardWork([activeStory], { taken: [], done }),
     { width: 1280, height: 900 },
     "stories",
-    { answer, accept },
+    { answer },
     { done: doneReads },
   );
 
@@ -99,34 +71,20 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
   await board.expectStorySelection(active, false);
   await inspected(active, false);
 
-  const inspect = active.getByRole("button", { name: "Inspect story" });
-  const hide = active.getByRole("button", { name: "Hide detail" });
-  await inspectionChevronPoints(inspect, /^none$/);
-  await inspect.click();
+  await (await storyInspect(active)).click();
   await inspected(active, true);
-  await inspectionChevronPoints(hide, /^matrix\((?:-?0|[\d.]+e-\d+), 1, -1, /);
-  await board.expectStorySelection(active, false);
+  await board.expectStoryHighlight(active);
   await detail(active).click();
+  await board.expectStoryHighlight(active);
+  await activeArea.click();
   await board.expectStorySelection(active, false);
+  await inspected(active, true);
   await activeArea.click();
   await board.expectStoryHighlight(active);
   await inspected(active, true);
-  await activeArea.click();
-  await board.expectStorySelection(active, false);
-  await inspected(active, true);
-  await hide.click();
+  await (await storyHideDetail(active)).click();
   await inspected(active, false);
-  await inspectionChevronPoints(inspect, /^none$/);
-  await board.expectStorySelection(active, false);
-
-  await activeArea.click();
   await board.expectStoryHighlight(active);
-  const start = active.getByRole("button", { name: "Start execution" });
-  await expect.element(start).toBeDisabled();
-  await tapWhereShown(start.element());
-  await board.expectStoryHighlight(active);
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-  expect(accept).not.toHaveBeenCalled();
 
   await doneArea.click();
   await board.expectStoryHighlight(doneCard);

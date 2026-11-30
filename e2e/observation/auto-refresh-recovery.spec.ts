@@ -18,9 +18,10 @@ import {
   passTimeUntilChecked,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
-  focusCanonicalRecord,
+  canonicalRecord,
   slicePlanLink,
   storyCard,
+  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
 import {
@@ -98,9 +99,11 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
   expect(await routedTrunk()).toBe(revisionA);
   const { board, problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-  const canonicalOfDashboardStory = await focusCanonicalRecord(
-    storyCard(board, dashboardStory),
-  );
+  // The action row's Inspect story opens the selected story's detail.
+  const dashboardCard = storyCard(board, dashboardStory);
+  await (await storyInspect(dashboardCard)).click();
+  const canonicalOfDashboardStory = canonicalRecord(dashboardCard);
+  await canonicalOfDashboardStory.focus();
   origin.advanceTo("B");
   expect(await routedTrunk()).toBe(malformedRevision);
 
@@ -113,9 +116,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expectEarlierSnapshotKept(page, retrievedA);
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
-      backlogCards: 3,
-      takenCards: 1,
-      cards: 4,
+      selectedActions: 4,
     });
     await expect(parts(page).reading).toHaveCount(0);
   });
@@ -155,10 +156,9 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
       `https://github.com/terryyin/open-dough/blob/${repairedRevision}/.planning/slice-plans/061-published-story-dashboard/PLAN.md`,
     );
     await expect(problem).toHaveCount(0);
+    // The Taken story offers Hide detail, Notes and its whole-story Follow up.
     await expectSnapshotButtons(page, {
-      backlogCards: 2,
-      takenCards: 2,
-      cards: 4,
+      selectedActions: 3,
     });
   });
 });

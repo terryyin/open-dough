@@ -154,7 +154,7 @@ export class StoryColumnsBoard {
 
   // Opens the start dialog and waits until it is showing.
   async openStartDialog(title: string, workflow: Workflow) {
-    await this.#opened.action(title, workflow).click();
+    await (await this.#opened.action(title, workflow)).click();
     const dialog = new LaunchDialog(
       this.page.getByRole("dialog", {
         name: `Start ${workflow} in Claude Code`,

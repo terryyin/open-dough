@@ -25,6 +25,7 @@ import {
 } from "../../dashboard/test-support/support/productionBuildGate.ts";
 import { writeSharedLaunchRecord } from "../../dashboard/test-support/support/sharedLaunchRecord.ts";
 import {
+  firstActivationTimeout,
   productionUpdateJourney,
   prefixesOf,
   publishedPolicy,
@@ -44,8 +45,8 @@ const journey = productionUpdateJourney();
 test("repeated checks of unchanged main stay quiet and keep the same preview and build, which reads the shared launch record beside development", async ({
   request,
 }) => {
-  // Awaits a real deployment: npm ci, Vite build and preview start.
-  test.setTimeout(realDeploymentTimeout);
+  // Prepares the chain, then awaits a real deployment.
+  test.setTimeout(firstActivationTimeout);
   const state = await journey.activated();
   const { fixture, watcher } = state;
   expect(await journey.builds()).toEqual([

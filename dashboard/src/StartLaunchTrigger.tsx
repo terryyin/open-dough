@@ -1,14 +1,14 @@
-// What opens a Start's launch dialog (`./StartLaunch.tsx`). The card's
-// trigger is a button that leads with its workflow's glyph and shows the
-// workflow's note as its tooltip; a caller elsewhere may render its own.
+// What opens a Start's launch dialog (`./StartLaunch.tsx`), in the Dashboard
+// action form: the workflow's glyph, dashed when noted, with the note in the
+// tooltip.
 
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
 import type { LaunchWorkflow } from "./agentLaunch.ts";
+import { DashboardActionButton } from "./DashboardAction.tsx";
 import { openDialogFromActivation } from "./launchDialogLauncher.ts";
-import { FrameTooltip, Icon } from "./Icon.tsx";
 import { startIcons } from "./startLaunchIcons.ts";
 
-export type StartTrigger = {
+type StartTrigger = {
   readonly workflow: LaunchWorkflow;
   // The action's words, such as "Start execution".
   readonly label: string;
@@ -21,9 +21,7 @@ export type StartTrigger = {
   readonly openDialog: () => void;
 };
 
-export type StartTriggerRender = (trigger: StartTrigger) => ReactNode;
-
-export function CardStartTrigger({
+export function DashboardStartTrigger({
   workflow,
   label,
   launcher,
@@ -34,26 +32,17 @@ export function CardStartTrigger({
   openDialog,
 }: StartTrigger) {
   return (
-    <p className="start-launch-action">
-      <span className="tooltip-control tooltip-start">
-        <button
-          ref={launcher}
-          type="button"
-          className={
-            note !== undefined
-              ? "start-launch-button start-launch-noted"
-              : "start-launch-button"
-          }
-          aria-haspopup="dialog"
-          aria-describedby={described}
-          disabled={unavailable}
-          {...openDialogFromActivation(openDialog, unavailable)}
-        >
-          <Icon icon={startIcons[workflow]} />
-          {label}
-        </button>
-        {note !== undefined && <FrameTooltip id={noteId}>{note}</FrameTooltip>}
-      </span>
-    </p>
+    <DashboardActionButton
+      name={label}
+      icon={startIcons[workflow]}
+      note={note}
+      noteId={noteId}
+      className={note === undefined ? undefined : "start-launch-noted"}
+      ref={launcher}
+      aria-haspopup="dialog"
+      aria-describedby={described}
+      disabled={unavailable}
+      {...openDialogFromActivation(openDialog, unavailable)}
+    />
   );
 }

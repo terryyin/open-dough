@@ -27,6 +27,7 @@ import {
   type PushHold,
   type StartOrigin,
 } from "./support/startOrigin.ts";
+import { storyInspect, pressStoryStart } from "./storyCardControls.ts";
 
 const exec = promisify(execFile);
 
@@ -52,9 +53,9 @@ export async function expectStaticallyProtected(card: Locator) {
   await expect(card).toHaveAccessibleDescription(
     new RegExp(needsReconciliation),
   );
-  await expect(
-    card.getByRole("button", { name: "Inspect story" }),
-  ).toHaveAccessibleDescription(new RegExp(needsReconciliation));
+  await expect(await storyInspect(card)).toHaveAccessibleDescription(
+    new RegExp(needsReconciliation),
+  );
   await expect(card.locator(".launch-problem")).toHaveCount(0);
   await expectProtected(card);
 }
@@ -79,7 +80,7 @@ export const worktrees = (origin: StartOrigin) =>
 
 // Starts Story A's execution from its card.
 export async function startExecution(page: Page, story: Locator) {
-  await story.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(dialog).toBeHidden();

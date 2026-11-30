@@ -32,6 +32,11 @@ import {
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
+import {
+  storyInspect,
+  pressStoryStart,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 const openSessionDescription = new RegExp(
   openSessionStartReason.replace(/[.]/g, "\\."),
@@ -58,7 +63,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   const { published, story, takenStory } = await openStory(page, origin);
   const transfer = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
 
-  await story.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(story, "execution");
   const acceptance = nextAcceptedAttemptId(page);
   await page
     .getByRole("dialog")
@@ -147,9 +152,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expectProtected(takenStory);
   seed.release();
   await expect(takenStory).not.toContainText(waiting);
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
 
   const descendant = await commitOn(origin, accepted);
   publishMain(origin.origin, descendant);
@@ -158,9 +161,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expect(page.getByRole("status").first()).toContainText(
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   const questions = () => reads.filter((url) => url.includes("&contains="));
   const firstChecks = questions();
   expect(firstChecks.map((url) => new URL(url).search)).toEqual(
@@ -178,9 +179,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
     `Published work read at revision ${descendant.slice(0, 7)}`,
   );
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   await expect(takenStory).not.toContainText(waiting);
   await expect(recoveryOf(page)).toHaveCount(0);
   expect(questions()).toEqual(firstChecks);
@@ -200,7 +199,7 @@ test("a refinement's announcement, read before its session settles, keeps the st
   expectServedHomesReach(dashboard.github, defaultRepository, before);
   const { published, story } = await openStories(page, origin);
 
-  await story.getByRole("button", { name: "Start refinement" }).click();
+  await pressStoryStart(story, "refinement");
   const acceptance = nextAcceptedAttemptId(page);
   await page
     .getByRole("dialog")
@@ -230,12 +229,8 @@ test("a refinement's announcement, read before its session settles, keeps the st
   await expect(storyCardSessions(story)).toHaveCount(1);
   await expect(story).not.toContainText("Local startup in progress");
   await expect(story).not.toContainText(waiting);
-  const startRefinement = story.getByRole("button", {
-    name: "Start refinement",
-  });
-  const startExecution = story.getByRole("button", {
-    name: "Start execution",
-  });
+  const startRefinement = await storyStart(story, "refinement");
+  const startExecution = await storyStart(story, "execution");
   await expect(startRefinement).toBeDisabled();
   await expect(startExecution).toBeDisabled();
   await expect(startRefinement).toHaveAccessibleDescription(
@@ -244,9 +239,7 @@ test("a refinement's announcement, read before its session settles, keeps the st
   await expect(startExecution).toHaveAccessibleDescription(
     openSessionDescription,
   );
-  await expect(
-    story.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
   expect(published.compares).toEqual([]);
 });

@@ -32,6 +32,7 @@ import {
 import { sessionDetailsControl } from "./support/sessionEntryDisclosure.ts";
 import { radio } from "./support/sessionDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
+import { storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
 // among them, in the project the dashboard reads (under `home`); its scripts
@@ -114,13 +115,11 @@ export function backlogLaunchers(page: Page) {
   return {
     card,
     takenStoryCard: taken.getByRole("article", { name: takenStory }),
-    start: (title: string) =>
-      card(title).getByRole("button", { name: "Start execution" }),
+    start: (title: string) => storyStart(card(title), "execution"),
     dialog: page.getByRole("dialog", {
       name: "Start execution in Claude Code",
     }),
-    refine: (title: string) =>
-      card(title).getByRole("button", { name: "Start refinement" }),
+    refine: (title: string) => storyStart(card(title), "refinement"),
     refinementDialog: page.getByRole("dialog", {
       name: "Start refinement in Claude Code",
     }),
@@ -129,7 +128,7 @@ export function backlogLaunchers(page: Page) {
 
 // Starts a Backlog story's refinement in Codex from its card's dialog.
 export async function startRefinementInCodex(page: Page, title: string) {
-  await backlogLaunchers(page).refine(title).click();
+  await (await backlogLaunchers(page).refine(title)).click();
   await page.getByLabel("Host", { exact: true }).selectOption("codex");
   await page
     .getByRole("dialog", { name: "Start refinement in Codex" })

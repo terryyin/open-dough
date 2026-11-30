@@ -12,15 +12,16 @@ import {
   mountBoardFrame,
   type BoardFrameMachine,
 } from "../navigation/board-frame-mount.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
 import {
-  boardReading,
   selectedStoryAction,
-  selectedStoryActions as selectedActions,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+  selectedStoryActions,
+} from "../page-objects/storyActions.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";
+
+const selectedActions = selectedStoryActions();
 
 const followed = story("Cache the build", 951);
 const other = story("Tidy the changelog", 952);

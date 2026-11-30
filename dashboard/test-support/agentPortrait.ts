@@ -89,10 +89,13 @@ export async function expectMark(
     file.endsWith(".svg") ? "image/svg+xml" : "image/png",
   );
   // Beside its label: the mark starts the label's group.
-  const markBox = await expectStartsGroup(mark, group);
-  const portraitBox = await card.locator(".agent-portrait").boundingBox();
-  expect(portraitBox).not.toBeNull();
-  if (markBox === null || portraitBox === null) return;
+  const portrait = card.locator(".agent-portrait");
+  await expect(portrait).toBeVisible();
+  const { visualBox: markBox, otherBox: portraitBox } = await expectStartsGroup(
+    mark,
+    group,
+    portrait,
+  );
   // Never on the portrait.
   const apart =
     markBox.x >= portraitBox.x + portraitBox.width ||
@@ -179,14 +182,33 @@ export async function expectServed(
 }
 
 // A visual sits at the start of the group holding its label, narrower than the
-// group, so the label follows it on the same line. Returns the visual's box.
-async function expectStartsGroup(visual: Locator, group: Locator) {
-  const visualBox = await visual.boundingBox();
-  const groupBox = await group.boundingBox();
-  expect(visualBox).not.toBeNull();
-  expect(groupBox).not.toBeNull();
-  if (visualBox === null || groupBox === null) return null;
+// group, so the label follows it on the same line. Returns the visual's box
+// and the `other` part's (the group by default), both read in the same frame
+// as the group's, so a reveal still scrolling the card moves them alike.
+async function expectStartsGroup(
+  visual: Locator,
+  group: Locator,
+  other: Locator = group,
+) {
+  const parts = await Promise.all([
+    group.elementHandle(),
+    other.elementHandle(),
+  ]);
+  const { visualBox, groupBox, otherBox } = await visual.evaluate(
+    (element, [groupElement, otherElement]) => {
+      const box = (part: Element) => {
+        const { x, y, width, height } = part.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      return {
+        visualBox: box(element),
+        groupBox: box(groupElement),
+        otherBox: box(otherElement),
+      };
+    },
+    parts,
+  );
   expect(visualBox.x).toBeCloseTo(groupBox.x, 0);
   expect(visualBox.width).toBeLessThan(groupBox.width);
-  return visualBox;
+  return { visualBox, otherBox };
 }

@@ -13,6 +13,7 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
 const baseCiRunningHeading = "Base CI still running";
@@ -111,7 +112,7 @@ for (const conclusion of ["success", "failure"] as const) {
     );
     await openUntilRead(page);
     const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-    await card.getByRole("button", { name: "Start execution" }).click();
+    await pressStoryStart(card, "execution");
     const dialog = page.getByRole("dialog", {
       name: "Start execution in Claude Code",
     });
@@ -215,10 +216,10 @@ test("a running base with no completed ancestor reports the readable-history gap
     ]),
   );
   await openUntilRead(page);
-  await parts(page)
-    .backlog.getByRole("article", { name: "Story A" })
-    .getByRole("button", { name: "Start execution" })
-    .click();
+  await pressStoryStart(
+    parts(page).backlog.getByRole("article", { name: "Story A" }),
+    "execution",
+  );
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

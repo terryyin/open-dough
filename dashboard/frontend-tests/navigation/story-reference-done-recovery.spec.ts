@@ -18,6 +18,7 @@ import {
   referenceNotice,
   showsDoneEntries,
   showsReached,
+  selectConsumer,
 } from "./story-reference-done-page.ts";
 
 const unavailable = (identity: string) =>
@@ -53,6 +54,7 @@ test("expired and unlisted references remain unavailable without fabricated bloc
     expect(fixture.bodyRequestCount()).toBe(before);
   }
   expect(fixture.requestedBodies()).toEqual(fixture.pathsThrough(10, true));
+  await selectConsumer();
   await ownAction.click();
   await expect.element(ownDetail).toBeVisible();
 });
@@ -88,6 +90,7 @@ async function supersedeReference(
   expectedNotice: typeof catalogGap,
 ) {
   const fixture = await openDoneReferences({ catalog });
+  await selectConsumer();
   await openDependencies();
   await followReference(farDone.identity);
   await expect.element(expectedNotice).toBeVisible();

@@ -31,6 +31,10 @@ import {
   keptLaunchRecords,
   launchStoreFile,
 } from "../../dashboard/test-support/support/launchStore.ts";
+import {
+  storyInspect,
+  pressStoryStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 3_000 });
 
@@ -90,9 +94,7 @@ test("Recheck trusts the start's own record after its kept start was removed, ev
 
   await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   expect((await attempts(dashboard))[0]?.outcome).toEqual({
     kind: "launched",
     session: { host: "claude", sessionId: listed?.sessionId },
@@ -182,7 +184,7 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story } = await openStories(page, origin);
-  await story.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog");
   await dialog
     .getByRole("group", { name: "Tracking", exact: true })
@@ -206,9 +208,7 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
 
   await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
   await expect(storyCardSessions(story)).toHaveCount(1);
-  await expect(
-    story.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   const record = onlyKeptLaunch(dashboard);
   expect(record.request.workflow).toBe("execution");
   expect(

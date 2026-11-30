@@ -1,4 +1,4 @@
-import { createElement, useState, type ComponentProps } from "react";
+import { createElement } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -9,7 +9,6 @@ import { SessionsOnPage } from "../../src/pageSessions.ts";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { StartupAnnouncer } from "../../src/StartupAnnouncer.tsx";
 import { StartupRecovery } from "../../src/StartupRecovery.tsx";
-import { StoryCard } from "../../src/StoryCard.tsx";
 import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import type { StoryNotesAnswer } from "../../src/storyNote.ts";
@@ -18,44 +17,14 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
+import { startIn } from "../page-objects/storyActions.ts";
+import { storyActionNames as names } from "../../test-support/storyActionNames.ts";
+import { SelectedStoryActions } from "../../src/SelectedStoryActions.tsx";
+import { CardSituation, SelectedOnPage } from "./selected-story-card.ts";
+import "../../src/dashboard-actions.css";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const work = makeMe.aPublishedWork.of(project).at("a".repeat(40)).please();
-const nothing = () => undefined;
-
-function CardSituation({
-  entry,
-  launches,
-  taken,
-}: {
-  entry: WorkEntry;
-  launches: ComponentProps<typeof StoryCard>["launches"];
-  taken: boolean;
-}) {
-  const [selected, select] = useState(false);
-  const [inspected, inspect] = useState(false);
-  return createElement(StoryCard, {
-    work: taken
-      ? makeMe.aPublishedWork.with({ ...work, taken: [entry] }).please()
-      : work,
-    entry,
-    priority: undefined,
-    showsSliceProgress: taken,
-    launches,
-    doneSessions: [],
-    offersStart: !taken,
-    selected,
-    onSelect: () => {
-      select(!selected);
-    },
-    inspected,
-    onInspect: () => {
-      inspect(!inspected);
-    },
-    onOpenRoster: nothing,
-  });
-}
-
 type ReadState = {
   machine: MachineAnswer;
   answeredAsk: number;
@@ -93,13 +62,41 @@ function StartupOnPage({
     creations: machine.creations,
     workspaces: machine.workspaces,
   };
+  const shown = makeMe.aPublishedWork
+    .with({
+      ...work,
+      backlog: [...(taken ? [] : [entry]), ...(other ? [other] : [])],
+      taken: taken ? [entry] : [],
+    })
+    .please();
   return createElement(
     "main",
     null,
-    createElement(CardSituation, { entry, launches, taken }),
+    createElement(CardSituation, {
+      project: project.id,
+      work: shown,
+      entry,
+      launches,
+      taken,
+    }),
+    createElement(
+      "nav",
+      { className: "dashboard-actions", "aria-label": "Dashboard actions" },
+      createElement(SelectedStoryActions, {
+        sourceId: project.id,
+        work: shown,
+        launches,
+      }),
+    ),
     other === undefined
       ? null
-      : createElement(CardSituation, { entry: other, launches, taken: false }),
+      : createElement(CardSituation, {
+          project: project.id,
+          work: shown,
+          entry: other,
+          launches,
+          taken: false,
+        }),
     createElement(StartupRecovery, {
       items: attempts.recoveriesOf(project.id),
       evidence: attempts.attemptEvidence,
@@ -146,14 +143,18 @@ export async function mountStoryStartup(
       value: inertPageSessions,
       children: createElement(PageReadsOnPage, {
         reads,
-        children: createElement(StoryLaunchHandoffOnPage, {
-          children: createElement(StartupOnPage, {
-            entry,
-            other,
-            read,
-            source,
-            reread,
-            taken,
+        children: createElement(SelectedOnPage, {
+          project: project.id,
+          identity: entry.identity,
+          children: createElement(StoryLaunchHandoffOnPage, {
+            children: createElement(StartupOnPage, {
+              entry,
+              other,
+              read,
+              source,
+              reread,
+              taken,
+            }),
           }),
         }),
       }),
@@ -164,14 +165,17 @@ export async function mountStoryStartup(
     viewport === undefined ? undefined : { viewport },
   );
   const card = page.getByRole("article", { name: entry.title, exact: true });
-  const actions = card.getByRole("group", { name: "Launch actions" });
+  // The Dashboard action row's actions for the story, which is selected.
+  const actions = page.getByRole("group", {
+    name: names.selectedStoryActions,
+  });
   return {
     accept,
     reread,
     card,
     actions,
-    execution: actions.getByRole("button", { name: "Start execution" }),
-    refinement: actions.getByRole("button", { name: "Start refinement" }),
+    execution: startIn(actions, "execution"),
+    refinement: startIn(actions, "refinement"),
     recovery: page.getByRole("region", { name: "Startup recovery" }),
     announcement: page.getByRole("log", { name: "Startup announcements" }),
     read: (next: MachineAnswer) => {

@@ -15,11 +15,14 @@ import {
   pointerDownOn,
   referenceNotice,
   showsDoneEntries,
+  consumerCard,
+  selectConsumer,
 } from "./story-reference-done-page.ts";
 
 async function followHeldFarReference() {
   const fixture = await openDoneReferences({ holdFar: true });
   await showsDoneEntries(fixture.titlesThrough(10));
+  await selectConsumer();
   await openDependencies();
   await followReference(farDone.identity);
   await expect.element(farDestinationReading).toBeVisible();
@@ -54,7 +57,8 @@ test("a developer's later move or latest-ten choice supersedes a pending Done re
   await expect.element(referenceNotice).toBeEmptyDOMElement();
   await expect.element(ownDetail).toBeVisible();
   expect(document.activeElement).toBe(keptFocus);
-  expect(destinationCues()).toHaveLength(0);
+  // Only the consumer's own Inspect story cued its card.
+  expect(destinationCues()).toEqual([consumerCard.element()]);
   expect(fixture.requestedBodies()).toEqual(fixture.pathsThrough(27, true));
 });
 

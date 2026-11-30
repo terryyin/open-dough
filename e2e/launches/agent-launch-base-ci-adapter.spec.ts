@@ -15,6 +15,7 @@ import { publishLaterHead } from "../../dashboard/test-support/support/publishLa
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
 const baseCiUnreadHeading = "Base CI could not be read";
@@ -78,7 +79,7 @@ process.stdout.write(JSON.stringify({
 
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -158,10 +159,10 @@ process.stdout.write(JSON.stringify({ attempts: ${JSON.stringify([runningAttempt
 `,
   );
   await openUntilRead(page);
-  await parts(page)
-    .backlog.getByRole("article", { name: "Story A" })
-    .getByRole("button", { name: "Start execution" })
-    .click();
+  await pressStoryStart(
+    parts(page).backlog.getByRole("article", { name: "Story A" }),
+    "execution",
+  );
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -210,7 +211,7 @@ process.exit(1);
 
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

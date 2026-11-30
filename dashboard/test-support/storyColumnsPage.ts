@@ -17,6 +17,8 @@ import {
   doughnutRepository,
 } from "./doughnutProject.ts";
 import type { StoryColumnsJourney } from "./launchJourney.ts";
+import type { StoryWorkflow } from "./storyActionNames.ts";
+import { storyStart } from "./storyCardControls.ts";
 import { setPageVisibility } from "./autoRefreshJourney.ts";
 import { publishMovingHistory } from "./publishedMovingOrigin.ts";
 import { defaultRepository } from "./publishedOriginBasics.ts";
@@ -32,6 +34,10 @@ import {
 } from "./pageRequestNotes.ts";
 
 export type Workflow = "Execution" | "Refinement";
+
+// The story workflow a journey's `Workflow` names.
+export const storyWorkflow = (workflow: Workflow): StoryWorkflow =>
+  workflow === "Execution" ? "execution" : "refinement";
 
 export async function openStoryColumnsJourney(
   page: Page,
@@ -87,7 +93,7 @@ export async function openStoryColumnsJourney(
   const { backlog, readRevision } = parts(page);
   const card = (title: string) => backlog.getByRole("article", { name: title });
   const action = (title: string, workflow: Workflow) =>
-    card(title).getByRole("button", { name: `Start ${workflow}` });
+    storyStart(card(title), storyWorkflow(workflow));
   const settled = () => expectSettledPage(page);
   return {
     card,
@@ -131,8 +137,9 @@ export async function openStoryColumnsJourney(
       // After a project switch the Backlog card can arrive after settlement
       // words; wait for the Start control itself rather than a short enable.
       await untilPageRequestsAnswered(page);
-      await expect(action(title, workflow)).toBeEnabled();
-      await action(title, workflow).click();
+      const start = await action(title, workflow);
+      await expect(start).toBeEnabled();
+      await start.click();
       const dialog = page.getByRole("dialog", {
         name: `Start ${workflow} in Claude Code`,
       });

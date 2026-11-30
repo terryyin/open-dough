@@ -17,6 +17,7 @@ import {
 } from "./board-session-view.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
+import { storyStart } from "../page-objects/storyActions.ts";
 
 const wide = { width: 1728, height: 900 };
 const taken = story("Read the running story", 59);
@@ -117,9 +118,7 @@ test("starting a ready Backlog story beside the terminal keeps the view and its 
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
 
   const card = backlogCard(ready.title);
-  await card
-    .getByRole("button", { name: "Start execution", exact: true })
-    .click();
+  await (await storyStart(card, "execution")).click();
   await page
     .getByRole("dialog", { name: "Start execution in Claude Code" })
     .getByRole("button", { name: "Start", exact: true })

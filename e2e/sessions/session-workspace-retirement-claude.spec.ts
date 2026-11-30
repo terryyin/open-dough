@@ -41,6 +41,10 @@ import {
   markDone,
 } from "../../dashboard/test-support/support/markDone.ts";
 import { workspaceMissing } from "../../dashboard/src/sessionAccess.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 test.use({ projectFolders: ["open-dough"] });
 let journey: StoryColumnsJourney;
 test.beforeAll(async () => {
@@ -68,7 +72,11 @@ test("retired Claude preparation opens retained report after refresh without wak
   await expect(storyCardAttentionOf(card(notRefinedStory))).toHaveText(
     "1 session needs attention",
   );
-  await expect(card(notRefinedStory)).toContainText("Not assessed as ready");
+  await expectStartNote(
+    card(notRefinedStory),
+    "execution",
+    "Not assessed as ready",
+  );
   const sidebar = sessionsSidebarParts(page);
   await sidebar.button.click();
   await expectSessionsSidebarSessionEntryShown(
@@ -119,9 +127,13 @@ test("retired Claude preparation opens retained report after refresh without wak
   );
   await expect(doneEntry).toContainText("Done");
   await expect(card(notRefinedStory)).toBeVisible();
-  await expect(card(notRefinedStory)).toContainText("Not assessed as ready");
+  await expectStartNote(
+    card(notRefinedStory),
+    "execution",
+    "Not assessed as ready",
+  );
   await expect(
-    card(notRefinedStory).getByRole("button", { name: "Start execution" }),
+    await storyStart(card(notRefinedStory), "execution"),
   ).toBeEnabled();
   await expect(storyCardSessions(card(notRefinedStory))).toHaveCount(0);
   await readFinalReport(doneEntry);

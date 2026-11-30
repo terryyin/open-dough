@@ -26,7 +26,6 @@ import {
   sessionNamedBy,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { sessionOpenExplanation } from "../../dashboard/src/launchOutcome.ts";
-import { selectKeptStart } from "../../dashboard/test-support/keptStartJourney.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   notRefinedStory,
@@ -41,7 +40,10 @@ import {
   installedStoryBoard,
   openInstalledStoryBoard,
 } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import {} from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  storyStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
 import {
   briefDoneRenameWait,
@@ -77,8 +79,8 @@ test.describe("a story's card while its session is open", () => {
     await settled();
 
     const expectOffered = async (title: string) => {
-      await expect(action(title, "Execution")).toBeEnabled();
-      await expect(action(title, "Refinement")).toBeEnabled();
+      await expect(await action(title, "Execution")).toBeEnabled();
+      await expect(await action(title, "Refinement")).toBeEnabled();
     };
 
     await test.step("an open session disables both Starts and leaves another story's Starts", async () => {
@@ -94,9 +96,9 @@ test.describe("a story's card while its session is open", () => {
       await markDoneAnyway(open);
       await expect(storyCardSessions(card(readyStory))).toHaveCount(0);
       await expectOffered(readyStory);
-      await expect(action(readyStory, "Execution")).toHaveAccessibleDescription(
-        "",
-      );
+      await expect(
+        await action(readyStory, "Execution"),
+      ).toHaveAccessibleDescription("");
     });
 
     await test.step("Delete record on a Cursor session returns both Starts without a reload", async () => {
@@ -173,11 +175,13 @@ test.describe("a story's card while its session is open", () => {
       });
       await settled();
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
+      const keptStart = await storyStart(takenStoryCard, "execution");
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
-      const keptStart = await selectKeptStart(takenStoryCard);
-      await expect(
-        takenStoryCard.getByRole("button", { name: "Start execution" }),
-      ).toHaveCount(0);
+      await expectStartNote(
+        takenStoryCard,
+        "execution",
+        "Started here, no session yet",
+      );
       await expect(keptStart).toBeDisabled();
       await expect(keptStart).toHaveAccessibleDescription(
         describedBy(openSessionNote),
@@ -204,10 +208,10 @@ test.describe("a story's card while its session is open", () => {
       await expect(card(takenStory)).toContainText(
         `Launch failed: ${sessionOpenExplanation}`,
       );
-      await expect(action(takenStory, "Execution")).toBeDisabled();
-      await expect(action(takenStory, "Execution")).toHaveAccessibleDescription(
-        describedBy(openSessionNote),
-      );
+      await expect(await action(takenStory, "Execution")).toBeDisabled();
+      await expect(
+        await action(takenStory, "Execution"),
+      ).toHaveAccessibleDescription(describedBy(openSessionNote));
       expect(dashboard.claudeLaunchCalls()).toHaveLength(launchesBefore);
       await other.close();
     });

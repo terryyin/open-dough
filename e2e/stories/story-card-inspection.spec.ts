@@ -21,8 +21,7 @@ import {
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { pausePageClock } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
-  detailToggle,
-  hideDetail,
+  inspectionToggle,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -70,34 +69,28 @@ test("Inspect story and a dependency reference open details beside each other wi
     storyCard(backlog, "Story C"),
   ];
 
-  const expectNoneSelected = async () => {
-    for (const each of [a, b, c]) await expectSelected(each, false);
-  };
-
-  await test.step("with no selected story, opening and closing detail selects none", async () => {
-    await a.getByRole("button", { name: "Inspect story" }).click();
+  await test.step("the row's Inspect story opens and closes the selected story's detail, and several details stay open", async () => {
+    await (await inspectionToggle(a)).click();
     await expectInspected(a, true);
-    await expectNoneSelected();
-    await b.getByRole("button", { name: "Inspect story" }).click();
-    await hideDetail(b);
-    await expectInspected(b, false);
-    await expectNoneSelected();
-  });
-
-  await test.step("with Story C selected, Story B's detail opens and closes and C stays selected", async () => {
-    await emptyArea(c).click();
-    await expectSelected(c, true);
-    const inspectB = b.getByRole("button", { name: detailToggle });
+    await expectSelected(a, true);
+    const inspectB = await inspectionToggle(b);
     await inspectB.click();
     await expect(inspectB).toHaveAttribute("aria-expanded", "true");
-    await expectSelected(c, true);
-    await expectSelected(b, false);
+    await expectInspected(b, true);
+    await expectSelected(b, true);
     await inspectB.click();
     await expect(inspectB).toHaveAttribute("aria-expanded", "false");
+    await expectInspected(b, false);
+    await expectInspected(a, true);
+  });
+
+  await test.step("with Story C selected, its detail opens beside A's and C stays selected", async () => {
+    await emptyArea(c).click();
     await expectSelected(c, true);
-    await c.getByRole("button", { name: "Inspect story" }).click();
+    await (await inspectionToggle(c)).click();
     await expectInspected(a, true);
     await expectInspected(c, true);
+    await expectSelected(c, true);
   });
 
   await test.step("Story A's reference to Story B opens B's detail, keeps A and C open, and leaves C selected", async () => {

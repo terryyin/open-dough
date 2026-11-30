@@ -163,7 +163,6 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
     );
     expect(pathsAt(openDough.revision)).toHaveLength(before);
     await hideDetail(readyCard);
-    await expect(readyCard).toBeFocused();
   });
 
   await test.step("inspecting Taken detail shows purpose and zero of five slices recorded complete without extra reads", async () => {

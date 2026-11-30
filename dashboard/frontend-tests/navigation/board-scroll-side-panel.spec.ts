@@ -5,6 +5,7 @@ import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { scroller } from "./board-session-view.ts";
 import { longBacklog } from "./board-work.ts";
+import { dashboardActions } from "../page-objects/storyActions.ts";
 import {
   banner,
   button,
@@ -16,12 +17,6 @@ import {
   panel,
   withWidthStorage,
 } from "./side-panel-width-view.ts";
-
-// The frame's fixed chrome ends with the Dashboard actions row under the banner.
-const actions = page.getByRole("navigation", {
-  name: "Dashboard actions",
-  exact: true,
-});
 
 const bounds = (element: Element) => {
   const { x, y, width, height } = element.getBoundingClientRect();
@@ -48,9 +43,10 @@ test("the Board alone scrolls with an open Side panel at 1400×420", async () =>
   const initial = {
     panel: bounds(panel.element()),
     banner: bounds(banner.element()),
-    actions: bounds(actions.element()),
+    actions: bounds(dashboardActions().element()),
     region: bounds(region),
   };
+  // The Dashboard action row sits between the banner and the Board.
   expect(initial.actions.y).toBeCloseTo(
     initial.banner.y + initial.banner.height,
     0,
@@ -68,7 +64,7 @@ test("the Board alone scrolls with an open Side panel at 1400×420", async () =>
   const stationary = () => {
     expect(bounds(panel.element())).toEqual(initial.panel);
     expect(bounds(banner.element())).toEqual(initial.banner);
-    expect(bounds(actions.element())).toEqual(initial.actions);
+    expect(bounds(dashboardActions().element())).toEqual(initial.actions);
     expect(bounds(region)).toEqual(initial.region);
     expectDocumentStill();
   };

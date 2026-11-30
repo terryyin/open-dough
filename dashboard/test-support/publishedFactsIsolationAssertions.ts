@@ -13,6 +13,7 @@ import {
   canonicalRecord,
   focusCanonicalRecord,
   slicePlanLink,
+  storyHideDetail,
 } from "./storyCardControls.ts";
 import { credit } from "./agentCredit.ts";
 import { sliceProgress, storyPurpose } from "./storyCardFacts.ts";
@@ -68,9 +69,7 @@ export async function expectCurrentFacts(
   const { preparing } = credit(queued);
   await expect(preparing).toContainText(`${facts.preparer}-chan`);
   await expect(preparing).toContainText(`preparer-at-${facts.label}`);
-  await expect(
-    taken.getByRole("button", { name: "Hide detail" }),
-  ).toBeVisible();
+  await expect(await storyHideDetail(taken)).toBeVisible();
   await expect(canonicalRecord(taken)).toHaveAttribute(
     "href",
     `https://github.com/${repository}/blob/${facts.revision}/${canonicalPath}#shared-story`,
