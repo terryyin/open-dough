@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Akiho-chan",
+  "email": "akiho-chan@example.org",
+  "identity": "SEED-366#correct-held-automatic-start-alerts-and-titles",
+  "mode": "story-branch",
+  "branch": "claude/correct-held-automatic-start-alerts-and-titles",
+  "host": "claude"
+}
