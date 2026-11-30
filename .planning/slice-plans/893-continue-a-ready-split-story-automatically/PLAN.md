@@ -309,6 +309,18 @@ judgment prose; `record-preparation.md` (266 lines, over the limit) is not
 edited, because its sentence already holds and `dough-product-backlog/SKILL.md`
 carries the automatic start.
 
+## Execution complete
+
+Product advice: keep the backlog order. The queued
+SEED-366#tell-the-developer-why-an-automatic-start-was-held is the natural
+consumer: its planning owns `keptAutomaticStart` (no production reader yet)
+and the wording that separates "not queued" from an unreadable published
+backlog, which today share one reason and are not retried. The feature acts
+in client projects only after a release installs the changed reporting
+script and guidance; judge its value at the first real split or
+retrospective follow-up after release. Hypothesis: if sessions omit
+`--next-story`, add it to `dashboard/server/reportingInstruction.ts`.
+
 ## Concerns
 
 Slice-plan refinement: not needed; each slice is one proof loop from the
