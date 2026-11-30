@@ -14,6 +14,7 @@ import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { describedFiles } from "../../test-support/describedRevisions.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type { IntentLocationsAnswer } from "../../server/intentLocationsRead.ts";
 
 const root = "backend/src/test/java";
 const testPath = "backend/src/test/java/com/example/CalculatorTest.java";
@@ -103,9 +104,18 @@ test.describe("authenticated Java source selection", () => {
         });
       const listing = await read("intent=locations");
       expect(listing.status).toBe(200);
-      expect(JSON.parse(listing.body)).toEqual({
+      const answer = JSON.parse(listing.body) as IntentLocationsAnswer;
+      expect({
+        ...answer,
+        locations: answer.locations?.map((location) => ({
+          ...location,
+          files: location.files.toSorted(),
+        })),
+      }).toEqual({
         revision,
-        locations: [{ ...scenario.declaration, files: scenario.selected }],
+        locations: [
+          { ...scenario.declaration, files: scenario.selected.toSorted() },
+        ],
       });
       for (const path of scenario.selected) {
         const file = await read(`path=${encodeURIComponent(path)}`);

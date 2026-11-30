@@ -132,11 +132,10 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
   await closeSidePanel(terminal);
   await expect(terminal).toHaveCount(0);
 
-  await page.getByRole("radio", { name: "Intent", exact: true }).check();
-  const intentMain = page.getByRole("main", { name: "Intent", exact: true });
-  await expect(intentMain).toContainText(
-    "Intent locations for Pygardon could not be read.",
-  );
+  const { intent: intentMain, intentChoice } = parts(page);
+  await intentChoice.check();
+  const pygardonIntent = "No Intent locations are configured for Pygardon.";
+  await expect(intentMain).toContainText(pygardonIntent);
   await expect(intentMain).not.toContainText("Doughnut");
 
   await entry(sessionTitle).click();
@@ -150,9 +149,7 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
   await expect(page).toHaveURL(
     `${server.baseURL}/?project=pygardon&perspective=intent`,
   );
-  await expect(intentMain).toContainText(
-    "Intent locations for Pygardon could not be read.",
-  );
+  await expect(intentMain).toContainText(pygardonIntent);
   await expect(intentMain).not.toContainText("Doughnut");
   await expect(parts(page).board).toBeHidden();
 
@@ -168,9 +165,9 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
     intentMain.getByRole("heading", { name: sessionTitle, exact: true }),
   ).toBeVisible();
   await expect(intentMain).toContainText(
-    "Intent locations for Doughnut could not be read.",
+    "No Intent locations are configured for Doughnut.",
   );
-  await expect(intentMain).not.toContainText("Intent locations for Pygardon");
+  await expect(intentMain).not.toContainText(pygardonIntent);
   await expect(filesColumn(intentMain)).toHaveCount(0);
   await entry(sessionTitle).click();
   await untilPublishedWorkRead(page);

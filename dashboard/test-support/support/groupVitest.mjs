@@ -115,18 +115,20 @@ export async function prepareVitest({
           ]);
         };
         signal.addEventListener("abort", cancel, { once: true });
+        let failed = false;
         try {
           const result = await vitest.runTestSpecifications(runSpecs);
-          const failed =
+          failed =
             result.unhandledErrors.length > 0 ||
             result.testModules.some((module) => module.state() === "failed");
-          return failed || signal.aborted ? 1 : 0;
         } catch (error) {
-          if (signal.aborted) return 1;
-          throw error;
+          if (!signal.aborted) throw error;
         } finally {
           signal.removeEventListener("abort", cancel);
+          // Vitest reports teardown errors through the exit code during close.
+          await vitest.close();
         }
+        return failed || signal.aborted || process.exitCode ? 1 : 0;
       },
     };
   } catch (error) {
