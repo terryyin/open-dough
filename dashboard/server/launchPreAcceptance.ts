@@ -40,7 +40,7 @@ import { machineDashboardDirectory } from "./machineHome.ts";
 import { requireStartHost } from "./startLaunch.ts";
 import { keptStart, removeLaunchedStart } from "./startStore.ts";
 import { storyNotes } from "./storyNotes.ts";
-import { startOf } from "./startWorkflows.ts";
+import { startOf, type StoryStartInputs } from "./startWorkflows.ts";
 
 // The workspace a new launch would write in, where that is known before
 // acceptance: the machine's execution checkout, or a kept start's workspace
@@ -108,6 +108,7 @@ export type LaunchMachine = {
   creationOf: typeof creationOf;
   checkout: typeof executionCheckout;
   keptStart: typeof keptStart;
+  startStore?: StoryStartInputs["store"];
   removeLaunchedStart: typeof removeLaunchedStart;
   storyNotes: typeof storyNotes;
   readonly attachmentFolder: string;

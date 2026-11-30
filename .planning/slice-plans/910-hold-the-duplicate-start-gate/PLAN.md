@@ -120,7 +120,7 @@ duplicate specs with the held start in slices 3 and 4 to settle the known
 ### 2. Read admission and the run from one machine
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Thread the existing `LaunchMachine`, defaulting to `machineLaunch`, through
@@ -238,6 +238,11 @@ slice-specific concern.
   passed in 2368 ms after the same case took 3556 ms in the five-spec run. The
   timing defect remains open. The worktree's Git evidence directory holds the
   `s1-focused`, `s1-typecheck-fixed`, and `s1-codex-instruction-retry` run records.
+- Slice 2 reuses `StoryStartInputs.store` for the selected machine and keeps
+  `startStore` as the default. Typecheck passed. The three focused launch
+  specs passed four cases, and the kept-start spec passed both actual
+  home-based workflow and retry cases. Independent refactoring found no
+  changes to make. See the `s2-return` and `s2-*` run records.
 - Refinement requests matching a held pre-publication start reach
   `alreadySubmitted` in `dashboard/server/launchAttemptConflicts.ts` while the
   owned attempt's publication is `unknown`. The answer is `failed` /
