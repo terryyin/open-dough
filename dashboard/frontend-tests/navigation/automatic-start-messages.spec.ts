@@ -1,7 +1,8 @@
 // Messages in the banner (../../src/AutomaticStartMessages.tsx): the unread
 // count of the answered held automatic starts, the list newest first, and
 // each message's story opened through the page's story references, which
-// leave the message unread. Marking read is not offered here yet.
+// leave the message unread. Marking read:
+// ./automatic-start-message-reads.spec.ts.
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";

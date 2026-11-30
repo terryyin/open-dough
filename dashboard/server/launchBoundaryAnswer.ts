@@ -45,6 +45,7 @@ import { storyReviewResultResponse } from "./storyReviewResultRead.ts";
 import {
   automaticStartMessages,
   machineAutomaticStartMessagesFile,
+  markAutomaticStartMessageRead,
 } from "./automaticStartMessages.ts";
 
 // How long a wait for an attempt observation to change lasts. A test may
@@ -128,6 +129,14 @@ export async function answer(
           status: 200,
           body: await automaticStartMessages(
             machineAutomaticStartMessagesFile(),
+          ),
+        };
+      case "automatic-start-message-read":
+        return {
+          status: 200,
+          body: await markAutomaticStartMessageRead(
+            machineAutomaticStartMessagesFile(),
+            request.id,
           ),
         };
       case "cursor-sessions":

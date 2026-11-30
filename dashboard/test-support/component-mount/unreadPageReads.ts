@@ -114,6 +114,7 @@ export const pageReadsSupplying = (
   observation: unreadObservation,
   machine: unreadMachine,
   messages: unread("held start messages"),
+  messageReadMarks: unread("held start message read marks"),
   highlight: highlightSourceLines,
   ...supplied,
 });

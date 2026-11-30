@@ -57,6 +57,11 @@ import {
   type LaunchExactAdmitted,
 } from "./launchExactReads.ts";
 import { sessionsRequest, type AdmittedSessions } from "./sessionsAdmission.ts";
+import { automaticStartMessageReadEndpoint } from "../src/automaticStartMessage.ts";
+import {
+  automaticStartMessageReadRequest,
+  type AdmittedAutomaticStartMessageRead,
+} from "./automaticStartMessageReadMark.ts";
 
 export type Admitted =
   | AdmittedSessions
@@ -64,6 +69,7 @@ export type Admitted =
   | { readonly kind: "cursor-sessions" }
   | AdmittedHostOptions
   | LaunchExactAdmitted
+  | AdmittedAutomaticStartMessageRead
   | {
       // Answered once the launch is accepted.
       readonly kind: "accept";
@@ -177,6 +183,7 @@ const postRequests = new Map<
   ["/__agent-launch/drain", () => Promise.resolve({ kind: "drain" })],
   [agentDoneEndpoint, doneRequest],
   [agentReadEndpoint, readRequest],
+  [automaticStartMessageReadEndpoint, automaticStartMessageReadRequest],
   [agentDeleteEndpoint, deleteRequest],
   [agentRecoverEndpoint, recoverRequest],
   [agentStopEndpoint, stopRequest],

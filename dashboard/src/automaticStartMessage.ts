@@ -6,6 +6,13 @@ import { z } from "zod";
 export const automaticStartMessagesEndpoint =
   "/__agent-launch/automatic-start-messages";
 
+// Where a same-origin POST marks one saved message read; it answers the inbox.
+export const automaticStartMessageReadEndpoint = `${automaticStartMessagesEndpoint}/read`;
+
+export const automaticStartMessageReadSchema = z.strictObject({
+  id: z.string().min(1),
+});
+
 export const automaticStartMessageSchema = z.strictObject({
   id: z.string().min(1),
   project: z.string().min(1),

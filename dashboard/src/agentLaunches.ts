@@ -17,6 +17,7 @@ import { usePageVisibility } from "./pageVisibility.ts";
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 import type { ReadSessions } from "./readSessions.ts";
 import { useRetainedHistory } from "./retainedHistory.ts";
+import { storyStarts } from "./storyStarts.ts";
 
 export type MachineSessions = ReadSessions &
   LaunchOffers &
@@ -220,6 +221,7 @@ export function useAgentLaunches(
       reread();
     },
     rereadSessions: reread,
+    observations: readsSettled,
     records: readAnswered ? configuredKnown : undefined,
     readHistory: retained.readHistory,
     workspaces: sessions.workspaces,
@@ -229,20 +231,7 @@ export function useAgentLaunches(
     alerts,
     feedbackMaintenance: sessions.feedbackMaintenance,
     ...launchOffers(sessions, readAnswered && !offersReading),
-    keptStartOf: (sourceId, identity, workflow) =>
-      keptStarts.find(
-        (kept) =>
-          kept.workflow === workflow &&
-          kept.source === sourceId &&
-          kept.identity === identity,
-      ),
-    runningStartOf: (sourceId, identity, workflow) =>
-      starts.find(
-        (running) =>
-          running.workflow === workflow &&
-          running.source === sourceId &&
-          running.identity === identity,
-      ),
+    ...storyStarts(keptStarts, starts),
     launched: configuredKnown,
     ...attempts,
     ...recordActions,

@@ -87,3 +87,18 @@ export async function automaticStartMessages(
     ),
   };
 }
+
+// Keeps that the developer read the saved message `id`, answering the inbox
+// as it then stands. Marking again, or a message the inbox lacks, changes
+// nothing; no later save or mark makes a read message unread.
+export async function markAutomaticStartMessageRead(
+  file: string,
+  id: string,
+): Promise<AutomaticStartMessagesAnswer> {
+  await replaceMachineJson(messagesStore(file), (stored) => {
+    const message = stored[id];
+    if (message === undefined || message.read) return leaveMachineJson;
+    return { ...stored, [id]: { ...message, read: true } };
+  });
+  return automaticStartMessages(file);
+}

@@ -208,7 +208,7 @@ missing from the E2E helpers `snapshotDependentControls` and
 ### 5. Marking a hold read updates every frontend
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Two frontends show an unread message → Mark as read succeeds on the phone →
@@ -221,6 +221,15 @@ Proof: Node Vitest at the real-store typed read/update boundary for idempotent
 marking and replay, plus mounted Chromium for confirmed updates, stale
 responses, and the read entry's continued visibility. Slice 6 checks the
 same read state on two independent browser contexts served by one Dashboard.
+
+Delivered: `markAutomaticStartMessageRead` through
+`automaticStartMessageReadMark.ts`; Messages keeps confirmed marks over stale
+reads, focuses the marked entry, and rereads after each settled machine
+observation from `LaunchesOnPage`. Another open frontend therefore clears its
+count within the 15-second visible observation pace, or at once when shown
+again; slice 6's journey must allow for that. Proof: inbox read-mark backend
+spec, mounted read-mark spec, launches backend (482), navigation and sessions
+(221), launches and stories frontend (183), four read-counting E2E specs.
 
 ### 6. The desktop alert opens the held story
 

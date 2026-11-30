@@ -2,37 +2,68 @@
 // held, across this machine's projects, newest first. The count is of the
 // answered unread messages. A message's story opens through the page's story
 // references, which leave the message unread and give their own unavailable
-// feedback while this list stays open and readable.
-import { useContext, useEffect, useId, useRef, useState } from "react";
+// feedback while this list stays open and readable. Mark as read keeps the
+// read on this machine; every open page reads the inbox again as its machine
+// observations settle, so the mark reaches them, and a read mark this page
+// confirmed outlasts an answer read before it.
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Inbox } from "lucide-react";
-import type {
-  AutomaticStartMessage,
-  AutomaticStartMessagesAnswer,
-} from "./automaticStartMessage.ts";
-import { messagesNotRead } from "./automaticStartMessagesReadSource.ts";
 import { IconButton } from "./Icon.tsx";
-import { Moment } from "./Moment.tsx";
-import { useAutomaticStartMessagesReads } from "./pageReads.tsx";
-import { projectLabel, useProjects } from "./projectList.tsx";
-import { StoryNavigationOnPage } from "./storyNavigation.tsx";
-import { StoryReferenceLink } from "./StoryReferenceLink.tsx";
+import { MessagesList, type Read } from "./AutomaticStartMessagesList.tsx";
+import { LaunchesOnPage } from "./pageLaunches.ts";
+import {
+  useAutomaticStartMessageReadMarks,
+  useAutomaticStartMessagesReads,
+} from "./pageReads.tsx";
 import "./automatic-start-messages.css";
 
-type Read =
-  | { readonly kind: "reading" }
-  | { readonly kind: "failed" }
-  | AutomaticStartMessagesAnswer;
+// An answer with every read mark this page confirmed kept read.
+function keepingMarks(answer: Read, marked: ReadonlySet<string>): Read {
+  if (answer.kind !== "messages") return answer;
+  return {
+    ...answer,
+    messages: answer.messages.map((message) =>
+      marked.has(message.id) ? { ...message, read: true } : message,
+    ),
+  };
+}
 
-// Reads the inbox on arrival and again each time Messages opens; a read the
-// page moved on from is cancelled and reports nothing.
-function useMessages(open: boolean): Read {
+// Reads the inbox on arrival, each time Messages opens and each time the
+// page's machine observations settle; a read the page moved on from is
+// cancelled and reports nothing. `markRead` answers whether the mark held.
+function useMessages(
+  open: boolean,
+  observations: number,
+): { answer: Read; markRead: (id: string) => Promise<boolean> } {
   const read = useAutomaticStartMessagesReads();
+  const mark = useAutomaticStartMessageReadMarks();
+  const marked = useRef(new Set<string>());
   const [answer, setAnswer] = useState<Read>({ kind: "reading" });
+  const markRead = useCallback(
+    (id: string) =>
+      mark(id).then(
+        (answered) => {
+          marked.current.add(id);
+          setAnswer(keepingMarks(answered, marked.current));
+          return true;
+        },
+        () => false,
+      ),
+    [mark],
+  );
   useEffect(() => {
     const controller = new AbortController();
     read(controller.signal).then(
       (answered) => {
-        if (!controller.signal.aborted) setAnswer(answered);
+        if (!controller.signal.aborted)
+          setAnswer(keepingMarks(answered, marked.current));
       },
       () => {
         if (!controller.signal.aborted)
@@ -44,13 +75,14 @@ function useMessages(open: boolean): Read {
     return () => {
       controller.abort();
     };
-  }, [read, open]);
-  return answer;
+  }, [read, open, observations]);
+  return { answer, markRead };
 }
 
 export function MessagesControl() {
   const [open, setOpen] = useState(false);
-  const answer = useMessages(open);
+  const observations = useContext(LaunchesOnPage)?.observations ?? 0;
+  const { answer, markRead } = useMessages(open, observations);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const panelId = useId();
@@ -105,68 +137,9 @@ export function MessagesControl() {
             close();
           }}
         >
-          <MessagesList answer={answer} />
+          <MessagesList answer={answer} markRead={markRead} />
         </section>
       )}
     </>
-  );
-}
-
-function MessagesList({ answer }: { readonly answer: Read }) {
-  switch (answer.kind) {
-    case "reading":
-      return <p>Reading messages…</p>;
-    case "failed":
-      return <p role="alert">{messagesNotRead}</p>;
-    case "unreadable":
-      return <p role="alert">The saved messages could not be read.</p>;
-    case "messages":
-      return answer.messages.length === 0 ? (
-        <p>No messages.</p>
-      ) : (
-        <ol aria-label="Held automatic starts">
-          {answer.messages.map((message) => (
-            <MessageEntry key={message.id} message={message} />
-          ))}
-        </ol>
-      );
-  }
-}
-
-function MessageEntry({
-  message,
-}: {
-  readonly message: AutomaticStartMessage;
-}) {
-  const navigation = useContext(StoryNavigationOnPage);
-  const projects = useProjects();
-  return (
-    <li>
-      <article
-        aria-label={message.title}
-        data-read={message.read ? "" : undefined}
-      >
-        <h2>
-          {navigation === undefined ? (
-            message.title
-          ) : (
-            <StoryReferenceLink
-              sourceId={message.project}
-              identity={message.identity}
-              title={message.title}
-            />
-          )}
-        </h2>
-        <p className="messages-context">
-          {projectLabel(projects, message.project)} · {message.identity}
-          {!message.read && " · Unread"}
-        </p>
-        <p className="messages-reason">{message.reason}</p>
-        {message.detail !== "" && (
-          <p className="messages-detail">{message.detail}</p>
-        )}
-        <Moment at={new Date(message.heldAt)} />
-      </article>
-    </li>
   );
 }
