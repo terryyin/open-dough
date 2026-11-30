@@ -748,7 +748,7 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
   - Tool: Claude Code
   - Model: claude-opus-5-5
   - Open Dough release: unknown
-  - Evidence: the premise rows settled only the red half of each red-then-green case. Slice 1 promised Open terminal enabled "once the attempt is answered as launched and no longer running", and slice 2's resume case reused that machine. Both first focused runs failed because such a story stays `reconciling` until a published read (`s1-focused.log`, `s2-focused-1.log` in the execution evidence; plan 912 slice notes).
+  - Evidence: the premise rows settled only the red half of each red-then-green case. Slice 1 promised Open terminal enabled "once the attempt is answered as launched and no longer running", and slice 2's resume case reused that machine. Both first focused runs failed because such a story stays `reconciling` until a published read (the slice notes in `ebb2f4eab:.planning/slice-plans/912-share-startup-protection-with-the-selected-story-actions/PLAN.md`).
   - Observed effect: one failed focused run per slice. Both cases were rewritten to assert a different after-startup state than the plan's wording.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
