@@ -39,7 +39,7 @@ SEED-435's CI inputs (its dependency waits on slice 3's proof).
   (`fetchedTarget`) with the failure notice (developer, 2026-11-30).
 - Required-branch failure fails only its demand; a moved watched branch is
   named in the notice (developer, 2026-11-30).
-- Per the North Star's test-support rule, test changes add no wrapper; slice 4
+- Per the North Star's test-support rule, test changes add no wrapper; slice 5
   moves existing helpers and removes the four repeated call-line counts.
 
 ## Correction findings
@@ -62,11 +62,11 @@ No scratch edit was made.
 
 | Premise and consuming operation | Result-bearing observation | Remainder |
 | --- | --- | --- |
-| Focused backend proof runs green before edits (slices 1–8) | `npm run --silent test:dashboard:backend -- backend-tests/review/review-initial-sync.spec.ts backend-tests/review/review-initial-sync-progress.spec.ts backend-tests/review/story-review-initial-sync.spec.ts backend-tests/review/shared-origin-trunk-required-branch.spec.ts backend-tests/review/story-review-taken-shared-boundaries.spec.ts backend-tests/intent/authenticated-read-project-browse.spec.ts`: 6 files, 21/21 passed, 16.4 s. | None. |
-| E2E initial-sync journey runs green before edits (slice 8) | `npm run --silent test:e2e -- e2e/review/story-review-initial-sync.spec.ts` exit 0, 11 s. | None. |
-| Initial sync resumes from Review's tracking ref, not the confirmation (slice 8) | `ReviewInitialSync.forReview` (`reviewInitialSync.ts`) compares `locallyReadableReviewTarget` (`verifiedRef` on `refs/remotes/origin/<ref>`) with its `ready` revision from `fetchInitialReviewTarget`; the shared check fetches only `+refs/heads/<ref>:refs/open-dough/board/<ref>` with `--refmap=` (`originTrunkConfirmation.ts`). | The change replaces this path, so slice 8's proof observes the new resume directly. |
-| The shared check has a wall-clock deadline and no shutdown (slices 5, 7) | `SharedVerifiedOriginTrunk` defaults `deadline` to `AbortSignal.timeout(readWaitLimitMs)`; `ProjectRefresh` holds only `pinned` and `trunks`; `launchBoundary.ts` close awaits `reviewInitialSync.close()` alone. | Slice 5's held-transfer case observes shutdown. |
-| The E2E initial-sync spec bypasses the Board check (slice 8) | `e2e/review/story-review-initial-sync.spec.ts:40` holds with `{ reviewOnly: true }`, which lets the Board probe and fetch through (`dashboard/test-support/laterTrunkTransfers.ts`). | Slice 8 removes the option. |
+| Focused backend proof runs green before edits (slices 1–9) | `npm run --silent test:dashboard:backend -- backend-tests/review/review-initial-sync.spec.ts backend-tests/review/review-initial-sync-progress.spec.ts backend-tests/review/story-review-initial-sync.spec.ts backend-tests/review/shared-origin-trunk-required-branch.spec.ts backend-tests/review/story-review-taken-shared-boundaries.spec.ts backend-tests/intent/authenticated-read-project-browse.spec.ts`: 6 files, 21/21 passed, 16.4 s. | None. |
+| E2E initial-sync journey runs green before edits (slice 9) | `npm run --silent test:e2e -- e2e/review/story-review-initial-sync.spec.ts` exit 0, 11 s. | None. |
+| Initial sync resumes from Review's tracking ref, not the confirmation (slice 9) | `ReviewInitialSync.forReview` (`reviewInitialSync.ts`) compares `locallyReadableReviewTarget` (`verifiedRef` on `refs/remotes/origin/<ref>`) with its `ready` revision from `fetchInitialReviewTarget`; the shared check fetches only `+refs/heads/<ref>:refs/open-dough/board/<ref>` with `--refmap=` (`originTrunkConfirmation.ts`). | The change replaces this path, so slice 9's proof observes the new resume directly. |
+| The shared check has a wall-clock deadline and no shutdown (slices 6, 8) | `SharedVerifiedOriginTrunk` defaults `deadline` to `AbortSignal.timeout(readWaitLimitMs)`; `ProjectRefresh` holds only `pinned` and `trunks`; `launchBoundary.ts` close awaits `reviewInitialSync.close()` alone. | Slice 6's held-transfer case observes shutdown. |
+| The E2E initial-sync spec bypasses the Board check (slice 9) | `e2e/review/story-review-initial-sync.spec.ts:40` holds with `{ reviewOnly: true }`, which lets the Board probe and fetch through (`dashboard/test-support/laterTrunkTransfers.ts`). | Slice 9 removes the option. |
 
 ## Ordered slices
 
@@ -98,23 +98,37 @@ Accepted (2026-11-30): `story-review-taken-unwatched-branch.spec.ts` (unwatched 
 
 Type: Behavior
 
+Status: done
+
+Behavior: When a required branch races or fails during a shared check, the check records trunk and the watched branches and answers the Board; a required branch absent on origin is a confirmed absence whose kept head no longer answers. When a watched story branch moves during the check, the Review notice names that branch rather than origin's trunk; the confirmation time and former readable state are kept as now.
+
+Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Add a required branch absent on origin answered as a confirmed absence (`head: null`) whose Taken read no longer answers its kept head (G4); SEED-435's dependency waits on that proof and this isolation. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`, and trace the new `unconfirmed` verified field and `rejected` branch to every consumer (Board authenticated-read projection, Done and landing opens). Correction findings 5–6.
+
+Overrun (2026-11-30): the first attempt reached 20.4 active minutes (story overrun 1). Its code is parked uncommitted in the workspace: `requiredBranchCoverage.ts` (new), `originTrunkConfirmation.ts`, `verifiedBoardBranches.ts`, `sharedVerifiedOriginTrunk.ts`, `storyReviewConfirmedTrunk.ts`, and both specs above; `s3-proof-1` passed 6/6 (moved required branch, confirmed absence with G4, branch-naming race notice). Remaining: the `authenticated-read-verified-branches.spec.ts` replay (not selected by that run) and the consumer trace review. Failed sizing assumption: one slice carried Board isolation, confirmed absence with kept-ref deletion, and the requiring demand's Review experience; the last is split into slice 4.
+
+Accepted (2026-11-30): `s3-replay-3` (proof record: 12 selected, all expected) covers both new cases in `shared-origin-trunk-required-branch.spec.ts`, the branch-naming race case in `story-review-taken-shared-boundaries.spec.ts`, `authenticated-read-verified-branches.spec.ts` and `story-review-shared-check-notice.spec.ts`; consumers of `unconfirmed`, `rejected.branch`, `{branches}|{moved}` and `movedBranch` traced. Learning: Playwright specs under the backend runner pass silently; read `OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` to confirm selection.
+
+### 4. Keep a requiring Taken open readable when its branch fails
+
+Type: Behavior
+
 Status: planned
 
-Behavior: When a required branch races or fails during a shared check, the check records trunk and the watched branches and answers the Board; only the demand that required the branch keeps its former state with a notice. When a watched story branch moves during the check, the Review notice names that branch rather than origin's trunk; the confirmation time and former readable state are kept as now.
+Behavior: When the branch a Taken open required moves or fails during the shared check, that open answers at the advanced recorded confirmation with the branch's former kept head and a notice naming that branch; it neither refuses nor reads the moved head.
 
-Proof: Extend `shared-origin-trunk-required-branch.spec.ts` with a required branch moved during a held transfer while a Board demand shares the check: the Board answer and the recorded confirmation advance, the requiring demand does not. Add a required branch absent on origin answered as a confirmed absence (`head: null`); SEED-435's dependency waits on that proof and this isolation. Update the race case in `story-review-taken-shared-boundaries.spec.ts` to assert the branch-naming notice. Replay `authenticated-read-verified-branches.spec.ts`. Correction findings 5–6.
+Proof: A Taken-open boundary case in `dashboard/backend-tests/review/` holds a transfer while the required branch moves: the Taken Review opens, reads a file at the former kept head, and shows "origin's <branch> could not be verified". In the same moved-branch race, a Done open's notice names the moved branch (G5). Replay `story-review-taken-shared-boundaries.spec.ts`. Split from slice 3 at its overrun.
 
-### 4. One held upload-pack module counts origin calls
+### 5. One held upload-pack module counts origin calls
 
 Type: Structure
 
 Status: planned
 
-Change: Move `heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo` and `releaseWhenFinished` out of `backend-tests/review/verifiedOriginTrunkCase.ts` into their own module, and give `heldUploadPack` a call-count reader that replaces the upload-pack `call`-line counts repeated in `published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts` and `observation/authenticated-read-verified-branches`. Enables slice 5's held-transfer shutdown case and slices 6–8's "one remote attempt" assertions.
+Change: Move `heldUploadPack`, `abandonableHelper`, `refusingUploadPack`, `bareReview`, `readUntilClosed`, `signalFifo` and `releaseWhenFinished` out of `backend-tests/review/verifiedOriginTrunkCase.ts` into their own module, and give `heldUploadPack` a call-count reader that replaces the upload-pack `call`-line counts repeated in `published-session-shared-check`, `story-review-taken-shared-boundaries`, `observation/revisionStreamBoundary.ts` and `observation/authenticated-read-verified-branches`. Enables slice 6's held-transfer shutdown case and slices 7–9's "one remote attempt" assertions.
 
 Proof: Every spec importing the moved helpers (37 importers of `verifiedOriginTrunkCase.ts`) passes unchanged in outcome; the four call-count sites read the new counter.
 
-### 5. Stop the shared refresh at server shutdown
+### 6. Stop the shared refresh at server shutdown
 
 Type: Behavior
 
@@ -124,7 +138,7 @@ Behavior: A server closing while a shared check holds a transfer aborts that che
 
 Proof: A backend case holds one shared transfer, closes the server boundary, and observes the held upload-pack's transport closed before close resolves (`readUntilClosed`). Replay `authenticated-read-project-browse.spec.ts` and `review-initial-sync.spec.ts`.
 
-### 6. Every Review open asks only the shared check
+### 7. Every Review open asks only the shared check
 
 Type: Behavior
 
@@ -134,7 +148,7 @@ Behavior: Done, Taken, landing and published-session opens make no legacy remote
 
 Proof: Backend cases: a project with an earlier Review sync and no confirmation opens a Done and a Taken Review offline at that sync with the notice, and the held origin sees one call; a stalled cold Done open sees one origin call. Replay `story-review-offline-sync.spec.ts`, `story-review-published-landing.spec.ts`, `published-session-shared-check.spec.ts`, `story-review-taken-shared-boundaries.spec.ts`.
 
-### 7. Bound a cold shared check by progress
+### 8. Bound a cold shared check by progress
 
 Type: Behavior
 
@@ -144,7 +158,7 @@ Behavior: With no recorded confirmation, the shared check's transfer continues w
 
 Proof: Backend cases with an injected inactivity window: a progressing held transfer outlives the Board's wait and confirms; an idle one fails at the window; the cold Done notice carries the 50-second wording. Replay `shared-origin-trunk-required-branch.spec.ts` and `authenticated-read-verified-branches.spec.ts`.
 
-### 8. Resume cold Review from the shared initial check
+### 9. Resume cold Review from the shared initial check
 
 Type: Behavior
 
@@ -159,7 +173,7 @@ Proof: At the real initial-sync and Review endpoints, hold one initial transfer 
 ### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
 Reported: slice 4 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "A Done open after the initial-sync handoff asks the shared check and may reuse a recent result."
-Disposition: receiving slice 8
+Disposition: receiving slice 9
 
 ### G3. Follow-up session selection drops a session on a slow origin
 Reported: slice 1 — "`dashboard/server/followUpStory.ts` `followUpStorySessions` still passes one `admissionBound()` as both request and admission to `openedPublishedSessionSource`. That has the same race and spent-budget problem."
@@ -169,7 +183,12 @@ Disposition: proved by slice 1: `dashboard/backend-tests/launches/follow-up-publ
 ### G4. A kept head outlives a required branch deleted on origin
 Reported: slice 2 — "A kept head can outlive a branch that was later deleted, if only a required check saw the deletion."
 Story clause: "a Taken Review whose branch is covered only as a required ref reads its files"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `shared-origin-trunk-required-branch.spec.ts` › "a required branch deleted on origin is a confirmed absence, and a Taken read no longer answers its kept head" (`s3-replay-3`)
+
+### G5. Done and landing notices name a moved branch without a spec
+Reported: slice 3 — "Done and landing opens: they now also name the moved story branch in their notice. No spec asserts that wording for them."
+Story clause: "Given a watched story branch that moves during the check, the Review notice names that branch, not origin's trunk."
+Disposition: receiving slice 4
 
 ## Proof and local gate
 
@@ -185,8 +204,8 @@ for every failing or flaky test.
 
 ## Plan review
 
-Slice-plan refinement was not needed: slices 1–3 are independent corrections
-with their own proof loops, slice 4 is Structure for slice 5's case and the
-call-count assertions, and 5–8 build one cold-check model (shutdown, one
-read path, progress bound, initial sync on it) in dependency order. Eight
-slices is at the limit. No remaining slice-specific concern was identified.
+Refined at slice 3's overrun (2026-11-30): slice 3 split into 3 and 4
+(nine slices, within the ten allowed when splitting the slice in progress).
+Slices 1–4 are independent corrections with their own proof loops, slice 5 is
+Structure for slice 6's case and the call-count assertions, and 6–9 build one cold-check model (shutdown, one
+read path, progress bound, initial sync on it) in dependency order. No remaining slice-specific concern was identified.

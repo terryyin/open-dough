@@ -34,11 +34,10 @@ import {
   type BoardRead,
   type ConfirmedBranch,
 } from "./boardConfirmation.ts";
+import { requiredCoverage } from "./requiredBranchCoverage.ts";
 import {
   branchRef,
   formerlyWatched,
-  transferredBranchHeads,
-  untransferred,
   verifiedBoardBranches,
 } from "./verifiedBoardBranches.ts";
 
@@ -51,6 +50,9 @@ export type ConfirmedOriginTrunk =
       readonly branches?: readonly ConfirmedBranch[];
       // Each required branch's advertised head, or a confirmed absence.
       readonly required?: readonly ConfirmedBranch[];
+      // Required branches this check could not confirm; only their demands
+      // keep their former state.
+      readonly unconfirmed?: readonly string[];
       // The newer confirmation could not be recorded, so the former one
       // answers.
       readonly unrecorded?: true;
@@ -58,7 +60,8 @@ export type ConfirmedOriginTrunk =
   | { readonly kind: "missing-trunk" }
   | { readonly kind: "unavailable" }
   | { readonly kind: "unreadable-backlog" }
-  | { readonly kind: "rejected" };
+  // `branch` names a watched story branch that moved during the check.
+  | { readonly kind: "rejected"; readonly branch?: string };
 
 // One check's fixed context: the Review repository it reads with Git.
 type BoardCheck = {
@@ -201,9 +204,9 @@ async function confirmed(
   advertised: ReadonlyMap<string, string>,
   signal: AbortSignal,
 ): Promise<ConfirmedOriginTrunk> {
-  let branches: readonly ConfirmedBranch[] | undefined;
+  let watched: Awaited<ReturnType<typeof verifiedBoardBranches>>;
   try {
-    branches = await verifiedBoardBranches(
+    watched = await verifiedBoardBranches(
       check.source,
       read.revision,
       read.backlog,
@@ -217,21 +220,15 @@ async function confirmed(
     transportOutcome(error, signal);
     return { kind: "unavailable" };
   }
-  if (branches === undefined) return { kind: "rejected" };
-  // Coverage of the demanded refs, kept apart from the watched `branches`;
-  // a covered head's objects stay local under its Board-owned ref.
-  const required = check.required.map((branch) => ({
-    branch,
-    head: advertised.get(branchRef(branch)) ?? null,
-  }));
-  try {
-    const missing = await untransferred(required, check.call);
-    if (!(await transferredBranchHeads(missing, check.call)))
-      return { kind: "rejected" };
-  } catch (error) {
-    transportOutcome(error, signal);
-    return { kind: "unavailable" };
-  }
+  if ("moved" in watched) return { kind: "rejected", branch: watched.moved };
+  const { branches } = watched;
+  // Coverage of the demanded refs, kept apart from the watched `branches`.
+  const { required, unconfirmed } = await requiredCoverage(
+    check.required,
+    advertised,
+    check.call,
+    (error) => transportOutcome(error, signal),
+  );
   const committed = await committedBoardConfirmation(
     check.repository,
     check.source.ref,
@@ -240,5 +237,9 @@ async function confirmed(
     former,
     (revision) => backlogAt(check, revision),
   );
-  return required.length === 0 ? committed : { ...committed, required };
+  return {
+    ...committed,
+    ...(required.length === 0 ? {} : { required }),
+    ...(unconfirmed.length === 0 ? {} : { unconfirmed }),
+  };
 }

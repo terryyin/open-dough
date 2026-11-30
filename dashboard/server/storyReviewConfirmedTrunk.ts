@@ -68,13 +68,14 @@ export async function lastConfirmedTrunk(
 }
 
 // A failed check words its notice as the Review sync does: Git's own
-// sentence, a timeout, or a trunk origin could not verify. A refusal names
-// Git's first complaint, before its generic remote trailer.
+// sentence, a timeout, or the trunk or story branch origin could not verify.
+// A refusal names Git's first complaint, before its generic remote trailer.
 const refusalLine = (failure: GitFailure) =>
   failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
   gitProblem(failure);
+const unverifiedRef = (ref: string) => `origin's ${ref} could not be verified`;
 export const unverified = (source: PublishedSource) =>
-  `origin's ${source.ref} could not be verified`;
+  unverifiedRef(source.ref);
 
 type VerifiedTrunk = Extract<ConfirmedOriginTrunk, { kind: "verified" }>;
 
@@ -128,17 +129,18 @@ async function checked(
       { ...demand, waitMs: syncDeadline.remaining(storyReviewWaitMs) },
     );
     if (signal.aborted) throw signal.reason;
-    if (
-      demanded.kind === "observed" &&
-      demanded.value.trunk.kind === "verified"
-    )
-      return { trunk: demanded.value.trunk };
-    return {
-      problem:
-        demanded.kind === "observed"
-          ? unverified(source)
-          : originDidNotAnswer(deadline.seconds),
-    };
+    if (demanded.kind !== "observed")
+      return { problem: originDidNotAnswer(deadline.seconds) };
+    const { trunk } = demanded.value;
+    const failed =
+      trunk.kind === "verified"
+        ? demand.required?.find((branch) => trunk.unconfirmed?.includes(branch))
+        : trunk.kind === "rejected"
+          ? trunk.branch
+          : undefined;
+    if (failed !== undefined) return { problem: unverifiedRef(failed) };
+    if (trunk.kind === "verified") return { trunk };
+    return { problem: unverified(source) };
   } catch (error) {
     if (signal.aborted) throw error;
     return {

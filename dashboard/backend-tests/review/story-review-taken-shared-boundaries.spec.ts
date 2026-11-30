@@ -153,7 +153,7 @@ test("two Board readers and a Taken Review share one check of the advancing bran
   expect(recording.requests()).toEqual([]);
 });
 
-test("a branch that moves during the shared transfer leaves the Taken Review on its former head and confirmation time, with the shared notice", async () => {
+test("a branch that moves during the shared transfer leaves the Taken Review on its former head and confirmation time, with a notice naming that branch", async () => {
   const { story, path, first, pack, board, openTaken, confirmed } =
     await watchedTakenStory();
   const former = await confirmed();
@@ -173,7 +173,7 @@ test("a branch that moves during the shared transfer leaves the Taken Review on 
     kind: "published-taken",
     head: first,
     syncFailure: {
-      problem: "origin's main could not be verified",
+      problem: `origin's ${branch} could not be verified`,
       lastSyncedAt: former?.confirmedAt,
     },
   });

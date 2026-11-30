@@ -8,7 +8,8 @@
 // fresh demand is answered only by a check begun after it asked. A demand
 // that requires exact branches is answered only by a check that covered them;
 // it waits for the next check, which advertises every waiting demand's
-// required branches with the Board's watched ones.
+// required branches with the Board's watched ones. A required branch that
+// check cannot confirm fails only the demands that required it.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
@@ -81,12 +82,17 @@ export function coveredHead(
 }
 
 // Whether a check's outcome answers a demand for `required` branches. A
-// failure answers every demand.
+// failure answers every demand, as a required branch the check could not
+// confirm answers its own.
 const covers =
   (required: readonly string[]) =>
   ({ trunk }: AskedOriginTrunk) =>
     trunk.kind !== "verified" ||
-    required.every((branch) => coveredHead(trunk, branch) !== undefined);
+    required.every(
+      (branch) =>
+        coveredHead(trunk, branch) !== undefined ||
+        trunk.unconfirmed?.includes(branch) === true,
+    );
 
 // One key's shared check and the required branches of the demands now
 // waiting on it; each check starts with every one.
