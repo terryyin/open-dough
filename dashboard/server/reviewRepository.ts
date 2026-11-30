@@ -146,8 +146,3 @@ export const reviewRepositoryRead =
       ...withSyncFailure(syncFailure),
     };
   };
-
-// What the last sync left, without a remote request: file reads admit against
-// the comparison the open that showed them has already synced.
-export const lastSyncedReviewRepository: ReviewRepositoryReader = (source) =>
-  Promise.resolve({ repository: reviewRepositoryPath(source) });

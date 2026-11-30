@@ -164,11 +164,13 @@ Learnings from the refactor pass: `launchLandingGit.ts` still fetches a named la
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: A recorded or captured landing uses the confirmed trunk for publication containment, choices, and the selected pair. A named saved file or result continues to use local Git under its existing exact comparison bounds. A later staged or unverified candidate, including a legacy tracking ref, grants no access.
 
 Proof: Replay `story-review-published-landing.spec.ts` with a shared confirmation and a conflicting staging or legacy ref. Observe the selected file or result, zero remote requests for that read, and the execution checkout absent where those cases require it.
+
+Delivered: landing opens read through `confirmedTrunkRead` → `openedConfirmedTrunk` → `demandedTrunk`; a captured landing is contained in the confirmed trunk, a recorded landing reads its completion and landing there, and named file/result reads use `lastConfirmedTrunk` with no remote request. A Board ref and `origin/main` planted at an unconfirmed landing do not admit. The legacy fallback before any confirmation remains (slice 7). `launchLandingGit.ts` is not reached by these opens. `story-review-published-landing.spec.ts` is at 250 lines.
 
 ### 6. Open a published session on the confirmed trunk
 

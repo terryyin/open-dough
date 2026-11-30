@@ -95,9 +95,14 @@ test("a legacy receipt reads the exact accepted origin pair with the execution c
   ).resolves.toMatchObject({
     kind: "landing-unavailable",
   });
+  const reviewRepository = reviewRepositoryPath(knownSource("open-dough"));
+  for (const ref of ["refs/open-dough/board/main", "refs/remotes/origin/main"])
+    git(reviewRepository, "update-ref", ref, accepted);
+  const recording = stubRemoteRequestRecording(repository.fixture);
   await expect(reviewedFileDiff({ read: file }, signal)).rejects.toMatchObject({
     status: 409,
   });
+  expect(recording.requests()).toEqual([]);
 });
 
 test("an opened landed run reads its files without a remote request after origin moves away", async () => {

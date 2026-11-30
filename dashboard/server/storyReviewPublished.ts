@@ -14,29 +14,19 @@ import {
   type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
 import { rememberedCompletion } from "./storyReviewCompletionMemo.ts";
-import {
-  type ReviewSyncDeadline,
-  ReviewSyncFailed,
-  withSyncFailure,
-} from "./reviewRepository.ts";
-import type { ProjectRefresh } from "./projectRefresh.ts";
+import { ReviewSyncFailed, withSyncFailure } from "./reviewRepository.ts";
 import {
   lastConfirmedTrunk,
-  openedConfirmedTrunk,
+  type ReviewTrunkReader,
 } from "./storyReviewConfirmedTrunk.ts";
 import { recordedLandingChoices } from "./storyReviewPublishedLanding.ts";
 import { trunkLess } from "./storyPublishedCommits.ts";
 import { compareOriginalTrees, listedFrom } from "./storyReviewComparison.ts";
 
-// An open confirms the published trunk through the project refresh within
-// its deadline; a named completion (a file or follow-up read) reads what the
-// last confirmation left.
+// An open reads the trunk its reader confirms; a named completion (a file or
+// follow-up read) reads what the last confirmation left.
 type PublishedStoryRead =
-  | {
-      readonly syncDeadline: ReviewSyncDeadline;
-      readonly refresh: ProjectRefresh;
-    }
-  | { readonly completion: string };
+  { readonly trunk: ReviewTrunkReader } | { readonly completion: string };
 
 const unavailableReview = (explanation: string): StoryReview => ({
   kind: "unavailable",
@@ -53,15 +43,9 @@ export async function publishedStoryReview(
     // A named completion admits a file or follow-up after an open has
     // synced: the endpoints refuse a completion beyond the synced target.
     const namedCompletion = "completion" in read ? read.completion : undefined;
-    const { syncFailure, ...target } =
-      "syncDeadline" in read
-        ? await openedConfirmedTrunk(
-            source,
-            signal,
-            read.refresh,
-            read.syncDeadline,
-          )
-        : await lastConfirmedTrunk(source);
+    const { syncFailure, ...target } = await (
+      "trunk" in read ? read.trunk : lastConfirmedTrunk
+    )(source, signal);
     const review = await rememberedCompletion(
       { source, identity, ...target },
       namedCompletion,

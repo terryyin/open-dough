@@ -154,3 +154,18 @@ export async function openedConfirmedTrunk(
   const legacy = await reviewRepositoryRead(syncDeadline)(source, signal);
   return { ...legacy, ...fetchedTarget(source, legacy.repository) };
 }
+
+// How a Done or landing review reaches the published trunk it admits against:
+// an open asks the shared check, a named read the last confirmation.
+export type ReviewTrunkReader = (
+  source: PublishedSource,
+  signal: AbortSignal,
+) => Promise<ReviewTrunk>;
+
+export const confirmedTrunkRead =
+  (
+    refresh: ProjectRefresh,
+    syncDeadline: ReviewSyncDeadline,
+  ): ReviewTrunkReader =>
+  (source, signal) =>
+    openedConfirmedTrunk(source, signal, refresh, syncDeadline);

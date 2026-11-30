@@ -18,14 +18,13 @@ import {
 import { publishedRecordAt } from "./publishedSessionReview.ts";
 import { sessionRecordDirectoryOf } from "./recordsBesideBacklog.ts";
 import { retainedCommitPairFiles } from "./retainedReviewPair.ts";
+import { ReviewSyncFailed, withSyncFailure } from "./reviewRepository.ts";
 import {
-  lastSyncedReviewRepository,
-  type ReviewRepositoryReader,
-  ReviewSyncFailed,
-  withSyncFailure,
-} from "./reviewRepository.ts";
+  lastConfirmedTrunk,
+  type ReviewTrunk,
+  type ReviewTrunkReader,
+} from "./storyReviewConfirmedTrunk.ts";
 import {
-  fetchedTarget,
   publishedStoryEndpoints,
   type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
@@ -139,13 +138,13 @@ export async function recordedLandingReview(
   identity: string,
   reference: string,
   signal: AbortSignal,
-  reader: ReviewRepositoryReader,
+  reader: ReviewTrunkReader,
 ): Promise<
   Extract<StoryReview, { kind: "landed" | "landing-unavailable" }> | undefined
 > {
   if (!isSessionId(reference)) return undefined;
   // Named reads can arrive before the Done view has fetched the close record.
-  let synced: Awaited<ReturnType<ReviewRepositoryReader>>;
+  let synced: ReviewTrunk;
   try {
     synced = await reader(source, signal);
   } catch (error) {
@@ -156,10 +155,11 @@ export async function recordedLandingReview(
       explanation: error.message,
     };
   }
-  const { repository, syncFailure } = synced;
+  const { syncFailure, ...target } = synced;
+  const { repository } = target;
   const endpoints = await publishedStoryEndpoints(
     source,
-    fetchedTarget(source, repository),
+    target,
     identity,
     signal,
   );
@@ -170,7 +170,7 @@ export async function recordedLandingReview(
   if (landing === undefined) return undefined;
   const [pair] = await publishedLandings(
     source,
-    fetchedTarget(source, repository),
+    target,
     identity,
     landing,
     signal,
@@ -202,8 +202,8 @@ export async function recordedLandingReview(
   };
 }
 
-// A recorded landing's pair from what the last sync left: file reads make no
-// remote request, since the open that showed the file has already synced.
+// A recorded landing's pair at the last recorded confirmation: file reads make
+// no remote request, since the open that showed the file has already confirmed.
 export const recordedLandingFileReview = (
   source: PublishedSource,
   identity: string,
@@ -215,5 +215,5 @@ export const recordedLandingFileReview = (
     identity,
     reference,
     signal,
-    lastSyncedReviewRepository,
+    lastConfirmedTrunk,
   );

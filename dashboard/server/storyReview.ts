@@ -20,10 +20,11 @@ import {
   reviewInput,
   type StoryReviewInput,
 } from "./storyReviewInput.ts";
+import { ReviewSyncDeadline } from "./reviewRepository.ts";
 import {
-  reviewRepositoryRead,
-  ReviewSyncDeadline,
-} from "./reviewRepository.ts";
+  confirmedTrunkRead,
+  type ReviewTrunkReader,
+} from "./storyReviewConfirmedTrunk.ts";
 import type { AdmittedStoryReview } from "./storyReviewRequest.ts";
 import {
   keptStoryReview,
@@ -85,7 +86,7 @@ export async function storyReview(
     initialSync,
   }: StoryReviewContext,
 ): Promise<StoryReview> {
-  const reader = reviewRepositoryRead(syncDeadline);
+  const reader = confirmedTrunkRead(refresh, syncDeadline);
   if ("syncFailed" in input) return unsyncedSessionReview(input.syncFailed);
   if ("published" in input)
     return publishedSessionReview(
@@ -149,7 +150,7 @@ export async function storyReview(
     (await handoff(request.source))
   )
     return pending;
-  const review = await answered(request, signal, syncDeadline, refresh);
+  const review = await answered(request, signal, reader);
   const kept = request.runs.map(reviewRunChoice);
   // A Done open's published review already lists its recorded landings.
   const recorded = review.runs ?? [];
@@ -171,14 +172,12 @@ export async function storyReview(
 async function answered(
   request: KeptStoryReview,
   signal: AbortSignal,
-  syncDeadline: ReviewSyncDeadline,
-  refresh: ProjectRefresh,
+  reader: ReviewTrunkReader,
 ): Promise<StoryReview> {
   if ("completed" in request)
     return (
       (await publishedStoryReview(request.completed, request.identity, signal, {
-        syncDeadline,
-        refresh,
+        trunk: reader,
       })) ?? {
         kind: "unavailable",
         explanation:
@@ -191,12 +190,7 @@ async function answered(
       explanation: request.explanation,
     };
   return {
-    ...(await landedStoryReview(
-      request.run,
-      signal,
-      request.source,
-      reviewRepositoryRead(syncDeadline),
-    )),
+    ...(await landedStoryReview(request.run, signal, request.source, reader)),
     selectedRun: reviewRunKey(request.run.record),
   };
 }
