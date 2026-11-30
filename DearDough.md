@@ -801,6 +801,13 @@ Other — A same-ref cancelled CI run reaches the coordinator as an unexplained 
 ### Occurrences
 
 - Execution: SEED-413#fast-runtime-unit-case-cleanup (plan 884, first implementation `a7e3119ee`). [Account and evidence at ODF-455](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-455.md#evidence-2026-11-30-open-dough-odf-455). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
+  - Timestamp: unknown (delivered on 2026-11-30, between the publications of slices 2 and 3)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (checkout's installed version at Take)
+  - Evidence: mailbox event `CI_INCOMPLETE` for run 46346427784 on `ce6285280` with `conclusion: cancelled` and no supersession fact. The coordinator's next push, `bf66b17b9`, was on the same execution branch.
+  - Observed effect: the coordinator inferred supersession from its own push order and continued. The completion receipt later covered it through `not_required_basis` success on `96e389c99`.
 
 ## ODF-570 — The CI diagnostic does not recognize Vitest's failed-test lines <a id="dd-653"></a>
 
@@ -865,6 +872,13 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
   - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
   - Evidence: Authored lint with ESLint 10.14.0 and TypeScript 6.0.3 stopped before the focused runner twice with normalizeSlashes reading includes from undefined. Read-only ESLint exposed shorthand void cleanup callbacks and a needless async stub.
   - Observed effect: Explicit cleanup bodies and a Promise-returning stub let the authored gate and focused proof pass. The TypeScript error had obscured those fixes.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
+  - Timestamp: 2026-11-30T04:00:03.644Z
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (checkout's installed version at Take)
+  - Evidence: slice 5's authored lint (ESLint 10.14.0, TypeScript 6.0.3) stopped the focused runs `s5-focused-1` and `s5-focused-2` with `TypeError … reading 'includes'` at `normalizeSlashes`. ESLint run on the single file showed a void-returning arrow passed to `onTestFinished`.
+  - Observed effect: two focused attempts were spent before the implementer found the real finding. An explicit cleanup body let the gate pass.
 
 ## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
 

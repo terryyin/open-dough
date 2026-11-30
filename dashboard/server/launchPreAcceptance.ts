@@ -27,7 +27,6 @@ import { creationProblem } from "./launchCreation.ts";
 import { launchHost } from "./launchHosts.ts";
 import {
   creationOf,
-  keptRecords,
   pendingInputRecord,
   readableRecordsByProject,
 } from "./launchRecordStore.ts";
@@ -39,18 +38,19 @@ import {
 import { folderExists, localFolder, type LocalFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 import { requireStartHost } from "./startLaunch.ts";
-import { keptStart } from "./startStore.ts";
+import { keptStart, removeLaunchedStart } from "./startStore.ts";
 import { storyNotes } from "./storyNotes.ts";
 import { startOf } from "./startWorkflows.ts";
 
 // The workspace a new launch would write in, where that is known before
-// acceptance: the project's execution checkout, or a kept start's workspace
+// acceptance: the machine's execution checkout, or a kept start's workspace
 // it resumes. A fresh isolated workspace is new, so it names none here.
 async function replacementWorkspace(
   source: PublishedSource,
   request: AgentLaunchRequest,
-  folder: LocalFolder,
+  machine: LaunchMachine,
 ): Promise<string | undefined> {
+  const folder = machine.checkout(source);
   if (request.workflow === "ad-hoc") {
     return unattachedPolicyOf(request).workspace === "default-checkout"
       ? folder.path
@@ -59,7 +59,7 @@ async function replacementWorkspace(
   const kept =
     startOf(request.workflow) === undefined
       ? undefined
-      : await keptStart(source.id, request.identity, request.workflow);
+      : await machine.keptStart(source.id, request.identity, request.workflow);
   if (kept !== undefined) return localFolder(kept.workspace).path;
   return policyOf(request).workspace === "default-checkout"
     ? folder.path
@@ -75,12 +75,13 @@ async function replacementWorkspace(
 export async function replacementWriterBlock(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  machine: LaunchMachine = machineLaunch,
 ): Promise<StopUnconfirmedFound | undefined> {
   if (request.overrideStopUnconfirmed === true) return undefined;
-  const folder = executionCheckout(source);
-  const workspace = await replacementWorkspace(source, request, folder);
+  const workspace = await replacementWorkspace(source, request, machine);
   if (workspace === undefined) return undefined;
-  const blocked = (await keptRecords(source.id)).find((record) => {
+  const records = await machine.attempts.keptRecords(source.id);
+  const blocked = records.find((record) => {
     const recordWorkspace = recordedWorkspace(record);
     return (
       record.stopUnconfirmed !== undefined &&
@@ -96,8 +97,9 @@ export async function replacementWriterBlock(
   };
 }
 
-// Admission and continuation read kept attempts, launch records, creation
-// evidence, the checkout, the kept start, and story notes from one machine.
+// Admission, continuation, listing, settlement and an accepted run read kept
+// attempts, launch records, creation evidence, the checkout, the kept start,
+// and story notes from one machine.
 // Each of those is today's module function. The attachment folder is this
 // machine's dashboard directory, read on each access.
 export type LaunchMachine = {
@@ -106,6 +108,7 @@ export type LaunchMachine = {
   creationOf: typeof creationOf;
   checkout: typeof executionCheckout;
   keptStart: typeof keptStart;
+  removeLaunchedStart: typeof removeLaunchedStart;
   storyNotes: typeof storyNotes;
   readonly attachmentFolder: string;
 };
@@ -116,6 +119,7 @@ export const machineLaunch: LaunchMachine = {
   creationOf,
   checkout: executionCheckout,
   keptStart,
+  removeLaunchedStart,
   storyNotes,
   get attachmentFolder() {
     return machineDashboardDirectory();

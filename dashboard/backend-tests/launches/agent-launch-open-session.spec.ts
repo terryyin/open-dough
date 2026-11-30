@@ -1,27 +1,17 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type { LaunchMachineBuilder } from "../../../Distribution/tests/support/launchMachineBuilder.mjs";
 import { acceptLaunchRequest } from "../../server/agentLaunchAccept.ts";
 import * as baseCi from "../../server/baseCiJudgment.ts";
 import * as checkoutChanges from "../../server/executionCheckoutChanges.ts";
-import { followUpContextInput } from "../../server/followUpAdmission.ts";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { replaceAttempts } from "../../server/launchAttemptStore.ts";
-import { deleteRecord } from "../../server/launchRecordStore.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
-import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
-import {
-  keepLaunchStore,
-  keepLaunchStoreText,
-  launchStoreFile,
-} from "../../test-support/support/launchStore.ts";
+import type { Acceptance, AgentLaunchRequest } from "../../src/agentLaunch.ts";
+import type { LaunchRecord } from "../../src/launchRecord.ts";
+import { contextInput, readableCatalog } from "./storyFollowUpInput.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const story = {
@@ -30,27 +20,29 @@ const story = {
   title: "Open story",
 };
 const openExecution = () => makeMe.aLaunchRecord.executing(story);
+const badRecords = "{ not launch records";
+const explanationOf = (answer: Acceptance) =>
+  "explanation" in answer ? answer.explanation : undefined;
 
-async function admission() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-open-story-"));
+// Start admission on a composed machine keeping no attempt and no start; its
+// checkout and attachment folder are private to the case.
+async function admission(
+  compose: (machine: LaunchMachineBuilder) => LaunchMachineBuilder,
+) {
+  const folder = mkdtempSync(path.join(tmpdir(), "dough-open-story-"));
+  const machine = compose(
+    (await makeMe.aLaunchMachine).checkingOut(folder).attachingIn(folder),
+  ).please();
   const owner = new LaunchAttemptOwner();
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
     } finally {
-      unmount();
       vi.restoreAllMocks();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(folder, { recursive: true, force: true });
     }
   });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
 
   vi.spyOn(baseCi, "judgeBranchCi").mockResolvedValue({
     state: "pass",
@@ -75,19 +67,19 @@ async function admission() {
       () => {
         throw new Error("Unexpected continuation.");
       },
-      followUpContextInput(),
+      contextInput(readableCatalog(story).catalogRead),
+      undefined,
+      machine,
     );
 
-  await replaceAttempts(() => ({}));
-  const attemptFile = machineDashboardPath("launch-attempts.json");
-  const initialAttempts = readFileSync(attemptFile, "utf8");
-  const initialRecords = () => readFileSync(launchStoreFile(home), "utf8");
-  function expectNoAdmission(keptRecords: string) {
+  const initialAttempts = await machine.attempts.keptAttempts();
+  const initialRecords = await machine.readableRecordsByProject();
+  async function expectNoAdmission() {
     expect(run).not.toHaveBeenCalled();
-    expect(readFileSync(attemptFile, "utf8")).toBe(initialAttempts);
-    expect(initialRecords()).toBe(keptRecords);
+    expect(await machine.attempts.keptAttempts()).toEqual(initialAttempts);
+    expect(await machine.readableRecordsByProject()).toEqual(initialRecords);
   }
-  return { home, accept, run, expectNoAdmission };
+  return { machine, accept, run, expectNoAdmission };
 }
 
 test.each([
@@ -122,16 +114,15 @@ test.each([
       .please(),
   },
 ])("refuses $name while the story has an open session", async ({ request }) => {
-  const boundary = await admission();
-  const kept = keepLaunchStore(boundary.home, {
-    [source.id]: [openExecution().please()],
-  });
+  const boundary = await admission((machine) =>
+    machine.withRecords({ [source.id]: [openExecution().please()] }),
+  );
 
   expect(await boundary.accept(request)).toMatchObject({
     kind: "failed",
     reason: "session-open",
   });
-  boundary.expectNoAdmission(kept);
+  await boundary.expectNoAdmission();
 });
 
 test.each([
@@ -143,8 +134,9 @@ test.each([
   },
   { name: "an ad hoc launch", request: makeMe.aLaunchRequest.adHoc().please() },
 ])("an open story still allows $name to start", async ({ request }) => {
-  const boundary = await admission();
-  keepLaunchStore(boundary.home, { [source.id]: [openExecution().please()] });
+  const boundary = await admission((machine) =>
+    machine.withRecords({ [source.id]: [openExecution().please()] }),
+  );
 
   expect(await boundary.accept(request)).toHaveProperty("kind", "accepted");
   expect(boundary.run).toHaveBeenCalledOnce();
@@ -152,14 +144,15 @@ test.each([
 });
 
 test("a locally Done session and a matching open session in another project allow a start", async () => {
-  const boundary = await admission();
   const other = "other-project";
-  keepLaunchStore(boundary.home, {
-    [source.id]: [openExecution().markedDone().please()],
-    [other]: [
-      makeMe.aLaunchRecord.executing({ ...story, source: other }).please(),
-    ],
-  });
+  const boundary = await admission((machine) =>
+    machine.withRecords({
+      [source.id]: [openExecution().markedDone().please()],
+      [other]: [
+        makeMe.aLaunchRecord.executing({ ...story, source: other }).please(),
+      ],
+    }),
+  );
 
   expect(
     await boundary.accept(makeMe.aLaunchRequest.executing(story).please()),
@@ -184,8 +177,10 @@ test.each([
 ])(
   "an open $record.session.host session blocks starts across hosts until deleted",
   async ({ record }) => {
-    const boundary = await admission();
-    const kept = keepLaunchStore(boundary.home, { [source.id]: [record] });
+    const kept: Record<string, readonly LaunchRecord[]> = {
+      [source.id]: [record],
+    };
+    const boundary = await admission((machine) => machine.withRecords(kept));
     const request = makeMe.aLaunchRequest.executing(story).please();
     const matchingHost = makeMe.aLaunchRequest
       .executing({ ...story, host: record.session.host })
@@ -197,33 +192,55 @@ test.each([
         reason: "session-open",
       });
     }
-    boundary.expectNoAdmission(kept);
+    await boundary.expectNoAdmission();
 
-    expect(await deleteRecord(source.id, record.session)).toBe(true);
+    kept[source.id] = [];
     expect(await boundary.accept(request)).toHaveProperty("kind", "accepted");
     expect(boundary.run).toHaveBeenCalledOnce();
   },
 );
 
-test("refuses a story start when its launch records are unreadable", async () => {
-  const boundary = await admission();
-  const badRecords = "{ not launch records";
-  keepLaunchStoreText(boundary.home, badRecords);
+test.each([
+  {
+    name: "a story start",
+    request: makeMe.aLaunchRequest.executing(story).please(),
+  },
+  { name: "an ad hoc start", request: makeMe.aLaunchRequest.adHoc().please() },
+])(
+  "unreadable attempts answer unreadable evidence for $name",
+  async ({ request }) => {
+    const boundary = await admission((machine) =>
+      machine.withUnreadableAttempts(),
+    );
 
-  expect(
-    await boundary.accept(makeMe.aLaunchRequest.executing(story).please()),
-  ).toMatchObject({ kind: "failed", reason: "unrecorded" });
-  boundary.expectNoAdmission(badRecords);
+    const answer = await boundary.accept(request);
+    expect(answer).toMatchObject({ kind: "failed", reason: "unrecorded" });
+    expect(explanationOf(answer)).toContain("launch evidence");
+    await boundary.expectNoAdmission();
+  },
+);
+
+test("refuses a story start when its launch records are unreadable", async () => {
+  const boundary = await admission((machine) =>
+    machine.withRecordDocument({ text: badRecords }),
+  );
+
+  const answer = await boundary.accept(
+    makeMe.aLaunchRequest.executing(story).please(),
+  );
+  expect(answer).toMatchObject({ kind: "failed", reason: "unrecorded" });
+  expect(explanationOf(answer)).toContain("launch records");
+  await boundary.expectNoAdmission();
 });
 
 test("unreadable story records leave an ad hoc start available", async () => {
-  const boundary = await admission();
-  const badRecords = "{ not launch records";
-  keepLaunchStoreText(boundary.home, badRecords);
+  const boundary = await admission((machine) =>
+    machine.withRecordDocument({ text: badRecords }),
+  );
 
   expect(
     await boundary.accept(makeMe.aLaunchRequest.adHoc().please()),
   ).toHaveProperty("kind", "accepted");
   expect(boundary.run).toHaveBeenCalledOnce();
-  expect(readFileSync(launchStoreFile(boundary.home), "utf8")).toBe(badRecords);
+  expect(await boundary.machine.readableRecordsByProject()).toBeUndefined();
 });

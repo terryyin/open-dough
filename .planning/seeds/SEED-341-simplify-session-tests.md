@@ -79,6 +79,11 @@ cases (150–206 lines) are in `agent-launch-codex-observation`,
 `recently-done-sessions-sidebar` and `recently-done-sessions-sidebar-paging`.
 Existing browser-free rule tests beside `session-reading-rule.spec.ts` in
 `dashboard/backend-tests/sessions/` show the receiving tier for pure rules.
+On 2026-11-30, `sessions/agent-completion-binding.spec.ts:181` failed the
+default 5 s timeout at load 37 (5.4 s). Alone at load 27 it took 1.5 s,
+and each held-launch case there takes about 1.5 s. Under the failure
+policy it is a defect, and this story owns making the held launch cheap
+enough.
 Refinement should split this into stories small enough to finish quickly.
 
 Since SEED-334 (`64f15182b`) and its finish-dissolving half, session families

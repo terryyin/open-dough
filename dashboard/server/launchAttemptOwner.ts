@@ -22,7 +22,6 @@ import {
   type LaunchVerifier,
 } from "./launchAttemptVerification.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
-import { keptAttempts } from "./launchAttemptStore.ts";
 import { OwnedAttempts } from "./ownedAttempts.ts";
 import { continueAttempt } from "./launchAttemptContinuation.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
@@ -44,11 +43,11 @@ export class LaunchAttemptOwner {
   // The attempts this machine keeps and those this server owns, oldest
   // first, an owned attempt as this server knows it; and whether the kept
   // ones could be read.
-  async attempts(): Promise<{
+  async attempts(machine: LaunchMachine = machineLaunch): Promise<{
     readonly attempts: readonly AttemptObservation[];
     readonly readable: boolean;
   }> {
-    const read = await keptAttempts();
+    const read = await machine.attempts.keptAttempts();
     const kept = read ?? [];
     const attempts = this.owned.known(kept);
     this.owned.releaseKeptSettled(kept);

@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Review the current scope from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar) — SEED-416#review-the-current-scope-from-the-toolbar ([plan](slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md))
 - [Start the selected Backlog story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#start-the-selected-backlog-story-from-the-toolbar) — SEED-416#start-the-selected-backlog-story-from-the-toolbar ([plan](slice-plans/904-start-the-selected-backlog-story-from-the-toolbar/PLAN.md))
 - [Resume the selected Taken story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#resume-the-selected-taken-story-from-the-toolbar) — SEED-416#resume-the-selected-taken-story-from-the-toolbar ([plan](slice-plans/907-resume-the-selected-taken-story-from-the-toolbar/PLAN.md))
-- [Admit Starts from composed kept state](seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-admit-drain-and-duplicate-gate) — SEED-413#prove-admit-drain-and-duplicate-gate ([plan](slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md))
 
 ## Backlog list
 

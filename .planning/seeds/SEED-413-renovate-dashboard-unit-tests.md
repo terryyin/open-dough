@@ -312,63 +312,6 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="prove-admit-drain-and-duplicate-gate"></a>
-
-### Admit Starts from composed kept state
-
-**Identity:** SEED-413#prove-admit-drain-and-duplicate-gate
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-413#prove-admit-drain-and-duplicate-gate","dependencies":[{"supplier":{"identity":"SEED-413#prove-launch-attempts-with-typed-state","href":"seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state"},"implementation":"LaunchMachine for Continue, makeMe.aLaunchMachine, and the admission reads already published on that story's branch.","rationale":"Those types are not on trunk until the continuation story lands. Starting admit, drain, or the duplicate gate before that would copy the delivered seam.","condition":"The continuation story is integrated, including LaunchMachine for Continue and the admission reads already on its branch.","state":"satisfied","resolution":{"revision":"643a8517bac53415d0e966dfc5a7a25fa9b8efc3","path":".planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#prove-launch-attempts-with-typed-state","summary":"Continue's three specs compose the kept attempt, its record, and its checkout through LaunchMachine and makeMe.aLaunchMachine. That story is integrated on main. The dead-worker, pending-first-input rerun stays with this consumer's interrupted and uncertain specs.\nCondition satisfied: The continuation story is integrated, including LaunchMachine for Continue and the admission reads already on its branch.\nAccepted integration: a95a4278d7de1d1566b12bab275d0a3fefeb1bd4 on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d65f54490a84eb800cdf158b42d7ebf68d23ffd33c55e47c6a674b45b51a42e7","plan":"e7476cfa5205cf8398b6b57056eb7806ee200ffa628b0000b8db64d991914dd7"}}
-```
-
-- **Goal.** Developers changing launch admission get fast Node Vitest cases
-  that show which kept attempts and records drive each Start answer. Today
-  the cases reach that state through a stubbed `HOME` and mounted
-  configuration.
-- **Scope.**
-  - `agent-launch-{acceptance,acceptance-kept-first,cross-server-accept,follow-up-cross-server,open-session}`
-    and `launch-attempt-admission-close` compose kept attempts, records and
-    checkout with `makeMe.aLaunchMachine`. They keep their assertions and
-    drop stubbed `HOME` and mounted configuration. When two owners stand in
-    for two servers, they share one machine value. One cross-server case,
-    the lock recheck, stays a second process on the real attempt file,
-    because cross-process locking is its subject.
-  - The owner's `attempts()` listing, the replacement-writer checkout read,
-    settlement's outcome write and `attemptRun`'s checkout read and
-    reporting write use the same machine, because the admit specs settle
-    what they accept.
-  - Moving an unreadable attempt file aside stays with
-    `launch-attempt-retention` and `configuration/machine-json-{revision,reuse}`,
-    which run unchanged as adapter proof.
-  - The admission seam (`keptStart`, notes, attachments and `accept` on
-    `LaunchMachine`) was published as `66960380`, and the lazy notes load
-    as `f6eef0b1`. Do not redo either.
-  - Out of scope: reconciliation, verification, drain and the remaining
-    Continue specs ([sibling](#settle-and-drain-from-composed-state)), the duplicate-start
-    gate ([sibling](#hold-duplicate-start-gate)), typed request admission,
-    and runner removal.
-- **Key examples.**
-  - An attempt kept by another owner on the same machine is composed. Start
-    answers the conflict and keeps no second attempt.
-  - An accepted Start keeps its attempt before dispatch. In a scratch edit,
-    skipping that keep in `admitAttempt` fails `agent-launch-acceptance`'s
-    first case.
-  - An unreadable kept-attempt state makes Start answer that evidence is
-    unreadable, and it starts nothing.
-  - When the initial attempt cannot be kept, the launch is refused and
-    nothing is dispatched.
-- **Baseline.** On the machine default at `66960380`, the six specs ran 20
-  cases in 4.88 s at one worker. The converted specs run no slower.
-- **Provenance.** Split three ways by the developer on 30 November 2026,
-  after [the predecessor's](https://github.com/terryyin/open-dough/blob/643a8517bac53415d0e966dfc5a7a25fa9b8efc3/.planning/slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md)
-  combined admit slice twice used its 15 active minutes on reading and
-  wrote nothing.
-
-**Plan.** [Admit Starts from composed kept state](../slice-plans/901-prove-admit-drain-and-duplicate-gate/PLAN.md)
-
 <a id="settle-and-drain-from-composed-state"></a>
 
 ### Settle and drain accepted attempts from composed state
@@ -396,14 +339,18 @@ recount and the supplier boundaries are recorded in the plan.
     use the same machine as the attempt. A typed start service on
     `AttemptRunServices` defaults to `launchStart.started`. The handoff and
     drain cases supply it. Change wait calls the owner with a typed run
-    directly. The [admit story](#prove-admit-drain-and-duplicate-gate) supplies
-    listing, settlement and reporting writes, and the serialized builder keeps.
+    directly. The integrated admit story supplied listing, settlement and reporting
+    writes, and the serialized builder keeps.
   - `accepted-attempt-settlement` remains the seventh measured spec and the
     real-file adapter proof. Its two processes observe that the replaced
     file is already readable while the writer still holds the lock. Keep
     the private store and the rename cue there to retain that observation.
   - Admission, duplicate-start conversion ([sibling](#hold-duplicate-start-gate)),
     and runner removal are separate stories.
+  - The builder's record document applies its replacement. Intent coverage
+    at `1e231bae9` found that a refused open-story Start writing a record
+    through the machine still passed `agent-launch-open-session`. In a
+    scratch edit, that write must fail `expectNoAdmission`.
 - **Key examples.**
   - Start is held while the initial attempt is being kept. Update drain
     refuses further Start and Continue, waits through publication and
@@ -446,6 +393,11 @@ recount and the supplier boundaries are recorded in the plan.
     [settlement and drain](#settle-and-drain-from-composed-state) has not
     yet landed. The existing `command` field stays the script call inside
     that pipeline. The native fake still counts native launches.
+  - A held start must reach the gate's kept-start read,
+    `unconfirmedStart(…, machine.keptStart)`. `launchRun.ts` still writes
+    starts through `startStore(…, homedir())`, while the machine reads and
+    removes them. Either compose `keptStart` with the held start, or move
+    that write onto the machine or the start service.
   - Remove the 30 s waits and 60 s per-test timeouts added at `02762fffb`.
     The Codex spec's 3 s poll becomes a wait for the start to arrive.
   - The start-less case removes `preparation-assignment.mjs`, so the real

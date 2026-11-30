@@ -122,6 +122,6 @@ export async function admitAttempt(
   // the wire request that still names transient claim ids.
   const own = owned.own(keptAttempt.request, keptAttempt);
   rememberTerminalHandoff(attempt.id, attachTerminal);
-  owned.settle(own, run);
+  owned.settle(own, run, machine);
   return { kind: "accepted", attempt: owned.observed(keptAttempt) };
 }
