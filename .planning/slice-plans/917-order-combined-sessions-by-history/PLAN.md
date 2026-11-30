@@ -113,7 +113,7 @@ fixture's read clock so Git cases keep testing the intended records.
 ### 1. Chosen ranges are applied in Git ancestry order
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 A reviewer chooses two sessions whose order of landing and close differs.
@@ -132,6 +132,14 @@ close times for the existing skipped-work conflict case. Assert earliest
 baseline, final contents, excluded files, admitted pair and conflict
 ownership. Exercise the existing combined follow-up admission and the
 second-machine E2E journey at the local gate.
+
+Delivered proof: the focused backend command passed 63 tests in 10 files
+after refactoring, with typecheck. The ancestry cases live in
+`published-session-combined-history-order.spec.ts`, sharing the combined
+reader in `backend-tests/support/combinedSessionsCase.ts`. The 409
+constituent-pair case passed before the change too, so it guards rather
+than distinguishes. An order that history cannot establish takes the
+existing `missing: "objects"` path; Slice 3 owns that wording.
 
 ### 2. A combined read refuses a range choice
 
