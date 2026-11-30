@@ -256,7 +256,7 @@ the only file with a child process and a `HOME` stub. That kept
 `runUntilOwnerCloses.ts` replaces three copies of the fake run. Skipping
 `conflictWithAttempts` fails "admits one start per story across owners"
 and the adapter case.
-Final comparison: the six specs ran 22 tests in 2.53 s at load about 6.5.
+Final comparison: the six specs ran 21 tests in 2.53 s at load about 6.5.
 Six specs plus the split adapter file ran 7 files and 22 tests. That took
 5.30 s at load about 11, against six files in 3.9–4.6 s at the same load.
 The baseline is 20 tests in 5.37 s at load 8–11.
@@ -287,3 +287,22 @@ the backend groups after publication.
 Refinement was not needed. The slices hold one or two specs each, and each
 names its own production threading or builder growth. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to backlog order. This story removes the stated
+blocker for both siblings. Fold these into
+[settle and drain](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state):
+
+- The composed machine's `replaceRecords` should apply its change the way
+  the file store does. Today the open-session record checks cannot fail.
+- `LandingStores` and its machine default should move into a standalone
+  module, removing the second listing in `launchRecordBinding.ts`.
+- Decide whether a run takes its machine from its admission instead of a
+  second service argument.
+
+[Hold the duplicate-start gate](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate)
+must say how a held start reaches the gate's kept-start read: compose
+`keptStart`, or move `launchRun.ts`'s `startStore(…, homedir())` write onto
+the machine. The `agent-completion-binding.spec.ts:181` load timeout needs
+an owner at wrap-up.
