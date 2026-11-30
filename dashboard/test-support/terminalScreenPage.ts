@@ -3,8 +3,10 @@
 // owners reuse these parts; a scenario holds one screen (./terminalScreen.ts)
 // instead of naming the parts. Modality-specific protocols keep their own
 // owners.
-// Opening and closing compose the existing session-entry Open terminal control
-// (./support/startedSessionTerminal.ts) and Side panel Close (./pageLayout.ts).
+// Opening an addressed Session entry's terminal composes its Open terminal
+// control (./sessionEntryAccess.ts); a launch journey opens the current Taken
+// terminal through ./currentTakenTerminal.ts. Closing composes Side panel Close
+// (./pageLayout.ts).
 // typeLine types then Enter; insertTerminalText never submits.
 
 import type { Locator, Page } from "@playwright/test";

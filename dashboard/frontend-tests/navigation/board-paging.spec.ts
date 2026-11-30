@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { boardReading as board, columns } from "./board-reading-page.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
-import { boardWork, longBacklog } from "./board-work.ts";
+import { boardWork, defaultTakenStory, longBacklog } from "./board-work.ts";
+import { machineWorking, openRecord } from "./board-session-view.ts";
 import { dashboardActions } from "../page-objects/storyActions.ts";
 
 const narrow = { width: 640, height: 800 };
@@ -111,7 +112,15 @@ test("reducing motion pages the Board immediately without a slide", async () => 
 });
 
 test("reverse Tab from Taken reveals the final Backlog card without taking its focus", async () => {
-  await mountBoard([boardWork(longBacklog)], twoColumns);
+  // The cards' controls are their Session entries': the final Backlog story
+  // and the Taken story each have a working session.
+  const finalStory = longBacklog[longBacklog.length - 1];
+  if (finalStory === undefined) throw new Error("The Backlog is empty.");
+  await mountBoard(
+    [boardWork(longBacklog)],
+    twoColumns,
+    machineWorking(openRecord(finalStory), openRecord(defaultTakenStory)),
+  );
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
   await board.control("Recently done").click();
   await board.shows(["Taken", "Recently done"], [backlogControl]);

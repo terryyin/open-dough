@@ -10,18 +10,20 @@ import {
 } from "../../Distribution/src/skills/dough-execute-plan/scripts/shared-checkout-note.mjs";
 import type { LaunchRecord } from "../src/launchRecord.ts";
 import { replaceFile } from "./fileReplacement.ts";
-import { keptRecords } from "./launchRecordStore.ts";
+import type { LaunchRecordStore } from "./launchRecordStore.ts";
 import { sessionsSharingCheckout } from "./sessionCheckoutShared.ts";
 
 // Notes the overlap of the kept launch `record` with every other open launch
-// of the project in its checkout, on both sides, from the later launch.
+// of the project in its checkout, on both sides, from the later launch, as
+// `readRecords` keeps them.
 export async function noteSharedCheckouts(
   sourceId: string,
   record: LaunchRecord,
+  readRecords: LaunchRecordStore["keptRecords"],
 ): Promise<void> {
   const open = sessionsSharingCheckout(
     record,
-    await keptRecords(sourceId),
+    await readRecords(sourceId),
   ).filter((other) => other.doneAt === undefined);
   for (const other of open) {
     const since = new Date(

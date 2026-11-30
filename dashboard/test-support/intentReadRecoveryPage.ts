@@ -6,10 +6,7 @@ import {
   expectSettledPage,
   parts,
 } from "./dashboardPage.ts";
-import {
-  openDoughSources,
-  testOptimizationCandidatesPath,
-} from "./intentCandidatesFixtures.ts";
+import { openDoughSources } from "./intentCandidatesFixtures.ts";
 import {
   nodeTest,
   openDough,
@@ -26,7 +23,6 @@ import {
   untilPageRequestsAnswered,
 } from "./pageRequestNotes.ts";
 import { publishes } from "./support/fakeGitHub.ts";
-import type { GhRequest } from "./support/ghRequest.ts";
 import { intentSettingsText } from "./support/intentSettingsFile.ts";
 
 // Each caller scopes its failed source, locations or candidate read and supplies
@@ -56,8 +52,12 @@ export async function openDoughnut(page: Page, revision: string) {
   await untilPageRequestsAnswered(page);
   await expectPublishedRevision(page, revision);
   const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
-  return intent;
+  return {
+    async openIntent() {
+      await intentChoice.click();
+      return intent;
+    },
+  };
 }
 
 export async function advanceRecoveryClock(page: Page, milliseconds: number) {
@@ -75,13 +75,6 @@ export function publishedCandidates() {
   });
 }
 
-export function isCandidatesContent(request: GhRequest) {
-  return (
-    request.kind === "content" &&
-    request.path === testOptimizationCandidatesPath
-  );
-}
-
 export function countCandidatesReads(page: Page) {
   let reads = 0;
   page.on("request", (request) => {
@@ -90,12 +83,20 @@ export function countCandidatesReads(page: Page) {
   return () => reads;
 }
 
-export async function openCandidates(page: Page, expectedRevision: string) {
+export async function openCandidatesProject(page: Page, revision: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await openUntilRead(page, "/?project=open-dough&perspective=intent");
-  const { intent } = parts(page);
-  await expect(intentLocationName(intent, "dashboard/tests")).toBeAttached();
-  await chooseOptimizationCandidates(intent);
-  await expectCandidatesRevision(intent, expectedRevision);
-  return candidatesRecord(intent);
+  await openUntilRead(page, "/?project=open-dough");
+  await expectPublishedRevision(page, revision);
+  const { intent, intentChoice } = parts(page);
+  return {
+    async openCandidates() {
+      await intentChoice.click();
+      await expect(
+        intentLocationName(intent, "dashboard/tests"),
+      ).toBeAttached();
+      await chooseOptimizationCandidates(intent);
+      await expectCandidatesRevision(intent, revision);
+      return candidatesRecord(intent);
+    },
+  };
 }

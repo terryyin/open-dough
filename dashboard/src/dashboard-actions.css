@@ -1,8 +1,7 @@
-/* One row: the selected story's actions, then Start session at the right
-   end; answers take the full row beneath. */
+/* Review changes at the start. Selected story actions, then Start session, at the end. */
 .dashboard-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-1);
   align-items: start;
   flex: none;
@@ -14,25 +13,22 @@
   display: none;
 }
 
-.dashboard-actions > * {
-  grid-column: 1 / -1;
+.dashboard-actions > .dashboard-action.tooltip-start {
+  justify-self: start;
+  grid-column: 1;
 }
 
 .dashboard-actions > .selected-story-actions {
-  grid-column: 1;
-  display: flex;
+  grid-column: 2;
   justify-self: end;
+  display: flex;
   align-items: start;
   gap: var(--space-1);
 }
 
-.selected-story-actions .start-launch-action {
-  margin: 0;
-}
-
-/* Without hover a Start's note shows beside it (./agent-launch.css). A row
-   Start keeps its icon form there: only its note shows, beneath it, as on wide
-   pages (./banner.css). */
+/* Without hover a noted selected story action keeps its icon form: only its
+   note shows, beneath it (./agent-launch.css), as on wide pages
+   (./banner.css). */
 @media (hover: none) {
   .selected-story-actions
     .dashboard-action:not(.dashboard-action-noted)
@@ -42,9 +38,9 @@
   }
 }
 
-.dashboard-actions > .dashboard-action {
-  grid-column: 2;
+.dashboard-actions > .dashboard-action.tooltip-end {
   justify-self: end;
+  grid-column: 3;
 }
 
 .dashboard-action-tooltip-note {
@@ -74,6 +70,7 @@
 }
 
 .dashboard-actions > .start-session-answer {
+  grid-column: 1 / -1;
   justify-self: end;
   max-inline-size: min(28rem, 100%);
 }

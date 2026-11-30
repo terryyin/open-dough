@@ -1,111 +1,67 @@
-// The one rule that gates a story's Starts, read by its card for the reasons
-// it shows (`./StoryCardLaunches.tsx`) and by the Starts it offers
-// (`./StoryStarts.tsx`). Open sessions and unread startup evidence gate every
-// Start, dependencies a fresh execution. Each unavailable Start is described
-// by one of the card's reason elements, whose ids derive from `statusId`.
+// What gates a story's Starts in the Dashboard actions
+// (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). The story's card
+// (`./StoryCardLaunches.tsx`) renders each reason a gated Start names
+// (`./storyReasons.ts`).
 
-import type { LaunchWorkflow } from "./agentLaunch.ts";
 import {
   publicationRecordingStopped,
-  storyCardSessionsOf,
+  type LaunchWorkflow,
 } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
-import type { LaunchOffers } from "./launchOffers.ts";
 import type { WorkEntry } from "./publishedWork.ts";
+import { storyReasonIds } from "./storyReasons.ts";
 
-export type StoryStartLaunches = LaunchOffers &
-  Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
-  Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
-  Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
-
-export type StoryStartsOf = {
-  // The project whose work item the card shows.
-  readonly sourceId: string;
-  readonly entry: WorkEntry;
-  readonly launches: StoryStartLaunches;
-  // Backlog offers every workflow; Taken offers only a kept execution.
-  readonly offersStart: boolean;
-  // Why dependencies make a new execution unavailable (`./startEligibility.ts`).
-  readonly dependencyProblem: string | undefined;
-  // The id of what says the story's startup, which the card is described by.
-  readonly statusId: string;
-};
-
-export function startGateOf({
-  sourceId,
-  entry,
-  launches,
-  offersStart,
-  dependencyProblem,
-  statusId,
-}: StoryStartsOf) {
-  const sessions = storyCardSessionsOf(
-    launches.launched,
-    sourceId,
-    entry.identity,
-  );
-  const hasOpenSession = sessions.length > 0;
-  const keptStart = offersStart
-    ? undefined
-    : launches.keptStartOf(sourceId, entry.identity, "execution");
-  const keptPreparation = offersStart
-    ? launches.keptStartOf(sourceId, entry.identity, "refinement")
-    : undefined;
-  // A one-shot execution publishes no Take, so its kept start stays on the
-  // Backlog card.
-  const keptOneShot = offersStart
-    ? launches.keptStartOf(sourceId, entry.identity, "execution")
-    : undefined;
-  const startup = launches.storyStartupOf(sourceId, entry.identity);
-  const unavailable = startup !== undefined;
+export function storyStartGate(
+  launches: Pick<
+    MachineSessions,
+    "storyStartupOf" | "attemptEvidence" | "attemptOf"
+  >,
+  sourceId: string,
+  identity: string,
+  hasOpenSession: boolean,
+) {
+  const ids = storyReasonIds(identity);
+  const startup = launches.storyStartupOf(sourceId, identity);
   // No Start before local evidence is read: an earlier startup may be unresolved.
-  const unoffered = unavailable || launches.attemptEvidence !== "read";
-  const unread = !unavailable && unoffered ? `${statusId}-evidence` : undefined;
-  const sessionOpenId = `${statusId}-session-open`;
-  // Dependencies gate a new execution, not continuation of a kept one-shot.
-  const dependencyBlocksStart =
-    keptOneShot === undefined && dependencyProblem !== undefined;
-  const dependencyId = `${statusId}-dependencies`;
-  // Open session and unread evidence gate all Starts; dependencies gate only a
-  // fresh Backlog execution. Kept execution shares the first two gates.
-  const startBlocked = unoffered || hasOpenSession;
+  const unread = startup === undefined && launches.attemptEvidence !== "read";
   return {
-    sessions,
-    hasOpenSession,
-    keptStart,
     startup,
-    unavailable,
     unread,
-    sessionOpenId,
-    dependencyBlocksStart,
-    dependencyId,
-    startBlocked,
-    startBlockedReason: hasOpenSession ? sessionOpenId : unread,
-    // The kept start a workflow's Start resumes, if any.
-    resumesOf: (workflow: LaunchWorkflow) => {
-      const kept = workflow === "refinement" ? keptPreparation : keptOneShot;
-      return kept === undefined ? {} : { resumes: kept };
-    },
-    // A startup in need of reconciliation is answered under Startup
-    // recovery; a recording stop also keeps its failed answer beside Start.
+    // A startup, unread evidence or an open session gates every Start.
+    blocked: startup !== undefined || unread || hasOpenSession,
+    // The reason beside the startup's status that a gated Start names.
+    reason: hasOpenSession
+      ? ids.sessionOpen
+      : unread
+        ? ids.evidence
+        : undefined,
+    // A startup whose publication recording stopped keeps its failed answer
+    // beside its Start; another startup in need of reconciliation is
+    // answered under Startup recovery.
     attemptOf: (workflow: LaunchWorkflow) => {
-      const attempt = startup?.attempt;
       if (
-        publicationRecordingStopped(attempt) &&
-        attempt.request.workflow === workflow
+        startup?.workflow === workflow &&
+        publicationRecordingStopped(startup.attempt)
       )
-        return attempt.outcome;
+        return startup.attempt.outcome;
       return startup?.state === "needs-reconciliation"
         ? undefined
-        : launches.attemptOf(sourceId, entry.identity, workflow);
+        : launches.attemptOf(sourceId, identity, workflow);
     },
-    startUnavailable: (workflow: LaunchWorkflow) =>
-      startBlocked || (workflow === "execution" && dependencyBlocksStart),
-    startUnavailableReason: (workflow: LaunchWorkflow) =>
-      hasOpenSession
-        ? sessionOpenId
-        : workflow === "execution" && dependencyBlocksStart
-          ? dependencyId
-          : unread,
   };
+}
+
+// Whether dependencies gate a Backlog story's new execution: they do not gate
+// continuing its kept one-shot execution (`dependencyProblem`,
+// `./startEligibility.ts`, is undefined for a Taken story).
+export function dependencyBlocksStart(
+  launches: Pick<MachineSessions, "keptStartOf">,
+  sourceId: string,
+  entry: WorkEntry,
+  dependencyProblem: string | undefined,
+) {
+  return (
+    dependencyProblem !== undefined &&
+    launches.keptStartOf(sourceId, entry.identity, "execution") === undefined
+  );
 }

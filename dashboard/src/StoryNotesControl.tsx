@@ -2,7 +2,8 @@
 // review. Its control and open dialog subscribe to the same project answer.
 import { NotebookPen } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { DashboardActionButton, IconButton } from "./Icon.tsx";
+import { DashboardActionButton } from "./DashboardAction.tsx";
+import { IconButton } from "./Icon.tsx";
 import { StoryNotesDialog } from "./StoryNotesDialog.tsx";
 import {
   storyNoteIsWaiting,
@@ -22,10 +23,9 @@ type StoryNotesSubject = {
   readonly identity: string;
   readonly title: string;
   // In the Dashboard action row, for the selected story, the control takes the
-  // row's form (`DashboardActionButton`).
+  // row's form (`DashboardActionButton`), which the story's startup frame
+  // protects (`./StartupFrame.tsx`).
   readonly inDashboardActions?: boolean;
-  // The id of what says why the control is unavailable, while it is.
-  readonly unavailableReason?: string | undefined;
 };
 
 export function StoryNotes({
@@ -41,7 +41,6 @@ export function StoryNotesControl({
   identity,
   title,
   inDashboardActions = false,
-  unavailableReason,
 }: StoryNotesSubject & {
   readonly state: StoryNotesState;
 }) {
@@ -69,17 +68,12 @@ export function StoryNotesControl({
         // note.
         <DashboardActionButton
           name={name}
-          label={name}
           icon={NotebookPen}
           note={status}
           noteId={statusId}
           ref={opener}
           aria-haspopup="dialog"
-          aria-describedby={
-            [described, unavailableReason].filter(Boolean).join(" ") ||
-            undefined
-          }
-          disabled={unavailableReason !== undefined}
+          aria-describedby={described}
           onClick={show}
         />
       ) : (

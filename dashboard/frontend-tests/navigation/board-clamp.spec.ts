@@ -10,6 +10,9 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
     story("Repair installation", 50),
     story("Complete update reporting", 51),
     story("Document recovery", 52),
+    story("Check the installed guidance", 53),
+    story("Report the update outcome", 54),
+    story("Keep the recovery notes", 55),
   ];
   await mountBoard([boardWork(longBacklog, { taken })], {
     width: 864,
@@ -44,7 +47,7 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
   expect(board.inReadingRoom(last.element())).toBe(true);
 
   await page.viewport(640, 480);
-  await board.shows(["Backlog"], ["Taken 3 entries"]);
+  await board.shows(["Backlog"], [`Taken ${taken.length} entries`]);
   await board.endsWith(["Backlog"]);
   await board.control("Taken").click();
   await board.shows(
@@ -52,7 +55,7 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
     [`Backlog ${longBacklog.length} entries`, "Recently done 0 entries"],
   );
   await board.control("Recently done").click();
-  await board.shows(["Recently done"], ["Taken 3 entries"]);
+  await board.shows(["Recently done"], [`Taken ${taken.length} entries`]);
   expect(board.endOf(last.element())).toBeGreaterThan(board.extent() + 48);
   await board.endsWith(["Recently done"]);
 });

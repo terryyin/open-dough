@@ -39,6 +39,8 @@ export type BoardFrameMachine = {
   readonly accept?: (
     ...args: Parameters<MachineReadSource["requestAcceptance"]>
   ) => Promise<AcceptanceAnswer>;
+  // Answers when a running attempt changed, which asks for a prompt read.
+  readonly waitForChange?: MachineReadSource["waitForAttemptChange"];
 };
 
 function DashboardWithSettings({
@@ -80,6 +82,7 @@ export async function mountBoardFrame(
     sessions = authenticatedSessionServices,
     awaitSessionsRead = true,
     settingsSources,
+    sessionsSidebar,
   }: {
     otherWork?: readonly PublishedWork[];
     initialSnapshot?: Error | Promise<PublishedWork>;
@@ -102,9 +105,11 @@ export async function mountBoardFrame(
     sessions?: SessionServices;
     awaitSessionsRead?: boolean;
     settingsSources?: DashboardSettingsSources;
+    // `kept` leaves the Sessions sidebar preference the case chose.
+    sessionsSidebar?: "closed" | "kept";
   } = {},
 ) {
-  withPagePreferences();
+  withPagePreferences(sessionsSidebar === undefined ? {} : { sessionsSidebar });
   if (revisionCheck === undefined) forceRevisionStreamDelivery();
   const originalUrl = location.href;
   const originalState: unknown = history.state;
@@ -133,7 +138,10 @@ export async function mountBoardFrame(
   const reads = pageReadsSupplying({
     sessions,
     observation: supply.observation,
-    machine: supply.machine,
+    machine:
+      machine.waitForChange === undefined
+        ? supply.machine
+        : { ...supply.machine, waitForAttemptChange: machine.waitForChange },
     ...(intentReads === undefined ? {} : { intent: intentReads }),
     ...(done === undefined ? {} : { done }),
     ...(ci === undefined ? {} : { ci }),

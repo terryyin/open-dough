@@ -12,11 +12,11 @@ selection, refusal and recovery observations below at the production boundary
 that emits each answer. The [campaign coverage map](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#backend-vitest-replacement-coverage)
 supplies the six legacy paths at `43b6506e7` and the comparison method.
 
-[SEED-434](../../seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
-owns the move of candidates, locations and selected file reads to the Review
-repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+[SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
+delivered candidates, locations and selected file reads from the admitted
+Review repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 owns the move of CI branch history to local Git. The repeat correction
-([plan 607](../607-close-landed-ci-repeat-check-gaps/PLAN.md)) owns its product
+([plan 607](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md)) owns its product
 repairs, repeat acceptance, high-load runs and open obligations. This plan owns
 any residual Intent product-unit proof left by those deliveries, subject to
 the recount below. Runner cutover owns runner infrastructure. Browser
@@ -64,7 +64,7 @@ summed to 1.652 s. These are current GitHub-backed observations.
 
 | Consuming operation | Observed result and remaining premise |
 | --- | --- |
-| Authenticated candidates, location listing and scoped `file-at` | The measured command below reached the actual development-boundary answers for 18 cases. The handler and file reader still consume GitHub-backed `PinnedTexts`. Run a representative pinned candidates, listing and selected-file read against the accepted SEED-434 Git profile. Include a refused neighbor and the supported negative reads through the code that maps failures. That consumer and its Git error shapes are unobserved. |
+| Authenticated candidates, location listing and scoped `file-at` | The measured command below reached the legacy development-boundary answers for 18 cases. [SEED-434 plan 902 slices 5–7](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/slice-plans/902-browse-published-intent-from-local-git/PLAN.md#5-read-intent-locations-from-the-review-repository) then observed these consumers on real routed Review origins. Its backend proofs exercised exact pinned results, absence, damaged objects, recovery and refusal of a non-selected neighbor. Use those observations to match the legacy assertions to maintained owners during the conversion. |
 | Authenticated CI status | The same command reached five invalid fresh forms, a fresh unread answer, an empty kept read and two invalid kept forms. The exact trace was Actions runs, workflow, and commit list, with no extra calls for refusal or kept none. The accepted SEED-435 branch-history path and its provider interaction are unobserved. Replay these results at that boundary to identify the surviving interaction assertions. |
 | Whole-project browse, generic pinned read and repeat follow-up | On the same revision, one-worker Node Vitest passed 14/14 first try across `intent/authenticated-read-project-browse.spec.ts` (6), `observation/authenticated-read-boundary.spec.ts` (6), and `intent/landed-ci-follow-up-reading.spec.ts` (2), via the maintained backend command. They reached real-Git whole-project browse, literal generic pinned read outcomes, and retained follow-up samples. These controls cover their own boundaries. They leave the selected Intent scope and post-correction repeat inventory to this plan. |
 | Repeat selection after plan 607 | At the reviewed revision, `groupFiles(backendGroup)` found 12 backend paths in plan 607's proof selection. One is Node (`landed-ci-follow-up-reading`), nine repeat product paths belong to its conversions, one collector-lifetime path is slated for removal, and `landed-ci-server-lifetime` belongs to runner cutover. The planned residue is zero. The accepted runner selection and assertion ownership after delivery have not been observed. |
@@ -82,7 +82,7 @@ milliseconds are per case in baseline reporter order.
 | `authenticated-read-intent-locations.spec.ts` | Nested Gherkin with trimmed label and excluded snapshots, settings without locations, selected versus outside path and no outside file read, and usable, no-match and unsupported locations in one answer. | 2, 3 | 101, 31, 38, 43 |
 | `authenticated-read-intent-locations-problems.spec.ts` | Malformed and transient unreadable settings, unmarked settings refusal, and a classified whole-read listing failure with path and revision. | 3 | 125, 61 |
 | `intent-ci-status-read-boundary.spec.ts` | Unsafe or duplicated judged branch and mixed branch or revision refused before provider work, fresh unread on configured branch with an empty run list, empty kept read, malformed or duplicate kept flag, and no extra provider work. | 4 | 618 |
-| Plan 607 residual product-unit cases | Recount against accepted delivery and name the proof owner for every path. | 5 | Pending accepted correction |
+| Plan 607 residual product-unit cases | Recount against accepted delivery and name the proof owner for every path. | 5 | Integrated `980e5bbab`: 47 Node Vitest cases across ten specs. The one Playwright backend case, `landed-ci-server-lifetime`, belongs to runner cutover. No residual repeat product-unit case depends on Playwright. |
 
 Retain [project and source browsing](../../../e2e/intent/intent-gherkin-browse.spec.ts),
 [explicit-source presentation](../../../e2e/intent/intent-code-browse-sources.spec.ts),
@@ -196,7 +196,7 @@ Use `OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` and
 time, summed time, case times against roughly 100 ms, engine counts, retries
 and the owner and cost of any moved proof. Run `npm run typecheck:dashboard`
 for TypeScript changes. Trace changed production seams and any retired
-support with the [consumer trace](../../../.agents/skills/dough-story-refinement/references/executable-proof.md#record-the-consumer-trace).
+support under [choose proof from the changed effect](../../../.agents/skills/dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect).
 Use awake macOS on AC under `caffeinate -s -i` for long checks per
 [AGENTS.md](../../../AGENTS.md). Use default timeouts and apply the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).

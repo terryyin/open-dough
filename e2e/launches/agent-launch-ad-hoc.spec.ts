@@ -41,7 +41,7 @@ import {
 import { test as installedTest } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { admittedStory } from "../../dashboard/test-support/support/isolatedSessionAdmissionProof.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import {
   storyCard,
   storyStart,
@@ -92,7 +92,7 @@ installedTest.describe("installed catalog", () => {
       await expect(entry).toContainText(
         `Session ${await sessionNamedBy(entry)}`,
       );
-      await expect(openTerminalControl(entry)).toBeVisible();
+      await expectCurrentTakenTerminalOffered(entry);
       await expect(entry.locator(".record-identity")).toHaveCount(0);
       const launchedAt = Date.parse(
         (await entry.locator("time").getAttribute("datetime")) ?? "",

@@ -51,9 +51,10 @@ review access at each stopping point.
 ## Open decision
 
 [ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#dashboard-ui-concepts)
-currently describes perspective-based UI navigation and the banner bookmark.
-Resolve the applicable clauses through the human-owned ADR process before
-planning the story finder and view-selector retirement for execution. The
+currently describes perspective-based UI navigation. Resolve the applicable
+clauses through the human-owned ADR process before planning the view-selector
+retirement for execution. Its Recent stories clause already names the toolbar
+crosshair. The
 approved design retains the shared review scope and the distinct Development
 and Product intent concepts. Review itself can gain a shared entry while the
 existing selectors still work.
@@ -70,67 +71,6 @@ planning references. Git retains its history.
 
 ## Story decomposition
 
-<a id="review-the-current-scope-from-the-toolbar"></a>
-
-### Review the current scope from the toolbar
-
-**Identity:** SEED-416#review-the-current-scope-from-the-toolbar
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-416#review-the-current-scope-from-the-toolbar","dependencies":[{"supplier":{"identity":"SEED-416#put-story-actions-in-the-comment-toolbar","href":"seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar"},"implementation":"required","rationale":"Review changes joins the action row that the first story places below project selection, with its wide and narrow forms. Building that row here would take over the first story's approved outcome while another agent prepares it, and the two would compete for one layout.","condition":"The Dashboard action row is published on trunk directly below project selection, with Start session at its far right and its wide and narrow forms.","state":"satisfied","resolution":{"revision":"3402031637578948f0e57533adbf318e8f151220","path":".planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar","summary":"The integrated Board renders Dashboard actions directly beneath the project banner and Start session at its right edge. The maintained dashboard-actions-start-session cases observe text beneath the icon on wide pages and the named icon and tooltip on narrow pages. Both planned slices, full mounted proof, and execution branch CI passed before this integration.\nCondition satisfied: The Dashboard action row is published on trunk directly below project selection, with Start session at its far right and its wide and narrow forms.\nAccepted integration: 344af0d262aec56462a1d2a095913ef0fa3b536c on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"50efc52af02148a387517230c9aafb6dca4491ec80f257f2db849b83dd6cede6","plan":"82a30ffa9c16be73d01dc4a0af16c9fe223b427580c98ff77040ecbc5bd3ae5e"}}
-```
-
-**Goal.** A developer on the Board reaches the right review from one place:
-the selected story's whole-story changes, or the project's Intent when no
-story is selected. This tests the seed's riskier assumption, that one review
-action is enough, before the later Board-return story removes the
-Development and Intent selectors.
-
-**Scope.**
-
-- *Required behavior.* **Review changes** sits on the left of the Dashboard
-  action row, which the first story in this seed adds. With a story selected,
-  it opens that story's whole-story review in Intent, the same opening
-  a card's Review changes does today. That opening starts at the first
-  changed file, or the story's header explains that no comparison is
-  available. With no story selected, it shows Project Intent, as choosing
-  the Intent selector does. Project Intent keeps the reading place and view
-  the page already keeps. At narrow widths the action follows the row's
-  icon form and keeps its accessible name.
-- *Moved entry.* Taken and Recently done Story cards lose their whole-story
-  Review changes button. The toolbar is the Board's one whole-story entry.
-  **Review session changes** on a session entry still opens that session's
-  scope.
-- *Scope limits.* The Development and Intent selectors, the perspective URL,
-  and Back to Board stay as they are. The Board-return story owns them. This
-  story does not add a pressed state while review is open, and it does not
-  change Intent's own reading or comparisons.
-- *Boundary assumption.* The first story's action row is on trunk before
-  this story starts. The dependency below records that.
-
-**Key examples.**
-
-1. A Taken story with a published comparison is selected. Pressing Review
-   changes opens Intent at that story with its first changed file shown.
-   This is the cumulative diff, not a session's.
-2. A Backlog story with no landed run is selected. Pressing Review changes
-   opens Intent at that story, and its header says "No comparison is
-   available." Its card never offered Review changes.
-3. No story is selected after the developer read a file in Project Intent
-   and returned to Development. Pressing Review changes shows Project Intent
-   at that same file and view.
-4. Review session changes on a Recently done session opens Intent at that
-   session's scope, as today. The story card around it has no Review changes
-   button.
-5. At a phone width, Review changes is an icon with its accessible name and
-   behaves as in examples 1–3.
-
-**Considered.** Keeping the card buttons beside the toolbar would avoid one
-extra selection click, but it would leave two whole-story entries and fail the
-seed's one-place goal. Building a new in-page reader like the mockup's would
-duplicate Intent. The Board-return story owns retiring the perspective.
 
 <a id="start-the-selected-backlog-story-from-the-toolbar"></a>
 
@@ -206,53 +146,67 @@ Inspect story and Notes only for Backlog would leave stages behaving
 differently until the sibling stories land. The developer chose to move
 them for all stages here.
 
-<a id="resume-the-selected-taken-story-from-the-toolbar"></a>
-
-### Resume the selected Taken story from the toolbar
-
-**Identity:** SEED-416#resume-the-selected-taken-story-from-the-toolbar
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-- **For / why.** A developer can return to the current work on a Taken story
-  from the same place they use other selected-story actions.
-- **Evaluation.** Selecting a Taken story with a current terminal offers
-  Open terminal in the toolbar and opens that session. Applicable
-  continuation and story Follow up are available there under their existing
-  prerequisites. Inspect story and Notes already moved with the Backlog
-  story. Selection changes retarget the toolbar.
-  Closing the terminal preserves the selected story, and an already-open
-  terminal still refers to its own session when another story is selected.
-- **Effort hypothesis.** M, medium confidence, assuming the existing current
-  session and continuation rules identify the action to present.
-- **Safe stopping point.** The primary Open terminal action for the current
-  session is in the toolbar. Session facts and other controls for specific
-  sessions stay with their entries.
-
 <a id="act-on-the-selected-completed-story-from-the-toolbar"></a>
 
 ### Act on the selected completed story from the toolbar
 
 **Identity:** SEED-416#act-on-the-selected-completed-story-from-the-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d4e4d0cb450ef659efe088455986a06bee22fb6d5d1ef6cfb4965c3b32129499","plan":"afb7d36067f65d3a73b04e049416305424283771ec9fd155785d6837635716f2"}}
 ```
 
-- **For / why.** A developer can follow up on or record a review of the
-  whole completed story while retaining access to individual session work.
-- **Evaluation.** Selecting a Recently done story shows its eligible Follow
-  up and story review-state action in the toolbar beside Notes, which the
-  Backlog story already moved. Follow up opens
-  that story's existing context dialog. Clearing selection removes these
-  controls. On a nested session, Read final report, Mark as reviewed,
-  Review session changes, Follow up, and Session details still act on
-  that session. The existing relationship between session and story
-  review states remains observable.
-- **Effort hypothesis.** M, medium confidence, assuming existing
-  eligibility and review-state semantics carry across the action move.
-- **Safe stopping point.** The developer has a single home for whole-story
-  commands and every session journey remains reachable from its entry.
+**Goal.** A developer can select a completed story and follow up on it or
+record its review from the Dashboard action row. Each session entry still
+lets the developer act on that session.
+
+**Scope.**
+
+- The row's **Selected story actions** group shows the selected Recently done
+  story's eligible **Follow up** and **Mark as reviewed** or **Reviewed**
+  beside **Notes** when the Backlog sibling's Notes move is present. Move
+  these two whole-story controls from the card. The group follows the
+  project's current selection, even when paging hides its card. Clearing the
+  selection or selecting another stage removes the completed-story controls.
+  At narrow widths their icons keep accessible names and tooltips.
+- Follow up continues to need readable story context. It is offered under the
+  existing session-access rule, so a conversation that can still be opened
+  remains available on its session entry. Follow up opens the existing dialog
+  with the selected story's context, eligible session choices and waiting
+  notes, and Start uses that story as the source.
+- The whole-story review control uses the published story identity even while
+  the story body is unread, once the project's local review state is known.
+  Marking the story covers its current reviewable sessions. Reviewing one
+  session changes that session's mark and updates the aggregate story state.
+  **Partially reviewed** stays readable as a story fact. **Reviewed** asks
+  before unreviewing the story and its sessions. Preserve save feedback and
+  keyboard return when the same story remains selected. A question or pending
+  save for one story cannot act on another selection.
+- Session-specific Read final report, Mark as reviewed or Reviewed, Review
+  session changes, Follow up, and Session details stay on their entries under
+  their existing rules. The sibling stories own Notes, whole-story Review
+  changes, the story finder, and changes to Board and Intent navigation.
+
+**Key examples.**
+
+1. A completed story with a readable record and no reopenable conversation
+   is selected. Follow up opens its whole-story dialog. Starting with a
+   chosen session and waiting note uses that story and the chosen attachments.
+   A story with a reopenable conversation offers its session entry's access
+   instead. The session entry's own Follow up, when eligible, names the session.
+2. A selected story has two completed sessions and one is reviewed. The
+   card shows Partially reviewed and the toolbar offers Mark as reviewed.
+   Marking the story updates both entries. Reviewed asks before unreviewing
+   them. Cancel or Escape keeps the saved state. A failed save leaves the
+   last saved state and reports the failure. Selecting another story brings
+   that story's control and state.
+3. A story is selected by its catalog identity while its body is still being
+   read. Mark as reviewed is available once review state arrives. Follow up
+   becomes available when readable context arrives, if eligible. An older
+   story selected before the developer collapses Recently done keeps its
+   actions. Clearing the selection removes them.
+4. At phone width the named toolbar icons open the same review confirmation
+   and Follow up dialog. The card has no duplicate whole-story controls and
+   its session actions keep their session-specific destinations.
 
 <a id="find-recent-stories-from-the-toolbar"></a>
 
@@ -260,21 +214,65 @@ them for all stages here.
 
 **Identity:** SEED-416#find-recent-stories-from-the-toolbar
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/913-find-recent-stories-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"2e05b1c7157053eb4e2ec5602747b6e2646bc664c9ba470eaebb45bc946fa236","plan":"eead96b3b69aec7093ddd0404f4c35d1deedc3aec00c6abe042c652984a242a7"}}
 ```
 
-- **For / why.** A developer can return to the current story or pick a
-  previous one while staying oriented to the action row.
-- **Evaluation.** The crosshair replaces the banner bookmark. It reveals an
-  offscreen selected story and opens Recent stories when the selected story
-  is already visible or there is no selection. Choosing a recent story
-  reveals it. Choosing Whole project clears the selection. The control
-  works with keyboard and touch at both toolbar widths.
-- **Effort hypothesis.** M, medium confidence, assuming existing reveal,
-  history, and project-switch behavior can be reused.
-- **Safe stopping point.** Selection, reveal, recent-story navigation, and
-  the whole-project choice work with the current Board and reader. Resolve
-  the banner bookmark clause of ADR 0008 before executable planning.
+**Goal.** A developer returns to the selected story or picks a recent one
+from the Dashboard action row, so finding a story starts where its actions
+are. The crosshair replaces the banner bookmark, and the row stays in reach
+while reading Intent.
+
+**Scope.**
+
+- *Required behavior.* **Recent stories** is the first control on the left
+  of the Dashboard action row, with the crosshair icon. On wide pages its
+  label sits under the icon. On narrow pages it is the icon with its
+  accessible name and tooltip. It is highlighted while a story is selected,
+  and its name and tooltip name the selected story, or the Intent scope in
+  Intent, as the bookmark's do today.
+- *Reveal or list.* Pressing it reveals the selected story when that story
+  is out of view: its card on the Board, paging or switching project as
+  following a story reference does, or its heading in Intent. When the
+  selected story is in view, or none is selected, it opens Recent stories.
+  The list keeps today's content and rules: **Whole project** first, then
+  recently set Selected stories in this browser, newest first, each project
+  and story pair once, with its project.
+- *Choices.* Choosing a recent story selects and reveals it, switching
+  project when needed. Choosing Whole project clears the selection, and in
+  Intent shows Project Intent as today. Escape or a press outside closes the
+  list and returns focus to the crosshair. Keyboard and touch work at both
+  widths.
+- *Row in Intent.* The Dashboard action row is shown wherever the bookmark
+  was shown, including Intent. Its other actions there do what they do on the
+  Board.
+- *Moved entry.* The banner loses the bookmark. ADR 0008's Recent stories
+  concept names the Dashboard actions control and the crosshair (amended
+  2026-11-30 with the developer's approval).
+- *Scope limits.* The Development and Intent selectors, the perspective URL,
+  and Back to Board stay. The Board-return story owns them. Selection rules,
+  the list's storage, and story-reference following do not change. Sibling
+  stories that add row actions own how those actions behave in Intent.
+
+**Key examples.**
+
+1. A Taken story is selected and its card is scrolled out of view. Pressing
+   the crosshair scrolls the card into view. Pressing again, with the card
+   visible, opens Recent stories with that story marked current.
+2. No story is selected. The crosshair is not highlighted, and pressing it
+   opens the list with Whole project marked current.
+3. The list shows a story from another project. Choosing it switches to that
+   project and reveals the story's card, which is selected.
+4. In Intent with a story selected, the row is visible and the crosshair
+   shows the story as the Intent scope. Choosing Whole project shows Project
+   Intent and clears the selection.
+5. At phone width the crosshair is an icon named Recent stories. Tapping it
+   opens the list, and choosing a row behaves as in examples 1–3.
+6. The banner has no bookmark.
+
+**Considered.** Keeping the bookmark in the banner while in Intent would leave
+two controls for one concept until the Board-return story. Showing only the
+crosshair in Intent would make the row's contents depend on the view. The
+developer chose to show the whole row in Intent (2026-11-30).
 
 <a id="return-to-the-board-without-view-switches"></a>
 
@@ -282,7 +280,7 @@ them for all stages here.
 
 **Identity:** SEED-416#return-to-the-board-without-view-switches
 ```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-416#return-to-the-board-without-view-switches","dependencies":[{"supplier":{"identity":"SEED-416#review-the-current-scope-from-the-toolbar","href":"seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar"},"implementation":"required","rationale":"The current selectors are the fallback route to project review. Removing them before the shared action ships would strand that workflow.","condition":"The shared Review changes action is published and opens the selected story comparison or the existing project Intent and repository browser with no selected story.","state":"waiting"}]}
+{"schemaVersion":1,"identity":"SEED-416#return-to-the-board-without-view-switches","dependencies":[{"supplier":{"identity":"SEED-416#review-the-current-scope-from-the-toolbar","href":"seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar"},"implementation":"required","rationale":"The current selectors are the fallback route to project review. Removing them before the shared action ships would strand that workflow.","condition":"The shared Review changes action is published and opens the selected story comparison or the existing project Intent and repository browser with no selected story.","state":"satisfied","resolution":{"revision":"5dfb0c278cb1648c5b9cb4fd96d038d1a7403aec","path":".planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar","summary":"The shared toolbar Review changes action is published. With a story selected it opens that story's comparison: a Taken story opens its first changed file, and a Backlog story with no landed run explains that no comparison is available. With nothing selected it opens the existing Project Intent file and view, the repository browser. Proof on the merged tree: dashboard/frontend-tests/review/review-changes-current-scope.spec.ts and dashboard/frontend-tests/review/review-changes-project-intent.spec.ts. Removing the Development and Intent selectors and Back to Board stays in this consumer's own scope.\nCondition satisfied: The shared Review changes action is published and opens the selected story comparison or the existing project Intent and repository browser with no selected story.\nAccepted integration: fd482766f44682ccb663afb22eea278956dcff1f on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}

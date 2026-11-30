@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "a0e9a49c-7770-4d77-8de0-bb85db4097fd",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T05:05:23.628Z",
+  "story": "SEED-416#resume-the-selected-taken-story-from-the-toolbar",
+  "ranges": [
+    {
+      "base": "d4e78f0997200245f71aad547cd535e364a80f04",
+      "candidate": "b6d0cc19cb9602d4b765ce7c02f37e65b474dc27"
+    },
+    {
+      "base": "b6d0cc19cb9602d4b765ce7c02f37e65b474dc27",
+      "candidate": "bf89668d4845d1fec121471398f4471fa615f4f8"
+    },
+    {
+      "base": "bf89668d4845d1fec121471398f4471fa615f4f8",
+      "candidate": "0d0ce0cdca35f9f32cdd915fb082e82f77519698"
+    },
+    {
+      "base": "0d0ce0cdca35f9f32cdd915fb082e82f77519698",
+      "candidate": "b746ea1ab9bfa5ec3e8993848d9391e5ef4e9dc4"
+    },
+    {
+      "base": "b746ea1ab9bfa5ec3e8993848d9391e5ef4e9dc4",
+      "candidate": "ce02d0be4a53295f286e0852bc8112d8daef9180"
+    },
+    {
+      "base": "ce02d0be4a53295f286e0852bc8112d8daef9180",
+      "candidate": "393ad74d94622739b0c2be7c6caa3fae6aac9b90"
+    },
+    {
+      "base": "393ad74d94622739b0c2be7c6caa3fae6aac9b90",
+      "candidate": "3e7d745f6bd2b7b2a39d5d35302dd4e18f79c36e"
+    },
+    {
+      "base": "3e7d745f6bd2b7b2a39d5d35302dd4e18f79c36e",
+      "candidate": "520ddcb57ab75497b2b0bae8ab6f8f03c08c5b96"
+    },
+    {
+      "base": "520ddcb57ab75497b2b0bae8ab6f8f03c08c5b96",
+      "candidate": "fd2e2f5309313ab18c22fc68828f8b45b4becd38"
+    },
+    {
+      "base": "fd2e2f5309313ab18c22fc68828f8b45b4becd38",
+      "candidate": "4b378870fee6beb9be97a6a3008c30067af6aef2"
+    }
+  ]
+}

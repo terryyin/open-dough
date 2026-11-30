@@ -63,7 +63,6 @@ async function missingReference(otherWork = [pygardon]) {
 
 test("one live region distinguishes missing, reading and failed references and retry reaches a newly published block", async () => {
   const { frame, published, status } = await missingReference();
-  await expect.element(await inspectionToggle(consumerCard)).toBeEnabled();
   let fail: (problem: Error) => void = () => {};
   const answer = new Promise<never>((...[, reject]) => {
     fail = reject;

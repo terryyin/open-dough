@@ -23,7 +23,10 @@ import {
   mountProjectConfiguration,
   projectConfigurationFile,
 } from "../../server/projectConfiguration.ts";
-import { proofSummaryForEntry } from "../../test-support/support/ciProofArtifacts.ts";
+import {
+  collectedScopeFileSummary,
+  keptScopeFileProof,
+} from "../../test-support/support/scopeHistoryProofs.ts";
 import { archiveOf, listedArtifact } from "../support/ciProofMemory.ts";
 import { dashboardReporting } from "../support/publisherDashboardOrigin.ts";
 
@@ -75,8 +78,12 @@ test("retrying a completion delivery preserves its landing's one scoped measurem
   );
   await replaceRecords(() => ({ [source.id]: [record] }));
 
-  const scope = "dashboard/tests";
-  const file = `${scope}/folder/a.spec.ts`;
+  const file = "folder/a.spec.ts";
+  const files = [
+    [file, 300, 30],
+    ["folder/zero.spec.ts", 0, 0],
+    ["root.spec.ts", 200, 20],
+  ] as const;
   const subject = makeMe.aCiProofRun
     .with({ runId: 63, runAttempt: 1, revision })
     .please();
@@ -89,32 +96,22 @@ test("retrying a completion delivery preserves its landing's one scoped measurem
       completedAt: "2026-11-09T00:00:30Z",
     })
     .please();
-  const summary = proofSummaryForEntry(
+  const summary = collectedScopeFileSummary(
     {
       repository: source.repository,
       runId: subject.runId,
-      attempt: 1,
+      attempt: subject.runAttempt,
       revision,
     },
-    makeMe.aCiProofEntry
-      .at(scope)
-      .holding(
-        makeMe.aCiProofEvidence
-          .inUnit("case")
-          .brokenDown({ path: file, passed: 1, durationMs: 300 })
-          .please(),
-        makeMe.aCiProofEvidence
-          .inUnit("file")
-          .brokenDown({ path: file, passed: 1, durationMs: 30 })
-          .please(),
-      )
-      .please(),
+    files,
   );
 
   const github = githubApi(({ commit }: { commit?: string }) =>
     commit === revision ? [run] : [],
   );
-  const archive = vi.fn().mockResolvedValue(archiveOf(summary));
+  const archive = vi
+    .fn()
+    .mockResolvedValue(archiveOf(JSON.parse(summary) as unknown));
   const artifact = ciProofArtifactReader({
     listing: vi
       .fn()
@@ -170,17 +167,16 @@ test("retrying a completion delivery preserves its landing's one scoped measurem
   const read = () =>
     performIntentCiHistoryRead(source, {
       kind: "intent-ci-history",
-      scope: file,
+      scope: `dashboard/tests/${file}`,
       revision,
       through: accepted.receivedAt,
     });
 
   const before = await keptLandedCiHistory(source.id);
   expect(Object.keys(before.builds)).toEqual(["run/63/1"]);
-  expect(before.builds["run/63/1"]?.proof).toEqual({
-    kind: "summary",
-    summary,
-  });
+  expect(before.builds["run/63/1"]?.proof).toEqual(
+    keptScopeFileProof({ revision, runId: 63 }, files),
+  );
 
   const first = await deliverCompletion(
     report.please(),

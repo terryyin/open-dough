@@ -2,6 +2,7 @@
 // colour tokens the page names.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { storyCardOf } from "./storyCardControls.ts";
 
 // The colour a page colour token resolves to, as computed styles report it.
 export function tokenColour(page: Page, token: string): Promise<string> {
@@ -42,7 +43,7 @@ export async function expectKeywordAndStringColours(
 // local-launch note stays quiet.
 export async function expectSessionEntryInCardText(entry: Locator) {
   const page = entry.page();
-  const card = entry.locator("xpath=ancestor::article[1]");
+  const card = storyCardOf(entry);
   const quiet = await tokenColour(page, "--quiet");
   const cardColour = await colourOf(card);
   expect(cardColour).not.toBe(quiet);

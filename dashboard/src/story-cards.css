@@ -73,7 +73,7 @@
 }
 
 /* Each part of the card is spaced by the card's own gap. */
-.story-card > .story-card-frame > * {
+.story-card > .startup-frame > * {
   margin-top: 0;
 }
 

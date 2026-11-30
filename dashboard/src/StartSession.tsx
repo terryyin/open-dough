@@ -21,7 +21,9 @@ import { MessageSquarePlus, SquareTerminal } from "lucide-react";
 import type { FollowUpShown } from "./FollowUpSubject.tsx";
 import { sameFollowUpSource, type FollowUpSource } from "./followUpRequest.ts";
 import { StartSessionDialog } from "./StartSessionDialog.tsx";
-import { DashboardActionButton, Icon, IconButton } from "./Icon.tsx";
+import { DashboardAction } from "./DashboardAction.tsx";
+import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
+import { Icon, IconButton } from "./Icon.tsx";
 import "./agent-launch.css";
 import "./frame-controls.css";
 
@@ -119,20 +121,32 @@ export function StartSession({
     );
   };
 
+  // A protected frame (`./protectedFrame.ts`) disables this launcher and
+  // describes it by its startup status.
+  const protectedBy = useFrameReason();
+  const unavailable = starting || protectedBy !== undefined;
+  const described = useFrameDescription(
+    attempt === undefined ? undefined : answerId,
+  );
   const trigger = {
     ref: launcher,
     "aria-haspopup": "dialog" as const,
-    "aria-describedby": attempt !== undefined ? answerId : undefined,
-    disabled: starting,
+    "aria-describedby": described,
+    disabled: unavailable,
     ...openDialogFromActivation(() => {
       onOpen?.();
       openDialog();
-    }, starting),
+    }, unavailable),
   };
+  const action = followUp === undefined ? "Start session" : "Follow up";
+  // In the Dashboard actions a Follow up names only its action, as the
+  // selected story's other actions do.
   const launcherName =
     followUp === undefined
       ? `Start session in ${project}`
-      : `Follow up ${followUp.name}`;
+      : inDashboardActions
+        ? action
+        : `Follow up ${followUp.name}`;
   const launcherButton = (
     <button
       {...trigger}
@@ -146,10 +160,10 @@ export function StartSession({
           <Icon
             icon={followUp === undefined ? SquareTerminal : MessageSquarePlus}
           />
-          {followUp === undefined ? (
-            <span className="dashboard-action-label">Start session</span>
+          {followUp === undefined || inDashboardActions ? (
+            <span className="dashboard-action-label">{action}</span>
           ) : (
-            "Follow up"
+            action
           )}
         </>
       )}
@@ -165,12 +179,7 @@ export function StartSession({
           align="end"
         />
       ) : showTrigger && inDashboardActions ? (
-        <DashboardActionButton
-          {...trigger}
-          name={launcherName}
-          label="Start session"
-          icon={SquareTerminal}
-        />
+        <DashboardAction name={launcherName}>{launcherButton}</DashboardAction>
       ) : (
         launcherButton
       )}

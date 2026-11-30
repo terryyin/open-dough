@@ -1,129 +1,174 @@
-// Test Optimization Candidates pinned read for the local authenticated read
-// boundary (../../server/intentCandidatesRead.ts): names only a pinned
-// revision, admits no client path, and answers absent / unreadable / text
-// for the fixed record path.
-
-import { expect, test } from "../../test-support/support/pageTest.ts";
+// The authenticated candidates read uses the fixed record in an admitted
+// published Git tree.
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import {
-  developmentBoundary,
-  startDashboardServer,
-  type DashboardServer,
-} from "../../test-support/support/dashboardServer.ts";
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import { testOptimizationCandidatesPath } from "../../src/testOptimizationCandidatesPath.ts";
+import { describedBacklog } from "../../test-support/describedRevisions.ts";
 import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
+import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
-  httpErrorAnswer,
-  noConnection,
-  notFoundAnswer,
-} from "../../test-support/originAnswers.ts";
-import { rawRequest } from "../../test-support/support/rawHttp.ts";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { describedBacklog } from "../../test-support/describedRevisions.ts";
-import { testOptimizationCandidatesPath } from "../../src/testOptimizationCandidatesPath.ts";
-import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
+  readAt,
+  verifyPublishedBacklog,
+} from "../../test-support/support/sharedReads.ts";
+import { git } from "../review/verifiedOriginTrunkCase.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
-test.describe.configure({ mode: "serial" });
-
-const knownSourceId = "open-dough";
-// An empty project's backlog.
+const source = makeMe.aPublishedSource.openDough.please();
 const backlog = describedBacklog(makeMe.aRepository.please());
-const settingsPath = ".planning/open-dough.json";
-const settings = intentSettingsText(
-  makeMe.intentSettings
-    .withLocations(
-      makeMe.anIntentLocation
-        .at("dashboard/tests")
-        .ofKind("typescript")
-        .please(),
-    )
-    .please(),
-);
 const recordText = makeMe.aTestOptimizationCandidatesRecord.please();
 
-test.describe("authenticated Intent candidates read (development environment)", () => {
-  let server: DashboardServer;
+type Boundary = Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
+let server: Boundary & { readonly baseURL: string };
+let remote: ReturnType<typeof stubRemoteRequestRecording>;
 
-  test.beforeAll(async () => {
-    server = await startDashboardServer(developmentBoundary);
+beforeEach(async () => {
+  const boundary = await startInProcessAuthenticatedRead({
+    extraEnv: () => ({
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "fetch.unpackLimit",
+      GIT_CONFIG_VALUE_0: "10000",
+    }),
   });
+  server = { ...boundary, baseURL: boundary.origin };
+  remote = stubRemoteRequestRecording(boundary.tempRoot);
+});
 
-  test.afterAll(async () => {
-    await server.close();
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await server.close();
+});
+
+function readCandidates(revision: string) {
+  return readAt(server, {
+    source: source.id,
+    query: `&revision=${revision}&intent=test-optimization-candidates`,
   });
+}
 
-  test("answers the fixed record text at a pinned revision", async () => {
-    const published = publishes({
-      backlog,
-      files: {
-        [settingsPath]: settings,
-        [testOptimizationCandidatesPath]: recordText,
-      },
-    });
-    const { revision } = published;
-    server.github.serve(everyRepository, published);
-    const response = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=test-optimization-candidates`,
-      headers: { Origin: server.origin },
-    });
-    expect(response.status).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({
-      revision,
-      candidates: recordText,
-    });
+function publishedCandidates() {
+  return publishes({
+    backlog,
+    files: { [testOptimizationCandidatesPath]: recordText },
   });
+}
 
-  test("answers absent when the fixed path is not published", async () => {
-    const published = publishes({
-      backlog,
-      files: { [settingsPath]: settings },
-    });
-    const { revision } = published;
-    // `publishes` falls back to the backlog for unnamed paths; absent is a
-    // GitHub 404 for the fixed candidates path only.
-    server.github.serve(everyRepository, async (call) => {
-      if (
-        call.request.kind === "content" &&
-        call.request.path === testOptimizationCandidatesPath
-      ) {
-        return notFoundAnswer();
-      }
-      return published(call);
-    });
-    const response = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=test-optimization-candidates`,
-      headers: { Origin: server.origin },
-    });
-    expect(response.status).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({
-      revision,
-      candidates: null,
-    });
+test("reads the exact record at an older published pin after one cold fetch", async () => {
+  const laterText = makeMe.aTestOptimizationCandidatesRecord
+    .live()
+    .candidate("later-candidate", "checks/later.test.ts")
+    .please();
+  const history = await materializeRepository(
+    makeMe.aRepository
+      .withRevision("earlier", {
+        files: { [testOptimizationCandidatesPath]: recordText },
+      })
+      .withRevision("later", {
+        files: { [testOptimizationCandidatesPath]: laterText },
+      })
+      .please(),
+  );
+  onTestFinished(history.cleanup);
+  const { earlier, later } = history.revisions;
+  server.github.serve(
+    everyRepository,
+    publishes(
+      { backlog, files: { [testOptimizationCandidatesPath]: laterText } },
+      { origin: history.origin, revision: later },
+    ),
+  );
+
+  const started = performance.now();
+  const cold = await readCandidates(earlier);
+  const coldMs = performance.now() - started;
+  expect(cold.status).toBe(200);
+  expect(JSON.parse(cold.body)).toEqual({
+    revision: earlier,
+    candidates: recordText,
   });
+  expect(remote.requests().map(({ command }) => command)).toEqual(["fetch"]);
 
-  test("answers unreadable distinctly when the fixed path cannot be read", async () => {
-    const published = publishes({
-      backlog,
-      files: {
-        [settingsPath]: settings,
-        [testOptimizationCandidatesPath]: recordText,
-      },
-    });
-    const { revision } = published;
-    server.github.serve(everyRepository, async (call) => {
-      if (
-        call.request.kind === "content" &&
-        call.request.path === testOptimizationCandidatesPath
-      ) {
-        return noConnection;
-      }
-      return published(call);
-    });
-    const response = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=test-optimization-candidates`,
-      headers: { Origin: server.origin },
-    });
+  const warmStarted = performance.now();
+  const warm = await readCandidates(earlier);
+  const warmMs = performance.now() - warmStarted;
+  expect(warm.status).toBe(200);
+  expect(warm.body).toBe(cold.body);
+  expect(remote.requests().map(({ command }) => command)).toEqual(["fetch"]);
+  expect(server.github.calls).toEqual([]);
+  console.info(
+    `Intent candidates: cold ${coldMs.toFixed(2)} ms, 0 GitHub calls, 1 remote Git operation. Warm ${warmMs.toFixed(2)} ms, 0 GitHub calls, 0 remote Git operations.`,
+  );
+});
+
+test("reads a Board-confirmed pin without a Review fetch", async () => {
+  const published = publishedCandidates();
+  const { revision } = published;
+  server.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision);
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = server.github.calls.length;
+
+  const response = await readCandidates(revision);
+
+  expect(response.status).toBe(200);
+  expect(JSON.parse(response.body)).toEqual({
+    revision,
+    candidates: recordText,
+  });
+  expect(remote.requests().slice(firstOperation)).toEqual([]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test("answers absent when the published tree has no candidates record", async () => {
+  const published = publishes({ backlog });
+  const { revision } = published;
+  server.github.serve(everyRepository, published);
+
+  const response = await readCandidates(revision);
+
+  expect(response.status).toBe(200);
+  expect(JSON.parse(response.body)).toEqual({ revision, candidates: null });
+  expect(server.github.calls).toEqual([]);
+});
+
+test("classifies a corrupt local candidates blob and rereads it after repair", async () => {
+  const published = publishedCandidates();
+  const { revision } = published;
+  server.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, revision);
+  const repository = reviewRepositoryPath(source);
+  const oid = git(
+    repository,
+    "rev-parse",
+    `${revision}:${testOptimizationCandidatesPath}`,
+  );
+  const objectFile = path.join(
+    repository,
+    "objects",
+    oid.slice(0, 2),
+    oid.slice(2),
+  );
+  const original = readFileSync(objectFile);
+  chmodSync(objectFile, 0o600);
+  writeFileSync(objectFile, "Corrupt loose object");
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = server.github.calls.length;
+
+  try {
+    const response = await readCandidates(revision);
     expect(response.status).toBe(200);
     expect(JSON.parse(response.body)).toEqual({
       revision,
@@ -131,69 +176,71 @@ test.describe("authenticated Intent candidates read (development environment)", 
       candidatesProblem: "unreadable",
       recovery: "transient",
     });
-  });
-
-  for (const [failure, answer] of [
-    ["an access refusal", httpErrorAnswer(403)],
-    ["an unknown CLI failure", { exitCode: 1, stderr: "connection reset" }],
-  ] as const) {
-    test(`answers unreadable without recovery for ${failure}`, async () => {
-      const published = publishes({
-        backlog,
-        files: { [settingsPath]: settings },
-      });
-      const { revision } = published;
-      server.github.serve(everyRepository, (call) =>
-        call.request.kind === "content" &&
-        call.request.path === testOptimizationCandidatesPath
-          ? Promise.resolve(answer)
-          : published(call),
-      );
-      const response = await rawRequest({
-        url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=test-optimization-candidates`,
-        headers: { Origin: server.origin },
-      });
-      expect(response.status).toBe(200);
-      expect(JSON.parse(response.body)).toEqual({
-        revision,
-        candidates: null,
-        candidatesProblem: "unreadable",
-      });
-    });
+  } finally {
+    writeFileSync(objectFile, original);
   }
 
-  test("refuses a client-supplied path and any mix with other read parameters", async () => {
-    const published = publishes({
-      backlog,
-      files: {
-        [settingsPath]: settings,
-        [testOptimizationCandidatesPath]: recordText,
-      },
-    });
-    const { revision } = published;
-    server.github.serve(everyRepository, published);
-    const withPath = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=test-optimization-candidates&path=${encodeURIComponent(testOptimizationCandidatesPath)}`,
-      headers: { Origin: server.origin },
-    });
-    expect(withPath.status).toBe(400);
-    expect(withPath.body).toContain(
-      "A Test Optimization Candidates read names only a pinned revision.",
-    );
-
-    const unpinned = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&intent=test-optimization-candidates`,
-      headers: { Origin: server.origin },
-    });
-    expect(unpinned.status).toBe(400);
-
-    const unknownIntent = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=something-else`,
-      headers: { Origin: server.origin },
-    });
-    expect(unknownIntent.status).toBe(400);
-    expect(unknownIntent.body).toContain(
-      "An Intent read names only a pinned revision and a known Intent request.",
-    );
+  const recovered = await readCandidates(revision);
+  expect(recovered.status).toBe(200);
+  expect(JSON.parse(recovered.body)).toEqual({
+    revision,
+    candidates: recordText,
   });
+  expect(remote.requests().slice(firstOperation)).toEqual([]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test("refuses a locally present pin that the published target excludes", async () => {
+  const candidate = publishedCandidates();
+  const published = publishes({ backlog });
+  server.github.serve(everyRepository, published);
+  await verifyPublishedBacklog(server, published.revision);
+  const { revision } = candidate;
+  git(
+    reviewRepositoryPath(source),
+    "fetch",
+    "--quiet",
+    "--no-write-fetch-head",
+    candidate.origin,
+    revision,
+  );
+  const firstOperation = remote.requests().length;
+  const firstGitHubCall = server.github.calls.length;
+
+  const response = await readCandidates(revision);
+
+  expect(response.status).toBe(409);
+  expect(JSON.parse(response.body)).toEqual({
+    error: "That revision is not published on this project's target.",
+  });
+  expect(
+    remote
+      .requests()
+      .slice(firstOperation)
+      .map(({ command }) => command),
+  ).toEqual(["fetch"]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
+});
+
+test("refuses a supplied path, unpinned or unknown Intent reads, and mixed selectors", async () => {
+  const { revision } = publishedCandidates();
+  const read = (query: string) => readAt(server, { source: source.id, query });
+  const candidates = "&intent=test-optimization-candidates";
+  const pinned = `&revision=${revision}${candidates}`;
+  const refusal =
+    "A Test Optimization Candidates read names only a pinned revision.";
+
+  for (const extra of ["&path=notes.md", "&committed=last"]) {
+    const response = await read(`${pinned}${extra}`);
+    expect(response.status).toBe(400);
+    expect(response.body).toContain(refusal);
+  }
+  expect((await read(candidates)).status).toBe(400);
+  const unknown = await read(`&revision=${revision}&intent=something-else`);
+  expect(unknown.status).toBe(400);
+  expect(unknown.body).toContain(
+    "An Intent read names only a pinned revision and a known Intent request.",
+  );
+  expect(remote.requests()).toEqual([]);
+  expect(server.github.calls).toEqual([]);
 });

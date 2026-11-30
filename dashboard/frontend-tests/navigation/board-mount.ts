@@ -16,6 +16,7 @@ import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
 import type { ReviewSource } from "../../src/reviewSource.ts";
 import { authenticatedSessionServices } from "../../src/sessionServices.ts";
 import { StoryNavigationOnPage } from "../../src/storyNavigation.tsx";
+import { StoryLaunchHandoffOnPage } from "../../src/storyLaunchHandoff.tsx";
 import {
   formerPositionKey,
   positionKey,
@@ -151,7 +152,7 @@ export async function mountBoard(
     });
     const launched = createElement(LaunchesOnPage, {
       value: sessions,
-      children: board,
+      children: createElement(StoryLaunchHandoffOnPage, { children: board }),
     });
     const reads = pageReadsSupplying({
       sessions: authenticatedSessionServices,

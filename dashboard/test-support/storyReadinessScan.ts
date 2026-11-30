@@ -18,8 +18,6 @@ import {
   hideDetail,
   inspectionToggle,
   storyCard,
-  reviewChanges,
-  storyFollowUp,
   storyHideDetail,
   storyInspect,
   storyNotesControl,
@@ -32,7 +30,7 @@ import { showColumn } from "./boardPage.ts";
 
 // At 420px and at the 640x450 proxy for 200% browser zoom, a card's scan view
 // reads whole beside its badges, and once the action row's Inspect story opens
-// the detail, the keyboard goes through the card's actions to its source links.
+// the detail, the keyboard goes from the card to its source links.
 export async function expectScanToDetailAt420AndTwiceZoom(
   page: Page,
   taken: Locator,
@@ -67,8 +65,8 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expect(readyCard.getByRole("link")).toHaveCount(0);
 
     // In the card, shown by its column's paging control, once the row's
-    // Inspect story opens its detail, the keyboard visits Follow up and Review
-    // changes before the detail's source links.
+    // Inspect story opens its detail, the keyboard reaches the detail's
+    // source links first: the card holds no action of its own.
     await showColumn(page, "Taken");
     const inspect = await storyInspect(readyCard);
     await inspect.focus();
@@ -78,12 +76,10 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     });
     await expect(detail).toContainText(plannedReady.identity);
     const canonical = canonicalRecord(detail);
-    const review = reviewChanges(readyCard);
     await readyCard.focus();
-    await expectTabOrder(page, [storyFollowUp(readyCard), review, canonical]);
+    await expectTabOrder(page, [canonical]);
     await expect(canonical).toBeInViewport({ ratio: 1 });
     await expectNoSidewaysScrollAndWholeText(page);
-    await expectTabOrder(page, [review, storyFollowUp(readyCard)], "Shift+Tab");
     // The row's Hide detail, from the keyboard, keeps the keyboard there.
     const hide = await storyHideDetail(readyCard);
     await hide.focus();

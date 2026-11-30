@@ -104,10 +104,10 @@ test("a queued card shows Preparing and its developer from published assignments
     // The scan view reads the credited human, tool, and model after
     // Preparing, without opening Inspect story; the detail repeats them.
     await expect(preparingC.preparing).toHaveText(
-      `Preparing${preparers.refining} · Fixture Committer · Claude Code · claude-opus-5-5`,
+      `Preparing${preparers.refining} · Integration Checkout · Claude Code · claude-opus-5-5`,
     );
     await expect(preparingC.line).toHaveText(
-      `${preparers.refining} · Fixture Committer · Claude Code · claude-opus-5-5`,
+      `${preparers.refining} · Integration Checkout · Claude Code · claude-opus-5-5`,
     );
     await expectMark(
       preparingC.owner,
@@ -119,7 +119,7 @@ test("a queued card shows Preparing and its developer from published assignments
     await expect(preparingC.summary).toHaveCount(0);
     // No tool or model was recorded: each stays a text gap with no mark.
     await expect(preparingB.line).toHaveText(
-      `${preparers.reconsidering} · Fixture Committer · host not recorded · model not recorded`,
+      `${preparers.reconsidering} · Integration Checkout · host not recorded · model not recorded`,
     );
     await expect(preparingB.hostMark).toHaveCount(0);
     const detailC = credit(await inspectedDetail(card(storyC)));
@@ -127,7 +127,7 @@ test("a queued card shows Preparing and its developer from published assignments
       `${preparers.refining} · Claude Code · claude-opus-5-5`,
     );
     await expect(detailC.human).toHaveText(
-      "Human developer: Fixture Committer",
+      "Human developer: Integration Checkout",
     );
     // The detail keeps the host beside its mark.
     await expect(detailC.host).toHaveText("Claude Code");
@@ -219,8 +219,8 @@ test("a queued card shows Preparing and its developer from published assignments
     const conflicting = credit(card(storyA));
     await expect(conflicting.agent).toHaveText([first, second]);
     await expect(conflicting.line).toHaveText([
-      `${first} · Fixture Committer · host not recorded · model not recorded`,
-      `${second} · Fixture Committer · host not recorded · model not recorded`,
+      `${first} · Integration Checkout · host not recorded · model not recorded`,
+      `${second} · Integration Checkout · host not recorded · model not recorded`,
     ]);
     await expect(conflicting.gap).toHaveText(
       "Conflicting records: 2 preparation assignments name this entry.",

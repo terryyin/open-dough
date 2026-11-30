@@ -9,7 +9,6 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
@@ -19,10 +18,8 @@ import {
 import { waitUntil } from "../../dashboard/test-support/support/waitUntil.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import { startedSessionTerminal } from "../../dashboard/test-support/support/startedSessionTerminal.ts";
-import {
-  openTerminalControl,
-  terminalScreenParts,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalScreenParts } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 const instruction = "keep this turn running";
 
@@ -61,15 +58,13 @@ test("closing a working Cursor terminal and reopening it shows the same turn", a
   const panel = await startedSessionTerminal(page, recent);
   await expect(parts(page).adHocStarted).toHaveCount(0);
   const record = keptRecord(dashboard.home);
-  const open = openTerminalControl(recent);
   const { rows } = terminalScreenParts(panel);
   // The started session's terminal opens beside the page, which then shows
   // one column.
   await expect(
     panel.getByRole("button", { name: "Prompts", exact: true }),
   ).toBeVisible();
-  await showColumn(page, "Taken");
-  await open.click();
+  await openCurrentTakenTerminal(recent);
   await expect(rows).toContainText("ctrl+c to stop");
   await expect(rows).toContainText("Add a follow-up");
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
@@ -87,7 +82,7 @@ test("closing a working Cursor terminal and reopening it shows the same turn", a
   expect(cursor.signals(pid)).not.toContain("SIGHUP");
   expect(cursor.attaches()).toHaveLength(1);
 
-  await open.click();
+  await openCurrentTakenTerminal(recent);
   await expect(rows).toContainText("ctrl+c to stop");
   await expect(rows).toContainText("Add a follow-up");
   expect(cursor.attaches()).toHaveLength(1);

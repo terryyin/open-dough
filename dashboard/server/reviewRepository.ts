@@ -90,6 +90,10 @@ export class ReviewSyncDeadline {
   }
 }
 
+// A sync notice for origin that did not answer within the open's deadline.
+export const originDidNotAnswer = (seconds: number) =>
+  `origin did not answer within ${String(seconds)} seconds`;
+
 // Sync `ref` within the open's deadline; when origin cannot be reached or
 // does not answer in time, the failure as a notice beside what the last
 // successful sync left. A request abort rethrows.
@@ -112,7 +116,7 @@ export async function reviewSyncFailure(
     if (signal.aborted) throw error;
     const { lastSyncedAt } = await lastSync(reviewRepositoryPath(source));
     const problem = deadline.signal.aborted
-      ? `origin did not answer within ${deadline.seconds} seconds`
+      ? originDidNotAnswer(deadline.seconds)
       : gitProblem(error);
     return { problem, lastSyncedAt };
   }
@@ -142,8 +146,3 @@ export const reviewRepositoryRead =
       ...withSyncFailure(syncFailure),
     };
   };
-
-// What the last sync left, without a remote request: file reads admit against
-// the comparison the open that showed them has already synced.
-export const lastSyncedReviewRepository: ReviewRepositoryReader = (source) =>
-  Promise.resolve({ repository: reviewRepositoryPath(source) });

@@ -24,9 +24,7 @@ import {
   expectSettledAt,
   opened,
   planPath,
-  productCodeChange,
   refreshHistory,
-  refreshDetails,
   repository,
   seedPath,
 } from "../../dashboard/test-support/unchangedRecordsRefresh.ts";
@@ -69,7 +67,6 @@ test("a code-only commit preserves the Board’s planning facts across refresh, 
   const origin = await publishCommittedFileHistory(page, refreshHistory(), {
     repository,
     trunk: "A",
-    details: refreshDetails,
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB } = origin.revisions;
@@ -89,33 +86,16 @@ test("a code-only commit preserves the Board’s planning facts across refresh, 
 
   await test.step("the check finds B and the page preserves the planning facts while reading records at the new pin", async () => {
     const before = origin.requests.length;
-    origin.moveTrunk(origin.published.B, [
-      { ...productCodeChange, sha: revisionB },
-    ]);
+    origin.moveTrunk(origin.published.B);
     expect(await routed(dashboard.home)).toBe(revisionB);
     await passTimeUntilChecked(page);
     await expectSettledAt(page, revisionB);
     const asked = readsBesideChecks(origin.requests.slice(before));
-    expect(
-      origin.requests
-        .slice(before)
-        .flatMap(({ request }) =>
-          request.kind === "compare"
-            ? [`${request.base}...${request.head}`]
-            : [],
-        ),
-    ).toEqual([`${revisionA}...${revisionB}`]);
-    expect(asked.filter((call) => call.startsWith("commit "))).toEqual([
-      `commit ${revisionB}`,
-    ]);
     requestedBoardRecords(reads, revisionB, []);
     await expect(parts(page).recentlyDone).toContainText(
       `Done record ${doneRecord} is unreadable`,
     );
-    expect(boardCalls(asked)).toEqual([]);
-    // The card keeps its credited human and slice clock without listing the
-    // profile's history or asking the plan's last commit time again.
-    expect(asked.filter((call) => call.startsWith("commit-list "))).toEqual([]);
+    expect(asked).toEqual([]);
   });
 
   await test.step("a second tab shows the verified commit without a REST membership read", async () => {

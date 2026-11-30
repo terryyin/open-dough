@@ -10,14 +10,14 @@
 // settings (`./intentLocationsRead.ts`), the Test Optimization Candidates
 // record (`./intentCandidatesRead.ts`), ask when one reachable record was
 // last committed there, or which commit added a listed profile, when, and who
-// committed it (`./ghProfileAddition.ts`), or resolve the story branch a Taken
+// committed it (`./localProfileAddition.ts`), or resolve the story branch a Taken
 // entry's profile records there and read that entry's plan, or its last
 // commit, at the head found, or ask whether it contains a launch's accepted
 // publication (`./containmentRead.ts`).
 // Request refusal: `./localOrigin.ts`; which read a request asks for:
 // `./requestedRead.ts`; performing it: `./performedRead.ts`, on a story
 // branch `./performedBranchRead.ts`, and what it comes to `./readOutcome.ts`;
-// gh calls: `./ghRead.ts`, `./ghRevision.ts`, and `./ghContents.ts`; path
+// gh calls include `./ghRevision.ts` and `./ghCommit.ts` via `./ghRead.ts`; path
 // reachability: `./reachablePaths.ts`, `./recordsBesideBacklog.ts`, and
 // `./branchReachability.ts`; pinned-text memo: `./pinnedTexts.ts`; revision
 // checks: `./performedRevisionCheck.ts` and `./originTrunkConfirmation.ts`;

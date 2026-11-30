@@ -1,5 +1,6 @@
 // One origin-trunk refresh at the Git boundary, before any reader projects
-// it. Probe the configured ref and the formerly watched branches, fetch that
+// it. Probe the configured ref, the formerly watched branches and the
+// demanded ones in one advertisement, fetch that
 // branch (not the probed SHA) into the Board's own
 // `refs/open-dough/board/<branch>`, and confirm the candidate only when that
 // ref is the probed commit. The ref keeps the confirmed objects reachable, and
@@ -28,13 +29,16 @@ import {
 import { ensureReviewRepository } from "./reviewRepositoryStorage.ts";
 import {
   boardConfirmation,
-  recordBoardConfirmation,
+  committedBoardConfirmation,
   type BoardConfirmation,
+  type BoardRead,
   type ConfirmedBranch,
 } from "./boardConfirmation.ts";
 import {
   branchRef,
   formerlyWatched,
+  transferredBranchHeads,
+  untransferred,
   verifiedBoardBranches,
 } from "./verifiedBoardBranches.ts";
 
@@ -45,6 +49,8 @@ export type ConfirmedOriginTrunk =
       readonly backlog: string;
       readonly confirmedAt: string;
       readonly branches?: readonly ConfirmedBranch[];
+      // Each required branch's advertised head, or a confirmed absence.
+      readonly required?: readonly ConfirmedBranch[];
       // The newer confirmation could not be recorded, so the former one
       // answers.
       readonly unrecorded?: true;
@@ -59,9 +65,9 @@ type BoardCheck = {
   readonly repository: string;
   readonly source: PublishedSource;
   readonly call: GitCall;
+  // Exact branches a demand requires, advertised with the watched ones.
+  readonly required: readonly string[];
 };
-
-type BoardRead = { readonly revision: string; readonly backlog: string };
 
 const reviewGitCall = (repository: string, signal: AbortSignal): GitCall => ({
   cwd: repository,
@@ -69,6 +75,10 @@ const reviewGitCall = (repository: string, signal: AbortSignal): GitCall => ({
   env: { ...githubGitEnvironment, LC_ALL: "C" },
   maxBuffer: defaultGitOutputLimit,
 });
+
+// A refusal keeps Git's failure, whose own sentence a Review notice repeats.
+const refused = (status: 401 | 403, cause: GitFailure) =>
+  Object.assign(new GhFailure({ kind: "http", status }), { cause });
 
 // Match a refusal's own stderr before Git's generic remote trailer. Exit 2
 // after the probe ran, including empty stderr, is a missing trunk. Any other
@@ -81,9 +91,8 @@ function transportOutcome(
   if (signal.aborted) throw error;
   if (!(error instanceof GitFailure)) throw error;
   if (error.stderr.includes("could not read Username"))
-    throw new GhFailure({ kind: "http", status: 401 });
-  if (error.stderr.includes("returned error: 403"))
-    throw new GhFailure({ kind: "http", status: 403 });
+    throw refused(401, error);
+  if (error.stderr.includes("returned error: 403")) throw refused(403, error);
   const code =
     error.cause instanceof Error && "code" in error.cause
       ? error.cause.code
@@ -96,10 +105,11 @@ function transportOutcome(
 export async function confirmOriginTrunk(
   source: PublishedSource,
   signal: AbortSignal,
+  required: readonly string[] = [],
 ): Promise<ConfirmedOriginTrunk> {
   const repository = await ensureReviewRepository(source, signal);
   const call = reviewGitCall(repository, signal);
-  const check: BoardCheck = { repository, source, call };
+  const check: BoardCheck = { repository, source, call, required };
   const ref = branchRef(source.ref);
   const boardRef = `refs/open-dough/board/${source.ref}`;
   const former = await boardConfirmation(repository, source.ref);
@@ -107,7 +117,11 @@ export async function confirmOriginTrunk(
   try {
     advertised = await remoteBranchHeads(
       "origin",
-      [...new Set([ref, ...formerlyWatched(former).map(branchRef)])],
+      [
+        ...new Set(
+          [source.ref, ...formerlyWatched(former), ...required].map(branchRef),
+        ),
+      ],
       call,
       githubGitCredentials,
     );
@@ -179,9 +193,7 @@ async function backlogAt(
   }
 }
 
-// The commit point: the backlog read is answered only once its confirmation
-// is recorded. A failed record answers the former confirmation,
-// marked unrecorded, or fails when there is none.
+// Verify the watched branches at the read trunk, then commit the confirmation.
 async function confirmed(
   check: BoardCheck,
   read: BoardRead,
@@ -206,41 +218,27 @@ async function confirmed(
     return { kind: "unavailable" };
   }
   if (branches === undefined) return { kind: "rejected" };
-  const confirmedAt = new Date().toISOString();
+  // Coverage of the demanded refs, kept apart from the watched `branches`;
+  // a covered head's objects stay local under its Board-owned ref.
+  const required = check.required.map((branch) => ({
+    branch,
+    head: advertised.get(branchRef(branch)) ?? null,
+  }));
   try {
-    await recordBoardConfirmation(check.repository, check.source.ref, {
-      revision: read.revision,
-      confirmedAt,
-      ...(branches.length === 0 ? {} : { branches }),
-    });
+    const missing = await untransferred(required, check.call);
+    if (!(await transferredBranchHeads(missing, check.call)))
+      return { kind: "rejected" };
   } catch (error) {
-    const formerBacklog =
-      former === undefined
-        ? undefined
-        : await backlogAt(check, former.revision);
-    if (former === undefined || formerBacklog === undefined) throw error;
-    return {
-      ...snapshot(
-        { revision: former.revision, backlog: formerBacklog },
-        former.confirmedAt,
-        former.branches,
-      ),
-      unrecorded: true,
-    };
+    transportOutcome(error, signal);
+    return { kind: "unavailable" };
   }
-  return snapshot(read, confirmedAt, branches);
-}
-
-function snapshot(
-  { revision, backlog }: BoardRead,
-  confirmedAt: string,
-  branches?: readonly ConfirmedBranch[],
-) {
-  return {
-    kind: "verified" as const,
-    revision,
-    backlog,
-    confirmedAt,
-    ...(branches === undefined || branches.length === 0 ? {} : { branches }),
-  };
+  const committed = await committedBoardConfirmation(
+    check.repository,
+    check.source.ref,
+    read,
+    branches,
+    former,
+    (revision) => backlogAt(check, revision),
+  );
+  return required.length === 0 ? committed : { ...committed, required };
 }

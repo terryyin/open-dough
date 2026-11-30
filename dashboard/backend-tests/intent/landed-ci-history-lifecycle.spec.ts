@@ -2,9 +2,7 @@
 // a landing still building when one collector closes stays a pending gap in
 // the kept history, and the next collector measures it once from the
 // history's own reference after its launch record is gone. Closing a
-// collector during a CI read it waits on writes nothing late. Separate
-// processes sharing one history are proved in
-// ./landed-ci-collector-lifetime.spec.ts.
+// collector during a CI read it waits on writes nothing late.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";

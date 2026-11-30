@@ -64,10 +64,11 @@ test("a story-linked Done session whose reference never synced, opened while ori
   renameSync(repository.origin, `${repository.origin}-unreachable`);
   const signal = new AbortController().signal;
 
+  const refresh = new ProjectRefresh();
   const review = storyReview(
-    await reviewInput({ subject, reference }, signal),
+    await reviewInput({ subject, reference }, signal, refresh),
     signal,
-    { refresh: new ProjectRefresh() },
+    { refresh },
   );
 
   await expect(review).resolves.toMatchObject({

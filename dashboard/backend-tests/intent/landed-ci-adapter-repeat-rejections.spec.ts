@@ -1,48 +1,122 @@
-// Admission failures retain one spent request without later attribution.
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "vitest";
+import { requestCommandRebuild } from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
 import {
-  expect,
-  test,
-} from "../../test-support/support/landedCiHistoryTest.ts";
-import { prepareAdapterRepeatScenario } from "../../test-support/support/ciFollowUpAdapterScenario.ts";
-import {
-  ingest,
-  retained,
-  requestOf,
-  unverifiedCards,
-} from "../../test-support/support/ciFollowUpAdapterAssertions.ts";
-import type { Answers } from "../../test-support/intentCiAdapterFixture.ts";
-import { retainedHistory } from "../../test-support/support/collectedScopeHistory.ts";
+  adapterFixtureProgram,
+  type Answers,
+} from "../../test-support/intentCiAdapterFixture.ts";
+import { adapterRepeatEvidence } from "./landedCiAdapterRepeatEvidence.ts";
 
-test.use({ serverMode: "boundary" });
-const submissions: readonly [string, Partial<Answers>, string][] = [
-  [
-    "refused",
-    { rebuild: { result: "refused", reason: "CI is not admitting work" } },
+type Scenario = Awaited<ReturnType<typeof adapterRepeatEvidence>>;
+type RebuildAnswer = Parameters<Scenario["answerRebuild"]>[0];
+type NativeReply = Pick<
+  Answers,
+  "rebuild" | "rebuildStderr" | "rebuildHeld" | "rebuildStdout"
+>;
+
+async function expectUnattributed(scenario: Scenario, explanation: string) {
+  const { cards, request } = await scenario.read();
+  expect(cards).toHaveLength(1);
+  expect(cards[0]).toMatchObject({ kind: "unverified" });
+  expect(cards[0]?.explanation ?? "").toContain(explanation);
+  expect(cards[0]?.explanation).toContain("will not be resent");
+  expect(cards[0]?.repeatMs).toBeUndefined();
+  expect(request?.outcome.observed).toBeUndefined();
+  expect(request?.outcome.repeat).toBeUndefined();
+  expect(scenario.rebuildRequests).toHaveLength(1);
+}
+
+async function remainsSpent(
+  answer: RebuildAnswer | NativeReply,
+  explanation: string,
+  submission: "refused" | "uncertain",
+) {
+  const scenario = await adapterRepeatEvidence();
+  if (typeof answer === "function") {
+    scenario.answerRebuild(answer);
+  } else {
+    const adapter = path.join(scenario.repository, "rebuild-fixture.mjs");
+    writeFileSync(adapter, adapterFixtureProgram);
+    writeFileSync(
+      path.join(scenario.repository, "adapter-answers.json"),
+      JSON.stringify(answer),
+    );
+    scenario.configure(true, [process.execPath, adapter]);
+    scenario.answerRebuild((command, check, attempt, options) =>
+      requestCommandRebuild(
+        command,
+        check,
+        attempt,
+        answer.rebuildHeld ? { ...options, timeoutMs: 1000 } : options,
+      ),
+    );
+  }
+  await scenario.collect();
+  expect((await scenario.request())?.submission.kind).toBe(submission);
+  await expectUnattributed(scenario, explanation);
+  scenario.setRepeat(106);
+  for (let reading = 0; reading < 2; reading += 1) {
+    await scenario.collect();
+    await expectUnattributed(scenario, explanation);
+    scenario.restartReader();
+  }
+  await scenario.collect();
+  expect(scenario.rebuildRequests).toHaveLength(1);
+  expect(scenario.githubRepeat).not.toHaveBeenCalled();
+}
+
+test("refused leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
+    () =>
+      Promise.resolve({
+        result: "refused",
+        reason: "CI is not admitting work",
+      }),
     "CI repeat request refused: CI is not admitting work",
-  ],
-  [
-    "already queued",
-    { rebuild: { result: "refused", reason: "Revision already queued" } },
+    "refused",
+  ));
+test("already queued leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
+    () =>
+      Promise.resolve({ result: "refused", reason: "Revision already queued" }),
     "CI repeat request refused: Revision already queued",
-  ],
-  [
-    "already running",
-    { rebuild: { result: "refused", reason: "Revision already running" } },
+    "refused",
+  ));
+test("already running leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
+    () =>
+      Promise.resolve({
+        result: "refused",
+        reason: "Revision already running",
+      }),
     "CI repeat request refused: Revision already running",
-  ],
-  [
-    "explicitly uncertain",
-    { rebuild: { result: "uncertain", reason: "Admission response was lost" } },
+    "refused",
+  ));
+test("explicitly uncertain leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
+    () =>
+      Promise.resolve({
+        result: "uncertain",
+        reason: "Admission response was lost",
+      }),
     "Request acceptance is uncertain: Admission response was lost",
-  ],
-  [
-    "nonzero exit",
+    "uncertain",
+  ));
+test("nonzero exit leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
     { rebuildStderr: "Admission connection failed" },
     "Request acceptance is uncertain",
-  ],
-  ["timeout", { rebuildHeld: true }, "Request acceptance is uncertain"],
-  [
-    "oversized output",
+    "uncertain",
+  ));
+test("timeout leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
+    { rebuildHeld: true },
+    "Request acceptance is uncertain",
+    "uncertain",
+  ));
+test("oversized output leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
     {
       rebuildStdout: JSON.stringify({
         result: "uncertain",
@@ -50,90 +124,69 @@ const submissions: readonly [string, Partial<Answers>, string][] = [
       }),
     },
     "Request acceptance is uncertain",
-  ],
-  [
-    "malformed JSON",
+    "uncertain",
+  ));
+test("malformed JSON leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
     { rebuildStdout: "{broken" },
     "Request acceptance is uncertain: CI adapter returned invalid JSON",
-  ],
-  [
-    "invalid answer shape",
+    "uncertain",
+  ));
+test("invalid answer shape leaves one spent request and never attributes later CI after restart", () =>
+  remainsSpent(
     { rebuild: { accepted: true } },
     "Request acceptance is uncertain: CI rebuild must return",
-  ],
-];
+    "uncertain",
+  ));
 
-for (const [condition, answer, explanation] of submissions) {
-  test(`${condition} leaves one spent request and never attributes later CI after restart`, async ({
-    origin,
-    github,
-    startServer,
-  }) => {
-    const scenario = await prepareAdapterRepeatScenario(origin, github);
-    scenario.answerWith(answer);
-    const server = await ingest(
-      scenario,
-      startServer,
-      condition === "timeout" ? 1000 : undefined,
-    );
-    const observedCards = await unverifiedCards(server, explanation);
-    expect(observedCards[0]?.explanation).toContain("will not be resent");
-    expect(requestOf(server)?.submission.kind).toBe(
-      condition.startsWith("already") || condition === "refused"
-        ? "refused"
-        : "uncertain",
-    );
-    scenario.setRepeat(106);
-    await retained(scenario, server, startServer, explanation, true);
-  });
-}
-
-test("interruption retains intent and never resends or attributes a later attempt", async ({
-  origin,
-  github,
-  startServer,
-}) => {
-  const scenario = await prepareAdapterRepeatScenario(origin, github, {
-    rebuild: false,
-  });
-  const first = await startServer();
-  await scenario.collectPriors(first);
-  await scenario.ingest(first);
-  await expect
-    .poll(() =>
-      Object.values(retainedHistory(first.home)?.builds ?? {}).some(
-        (build) =>
-          build.revision === scenario.story.completion &&
-          build.proof?.kind === "summary",
-      ),
-    )
-    .toBe(true);
-  await first.close();
-  scenario.adapter.enableRebuild();
-  scenario.holdRebuild();
+test("interruption retains intent and never resends or attributes a later attempt", async () => {
+  const scenario = await adapterRepeatEvidence({ rebuild: false });
+  expect(
+    Object.values(scenario.history.builds).some(
+      (build) =>
+        build.revision === scenario.original.sha &&
+        build.proof?.kind === "summary",
+    ),
+  ).toBe(true);
+  scenario.configure(true);
   const controller = new AbortController();
-  const collection = scenario.collectFollowUps(
-    first,
-    undefined,
-    "production",
-    controller.signal,
+  let started!: () => void;
+  const submitting = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  scenario.answerRebuild(
+    (...[, , , { signal }]) =>
+      new Promise((resolve) => {
+        signal.addEventListener(
+          "abort",
+          () => {
+            resolve({ result: "uncertain", reason: "Stopped during rebuild" });
+          },
+          { once: true },
+        );
+        started();
+      }),
   );
+  const collection = scenario.collect(controller.signal);
   try {
-    await expect.poll(() => scenario.adapter.rebuildRequests()).toHaveLength(1);
-    expect(requestOf(first)?.submission.kind).toBe("intent");
+    await Promise.race([submitting, collection]);
+    expect(scenario.rebuildRequests).toHaveLength(1);
+    expect((await scenario.request())?.submission.kind).toBe("intent");
   } finally {
     controller.abort();
     await collection;
   }
-  expect(requestOf(first)?.submission.kind).toBe("intent");
+  expect((await scenario.request())?.submission.kind).toBe("intent");
   scenario.setRepeat(106);
-  scenario.releaseRebuild();
-  const restarted = await startServer();
-  await retained(
-    scenario,
-    restarted,
-    startServer,
-    "acceptance is unverified and will not be resent",
-    true,
-  );
+  scenario.restartReader();
+  for (let reading = 0; reading < 2; reading += 1) {
+    await scenario.collect();
+    await expectUnattributed(
+      scenario,
+      "acceptance is unverified and will not be resent",
+    );
+  }
+  await scenario.collect();
+  expect(scenario.rebuildRequests).toHaveLength(1);
+  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 });

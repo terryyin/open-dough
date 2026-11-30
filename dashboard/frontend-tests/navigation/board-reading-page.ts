@@ -149,6 +149,30 @@ async function expectStorySelection(card: Locator, selected: boolean) {
   else await appearance.not.toHaveClass("story-card-selected");
 }
 
+// Clicking a card's title toggles its story's selection. As the developer
+// would, the Board first pages to a column it does not show and scrolls the
+// title into view.
+async function selectStory(title: string, selected = true) {
+  const card = storyCard(title);
+  const heading = card.getByRole("heading", { name: title, exact: true });
+  await expect.element(heading).toBeInTheDocument();
+  const home = columns.find(
+    (name) => column(name).query()?.contains(card.element()) === true,
+  );
+  if (
+    home !== undefined &&
+    shownAs(rect(view()), rect(column(home).element())) !== "whole"
+  ) {
+    await control(home).click();
+    await expect
+      .poll(() => shownAs(rect(view()), rect(column(home).element())))
+      .toBe("whole");
+  }
+  heading.element().scrollIntoView({ block: "center" });
+  await heading.click();
+  await expectStorySelection(card, selected);
+}
+
 async function expectStoryHighlight(card: Locator) {
   await expectStorySelection(card, true);
   const selected = card.element();
@@ -199,6 +223,7 @@ export const boardReading = {
   endOf,
   inReadingRoom,
   expectStorySelection,
+  selectStory,
   expectStoryHighlight,
   observeSlides,
 };

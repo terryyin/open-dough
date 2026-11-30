@@ -1,3 +1,4 @@
+import { currentTakenTerminalControl } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import {
   closeSidePanel,
   sidePanelNamesOf,
@@ -25,7 +26,6 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 import {
   terminalPanel,
   terminalScreenParts,
-  openTerminalControl,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   expectQuietAdHocActionsRow,
@@ -147,7 +147,7 @@ test("starting with nothing typed opens the session in the terminal with the key
   await expect(panel).toHaveCount(0);
   await expect(button).toBeFocused();
   await expect(entry).not.toContainText("Shown in terminal");
-  await expect(openTerminalControl(entry)).toBeVisible();
+  await expect(currentTakenTerminalControl(entry)).toBeVisible();
   expect(dashboard.claudeAttaches().map((attach) => attach.id)).toEqual([
     sessionId.slice(0, 8),
   ]);

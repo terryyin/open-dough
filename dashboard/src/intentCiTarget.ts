@@ -13,6 +13,7 @@
 import { watchedBranchHeads } from "./progressSource.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
+import { selectedEntryOf } from "./selectedEntry.ts";
 import { storyBranchOf } from "./storyBranch.ts";
 
 export type CiTarget =
@@ -103,13 +104,6 @@ function takenTarget(
   }
 }
 
-function isDone(work: PublishedWork, identity: string): boolean {
-  return (
-    work.done?.status === "catalogued" &&
-    work.done.records.some((record) => record.identity === identity)
-  );
-}
-
 export function ciTargetOf(
   source: PublishedSource,
   work: PublishedWork | undefined,
@@ -117,23 +111,17 @@ export function ciTargetOf(
 ): CiTarget {
   if (selectedIdentity === undefined)
     return { kind: "judged", branch: source.ref, head: work?.revision };
-  const taken = work?.taken.find(
-    (entry) => entry.identity === selectedIdentity,
-  );
-  if (work !== undefined && taken !== undefined)
-    return takenTarget(work, taken, selectedIdentity);
-  const queued = work?.backlog.find(
-    (entry) => entry.identity === selectedIdentity,
-  );
-  if (queued !== undefined) {
+  const selected = selectedEntryOf(work, selectedIdentity);
+  if (work !== undefined && selected?.stage === "taken")
+    return takenTarget(work, selected.entry, selectedIdentity);
+  if (selected?.stage === "backlog")
     return noBranch(
-      queued.title,
-      queued.preparing?.status === "recorded"
+      selected.entry.title,
+      selected.entry.preparing?.status === "recorded"
         ? "is being prepared, not taken"
         : "is queued, not taken",
     );
-  }
-  if (work !== undefined && isDone(work, selectedIdentity))
+  if (selected?.stage === "done")
     return {
       kind: "comparison",
       phase: "done",

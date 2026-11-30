@@ -1,44 +1,71 @@
-// A story card's launch facts: startup status, the reasons the story's Starts
-// are described by (`./storyStartGate.ts`), a Taken story's kept Start
-// (`./StoryStarts.tsx`), the answers no Start on the card shows, creation
-// entries and Session entries. A launch focuses its entry.
+// A story card's launch facts: its startup status, the reasons the story's
+// Starts in the Dashboard actions are described by (`./storyReasons.ts`,
+// `./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`), the answers of
+// those Starts, creation entries and Session entries. Open sessions and
+// startup evidence gate every Start (`./storyStartGate.ts`), and a launch
+// focuses its entry (`./storyLaunchHandoff.tsx`).
 
-import { launchWorkflowNames, openSessionStartReason } from "./agentLaunch.ts";
+import type { WorkEntry } from "./publishedWork.ts";
+import {
+  storyCardSessionsOf,
+  launchWorkflowNames,
+  openSessionStartReason,
+} from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
+import type { MachineSessions } from "./agentLaunches.ts";
 import { StartupStatus } from "./StartupStatus.tsx";
 import { CreationEntry } from "./CreationEntry.tsx";
 import { StoryCardSessions } from "./StoryCardSessions.tsx";
 import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
-import { useStoryLaunchedHere } from "./storyLaunchedHere.ts";
-import { startGateOf, type StoryStartsOf } from "./storyStartGate.ts";
-import { KeptStoryStart } from "./StoryStarts.tsx";
-import { storyCardIds } from "./storyCardIds.ts";
+import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
+import { storyReasonIds } from "./storyReasons.ts";
+import { dependencyBlocksStart, storyStartGate } from "./storyStartGate.ts";
+import { sessionKey } from "./sessionReference.ts";
+import type { LaunchOffers } from "./launchOffers.ts";
 
-export function StoryCardLaunches(of: StoryStartsOf) {
-  const {
+export function StoryCardLaunches({
+  sourceId,
+  entry,
+  launches,
+  terminalInRow,
+  dependencyProblem,
+}: {
+  // The project whose work item the card shows.
+  sourceId: string;
+  entry: WorkEntry;
+  launches: LaunchOffers &
+    Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
+    Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
+    Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
+  // Set on a Taken story's card (`./StoryCardSessions.tsx`).
+  terminalInRow: boolean;
+  // Why dependencies make a Backlog story's new execution unavailable
+  // (`./startEligibility.ts`); a Taken story's card has none.
+  dependencyProblem: string | undefined;
+}) {
+  const sessions = storyCardSessionsOf(
+    launches.launched,
+    sourceId,
+    entry.identity,
+  );
+  const { launchedHere } = useStoryLaunchHandoff(
+    launches,
     sourceId,
     entry,
+    sessions.map((record) => sessionKey(record.session)),
+  );
+  const ids = storyReasonIds(entry.identity);
+  const hasOpenSession = sessions.length > 0;
+  const gate = storyStartGate(
     launches,
-    offersStart,
-    dependencyProblem,
-    statusId,
-  } = of;
-  // The session the developer's own launch from this card just listed.
-  const launchedHere = useStoryLaunchedHere(sourceId, entry.identity);
-  const {
-    sessions,
+    sourceId,
+    entry.identity,
     hasOpenSession,
-    keptStart,
-    startup,
-    unread,
-    sessionOpenId,
-    dependencyBlocksStart,
-    dependencyId,
-    attemptOf,
-  } = startGateOf(of);
-  // The answers of this page's launches that no Start on the card shows.
-  const unshown = launchWorkflowNames.flatMap((workflow) => {
-    if (workflow === "execution" && keptStart !== undefined) return [];
+  );
+  const { startup, attemptOf } = gate;
+  // The answers of this page's launches, which the story's Starts in the
+  // Dashboard actions are described by.
+  const answers = launchWorkflowNames.flatMap((workflow) => {
     const attempt = attemptOf(workflow);
     return attempt === undefined || attempt.kind === "starting"
       ? []
@@ -47,7 +74,7 @@ export function StoryCardLaunches(of: StoryStartsOf) {
   return (
     <>
       {startup !== undefined && (
-        <div id={statusId} className="story-card-startup-status">
+        <div id={ids.status} className="story-card-startup-status">
           <StartupStatus
             startup={startup}
             running={launches.runningStartOf(
@@ -63,9 +90,9 @@ export function StoryCardLaunches(of: StoryStartsOf) {
           />
         </div>
       )}
-      {unread !== undefined && (
+      {gate.unread && (
         <p
-          id={unread}
+          id={ids.evidence}
           className="visually-hidden story-card-launch-evidence-reason"
         >
           Unavailable until this dashboard reads this machine&apos;s launch
@@ -74,22 +101,21 @@ export function StoryCardLaunches(of: StoryStartsOf) {
       )}
       {hasOpenSession && (
         <p
-          id={sessionOpenId}
+          id={ids.sessionOpen}
           className="visually-hidden story-card-session-open-reason"
         >
           {openSessionStartReason}
         </p>
       )}
-      {offersStart && dependencyBlocksStart && (
-        <p id={dependencyId} className="dependency-start-reason">
+      {dependencyBlocksStart(launches, sourceId, entry, dependencyProblem) && (
+        <p id={ids.dependencies} className="dependency-start-reason">
           {dependencyProblem}
         </p>
       )}
-      {!offersStart && <KeptStoryStart {...of} />}
-      {unshown.map(({ workflow, problem }) => (
+      {answers.map(({ workflow, problem }) => (
         <LaunchProblemAnswer
           key={workflow}
-          id={storyCardIds(entry.identity).launchAnswer(workflow)}
+          id={ids.answer(workflow)}
           problem={problem}
         />
       ))}
@@ -107,6 +133,7 @@ export function StoryCardLaunches(of: StoryStartsOf) {
         sessions={sessions}
         launchedHere={launchedHere}
         storyCardAssignments={storyCardAssignmentsOf(entry)}
+        terminalInRow={terminalInRow}
       />
     </>
   );

@@ -576,39 +576,80 @@ and added a mounted case for the cards' quieter actions (empty group
 hidden, Review changes quiet). Full gates: 37 mounted files (106 tests),
 209 e2e specs and both typechecks pass.
 
-## Awaiting developer decision: reconcile with trunk's Taken toolbar code
+### 9. One Selected story actions implementation with trunk's Taken toolbar
 
-Stopped 30 November 2026 after all 8 slices were delivered (last
-`12f13f9a`). The sibling story
+Type: Structure
+Status: done
+Estimate: 15 active minutes. Command time does not count; a reconciliation
+of this size may overrun, and the overrun is recorded rather than split.
+
+Decision (developer, 30 November 2026): reconcile on this branch before
+landing, as recommended. The sibling story
 SEED-416#resume-the-selected-taken-story-from-the-toolbar landed on trunk
 (`bf89668d4`..`520ddcb57`, closed in `4b378870f`) with its own versions of
-the concepts this branch built: `SelectedStoryActions.tsx` and
-`storyStartGate.ts` (both sides added them), `storyReasons.ts` (this
-branch: `storyCardIds.ts`), `storyLaunchHandoff.tsx` (this branch:
-`storyLaunchedHere.ts`), `DashboardAction.tsx` (this branch:
-`DashboardActionButton` in `Icon.tsx`), `StartLaunchTrigger.tsx` (this
-branch: `StartLaunchButton.tsx`) and `SelectedKeptStart` (this branch keeps
-`KeptStoryStart` on the card). `git merge-tree` against `efd0ce1b4` reports
-28 conflicting files. Trunk plans 909, 912 and 913 build on trunk's
+concepts this branch built, and `git merge-tree` reports 32 conflicting
+files against `origin/main`. Trunk plans 909, 912 and 913 build on trunk's
 versions. Evidence: the execution review in the worktree's
 `open-dough/evidence/retro-outcome-review.md`.
 
-Decision needed: how this branch joins trunk. Recommendation: a planned
-reconciliation slice on this branch before landing. Merge `origin/main`,
-keep trunk's versions of each shared concept, move this story's behavior
-onto them (Backlog Starts with their notes, Inspect story, Notes for every
-stage, the card removals, the whole-pixel row lines, the done-title read),
-delete this branch's duplicates, fold in the stale `offersStart` name and
-`StartLaunch.tsx` header, and rerun this plan's mounted and e2e gates and
-both typechecks. Resolving the 28 conflicts inside Dough Land instead
-risks duplicate rules or lost behavior without slice-level proof.
+Internal change: merge `origin/main` into this branch (history-preserving,
+no rebase). Keep trunk's version of each shared concept —
+`SelectedStoryActions.tsx`, `storyStartGate.ts`, `storyReasons.ts`,
+`storyLaunchHandoff.tsx`, `DashboardAction.tsx`, `StartLaunchTrigger.tsx`,
+`SelectedKeptStart` — and move this story's behavior onto them: Backlog
+Starts with their notes and descriptions, Inspect story and Notes for every
+stage, the card removals, the whole-pixel row lines, the done-title read
+from `doneStoriesRead.ts`, and the focused-detail keeper stop. Delete this
+branch's duplicates (`storyCardIds.ts`, `storyLaunchedHere.ts`,
+`StartLaunchButton.tsx`, `KeptStoryStart`, the `Icon.tsx` row button) and
+fold in the stale `offersStart` name and the `StartLaunch.tsx` header.
+Trunk's Taken behavior (kept Start, Open terminal, Follow up in the row,
+and anything else its plan delivered) stays intact.
 
-Owed with the reconciliation: CI run 46362514397 on `12f13f9a` failed
-`dashboard-frontend` (2 of 985; `board-reading-keys` is one, the other is in
-the omitted log); its e2e shards were still running at the stop. The
-execution review's outcome and product parts are complete; its process
-review stays deferred into wrap-up, and no execution-complete record is
-written yet.
+Unchanged behavior: every promise of slices 1–8 and of the landed Taken
+story, with both stories' proof.
+
+Proof: no conflict markers; this plan's mounted and e2e gate selections,
+the landed Taken story's own new specs, `board-reading-keys` (CI run
+46362514397 on `12f13f9a` failed it and one other dashboard-frontend case,
+both owed here), and both typechecks pass on the merged tree.
+
+Slice 9 result (30 November 2026, merge of `96e5335b4` left uncommitted):
+trunk's owners hold both stories. `SelectedStoryActions.tsx` reads the
+selected entry's stage (`selectedEntry.ts`) and renders, inside trunk's
+`StartupFrame`, a Backlog story's Starts (`SelectedBacklogStarts.tsx`, on
+`storyStartGate` plus `dependencyBlocksStart`), a Taken story's
+`SelectedKeptStart` and Open terminal, Inspect story and Notes for both,
+then Follow up; a Recently done story gets Notes only. `DashboardAction`
+gained the row note (tooltip, no-hover note, `dashboard-action-noted`), and
+`StartLaunchTrigger.tsx` holds the row's `DashboardStartTrigger` in place of
+the now unused card trigger; `StartLaunch` takes a required trigger and has
+a rewritten header. Answers show on the card for every stage. Deleted:
+`storyCardIds.ts`, `storyLaunchedHere.ts`, `StartLaunchButton.tsx`,
+`StoryStarts.tsx` (`KeptStoryStart`), `SelectedStoryStarts.tsx`, the
+`Icon.tsx` row button, the card's quiet-actions group, dead launch-group
+CSS, and trunk's `test-support/selectedStoryActions.ts`, folded into
+`storyCardControls.ts` (mounted: `page-objects/storyActions.ts` now also
+holds trunk's `selectedStoryAction`). `offersStart` is gone: the card
+derives Taken itself and passes a dependency problem only for Backlog.
+Proof: no conflicts or markers; both typechecks and lint pass; the whole
+dashboard frontend group passed (341 files, 997 tests) after fixing 13
+merge failures, including `board-reading-keys` and `board-paging:113` owed
+from CI run 46362514397; the 232-spec e2e selection (`s9-e2e-files.txt`)
+left one count failure (`auto-refresh-recovery`, the row's Follow up),
+fixed and green on rerun. Overran the 15-minute clock (a reconciliation
+of this size, as planned).
+
+Slice 9 ran 20.7 active minutes (over its 15). Its refactor pass made the
+launch answer id one definition in `storyReasons.ts`, showed the Taken kept
+Start's note in the row like the Backlog Starts', and derived the selected
+stage once (`selectedEntry.ts`, also used by `intentCiTarget.ts`). It
+exposed a flaky `recent-stories.spec.ts:50`; the diagnosis record beside
+this plan names the cause (the mounted heading click lacked a pointer
+press, so a Side panel keeper outlived the selection and scrolled the Board
+once the row grew) and the fix in `clickStoryHeading`. Proof on the merged
+tree: the whole dashboard frontend group (341 files, 997 tests), the e2e
+selection (236 specs) and both typechecks pass.
 
 ## Proof and local gate
 

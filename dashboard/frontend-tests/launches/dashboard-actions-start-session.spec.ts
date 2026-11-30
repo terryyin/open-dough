@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { tabTo } from "../navigation/board-accessibility.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
-import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { boardReading } from "../navigation/board-reading-page.ts";
 import { fitsViewport } from "../navigation/frame-icon-control.ts";
 import { box } from "./launch-layout-page.ts";
 
@@ -92,9 +92,7 @@ test("Start session opens the project dialog on the whole Board", async () => {
 test("Start session opens the project dialog with a Taken story selected", async () => {
   const taken = story("Review the selected Taken story", 416);
   await mountBoardFrame(boardWork([], { taken: [taken] }), wide);
-  const selected = storyCard(taken.title);
-  await selected.getByRole("heading", { name: taken.title }).click();
-  await boardReading.expectStorySelection(selected, true);
+  await boardReading.selectStory(taken.title);
 
   await start().click();
 

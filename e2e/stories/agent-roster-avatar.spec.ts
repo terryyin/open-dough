@@ -1,7 +1,7 @@
 // Assignments credit the committer of the current profile allocation. Cards
 // and the roster show a fetched avatar once per source, or initials; an
-// unavailable allocation remains a gap. Fake GitHub supplies the profiles,
-// histories and avatar images.
+// unavailable allocation remains a gap. Git supplies the profiles and
+// history. Fake GitHub supplies the accounts and avatar images.
 import {
   expect,
   githubFor,
@@ -27,6 +27,7 @@ import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { avatarPathsRead } from "../../dashboard/test-support/avatarAnswers.ts";
 import { loadedWidth } from "../../dashboard/test-support/agentPortrait.ts";
+import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   avatarHost,
@@ -61,12 +62,28 @@ test("each assignment credits the committer who added its profile's current allo
   const github = githubFor(page);
   github.serveAvatars(avatarHost);
   const repository = "terryyin/open-dough";
+  let nanaAddition: string | undefined;
   const origin = await publishCommittedFileHistory(page, attributionHistory, {
     repository,
     trunk: "first",
-    details: attributionDetails,
+    details(revisions) {
+      nanaAddition = revisions.addedNana;
+      return attributionDetails(revisions);
+    },
+    wrapAnswer: (answer) => async (call) => {
+      const { request } = call;
+      return request.kind === "commit" && request.sha === nanaAddition
+        ? noConnection
+        : answer(call);
+    },
     afterGitHubStops,
   });
+  const attributionCommitsAsked = () =>
+    github.calls.flatMap(({ request }) =>
+      request.kind === "commit" && request.repository === repository
+        ? [request.sha]
+        : [],
+    );
   const { first: firstRevision, second: secondRevision } = origin.published;
   const routed = () =>
     remoteBranchHead(gitHubRepositoryUrl(repository), "refs/heads/main", {
@@ -157,6 +174,14 @@ test("each assignment credits the committer who added its profile's current allo
     expect(reads(modifierAvatar)).toEqual([]);
     expect(reads(olderAvatar)).toEqual([]);
     expect(reads(offHostAvatar)).toEqual([]);
+    const { addedAkiho, addedKirara, addedYuma, addedSola, addedNana } =
+      origin.revisions;
+    expect(new Set(attributionCommitsAsked())).toEqual(
+      new Set([addedAkiho, addedKirara, addedYuma, addedSola, addedNana]),
+    );
+    expect(
+      attributionCommitsAsked().filter((commit) => commit === addedAkiho),
+    ).toHaveLength(1);
   });
 
   await test.step("at a new revision, each card shows only its new allocation's human, and an account already fetched is not read again", async () => {
@@ -207,5 +232,12 @@ test("each assignment credits the committer who added its profile's current allo
       /(^|\.)(github\.com|githubusercontent\.com)$/.test(new URL(url).hostname),
     );
     expect(offPage).toEqual([]);
+    expect(
+      github.calls.filter(
+        ({ request }) =>
+          request.kind === "commit-list" &&
+          request.path.startsWith(".planning/agents/"),
+      ),
+    ).toEqual([]);
   });
 });

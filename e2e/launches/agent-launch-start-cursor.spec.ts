@@ -16,7 +16,7 @@ import {
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
@@ -66,7 +66,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     timeout: launchWaitMs,
   });
   await expect(entry).toContainText(cursor.sessionId);
-  await expect(openTerminalControl(entry)).toHaveCount(1);
+  await expectCurrentTakenTerminalOffered(entry);
 
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   const created = cursor.calls()[0];

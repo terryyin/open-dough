@@ -119,7 +119,7 @@ export function installAgentLaunchMiddleware(
   const maintenance = new FeedbackMaintenanceCheck(
     launches,
     () => dashboardOrigin(httpServer),
-    publishedReview(),
+    publishedReview(refresh),
   );
   const landedCi = new LandedCiCollection();
   const reviewInitialSync = new ReviewInitialSync();

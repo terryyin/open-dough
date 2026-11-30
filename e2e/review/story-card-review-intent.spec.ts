@@ -5,14 +5,16 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  parts,
+  storyCardSessions,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   browseStoryFiles,
   chooseStoryTab,
   expectStoryTab,
 } from "../../dashboard/test-support/intentModePage.ts";
 import { expandIntentGroup } from "../../dashboard/test-support/intentPerspectivePage.ts";
-import { reviewChanges } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   emptyArea,
   expectSelected,
@@ -21,6 +23,7 @@ import { keepLaunchRecords } from "../../dashboard/test-support/support/launchSt
 import {
   expectIntentReviewFocused,
   expectIntentReviewOpened,
+  pressToolbarReviewChanges,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   intentDiffReading,
@@ -40,10 +43,8 @@ import {
   type StartOrigin,
 } from "../../dashboard/test-support/support/startOrigin.ts";
 import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
-import {
-  openTerminalControl,
-  terminalPanel,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 const firstFile = "Added a-tests/second-folder/second.spec.ts";
 const storyFile = "Added story.txt";
@@ -116,7 +117,7 @@ async function openTakenStory(
   return { card, intent, board, development, intentChoice, session };
 }
 
-test("the Taken Story card opens the first changed file beside its terminal and Back returns to that card", async ({
+test("Review changes opens the first changed file beside its terminal and Back returns to that card", async ({
   page,
   dashboard,
   origin,
@@ -136,12 +137,12 @@ test("the Taken Story card opens the first changed file beside its terminal and 
   await files.collapseLocation("a-tests");
   await development.click();
 
-  await openTerminalControl(card).click();
+  await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
   await expect(terminal).toContainText(`attached ${session.slice(0, 8)}`);
   const attached = dashboard.claudeAttaches();
 
-  await reviewChanges(card).press("Enter");
+  await pressToolbarReviewChanges(page, card);
   await expect(intent).toBeVisible();
   await expect(intent).toHaveAttribute("data-selected-story", queuedIdentity);
   await expectIntentReviewOpened(intent);
@@ -167,11 +168,11 @@ test("Review changes remembers the chosen file across views and deselection rest
     await openTakenStory(page, dashboard, origin);
   const files = intentReviewFiles(intent);
   const reading = intentDiffReading(intent);
-  await openTerminalControl(card).click();
+  await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
   await expect(terminal).toContainText(`attached ${session.slice(0, 8)}`);
 
-  await reviewChanges(card).press("Enter");
+  await pressToolbarReviewChanges(page, card);
   await expect(intentStory(intent).summary).toContainText("Published trunk");
   await files.expectChangedFiles(changedFiles);
   await expect(files.row(storyFile)).toBeVisible();
@@ -180,14 +181,14 @@ test("Review changes remembers the chosen file across views and deselection rest
 
   await development.click();
   await expectSelected(card, true);
-  await reviewChanges(card).press("Enter");
+  await pressToolbarReviewChanges(page, card);
   await expectIntentReviewOpened(intent);
   await files.expectSelected(storyFile);
   await expect(reading.name).toHaveText(storyFile);
 
   await chooseStoryTab(intent, "Intent coverage");
   await development.click();
-  await reviewChanges(card).press("Enter");
+  await pressToolbarReviewChanges(page, card);
   await expectIntentReviewOpened(intent);
   await files.expectSelected(storyFile);
   await expect(reading.name).toHaveText(storyFile);

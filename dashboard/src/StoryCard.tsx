@@ -4,19 +4,19 @@
 // on Taken work (with a brief source qualification). Preparation badges and
 // the story's start eligibility (`./startEligibility.ts`), dependencies, then
 // launches (`./StoryCardLaunches.tsx`) and Done history follow; the current
-// session and its primary action carry the strongest emphasis. Review changes
-// (`./StoryReviewAction.tsx`) stays quieter, when offered. Its detail
-// (`./StoryDetail.tsx`) opens from the action row's Inspect story
-// (`./SelectedStoryInspect.tsx`, `./pageStoryInspection.tsx`). Clicking an
-// empty area of the card toggles the page's selected story
+// session and its primary action carry the strongest emphasis. Its detail
+// (`./StoryDetail.tsx`) opens from the Dashboard actions' Inspect story
+// (`./SelectedStoryInspect.tsx`, `./pageStoryInspection.tsx`), where its
+// Starts, Notes and the rest of its actions are, once it is selected. Clicking
+// an empty area of the card toggles the page's selected story
 // (`./pageStorySelection.tsx`).
 // While its story starts on this machine (`./storyStartup.ts`), the card's
 // action buttons are disabled. Selection, facts and source links stay
 // available. The startup status describes the card and each unavailable action
-// (`./protectedFrame.ts`). The card holds the keyboard once a
+// (`./StartupFrame.tsx`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import "./frame-controls.css";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import { StoryCardDependencies } from "./StoryCardDependencies.tsx";
@@ -32,22 +32,17 @@ import {
 import { storyCardMarks } from "./storyCardFocus.ts";
 import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
-import { storyCardIds } from "./storyCardIds.ts";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
-import { SessionFollowUp, TakenStoryFollowUp } from "./FollowUp.tsx";
+import { SessionFollowUp } from "./FollowUp.tsx";
 import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
-import { StoryReviewAction } from "./StoryReviewAction.tsx";
-import {
-  storyCardSessionsOf,
-  storySessionsOf,
-  type LaunchWithState,
-} from "./agentLaunch.ts";
+import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
-import { ProtectedFrameReason, storyStartupReason } from "./protectedFrame.ts";
+import { StartupFrame } from "./StartupFrame.tsx";
+import { storyReasonIds } from "./storyReasons.ts";
 
 export function StoryCard({
   work,
@@ -56,7 +51,6 @@ export function StoryCard({
   showsSliceProgress,
   launches,
   doneSessions,
-  offersStart,
   selected,
   onSelect,
   inspected,
@@ -73,8 +67,6 @@ export function StoryCard({
     Pick<ReadSessions, "records" | "workspaces">;
   // This story's own Done sessions, oldest first (`./columnSessions.ts`).
   doneSessions: readonly LaunchWithState[];
-  // Backlog cards only: Taken work offers no launch.
-  offersStart: boolean;
   // Whether this card is the page's selected story, which highlights it.
   selected: boolean;
   onSelect: (identity: string) => void;
@@ -84,12 +76,11 @@ export function StoryCard({
 }) {
   const sourceId = work.source.id;
   const taken = work.taken.some(({ identity }) => identity === entry.identity);
-  const { detail: detailId, startupStatus: statusId } = storyCardIds(
-    entry.identity,
-  );
+  const { detail: detailId, status: statusId } = storyReasonIds(entry.identity);
   // Every startup of the story protects its frame.
-  const reason = storyStartupReason(launches, sourceId, entry.identity);
-  const starting = reason !== undefined;
+  const starting =
+    launches.storyStartupOf(sourceId, entry.identity) !== undefined;
+  const reason = starting ? statusId : undefined;
   const eligibility = startEligibilityOf(entry);
   return (
     <article
@@ -140,9 +131,11 @@ export function StoryCard({
           sourceId={sourceId}
           entry={entry}
           launches={launches}
-          offersStart={offersStart}
-          dependencyProblem={dependencyStartReason(eligibility)}
-          statusId={statusId}
+          terminalInRow={taken}
+          // A Taken story's dependencies no longer gate a Start.
+          dependencyProblem={
+            taken ? undefined : dependencyStartReason(eligibility)
+          }
         />
         <StoryCardDoneSessions
           sessions={doneSessions}
@@ -156,31 +149,7 @@ export function StoryCard({
             />
           )}
         />
-        {taken && (
-          <TakenStoryFollowUp
-            story={entry}
-            revision={work.revision}
-            project={work.source.label}
-            sourceId={sourceId}
-            launches={launches}
-            sessions={storySessionsOf(
-              launches.records,
-              sourceId,
-              entry.identity,
-            )}
-          />
-        )}
       </StartupFrame>
-      <div className="story-card-action-group story-card-quiet-actions">
-        <StartupFrame reason={reason}>
-          <StoryReviewAction
-            taken={taken}
-            records={launches.records}
-            sourceId={sourceId}
-            work={entry}
-          />
-        </StartupFrame>
-      </div>
       <StartupFrame reason={reason}>
         {inspected && <StoryDetail entry={entry} detailId={detailId} />}
         {!inspected && starting && (
@@ -190,21 +159,5 @@ export function StoryCard({
         )}
       </StartupFrame>
     </article>
-  );
-}
-
-// A part of the card that its story's startup protects: disabled, with each
-// action described by the startup status `reason`, while one is given.
-function StartupFrame({
-  reason,
-  children,
-}: {
-  readonly reason: string | undefined;
-  readonly children: ReactNode;
-}) {
-  return (
-    <fieldset className="story-card-frame" disabled={reason !== undefined}>
-      <ProtectedFrameReason value={reason}>{children}</ProtectedFrameReason>
-    </fieldset>
   );
 }

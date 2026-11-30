@@ -4,22 +4,6 @@
    Recently done: ./recently-done.css. A noted Start keeps its accent, dashed
    edge and tooltip (./icon-control.css); quiet gray means disabled. */
 
-/* In story-cards.css's launch group, each Start's answer has its own line
-   directly below that Start and before the next. */
-.story-card-launch-group > .start-launch {
-  display: contents;
-}
-
-.story-card-launch-group > .start-launch > .launch-answer {
-  flex-basis: 100%;
-  margin-top: 0;
-}
-
-.start-launch-action {
-  display: flex;
-  align-items: center;
-}
-
 .start-launch-button,
 .launch-open button:not(.frame-button) {
   font: inherit;
@@ -140,11 +124,14 @@
   margin-top: 0.35rem;
 }
 
-/* Startup disables actions and dashes the edge without moving the card or
-   its selection marks. The indicator moves only while startup progresses. */
-.story-card-frame {
+/* A startup frame (`./StartupFrame.tsx`) disables its actions without
+   moving them. */
+.startup-frame {
   display: contents;
 }
+
+/* Startup dashes the edge without moving the card or its selection marks.
+   The indicator moves only while startup progresses. */
 
 .story-card.story-card-starting {
   border-style: dashed;
@@ -188,17 +175,12 @@
   }
 }
 
-/* Without hover, read a Start's existing limitation, or the note of another
-   noted action in the Dashboard action row (Notes), beside its action. The
-   tooltip remains that action's single accessible description; no launch or
-   second disclosure is needed to discover the note. */
+/* Without hover, read the note of a noted action in the Dashboard action
+   row (a Start's limitation, or Notes' state) beside its action. The tooltip
+   remains that action's single accessible description; no launch or second
+   disclosure is needed to discover the note. */
 @media (hover: none) {
-  .start-launch-action {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-
-  :is(.start-launch-action .tooltip-control, .dashboard-action-noted) {
+  .dashboard-action-noted {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -206,7 +188,7 @@
     min-width: 0;
   }
 
-  :is(.start-launch-action, .dashboard-action-noted) .frame-tooltip {
+  .dashboard-action-noted .frame-tooltip {
     display: block;
     position: static;
     width: auto;
@@ -214,7 +196,7 @@
     contain: none;
   }
 
-  :is(.start-launch-action, .dashboard-action-noted) .frame-tooltip > span {
+  .dashboard-action-noted .frame-tooltip > span {
     position: static;
     display: block;
     width: auto;

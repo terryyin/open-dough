@@ -30,7 +30,7 @@ import {
 } from "../../dashboard/test-support/branchRefreshJourney.ts";
 import {
   onBranch,
-  planPath,
+  opened,
   repository,
 } from "../../dashboard/test-support/branchProgressRecords.ts";
 import { expectVisibleReadingFocus } from "../../dashboard/test-support/readingPlace.ts";
@@ -65,7 +65,7 @@ test("moved branch progress keeps a scrolled inspection and its visible focused 
       {
         name: "moved",
         parent: "story/example",
-        facts: { files: branchPlanChange(plan) },
+        facts: branchPlanChange(plan, new Date(opened.getTime() - 120_000)),
       },
     ],
   });
@@ -95,11 +95,7 @@ test("moved branch progress keeps a scrolled inspection and its visible focused 
   await expect(link).toHaveAttribute("href", pinned);
 
   const moved = origin.at("moved");
-  const now = await page.evaluate(() => Date.now());
-  origin.moveBranch("story/example", {
-    ...moved,
-    committed: { [planPath("on-branch")]: new Date(now - 2 * 60_000) },
-  });
+  origin.moveBranch("story/example", moved);
   expect(await routed("story/example")).toBe(moved.revision);
   await passTimeUntilChecked(page);
   await expect(progress).toContainText("7 of 12 slices recorded complete");

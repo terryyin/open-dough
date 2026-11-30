@@ -1,5 +1,5 @@
 // The bounded store behind the local authenticated read boundary's memo of
-// answers at resolved commits (`./pinnedMemo.ts`): in memory, per launched
+// answers at resolved commits (`./pinnedTexts.ts`): in memory, per launched
 // server, holding at most `memoLimit` texts and letting the oldest kept go
 // first, and retained for every dashboard process on this machine
 // (`./retainedAnswers.ts`), which answers what memory does not hold only when
@@ -31,12 +31,6 @@ export class RevisionMemo {
       this.texts.delete(oldest);
     }
     this.retained.kept(key, text);
-  }
-
-  // Keeps `text` under `key` as the newest kept, whatever it replaces.
-  keptAnew(key: string, text: string): void {
-    this.texts.delete(key);
-    this.kept(key, text);
   }
 
   // What is kept under `key`, or else what `read` answers, then kept there.

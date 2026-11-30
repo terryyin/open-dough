@@ -5,10 +5,7 @@
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { admittedLaunchRequest } from "../../server/agentLaunchAdmission.ts";
-import {
-  withFollowUpContext,
-  type FollowUpContextInput,
-} from "../../server/followUpAdmission.ts";
+import { withFollowUpContext } from "../../server/followUpAdmission.ts";
 import { recordedRequest } from "../../server/hostLaunch.ts";
 import { codexInput } from "../../server/hosts/codex/input.ts";
 import { cursorPrompt } from "../../server/hosts/cursor/prompt.ts";
@@ -16,7 +13,7 @@ import { reportingInstruction } from "../../server/reportingInstruction.ts";
 import { unattachedInput } from "../../server/unattachedInput.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import type { RecordedLaunchRequest } from "../../src/launchRequest.ts";
-import { sessionKey } from "../../src/sessionReference.ts";
+import { sessionContextInput } from "./followUpAttemptIdentity.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const storyIdentity = "SEED-A#a";
@@ -80,30 +77,7 @@ const reporting = {
   command: "'node' '/installed/dashboard-completion.mjs'",
 };
 
-const contextInput: FollowUpContextInput = {
-  notesFile: "story-notes.json",
-  publishedCardStory: () =>
-    Promise.reject(
-      new Error("a session follow-up does not read a published story card"),
-    ),
-  followUpStorySessions: () =>
-    Promise.reject(
-      new Error("a session follow-up does not read story sessions"),
-    ),
-  pendingInputOf: () => Promise.resolve(undefined),
-  keptSession: (sourceId, session) =>
-    Promise.resolve(
-      sourceId === project.id
-        ? sources.find(
-            (record) => sessionKey(record.session) === sessionKey(session),
-          )
-        : undefined,
-    ),
-  requirePublishedFollowUpSessionStory: (source, identity) =>
-    source.id === project.id && identity === storyIdentity
-      ? Promise.resolve()
-      : Promise.reject(new Error(`unpublished story ${identity}`)),
-};
+const contextInput = sessionContextInput(project.id, sources, storyIdentity);
 
 async function recordedFollowUp(
   source: LaunchRecord,

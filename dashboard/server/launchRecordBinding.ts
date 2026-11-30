@@ -8,9 +8,25 @@ import { sessionKey } from "../src/sessionReference.ts";
 import { keptBranchEvidence } from "../src/sessionBranchResult.ts";
 import type { LaunchRecord } from "../src/agentLaunch.ts";
 import { replaceRecords } from "./launchRecordDocument.ts";
+import type { LandingStores } from "./launchLandingReporting.ts";
+import { keptRecords } from "./launchRecordStore.ts";
 import { boundLandingReporting } from "./launchLandingRecord.ts";
 import { withBranchResultAtDone } from "./sessionBranchCapture.ts";
 import { noteSharedCheckouts } from "./sharedCheckoutNotes.ts";
+
+// The attempts and records a binding reads and keeps: this machine's unless
+// supplied. The default holds the functions `machineLandingStores` holds; that
+// module reaches this one back through `./launchRecordStore.ts`, so the record
+// read is looked up when called.
+type BindingStores = Pick<
+  LandingStores,
+  "withKeptAttempts" | "replaceRecords" | "keptRecords"
+>;
+const machineBindingStores: BindingStores = {
+  withKeptAttempts,
+  replaceRecords,
+  keptRecords: (sourceId) => keptRecords(sourceId),
+};
 
 // Binds one known conversation, notes any checkout it shares with another open
 // launch, then starts any early reported Done after releasing the persistence
@@ -19,10 +35,11 @@ export async function keepRecord(
   sourceId: string,
   record: LaunchRecord,
   doneMarks: ReportedDone,
+  stores: BindingStores = machineBindingStores,
 ): Promise<void> {
-  const earlyReport = await bindRecord(sourceId, record);
+  const earlyReport = await bindRecord(sourceId, record, stores);
   try {
-    await noteSharedCheckouts(sourceId, record);
+    await noteSharedCheckouts(sourceId, record, stores.keptRecords);
   } catch (error) {
     // A note is local evidence; its failure leaves the kept launch recorded.
     const reason = error instanceof Error ? error.message : String(error);
@@ -41,8 +58,9 @@ export async function keepRecord(
 export async function bindRecord(
   sourceId: string,
   record: LaunchRecord,
+  stores: BindingStores = machineBindingStores,
 ): Promise<CompletionReport | undefined> {
-  return withKeptAttempts(async (attempts) => {
+  return stores.withKeptAttempts(async (attempts) => {
     const attempt =
       record.request.reporting === undefined
         ? undefined
@@ -69,7 +87,7 @@ export async function bindRecord(
       accepted,
       closure === "open" ? undefined : completion?.receivedAt,
       (settle) =>
-        replaceRecords(async (kept) => {
+        stores.replaceRecords(async (kept) => {
           const existing = (kept[sourceId] ?? []).find(
             (entry): entry is LaunchRecord =>
               "session" in entry &&

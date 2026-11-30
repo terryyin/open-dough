@@ -8,7 +8,10 @@
 
 import type { BranchHeads } from "./branchHeads.ts";
 import { GhFailure, requireCoreReadsAllowed } from "./ghRead.ts";
-import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
+import {
+  isMissingPinnedRecord,
+  recordLastCommitAt,
+} from "./localPinnedRecords.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
 import type { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
@@ -95,7 +98,7 @@ export async function performOnBranch(
     return answered({
       revision: head,
       path: read.path,
-      committedAt: await pinned.committer(source, head, signal)(read.path),
+      committedAt: await recordLastCommitAt(source, head, read.path, signal),
     });
   }
   let text: string | null;

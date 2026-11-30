@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sessionId": "d1ff6ea2-6b68-4e99-90e4-4fa488433893",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T04:32:04.703Z",
+  "story": "SEED-413#prove-admit-drain-and-duplicate-gate",
+  "ranges": [
+    {
+      "base": "5f510f1cb89fb9186b77d502ec346fe657785ec3",
+      "candidate": "ce6285280e26629ae479f9ec76a2c79b3cc1f7fc"
+    },
+    {
+      "base": "ce6285280e26629ae479f9ec76a2c79b3cc1f7fc",
+      "candidate": "bf66b17b91b2429487864e305d050af9a78bdf63"
+    },
+    {
+      "base": "bf66b17b91b2429487864e305d050af9a78bdf63",
+      "candidate": "5e44768b589ea8d39e5d36b0126e0a6cea8a30b7"
+    },
+    {
+      "base": "5e44768b589ea8d39e5d36b0126e0a6cea8a30b7",
+      "candidate": "ad388d86b630bf1a4dd748e985a877e2cfab73b4"
+    },
+    {
+      "base": "ad388d86b630bf1a4dd748e985a877e2cfab73b4",
+      "candidate": "96e389c99a6d7656e448ddd467980e4b4d6c8ce8"
+    },
+    {
+      "base": "96e389c99a6d7656e448ddd467980e4b4d6c8ce8",
+      "candidate": "1e231bae96fb0fd96016fb54c85ba68b868a0832"
+    },
+    {
+      "base": "7b7cfcfd4e756d5865c758f32ec0449d155afc65",
+      "candidate": "3fbfdcd9449ae9ca3bee0cac0c444b09dd257ec3"
+    },
+    {
+      "base": "959559752d516b1d32a1691eff2c75a144c61076",
+      "candidate": "d2f80f9cbbe7e213474031981c497b9894c34459"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // ./agent-launch-cursor-model-effort.spec.ts. The launch boundary's refusals
 // of an unlisted model, an unsupported effort or an unestablished scope:
 // ../../dashboard/backend-tests/launches/agent-launch-cursor-model-admission.spec.ts.
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
@@ -115,7 +115,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   });
   expectChosenModelScope(record, dashboard.home, cursor, client, sharedBefore);
   await stayedUp(cursor, client.pid, 500);
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   await expect.poll(() => cursor.attaches()).toHaveLength(1);
   expect(cursor.attaches()[0]?.pid).toBe(client.pid);
   expect(cursor.attaches()[0]?.args).toEqual([

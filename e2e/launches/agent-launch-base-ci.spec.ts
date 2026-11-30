@@ -14,7 +14,7 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   reachKeptStart,
-  startAction,
+  selectKeptStart,
 } from "../../dashboard/test-support/keptStartJourney.ts";
 import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -162,7 +162,7 @@ test("a kept start resumed is not asked even with a failing base", async ({
     ]),
   );
   dashboard.claudeScenario("launched");
-  await (await startAction(takenStoryCard)).click();
+  await (await selectKeptStart(takenStoryCard)).click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

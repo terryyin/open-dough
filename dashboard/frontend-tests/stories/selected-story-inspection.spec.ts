@@ -4,7 +4,7 @@
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { storyCardIds } from "../../src/storyCardIds.ts";
+import { storyReasonIds } from "../../src/storyReasons.ts";
 import { storyNotesWaitingDescription } from "../../src/storyNote.ts";
 import { storyNotesNames } from "../../test-support/storyNotesNames.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
@@ -87,7 +87,7 @@ test("the selected Backlog story's row Inspect story opens its card's detail in 
   await expect.element(inspection).toHaveAttribute("aria-expanded", "true");
   await expect
     .element(inspection)
-    .toHaveAttribute("aria-controls", storyCardIds(backlog.identity).detail);
+    .toHaveAttribute("aria-controls", storyReasonIds(backlog.identity).detail);
   await expect.element(inspection).toHaveFocus();
   await press(inspection);
   await expect.element(detail).not.toBeInTheDocument();
@@ -134,14 +134,12 @@ test("the selected Recently done story's row offers Notes and no Inspect story",
   await expect.element(dialog.getByText(completed.title)).toBeVisible();
 });
 
-test("Backlog, Taken and Recently done cards leave Inspect story and Notes to the row and keep their own actions", async () => {
+test("Backlog, Taken and Recently done cards leave Inspect story and Notes to the row", async () => {
   await boardWithStages();
   await selectCard(taken.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
   const done = storyCard(completed.title);
-  await expect
-    .element(done.getByRole("button", { name: /^Review changes/ }))
-    .toBeVisible();
+  await expect.element(done).toBeVisible();
   for (const card of [storyCard(backlog.title), storyCard(taken.title), done]) {
     for (const name of [/^Inspect story$/, /^Hide detail$/, /^Notes\b/])
       expect(card.getByRole("button", { name }).elements()).toEqual([]);
@@ -154,12 +152,12 @@ test("the row's Inspect story and Notes retarget with the selection and leave wh
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes");
   await expect
     .element(selectedStoryInspection())
-    .toHaveAttribute("aria-controls", storyCardIds(backlog.identity).detail);
+    .toHaveAttribute("aria-controls", storyReasonIds(backlog.identity).detail);
   await selectCard(taken.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
   await expect
     .element(selectedStoryInspection())
-    .toHaveAttribute("aria-controls", storyCardIds(taken.identity).detail);
+    .toHaveAttribute("aria-controls", storyReasonIds(taken.identity).detail);
   await selectCard(taken.title, false);
   await expect.element(selectedStoryActions()).not.toBeInTheDocument();
 });

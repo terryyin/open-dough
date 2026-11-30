@@ -1,6 +1,6 @@
 // One project's two tabs opened together while its verified Git trunk check
 // is held at the origin's upload-pack, for ./shared-observer-reads.spec.ts:
-// the published history, held plan time, and what the tabs show and ask.
+// the published history, held allocation lookup, and what the tabs show and ask.
 import type { Page } from "@playwright/test";
 import {
   expect,
@@ -22,26 +22,27 @@ import {
 } from "../../dashboard/test-support/originObservation.ts";
 import { publishes } from "../../dashboard/test-support/support/fakeGitHub.ts";
 import { defaultRepository as repository } from "../../dashboard/test-support/publishedOrigin.ts";
-import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { holdTrunkTransfer } from "../../dashboard/test-support/heldTrunkTransfer.ts";
-import { heldInTurn } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
+import { holdingAnswer } from "../../dashboard/test-support/support/heldGitHubAnswer.ts";
 import {
-  commitListFor,
-  noConnection,
-} from "../../dashboard/test-support/originAnswers.ts";
-import type { GhRequest } from "../../dashboard/test-support/support/ghRequest.ts";
+  addingCommit,
+  sharedAgentPath,
+} from "../../dashboard/test-support/support/sharedAllocationReads.ts";
 import {
+  inspectedDetail,
   storyCard,
-  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 const seedPath = ".planning/seeds/SEED-263-shared.md";
-export const planPath = ".planning/slice-plans/263-shared/PLAN.md";
+const planPath = ".planning/slice-plans/263-shared/PLAN.md";
+export const takenProfile = sharedAgentPath;
 const opened = new Date("2026-10-06T09:00:00.000Z");
-const committed = { [planPath]: new Date("2026-10-06T08:55:00.000Z") };
+const takenAt = "2026-10-06T08:55:00.000Z";
+const committed = { [planPath]: new Date(takenAt) };
 const title = "A story both tabs show";
 const goal = "Both tabs show this published goal.";
 export const titles = { taken: [title], backlog: [] };
@@ -54,7 +55,17 @@ const story = makeMe.aBacklogEntry
   .please();
 const history = makeMe.aRepository
   .withRevision("A", {
+    committer: {
+      name: "Shared Allocator",
+      email: "shared@example.test",
+      date: takenAt,
+    },
     backlog: { taken: [story] },
+    agentProfiles: [
+      makeMe.anAgentProfile
+        .executing({ name: "Yui", identity: story.identity })
+        .please(),
+    ],
     files: {
       [seedPath]: `# Shared
 
@@ -95,15 +106,11 @@ ${renderStorySection(story, { goal })}`,
 export const askedOfOpenDough = (page: Page) =>
   readsOfRepository(githubFor(page).calls, repository);
 
-const isPlanTime = (request: GhRequest) =>
-  request.kind === "commit-list" && request.path === planPath;
-
 export async function expectGoalShown(page: Page) {
   await expectSettledPage(page, titles);
   const card = storyCard(parts(page).taken, title);
   await expect(card).toContainText("Current slice started 5 min ago");
-  await (await storyInspect(card)).click();
-  await expect(card).toContainText(goal);
+  await expect(await inspectedDetail(card)).toContainText(goal);
 }
 
 export async function openedTogether(
@@ -112,27 +119,18 @@ export async function openedTogether(
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
 ) {
   await pausePageClockAt(page, opened);
-  let releasePlanTime = () => {};
-  const origin = await publishMovingHistory(
-    page,
-    history,
-    "A",
+  let hold: ReturnType<typeof holdingAnswer> | undefined;
+  const origin = await publishCommittedFileHistory(page, history, {
+    trunk: "A",
     afterGitHubStops,
     repository,
-    (answerer) => {
-      const held = heldInTurn(
-        (call) =>
-          isPlanTime(call.request)
-            ? Promise.resolve(
-                commitListFor(committed, planPath) ?? noConnection,
-              )
-            : answerer(call),
-        isPlanTime,
-      );
-      releasePlanTime = held.releaseAll;
-      return held.answer;
+    details: () => ({ A: { committed }, B: { committed } }),
+    wrapAnswer: (answerer, addingSha) => {
+      hold = holdingAnswer(answerer, addingCommit(addingSha));
+      return hold.answer;
     },
-  );
+  });
+  if (hold === undefined) throw new Error("Missing held allocation lookup");
   const transfer = holdTrunkTransfer(home, repository);
   githubFor(page).serve(
     doughnutRepository,
@@ -147,7 +145,7 @@ export async function openedTogether(
   return {
     other,
     origin,
-    releasePlanTime,
+    releaseAllocation: hold.release,
     releaseGit: transfer.release,
     releaseGitIfHeld: transfer.releaseIfHeld,
   };

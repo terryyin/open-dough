@@ -1,6 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineSessions } from "../../src/agentLaunches.ts";
+import { mountBoardFrame } from "./board-frame-mount.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board, columns } from "./board-reading-page.ts";
 import {
@@ -8,7 +10,9 @@ import {
   backlogCard,
   closeTerminal,
   machineWorking,
+  openFromSessionsSidebar,
   openRecord,
+  openSelectedTerminal,
   terminal,
 } from "./board-session-view.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
@@ -28,32 +32,20 @@ const ready = story("Run the ready story", 8, {
 });
 const running = openRecord(taken);
 
-async function openTaken() {
-  const action = board
-    .column("Taken")
-    .getByRole("button", { name: "Open terminal", exact: true });
-  await expect.element(action).toBeInTheDocument();
-  const control = action.element();
-  if (!(control instanceof HTMLElement))
-    throw new Error("Expected a terminal control.");
-  control.focus();
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .element(terminal.getByRole("heading", { name: taken.title, exact: true }))
-    .toBeVisible();
-}
-
 test("the Side panel leaves two whole columns, hands off paging focus, and restores the wider Board's choice", async () => {
   withWidthStorage();
   answerTerminal();
-  await mountBoard(
-    [boardWork(longBacklog, { taken: [taken] })],
+  await mountBoardFrame(
+    boardWork(longBacklog, { taken: [taken] }),
     wide,
-    machineWorking(running),
+    "stories",
+    {
+      answer: makeMe.aMachineAnswer.observingOpen(running).please(),
+    },
   );
   await board.shows(columns, []);
   const slides = board.observeSlides();
-  await openTaken();
+  await openSelectedTerminal(taken.title);
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
   expect(board.room().width).toBeCloseTo(wide.width / 2, 0);
 
@@ -95,7 +87,7 @@ test("the Side panel leaves two whole columns, hands off paging focus, and resto
 
   await closeTerminal();
   await board.shows(columns, []);
-  await openTaken();
+  await openSelectedTerminal(taken.title);
   await board.shows(
     ["Taken", "Recently done"],
     [`Backlog ${longBacklog.length} entries`],
@@ -120,8 +112,7 @@ test("starting a ready Backlog story beside the terminal keeps the view and its 
       sessionPolicyOffer: () => "unavailable",
     },
   );
-  await openTaken();
-  await board.control("Recently done").click();
+  await openFromSessionsSidebar(taken.title);
   await board.shows(["Taken", "Recently done"], ["Backlog 2 entries"]);
   await board.control("Backlog").click();
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);

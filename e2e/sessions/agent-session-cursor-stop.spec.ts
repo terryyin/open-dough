@@ -11,7 +11,6 @@ import { sessionAction } from "../../dashboard/test-support/support/sessionEntry
 import {
   closeTerminal,
   terminalPanel,
-  openTerminalControl,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { cursorRunnerSentence } from "../../dashboard/src/cursorRunnerSessions.ts";
 import type { Page } from "@playwright/test";
@@ -43,6 +42,7 @@ import {
   workingCursorTest,
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { expect } from "../../dashboard/test-support/support/cursorStart.ts";
+import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 // The launch presents the session's terminal beside the entry; closing
 // that panel leaves the kept client held and the entry clickable.
 const closeOpenTerminal = (page: Page) => closeTerminal(terminalPanel(page));
@@ -77,7 +77,7 @@ workingCursorTest(
     const again = sessionEntriesIn(parts(page).taken);
     await expect(again).toHaveCount(1);
     await expect(again).toContainText("The agent is not running.");
-    await expect(openTerminalControl(again)).toHaveCount(1);
+    await expectCurrentTakenTerminalOffered(again);
     await expect(again.getByRole("button", { name: "Recover" })).toHaveCount(1);
     expect(keptRecord(dashboard.home).doneAt).toBeUndefined();
   },
@@ -110,7 +110,7 @@ workingCursorTest(
       );
       expect(record.doneAt).toBeUndefined();
       // Reopen and recovery are preserved.
-      await expect(openTerminalControl(again)).toHaveCount(1);
+      await expectCurrentTakenTerminalOffered(again);
       await expect(again.getByRole("button", { name: "Recover" })).toHaveCount(
         1,
       );

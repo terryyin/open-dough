@@ -29,13 +29,9 @@ import {
   routeServedHomesToPublication,
 } from "../../test-support/support/fixtureOriginRoute.ts";
 import * as http from "../../test-support/support/rawHttp.ts";
+import { sharedAllocationsPublished } from "../../test-support/support/sharedAllocationReads.ts";
 import {
-  commitTimeRead,
-  isSharedCommitTime,
   readUrl,
-  sharedCommitTimesPublished,
-  sharedSeedCommittedAt,
-  sharedSeedPath,
   verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 
@@ -220,22 +216,23 @@ test("reports unavailable origin without forwarding raw stderr or using a REST f
   expect(github.calls).toEqual([]);
 });
 
-test("a departed commit-time reader ends its child and a later request gets its answer", async () => {
+test("a departed allocation reader ends its child and a later request gets its answer", async () => {
   // Observe the native gh child rather than the in-process substitute.
   vi.stubEnv("FAKE_GH_TRANSPORT", "cli");
-  const published = sharedCommitTimesPublished();
-  const { revision } = published;
+  const { published, revision, shared, cleanup } =
+    await sharedAllocationsPublished();
+  onTestFinished(cleanup);
   github.serve(openDough.repository, published);
   await verifyPublishedBacklog({ baseURL: origin, origin, github }, revision);
-  const held = holdingAnswer(published, isSharedCommitTime);
+  const held = holdingAnswer(published, shared.matches);
   github.serve(openDough.repository, held.answer);
   onTestFinished(held.release);
-  const url = readUrl(origin, commitTimeRead(revision));
+  const url = readUrl(origin, shared.query);
   const options = { url, headers: { Origin: origin } };
-  const commitTimeCalls = () =>
-    github.calls.filter(({ request }) => isSharedCommitTime(request));
+  const additionCalls = () =>
+    github.calls.filter(({ request }) => shared.matches(request));
   const leaving = http.abandonedRequest(options);
-  await expect.poll(() => commitTimeCalls().length).toBe(1);
+  await expect.poll(() => additionCalls().length).toBe(1);
   const pid = processGroup.readPid(pidPath);
   expect(processGroup.processAlive(pid)).toBe(true);
   leaving.cutAfter(0);
@@ -244,10 +241,6 @@ test("a departed commit-time reader ends its child and a later request gets its 
   held.release();
   const response = await http.rawRequest(options);
   expect(response.status).toBe(200);
-  expect(JSON.parse(response.body)).toEqual({
-    revision,
-    path: sharedSeedPath,
-    committedAt: sharedSeedCommittedAt,
-  });
-  expect(commitTimeCalls()).toHaveLength(2);
+  expect(JSON.parse(response.body)).toEqual(shared.answer);
+  expect(additionCalls()).toHaveLength(2);
 });

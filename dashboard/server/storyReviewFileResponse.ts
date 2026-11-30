@@ -13,7 +13,10 @@ import type { AdmittedReviewedFileRead } from "./storyReviewFileRequest.ts";
 import type { AgentLaunchAnswer } from "./agentLaunchResponse.ts";
 import { gitProblem, runGit } from "./gitRunner.ts";
 import { withResponseSignal } from "./responseSignal.ts";
-import { reviewInput, type ReviewedFileInput } from "./storyReviewInput.ts";
+import {
+  reviewedFileInput,
+  type ReviewedFileInput,
+} from "./storyReviewInput.ts";
 import { textAtTree } from "./gitTreeFiles.ts";
 
 const outputLimit = 64 * 1024 * 1024;
@@ -24,7 +27,8 @@ export async function storyReviewFileResponse(
 ): Promise<AgentLaunchAnswer> {
   const body = await withResponseSignal(
     res,
-    async (signal) => reviewedFileDiff(await reviewInput(read, signal), signal),
+    async (signal) =>
+      reviewedFileDiff(await reviewedFileInput(read, signal), signal),
     storyReviewWaitMs,
   );
   return { status: 200, body };
@@ -36,7 +40,8 @@ export async function storyReviewFileTextResponse(
 ): Promise<AgentLaunchAnswer> {
   const body = await withResponseSignal(
     res,
-    async (signal) => reviewedFileText(await reviewInput(read, signal), signal),
+    async (signal) =>
+      reviewedFileText(await reviewedFileInput(read, signal), signal),
     storyReviewWaitMs,
   );
   return { status: 200, body };

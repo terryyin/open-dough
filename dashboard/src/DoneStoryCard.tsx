@@ -11,9 +11,6 @@
 // entry Recently done shows (`./SessionEntry.tsx`); a machine that keeps none
 // shows none. The card holds the keyboard when the last of them is deleted
 // (`deletedEntryHome`).
-// Review changes is always offered, independently of nested sessions, launch
-// records and whether done details or native state are readable. Published Git
-// history supplies the fallback when no usable local comparison remains.
 // Empty-area clicks toggle the page's selected story
 // (`./pageStorySelection.tsx`); nested controls keep their own behavior.
 // Its Story actions also hold its review state, from the identity the done
@@ -23,7 +20,6 @@
 
 import { useId, type ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
-import type { LaunchRecord } from "./launchRecord.ts";
 import { RecordedAgent } from "./AgentPortrait.tsx";
 import { RecordedHost } from "./AssignmentRecords.tsx";
 import type { DoneStory } from "./doneRecord.ts";
@@ -32,7 +28,6 @@ import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { StorySessions } from "./SessionLists.tsx";
-import { StoryReviewAction } from "./StoryReviewAction.tsx";
 import "./agent-assignment.css";
 import "./agent-launch.css";
 
@@ -43,8 +38,6 @@ export function DoneStoryCard({
   said,
   sessions,
   followUps,
-  sourceId,
-  launchRecords,
   selected,
   onSelect,
   followUp,
@@ -64,9 +57,6 @@ export function DoneStoryCard({
   readonly sessions: readonly LaunchWithState[];
   // Ad hoc follow-ups of this story, oldest first.
   readonly followUps: readonly LaunchWithState[];
-  // Full retained launches, independently of which sessions are marked done.
-  readonly launchRecords: readonly LaunchRecord[] | undefined;
-  readonly sourceId: string;
   readonly selected: boolean;
   readonly onSelect: (identity: string) => void;
   // The story's Follow up, when it offers one.
@@ -151,12 +141,6 @@ export function DoneStoryCard({
         role="group"
         aria-label="Story actions"
       >
-        <StoryReviewAction
-          completed
-          sourceId={sourceId}
-          records={launchRecords}
-          work={{ identity }}
-        />
         {reviewState}
         {followUp}
       </div>

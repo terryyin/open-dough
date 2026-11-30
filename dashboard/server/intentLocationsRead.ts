@@ -1,13 +1,19 @@
 // Published Intent locations at a pinned revision: settings and nested files
 // through the authenticated read boundary (./authenticatedRead.ts). Settings
 // live in ./intentLocationsSettings.ts and file admission in
-// ./intentLocationSelection.ts. Recursive listing reuses ./ghTrees.ts through
-// ./pinnedTexts.ts.
+// ./intentLocationSelection.ts. Settings and listings use the same admitted
+// tree as Project Intent browse.
 
 import { agentSettingsPath } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { readingPathAt } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import type { PinnedTexts } from "./pinnedTexts.ts";
+import { textAtTree, trackedFiles } from "./gitTreeFiles.ts";
+import { PinnedRecordFailure } from "./localPinnedRecords.ts";
+import {
+  publishedIntentRecordTree,
+  unpublishedRevision,
+} from "./publishedTree.ts";
+import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { parsePinnedIntentRead } from "./intentReadParameters.ts";
 import type { ReportedFailure } from "./readFailureMessage.ts";
@@ -15,13 +21,12 @@ import type { RefusedParameters } from "./refusedParameters.ts";
 import {
   declaredLocations,
   intentLocationAnswer,
-  intentSettingsTextAt,
   type DeclaredLocation,
   type IntentLocation,
   type IntentSettingsProblem,
 } from "./intentLocationsSettings.ts";
 import {
-  matchingSourceEntry,
+  locationSelectsRepositoryPath,
   sourceEntriesOf,
 } from "../src/intentLocationSelection.ts";
 
@@ -71,33 +76,30 @@ export function readingIntentLocationsOf({
 }
 
 async function filesUnderLocation(
-  pinned: PinnedTexts,
-  source: PublishedSource,
+  repository: string,
+  tree: string,
   revision: string,
   location: DeclaredLocation,
   signal: AbortSignal,
   naming: (reading: string) => void,
 ): Promise<string[]> {
-  const sources = sourceEntriesOf(location);
-  if (sources === undefined) return [];
+  if (sourceEntriesOf(location) === undefined) return [];
   naming(readingPathAt(location.path, revision));
-  const entries = await pinned.treeLister(
-    source,
-    revision,
-    signal,
-  )(location.path);
-  return entries.flatMap((entry) => {
-    if (entry.type !== "blob") return [];
-    if (matchingSourceEntry(entry.path, sources) === undefined) return [];
-    return [`${location.path}/${entry.path}`];
-  });
+  try {
+    const paths = await trackedFiles(repository, tree, signal, location.path);
+    return paths.filter((filePath) =>
+      locationSelectsRepositoryPath(filePath, location),
+    );
+  } catch {
+    signal.throwIfAborted();
+    throw new PinnedRecordFailure("unavailable", "transient");
+  }
 }
 
 // Performs one Intent locations read: the configured locations and the
 // nested files each selects, or not-configured / a settings problem when the
 // setting is absent, malformed, or unreadable.
 export async function performIntentLocationsRead(
-  pinned: PinnedTexts,
   source: PublishedSource,
   read: IntentLocationsRead,
   signal: AbortSignal,
@@ -105,19 +107,26 @@ export async function performIntentLocationsRead(
 ): Promise<Outcome> {
   const { revision } = read;
   naming(readingPathAt(agentSettingsPath, revision));
-  const settings = await intentSettingsTextAt(
-    pinned.providerReader(source, revision, signal),
+  const tree = await publishedIntentRecordTree(source, revision, signal);
+  if (tree === undefined) return unpublishedRevision;
+  const repository = reviewRepositoryPath(source);
+  const settings = await textAtTree(
+    repository,
+    tree,
+    agentSettingsPath,
+    signal,
   );
+  signal.throwIfAborted();
   if (settings.kind === "absent") {
     return answered({ revision, locations: null });
   }
-  if (settings.kind === "unreadable") {
+  if (settings.kind === "unavailable") {
     const settingsProblem: IntentSettingsProblem = "unreadable";
     return answered({
       revision,
       locations: null,
       settingsProblem,
-      recovery: settings.recovery,
+      recovery: "transient",
     });
   }
   const declared = declaredLocations(settings.text);
@@ -131,8 +140,8 @@ export async function performIntentLocationsRead(
   const locations: IntentLocation[] = [];
   for (const location of declared.locations) {
     const files = await filesUnderLocation(
-      pinned,
-      source,
+      repository,
+      tree,
       revision,
       location,
       signal,

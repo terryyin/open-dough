@@ -116,7 +116,6 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expectEarlierSnapshotKept(page, retrievedA);
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
-      takenCards: 1,
       selectedActions: 4,
     });
     await expect(parts(page).reading).toHaveCount(0);
@@ -157,9 +156,9 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
       `https://github.com/terryyin/open-dough/blob/${repairedRevision}/.planning/slice-plans/061-published-story-dashboard/PLAN.md`,
     );
     await expect(problem).toHaveCount(0);
+    // The Taken story offers Hide detail, Notes and its whole-story Follow up.
     await expectSnapshotButtons(page, {
-      takenCards: 2,
-      selectedActions: 2,
+      selectedActions: 3,
     });
   });
 });

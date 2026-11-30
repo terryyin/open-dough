@@ -1,28 +1,43 @@
 // Only background production collection may spend an admitted receipt.
 import { spendRepeat } from "./ciFollowUpAdmission.ts";
 import { updateRepeat, retainRepeatAssessment } from "./ciFollowUpRetention.ts";
-import { landingCompletesStory } from "./completedStoryCapture.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { ciConfiguration } from "./baseCiJudgment.ts";
-import { executionCheckout } from "./executionCheckout.ts";
-import { projectEnvironment } from "./projectConfiguration.ts";
+import type { LaunchLanding } from "../src/launchLanding.ts";
 import type { ProjectHistory } from "./landedCiHistoryStore.ts";
 import { keptLandingReferences } from "./landedCiHistoryStore.ts";
 import { repeatDecisionOf } from "./ciFollowUpDecision.ts";
+import type { RepeatProvider } from "./ciFollowUpProvider.ts";
 import {
-  configuredRepeatProvider,
-  retainedRepeatProvider,
-} from "./ciFollowUpProvider.ts";
-import { followUpKey, readFollowUps } from "./ciFollowUpStore.ts";
+  followUpKey,
+  readFollowUps,
+  type RepeatRequest,
+} from "./ciFollowUpStore.ts";
 
-export async function collectCiFollowUps(
-  source: PublishedSource,
-  history: ProjectHistory,
-  signal: AbortSignal,
-): Promise<void> {
-  if (projectEnvironment() !== "production") return;
+type FollowUpCollection = {
+  readonly source: Pick<PublishedSource, "id" | "ref">;
+  readonly history: ProjectHistory;
+  readonly home: string;
+  readonly configuredProvider: () => RepeatProvider | undefined;
+  readonly retainedProvider: (request: RepeatRequest) => RepeatProvider;
+  readonly matchesStoryCompletion: (
+    identity: string,
+    capture: LaunchLanding,
+    signal: AbortSignal,
+  ) => Promise<boolean>;
+  readonly signal: AbortSignal;
+};
+
+export async function collectCiFollowUps({
+  source,
+  history,
+  home,
+  configuredProvider,
+  retainedProvider,
+  matchesStoryCompletion,
+  signal,
+}: FollowUpCollection): Promise<void> {
   const ended = () => signal.aborted;
-  const held = await readFollowUps();
+  const held = await readFollowUps(home);
   if (held.kind !== "document") return;
   // Already spent requests stay observable after chart pruning.
   for (const [key, landing] of Object.entries(held.document.landings)) {
@@ -35,20 +50,19 @@ export async function collectCiFollowUps(
       request.submission.kind === "refused"
     )
       continue;
-    const outcome = await retainedRepeatProvider(source, request).observe(
-      request,
-      signal,
-    );
+    const outcome = await retainedProvider(request).observe(request, signal);
     if (ended()) return;
-    await updateRepeat(key, (current) =>
-      current.outcome.settled === true ||
-      ["slow", "recovered"].includes(current.outcome.kind)
-        ? current
-        : { ...current, outcome },
+    await updateRepeat(
+      key,
+      (current) =>
+        current.outcome.settled === true ||
+        ["slow", "recovered"].includes(current.outcome.kind)
+          ? current
+          : { ...current, outcome },
+      home,
     );
   }
-  const configuration = ciConfiguration(executionCheckout(source).path);
-  const provider = configuredRepeatProvider(source, configuration);
+  const provider = configuredProvider();
   if (provider === undefined) return;
   for (const landing of keptLandingReferences(history)) {
     if (ended()) return;
@@ -69,25 +83,27 @@ export async function collectCiFollowUps(
     )
       continue;
     if (
-      (await landingCompletesStory(
-        source,
+      !(await matchesStoryCompletion(
         landing.identity,
         admitted.capture,
-        { remote: admitted.capture.remote, target: source.ref },
         signal,
-      )) !== "matched"
+      ))
     )
       continue;
     try {
       const request = await provider.prepare(decision, signal);
       if (typeof request === "string") {
-        await retainRepeatAssessment(key, {
-          ...decision,
-          explanation: request,
-        });
+        await retainRepeatAssessment(
+          key,
+          {
+            ...decision,
+            explanation: request,
+          },
+          home,
+        );
         continue;
       }
-      if (!(await spendRepeat(source.id, landing, request))) continue;
+      if (!(await spendRepeat(source.id, landing, request, home))) continue;
       // An interruption here deliberately spends the allowance without sending.
       if (ended()) return;
       const submission = await provider.submit(request, signal);
@@ -95,18 +111,26 @@ export async function collectCiFollowUps(
       // stopped collection still leaves its durable intent for the next owner.
       if (ended()) return;
       const { explanation } = submission;
-      await updateRepeat(key, (saved) => ({
-        ...saved,
-        submission,
-        outcome: { kind: "unverified", explanation },
-      }));
+      await updateRepeat(
+        key,
+        (saved) => ({
+          ...saved,
+          submission,
+          outcome: { kind: "unverified", explanation },
+        }),
+        home,
+      );
     } catch {
       // Failed reads admit nothing. A spent intent can only be observed later.
       if (!ended())
-        await retainRepeatAssessment(key, {
-          ...decision,
-          explanation: provider.preparationFailure,
-        });
+        await retainRepeatAssessment(
+          key,
+          {
+            ...decision,
+            explanation: provider.preparationFailure,
+          },
+          home,
+        );
     }
   }
 }

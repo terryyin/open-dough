@@ -179,10 +179,20 @@ test("with Open Dough already shown, its Sessions sidebar Session entry brings i
   const entry = takenSession(owner.title, older.session);
   await expect.element(entry).toBeInTheDocument();
   const card = taken.getByRole("article", { name: title, exact: true });
-  // Leave room for a compact card, without depending on the browser's fonts
-  // to give the same card height. The session still starts below the fold.
+  // Leave room for a compact card under the Taken column's sticky heading,
+  // without depending on the browser's fonts to give the same heights. The
+  // session still starts below the fold.
   const cardHeight = card.element().getBoundingClientRect().height;
-  await page.viewport(700, Math.ceil(board.room().top + cardHeight) + 8);
+  const headingHeight =
+    taken
+      .getByRole("heading", { name: "Taken", exact: true })
+      .element()
+      .closest(".column-header")
+      ?.getBoundingClientRect().height ?? 0;
+  await page.viewport(
+    700,
+    Math.ceil(board.room().top + headingHeight + cardHeight) + 8,
+  );
   await userEvent.click(sidebarButton);
   await expect
     .poll(

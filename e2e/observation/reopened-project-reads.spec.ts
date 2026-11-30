@@ -54,7 +54,6 @@ import {
   queuedTitle,
   repository,
   reopenedHistory,
-  reopenedDetails,
   reopenedChange,
   seedPath,
   takenTitle,
@@ -134,7 +133,6 @@ test("reopening a project preserves its admitted records and branch progress at 
     repository,
     trunk: "A",
     branches: { [branch]: "head" },
-    details: reopenedDetails,
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB, head: branchHead } = origin.revisions;
@@ -157,10 +155,25 @@ test("reopening a project preserves its admitted records and branch progress at 
   await page.goto("/");
   await expectSettled(page, { revision: revisionA, queued: queuedTitle });
   expectRequestedRecords(reads, revisionA, branchHead);
+  expect(
+    reads
+      .map((url) => new URL(url).searchParams)
+      .some(
+        (query) =>
+          query.get("committed") === "last" &&
+          query.get("path") === planPath &&
+          query.get("revision") === revisionA &&
+          query.get("branch") === branch &&
+          query.get("head") === branchHead,
+      ),
+  ).toBe(true);
   expect((await missing).status()).toBe(404);
-  expect(readsBesideChecks(origin.requests)).toContain(
-    `commit-list ${planPath}@${branchHead}`,
-  );
+  expect(readsBesideChecks(origin.requests)).toContain(`commit ${revisionA}`);
+  expect(
+    origin.requests.filter(
+      ({ request }) => request.kind === "commit-list" && request.path !== "",
+    ),
+  ).toEqual([]);
 
   await test.step("a reload shows the same facts at the same trunk and branch pins, with retained enrichment", async () => {
     const before = origin.requests.length;
@@ -210,12 +223,7 @@ test("reopening a project preserves its admitted records and branch progress at 
       shortRevision(revisionA),
     );
     const asked = readsBesideChecks(origin.requests.slice(before));
-    expect(
-      asked.filter((call) => /^(content|listing|ref) /.test(call)),
-    ).toEqual([]);
-    expect(asked).toEqual(
-      expect.arrayContaining(["compare", `commit ${revisionB}`]),
-    );
+    expect(asked).toEqual([]);
     expect((await available).status()).toBe(200);
     expectRequestedRecords(reads.slice(beforeReload), revisionB, branchHead);
     expect(boardPathsAt(reads.slice(beforeReload), revisionA)).toEqual([]);

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "5c8512de-1542-455d-aa2a-c096d772f086",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T03:18:47.947Z",
+  "story": "SEED-413#settle-and-drain-from-composed-state",
+  "ranges": [
+    {
+      "base": "0e7e826aa381eba495c8054334e2c0dfad97b5f1",
+      "candidate": "5d152e9bf89d5d55a904c97b9969ed75cd74be66"
+    }
+  ]
+}

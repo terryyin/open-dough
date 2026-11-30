@@ -1,23 +1,19 @@
 // Retained evidence only: browsing never acquires CI.
 import type { IncomingMessage } from "node:http";
+import type { PublishedSource } from "../src/publishedSource.ts";
 import { configuredProject } from "./projectConfiguration.ts";
-import { readFollowUps } from "./ciFollowUpStore.ts";
+import { readFollowUps, type FollowUpLedger } from "./ciFollowUpStore.ts";
 import { historyWallTimeMs } from "../src/landedCiHistory.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { completedFollowUps } from "./completedCiFollowUps.ts";
 import { retainedFollowUpOf } from "./ciFollowUpReading.ts";
 
-async function followUpAnswer(project: string, signal: AbortSignal) {
-  const source = configuredProject(project);
-  if (source === undefined)
-    throw new RefusedRequest(404, "The project is not configured.");
-  const read = await readFollowUps();
-  if (read.kind !== "document")
-    throw new RefusedRequest(
-      503,
-      "Automatic CI follow-up is blocked: allowance evidence is unreadable. The original bytes are preserved.",
-    );
-  const completed = await completedFollowUps(source, read.document, signal);
+export async function followUpAnswer(
+  source: PublishedSource,
+  ledger: FollowUpLedger,
+  signal: AbortSignal,
+) {
+  const completed = await completedFollowUps(source, ledger, signal);
   return {
     cards: completed.flatMap((landing) => {
       const request = landing.request;
@@ -28,7 +24,7 @@ async function followUpAnswer(project: string, signal: AbortSignal) {
       );
       const averageMs = evidence?.reference.averageMs;
       if (
-        landing.project !== project ||
+        landing.project !== source.id ||
         evidence === undefined ||
         originalMs === undefined ||
         averageMs === undefined ||
@@ -72,9 +68,18 @@ export async function answerCiFollowUp(
     throw new RefusedRequest(405, "Only GET is accepted.");
   const identity = params.get("identity"),
     revision = params.get("revision");
-  if (identity === null && revision === null)
-    return followUpAnswer(project, signal);
   const source = configuredProject(project);
+  if (identity === null && revision === null) {
+    if (source === undefined)
+      throw new RefusedRequest(404, "The project is not configured.");
+    const read = await readFollowUps();
+    if (read.kind !== "document")
+      throw new RefusedRequest(
+        503,
+        "Automatic CI follow-up is blocked: allowance evidence is unreadable. The original bytes are preserved.",
+      );
+    return followUpAnswer(source, read.document, signal);
+  }
   const read = await readFollowUps();
   if (source === undefined || read.kind !== "document")
     throw new RefusedRequest(

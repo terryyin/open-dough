@@ -127,7 +127,7 @@ test.describe("a story's card while its session is open", () => {
       await expectOffered(readyStory);
     });
 
-    await test.step("a Taken card's kept-start Start execution is disabled the same way", async () => {
+    await test.step("a selected Taken story's kept-start Start execution is disabled the same way", async () => {
       const storeDir = path.join(dashboard.home, ".open-dough", "dashboard");
       mkdirSync(storeDir, { recursive: true });
       writeFileSync(

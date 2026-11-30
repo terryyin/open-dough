@@ -87,6 +87,7 @@ export async function arrangeRefusedFollowUp(instruction: string) {
     notesFile,
     publishedCardStory: () =>
       Promise.resolve({ ...story, status: "done" as const }),
+    admitFile: () => Promise.reject(new Error("no file admission")),
     followUpStorySessions: () => Promise.resolve([]),
     pendingInputOf,
     keptSession: () => Promise.resolve(undefined),

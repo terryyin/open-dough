@@ -19,7 +19,6 @@ import { startSessionField } from "../../dashboard/test-support/launchStoryCardP
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -57,6 +56,7 @@ import {
   closeSessionDetails,
   sessionDetails,
 } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 workingCursorTest(
   "a stale-proof runner is read and joined for its held session, and observation starts or replaces nothing",
@@ -137,7 +137,7 @@ replacementTest(
     await expect(scopedEntry.getByText("First input accepted")).toBeVisible();
     await closeSessionDetails(scopedEntry);
     const panel = terminalPanel(page);
-    await openTerminalControl(scopedEntry).click();
+    await openCurrentTakenTerminal(scopedEntry);
     await expect(terminalScreenParts(panel).rows).toContainText(
       "Add a follow-up",
     );

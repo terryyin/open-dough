@@ -12,10 +12,14 @@ import { expect, test } from "../../test-support/support/pageTest.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
 import { rateLimitedAnswer } from "../../test-support/originAnswers.ts";
+import type { RepositoryAnswerer } from "../../test-support/support/fakeGitHub.ts";
+import {
+  addingCommit,
+  profileAdditionRead,
+} from "../../test-support/support/sharedAllocationReads.ts";
 import {
   readAt,
   sharedReadsFacts,
-  commitTimeRead,
   verifyPublishedBacklog,
 } from "../../test-support/support/sharedReads.ts";
 import {
@@ -192,10 +196,28 @@ test("a watched stream reports a standing core wait without a REST branch listin
       expect(
         (await readAt(server, `&revision=${older}&agents=profiles`)).status,
       ).toBe(200);
-      server.github.serve("terryyin/open-dough", () =>
-        Promise.resolve(rateLimitedAnswer(429, { "Retry-After": "120" })),
+      const holds = addingCommit(older);
+      const previous: RepositoryAnswerer | undefined = server.github.serve(
+        "terryyin/open-dough",
+        (call) => {
+          if (holds(call.request))
+            return Promise.resolve(
+              rateLimitedAnswer(429, { "Retry-After": "120" }),
+            );
+          if (previous === undefined)
+            throw new Error("No committed origin answer.");
+          return previous(call);
+        },
       );
-      expect((await readAt(server, commitTimeRead(older))).status).toBe(502);
+      const beforeLimit = server.github.calls.length;
+      expect((await readAt(server, profileAdditionRead(older))).status).toBe(
+        502,
+      );
+      expect(
+        server.github.calls.slice(beforeLimit).map(({ request }) => request),
+      ).toEqual([
+        { kind: "commit", repository: "terryyin/open-dough", sha: older },
+      ]);
       const before = server.github.calls.length;
       const watched = openStream(server, `&at=${older}&watch=story%2Fone`);
       const plain = openStream(server, `&at=${older}`);

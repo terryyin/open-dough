@@ -1,6 +1,7 @@
-// Where a mounted story's actions live: its Starts, Inspect story (named Hide
-// detail while its detail is open) and Notes in the Dashboard action row once
-// the story is selected.
+// Where a mounted story's actions live: in the Dashboard action row's
+// Selected story actions once the story is selected, such as its Starts,
+// Inspect story (named Hide detail while its detail is open), Notes, Open
+// terminal and Follow up.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
 import {
@@ -15,37 +16,29 @@ export const startIn = (actions: Locator, workflow: StoryWorkflow) =>
 
 // Clicks a card's heading where it shows, as a pointer does: the card tells
 // its empty area from its controls by the click's point, and an element's own
-// click() has none.
+// click() has none. The press comes first, as the developer's own move that
+// ends an earlier reveal's keeping of its destination in view.
 export async function clickStoryHeading(card: Locator) {
   const heading = card.getByRole("heading", { level: 3 }).first();
   await expect.element(heading).toBeVisible();
-  const { left, top, width, height } = heading
-    .element()
-    .getBoundingClientRect();
-  heading.element().dispatchEvent(
-    new MouseEvent("click", {
-      bubbles: true,
-      cancelable: true,
-      detail: 1,
-      clientX: left + width / 2,
-      clientY: top + height / 2,
-    }),
-  );
+  const target = heading.element();
+  const { left, top, width, height } = target.getBoundingClientRect();
+  const at = {
+    bubbles: true,
+    cancelable: true,
+    clientX: left + width / 2,
+    clientY: top + height / 2,
+  };
+  target.dispatchEvent(new PointerEvent("pointerdown", at));
+  target.dispatchEvent(new PointerEvent("pointerup", at));
+  target.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
 }
 
-// A Taken card's kept Start stays on it. For a Backlog story, selects it by its
-// card's heading unless it is selected, and returns the row's Start for
-// `workflow`. Re-find it after another selection.
-export async function storyStart(card: Locator, workflow: StoryWorkflow) {
-  const column = card.element().closest("section.column");
-  if (
-    column !== null &&
-    column.getAttribute("aria-labelledby") !== "column-backlog"
-  )
-    return startIn(card, workflow);
-  await selectStory(card);
-  return selectedStoryStart(workflow);
-}
+// Selects the card's story by its heading unless it is selected, and returns
+// the row's Start for `workflow`: a Backlog story's Start, or a Taken story's
+// kept Start execution. Re-find it after another selection.
+export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
+  cardStoryAction(card, names.start(workflow));
 
 // Selects the card's story by its heading unless it is selected.
 export async function selectStory(card: Locator) {
@@ -57,23 +50,23 @@ export async function selectStory(card: Locator) {
 
 // The row's action named `name` for the card's story, once it is selected.
 // Re-find it after another selection.
-async function selectedStoryAction(card: Locator, name: string | RegExp) {
+async function cardStoryAction(card: Locator, name: string | RegExp) {
   await selectStory(card);
   return selectedStoryActions().getByRole("button", { name });
 }
 
 export const storyInspect = (card: Locator) =>
-  selectedStoryAction(card, names.inspect);
+  cardStoryAction(card, names.inspect);
 
 export const storyHideDetail = (card: Locator) =>
-  selectedStoryAction(card, names.hideDetail);
+  cardStoryAction(card, names.hideDetail);
 
 // Inspect story, by either name it holds.
 export const inspectionToggle = (card: Locator) =>
-  selectedStoryAction(card, names.inspection);
+  cardStoryAction(card, names.inspection);
 
 export const storyNotes = (card: Locator) =>
-  selectedStoryAction(card, storyNotesNames.control);
+  cardStoryAction(card, storyNotesNames.control);
 
 // The Dashboard action row, between the banner and the Board.
 export const dashboardActions = () =>
@@ -81,7 +74,15 @@ export const dashboardActions = () =>
 
 // The Dashboard action row's group for the page's selected story.
 export const selectedStoryActions = () =>
-  dashboardActions().getByRole("group", { name: names.selectedStoryActions });
+  dashboardActions().getByRole("group", {
+    name: names.selectedStoryActions,
+    exact: true,
+  });
+
+// The row's action named `name` for the selected story, such as Open
+// terminal or Follow up.
+export const selectedStoryAction = (name: string) =>
+  selectedStoryActions().getByRole("button", { name, exact: true });
 
 export const selectedStoryStart = (workflow: StoryWorkflow) =>
   startIn(selectedStoryActions(), workflow);

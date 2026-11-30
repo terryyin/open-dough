@@ -153,9 +153,7 @@ test("read failure and retry is not caused by an unknown section, which adds no 
   await expect(page.getByRole("region", { name: /review/i })).toHaveCount(0);
   await expect(page.getByText(underReview)).toHaveCount(0);
   await expect(problem).toHaveCount(0);
-  await expectSnapshotButtons(page, {
-    takenCards: 1,
-  });
+  await expectSnapshotButtons(page);
 });
 
 test("read failure and retry publishes the first snapshot and withdraws the failure when a reload succeeds after failed openings", async ({
@@ -205,7 +203,6 @@ test("read failure and retry publishes the first snapshot and withdraws the fail
   await expect(problem).toHaveCount(0);
   await expect(parts(page).reading).toHaveCount(0);
   await expectSnapshotButtons(page, {
-    takenCards: 1,
     selectedActions: 4,
   });
   expect(restMembershipAsked(origin.requests)).toEqual([]);

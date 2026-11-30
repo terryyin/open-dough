@@ -87,6 +87,7 @@ for (const [index, agent] of agents.entries()) {
 
 export const creditHistory = withAllocations
   .withRevision("A", {
+    committer: creditCommitter("Fixture Committer", minutesBefore(30)),
     backlog: {
       taken: entries,
     },
@@ -154,7 +155,6 @@ const change = (
 });
 export function creditDetails(shas: Fixture) {
   const a = {
-    committed: { [planPath]: minutesBefore(30) },
     history: Object.fromEntries(
       agents.map((agent) => [profileOf(agent), [additionOf(agent, shas)]]),
     ),

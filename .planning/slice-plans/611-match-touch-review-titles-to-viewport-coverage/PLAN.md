@@ -60,7 +60,7 @@ from the checkout root. Every scratch edit was reverted by `git checkout` and
 | A scratch throw at the start of both phone-only beats discriminates which viewport runs them | Throws in `observeSharedControlsByTouch` and `keepReviewContextThroughPanelControls`: both phone cases failed with the scratch errors, both tablet cases passed (16.9 s). | Re-run after the change as the slice's discrimination proof. |
 | Page-width ownership lets a phone case skip beats its title claims | Scratch `await page.setViewportSize(landscape)` before the ownership check plus the panel-controls throw, `-g keeps`: both cases passed (10.4 s); the phone context case skipped every panel control. | The slice must turn this phone case into a failure under the same scratch. |
 | Changing the phone's width breaks ownership (initial seed example) | False. Phone portrait width scratch-set to 391 with both throws: phone cases still failed with the scratch errors, tablet passed (18.1 s), because the check compares with the phone constant. The seed example was replaced by the orientation case above. | None. |
-| Only the touch journey and context support consume `ownsSharedObservations` and the journey exports; the titles have no live consumer | `git grep` over the checkout: the helper and `openReviewByTouch`/`TouchReview` appear only in the spec and the two support files; title text appears only there and in historical `.planning/done/` and `.planning/evidence/SEED-303-*` records. | Execution reruns `consumer-trace.mjs` on the diff. |
+| Only the touch journey and context support consume `ownsSharedObservations` and the journey exports; the titles have no live consumer | `git grep` over the checkout: the helper and `openReviewByTouch`/`TouchReview` appear only in the spec and the two support files; title text appears only there and in historical `.planning/done/` and `.planning/evidence/SEED-303-*` records. | Execution searches the diff's retired names and titles again. |
 | Test conventions | `test-entry-rules.mjs --project . --source <spec> --source <two support files>`: the spec is MakeMe + page objects; the support files are unselected by path and follow the consuming spec's conventions per AGENTS.md. | None. |
 
 ## Outside-in proof ownership
@@ -95,9 +95,9 @@ size the page has when they are reached.
   --workers=1 --reporter=list`.
 - Local gate: the focused command and scratch probes above, `npm run
   typecheck:dashboard`, post-change refactoring, staged lint and ordinary
-  delivery. Run `consumer-trace.mjs --checkout <workspace> --base HEAD` with
-  `--term ownsSharedObservations` and the old title text, dispositioning each
-  consumer. No full local suite: the change is confined to one spec and its two
+  delivery. Under the installed `dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect`,
+  search the project for `ownsSharedObservations` and the old title text and
+  run what reads them. No full local suite: the change is confined to one spec and its two
   support files, which no other test imports. Hosted CI runs the shard.
 - Run under `caffeinate -s -i` on AC;
   on battery, `caffeinate -i` awake with the lid open and read the sleep log.

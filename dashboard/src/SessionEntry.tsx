@@ -44,6 +44,7 @@ export function SessionEntry({
   takesFocus,
   storyCardAssignments,
   followUp,
+  terminalInRow,
 }: {
   readonly record: LaunchWithState;
   // Set where the entry is listed on its story's card, which names the story.
@@ -55,6 +56,7 @@ export function SessionEntry({
   // Given where the entry offers Follow up beside its primary action
   // (`./FollowUp.tsx`).
   readonly followUp?: ReactNode;
+  readonly terminalInRow?: boolean;
 }) {
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
@@ -164,7 +166,7 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} />
+        <LaunchSession record={record} terminalInRow={terminalInRow} />
         {followUp}
         <RecoverSession record={record} say={say} />
         <button

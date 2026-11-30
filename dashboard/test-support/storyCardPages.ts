@@ -12,8 +12,8 @@ import type { Locator } from "@playwright/test";
 import { parts, storyCardSessions } from "./dashboardParts.ts";
 import { PageObject } from "./fluentPageObject.ts";
 import type { SidePanelPages } from "./sidePanelPages.ts";
+import { pressToolbarReviewChanges } from "./reviewChangesPage.ts";
 import {
-  reviewChanges,
   storyCard,
   storyHideDetail,
   storyInspect,
@@ -99,10 +99,7 @@ export class StoryCard extends PageObject {
   openChanges(using: "mouse" | "keyboard") {
     return this.cue(
       `${this.#named}: Review changes`,
-      () => {
-        const action = reviewChanges(this.#card);
-        return using === "keyboard" ? action.press("Enter") : action.click();
-      },
+      () => pressToolbarReviewChanges(this.page, this.#card, using),
       this.pages.intent,
     );
   }

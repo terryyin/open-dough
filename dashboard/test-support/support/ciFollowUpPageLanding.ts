@@ -30,8 +30,5 @@ export async function keepRepeatLandingForPage(
     follows: true,
     realHistory: true,
   });
-  return keepRepeatLanding(origin, github, {
-    ...facts,
-    otherwise: "as served before",
-  });
+  return keepRepeatLanding(origin, github, facts);
 }

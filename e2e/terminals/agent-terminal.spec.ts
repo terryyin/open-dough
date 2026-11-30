@@ -2,9 +2,9 @@ import {
   closeSidePanel,
   sidePanelNamesOf,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
-// Installed launches publish the stories the Board follows. A story's entry
-// opens one terminal, keeps other sessions running, and
-// passes input and shell environment to the synthetic Claude attach.
+// Installed launches publish the stories the Board follows. A selected Taken
+// story or a retained Done entry opens one terminal at a time, keeps other
+// sessions running, and passes input and shell environment to its attach.
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
@@ -45,6 +45,10 @@ import {
   developerShellViolations,
 } from "../../dashboard/test-support/support/launchEnvironment.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
+import {
+  currentTakenTerminalControl,
+  openCurrentTakenTerminal,
+} from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 // Named per worker at load; created before the page's server starts.
 const start = deploymentLikeStart(
@@ -109,10 +113,8 @@ test.describe("the terminal beside the page", () => {
     await expectMembership(page, queued);
     await settled();
 
-    await (await board.open(takenStory, "Execution")).submit();
-    await expect(storyCardSessions(card(takenStory))).toHaveCount(1);
-    await (await board.open(readyStory, "Execution")).submit();
-    await expect(storyCardSessions(card(readyStory))).toHaveCount(1);
+    await board.startSettled(takenStory, "Execution", dashboard);
+    await board.startSettled(readyStory, "Execution", dashboard);
     const launched = {
       taken: [takenStory, readyStory],
       backlog: [notRefinedStory],
@@ -120,14 +122,13 @@ test.describe("the terminal beside the page", () => {
     await expectMembership(page, launched);
     const first = await sessionNamedBy(cardEntries(takenStory));
     const second = await sessionNamedBy(cardEntries(readyStory));
-    await expect(openTerminalControl(cardEntries(takenStory))).toBeVisible();
     await expect(sessionEntriesIn(taken)).toHaveCount(2);
     await expect(panel).toHaveCount(0);
     await expect(page.locator("body")).not.toContainText("claude attach");
     await expect(page.getByRole("button", { name: /copy/i })).toHaveCount(0);
 
-    await test.step("a card's session entry opens its session to the right of the page, and an answer typed there reaches it", async () => {
-      await openTerminalControl(cardEntries(takenStory)).click();
+    await test.step("the selected story's Open terminal opens its session to the right of the page, and an answer typed there reaches it", async () => {
+      await openCurrentTakenTerminal(cardEntries(takenStory));
       await expectTerminalIdentity(panel, takenStory);
       await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
         "Execution session",
@@ -168,8 +169,7 @@ test.describe("the terminal beside the page", () => {
     });
 
     await test.step("opening another active card's session detaches the first, which keeps running, and shows the second in its place", async () => {
-      await showColumn(page, "Taken");
-      await openTerminalControl(cardEntries(readyStory)).click();
+      await openCurrentTakenTerminal(cardEntries(readyStory));
       await expect(panel).toHaveCount(1);
       await expectTerminalIdentity(panel, readyStory);
       await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
@@ -180,19 +180,20 @@ test.describe("the terminal beside the page", () => {
       await expect(rows).not.toContainText("echo yes, go on");
       await expect.poll(() => attachesEnded(first)).toBe(true);
       await stillListed(first);
-      await expect(openTerminalControl(cardEntries(takenStory))).toBeVisible();
+      await expect(cardEntries(takenStory)).toHaveCount(1);
     });
 
-    await test.step("Close ends the panel and detaches only, and the keyboard returns to the card entry that opened it", async () => {
-      await showColumn(page, "Taken");
-      await openTerminalControl(cardEntries(takenStory)).click();
+    await test.step("Close ends the panel and detaches only, and the keyboard returns to the Open terminal that opened it", async () => {
+      await openCurrentTakenTerminal(cardEntries(takenStory));
       await expect(rows).toContainText(`attached ${shortId(first)}`);
       await closeSidePanel(panel, { using: "mouse" });
       await expect(panel).toHaveCount(0);
-      await expect(openTerminalControl(cardEntries(takenStory))).toBeFocused();
+      await expect(
+        currentTakenTerminalControl(cardEntries(takenStory)),
+      ).toBeFocused();
       await expect.poll(() => attachesEnded(first)).toBe(true);
       await stillListed(first);
-      await expect(openTerminalControl(cardEntries(readyStory))).toBeVisible();
+      await expect(cardEntries(readyStory)).toHaveCount(1);
       await expectMembership(page, launched);
     });
 

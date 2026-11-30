@@ -6,6 +6,7 @@
 import { startTimeoutMs } from "./launchStart.ts";
 import { attemptWorkerRunning } from "./launchAttemptWorker.ts";
 import { settleAttempt, type AttemptRun } from "./launchAttemptSettlement.ts";
+import type { LaunchMachine } from "./launchPreAcceptance.ts";
 
 import type {
   AgentLaunchRequest,
@@ -33,8 +34,8 @@ export class OwnedAttempts {
     return Promise.all(this.settlements).then(() => undefined);
   }
 
-  settle(own: OwnedAttempt, run: AttemptRun): void {
-    const settlement = settleAttempt(this, own, run);
+  settle(own: OwnedAttempt, run: AttemptRun, machine: LaunchMachine): void {
+    const settlement = settleAttempt(this, own, run, machine);
     this.settlements.add(settlement);
     void settlement.then(
       () => this.settlements.delete(settlement),

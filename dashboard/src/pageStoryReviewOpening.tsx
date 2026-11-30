@@ -25,11 +25,26 @@ type Opening = OpeningRequest & {
 const OpeningControl = createContext<
   | {
       readonly open: (request: OpeningRequest) => void;
+      // The selected story's whole-story review, or Project Intent when
+      // nothing is selected.
+      readonly openCurrentScope: () => void;
       readonly opening: Opening | undefined;
       readonly finish: (opening: Opening) => void;
     }
   | undefined
 >(undefined);
+
+// Open the review of the current scope. A selected story opens that story's
+// whole-story review, with no session. No selection uses the Intent
+// selector's showIntent.
+function openReviewOfCurrentScope(
+  selected: SelectedStory | undefined,
+  open: (request: OpeningRequest) => void,
+  showIntent: (() => void) | undefined,
+) {
+  if (selected === undefined) showIntent?.();
+  else open({ project: selected.project, identity: selected.identity });
+}
 
 export function StoryReviewOpeningProvider({
   showIntent,
@@ -57,16 +72,20 @@ export function StoryReviewOpeningProvider({
   useEffect(() => {
     if (opening !== undefined && !matched) finish(opening);
   }, [opening, matched, finish]);
+  const open = (request: OpeningRequest) => {
+    selection?.select({
+      project: request.project,
+      identity: request.identity,
+    });
+    setOpening({ ...request, sequence: ++next.current });
+    showIntent?.();
+  };
   return (
     <OpeningControl
       value={{
-        open: (request) => {
-          selection?.select({
-            project: request.project,
-            identity: request.identity,
-          });
-          setOpening({ ...request, sequence: ++next.current });
-          showIntent?.();
+        open,
+        openCurrentScope: () => {
+          openReviewOfCurrentScope(selected, open, showIntent);
         },
         opening: matched ? opening : undefined,
         finish,
@@ -79,6 +98,10 @@ export function StoryReviewOpeningProvider({
 
 export function useOpenStoryChanges() {
   return useContext(OpeningControl)?.open;
+}
+
+export function useOpenCurrentScopeReview() {
+  return useContext(OpeningControl)?.openCurrentScope;
 }
 
 export function useStoryReviewOpening(project: string | undefined) {

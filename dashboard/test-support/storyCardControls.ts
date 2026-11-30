@@ -1,23 +1,29 @@
-// What a card offers: a Taken card's kept Start and Review changes. A Backlog
-// story's Starts, and a selected story's Inspect story and Notes, are the
-// action row's. Inspect story opens the card's detail from the snapshot
-// already read and is named Hide detail while that detail is open. Each card's
-// detail opens on its own, and several can be open at once.
+// Where a story's controls are: every one is in the Dashboard action row's
+// Selected story actions, reached by selecting the story's card. A Backlog
+// story's Starts, a Taken story's kept Start, Open terminal and Follow up,
+// and any story's Inspect story and Notes. Inspect story opens the card's
+// detail from the snapshot already read and is named Hide detail while that
+// detail is open. Each card's detail opens on its own, and several can be
+// open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import { box } from "./partArrangement.ts";
 import { tapWhereShown } from "./pageLayout.ts";
+import { showColumn } from "./boardColumnNavigation.ts";
 import {
   storyActionNames as names,
   type StoryWorkflow,
 } from "./storyActionNames.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
-import { storyReviewNames } from "./storyReviewNames.ts";
 
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
   region.getByRole("article", { name: title, exact: true });
+
+// The Story card holding `part`, such as one of its Session entries.
+export const storyCardOf = (part: Locator) =>
+  part.locator("xpath=ancestor::article[1]");
 
 // A click on the card's own heading is a click on its empty area, which
 // selects its story or clears that selection.
@@ -34,27 +40,52 @@ export async function selectStory(card: Locator) {
   await expect(card).toHaveClass(selectedCard);
 }
 
-// The Dashboard action row's control named `name` for the card's story,
-// reached by selecting the story. Re-find it after another selection.
-async function selectedStoryAction(card: Locator, name: string | RegExp) {
+// Selects the Taken story of `entry`, any part of its card, unless it is
+// already the selection. Where the Board has no room for every column, the
+// developer first pages to Taken.
+export async function selectTakenStory(entry: Locator) {
+  const card = storyCardOf(entry);
+  if (selectedCard.test((await card.getAttribute("class")) ?? "")) return;
+  await showColumn(entry.page(), "Taken");
   await selectStory(card);
-  return parts(card.page())
-    .dashboardActions.getByRole("group", { name: names.selectedStoryActions })
-    .getByRole("button", { name });
 }
 
-// A story's Start for `workflow`. A Backlog story's Starts are the Dashboard
-// action row's, reached by selecting the story; a Taken story's kept Start
-// stays on its card.
-export async function storyStart(card: Locator, workflow: StoryWorkflow) {
-  const name = names.start(workflow);
-  const { backlog } = parts(card.page());
-  // Which column holds the card is read once it shows.
-  await card.waitFor();
-  if ((await card.and(backlog.getByRole("article")).count()) === 0)
-    return card.getByRole("button", { name });
-  return selectedStoryAction(card, name);
+// The Dashboard action row's Selected story actions, and the action named
+// `name` among them, shown while a story is selected.
+export const selectedStoryActions = (page: Page) =>
+  parts(page).dashboardActions.getByRole("group", {
+    name: names.selectedStoryActions,
+    exact: true,
+  });
+export const selectedStoryAction = (page: Page, name: string) =>
+  selectedStoryActions(page).getByRole("button", { name, exact: true });
+
+// The row's control named `name` for the card's story, reached by selecting
+// the story. Re-find it after another selection.
+async function rowActionOf(card: Locator, name: string | RegExp) {
+  await selectStory(card);
+  return selectedStoryActions(card.page()).getByRole("button", { name });
 }
+
+// Selects the Taken card's story and answers the row's action named `name`,
+// such as Open terminal, its kept Start execution or Follow up.
+export async function selectedTakenAction(
+  card: Locator,
+  name: string,
+): Promise<Locator> {
+  await selectTakenStory(card.getByRole("heading").first());
+  return selectedStoryAction(card.page(), name);
+}
+
+// The selected Taken story's whole-story Follow up, offered once none of its
+// retained sessions opens a terminal.
+export const selectedTakenFollowUp = (card: Locator): Promise<Locator> =>
+  selectedTakenAction(card, "Follow up");
+
+// A story's Start for `workflow` in the row, reached by selecting the story:
+// a Backlog story's Starts, or a Taken story's kept Start execution.
+export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
+  rowActionOf(card, names.start(workflow));
 
 // Presses a story's Start for `workflow`, reached as `storyStart` reaches it.
 export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
@@ -63,30 +94,20 @@ export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
 
 // A story's Inspect story, and its Hide detail while the detail is open, in
 // the action row once the story is selected.
-export const storyInspect = (card: Locator) =>
-  selectedStoryAction(card, names.inspect);
+export const storyInspect = (card: Locator) => rowActionOf(card, names.inspect);
 export const storyHideDetail = (card: Locator) =>
-  selectedStoryAction(card, names.hideDetail);
+  rowActionOf(card, names.hideDetail);
 
 // A story's Inspect story, by either name it holds.
 export const detailToggle = names.inspection;
 export const inspectionToggle = (card: Locator) =>
-  selectedStoryAction(card, detailToggle);
+  rowActionOf(card, detailToggle);
 export const storyNotesControl = (card: Locator) =>
-  selectedStoryAction(card, storyNotesNames.control);
-
-export const storyFollowUpSelector =
-  '.story-card-frame > button[aria-haspopup="dialog"][aria-label^="Follow up "]';
-export const storyFollowUp = (scope: Locator) =>
-  scope.locator(storyFollowUpSelector);
+  rowActionOf(card, storyNotesNames.control);
 
 export async function tapInspectStory(card: Locator, page?: Page) {
   await tapWhereShown(await inspectionToggle(card), page);
 }
-
-// The card's Review changes action; pressing and waiting stay with its caller.
-export const reviewChanges = (card: Locator) =>
-  card.getByRole("button", { name: storyReviewNames.cardAction });
 
 // A card's detail, opened unless it is already open.
 export async function inspectedDetail(card: Locator): Promise<Locator> {

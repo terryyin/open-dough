@@ -18,6 +18,7 @@ export async function knownLaunchWorkspace(
   folder: LocalFolder,
   attemptId: string,
   pending: LaunchRecord | undefined,
+  readKeptStart: typeof keptStart = keptStart,
 ): Promise<LocalFolder | undefined> {
   const pendingWorkspace = pending && recordedWorkspace(pending);
   if (pendingWorkspace !== undefined)
@@ -29,7 +30,11 @@ export async function knownLaunchWorkspace(
       : startWorkspaceFolder(folder, session.workspace);
   }
   if (startOf(request.workflow) === undefined) return undefined;
-  const kept = await keptStart(source.id, request.identity, request.workflow);
+  const kept = await readKeptStart(
+    source.id,
+    request.identity,
+    request.workflow,
+  );
   return kept === undefined
     ? undefined
     : startWorkspaceFolder(folder, kept.workspace);

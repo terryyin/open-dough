@@ -20,7 +20,6 @@ import {
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -46,6 +45,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { markReportRead } from "../../dashboard/test-support/support/sessionMessagePart.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 30_000 });
 
@@ -145,7 +145,7 @@ test("in the terminal, the open question follows the session's reading and goes 
     dashboard,
     origin,
   );
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   await expect(terminalScreenParts(panel).rows).toContainText("attached");
   const before = dashboard.claudeStopCalls().length;

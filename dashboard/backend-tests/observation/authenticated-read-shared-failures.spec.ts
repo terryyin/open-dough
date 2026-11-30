@@ -3,6 +3,7 @@
 // Shared refusals: ./authenticated-read-shared-requests.spec.ts.
 
 import { expect, test } from "../../test-support/support/pageTest.ts";
+import { readingAdditionAt } from "../../src/authenticatedReadRules.ts";
 import {
   developmentBoundary,
   startDashboardServer,
@@ -11,13 +12,13 @@ import {
 import { waitUntil } from "../../test-support/support/waitUntil.ts";
 import { processAlive } from "../../test-support/support/processGroup.ts";
 import {
-  askedSince,
+  allocationRequestsSince,
+  sharedAllocationsPublished,
+} from "../../test-support/support/sharedAllocationReads.ts";
+import {
   readAt,
   refusedMarker,
   servedHolding,
-  sharedSeedPath,
-  commitTimeRead,
-  isSharedCommitTime,
 } from "../../test-support/support/sharedReads.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -30,6 +31,7 @@ const answeredAt = (server: DashboardServer, query: string) =>
 
 test.describe("authenticated read boundary: a stalled shared read ends at its own bound for every waiter", () => {
   let server: DashboardServer;
+  let fixture: Awaited<ReturnType<typeof sharedAllocationsPublished>>;
   // A short bound for this isolated server only, through the environment
   // seam `../../server/ghRead.ts`'s `readTimeoutMs` reads, long enough for a
   // second request to join halfway through it with a comfortable margin on
@@ -37,6 +39,7 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
   const boundMs = 3_000;
 
   test.beforeAll(async () => {
+    fixture = await sharedAllocationsPublished();
     server = await startDashboardServer({
       ...developmentBoundary,
       ghTransport: "cli",
@@ -46,14 +49,23 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
   });
 
   test.afterAll(async () => {
-    await server.close();
+    try {
+      await server.close();
+    } finally {
+      await fixture.cleanup();
+    }
   });
 
   test("a pinned read joined late times out within both bounds, ends its `gh` call, and is asked again", async () => {
-    const held = await servedHolding(server, isSharedCommitTime);
-    const { revision, before } = held;
-    const query = commitTimeRead(revision);
-    const asked = `commit-list ${sharedSeedPath}@${revision}`;
+    const { shared, published, revision } = fixture;
+    const held = await servedHolding(
+      server,
+      shared.matches,
+      undefined,
+      published,
+    );
+    const { before } = held;
+    const { query, asked } = shared;
 
     const firstAsked = Date.now();
     const first = answeredAt(server, query);
@@ -81,7 +93,7 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
       : Infinity;
 
     const timedOut = {
-      error: `The local GitHub CLI did not answer within ${String(boundMs / 1000)} seconds while reading the last commit of ${sharedSeedPath} at ${revision}.`,
+      error: `The local GitHub CLI did not answer within ${String(boundMs / 1000)} seconds while reading ${readingAdditionAt(shared.path, revision)}.`,
       recovery: "transient",
     };
     expect([firstAnswer.status, lateAnswer.status]).toEqual([502, 502]);
@@ -90,10 +102,12 @@ test.describe("authenticated read boundary: a stalled shared read ends at its ow
     expect(firstAnsweredAt).toBeLessThan(joinerDeadline);
     expect(lateAnsweredAt).toBeLessThan(joinerDeadline);
     expect(ghEndedAt).toBeLessThan(joinerDeadline);
-    expect(askedSince(server, before)).toEqual([asked]);
+    expect(allocationRequestsSince(server, before)).toEqual([asked]);
 
     held.release();
-    expect((await readAt(server, query)).status).toBe(200);
-    expect(askedSince(server, before)).toEqual([asked, asked]);
+    const retried = await readAt(server, query);
+    expect(retried.status).toBe(200);
+    expect(failed(retried.body)).toEqual(shared.answer);
+    expect(allocationRequestsSince(server, before)).toEqual([asked, asked]);
   });
 });

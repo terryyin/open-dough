@@ -75,9 +75,9 @@ test("an unusable kept width starts at half the room and leaves the sidebar pref
   const mounted = await mountWidthTerminal();
   await expect.element(sidebar).toBeVisible();
   await halfRoom();
-  for (const [index, malformed] of ["0", "Infinity"].entries()) {
+  for (const malformed of ["0", "Infinity"]) {
     localStorage.setItem(widthKey, malformed);
-    mounted.restart(index + 1);
+    mounted.remount();
     await expect.element(panel).not.toBeInTheDocument();
     await openTerminal();
     await expect.element(sidebar).toBeVisible();
@@ -89,7 +89,7 @@ test("an unusable kept width starts at half the room and leaves the sidebar pref
   await widthIs(chosen);
   expect(localStorage.getItem(sidebarKey)).toBe("true");
   expect(localStorage.getItem(widthKey)).toBe(String(chosen));
-  mounted.restart(3);
+  mounted.remount();
   await expect.element(panel).not.toBeInTheDocument();
   await openTerminal();
   await widthIs(chosen);
@@ -113,7 +113,7 @@ test("when browser storage is refused, the panel starts at half and resizes for 
   const half = await halfRoom();
   await drag(-200);
   await widthIs(half + 200);
-  mounted.restart(1);
+  mounted.remount();
   await expect.element(panel).not.toBeInTheDocument();
   await openTerminal();
   await widthIs(half);

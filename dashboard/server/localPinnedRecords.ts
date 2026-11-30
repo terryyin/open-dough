@@ -1,15 +1,21 @@
 import { stat } from "node:fs/promises";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { usableCommitterDate } from "./committerDate.ts";
 import { runGit } from "./gitRunner.ts";
 import { regularFilesInTreeDirectory, textAtTree } from "./gitTreeFiles.ts";
 import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 
 export class PinnedRecordFailure extends Error {
-  constructor(readonly kind: "absent" | "unavailable") {
+  constructor(
+    readonly kind: "absent" | "unavailable" | "no-commit",
+    readonly recovery?: "transient",
+  ) {
     super(
-      kind === "absent"
-        ? "Published record not found."
-        : "Published record could not be read from local Git.",
+      {
+        absent: "Published record not found.",
+        unavailable: "Published record could not be read from local Git.",
+        "no-commit": "Local Git history does not name a commit.",
+      }[kind],
     );
   }
 }
@@ -95,4 +101,37 @@ export async function recordDirectoryAt(
     signal.throwIfAborted();
     throw new PinnedRecordFailure("unavailable");
   }
+}
+
+export async function recordLastCommitAt(
+  source: PublishedSource,
+  revision: string,
+  path: string,
+  signal: AbortSignal,
+): Promise<string> {
+  let committed: string | null;
+  try {
+    const { stdout, stderr } = await runGit(
+      [
+        "--literal-pathspecs",
+        "log",
+        "-1",
+        "--format=%cI",
+        revision,
+        "--",
+        path,
+      ],
+      localRecordGitCall(source, signal),
+    );
+    if (stderr !== "") throw new PinnedRecordFailure("unavailable");
+    committed = stdout === "" ? null : usableCommitterDate(stdout.trim());
+    if (stdout !== "" && committed === null)
+      throw new PinnedRecordFailure("unavailable");
+  } catch {
+    signal.throwIfAborted();
+    throw new PinnedRecordFailure("unavailable");
+  }
+  signal.throwIfAborted();
+  if (committed === null) throw new PinnedRecordFailure("no-commit");
+  return committed;
 }

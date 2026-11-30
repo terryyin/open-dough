@@ -6,14 +6,14 @@
 // allocation of the same rotating name by another account and before a
 // modification by a third; the Preparing profile's addition matches no
 // account; one account names an avatar off GitHub's avatar host; one
-// account's avatar cannot be fetched; one history reaches an older
-// allocation without an addition of its own; and one history is explicitly
-// unpublished (`null`, answered as a lost connection). At the second revision
+// account's avatar cannot be fetched; one history ends at a rename; and the
+// account lookup for one addition fails. At the second revision
 // the Taken agent was released and
 // allocated again by an account with another avatar, and the Preparing agent
 // by the first revision's credited account.
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { renderAgentProfile } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import {
   openDoughFacts,
   takenIdentity,
@@ -25,7 +25,7 @@ import {
   avatarsAt,
   onAvatarHost,
 } from "./avatarAnswers.ts";
-import { pathChange, type PathHistories } from "./pathHistoryAnswers.ts";
+import type { PathChange, PathHistories } from "./pathHistoryAnswers.ts";
 
 const agents = ".planning/agents";
 
@@ -60,21 +60,54 @@ const retired = (name: string) =>
     })
     .please();
 
-// The roster's records with the retired profiles beside them at the first
-// revision; at the second, Akiho allocated again, in Codex.
+const committer = (name: string) => ({ name, email: "credit@example.test" });
+const previousRina = "retired/rina-chan.json";
+const rina = renderAgentProfile(retired("Rina"));
+const [, kirara, yuma] = openDoughFacts.agentProfiles;
+if (kirara === undefined || yuma === undefined) {
+  throw new Error("The roster fixture must publish Kirara and Yuma.");
+}
+
 export const attributionHistory = makeMe.aRepository
+  .withRevision("olderAkiho", {
+    committer: committer(olderAllocator),
+    agentProfiles: [retired("Akiho")],
+    files: { [previousRina]: rina },
+  })
+  .withRevision("releasedOlderAkiho", {
+    remove: [`${agents}/akiho-chan.json`],
+  })
+  .withRevision("addedAkiho", {
+    committer: committer(credited),
+    agentProfiles: [
+      makeMe.anAgentProfile
+        .executing({ name: "Akiho", identity: takenIdentity, host: "claude" })
+        .please(),
+    ],
+  })
+  .withRevision("addedKirara", {
+    committer: committer(preparer),
+    agentProfiles: [kirara],
+  })
+  .withRevision("addedYuma", {
+    committer: committer(offHost),
+    agentProfiles: [yuma],
+  })
+  .withRevision("addedSola", {
+    committer: committer(unfetched),
+    agentProfiles: [retired("Sola")],
+  })
+  .withRevision("renamedRina", {
+    remove: [previousRina],
+    files: { [`${agents}/rina-chan.json`]: rina },
+  })
+  .withRevision("addedNana", { agentProfiles: [retired("Nana")] })
   .withRevision("first", {
     ...openDoughFacts,
-    agentProfiles: [
-      ...openDoughFacts.agentProfiles,
-      retired("Sola"),
-      retired("Rina"),
-      retired("Nana"),
-    ],
+    committer: committer(modifier),
   })
   .withRevision("releasedAkiho", {
     remove: [`${agents}/akiho-chan.json`],
-    committer: { name: credited, email: "credit@example.test" },
   })
   .withRevision("reallocatedAkiho", {
     committer: { name: reallocator, email: "nova@example.test" },
@@ -92,10 +125,9 @@ export const attributionHistory = makeMe.aRepository
   })
   .withRevision("releasedKirara", {
     remove: [`${agents}/kirara-chan.json`],
-    committer: { name: preparer, email: "pat@example.test" },
   })
   .withRevision("second", {
-    committer: { name: credited, email: "credit@example.test" },
+    committer: committer(credited),
     agentProfiles: [
       makeMe.anAgentProfile
         .preparing({
@@ -108,83 +140,79 @@ export const attributionHistory = makeMe.aRepository
   })
   .please();
 
-// Akiho's allocation for the Taken work, after an older allocation of the
-// same name was added by someone else and released.
-const akihoHistory = [
-  pathChange(0x41, "modified", modifier, {
-    login: "mo-modifier",
-    avatarUrl: onAvatarHost(modifierAvatar),
-  }),
-  pathChange(0x42, "added", credited, {
-    login: "terryyin",
-    avatarUrl: onAvatarHost(creditedAvatar),
-  }),
-  pathChange(0x43, "removed", olderAllocator),
-  pathChange(0x44, "added", olderAllocator, {
-    login: "olde",
-    avatarUrl: onAvatarHost(olderAvatar),
-  }),
-];
-
-const history: PathHistories = {
-  [`${agents}/akiho-chan.json`]: akihoHistory,
-  [`${agents}/kirara-chan.json`]: [pathChange(0x51, "added", preparer)],
-  [`${agents}/yuma-chan.json`]: [
-    pathChange(0x61, "added", offHost, {
-      login: "rae",
-      avatarUrl: `https://avatars.example.com${offHostAvatar}?v=4`,
-    }),
-  ],
-  [`${agents}/sola-chan.json`]: [
-    pathChange(0x71, "added", unfetched, {
-      login: "fay",
-      avatarUrl: onAvatarHost(unfetchedAvatar),
-    }),
-  ],
-  // Only a modification is found before an older allocation's removal.
-  [`${agents}/rina-chan.json`]: [
-    pathChange(0x81, "modified", modifier),
-    pathChange(0x82, "removed", olderAllocator),
-    pathChange(0x83, "added", olderAllocator),
-  ],
-  [`${agents}/nana-chan.json`]: null,
-};
-
+// GitHub matches accounts to actual commits. Provision the modifier and
+// older allocation too so the journey can detect if either is credited.
 export const attributionDetails = (
   shas: Readonly<
     Record<(typeof attributionHistory.revisions)[number]["name"], string>
   >,
-) =>
-  ({
+) => {
+  const record = (
+    revision: keyof typeof shas,
+    name: string,
+    account?: Pick<PathChange, "login" | "avatarUrl">,
+    status: PathChange["status"] = "added",
+  ): PathChange => ({
+    sha: shas[revision],
+    committer: name,
+    status,
+    ...account,
+  });
+  const akiho = `${agents}/akiho-chan.json`;
+  const kirara = `${agents}/kirara-chan.json`;
+  const addition = record("addedAkiho", credited, {
+    login: "terryyin",
+    avatarUrl: onAvatarHost(creditedAvatar),
+  });
+  const history: PathHistories = {
+    [akiho]: [
+      record(
+        "first",
+        modifier,
+        { login: "mo-modifier", avatarUrl: onAvatarHost(modifierAvatar) },
+        "modified",
+      ),
+      addition,
+      record("olderAkiho", olderAllocator, {
+        login: "olde",
+        avatarUrl: onAvatarHost(olderAvatar),
+      }),
+    ],
+    [kirara]: [record("addedKirara", preparer)],
+    [`${agents}/yuma-chan.json`]: [
+      record("addedYuma", offHost, {
+        login: "rae",
+        avatarUrl: `https://avatars.example.com${offHostAvatar}?v=4`,
+      }),
+    ],
+    [`${agents}/sola-chan.json`]: [
+      record("addedSola", unfetched, {
+        login: "fay",
+        avatarUrl: onAvatarHost(unfetchedAvatar),
+      }),
+    ],
+  };
+  return {
     first: { history },
     second: {
       history: {
         ...history,
-        [`${agents}/akiho-chan.json`]: [
-          {
-            sha: shas.reallocatedAkiho,
-            status: "added",
-            committer: reallocator,
+        [akiho]: [
+          record("reallocatedAkiho", reallocator, {
             login: "nova",
             avatarUrl: onAvatarHost(reallocatorAvatar),
-          },
-          { sha: shas.releasedAkiho, status: "removed", committer: credited },
-          ...akihoHistory,
+          }),
         ],
-        [`${agents}/kirara-chan.json`]: [
-          {
-            sha: shas.second,
-            status: "added",
-            committer: credited,
+        [kirara]: [
+          record("second", credited, {
             login: "terryyin",
             avatarUrl: onAvatarHost(creditedAvatar),
-          },
-          { sha: shas.releasedKirara, status: "removed", committer: preparer },
-          pathChange(0x51, "added", preparer),
+          }),
         ],
       },
     },
-  }) satisfies Record<"first" | "second", { history: PathHistories }>;
+  } satisfies Record<"first" | "second", { history: PathHistories }>;
+};
 
 // What GitHub's avatar host answers; the off-host avatar would be found if
 // it were ever asked for, so only its refusal keeps it off the page.

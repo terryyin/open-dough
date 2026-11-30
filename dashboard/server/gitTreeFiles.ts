@@ -20,13 +20,23 @@ export async function trackedFiles(
   repository: string,
   tree: string,
   signal: AbortSignal,
+  directory?: string,
 ): Promise<string[]> {
-  const { stdout } = await runGit(
-    ["ls-tree", "--full-tree", "-r", "-z", tree],
-    { cwd: repository, signal, maxBuffer: outputLimit },
+  const { stdout, stderr } = await runGit(
+    [
+      "--literal-pathspecs",
+      "ls-tree",
+      "--full-tree",
+      "-r",
+      "-z",
+      tree,
+      ...(directory === undefined ? [] : ["--", `${directory}/`]),
+    ],
+    { cwd: repository, signal, maxBuffer: outputLimit, env: localObjects },
   );
   const entries = stdout.split("\0");
-  if (entries.pop() !== "") throw new Error("Incomplete Git tree listing.");
+  if (stderr !== "" || entries.pop() !== "")
+    throw new Error("Incomplete Git tree listing.");
   return entries.flatMap((record) => {
     const entry = gitTreeEntry(record);
     if (

@@ -1,20 +1,21 @@
 // The launch boundary's review and file diff routes admit a published
 // session's UUID as its own typed read, and the review adapter refuses a
 // project this dashboard does not configure before any Git read. The handlers
-// decide the rest (./published-session-review.spec.ts). The Review repository
-// syncs only when its last synced trunk lacks the ref or the UUID's record,
-// with the execution checkout retired, and a failed sync that leaves the
-// record absent is named.
+// decide the rest (./published-session-review.spec.ts). An open asks the
+// project's shared origin check only when its last confirmed trunk lacks the
+// UUID's record, with the execution checkout retired, and a failed check that
+// leaves the record absent is named.
 import { randomUUID } from "node:crypto";
 import { realpathSync, renameSync } from "node:fs";
 import { expect, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { launchExactReads } from "../../server/launchExactReads.ts";
-import { fetchedPublishedSessionSource } from "../../server/publishedSessionSource.ts";
+import { openedPublishedSessionSource } from "../../server/publishedSessionSource.ts";
 import { ReviewSyncDeadline } from "../../server/reviewRepository.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
+import { confirmedTrunkRead } from "../../server/storyReviewConfirmedTrunk.ts";
 import {
   storyReviewEndpoint,
   storyReviewFileEndpoint,
@@ -115,6 +116,7 @@ test("Given a published session of a project this dashboard does not configure, 
     reviewInput(
       { subject: { ...published, source: "no-such-project" } },
       new AbortController().signal,
+      new ProjectRefresh(),
     ),
   ).rejects.toMatchObject({ status: 404, message: "Unknown catalog source." });
 });
@@ -131,13 +133,13 @@ type Synced = Awaited<ReturnType<typeof aSyncedPublishedSession>>;
 async function resolvedCountingFetches(session: (synced: Synced) => string) {
   const synced = await aSyncedPublishedSession();
   const recording = stubRemoteRequestRecording(synced.fixture);
-  const resolved = await fetchedPublishedSessionSource(
+  const resolved = await openedPublishedSessionSource(
     synced.source,
     session(synced),
     {
       admission: newSignal,
       request: newSignal(),
-      syncDeadline: new ReviewSyncDeadline(),
+      trunk: confirmedTrunkRead(new ProjectRefresh(), new ReviewSyncDeadline()),
     },
   );
   const fetches = recording.fetchesIn(realpathSync(synced.repository));
@@ -153,12 +155,12 @@ test("a UUID at the last synced trunk resolves without starting a fetch", async 
   expect(fetches).toBe(0);
 });
 
-test("an absent UUID starts one fetch and resolves the advanced origin/main", async () => {
-  const { repository, advanced, resolved, fetches } =
-    await resolvedCountingFetches(() => randomUUID());
+test("an absent UUID asks the shared origin check once and resolves its confirmed trunk", async () => {
+  const { advanced, resolved, fetches } = await resolvedCountingFetches(() =>
+    randomUUID(),
+  );
 
   expect(resolved.revision).toBe(advanced);
-  expect(await originMain(repository)).toBe(advanced);
   expect(fetches).toBe(1);
 });
 
@@ -180,11 +182,12 @@ const reviewed = async (
     identity: publishedIdentity,
     published: session,
   };
+  const refresh = new ProjectRefresh();
   return storyReviewSchema.parse(
     await storyReview(
-      await reviewInput({ subject }, signal, syncDeadline),
+      await reviewInput({ subject }, signal, refresh, syncDeadline),
       signal,
-      { refresh: new ProjectRefresh(), syncDeadline },
+      { refresh, syncDeadline },
     ),
   );
 };

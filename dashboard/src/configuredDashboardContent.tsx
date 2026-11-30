@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { DashboardActions } from "./DashboardActions.tsx";
-import { SelectedStoryActions } from "./SelectedStoryActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { BoardOrIntent } from "./boardOrIntent.tsx";
 import type { DashboardRoute } from "./dashboardRouteUrl.ts";
@@ -13,6 +12,7 @@ import { usePageSessions } from "./pageSessions.ts";
 import { PerspectiveScroll } from "./perspectiveScroll.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
+import { SelectedStoryActions } from "./SelectedStoryActions.tsx";
 import { StartupAnnouncer } from "./StartupAnnouncer.tsx";
 import { StartupRecovery } from "./StartupRecovery.tsx";
 import { StoryDestination, useStoryDestination } from "./StoryDestination.tsx";
@@ -71,16 +71,17 @@ export function ConfiguredDashboardContent({
     <>
       <DashboardActions
         source={source}
-        launches={launches}
-        presentTerminal={presentTerminal}
-        hidden={!showsBoard}
-        selectedStory={
+        selectedStoryActions={
           <SelectedStoryActions
             sourceId={source.id}
             work={work}
             launches={launches}
           />
         }
+        work={work}
+        launches={launches}
+        presentTerminal={presentTerminal}
+        hidden={!showsBoard}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}

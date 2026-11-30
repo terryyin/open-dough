@@ -39,7 +39,6 @@ function Column({
   showsSliceProgress,
   launches,
   doneOnCard,
-  offersStart,
   selectedIdentity,
   onSelect,
   inspected,
@@ -52,7 +51,6 @@ function Column({
   showsSliceProgress: boolean;
   launches: MachineSessions;
   doneOnCard: DoneOnCard;
-  offersStart: boolean;
   selectedIdentity: string | undefined;
   onSelect: (identity: string) => void;
   inspected: readonly string[];
@@ -89,7 +87,6 @@ function Column({
                 showsSliceProgress={showsSliceProgress}
                 launches={launches}
                 doneSessions={doneOnCard(entry.identity)}
-                offersStart={offersStart}
                 selected={selectedIdentity === entry.identity}
                 onSelect={onSelect}
                 inspected={inspected.includes(entry.identity)}
@@ -146,7 +143,6 @@ export function Columns({
           showsSliceProgress={false}
           launches={launches}
           doneOnCard={doneOnCard}
-          offersStart
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}
@@ -159,7 +155,6 @@ export function Columns({
           showsSliceProgress
           launches={launches}
           doneOnCard={doneOnCard}
-          offersStart={false}
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}

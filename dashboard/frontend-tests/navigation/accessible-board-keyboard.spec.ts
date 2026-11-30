@@ -71,17 +71,8 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
       const card = board
         .column(name)
         .getByRole("article", { name: title, exact: true });
-      if (name === "Taken") {
-        stops.push(card.getByRole("button", { name: /^Follow up / }).element());
-      }
+      // Cards hold no action of their own; the row holds the selected story's.
       expect(card.getByRole("link").elements()).toHaveLength(0);
-      if (name === "Taken") {
-        stops.push(
-          card
-            .getByRole("button", { name: "Review changes", exact: true })
-            .element(),
-        );
-      }
     }
   }
   start.focus();

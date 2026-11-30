@@ -15,7 +15,6 @@ import {
   queuedIdentity,
   type StartOrigin,
 } from "../../dashboard/test-support/support/startOrigin.ts";
-import { reviewRepositorySyncedTrunk } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { publishStorySession } from "../../dashboard/test-support/support/storySessionPublication.ts";
 import { publishDeclaredTrunk } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
@@ -169,7 +168,6 @@ test("a stale line Follow up explains the unavailable source and returns to the 
       sessionRecordPathBeside(defaultBacklogPath, record.sessionId),
       "unreadable record\n",
     );
-    reviewRepositorySyncedTrunk(origin);
   });
   await test.step("When I start the follow-up", () =>
     followUpComposer(dialog).start("Review the old line"));

@@ -1,5 +1,5 @@
 // The parts of a story card that a reader scans: its title,
-// compact progress, current session, Done disclosure and quieter actions,
+// compact progress, current session and Done disclosure,
 // with the colours and boxes the browser computes for them.
 
 import { expect } from "vitest";
@@ -20,25 +20,6 @@ function tokenColour(token: string) {
   return colour;
 }
 
-function openTerminalIn(session: HTMLElement) {
-  const button = [...session.querySelectorAll("button")].find((each) =>
-    /Open terminal/i.test(
-      each.textContent + (each.getAttribute("aria-label") ?? ""),
-    ),
-  );
-  if (button === undefined) throw new Error("Expected Open terminal");
-  return button;
-}
-
-function quietActionsOf(card: Element) {
-  return get(card, ".story-card-quiet-actions");
-}
-
-// Whether a card shows its quieter actions group, and with it the group's line.
-export function showsQuietActions(card: Element) {
-  return quietActionsOf(card).checkVisibility();
-}
-
 export function scanEmphasisCard(card: Element) {
   const doneDisclosure = get(card, "details.story-card-done");
   const openSession = get(card, ".story-card-sessions .session-entry");
@@ -48,10 +29,9 @@ export function scanEmphasisCard(card: Element) {
     progress: get(card, ".story-card-meta .story-card-progress"),
     sliceBar: get(card, ".story-card-meta .slice-bar"),
     openSession,
-    openTerminal: openTerminalIn(openSession),
+    sessionDetails: get(openSession, ".session-details-toggle"),
     doneDisclosure,
     doneSummary: get(doneDisclosure, "summary"),
-    reviewChanges: get(quietActionsOf(card), "button"),
   };
   return {
     parts,
@@ -86,13 +66,6 @@ export function scanEmphasisCard(card: Element) {
       );
       expect(getComputedStyle(card).color).not.toBe(tokenColour("--quiet"));
       expect(getComputedStyle(parts.doneSummary).color).toBe(
-        tokenColour("--quiet"),
-      );
-    },
-    // Review changes reads in the quiet colour.
-    expectQuietReview() {
-      expect(parts.reviewChanges.textContent).toMatch(/^Review changes/);
-      expect(getComputedStyle(parts.reviewChanges).color).toBe(
         tokenColour("--quiet"),
       );
     },
