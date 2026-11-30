@@ -38,7 +38,8 @@ export function storyCardSessionListing(
   // changes nothing, so those checks run together; each entry's actions are
   // then opened and checked one entry at a time, as a person would. A Taken
   // story's current terminal, its newest session's here, is the selected
-  // story's action, so every other entry is read for its own Open terminal.
+  // story's action, so that entry has no Open terminal and every other entry
+  // offers its own.
   return async (shownTitles: readonly string[] = [...listed.keys()]) => {
     const shown = await Promise.all(
       shownTitles.map(async (title) => ({
@@ -62,7 +63,9 @@ export function storyCardSessionListing(
         expect(entry).toHaveAccessibleName(storyCardSessionName(workflow)),
         expect(entry).toContainText(`Session ${session}`),
         expect(entry).toContainText(`${workflow} started in Claude Code`),
-        ...(current ? [] : [expect(openTerminalControl(entry)).toBeVisible()]),
+        current
+          ? expect(openTerminalControl(entry)).toHaveCount(0)
+          : expect(openTerminalControl(entry)).toBeVisible(),
         expectUnique(key),
       ]),
     );

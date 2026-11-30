@@ -1,8 +1,8 @@
 import { expect, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
-import { boardReading as board } from "./board-reading-page.ts";
+import { boardReading as board, storyCard } from "./board-reading-page.ts";
 
 export const terminal = page.getByRole("region", {
   name: "Terminal",
@@ -68,6 +68,39 @@ export async function openSidebarSession(title: string) {
   await expect
     .poll(() => terminal.element().contains(document.activeElement))
     .toBe(true);
+}
+
+// The selected story's row opens its terminal, as a developer would from the
+// keyboard; a page that still holds the selection is not selected again.
+export async function openSelectedTerminal(title: string) {
+  const card = storyCard(title);
+  await expect.element(card).toBeInTheDocument();
+  if (!card.element().classList.contains("story-card-selected"))
+    await board.selectStory(title);
+  const action = page
+    .getByRole("group", { name: "Selected story actions", exact: true })
+    .getByRole("button", { name: "Open terminal", exact: true });
+  await expect.element(action).toBeInTheDocument();
+  const control = action.element();
+  if (!(control instanceof HTMLElement))
+    throw new Error("Expected a focusable Open terminal.");
+  control.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(terminal.getByRole("heading", { name: title, exact: true }))
+    .toBeVisible();
+}
+
+// The Sessions sidebar's entry opens its story's terminal and selects the
+// story; the sidebar then closes again.
+export async function openFromSessionsSidebar(title: string) {
+  await sessions.click();
+  await sidebar.getByRole("button", { name: title, exact: true }).click();
+  await expect
+    .element(terminal.getByRole("heading", { name: title, exact: true }))
+    .toBeVisible();
+  await sessions.click();
+  await expect.element(sidebar).not.toBeInTheDocument();
 }
 
 export async function closeTerminal() {

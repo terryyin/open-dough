@@ -189,7 +189,7 @@ rendering.
 ### 4. Taken cards keep the session and its session-specific actions
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 From the Taken card's list, remove Open terminal only for the record
@@ -208,6 +208,19 @@ opener to retain the Recent stories test's proof that opening a session
 can select its story. Keep the scan-emphasis facts and order assertions on the
 card and exercise remaining entry controls in their native keyboard order.
 Run slices 1 and 3's E2E selections on the final rendering.
+
+Delivered: `StoryCard` passes its Taken membership as `terminalInRow`,
+and `CardSessionList` in `StoryCardSessions.tsx` hides only the
+`currentTerminalOf` record's Open terminal. Older, Done-history and other
+stage entries keep theirs. The width readers and paging test 1 run on
+`mountBoardFrame` and open through the row (`openSelectedTerminal`).
+Paging test 2 stays on `mountBoard` with the Sessions sidebar opener
+(`openFromSessionsSidebar`), because the frame harness has no accepted
+launch with session listing. Its terminal is only setup for a Backlog
+launch. `board-frame-mount.ts` gained a `sessionsSidebar` preference
+option. `StoryCardLaunches.tsx` is at 248 lines, so slice 5 must move
+responsibility out before adding to it. The final runs passed 75 E2E and
+69 mounted cases.
 
 ### 5. Selected kept execution starts resume the saved workspace
 

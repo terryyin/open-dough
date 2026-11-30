@@ -146,6 +146,7 @@ export function StoryCard({
           entry={entry}
           launches={launches}
           offersStart={offersStart}
+          terminalInRow={taken}
           dependencyProblem={dependencyStartReason(eligibility)}
           statusId={statusId}
         />

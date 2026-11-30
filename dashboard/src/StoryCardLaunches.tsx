@@ -30,6 +30,7 @@ export function StoryCardLaunches({
   entry,
   launches,
   offersStart,
+  terminalInRow,
   dependencyProblem,
   statusId,
 }: {
@@ -42,6 +43,8 @@ export function StoryCardLaunches({
     Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
   // Backlog offers every workflow; Taken offers only a kept execution.
   offersStart: boolean;
+  // Set on a Taken story's card (`./StoryCardSessions.tsx`).
+  terminalInRow: boolean;
   // Why dependencies make a new execution unavailable (`./startEligibility.ts`).
   dependencyProblem: string | undefined;
   // The id of what says the story's startup, which the card is described by.
@@ -238,6 +241,7 @@ export function StoryCardLaunches({
         sessions={sessions}
         launchedHere={launchedHere}
         storyCardAssignments={storyCardAssignmentsOf(entry)}
+        terminalInRow={terminalInRow}
       />
     </>
   );

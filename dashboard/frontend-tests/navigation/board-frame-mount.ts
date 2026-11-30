@@ -78,6 +78,7 @@ export async function mountBoardFrame(
     sessions = authenticatedSessionServices,
     awaitSessionsRead = true,
     settingsSources,
+    sessionsSidebar,
   }: {
     otherWork?: readonly PublishedWork[];
     initialSnapshot?: Error | Promise<PublishedWork>;
@@ -98,9 +99,11 @@ export async function mountBoardFrame(
     sessions?: SessionServices;
     awaitSessionsRead?: boolean;
     settingsSources?: DashboardSettingsSources;
+    // `kept` leaves the Sessions sidebar preference the case chose.
+    sessionsSidebar?: "closed" | "kept";
   } = {},
 ) {
-  withPagePreferences();
+  withPagePreferences(sessionsSidebar === undefined ? {} : { sessionsSidebar });
   if (revisionCheck === undefined) forceRevisionStreamDelivery();
   const originalUrl = location.href;
   const originalState: unknown = history.state;

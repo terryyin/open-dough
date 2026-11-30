@@ -56,6 +56,7 @@ export async function mountStoryLaunches(
         start,
       },
       offersStart,
+      terminalInRow: !offersStart,
       dependencyProblem: undefined,
       statusId: "story-startup",
     });

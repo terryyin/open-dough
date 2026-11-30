@@ -33,8 +33,9 @@ const session = (entry: WorkEntry, sessionId: string, minute: number) =>
     .launchedAt(`2026-11-30T09:${String(minute).padStart(2, "0")}:00.000Z`)
     .please();
 
-// The running story holds an older and a newer attachable session and a
-// still newer one its host no longer reports; the other holds one.
+// The running story holds an older and a newer attachable session, a still
+// newer one its host no longer reports and a retained Done one; the other
+// holds one.
 async function mountTwoRunningStories(viewport: {
   width: number;
   height: number;
@@ -47,6 +48,14 @@ async function mountTwoRunningStories(viewport: {
       session(other, "other", 3),
     )
     .observingUnavailable(session(running, "gone", 4))
+    .observingDone(
+      makeMe.aLaunchRecord
+        .executing(running)
+        .inClaudeSession({ sessionId: "done" })
+        .launchedAt("2026-11-30T08:00:00.000Z")
+        .markedDoneAt("2026-11-30T08:30:00.000Z")
+        .please(),
+    )
     .please();
   await mountBoardFrame(
     boardWork([], { taken: [running, other] }),
@@ -62,6 +71,12 @@ const entryOf = (key: string) => {
     throw new Error(`Expected the session entry of ${key}.`);
   return entry;
 };
+
+const entryTerminal = (key: string) =>
+  page.elementLocator(entryOf(key)).getByRole("button", {
+    name: "Open terminal",
+    exact: true,
+  });
 
 async function expectShownTerminal(title: string, key: string) {
   await expect
@@ -124,4 +139,28 @@ test("at phone width the selected Taken story's row shows the named terminal ico
 
   await openTerminal.click();
   await expectShownTerminal(running.title, "claude:current");
+});
+
+test("the Taken card keeps its current session's entry without the row's Open terminal while older and Done sessions open from their own entries", async () => {
+  await mountTwoRunningStories(wide);
+  await boardReading.selectStory(running.title);
+  await expect.element(openTerminal).toBeVisible();
+
+  const current = page.elementLocator(entryOf("claude:current"));
+  await expect
+    .element(current.getByRole("button", { name: "Session details" }))
+    .toBeVisible();
+  await expect.element(entryTerminal("claude:current")).not.toBeInTheDocument();
+  await entryTerminal("claude:older").click();
+  await expectShownTerminal(running.title, "claude:older");
+  await closeTerminal();
+
+  const doneHistory = storyCard(running.title)
+    .element()
+    .querySelector("details.story-card-done summary");
+  if (doneHistory === null)
+    throw new Error("Expected the card's Done history.");
+  await page.elementLocator(doneHistory).click();
+  await entryTerminal("claude:done").click();
+  await expectShownTerminal(running.title, "claude:done");
 });

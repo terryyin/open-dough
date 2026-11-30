@@ -8,10 +8,10 @@ import { boardReading, storyCard } from "./board-reading-page.ts";
 import {
   answerTerminal,
   closeTerminal,
+  openFromSessionsSidebar,
   openRecord,
   readingTop,
   scroller,
-  terminal,
 } from "./board-session-view.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
 import {
@@ -68,12 +68,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
 
   await selectCard(queued.title);
   const running = storyCard(taken.title);
-  await running
-    .getByRole("button", { name: "Open terminal", exact: true })
-    .click();
-  await expect
-    .element(terminal.getByRole("heading", { name: taken.title, exact: true }))
-    .toBeVisible();
+  await openFromSessionsSidebar(taken.title);
   await boardReading.expectStoryHighlight(running);
   await closeTerminal();
   await selectCard(queued.title);

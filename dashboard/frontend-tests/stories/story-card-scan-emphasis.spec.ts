@@ -102,7 +102,7 @@ async function mountScanEmphasisCard(width: number) {
 
   const mounted = page.getByRole("article", { name: entry.title, exact: true });
   await expect
-    .element(mounted.getByRole("button", { name: "Open terminal" }))
+    .element(mounted.getByRole("button", { name: "Session details" }))
     .toBeVisible();
   return {
     card: scanEmphasisCard(mounted.element()),
@@ -134,18 +134,10 @@ test("the current session carries the accent wash while Done and Inspect stay qu
   card.expectEmphasis();
 });
 
-test("Open terminal, Done and Inspect take keyboard focus in turn", async () => {
-  const { card, title } = await mountScanEmphasisCard(1280);
+test("the current session's Session details, Done and Inspect take keyboard focus in turn", async () => {
+  const { card } = await mountScanEmphasisCard(1280);
   const { parts } = card;
-  await tabTo(parts.openTerminal);
-  await userEvent.tab();
-  await expect
-    .element(
-      page
-        .getByRole("article", { name: title, exact: true })
-        .getByRole("button", { name: "Session details" }),
-    )
-    .toHaveFocus();
+  await tabTo(parts.sessionDetails);
   await userEvent.tab();
   expect(document.activeElement).toBe(parts.doneSummary);
   await userEvent.tab();
@@ -159,7 +151,7 @@ test("at 360 pixels wide the card keeps its scan facts visible and its meta line
     parts.heading,
     parts.progress,
     parts.openSession,
-    parts.openTerminal,
+    parts.sessionDetails,
     parts.doneDisclosure,
     parts.inspect,
   ]);
