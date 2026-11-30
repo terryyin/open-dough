@@ -144,7 +144,7 @@ existing `missing: "objects"` path; Slice 3 owns that wording.
 ### 2. A combined read refuses a range choice
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 6 active minutes
 
 A request naming several published sessions and `run` receives a 400 at
@@ -155,6 +155,12 @@ Proof: exercise `storyReviewRequest` in
 `dashboard/backend-tests/review/story-review-file-request.spec.ts` with an
 otherwise valid combined subject and a valid `run` selector. Keep the valid
 combined reads and individual range assertions.
+
+Delivered proof: the adapter reads `run` only without `together`, so the
+existing exact-query boundary refuses both. The spec's own test failed
+with the adapter change reverted; the focused backend command passed 64
+tests in 10 files with typecheck. No frontend caller sends `run` with
+`together`.
 
 ### 3. An unreadable combined comparison speaks of the chosen sessions
 
