@@ -16,6 +16,7 @@ import { expectMembership, parts } from "./dashboardPage.ts";
 import { storyCard } from "./storyCardControls.ts";
 import { sliceProgress } from "./storyCardFacts.ts";
 import {
+  branchCommitterAt,
   branchTrunkHistory,
   branches,
   onBranch,
@@ -24,6 +25,7 @@ import {
   repository,
   stories,
   trunk,
+  type FixtureBranch,
 } from "./branchProgressRecords.ts";
 import { publishCommittedFileHistory } from "./committedFiles.ts";
 import type { PublishedRevision } from "./publishedFiles.ts";
@@ -41,10 +43,15 @@ export const sevenDoneOnBranch = makeMe.aSlicePlan
   ])
   .please();
 
-// The plan bytes a branch progress publication changes.
-export function branchPlanChange(plan: Parameters<typeof renderSlicePlan>[0]) {
+export function branchPlanChange(
+  plan: Parameters<typeof renderSlicePlan>[0],
+  committedAt: Date,
+): RevisionFacts {
   return {
-    [planPath("on-branch")]: renderSlicePlan(plan, { heading: "Slices" }),
+    files: {
+      [planPath("on-branch")]: renderSlicePlan(plan, { heading: "Slices" }),
+    },
+    committer: branchCommitterAt(committedAt),
   };
 }
 
@@ -64,7 +71,7 @@ export async function openedSettled(
   }: {
     readonly published?: {
       readonly trunk: PublishedRevision;
-      readonly branches: Readonly<Record<string, PublishedRevision>>;
+      readonly branches: Readonly<Record<string, FixtureBranch>>;
     };
     readonly advances?: readonly Advance[];
     readonly whenOpening?: (revision: string) => Promise<unknown>;
@@ -79,6 +86,7 @@ export async function openedSettled(
       parents: ["trunk"],
       tags: [`fixture-${branch}`],
       files: at.files,
+      ...(at.committer === undefined ? {} : { committer: at.committer }),
       remove: Object.keys(published.trunk.files).filter(
         (path) => !Object.hasOwn(at.files, path),
       ),
@@ -96,20 +104,6 @@ export async function openedSettled(
     branches: Object.fromEntries(
       Object.keys(published.branches).map((branch) => [branch, branch]),
     ),
-    details: () =>
-      Object.fromEntries(
-        Object.entries({ trunk: published.trunk, ...published.branches }).map(
-          ([name, at]) => [
-            name,
-            {
-              ...(at.committed === undefined
-                ? {}
-                : { committed: at.committed }),
-              ...(at.history === undefined ? {} : { history: at.history }),
-            },
-          ],
-        ),
-      ),
     afterGitHubStops,
   });
   await Promise.all([

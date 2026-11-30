@@ -29,6 +29,7 @@ export const takenTitle = "Keep the current published facts";
 export const canonicalPath = ".planning/seeds/SEED-777-shared.md";
 export const planPath = ".planning/slice-plans/777-facts/PLAN.md";
 const doneIdentity = "SEED-779#completed";
+const factsCommittedAt = new Date(opened.getTime() - 5 * 60_000).toISOString();
 
 export function factsAt(revision: string, label: "A" | "B") {
   const owner = label === "A" ? "Akiho" : "Yuma";
@@ -145,7 +146,6 @@ ${renderStorySection(queued, {
     doneTitle,
     developer,
     files,
-    committed: { [planPath]: new Date(opened.getTime() - 5 * 60_000) },
     membership: { taken: [takenTitle], backlog: [queuedTitle] },
   };
 }
@@ -165,7 +165,7 @@ export async function publishFactsOrigin(
         committer: {
           name: "Fixture Committer",
           email: "fixture@example.test",
-          date: atA.committed[planPath].toISOString(),
+          date: factsCommittedAt,
         },
       })
       .withRevision("released", {
@@ -178,7 +178,7 @@ export async function publishFactsOrigin(
         committer: {
           name: "Fixture Committer",
           email: "fixture@example.test",
-          date: atB.committed[planPath].toISOString(),
+          date: factsCommittedAt,
         },
       })
       .please(),

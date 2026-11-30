@@ -77,45 +77,51 @@ const agentProfiles = taken.flatMap(({ anchor, agent, mode }) =>
           .please(),
       ],
 );
-const takeCommitter = (minutes: number) => ({
+const committer = (minutes: number) => ({
   name: "Fixture Committer",
   email: "fixture@example.test",
   date: minutesBefore(minutes).toISOString(),
 });
 
 const description = makeMe.aRepository
-  .withRevision("branchTake", {
-    agentProfiles: agentProfiles.filter(({ mode }) => mode === "story-branch"),
-    committer: takeCommitter(90),
-  })
-  .withRevision("trunkTakes", {
-    agentProfiles: agentProfiles.filter(({ mode }) => mode === "trunk"),
-    committer: takeCommitter(60),
-  })
-  .withRevision("trunk", {
-    backlog: {
-      taken: membership.slice(0, taken.length),
-      queued: membership.slice(taken.length),
-    },
+  .withRevision("planned", {
+    committer: committer(3 * 24 * 60),
     files: {
-      [seedPath]: seed,
-      // Trunk's copy of the branch story's plan is as it was at Take.
       [planPath("on-branch")]: renderSlicePlan(
         makeMe.aSlicePlan
           .withStatuses(["planned", "planned", "planned"])
           .please(),
         { heading: "Slices" },
       ),
-      [planPath("on-trunk")]: renderSlicePlan(
+    },
+  })
+  .withRevision("branchTake", {
+    agentProfiles: agentProfiles.filter(({ mode }) => mode === "story-branch"),
+    committer: committer(90),
+  })
+  .withRevision("trunkTakes", {
+    agentProfiles: agentProfiles.filter(({ mode }) => mode === "trunk"),
+    committer: committer(60),
+  })
+  .withRevision("branchTip", {
+    parents: ["trunkTakes"],
+    tags: ["fixture-complete"],
+    committer: committer(40),
+    files: {
+      [planPath("on-branch")]: renderSlicePlan(
         makeMe.aSlicePlan
-          .withStatuses(["done", "done"], { advice: noChange })
+          .withStatuses(["done", "done", "done"], {
+            advice: "Queue a story to show the advice on the card.",
+          })
           .please(),
         { heading: "Slices" },
       ),
-      [planPath("all-done")]: renderSlicePlan(
-        makeMe.aSlicePlan.withStatuses(["done", "done"]).please(),
-        { heading: "Slices" },
-      ),
+    },
+  })
+  .withRevision("adviceGap", {
+    parents: ["trunkTakes"],
+    committer: committer(25),
+    files: {
       // A completion record whose advice section is not readable advice.
       [planPath("adviceless")]: `${renderSlicePlan(
         makeMe.aSlicePlan.withStatuses(["done", "done"]).please(),
@@ -125,6 +131,31 @@ const description = makeMe.aRepository
 
 The retrospective found nothing to record.
 `,
+    },
+  })
+  .withRevision("allDone", {
+    committer: committer(20),
+    files: {
+      [planPath("all-done")]: renderSlicePlan(
+        makeMe.aSlicePlan.withStatuses(["done", "done"]).please(),
+        { heading: "Slices" },
+      ),
+    },
+  })
+  .withRevision("trunk", {
+    committer: committer(15),
+    backlog: {
+      taken: membership.slice(0, taken.length),
+      queued: membership.slice(taken.length),
+    },
+    files: {
+      [seedPath]: seed,
+      [planPath("on-trunk")]: renderSlicePlan(
+        makeMe.aSlicePlan
+          .withStatuses(["done", "done"], { advice: noChange })
+          .please(),
+        { heading: "Slices" },
+      ),
       [planPath("queued")]: renderSlicePlan(
         makeMe.aSlicePlan
           .withStatuses(["done"], { advice: "Queue the next story." })
@@ -140,18 +171,6 @@ The retrospective found nothing to record.
         .please(),
     })),
   })
-  .withRevision("branchTip", {
-    files: {
-      [planPath("on-branch")]: renderSlicePlan(
-        makeMe.aSlicePlan
-          .withStatuses(["done", "done", "done"], {
-            advice: "Queue a story to show the advice on the card.",
-          })
-          .please(),
-        { heading: "Slices" },
-      ),
-    },
-  })
   .please();
 
 export async function openTakenExecutionComplete(
@@ -164,19 +183,6 @@ export async function openTakenExecutionComplete(
     trunk: "trunk",
     branches: { [branch]: "branchTip" },
     afterGitHubStops,
-    details: () => ({
-      trunk: {
-        committed: {
-          [planPath("on-branch")]: minutesBefore(3 * 24 * 60),
-          [planPath("on-trunk")]: minutesBefore(15),
-          [planPath("all-done")]: minutesBefore(20),
-          [planPath("adviceless")]: minutesBefore(25),
-        },
-      },
-      branchTip: {
-        committed: { [planPath("on-branch")]: minutesBefore(40) },
-      },
-    }),
   });
   await page.goto("/");
   await expectMembership(page, {

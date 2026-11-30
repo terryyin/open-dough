@@ -4,8 +4,8 @@
 // taken-execution-complete.spec.ts also publishes:
 // trunk at one revision, with Taken stories, their plans, and the agent
 // profiles recording where each is published, and the story branches
-// published beside it, each at its own head. Commit times, of plans and of the commits adding each profile
-// (its Take), are relative to the page's opening time.
+// published beside it, each at its own head. Plan commits and Takes are
+// dated relative to the page's opening time.
 
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
@@ -21,6 +21,12 @@ export const opened = new Date("2026-09-24T09:00:00.000Z");
 
 const minutesBefore = (minutes: number) =>
   new Date(opened.getTime() - minutes * 60_000);
+
+export const branchCommitterAt = (date: Date) => ({
+  name: "Fixture Committer",
+  email: "fixture@example.test",
+  date: date.toISOString(),
+});
 
 export const onBranch = "Progress published on its story branch";
 export const onTrunk = "Progress published on trunk";
@@ -164,50 +170,50 @@ export const fromTrunk = (sha: string, facts: RevisionFacts) =>
 
 const trunkFiles = fromTrunk(revision, {}).files;
 
-// Trunk's publication apart from its revision, for a journey that commits it.
-export const trunkPublication = {
-  files: trunkFiles,
-  committed: {
-    [planPath("on-branch")]: minutesBefore(3 * 24 * 60),
-    [planPath("on-trunk")]: minutesBefore(12),
-    [planPath("before-profiles")]: minutesBefore(40),
-  },
-} satisfies Omit<PublishedRevision, "revision">;
-export const trunk: PublishedRevision = { revision, ...trunkPublication };
+export const trunk: PublishedRevision = { revision, files: trunkFiles };
 
-function takeAt(
-  trunkFiles: PublishedRevision["files"],
-  agent: string,
+function recordedAt(
+  files: PublishedRevision["files"],
+  path: string,
   minutes: number,
 ): RevisionFacts {
-  const path = profilePath(agent);
-  const profile = trunkFiles[path];
+  const text = files[path];
+  if (text === undefined) throw new Error(`Fixture has no ${path}.`);
   return {
-    files: profile === undefined ? {} : { [path]: profile },
-    committer: {
-      name: "Fixture Committer",
-      email: "fixture@example.test",
-      date: minutesBefore(minutes).toISOString(),
-    },
+    files: { [path]: text },
+    committer: branchCommitterAt(minutesBefore(minutes)),
   };
 }
 
-// Publish the two clocked assignments in the commits recording their Takes.
+// Keep the actual trunk plan dates separate from the two clocked Takes.
 export function branchTrunkHistory(files: PublishedRevision["files"]) {
   return makeMe.aRepository
-    .withRevision("akihoTake", takeAt(files, "Akiho", 60))
-    .withRevision("yumaTake", takeAt(files, "Yuma", 30))
-    .withRevision("trunk", { files, tags: ["fixture-trunk"] });
+    .withRevision(
+      "branchPlan",
+      recordedAt(files, planPath("on-branch"), 3 * 24 * 60),
+    )
+    .withRevision("akihoTake", recordedAt(files, profilePath("Akiho"), 60))
+    .withRevision(
+      "beforeProfilesPlan",
+      recordedAt(files, planPath("before-profiles"), 40),
+    )
+    .withRevision("yumaTake", recordedAt(files, profilePath("Yuma"), 30))
+    .withRevision("trunk", {
+      files,
+      tags: ["fixture-trunk"],
+      committer: branchCommitterAt(minutesBefore(12)),
+    });
 }
 
-export const branchHead = "e5".repeat(20);
 // Named for the story taken before profiles, but recorded by nothing.
 export const similarlyNamed = "story/taken-before-agent-profiles";
 
 // The published branch heads. `story/deleted` is not among them.
-export const branches: Readonly<Record<string, PublishedRevision>> = {
+export type FixtureBranch = PublishedRevision &
+  Pick<RevisionFacts, "committer">;
+export const branches: Readonly<Record<string, FixtureBranch>> = {
   "story/example": {
-    ...fromTrunk(branchHead, {
+    ...fromTrunk("e5".repeat(20), {
       files: {
         [planPath("on-branch")]: planOf([
           ...Array.from({ length: 6 }, () => "done" as const),
@@ -216,7 +222,7 @@ export const branches: Readonly<Record<string, PublishedRevision>> = {
         ]),
       },
     }),
-    committed: { [planPath("on-branch")]: minutesBefore(7) },
+    committer: branchCommitterAt(minutesBefore(7)),
   },
   "story/two-owners": { revision: "f1".repeat(20), files: trunkFiles },
   "story/two-owners-again": { revision: "f2".repeat(20), files: trunkFiles },

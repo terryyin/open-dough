@@ -12,12 +12,14 @@ import {
   untilPageReadsAnswered,
   untilPublishedWorkRead,
 } from "./pageRequestNotes.ts";
-import type { MadeCommit } from "./pathHistoryAnswers.ts";
 
 export const repository = "terryyin/open-dough";
 export const opened = new Date("2026-10-07T09:00:00.000Z");
-const minutesBefore = (minutes: number) =>
-  new Date(opened.getTime() - minutes * 60_000);
+const committer = (minutes: number) => ({
+  name: "Fixture Committer",
+  email: "fixture@example.test",
+  date: new Date(opened.getTime() - minutes * 60_000).toISOString(),
+});
 
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
 export const seedPath = ".planning/seeds/SEED-271-refresh.md";
@@ -55,14 +57,23 @@ const refreshPlanned = {
     .please(),
 };
 
-// What A publishes, and a later revision whose backlog queues one more story
-// in the same seed.
-const starting = makeMe.aRepository.withRevision("A", {
-  committer: {
-    name: "Fixture Committer",
-    email: "fixture@example.test",
-    date: minutesBefore(60).toISOString(),
-  },
+const take = makeMe.aRepository.withRevision("take", {
+  committer: committer(60),
+  agentProfiles: [
+    makeMe.anAgentProfile
+      .executing({
+        name: "Akiho",
+        identity: "SEED-271#refresh",
+        mode: "trunk",
+        branch: "main",
+        host: "claude",
+      })
+      .please(),
+  ],
+});
+
+const starting = take.withRevision("A", {
+  committer: committer(30),
   backlog: {
     taken: [refreshEntry],
     queued: [queuedEntry],
@@ -83,17 +94,6 @@ const starting = makeMe.aRepository.withRevision("A", {
     [donePath]: `{"note":"an earlier story's done record"}\n`,
   },
   storyStates: [refreshPlanned],
-  agentProfiles: [
-    makeMe.anAgentProfile
-      .executing({
-        name: "Akiho",
-        identity: "SEED-271#refresh",
-        mode: "trunk",
-        branch: "main",
-        host: "claude",
-      })
-      .please(),
-  ],
   // The catalog completion rebuilds beside that record.
   doneRecords: [],
 });
@@ -116,16 +116,6 @@ export const refreshHistory = (addStory = false) =>
         : { files: { "dashboard/src/app.ts": "// After refresh\n" } },
     )
     .please();
-
-const readDetails = {
-  committed: { [planPath]: minutesBefore(30) },
-};
-export const refreshDetails = () => ({ A: readDetails, B: readDetails });
-
-export const productCodeChange: Omit<MadeCommit, "sha"> = {
-  committer: "Fixture Committer",
-  files: [{ filename: "dashboard/src/app.ts", status: "modified" }],
-};
 
 // The page once the project's membership and every fact the Taken card waits
 // on -- its progress, credited human, and slice clock -- are read at

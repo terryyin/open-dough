@@ -11,7 +11,6 @@ import {
   type CommitFile,
   type CommitRecord,
 } from "../../server/ghCommit.ts";
-import { lastCommitTimeViaGh } from "../../server/ghCommitTime.ts";
 import { GhFailure } from "../../server/ghFailure.ts";
 import {
   listRepositoryDirectoryViaGh,
@@ -224,7 +223,7 @@ export function heldCommit(
 export function pinsFor(
   byRevision: RevisionFiles,
   touchedBetween: typeof touchedBetweenViaGh,
-  readCommit: typeof commitViaGh,
+  readCommit: typeof commitViaGh = commitViaGh,
 ): {
   readonly pinned: PinnedTexts;
   readonly calls: string[];
@@ -235,7 +234,6 @@ export function pinsFor(
     upstream.readFile,
     touchedBetween,
     upstream.listDirectory,
-    lastCommitTimeViaGh,
     readCommit,
   );
   return { pinned, calls: upstream.calls };

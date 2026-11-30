@@ -186,9 +186,7 @@ test("seven assignments keep their credit through unrelated and modifying commit
   });
   expect(
     github.calls.filter(
-      ({ request }) =>
-        request.kind === "commit-list" &&
-        request.path.startsWith(".planning/agents/"),
+      ({ request }) => request.kind === "commit-list" && request.path !== "",
     ),
   ).toEqual([]);
 });

@@ -1,5 +1,5 @@
-// Board records read from their local Git pin. Provider text, listings and
-// history keep their own memo entries and can reuse answers across pins as
+// Board records read from their local Git pin. Provider text and listings
+// keep their own memo entries and can reuse answers across pins as
 // `./pinnedMemo.ts` allows.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -10,7 +10,6 @@ import {
 } from "./ghContents.ts";
 import { listRepositoryTreeViaGh, type TreeEntry } from "./ghTrees.ts";
 import { commitViaGh } from "./ghCommit.ts";
-import { lastCommitTimeViaGh } from "./ghCommitTime.ts";
 import {
   profileAdditionAt,
   type ProfileAddition,
@@ -53,7 +52,6 @@ export class PinnedTexts extends PinnedMemo {
     private readonly readFile: RepositoryFileRead = readRepositoryFileViaGh,
     touchedBetween: typeof touchedBetweenViaGh = touchedBetweenViaGh,
     private readonly listDirectory: typeof listRepositoryDirectoryViaGh = listRepositoryDirectoryViaGh,
-    private readonly commitTime: typeof lastCommitTimeViaGh = lastCommitTimeViaGh,
     readCommit: typeof commitViaGh = commitViaGh,
     private readonly records: "local" | "provider" = readFile ===
       readRepositoryFileViaGh && listDirectory === listRepositoryDirectoryViaGh
@@ -198,20 +196,6 @@ export class PinnedTexts extends PinnedMemo {
     return ({ path, sha }: ListedPath): Promise<string> =>
       this.blobRecalled(source, revision, sha, () =>
         this.readFile(source.repository, path, revision, signal),
-      );
-  }
-
-  // When a path was last committed as of a commit, remembered the same way:
-  // the history behind a commit never changes either. Kept under the path
-  // with a trailing NUL, which no file path ever has.
-  committer(source: PublishedSource, revision: string, signal: AbortSignal) {
-    return (path: string): Promise<string> =>
-      this.recalledOrUnchanged(
-        source,
-        revision,
-        `${path}\0committed`,
-        signal,
-        () => this.commitTime(source.repository, path, revision, signal),
       );
   }
 

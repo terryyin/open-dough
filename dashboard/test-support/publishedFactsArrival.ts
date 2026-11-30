@@ -18,7 +18,7 @@ import { executed } from "./recentlyDoneRecords.ts";
 import {
   afterTake,
   clockedFacts,
-  committed,
+  clockPlanHistory,
   files,
   justTaken,
   opened,
@@ -84,8 +84,14 @@ const withAgreement = z.string().parse(
 // publishes its own plan, with both slices still planned.
 const clock = clockedFacts({ queued: [preparingStory] });
 type ClockAgent = keyof typeof takes;
+const clockBase = clockPlanHistory(files).withRevision("clock", {
+  ...clock,
+  agentProfiles: [],
+});
+type ClockBase =
+  typeof clockBase extends RepositoryBuilder<infer Name> ? Name : never;
 const agents = Object.keys(takes) as ClockAgent[];
-const clockHistory = agents.reduce<RepositoryBuilder<"clock" | ClockAgent>>(
+const clockHistory = agents.reduce<RepositoryBuilder<ClockBase | ClockAgent>>(
   (history, agent) => {
     const { committer, committedAt } = takes[agent];
     const profile = clock.agentProfiles?.find(({ name }) => name === agent);
@@ -104,7 +110,7 @@ const clockHistory = agents.reduce<RepositoryBuilder<"clock" | ClockAgent>>(
       },
     });
   },
-  makeMe.aRepository.withRevision("clock", { ...clock, agentProfiles: [] }),
+  clockBase,
 );
 
 const description = clockHistory
@@ -178,17 +184,6 @@ export async function heldFactGroups(
     trunk: "prepared",
     branches: { [branch]: "branchTip" },
     afterGitHubStops,
-    details: () => ({
-      prepared: {
-        // Keep every Taken clock answerable so unrelated times do not keep
-        // scheduling detail recovery once the preparation gap heals.
-        committed: {
-          ...committed,
-          [planPath("time-unread")]: minutesBefore(15),
-        },
-      },
-      branchTip: { committed: { [planPath("after-take")]: branchCommitTime } },
-    }),
   });
   const revision = published.revisions.prepared;
   const held = await holdFactGroupAnswers(page, {

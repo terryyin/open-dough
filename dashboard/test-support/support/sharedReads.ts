@@ -7,22 +7,14 @@
 
 import assert from "node:assert/strict";
 import type { DashboardServer } from "./dashboardServer.ts";
-import {
-  everyRepository,
-  publishes,
-  type RepositoryAnswerer,
-} from "./fakeGitHub.ts";
+import { everyRepository } from "./fakeGitHub.ts";
+import type { PublishedOriginAnswerer } from "./publishedRepository.ts";
 import type { GhRequest } from "./ghRequest.ts";
 import { answeringFirst, holdingAnswer } from "./heldGitHubAnswer.ts";
 import { rawRequest, type RawResponse } from "./rawHttp.ts";
 import { waitUntil } from "./waitUntil.ts";
-import { headsAnswer, type OriginAnswer } from "../originAnswers.ts";
+import type { OriginAnswer } from "../originAnswers.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  describedFiles,
-  describedRevision,
-  withBacklogFallback,
-} from "../describedRevisions.ts";
 
 export const sharedSeedPath = ".planning/seeds/SEED-shared.md";
 export const otherSeedPath = ".planning/seeds/SEED-other.md";
@@ -32,21 +24,6 @@ const otherSeedText = "# Other\n\n**Identity:** SEED-other#two\n";
 // The query reading the shared seed pinned to `revision`.
 export const sharedSeedRead = (revision: string) =>
   `&revision=${revision}&path=${encodeURIComponent(sharedSeedPath)}`;
-
-export const commitTimeRead = (revision: string, path = sharedSeedPath) =>
-  `&revision=${revision}&path=${encodeURIComponent(path)}&committed=last`;
-
-export const isSharedCommitTime = (request: GhRequest) =>
-  request.kind === "commit-list" && request.path === sharedSeedPath;
-
-export const sharedSeedCommittedAt = "2026-10-01T08:00:00.000Z";
-export const otherSeedCommittedAt = "2026-10-02T08:00:00.000Z";
-
-// The story branches the profiles record, and the head each names.
-const heads: Readonly<Record<string, string>> = {
-  "story/one": "e1".repeat(20),
-  "story/two": "e2".repeat(20),
-};
 
 const story = (title: string, identity: string, href: string) =>
   makeMe.aBacklogEntry.with({ title, identity, href }).please();
@@ -72,38 +49,6 @@ export const sharedReadsFacts = () => ({
   ],
 });
 
-// `revision` as every repository's ref and trunk head names it, with the
-// story branches' heads listed beside it.
-export function sharedReadsPublished(revision: string): RepositoryAnswerer {
-  const at = describedRevision(
-    makeMe.aRepository.withRevision("shared", sharedReadsFacts()).please(),
-    revision,
-  );
-  const published = publishes({
-    ...withBacklogFallback(at),
-    committed: { [sharedSeedPath]: new Date("2026-10-01T08:00:00Z") },
-  });
-  return (call) =>
-    call.request.kind === "matching-refs"
-      ? Promise.resolve(headsAnswer({ main: revision, ...heads }))
-      : published(call);
-}
-
-export function sharedCommitTimesPublished(
-  files: Readonly<Record<string, string>> = {},
-  committed: Readonly<Record<string, Date>> = {},
-) {
-  const facts = sharedReadsFacts();
-  return publishes({
-    files: describedFiles({ ...facts, files: { ...facts.files, ...files } }),
-    committed: {
-      [sharedSeedPath]: new Date(sharedSeedCommittedAt),
-      [otherSeedPath]: new Date(otherSeedCommittedAt),
-      ...committed,
-    },
-  });
-}
-
 // Opens the Board through the production check so subsequent reads can use
 // the verified backlog for this revision.
 export async function verifyPublishedBacklog(
@@ -121,8 +66,8 @@ export async function verifyPublishedBacklog(
 export async function servedHolding(
   server: BoundaryAt,
   isHeld: (request: GhRequest) => boolean,
-  firstHeld?: OriginAnswer,
-  published = sharedCommitTimesPublished(),
+  firstHeld: OriginAnswer | undefined,
+  published: PublishedOriginAnswerer,
 ): Promise<{
   readonly release: () => void;
   readonly before: number;

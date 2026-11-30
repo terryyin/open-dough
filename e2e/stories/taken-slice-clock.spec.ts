@@ -12,12 +12,13 @@ import {
   expectMembership,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { isHeadsCheck } from "../../dashboard/test-support/originObservation.ts";
 import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
-import { callsSince } from "../../dashboard/test-support/autoRefreshJourney.ts";
+import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import {
   authenticatedReadRoute,
   holdAuthenticatedReadsWhere,
+  missingClockHistory,
 } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import {
   afterTake,
@@ -61,6 +62,17 @@ test("each Taken card's clock measures from the later of its last plan commit an
   const { published, additionOf } =
     await committedClockRecords(afterGitHubStops);
   const revision = serveCommitted(page, repository, published, published);
+  await missingClockHistory(page, revision, planPath("time-unread"));
+  const requests = collectAuthenticatedReads(page);
+  const clocksAsked = () =>
+    requests
+      .map((url) => new URL(url).searchParams)
+      .filter(
+        (query) =>
+          query.get("revision") === revision &&
+          query.get("committed") === "last",
+      )
+      .map((query) => query.get("path"));
 
   const { taken, problem } = await openedTaken(page);
   const card = (title: string) => taken.getByRole("article", { name: title });
@@ -86,9 +98,9 @@ test("each Taken card's clock measures from the later of its last plan commit an
     );
   });
 
-  await test.step("an empty plan commit list is a terminal clock gap, and the bar stays", async () => {
+  await test.step("when the plan history names no commit, the clock gap is terminal and the bar stays", async () => {
     await expect(card(timeUnread)).toContainText(
-      `Current slice time unavailable: GitHub's answer for the last commit of ${planPath("time-unread")} at ${revision} did not name a commit.`,
+      `Current slice time unavailable: Local Git history does not name a commit while reading the last commit of ${planPath("time-unread")} at ${revision}.`,
     );
     await expectBarStays(card(timeUnread));
     await expect(card(timeUnread)).not.toContainText("Current slice started");
@@ -96,7 +108,10 @@ test("each Taken card's clock measures from the later of its last plan commit an
     await expect(problem).toHaveCount(0);
   });
 
-  await test.step("each plan's last commit time was asked once, and each Take only through its profile's addition, which also names its human", async () => {
+  await test.step("the page reads each pinned clock, and only each Take's adding commit reaches GitHub", async () => {
+    expect([...new Set(clocksAsked())].sort()).toEqual(
+      stories.map(({ anchor }) => planPath(anchor)).sort(),
+    );
     const asked = () =>
       githubFor(page)
         .calls.flatMap(({ request }) => {
@@ -114,21 +129,15 @@ test("each Taken card's clock measures from the later of its last plan commit an
           }
         })
         .sort();
-    // Each profile asks GitHub once, for the adding commit's account.
-    await expect
-      .poll(asked)
-      .toEqual(
-        [
-          ...stories.map(
-            ({ anchor }) => `last commit ${planPath(anchor)}@${revision}`,
-          ),
-          ...Object.keys(takes).map((agent) => `commit ${additionOf(agent)}`),
-        ].sort(),
-      );
+    await expect.poll(asked).toEqual(
+      Object.keys(takes)
+        .map((agent) => `commit ${additionOf(agent)}`)
+        .sort(),
+    );
   });
 
   await test.step("60 s more of page time shows 13 min; answered clocks ask nothing of their own", async () => {
-    const from = githubFor(page).calls.length;
+    const before = clocksAsked();
     await page.clock.runFor(60_000);
     await expect(card(afterTake)).toContainText(
       "Current slice started 13 min ago",
@@ -136,19 +145,8 @@ test("each Taken card's clock measures from the later of its last plan commit an
     await expect(card(justTaken)).toContainText(
       "Current slice started 6 min ago",
     );
-    const content = callsSince(page, from).filter(
-      (call) => !isHeadsCheck(call),
-    );
-    // Answered clocks' plan commit lists stay settled for this pin.
-    expect(
-      content.filter(
-        (call) =>
-          call.request.kind === "commit-list" &&
-          (call.request.path === planPath("after-take") ||
-            call.request.path === planPath("just-taken") ||
-            call.request.path === planPath("before-profiles")),
-      ),
-    ).toEqual([]);
+    await untilPageReadsAnswered(page);
+    expect(clocksAsked()).toEqual(before);
   });
 
   await test.step("a slice running for hours says hours and minutes, and after 26 hours says 1 d 2 h", async () => {

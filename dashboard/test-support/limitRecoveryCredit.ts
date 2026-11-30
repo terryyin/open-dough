@@ -30,10 +30,10 @@ import {
   justTaken,
   profilePath,
   planPath,
-  stories,
   takes,
   timeUnread,
 } from "./sliceClockRecords.ts";
+import { missingClockHistory } from "./holdAuthenticatedReads.ts";
 
 // GitHub's limit directs a wait this journey waits out.
 const directedSeconds = 2;
@@ -104,26 +104,22 @@ export async function openedWithYumaWithheld(
   answers.limit(
     isCommit(additionOf("Yuma")),
     isCommit(additionOf("Akiho")),
-    // Every unrelated plan answer, the terminal gap included, must be
-    // established before the shared wait; otherwise its recovery is correct.
-    ...stories.map(
-      ({ anchor }) =>
-        (request: GhRequest) =>
-          request.kind === "commit-list" && request.path === planPath(anchor),
-    ),
     ...(modified ? [] : [isCommit(additionOf("Sola"))]),
   );
+  const unreadPath = planPath("time-unread");
+  await missingClockHistory(page, revision, unreadPath);
   const unreadPlan = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
-      url.searchParams.get("path") === planPath("time-unread") &&
+      url.searchParams.get("revision") === revision &&
+      url.searchParams.get("path") === unreadPath &&
       url.searchParams.get("committed") === "last"
     );
   });
   await page.goto("/");
   await expectSettledPage(page);
   expect(await (await unreadPlan).json()).toEqual({
-    error: `GitHub's answer for the last commit of ${planPath("time-unread")} at ${revision} did not name a commit.`,
+    error: `Local Git history does not name a commit while reading the last commit of ${unreadPath} at ${revision}.`,
   });
   const limitSeenAt = answers.lift();
   const until = await limitedUntil(

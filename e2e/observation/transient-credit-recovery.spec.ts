@@ -30,8 +30,10 @@ import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequest
 import {
   opened,
   justTaken,
+  planPath,
   repository,
 } from "../../dashboard/test-support/sliceClockRecords.ts";
+import { missingClockHistory } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { detailRecovery } from "../../dashboard/test-support/transientRecoveryPage.ts";
 
 type Page = Parameters<typeof parts>[0];
@@ -56,6 +58,7 @@ async function openWithYumaRefused(
       ? Promise.resolve(noConnection)
       : published(call),
   );
+  await missingClockHistory(page, revision, planPath("time-unread"));
   await page.goto("/");
   await expectSettledPage(page);
   await expectPublishedRevision(page, revision);

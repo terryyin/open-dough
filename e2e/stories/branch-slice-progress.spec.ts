@@ -163,11 +163,13 @@ test("Taken cards show progress from where each story is published, or the gap t
       ].sort(),
     );
     expect(
-      requests.some(
-        ({ request }) =>
-          request.kind === "commit-list" &&
-          request.path === planPath("on-branch") &&
-          request.revision === branchHead,
+      queries.some(
+        (query) =>
+          query.get("committed") === "last" &&
+          query.get("path") === planPath("on-branch") &&
+          query.get("branch") === "story/example" &&
+          query.get("head") === branchHead &&
+          query.get("revision") === revision,
       ),
     ).toBe(true);
     // The Take is read on trunk, where the profile was read.
@@ -189,9 +191,7 @@ test("Taken cards show progress from where each story is published, or the gap t
     ).toHaveLength(1);
     expect(
       calls.filter(
-        ({ request }) =>
-          request.kind === "commit-list" &&
-          request.path.startsWith(".planning/agents/"),
+        ({ request }) => request.kind === "commit-list" && request.path !== "",
       ),
     ).toEqual([]);
   });

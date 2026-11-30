@@ -9,7 +9,7 @@
 Story Branch Mode in worktree `browse-published-intent-and-attribution-from-loc`, branch `codex/browse-published-intent-and-attribution-from-loc`.
 Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the execution branch, starting from `64af03b6e3c5cd5e559954784c50a3681ac8d57c`.
 Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
-Slices 1 and 2 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09` and `635e7b933ba2a1cc4fc9ad917a752efd667cabad`.
+Slices 1–3 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`, `635e7b933ba2a1cc4fc9ad917a752efd667cabad`, and `dd2ea5d10c406ce373840c58c9505ff7193bb6bc`. The adding-commit [CI repair](diagnosis-duplicate-adding-commit.md) was accepted at `fe25b99ce6d8cbcde33e63333bc3fc0c465d0170`.
 
 CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
 Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
@@ -51,7 +51,7 @@ maintenance's `namedRevisionText` (SEED-436).
   `syncedReviewRepository`'s shared fetch; a warm read fetches nothing) and its
   tree readers in [gitTreeFiles.ts](../../../dashboard/server/gitTreeFiles.ts).
   Slice 4 moves `publishedTree` to one module that Project browse and the
-  Intent reads share. Reuse `localRecordGitCall` (`GIT_NO_LAZY_FETCH`) and
+  Intent reads share. A warm read can use immutable durable Board confirmation as target ancestry because the Board leaves Review’s tracking ref untouched. A cold miss still syncs and rechecks Review’s tracking target. Reuse `localRecordGitCall` (`GIT_NO_LAZY_FETCH`) and
   `PinnedRecordFailure` from
   [localPinnedRecords.ts](../../../dashboard/server/localPinnedRecords.ts) for
   absent versus unavailable objects, and `commitRecorder` in
@@ -124,7 +124,7 @@ in its slice entry; together they answer the story's evaluation.
 | GitHub-held boundary contracts keep their proof | Slices 2–3: the backend and browser observation specs stay green on retained provider requests, preserving sharing, bounds, ownership, diagnostics and timing |
 | Path history from local Git on trunk and verified branch heads | Slice 4: `authenticated-read-boundary.spec.ts` and `authenticated-read-verified-branches.spec.ts` cases assert `committedAt` with zero `gh` calls; no-commit and unreadable outcomes |
 | Intent locations at an admitted revision; unpublished refused; absent, malformed and unreadable settings distinct | Slice 5: Intent locations specs over real origins; zero `content`/`tree` calls asserted in `e2e/intent/intent-code-browse.spec.ts` via `github.calls` |
-| Candidates absent, unreadable, or text, locally | Slice 6: `authenticated-read-intent-candidates.spec.ts`; `e2e/intent/intent-test-optimization-candidates.spec.ts` asserts no `content` call |
+| Candidates absent, unreadable, or text, locally | Slice 6: `authenticated-read-intent-candidates.spec.ts`; `e2e/intent/intent-candidates-read-recovery.spec.ts` asserts no `content` call |
 | Intent-selected file text locally; non-selected path unreachable; GitHub reuse machinery gone | Slice 7: `authenticated-read-intent-locations.spec.ts` file-at case and `authenticated-read-intent-selection.spec.ts` with zero `gh` calls; backend Board-record groups (`authenticated-read-record-failures`, `retained-answers-{heard,store}`) green after deletion |
 
 ## Slices
@@ -174,7 +174,7 @@ with independent browser proof. All 20 baseline cases passed. The after selectio
 
 ### 4. Read path history from local Git
 Type: Behavior
-Status: planned
+Status: done
 Proof: `authenticated-read-boundary.spec.ts` last-commit-time cases and a verified story-branch case in `authenticated-read-verified-branches.spec.ts`, each asserting zero `gh` calls; `revision-reuse-bounds.spec.ts` "story branch plan read at a moved head" rewritten or removed with its subject.
 
 Behavior: a Board record or Intent path at pin R, or a plan at a verified
@@ -189,6 +189,8 @@ Materialize actual plan timestamps in the affected clock fixtures.
 
 The 459-line `revision-reuse-bounds.spec.ts` combines provider fixtures and five cases. Retire its synthetic branch-time case when the real verified-head case replaces it, and move the reusable provider fixture beside the four surviving comparison cases. Preserve their observations until slice 7.
 
+The combined candidate passed 29 backend and 68 browser cases plus authored lint and dashboard typecheck. Cold Intent path history took 454.87 ms with zero GitHub calls and one shared Git fetch. Its repeat took 66.76 ms with neither. Verified Board history took 360.57 ms on first read and 15.52 ms warm, with zero calls to either boundary. Checkout evidence: `slice-4-backend`, `slice-4-confirmed-board-retry`, `slice-4-after-ci-repair`, and `slice-4-consumer-trace.md`. Consolidating the terminal-clock browser control passed all seven affected journeys.
+
 ### 5. Read Intent locations from the Review repository
 Type: Behavior
 Status: planned
@@ -200,12 +202,14 @@ locally. Absent settings → `locations: null`; malformed → `malformed`; a
 corrupted local settings blob → `unreadable` with recovery. A revision the
 target does not contain after the cold sync is refused as unpublished.
 Reuse the shared published-target admission and remove `treeLister` and
-`ghTrees.ts` when no caller remains.
+`ghTrees.ts` when no caller remains. Retarget
+`e2e/intent/intent-read-boundary-recovery.spec.ts` to local read failures and
+verify locations still answer during a standing GitHub limit.
 
 ### 6. Read Test Optimization Candidates from the Review repository
 Type: Behavior
 Status: planned
-Proof: `authenticated-read-intent-candidates.spec.ts` (absent, unreadable via corrupted blob, text, unpublished); `e2e/intent/intent-test-optimization-candidates.spec.ts` with no `content` call.
+Proof: `authenticated-read-intent-candidates.spec.ts` (absent, unreadable via corrupted blob, text, unpublished); `e2e/intent/intent-candidates-read-recovery.spec.ts` retains browser recovery from local unreadability and asserts no `content` call.
 
 Behavior: published revision R → `intent=test-optimization-candidates` → the
 record's text, `candidates: null` when R lacks it, or `candidatesProblem:

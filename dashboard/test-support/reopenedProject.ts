@@ -13,8 +13,11 @@ import type { RevisionFacts } from "../../Distribution/tests/support/repositoryT
 export const repository = "terryyin/open-dough";
 export const branch = "story/reopen";
 export const opened = new Date("2026-10-06T09:00:00.000Z");
-const minutesBefore = (minutes: number) =>
-  new Date(opened.getTime() - minutes * 60_000);
+const committer = (minutes: number) => ({
+  name: "Fixture Committer",
+  email: "fixture@example.test",
+  date: new Date(opened.getTime() - minutes * 60_000).toISOString(),
+});
 
 export const backlogPath = ".planning/PRODUCT-BACKLOG.md";
 export const seedPath = ".planning/seeds/SEED-261-reopen.md";
@@ -97,18 +100,19 @@ const atTrunk = {
 // The story branch forks from A, and B renames the queued story and
 // publishes its record on trunk.
 export const reopenedHistory = makeMe.aRepository
+  .withRevision("planned", {
+    files: { [planPath]: planDone(0) },
+    committer: committer(3 * 24 * 60),
+  })
   .withRevision("A", {
     ...atTrunk,
-    committer: {
-      name: "Fixture Committer",
-      email: "fixture@example.test",
-      date: minutesBefore(60).toISOString(),
-    },
+    committer: committer(60),
   })
   .withRevision("head", {
     parents: ["A"],
     tags: ["reopened-story-head"],
     files: { [planPath]: planDone(6) },
+    committer: committer(7),
   })
   .withRevision("B", {
     parents: ["A"],
@@ -116,15 +120,6 @@ export const reopenedHistory = makeMe.aRepository
     files: { [missingSeedPath]: missingSeed },
   })
   .please();
-
-const trunkDetails = {
-  committed: { [planPath]: minutesBefore(3 * 24 * 60) },
-};
-export const reopenedDetails = () => ({
-  A: trunkDetails,
-  B: trunkDetails,
-  head: { committed: { [planPath]: minutesBefore(7) } },
-});
 
 export const reopenedChange: Omit<MadeCommit, "sha"> = {
   committer: "Fixture Committer",

@@ -5,7 +5,7 @@
 // `./ghRead.ts`.
 
 import { GhFailure, parsedJson, runGh } from "./ghRead.ts";
-import { usableCommitterDate } from "./ghCommitTime.ts";
+import { usableCommitterDate } from "./committerDate.ts";
 import { usableAvatarSource } from "./avatarImages.ts";
 
 // GitHub lists at most this many of a commit's files in one answer; a list

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -11,7 +10,6 @@ import { PinnedTexts } from "../../server/pinnedTexts.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import type { PublishedSource } from "../../src/publishedSource.ts";
-import { parseRequest } from "../../test-support/support/ghRequest.ts";
 import { routeOriginThroughHome } from "../../test-support/support/fixtureOriginRoute.ts";
 import { boardTrunk, opened } from "../review/verifiedOriginTrunkCase.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
@@ -102,24 +100,6 @@ beforeEach(async () => {
   }
   remote = stubRemoteRequestRecording(repository.fixture);
   upstream.mockReset();
-  upstream.mockImplementation((args) => {
-    const request = parseRequest(args);
-    if (request.kind !== "commit-list")
-      throw new Error(`Unexpected GitHub request: ${args.join(" ")}`);
-    const gitArgs = [
-      "log",
-      "-1",
-      "--format=%cI",
-      request.revision,
-      "--",
-      request.path,
-    ];
-    return Promise.resolve(
-      execFileSync("git", ["--git-dir", repository.origin, ...gitArgs], {
-        encoding: "utf8",
-      }),
-    );
-  });
 });
 
 function readAt(
@@ -158,10 +138,8 @@ test("reads exact older and later bytes locally without an execution checkout", 
   expect(remote.requests()).toEqual([]);
 });
 
-test("reads the last commit time only once at the selected pin despite a later change", async () => {
+test("reads the last commit time at the selected Board pin despite a later change", async () => {
   const { selected, later } = repository.revisions;
-  await readAt(openDough, selected, recordPath);
-  upstream.mockClear();
 
   const first = await readAt(openDough, selected, recordPath, "last");
   const second = await readAt(openDough, selected, recordPath, "last");
@@ -174,21 +152,14 @@ test("reads the last commit time only once at the selected pin despite a later c
     },
   });
   expect(second).toEqual(first);
-  expect(upstream).toHaveBeenCalledExactlyOnceWith(
-    [
-      "api",
-      `repos/${openDough.repository}/commits?sha=${selected}&path=docs%2Frelease%20notes%2F2026.md&per_page=1`,
-      "--jq",
-      ".[0].commit.committer.date",
-    ],
-    signal,
-  );
   await expect(
     readAt(openDough, later, recordPath, "last"),
   ).resolves.toMatchObject({
     kind: "answered",
     answer: { revision: later, committedAt: "2026-09-24T18:15:00.000Z" },
   });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
 });
 
 test.each([
@@ -240,6 +211,14 @@ test("a listed path absent at the pin returns not found", async () => {
   await expect(
     readAt(openDough, repository.revisions.later, missingPath),
   ).resolves.toMatchObject({ kind: "refused", status: 404 });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(remote.requests()).toEqual([]);
+});
+
+test("an admitted path with no history reports no commit", async () => {
+  await expect(
+    readAt(openDough, repository.revisions.later, missingPath, "last"),
+  ).rejects.toMatchObject({ kind: "no-commit" });
   expect(upstream).not.toHaveBeenCalled();
   expect(remote.requests()).toEqual([]);
 });

@@ -10,8 +10,7 @@
 // its local diagnostics of a failed read (`./readDiagnostics.ts`), and each
 // request's timing (`./readTiming.ts`).
 // Which commit a ref or published branch names is asked in `./ghRevision.ts`;
-// content pinned to a resolved commit is read in `./ghContents.ts`; when one
-// path was last committed, in `./ghCommitTime.ts`. Each call
+// content pinned to a resolved commit is read in `./ghContents.ts`. Each call
 // has a fixed argument array -- never a shell string, and never a
 // caller-supplied repository. Kept apart from
 // `./localOrigin.ts`'s request-refusal concern: everything here already
