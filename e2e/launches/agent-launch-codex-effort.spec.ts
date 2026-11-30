@@ -21,7 +21,7 @@ import {
   radio,
 } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -41,7 +41,7 @@ test("effort-only story startup validates the actual established workspace rathe
   const initial = await originMain(origin);
   expectServedHomesReach(github, defaultRepository, initial);
   const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
-  await storyStart(card, "execution").click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
   await dialog
@@ -138,7 +138,7 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   );
   const card = await openBacklog(page, origin);
   appendFileSync(`${origin.project}/.gitignore`, "tmp/\n");
-  await storyStart(card, "execution").click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
   await dialog.getByLabel("Model", { exact: true }).selectOption("native-sol");

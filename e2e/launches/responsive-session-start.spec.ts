@@ -46,7 +46,7 @@ import {
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   storyInspect,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
@@ -61,7 +61,7 @@ test("Start refinement in Claude Code commits at Start and closes at acceptance 
   const { story, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await storyStart(story, "refinement").click();
+  await pressStoryStart(story, "refinement");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });
@@ -127,7 +127,7 @@ test("Start execution in Claude Code keeps its story protected as its Take moves
   await pausePageClockAt(page, new Date());
   const { story, takenStory } = await openStory(page, origin);
 
-  await storyStart(story, "execution").click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

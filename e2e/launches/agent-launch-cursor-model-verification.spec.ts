@@ -22,7 +22,7 @@ test("Start execution explains that Cursor sign-in failed during model verificat
     name: "Story A",
     exact: true,
   });
-  const start = storyStart(card, "execution");
+  const start = await storyStart(card, "execution");
   await start.click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");

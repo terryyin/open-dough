@@ -43,6 +43,7 @@ import {
   hideDetail,
   inspectedDetail,
   storyCard,
+  pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -82,14 +83,14 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = storyStart(card, "execution");
+  const execution = await storyStart(card, "execution");
   const summary = dependencySummary(card);
   await expect(summary).toHaveText("Dependencies · 2 blocking");
   await expect(execution).toBeDisabled();
   await expect(execution).toHaveAccessibleDescription(
     /2 blocking dependencies/,
   );
-  await expect(storyStart(card, "refinement")).toBeEnabled();
+  await expect(await storyStart(card, "refinement")).toBeEnabled();
   await inspectedDetail(card);
   await hideDetail(card);
   await expect(card).toBeFocused();
@@ -99,7 +100,7 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
     absent: ["Ready for execution"],
   });
   await expect(card.getByText("Priority 1")).toBeVisible();
-  await storyStart(card, "refinement").click();
+  await pressStoryStart(card, "refinement");
   await expect(
     page.getByRole("dialog", { name: "Start refinement in Claude Code" }),
   ).toBeVisible();
@@ -113,10 +114,10 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
       includeHidden: true,
     }),
   ).toHaveCount(0);
-  await expect(storyStart(card, "refinement")).toBeFocused();
+  await expect(await storyStart(card, "refinement")).toBeFocused();
   const supplierCard = storyCard(parts(page).backlog, "Story B");
   await expect(dependencyDisclosure(supplierCard)).toHaveCount(0);
-  await expect(storyStart(supplierCard, "execution")).toBeEnabled();
+  await expect(await storyStart(supplierCard, "execution")).toBeEnabled();
 
   const list = dependencyList(card);
   await expectDependencyAccessibly(page, card, revision);
@@ -136,7 +137,8 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   await expect(parts(page).readRevision).toContainText(shortRevision(one));
   await expect(card).toBeFocused();
   await expect(summary).toHaveText("Dependencies · 1 blocking");
-  await expect(execution).toBeDisabled();
+  // Story B's Start selected Story B, so Story A's Start is reached again.
+  await expect(await storyStart(card, "execution")).toBeDisabled();
   await expectBadges(card, { shown: ["Blocked by 1 dependency"] });
   // The dependencies the developer opened stay open across the refresh.
   await expect(list).toBeVisible();

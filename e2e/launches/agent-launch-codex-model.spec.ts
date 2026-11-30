@@ -26,7 +26,7 @@ import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.t
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
-import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 // The ad-hoc and vanished-model cases use codexLaunch.ts, which gives no
 // execution checkout; Start session needs the one an installed origin makes.
@@ -105,10 +105,10 @@ test("execution chooses a discovered model before preparation and native creatio
     follows: true,
   });
   await page.goto("/");
-  await storyStart(
+  await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story A", exact: true }),
     "execution",
-  ).click();
+  );
   const start = await chooseLuna(page);
   codexProtocol.beforeInput = () => {
     const starts: unknown = JSON.parse(

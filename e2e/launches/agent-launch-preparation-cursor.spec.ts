@@ -14,7 +14,7 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   expectStartNote,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
@@ -57,7 +57,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     name: "Story A",
     exact: true,
   });
-  await storyStart(card, "refinement").click();
+  await pressStoryStart(card, "refinement");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
   await expect(dialog).toHaveAccessibleName("Start refinement in Cursor");
@@ -217,7 +217,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     parts(page).taken.getByRole("article", { name: "Story A", exact: true }),
   ).toHaveCount(0);
   await expect(credit(prepared).activity).toHaveText("Preparing");
-  await expectStartNote(prepared, "Start refinement", "Being prepared");
+  await expectStartNote(prepared, "refinement", "Being prepared");
   await expect(
     prepared.getByRole("article", { name: "Refinement session" }),
   ).toContainText(cursor.sessionId);

@@ -4,12 +4,13 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
-import { inspectionToggle } from "./storyCardControls.ts";
+import {
+  emptyArea,
+  inspectionToggle,
+  selectedCard,
+} from "./storyCardControls.ts";
 
-// A click on the card's own heading is a click on its empty area, which
-// selects its story or clears that selection.
-export const emptyArea = (card: Locator) =>
-  card.getByRole("heading", { level: 3 }).first();
+export { emptyArea };
 
 // The open detail of a story card, or of any card on a page.
 export const storyDetail = (scope: Locator | Page) =>
@@ -17,7 +18,7 @@ export const storyDetail = (scope: Locator | Page) =>
 
 export async function expectSelected(card: Locator, on: boolean) {
   if (on) {
-    await expect(card).toHaveClass(/story-card-selected/);
+    await expect(card).toHaveClass(selectedCard);
     const { boxShadow, background, accentSoft } = await card.evaluate(
       (element) => {
         const style = getComputedStyle(element);
@@ -36,7 +37,7 @@ export async function expectSelected(card: Locator, on: boolean) {
     expect(boxShadow).toMatch(/inset/);
     expect(background).toBe(accentSoft);
   } else {
-    await expect(card).not.toHaveClass(/story-card-selected/);
+    await expect(card).not.toHaveClass(selectedCard);
   }
 }
 

@@ -79,7 +79,7 @@ move for every stage.
   [Make production code directly testable](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support):
   add no test-support wrapper. Specs reach these actions only through page
   objects. Slice 1 makes the page objects the only place that knows where a
-  story's Start, Inspect story and Notes live, so slices 3 and 5 change that
+  story's Start, Inspect story and Notes live, so slices 3, 4 and 6 change that
   knowledge in one place per suite.
 - North Stars
   [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
@@ -124,12 +124,12 @@ workflow)`. Today these functions return the card's own control. Spec-level
 `getByRole("button", { name: "Start execution" })` lookups on a card move
 into those functions. Assertions on card-only presentation (the card's
 launch group, tooltip placement on the card, tab order through card
-actions) are listed as the readers slices 3 and 5 change. They are not
+actions) are listed as the readers slices 3 and 6 change. They are not
 rewritten here.
 
 Unchanged behavior: every affected spec passes as before.
 
-Enables: slices 3 and 5, which change only these functions plus the listed
+Enables: slices 3, 4 and 6, which change only these functions plus the listed
 card-presentation readers.
 
 Proof: the grep in the consumer premise finds no direct lookup outside
@@ -152,7 +152,7 @@ more e2e specs reach the Starts only through support modules
 `cursorSessionRecovery.ts`, `responsiveStart.ts`, `keptStartJourney.ts`),
 so the e2e gate adds the importers of those modules.
 
-Card-presentation readers for slices 3 and 5 (read the card's own layout,
+Card-presentation readers for slices 3 and 6 (read the card's own layout,
 not a story action): mounted `launches/story-card-launch-page.ts` and
 `story-startup-page.ts` (mount `StoryCardLaunches`; their nine specs, with
 `story-card-launch-dialogs` and `story-card-launch-offers` asserting Start
@@ -166,9 +166,9 @@ and their nine launch specs (start note and tooltip on the card,
 `agent-launch-story-card-open-session` tab order); `agent-launch-ad-hoc`
 (Backlog column Start count); `stories/story-card-inspection` (several
 cards' details open at once); `snapshotButtons.ts` (page-wide detail
-toggle count). Slice 3 owns the Start rows and slice 5 the inspection
+toggle count). Slice 3 owns the Start rows and slice 6 the inspection
 rows. Each is a one-place edit except the tab-order and group-placement
-readers, which slice 3 or 5 rewrites against the row. The refactor pass
+readers, which slice 3 or 6 rewrites against the row. The refactor pass
 put the action names in `dashboard/test-support/storyActionNames.ts` and
 added a mounted `inspectionToggle` to `storyActions.ts`.
 
@@ -203,7 +203,7 @@ offered and described by "Not assessed as ready". During startup both are
 disabled and described by the startup status. A Taken selection offers no
 Starts here. Changing the selection retargets the group, and clearing it
 removes the group. At 390 px each Start is an icon with its accessible name.
-The cards' own Starts remain in this interim. Slice 3 removes them.
+The cards' own Starts remain in this interim. Slice 4 removes them.
 
 Move the gate rule into the toolbar component, keep the card's interim
 Starts on the same rule, and mount the component in the row.
@@ -217,7 +217,7 @@ moved page.
 Slice 2 result (30 November 2026): the gate rule is `storyStartGate.ts`,
 read by the card and by `StoryStarts.tsx` (the Starts group, mounted in the
 row by `SelectedStoryStarts.tsx`). Card ids come from `storyCardIds.ts`
-(`.detail`, `.startupStatus`), which slice 4's Inspect can reference. A
+(`.detail`, `.startupStatus`), which slice 5's Inspect can reference. A
 Start resting on its card asks the card to focus the new session through
 `storyLaunchedHere.ts`. The row is one grid row, the group before Start
 session, and a noted row Start shows its note tooltip on wide pages.
@@ -231,30 +231,78 @@ lines 107 and 161) onto the row Start. Follow-up from the refactor pass:
 `StartSession`'s `followUp` and `inDashboardActions` props encode one
 choice.
 
-### 3. Backlog cards hand their Starts to the toolbar
+### 3. Start journeys and their readers use the row's Starts
+
+Type: Structure
+Status: done
+Estimate: 15 active minutes. Command time does not count.
+
+Split from the original slice 3 at execution (30 November 2026), because
+slice 1 found about ten card-presentation readers besides the location
+functions.
+
+Internal change: slice 1's Start functions (Playwright and mounted
+`storyStart`) select the story and return the row's Start, and the listed
+Start card-presentation readers (start note and tooltip, disabled
+description, tab order, `launchGroup` and `enabledStoryCardLaunchActions`
+readers, the mounted `story-card-launch-page.ts` and `story-startup-page.ts`
+pages and `frame-launch-look`) read the row. The card-launch focus journey
+in `agent-launch-story-card` presses the row's Start. The cards' Starts
+still render.
+
+Unchanged behavior: every launch journey keeps the same dialog, startup
+handoff to the card, answers, kept-start resumption and recovery outcomes
+through the row.
+
+Proof: the Start consumer selection below passes with the functions
+pointing at the row, and a scratch break of the row Start fails it.
+
+Slice 3 result (30 November 2026): the Playwright `storyStart` is async;
+for a Backlog card it selects the story by its heading when not already
+selected and returns the row's Start, and a Taken card's kept Start stays
+the card's. About 100 call sites await it, and `installedStoryCardPage`,
+`storyColumnsPage`, `startProgressPage` and
+`agent-launch-execution-checkout-warning` now go through it.
+`expectStartsBlocked` checks stories one at a time. Proof: the e2e
+selection (195 specs, `s3-e2e-files.txt`) passed after two specs re-find
+their Start after another selection or a reload; the
+`agent-launch-story-card` focus journeys pass through the row, so the
+startup handoff still focuses the card's new session; a scratch break of
+`SelectedStoryStarts.tsx` failed 9 tests in 6 specs; both typechecks
+pass. The mounted side moved to slice 4, because its readers read the
+card's own Starts, tab and touch stops: the mounted `storyStart`,
+`story-startup-page.ts`, `responsive-story-startup`,
+`accessible-board-keyboard`, `accessible-board-touch`, `board-swipe`,
+`board-paging-side-panel`, `board-paging-launch-dialog`,
+`story-card-selection` and `frame-launch-look`, plus e2e
+`storyReadinessScan.ts` reading order and the `launchGroup` and
+`storyCardLaunchActions` readers behind `snapshotButtons`. Learning for
+slice 6: a select-then-press function makes selection a side effect, so
+callers await it, avoid parallel checks across stories, and re-find an
+action after another selection or a reload.
+
+### 4. Backlog cards hand their Starts to the toolbar
 
 Type: Behavior
 Status: planned
 Estimate: 15 active minutes. Command time does not count.
 
-Pre-condition: the journeys that start, resume, or recover a Backlog story
-from its card.
-Trigger: look at a Backlog card, and run those journeys.
+Pre-condition: a Board with Backlog stories, one blocked and one starting.
+Trigger: look at a Backlog card.
 Result: no Backlog card renders Start execution or Start refinement or its
 launch group. The dependency reason, startup status, launch answers and
-Session entries stay on the card. Every launch journey selects the story
-and presses the row's Start, with the same dialog, startup handoff to the
-card, answers, kept-start resumption and recovery outcomes.
+Session entries stay on the card, and the row's Starts are described by
+them. Readers that count Starts in the Backlog column count none.
 
-Remove the card's Starts. Change slice 1's Start functions to
-select-then-press the row, and rewrite the listed card-presentation readers
-to the row (tooltip, tab order, disabled description).
+Remove the card's Starts and the interim card-only paths they needed.
+Point the mounted `storyStart` at the row and rewrite the mounted and e2e
+readers slice 3 left (listed in its result).
 
 Proof: a mounted assertion that a Backlog card renders no Start fails
 first while the card still renders them. The Start consumer selection below
 passes.
 
-### 4. Inspect story and Notes are in the action row for any selected story
+### 5. Inspect story and Notes are in the action row for any selected story
 
 Type: Behavior
 Status: planned
@@ -270,14 +318,14 @@ again closes the detail. Notes opens that story's notes dialog and is named
 "Notes (2)" for the Taken story. The Recently done story offers Notes and
 no Inspect story. The group retargets or disappears with the selection. At
 390 px both are icons with their accessible names. Card controls remain in
-this interim. Slice 5 removes them.
+this interim. Slice 6 removes them.
 
 Proof: new mounted spec
 `dashboard/frontend-tests/stories/selected-story-inspection.spec.ts` on
 `mountBoardFrame`, one case per result. Each fails first with the controls
 absent from the row.
 
-### 5. Story cards hand Inspect story and Notes to the toolbar
+### 6. Story cards hand Inspect story and Notes to the toolbar
 
 Type: Behavior
 Status: planned
@@ -334,12 +382,12 @@ introduces, if they differ.
 
 | Promise (seed key example) | Owning slice | Observation |
 | --- | --- | --- |
-| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 4 (offers); 3, 5 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
-| 2. Two blocking dependencies → Start execution disabled and described; card keeps the sentence; Start refinement available | 2, 3 | Mounted case: disabled state and accessible description; slice 3's card assertion keeps the reason sentence |
+| 1. Ready Backlog story → row offers Start execution, Start refinement, Inspect story, Notes; card has no action buttons | 2, 5 (offers); 4, 6 (card) | Mounted cases on the row; mounted card assertions; e2e launch journeys open the dialog from the row |
+| 2. Two blocking dependencies → Start execution disabled and described; card keeps the sentence; Start refinement available | 2, 4 | Mounted case: disabled state and accessible description; slice 4's card assertion keeps the reason sentence |
 | 3. Not assessed ready → Start execution offered with its note | 2 | Mounted case: enabled, described by "Not assessed as ready", dialog opens |
-| 4. Selection A → B retargets; clearing removes the group | 2, 4 | Mounted cases: the dialog subject names B; group absent after clearing |
-| 5. Recently done → row offers Notes; card has none; session controls stay | 4, 5 | Mounted case for the row; slice 5's card assertion; existing Recently done session specs in the e2e selection |
-| 6. Phone width → icons with accessible names behaving as 1–2 | 2, 4 | Mounted cases at 390 px |
+| 4. Selection A → B retargets; clearing removes the group | 2, 5 | Mounted cases: the dialog subject names B; group absent after clearing |
+| 5. Recently done → row offers Notes; card has none; session controls stay | 5, 6 | Mounted case for the row; slice 6's card assertion; existing Recently done session specs in the e2e selection |
+| 6. Phone width → icons with accessible names behaving as 1–2 | 2, 5 | Mounted cases at 390 px |
 
 ## Preparation review
 

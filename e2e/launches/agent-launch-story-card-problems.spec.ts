@@ -65,7 +65,7 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
       );
       await expect(card).toContainText("Startup needs reconciliation");
       await expect(storyCardSessions(card)).toHaveCount(0);
-      await expect(board.action(readyStory, "Execution")).toBeDisabled();
+      await expect(await board.action(readyStory, "Execution")).toBeDisabled();
       expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
       await page.setViewportSize({ width: 844, height: 300 });
       expect(dashboard.claudeLaunchCalls()).toHaveLength(1);

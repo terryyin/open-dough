@@ -33,7 +33,7 @@ import {
 } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   storyInspect,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 3_000 });
@@ -184,7 +184,7 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story } = await openStories(page, origin);
-  await storyStart(story, "execution").click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog");
   await dialog
     .getByRole("group", { name: "Tracking", exact: true })

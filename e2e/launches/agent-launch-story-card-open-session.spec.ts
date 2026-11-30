@@ -79,8 +79,8 @@ test.describe("a story's card while its session is open", () => {
     await settled();
 
     const expectOffered = async (title: string) => {
-      await expect(action(title, "Execution")).toBeEnabled();
-      await expect(action(title, "Refinement")).toBeEnabled();
+      await expect(await action(title, "Execution")).toBeEnabled();
+      await expect(await action(title, "Refinement")).toBeEnabled();
     };
 
     await test.step("an open session disables both Starts and leaves another story's Starts", async () => {
@@ -96,9 +96,9 @@ test.describe("a story's card while its session is open", () => {
       await markDoneAnyway(open);
       await expect(storyCardSessions(card(readyStory))).toHaveCount(0);
       await expectOffered(readyStory);
-      await expect(action(readyStory, "Execution")).toHaveAccessibleDescription(
-        "",
-      );
+      await expect(
+        await action(readyStory, "Execution"),
+      ).toHaveAccessibleDescription("");
     });
 
     await test.step("Delete record on a Cursor session returns both Starts without a reload", async () => {
@@ -175,11 +175,11 @@ test.describe("a story's card while its session is open", () => {
       });
       await settled();
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
-      const keptStart = storyStart(takenStoryCard, "execution");
+      const keptStart = await storyStart(takenStoryCard, "execution");
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
       await expectStartNote(
         takenStoryCard,
-        "Start execution",
+        "execution",
         "Started here, no session yet",
       );
       await expect(keptStart).toBeDisabled();
@@ -208,10 +208,10 @@ test.describe("a story's card while its session is open", () => {
       await expect(card(takenStory)).toContainText(
         `Launch failed: ${sessionOpenExplanation}`,
       );
-      await expect(action(takenStory, "Execution")).toBeDisabled();
-      await expect(action(takenStory, "Execution")).toHaveAccessibleDescription(
-        describedBy(openSessionNote),
-      );
+      await expect(await action(takenStory, "Execution")).toBeDisabled();
+      await expect(
+        await action(takenStory, "Execution"),
+      ).toHaveAccessibleDescription(describedBy(openSessionNote));
       expect(dashboard.claudeLaunchCalls()).toHaveLength(launchesBefore);
       await other.close();
     });

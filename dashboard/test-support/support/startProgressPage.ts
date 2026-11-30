@@ -9,6 +9,7 @@ import {
   expectStartNote,
   storyHideDetail,
   storyInspect,
+  pressStoryStart,
   storyStart,
 } from "../storyCardControls.ts";
 import { parts } from "../dashboardPage.ts";
@@ -69,7 +70,7 @@ export async function expectStartProgress(
       backlogCard.getByText("Changed since readiness review", { exact: true }),
     ).toBeVisible();
     await expect(backlogCard).not.toContainText("Not assessed as ready");
-    await expect(storyStart(backlogCard, "execution")).not.toHaveClass(
+    await expect(await storyStart(backlogCard, "execution")).not.toHaveClass(
       /start-launch-noted/,
     );
     await storyInspect(backlogCard).click();
@@ -78,7 +79,7 @@ export async function expectStartProgress(
     ).toContainText("Changed since readiness review");
     await storyHideDetail(backlogCard).click();
   }
-  await backlogCard.getByRole("button", { name: `Start ${workflow}` }).click();
+  await pressStoryStart(backlogCard, workflow);
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Host", { exact: true }).selectOption(host);
   await expect(dialog).toContainText("Start also publishes");
@@ -116,9 +117,7 @@ export async function expectStartProgress(
   });
   for (const card of [backlogCard, observeCard]) {
     await expect(card).toContainText(`Preparing ${workflow}…`);
-    await expect(
-      card.getByRole("button", { name: `Start ${workflow}` }),
-    ).toBeDisabled();
+    await expect(await storyStart(card, workflow)).toBeDisabled();
   }
   await expect(
     parts(observer).taken.getByRole("article", {
@@ -165,7 +164,7 @@ export async function expectStartProgress(
       ).toContainText(words);
       await expectStartNote(
         viewed.getByRole("article", { name: "Story A", exact: true }),
-        "Start refinement",
+        "refinement",
         "Being prepared",
       );
       await expect(

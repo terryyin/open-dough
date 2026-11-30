@@ -131,7 +131,7 @@ test.describe("a card's sessions whatever Claude Code lists", () => {
       ).toHaveCount(0);
       await expectStartsBlocked(action, backlog, openSessionNote);
       await expect(
-        action(notRefinedStory, "Execution"),
+        await action(notRefinedStory, "Execution"),
       ).toHaveAccessibleDescription(
         new RegExp(`${notReadyNote}.*${describedBy(openSessionNote).source}`),
       );

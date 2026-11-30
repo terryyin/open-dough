@@ -10,6 +10,7 @@ import {
   expectStartNote,
   storyHideDetail,
   storyInspect,
+  pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectCodexRetryProgress } from "../../dashboard/test-support/support/codexRetryPage.ts";
@@ -79,7 +80,7 @@ test("Codex card start publishes one claim and retries its retained workspace be
     queued.getByText("Changed since readiness review", { exact: true }),
   ).toBeVisible();
   await expect(queued).not.toContainText("Not assessed as ready");
-  await expect(storyStart(queued, "execution")).not.toHaveClass(
+  await expect(await storyStart(queued, "execution")).not.toHaveClass(
     /start-launch-noted/,
   );
   await storyInspect(queued).click();
@@ -87,7 +88,7 @@ test("Codex card start publishes one claim and retries its retained workspace be
     queued.getByRole("region", { name: "Detail for Story A" }),
   ).toContainText("Changed since readiness review");
   await storyHideDetail(queued).click();
-  await storyStart(queued, "execution").click();
+  await pressStoryStart(queued, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
@@ -159,12 +160,8 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await untilPageRequestsAnswered(page);
   await expectSettledPage(page);
   await expect(readRevision).toContainText(shortRevision(revision));
-  await expectStartNote(
-    claimed,
-    "Start execution",
-    "Started here, no session yet",
-  );
-  await storyStart(claimed, "execution").click();
+  await expectStartNote(claimed, "execution", "Started here, no session yet");
+  await pressStoryStart(claimed, "execution");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
   await expect(dialog).toContainText("Start publishes no second Take");
   await expect(dialog).toContainText(
@@ -231,10 +228,10 @@ test("Codex card start publishes one claim and retries its retained workspace be
   ]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
-  await expect(storyStart(claimed, "execution")).toHaveCount(0);
+  await expect(await storyStart(claimed, "execution")).toHaveCount(0);
   await reloadUntilRead(page);
   await expectSettledPage(page);
   await expect(sessions).toContainText("Execution started in Codex");
-  await expect(storyStart(claimed, "execution")).toHaveCount(0);
+  await expect(await storyStart(claimed, "execution")).toHaveCount(0);
   expect(stored(dashboard.home)).toHaveLength(1);
 });

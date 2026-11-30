@@ -75,7 +75,7 @@ test("a ready story waits on its dependency and becomes startable once it is sat
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = storyStart(card, "execution");
+  const execution = await storyStart(card, "execution");
   await expectBadges(card, {
     shown: ["Blocked by 1 dependency"],
     absent: ["Ready for execution", "Not ready"],

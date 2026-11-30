@@ -17,6 +17,7 @@ import {
 import {
   expectStartNote,
   storyInspect,
+  pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
@@ -57,7 +58,7 @@ async function startAfter(
 ) {
   const opened = await openStories(page, origin);
   await change();
-  await storyStart(opened.story, "execution").click();
+  await pressStoryStart(opened.story, "execution");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Start", exact: true })
@@ -117,7 +118,7 @@ test("a start refused because another writer removed the story publishes nothing
   ).toHaveCount(0, { timeout: 30_000 });
   await expectSettledPage(page);
   await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
-  await expect(storyStart(other, "execution")).toBeEnabled();
+  await expect(await storyStart(other, "execution")).toBeEnabled();
   expect(await attempts(dashboard)).toEqual([
     expect.objectContaining({
       publication: { kind: "none" },
@@ -140,7 +141,7 @@ test.describe("at production check reuse", () => {
     dashboard.claudeScenario("held");
     const { published, story } = await openStories(page, origin);
 
-    await storyStart(story, "refinement").click();
+    await pressStoryStart(story, "refinement");
     const dialog = page.getByRole("dialog");
     await radio(dialog, "Tracking", "One-shot").check();
     await dialog.getByRole("button", { name: "Start", exact: true }).click();
@@ -165,8 +166,8 @@ test.describe("at production check reuse", () => {
     transfer.release();
     await expectSettledPage(page);
     await expect(story).not.toContainText(waiting);
-    const startRefinement = storyStart(story, "refinement");
-    const startExecution = storyStart(story, "execution");
+    const startRefinement = await storyStart(story, "refinement");
+    const startExecution = await storyStart(story, "execution");
     await expect(startRefinement).toBeDisabled();
     await expect(startExecution).toBeDisabled();
     await expect(startRefinement).toHaveAccessibleDescription(
@@ -190,7 +191,7 @@ test("a Take whose session is refused reconciles with that Take: its Taken card 
   const { story, takenStory } = await openStories(page, origin);
 
   const acceptance = nextAcceptedAttemptId(page);
-  await storyStart(story, "execution").click();
+  await pressStoryStart(story, "execution");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Start", exact: true })
@@ -206,13 +207,13 @@ test("a Take whose session is refused reconciles with that Take: its Taken card 
   await expectSettledPage(page);
   await expectStartNote(
     takenStory,
-    "Start execution",
+    "execution",
     "Started here, no session yet",
   );
   await expect(takenStory.getByRole("button", { disabled: true })).toHaveCount(
     0,
   );
-  await expect(storyStart(takenStory, "execution")).toBeEnabled();
+  await expect(await storyStart(takenStory, "execution")).toBeEnabled();
   expect(
     (await attempts(dashboard)).map(({ publication }) => publication),
   ).toEqual([

@@ -56,8 +56,8 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   const { backlog } = parts(page);
   const card = backlog.getByRole("article", { name: "Story A" });
   const otherCard = backlog.getByRole("article", { name: "Story B" });
-  const dialogOf = (from: typeof card) =>
-    storyStart(from, "refinement").click();
+  const dialogOf = async (from: typeof card) =>
+    (await storyStart(from, "refinement")).click();
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });
@@ -93,11 +93,7 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   // After a reload the card offers the resume; another card does not.
   await reloadUntilRead(page);
   await expectSettledPage(page);
-  await expectStartNote(
-    card,
-    "Start refinement",
-    "Started here, no session yet",
-  );
+  await expectStartNote(card, "refinement", "Started here, no session yet");
   await expect(otherCard).not.toContainText("Started here");
   await dialogOf(card);
   await expect(dialog).toContainText(

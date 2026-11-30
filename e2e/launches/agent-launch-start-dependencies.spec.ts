@@ -41,7 +41,7 @@ test("a blocker published after the card rendered refuses real startup before cl
   await openUntilRead(page);
   await expectSettledPage(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const start = storyStart(card, "execution");
+  const start = await storyStart(card, "execution");
   await expect(start).toBeEnabled();
   await expect(
     card.getByText("Ready for execution", { exact: true }),

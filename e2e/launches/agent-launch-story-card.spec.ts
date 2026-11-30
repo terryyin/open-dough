@@ -105,8 +105,8 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Execution"));
   await expect(launch.dialog).toBeHidden();
   await expect(entry).toBeFocused();
-  await expect(board.action(readyStory, "Execution")).toBeDisabled();
-  await expect(board.action(readyStory, "Refinement")).toBeDisabled();
+  await expect(await board.action(readyStory, "Execution")).toBeDisabled();
+  await expect(await board.action(readyStory, "Refinement")).toBeDisabled();
   await expect(sessionStateOf(entry)).toHaveText("Working");
   await expect(entry).toContainText("Execution started in Claude Code");
   await expect(entry).toContainText(
@@ -131,10 +131,10 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   await board.showPublished();
   await expectMembership(page, claimed);
   await expect(entry).toHaveCount(1);
-  await expect(board.action(readyStory, "Execution")).toHaveCount(0);
-  await expect(board.action(readyStory, "Refinement")).toHaveCount(0);
+  await expect(await board.action(readyStory, "Execution")).toHaveCount(0);
+  await expect(await board.action(readyStory, "Refinement")).toHaveCount(0);
   await expect(storyCardSessions(board.card(takenStory))).toHaveCount(0);
-  await expect(board.action(takenStory, "Execution")).toBeEnabled();
+  await expect(await board.action(takenStory, "Execution")).toBeEnabled();
 });
 
 test("rough refinement publishes its Preparing assignment and opens its worktree", async ({
@@ -161,8 +161,10 @@ test("rough refinement publishes its Preparing assignment and opens its worktree
   await expect(entry).toBeFocused();
   await expect(entry).toContainText("Refinement started in Claude Code");
   await expectMembership(page, queued);
-  await expect(board.action(notRefinedStory, "Refinement")).toBeDisabled();
-  await expect(board.action(notRefinedStory, "Execution")).toBeDisabled();
+  await expect(
+    await board.action(notRefinedStory, "Refinement"),
+  ).toBeDisabled();
+  await expect(await board.action(notRefinedStory, "Execution")).toBeDisabled();
   expect(await origin.takenProfiles()).toContainEqual(
     expect.objectContaining({
       identity: notRefinedIdentity,
@@ -208,7 +210,7 @@ test.describe("phone touch submission", () => {
     await expect(board.card(readyStory)).toContainText(
       /Local startup in progress|Starting execution in Claude Code/,
     );
-    await expect(board.action(readyStory, "Execution")).toBeDisabled();
+    await expect(await board.action(readyStory, "Execution")).toBeDisabled();
     const session = storyCardSessions(board.card(readyStory));
     await expect(session).toHaveCount(0);
     await expect

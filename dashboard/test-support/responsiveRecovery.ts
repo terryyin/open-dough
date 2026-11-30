@@ -27,7 +27,7 @@ import {
   type PushHold,
   type StartOrigin,
 } from "./support/startOrigin.ts";
-import { storyInspect, storyStart } from "./storyCardControls.ts";
+import { storyInspect, pressStoryStart } from "./storyCardControls.ts";
 
 const exec = promisify(execFile);
 
@@ -80,7 +80,7 @@ export const worktrees = (origin: StartOrigin) =>
 
 // Starts Story A's execution from its card.
 export async function startExecution(page: Page, story: Locator) {
-  await storyStart(story, "execution").click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(dialog).toBeHidden();

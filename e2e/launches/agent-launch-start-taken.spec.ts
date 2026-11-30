@@ -41,16 +41,16 @@ test("a Taken card offers Start with the words while this machine keeps a start 
   await expectSettledPage(page);
   await expectStartNote(
     takenStoryCard,
-    "Start execution",
+    "execution",
     "Started here, no session yet",
   );
-  await expect(startAction(takenStoryCard)).toBeVisible();
-  await expect(startAction(otherTakenCard)).toHaveCount(0);
+  await expect(await startAction(takenStoryCard)).toBeVisible();
+  await expect(await startAction(otherTakenCard)).toHaveCount(0);
   await expect(otherTakenCard).not.toContainText("Started here");
 
   // Start there opens the session in the same workspace, with no second claim.
   dashboard.claudeScenario("launched");
-  await startAction(takenStoryCard).click();
+  await (await startAction(takenStoryCard)).click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -67,7 +67,7 @@ test("a Taken card offers Start with the words while this machine keeps a start 
   await expect(
     takenStoryCard.getByRole("list", { name: "Sessions" }),
   ).toContainText(`Workspace ${workspaceShown}`, { timeout: launchWaitMs });
-  await expect(startAction(takenStoryCard)).toHaveCount(0);
+  await expect(await startAction(takenStoryCard)).toHaveCount(0);
   await expect(takenStoryCard).not.toContainText("Started here");
 
   const launches = dashboard.claudeLaunchCalls();
@@ -99,5 +99,5 @@ test("a Taken card offers Start with the words while this machine keeps a start 
   await reloadUntilRead(page);
   await expectSettledPage(page);
   await expect(takenStoryCard).toBeVisible();
-  await expect(startAction(takenStoryCard)).toHaveCount(0);
+  await expect(await startAction(takenStoryCard)).toHaveCount(0);
 });

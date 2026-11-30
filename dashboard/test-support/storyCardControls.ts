@@ -5,7 +5,7 @@
 // once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { tooltipOf } from "./frameIconControl.ts";
+import { parts } from "./dashboardParts.ts";
 import { box } from "./partArrangement.ts";
 import { tapWhereShown } from "./pageLayout.ts";
 import {
@@ -24,19 +24,39 @@ export const storyCardLaunchActions = (
   ["execution", "refinement"] as const
 ).map(names.start);
 
-// Disabled launch actions remain visible but are outside the keyboard order.
-export async function enabledStoryCardLaunchActions(card: Locator) {
-  const enabled: Locator[] = [];
-  for (const name of storyCardLaunchActions) {
-    const action = card.getByRole("button", { name });
-    if (await action.isEnabled()) enabled.push(action);
-  }
-  return enabled;
+// A click on the card's own heading is a click on its empty area, which
+// selects its story or clears that selection.
+export const emptyArea = (card: Locator) =>
+  card.getByRole("heading", { level: 3 }).first();
+
+// The class a selected story's card holds.
+export const selectedCard = /\bstory-card-selected\b/;
+
+// Selects the card's story unless it is already selected.
+export async function selectStory(card: Locator) {
+  if (!selectedCard.test((await card.getAttribute("class")) ?? ""))
+    await emptyArea(card).click();
+  await expect(card).toHaveClass(selectedCard);
 }
 
-// A story's Start for `workflow`, reached from its card.
-export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
-  card.getByRole("button", { name: names.start(workflow) });
+// A story's Start for `workflow`. A Backlog story's Starts are the Dashboard
+// action row's, reached by selecting the story; a Taken story's kept Start
+// stays on its card.
+export async function storyStart(card: Locator, workflow: StoryWorkflow) {
+  const name = names.start(workflow);
+  const { backlog, dashboardActions } = parts(card.page());
+  if ((await card.and(backlog.getByRole("article")).count()) === 0)
+    return card.getByRole("button", { name });
+  await selectStory(card);
+  return dashboardActions
+    .getByRole("group", { name: names.selectedStoryActions })
+    .getByRole("button", { name });
+}
+
+// Presses a story's Start for `workflow`, reached as `storyStart` reaches it.
+export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
+  await (await storyStart(card, workflow)).click();
+}
 
 // A story's Inspect story, and its Hide detail while the detail is open.
 export const storyInspect = (card: Locator) =>
@@ -113,51 +133,14 @@ export const launchGroup = (card: Locator) =>
 export const inspectionGroup = (card: Locator) =>
   card.getByRole("group", { name: "Inspection actions" });
 
-// A Start's note: part of the Start's accessible description; the card shows
-// it only in the Start's tooltip (`expectNoteTooltip`).
+// A Start's note: part of the Start's accessible description, shown in the
+// Start's tooltip.
 export async function expectStartNote(
   card: Locator,
-  name: string,
+  workflow: StoryWorkflow,
   note: string,
 ) {
-  await expect(
-    launchGroup(card).getByRole("button", { name }),
-  ).toHaveAccessibleDescription(new RegExp(note));
-}
-
-// A noted Start at rest shows no note on its card; hovered, or reached with
-// the keyboard, it shows the note in the frame's styled tooltip, hidden from
-// assistive technology because the note is already its description.
-export async function expectNoteTooltip(
-  start: Locator,
-  name: string,
-  note: string,
-) {
-  const page = start.page();
-  const tip = tooltipOf(start, note);
-  await expect(start).toHaveAccessibleName(name);
-  await expect(start).toHaveAccessibleDescription(note);
-  await page.mouse.move(0, 0);
-  await start.blur();
-  await expect(tip).toBeHidden();
-  // The tooltip hangs below its Start, so a Start that wrapping leaves at the
-  // window's bottom edge is first brought to the middle, leaving the tooltip
-  // room to show whole.
-  await start.evaluate((node) => {
-    node.scrollIntoView({ block: "center" });
-  });
-  await start.hover();
-  await expect(tip).toBeVisible();
-  await expect(tip).toBeInViewport({ ratio: 1 });
-  await expect(tip.locator("xpath=..")).toHaveClass(/\bframe-tooltip\b/);
-  await expect(tip.locator("xpath=..")).toHaveAttribute("aria-hidden", "true");
-  await page.mouse.move(0, 0);
-  await expect(tip).toBeHidden();
-  await start.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await expect(start).toBeFocused();
-  await expect(tip).toBeVisible();
-  await start.blur();
-  await expect(tip).toBeHidden();
+  await expect(await storyStart(card, workflow)).toHaveAccessibleDescription(
+    new RegExp(note),
+  );
 }

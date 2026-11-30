@@ -129,7 +129,7 @@ test.describe("Command+B and the Sessions sidebar", () => {
       const dialog = page.getByRole("dialog", {
         name: "Start execution in Claude Code",
       });
-      await action(readyStory, "Execution").click();
+      await (await action(readyStory, "Execution")).click();
       await expect(dialog).toBeVisible();
       await page.keyboard.press("Meta+b");
       await expect(dialog).toBeVisible();

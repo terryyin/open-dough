@@ -31,7 +31,7 @@ import {
 } from "../../dashboard/test-support/support/markDone.ts";
 import {
   storyInspect,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({
@@ -47,7 +47,7 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
 }) => {
   dashboard.claudeScenario("held");
   const { story, other } = await openStories(page, origin);
-  await storyStart(story, "refinement").click();
+  await pressStoryStart(story, "refinement");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Start", exact: true })

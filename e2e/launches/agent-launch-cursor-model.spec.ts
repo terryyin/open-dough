@@ -25,7 +25,7 @@ import { cursorModels } from "../../dashboard/test-support/support/fakeCursor.ts
 import { stayedUp } from "../../dashboard/test-support/support/keptCursorTurn.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 const sessionNote = "The chosen model applies to this session only.";
 const laterSessionsWarning =
   "Cursor also saves a chosen model as your Cursor setting for later sessions.";
@@ -43,10 +43,10 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     follows: true,
   });
   await page.goto("/");
-  await storyStart(
+  await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story A", exact: true }),
     "execution",
-  ).click();
+  );
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
   const models = dialog.getByRole("combobox", { name: "Model" });

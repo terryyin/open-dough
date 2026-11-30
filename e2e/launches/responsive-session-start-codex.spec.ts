@@ -14,7 +14,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   expectStartNote,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expectOthersWork,
@@ -43,7 +43,7 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   const { story, takenStory: claimed, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await storyStart(story, "execution").click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
@@ -76,18 +76,14 @@ test("Start execution closes at acceptance while its Take is held, and continuin
     { timeout: 30_000 },
   );
   await expect(claimed).not.toContainText("Local startup in progress");
-  await expectStartNote(
-    claimed,
-    "Start execution",
-    "Started here, no session yet",
-  );
+  await expectStartNote(claimed, "execution", "Started here, no session yet");
   await expect(claimed.getByRole("button", { disabled: true })).toHaveCount(0);
   expect(await keptStarts(dashboard)).toHaveLength(1);
 
   // Continuing the kept start from its Taken card.
   native.refuseCreation = false;
   native.hold = true;
-  await storyStart(claimed, "execution").click();
+  await pressStoryStart(claimed, "execution");
   const continuing = page.getByRole("dialog", {
     name: "Start execution in Codex",
   });

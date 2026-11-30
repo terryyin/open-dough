@@ -25,7 +25,7 @@ import {
   pngB,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
-import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 test("Start refinement with two picked images and no text ends the first input with their copied paths after the handoff", async ({
   page,
@@ -50,7 +50,7 @@ test("Start refinement with two picked images and no text ends the first input w
     { name: "mockup-b.png", bytes: pngB },
   ]);
 
-  await storyStart(card, "refinement").click();
+  await pressStoryStart(card, "refinement");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });

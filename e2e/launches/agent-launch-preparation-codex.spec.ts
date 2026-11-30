@@ -14,7 +14,7 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectStartNote,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expect,
@@ -57,7 +57,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     name: "Story A",
     exact: true,
   });
-  await storyStart(card, "refinement").click();
+  await pressStoryStart(card, "refinement");
   await page.getByLabel("Host", { exact: true }).selectOption("codex");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Codex",
@@ -143,11 +143,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     await expect(
       card.getByText("Ready for execution", { exact: true }),
     ).toBeVisible();
-    await expectStartNote(
-      card,
-      "Start refinement",
-      "Started here, no session yet",
-    );
+    await expectStartNote(card, "refinement", "Started here, no session yet");
     const wrongHost = await launch(restarted, {
       ...launchRequest,
       workflow: "refinement",
@@ -158,7 +154,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     expect(wrongHost.status).toBe(400);
     expect(wrongHost.body).toContain("belongs to codex");
     expect(restarted.claudeLaunchCalls()).toEqual([]);
-    await storyStart(card, "refinement").click();
+    await pressStoryStart(card, "refinement");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Host", { exact: true })).toHaveValue(
       "codex",

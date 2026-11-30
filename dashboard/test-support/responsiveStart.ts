@@ -23,7 +23,7 @@ import {
   canonicalRecord,
   hideDetail,
   inspectedDetail,
-  storyStart,
+  pressStoryStart,
 } from "./storyCardControls.ts";
 
 // A test whose dashboard uses the machine of a real bare origin
@@ -176,7 +176,7 @@ export async function expectOthersWork(
   );
   await inspectedDetail(other);
   await hideDetail(other);
-  await storyStart(other, "execution").click();
+  await pressStoryStart(other, "execution");
   const otherDialog = page.getByRole("dialog");
   await expect(otherDialog).toContainText(otherQueuedIdentity);
   await otherDialog.getByRole("button", { name: "Cancel" }).click();

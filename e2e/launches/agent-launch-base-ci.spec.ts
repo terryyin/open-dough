@@ -20,7 +20,7 @@ import { originMain } from "../../dashboard/test-support/support/sessionDialog.t
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
 
@@ -42,7 +42,7 @@ test("a passing nearest result starts with no question when the head has none", 
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await storyStart(card, "execution").click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -86,7 +86,7 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await storyStart(card, "execution").click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -162,7 +162,7 @@ test("a kept start resumed is not asked even with a failing base", async ({
     ]),
   );
   dashboard.claudeScenario("launched");
-  await startAction(takenStoryCard).click();
+  await (await startAction(takenStoryCard)).click();
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

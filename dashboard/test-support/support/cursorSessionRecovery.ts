@@ -21,7 +21,7 @@ import {
 import { expect } from "./cursorStart.ts";
 import type { FakeCursor } from "./fakeCursor.ts";
 import { launchWaitMs } from "./launchWait.ts";
-import { storyStart } from "../storyCardControls.ts";
+import { pressStoryStart } from "../storyCardControls.ts";
 
 export { agentNotRunningLabel };
 
@@ -102,7 +102,7 @@ export async function startCursorExecution(
     name: "Story A",
     exact: true,
   });
-  await storyStart(queued, "execution").click();
+  await pressStoryStart(queued, "execution");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
   if (model !== undefined) {
@@ -168,10 +168,10 @@ export async function launchSecondHeldSession(
     follows: true,
   });
   await page.goto("/");
-  await storyStart(
+  await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story B", exact: true }),
     "execution",
-  ).click();
+  );
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
   if (model !== undefined) {

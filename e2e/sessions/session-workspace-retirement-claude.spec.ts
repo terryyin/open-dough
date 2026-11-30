@@ -121,7 +121,9 @@ test("retired Claude preparation opens retained report after refresh without wak
   await expect(doneEntry).toContainText("Done");
   await expect(card(notRefinedStory)).toBeVisible();
   await expect(card(notRefinedStory)).toContainText("Not assessed as ready");
-  await expect(storyStart(card(notRefinedStory), "execution")).toBeEnabled();
+  await expect(
+    await storyStart(card(notRefinedStory), "execution"),
+  ).toBeEnabled();
   await expect(storyCardSessions(card(notRefinedStory))).toHaveCount(0);
   await readFinalReport(doneEntry);
   await expect(reportText).toHaveText(report);

@@ -63,7 +63,7 @@ export async function uncertainLaunch(
   ).toBeEnabled();
   return {
     card: board.card(readyStory),
-    start: board.action(readyStory, "Execution"),
+    start: await board.action(readyStory, "Execution"),
     showPublished: () => board.showPublished(),
     attemptId,
     name: argv[argv.indexOf("--name") + 1] ?? "",

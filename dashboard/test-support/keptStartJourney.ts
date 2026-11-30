@@ -97,12 +97,12 @@ export async function reachKeptStart(
   const otherTakenCard = taken.getByRole("article", { name: "Story B" });
   await expect(backlogCard).toBeVisible();
   await expect(otherTakenCard).toBeVisible();
-  await expect(startAction(otherTakenCard)).toHaveCount(0);
+  await expect(await startAction(otherTakenCard)).toHaveCount(0);
 
   // The first launch: the start publishes the Take, `claude` refuses.
   dashboard.claudeScenario("refused");
   const acceptance = nextAcceptedAttemptId(page);
-  await startAction(backlogCard).click();
+  await (await startAction(backlogCard)).click();
   await page
     .getByRole("dialog", { name: "Start execution in Claude Code" })
     .getByRole("button", { name: "Start" })

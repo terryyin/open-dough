@@ -85,19 +85,16 @@ export const describedBy = (note: string) =>
 // Every Start on these cards is disabled and its description contains the
 // caller's open-session note. Read together: checking a Start action changes
 // nothing on the page.
-export function expectStartsBlocked(
-  action: (title: string, workflow: Workflow) => Locator,
+// One story at a time, because reaching a story's Starts selects it.
+export async function expectStartsBlocked(
+  action: (title: string, workflow: Workflow) => Promise<Locator>,
   titles: readonly string[],
   note: string,
 ) {
-  return Promise.all(
-    titles.flatMap((title) =>
-      (["Execution", "Refinement"] as const).flatMap((workflow) => [
-        expect(action(title, workflow)).toBeDisabled(),
-        expect(action(title, workflow)).toHaveAccessibleDescription(
-          describedBy(note),
-        ),
-      ]),
-    ),
-  );
+  for (const title of titles)
+    for (const workflow of ["Execution", "Refinement"] as const) {
+      const start = await action(title, workflow);
+      await expect(start).toBeDisabled();
+      await expect(start).toHaveAccessibleDescription(describedBy(note));
+    }
 }

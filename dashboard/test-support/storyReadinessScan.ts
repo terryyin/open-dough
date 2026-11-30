@@ -58,7 +58,7 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expectBadges(blockedCard, { shown: ["Not ready"] });
     // Not ready does not itself disable Start execution, and the Backlog
     // card's Starts and Inspect story read in order, whole, within the card.
-    await expect(storyStart(blockedCard, "execution")).toBeEnabled();
+    await expect(await storyStart(blockedCard, "execution")).toBeEnabled();
     await expectInReadingOrder(blockedCard, [
       ...storyCardLaunchActions.map((name) =>
         launchGroup(blockedCard).getByRole("button", { name }),

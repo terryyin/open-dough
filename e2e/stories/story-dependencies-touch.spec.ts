@@ -59,7 +59,7 @@ test("touch inspection reads dependency, readiness and Start limitations without
   });
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = storyStart(card, "execution");
+  const execution = await storyStart(card, "execution");
   await expect(execution).toBeDisabled();
   await expectBadges(card, { shown: ["Not assessed as ready"] });
   await expect(card.locator(".dependency-start-reason")).toContainText(
@@ -98,7 +98,7 @@ test("touch inspection reads dependency, readiness and Start limitations without
   await tapWhereShown(hide);
   await expect(card).toBeFocused();
   await expect(dependencies).toBeVisible();
-  const refine = storyStart(card, "refinement");
+  const refine = await storyStart(card, "refinement");
   await refine.scrollIntoViewIfNeeded();
   await tapWhereShown(refine);
   const dialog = page.getByRole("dialog", {

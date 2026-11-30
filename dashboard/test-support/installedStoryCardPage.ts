@@ -12,8 +12,8 @@ import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { githubFor } from "./dashboardTest.ts";
 import { tapWhereShown } from "./pageLayout.ts";
 import { defaultRepository } from "./publishedOriginBasics.ts";
-import { storyCard } from "./storyCardControls.ts";
-import type { Workflow } from "./storyColumnsPage.ts";
+import { storyCard, storyStart } from "./storyCardControls.ts";
+import { storyWorkflow, type Workflow } from "./storyColumnsPage.ts";
 import {
   expectServedHomesReach,
   servedHomes,
@@ -65,7 +65,7 @@ export async function openInstalledStoryBoard(
 export function installedStoryBoard(page: Page) {
   const card = (title: string) => storyCard(parts(page).board, title);
   const action = (title: string, workflow: Workflow) =>
-    card(title).getByRole("button", { name: `Start ${workflow}` });
+    storyStart(card(title), storyWorkflow(workflow));
   const { dialog, refinementDialog } = backlogLaunchers(page);
   // `title`'s `workflow` start settled: its startup announced it reconciled
   // and the card lists its one session, whose actions are no longer held.
@@ -82,7 +82,7 @@ export function installedStoryBoard(page: Page) {
     workflow: Workflow,
     using: "mouse" | "touch" = "mouse",
   ) {
-    const control = action(title, workflow);
+    const control = await action(title, workflow);
     await expect(control).toBeEnabled();
     if (using === "touch") {
       await control.scrollIntoViewIfNeeded();
