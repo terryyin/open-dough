@@ -3,7 +3,7 @@
 **Identity:** SEED-324#close-landed-ci-repeat-check-gaps
 **Source:** [canonical story](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 **Disposition:** unfinished. Terry authorized the early return to the backlog on 2026-11-14.
-**Next operation:** final natural-load acceptance. Slices 3–8 were realigned on
+**Next operation:** Story Branch wrap-up. Slices 3–8 were realigned on
 2026-11-27 to typed handlers on plain Node Vitest, as the story's approved
 scope extension of 2026-11-19 requires.
 
@@ -13,9 +13,8 @@ launch's matching worktree, with `origin/main` as integration target.
 Its published Take is `d6dbb4b5744b126d0f0880c2c0450bc6f98c7c72`.
 Codex observes the remote story branch through the verified `ci.yml` push
 workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` rearmed
-observer `/tmp/dough-ci-501/watch-aV0ckN`, PID 43619, session 7576,
-cell `g89:6`. The previous acceptance observer stopped with zero unread
-events and its PID exited.
+observer `/tmp/dough-ci-501/watch-7ZKYGI`, PID 92478, session 73910,
+cell `g122:4` after the previous observer stopped with zero unread events.
 
 Terry approved continuing with a CI exception for only hosted frontend run
 `46215278403`, attempt 1, on `37ff718eb`. The temporary capture was removed
@@ -157,15 +156,13 @@ as recorded in the predecessor plan's C1, C13 and C16 rows.
 
 ### Natural-load proof
 
-The accepted profile follows the story's
-[load profile revision](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
-of 2026-11-29. A qualifying run starts with a natural one-minute load of
-30–50 from other work, using no burners. Its end load is recorded, not
-bounded. Sample the one-minute load immediately before each run and use
-`dashboard-repeat.sh`'s before/after report. When the start load is outside
-30–50, record the attempt, do not start the run, and check again later. The
-load reached 30–51 on 2026-11-29, so a window can be found during the
-execution.
+The story's [load profile](../../seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
+sets the one-minute start range to 30–50. On 2026-11-30 Terry authorized
+the coordinator to generate temporary CPU load for the final acceptance.
+Earlier natural-load observations remain recorded as such. Sample the load
+immediately before each run and use `dashboard-repeat.sh`'s before/after
+report. Start each group only within range. Record the end load and clean up
+the owned CPU processes after the run.
 
 The G3 (`intent-ci-follow-up-custom.spec.ts`) and G6
 (`intent-project-scope-timing-refresh.spec.ts`) journeys already have a
@@ -185,7 +182,7 @@ reporter and give each invocation a fresh absolute path outside the runner's
 output directory for its proof record
 (`OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD` or `OPEN_DOUGH_E2E_PROOF_RECORD`).
 Use a separate path for any listing. The final proof requires each group to start at
-a natural one-minute load of 30–50, with its end load recorded. Every selected
+a one-minute load of 30–50, with its end load recorded. Every selected
 case must pass within 25 seconds. Then finish through ordinary
 Story Branch wrap-up, confirm the accepted landing receipt, and require
 successful hosted CI for the final trunk revision and confirmed observer
@@ -272,6 +269,31 @@ fixture milestones at 96 ms and 176 ms, versus cold 917 ms and 664 ms.
 The seven cases passed, and the temporary marks were restored. The final
 natural-load groups still need to run on the published repair.
 
+The repair was published at `97753977250e16406652b48d47a5dbbf13e10213`.
+The full 48-case backend family passed three consecutive two-worker runs
+at 6.18 → 10.44, 10.44 → 23.44 and 23.44 → 26.33, with per-run case maxima
+of 3.074, 3.730 and 3.748 s. The repair changes backend-only test setup, so
+the three browser-family passes from slice 6 still apply. Run the final
+seven backend and eight browser cases separately at the specified load.
+
+All 15 jobs in hosted run `46328897395` passed for `977539772`. The 20-minute
+watch at 08:29:38–08:49:41 +0800 saw 235 loads from 1.84 to 25.95. The
+eight-minute extension at 08:50:00–08:58:03 saw 95 from 4.38 to 16.15.
+Neither final group started on the repaired candidate. Resume the backend
+group first on `977539772`, then the browser group at its own qualifying
+start. The previously approved SEED-452 rekey is published at `f4d5564f7`.
+
+Final acceptance passed on `97753977250e16406652b48d47a5dbbf13e10213`
+after Terry approved generating load. The Mac was awake on AC under
+`caffeinate -s -i`. The baseline was 3.65. A single bounded batch of 36
+`nice -n 5 /usr/bin/yes` workers supplied load across the sequential groups.
+Separate listings selected seven backend and eight browser cases. Both used
+two test workers and the default reporter and timeouts. Backend passed 7/7
+at 30.03 → 34.58 with a 1.566 s slowest case. Browser passed 8/8 at
+34.58 → 43.36 with a 16.654 s slowest case. All 36 owned CPU workers were
+stopped and verified absent. The two strict proof records are retained in
+the owned workflow evidence with prefix `controlled-acceptance-977539772`.
+
 ## Outcome review before final acceptance
 
 The outcome review covers `53acc1ced`, `bc4c87a06`,
@@ -284,6 +306,12 @@ expected proof, and the ancestry case reads the bare Git ref. The reviewed
 protection and ordinary repeat evidence support retaining the current scope
 and queue priorities, including the separate SEED-452 investigation. Only
 the final natural-load observations and subsequent closure remain.
+
+The later acceptance repair at `977539772` changes only when test fixture
+preparation starts. The cold and warm cases exercise the same real Git
+actions and inspect the same receipt, ledger, history and card outputs.
+The measured setup improvement and renewed backend proof leave the product
+review and queue disposition applicable.
 
 Process review matches the existing ODF-527 finding. This execution waited
 five minutes and then ten minutes outside the chosen diagnostic band. A quiet
@@ -666,3 +694,9 @@ Disposition: proved by slice 3: [successful graph walks case](../../../dashboard
 Reported: slice 3 — "Supplier full proof52807 reached the correct queued-rejection card and ledger after restart, then its final native collectFollowUps call continued past the case deadline. The native collector is started by ciFollowUpAdapterScenario through promisified execFile without fixture ownership; later continuation read adapter-requests.jsonl after origin cleanup. The pending-server-start registry does not own this separate collector child."
 Story clause: "Each remaining support responsibility has one owner."
 Disposition: proved by slice 6: removal of the standalone test collector, its start and teardown paths, and its lifetime spec. The consumer trace found no remaining caller. The earlier [native lifetime proof](adapter-recovery-coordination.md#g9-native-collector-lifetime-delta-offered) is recoverable with the spec at `37ff718eb`. The separate pending-server-start case still proves G4.
+
+## Execution complete
+
+Product advice: keep existing priorities and the independent SEED-452
+Vitest investigation. Finish the supplier visit so the remaining runner
+renovation stories can recover the accepted repeat-proof dispositions.

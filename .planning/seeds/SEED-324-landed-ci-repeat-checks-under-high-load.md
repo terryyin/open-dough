@@ -88,6 +88,12 @@ starts. The run's own end load is recorded but not bounded. A two-worker browser
 run raised the load from 47.37 to 63.20, and another run ended at 26.41 when
 other work finished. Neither end value says how much load the checks faced.
 
+**Controlled-load decision (Terry, 2026-11-30).** For this execution's final
+acceptance, supply temporary CPU load locally. The one-minute start range of
+30–50 still applies to each two-worker group. Record the load source and
+start/end measurements, use the default timeouts, and require every case to
+pass within 25 seconds.
+
 **Key examples.**
 
 - A collecting dashboard has passed its ledger pre-check and is preparing run
