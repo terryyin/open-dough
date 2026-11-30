@@ -33,11 +33,14 @@ export async function openDoneReading({
   fileText,
   coverage,
   withSecondStory = false,
+  atProjectIntent = false,
 }: Pick<PageReads["intent"], "readLocations" | "readFile"> &
   Pick<PageReads["review"], "review"> &
   Partial<Pick<PageReads["review"], "fileDiff" | "fileText">> & {
     readonly coverage?: string;
     readonly withSecondStory?: boolean;
+    // Opens at Project Intent with no story selected.
+    readonly atProjectIntent?: boolean;
   }) {
   const completedAt = new Date().toISOString();
   const first = makeMe.aDoneRecord.completed({ ...storyA, completedAt });
@@ -72,7 +75,7 @@ export async function openDoneReading({
   const opened = await mountIntentCiPage({
     work: workAt(projectRevision),
     machine: machine.please(),
-    selected: storyA.identity,
+    ...(atProjectIntent ? {} : { selected: storyA.identity }),
     reads: {
       ci: inertCiReads(),
       intent: { ...reads.intent, readLocations, readFile },
@@ -87,6 +90,8 @@ export async function openDoneReading({
   });
   return {
     showFreshWork: () => opened.showWork(workAt(freshRevision)),
+    // Selects Story A on the Board and opens its review.
+    reviewStoryA: () => opened.selectStory(storyA.identity),
   };
 }
 

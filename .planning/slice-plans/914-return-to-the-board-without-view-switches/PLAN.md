@@ -209,7 +209,7 @@ active, so this slice is not a real overrun.
 ### 5. Review opened with a selected story reads only that story
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Authorized by the developer on 1 December 2026. When review mounts with a
@@ -227,6 +227,17 @@ Proof: a focused mounted case shows that review mounted with a selected Done
 story makes no project-head locations read, and that it fails without the fix.
 The 29 specs in `s4-specs4.txt` pass with unchanged expected values.
 `intent-done-project-refresh` reads only the completion.
+
+Delivered: `useShownIntentLocations.tsx` reads locations only while the
+project's work is followed. The new mounted spec
+`intent-done-review-after-project.spec.ts` fails without that guard. The Done
+helper now opens through `support/doneStoryPrecondition.ts`, whose window
+belongs to its page and its fake GitHub. `CommittedOrigin.actionsAsked`
+counts GitHub calls, leaving out those made while the precondition is open.
+Proof: the 29 Done specs pass with unchanged expected values, the mounted
+intent and review groups pass 466 out of 466, and 17 consumer specs pass.
+Known fragility: these expectations depend on Back to Board aborting the
+precondition's in-flight reads. Three repeated runs under load passed.
 
 ### 6. Enter review without the banner view switches
 

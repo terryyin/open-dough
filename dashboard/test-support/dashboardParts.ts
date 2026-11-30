@@ -26,9 +26,7 @@ export function parts(page: Page) {
     recentStories: dashboardActions.getByRole("button", {
       name: /^Recent stories/,
     }),
-    development: page.getByRole("radio", { name: "Development", exact: true }),
-    intentChoice: page.getByRole("radio", { name: "Intent", exact: true }),
-    // The Intent perspective's content, in place of Development's.
+    // The review content, in place of the Board.
     intent: page.getByRole("main", { name: "Intent", exact: true }),
     board,
     backlog: board.getByRole("region", { name: "Backlog", exact: true }),

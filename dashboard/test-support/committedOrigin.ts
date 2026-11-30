@@ -31,6 +31,7 @@ import {
   passingActionsAnswer,
   targetHistoryAnswer,
 } from "./support/baseCiActions.ts";
+import { isDoneStoryPreconditionOpen } from "./support/doneStoryPrecondition.ts";
 import {
   disconnectOriginThroughServedHomes,
   routeOriginThroughServedHomes,
@@ -54,6 +55,8 @@ export type CommittedOrigin = {
   answerWith(what: string, answer: OriginAnswer): () => void;
   // Overrides the default passing Actions answer until restore.
   serveActions(answerer: ActionsAnswerer): () => void;
+  // The Actions asks answered, leaving out a Done story precondition's.
+  readonly actionsAsked: () => number;
   advanceTo(revision: string): void;
   // Git under every served HOME cannot reach the origin until reconnect.
   disconnectGit(): () => void;
@@ -88,6 +91,7 @@ export function publishCommittedOrigin(
   const held = new Map<string, Promise<void>>();
   const instead = new Map<string, OriginAnswer>();
   let actionsOverride: ActionsAnswerer | undefined;
+  let actionsAsked = 0;
   const history = committedHistoryAnswers(repoDir);
   if (!follows) publishBranch(repoDir, branch, revision);
 
@@ -102,6 +106,7 @@ export function publishCommittedOrigin(
       request.kind === "actions-run-artifacts" ||
       request.kind === "actions-artifact-zip"
     ) {
+      if (!isDoneStoryPreconditionOpen(github)) actionsAsked += 1;
       const actionsAnswer = actionsOverride?.(argv);
       if (actionsAnswer !== undefined) return actionsAnswer;
       if (request.kind === "actions-attempt-jobs") return notFoundAnswer();
@@ -224,6 +229,7 @@ export function publishCommittedOrigin(
         actionsOverride = undefined;
       };
     },
+    actionsAsked: () => actionsAsked,
     advanceTo(next) {
       revision = next;
       if (!follows) publishBranch(repoDir, branch, next);
