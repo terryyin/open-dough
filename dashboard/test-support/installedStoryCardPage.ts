@@ -7,7 +7,14 @@ import {
   storyCardSessions,
 } from "./dashboardPage.ts";
 import { backlogLaunchers, instructionField } from "./launchStoryCardPage.ts";
-import { openUntilRead, reloadUntilRead } from "./pageRequestNotes.ts";
+import {
+  openUntilRead,
+  reloadUntilRead,
+  untilPageRequestsAnswered,
+} from "./pageRequestNotes.ts";
+import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
+import { settledOutcome } from "./acceptedAttempts.ts";
+import type { DashboardServer } from "./support/dashboardServer.ts";
 import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { githubFor } from "./dashboardTest.ts";
 import { tapWhereShown } from "./pageLayout.ts";
@@ -109,6 +116,21 @@ export function installedStoryBoard(page: Page) {
       await launch.chooseOneShot();
       await launch.submit();
       await started(title, workflow);
+    },
+    // Starts `title`'s `workflow`, follows its accepted attempt until the
+    // `server` running it settles it, and waits until the card lists its one
+    // session.
+    async startSettled(
+      title: string,
+      workflow: Workflow,
+      server: DashboardServer,
+    ) {
+      const launch = await open(title, workflow);
+      const acceptance = nextAcceptedAttemptId(page);
+      await launch.submit();
+      await settledOutcome(server, await acceptance);
+      await untilPageRequestsAnswered(page);
+      await expect(storyCardSessions(card(title))).toHaveCount(1);
     },
   };
 }

@@ -150,7 +150,7 @@ The Codex launch spec timed out once at load 18 and passed at lower load.
 ### 3. Existing-session journeys keep addressing the intended session
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Prepare the existing-session E2E consumers for slice 4 while both entry
@@ -171,6 +171,20 @@ scope. A sidebar-origin journey still proves that opening the panel can
 select its story independently. The installed terminal journey also
 synchronizes with acceptance and settlement of each launch before it
 asserts the resulting card's session list.
+
+Delivered: 15 existing-session journeys open or check a Taken story's
+current terminal through `currentTakenTerminal.ts`
+(`expectCurrentTakenTerminalOffered` for presence). Sidebar-origin,
+Backlog and retained Done journeys keep their entry access.
+`installedStoryBoard().startSettled` synchronizes the installed terminal
+journey with each launch's acceptance and settlement.
+`storyCardSessionListing.ts` skips the entry Open terminal check for a
+Taken card's newest session; slice 4 should assert its absence there. A
+scratch removal probe passed 49 of 50 after routing. Its one failure,
+`expectCursorSessionActions`, was fixed after that run, so recheck
+`agent-session-cursor` on the real removal. Rerun slice 3's 50-case
+selection (`slice-3-e2e-1` in the evidence directory) on the final
+rendering.
 
 ### 4. Taken cards keep the session and its session-specific actions
 

@@ -39,7 +39,7 @@ import {
   openUntilRead,
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 const exec = promisify(execFile);
 
@@ -129,8 +129,9 @@ test("Cursor installed report offers local Done without a native stop capability
   });
   const part = messagePartOf(card);
   await expect(part.text).toHaveText(readFileSync(message, "utf8"));
-  // The message is read on the entry; the side panel offers the terminal only.
-  await expect(openTerminalControl(card)).toBeVisible();
+  // The message is read on the entry; the side panel offers the terminal
+  // only, opened from the selected story's actions.
+  await expectCurrentTakenTerminalOffered(storyCardSessions(card));
   await expect(card.getByRole("button", { name: /^Read / })).toHaveCount(0);
   const before = cursor.calls().length;
   const listed = storyCardSessions(card);

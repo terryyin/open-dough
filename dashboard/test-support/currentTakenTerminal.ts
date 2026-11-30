@@ -33,6 +33,14 @@ export async function selectTakenStory(entry: Locator): Promise<void> {
   await expect(card).toHaveClass(/\bstory-card-selected\b/);
 }
 
+// The selected story's actions offer the entry's current terminal.
+export async function expectCurrentTakenTerminalOffered(
+  entry: Locator,
+): Promise<void> {
+  await selectTakenStory(entry);
+  await expect(currentTakenTerminalControl(entry)).toBeVisible();
+}
+
 export async function openCurrentTakenTerminal(entry: Locator): Promise<void> {
   await selectTakenStory(entry);
   await currentTakenTerminalControl(entry).click();

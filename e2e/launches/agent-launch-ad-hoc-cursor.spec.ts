@@ -26,10 +26,7 @@ import {
 import { runnerEnvironment } from "../../dashboard/test-support/support/cursorRunnerJourney.ts";
 import { fakeCursorHost } from "../../dashboard/test-support/support/fakeCursor.ts";
 import { developerShellViolations } from "../../dashboard/test-support/support/launchEnvironment.ts";
-import {
-  currentTakenTerminalControl,
-  selectTakenStory,
-} from "../../dashboard/test-support/currentTakenTerminal.ts";
+import { expectCurrentTakenTerminalOffered } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
 
@@ -75,8 +72,7 @@ for (const text of ["", "why is the CI slow?"]) {
       throw new Error("The recorded session is not Cursor.");
     }
     await expect(recent).toContainText(cursor.sessionId);
-    await selectTakenStory(recent);
-    await expect(currentTakenTerminalControl(recent)).toHaveCount(1);
+    await expectCurrentTakenTerminalOffered(recent);
     if (blank) {
       await expect(recent).toContainText("Opened without an instruction");
       await expect(recent).toContainText("Conversation created in Cursor");

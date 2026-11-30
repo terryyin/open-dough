@@ -24,7 +24,6 @@ import {
   unreadSessionReport,
 } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -48,6 +47,7 @@ import {
 } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { markReportRead } from "../../dashboard/test-support/support/sessionMessagePart.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 30_000 });
 
@@ -78,7 +78,7 @@ test("Mark as done in the terminal closes a session with an unread report as any
   await expect(unreadSessionReport(row, unreadWords)).toBeVisible();
   const doneName = doneNameOf(dashboard, sessionId);
   const shortId = shortIdOf(dashboard, sessionId);
-  await openTerminalControl(card).click();
+  await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
   await expect(terminalScreenParts(terminal).rows).toContainText("attached");
   const stopsBefore = dashboard.claudeStopCalls().length;
@@ -119,7 +119,7 @@ test("in the terminal, a session with a read completed report that reads Ready f
   await expect(sessionStateOf(entry)).toHaveText("Ready for review");
   const shortId = shortIdOf(dashboard, story.sessionId);
   const before = dashboard.claudeStopCalls().length;
-  await openTerminalControl(entry).click();
+  await openCurrentTakenTerminal(entry);
   const panel = terminalPanel(page);
   await expect(terminalScreenParts(panel).rows).toContainText("attached");
 

@@ -13,10 +13,8 @@ import type { HostOperations } from "../../src/sessionCapabilities.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { sessionAction, sessionActions } from "./sessionEntryDisclosure.ts";
 import { startedSessionTerminal } from "./startedSessionTerminal.ts";
-import {
-  expectTerminalText,
-  openTerminalControl,
-} from "../terminalScreenPage.ts";
+import { expectTerminalText } from "../terminalScreenPage.ts";
+import { expectCurrentTakenTerminalOffered } from "../currentTakenTerminal.ts";
 
 export const instruction = "inspect this session";
 
@@ -101,15 +99,16 @@ export async function openTakenCursorSession(
   return recent;
 }
 
-// Actions on a held Cursor session's entry: Open terminal and Stop, and,
-// because its state is now known, no Delete record (that stays for unknown
-// or unavailable readings, as for every host); no rename.
+// Actions on a held Cursor session of a Taken story: Open terminal, as the
+// selected story's action, and Stop on its entry, and, because its state is
+// now known, no Delete record (that stays for unknown or unavailable readings,
+// as for every host); no rename.
 export async function expectCursorSessionActions(
   page: Page,
   entry: Locator,
 ): Promise<void> {
+  await expectCurrentTakenTerminalOffered(entry);
   await sessionActions(entry);
-  await expect(openTerminalControl(entry)).toHaveCount(1);
   await expect(await sessionAction(entry, "Delete record…")).toHaveCount(0);
   await expect(entry.getByRole("button", { name: "Stop" })).toHaveCount(1);
   await expect(page.getByRole("button", { name: /rename/i })).toHaveCount(0);
