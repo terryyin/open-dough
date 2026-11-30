@@ -9,7 +9,10 @@ import { readingPathAt } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { textAtTree, trackedFiles } from "./gitTreeFiles.ts";
 import { PinnedRecordFailure } from "./localPinnedRecords.ts";
-import { publishedTree, unpublishedRevision } from "./publishedTree.ts";
+import {
+  publishedIntentRecordTree,
+  unpublishedRevision,
+} from "./publishedTree.ts";
 import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { parsePinnedIntentRead } from "./intentReadParameters.ts";
@@ -104,10 +107,7 @@ export async function performIntentLocationsRead(
 ): Promise<Outcome> {
   const { revision } = read;
   naming(readingPathAt(agentSettingsPath, revision));
-  const tree = await publishedTree(source, revision, signal).catch(() => {
-    signal.throwIfAborted();
-    throw new PinnedRecordFailure("unavailable", "transient");
-  });
+  const tree = await publishedIntentRecordTree(source, revision, signal);
   if (tree === undefined) return unpublishedRevision;
   const repository = reviewRepositoryPath(source);
   const settings = await textAtTree(

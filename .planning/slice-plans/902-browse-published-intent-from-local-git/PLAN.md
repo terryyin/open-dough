@@ -10,6 +10,7 @@ Story Branch Mode in worktree `browse-published-intent-and-attribution-from-loc`
 Take `2160207e7e079fc2b4b707715cf0024ef2531f8d` on `origin/main` and the execution branch, starting from `64af03b6e3c5cd5e559954784c50a3681ac8d57c`.
 Publisher `dashboard-territory.local-open-dough`, agent Yua-chan. Locked install, authored lint and native prerequisites passed.
 Slices 1–3 accepted on the execution branch at `15f74530777980b9815f40fe7564babd650f3b09`, `635e7b933ba2a1cc4fc9ad917a752efd667cabad`, and `dd2ea5d10c406ce373840c58c9505ff7193bb6bc`. The adding-commit [CI repair](diagnosis-duplicate-adding-commit.md) was accepted at `fe25b99ce6d8cbcde33e63333bc3fc0c465d0170`. Slice 4 accepted at `c2198f69b704207b84db6a7ce50d0ec650b49692`.
+Slice 5 accepted at `d94c45d75bc5359feb627011b89bd88b8303e6ba`. Its [fixture and Vitest teardown repair](diagnosis-intent-locations-ci-shard.md) was accepted at `cb89976b82416e390692ed39bf9e2ff08f419758`.
 
 CI watches the execution branch in `terryyin/open-dough` via GitHub Actions `ci.yml` (CI).
 Codex coordinator `seed434-yua-92be397d`, directory `/tmp/dough-ci-501/watch-BFd1wJ`, PID `30061`, stream session `14637`, cell `g75:6`.
@@ -210,13 +211,17 @@ Intent locations took 494.55 ms cold with zero GitHub calls and one shared Git f
 
 ### 6. Read Test Optimization Candidates from the Review repository
 Type: Behavior
-Status: planned
+Status: done
 Proof: `authenticated-read-intent-candidates.spec.ts` (absent, unreadable via corrupted blob, text, unpublished); `e2e/intent/intent-candidates-read-recovery.spec.ts` retains browser recovery from local unreadability and asserts no `content` call.
 
 Behavior: published revision R → `intent=test-optimization-candidates` → the
 record's text, `candidates: null` when R lacks it, or `candidatesProblem:
 "unreadable"` when the local object cannot be read. All come from local Git
 through shared published-target admission.
+
+At an older admitted pin the exact record took 105.15 ms cold with one shared Git fetch and zero GitHub calls, then 30.17 ms warm with zero calls to both boundaries. A Board-confirmed pin also needed neither. The focused selection passed 29 backend and five browser cases, authored lint and dashboard typecheck. It exercised missing and corrupt Candidates objects, deliberate transport cancellation during recovery, and the eventual exact answer at the same pin. Checkout evidence: `slice-6-backend`, `slice-6-e2e`, `slice-6-types` and the two slice 6 consumer traces.
+
+The independent refactor centralized the transient admission failure mapping used by the two Intent record reads. All 19 affected backend and both browser recovery cases passed again.
 
 ### 7. Read Intent-selected files locally and retire GitHub revision reuse
 Type: Behavior
@@ -230,6 +235,8 @@ read. Remove `providerReader`, the provider record mode and injected readers,
 `recalledOrUnchanged`/`touchedSince`, and specs whose only subject is GitHub
 revision reuse (`revision-reuse*.spec.ts`, `retained-answers-moved.spec.ts`,
 their harnesses), since no production read uses them any more.
+
+The current selection spec is 245 lines and the retained-answer browser fixture is 250. Keep existing patterned-location scenarios in the selection spec. Put additional cold/warm, excluded-target, and corrupt-object proof in a distinct real-origin file-at spec if these cases would overgrow it. Trim the browser fixture to the surviving restart contract, including the on-disk answer and adding-commit reuse, and retire its comparison-only helpers. Preserve the sibling's local readable check and its Board, feedback and launch observations.
 
 ## Concern evidence
 

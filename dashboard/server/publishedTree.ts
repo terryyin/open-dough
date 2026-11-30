@@ -3,7 +3,10 @@
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { boardConfirmation } from "./boardConfirmation.ts";
 import { isAncestor, runGit } from "./gitRunner.ts";
-import { localRecordGitCall } from "./localPinnedRecords.ts";
+import {
+  localRecordGitCall,
+  PinnedRecordFailure,
+} from "./localPinnedRecords.ts";
 import type { Outcome } from "./readOutcome.ts";
 import { syncedReviewRepository } from "./reviewRepositoryStorage.ts";
 
@@ -41,4 +44,19 @@ export async function publishedTree(
   return (
     await runGit(["rev-parse", "--verify", `${revision}^{tree}`], call)
   ).stdout.trim();
+}
+
+// Intent record reads report a failure to open the published tree as
+// retryable. A revision outside the published target is still refused.
+export async function publishedIntentRecordTree(
+  source: PublishedSource,
+  revision: string,
+  signal: AbortSignal,
+): Promise<string | undefined> {
+  try {
+    return await publishedTree(source, revision, signal);
+  } catch {
+    signal.throwIfAborted();
+    throw new PinnedRecordFailure("unavailable", "transient");
+  }
 }

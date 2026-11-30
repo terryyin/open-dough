@@ -123,13 +123,7 @@ export async function perform(
                 naming,
               );
             case "intent-candidates-at":
-              return await performIntentCandidatesRead(
-                pinned,
-                source,
-                read,
-                signal,
-                naming,
-              );
+              return await performIntentCandidatesRead(source, read, signal);
             case "intent-ci-status":
               return await performIntentCiStatusRead(source, read, signal);
             case "intent-ci-proof":
