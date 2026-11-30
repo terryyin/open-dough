@@ -201,6 +201,9 @@ messages read. Proof: the new mounted spec, the inbox admission through
 sidebar E2E pair, and typecheck. Named follow-up for wrap-up: about ten
 backend specs hand-build a loopback `IncomingMessage` and could share one
 helper.
+CI repair (run 46444468972): the banner's machine-wide Messages control was
+missing from the E2E helpers `snapshotDependentControls` and
+`expectSnapshotButtons`; the ten failing observation and roster specs pass.
 
 ### 5. Marking a hold read updates every frontend
 
