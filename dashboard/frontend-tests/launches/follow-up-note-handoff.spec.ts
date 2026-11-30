@@ -13,11 +13,12 @@ import {
 } from "./follow-up-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
 import type { BoardFrameMachine } from "../navigation/board-frame-mount.ts";
+import { boardReading } from "../navigation/board-reading-page.ts";
 import {
-  boardReading,
   selectedStoryAction,
   selectedStoryActions,
-} from "../navigation/board-reading-page.ts";
+  storyNotes,
+} from "../page-objects/storyActions.ts";
 
 const story = makeMe.aWorkEntry
   .with({
@@ -157,17 +158,17 @@ test("the notes reader explains why unreadable notes cannot be attached", async 
   );
 });
 
-test("a Taken card keeps its waiting notes visible", async () => {
-  const { card } = await mountStoryStartup(story, {
+test("a selected Taken story's row shows its waiting notes", async () => {
+  const { card, actions } = await mountStoryStartup(story, {
     taken: true,
     notes: answer(waiting),
   });
   await expect
-    .element(card.getByRole("status"))
-    .toHaveTextContent("1 note waiting");
-  await expect
-    .element(card.getByRole("button", { name: "Notes (1)" }))
-    .toHaveAccessibleDescription("1 note waiting");
+    .element(actions.getByText("1 note waiting", { exact: true }))
+    .toBeVisible();
+  const notes = await storyNotes(card);
+  await expect.element(notes).toHaveAccessibleName("Notes (1)");
+  await expect.element(notes).toHaveAccessibleDescription("1 note waiting");
 });
 
 test("toolbar Follow up opens that story's composer and Escape returns focus to it", async () => {
@@ -202,7 +203,7 @@ test("an in-flight follow-up stays with the story that started it", async () => 
   await followUp.click();
   await launchDialog().instruction.fill("Stay with the first story");
   await launchDialog().start.click();
-  const failed = selectedStoryActions.getByText("Launch failed: Declined.");
+  const failed = selectedStoryActions().getByText("Launch failed: Declined.");
   await expect.element(failed).toBeVisible();
 
   await boardReading.selectStory(otherDone.title);

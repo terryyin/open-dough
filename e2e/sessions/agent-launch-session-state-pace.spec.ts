@@ -38,6 +38,7 @@ import {
 import { markDoneAnyway } from "../../dashboard/test-support/support/markDone.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -56,9 +57,7 @@ async function openWorkingStory(
   const { card } = await openTakenBacklog(page, launchJourney);
   const entry = storyCardSessionOf(card(readyStory), "Execution");
   await expectSessionShown(entry, "Working", false);
-  await expect(
-    card(readyStory).getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(card(readyStory))).toBeEnabled();
   await markNotReloaded(page);
   expect(await sessionNamedBy(entry)).toBe(session);
   return { ...reads, entry, session };

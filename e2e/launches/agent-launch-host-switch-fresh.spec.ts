@@ -120,7 +120,7 @@ test("story launch Host switch shows Codex options observed after the switch wit
   const beforeChange = asks.length;
 
   codexSkill(dashboard.home, "--option-b", "Option B");
-  await refine(notRefinedStory).click();
+  await (await refine(notRefinedStory)).click();
   await refinementDialog
     .getByRole("combobox", { name: "Host" })
     .selectOption("codex");

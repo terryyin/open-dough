@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_start-the-selected-backlog-story-from-the-toolbar.json",
+      "identity": "SEED-416#start-the-selected-backlog-story-from-the-toolbar",
+      "completedAt": "2026-11-30T08:18:58.786Z",
+      "blob": "6ebf5cc2ca0e821703a2450c0b179bc468b2c38d"
+    },
+    {
       "fileName": "SEED-416_find-recent-stories-from-the-toolbar.json",
       "identity": "SEED-416#find-recent-stories-from-the-toolbar",
       "completedAt": "2026-11-30T07:42:12.168Z",

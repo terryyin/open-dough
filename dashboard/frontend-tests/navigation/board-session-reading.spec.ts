@@ -18,6 +18,7 @@ import {
 } from "./board-session-view.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
 import { withWidthStorage } from "./side-panel-width-view.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const longRead = story("Read the retained working story", 18, {
   purpose: {
@@ -49,7 +50,7 @@ async function prepareReading(
   const card = backlogCard(longRead.title);
   await expect.element(card).toBeInTheDocument();
   if (inspect) {
-    await card.getByRole("button", { name: "Inspect story" }).click();
+    await (await storyInspect(card)).click();
     await expect
       .element(
         card.getByRole("region", { name: `Detail for ${longRead.title}` }),

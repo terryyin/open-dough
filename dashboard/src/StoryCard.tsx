@@ -4,19 +4,19 @@
 // on Taken work (with a brief source qualification). Preparation badges and
 // the story's start eligibility (`./startEligibility.ts`), dependencies, then
 // launches (`./StoryCardLaunches.tsx`) and Done history follow; the current
-// session and its primary action carry the strongest emphasis. The inspection
-// group stays secondary: Inspect story opens and closes detail
-// (`./StoryDetail.tsx`, `./pageStoryInspection.tsx`). Clicking an empty area of
-// the card toggles the page's selected story (`./pageStorySelection.tsx`).
+// session and its primary action carry the strongest emphasis. Its detail
+// (`./StoryDetail.tsx`) opens from the Dashboard actions' Inspect story
+// (`./SelectedStoryInspect.tsx`, `./pageStoryInspection.tsx`), where its
+// Starts, Notes and the rest of its actions are, once it is selected. Clicking
+// an empty area of the card toggles the page's selected story
+// (`./pageStorySelection.tsx`).
 // While its story starts on this machine (`./storyStartup.ts`), the card's
 // action buttons are disabled. Selection, facts and source links stay
 // available. The startup status describes the card and each unavailable action
 // (`./StartupFrame.tsx`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import { useRef, type ComponentProps } from "react";
-import { ChevronRight } from "lucide-react";
-import { Icon } from "./Icon.tsx";
+import type { ComponentProps } from "react";
 import "./frame-controls.css";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import { StoryCardDependencies } from "./StoryCardDependencies.tsx";
@@ -38,7 +38,6 @@ import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
-import { StoryNotes } from "./StoryNotesControl.tsx";
 import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
@@ -52,11 +51,9 @@ export function StoryCard({
   showsSliceProgress,
   launches,
   doneSessions,
-  offersStart,
   selected,
   onSelect,
   inspected,
-  onInspect,
   onOpenRoster,
 }: {
   // The published project snapshot containing this entry.
@@ -70,28 +67,23 @@ export function StoryCard({
     Pick<ReadSessions, "records" | "workspaces">;
   // This story's own Done sessions, oldest first (`./columnSessions.ts`).
   doneSessions: readonly LaunchWithState[];
-  // Backlog cards only: Taken work offers no launch.
-  offersStart: boolean;
   // Whether this card is the page's selected story, which highlights it.
   selected: boolean;
   onSelect: (identity: string) => void;
-  // Whether this card's detail is open.
+  // Whether this card's detail is open, by the action row's Inspect story.
   inspected: boolean;
-  onInspect: (identity: string) => void;
   onOpenRoster: OpenRoster;
 }) {
   const sourceId = work.source.id;
   const taken = work.taken.some(({ identity }) => identity === entry.identity);
-  const cardRef = useRef<HTMLElement>(null);
   const { detail: detailId, status: statusId } = storyReasonIds(entry.identity);
   // Every startup of the story protects its frame.
   const starting =
     launches.storyStartupOf(sourceId, entry.identity) !== undefined;
-  const eligibility = startEligibilityOf(entry);
   const reason = starting ? statusId : undefined;
+  const eligibility = startEligibilityOf(entry);
   return (
     <article
-      ref={cardRef}
       className={[
         "story-card",
         selected && "story-card-selected",
@@ -139,9 +131,11 @@ export function StoryCard({
           sourceId={sourceId}
           entry={entry}
           launches={launches}
-          offersStart={offersStart}
           terminalInRow={taken}
-          dependencyProblem={dependencyStartReason(eligibility)}
+          // A Taken story's dependencies no longer gate a Start.
+          dependencyProblem={
+            taken ? undefined : dependencyStartReason(eligibility)
+          }
         />
         <StoryCardDoneSessions
           sessions={doneSessions}
@@ -156,38 +150,6 @@ export function StoryCard({
           )}
         />
       </StartupFrame>
-      <div
-        className="story-card-action-group story-card-inspection-group"
-        role="group"
-        aria-label="Inspection actions"
-      >
-        <StartupFrame reason={reason}>
-          <button
-            type="button"
-            className="inspect-story frame-disclosure-button"
-            aria-expanded={inspected}
-            aria-controls={detailId}
-            aria-describedby={reason}
-            onClick={() => {
-              onInspect(entry.identity);
-              // Closing detail returns focus to this story's card.
-              if (inspected) {
-                queueMicrotask(() => {
-                  cardRef.current?.focus();
-                });
-              }
-            }}
-          >
-            <Icon icon={ChevronRight} />
-            {inspected ? "Hide detail" : "Inspect story"}
-          </button>
-          <StoryNotes
-            sourceId={sourceId}
-            identity={entry.identity}
-            title={entry.title}
-          />
-        </StartupFrame>
-      </div>
       <StartupFrame reason={reason}>
         {inspected && <StoryDetail entry={entry} detailId={detailId} />}
         {!inspected && starting && (

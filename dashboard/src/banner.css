@@ -112,6 +112,13 @@
     visibility: hidden;
   }
 
+  .dashboard-action.dashboard-action-noted > .frame-tooltip {
+    visibility: visible;
+  }
+
+  .dashboard-action-noted .dashboard-action-tooltip-name {
+    display: none;
+  }
 }
 
 @container page (max-width: 800px) {

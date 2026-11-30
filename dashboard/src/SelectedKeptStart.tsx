@@ -8,13 +8,9 @@
 
 import { keptStartNote, type KeptStart } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
-import { DashboardActionButton } from "./DashboardAction.tsx";
-import { openDialogFromActivation } from "./launchDialogLauncher.ts";
 import type { WorkEntry } from "./publishedWork.ts";
 import { StartLaunch } from "./StartLaunch.tsx";
-import { startIcons } from "./startLaunchIcons.ts";
 import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
-import { storyReasonIds } from "./storyReasons.ts";
 import { storyStartGate } from "./storyStartGate.ts";
 
 export function SelectedKeptStart({
@@ -35,22 +31,12 @@ export function SelectedKeptStart({
 }) {
   // The card's session list consumes the handoff, so this lists none.
   const { onStart } = useStoryLaunchHandoff(launches, sourceId, entry, []);
-  const ids = storyReasonIds(entry.identity);
   const { startup, blocked, reason, attemptOf } = storyStartGate(
     launches,
     sourceId,
     entry.identity,
     hasOpenSession,
   );
-  const attempt = attemptOf("execution");
-  // The card shows the answer; the row passes only a starting attempt, which
-  // times the keyboard's handoff to the card.
-  const answered = attempt !== undefined && attempt.kind !== "starting";
-  // The row's startup frame adds the story's startup status.
-  const reasons = [
-    reason,
-    answered ? `${ids.answer}-execution` : undefined,
-  ].filter((id) => id !== undefined);
   return (
     <StartLaunch
       sourceId={sourceId}
@@ -60,36 +46,11 @@ export function SelectedKeptStart({
       options={undefined}
       resumes={kept}
       note={startup === undefined ? keptStartNote : undefined}
-      attempt={answered ? undefined : attempt}
+      attempt={attemptOf("execution")}
       unavailable={blocked}
-      unavailableReason={reasons.length > 0 ? reasons.join(" ") : undefined}
+      // The row's startup frame adds the story's startup status.
+      unavailableReason={reason}
       onStart={onStart("execution")}
-      trigger={({
-        workflow,
-        label,
-        launcher,
-        note,
-        noteId,
-        described,
-        unavailable,
-        openDialog,
-      }) => (
-        <DashboardActionButton
-          name={label}
-          icon={startIcons[workflow]}
-          ref={launcher}
-          aria-haspopup="dialog"
-          aria-describedby={described}
-          disabled={unavailable}
-          {...openDialogFromActivation(openDialog, unavailable)}
-        >
-          {note !== undefined && (
-            <span id={noteId} hidden>
-              {note}
-            </span>
-          )}
-        </DashboardActionButton>
-      )}
     />
   );
 }

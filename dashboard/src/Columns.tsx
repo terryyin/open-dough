@@ -39,11 +39,9 @@ function Column({
   showsSliceProgress,
   launches,
   doneOnCard,
-  offersStart,
   selectedIdentity,
   onSelect,
   inspected,
-  onInspect,
   onOpenRoster,
   unreadableProfiles,
 }: {
@@ -53,11 +51,9 @@ function Column({
   showsSliceProgress: boolean;
   launches: MachineSessions;
   doneOnCard: DoneOnCard;
-  offersStart: boolean;
   selectedIdentity: string | undefined;
   onSelect: (identity: string) => void;
   inspected: readonly string[];
-  onInspect: (identity: string) => void;
   onOpenRoster: OpenRoster;
   unreadableProfiles?: readonly UnreadableProfile[] | undefined;
 }) {
@@ -91,11 +87,9 @@ function Column({
                 showsSliceProgress={showsSliceProgress}
                 launches={launches}
                 doneSessions={doneOnCard(entry.identity)}
-                offersStart={offersStart}
                 selected={selectedIdentity === entry.identity}
                 onSelect={onSelect}
                 inspected={inspected.includes(entry.identity)}
-                onInspect={onInspect}
                 onOpenRoster={onOpenRoster}
               />
             </li>
@@ -126,11 +120,7 @@ export function Columns({
 }) {
   const [backlog, taken] = columns;
   const { selectedIdentity, toggle } = useStorySelection(work.source.id);
-  const {
-    inspected,
-    toggle: toggleInspection,
-    open: inspect,
-  } = useStoryInspection(work.source.id);
+  const { inspected, open: inspect } = useStoryInspection(work.source.id);
   const { opening } = useStoryNavigation();
   useLayoutEffect(() => {
     if (opening?.project !== work.source.id) return;
@@ -153,11 +143,9 @@ export function Columns({
           showsSliceProgress={false}
           launches={launches}
           doneOnCard={doneOnCard}
-          offersStart
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}
-          onInspect={toggleInspection}
           onOpenRoster={onOpenRoster}
         />
         <Column
@@ -167,11 +155,9 @@ export function Columns({
           showsSliceProgress
           launches={launches}
           doneOnCard={doneOnCard}
-          offersStart={false}
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}
-          onInspect={toggleInspection}
           onOpenRoster={onOpenRoster}
           unreadableProfiles={work.unreadableProfiles}
         />

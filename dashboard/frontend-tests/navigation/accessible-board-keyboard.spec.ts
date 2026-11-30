@@ -9,6 +9,11 @@ import {
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../page-objects/storyActions.ts";
 
 const revision = "b".repeat(40);
 const record = "seeds/SEED-008-sync.md";
@@ -66,27 +71,8 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
       const card = board
         .column(name)
         .getByRole("article", { name: title, exact: true });
-      if (name === "Backlog") {
-        const execution = card.getByRole("button", {
-          name: "Start execution",
-          exact: true,
-        });
-        await expect.element(execution).toBeDisabled();
-        await expect
-          .element(execution)
-          .toHaveAccessibleDescription(/dependency facts could not be read/);
-        const refinement = card.getByRole("button", {
-          name: "Start refinement",
-          exact: true,
-        });
-        await expect.element(refinement).toBeEnabled();
-        stops.push(refinement.element());
-      }
+      // Cards hold no action of their own; the row holds the selected story's.
       expect(card.getByRole("link").elements()).toHaveLength(0);
-      stops.push(
-        card.getByRole("button", { name: "Inspect story" }).element(),
-        card.getByRole("button", { name: "Notes" }).element(),
-      );
     }
   }
   start.focus();
@@ -102,17 +88,18 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   const card = board
     .column("Backlog")
     .getByRole("article", { name: first.title, exact: true });
-  const inspect = card.getByRole("button", { name: "Inspect story" });
-  await tabTo(inspect.element());
+  // The selected story's Inspect story in the row opens the card's detail,
+  // whose Canonical record the keyboard reaches next in reading order.
+  const inspect = await storyInspect(card);
+  inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = card.getByRole("button", { name: "Hide detail" });
+  const hide = await storyHideDetail(card);
   await expect.element(hide).toHaveFocus();
-  const notes = card.getByRole("button", { name: "Notes" });
   const canonical = card.getByRole("link", {
     name: `Canonical record ${record}`,
     exact: true,
   });
-  await expectTabOrder([notes.element(), canonical.element()]);
+  await tabTo(canonical.element());
   const opened: string[] = [];
   const capture = (event: MouseEvent) => {
     if (!(event.target instanceof HTMLAnchorElement)) return;
@@ -126,8 +113,17 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   await userEvent.keyboard("{Enter}");
   expect(opened).toEqual([recordUrl]);
   await expect.element(canonical).toHaveAttribute("target", "_blank");
-  await expectTabOrder([notes.element(), hide.element()], { shift: true });
+  hide.element().focus();
   await userEvent.keyboard("{Enter}");
-  focusedAndVisible(card.element());
+  focusedAndVisible((await storyInspect(card)).element());
   expect(card.getByRole("link").elements()).toHaveLength(0);
+
+  // The selected Backlog story's Starts are in the row, described by the
+  // card's reason.
+  const execution = await storyStart(card, "execution");
+  await expect.element(execution).toBeDisabled();
+  await expect
+    .element(execution)
+    .toHaveAccessibleDescription(/dependency facts could not be read/);
+  await expect.element(await storyStart(card, "refinement")).toBeEnabled();
 });

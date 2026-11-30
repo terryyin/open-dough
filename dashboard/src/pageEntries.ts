@@ -131,9 +131,15 @@ export const storyShown = (identity: string) =>
 // developer moves, including while later reads change the surrounding layout.
 // Each reveal marks the card with a brief destination cue (`cueDestination`).
 export function revealStory(identity: string): (() => void) | undefined {
+  storyShown(identity)?.focus({ preventScroll: true });
+  return bringStoryIntoView(identity);
+}
+
+// Bring the resolved story's rendered home into view, with its destination
+// cue, leaving the keyboard where it is, as on the control that asked.
+export function bringStoryIntoView(identity: string): (() => void) | undefined {
   const card = storyShown(identity);
   if (card === null) return;
-  card.focus({ preventScroll: true });
   cueDestination(card);
   return keepInView(card);
 }

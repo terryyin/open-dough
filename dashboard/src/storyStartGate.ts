@@ -1,13 +1,14 @@
-// What gates a story's Starts wherever they show: on its card
-// (`./StoryCardLaunches.tsx`) or in the Dashboard actions
-// (`./SelectedKeptStart.tsx`). The card renders each reason a gated Start
-// names (`./storyReasons.ts`).
+// What gates a story's Starts in the Dashboard actions
+// (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). The story's card
+// (`./StoryCardLaunches.tsx`) renders each reason a gated Start names
+// (`./storyReasons.ts`).
 
 import {
   publicationRecordingStopped,
   type LaunchWorkflow,
 } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
+import type { WorkEntry } from "./publishedWork.ts";
 import { storyReasonIds } from "./storyReasons.ts";
 
 export function storyStartGate(
@@ -48,4 +49,19 @@ export function storyStartGate(
         : launches.attemptOf(sourceId, identity, workflow);
     },
   };
+}
+
+// Whether dependencies gate a Backlog story's new execution: they do not gate
+// continuing its kept one-shot execution (`dependencyProblem`,
+// `./startEligibility.ts`, is undefined for a Taken story).
+export function dependencyBlocksStart(
+  launches: Pick<MachineSessions, "keptStartOf">,
+  sourceId: string,
+  entry: WorkEntry,
+  dependencyProblem: string | undefined,
+) {
+  return (
+    dependencyProblem !== undefined &&
+    launches.keptStartOf(sourceId, entry.identity, "execution") === undefined
+  );
 }

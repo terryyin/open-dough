@@ -81,11 +81,9 @@ async function mountScanEmphasisCard(width: number) {
       showsSliceProgress: true,
       launches,
       doneSessions: records.filter((record) => record.doneAt !== undefined),
-      offersStart: false,
       selected: false,
       onSelect: () => {},
       inspected: false,
-      onInspect: () => {},
       onOpenRoster: () => {},
     }),
   });
@@ -112,7 +110,7 @@ async function mountScanEmphasisCard(width: number) {
   };
 }
 
-test("a Taken card leads with title and compact progress, then the current session, Done and Inspect", async () => {
+test("a Taken card leads with title and compact progress, then the current session and Done", async () => {
   const { card, title, openSession } = await mountScanEmphasisCard(1280);
   const { parts } = card;
   expect(parts.heading.textContent).toBe(title);
@@ -126,23 +124,20 @@ test("a Taken card leads with title and compact progress, then the current sessi
     parts.progress,
     parts.openSession,
     parts.doneDisclosure,
-    parts.inspectionGroup,
   ]);
 });
 
-test("the current session carries the accent wash while Done and Inspect stay quiet", async () => {
+test("the current session carries the accent wash while Done stays quiet", async () => {
   const { card } = await mountScanEmphasisCard(1280);
   card.expectEmphasis();
 });
 
-test("the current session's Session details, Done and Inspect take keyboard focus in turn", async () => {
+test("the current session's Session details and Done take keyboard focus in turn", async () => {
   const { card } = await mountScanEmphasisCard(1280);
   const { parts } = card;
   await tabTo(parts.sessionDetails);
   await userEvent.tab();
   expect(document.activeElement).toBe(parts.doneSummary);
-  await userEvent.tab();
-  expect(document.activeElement).toBe(parts.inspect);
 });
 
 test("at 360 pixels wide the card keeps its scan facts visible and its meta line fits", async () => {
@@ -154,7 +149,6 @@ test("at 360 pixels wide the card keeps its scan facts visible and its meta line
     parts.openSession,
     parts.sessionDetails,
     parts.doneDisclosure,
-    parts.inspect,
   ]);
   expect(parts.meta.getBoundingClientRect().width).toBeLessThanOrEqual(360);
 });

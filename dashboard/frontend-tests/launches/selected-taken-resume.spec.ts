@@ -6,11 +6,8 @@ import {
   type BoardFrameMachine,
 } from "../navigation/board-frame-mount.ts";
 import { changingBoardMachine } from "../navigation/changing-board-machine.ts";
-import {
-  boardReading,
-  selectedStoryAction,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 

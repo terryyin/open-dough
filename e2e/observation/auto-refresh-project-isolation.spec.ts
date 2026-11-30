@@ -42,6 +42,7 @@ import {
   refreshHistory,
   titlesOfA,
 } from "../../dashboard/test-support/refreshJourney.ts";
+import { storyHideDetail } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.afterEach(({ page }) => {
   releaseRefreshReads(page);
@@ -159,9 +160,7 @@ test.describe("project read isolation of automatic checks", () => {
         name: doughnutSharedTitle,
       });
       // Its detail, opened while Doughnut was selected, stays open.
-      await expect(
-        card.getByRole("button", { name: "Hide detail" }),
-      ).toBeVisible();
+      await expect(await storyHideDetail(card)).toBeVisible();
       await expect(card).toContainText(doughnutSharedGoal);
       await expect(page.locator("body")).not.toContainText("as published at");
     });

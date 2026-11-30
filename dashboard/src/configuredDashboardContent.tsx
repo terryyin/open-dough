@@ -119,7 +119,6 @@ function ConfiguredDashboardBody({
             work={work}
             launches={launches}
             selectedDone={projection?.recent.selected}
-            doneDetailOf={projection?.recent.details.detailOf}
             doneRevision={projection?.recent.revision}
           />
         }

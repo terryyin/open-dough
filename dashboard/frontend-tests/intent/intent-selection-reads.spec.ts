@@ -106,11 +106,6 @@ test("a feature selected while startup detail completes stays selected with its 
   await expect
     .element(card.getByText("Reading preparation…", { exact: true }))
     .not.toBeInTheDocument();
-  await activateButton(card.getByRole("button", { name: "Inspect story" }));
-  await expect
-    .element(card.getByRole("region", { name: "Detail for Queued seed" }))
-    .toBeVisible();
-  await expect.element(card.getByText(goal, { exact: true })).toBeVisible();
 
   await activateButton(intentChoice);
   await browser.showsFolderExpanded(folder);

@@ -7,7 +7,8 @@ import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtur
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   canonicalRecord,
-  inspectedDetail,
+  storyHideDetail,
+  storyInspect,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { progressSource } from "../../dashboard/test-support/storyCardFacts.ts";
@@ -81,7 +82,8 @@ test("moved branch progress keeps a scrolled inspection and its visible focused 
   );
   await showColumn(page, "Recently done");
   const card = storyCard(parts(page).taken, onBranch);
-  const detail = await inspectedDetail(card);
+  await (await storyInspect(card)).click();
+  const detail = card.getByRole("region", { name: /^Detail for / });
   const link = canonicalRecord(detail);
   const before = await scrollYOf(page);
   await link.scrollIntoViewIfNeeded();
@@ -101,9 +103,10 @@ test("moved branch progress keeps a scrolled inspection and its visible focused 
     `From branch story/example at ${shortRevision(moved.revision)}; not in trunk.`,
   );
   await expect(progress).toContainText("Current slice started 2 min ago");
-  await expect(
-    card.getByRole("button", { name: "Hide detail" }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await expect(await storyHideDetail(card)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(detail.locator(".record-identity")).toHaveText(
     "SEED-092#on-branch",
   );

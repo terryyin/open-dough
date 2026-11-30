@@ -47,7 +47,7 @@ export function storyNotesPage(page: Page) {
       await expect(dialog.locator("form")).not.toContainText(/Line [0-9]+/);
     },
     open: async (card: Locator, using: "mouse" | "keyboard" = "mouse") => {
-      const control = storyNotesControl(card);
+      const control = await storyNotesControl(card);
       if (using === "keyboard") {
         await control.focus();
         await control.press("Enter");
@@ -55,11 +55,11 @@ export function storyNotesPage(page: Page) {
       await expect(dialog).toBeVisible();
     },
     expectOpenerFocused: async (scope: Locator) => {
-      await expect(storyNotesControl(scope)).toBeFocused();
+      await expect(await storyNotesControl(scope)).toBeFocused();
     },
     // The icon alone, after TITLE and within its lines.
     expectIconBeside: async (scope: Locator, title: Locator) => {
-      const control = storyNotesControl(scope);
+      const control = await storyNotesControl(scope);
       await expect(control).toHaveText("");
       const icon = await box(control);
       const words = await box(title);
@@ -111,18 +111,17 @@ export function storyNotesPage(page: Page) {
         entries.nth(index).getByRole("button", { name: n.delete, exact: true }),
       ).toBeVisible();
     },
+    // The story's Notes in the action row describes its waiting notes.
     expectWaiting: async (card: Locator, waiting: number) => {
-      if (waiting === 0) {
-        await expect(
-          card.getByRole("status").filter({ hasText: /note(?:s)? waiting/ }),
-        ).toHaveCount(0);
-        return;
-      }
-      await expect(
-        card
-          .getByRole("status")
-          .filter({ hasText: storyNotesWaitingDescription(waiting) }),
-      ).toBeVisible();
+      const control = await storyNotesControl(card);
+      if (waiting === 0)
+        await expect(control).not.toHaveAccessibleDescription(
+          /note(?:s)? waiting/,
+        );
+      else
+        await expect(control).toHaveAccessibleDescription(
+          new RegExp(storyNotesWaitingDescription(waiting)),
+        );
     },
     expectContext: async (title: string, identity: string) => {
       await expect(dialog.getByText(title, { exact: true })).toBeVisible();
@@ -139,14 +138,6 @@ export function storyNotesPage(page: Page) {
         dialog.getByRole("alert").filter({ hasText: message }),
       ).toBeVisible();
     },
-    expectUnreadable: async (card: Locator, message: string) => {
-      await expect(
-        card.getByRole("status").filter({ hasText: message }),
-      ).toBeVisible();
-      await expect(card.getByRole("button", { name: n.counted })).toHaveCount(
-        0,
-      );
-    },
     expectComposing: async (text: string) => {
       await expect(field).toBeVisible();
       await expect(field).toHaveValue(text);
@@ -154,13 +145,11 @@ export function storyNotesPage(page: Page) {
     expectNoteContext: async (text: string, context: string | RegExp) => {
       await expect(entry(text)).toContainText(context);
     },
+    // The count the action row's Notes names for the card's story.
     expectCount: async (card: Locator, count: number) => {
-      await expect(
-        card.getByRole("button", {
-          name: n.count(count),
-          exact: true,
-        }),
-      ).toBeVisible();
+      await expect(await storyNotesControl(card)).toHaveAccessibleName(
+        n.count(count),
+      );
     },
   };
 }

@@ -1,22 +1,23 @@
-// A Backlog card's action to start one launch workflow: the developer asks
-// the selected host to start a background session on this machine that runs the
-// workflow on the story, with an optional instruction of their own. Every word
-// comes from the workflow (`launchWorkflows`). A card the workflow notes
-// (execution: not assessed as ready; refinement: being prepared)
-// offers the same action, dashed and described by that note, which the card
-// shows in the action's tooltip on hover and keyboard focus, beside the
-// action when hover is unavailable, and in the dialog; the session is asked anyway,
-// and the instruction can say what to do first. A failed or uncertain answer
-// stays on the card with the action; while the story starts, its card says
-// so (`StoryCardLaunches`) and protects the action (`StoryCard`). The dialog's
-// mechanics, including the keyboard's return to the action, belong to
-// `LaunchDialog`. A resume names the published claim's host/model and opens
-// in its kept workspace.
+// A story's Start for one launch workflow: the developer asks the selected
+// host to start a background session on this machine that runs the workflow
+// on the story, with an optional instruction of their own. Every word comes
+// from the workflow (`launchWorkflows`). A story the workflow notes
+// (execution: not assessed as ready; refinement: being prepared) is offered
+// the same Start, described by that note, which its trigger shows and the
+// dialog repeats; the session is asked anyway, and the instruction can say
+// what to do first. Its control is a Dashboard action
+// (`./StartLaunchTrigger.tsx`): the selected story's Starts
+// (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). A failed or
+// uncertain answer shows on the story's card (`./StoryCardLaunches.tsx`),
+// which the Start names among what describes it; while the story starts, its
+// card says so and its startup frame protects the Start
+// (`./StartupFrame.tsx`). The dialog's mechanics, including the keyboard's
+// return to the Start and its handoff to the story's card, belong to
+// `LaunchDialog` and `useLaunchDialogLauncher`. A resume names the published
+// claim's host/model and opens in its kept workspace.
 // A story's Session choices (`LaunchSessionPolicy`) decide its tracking,
 // workspace and landing; the line beside Start (`StartEffects`) says what
 // follows from them. A kept start shows the policy it was started with.
-// The card's trigger (`./StartLaunchTrigger.tsx`) leads with the workflow's
-// glyph; a caller may supply its own trigger.
 
 import { hostName } from "./sessionCapabilities.ts";
 import { skillInvocation } from "./hostDescription.ts";
@@ -47,13 +48,10 @@ import { requestLaunchHostOptions } from "./launchHostOptionsClient.ts";
 import { storySession } from "./LaunchSessionPolicy.tsx";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 import { useLaunchDialogLauncher } from "./launchDialogLauncher.ts";
-import {
-  CardStartTrigger,
-  type StartTriggerRender,
-} from "./StartLaunchTrigger.tsx";
-import { LaunchProblemAnswer } from "./LaunchProblemAnswer.tsx";
+import { DashboardStartTrigger } from "./StartLaunchTrigger.tsx";
 import { useFrameDescription } from "./protectedFrame.ts";
 import { storyCard } from "./storyCardFocus.ts";
+import { storyReasonIds } from "./storyReasons.ts";
 import "./agent-launch.css";
 
 export function StartLaunch({
@@ -70,7 +68,6 @@ export function StartLaunch({
   unavailable = false,
   unavailableReason,
   onStart,
-  trigger = CardStartTrigger,
 }: {
   readonly onHostChanged?: () => void;
   readonly work: LaunchWorkItem;
@@ -94,20 +91,20 @@ export function StartLaunch({
   // The kept claim's host/model and shown workspace when this Start resumes
   // a start whose claim or announcement is already published.
   readonly resumes?: KeptStart;
-  // The workflow's note on this card, if any.
+  // The workflow's note on this story, if any.
   readonly note: string | undefined;
+  // The story's launch attempt for this workflow; the story's card shows its
+  // answer.
   readonly attempt: LaunchAttempt | undefined;
   // Whether the action is unavailable -- open session, unread evidence, or
   // dependency gate. Startup handoff focus is timed by the attempt's
   // starting state; lasting unavailability does not defer reclaiming Start.
   readonly unavailable?: boolean;
-  // The id of what says why the action is unavailable, when the story's
+  // The ids of what says why the action is unavailable, when the story's
   // protected frame does not (`./protectedFrame.ts`).
   readonly unavailableReason?: string | undefined;
   // Answers whether the launch was accepted.
   readonly onStart: (choices: LaunchChoices) => Promise<StartAnswer>;
-  // What opens the dialog; the card's Start button by default.
-  readonly trigger?: StartTriggerRender;
 }) {
   const [selectedHost, setHost] =
     useState<AgentLaunchRequest["host"]>("claude");
@@ -143,28 +140,26 @@ export function StartLaunch({
   const words = { workflow, policy, establishesStart, resumes };
   const refused = useRef(false);
   const noteId = `${id}-note`;
-  const answerId = `${id}-answer`;
   const described = useFrameDescription(
     note !== undefined ? noteId : undefined,
-    attempt !== undefined && !starting ? answerId : undefined,
     unavailableReason,
+    attempt !== undefined && !starting
+      ? storyReasonIds(work.identity).answer(workflow)
+      : undefined,
   );
 
   return (
     <div className="start-launch">
-      {trigger({
-        workflow,
-        label: `Start ${named}`,
-        launcher,
-        note,
-        noteId,
-        described,
-        unavailable,
-        openDialog,
-      })}
-      {attempt !== undefined && attempt.kind !== "starting" && (
-        <LaunchProblemAnswer id={answerId} problem={attempt} />
-      )}
+      <DashboardStartTrigger
+        workflow={workflow}
+        label={`Start ${named}`}
+        launcher={launcher}
+        note={note}
+        noteId={noteId}
+        described={described}
+        unavailable={unavailable}
+        openDialog={openDialog}
+      />
       {opening !== undefined && (
         <LaunchDialog
           key={opening}

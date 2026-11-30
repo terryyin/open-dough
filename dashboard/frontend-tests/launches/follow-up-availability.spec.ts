@@ -26,10 +26,8 @@ import {
   withheldDone,
 } from "./follow-up-page.ts";
 import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
-import {
-  selectedStoryAction,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+import { storyCard } from "../navigation/board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const story = { identity: "SEED-301#queued", title: "Cache the build" };

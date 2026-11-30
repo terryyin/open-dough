@@ -1,7 +1,14 @@
 // The watcher drains an actual native launch. A blank Codex conversation
 // proves successful durable settlement without credentials or model input.
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm, symlink } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import {
@@ -62,6 +69,12 @@ export async function startWatcherNativeCodex(
     // Launches strip npm's node_modules/.bin entries from the shell PATH.
     await mkdir(bin, { mode: 0o700 });
     await symlink(codex, path.join(bin, "codex"));
+    // The daemon's curated plugin sync fetches a GitHub repository in the
+    // background, beyond `daemon stop`; the drained launch needs no plugins.
+    await writeFile(
+      path.join(codexHome, "config.toml"),
+      "[features]\nplugins = false\n",
+    );
     const { stdout } = await daemon("start");
     const response = JSON.parse(stdout) as { pid?: number };
     if (

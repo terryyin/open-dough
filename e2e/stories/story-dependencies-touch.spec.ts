@@ -23,9 +23,11 @@ import {
 } from "../../dashboard/test-support/storyReference.ts";
 import {
   canonicalRecord,
+  storyHideDetail,
   storyCard,
+  storyInspect,
+  storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
 
 // Story A waits on Story B and needs a decision about Story C, and is not
 // ready for an unrelated reason.
@@ -56,9 +58,14 @@ test("touch inspection reads dependency, readiness and Start limitations without
   });
   await openUntilRead(page);
   const card = storyCard(parts(page).backlog, consumer.title);
-  const execution = card.getByRole("button", { name: "Start execution" });
+  const execution = await storyStart(card, "execution");
   await expect(execution).toBeDisabled();
-  await expectBadges(card, { shown: ["Not assessed as ready"] });
+  // The selected story's row Start reads its note without hovering.
+  await expect(
+    parts(page).dashboardActions.getByText("Not assessed as ready", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(card.locator(".dependency-start-reason")).toContainText(
     "2 blocking dependencies",
   );
@@ -71,7 +78,7 @@ test("touch inspection reads dependency, readiness and Start limitations without
     await text.scrollIntoViewIfNeeded();
     await expect(text).toBeInViewport({ ratio: 1 });
   }
-  const inspect = card.getByRole("button", { name: "Inspect story" });
+  const inspect = await storyInspect(card);
   await inspect.scrollIntoViewIfNeeded();
   await tapWhereShown(inspect);
   const detail = card.getByRole("region", { name: "Detail for Story A" });
@@ -90,12 +97,12 @@ test("touch inspection reads dependency, readiness and Start limitations without
   await expect(detail).toBeVisible();
   await expectNoSidewaysScrollAndWholeText(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const hide = card.getByRole("button", { name: "Hide detail" });
+  const hide = await storyHideDetail(card);
   await hide.scrollIntoViewIfNeeded();
   await tapWhereShown(hide);
-  await expect(card).toBeFocused();
+  await expect(await storyInspect(card)).toBeFocused();
   await expect(dependencies).toBeVisible();
-  const refine = card.getByRole("button", { name: "Start refinement" });
+  const refine = await storyStart(card, "refinement");
   await refine.scrollIntoViewIfNeeded();
   await tapWhereShown(refine);
   const dialog = page.getByRole("dialog", {

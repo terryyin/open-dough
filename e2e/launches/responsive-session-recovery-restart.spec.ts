@@ -44,6 +44,7 @@ import {
   passCheckPace,
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -112,9 +113,7 @@ test("a start a closed server left unsettled stays protected after restart, relo
     expect((await settledOutcome(restarted, running.id)).kind).toBe("launched");
     await passCheckPace(second);
     await expect(storyCardSessions(secondTaken)).toHaveCount(1);
-    await expect(
-      secondTaken.getByRole("button", { name: "Inspect story" }),
-    ).toBeEnabled();
+    await expect(await storyInspect(secondTaken)).toBeEnabled();
     await expect(recoveryOf(second)).toHaveCount(0);
     await passCheckPace(page);
     await expect(storyCardSessions(takenStory)).toHaveCount(1);

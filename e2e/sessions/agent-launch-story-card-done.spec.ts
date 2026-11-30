@@ -109,7 +109,7 @@ test.describe("marking a card's session done", () => {
       expect(dashboard.claudeAttaches()).toEqual([]);
       expect(dashboard.claudeStopCalls()).toEqual([]);
       const { start } = backlogLaunchers(page);
-      await expect(start(readyStory)).toBeEnabled();
+      await expect(await start(readyStory)).toBeEnabled();
     });
     await expectMembership(page, queued);
     await page.reload();

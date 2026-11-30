@@ -30,7 +30,7 @@ import {
   type StoryColumnsJourney,
 } from "./launchJourney.ts";
 import { expectSessionShown, watchRecordReads } from "./sessionStatePace.ts";
-import type { Workflow } from "./storyColumnsPage.ts";
+import { storyWorkflow, type Workflow } from "./storyColumnsPage.ts";
 import {
   openQueuedStoryCards,
   queuedStories,
@@ -93,7 +93,7 @@ async function keepOpenSessions(
     const { sessionId } = await composeSession(dashboard, project, {
       identity,
       title,
-      workflow: workflow === "Execution" ? "execution" : "refinement",
+      workflow: storyWorkflow(workflow),
       startedAt: now - (sessions.length - index) * 1_000,
     });
     sessionOf.set(`${title} ${workflow}`, sessionId);

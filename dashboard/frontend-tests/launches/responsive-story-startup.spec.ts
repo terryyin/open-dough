@@ -4,6 +4,11 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { browserSession, emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
+import {
+  selectStory,
+  storyHideDetail,
+  storyInspect,
+} from "../page-objects/storyActions.ts";
 
 const instruction = "Keep this exact instruction.";
 const story = makeMe.aWorkEntry
@@ -49,16 +54,15 @@ test("a keyboard start protects the selected story, announces each transition on
   });
   ui.accept.mockResolvedValueOnce({ kind: "accepted", attempt: observe(true) });
 
-  const inspect = ui.card.getByRole("button", { name: "Inspect story" });
+  const inspect = await storyInspect(ui.card);
   inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = ui.card.getByRole("button", { name: "Hide detail" });
+  const hide = await storyHideDetail(ui.card);
   await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   const detail = ui.card.getByRole("region", {
     name: `Detail for ${story.title}`,
   });
   await expect.element(detail).toBeVisible();
-  await ui.card.getByRole("heading", { level: 3, name: story.title }).click();
   await expect.element(ui.card).toHaveClass("story-card-selected");
   ui.execution.element().focus();
   await userEvent.keyboard("{Enter}");
@@ -81,11 +85,9 @@ test("a keyboard start protects the selected story, announces each transition on
       .toHaveAccessibleDescription(new RegExp(unavailable));
   }
   const otherCard = page.getByRole("article", { name: other.title });
-  const otherStart = otherCard.getByRole("button", { name: "Start execution" });
-  await expect.element(otherStart).toBeEnabled();
-  expect(otherStart.element().getAttribute("aria-describedby")).not.toBe(
-    ui.execution.element().getAttribute("aria-describedby"),
-  );
+  await expect
+    .element(otherCard)
+    .not.toHaveAccessibleDescription(new RegExp(unavailable));
   const availableStatus = ui.card.getByText(unavailable, { exact: true });
   await expect.element(availableStatus).toBeVisible();
   const status = availableStatus.element().parentElement;
@@ -127,18 +129,18 @@ test("a keyboard start protects the selected story, announces each transition on
     false,
   );
 
-  const inspectOther = otherCard.getByRole("button", { name: "Inspect story" });
+  const inspectOther = await storyInspect(otherCard);
   await expect.element(inspectOther).toBeEnabled();
   inspectOther.element().focus();
   await userEvent.keyboard("{Enter}");
-  const otherTask = otherCard.getByRole("button", { name: "Hide detail" });
+  const otherTask = await storyHideDetail(otherCard);
   await expect.element(otherTask).toHaveFocus();
 
   const published = "7".repeat(40);
   attempt.published(published);
   ui.read(makeMe.aMachineAnswer.answeringAttempts(observe(true)).please());
   await expect.element(ui.announcement).toHaveTextContent(progress);
-  await expect.element(ui.execution).toBeDisabled();
+  await expect.element(ui.card).toHaveClass("story-card-starting");
   expect(said).toEqual([progress]);
   const launched = makeMe.aLaunchRecord.executing(story).please();
   attempt.launched(launched.session).settledAt("2026-01-01T00:00:02.000Z");
@@ -149,7 +151,7 @@ test("a keyboard start protects the selected story, announces each transition on
       .please();
   ui.read(read(false));
   await expect.element(ui.announcement).toHaveTextContent(waiting);
-  await expect.element(ui.execution).toBeDisabled();
+  await expect.element(ui.card).toHaveClass("story-card-starting");
   await expect.element(otherTask).toHaveFocus();
 
   attempt.reconciledAt("2026-01-01T00:00:03.000Z");
@@ -158,10 +160,11 @@ test("a keyboard start protects the selected story, announces each transition on
     .getByRole("list", { name: "Sessions" })
     .getByRole("article");
   await expect.element(session).toHaveLength(1);
-  await expect.element(hide).toBeEnabled();
-  await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   await expect.element(detail).toBeVisible();
   await expect.poll(() => said).toEqual([progress, waiting, reconciled]);
   await expect.element(otherTask).toHaveFocus();
   await expect.element(session).not.toHaveFocus();
+  await selectStory(ui.card);
+  await expect.element(hide).toBeEnabled();
+  await expect.element(hide).toHaveAttribute("aria-expanded", "true");
 });

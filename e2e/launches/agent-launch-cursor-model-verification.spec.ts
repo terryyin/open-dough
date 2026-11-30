@@ -4,6 +4,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/cursorStart.ts";
+import { storyStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 test("Start execution explains that Cursor sign-in failed during model verification", async ({
   page,
@@ -21,7 +22,7 @@ test("Start execution explains that Cursor sign-in failed during model verificat
     name: "Story A",
     exact: true,
   });
-  const start = card.getByRole("button", { name: "Start execution" });
+  const start = await storyStart(card, "execution");
   await start.click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");

@@ -4,12 +4,11 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { WorkEntry } from "../../src/publishedWork.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { changingBoardMachine } from "../navigation/changing-board-machine.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
 import {
-  boardReading,
   selectedStoryAction,
-  selectedStoryActions as selectedActions,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+  selectedStoryActions,
+} from "../page-objects/storyActions.ts";
 import {
   answerTerminal,
   closeTerminal,
@@ -17,6 +16,8 @@ import {
 } from "../navigation/board-session-view.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";
+
+const selectedActions = selectedStoryActions();
 
 const running = story("Resume the running execution", 931);
 const other = story("Follow the other running execution", 932);

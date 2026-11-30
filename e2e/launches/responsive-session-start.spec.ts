@@ -44,6 +44,10 @@ import {
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
+import {
+  storyInspect,
+  pressStoryStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -57,7 +61,7 @@ test("Start refinement in Claude Code commits at Start and closes at acceptance 
   const { story, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await story.getByRole("button", { name: "Start refinement" }).click();
+  await pressStoryStart(story, "refinement");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });
@@ -110,9 +114,7 @@ test("Start refinement in Claude Code commits at Start and closes at acceptance 
   dashboard.releaseHeldClaude();
   await expect(storyCardSessions(story)).toHaveCount(1, { timeout: 30_000 });
   await expect(story).not.toContainText("Local startup in progress");
-  await expect(
-    story.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(story)).toBeEnabled();
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 
@@ -125,7 +127,7 @@ test("Start execution in Claude Code keeps its story protected as its Take moves
   await pausePageClockAt(page, new Date());
   const { story, takenStory } = await openStory(page, origin);
 
-  await story.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(story, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -151,9 +153,7 @@ test("Start execution in Claude Code keeps its story protected as its Take moves
     timeout: 30_000,
   });
   await expect(takenStory).not.toContainText("Local startup in progress");
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });
 

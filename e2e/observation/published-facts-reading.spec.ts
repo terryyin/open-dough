@@ -6,7 +6,8 @@
 import type { Locator, Page } from "@playwright/test";
 import {
   canonicalRecord,
-  inspectedDetail,
+  storyHideDetail,
+  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expectView,
@@ -44,9 +45,10 @@ async function expectReadingPlace(
   revision: string,
 ) {
   await expectView(page, ["Taken", "Recently done"], ["Backlog 1 entry"]);
-  await expect(
-    card.getByRole("button", { name: "Hide detail" }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await expect(await storyHideDetail(card)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(detail).toBeVisible();
   await expect(detail.locator(".record-identity")).toHaveText(
     "SEED-091#just-taken",
@@ -73,12 +75,11 @@ async function openReadingPlace(
     await showColumn(page, "Recently done");
     await expectView(page, ["Taken", "Recently done"], ["Backlog 1 entry"]);
     const before = await scrollYOf(page);
-    await trunkCard
-      .getByRole("button", { name: "Inspect story" })
-      .scrollIntoViewIfNeeded();
+    await trunkCard.scrollIntoViewIfNeeded();
     await expect.poll(() => scrollYOf(page)).toBeGreaterThan(before);
   });
-  const detail = await inspectedDetail(trunkCard);
+  await (await storyInspect(trunkCard)).click();
+  const detail = trunkCard.getByRole("region", { name: /^Detail for / });
   const link = canonicalRecord(detail);
   await link.scrollIntoViewIfNeeded();
   await link.focus();

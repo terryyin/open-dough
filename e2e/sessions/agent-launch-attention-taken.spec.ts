@@ -29,8 +29,10 @@ import {
   attentionCountsOn,
   publishedFactsOf,
 } from "../../dashboard/test-support/storyCardAttention.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
-import { selectedTakenFollowUp } from "../../dashboard/test-support/selectedStoryActions.ts";
+import {
+  storyCard,
+  selectedTakenFollowUp,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   openDoughWorkingSessions,
   openWithOpenSessions,

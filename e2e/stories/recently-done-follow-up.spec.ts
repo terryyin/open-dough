@@ -34,7 +34,7 @@ import {
   expectNoCompletedStoryFollowUp,
   openSelectedDoneFollowUp,
   selectedStoryAction,
-} from "../../dashboard/test-support/selectedStoryActions.ts";
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { readFinalReportControl } from "../../dashboard/test-support/finalReportPages.ts";
 import { attachStoryNotes } from "../../dashboard/test-support/support/attachStoryNotesPage.ts";

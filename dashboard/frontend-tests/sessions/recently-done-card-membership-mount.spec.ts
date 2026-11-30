@@ -20,7 +20,7 @@ import {
   topLevelEntries,
 } from "./recently-done-column-page.ts";
 import { mountSessions } from "./recently-done-sidebar-mount-page.ts";
-import { selectedStoryAction } from "../navigation/board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 
 test("card and file follow-ups of one story share its Done card, newest first, and are listed once", async () => {
   const cardTitle = "Card follow-up of the pause";

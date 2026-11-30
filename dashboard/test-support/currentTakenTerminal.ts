@@ -7,10 +7,7 @@
 // session keeps its own entry access (./sessionEntryAccess.ts).
 import type { Locator } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
-import {
-  selectedStoryAction,
-  selectTakenStory,
-} from "./selectedStoryActions.ts";
+import { selectedStoryAction, selectTakenStory } from "./storyCardControls.ts";
 
 // The control that opens the selected Taken story's current terminal and
 // takes the keyboard back when that terminal closes.

@@ -9,6 +9,7 @@ import {
 } from "../intent/intent-ci-status-fixtures.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
+import { storyInspect } from "../page-objects/storyActions.ts";
 
 const advice = `Queue a story to show <b>advice</b> on the card.
 - Keep the detail wording as it is.`;
@@ -51,7 +52,7 @@ test("the story detail shows recorded advice as text, a completion gap, or no co
       name: title,
       exact: true,
     });
-    await card.getByRole("button", { name: "Inspect story" }).click();
+    await (await storyInspect(card)).click();
     const detail = page.getByRole("region", {
       name: `Detail for ${title}`,
       exact: true,

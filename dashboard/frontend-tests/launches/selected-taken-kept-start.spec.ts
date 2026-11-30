@@ -2,11 +2,8 @@ import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
-import {
-  boardReading,
-  selectedStoryAction,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";

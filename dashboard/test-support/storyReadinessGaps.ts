@@ -77,7 +77,6 @@ export async function expectChangedReviewAfterContentChange(
       );
     }
     await hideDetail(card);
-    await expect(card).toBeFocused();
   }
   await expectBadges(storyCard(backlog, unrefined.title), {
     shown: ["Not refined"],

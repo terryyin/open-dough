@@ -10,7 +10,10 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
-import { expectStartNote } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  expectStartNote,
+  pressStoryStart,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expect,
   test,
@@ -30,7 +33,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   origin,
 }) => {
   const card = await openBacklog(page, origin);
-  await card.getByRole("button", { name: "Start refinement" }).click();
+  await pressStoryStart(card, "refinement");
   let dialog = page.getByRole("dialog", {
     name: "Start refinement in Claude Code",
   });
@@ -75,12 +78,8 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   const reloaded = parts(page).backlog.getByRole("article", {
     name: "Story A",
   });
-  await expectStartNote(
-    reloaded,
-    "Start refinement",
-    "Started here, no session yet",
-  );
-  await reloaded.getByRole("button", { name: "Start refinement" }).click();
+  await expectStartNote(reloaded, "refinement", "Started here, no session yet");
+  await pressStoryStart(reloaded, "refinement");
   await expect(dialog.getByRole("group", { name: "Session" })).toContainText(
     "Isolated workspace · One-shot · Wait for review, as this kept start was started.",
   );

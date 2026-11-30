@@ -16,6 +16,7 @@ import {
   type Admission,
 } from "../../dashboard/test-support/admittedWork.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 let admission: Admission;
 const cleanups: Array<() => Promise<void>> = [];
@@ -45,7 +46,7 @@ test("an admitted investigation that was never queued shows its purpose, owner, 
     card.getByText("Ready for execution", { exact: true }),
   ).toHaveCount(0);
   // The assignment's records, preparation facts, and purpose are detail.
-  await card.getByRole("button", { name: "Inspect story" }).click();
+  await (await storyInspect(card)).click();
   const detail = card.getByRole("region", {
     name: `Detail for ${admitted.title}`,
   });

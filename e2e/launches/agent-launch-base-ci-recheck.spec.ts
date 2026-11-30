@@ -12,6 +12,7 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
 
@@ -37,7 +38,7 @@ test("confirmed failure then pass starts without asking again", async ({
   published.serveActions((argv) => runs(argv));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });
@@ -83,7 +84,7 @@ test("confirmed failure then a new failure at another revision asks again", asyn
   first.published.serveActions((argv) => runs(argv));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await card.getByRole("button", { name: "Start execution" }).click();
+  await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog", {
     name: "Start execution in Claude Code",
   });

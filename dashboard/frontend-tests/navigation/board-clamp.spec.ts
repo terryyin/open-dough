@@ -10,6 +10,9 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
     story("Repair installation", 50),
     story("Complete update reporting", 51),
     story("Document recovery", 52),
+    story("Check the installed guidance", 53),
+    story("Report the update outcome", 54),
+    story("Keep the recovery notes", 55),
   ];
   await mountBoard([boardWork(longBacklog, { taken })], {
     width: 864,
@@ -17,7 +20,6 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
   });
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
   const last = board.column("Backlog").getByRole("article").last();
-  const lastControl = last.getByRole("button", { name: "Inspect story" });
 
   await board.wheelTo(1500);
   await board.control("Recently done").click();
@@ -37,15 +39,15 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
   await board.shows(["Backlog", "Taken"], ["Recently done 0 entries"]);
   expect(board.position()).toBe(clamped);
   await board.endsWith(["Backlog", "Taken"]);
-  expect(board.inReadingRoom(lastControl.element())).toBe(true);
+  expect(board.inReadingRoom(last.element())).toBe(true);
 
   await page.viewport(1280, 480);
   await board.shows(["Backlog", "Taken", "Recently done"], []);
   await board.endsWith(["Backlog", "Taken", "Recently done"]);
-  expect(board.inReadingRoom(lastControl.element())).toBe(true);
+  expect(board.inReadingRoom(last.element())).toBe(true);
 
   await page.viewport(640, 480);
-  await board.shows(["Backlog"], ["Taken 3 entries"]);
+  await board.shows(["Backlog"], [`Taken ${taken.length} entries`]);
   await board.endsWith(["Backlog"]);
   await board.control("Taken").click();
   await board.shows(
@@ -53,7 +55,7 @@ test("paging down a long Backlog clamps at the shorter columns' end and restores
     [`Backlog ${longBacklog.length} entries`, "Recently done 0 entries"],
   );
   await board.control("Recently done").click();
-  await board.shows(["Recently done"], ["Taken 3 entries"]);
+  await board.shows(["Recently done"], [`Taken ${taken.length} entries`]);
   expect(board.endOf(last.element())).toBeGreaterThan(board.extent() + 48);
   await board.endsWith(["Recently done"]);
 });

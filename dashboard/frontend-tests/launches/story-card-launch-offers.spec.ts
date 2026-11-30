@@ -55,7 +55,10 @@ test("Backlog offers execution then refinement with an assessment note when need
   expectGlyph(refinement, "pencil-line");
   expect(box(execution).top).toBeCloseTo(box(refinement).top, 0);
   await userEvent.hover(execution);
-  expect(group.element().querySelector(".frame-tooltip")).toBeNull();
+  // An un-noted Start's tooltip holds only its name.
+  expect(
+    group.element().querySelector(".dashboard-action-tooltip-note"),
+  ).toBeNull();
   await userEvent.unhover(execution);
 
   show(unassessed);
@@ -63,8 +66,6 @@ test("Backlog offers execution then refinement with an assessment note when need
   await expect
     .element(group.getByText(notReady, { exact: true }))
     .not.toBeVisible();
-  show(unassessed, false);
-  await expect.element(group).not.toBeInTheDocument();
 });
 
 function expectGlyph(action: Locator, glyph: string) {
@@ -179,8 +180,8 @@ test("noted Starts explain their offers on hover, focus and in the launch dialog
     await userEvent.hover(action);
     await expect.element(text).toBeVisible();
     await expect.element(text).toBeInViewport({ ratio: 1 });
-    const tooltip = text.element().parentElement;
-    expect(tooltip?.classList.contains("frame-tooltip")).toBe(true);
+    const tooltip = text.element().closest(".frame-tooltip");
+    expect(tooltip).not.toBeNull();
     expect(tooltip?.getAttribute("aria-hidden")).toBe("true");
     await userEvent.unhover(action);
     await expect.element(text).not.toBeVisible();

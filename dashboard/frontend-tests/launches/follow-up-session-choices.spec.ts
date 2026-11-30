@@ -17,11 +17,8 @@ import {
   mountDoneFollowUps,
   openStoryFollowUp,
 } from "./follow-up-page.ts";
-import {
-  boardReading,
-  selectedStoryAction,
-  storyCard,
-} from "../navigation/board-reading-page.ts";
+import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { selectedStoryAction } from "../page-objects/storyActions.ts";
 
 const story = { identity: "SEED-826#sessions", title: "Choose the sessions" };
 

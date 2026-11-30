@@ -34,6 +34,7 @@ import {
   queuedStories as queued,
 } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { openDoughWorkingSessions } from "../../dashboard/test-support/storyCardOpenSessions.ts";
+import { storyWorkflow } from "../../dashboard/test-support/storyColumnsPage.ts";
 import {
   briefDoneRenameWait,
   idleBetweenSteps,
@@ -79,7 +80,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
       const { sessionId } = await composeSession(dashboard, project, {
         identity,
         title,
-        workflow: workflow === "Execution" ? "execution" : "refinement",
+        workflow: storyWorkflow(workflow),
       });
       const key = sessionKey({ host: "claude", sessionId });
       listed.set(title, [{ workflow, session: sessionId, key }]);
@@ -116,7 +117,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
       await expectListed();
       await expectStartsBlocked(action, queued, openSessionNote);
       await expect(
-        action(readyStory, "Refinement"),
+        await action(readyStory, "Refinement"),
       ).toHaveAccessibleDescription(
         new RegExp(`Being prepared.*${describedBy(openSessionNote).source}`),
       );

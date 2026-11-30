@@ -114,7 +114,7 @@ test("a session's changes open in Intent while the terminal keeps the one side p
   expect(await keptSession(dashboard, sessionA)).toEqual(keptA);
 
   await journey.phase(
-    "inspecting a card or reopening the session's changes leaves the active stories unselected",
+    "inspecting a story through the action row selects only it, and reopening the session's changes leaves the active stories unselected",
     (pages) => {
       const { board, perspective } = pages;
       perspective.choose("Development");
@@ -122,10 +122,12 @@ test("a session's changes open in Intent while the terminal keeps the one side p
         .storyCard("Story A")
         .inspect()
         .expectInspected()
+        .expectSelected()
         .hideDetail()
-        .expectNotInspected();
+        .expectNotInspected()
+        .clickEmptyArea()
+        .expectNotSelected();
       board.storyCard("Story B").expectNotSelected();
-      board.storyCard("Story A").expectNotSelected();
       board
         .reviewPublishedSession(published)
         .expectSessionChosen("1 changed file");

@@ -19,12 +19,17 @@
 // failed records it still needs, while what read records and refused records
 // say keeps its blob reuse. At the same revision, nothing reads them again
 // until the developer retries, which asks again for exactly the failed
-// records still needed.
+// records still needed. Each story read is also kept for the page
+// (`./doneStoriesRead.ts`), where readers that read nothing find it.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { doneRecordsPerRead } from "./authenticatedReadRules.ts";
 import { doneRecordOf, type DoneRecordRead } from "./doneRecord.ts";
 import { doneRecordsGapProblem, type NamedDoneRecord } from "./doneStories.ts";
+import {
+  doneRecordKey as keyOf,
+  useDoneStoriesRead,
+} from "./doneStoriesRead.ts";
 import { useDoneRecordReads } from "./pageReads.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import { withinReadWait } from "./readWaitBound.ts";
@@ -38,8 +43,6 @@ export type DoneDetail = Settled | { readonly status: "reading" };
 
 // What a done story shows while its record is still being read.
 export const readingDoneStory = "Reading done story…";
-
-const keyOf = ({ fileName, blob }: NamedDoneRecord) => `${fileName} ${blob}`;
 
 type Known = {
   readonly sourceId: string;
@@ -78,6 +81,7 @@ export function useDoneDetails(
   readable: boolean,
 ) {
   const { readBodies } = useDoneRecordReads();
+  const pageRead = useDoneStoriesRead(source.id);
   const [known, setKnown] = useState<Known>({
     sourceId: source.id,
     revision,
@@ -114,11 +118,19 @@ export function useDoneDetails(
       };
       batches.current.add(batch);
       const settle = (each: (record: NamedDoneRecord) => Settled) => {
+        const settled = records.map(
+          (record) => [keyOf(record), each(record)] as const,
+        );
         setKnown((last) => {
           const next = new Map(detailsAt(last, source.id, revision));
-          for (const record of records) next.set(keyOf(record), each(record));
+          for (const [key, detail] of settled) next.set(key, detail);
           return { sourceId: source.id, revision, details: next };
         });
+        pageRead.add(
+          settled.flatMap(([key, detail]) =>
+            detail.status === "read" ? [[key, detail.story] as const] : [],
+          ),
+        );
       };
       void withinReadWait(batch.abandon.signal, async (untilEither, bound) => {
         try {
@@ -144,7 +156,7 @@ export function useDoneDetails(
         }
       });
     }
-  }, [source.id, revision, neededKey, known, readable, readBodies]);
+  }, [source.id, revision, neededKey, known, readable, readBodies, pageRead]);
 
   const detailOf = (record: NamedDoneRecord): DoneDetail => {
     const key = keyOf(record);

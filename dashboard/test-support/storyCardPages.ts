@@ -13,7 +13,11 @@ import { parts, storyCardSessions } from "./dashboardParts.ts";
 import { PageObject } from "./fluentPageObject.ts";
 import type { SidePanelPages } from "./sidePanelPages.ts";
 import { pressToolbarReviewChanges } from "./reviewChangesPage.ts";
-import { hideDetail, storyCard } from "./storyCardControls.ts";
+import {
+  storyCard,
+  storyHideDetail,
+  storyInspect,
+} from "./storyCardControls.ts";
 import {
   emptyArea,
   expectInspected,
@@ -79,12 +83,6 @@ export class StoryCard extends PageObject {
     return `Story card "${this.#title}"`;
   }
 
-  #press(name: string) {
-    return this.cueHere(`${this.#named}: ${name}`, () =>
-      this.#card.getByRole("button", { name }).click(),
-    );
-  }
-
   #expect(state: string, expectation: () => Promise<void>) {
     return this.cueHere(`${this.#named}: ${state}`, expectation);
   }
@@ -115,14 +113,18 @@ export class StoryCard extends PageObject {
     );
   }
 
+  // The action row's Inspect story and Hide detail, reached by selecting the
+  // card's story.
   inspect() {
-    return this.#press("Inspect story");
+    return this.cueHere(`${this.#named}: Inspect story`, async () => {
+      await (await storyInspect(this.#card)).click();
+    });
   }
 
   hideDetail() {
-    return this.cueHere(`${this.#named}: Hide detail`, () =>
-      hideDetail(this.#card),
-    );
+    return this.cueHere(`${this.#named}: Hide detail`, async () => {
+      await (await storyHideDetail(this.#card)).click();
+    });
   }
 
   // A click on the card's heading, an empty area of the card, which

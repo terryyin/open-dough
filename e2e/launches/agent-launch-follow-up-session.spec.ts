@@ -7,7 +7,7 @@
 // ../../dashboard/frontend-tests/launches/selected-taken-follow-up.spec.ts.
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
-import { selectedTakenFollowUp } from "../../dashboard/test-support/selectedStoryActions.ts";
+import { selectedTakenFollowUp } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   sessionStateOf,
   shownDoneSessionEntriesOf,

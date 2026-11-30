@@ -30,6 +30,7 @@ import {
   passCheckPace,
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -98,9 +99,7 @@ test.describe("a start past its warning threshold", () => {
       timeout: 30_000,
     });
     await expect(takenStory).not.toContainText(needsReconciliation);
-    await expect(
-      takenStory.getByRole("button", { name: "Inspect story" }),
-    ).toBeEnabled();
+    await expect(await storyInspect(takenStory)).toBeEnabled();
     await expect(recoveryOf(page)).toHaveCount(0);
     const taken = (await origin.originGit("rev-parse", "main")).trim();
     expect(await attempts(dashboard)).toEqual([
@@ -151,9 +150,7 @@ test("a failed published read after settlement is said beside the project's acti
   await recovery.getByRole("button", { name: `Recheck ${subject}` }).click();
   await passCheckPace(page);
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
-  await expect(
-    takenStory.getByRole("button", { name: "Inspect story" }),
-  ).toBeEnabled();
+  await expect(await storyInspect(takenStory)).toBeEnabled();
   await expect(recoveryOf(page)).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });

@@ -1,5 +1,5 @@
 // The parts of a story card that a reader scans: its title,
-// compact progress, current session, Done disclosure and inspection group,
+// compact progress, current session and Done disclosure,
 // with the colours and boxes the browser computes for them.
 
 import { expect } from "vitest";
@@ -32,8 +32,6 @@ export function scanEmphasisCard(card: Element) {
     sessionDetails: get(openSession, ".session-details-toggle"),
     doneDisclosure,
     doneSummary: get(doneDisclosure, "summary"),
-    inspectionGroup: get(card, ".story-card-inspection-group"),
-    inspect: get(card, ".story-card-inspection-group .inspect-story"),
   };
   return {
     parts,
@@ -58,7 +56,7 @@ export function scanEmphasisCard(card: Element) {
       });
     },
     // The open session is washed in the accent and reads in the card's text;
-    // Done and Inspect read in the quiet colour.
+    // Done reads in the quiet colour.
     expectEmphasis() {
       expect(getComputedStyle(openSession).backgroundColor).toBe(
         tokenColour("--accent-soft"),
@@ -68,9 +66,6 @@ export function scanEmphasisCard(card: Element) {
       );
       expect(getComputedStyle(card).color).not.toBe(tokenColour("--quiet"));
       expect(getComputedStyle(parts.doneSummary).color).toBe(
-        tokenColour("--quiet"),
-      );
-      expect(getComputedStyle(parts.inspect).color).toBe(
         tokenColour("--quiet"),
       );
     },
