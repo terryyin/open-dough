@@ -6,6 +6,7 @@
 import { expect, test } from "vitest";
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { storyReviewSchema } from "../../src/storyReviewContract.ts";
 import { daysAgo } from "../../test-support/machineLaunchRecords.ts";
 import {
   changedPaths,
@@ -146,5 +147,41 @@ test("Given a fix that edits only a skipped follow-up's line and closed first, w
       session: sessions.sessionId,
       sessions: [execution, sessions.sessionId],
     },
+  });
+});
+
+test("Given a chosen session whose candidate the Review repository lacks, when it is reviewed together with another, then the review explains the chosen sessions' commits are unavailable", async () => {
+  const { checkout } = await aDoneCaptureCase().please();
+  const repository = checkout.integration;
+  const base = await commitDeclaredRevision(repository, {
+    files: { "f.txt": lines("B") },
+  });
+  const absent = "0123456789abcdef0123456789abcdef01234567";
+  const unreadable = makeMe.aSessionRecord
+    .closing({ base, candidate: absent })
+    .forStory(publishedIdentity)
+    .please();
+  const range = {
+    base,
+    candidate: await commitDeclaredRevision(repository, {
+      files: { "f.txt": lines("B-fixed") },
+    }),
+  };
+  const fix = makeMe.aSessionRecord
+    .closing(range)
+    .forStory(publishedIdentity)
+    .please();
+  await recordPublished(repository, unreadable);
+  const revision = await recordPublished(repository, fix);
+
+  const review = await read(
+    publishedAt(repository, revision, fix.sessionId, range),
+    { together: [unreadable.sessionId] },
+  );
+
+  expect(storyReviewSchema.parse(review)).toMatchObject({
+    kind: "landing-unavailable",
+    explanation:
+      "The chosen sessions' published commits are not in this project's Review repository.",
   });
 });

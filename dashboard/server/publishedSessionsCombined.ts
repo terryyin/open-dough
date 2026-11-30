@@ -139,7 +139,8 @@ export async function combinedSessionsReview(
 ): Promise<StoryReview> {
   const records = await chosenRecords(source, identity, sessions, now, signal);
   const combined = await combination(source, records, signal);
-  if ("missing" in combined) return unreadPublishedChanges(combined.missing);
+  if ("missing" in combined)
+    return unreadPublishedChanges(combined.missing, "chosen sessions");
   if ("conflicted" in combined)
     return {
       kind: "landing-unavailable",
@@ -155,7 +156,7 @@ export async function combinedSessionsReview(
     files = await filesOf(source, combined, signal);
   } catch {
     signal.throwIfAborted();
-    return unreadPublishedChanges("changes");
+    return unreadPublishedChanges("changes", "chosen sessions");
   }
   const last = records[records.length - 1];
   const shared = records.some(({ ranges }) =>

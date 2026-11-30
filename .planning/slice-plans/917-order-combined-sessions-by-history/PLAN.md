@@ -165,7 +165,7 @@ tests in 10 files with typecheck. No frontend caller sends `run` with
 ### 3. An unreadable combined comparison speaks of the chosen sessions
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 8 active minutes
 
 A combined comparison whose retained Git objects or changes cannot be read
@@ -177,6 +177,14 @@ Proof: exercise the published read with a missing candidate in
 through `storyReview` and preserve the individual failure behavior and
 project-wide repository explanation. Select the existing range and
 single-session proof at the local gate.
+
+Delivered proof: `unreadPublishedChanges` takes a closed subject,
+`"session"` or `"chosen sessions"`. The new combined case at
+`published-session-combined.spec.ts:153` failed with the combined call
+site reverted; single-session wording at `published-session-review.spec.ts:66`
+still passes. The focused backend command passed 65 tests in 10 files with
+typecheck. The repository explanation's text is unchanged and no test
+asserts it.
 
 ### 4. A combined choice names the session without a published record
 
@@ -204,6 +212,13 @@ ownership exercise the same ordered range replay. The mounted scenario
 uses the existing runs spec and scope hook, so no reorganization of the
 250-line combined mounted spec, backend support file, or comparison
 component is needed. No remaining slice concern surfaced in this review.
+
+## Story obligations
+
+### G1. Combined change-listing failure wording is not separately observed
+Reported: slice 3 — "The combined \"changes\" failure (\"The chosen sessions' published changes could not be read.\") uses the same parameter, but no test covers it."
+Story clause: "Unavailable combined Git reads speak of the chosen sessions."
+Disposition: proved by slice 3: both combined failure returns in `publishedSessionsCombined.ts` pass the same `"chosen sessions"` subject into the one `unreadPublishedChanges` mapping; the objects case at `published-session-combined.spec.ts:153` observes that mapping, and no other path produces the combined changes failure.
 
 ## Proof and local gate
 
