@@ -1,5 +1,5 @@
 // Recent stories in Intent (../../src/recentStoriesControl.tsx), on the
-// banner of the production page: a remembered row selects another
+// toolbar of the production page: a remembered row selects another
 // story while Intent stays, and a remembered story no longer on the Board is
 // selected with no story reference notice added. Browser history persistence
 // across fresh dashboard frames: ../navigation/recent-stories-storage.spec.ts.
@@ -11,6 +11,7 @@ import {
   tapWhereShown,
   useTouchScreen,
 } from "../navigation/board-touch-page.ts";
+import { dashboardActions } from "../navigation/dashboard-header-reading.ts";
 import { projectRadio } from "../navigation/project-navigation-frame.ts";
 import {
   popover,
@@ -163,6 +164,9 @@ test("the last recent choice stays reachable in the short touch chooser", async 
   await expect.element(last).toHaveFocus();
   const dialog = popover.element();
   expect(dialog.scrollTop).toBeGreaterThan(0);
+  expect(dialog.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    dashboardActions.element().getBoundingClientRect().bottom,
+  );
   expect(dialog.getBoundingClientRect().bottom).toBeLessThanOrEqual(
     innerHeight,
   );

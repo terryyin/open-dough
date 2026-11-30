@@ -165,10 +165,9 @@ export async function expectWholeSnapshot(
   }
 }
 
-// Buttons that appear only with a usable published snapshot. Excludes the
-// banner's machine Sessions, Recent stories (present whenever a project is
-// selected, including a failed published read), System settings, and Start
-// session, which need no published read.
+// Buttons that appear only with a usable published snapshot. The banner's
+// Sessions and System settings and the Dashboard actions Recent stories and
+// Start session need no published read.
 export const snapshotDependentControls = (page: Page) =>
   page
     .getByRole("button")

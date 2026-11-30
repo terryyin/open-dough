@@ -1,4 +1,4 @@
-// Recent stories in the banner: the bookmark button and its popover list of
+// Recent stories in Dashboard actions: the button and its popover list of
 // recently selected stories (../src/recentStoriesControl.tsx).
 
 import { expect, type Locator, type Page } from "@playwright/test";

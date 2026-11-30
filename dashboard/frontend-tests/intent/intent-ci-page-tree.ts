@@ -159,6 +159,7 @@ export function intentCiPageTree({
                       rosterAgent: undefined,
                       onBack: noop,
                       showStories: noop,
+                      selectProject: select,
                     }),
                 ),
             }),

@@ -59,7 +59,7 @@ async function mountStoryScope(viewport = { width: 1280, height: 800 }) {
   });
 }
 
-test("the desktop banner names Intent and bounds the active story title beside it", async () => {
+test("the desktop banner names Intent and the toolbar bounds the active story title", async () => {
   await mountStoryScope();
   await showsIntentBookmark();
   expect(activePerspective()?.checkVisibility()).toBe(true);
@@ -79,7 +79,7 @@ test("the desktop banner names Intent and bounds the active story title beside i
   await showsIntentBookmark();
 });
 
-test("on a narrow coarse-pointer banner the bookmark keeps an accessible scope and a full touch target", async () => {
+test("on a narrow coarse-pointer toolbar Recent stories keeps an accessible scope and a full touch target", async () => {
   await useTouchScreen();
   await mountStoryScope(portrait);
   await showsIntentBookmark();

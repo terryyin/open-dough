@@ -3,7 +3,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { recentStoriesKey } from "../../src/recentStories.ts";
 import { withFramePreference } from "../../test-support/component-mount/framePreferences.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
-import { boardReading, storyCard } from "./board-reading-page.ts";
+import { boardReading, columns, storyCard } from "./board-reading-page.ts";
 import {
   answerTerminal,
   closeTerminal,
@@ -56,6 +56,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
   await openFromSessionsSidebar(taken.title);
   await boardReading.expectStoryHighlight(running);
   await closeTerminal();
+  await boardReading.shows(columns, []);
   await boardReading.selectStory(queued.title);
   await showsBookmark(queued.identity);
   await activate(recent);
@@ -81,5 +82,6 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
   await activate(recent);
   await banner.click({ position: { x: 4, y: 4 } });
   await expect.element(popover).not.toBeInTheDocument();
+  await expect.element(recent).toHaveFocus();
   await boardReading.expectStoryHighlight(storyCard(queued.title));
 });

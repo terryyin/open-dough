@@ -1,8 +1,29 @@
-/* Recent stories in the banner: bookmark control and its popover. */
-.banner .recent-stories-control {
-  grid-column: 3;
-  grid-row: 1;
-  position: relative;
+/* The toolbar anchors the choice list below the whole row. */
+.tooltip-control.recent-stories-control {
+  position: static;
+}
+
+.recent-stories-scope {
+  display: none;
+}
+
+@container page (width >= 48rem) {
+  .recent-stories-control > .icon-button:has(.recent-stories-scope) {
+    display: inline-flex;
+    width: auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .recent-stories-scope {
+    display: block;
+    max-inline-size: min(20rem, 32cqi);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .recent-stories-control:has(.recent-stories-scope) .frame-tooltip > span {
@@ -11,15 +32,18 @@
   overflow-wrap: anywhere;
 }
 
-.banner .recent-stories-popover {
+.recent-stories-popover {
   box-sizing: border-box;
   position: absolute;
   z-index: 6;
   top: calc(100% + var(--space-1));
-  left: 0;
+  inset-inline-start: 0;
   min-width: 16rem;
   max-width: min(24rem, 90vw);
-  max-height: calc(100dvh - var(--banner-height, 0px) - var(--space-2));
+  max-height: calc(
+    100dvh - var(--banner-height, 0px) - var(--dashboard-actions-height, 0px) -
+      var(--space-2)
+  );
   overflow: auto;
   margin: 0;
   padding: var(--space-2);
@@ -31,22 +55,20 @@
 }
 
 @media (max-width: 36rem) {
-  .banner .recent-stories-popover {
-    position: fixed;
-    top: calc(var(--banner-height, 0px) + var(--space-1));
-    inset-inline: var(--page-gutter);
+  .recent-stories-popover {
+    inset-inline: 0;
     min-width: 0;
     max-width: none;
   }
 }
 
-.banner .recent-stories-list {
+.recent-stories-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.banner .recent-stories-row {
+.recent-stories-row {
   width: 100%;
   min-height: var(--control-size);
   display: grid;
@@ -63,28 +85,28 @@
   cursor: pointer;
 }
 
-.banner .recent-stories-row:is(:hover, :focus-visible) {
+.recent-stories-row:is(:hover, :focus-visible) {
   background: var(--hover);
 }
 
-.banner .recent-stories-row[aria-current="true"] {
+.recent-stories-row[aria-current="true"] {
   font-weight: var(--weight-strong);
 }
 
-.banner .recent-stories-check {
+.recent-stories-check {
   text-align: center;
 }
 
-.banner .recent-stories-whole-project {
+.recent-stories-whole-project {
   grid-column: 2 / -1;
 }
 
-.banner .recent-stories-project {
+.recent-stories-project {
   color: var(--quiet);
   white-space: nowrap;
 }
 
-.banner .recent-stories-identity {
+.recent-stories-identity {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -2,9 +2,10 @@ import { expect } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 import { boardReading, storyCard } from "./board-reading-page.ts";
 import { readingTop } from "./board-session-view.ts";
+import { recentStories as recent } from "./dashboard-header-reading.ts";
 import { showsMovingCue } from "./story-destination-cue.ts";
 
-export const recent = page.getByRole("button", { name: /^Recent stories,/ });
+export { recent };
 export const popover = page.getByRole("dialog", {
   name: "Recent stories",
   exact: true,

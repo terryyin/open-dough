@@ -81,6 +81,8 @@ Dashboard type checking.
 GitHub Actions `ci.yml` observes the execution branch. The Codex stream for
 coordinator `rio-9fd89aaf` is `/tmp/dough-ci-501/watch-0HrNpL` (PID 98322,
 cell `g143:13`, tool session 57139).
+Slice 1 was accepted on the execution branch at
+`07211a9606037f37bbf37da47d93123516fbd634` and registered on that stream.
 
 ## Ordered slices
 
@@ -121,7 +123,7 @@ element (today's case).
 
 ### 2. Recent stories moves from the banner to the row's left
 Type: Behavior
-Status: planned
+Status: done
 Proof: `recent-stories.spec.ts`, `recent-stories-scope.spec.ts`,
 `recent-stories-storage.spec.ts`, `intent-recent-stories.spec.ts`,
 `intent-bookmark-scope-label.spec.ts`, `intent-home-activation-scope.spec.ts`,
@@ -149,6 +151,16 @@ The scratch move (Decisive premises) names this slice's three changes. The
 control takes the banner's own `selectProject`. The narrow popover is
 placed under the row, not at `--banner-height`. `expectBannerRow` drops
 Recent stories from the banner's controls.
+
+Accepted proof for the move includes 91 mounted tests, 18 E2E tests in seven
+files and both typechecks. The first-action case failed before the move.
+The touch chooser uses the measured row bottom, retains its last reachable
+choice, and returns focus after a blank-banner press. Focus settles after
+the native pointer default while a launched dialog can keep the keyboard.
+The retained history test observes the Board return from terminal paging
+before selecting again. Existing Playwright snapshot inventories also passed
+through the moved locator. Run records are under `slice2-*` in the checkout's
+Git evidence directory.
 
 ### 3. Recent stories takes the row's crosshair form
 Type: Behavior

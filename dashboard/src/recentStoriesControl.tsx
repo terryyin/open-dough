@@ -1,4 +1,4 @@
-// The banner's Recent stories control (`./recentStories.ts` shapes the list):
+// The Recent stories action (`./recentStories.ts` shapes its list):
 // a bookmark that shows whether a story is selected and offers the whole
 // project or a recent story. A story is revealed in the current perspective:
 // Development via the story-reference journey and Intent at the story heading.
@@ -63,9 +63,10 @@ export function RecentStories({
       ? recentStoriesLabel(selected)
       : `Recent stories, ${intentScope}`;
 
+  const focusButton = () => button.current?.focus({ preventScroll: true });
   const dismiss = () => {
     setOpen(false);
-    button.current?.focus({ preventScroll: true });
+    focusButton();
   };
 
   const revealInIntent = (entry: SelectedStory, chosen = false) => {
@@ -125,13 +126,15 @@ export function RecentStories({
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        root.current?.contains(event.target)
-      ) {
-        return;
-      }
-      dismiss();
+      const target = event.target;
+      if (!(target instanceof Node) || root.current?.contains(target)) return;
+      setOpen(false);
+      // Wait out the pointer's default focus without overriding an action's
+      // own focus handoff, such as a launcher opening a dialog.
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (active === document.body || active?.contains(target)) focusButton();
+      });
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -149,7 +152,7 @@ export function RecentStories({
 
   return (
     <div
-      className="tooltip-control tooltip-center recent-stories-control"
+      className="tooltip-control tooltip-start recent-stories-control"
       ref={root}
       {...storyReferenceChoices}
     >

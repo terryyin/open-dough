@@ -9,20 +9,18 @@ import {
   touchAt,
   enableSettingsTouch,
 } from "../configuration/system-settings-browser.ts";
-import { center } from "../navigation/board-reading-page.ts";
 import {
-  recentStories,
-  sessions as sessionsButton,
-} from "../navigation/dashboard-header-reading.ts";
+  settingsButton,
+  settingsHeading,
+} from "../configuration/system-settings-controls.ts";
+import { mountSettingsFrame } from "../configuration/system-settings-frame.ts";
+import { center } from "../navigation/board-reading-page.ts";
+import { sessions as sessionsButton } from "../navigation/dashboard-header-reading.ts";
 import { openIntentFileLayout } from "./intent-file-layout-fixture.ts";
 import { fileLayout } from "./intent-file-layout-page.ts";
 
 const sessionsSidebar = page.getByRole("complementary", {
   name: "Sessions sidebar",
-});
-
-const recentStoriesPopover = page.getByRole("dialog", {
-  name: "Recent stories",
 });
 
 type Files = ReturnType<typeof fileLayout>;
@@ -68,19 +66,25 @@ test("over a phone page, a click beyond the Sessions sidebar closes it without t
   await files.showsFiles(!shown);
 });
 
-test("over a phone page, a native tap on a banner control beyond the Sessions sidebar closes it without opening that control, and the next tap does", async () => {
+test("over a phone page, a native tap on the banner closes the Sessions sidebar before the next tap opens System settings", async () => {
   await enableSettingsTouch();
-  const files = await openFilesLayout({ width: 390, height: 844 });
-  const shown = files.shown();
-  await openSessionsOverFiles(files);
-  const target = center(recentStories.element());
+  await mountSettingsFrame({ width: 390, height: 844 });
+  await sessionsButton.click();
+  await expect.element(sessionsSidebar).toBeVisible();
+  const target = center(settingsButton.element());
+  expect(target.x).toBeGreaterThan(
+    sessionsSidebar.element().getBoundingClientRect().right,
+  );
 
   await touchAt(target.x, target.y);
-  await closedWithFilesUnchanged(files, shown);
-  await expect.element(recentStoriesPopover).not.toBeInTheDocument();
+  await expect.element(sessionsSidebar).not.toBeInTheDocument();
+  await expect
+    .element(sessionsButton)
+    .toHaveAttribute("aria-expanded", "false");
+  await expect.element(settingsHeading).not.toBeInTheDocument();
 
   await touchAt(target.x, target.y);
-  await expect.element(recentStoriesPopover).toBeVisible();
+  await expect.element(settingsHeading).toBeVisible();
 });
 
 test("Escape closes the Sessions sidebar over the page and returns focus to the Sessions button, which reopens it", async () => {
