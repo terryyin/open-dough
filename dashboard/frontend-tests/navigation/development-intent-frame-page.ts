@@ -99,9 +99,6 @@ export async function showsUnconfiguredIntent(label: string) {
   await expect
     .element(page.getByRole("heading", { name: "Near-future direction" }))
     .not.toBeInTheDocument();
-  await expect
-    .element(page.getByRole("button", { name: /^Start session in / }))
-    .not.toBeInTheDocument();
   return explanation;
 }
 

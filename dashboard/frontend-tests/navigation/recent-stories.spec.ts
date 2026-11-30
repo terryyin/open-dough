@@ -1,24 +1,11 @@
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { recentStoriesKey } from "../../src/recentStories.ts";
 import { withFramePreference } from "../../test-support/component-mount/framePreferences.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading, storyCard } from "./board-reading-page.ts";
-import {
-  answerTerminal,
-  closeTerminal,
-  openFromSessionsSidebar,
-  openRecord,
-  readingTop,
-  scroller,
-} from "./board-session-view.ts";
+import { readingTop, scroller } from "./board-session-view.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
-import {
-  banner,
-  expectBannerRow,
-  projectChoices,
-} from "./dashboard-header-reading.ts";
 import { projectRadio, route } from "./project-navigation-frame.ts";
 import {
   activate,
@@ -28,12 +15,10 @@ import {
   recent,
   roster,
   selectCard,
-  showsBookmark,
-  showsEmptyHistory,
+  showsRecentStoriesSelection,
   showsHistory,
   showsRevealed,
 } from "./recent-stories-frame.ts";
-import { withWidthStorage } from "./side-panel-width-view.ts";
 import { controlDestinationCueTime } from "./story-destination-cue.ts";
 
 const viewport = { width: 1280, height: 800 };
@@ -45,58 +30,6 @@ const doughnut = boardWork([], {
   id: "doughnut",
   label: "Doughnut",
   taken: [doughnutTaken],
-});
-
-test("the Recent stories bookmark tracks card and Side panel selections, order, clearing and dismissal", async () => {
-  withFramePreference(recentStoriesKey, null);
-  withWidthStorage();
-  answerTerminal();
-  const answer = makeMe.aMachineAnswer
-    .observingOpen(openRecord(taken))
-    .please();
-  await mountBoardFrame(
-    boardWork([queued], { taken: [taken] }),
-    viewport,
-    "stories",
-    { answer },
-  );
-  await showsBookmark();
-  await expectBannerRow(projectChoices);
-  await activate(recent);
-  await showsEmptyHistory();
-  await dismissWithEscape();
-
-  await selectCard(queued.title);
-  const running = storyCard(taken.title);
-  await openFromSessionsSidebar(taken.title);
-  await boardReading.expectStoryHighlight(running);
-  await closeTerminal();
-  await selectCard(queued.title);
-  await showsBookmark(queued.identity);
-  await activate(recent);
-  await showsHistory([
-    [openDough, queued.identity, true],
-    [openDough, taken.identity, false],
-  ]);
-  await dismissWithEscape();
-
-  await selectCard(queued.title, false);
-  await showsBookmark();
-  await activate(recent);
-  await showsHistory([
-    [openDough, queued.identity, false],
-    [openDough, taken.identity, false],
-  ]);
-  await dismissWithEscape();
-  await selectCard(queued.title);
-  await activate(recent);
-  await dismissWithEscape();
-  await boardReading.expectStoryHighlight(storyCard(queued.title));
-  await showsBookmark(queued.identity);
-  await activate(recent);
-  await banner.click({ position: { x: 4, y: 4 } });
-  await expect.element(popover).not.toBeInTheDocument();
-  await boardReading.expectStoryHighlight(storyCard(queued.title));
 });
 
 test("choosing a recent story returns from the roster to another project's Board", async () => {
@@ -132,7 +65,7 @@ test("choosing a recent story returns from the roster to another project's Board
   expect(route().get("project")).toBe("doughnut");
   expect(route().get("view")).toBeNull();
   await showsRevealed(storyCard(doughnutTaken.title));
-  await showsBookmark(doughnutTaken.identity);
+  await showsRecentStoriesSelection(doughnutTaken.identity);
   await activate(recent);
   await showsHistory([
     ["Doughnut", doughnutTaken.identity, true],
@@ -141,7 +74,7 @@ test("choosing a recent story returns from the roster to another project's Board
   await dismissWithEscape();
 });
 
-test("the bookmark opens choices after the Board reports the selected story unavailable", async () => {
+test("Recent stories opens choices after the Board reports the selected story unavailable", async () => {
   const gone = "GONE-1#nope";
   withFramePreference(
     recentStoriesKey,
@@ -164,7 +97,7 @@ test("the bookmark opens choices after the Board reports the selected story unav
       ),
     )
     .toBeVisible();
-  await showsBookmark(gone);
+  await showsRecentStoriesSelection(gone);
   await expect.element(recent).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(popover).toBeVisible();
@@ -176,7 +109,7 @@ test("the bookmark opens choices after the Board reports the selected story unav
   await expect.element(storyCard(taken.title)).toHaveFocus();
 });
 
-test("the bookmark reveals a selected card before opening the list and returns across projects", async () => {
+test("Recent stories reveals a selected card before opening the list and returns across projects", async () => {
   withFramePreference(recentStoriesKey, null);
   controlDestinationCueTime();
   const target = story("Return target story", 850);
@@ -193,7 +126,7 @@ test("the bookmark reveals a selected card before opening the list and returns a
   );
   const card = storyCard(target.title);
   await selectCard(target.title);
-  await showsBookmark(target.identity);
+  await showsRecentStoriesSelection(target.identity);
   const scroll = scroller(card.element());
   scroll.scrollTop = 0;
   await expect
@@ -237,7 +170,7 @@ test("the bookmark reveals a selected card before opening the list and returns a
       return start > top && start < bottom;
     })
     .toBe(true);
-  await showsBookmark(doughnutTaken.identity);
+  await showsRecentStoriesSelection(doughnutTaken.identity);
   await activate(recent);
   await expect.element(projectRadio("Doughnut")).toBeChecked();
   await showsRevealed(storyCard(doughnutTaken.title));

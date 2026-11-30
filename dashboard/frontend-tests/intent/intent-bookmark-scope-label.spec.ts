@@ -12,7 +12,7 @@ import {
   projectChoices,
 } from "../navigation/dashboard-header-reading.ts";
 import {
-  recent as bookmark,
+  recent as recentButton,
   recentChoice,
 } from "../navigation/recent-stories-frame.ts";
 import { mountIntentCiPage } from "./intent-ci-page-mount.ts";
@@ -27,12 +27,12 @@ import {
 import {
   chooseWholeProject,
   intentRecentStories,
-  showsIntentBookmark,
+  showsIntentRecentStories,
 } from "./intent-recent-stories-page.ts";
 
 const recent = intentRecentStories(openDoughSource);
 const visibleScope = (title: string) =>
-  bookmark.getByText(title, { exact: true });
+  recentButton.getByText(title, { exact: true });
 const activePerspective = () =>
   banner
     .getByRole("radio", { name: "Intent", exact: true })
@@ -59,15 +59,15 @@ async function mountStoryScope(viewport = { width: 1280, height: 800 }) {
   });
 }
 
-test("the desktop banner names Intent and bounds the active story title beside it", async () => {
+test("the desktop banner names Intent and the toolbar bounds the active story title", async () => {
   await mountStoryScope();
-  await showsIntentBookmark();
+  await showsIntentRecentStories();
   expect(activePerspective()?.checkVisibility()).toBe(true);
   expect(activePerspective()?.textContent).toBe("Intent");
   await expect.element(visibleScope("Whole project")).toBeVisible();
 
   await recent.chooseRow(longStory.identity);
-  await showsIntentBookmark(longStory.title);
+  await showsIntentRecentStories(longStory.title);
   await expect.element(visibleScope(longStory.title)).toBeVisible();
   const scope = visibleScope(longStory.title).element();
   expect(scope.scrollWidth).toBeGreaterThan(scope.clientWidth);
@@ -76,28 +76,30 @@ test("the desktop banner names Intent and bounds the active story title beside i
 
   await chooseWholeProject();
   await expect.element(visibleScope("Whole project")).toBeVisible();
-  await showsIntentBookmark();
+  await showsIntentRecentStories();
 });
 
-test("on a narrow coarse-pointer banner the bookmark keeps an accessible scope and a full touch target", async () => {
+test("on a narrow coarse-pointer toolbar Recent stories keeps an accessible scope and a full touch target", async () => {
   await useTouchScreen();
   await mountStoryScope(portrait);
-  await showsIntentBookmark();
-  await tapWhereShown(bookmark.element());
+  await showsIntentRecentStories();
+  await tapWhereShown(recentButton.element());
   const row = recentChoice(openDoughSource.label, longStory.identity);
   await expect.element(row).toBeVisible();
   await tapWhereShown(row.element());
 
-  await showsIntentBookmark(longStory.title);
+  await showsIntentRecentStories(longStory.title);
   await expect.element(visibleScope(longStory.title)).not.toBeVisible();
   expect(activePerspective()?.checkVisibility()).toBe(false);
-  expect(bookmark.element().querySelector("svg")?.checkVisibility()).toBe(true);
-  const { width, height } = bookmark.element().getBoundingClientRect();
+  expect(recentButton.element().querySelector("svg")?.checkVisibility()).toBe(
+    true,
+  );
+  const { width, height } = recentButton.element().getBoundingClientRect();
   expect(width).toBeGreaterThanOrEqual(44);
   expect(height).toBeGreaterThanOrEqual(44);
 });
 
-test("the bookmark replaces a Done identity with the title from the already-requested record", async () => {
+test("Recent stories replaces a Done identity with the title from the already-requested record", async () => {
   const completed = makeMe.aDoneRecord
     .completed({
       identity: "SEED-DONE#scope",
@@ -135,13 +137,13 @@ test("the bookmark replaces a Done identity with the title from the already-requ
   await expect.poll(() => reads.length).toBe(1);
   await recent.chooseRow(completed.identity);
   await expect.poll(response.asked).toBe(true);
-  await showsIntentBookmark(completed.identity);
+  await showsIntentRecentStories(completed.identity);
   await expect.element(visibleScope(completed.identity)).toBeVisible();
   const request = reads[1];
   if (request === undefined) throw new Error("Expected the Done record read.");
   response.resolve(await doneReads.readBodies(...request));
 
-  await showsIntentBookmark(completed.title);
+  await showsIntentRecentStories(completed.title);
   await expect.element(visibleScope(completed.title)).toBeVisible();
   expect(reads).toHaveLength(2);
 });

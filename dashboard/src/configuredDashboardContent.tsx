@@ -42,6 +42,7 @@ export function ConfiguredDashboardContent({
   rosterAgent,
   onBack,
   showStories,
+  selectProject,
 }: {
   readonly source: PublishedSource;
   readonly work: PublishedWork | undefined;
@@ -65,12 +66,15 @@ export function ConfiguredDashboardContent({
   readonly rosterAgent: string | undefined;
   readonly onBack: () => void;
   readonly showStories: (project: PublishedSource) => void;
+  readonly selectProject: (project: PublishedSource) => void;
 }) {
   const { presentTerminal } = usePageSessions();
   return (
     <>
       <DashboardActions
         source={source}
+        perspective={route.perspective}
+        onSelectProject={selectProject}
         selectedStoryActions={
           <SelectedStoryActions
             sourceId={source.id}
@@ -81,7 +85,6 @@ export function ConfiguredDashboardContent({
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
-        hidden={!showsBoard}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}

@@ -206,6 +206,7 @@ function ConfiguredDashboardBody({
                     }
                     onBack={onBack}
                     showStories={showStories}
+                    selectProject={selectProject}
                   />
                 )}
               </ConfiguredDashboardFrame>

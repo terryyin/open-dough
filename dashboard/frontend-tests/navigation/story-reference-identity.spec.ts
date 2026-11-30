@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { reducedBoardMotion } from "./board-mount.ts";
-import { storyCard } from "./board-reading-page.ts";
+import { boardReading, storyCard } from "./board-reading-page.ts";
 import { portrait, useTouchScreen } from "./board-touch-page.ts";
 import { projectRadio, route } from "./project-navigation-frame.ts";
 import {
@@ -48,6 +48,9 @@ test("distinct stories in one seed follow their recorded identities by keyboard 
   await showsReached(storyCard(second.title));
   await expect.element(detail(supplier.title)).not.toBeInTheDocument();
 
+  // Scroll back as a reader would before tapping another dependency.
+  // This releases the Board's hold on the destination of the keyboard follow.
+  await boardReading.wheelTo(0);
   await followReference(supplier.title, "touch");
   await expect.element(detail(supplier.title)).toBeVisible();
   await showsReached(storyCard(supplier.title));

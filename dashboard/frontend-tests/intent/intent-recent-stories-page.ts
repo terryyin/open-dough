@@ -1,4 +1,4 @@
-// Operate the bookmark's scope choices and observe the resulting Intent view.
+// Operate the Recent stories scope choices and observe the resulting Intent view.
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import type { PublishedSource } from "../../src/publishedSource.ts";
@@ -7,7 +7,7 @@ import {
   popover,
   recent as button,
   recentChoice,
-  showsBookmarkFill,
+  showsRecentStoriesHighlight,
   showsHistory,
   wholeProject,
 } from "../navigation/recent-stories-frame.ts";
@@ -56,11 +56,11 @@ export async function chooseWholeProject() {
   await expect.element(popover).not.toBeInTheDocument();
 }
 
-export async function showsIntentBookmark(scope?: string) {
+export async function showsIntentRecentStories(scope?: string) {
   await expect
     .element(button)
     .toHaveAccessibleName(`Recent stories, ${scope ?? "Whole project"}`);
-  showsBookmarkFill(scope !== undefined);
+  showsRecentStoriesHighlight(scope !== undefined);
 }
 
 // Every remembered row is in `project`.

@@ -130,7 +130,7 @@ test("the project row keeps its direction, Checked time and Refresh without a St
   expect(start().element().closest(".project-actions")).toBeNull();
 });
 
-test("Intent hides Dashboard actions and the Board keeps its launcher when it returns", async () => {
+test("Dashboard actions stay below the banner in Intent and the launcher stays mounted across perspectives", async () => {
   await mountBoardFrame(boardWork([]), wide);
   const launcher = start().element();
 
@@ -139,7 +139,12 @@ test("Intent hides Dashboard actions and the Board keeps its launcher when it re
   await expect
     .element(page.getByRole("main", { name: "Intent" }))
     .toBeVisible();
-  await expect.element(actions()).not.toBeInTheDocument();
+  await expect.element(start()).toBeVisible();
+  expect(box(actions()).top).toBeCloseTo(
+    box(page.getByRole("banner")).bottom,
+    0,
+  );
+  expect(start().element()).toBe(launcher);
 
   await page.getByRole("radio", { name: "Development", exact: true }).click();
 
@@ -147,11 +152,15 @@ test("Intent hides Dashboard actions and the Board keeps its launcher when it re
   expect(start().element()).toBe(launcher);
 });
 
-test("the agent roster does not show Dashboard actions", async () => {
+test("the agent roster shows Dashboard actions below the banner", async () => {
   await mountBoardFrame(boardWork([]), wide, "roster");
 
   await expect
     .element(page.getByRole("region", { name: "Agent roster" }))
     .toBeVisible();
-  await expect.element(actions()).not.toBeInTheDocument();
+  await expect.element(actions()).toBeVisible();
+  expect(box(actions()).top).toBeCloseTo(
+    box(page.getByRole("banner")).bottom,
+    0,
+  );
 });

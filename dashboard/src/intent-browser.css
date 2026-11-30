@@ -4,7 +4,9 @@
 
 .intent-browser {
   flex: 1;
-  min-height: 0;
+  /* Short viewports can scroll the Intent header out of the way. Leave room
+     for the panes to show content when the header uses the remaining space. */
+  min-height: calc(2 * var(--control-size));
   display: grid;
   grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
   border-top: 1px solid var(--line);

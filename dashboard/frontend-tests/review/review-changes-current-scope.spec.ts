@@ -15,6 +15,7 @@ import { intentStoryCompare } from "../intent/intent-story-compare-page.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
+import { recentStories } from "../navigation/dashboard-header-reading.ts";
 
 const wide = { width: 1000, height: 700 };
 const phone = { width: 390, height: 700 };
@@ -138,7 +139,9 @@ test("a selected Taken story opens its first changed file in Intent", async () =
       .querySelector(".dashboard-action-label")
       ?.checkVisibility() ?? false,
   ).toBe(true);
-  expect(edge(reviewChanges(), "left")).toBeCloseTo(edge(actions(), "left"), 0);
+  expect(edge(reviewChanges(), "left")).toBeGreaterThanOrEqual(
+    edge(recentStories, "right"),
+  );
   expect(
     edge(
       actions().getByRole("button", {
@@ -204,7 +207,9 @@ test("at 390px Review changes is an icon that opens the same scope", async () =>
       .querySelector("svg.lucide-git-compare")
       ?.checkVisibility() ?? false,
   ).toBe(true);
-  expect(edge(reviewChanges(), "left")).toBeCloseTo(edge(actions(), "left"), 0);
+  expect(edge(reviewChanges(), "left")).toBeGreaterThanOrEqual(
+    edge(recentStories, "right"),
+  );
   const tooltip = reviewChanges()
     .element()
     .parentElement?.querySelector(".frame-tooltip > span");

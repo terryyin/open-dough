@@ -131,7 +131,7 @@ async function keepReadingOnShortViewport() {
   await page.viewport(390, Math.floor((end + start) / 2));
 }
 
-test("a touch opens the bookmark immediately when the story heading is readable above the fold of the path reading", async () => {
+test("a touch opens Recent stories immediately when the story heading is readable above the fold of the path reading", async () => {
   await keepReadingOnShortViewport();
   await useTouchScreen();
   const scroll = intentScroll();
@@ -149,7 +149,7 @@ test("a touch opens the bookmark immediately when the story heading is readable 
   await expect.element(fileControl()).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the bookmark first reveals a clipped story heading even when the file toolbar is in the reading region", async () => {
+test("Recent stories first reveals a clipped story heading even when the file toolbar is in the reading region", async () => {
   await keepReadingOnShortViewport();
   const scroll = intentScroll();
   const toggle = story.filesToggle.element();
@@ -198,14 +198,14 @@ test("project file reading survives Board navigation and its own CI status retur
 
 test("Whole project opens trunk CI from a story diff and a recent starts its default comparison", async () => {
   const { reviews } = await readStoryChanges();
-  const expectBookmarkOnly = async () => {
+  const expectNoReadingScopeButtons = async () => {
     for (const name of ["Project Intent", "Back to selected story"]) {
       await expect
         .element(intent.getByRole("button", { name, exact: true }))
         .not.toBeInTheDocument();
     }
   };
-  await expectBookmarkOnly();
+  await expectNoReadingScopeButtons();
   await userEvent.click(story.includeMerged);
   await expect.element(story.includeMerged).toBeChecked();
   await expect.element(fileControl()).toHaveAttribute("aria-pressed", "true");
@@ -215,7 +215,7 @@ test("Whole project opens trunk CI from a story diff and a recent starts its def
   await expect.element(recent).toHaveFocus();
   await expect.element(intent).not.toHaveAttribute("data-selected-story");
   await ci.judges(openDoughSource.ref);
-  await expectBookmarkOnly();
+  await expectNoReadingScopeButtons();
   await selectBrowsedFile();
   await scopes.chooseRow(failingStory.identity);
   await scopes.showsStoryFromStart(failingStory.identity);
@@ -223,7 +223,7 @@ test("Whole project opens trunk CI from a story diff and a recent starts its def
     .element(story.viewTab("CI comparison"))
     .toHaveAttribute("aria-selected", "true");
   await expect.element(story.includeMerged).not.toBeChecked();
-  await expectBookmarkOnly();
+  await expectNoReadingScopeButtons();
   expect(reviews).toContainEqual(
     expect.objectContaining({
       source: openDoughSource.id,
