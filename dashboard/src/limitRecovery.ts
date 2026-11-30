@@ -55,7 +55,7 @@ export function useLimitRecovery({
 }): {
   readonly checksMayRun: boolean;
   readonly recoversAt: Date | undefined;
-  readonly blocksFreshRead: (by?: "refresh") => boolean;
+  readonly freshReadBlocked: boolean;
   readonly limitedUntil: Date | undefined;
 } {
   const standingLimit = useStandingLimit();
@@ -79,12 +79,10 @@ export function useLimitRecovery({
     checksMayRun: readSettled && !withheld && !transientPending,
     recoversAt:
       standingLimit ?? (transientPending ? transientUntil : undefined),
-    // Launch reconciliation must not bypass an outstanding recovery wait or
-    // the login-wide standing limit; Refresh skips only a pending transient
-    // recovery wait. Due recovery asks through `readAfresh` above, not this
-    // gate.
-    blocksFreshRead: (by) =>
-      withheld || limitStands || (transientPending && by !== "refresh"),
+    // A fresh read must not bypass an outstanding recovery wait or the
+    // login-wide standing limit. Due recovery asks through `readAfresh`
+    // above, not this gate.
+    freshReadBlocked: withheld || limitStands || transientPending,
     limitedUntil: standingLimit,
   };
 }

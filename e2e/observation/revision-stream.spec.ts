@@ -13,10 +13,10 @@ import {
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   isCheck,
-  untilPageReadsAnswered,
+  untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
-import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
+import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import {
   isRevisionStream,
   openSecondStreamingAtA,
@@ -151,9 +151,11 @@ test("seven pages of one context: two stream and five check; hiding a holder let
 
   // Checking pages ask `since` at the check pace (page time); under seven
   // pages the first ask can land a step or two late, so observe that they
-  // check rather than the exact step bound.
+  // check rather than the exact step bound. The pace runs from a settled
+  // check, and page time passed for one checker also starts the others'
+  // checks, so each is measured once its own check is answered.
   for (const checker of checkers.slice(0, 2)) {
-    await untilPageReadsAnswered(checker);
+    await untilPageRequestsAnswered(checker);
     const passed = await passTimeUntilAsked(checker);
     expect(passed).toBeGreaterThanOrEqual(15_000);
     expect(passed).toBeLessThanOrEqual(20_000);

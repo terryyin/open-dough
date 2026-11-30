@@ -108,7 +108,7 @@ rechecked after the refactor moved held-check handling into
 ### 2. The project row relies on automatic checks without Refresh
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: a Board showing A with a Checked time → automatic checks run (A
@@ -132,6 +132,19 @@ comments in `dashboardParts.ts` and `project-actions.css`.
 
 Proof: the updated mounted readers fail on trunk and pass; the readers in the
 proof table below pass.
+
+Accepted proof: the updated `accessible-board-keyboard` and
+`dashboard-actions-start-session` readers failed with `ProjectActions.tsx`
+restored from `609c0908e` and pass; the whole mounted group (344 files, 1003
+tests) and the E2E selection plus `e2e/launches/agent-launch-ad-hoc-problems.spec.ts`
+passed with both typechecks. `boardRefreshPage.ts` became
+`boardConfirmationPage.ts` (only `boardConfirmedAt` remains), and the refactor
+turned `blocksFreshRead` into the boolean `freshReadBlocked`. Under the failure
+policy, two flakes failing at the unchanged base were repaired:
+`revision-stream.spec.ts` measures each checker once its own check is
+answered (`untilPageRequestsAnswered`), and `revision-stream-return.spec.ts`
+holds later checks before hiding the page (unrepaired 3/5 and 4/10 failures;
+repaired 5/5 and 10/10 at load 10–21).
 
 ## Proof and local gate
 

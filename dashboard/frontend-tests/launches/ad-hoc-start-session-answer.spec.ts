@@ -86,8 +86,6 @@ function projectView(project: PublishedSource) {
           work: hasWork ? work : undefined,
           feedbackMaintenance: undefined,
           hidden,
-          checking: false,
-          refresh: () => undefined,
         }),
       ),
   };

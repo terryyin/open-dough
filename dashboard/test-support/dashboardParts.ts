@@ -40,7 +40,7 @@ export function parts(page: Page) {
     dashboardActions,
     dashboardLaunchProblem: dashboardActions.locator(".launch-problem"),
     // The row holding the direction, the help, and the Board's confirmation
-    // time with its Refresh (./boardRefreshPage.ts).
+    // time (./boardConfirmationPage.ts).
     projectActions: page.locator(".project-actions"),
     preparationHelp: page.getByRole("button", {
       name: "Preparation badge legend",

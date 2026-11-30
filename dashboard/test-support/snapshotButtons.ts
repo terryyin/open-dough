@@ -1,7 +1,7 @@
 // Every button a shown snapshot offers, and nothing else: the banner's
 // Sessions and System settings, Dashboard actions' Recent stories, Start
-// session and Review changes, the badge legend, the Board's Refresh, and the
-// Selected story actions for a selected story. Review changes needs a shown
+// session and Review changes, the badge legend, and the Selected story
+// actions for a selected story. Review changes needs a shown
 // snapshot. No card offers an action of its own: a story's Starts, Inspect
 // story, Notes, Open terminal, Follow up and whole-story Review changes are
 // the row's.
@@ -24,7 +24,6 @@ export async function expectSnapshotButtons(
     button("System settings"),
     page.getByRole("button", { name: /^Start session in / }),
     parts(page).preparationHelp,
-    button("Refresh"),
   ];
   const toolbarButtons = [toolbarReviewChanges(page)];
   for (const control of [...pageButtons, ...toolbarButtons]) {

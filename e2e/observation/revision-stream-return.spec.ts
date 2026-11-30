@@ -94,10 +94,13 @@ test("revealing a released stream stays yellow through opening until its first a
   await mark.shows("connected");
   const retrieved =
     (await parts(page).retrievedAt.getAttribute("datetime")) ?? "";
-  await setPageVisibility(page, "hidden");
+  // The stream's next check waits before the page hides, so no check begun
+  // before the hold can answer the revealed stream.
   const held = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
   const release = held.release;
   try {
+    await held.untilHeld();
+    await setPageVisibility(page, "hidden");
     const opened = untilStreamingAt(page, origin.revisions.A);
     const established = page.waitForResponse((response) =>
       isRevisionStream(response.url()),
@@ -107,7 +110,6 @@ test("revealing a released stream stays yellow through opening until its first a
     expect((await established).headers()["content-type"]).toContain(
       "text/event-stream",
     );
-    await held.untilHeld();
     await mark.shows("awaiting");
     await expect(parts(page).retrievedAt).toHaveAttribute(
       "datetime",
