@@ -30,10 +30,11 @@ intent introduced or affected by a newly developed story.
 
 - [Hold the duplicate-start gate with a start stand-in](seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate) — SEED-413#hold-duplicate-start-gate ([plan](slice-plans/910-hold-the-duplicate-start-gate/PLAN.md))
 - [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))
-- [Resume cold Review from the shared check](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check) — SEED-430#resume-cold-review-from-shared-check ([plan](slice-plans/911-resume-cold-review-from-shared-check/PLAN.md))
+- [Keep every Review open on one bounded shared check](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check) — SEED-430#resume-cold-review-from-shared-check ([plan](slice-plans/911-resume-cold-review-from-shared-check/PLAN.md))
 
 ## Backlog list
 
+- [Resume cold Review from the shared initial sync](seeds/SEED-430-read-published-project-data-from-local-git.md#run-cold-initial-sync-on-shared-check) — SEED-430#run-cold-initial-sync-on-shared-check
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
 - [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically
 - [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
