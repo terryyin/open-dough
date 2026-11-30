@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8ad0382c-55a2-4bfb-945e-c8f67894b837",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T14:01:26.899Z",
+  "story": "SEED-366#tell-the-developer-why-an-automatic-start-was-held",
+  "ranges": [
+    {
+      "base": "1d8c6d6b8d35f7fd33c63031e34c3ba1559eda13",
+      "candidate": "ab4c6b78ddeea2c786cd491b5bba1b26c229fe9a"
+    }
+  ]
+}
