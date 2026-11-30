@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Honoka-chan",
-  "email": "honoka-chan@example.org",
-  "identity": "SEED-416#rely-on-automatic-dashboard-refresh",
-  "mode": "story-branch",
-  "branch": "claude/rely-on-automatic-dashboard-refresh",
-  "host": "claude"
-}
