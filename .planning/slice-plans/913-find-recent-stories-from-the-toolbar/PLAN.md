@@ -83,6 +83,8 @@ coordinator `rio-9fd89aaf` is `/tmp/dough-ci-501/watch-0HrNpL` (PID 98322,
 cell `g143:13`, tool session 57139).
 Slice 1 was accepted on the execution branch at
 `07211a9606037f37bbf37da47d93123516fbd634` and registered on that stream.
+Slice 2 was accepted and registered at
+`6e34b68097be753078e5200e26e1a3798e8e8c98`.
 
 ## Ordered slices
 
@@ -164,7 +166,7 @@ Git evidence directory.
 
 ### 3. Recent stories takes the row's crosshair form
 Type: Behavior
-Status: planned
+Status: done
 Proof: `recent-stories-frame.ts` replaces the bookmark-fill check with
 the row's highlight check. Mounted cases cover the wide form, with the
 "Recent stories" label under the crosshair, and the phone width, with the
@@ -176,6 +178,15 @@ Behavior: a story is selected or none is → the row shows the crosshair,
 highlighted only while a story is selected. Wide pages show the label under
 it, as Start session does. Narrow pages show the icon with its name and
 tooltip. Today's accessible names and the Intent scope text stay.
+
+The three appearance cases first failed against the bookmark. With the
+crosshair they observe the wide label below the icon, phone keyboard tooltip
+and touch activation, and the accent appearing on selection and clearing when
+the story is cleared. Hover at desktop width names the selected story. Wide
+Intent continues to show the visible scope title on the label line. Across
+the focused runs, 100 distinct mounted cases and both typechecks passed. The
+actual E2E chooser callers retain the same contract proven in slice 2. Run
+records are under `slice3-*` in the checkout's Git evidence directory.
 
 ## Proof and local gate
 

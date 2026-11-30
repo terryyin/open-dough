@@ -21,7 +21,7 @@ import {
   dismissWithEscape,
   popover,
   recent,
-  showsBookmark,
+  showsRecentStoriesSelection,
   showsEmptyHistory,
   showsHistory,
 } from "./recent-stories-frame.ts";
@@ -32,7 +32,7 @@ const openDough = "Open Dough";
 const queued = story("Read the queued execution", 901);
 const taken = story("Inspect the running execution", 902);
 
-test("the Recent stories bookmark tracks card and Side panel selections, order, clearing and dismissal", async () => {
+test("Recent stories tracks card and Side panel selections, order, clearing and dismissal", async () => {
   withFramePreference(recentStoriesKey, null);
   withWidthStorage();
   answerTerminal();
@@ -45,7 +45,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
     "stories",
     { answer },
   );
-  await showsBookmark();
+  await showsRecentStoriesSelection();
   await expectBannerRow(projectChoices);
   await activate(recent);
   await showsEmptyHistory();
@@ -58,7 +58,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
   await closeTerminal();
   await boardReading.shows(columns, []);
   await boardReading.selectStory(queued.title);
-  await showsBookmark(queued.identity);
+  await showsRecentStoriesSelection(queued.identity);
   await activate(recent);
   await showsHistory([
     [openDough, queued.identity, true],
@@ -67,7 +67,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
   await dismissWithEscape();
 
   await boardReading.selectStory(queued.title, false);
-  await showsBookmark();
+  await showsRecentStoriesSelection();
   await activate(recent);
   await showsHistory([
     [openDough, queued.identity, false],
@@ -78,7 +78,7 @@ test("the Recent stories bookmark tracks card and Side panel selections, order, 
   await activate(recent);
   await dismissWithEscape();
   await boardReading.expectStoryHighlight(storyCard(queued.title));
-  await showsBookmark(queued.identity);
+  await showsRecentStoriesSelection(queued.identity);
   await activate(recent);
   await banner.click({ position: { x: 4, y: 4 } });
   await expect.element(popover).not.toBeInTheDocument();

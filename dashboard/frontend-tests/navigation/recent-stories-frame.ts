@@ -38,22 +38,17 @@ export async function selectCard(title: string, selected = true) {
   await boardReading.expectStorySelection(card, selected);
 }
 
-export async function showsBookmark(identity?: string) {
+export async function showsRecentStoriesSelection(identity?: string) {
   const name =
     identity === undefined
       ? "Recent stories, no story selected"
       : `Recent stories, ${identity} selected`;
   await expect.element(recent).toHaveAccessibleName(name);
-  showsBookmarkFill(identity !== undefined);
+  showsRecentStoriesHighlight(identity !== undefined);
 }
 
-export function showsBookmarkFill(filled: boolean) {
-  const icons = recent.element().querySelectorAll("svg");
-  expect(icons).toHaveLength(1);
-  const icon = icons.item(0);
-  expect(icon.getAttribute("fill") ?? "none").toBe(
-    filled ? "currentColor" : "none",
-  );
+export function showsRecentStoriesHighlight(highlighted: boolean) {
+  expect(recent.element().classList.contains("is-selected")).toBe(highlighted);
 }
 
 export async function showsEmptyHistory() {

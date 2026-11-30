@@ -3,26 +3,26 @@
   position: static;
 }
 
-.recent-stories-scope {
-  display: none;
+.recent-stories-control > .frame-button.is-selected {
+  color: var(--accent);
 }
 
 @container page (width >= 48rem) {
-  .recent-stories-control > .icon-button:has(.recent-stories-scope) {
-    display: inline-flex;
-    width: auto;
-    align-items: center;
+  .recent-stories-control .dashboard-action-label:has(.recent-stories-scope) {
+    display: flex;
     gap: var(--space-2);
-    padding-inline: var(--space-2);
-    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  /* The printed action label does not name the selection. */
+  .dashboard-action.recent-stories-control > .frame-tooltip {
+    visibility: visible;
   }
 
   .recent-stories-scope {
-    display: block;
     max-inline-size: min(20rem, 32cqi);
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 

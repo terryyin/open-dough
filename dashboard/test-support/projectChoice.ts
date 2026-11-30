@@ -58,8 +58,7 @@ export async function expectProjectChoice(
 }
 
 // The projects offered for selection, whether the banner shows tab radios or
-// the compact title list (when Recent stories, a Sessions sidebar, or a
-// narrow column leave too little room for the tabs).
+// the compact title list when the tabs need more room than the banner has.
 export async function expectVisibleProjectLabels(
   page: Page,
   labels: readonly string[],

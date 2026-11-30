@@ -15,7 +15,7 @@ import {
   recent,
   roster,
   selectCard,
-  showsBookmark,
+  showsRecentStoriesSelection,
   showsHistory,
   showsRevealed,
 } from "./recent-stories-frame.ts";
@@ -65,7 +65,7 @@ test("choosing a recent story returns from the roster to another project's Board
   expect(route().get("project")).toBe("doughnut");
   expect(route().get("view")).toBeNull();
   await showsRevealed(storyCard(doughnutTaken.title));
-  await showsBookmark(doughnutTaken.identity);
+  await showsRecentStoriesSelection(doughnutTaken.identity);
   await activate(recent);
   await showsHistory([
     ["Doughnut", doughnutTaken.identity, true],
@@ -74,7 +74,7 @@ test("choosing a recent story returns from the roster to another project's Board
   await dismissWithEscape();
 });
 
-test("the bookmark opens choices after the Board reports the selected story unavailable", async () => {
+test("Recent stories opens choices after the Board reports the selected story unavailable", async () => {
   const gone = "GONE-1#nope";
   withFramePreference(
     recentStoriesKey,
@@ -97,7 +97,7 @@ test("the bookmark opens choices after the Board reports the selected story unav
       ),
     )
     .toBeVisible();
-  await showsBookmark(gone);
+  await showsRecentStoriesSelection(gone);
   await expect.element(recent).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(popover).toBeVisible();
@@ -109,7 +109,7 @@ test("the bookmark opens choices after the Board reports the selected story unav
   await expect.element(storyCard(taken.title)).toHaveFocus();
 });
 
-test("the bookmark reveals a selected card before opening the list and returns across projects", async () => {
+test("Recent stories reveals a selected card before opening the list and returns across projects", async () => {
   withFramePreference(recentStoriesKey, null);
   controlDestinationCueTime();
   const target = story("Return target story", 850);
@@ -126,7 +126,7 @@ test("the bookmark reveals a selected card before opening the list and returns a
   );
   const card = storyCard(target.title);
   await selectCard(target.title);
-  await showsBookmark(target.identity);
+  await showsRecentStoriesSelection(target.identity);
   const scroll = scroller(card.element());
   scroll.scrollTop = 0;
   await expect
@@ -170,7 +170,7 @@ test("the bookmark reveals a selected card before opening the list and returns a
       return start > top && start < bottom;
     })
     .toBe(true);
-  await showsBookmark(doughnutTaken.identity);
+  await showsRecentStoriesSelection(doughnutTaken.identity);
   await activate(recent);
   await expect.element(projectRadio("Doughnut")).toBeChecked();
   await showsRevealed(storyCard(doughnutTaken.title));

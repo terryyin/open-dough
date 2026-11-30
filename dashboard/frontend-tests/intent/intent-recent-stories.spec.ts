@@ -15,7 +15,7 @@ import { dashboardActions } from "../navigation/dashboard-header-reading.ts";
 import { projectRadio } from "../navigation/project-navigation-frame.ts";
 import {
   popover,
-  recent as bookmark,
+  recent as recentButton,
   recentChoice,
   wholeProject,
 } from "../navigation/recent-stories-frame.ts";
@@ -34,7 +34,7 @@ import {
 import { intentCiStatus } from "./intent-ci-status-page.ts";
 import {
   intentRecentStories,
-  showsIntentBookmark,
+  showsIntentRecentStories,
   storyHeading,
 } from "./intent-recent-stories-page.ts";
 import { activateButton } from "../page-objects/activateButton.ts";
@@ -66,7 +66,7 @@ test("choosing another remembered story in Intent shows its start while Intent s
 
   await recent.chooseRow(runningStory.identity);
   await recent.showsStoryFromStart(runningStory.identity);
-  await showsIntentBookmark(runningStory.title);
+  await showsIntentRecentStories(runningStory.title);
 });
 
 test("Whole project from the Intent chooser clears the selected story and opens trunk CI", async () => {
@@ -90,7 +90,7 @@ test("Whole project from the Intent chooser clears the selected story and opens 
   await activateButton(wholeProject);
 
   await recent.intentStays();
-  await showsIntentBookmark();
+  await showsIntentRecentStories();
   await expect.element(popover).not.toBeInTheDocument();
   await expect.element(projectRadio(openDoughSource.label)).toBeChecked();
   await expect
@@ -124,18 +124,18 @@ test("a recent story in another project switches the project and reads its story
   });
   await mounted.selectStory(failingStory.identity);
   await expect.element(storyHeading).toHaveTextContent(failingStory.title);
-  await showsIntentBookmark(failingStory.title);
+  await showsIntentRecentStories(failingStory.title);
 
   await recent.chooseRow(otherStory.identity, doughnutSource);
 
   await expect.element(projectRadio(doughnutSource.label)).toBeChecked();
   await recent.showsStoryFromStart(otherStory.identity);
   await expect.element(storyHeading).toHaveTextContent(otherStory.title);
-  await showsIntentBookmark(otherStory.title);
+  await showsIntentRecentStories(otherStory.title);
 
   await activateButton(projectRadio(openDoughSource.label));
   await expect
-    .element(bookmark)
+    .element(recentButton)
     .toHaveAccessibleName("Recent stories, Whole project");
 });
 
@@ -157,7 +157,7 @@ test("the last recent choice stays reachable in the short touch chooser", async 
     ],
   });
   await useTouchScreen();
-  await tapWhereShown(bookmark.element());
+  await tapWhereShown(recentButton.element());
 
   const last = recentChoice(openDoughSource.label, runningStory.identity);
   await userEvent.keyboard("{Tab}".repeat(earlier.length + 2));
@@ -185,11 +185,11 @@ test("a remembered story unavailable in Intent keeps the chooser reachable with 
       { project: openDoughSource.id, identity: failingStory.identity },
     ],
   });
-  await showsIntentBookmark();
+  await showsIntentRecentStories();
 
   await recent.chooseRow(gone);
   await recent.selects(gone);
-  await showsIntentBookmark(gone);
+  await showsIntentRecentStories(gone);
   await recent.intentStays();
   expect(recent.noticeText()).toBe("");
   await recent.lists([
