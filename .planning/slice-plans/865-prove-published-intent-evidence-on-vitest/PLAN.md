@@ -13,8 +13,8 @@ that emits each answer. The [campaign coverage map](../../seeds/SEED-413-renovat
 supplies the six legacy paths at `43b6506e7` and the comparison method.
 
 [SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
-owns the move of candidates, locations and selected file reads to the Review
-repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+delivered candidates, locations and selected file reads from the admitted
+Review repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 owns the move of CI branch history to local Git. The repeat correction
 ([plan 607](../607-close-landed-ci-repeat-check-gaps/PLAN.md)) owns its product
 repairs, repeat acceptance, high-load runs and open obligations. This plan owns
@@ -64,7 +64,7 @@ summed to 1.652 s. These are current GitHub-backed observations.
 
 | Consuming operation | Observed result and remaining premise |
 | --- | --- |
-| Authenticated candidates, location listing and scoped `file-at` | The measured command below reached the actual development-boundary answers for 18 cases. The handler and file reader still consume GitHub-backed `PinnedTexts`. Run a representative pinned candidates, listing and selected-file read against the accepted SEED-434 Git profile. Include a refused neighbor and the supported negative reads through the code that maps failures. That consumer and its Git error shapes are unobserved. |
+| Authenticated candidates, location listing and scoped `file-at` | The measured command below reached the legacy development-boundary answers for 18 cases. [SEED-434 plan 902 slices 5–7](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/slice-plans/902-browse-published-intent-from-local-git/PLAN.md#5-read-intent-locations-from-the-review-repository) then observed these consumers on real routed Review origins. Its backend proofs exercised exact pinned results, absence, damaged objects, recovery and refusal of a non-selected neighbor. Use those observations to match the legacy assertions to maintained owners during the conversion. |
 | Authenticated CI status | The same command reached five invalid fresh forms, a fresh unread answer, an empty kept read and two invalid kept forms. The exact trace was Actions runs, workflow, and commit list, with no extra calls for refusal or kept none. The accepted SEED-435 branch-history path and its provider interaction are unobserved. Replay these results at that boundary to identify the surviving interaction assertions. |
 | Whole-project browse, generic pinned read and repeat follow-up | On the same revision, one-worker Node Vitest passed 14/14 first try across `intent/authenticated-read-project-browse.spec.ts` (6), `observation/authenticated-read-boundary.spec.ts` (6), and `intent/landed-ci-follow-up-reading.spec.ts` (2), via the maintained backend command. They reached real-Git whole-project browse, literal generic pinned read outcomes, and retained follow-up samples. These controls cover their own boundaries. They leave the selected Intent scope and post-correction repeat inventory to this plan. |
 | Repeat selection after plan 607 | At the reviewed revision, `groupFiles(backendGroup)` found 12 backend paths in plan 607's proof selection. One is Node (`landed-ci-follow-up-reading`), nine repeat product paths belong to its conversions, one collector-lifetime path is slated for removal, and `landed-ci-server-lifetime` belongs to runner cutover. The planned residue is zero. The accepted runner selection and assertion ownership after delivery have not been observed. |
