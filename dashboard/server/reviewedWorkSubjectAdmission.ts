@@ -23,6 +23,18 @@ export function queriedStorySubject(url: URL): ReviewedStorySubject {
   };
 }
 
+// The query keys the reviewed subject occupies: its story, and for a
+// published session that session and any chosen together with it.
+export function queriedSubjectKeys(url: URL): readonly string[] {
+  if (!url.searchParams.has("published")) return ["source", "identity"];
+  return [
+    "source",
+    "identity",
+    "published",
+    ...(url.searchParams.has("together") ? ["together"] : []),
+  ];
+}
+
 // A published session names its owning story and UUID.
 export function queriedPublishedSessionSubject(
   url: URL,

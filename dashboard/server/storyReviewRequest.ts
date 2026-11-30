@@ -11,6 +11,7 @@ import { RefusedRequest } from "./localOrigin.ts";
 import {
   queriedPublishedSessionSubject,
   queriedStorySubject,
+  queriedSubjectKeys,
 } from "./reviewedWorkSubjectAdmission.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
 
@@ -33,8 +34,7 @@ function identityReviewRead(
   requireExactQuery(
     url,
     [
-      "source",
-      "identity",
+      ...queriedSubjectKeys(url),
       ...(reference === null ? [] : ["reference"]),
       ...(run === null ? [] : ["run"]),
       ...(completed === null ? [] : ["completed"]),
@@ -91,7 +91,7 @@ export function storyReviewRequest(url: URL): AdmittedStoryReview {
     const run = url.searchParams.get("run");
     requireExactQuery(
       url,
-      ["source", "identity", "published", ...(run === null ? [] : ["run"])],
+      [...queriedSubjectKeys(url), ...(run === null ? [] : ["run"])],
       "review",
     );
     if (run !== null && !/^(0|[1-9]\d*)$/.test(run))

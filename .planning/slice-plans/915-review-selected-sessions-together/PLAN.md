@@ -204,7 +204,7 @@ to `intent-story-evidence-page.ts`.
 ### 6. A second machine combines published sessions
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 13 active minutes
 
 Pre-condition: a configured Dashboard on a machine with no launch history
@@ -216,6 +216,12 @@ reviewable (example 2, boundary assumption).
 
 Proof: extend `e2e/intent/intent-session-scope.spec.ts` through the existing
 Intent page objects.
+
+Learnings: the E2E found that the HTTP review and file query adapters
+refused `together` (400): handler-level backend specs and keyed mounted
+answers skip those adapters, so a new query field needs an adapter-level case
+(`story-review-file-request.spec.ts`). Reload keeps the story reviewable;
+the session choice itself is page state and is chosen again after reload.
 
 ## Proof and local gate
 

@@ -15,6 +15,7 @@ import { RefusedRequest } from "./localOrigin.ts";
 import {
   queriedPublishedSessionSubject,
   queriedStorySubject,
+  queriedSubjectKeys,
 } from "./reviewedWorkSubjectAdmission.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
 
@@ -45,9 +46,7 @@ function reviewedFileRead(
   requireExactQuery(
     url,
     [
-      "source",
-      "identity",
-      ...(published ? ["published"] : []),
+      ...queriedSubjectKeys(url),
       "baseline",
       "tree",
       "path",
