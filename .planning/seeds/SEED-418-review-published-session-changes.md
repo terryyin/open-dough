@@ -26,29 +26,79 @@ scope in Intent.
 {"schemaVersion":1,"identity":"SEED-418#review-selected-sessions-together","dependencies":[{"supplier":{"identity":"SEED-418#select-a-story-session-for-review","href":"seeds/SEED-418-review-published-session-changes.md#select-a-story-session-for-review"},"implementation":"Individual session selection in story review","rationale":"A reviewer needs to identify the available story sessions and their individual comparisons before choosing a subset.","condition":"The story review offers individually identifiable sessions with their recorded comparisons.","state":"satisfied","resolution":{"revision":"d60293a1adee86582e595aa450738616b4954f38","path":".planning/seeds/SEED-418-review-published-session-changes.md#select-a-story-session-for-review","summary":"Satisfied. Intent's Sessions choice lists each completed session of the story once, named by workflow and launch or close time, and each chosen session reads its own recorded comparison and ranges by published UUID (or says it published none). Proof: intent-story-compare-sessions.spec.ts, intent-story-compare-session-runs.spec.ts, e2e/intent/intent-session-scope.spec.ts, e2e/sessions/recently-done-published-sessions.spec.ts. Known limit: two sessions of one workflow closed in the same second share a label.\nCondition satisfied: The story review offers individually identifiable sessions with their recorded comparisons.\nAccepted integration: 01894a4f377ddc94c51a171b6c23cd652eac0e9d on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/915-review-selected-sessions-together/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ff4ed1e38ef03314cd43cbafa6239fbe3b78b844e8bdb0a7028b3640bcedb003","plan":"fb0459b74dd3b13860a299f41dd1d5bd6778c1c42068feabece00016c52b2453"}}
 ```
 
-A developer can select several sessions in the story review and see their net effect. For example, selecting execution and a subsequent fix shows the final version of the corrected line once. Preserve each session’s identity so the reviewer can inspect its contribution.
+**Goal:** A reviewer of a story with several sessions, such as an execution
+and a later fix, sees what those sessions together changed instead of
+assembling it from each session's comparison. The review then answers "what
+did this work finally do", which supports judging the story's published
+changes by who contributed them.
 
-A skipped session or an unrelated trunk change can fall between two selections. Exclude that work from the combined result. Where a selected edit depends on an excluded change and the net result cannot be separated faithfully, explain the gap and offer the selected comparisons individually.
+**Scope:**
 
-Use the same Sessions picker for one or several sessions and their runs.
-Switching between All changes and Landed runs preserves the chosen sessions.
-Proof names the measured revisions for that selection and offers per-range
-evidence when the combined changes have no corresponding build.
+- Required behavior:
+  - Intent's existing review-scope picker (Whole story or its sessions) lets
+    the reviewer choose one or several of the story's sessions. Choosing one
+    session behaves as it does today.
+  - Several chosen sessions show one combined comparison: the net effect of
+    every published range of each chosen session, applied in recorded order.
+    A line changed by one chosen session and changed again by a later one
+    shows only its final version.
+  - Work between chosen ranges that no chosen session recorded, such as a
+    skipped session of the story or an unrelated trunk commit, is left out of
+    the combined comparison.
+  - When a chosen range's changes cannot be applied without such left-out
+    work, the review says which chosen sessions could not be combined and why,
+    and offers each chosen session's own comparison instead of a partial
+    result.
+  - Each chosen session stays identifiable: the picker names every chosen
+    session, and the reviewer can narrow back to any one of them to inspect
+    its own contribution.
+  - The chosen sessions survive refreshes and the other comparison controls of
+    the review, and are discarded only where a single-session choice is
+    discarded today (another story, or the story's opening changes).
+  - Proof for a combined comparison names the measured revisions of the chosen
+    ranges and offers each range's own evidence, because the combined result
+    has no build of its own.
+- Required restrictions: none beyond today's single-session rules (a session
+  must belong to the story and have a current published record to be read).
+- Scope limits:
+  - No per-line attribution of which session made a change in the combined
+    comparison; narrowing to one session is the inspection path.
+  - No combination of Whole story with sessions, and no combination across
+    stories.
+  - The Recently done sidebar's cross-project review-status limit (rows of a
+    project not shown judge from local `doneAt`) stays as it is; it belongs
+    to that sidebar, not to combining sessions.
+- Boundary assumptions:
+  - Combining works from the chosen sessions' published records and the
+    project's Review repository objects alone, so a second machine without
+    launch history combines the same way.
+  - Intent's summary keeps one chosen-scope value (today `sessionChosen` and
+    `session` both derive from one key); several sessions extend that one
+    value rather than adding a parallel one.
 
-Known limit to weigh when refining: the Recently done sessions sidebar reads
-published records only for the project whose work is shown, so a row from
-another project judges its review status from the local `doneAt` rather than
-the published `closedAt` until that project is shown.
+**Key examples:**
 
-Also weigh when refining, from the retrospective of
-SEED-418#keep-session-review-proof-after-retirement:
-- Intent's `StorySummary` carries both `sessionChosen` and `session` from one
-  chosen-session key. Choosing several sessions should make that one value.
-- The Review scope dropdown is disabled while a read is pending, and choosing
-  several sessions may mean several reads.
+1. A story has an execution session and a later fix session, published back to
+   back. The reviewer chooses both → one comparison from the execution's base
+   to the fix's result; a line the execution added and the fix corrected
+   appears once, in its corrected form.
+2. A story has execution, a refinement follow-up, and a fix; an unrelated
+   trunk commit landed between execution and the fix. The reviewer chooses
+   execution and fix → the combined comparison holds both sessions' changes
+   and neither the follow-up's nor the trunk commit's.
+3. The fix edits lines that only the skipped follow-up had introduced. The
+   reviewer chooses execution and fix → the review explains that the fix
+   cannot be combined without the follow-up's changes and offers the
+   execution's and the fix's comparisons separately.
+4. With execution and fix chosen, the reviewer refreshes the review → both
+   stay chosen and the combined comparison is shown again. Narrowing the
+   choice to the fix alone shows the fix's own comparison, as today.
+5. With execution and fix chosen, Proof lists the execution's and the fix's
+   measured revisions, each with its own evidence, rather than a judgment of
+   the combined result.
 
 <a id="recover-expired-session-reviews"></a>
 
