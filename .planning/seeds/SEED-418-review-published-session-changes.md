@@ -17,65 +17,6 @@ the review destination and the Recent stories regression.
 owns story association at startup. This seed owns session attribution and session
 scope in Intent.
 
-<a id="order-combined-sessions-by-history"></a>
-
-### Keep combined session comparisons faithful to history
-
-**Identity:** SEED-418#order-combined-sessions-by-history
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/917-order-combined-sessions-by-history/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"46e53aa073ef4539dcd84e7a20f75f6e3c8f19a8889bf52e77a33ecb7e51199e","plan":"52a35494990808c5ce648380d1f155b1cbc9fcb3b30593ec47fc06e185effdb9"}}
-```
-
-**Goal**
-
-A reviewer choosing several sessions in Intent sees the net changes of their
-published ranges even when the sessions closed in a different order. When a
-session has no published comparison or its range needs work outside the
-selection, the reviewer learns which chosen session is responsible.
-
-**Scope**
-
-Correct the combined comparison from
-`e8178b25d146bd858464579537adaa5d59edb72d:.planning/seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together`.
-Apply the selected ranges in Git ancestry order from the earliest selected
-range's base. Use their recorded pairs, including branch commits reachable
-through merges. Keep changes between selected ranges out of the comparison
-and use the same pair for file admission. A genuine conflict names the
-session owning the conflicting range and offers the chosen sessions on
-their own.
-
-When a chosen session is known in Review scope without a published record,
-use its scope label in the explanation. Unavailable combined Git reads
-speak of the chosen sessions. A combined read selects all ranges of those
-sessions, so the adapter refuses a request that also selects one range.
-Individual-session review and its range choice keep their existing behavior.
-Recovering expired records and changing how ranges are published or attributed
-are outside this correction. See [plan 917](../slice-plans/917-order-combined-sessions-by-history/PLAN.md).
-
-**Key examples**
-
-- Execution lands before a fix and closes after it. Choosing both shows
-  both sessions' surviving changes from the execution's base, including in
-  file diffs. This also applies when the fix follows a Story Branch merge.
-- A's first range lands, B adds a file, then A's second range edits it.
-  Choosing A and B shows the file with A's final edit. In a choice that
-  leaves out a dependency, the explanation names the session whose range
-  needs that work and offers each chosen session on its own.
-- A reviewer chooses a published execution and a locally known refinement
-  without a published record. The explanation names the refinement as
-  Review scope names it. Choosing the execution alone shows its comparison.
-- A combined request carrying `run` is refused. When a valid combined
-  request cannot read a retained commit, its explanation refers to the
-  chosen sessions. One session can still select a recorded range by `run`.
-
-**Architecture**
-
-The Review repository's pinned Git history and the published session pairs
-provide the ordering and contents. Close times still describe the sessions.
-Review and file admission derive the same combined pair locally from those
-sources, including on a machine without launch history.
-[ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
-
 <a id="recover-expired-session-reviews"></a>
 
 ### Recover expired session reviews from Git history

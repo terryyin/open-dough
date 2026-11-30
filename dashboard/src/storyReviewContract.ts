@@ -24,10 +24,19 @@ export const failedSyncExplanation = ({
 }: Pick<ReviewSyncFailure, "problem">) =>
   `The review could not sync from origin, and nothing synced earlier holds this comparison: ${problem}`;
 
-// Why sessions chosen together cannot be combined: the chosen session named
-// `name` changes lines that only work outside the choice introduced.
+// Why sessions chosen together cannot be combined, from what keeps one of
+// them out.
+const uncombinable = (reason: string) =>
+  `${reason}, so the chosen sessions cannot be combined.`;
+
+// The chosen session named `name` changes lines that only work outside the
+// choice introduced.
 export const inseparableExplanation = (name: string) =>
-  `${name} needs changes left out of this selection, so the chosen sessions cannot be combined.`;
+  uncombinable(`${name} needs changes left out of this selection`);
+
+// The chosen session named `name` has no published record to combine.
+export const unpublishedAmongExplanation = (name: string) =>
+  uncombinable(`${name} published no comparison`);
 
 export const storyReviewEndpoint = "/__agent-launch/review";
 // The file diff reads the same comparison as the file list. The query names

@@ -1,7 +1,7 @@
 // Review, file diff and file text URLs the parser refuses: each answers its
 // status before any repository is named, and nothing is written; sessions
-// chosen together reach the read. Admission of well-formed reads is
-// ./story-review-file-admission.spec.ts.
+// chosen together reach the read, and only a single session chooses a range.
+// Admission of well-formed reads is ./story-review-file-admission.spec.ts.
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { IncomingMessage } from "node:http";
@@ -133,6 +133,19 @@ test("reads of published sessions chosen together name every chosen session", ()
     expect(
       parse(url(endpoint, { ...chosen, baseline, tree, path: filePath })).read,
     ).toMatchObject({ subject, baseline, tree, path: filePath });
+});
+
+test("only a read of a single published session chooses one of its ranges", () => {
+  const [published, together] = [randomUUID(), randomUUID()];
+  const review = (query: Record<string, string>) =>
+    storyReviewRequest(url(storyReviewEndpoint, { ...story, ...query }));
+  expect(review({ published, run: "0" }).read).toMatchObject({ run: "0" });
+  expect(() => review({ published, together, run: "0" })).toThrow(
+    expect.objectContaining({
+      status: 400,
+      message: "The review request is malformed.",
+    }),
+  );
 });
 
 // The launch boundary's admission of a loopback request stream, as served.
