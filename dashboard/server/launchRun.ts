@@ -2,7 +2,6 @@
 // start, then the common native launch/recovery lifetime
 // (`./nativeSessionRun.ts`), which preserves the original request and
 // established facts while its host owns native input and reconciliation.
-import { homedir } from "node:os";
 import type { LaunchResult } from "../src/agentLaunch.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { publicationOf, started, startTimeoutMs } from "./launchStart.ts";
@@ -103,7 +102,7 @@ async function startedRun(
           folder,
           progress,
           {
-            store: (workflow) => startStore(workflow, homedir()),
+            store: machine.startStore ?? startStore,
             env: process.env,
             warningMs: startTimeoutMs(),
             command: services.command,

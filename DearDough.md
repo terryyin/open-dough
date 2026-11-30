@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 665. Removed numbers are never reused.
-- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source).
+- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -873,19 +873,14 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
 
 ### Occurrences
 
-- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation 5372d15005896645da7aa924492f570e2ac14f15)
-  - Timestamp: 2026-11-29T23:48:58.476Z
+- Execution: SEED-436#check-feedback-maintenance-from-local-git (first implementation `5372d150`). At 2026-11-29T23:48:58.476Z in Codex on 0.3.117, ESLint 10.14.0 and TypeScript 6.0.3 crashed twice at `normalizeSlashes` during authored lint. Read-only ESLint exposed shorthand void cleanup and a needless async stub. Explicit bodies and a Promise-returning stub cleared the gate.
+- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`). At 2026-11-30T04:00:03.644Z in Claude Code with claude-opus-5-5 on 0.3.117, authored lint crashed at `normalizeSlashes` in `s5-focused-1` and `s5-focused-2`. Single-file ESLint exposed a shorthand cleanup passed to `onTestFinished`. An explicit body cleared the gate.
+- Execution: SEED-413#hold-duplicate-start-gate (plan 910, first implementation `db2222137`)
+  - Timestamp: 2026-11-30T11:42:10.636Z (recorded failed run end)
   - Tool: Codex
-  - Open Dough release: 0.3.117 (checkout's installed dough-update version at Take)
-  - Evidence: Authored lint with ESLint 10.14.0 and TypeScript 6.0.3 stopped before the focused runner twice with normalizeSlashes reading includes from undefined. Read-only ESLint exposed shorthand void cleanup callbacks and a needless async stub.
-  - Observed effect: Explicit cleanup bodies and a Promise-returning stub let the authored gate and focused proof pass. The TypeScript error had obscured those fixes.
-- Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
-  - Timestamp: 2026-11-30T04:00:03.644Z
-  - Tool: Claude Code
-  - Model: claude-opus-5-5
-  - Open Dough release: 0.3.117 (checkout's installed version at Take)
-  - Evidence: slice 5's authored lint (ESLint 10.14.0, TypeScript 6.0.3) stopped the focused runs `s5-focused-1` and `s5-focused-2` with `TypeError … reading 'includes'` at `normalizeSlashes`. ESLint run on the single file showed a void-returning arrow passed to `onTestFinished`.
-  - Observed effect: two focused attempts were spent before the implementer found the real finding. An explicit cleanup body let the gate pass.
+  - Open Dough release: unreleased repository guidance at `0f9598f67`, base 0.3.117.
+  - Evidence: Slice 3's `s3-focused` failed in the ESLint autofix preview at `normalizeSlashes`, pointing to the otherwise valid queued repository binding. The single-file read-only ESLint run exposed an unbound store method passed to a mock and a shorthand void callback.
+  - Observed effect: Repairing the mock callbacks let the exact authored gate and all seven Claude cases pass. The preview crash had hidden both findings.
 
 ## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
 
