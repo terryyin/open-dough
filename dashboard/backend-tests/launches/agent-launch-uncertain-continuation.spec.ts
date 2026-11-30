@@ -1,18 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
-import { keptAttempts } from "../../server/launchAttemptStore.ts";
 import { continueKeptAttempt } from "../../server/agentLaunchAccept.ts";
-import { machineDashboardPath } from "../../server/machineHome.ts";
-import {
-  appendConfiguredProject,
-  mountProjectConfiguration,
-} from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -38,36 +32,32 @@ const timedOut = {
 } as const;
 const alreadyStarting = { kind: "failed", reason: "already-starting" };
 
-function machine() {
-  const home = mkdtempSync(path.join(tmpdir(), "dough-uncertain-attempt-"));
-  vi.stubEnv("HOME", home);
-  if (process.platform === "win32") vi.stubEnv("USERPROFILE", home);
-  const unmount = mountProjectConfiguration("development");
+async function composedAttempt() {
+  const checkout = mkdtempSync(path.join(tmpdir(), "dough-uncertain-attempt-"));
+  const machine = (await makeMe.aLaunchMachine)
+    .checkingOut(checkout)
+    .attachingIn(checkout)
+    .please();
   const owner = new LaunchAttemptOwner();
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
     } finally {
-      unmount();
-      vi.unstubAllEnvs();
-      rmSync(home, { recursive: true, force: true });
+      rmSync(checkout, { recursive: true, force: true });
     }
   });
-  appendConfiguredProject(
-    makeMe.aConfiguredProject.with({ ...source, localPath: home }).please(),
-  );
   const progress = new StartProgress();
   return {
     owner,
-    file: machineDashboardPath("launch-attempts.json"),
+    machine,
     continueAttempt: (id: string, run: AttemptRun) =>
-      continueKeptAttempt(owner, source, id, progress, run),
+      continueKeptAttempt(owner, source, id, progress, run, machine),
   };
 }
 
 test("only Continue retries a timed-out start with its kept request and effort", async () => {
-  const { owner, file, continueAttempt } = machine();
+  const { owner, machine, continueAttempt } = await composedAttempt();
   const record = makeMe.anObservedLaunch
     .of(makeMe.aLaunchRecord.refining(story).please())
     .withSessionState(makeMe.aSessionState.unknown().please())
@@ -80,11 +70,11 @@ test("only Continue retries a timed-out start with its kept request and effort",
       return timedOut;
     })
     .mockResolvedValueOnce({ kind: "launched", record });
-  const accepted = await owner.accept(refining, run);
+  const accepted = await owner.accept(refining, run, undefined, machine);
   assert.equal(accepted.kind, "accepted");
   const { id, acceptedAt } = accepted.attempt;
   await owner.drain();
-  const [uncertain] = (await owner.attempts()).attempts;
+  const [uncertain] = (await owner.attempts(machine)).attempts;
   expect(uncertain).toMatchObject({
     id,
     running: false,
@@ -93,16 +83,16 @@ test("only Continue retries a timed-out start with its kept request and effort",
   });
   expect(uncertain?.worker).toBeUndefined();
   expect(uncertain?.slowSince).toBeUndefined();
-  const before = readFileSync(file, "utf8");
+  const before = structuredClone(await machine.attempts.keptAttempts());
 
   for (const request of [refining, executing])
-    expect(await owner.accept(request, run)).toMatchObject({
+    expect(await owner.accept(request, run, undefined, machine)).toMatchObject({
       ...alreadyStarting,
       explanation: expect.stringContaining(
         "Recheck or continue it from Startup recovery.",
       ) as unknown,
     });
-  expect(readFileSync(file, "utf8")).toBe(before);
+  expect(await machine.attempts.keptAttempts()).toStrictEqual(before);
   expect(run).toHaveBeenCalledOnce();
 
   expect(await continueAttempt(id, run)).toMatchObject({
@@ -110,7 +100,7 @@ test("only Continue retries a timed-out start with its kept request and effort",
     attempt: { id, acceptedAt, request: refining },
   });
   await owner.drain();
-  expect(await keptAttempts()).toMatchObject([
+  expect(await machine.attempts.keptAttempts()).toMatchObject([
     { id, acceptedAt, outcome: { kind: "launched" } },
   ]);
   expect(await continueAttempt(id, run)).toMatchObject({
@@ -124,7 +114,7 @@ test("only Continue retries a timed-out start with its kept request and effort",
 });
 
 test("a slow live start refuses Start and Continue until it settles", async () => {
-  const { owner, file, continueAttempt } = machine();
+  const { owner, machine, continueAttempt } = await composedAttempt();
   const slow = new Date().toISOString();
   let warn = () => {};
   const warned = new Promise<void>((resolve) => {
@@ -147,36 +137,39 @@ test("a slow live start refuses Start and Continue until it settles", async () =
     return { kind: "launched", record };
   });
 
-  const accepted = await owner.accept(executing, run);
-  assert.equal(accepted.kind, "accepted");
-  const { id, acceptedAt } = accepted.attempt;
   try {
+    const accepted = await owner.accept(executing, run, undefined, machine);
+    assert.equal(accepted.kind, "accepted");
+    const { id, acceptedAt } = accepted.attempt;
     await warned;
-    const held = readFileSync(file, "utf8");
-    expect((await owner.attempts()).attempts).toMatchObject([
+    const held = structuredClone(await machine.attempts.keptAttempts());
+    expect((await owner.attempts(machine)).attempts).toMatchObject([
       { id, owned: true, slowSince: slow, publication: { kind: "unknown" } },
     ]);
     for (const request of [executing, refining])
-      expect(await owner.accept(request, run)).toMatchObject(alreadyStarting);
+      expect(
+        await owner.accept(request, run, undefined, machine),
+      ).toMatchObject(alreadyStarting);
     expect(await continueAttempt(id, run)).toMatchObject({
       kind: "uncertain",
       explanation: expect.stringContaining("already running") as unknown,
     });
-    expect(readFileSync(file, "utf8")).toBe(held);
+    expect(await machine.attempts.keptAttempts()).toStrictEqual(held);
+    expect(run).toHaveBeenCalledOnce();
+
+    complete();
+    await owner.drain();
+    const [launched] = (await machine.attempts.keptAttempts()) ?? [];
+    expect(launched).toMatchObject({
+      id,
+      acceptedAt,
+      publication,
+      outcome: { kind: "launched" },
+    });
+    expect(launched?.slowSince).toBeUndefined();
+    expect(launched?.worker).toBeUndefined();
     expect(run).toHaveBeenCalledOnce();
   } finally {
     complete();
   }
-
-  await owner.drain();
-  const [launched] = (await keptAttempts()) ?? [];
-  expect(launched).toMatchObject({
-    id,
-    acceptedAt,
-    publication,
-    outcome: { kind: "launched" },
-  });
-  expect(launched?.slowSince).toBeUndefined();
-  expect(launched?.worker).toBeUndefined();
-  expect(run).toHaveBeenCalledOnce();
 });

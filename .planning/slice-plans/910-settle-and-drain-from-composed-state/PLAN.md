@@ -112,7 +112,7 @@ for foreign liveness. Accepted proof: 53 backend cases passed with authored lint
 ### 4. Continue a timed-out start with its exact kept effort
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes.
 
 A timed-out start still owns its original request. Continue retries it with
@@ -121,8 +121,7 @@ slow start refuses both operations until settlement.
 Thread the machine through `continueKeptAttempt`, including its callback to
 `preContinuationAnswer`. Convert `agent-launch-uncertain-continuation`
 using the same machine for acceptance, listing, Continue and the kept
-snapshot. Proof: both cases pass and dropping effort from the run only after
-the locked read fails the two-request assertion.
+snapshot. Accepted proof: nine backend cases passed with authored lint and typecheck. Dropping effort from dispatch after the locked read failed the two-request assertion. The restored path kept the original effort, ID and acceptance time.
 
 ### 5. Put native record selection and binding on the attempt's store
 
@@ -130,12 +129,12 @@ Type: Structure
 Status: planned
 Estimate: 15 active minutes.
 
-Use `pendingInputRecord` with the machine's kept records in `launchRun`.
-Give `nativeSessionRun` and `launchRecording` that same store for new record
-binding. Parameterize `keepRecord`, `bindRecord` and the shared-checkout
-reread with their existing callbacks. Retain attempt-before-record lock order.
-Leave the remaining lifecycle writes on the default store through this slice.
-Slice 6 moves those writes before any native-run case supplies a composed machine.
+The admission supplier already moved `launchRun` pending-input reads, the
+final native record keep and spent-start removal onto the machine. Its
+`keepRecord`/`bindRecord` callbacks preserve attempt-before-record lock order
+and supply the shared-checkout reread. Pass those same operations through
+`nativeSessionRun` to the initial `launchRecording` binding. Slice 6 moves the
+other lifecycle writes before a native-run case supplies a composed machine.
 
 Make the builder's record document apply the existing replacement callback
 and answer both readers from the current document. Serialize the binding
@@ -144,7 +143,8 @@ Keep the builder's lazy dashboard imports outside the Distribution-only
 identity import closure.
 Proof: typecheck. Run interrupted, handoff and drain on the default machine,
 `launch-record-store` and `launch-records-across-processes` for binding and
-visibility, and the three previously converted Continue cases. Verify the
+visibility, and the three previously converted Continue cases. A scratch
+record write on a refused open-story Start must fail `expectNoAdmission`. Verify the
 Distribution-only MakeMe import closure using the
 [predecessor's identity proof](https://github.com/terryyin/open-dough/blob/db87ca83/.planning/slice-plans/896-prove-launch-attempts-with-typed-state/PLAN.md#readiness).
 
@@ -158,8 +158,8 @@ A dead worker left a conversation with pending first input. Continue
 readmits the same attempt, recovers the saved conversation once, confirms
 its original input in the kept record and settles the same attempt. A new
 native launch never runs. Pass the store already carried by `launchRecording`
-into the existing update, replacement and creation operations. Use the
-existing start-store operation for spent-start removal on that machine.
+into the existing update, replacement and creation operations. Retain the
+already delivered machine operation for spent-start removal.
 `launchRecordStore.ts` is 247 lines. If the arguments take it over 250,
 move native replacement and update together under their own production
 module and retain the current exports. Convert `agent-launch-continuation-interrupted`.
