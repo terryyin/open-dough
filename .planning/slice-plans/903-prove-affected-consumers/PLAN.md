@@ -237,21 +237,36 @@ and combined preparation/review effort. Accept only a simpler result in both
 guidance and scripts with equivalent or better discovery. If a case loses
 a lead or shifts work to another phase, revise or discard the candidate.
 
+### 4. Keep the static check to changed modules and their importers
+
+Type: Behavior
+Status: done
+
+Developer direction on 2026-11-30 after the execution-complete handoff: the
+whole-project static check on clean slices should give way to a simpler,
+faster alternative that covers most cases. The static row now runs the
+static check on the changed modules and the files that import them, and the
+typecheck only when a signature or type was edited. Importers reached only
+through another module are left to CI.
+
+Proof: a fresh agent given only the reworded section and the 771 revision
+selected `npx eslint` on eleven files including
+`e2e/sessions/recently-done-published-sessions.spec.ts`, the recorded miss,
+and no typecheck. Type-aware ESLint on that spec alone took 4 s here against
+1 min 42 s for the whole project. The link and three install checks passed
+(`s4-proof` in the evidence location). The other frozen cases were not
+retried; their rows are unchanged.
+
 ## Execution complete
 
-Product advice: no backlog change. Two choices stay with the developer
-before closure. First, the static row adds one whole-project check-only lint
-and typecheck to a clean slice whose change typed code imports (measured
-1 min 42 s plus 24 s on this machine at load 9); the story retains the
-approach only if clean controls cost no more, and the old path's script runs,
-three records and four re-inspections are gone in exchange. Second, Taken
-plans 607, 896 and 902 still direct the retired trace and need repointing
-when their executions close or before the containing release. The trials
-observed selection only: no frozen suite was rerun, and the wording changed
-after round 2 was retried on 771 alone, so effectiveness rests on the
-evaluation after delivery. `docs/maintainer/findings/ODF-150.md` line 133
-links the removed `#record-the-consumer-trace` anchor and is corrected with
-the response record. Process review is deferred into wrap-up.
+Product advice: no backlog change. Taken plans 607, 896 and 902 still direct
+the retired trace; by the developer's decision each is repointed as its
+execution closes, or before the containing release. The trials observed
+selection only: no frozen suite was rerun, and wording changed after round 2
+was retried on 771 alone, so effectiveness rests on the evaluation after
+delivery. `docs/maintainer/findings/ODF-150.md` line 133 links the removed
+`#record-the-consumer-trace` anchor and is corrected with the response
+record. Process review is deferred into wrap-up.
 
 ## Story obligations
 
