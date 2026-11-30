@@ -27,7 +27,8 @@ const { acquireWriteLock, releaseWriteLock } = await import(
  * holds the next keep, or the next carrying its named field, until its
  * `released` promise resolves; `reach` tells the case the keep is held.
  * `contendingAt` waits on that lock before it reads the attempts again.
- * A record document that does not parse is an unreadable store.
+ * A record document that does not parse is an unreadable store;
+ * `withUnreadableAttempts` leaves the attempts unreadable until a keep starts anew.
  */
 export class LaunchMachineBuilder {
   /** @type {LaunchAttemptRecord[]} */
@@ -48,6 +49,7 @@ export class LaunchMachineBuilder {
   lock;
   /** @type {string | undefined} */
   root;
+  unreadable = false;
 
   /** @param {LaunchAttemptRecord[]} attempts */
   withAttempts(attempts) {
@@ -89,6 +91,10 @@ export class LaunchMachineBuilder {
     this.lock = lock;
     return this;
   }
+  withUnreadableAttempts() {
+    this.unreadable = true;
+    return this;
+  }
   /** @param {string} root */
   rootedAt(root) {
     this.root = root;
@@ -103,6 +109,7 @@ export class LaunchMachineBuilder {
     const lock = this.lock;
     const root = this.root;
     const attachments = this.attachments;
+    let unreadable = this.unreadable;
     const refused = this.refused;
     const holds = this.holds;
     const folder =
@@ -165,6 +172,8 @@ export class LaunchMachineBuilder {
     const oneAtATime = (attempt, keep) => {
       const kept = keeping.then(() => {
         if (refused(attempt)) throw new Error("attempt keep refused");
+        if (unreadable) attempts.length = 0;
+        unreadable = false;
         return keep();
       });
       keeping = kept.catch(() => undefined);
@@ -177,7 +186,7 @@ export class LaunchMachineBuilder {
     return {
       attempts: {
         async keptAttempts() {
-          return attempts.slice();
+          return unreadable ? undefined : attempts.slice();
         },
         keepAttempt(attempt) {
           return oneAtATime(attempt, () => remember(attempt));

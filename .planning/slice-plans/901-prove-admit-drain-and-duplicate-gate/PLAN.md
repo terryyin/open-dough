@@ -189,7 +189,7 @@ home and removes the second listing, once `launchRecording.ts` and
 ### 4. Refuse Starts from composed open and unreadable state
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Pre-condition: a composed open launch record for the story, or unreadable
@@ -208,6 +208,19 @@ because they are not this decision.
 Proof: the spec passes with no `HOME` stub or mounted configuration.
 `launch-attempt-retention` and `configuration/machine-json-{revision,reuse}`
 pass unchanged as the adapter proof for moving files aside.
+
+Delivered: the builder's `withUnreadableAttempts` reads no attempts, and
+the next keep starts a fresh list, as the file store does. The spec gains
+an unreadable-attempts case. The HOME probe missed one more read:
+`replacementWriterBlock` now reads the kept start and records from the
+machine. Proof: typecheck; the spec and the adapter specs, 4 files with 23
+tests; 121 consumer files with 322 tests at load 5–6. Scratch removal of
+the open-story refusal fails 6 cases. Removing the unreadable-records
+refusal fails its case, and so does removing the unreadable-attempts
+answer. A builder that refused keeps while unreadable had hidden that last
+gap. The composed machine writes no records, so the unchanged bad-records
+file is now checked as records that stay unreadable. Only the E2E Cursor
+stop spec covers the stop-unconfirmed block, and branch CI runs it.
 
 ### 5. Admit across two servers sharing one composed machine
 

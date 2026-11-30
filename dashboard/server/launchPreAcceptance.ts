@@ -27,7 +27,6 @@ import { creationProblem } from "./launchCreation.ts";
 import { launchHost } from "./launchHosts.ts";
 import {
   creationOf,
-  keptRecords,
   pendingInputRecord,
   readableRecordsByProject,
 } from "./launchRecordStore.ts";
@@ -44,13 +43,14 @@ import { storyNotes } from "./storyNotes.ts";
 import { startOf } from "./startWorkflows.ts";
 
 // The workspace a new launch would write in, where that is known before
-// acceptance: the project's execution checkout, or a kept start's workspace
+// acceptance: the machine's execution checkout, or a kept start's workspace
 // it resumes. A fresh isolated workspace is new, so it names none here.
 async function replacementWorkspace(
   source: PublishedSource,
   request: AgentLaunchRequest,
-  folder: LocalFolder,
+  machine: LaunchMachine,
 ): Promise<string | undefined> {
+  const folder = machine.checkout(source);
   if (request.workflow === "ad-hoc") {
     return unattachedPolicyOf(request).workspace === "default-checkout"
       ? folder.path
@@ -59,7 +59,7 @@ async function replacementWorkspace(
   const kept =
     startOf(request.workflow) === undefined
       ? undefined
-      : await keptStart(source.id, request.identity, request.workflow);
+      : await machine.keptStart(source.id, request.identity, request.workflow);
   if (kept !== undefined) return localFolder(kept.workspace).path;
   return policyOf(request).workspace === "default-checkout"
     ? folder.path
@@ -78,10 +78,10 @@ export async function replacementWriterBlock(
   machine: LaunchMachine = machineLaunch,
 ): Promise<StopUnconfirmedFound | undefined> {
   if (request.overrideStopUnconfirmed === true) return undefined;
-  const folder = machine.checkout(source);
-  const workspace = await replacementWorkspace(source, request, folder);
+  const workspace = await replacementWorkspace(source, request, machine);
   if (workspace === undefined) return undefined;
-  const blocked = (await keptRecords(source.id)).find((record) => {
+  const records = await machine.attempts.keptRecords(source.id);
+  const blocked = records.find((record) => {
     const recordWorkspace = recordedWorkspace(record);
     return (
       record.stopUnconfirmed !== undefined &&
