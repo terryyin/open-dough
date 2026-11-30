@@ -2,11 +2,10 @@
 // is allowed only when the pinned revision's backlog (and, for plans, the
 // story-state recorded beside a backlog entry) names it. Never trusts a
 // client-supplied path list as an open proxy. Uses the same path resolution
-// and story-state peek rules as the browser enrichment path. The records it
-// consults are read through the caller's own pinned reader
-// (`./performedRead.ts`), so already-read text at the same revision is
-// not fetched again. When a path was last committed may be asked only for a
-// reachable record, such as a plan's last recorded update. Which records
+// and story-state peek rules as the browser enrichment path. The caller
+// supplies the backlog and reads the referenced records at the same pin
+// (`./performedPinnedFileRead.ts`). A path's last commit may be requested only
+// for a reachable record, such as a plan's last recorded update. Which records
 // beside the backlog are reachable is `./recordsBesideBacklog.ts`; what may
 // be read on a story branch is decided from the same records in
 // `./branchReachability.ts`.
@@ -18,7 +17,6 @@ import {
   snapshotRepositoryPath,
 } from "../src/sourceLink.ts";
 import { peekRecordedApproach } from "../src/storyPreparation.ts";
-import { isMissingPinnedRecord } from "./localPinnedRecords.ts";
 import { parseBacklog } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-document.mjs";
 
 import { isSafeRepositoryPath } from "../../Distribution/src/skills/dough-makeme/scripts/repository-path.mjs";
@@ -101,18 +99,12 @@ export async function pathReachableFromRevision(
   source: PublishedSource,
   revision: string,
   requestedPath: string,
+  backlogMarkdown: string,
   readPinned: PinnedReader,
 ): Promise<boolean> {
   if (!isSafeRepositoryPath(requestedPath)) {
     return false;
   }
-  const backlogMarkdown = await readPinned(source.backlogPath).catch(
-    (error: unknown) => {
-      if (!isMissingPinnedRecord(error)) throw error;
-      return undefined;
-    },
-  );
-  if (backlogMarkdown === undefined) return false;
   const canonicals = canonicalEntriesFromBacklog(
     backlogMarkdown,
     source,

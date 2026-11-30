@@ -245,6 +245,8 @@ The initial backend selection passed 77 tests. After the sparse-pin correction, 
 
 The independent refactor folded heard-pin eligibility and local memo keys into `PinnedTexts`. The bounded store and shared account lookup retain their separate responsibilities. All 85 affected backend cases, the restart and feedback launch journeys, the roster avatar journey, authored lint and dashboard typecheck passed. Checkout evidence: `slice-7-refactor-return.md` and its terminal run records.
 
+Hosted CI exposed a native Node loading failure in two CI history checks. The [repair](diagnosis-intent-native-ci-history.md) keeps the shared path parser independent of local storage while preserving typed absence at the file-at caller. Both native checks and 38 affected backend cases passed.
+
 ## Concern evidence
 
 The execution consumer trace found browser journeys that held, timed or

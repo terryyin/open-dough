@@ -25,9 +25,21 @@ export async function performPinnedFileRead(
   signal: AbortSignal,
 ): Promise<Outcome> {
   const readPinned = pinned.reader(source, revision, signal);
+  const backlog = (await pinned.usesLocalRecords(source, revision, signal))
+    ? await readPinned(source.backlogPath).catch((error: unknown) => {
+        if (!isMissingPinnedRecord(error)) throw error;
+        return undefined;
+      })
+    : undefined;
   const boardRecord =
-    (await pinned.usesLocalRecords(source, revision, signal)) &&
-    (await pathReachableFromRevision(source, revision, path, readPinned));
+    backlog !== undefined &&
+    (await pathReachableFromRevision(
+      source,
+      revision,
+      path,
+      backlog,
+      readPinned,
+    ));
   const readLocal = (file: string) =>
     recordTextAt(source, revision, file, signal);
   if (!boardRecord) {
