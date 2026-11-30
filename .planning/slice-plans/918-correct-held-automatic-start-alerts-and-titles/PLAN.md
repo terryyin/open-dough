@@ -4,9 +4,10 @@
 
 **Source:** [Correct held automatic start alerts and titles](../../seeds/SEED-366-continue-split-stories-automatically.md#correct-held-automatic-start-alerts-and-titles),
 a retrospective correction of
-[Tell the developer why an automatic start was held](../../seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held).
+Tell the developer why an automatic start was held
+(`SEED-366#tell-the-developer-why-an-automatic-start-was-held`).
 Provenance: plan 916 as reviewed at `bcb6c74`, commits `d54769a`–`bcb6c74`
-from Take `5c1e13636`.
+from Take `5c1e13636`; its story and plan are recoverable from `da488d0`.
 
 ## Goal and scope
 

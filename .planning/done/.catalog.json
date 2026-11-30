@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-366_tell-the-developer-why-an-automatic-start-was-held.json",
+      "identity": "SEED-366#tell-the-developer-why-an-automatic-start-was-held",
+      "completedAt": "2026-11-30T17:17:55.101Z",
+      "blob": "ca6fbe55cce328fb6c7a875b67a12846e812a19f"
+    },
+    {
       "fileName": "SEED-366_continue-a-ready-split-story-automatically.json",
       "identity": "SEED-366#continue-a-ready-split-story-automatically",
       "completedAt": "2026-11-30T13:19:23.922Z",
@@ -3510,18 +3516,6 @@
       "identity": "SEED-192#browse-test-purpose",
       "completedAt": "2026-10-31T23:46:21.659Z",
       "blob": "81a14b0a19728dc0b492bdb8cc59492552d73399"
-    },
-    {
-      "fileName": "SEED-205_logo-sidebar-toggle.json",
-      "identity": "SEED-205#logo-sidebar-toggle",
-      "completedAt": "2026-10-31T16:24:23.944Z",
-      "blob": "c784bdf2646bb52134e3ab7877c4f4dba862f0e0"
-    },
-    {
-      "fileName": "SEED-206_explicit-reread-freshness.json",
-      "identity": "SEED-206#explicit-reread-freshness",
-      "completedAt": "2026-10-31T15:49:41.750Z",
-      "blob": "b1c336b36027da9bf4427edbe1ce59513da0c1fc"
     }
   ],
   "unreadable": []
