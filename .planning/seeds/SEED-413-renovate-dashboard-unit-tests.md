@@ -312,58 +312,6 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="hold-duplicate-start-gate"></a>
-
-### Hold the duplicate-start gate with a start stand-in
-
-**Identity:** SEED-413#hold-duplicate-start-gate
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0797741833de9d5926e4c9b0cdce85fbb63f0787da553d4f32d6b7197f068e8a","plan":"b0d92ecbce4a4f5c0c9f303a84d541adddcd5c96971c0cae85744f6206393196"}}
-```
-
-- **Goal.** Developers changing the duplicate-start gate get cases that
-  pass under load with the default timeout, because the start they wait on
-  is a held stand-in rather than the real `execution-start.mjs` pipeline.
-- **Scope.**
-  - `agent-launch-duplicate` and `agent-launch-codex-duplicate` hold the
-    start at the attempt run's start service and compose machine state with
-    `makeMe.aLaunchMachine`. The service is a replaceable `started` on the
-    attempt run, defaulting to `launchStart.started`. This story adds it if
-    [settlement and drain](https://github.com/terryyin/open-dough/blob/74b744bedd7579bda92c296fa69c01f044630824/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) has not
-    yet landed. The existing `command` field stays the script call inside
-    that pipeline. The native fake still counts native launches.
-  - A held start must reach the gate's kept-start read,
-    `unconfirmedStart(…, machine.keptStart)`. `launchRun.ts` still writes
-    starts through `startStore(…, homedir())`, while the machine reads and
-    removes them. Either compose `keptStart` with the held start, or move
-    that write onto the machine or the start service.
-  - Remove the 30 s waits and 60 s per-test timeouts added at `02762fffb`.
-    The Codex spec's 3 s poll becomes a wait for the start to arrive.
-  - The start-less case removes `preparation-assignment.mjs`, so the real
-    start is its subject, and it keeps the real start.
-  - Out of scope: the other start-pipeline specs (landed sibling) and
-    runner removal.
-- **Key examples.**
-  - An identical Claude or Codex ad-hoc start answers `uncertain` /
-    `unconfirmed` while the first start is held. No native launch runs until
-    release. The first attempt then yields one `launched` outcome and one
-    launch record.
-  - For changed story choices, a second Start answers `uncertain` /
-    `unconfirmed` after publication while native work is held. The one native
-    launch keeps the original instruction. The held start does not write
-    `preparation`; the real start does, and the start-less case keeps that
-    start.
-  - Both duplicate specs pass at a local load average near 20 with the
-    default timeout.
-- **Baseline.** At `4fea3768e` on 30 November 2026, load average about 21,
-  the two specs ran 13 cases and all passed in 47.9 s at one worker. The
-  Claude gate case took 5.2 s, past the 5 s default, on its 60 s timeout.
-  The start-less cases took 0.6 s and 0.3 s. A session start naming a
-  published story, in place of `started`, brought the slow Claude cases
-  under 0.7 s and wrote no `preparation`.
-
-**Plan.** [Hold the duplicate-start gate with a start stand-in](../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md)
-
 <a id="reuse-published-completion-across-follow-up-admissions"></a>
 
 ### Admit file follow-ups under load without rereading the published completion
