@@ -13,15 +13,16 @@ launch's matching worktree, with `origin/main` as integration target.
 Its published Take is `d6dbb4b5744b126d0f0880c2c0450bc6f98c7c72`.
 Codex observes the remote story branch through the verified `ci.yml` push
 workflow (CI, 351271804). Coordinator `hitomi-seed324-851bd258` rearmed
-the observer at `/tmp/dough-ci-501/watch-rEC3ZG`, PID 13134, session 82588,
-cell `g66:3`. The prior observer stopped with zero unread events.
+observer `/tmp/dough-ci-501/watch-aV0ckN`, PID 43619, session 7576,
+cell `g89:6`. The previous acceptance observer stopped with zero unread
+events and its PID exited.
 
 Terry approved continuing with a CI exception for only hosted frontend run
 `46215278403`, attempt 1, on `37ff718eb`. The temporary capture was removed
 in `fe892c18d`, which passed hosted run `46218890559`. Slice 6's eight draft
 paths were restored from CI repair stash `0135eeae1919`. The remaining
 acceptance and trunk CI gates still apply. Further [frontend startup
-observation](../../seeds/SEED-451-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts)
+observation](../../seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts)
 is separate from this execution. See the [diagnosis](diagnosis-frontend-orchestrator.md).
 
 ## Early-return handoff
@@ -189,6 +190,58 @@ case must pass within 25 seconds. Then finish through ordinary
 Story Branch wrap-up, confirm the accepted landing receipt, and require
 successful hosted CI for the final trunk revision and confirmed observer
 shutdown.
+
+All eight slices are published at `1613adeddf817ad53dc2d8629cc449b5fde1a3a0`.
+Hosted story-branch run `46267944288` succeeded in all 15 jobs. The exact
+final backend listing selected seven cases. The bounded watch from 21:32:12
+to 21:42:15 +0800 recorded 99 samples from 2.53 to 8.07. Both natural-load
+groups still need to run, backend first, on the same final candidate. Renew
+only proof affected by intervening work. Finish story-branch completion and
+trunk wrap-up after the natural-load gate.
+
+The requested follow-up watch lasted from 21:52:40 to 22:07:45 +0800.
+It listed the same seven backend cases and recorded 176 samples from 1.71 to
+3.65. The natural-load proof remains pending. A controlled-load run was
+offered for explicit developer decision, keeping the start range and case
+budget. No decision was received during the watch.
+
+On 2026-11-30, source freshness at `1170e1e18` found the selected story and
+plan unchanged. Trunk reserves SEED-451 for Feedback maintenance through
+`SEED-451#ad-hoc-work` and the earlier seed at `9b68ff6f8`. The separately
+queued Vitest observation was already published on this story branch with
+that seed number. The backlog identity rules require a developer decision
+to renumber a published item. The trunk identity check reported SEED-452
+available. The 25-minute watch from 06:57:23 to 07:22:24 +0800 recorded
+293 samples from 2.53 to 14.11. The backend gate did not start. Terry
+approved moving the follow-up to the next available seed. The read from
+trunk `84057b981` verified SEED-452 was unallocated. The queued observation
+now uses SEED-452 in the same backlog position. The load gate remains pending.
+
+The next 20-minute watch from 07:40:35 to 08:00:36 +0800 sampled 235 loads
+from 3.77 to 23.03, with the same seven backend cases listed. The SEED-452
+records commit carries the previously published runtime from `1613adedd`.
+Run the pending groups on the current published candidate before closure.
+
+## Outcome review before final acceptance
+
+The outcome review covers `53acc1ced`, `bc4c87a06`,
+`37ff718eb`, `2a1b77b50`, `a03e8f4e4` and `1613adedd` against the canonical
+correction and ADR 0002. The two capture commits cancel out in runtime and
+test files. The earlier phone journeys still own visible scroll and queued
+warning behavior. Typed backend checks own the intermediate provider, receipt
+and second-writer decisions. The scope comparison uses independently built
+expected proof, and the ancestry case reads the bare Git ref. The reviewed
+protection and ordinary repeat evidence support retaining the current scope
+and queue priorities, including the separate SEED-452 investigation. Only
+the final natural-load observations and subsequent closure remain.
+
+Process review matches the existing ODF-527 finding. This execution waited
+five minutes and then ten minutes outside the chosen diagnostic band. A quiet
+diagnostic answered the contention hypothesis in eight seconds, while the
+developer's separate natural-load acceptance still depends on other work.
+The 1,000-line DearDough log is at its ceiling. This occurrence has no evidenced
+higher priority that justifies displacing an existing entry. Retain the facts
+here for review continuity.
 
 ## Decisive premises
 
@@ -488,6 +541,8 @@ request remain asserted. F28 dropped the file unit in the expectation and
 failed the direct equality, then the helper was restored byte-for-byte.
 The subject spec reuses existing producer and expectation owners, and the
 consumer trace found no affected shared behavior or refactor candidate.
+Hosted run `46267434148` was superseded by `46267944288` on slice 8 under
+the same-branch cancellation rule, with zero failed jobs on the cancelled run.
 
 ### 8. A later start-origin revision keeps the first revision as its declared parent
 Type: Structure

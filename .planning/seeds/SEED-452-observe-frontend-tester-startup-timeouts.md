@@ -4,7 +4,7 @@
 
 ### Observe frontend tester startup timeouts
 
-**Identity:** SEED-451#observe-frontend-tester-startup-timeouts
+**Identity:** SEED-452#observe-frontend-tester-startup-timeouts
 
 **Goal.** Maintainers can distinguish a frontend tester that times out after a successful WebSocket reconnect from one that never establishes a connection.
 
