@@ -70,67 +70,6 @@ planning references. Git retains its history.
 
 ## Story decomposition
 
-<a id="review-the-current-scope-from-the-toolbar"></a>
-
-### Review the current scope from the toolbar
-
-**Identity:** SEED-416#review-the-current-scope-from-the-toolbar
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-416#review-the-current-scope-from-the-toolbar","dependencies":[{"supplier":{"identity":"SEED-416#put-story-actions-in-the-comment-toolbar","href":"seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar"},"implementation":"required","rationale":"Review changes joins the action row that the first story places below project selection, with its wide and narrow forms. Building that row here would take over the first story's approved outcome while another agent prepares it, and the two would compete for one layout.","condition":"The Dashboard action row is published on trunk directly below project selection, with Start session at its far right and its wide and narrow forms.","state":"satisfied","resolution":{"revision":"3402031637578948f0e57533adbf318e8f151220","path":".planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#put-story-actions-in-the-comment-toolbar","summary":"The integrated Board renders Dashboard actions directly beneath the project banner and Start session at its right edge. The maintained dashboard-actions-start-session cases observe text beneath the icon on wide pages and the named icon and tooltip on narrow pages. Both planned slices, full mounted proof, and execution branch CI passed before this integration.\nCondition satisfied: The Dashboard action row is published on trunk directly below project selection, with Start session at its far right and its wide and narrow forms.\nAccepted integration: 344af0d262aec56462a1d2a095913ef0fa3b536c on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/899-review-the-current-scope-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"50efc52af02148a387517230c9aafb6dca4491ec80f257f2db849b83dd6cede6","plan":"82a30ffa9c16be73d01dc4a0af16c9fe223b427580c98ff77040ecbc5bd3ae5e"}}
-```
-
-**Goal.** A developer on the Board reaches the right review from one place:
-the selected story's whole-story changes, or the project's Intent when no
-story is selected. This tests the seed's riskier assumption, that one review
-action is enough, before the later Board-return story removes the
-Development and Intent selectors.
-
-**Scope.**
-
-- *Required behavior.* **Review changes** sits on the left of the Dashboard
-  action row, which the first story in this seed adds. With a story selected,
-  it opens that story's whole-story review in Intent, the same opening
-  a card's Review changes does today. That opening starts at the first
-  changed file, or the story's header explains that no comparison is
-  available. With no story selected, it shows Project Intent, as choosing
-  the Intent selector does. Project Intent keeps the reading place and view
-  the page already keeps. At narrow widths the action follows the row's
-  icon form and keeps its accessible name.
-- *Moved entry.* Taken and Recently done Story cards lose their whole-story
-  Review changes button. The toolbar is the Board's one whole-story entry.
-  **Review session changes** on a session entry still opens that session's
-  scope.
-- *Scope limits.* The Development and Intent selectors, the perspective URL,
-  and Back to Board stay as they are. The Board-return story owns them. This
-  story does not add a pressed state while review is open, and it does not
-  change Intent's own reading or comparisons.
-- *Boundary assumption.* The first story's action row is on trunk before
-  this story starts. The dependency below records that.
-
-**Key examples.**
-
-1. A Taken story with a published comparison is selected. Pressing Review
-   changes opens Intent at that story with its first changed file shown.
-   This is the cumulative diff, not a session's.
-2. A Backlog story with no landed run is selected. Pressing Review changes
-   opens Intent at that story, and its header says "No comparison is
-   available." Its card never offered Review changes.
-3. No story is selected after the developer read a file in Project Intent
-   and returned to Development. Pressing Review changes shows Project Intent
-   at that same file and view.
-4. Review session changes on a Recently done session opens Intent at that
-   session's scope, as today. The story card around it has no Review changes
-   button.
-5. At a phone width, Review changes is an icon with its accessible name and
-   behaves as in examples 1–3.
-
-**Considered.** Keeping the card buttons beside the toolbar would avoid one
-extra selection click, but it would leave two whole-story entries and fail the
-seed's one-place goal. Building a new in-page reader like the mockup's would
-duplicate Intent. The Board-return story owns retiring the perspective.
 
 <a id="start-the-selected-backlog-story-from-the-toolbar"></a>
 
