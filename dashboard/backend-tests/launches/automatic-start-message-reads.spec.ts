@@ -26,8 +26,8 @@ const earlier = hold("hold-earlier", "2026-11-30T09:00:00.000Z");
 async function savedHolds() {
   const boundary = launchBoundary();
   await saveAutomaticStartMessages(machineAutomaticStartMessagesFile(), [
-    later,
     earlier,
+    later,
   ]);
   return {
     boundary,

@@ -133,11 +133,10 @@ async function decide(
 ): Promise<Decision> {
   if (!inputs.enabled) return { outcome: { state: "off" } };
   const backlog = await inputs.backlog();
-  const entry = backlog?.find(
-    (listed) => listed.identity === nextStory && listed.list === queueHeading,
-  );
-  if (entry === undefined)
+  const entry = backlog?.find((listed) => listed.identity === nextStory);
+  if (entry?.list !== queueHeading)
     return {
+      ...(entry !== undefined && { title: entry.title }),
       outcome: {
         state: "held",
         reason: "not queued",

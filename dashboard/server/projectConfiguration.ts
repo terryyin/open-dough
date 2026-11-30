@@ -115,6 +115,12 @@ export function configuredProject(id: string): ConfiguredProject | undefined {
   return configuredProjects().find((project) => project.id === id);
 }
 
+// The name the developer knows a project by: its configured label, or its ID
+// when it is not configured.
+export function projectLabel(id: string): string {
+  return configuredProject(id)?.label ?? id;
+}
+
 // Published-source reads exclude local machine configuration.
 export function publishedProjects(): readonly PublishedSource[] {
   if (problem !== undefined) throw new Error(problem);

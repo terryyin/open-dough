@@ -26,7 +26,7 @@ import {
   type Alerts,
   type LaunchWithState,
 } from "../src/agentLaunch.ts";
-import { configuredProjects } from "./projectConfiguration.ts";
+import { projectLabel } from "./projectConfiguration.ts";
 import {
   alertReading,
   alertUnreadReport,
@@ -77,10 +77,7 @@ function readingMessage(
 }
 
 function notificationTitle({ request }: LaunchWithState): string {
-  const project =
-    configuredProjects().find((source) => source.id === request.source)
-      ?.label ?? request.source;
-  return `${project} · ${launchSubject(request).title}`;
+  return `${projectLabel(request.source)} · ${launchSubject(request).title}`;
 }
 
 // What a session last read as, for alerting: its native reading and its

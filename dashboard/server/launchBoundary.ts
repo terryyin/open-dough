@@ -65,7 +65,7 @@ import { AgentTerminals } from "./agentTerminals.ts";
 import { configuredLimit } from "./configuredLimit.ts";
 import { NativeDoneMarks } from "./doneMarks.ts";
 import { launchHost } from "./launchHosts.ts";
-import { configuredProject } from "./projectConfiguration.ts";
+import { configuredProject, projectLabel } from "./projectConfiguration.ts";
 import { localFolder, machineFolder } from "./localFolder.ts";
 import { respondToLaunch } from "./agentLaunchResponse.ts";
 import {
@@ -144,6 +144,7 @@ export function installAgentLaunchMiddleware(
   const heldStarts = new AutomaticStartInbox(
     machineAutomaticStartMessagesFile(),
     () => dashboardOrigin(httpServer),
+    projectLabel,
   );
   middlewares.use((req, res, next) => {
     const url = new URL(req.url ?? "", "http://placeholder");
