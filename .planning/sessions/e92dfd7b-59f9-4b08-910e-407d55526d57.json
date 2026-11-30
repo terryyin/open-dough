@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e92dfd7b-59f9-4b08-910e-407d55526d57",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T22:24:00.363Z",
+  "story": "SEED-413#reuse-published-completion-across-follow-up-admissions",
+  "ranges": [
+    {
+      "base": "0ad40b1c698ce2125cb5cc2eecb31fafeb5d35ec",
+      "candidate": "8a4ae60ac555a68afdd9c799a34fae5d2ac6e60a"
+    }
+  ]
+}
