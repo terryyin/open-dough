@@ -1,14 +1,8 @@
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
-// What keeps Recently done's requested range and what starts it again at
-// ten. A refresh's old revision answering late changes nothing it shows.
-// Opening and closing the terminal and the sidebar, resizing the panel, and
-// narrowing the window keep the range, reading nothing; a reload and another
-// project start again at ten, and that project's late answer changes
-// nothing. A Running Cursor sessions row chosen from another project still
-// reveals its done entry through 27:
-// ./recently-done-progressive-navigation-cursor.spec.ts. Publications and
-// refreshes: ../recentlyDoneRefresh.ts; the authenticated requests
-// show which records the Board asked for at each revision.
+// The Recently done range survives refresh and layout changes and resets
+// on project switch or reload. A selected older story keeps its toolbar
+// actions after collapse. Requests independently show which records are
+// read at each revision.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
@@ -51,7 +45,11 @@ import {
   recordsAskedAt,
   releaseDoneReads,
 } from "../../dashboard/test-support/recentlyDoneReads.ts";
-import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  selectedStoryAction,
+  selectStory,
+  storyCard,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { publishOnePygardonStory } from "../../dashboard/test-support/pygardonProject.ts";
 
@@ -154,38 +152,63 @@ test("an old revision's late record answer changes nothing; the terminal, panel 
   });
 });
 
-test("Show latest 10 restores the first ten published Done stories without reading them again", async ({
+test("Show latest 10 keeps Follow up for the selected story while visible stories refresh independently", async ({
   page,
   dashboard,
   afterGitHubStops,
 }) => {
-  const { recent, main } =
-    await test.step("Given the Board opens over a published Done catalog", async () => {
-      await page.setViewportSize({ width: 80 * rem, height: 900 });
-      return opened(page, dashboard, entries, {
-        history: { afterGitHubStops, later: {} },
-      });
-    });
-  await test.step("And the developer shows ten older entries", () =>
-    revealAction(recent).click());
-  const { revision, asked } =
-    await test.step("And the Board has read the twenty visible stories", async () => {
-      if (!main) throw new Error("No progressive publication history");
-      await expectEntries(recent, namesOf(entries, 20));
-      return {
-        revision: main.firstRevision,
-        asked: recordsAskedAt(page, main.firstRevision),
-      };
-    });
+  const visible = entries[0];
+  const selected = entries[12];
+  if (!visible || !selected) throw new Error("Missing progressive stories.");
+  const atB = entries.map((entry) =>
+    entry === visible || entry === selected ? retitled(entry) : entry,
+  );
+  let revisionB = "";
+  const asksForSelected = asksForDoneRecord(selected.path);
+  const { release } = await holdDoneRead(
+    page,
+    (query) => query.get("revision") === revisionB && asksForSelected(query),
+  );
+  await page.setViewportSize({ width: 80 * rem, height: 900 });
+  await page.clock.install();
+  const { recent, main } = await opened(page, dashboard, entries, {
+    history: { afterGitHubStops, later: { B: atB } },
+  });
+  if (!main) throw new Error("No progressive publication history");
+  const followUp = selectedStoryAction(page, "Follow up");
+
+  await test.step("Given the developer reveals and selects an older story", async () => {
+    await revealAction(recent).click();
+    await expectEntries(recent, namesOf(entries, 20));
+    await selectStory(storyCard(recent, selected.title));
+  });
+  await expect(followUp).toBeVisible();
+  const asked = recordsAskedAt(page, main.firstRevision);
 
   await test.step("When the developer chooses Show latest 10", () =>
     showLatestAction(recent).click());
-  await test.step("Then only the latest ten stories are visible", () =>
-    expectEntries(recent, namesOf(entries, 10)));
-  await test.step("And the Board does not read those stories again", async () => {
+  await test.step("Then the first ten show without another read", async () => {
+    await expectEntries(recent, namesOf(entries, 10));
     await untilPageRests(page);
-    expect(recordsAskedAt(page, revision)).toEqual(asked);
+    expect(recordsAskedAt(page, main.firstRevision)).toEqual(asked);
   });
+  await expect(followUp).toBeVisible();
+
+  await test.step("When a visible story and the selected older story get new titles", async () => {
+    revisionB = main.publish("B");
+    await refreshedTo(page, revisionB);
+  });
+  await expect
+    .poll(() => recordsAskedAt(page, revisionB).toSorted())
+    .toEqual([visible.path, selected.path].toSorted());
+  await test.step("Then the visible stories settle while the older read is still held", async () => {
+    await expectEntries(recent, namesOf(atB, 10));
+    await expect(revealAction(recent)).toBeEnabled();
+    await expect(followUp).toHaveCount(0);
+  });
+
+  release();
+  await expect(followUp).toBeVisible();
 });
 
 test("choosing another project while a revealed batch is read shows that project, which the late answer leaves alone, and Open Dough starts again at ten", async ({

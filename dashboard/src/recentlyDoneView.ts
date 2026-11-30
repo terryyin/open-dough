@@ -176,12 +176,9 @@ export function useRecentlyDone({
   const details = useDoneDetails(
     work.source,
     revision,
-    [
-      ...shownRecords,
-      ...(selectedOffPage === undefined ? [] : [selectedOffPage]),
-      ...unreadable,
-    ],
+    [...shownRecords, ...unreadable],
     sessionsSettled,
+    selectedOffPage,
   );
   useDestinationAnswer(
     range,
