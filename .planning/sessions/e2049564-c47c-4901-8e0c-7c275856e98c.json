@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sessionId": "e2049564-c47c-4901-8e0c-7c275856e98c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T06:14:38.743Z",
+  "story": "SEED-430#move-remaining-review-opens-onto-shared-refresh",
+  "ranges": [
+    {
+      "base": "64af03b6e3c5cd5e559954784c50a3681ac8d57c",
+      "candidate": "eed789723d6e119a615d38af4a9d5b1209876dfe"
+    },
+    {
+      "base": "eed789723d6e119a615d38af4a9d5b1209876dfe",
+      "candidate": "efafd4d176658d312f7520af7a03e0ccffd6a7a2"
+    },
+    {
+      "base": "efafd4d176658d312f7520af7a03e0ccffd6a7a2",
+      "candidate": "fbf93f0a01fa430319f623302d809728c1dc297c"
+    },
+    {
+      "base": "fbf93f0a01fa430319f623302d809728c1dc297c",
+      "candidate": "d6f86b0ba7b3a1da12dd338846200fd4674454d5"
+    },
+    {
+      "base": "d6f86b0ba7b3a1da12dd338846200fd4674454d5",
+      "candidate": "df1587cb7f47a97afc46d436b7d3e47599a5f97e"
+    },
+    {
+      "base": "df1587cb7f47a97afc46d436b7d3e47599a5f97e",
+      "candidate": "0bfdf19c6f5ca21a2d5867f793132a323fbe6f95"
+    },
+    {
+      "base": "0bfdf19c6f5ca21a2d5867f793132a323fbe6f95",
+      "candidate": "860253ce7ce7297024cc1762dc21d7dd356f22a4"
+    },
+    {
+      "base": "860253ce7ce7297024cc1762dc21d7dd356f22a4",
+      "candidate": "79df489a76642ebc9b6d4fda5d337bf71d155559"
+    },
+    {
+      "base": "79df489a76642ebc9b6d4fda5d337bf71d155559",
+      "candidate": "29e7ecf05693630d95df789668aeed49eca435ce"
+    },
+    {
+      "base": "29e7ecf05693630d95df789668aeed49eca435ce",
+      "candidate": "00d2bad54e357e4efd1736262d695b48f2bdf816"
+    },
+    {
+      "base": "00d2bad54e357e4efd1736262d695b48f2bdf816",
+      "candidate": "6cb5affa04c95707aaa93f8f6aea36202d90be36"
+    },
+    {
+      "base": "6cb5affa04c95707aaa93f8f6aea36202d90be36",
+      "candidate": "237984c628713cad55b47c1426df8ee20a00f404"
+    },
+    {
+      "base": "e506c230c7586b9f0e2e92a058fabbfe6b32cab2",
+      "candidate": "efd0ce1b461c39841923474afd644d4f374a2093"
+    }
+  ]
+}
