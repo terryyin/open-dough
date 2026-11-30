@@ -12,7 +12,12 @@ import type { Locator } from "@playwright/test";
 import { parts, storyCardSessions } from "./dashboardParts.ts";
 import { PageObject } from "./fluentPageObject.ts";
 import type { SidePanelPages } from "./sidePanelPages.ts";
-import { cardControls, reviewChanges, storyCard } from "./storyCardControls.ts";
+import {
+  reviewChanges,
+  storyCard,
+  storyHideDetail,
+  storyInspect,
+} from "./storyCardControls.ts";
 import {
   emptyArea,
   expectInspected,
@@ -111,16 +116,18 @@ export class StoryCard extends PageObject {
     );
   }
 
+  // The action row's Inspect story and Hide detail, reached by selecting the
+  // card's story.
   inspect() {
-    return this.cueHere(`${this.#named}: Inspect story`, () =>
-      cardControls(this.#card).inspect.click(),
-    );
+    return this.cueHere(`${this.#named}: Inspect story`, async () => {
+      await (await storyInspect(this.#card)).click();
+    });
   }
 
   hideDetail() {
-    return this.cueHere(`${this.#named}: Hide detail`, () =>
-      cardControls(this.#card).hideDetail.click(),
-    );
+    return this.cueHere(`${this.#named}: Hide detail`, async () => {
+      await (await storyHideDetail(this.#card)).click();
+    });
   }
 
   // A click on the card's heading, an empty area of the card, which

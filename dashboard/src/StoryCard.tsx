@@ -4,20 +4,19 @@
 // on Taken work (with a brief source qualification). Preparation badges and
 // the story's start eligibility (`./startEligibility.ts`), dependencies, then
 // launches (`./StoryCardLaunches.tsx`) and Done history follow; the current
-// session and its primary action carry the strongest emphasis. The inspection
-// group stays secondary: Inspect story opens and closes detail
-// (`./StoryDetail.tsx`, `./pageStoryInspection.tsx`), and Review changes
-// (`./StoryReviewAction.tsx`) is shown when offered. Clicking an empty area of
-// the card toggles the page's selected story (`./pageStorySelection.tsx`).
+// session and its primary action carry the strongest emphasis. Review changes
+// (`./StoryReviewAction.tsx`) stays quieter, when offered. Its detail
+// (`./StoryDetail.tsx`) opens from the action row's Inspect story
+// (`./SelectedStoryInspect.tsx`, `./pageStoryInspection.tsx`). Clicking an
+// empty area of the card toggles the page's selected story
+// (`./pageStorySelection.tsx`).
 // While its story starts on this machine (`./storyStartup.ts`), the card's
 // action buttons are disabled. Selection, facts and source links stay
 // available. The startup status describes the card and each unavailable action
 // (`./protectedFrame.ts`). The card holds the keyboard once a
 // launch dialog hands the startup off (`./launchDialogLauncher.ts`).
 
-import { useRef, type ComponentProps, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
-import { Icon } from "./Icon.tsx";
+import type { ComponentProps, ReactNode } from "react";
 import "./frame-controls.css";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import { StoryCardDependencies } from "./StoryCardDependencies.tsx";
@@ -40,7 +39,6 @@ import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
-import { StoryNotes } from "./StoryNotesControl.tsx";
 import { StoryReviewAction } from "./StoryReviewAction.tsx";
 import {
   storyCardSessionsOf,
@@ -62,7 +60,6 @@ export function StoryCard({
   selected,
   onSelect,
   inspected,
-  onInspect,
   onOpenRoster,
 }: {
   // The published project snapshot containing this entry.
@@ -81,14 +78,12 @@ export function StoryCard({
   // Whether this card is the page's selected story, which highlights it.
   selected: boolean;
   onSelect: (identity: string) => void;
-  // Whether this card's detail is open.
+  // Whether this card's detail is open, by the action row's Inspect story.
   inspected: boolean;
-  onInspect: (identity: string) => void;
   onOpenRoster: OpenRoster;
 }) {
   const sourceId = work.source.id;
   const taken = work.taken.some(({ identity }) => identity === entry.identity);
-  const cardRef = useRef<HTMLElement>(null);
   const { detail: detailId, startupStatus: statusId } = storyCardIds(
     entry.identity,
   );
@@ -98,7 +93,6 @@ export function StoryCard({
   const eligibility = startEligibilityOf(entry);
   return (
     <article
-      ref={cardRef}
       className={[
         "story-card",
         selected && "story-card-selected",
@@ -177,36 +171,8 @@ export function StoryCard({
           />
         )}
       </StartupFrame>
-      <div
-        className="story-card-action-group story-card-inspection-group"
-        role="group"
-        aria-label="Inspection actions"
-      >
+      <div className="story-card-action-group story-card-quiet-actions">
         <StartupFrame reason={reason}>
-          <button
-            type="button"
-            className="inspect-story frame-disclosure-button"
-            aria-expanded={inspected}
-            aria-controls={detailId}
-            aria-describedby={reason}
-            onClick={() => {
-              onInspect(entry.identity);
-              // Closing detail returns focus to this story's card.
-              if (inspected) {
-                queueMicrotask(() => {
-                  cardRef.current?.focus();
-                });
-              }
-            }}
-          >
-            <Icon icon={ChevronRight} />
-            {inspected ? "Hide detail" : "Inspect story"}
-          </button>
-          <StoryNotes
-            sourceId={sourceId}
-            identity={entry.identity}
-            title={entry.title}
-          />
           <StoryReviewAction
             taken={taken}
             records={launches.records}

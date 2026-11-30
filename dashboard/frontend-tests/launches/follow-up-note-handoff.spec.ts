@@ -7,7 +7,7 @@ import {
   openStoryFollowUp,
 } from "./follow-up-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
+import { storyNotes } from "../page-objects/storyActions.ts";
 
 const story = makeMe.aWorkEntry
   .with({
@@ -147,20 +147,17 @@ test("the notes reader explains why unreadable notes cannot be attached", async 
   );
 });
 
-test("a Taken card keeps its waiting notes visible beside story Follow up", async () => {
-  const { card } = await mountStoryStartup(story, {
+test("a selected Taken story's row shows its waiting notes while its card keeps story Follow up", async () => {
+  const { card, actions } = await mountStoryStartup(story, {
     taken: true,
     notes: answer(waiting),
   });
   await expect
-    .element(card.getByRole("status"))
-    .toHaveTextContent("1 note waiting");
-  await expect
-    .element(cardControls(card).notes)
-    .toHaveAccessibleName("Notes (1)");
-  await expect
-    .element(cardControls(card).notes)
-    .toHaveAccessibleDescription("1 note waiting");
+    .element(actions.getByText("1 note waiting", { exact: true }))
+    .toBeVisible();
+  const notes = await storyNotes(card);
+  await expect.element(notes).toHaveAccessibleName("Notes (1)");
+  await expect.element(notes).toHaveAccessibleDescription("1 note waiting");
   await expect
     .element(card.getByRole("button", { name: /Follow up/ }))
     .toBeEnabled();

@@ -100,10 +100,10 @@
   flex-basis: 100%;
 }
 
-/* A card's related actions, its launch group and its inspection group, each
+/* A card's related actions, its launch group and its quieter actions, each
    on one line while the card is wide enough and wrapping in reading order when
-   it is not. Scan emphasis for progress, current sessions and quieter
-   inspection lives in ./story-card-scan.css. */
+   it is not. Scan emphasis for progress, current sessions and the quieter
+   actions lives in ./story-card-scan.css. */
 .story-card-action-group {
   display: flex;
   flex-wrap: wrap;

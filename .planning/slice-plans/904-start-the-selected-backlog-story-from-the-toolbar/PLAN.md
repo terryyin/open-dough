@@ -522,7 +522,7 @@ needs the page selection and inspection providers.
 ### 8. Story cards hand Inspect story and Notes to the toolbar
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes. Command time does not count.
 
 Pre-condition: Backlog, Taken and Recently done cards, one with waiting
@@ -549,6 +549,32 @@ after Hide detail through the row is diagnosed, not tolerated.
 Proof: a mounted assertion that cards in each stage render neither control
 fails first while they still do. The inspection and notes consumer
 selection below passes.
+
+Slice 8 result (30 November 2026): no Story card renders Inspect story,
+Notes or the "Inspection actions" group. A Taken card's Review changes sits
+in a quieter `story-card-quiet-actions` group, and the Done card's "Story
+actions" group keeps everything except Notes. `onInspect`, `.inspect-story`
+CSS and both `cardControls` are removed. The new mounted card assertion
+failed first. `mountStoryStartup` mounts the page's selection and inspection
+owners, with the story selected, and the real `SelectedStoryActions`. Cause
+of the board-height defect: the row's label line (18.2 px) and a Start's shown
+note line (19.6 px) made the row 81.78 px tall, so the Board's scroll end fell
+a pixel short. Row lines are now whole-pixel (`1.125rem` and `1.25rem` in
+`dashboard-actions.css`). Steps retired under the coordinator decision:
+card-stop keyboard walks, the chevron checks, the Board inspect in
+`intent-selection-reads`, and the "not selected after inspect" step in
+`side-panel-content-switching`. `story-url-arrival` counts reveals up to the
+row's Inspect story, then asserts the detail is in view. Proof: mounted gate
+37 files (106 tests) passed. The e2e gate (209 specs) left 2 failures, and
+both pass after their fixes. Both typechecks pass.
+
+Slice 8 overran its 15 minutes (15.2 active minutes; the card readers that
+slice 7's lists missed, in `responsiveStart` and `recently-done-follow-up`,
+and the row's fractional height behind `board-height` took the time). The
+refactor pass restored the e2e startup-protection observation on the row
+and added a mounted case for the cards' quieter actions (empty group
+hidden, Review changes quiet). Full gates: 37 mounted files (106 tests),
+209 e2e specs and both typechecks pass.
 
 ## Proof and local gate
 

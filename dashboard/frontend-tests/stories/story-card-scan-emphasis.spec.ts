@@ -13,7 +13,10 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { tabTo } from "../navigation/board-accessibility.ts";
 import { noSessions } from "../navigation/board-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
-import { scanEmphasisCard } from "./scan-emphasis-card-page.ts";
+import {
+  scanEmphasisCard,
+  showsQuietActions,
+} from "./scan-emphasis-card-page.ts";
 
 async function mountScanEmphasisCard(width: number) {
   withClosedSessionsSidebar();
@@ -42,7 +45,8 @@ async function mountScanEmphasisCard(width: number) {
       ],
     },
   });
-  const work = boardWork([], { taken: [entry] });
+  const queued = story("Queued scan story", 415);
+  const work = boardWork([queued], { taken: [entry] });
   const launch = makeMe.aLaunchRecord
     .executing(entry)
     .inClaudeSession({ sessionId: "scan-open-execution" })
@@ -73,20 +77,25 @@ async function mountScanEmphasisCard(width: number) {
       show: () => {},
       work,
     },
-    children: createElement(StoryCard, {
-      work,
-      entry,
-      priority: undefined,
-      showsSliceProgress: true,
-      launches,
-      doneSessions: records.filter((record) => record.doneAt !== undefined),
-      offersStart: false,
-      selected: false,
-      onSelect: () => {},
-      inspected: false,
-      onInspect: () => {},
-      onOpenRoster: () => {},
-    }),
+    children: [entry, queued].map((shown) =>
+      createElement(StoryCard, {
+        key: shown.identity,
+        work,
+        entry: shown,
+        priority: undefined,
+        showsSliceProgress: shown === entry,
+        launches,
+        doneSessions:
+          shown === entry
+            ? records.filter((record) => record.doneAt !== undefined)
+            : [],
+        offersStart: false,
+        selected: false,
+        onSelect: () => {},
+        inspected: false,
+        onOpenRoster: () => {},
+      }),
+    ),
   });
   await mountComponent(
     createElement(PageReadsOnPage, {
@@ -107,11 +116,12 @@ async function mountScanEmphasisCard(width: number) {
   return {
     card: scanEmphasisCard(mounted.element()),
     title: entry.title,
+    queued: page.getByRole("article", { name: queued.title }).element(),
     openSession: sessionKey(launch.session),
   };
 }
 
-test("a Taken card leads with title and compact progress, then the current session, Done and Inspect", async () => {
+test("a Taken card leads with title and compact progress, then the current session and Done", async () => {
   const { card, title, openSession } = await mountScanEmphasisCard(1280);
   const { parts } = card;
   expect(parts.heading.textContent).toBe(title);
@@ -125,16 +135,21 @@ test("a Taken card leads with title and compact progress, then the current sessi
     parts.progress,
     parts.openSession,
     parts.doneDisclosure,
-    parts.inspectionGroup,
   ]);
 });
 
-test("the current session carries the accent wash while Done and Inspect stay quiet", async () => {
+test("the current session carries the accent wash while Done stays quiet", async () => {
   const { card } = await mountScanEmphasisCard(1280);
   card.expectEmphasis();
 });
 
-test("Open terminal, Done and Inspect take keyboard focus in turn", async () => {
+test("a Taken card's Review changes reads quiet while a Backlog card offering no such action shows no actions line", async () => {
+  const { card, queued } = await mountScanEmphasisCard(1280);
+  card.expectQuietReview();
+  expect(showsQuietActions(queued)).toBe(false);
+});
+
+test("Open terminal, Session details and Done take keyboard focus in turn", async () => {
   const { card, title } = await mountScanEmphasisCard(1280);
   const { parts } = card;
   await tabTo(parts.openTerminal);
@@ -148,8 +163,6 @@ test("Open terminal, Done and Inspect take keyboard focus in turn", async () => 
     .toHaveFocus();
   await userEvent.tab();
   expect(document.activeElement).toBe(parts.doneSummary);
-  await userEvent.tab();
-  expect(document.activeElement).toBe(parts.inspect);
 });
 
 test("at 360 pixels wide the card keeps its scan facts visible and its meta line fits", async () => {
@@ -161,7 +174,6 @@ test("at 360 pixels wide the card keeps its scan facts visible and its meta line
     parts.openSession,
     parts.openTerminal,
     parts.doneDisclosure,
-    parts.inspect,
   ]);
   expect(parts.meta.getBoundingClientRect().width).toBeLessThanOrEqual(360);
 });

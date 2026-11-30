@@ -155,7 +155,6 @@ test("read failure and retry is not caused by an unknown section, which adds no 
   await expect(problem).toHaveCount(0);
   await expectSnapshotButtons(page, {
     takenCards: 1,
-    cards: 2,
   });
 });
 
@@ -207,7 +206,6 @@ test("read failure and retry publishes the first snapshot and withdraws the fail
   await expect(parts(page).reading).toHaveCount(0);
   await expectSnapshotButtons(page, {
     takenCards: 1,
-    cards: 4,
     selectedActions: 4,
   });
   expect(restMembershipAsked(origin.requests)).toEqual([]);

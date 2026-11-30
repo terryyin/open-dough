@@ -19,9 +19,9 @@ import {
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   canonicalRecord,
-  cardControls,
   slicePlanLink,
   storyCard,
+  storyInspect,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
 import {
@@ -99,9 +99,9 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
   expect(await routedTrunk()).toBe(revisionA);
   const { board, problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-  // The card's own Inspect story opens the detail with no story selected.
+  // The action row's Inspect story opens the selected story's detail.
   const dashboardCard = storyCard(board, dashboardStory);
-  await cardControls(dashboardCard).inspect.click();
+  await (await storyInspect(dashboardCard)).click();
   const canonicalOfDashboardStory = canonicalRecord(dashboardCard);
   await canonicalOfDashboardStory.focus();
   origin.advanceTo("B");
@@ -117,7 +117,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
       takenCards: 1,
-      cards: 4,
+      selectedActions: 4,
     });
     await expect(parts(page).reading).toHaveCount(0);
   });
@@ -159,7 +159,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expect(problem).toHaveCount(0);
     await expectSnapshotButtons(page, {
       takenCards: 2,
-      cards: 4,
+      selectedActions: 2,
     });
   });
 });

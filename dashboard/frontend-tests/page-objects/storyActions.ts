@@ -1,7 +1,6 @@
 // Where a mounted story's actions live: its Starts, Inspect story (named Hide
 // detail while its detail is open) and Notes in the Dashboard action row once
-// the story is selected; the card's own controls remain for readers of its
-// inspection group.
+// the story is selected.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
 import {
@@ -75,15 +74,6 @@ export const inspectionToggle = (card: Locator) =>
 
 export const storyNotes = (card: Locator) =>
   selectedStoryAction(card, storyNotesNames.control);
-
-// The card's own Inspect story and Notes, for readers of the card's
-// inspection group; pressing them leaves the selection as it is.
-export const cardControls = (card: Locator) => ({
-  inspect: card.getByRole("button", { name: names.inspect }),
-  hideDetail: card.getByRole("button", { name: names.hideDetail }),
-  inspection: card.getByRole("button", { name: names.inspection }),
-  notes: card.getByRole("button", { name: storyNotesNames.control }),
-});
 
 // The Dashboard action row, between the banner and the Board.
 export const dashboardActions = () =>

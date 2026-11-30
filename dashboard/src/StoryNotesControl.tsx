@@ -1,5 +1,5 @@
 // A story's notes open over its current page, without replacing a terminal or
-// review. The card and open dialog subscribe to the same project answer.
+// review. Its control and open dialog subscribe to the same project answer.
 import { NotebookPen } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { DashboardActionButton, IconButton } from "./Icon.tsx";

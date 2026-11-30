@@ -13,7 +13,7 @@ import {
   useTouchScreen,
 } from "./board-touch-page.ts";
 import { boardWork, longBacklog, story } from "./board-work.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const readyStory = story("Record the ready interaction", 81, {
   preparation: {
@@ -91,40 +91,35 @@ test("short and cancelled gestures leave the view alone, and the next swipe work
   await atTaken();
 });
 
-test("swiping from a card or its action does not select or inspect it; taps still work", async () => {
+test("swiping from a card does not select or inspect it; tapping it and then the row's Inspect story still work", async () => {
   await reducedBoardMotion();
   await mountPhoneBoard(work);
   await atBacklog();
 
   const title = card().getByRole("heading", { name: readyStory.title });
-  const inspect = cardControls(card()).inspect;
-  for (const target of [title, inspect]) {
-    const touched = target.element();
-    touched.scrollIntoView({ block: "nearest" });
-    await swipe("left", { target: touched });
-    // A browser may follow the gesture with a compatibility click on its
-    // original target. Inject that click explicitly even when Chromium omits it.
-    touched.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
-    );
-    await atTaken();
-    await board.expectStorySelection(card(), false);
-    await expect.element(detail()).not.toBeInTheDocument();
-    await expect.element(inspect).toHaveAttribute("aria-expanded", "false");
-    await tapIndicator("Backlog");
-    await atBacklog();
-  }
-  const disclosure = inspect.element();
-  disclosure.scrollIntoView({ block: "nearest" });
-  await tapWhereShown(disclosure);
-  await expect.element(detail()).toBeVisible();
-  await expect
-    .element(cardControls(card()).hideDetail)
-    .toHaveAttribute("aria-expanded", "true");
+  const touched = title.element();
+  touched.scrollIntoView({ block: "nearest" });
+  await swipe("left", { target: touched });
+  // A browser may follow the gesture with a compatibility click on its
+  // original target. Inject that click explicitly even when Chromium omits it.
+  touched.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+  );
+  await atTaken();
+  await board.expectStorySelection(card(), false);
+  await expect.element(detail()).not.toBeInTheDocument();
+  await tapIndicator("Backlog");
+  await atBacklog();
+
   const heading = title.element();
   heading.scrollIntoView({ block: "nearest" });
   await tapWhereShown(heading);
   await board.expectStoryHighlight(card());
+  await tapWhereShown((await storyInspect(card())).element());
+  await expect.element(detail()).toBeVisible();
+  await expect
+    .element(await storyHideDetail(card()))
+    .toHaveAttribute("aria-expanded", "true");
 });
 
 test("a native vertical drag reads down the same column without paging", async () => {
@@ -142,13 +137,12 @@ test("swipes and indicators share a chosen column while rotation keeps inspectio
   await mountPhoneBoard(work);
   await atBacklog();
   expect(matchMedia("(prefers-reduced-motion: reduce)").matches).toBe(true);
-  await tapWhereShown(cardControls(card()).inspect.element());
-  await expect.element(detail()).toBeVisible();
-  await board.expectStorySelection(card(), false);
   await tapWhereShown(
     card().getByRole("heading", { name: readyStory.title }).element(),
   );
   await board.expectStorySelection(card(), true);
+  await tapWhereShown((await storyInspect(card())).element());
+  await expect.element(detail()).toBeVisible();
 
   const slides = board.observeSlides();
   await swipe("left");

@@ -23,7 +23,9 @@ import {
   canonicalRecord,
   hideDetail,
   inspectedDetail,
+  inspectionToggle,
   pressStoryStart,
+  storyNotesControl,
 } from "./storyCardControls.ts";
 
 // A test whose dashboard uses the machine of a real bare origin
@@ -148,12 +150,16 @@ export async function expectSubmitted(page: Page, dialog: Locator) {
   await expect(dialog).toBeVisible();
 }
 
-// Action buttons are disabled and source links stay readable.
+// The card shows its story starting, any action it keeps is disabled, the
+// action row's Inspect story and Notes for the story, once it is selected,
+// are disabled, and source links stay readable.
 export async function expectProtected(card: Locator) {
-  await expect(card.getByRole("button").first()).toBeVisible();
+  await expect(card).toHaveClass(/\bstory-card-starting\b/);
   for (const action of await card.getByRole("button").all()) {
     await expect(action).toBeDisabled();
   }
+  await expect(await inspectionToggle(card)).toBeDisabled();
+  await expect(await storyNotesControl(card)).toBeDisabled();
   // Source links, secondary detail otherwise, stay readable on the protected
   // card rather than behind its unavailable Inspect story.
   const link = canonicalRecord(

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { emulateMedia } from "../review/browser-session.ts";
 import { boardReading, storyCard } from "./board-reading-page.ts";
 import { holdPublishedSnapshot } from "./board-frame-observation-supply.ts";
@@ -16,7 +16,7 @@ import {
   storyInAddress,
   wide,
 } from "./story-url-frame.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 test("a cold story URL waits for the named project's read, then reveals and focuses its encoded story", async () => {
   const held = holdPublishedSnapshot(doughnut);
@@ -47,22 +47,20 @@ test("a cold story URL waits for the named project's read, then reveals and focu
   expect(storyCard(openDoughStory.title).query()).toBeNull();
   expect(storyInAddress()).toBe(doughnutStory.identity);
   expect(location.hash).toBe("");
-  await userEvent.keyboard("{Tab}");
-  await expect
-    .poll(() => card.element().contains(document.activeElement))
-    .toBe(true);
+  const beforeInspect = reveals().length;
   await expect
     .element(page.getByText("Reading preparation…"))
     .not.toBeInTheDocument();
 
-  const beforeInspect = reveals().length;
-  await cardControls(card).inspect.click();
-  await expect.element(cardControls(card).hideDetail).toBeVisible();
-  // The expansion has passed layout, including any reveal keeper's resize read.
-  await new Promise<void>((resolve) =>
-    requestAnimationFrame(() => setTimeout(resolve, 0)),
-  );
+  // Nothing reveals the card again after its arrival; the row's Inspect story
+  // then brings the opened detail into view.
+  const inspect = await storyInspect(card);
   expect(reveals()).toHaveLength(beforeInspect);
+  await inspect.click();
+  await expect.element(await storyHideDetail(card)).toBeVisible();
+  await expect
+    .element(card.getByRole("region", { name: /^Detail for / }))
+    .toBeInViewport();
   frame.expectNoHostAction();
 });
 

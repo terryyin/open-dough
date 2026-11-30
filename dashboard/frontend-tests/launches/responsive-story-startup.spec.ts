@@ -4,7 +4,11 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { browserSession, emulateMedia } from "../review/browser-session.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
+import {
+  selectStory,
+  storyHideDetail,
+  storyInspect,
+} from "../page-objects/storyActions.ts";
 
 const instruction = "Keep this exact instruction.";
 const story = makeMe.aWorkEntry
@@ -50,16 +54,15 @@ test("a keyboard start protects the selected story, announces each transition on
   });
   ui.accept.mockResolvedValueOnce({ kind: "accepted", attempt: observe(true) });
 
-  const inspect = cardControls(ui.card).inspect;
+  const inspect = await storyInspect(ui.card);
   inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = cardControls(ui.card).hideDetail;
+  const hide = await storyHideDetail(ui.card);
   await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   const detail = ui.card.getByRole("region", {
     name: `Detail for ${story.title}`,
   });
   await expect.element(detail).toBeVisible();
-  await ui.card.getByRole("heading", { level: 3, name: story.title }).click();
   await expect.element(ui.card).toHaveClass("story-card-selected");
   ui.execution.element().focus();
   await userEvent.keyboard("{Enter}");
@@ -126,18 +129,18 @@ test("a keyboard start protects the selected story, announces each transition on
     false,
   );
 
-  const inspectOther = cardControls(otherCard).inspect;
+  const inspectOther = await storyInspect(otherCard);
   await expect.element(inspectOther).toBeEnabled();
   inspectOther.element().focus();
   await userEvent.keyboard("{Enter}");
-  const otherTask = cardControls(otherCard).hideDetail;
+  const otherTask = await storyHideDetail(otherCard);
   await expect.element(otherTask).toHaveFocus();
 
   const published = "7".repeat(40);
   attempt.published(published);
   ui.read(makeMe.aMachineAnswer.answeringAttempts(observe(true)).please());
   await expect.element(ui.announcement).toHaveTextContent(progress);
-  await expect.element(ui.execution).toBeDisabled();
+  await expect.element(ui.card).toHaveClass("story-card-starting");
   expect(said).toEqual([progress]);
   const launched = makeMe.aLaunchRecord.executing(story).please();
   attempt.launched(launched.session).settledAt("2026-01-01T00:00:02.000Z");
@@ -148,7 +151,7 @@ test("a keyboard start protects the selected story, announces each transition on
       .please();
   ui.read(read(false));
   await expect.element(ui.announcement).toHaveTextContent(waiting);
-  await expect.element(ui.execution).toBeDisabled();
+  await expect.element(ui.card).toHaveClass("story-card-starting");
   await expect.element(otherTask).toHaveFocus();
 
   attempt.reconciledAt("2026-01-01T00:00:03.000Z");
@@ -157,10 +160,11 @@ test("a keyboard start protects the selected story, announces each transition on
     .getByRole("list", { name: "Sessions" })
     .getByRole("article");
   await expect.element(session).toHaveLength(1);
-  await expect.element(hide).toBeEnabled();
-  await expect.element(hide).toHaveAttribute("aria-expanded", "true");
   await expect.element(detail).toBeVisible();
   await expect.poll(() => said).toEqual([progress, waiting, reconciled]);
   await expect.element(otherTask).toHaveFocus();
   await expect.element(session).not.toHaveFocus();
+  await selectStory(ui.card);
+  await expect.element(hide).toBeEnabled();
+  await expect.element(hide).toHaveAttribute("aria-expanded", "true");
 });

@@ -4,7 +4,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
-import { emptyArea, cardControls, selectedCard } from "./storyCardControls.ts";
+import { emptyArea, selectedCard } from "./storyCardControls.ts";
 
 export { emptyArea };
 
@@ -38,10 +38,6 @@ export async function expectSelected(card: Locator, on: boolean) {
 }
 
 export async function expectInspected(card: Locator, open: boolean) {
-  await expect(cardControls(card).inspection).toHaveAttribute(
-    "aria-expanded",
-    String(open),
-  );
   await expect(storyDetail(card)).toHaveCount(open ? 1 : 0);
 }
 

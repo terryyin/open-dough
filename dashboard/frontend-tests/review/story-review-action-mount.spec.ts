@@ -1,6 +1,6 @@
 // Review changes on a Backlog or Taken story's card, in the mounted Board
-// frame: it follows Inspect story and Notes in the card's inspection group,
-// wraps in reading order, and the keyboard reaches it from Inspect story.
+// frame: it follows the card's facts within the card, and the keyboard reaches
+// it after the action row's Inspect story opens the card's detail.
 // Opening it shows Intent's Changes for that story with the Changes tab
 // focused. Which inputs offer it is the production
 // rule's (`storyComparisonOffered`, proven in
@@ -17,7 +17,8 @@ import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { emptyMachineAnswer } from "../navigation/board-frame-observation-supply.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
+import { tabTo } from "../navigation/board-accessibility.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 type Region = ReturnType<typeof page.getByRole>;
 
@@ -81,10 +82,8 @@ async function mountCard(
   return card;
 }
 
-const inspection = (card: Region) =>
-  card.getByRole("group", { name: "Inspection actions" });
 const reviewChanges = (card: Region) =>
-  inspection(card).getByRole("button", { name: "Review changes" });
+  card.getByRole("button", { name: "Review changes" });
 
 async function expectChangesOpened() {
   const intent = page.getByRole("main", { name: "Intent", exact: true });
@@ -98,24 +97,20 @@ async function expectChangesOpened() {
 const box = (region: Region) => region.element().getBoundingClientRect();
 
 test.each([
-  { width: 1920, height: 900, oneLine: true },
-  { width: 320, height: 900, oneLine: false },
+  { width: 1920, height: 900 },
+  { width: 320, height: 900 },
 ])(
-  "at $width px the inspection group reads in order, and the keyboard reaches Review changes from Inspect story and focuses the comparison feedback",
-  async ({ width, height, oneLine }) => {
+  "at $width px Review changes follows the card's facts, and the keyboard reaches it after the row's Inspect story opens the detail and focuses the comparison feedback",
+  async ({ width, height }) => {
     const card = await mountCard("Backlog", sources.launch(), {
       width,
       height,
     });
-    const inspect = cardControls(inspection(card)).inspect;
-    const notes = cardControls(inspection(card)).notes;
     const action = reviewChanges(card);
     await expect.element(action).toBeVisible();
-    const [a, b, c] = [box(inspect), box(notes), box(action)] as const;
-    const inOrder = (x: DOMRect, y: DOMRect) =>
-      y.top >= x.bottom - 1 || (Math.abs(y.top - x.top) < 4 && y.left > x.left);
-    expect(inOrder(a, b) && inOrder(b, c)).toBe(true);
-    if (oneLine) expect(Math.abs(a.top - c.top)).toBeLessThan(4);
+    const heading = box(card.getByRole("heading", { level: 3 }));
+    expect(box(action).top).toBeGreaterThanOrEqual(heading.bottom - 1);
+    expect(box(action).right).toBeLessThanOrEqual(box(card).right);
     const glyphs = action.element().querySelectorAll("svg");
     expect(action.element().firstElementChild).toBe(
       action.element().querySelector("svg.lucide-git-compare"),
@@ -130,20 +125,15 @@ test.each([
         paintContrast(glyph, [getComputedStyle(glyph).color]),
       ).toBeGreaterThanOrEqual(3);
     }
-    inspect.element().focus();
+    (await storyInspect(card)).element().focus();
     await userEvent.keyboard("{Enter}");
-    await expect
-      .element(cardControls(inspection(card)).hideDetail)
-      .toHaveFocus();
+    await expect.element(await storyHideDetail(card)).toHaveFocus();
     await expect
       .element(
         card.getByRole("region", { name: `Detail for ${subject.title}` }),
       )
       .toBeVisible();
-    await userEvent.tab();
-    await expect.element(notes).toHaveFocus();
-    await userEvent.tab();
-    await expect.element(action).toHaveFocus();
+    await tabTo(action.element());
     await userEvent.keyboard("{Enter}");
     await expectChangesOpened();
   },

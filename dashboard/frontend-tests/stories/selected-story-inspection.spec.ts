@@ -134,6 +134,20 @@ test("the selected Recently done story's row offers Notes and no Inspect story",
   await expect.element(dialog.getByText(completed.title)).toBeVisible();
 });
 
+test("Backlog, Taken and Recently done cards leave Inspect story and Notes to the row and keep their own actions", async () => {
+  await boardWithStages();
+  await selectCard(taken.title);
+  await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
+  const done = storyCard(completed.title);
+  await expect
+    .element(done.getByRole("button", { name: /^Review changes/ }))
+    .toBeVisible();
+  for (const card of [storyCard(backlog.title), storyCard(taken.title), done]) {
+    for (const name of [/^Inspect story$/, /^Hide detail$/, /^Notes\b/])
+      expect(card.getByRole("button", { name }).elements()).toEqual([]);
+  }
+});
+
 test("the row's Inspect story and Notes retarget with the selection and leave when it clears", async () => {
   await boardWithStages();
   await selectCard(backlog.title);

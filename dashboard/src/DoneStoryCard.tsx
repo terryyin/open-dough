@@ -32,7 +32,6 @@ import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { StorySessions } from "./SessionLists.tsx";
-import { StoryNotes } from "./StoryNotesControl.tsx";
 import { StoryReviewAction } from "./StoryReviewAction.tsx";
 import "./agent-assignment.css";
 import "./agent-launch.css";
@@ -148,7 +147,7 @@ export function DoneStoryCard({
         </ol>
       )}
       <div
-        className="story-card-action-group story-card-inspection-group"
+        className="story-card-action-group story-card-quiet-actions"
         role="group"
         aria-label="Story actions"
       >
@@ -158,7 +157,6 @@ export function DoneStoryCard({
           records={launchRecords}
           work={{ identity }}
         />
-        <StoryNotes sourceId={sourceId} identity={identity} title={title} />
         {reviewState}
         {followUp}
       </div>

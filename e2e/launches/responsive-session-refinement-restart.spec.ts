@@ -30,7 +30,6 @@ import {
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
 import {
-  cardControls,
   storyInspect,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
@@ -59,7 +58,8 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
   dashboard.releaseHeldClaude();
   const entry = storyCardSessions(story);
   await expect(entry).toHaveCount(1, { timeout: 30_000 });
-  await expect(cardControls(story).inspection).toBeEnabled({
+  // The story's startup protection ends while the other story stays selected.
+  await expect(story).not.toHaveClass(/\bstory-card-starting\b/, {
     timeout: 30_000,
   });
   await expect(otherHide).toBeFocused();

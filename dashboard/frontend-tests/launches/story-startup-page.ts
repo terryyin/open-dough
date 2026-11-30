@@ -1,4 +1,9 @@
-import { createElement, useState, type ComponentProps } from "react";
+import {
+  createElement,
+  useLayoutEffect,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -6,7 +11,16 @@ import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import { launchOffers } from "../../src/launchOffers.ts";
 import { SessionsOnPage } from "../../src/pageSessions.ts";
-import type { WorkEntry } from "../../src/publishedWork.ts";
+import {
+  StoryInspectionProvider,
+  useStoryInspection,
+} from "../../src/pageStoryInspection.tsx";
+import {
+  StorySelectionProvider,
+  usePageStorySelection,
+  useStorySelection,
+} from "../../src/pageStorySelection.tsx";
+import type { PublishedWork, WorkEntry } from "../../src/publishedWork.ts";
 import { StartupAnnouncer } from "../../src/StartupAnnouncer.tsx";
 import { StartupRecovery } from "../../src/StartupRecovery.tsx";
 import { StoryCard } from "../../src/StoryCard.tsx";
@@ -19,44 +33,60 @@ import { inertPageSessions } from "../sessions/inert-page-sessions.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
 import { startIn } from "../page-objects/storyActions.ts";
 import { storyActionNames as names } from "../../test-support/storyActionNames.ts";
-import { SelectedStoryGroup } from "../../src/SelectedStoryActions.tsx";
-import { BacklogStoryStarts } from "../../src/SelectedStoryStarts.tsx";
+import { SelectedStoryActions } from "../../src/SelectedStoryActions.tsx";
 import "../../src/dashboard-actions.css";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const work = makeMe.aPublishedWork.of(project).at("a".repeat(40)).please();
 const nothing = () => undefined;
 
+// A story's card reading and toggling the page's selection and inspection, as
+// the Board's cards do.
 function CardSituation({
+  work,
   entry,
   launches,
   taken,
 }: {
+  work: PublishedWork;
   entry: WorkEntry;
   launches: ComponentProps<typeof StoryCard>["launches"];
   taken: boolean;
 }) {
-  const [selected, select] = useState(false);
-  const [inspected, inspect] = useState(false);
+  const { selectedIdentity, toggle } = useStorySelection(project.id);
+  const { inspected } = useStoryInspection(project.id);
   return createElement(StoryCard, {
-    work: taken
-      ? makeMe.aPublishedWork.with({ ...work, taken: [entry] }).please()
-      : work,
+    work,
     entry,
     priority: undefined,
     showsSliceProgress: taken,
     launches,
     doneSessions: [],
     offersStart: !taken,
-    selected,
-    onSelect: () => {
-      select(!selected);
-    },
-    inspected,
-    onInspect: () => {
-      inspect(!inspected);
-    },
+    selected: selectedIdentity === entry.identity,
+    onSelect: toggle,
+    inspected: inspected.includes(entry.identity),
     onOpenRoster: nothing,
+  });
+}
+
+// The page's selection and inspection owners, with `identity` selected, as
+// when its story is selected on the Board.
+function SelectedOnPage({
+  identity,
+  children,
+}: {
+  identity: string;
+  children: ReactNode;
+}) {
+  const selection = usePageStorySelection();
+  const { select } = selection.api;
+  useLayoutEffect(() => {
+    select({ project: project.id, identity });
+  }, [select, identity]);
+  return createElement(StorySelectionProvider, {
+    selection,
+    children: createElement(StoryInspectionProvider, null, children),
   });
 }
 
@@ -97,28 +127,34 @@ function StartupOnPage({
     creations: machine.creations,
     workspaces: machine.workspaces,
   };
+  const shown = makeMe.aPublishedWork
+    .with({
+      ...work,
+      backlog: [...(taken ? [] : [entry]), ...(other ? [other] : [])],
+      taken: taken ? [entry] : [],
+    })
+    .please();
   return createElement(
     "main",
     null,
-    createElement(CardSituation, { entry, launches, taken }),
-    taken
-      ? null
-      : createElement(
-          "nav",
-          { className: "dashboard-actions", "aria-label": "Dashboard actions" },
-          createElement(
-            SelectedStoryGroup,
-            null,
-            createElement(BacklogStoryStarts, {
-              sourceId: project.id,
-              entry,
-              launches,
-            }),
-          ),
-        ),
+    createElement(CardSituation, { work: shown, entry, launches, taken }),
+    createElement(
+      "nav",
+      { className: "dashboard-actions", "aria-label": "Dashboard actions" },
+      createElement(SelectedStoryActions, {
+        sourceId: project.id,
+        work: shown,
+        launches,
+      }),
+    ),
     other === undefined
       ? null
-      : createElement(CardSituation, { entry: other, launches, taken: false }),
+      : createElement(CardSituation, {
+          work: shown,
+          entry: other,
+          launches,
+          taken: false,
+        }),
     createElement(StartupRecovery, {
       items: attempts.recoveriesOf(project.id),
       evidence: attempts.attemptEvidence,
@@ -165,13 +201,16 @@ export async function mountStoryStartup(
       value: inertPageSessions,
       children: createElement(PageReadsOnPage, {
         reads,
-        children: createElement(StartupOnPage, {
-          entry,
-          other,
-          read,
-          source,
-          reread,
-          taken,
+        children: createElement(SelectedOnPage, {
+          identity: entry.identity,
+          children: createElement(StartupOnPage, {
+            entry,
+            other,
+            read,
+            source,
+            reread,
+            taken,
+          }),
         }),
       }),
     });
@@ -181,7 +220,7 @@ export async function mountStoryStartup(
     viewport === undefined ? undefined : { viewport },
   );
   const card = page.getByRole("article", { name: entry.title, exact: true });
-  // The Dashboard action row's Starts for the story, as when it is selected.
+  // The Dashboard action row's actions for the story, which is selected.
   const actions = page.getByRole("group", {
     name: names.selectedStoryActions,
   });

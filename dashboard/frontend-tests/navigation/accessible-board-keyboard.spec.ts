@@ -9,7 +9,11 @@ import {
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
-import { cardControls, storyStart } from "../page-objects/storyActions.ts";
+import {
+  storyHideDetail,
+  storyInspect,
+  storyStart,
+} from "../page-objects/storyActions.ts";
 
 const revision = "b".repeat(40);
 const record = "seeds/SEED-008-sync.md";
@@ -71,10 +75,6 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
         stops.push(card.getByRole("button", { name: /^Follow up / }).element());
       }
       expect(card.getByRole("link").elements()).toHaveLength(0);
-      stops.push(
-        cardControls(card).inspect.element(),
-        cardControls(card).notes.element(),
-      );
       if (name === "Taken") {
         stops.push(
           card
@@ -97,17 +97,18 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   const card = board
     .column("Backlog")
     .getByRole("article", { name: first.title, exact: true });
-  const inspect = cardControls(card).inspect;
-  await tabTo(inspect.element());
+  // The selected story's Inspect story in the row opens the card's detail,
+  // whose Canonical record the keyboard reaches next in reading order.
+  const inspect = await storyInspect(card);
+  inspect.element().focus();
   await userEvent.keyboard("{Enter}");
-  const hide = cardControls(card).hideDetail;
+  const hide = await storyHideDetail(card);
   await expect.element(hide).toHaveFocus();
-  const notes = cardControls(card).notes;
   const canonical = card.getByRole("link", {
     name: `Canonical record ${record}`,
     exact: true,
   });
-  await expectTabOrder([notes.element(), canonical.element()]);
+  await tabTo(canonical.element());
   const opened: string[] = [];
   const capture = (event: MouseEvent) => {
     if (!(event.target instanceof HTMLAnchorElement)) return;
@@ -121,9 +122,9 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   await userEvent.keyboard("{Enter}");
   expect(opened).toEqual([recordUrl]);
   await expect.element(canonical).toHaveAttribute("target", "_blank");
-  await expectTabOrder([notes.element(), hide.element()], { shift: true });
+  hide.element().focus();
   await userEvent.keyboard("{Enter}");
-  focusedAndVisible(card.element());
+  focusedAndVisible((await storyInspect(card)).element());
   expect(card.getByRole("link").elements()).toHaveLength(0);
 
   // The selected Backlog story's Starts are in the row, described by the

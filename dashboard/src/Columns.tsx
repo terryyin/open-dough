@@ -43,7 +43,6 @@ function Column({
   selectedIdentity,
   onSelect,
   inspected,
-  onInspect,
   onOpenRoster,
   unreadableProfiles,
 }: {
@@ -57,7 +56,6 @@ function Column({
   selectedIdentity: string | undefined;
   onSelect: (identity: string) => void;
   inspected: readonly string[];
-  onInspect: (identity: string) => void;
   onOpenRoster: OpenRoster;
   unreadableProfiles?: readonly UnreadableProfile[] | undefined;
 }) {
@@ -95,7 +93,6 @@ function Column({
                 selected={selectedIdentity === entry.identity}
                 onSelect={onSelect}
                 inspected={inspected.includes(entry.identity)}
-                onInspect={onInspect}
                 onOpenRoster={onOpenRoster}
               />
             </li>
@@ -126,11 +123,7 @@ export function Columns({
 }) {
   const [backlog, taken] = columns;
   const { selectedIdentity, toggle } = useStorySelection(work.source.id);
-  const {
-    inspected,
-    toggle: toggleInspection,
-    open: inspect,
-  } = useStoryInspection(work.source.id);
+  const { inspected, open: inspect } = useStoryInspection(work.source.id);
   const { opening } = useStoryNavigation();
   useLayoutEffect(() => {
     if (opening?.project !== work.source.id) return;
@@ -157,7 +150,6 @@ export function Columns({
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}
-          onInspect={toggleInspection}
           onOpenRoster={onOpenRoster}
         />
         <Column
@@ -171,7 +163,6 @@ export function Columns({
           selectedIdentity={selectedIdentity}
           onSelect={toggle}
           inspected={inspected}
-          onInspect={toggleInspection}
           onOpenRoster={onOpenRoster}
           unreadableProfiles={work.unreadableProfiles}
         />

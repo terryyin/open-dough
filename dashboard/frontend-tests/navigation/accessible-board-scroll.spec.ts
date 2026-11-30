@@ -5,7 +5,6 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, longBacklog } from "./board-work.ts";
-import { cardControls } from "../page-objects/storyActions.ts";
 
 test("accessible Board reads a backlog longer than one screen by scrolling the Board", async () => {
   await reducedBoardMotion();
@@ -21,14 +20,13 @@ test("accessible Board reads a backlog longer than one screen by scrolling the B
     exact: true,
   });
   const last = cards.last();
-  const inspect = cardControls(last).inspect;
-  expect(board.inReadingRoom(inspect.element())).toBe(false);
+  const lastPriority = last
+    .getByText(`Priority ${longBacklog.length}`, { exact: true })
+    .element();
+  expect(board.inReadingRoom(lastPriority)).toBe(false);
   await userEvent.keyboard("{End}");
-  await expect.poll(() => board.inReadingRoom(inspect.element())).toBe(true);
+  await expect.poll(() => board.inReadingRoom(lastPriority)).toBe(true);
   expect(board.position()).toBeGreaterThan(0);
-  await expect
-    .element(last.getByText(`Priority ${longBacklog.length}`, { exact: true }))
-    .toBeVisible();
   expect(board.inReadingRoom(heading.element())).toBe(true);
   expect(
     board.inReadingRoom(
@@ -38,19 +36,4 @@ test("accessible Board reads a backlog longer than one screen by scrolling the B
     ),
   ).toBe(true);
   expectDocumentStill();
-
-  const start = inspect.element();
-  if (!(start instanceof HTMLElement)) throw new Error("Inspect is missing.");
-  start.focus();
-  const first = cardControls(cards.first()).inspect.element();
-  for (let step = 0; step < 60 && document.activeElement !== first; step += 1) {
-    await userEvent.tab({ shift: true });
-    const stop = document.activeElement;
-    if (stop === null) throw new Error("Reading focus left the Board.");
-    await expect.poll(() => board.inReadingRoom(stop)).toBe(true);
-    expect(
-      heading.element().getBoundingClientRect().bottom,
-    ).toBeLessThanOrEqual(stop.getBoundingClientRect().top);
-  }
-  expect(document.activeElement).toBe(first);
 });

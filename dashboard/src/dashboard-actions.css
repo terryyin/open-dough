@@ -58,6 +58,17 @@
   gap: var(--space-1);
 }
 
+/* Whole-pixel lines for a row label and a Start's shown note keep the row,
+   and so the Board's scroll region beneath it, a whole number of pixels
+   tall; a fractional region leaves its scroll end a pixel short. */
+.dashboard-actions .dashboard-action > .frame-button {
+  line-height: 1.125rem;
+}
+
+.dashboard-actions .dashboard-action-noted > .frame-tooltip > span {
+  line-height: 1.25rem;
+}
+
 :where(.dashboard-action) .dashboard-action-label {
   display: none;
 }

@@ -1,6 +1,6 @@
 // The story readiness scan view at reading widths: a card reads whole beside
-// its badges and its inspection actions in reading order, and the keyboard goes
-// from the card to its detail and back.
+// its badges, the action row's Inspect story and Notes read in order, and the
+// keyboard goes from the row to the card's detail and back.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
@@ -15,21 +15,24 @@ import {
 } from "./pageLayout.ts";
 import {
   canonicalRecord,
-  cardControls,
+  hideDetail,
+  inspectionToggle,
   storyCard,
-  detailToggle,
-  inspectionGroup,
   reviewChanges,
   storyFollowUp,
+  storyHideDetail,
+  storyInspect,
+  storyNotesControl,
   storyStart,
 } from "./storyCardControls.ts";
+import { parts } from "./dashboardParts.ts";
 import { expectBadges } from "./storyCardFacts.ts";
 import { plannedBlocked, plannedReady } from "./storyReadinessFixture.ts";
 import { showColumn } from "./boardPage.ts";
 
 // At 420px and at the 640x450 proxy for 200% browser zoom, a card's scan view
-// reads whole beside its badges, and the keyboard goes from Inspect story to
-// the detail's source links and back to the card.
+// reads whole beside its badges, and once the action row's Inspect story opens
+// the detail, the keyboard goes through the card's actions to its source links.
 export async function expectScanToDetailAt420AndTwiceZoom(
   page: Page,
   taken: Locator,
@@ -39,11 +42,11 @@ export async function expectScanToDetailAt420AndTwiceZoom(
   const blockedCard = storyCard(backlog, plannedBlocked.title);
   for (const window of [narrowWindow, twiceZoomedWindow]) {
     await page.setViewportSize(window);
-    const hide = cardControls(readyCard).hideDetail;
-    if ((await hide.count()) > 0) {
-      await hide.focus();
-      await page.keyboard.press("Enter");
-    }
+    if (
+      (await readyCard.getByRole("region", { name: /^Detail for / }).count()) >
+      0
+    )
+      await hideDetail(readyCard);
     await expectNoSidewaysScrollAndWholeText(page);
     await expect(
       readyCard.getByRole("heading", { name: plannedReady.title }),
@@ -52,39 +55,46 @@ export async function expectScanToDetailAt420AndTwiceZoom(
     await expectBadges(readyCard, { shown: ["Ready for execution"] });
     await expect(blockedCard.getByText("Priority 2")).toBeVisible();
     await expectBadges(blockedCard, { shown: ["Not ready"] });
-    // Not ready leaves the row's Start execution enabled, and the Backlog
-    // card's Inspect story and Notes read in order, whole, within the card.
+    // Not ready leaves the row's Start execution enabled, and the row's
+    // Inspect story and Notes read in order, whole, within the row.
     await expect(await storyStart(blockedCard, "execution")).toBeEnabled();
-    await expectInReadingOrder(blockedCard, [
-      inspectionGroup(blockedCard).getByRole("button", {
-        name: detailToggle,
-      }),
-      cardControls(blockedCard).notes,
+    await expectInReadingOrder(parts(page).dashboardActions, [
+      await inspectionToggle(blockedCard),
+      await storyNotesControl(blockedCard),
     ]);
     // Secondary facts wait in the detail.
     await expect(readyCard).not.toContainText(plannedReady.identity);
     await expect(readyCard.getByRole("link")).toHaveCount(0);
 
-    // From the card, shown by its column's paging control, the keyboard visits
-    // Follow up before Inspect story.
+    // In the card, shown by its column's paging control, once the row's
+    // Inspect story opens its detail, the keyboard visits Follow up and Review
+    // changes before the detail's source links.
     await showColumn(page, "Taken");
-    const inspect = cardControls(readyCard).inspect;
-    await readyCard.focus();
-    await expectTabOrder(page, [storyFollowUp(readyCard), inspect]);
+    const inspect = await storyInspect(readyCard);
+    await inspect.focus();
     await page.keyboard.press("Enter");
     const detail = readyCard.getByRole("region", {
       name: `Detail for ${plannedReady.title}`,
     });
     await expect(detail).toContainText(plannedReady.identity);
     const canonical = canonicalRecord(detail);
-    const notes = cardControls(readyCard).notes;
     const review = reviewChanges(readyCard);
-    await expectTabOrder(page, [notes, review, canonical]);
+    await readyCard.focus();
+    await expectTabOrder(page, [storyFollowUp(readyCard), review, canonical]);
     await expect(canonical).toBeInViewport({ ratio: 1 });
     await expectNoSidewaysScrollAndWholeText(page);
-    await expectTabOrder(page, [review, notes, hide], "Shift+Tab");
+    await expectTabOrder(page, [review, storyFollowUp(readyCard)], "Shift+Tab");
+    // The row's Hide detail, from the keyboard, keeps the keyboard there.
+    const hide = await storyHideDetail(readyCard);
+    await hide.focus();
     await page.keyboard.press("Enter");
     await expect(detail).toHaveCount(0);
-    await expectFocusedAndIndicated(page, readyCard);
+    const inspectAgain = await storyInspect(readyCard);
+    await expect(inspectAgain).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expectFocusedAndIndicated(page, inspectAgain);
+    // The next window selects the blocked story from its Backlog card again.
+    await showColumn(page, "Backlog");
   }
 }

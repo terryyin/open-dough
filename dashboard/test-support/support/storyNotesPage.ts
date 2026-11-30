@@ -138,14 +138,6 @@ export function storyNotesPage(page: Page) {
         dialog.getByRole("alert").filter({ hasText: message }),
       ).toBeVisible();
     },
-    expectUnreadable: async (card: Locator, message: string) => {
-      await expect(
-        card.getByRole("status").filter({ hasText: message }),
-      ).toBeVisible();
-      await expect(card.getByRole("button", { name: n.counted })).toHaveCount(
-        0,
-      );
-    },
     expectComposing: async (text: string) => {
       await expect(field).toBeVisible();
       await expect(field).toHaveValue(text);
@@ -153,13 +145,11 @@ export function storyNotesPage(page: Page) {
     expectNoteContext: async (text: string, context: string | RegExp) => {
       await expect(entry(text)).toContainText(context);
     },
+    // The count the action row's Notes names for the card's story.
     expectCount: async (card: Locator, count: number) => {
-      await expect(
-        card.getByRole("button", {
-          name: n.count(count),
-          exact: true,
-        }),
-      ).toBeVisible();
+      await expect(await storyNotesControl(card)).toHaveAccessibleName(
+        n.count(count),
+      );
     },
   };
 }

@@ -1,9 +1,8 @@
-// What a card offers: a Taken card's kept Start, and in its inspection group
-// Inspect story and Notes. A Backlog story's Starts, and a selected story's
-// Inspect story and Notes, are the action row's. Inspect story opens its
-// detail from the snapshot already read and is named Hide detail while that
-// detail is open. Each card's detail opens on its own, and several can be
-// open at once.
+// What a card offers: a Taken card's kept Start and Review changes. A Backlog
+// story's Starts, and a selected story's Inspect story and Notes, are the
+// action row's. Inspect story opens the card's detail from the snapshot
+// already read and is named Hide detail while that detail is open. Each card's
+// detail opens on its own, and several can be open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
@@ -76,15 +75,6 @@ export const inspectionToggle = (card: Locator) =>
 export const storyNotesControl = (card: Locator) =>
   selectedStoryAction(card, storyNotesNames.control);
 
-// The card's own Inspect story and Notes, for readers of the card's
-// inspection group; pressing them leaves the selection as it is.
-export const cardControls = (card: Locator) => ({
-  inspect: card.getByRole("button", { name: names.inspect }),
-  hideDetail: card.getByRole("button", { name: names.hideDetail }),
-  inspection: card.getByRole("button", { name: detailToggle }),
-  notes: card.getByRole("button", { name: storyNotesNames.control }),
-});
-
 export const storyFollowUpSelector =
   '.story-card-frame > button[aria-haspopup="dialog"][aria-label^="Follow up "]';
 export const storyFollowUp = (scope: Locator) =>
@@ -141,11 +131,6 @@ export async function pointerDownOn(action: Locator) {
   await action.page().mouse.move(x + width / 2, y + height / 2);
   await action.page().mouse.down();
 }
-
-// A card's inspection group (Inspect story and Notes, plus Review changes when
-// offered).
-export const inspectionGroup = (card: Locator) =>
-  card.getByRole("group", { name: "Inspection actions" });
 
 // A Start's note: part of the Start's accessible description, shown in the
 // Start's tooltip.
