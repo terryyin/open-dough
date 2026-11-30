@@ -261,3 +261,17 @@ full groups.
 Refinement was not needed: the six slices share one combination rule and one
 chosen-scope value, each slice has its own proof loop, and all fit the slice
 size. No remaining slice-specific concern was found within these boundaries.
+
+## Execution complete
+
+Product advice: Order anything in SEED-418 that combines or orders published
+records by Git history, not session `closedAt`: the combined comparison drops
+a session's changes when close order differs from landing order, corrected by
+[Keep combined session comparisons faithful to history](../../seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history),
+and [Recover expired session reviews](../../seeds/SEED-418-review-published-session-changes.md#recover-expired-session-reviews)
+should plan the same way. The toggling Review scope makes switching from one
+session to another take two picks and closes after each pick; consider an
+"only this session" action or a list that stays open while choosing several
+before more of the seed builds on it. A new review query field needs a case
+at the HTTP request-parser layer, since handler specs and keyed mounted
+answers skip it.

@@ -100,6 +100,27 @@ changes by who contributed them.
    measured revisions, each with its own evidence, rather than a judgment of
    the combined result.
 
+<a id="order-combined-sessions-by-history"></a>
+
+### Keep combined session comparisons faithful to history
+
+**Identity:** SEED-418#order-combined-sessions-by-history
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/917-order-combined-sessions-by-history/PLAN.md"}
+```
+
+**Goal:** A reviewer who chooses several published sessions together sees
+every chosen session's changes, even when the sessions closed in a different
+order from the order their ranges landed, and learns which chosen session
+stops the comparison when one cannot be read.
+
+**Scope:** Correct the combined comparison delivered by
+[Review the combined changes of selected sessions](#review-selected-sessions-together):
+apply chosen ranges in Git history order, name the chosen session lacking a
+published record, refuse a range choice on a combined read, and word combined
+read failures for several sessions. Plan:
+[917](../slice-plans/917-order-combined-sessions-by-history/PLAN.md).
+
 <a id="recover-expired-session-reviews"></a>
 
 ### Recover expired session reviews from Git history
