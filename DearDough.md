@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 662. Removed numbers are never reused.
+- Highest allocated local number: 663. Removed numbers are never reused.
 - Recovery: `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the full earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -743,6 +743,13 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
 - Execution: SEED-417#use-sidebars-consistently-across-the-dashboard (plan 837, slice 4 `9e88e5e64`)
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`)
 - Execution: SEED-413#start-launch-specs-without-the-start-pipeline (plan 897, first implementation `6129e4d3b`)
+- Execution: SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912, first implementation `91fab85ee`)
+  - Timestamp: 2026-11-30T13:33:08+08:00
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: the premise rows settled only the red half of each red-then-green case. Slice 1 promised Open terminal enabled "once the attempt is answered as launched and no longer running", and slice 2's resume case reused that machine. Both first focused runs failed because such a story stays `reconciling` until a published read (`s1-focused.log`, `s2-focused-1.log` in the execution evidence; plan 912 slice notes).
+  - Observed effect: one failed focused run per slice. Both cases were rewritten to assert a different after-startup state than the plan's wording.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -962,3 +969,16 @@ Concrete defect — Plan 907's decision says "The row and its controls use the c
   - Evidence: slice 2 (`bf89668d4`) added Open terminal outside the card's `StartupFrame`. Slices 6 and 7 hand-built protection per control (`SelectedKeptStart`, `StartSession.protectedBy`). Slice 7's first return named its own startup protection as a gap. The retrospective outcome review found the unprotected Open terminal, now correction SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912).
   - Observed effect: the defect shipped on the story branch. Each slice's acceptance checked only its own control. Also in slice 5, a "no behavior change" Structure slice moved card state to a never-cleared page map, which acceptance returned before delivery.
   - Inference: briefs carried the decision as context, not as a promise owned by a slice, so no acceptance compared it with the whole row.
+
+## DD-663 — A correction plan's slices carried a Status the delivery reader refuses <a id="dd-663"></a>
+Concrete defect — Guarded delivery reads only `Status: planned|done`. Plan 912, written by plan 907's retrospective (`008fc91cb`), gave both slices `Status: not started`. The obligations `list` and `check` accepted the plan, so only the first delivery found it.
+
+### Occurrences
+- Execution: SEED-416#share-startup-protection-with-the-selected-story-actions (plan 912, first implementation `91fab85ee`)
+  - Timestamp: unknown (between the slice 1 obligations check and commit `91fab85ee` at 2026-11-30T13:45:52+08:00)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: unknown
+  - Evidence: `execution-increment-delivery.mjs fresh` returned `preparation-failed`, operation `plan/status mutation`: "An ordered slice is missing a supported Type or Status: planned|done".
+  - Observed effect: one refused delivery attempt. The coordinator rewrote both Status lines to `planned` and retried.
+  - Inference: retrospective correction planning and the obligations script do not apply the status vocabulary that delivery enforces.

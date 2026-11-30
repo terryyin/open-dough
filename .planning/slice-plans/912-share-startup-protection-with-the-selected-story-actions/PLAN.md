@@ -255,6 +255,15 @@ Delivered:
     `agent-launch-publication-receipt-failure` passed 6/6.
   - `npm run typecheck:dashboard` and `npx tsc --noEmit -p e2e` passed.
 
+## Execution complete
+
+Product advice: no change. Both slices meet F1–F4. A story launched or
+resumed from the row stays reconciling until a published read, as its card
+does. So the row's Open terminal comes back with the card's controls, and
+the row adds no rule of its own. Convergence with the Backlog (plan 904)
+and Review changes siblings' parallel row owners stays with story wrap-up
+and sibling reconciliation, as this plan's scope excludes it.
+
 ## Proof and local gate
 
 Run from the checkout root. Run long checks on a fully awake Mac on AC
