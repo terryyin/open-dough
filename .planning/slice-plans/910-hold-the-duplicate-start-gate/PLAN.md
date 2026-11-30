@@ -148,7 +148,7 @@ composed machine in slices 3 and 4.
 ### 3. Hold Claude duplicate starts at the start service
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: within 15 active minutes.
 
 Use a composed machine whose checkout is the origin project. Hold the first
@@ -243,6 +243,13 @@ slice-specific concern.
   specs passed four cases, and the kept-start spec passed both actual
   home-based workflow and retry cases. Independent refactoring found no
   changes to make. See the `s2-return` and `s2-*` run records.
+- Slice 3 passed all seven Claude cases in 11.91 s with the default timeout.
+  Its changed-choice case observed the composed kept-start read and rejected
+  the duplicate after publication. Its start-less case reached the real
+  refinement store. The named instruction case accepted a duplicate with
+  `alreadySubmitted` disabled, then the scratch edit was restored. The
+  subject-spec-only review found no refactor candidate. See `s3-return`
+  and the `s3-*` run records. G3 retains its Codex proof in slice 4.
 - Refinement requests matching a held pre-publication start reach
   `alreadySubmitted` in `dashboard/server/launchAttemptConflicts.ts` while the
   owned attempt's publication is `unknown`. The answer is `failed` /
