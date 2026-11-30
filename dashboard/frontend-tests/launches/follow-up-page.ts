@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
 import type { LaunchAttemptSource } from "../../src/launchAttempts.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { StartSession } from "../../src/StartSession.tsx";
@@ -24,6 +25,11 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { adHocLaunches, launchDialog } from "./ad-hoc-launch-page.ts";
 import { useMountedLaunchAttempts } from "./mounted-launch-attempts.ts";
+import {
+  mountBoardFrame,
+  type BoardFrameMachine,
+} from "../navigation/board-frame-mount.ts";
+import { boardWork } from "../navigation/board-work.ts";
 
 const project = makeMe.aPublishedSource.openDough.please();
 const machine = makeMe.aMachineAnswer.please();
@@ -124,4 +130,117 @@ export async function openStoryFollowUp(
   });
   await launcher.click();
   return { launcher, form: launchDialog(), accept };
+}
+
+export const eligibleDone = {
+  identity: "SEED-826#eligible",
+  title: "Follow up the selected story",
+};
+export const withheldDone = {
+  identity: "SEED-827#withheld",
+  title: "Keep the terminal open",
+};
+export const otherDone = {
+  identity: "SEED-828#other",
+  title: "Follow up the other story",
+};
+const takenDone = {
+  identity: "SEED-59#story",
+  title: "Repair the installer's update report",
+};
+
+type NamedStory = { readonly identity: string; readonly title: string };
+
+const closedSession = (story: NamedStory, sessionId: string) =>
+  makeMe.aLaunchRecord
+    .executing(story)
+    .inClaudeSession({ sessionId })
+    .markedDoneAt("2026-11-17T00:00:00.000Z")
+    .please();
+
+// Mounts the real Board. `hold` keeps those done bodies unread until release.
+// The default Taken story keeps a session that still opens its terminal, so
+// its own Follow up stays withheld.
+export async function mountDoneFollowUps({
+  stories,
+  unavailable = [],
+  reopenable = [],
+  accept,
+  hold = [],
+}: {
+  readonly stories: readonly NamedStory[];
+  readonly unavailable?: readonly NamedStory[];
+  readonly reopenable?: readonly NamedStory[];
+  readonly accept?: BoardFrameMachine["accept"];
+  readonly hold?: readonly string[];
+}) {
+  const { done, doneReads } = makeMe.aDoneCatalog
+    .holding(
+      stories.map((story, index) =>
+        makeMe.aDoneRecord
+          .completed({
+            ...story,
+            completedAt: new Date(
+              Date.UTC(2026, 10, 28 - index, 12),
+            ).toISOString(),
+          })
+          .please(),
+      ),
+    )
+    .please();
+  const work = boardWork([], { done });
+  const fileOf = (identity: string) =>
+    done.records.find((record) => record.identity === identity)?.fileName ?? "";
+  const waiting = new Map<string, Promise<void>>();
+  const releaseHeld = new Map<string, () => void>();
+  for (const identity of hold) {
+    const file = fileOf(identity);
+    waiting.set(
+      file,
+      new Promise((resolve) => {
+        releaseHeld.set(identity, () => {
+          waiting.delete(file);
+          resolve();
+        });
+      }),
+    );
+  }
+  const bodies: DoneRecordReadSource = {
+    readBodies: async (project, revision, files, signal) => {
+      await Promise.all(
+        files.flatMap((file) => {
+          const pending = waiting.get(file);
+          return pending === undefined ? [] : [pending];
+        }),
+      );
+      return doneReads.readBodies(project, revision, files, signal);
+    },
+  };
+  await mountBoardFrame(
+    { ...work, done: { ...done, revision: work.revision } },
+    { width: 2400, height: 900 },
+    "stories",
+    {
+      answer: makeMe.aMachineAnswer
+        .observingDone(
+          ...[...reopenable, takenDone].map((story, index) =>
+            closedSession(story, `reopen-${String(index)}`),
+          ),
+        )
+        .observingUnavailable(
+          ...unavailable.map((story, index) =>
+            closedSession(story, `closed-${String(index)}`),
+          ),
+        )
+        .please(),
+      ...(accept === undefined ? {} : { accept }),
+    },
+    { done: bodies },
+  );
+  return {
+    revision: work.revision,
+    release: (identity: string) => {
+      releaseHeld.get(identity)?.();
+    },
+  };
 }

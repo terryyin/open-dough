@@ -1,13 +1,24 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { FollowUpFile } from "../../src/followUpRequest.ts";
 import type { StoryNote, StoryNotesAnswer } from "../../src/storyNote.ts";
+import { launchDialog } from "./ad-hoc-launch-page.ts";
 import {
+  eligibleDone,
   followUpRevision as revision,
+  mountDoneFollowUps,
   openStoryFollowUp,
+  otherDone,
 } from "./follow-up-page.ts";
 import { mountStoryStartup } from "./story-startup-page.ts";
-import { storyNotes } from "../page-objects/storyActions.ts";
+import type { BoardFrameMachine } from "../navigation/board-frame-mount.ts";
+import { boardReading } from "../navigation/board-reading-page.ts";
+import {
+  selectedStoryAction,
+  selectedStoryActions,
+  storyNotes,
+} from "../page-objects/storyActions.ts";
 
 const story = makeMe.aWorkEntry
   .with({
@@ -158,4 +169,67 @@ test("a selected Taken story's row shows its waiting notes", async () => {
   const notes = await storyNotes(card);
   await expect.element(notes).toHaveAccessibleName("Notes (1)");
   await expect.element(notes).toHaveAccessibleDescription("1 note waiting");
+});
+
+test("toolbar Follow up opens that story's composer and Escape returns focus to it", async () => {
+  await mountDoneFollowUps({ stories: [eligibleDone] });
+  await boardReading.selectStory(eligibleDone.title);
+  const followUp = selectedStoryAction("Follow up");
+  await followUp.click();
+  const { dialog } = launchDialog();
+  await expect
+    .element(
+      dialog.getByText(
+        `Follows up ${eligibleDone.identity} — ${eligibleDone.title}`,
+      ),
+    )
+    .toBeVisible();
+  await expect.element(dialog.getByText(/^Status: Done\./)).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeInTheDocument();
+  await expect.element(followUp).toHaveFocus();
+});
+
+test("an in-flight follow-up stays with the story that started it", async () => {
+  const accept = vi
+    .fn<NonNullable<BoardFrameMachine["accept"]>>()
+    .mockResolvedValue({ kind: "failed", explanation: "Declined." });
+  const mounted = await mountDoneFollowUps({
+    stories: [eligibleDone, otherDone],
+    accept,
+  });
+  await boardReading.selectStory(eligibleDone.title);
+  const followUp = selectedStoryAction("Follow up");
+  await followUp.click();
+  await launchDialog().instruction.fill("Stay with the first story");
+  await launchDialog().start.click();
+  const failed = selectedStoryActions().getByText("Launch failed: Declined.");
+  await expect.element(failed).toBeVisible();
+
+  await boardReading.selectStory(otherDone.title);
+  await expect.element(failed).not.toBeInTheDocument();
+  expect(document.activeElement).not.toBe(followUp.query());
+  await followUp.click();
+  await expect
+    .element(
+      launchDialog().dialog.getByText(
+        `Follows up ${otherDone.identity} — ${otherDone.title}`,
+      ),
+    )
+    .toBeVisible();
+  await launchDialog().instruction.fill("Check the other story");
+  await launchDialog().start.click();
+  await expect.poll(() => accept.mock.calls.length).toBe(2);
+  expect(accept.mock.calls[0]?.[0]).toMatchObject({
+    instruction: "Stay with the first story",
+    followUp: {
+      story: { identity: eligibleDone.identity, revision: mounted.revision },
+    },
+  });
+  expect(accept.mock.calls[1]?.[0]).toMatchObject({
+    instruction: "Check the other story",
+    followUp: { story: { identity: otherDone.identity } },
+  });
+  await boardReading.selectStory(eligibleDone.title);
+  await expect.element(failed).toBeVisible();
 });

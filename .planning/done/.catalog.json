@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_act-on-the-selected-completed-story-from-the-toolbar.json",
+      "identity": "SEED-416#act-on-the-selected-completed-story-from-the-toolbar",
+      "completedAt": "2026-11-30T22:02:57.626Z",
+      "blob": "de0e26cf2532b11a1582ca55f3fa050873ebdad9"
+    },
+    {
       "fileName": "SEED-366_tell-the-developer-why-an-automatic-start-was-held.json",
       "identity": "SEED-366#tell-the-developer-why-an-automatic-start-was-held",
       "completedAt": "2026-11-30T17:17:55.101Z",

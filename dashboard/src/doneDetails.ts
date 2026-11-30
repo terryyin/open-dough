@@ -7,10 +7,12 @@
 // read, and needed records wait, still reading, until the caller says they
 // may be read (`readable`).
 //
-// What a record says stays known for as long as the project is shown: a
-// record's text is the blob it is kept by, so a later revision listing the
-// same blob shows it without another read. A newer revision or another
-// project abandons the reads still under way for the last one; their answers
+// What a record says stays known while that project stays shown: a record's
+// text is the blob it is kept by, so a later revision listing the same blob
+// shows it without another read. Showing another project forgets those
+// settled records at once, so a return asks again instead of keeping them
+// until the other project's read settles. A newer revision or another project
+// also abandons the reads still under way for the last one; their answers
 // change nothing shown. Each newly asked group of records is one read under
 // the shared wait bound (`./readWaitBound.ts`), so a failed or stalled read
 // leaves those records a gap, said once with the reason, while every record
@@ -87,6 +89,12 @@ export function useDoneDetails(
     revision,
     details: new Map(),
   });
+  // Forget the previous project's settled records on this render. A later
+  // read must not be what drops them: returning first would show the old
+  // bodies and ask for nothing.
+  if (known.sourceId !== source.id) {
+    setKnown({ sourceId: source.id, revision, details: new Map() });
+  }
   const details = detailsAt(known, source.id, revision);
   // The records being read now, kept as they change so a read is never asked
   // twice.

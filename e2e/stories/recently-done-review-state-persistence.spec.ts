@@ -37,18 +37,31 @@ test("review state survives reload and restart, with keyboard Unreview preservin
   const b = review.card(boardReviewRecords.storyB.title);
   const c = review.card(boardReviewRecords.storyC.title);
   const count = review.column.getByText("3 entries", { exact: true });
+  await emptyArea(a.article).click();
+  await expectSelected(a.article, true);
   await a.markAsReviewed.click();
   await a.expectReviewed(true);
+  await expectSelected(a.article, true);
+  await expectSelected(b.article, false);
 
   await test.step("after a reload A is still reviewed; marking B then keeps both reviewed", async () => {
     await page.reload();
     await expectEntries(review.column, titles);
+    await emptyArea(a.article).click();
+    await expectSelected(a.article, true);
     await a.expectReviewed(true);
-    await b.expectReviewed(false);
     await expect(a.actions.getByRole("status")).toHaveText("");
+    await emptyArea(b.article).click();
+    await expectSelected(b.article, true);
+    await expectSelected(a.article, false);
+    await b.expectReviewed(false);
     await b.markAsReviewed.click();
+    await expectSelected(b.article, true);
+    await expectSelected(a.article, false);
     await page.reload();
+    await emptyArea(a.article).click();
     await a.expectReviewed(true);
+    await emptyArea(b.article).click();
     await b.expectReviewed(true);
   });
 
@@ -66,14 +79,17 @@ test("review state survives reload and restart, with keyboard Unreview preservin
     try {
       await page.reload();
       await expectEntries(review.column, titles);
+      await emptyArea(a.article).click();
       await a.expectReviewed(true);
+      await emptyArea(b.article).click();
       await b.expectReviewed(true);
+      await emptyArea(c.article).click();
       await c.expectReviewed(false);
 
-      // Unreview restores Mark as reviewed, with the keyboard on it, C
-      // selected again.
-      await emptyArea(c.article).click();
-      await expectSelected(c.article, true);
+      // Unreview restores Mark as reviewed, with the keyboard on it, and
+      // A remains the selected story.
+      await emptyArea(a.article).click();
+      await expectSelected(a.article, true);
       await a.unreview("Unreview this story?", "keyboard");
       await a.expectReviewed(false);
       await expect(a.markAsReviewed).toBeFocused();
@@ -82,15 +98,17 @@ test("review state survives reload and restart, with keyboard Unreview preservin
       );
       await expectEntries(review.column, titles);
       await expect(count).toBeVisible();
-      await expectSelected(c.article, true);
-      await expectSelected(a.article, false);
+      await expectSelected(a.article, true);
+      await expectSelected(b.article, false);
       await expect(sidePanelContents(page)).toHaveCount(0);
       expect(
         Object.keys(keptReviewStates(dashboard)?.["open-dough"] ?? {}),
       ).toEqual([boardReviewRecords.storyB.identity]);
 
       await page.reload();
+      await emptyArea(a.article).click();
       await a.expectReviewed(false);
+      await emptyArea(b.article).click();
       await b.expectReviewed(true);
       expect(await repositoryState(origin)).toEqual(repository);
     } finally {

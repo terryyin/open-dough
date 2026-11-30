@@ -134,6 +134,11 @@ export function useRecentlyDone({
     sourceId,
     currentPublishedSessions(publishedSessions, now),
   );
+  // The selected entry from the listed records, before paging. A story the
+  // list does not hold supplies none.
+  const selected = listed.find(
+    (each) => each.record.identity === includeIdentity,
+  );
   // The entry holding the keyboard stays shown wherever it now stands.
   const held = range.heldIn(sourceId);
   const heldAt =
@@ -147,13 +152,35 @@ export function useRecentlyDone({
   });
   const { shown, older } = shownPrefix(listed, requested);
   const unreadable = done?.status === "catalogued" ? done.unreadable : [];
-  // The records of the stories shown, and of the record files the catalog
-  // could not read, whose problem only their text says, read once the
-  // sessions have placed the stories.
+  const shownRecords = shown.map(({ record }) => record);
+  // Shown records, and, after Show latest 10, the selected record that
+  // collapse left outside those ten, read once at this catalog revision. A
+  // project-return window does not add it. A pending destination extends
+  // the shown prefix before it is asked. A body already cached is not asked
+  // again. Unreadable catalog files are read for the problem their text says,
+  // once the sessions have placed the stories.
+  const pending = range.wanted(sourceId);
+  const pendingAt =
+    pending === undefined
+      ? -1
+      : listed.findIndex((each) => holdsEntry(each, pending.entry));
+  const destinationInside =
+    pending === undefined || (pendingAt >= 0 && pendingAt < requested);
+  const selectedOffPage =
+    range.collapsedToLatest(sourceId) &&
+    destinationInside &&
+    selected !== undefined &&
+    shownRecords.every((record) => record.identity !== selected.record.identity)
+      ? selected.record
+      : undefined;
   const details = useDoneDetails(
     work.source,
     revision,
-    [...shown.map(({ record }) => record), ...unreadable],
+    [
+      ...shownRecords,
+      ...(selectedOffPage === undefined ? [] : [selectedOffPage]),
+      ...unreadable,
+    ],
     sessionsSettled,
   );
   useDestinationAnswer(
@@ -190,6 +217,7 @@ export function useRecentlyDone({
       detail: details.detailOf(record),
     })),
     shown,
+    selected,
     older,
     details,
     // The revision the shown done records are read at.

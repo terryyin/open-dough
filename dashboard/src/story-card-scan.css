@@ -48,14 +48,15 @@
 
 /* Review changes and quiet Reviewed stay reachable but quieter than the
    current session; the outstanding Mark as reviewed warning keeps its filled
-   red. A card offering none of them shows no such group. */
+   red. The Partially reviewed fact is text, not a button, and stays visible.
+   A card offering neither a button nor that fact shows no such group. */
 .story-card-quiet-actions {
   margin-top: var(--space-1);
   padding-top: var(--space-2);
   border-top: 1px solid var(--line);
 }
 
-.story-card-quiet-actions:not(:has(button)) {
+.story-card-quiet-actions:not(:has(button, .story-review-state-partial)) {
   display: none;
 }
 

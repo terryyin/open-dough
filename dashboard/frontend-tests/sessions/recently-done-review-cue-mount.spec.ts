@@ -77,15 +77,18 @@ test("equal identities use their own project's review state; every shown matchin
 
   const card = reviewCard(localTitle);
   await onTheBoard(async () => {
+    await card.select();
     await card.reviewedButton.click();
     await card.confirm.click();
     await expect.element(card.markAsReviewed).toBeVisible();
+    expect(card.selected()).toBe(true);
   });
   await expect.poll(cue(localSessionTitle)).toBe(true);
   expect(cueOf(shown.row(linked.title))).toBe(true);
   await onTheBoard(async () => {
     await card.markAsReviewed.click();
     await expect.element(card.reviewedButton).toBeVisible();
+    expect(card.selected()).toBe(true);
   });
   await expect.poll(cue(localSessionTitle)).toBe(false);
   expect(cueOf(shown.row(linked.title))).toBe(true);
@@ -171,8 +174,10 @@ test("pending local review evidence stays unknown and its pre-save answer cannot
   await page.getByRole("radio", { name: "Pygardon" }).click();
   const card = reviewCard(linked.title);
   await onTheBoard(async () => {
+    await card.select();
     await card.markAsReviewed.click();
     await expect.element(card.reviewedButton).toBeVisible();
+    expect(card.selected()).toBe(true);
   });
   await expect.poll(() => cueOf(shown.row(linked.title))).toBe(false);
   stale.release();

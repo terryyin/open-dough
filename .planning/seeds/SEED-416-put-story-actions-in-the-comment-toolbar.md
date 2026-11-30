@@ -63,68 +63,6 @@ planning references. Git retains its history.
 ## Story decomposition
 
 
-<a id="act-on-the-selected-completed-story-from-the-toolbar"></a>
-
-### Act on the selected completed story from the toolbar
-
-**Identity:** SEED-416#act-on-the-selected-completed-story-from-the-toolbar
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d4e4d0cb450ef659efe088455986a06bee22fb6d5d1ef6cfb4965c3b32129499","plan":"afb7d36067f65d3a73b04e049416305424283771ec9fd155785d6837635716f2"}}
-```
-
-**Goal.** A developer can select a completed story and follow up on it or
-record its review from the Dashboard action row. Each session entry still
-lets the developer act on that session.
-
-**Scope.**
-
-- The row's **Selected story actions** group shows the selected Recently done
-  story's eligible **Follow up** and **Mark as reviewed** or **Reviewed**
-  beside **Notes** when the Backlog sibling's Notes move is present. Move
-  these two whole-story controls from the card. The group follows the
-  project's current selection, even when paging hides its card. Clearing the
-  selection or selecting another stage removes the completed-story controls.
-  At narrow widths their icons keep accessible names and tooltips.
-- Follow up continues to need readable story context. It is offered under the
-  existing session-access rule, so a conversation that can still be opened
-  remains available on its session entry. Follow up opens the existing dialog
-  with the selected story's context, eligible session choices and waiting
-  notes, and Start uses that story as the source.
-- The whole-story review control uses the published story identity even while
-  the story body is unread, once the project's local review state is known.
-  Marking the story covers its current reviewable sessions. Reviewing one
-  session changes that session's mark and updates the aggregate story state.
-  **Partially reviewed** stays readable as a story fact. **Reviewed** asks
-  before unreviewing the story and its sessions. Preserve save feedback and
-  keyboard return when the same story remains selected. A question or pending
-  save for one story cannot act on another selection.
-- Session-specific Read final report, Mark as reviewed or Reviewed, Review
-  session changes, Follow up, and Session details stay on their entries under
-  their existing rules. The sibling stories own Notes, whole-story Review
-  changes, the story finder, and changes to Board and Intent navigation.
-
-**Key examples.**
-
-1. A completed story with a readable record and no reopenable conversation
-   is selected. Follow up opens its whole-story dialog. Starting with a
-   chosen session and waiting note uses that story and the chosen attachments.
-   A story with a reopenable conversation offers its session entry's access
-   instead. The session entry's own Follow up, when eligible, names the session.
-2. A selected story has two completed sessions and one is reviewed. The
-   card shows Partially reviewed and the toolbar offers Mark as reviewed.
-   Marking the story updates both entries. Reviewed asks before unreviewing
-   them. Cancel or Escape keeps the saved state. A failed save leaves the
-   last saved state and reports the failure. Selecting another story brings
-   that story's control and state.
-3. A story is selected by its catalog identity while its body is still being
-   read. Mark as reviewed is available once review state arrives. Follow up
-   becomes available when readable context arrives, if eligible. An older
-   story selected before the developer collapses Recently done keeps its
-   actions. Clearing the selection removes them.
-4. At phone width the named toolbar icons open the same review confirmation
-   and Follow up dialog. The card has no duplicate whole-story controls and
-   its session actions keep their session-specific destinations.
-
 <a id="return-to-the-board-without-view-switches"></a>
 
 ### Return to the Board without view switches

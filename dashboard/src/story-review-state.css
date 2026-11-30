@@ -26,6 +26,18 @@
   border-color: var(--line);
 }
 
+/* The toolbar's Reviewed icon stays quiet on the row, as it did on the card. */
+.selected-story-actions .story-review-state-reviewed {
+  background: transparent;
+}
+
+/* The text colour contrasts with the row behind the focus ring. */
+.selected-story-actions .start-launch-button:focus,
+.selected-story-actions .start-launch-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
 /* Some of the story's sessions are reviewed: a quiet badge beside the
    outstanding action, read as text, not a control. */
 .story-review-state-partial {

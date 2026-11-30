@@ -29,6 +29,12 @@ import {
 import { radio } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import {
+  cardStoryFollowUp,
+  expectNoCompletedStoryFollowUp,
+  openSelectedDoneFollowUp,
+  selectedStoryAction,
+} from "../../dashboard/test-support/storyCardControls.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { readFinalReportControl } from "../../dashboard/test-support/finalReportPages.ts";
 import { attachStoryNotes } from "../../dashboard/test-support/support/attachStoryNotesPage.ts";
@@ -41,9 +47,6 @@ test.use({ projectFolders: ["open-dough"] });
 
 const cardOf = (page: Page, title: string) =>
   parts(page).recentlyDone.getByRole("article", { name: title, exact: true });
-
-const followUp = (card: Locator, story: typeof recoverStory) =>
-  card.getByRole("button", { name: `Follow up ${storyNameOf(story)}` });
 
 const contextList = (dialog: Locator) =>
   dialog.getByRole("list", { name: "Follow-up context" }).getByRole("listitem");
@@ -95,11 +98,18 @@ test("a done story's Follow up sends only the retained session selected through 
   await test.step("a card holding a session that opens its terminal offers no Follow up", async () => {
     const held = cardOf(page, reopenableStory.title);
     await expect(openTerminalControl(held)).toBeVisible();
-    await expect(followUp(held, reopenableStory)).toHaveCount(0);
+    await expectNoCompletedStoryFollowUp(held);
+    await expect(
+      cardStoryFollowUp(held, storyNameOf(reopenableStory)),
+    ).toHaveCount(0);
   });
 
   await test.step("a done story holding no session lists its facts and says no session context is retained", async () => {
-    await followUp(cardOf(page, otherStory.title), otherStory).click();
+    const other = cardOf(page, otherStory.title);
+    await expect(cardStoryFollowUp(other, storyNameOf(otherStory))).toHaveCount(
+      0,
+    );
+    await openSelectedDoneFollowUp(other);
     await expect(dialog).toContainText(`Follows up ${storyNameOf(otherStory)}`);
     await expect(contextList(dialog)).toHaveText(
       storyItems(otherStory, completedAt, "no session"),
@@ -119,7 +129,10 @@ test("a done story's Follow up sends only the retained session selected through 
         ),
       ).toBeVisible();
     await expect(openTerminalControl(card)).toHaveCount(0);
-    await followUp(card, recoverStory).click();
+    await expect(
+      cardStoryFollowUp(card, storyNameOf(recoverStory)),
+    ).toHaveCount(0);
+    await openSelectedDoneFollowUp(card);
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(
       `Follows up ${storyNameOf(recoverStory)}`,
@@ -164,7 +177,7 @@ test("a done story's Follow up sends only the retained session selected through 
 
   await test.step("the card stays in Recently done and keeps its earlier sessions beside the new one", async () => {
     await expect(sessionEntriesIn(card)).toHaveCount(3);
-    await expect(followUp(card, recoverStory)).toBeVisible();
+    await expect(selectedStoryAction(page, "Follow up")).toBeVisible();
     const [refinement, execution, reopened, launched] = stored(dashboard.home);
     expect([refinement, execution, reopened]).toEqual([...quiet, reopenable]);
     expect(launched?.request).toMatchObject({
@@ -205,7 +218,10 @@ test("starting a follow-up with attached notes marks them sent on the card and i
   const attach = attachStoryNotes(dialog);
 
   await notes.expectWaiting(card, 1);
-  await followUp(card, recoverStory).click();
+  await expect(cardStoryFollowUp(card, storyNameOf(recoverStory))).toHaveCount(
+    0,
+  );
+  await openSelectedDoneFollowUp(card);
   await attach.expectChoice(false, 1, 1);
   await attach.select();
   const text = "Follow up with the waiting note";

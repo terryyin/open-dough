@@ -1,14 +1,12 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { OpenRoster } from "./AgentAssignmentFacts.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
+import { useBoardProjection, type BoardProjection } from "./boardProjection.ts";
 import { ColumnPagingControl } from "./ColumnPagingControl.tsx";
 import type { ColumnSummary } from "./columnSummary.ts";
 import { useColumnPaging } from "./columnPaging.ts";
-import { useStorySelection } from "./pageStorySelection.tsx";
 import type { PublishedWork } from "./publishedWork.ts";
 import { RecentlyDone } from "./RecentlyDone.tsx";
-import { useRecentlyDone } from "./recentlyDoneView.ts";
-import { columnSessionsOf } from "./columnSessions.ts";
 import { columnsOf, Columns } from "./Columns.tsx";
 import { boardMarks } from "./storyCardFocus.ts";
 import { useBoardSwipe } from "./boardSwipe.ts";
@@ -23,44 +21,36 @@ import "./board.css";
 // columns stay rendered, in the reading and tab order, cut off at the row's
 // sides, and the row names them (`data-hidden`, counted from 1) so that they
 // add nothing to the Board's scroll range.
-export function Board({
-  sourceId,
-  project,
-  work,
-  launches,
-  onOpenRoster,
-}: {
+type BoardProps = {
   // The selected project, and its name.
   sourceId: string;
   project: string;
   work: PublishedWork;
   launches: MachineSessions;
   onOpenRoster: OpenRoster;
-}) {
-  const unfinishedIdentities = [...work.backlog, ...work.taken].map(
-    ({ identity }) => identity,
-  );
-  // One placement over the retained sessions, so cards show their own Done
-  // history as they show their open sessions; the column and Recently done
-  // readings wait for the machine's sessions read to answer.
-  const placed = columnSessionsOf(
-    sourceId,
-    launches.launched,
-    unfinishedIdentities,
-  );
-  const read = launches.records !== undefined;
-  const columns = columnsOf(work);
-  const { selectedIdentity } = useStorySelection(sourceId);
-  const recent = useRecentlyDone({
-    sourceId,
-    work,
-    creations: launches.creations,
-    // Unread until a sessions read for the current project list has ended.
-    records: launches.sessionsSettled && read ? placed.forDoneCards : undefined,
-    noneKept: read && placed.noneKept,
-    sessionsSettled: launches.sessionsSettled,
-    includeIdentity: selectedIdentity,
+};
+
+// A Board mounted without the toolbar owns its projection. Board-only readers
+// keep this entry. The composed page renders `BoardRegion` from the shared one.
+export function Board(props: BoardProps) {
+  const projection = useBoardProjection({
+    sourceId: props.sourceId,
+    work: props.work,
+    launches: props.launches,
   });
+  return <BoardRegion {...props} projection={projection} />;
+}
+
+export function BoardRegion({
+  sourceId,
+  project,
+  work,
+  launches,
+  onOpenRoster,
+  projection,
+}: BoardProps & { readonly projection: BoardProjection }) {
+  const { placed, recent } = projection;
+  const columns = columnsOf(work);
   const summaries: readonly ColumnSummary[] = [
     ...columns.map(({ column }) => column),
     recent.column,

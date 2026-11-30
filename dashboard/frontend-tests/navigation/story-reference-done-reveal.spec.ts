@@ -97,3 +97,12 @@ test("a delayed Done detail keeps the destination pending and keyboard activatio
   await showsDoneEntries(fixture.titlesThrough(27));
   expect(fixture.requestedBodies()).toEqual(fixture.pathsThrough(27, true));
 });
+
+test("selecting an already visible Done record does not request that body again", async () => {
+  const fixture = await openDoneReferences();
+  await showsDoneEntries(fixture.titlesThrough(10));
+  expect(fixture.reads(fixture.nearPath)).toBe(1);
+
+  await boardReading.selectStory(nearDone.title);
+  expect(fixture.reads(fixture.nearPath)).toBe(1);
+});
