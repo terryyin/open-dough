@@ -420,6 +420,13 @@ detail toggles, and inspecting now selects the story, so the row's
 Selected story actions joined the count. `expectSnapshotButtons` counts
 card controls within the Board and the row's group separately.
 
+CI repair of slice 7 (run 46353500763): `production-watcher-updates`'s
+beforeAll ran all preparation under the hook's 30 s limit and outgrew it
+on a contended shard start. Preparation now runs in named steps inside the
+first test under a stated budget, with the native daemon started beside
+publication. Its isolated Codex home also turns the plugins feature off,
+which ended a leaked plugins.git fetch that failed local runs.
+
 Slice 6 result (30 November 2026): Playwright and mounted `storyInspect`,
 `storyHideDetail`, `inspectionToggle`, `storyNotesControl`/`storyNotes`
 are async, select the story and return the row's control; `inspectedDetail`,
