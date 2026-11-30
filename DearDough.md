@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 665. Removed numbers are never reused.
-- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence.
+- Recovery: `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -736,6 +736,13 @@ Concrete defect — The plan credited an existing browser proof with ordered cop
   - Open Dough release: 0.3.117
   - Evidence: slice 7 brief carried the plan's decision that cold initial sync "starts or joins this check"; the implementer stopped before editing (`slice-7-report`) because the shared check writes neither the tracking ref nor the sync record that resume reads, and `ProjectRefresh` has no shutdown or per-demand deadline. Split to plan 911 on developer decision.
   - Observed effect: the last slice could not start; five premises became open decisions.
+- Execution: SEED-366#continue-a-ready-split-story-automatically (plan 893, first implementation `a0a916361`)
+  - Timestamp: 2026-11-30
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (checkout's installed version at Take)
+  - Evidence: plan 893 deviations at `a6daa0e36`: slice 4 named `launchStart.ts`, which trunk had already split into `launchPreAcceptance.ts`; slice 5's proof named an `agent-launch-boundary.spec.ts` case that does not exist; slice 8 promised guidance test cases of a kind no guidance test folder has, and named the 266-line `record-preparation.md` for editing; slice 6 dropped its "choices missing" hold on an admission-404 read, and Intent Coverage at `a6daa0e36` confirmed the asynchronous start window it misses has no proof.
+  - Observed effect: four slices were retargeted or narrowed during execution, one refactor pass stopped on the oversize file, and a story promise left with a test gap was queued into the sibling story.
 
 [Account and evidence for these executions at ODF-074](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-074.md#evidence-2026-11-30-open-dough-odf-074).
 Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
@@ -809,12 +816,6 @@ Other — A same-ref cancelled CI run reaches the coordinator as an unexplained 
 
 - Execution: SEED-413#fast-runtime-unit-case-cleanup (plan 884, first implementation `a7e3119ee`). [Account and evidence at ODF-455](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-455.md#evidence-2026-11-30-open-dough-odf-455). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
-  - Timestamp: unknown (delivered on 2026-11-30, between the publications of slices 2 and 3)
-  - Tool: Claude Code
-  - Model: claude-opus-5-5
-  - Open Dough release: 0.3.117 (checkout's installed version at Take)
-  - Evidence: mailbox event `CI_INCOMPLETE` for run 46346427784 on `ce6285280` with `conclusion: cancelled` and no supersession fact. The coordinator's next push, `bf66b17b9`, was on the same execution branch.
-  - Observed effect: the coordinator inferred supersession from its own push order and continued. The completion receipt later covered it through `not_required_basis` success on `96e389c99`.
 
 ## ODF-570 — The CI diagnostic does not recognize Vitest's failed-test lines <a id="dd-653"></a>
 
@@ -895,7 +896,6 @@ Other — useful practice with a measured cost. A reworded shared proof rule was
   - Open Dough release: 0.3.117 installed; the execution modified the guidance in `Distribution/src`
   - Evidence: plan 903 "Slice 2 result" at `8090c7ea0`; coordinator session `ebe6d95a-2fcd-479b-8f42-a0ce69fa74e2`, seven assessor returns across four rounds.
   - Observed effect: the implementer returned the rule with "the rule's effect on agent choices is unobserved". Round 1 missed the static case and selected about 760 spec files for one change; round 2 missed the static case again; rounds 3 and 4 selected it. Three wording returns followed from the trials. The seven assessor runs used about 0.9 million subagent tokens.
-  - Inference: selection was observed, not rerun suites; whether the wording holds in ordinary executions is unmeasured.
 
 ## DD-659 — An execution that rewrites the shared proof rule runs under the installed older rule, which its own change makes unsatisfiable <a id="dd-659"></a>
 

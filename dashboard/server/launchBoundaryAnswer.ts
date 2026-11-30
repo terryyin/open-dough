@@ -94,7 +94,12 @@ export async function answer(
       };
     }
     if (url.pathname === completionEndpoint)
-      return { status: 200, body: await submitCompletion(req, doneMarks) };
+      return {
+        status: 200,
+        body: await submitCompletion(req, doneMarks, (...args) =>
+          launches.accept(...args),
+        ),
+      };
     if (url.pathname === sessionBranchEntryEndpoint)
       return { status: 200, body: await submitSessionBranchEntry(req) };
     const request = await admitted(req, url, launches);

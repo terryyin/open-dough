@@ -32,6 +32,7 @@ import { useProjects } from "./projectList.tsx";
 import { useLaunchHostOptions } from "./useLaunchHostOptions.ts";
 import { requestLaunchHostOptions } from "./launchHostOptionsClient.ts";
 import { launchSettingsBlocked } from "./useLaunchSettings.ts";
+import { LocalSettingProblem } from "./LocalSettingProblem.tsx";
 import { useLocalSetting } from "./useLocalSetting.ts";
 import "./frame-controls.css";
 import "./launch-dialog.css";
@@ -223,19 +224,7 @@ export function FeedbackMaintenanceSettings() {
           Updating feedback maintenance…
         </p>
       )}
-      {problem && (
-        <div role="alert" className="settings-problem">
-          {problem}{" "}
-          <button
-            type="button"
-            className="frame-button"
-            disabled={busy}
-            onClick={retryRead}
-          >
-            Retry status
-          </button>
-        </div>
-      )}
+      <LocalSettingProblem setting={{ problem, busy, retryRead }} />
     </section>
   );
 }

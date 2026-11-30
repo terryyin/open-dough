@@ -30,16 +30,22 @@ function claimedTrackedExecution(
   );
 }
 
-// Tracked-execution published closure: retained landing and the story's
-// membership in the readable published backlog that contains it. Directory
-// absence is never this evidence.
-async function trackedExecutionClosure(
-  record: Pick<LaunchRecord, "request" | "start" | "landing">,
-): Promise<PublishedClosure> {
-  if (!claimedTrackedExecution(record)) return "open";
+// A published backlog entry: its identity, title and the list holding it.
+export type PublishedEntry = {
+  readonly identity: string;
+  readonly title: string;
+  readonly list: string;
+};
+
+// The published backlog at the record's retained landing target, read once
+// that target contains the landing; undefined when it is missing or
+// unreadable. Directory absence is never this evidence.
+export async function publishedBacklog(
+  record: Pick<LaunchRecord, "request" | "landing">,
+): Promise<readonly PublishedEntry[] | undefined> {
   const source = configuredProject(record.request.source);
   const landing = record.landing;
-  if (source === undefined || landing === undefined) return "open";
+  if (source === undefined || landing === undefined) return undefined;
   try {
     const git = async (...args: string[]) =>
       (
@@ -52,19 +58,27 @@ async function trackedExecutionClosure(
     const target = `refs/remotes/${landing.remote}/${landing.target.slice("refs/heads/".length)}`;
     const revision = await git("rev-parse", "--verify", `${target}^{commit}`);
     await git("merge-base", "--is-ancestor", landing.revision, revision);
-    const document = parseBacklog(
-      await git("show", `${revision}:${source.backlogPath}`),
-    );
-    const listed = document.entries.find(
-      (entry: { identity: string }) =>
-        entry.identity === record.start?.identity,
-    );
-    if (listed === undefined) return "completed";
-    return listed.list === takenHeading ? "open" : "returned";
+    return parseBacklog(await git("show", `${revision}:${source.backlogPath}`))
+      .entries;
   } catch {
-    // Missing or unreadable closure evidence keeps the continuation available.
-    return "open";
+    return undefined;
   }
+}
+
+// Tracked-execution published closure: the story's membership in the
+// published backlog containing the retained landing.
+async function trackedExecutionClosure(
+  record: Pick<LaunchRecord, "request" | "start" | "landing">,
+): Promise<PublishedClosure> {
+  if (!claimedTrackedExecution(record)) return "open";
+  const entries = await publishedBacklog(record);
+  // Missing or unreadable closure evidence keeps the continuation available.
+  if (entries === undefined) return "open";
+  const listed = entries.find(
+    (entry) => entry.identity === record.start?.identity,
+  );
+  if (listed === undefined) return "completed";
+  return listed.list === takenHeading ? "open" : "returned";
 }
 
 // Tracked-execution product-closure evidence: published completion only.

@@ -1,14 +1,13 @@
 // Judges one named branch of a published source's CI: the newest result of
 // the project's selected check at the branch head or its nearest ancestor
 // that has one. The launch judges the origin target (the configured ref)
-// before a new execution start (`./launchStart.ts`), where a pass starts
-// without asking and every other state is answered for the developer to
-// confirm; Intent's CI status tab judges the same way through the
-// authenticated read boundary (`./intentCiStatusRead.ts`). ADR 0008: observe
-// without owning; the CI status read keeps the last keepable answer per
-// target in this process only (`./intentCiStatusAnswers.ts`), never as
-// project state. GitHub Actions and command-adapter (ciAdapter discover)
-// projects share one judgment rule (`./baseCiNearest.ts`) and history read
+// before a new execution start (`./baseCiStartGate.ts`); Intent's CI status
+// tab judges the same way through the authenticated read boundary
+// (`./intentCiStatusRead.ts`). ADR 0008: observe without owning; the CI
+// status read keeps the last keepable answer per target in this process
+// only (`./intentCiStatusAnswers.ts`), never as project state. GitHub
+// Actions and command-adapter (ciAdapter discover) projects share one
+// judgment rule (`./baseCiNearest.ts`) and history read
 // (`./baseCiGitHubReads.ts`); each judged result names the branch its run
 // was on.
 // Only a branch name the safe-branch rule accepts reaches `gh api` or the
@@ -19,7 +18,6 @@ import {
   isSafeBranchName,
   readWaitLimitMs,
 } from "../src/authenticatedReadRules.ts";
-import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   adapterDiscoveryUnread,
@@ -165,24 +163,4 @@ export async function judgeBranchCi(
         : `The CI of ${branch} could not be read`,
     );
   }
-}
-
-// The pre-acceptance answer for a non-pass judgment.
-export function baseCiFound(
-  branch: string,
-  judgment: Exclude<BaseCiJudgment, { state: "pass" }>,
-): BaseCiFound {
-  return {
-    kind: "base-ci",
-    branch,
-    revision: judgment.revision,
-    subject: judgment.subject,
-    state: judgment.state,
-    laterWithoutResult: judgment.laterWithoutResult,
-    ...(judgment.completedAncestor === undefined
-      ? {}
-      : { completedAncestor: judgment.completedAncestor }),
-    ...(judgment.reason === undefined ? {} : { reason: judgment.reason }),
-    ...(judgment.runUrl === undefined ? {} : { runUrl: judgment.runUrl }),
-  };
 }

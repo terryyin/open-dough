@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-366_continue-a-ready-split-story-automatically.json",
+      "identity": "SEED-366#continue-a-ready-split-story-automatically",
+      "completedAt": "2026-11-30T13:19:23.922Z",
+      "blob": "b0a9137c7f81162fa90a3383bb164381093d049f"
+    },
+    {
       "fileName": "SEED-413_hold-duplicate-start-gate.json",
       "identity": "SEED-413#hold-duplicate-start-gate",
       "completedAt": "2026-11-30T12:06:26.559Z",
@@ -3516,18 +3522,6 @@
       "identity": "SEED-206#explicit-reread-freshness",
       "completedAt": "2026-10-31T15:49:41.750Z",
       "blob": "b1c336b36027da9bf4427edbe1ce59513da0c1fc"
-    },
-    {
-      "fileName": "SEED-202_consistent-shared-refresh.json",
-      "identity": "SEED-202#consistent-shared-refresh",
-      "completedAt": "2026-10-31T13:01:38.807Z",
-      "blob": "de5a22b5e8d9add118225e379b9535e3304885fa"
-    },
-    {
-      "fileName": "SEED-204_attach-image-at-launch.json",
-      "identity": "SEED-204#attach-image-at-launch",
-      "completedAt": "2026-10-31T12:10:12.357Z",
-      "blob": "94ccdf8ccd4837f82c9941ef0786833f7596d0a7"
     }
   ],
   "unreadable": []
