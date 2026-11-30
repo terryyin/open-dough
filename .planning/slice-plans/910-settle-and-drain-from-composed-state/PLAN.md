@@ -240,3 +240,7 @@ Hosted CI provides broader coverage after publication.
 Slice-plan refinement was unnecessary. Each behavior has one observable
 completion, with the shared native record seam immediately before its first
 composed consumer. This review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: No change. The same 12 cases passed with faster local feedback and directly observed kept records and attempts. The forked file adapter and hosted browser journeys still cover the process and integration boundaries. The duplicate-start and runner work retain their existing scope.
