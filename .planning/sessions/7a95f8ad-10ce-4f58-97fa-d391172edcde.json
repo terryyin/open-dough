@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "7a95f8ad-10ce-4f58-97fa-d391172edcde",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T03:37:17.423Z",
+  "story": "SEED-010#prove-every-affected-consumer",
+  "ranges": [
+    {
+      "base": "abc35a5a5f0b62e000011dc2bcdc4dfd3c9a6407",
+      "candidate": "af6bd8ea2ab309296e0f09005d9a5576d9101390"
+    },
+    {
+      "base": "af6bd8ea2ab309296e0f09005d9a5576d9101390",
+      "candidate": "506ac161d15ae47391723b981c5781e8f3680154"
+    },
+    {
+      "base": "506ac161d15ae47391723b981c5781e8f3680154",
+      "candidate": "c5ef34184eafa24a7dd0d341c21ef24bb54bb49a"
+    },
+    {
+      "base": "c5ef34184eafa24a7dd0d341c21ef24bb54bb49a",
+      "candidate": "de68088cc87b993f36fb45694eea3e6efd4a69ae"
+    },
+    {
+      "base": "de68088cc87b993f36fb45694eea3e6efd4a69ae",
+      "candidate": "8090c7ea056ccb12eb2c06cb0dbfc2e5aa4b6e67"
+    },
+    {
+      "base": "37155922034a7f1924ceadb11baf354e1454eafc",
+      "candidate": "01dd70d190c08b5369405a998d23ecb32726cf7f"
+    }
+  ]
+}
