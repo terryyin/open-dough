@@ -2,6 +2,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import {
   test,
   expect,
@@ -12,7 +14,6 @@ import { oneShot } from "../../dashboard/test-support/support/oneShotLaunch.ts";
 import { requestFor } from "../../dashboard/test-support/support/launchDashboard.ts";
 import {
   scripts,
-  commit,
   capturedPublicationSchema,
 } from "../../dashboard/test-support/support/launchLanding.ts";
 import { context } from "../../dashboard/test-support/support/oneShotLanding.ts";
@@ -33,7 +34,12 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
   const record = stored(dashboard.home)[0];
   if (record === undefined) throw new Error("No execution launch");
   const { established, reporting } = context(record);
-  const revision = commit(established.workspace, "managed.txt");
+  const { managed: revision } = await performCheckoutWork(
+    { integration: established.workspace, fixture: origin.machine },
+    makeMe.aCheckoutWork
+      .committing("managed", { at: new Date().toISOString() })
+      .please(),
+  );
   const common = [
     "--workspace",
     established.workspace,

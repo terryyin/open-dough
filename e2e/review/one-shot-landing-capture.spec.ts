@@ -2,6 +2,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import {
   test,
   expect,
@@ -13,7 +15,6 @@ import { requestFor } from "../../dashboard/test-support/support/launchDashboard
 import {
   git,
   scripts,
-  commit,
   refs,
 } from "../../dashboard/test-support/support/launchLanding.ts";
 import { keptAttempts } from "../../dashboard/test-support/acceptedAttempts.ts";
@@ -55,7 +56,12 @@ for (const workflow of ["refinement", "execution"] as const) {
     if (record === undefined) throw new Error("No launch record");
     const { established, reporting } = context(record);
     const base = established.startingRevision;
-    const revision = commit(established.workspace, `${workflow}.txt`);
+    const { [workflow]: revision } = await performCheckoutWork(
+      { integration: established.workspace, fixture: origin.machine },
+      makeMe.aCheckoutWork
+        .committing(workflow, { at: new Date().toISOString() })
+        .please(),
+    );
     const before = checkout(established.workspace);
     const startReceipt = keptAttempts(dashboard)[0]?.publication;
     const delivered = publish(record, origin.machine);

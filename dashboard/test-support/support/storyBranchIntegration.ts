@@ -1,16 +1,18 @@
 // A claimed Story Branch Mode launch over the real installed start and bare
 // origin (./startOrigin.ts), and its trunk integration through the installed
 // `history-preserving-publication.mjs integrate`.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
+import type { CheckoutWork } from "../../../Distribution/tests/support/repositoryCheckoutWorkTestData.mjs";
 import { launch, recordsOf } from "../agentLaunchBoundary.ts";
 import { installedSkillPath } from "../../server/launchHosts.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import type { StoryLaunchRequest } from "../../src/launchRequest.ts";
 import { quote, reportingChild } from "./completionRecovery.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
-import { commit, git } from "./launchLanding.ts";
+import { git } from "./launchLanding.ts";
 import { requestFor } from "./launchDashboard.ts";
 import { expect } from "./pageTest.ts";
 import type { StartOrigin } from "./startOrigin.ts";
@@ -27,7 +29,6 @@ export async function claimedRecord(
 }
 
 type Host = "claude" | "codex";
-// The model and effort a launch chooses.
 type Choices = Pick<StoryLaunchRequest, "model" | "effort">;
 
 // Launches the queued story's execution in Story Branch Mode and answers its
@@ -62,70 +63,89 @@ export async function claimedStoryBranchLaunch(
     landingContext === undefined
   )
     throw new Error("Missing claimed start with a landing context.");
-  return { record, start, reporting, landingContext };
+  return { record, start, reporting, landingContext, host };
 }
 
-// Another writer's own clone of the origin.
-export function anotherWriterClone(origin: StartOrigin, name: string) {
-  const writer = path.join(origin.machine, `writer-${name}`);
-  mkdirSync(writer);
-  git(writer, "clone", "--quiet", origin.origin, ".");
-  git(writer, "config", "user.name", "Another Writer");
-  git(writer, "config", "user.email", "writer@example.test");
-  return writer;
-}
-
-// Another writer's trunk commit, landed through its own clone, with whatever
-// else `alsoChanging` changes there.
-export function trunkCommitFromAnotherWriter(
-  origin: StartOrigin,
-  name: string,
-  alsoChanging?: (writer: string) => void,
-) {
-  const writer = anotherWriterClone(origin, name);
-  writeFileSync(path.join(writer, name), `${name}\n`);
-  alsoChanging?.(writer);
-  git(writer, "add", "-A");
-  git(writer, "commit", "-m", `Trunk ${name}`);
-  git(writer, "push", "origin", "HEAD:refs/heads/main");
-  return git(writer, "rev-parse", "HEAD");
-}
-
-// A claimed launch whose story commit is on its remote branch, trunk having
-// advanced meanwhile unless told otherwise, and the installed integration
-// command for it. `journey` names another host, further story commits made in
-// the workspace, and what else the trunk commit changes.
+// The declared story work is pushed before any local suffix. A trunk advance
+// comes from its own checkout while the published claim supplies the base
+// when the scenario has no intervening writer.
 export async function claimedLaunchWithStoryCommit(
   origin: StartOrigin,
   server: DashboardServer,
-  trunkAdvanced = true,
   journey: {
     readonly host?: Host;
     readonly choices?: Choices;
-    readonly storyWork?: (workspace: string) => void;
-    readonly trunkWork?: (writer: string) => void;
-    readonly localWork?: (workspace: string) => void;
+    readonly storyWork?: CheckoutWork;
+    readonly trunkWork?: CheckoutWork<"trunkTip">;
+    readonly localWork?: CheckoutWork<"reviewedTip">;
     readonly checkQueuedClosures?: boolean;
   } = {},
 ) {
-  const host = journey.host ?? "claude";
-  const { record, start, reporting, landingContext } =
-    await claimedStoryBranchLaunch(server, host, journey.choices);
-  const { workspace, branch, identity } = start;
-  commit(workspace, "story.txt");
-  journey.storyWork?.(workspace);
-  const storyTip = git(workspace, "rev-parse", "HEAD");
-  git(workspace, "push", "origin", `HEAD:refs/heads/${branch}`);
-  journey.localWork?.(workspace);
-  const reviewedTip = git(workspace, "rev-parse", "HEAD");
-  const trunkTip = trunkAdvanced
-    ? trunkCommitFromAnotherWriter(origin, "trunk-only.txt", journey.trunkWork)
-    : (await origin.originGit("rev-parse", "main")).trim();
+  const claimed = await claimedStoryBranchLaunch(
+    server,
+    journey.host,
+    journey.choices,
+  );
+  const { workspace, branch, publishedSha } = claimed.start;
+  const at = new Date().toISOString();
+  const checkout = {
+    integration: workspace,
+    fixture: origin.machine,
+    origin: origin.origin,
+  };
+  const storyWork =
+    journey.storyWork ??
+    makeMe.aCheckoutWork
+      .committing("story", { at, files: { "story.txt": "story.txt\n" } })
+      .please();
+  await performCheckoutWork(checkout, storyWork);
+  const { storyTip } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .pushingToStoryBranch("storyTip", { at, branch })
+      .please(),
+  );
+  const { reviewedTip } =
+    journey.localWork === undefined
+      ? { reviewedTip: storyTip }
+      : await performCheckoutWork(checkout, journey.localWork);
+  const { trunkTip } =
+    journey.trunkWork === undefined
+      ? { trunkTip: publishedSha }
+      : await performCheckoutWork(
+          { ...checkout, integration: origin.project },
+          journey.trunkWork,
+        );
+  return storyBranchIntegration(
+    origin,
+    claimed,
+    { storyTip, reviewedTip, trunkTip },
+    journey.checkQueuedClosures,
+  );
+}
+
+// Continues a real launch after the scenario has published its declared work.
+export function storyBranchIntegration(
+  origin: StartOrigin,
+  claimed: Awaited<ReturnType<typeof claimedStoryBranchLaunch>>,
+  {
+    storyTip,
+    reviewedTip = storyTip,
+    trunkTip = claimed.start.publishedSha,
+  }: {
+    storyTip: string;
+    reviewedTip?: string;
+    trunkTip?: string;
+  },
+  checkQueuedClosures = false,
+) {
+  const { workspace, branch, identity } = claimed.start;
+  const { host, landingContext } = claimed;
   const command = (publishedTip: string, context: readonly string[]) => {
     const publication = makeMe.aPublishedIntegration
       .with({ publishedTip, branch, targetRef: "refs/heads/main" })
       .please();
-    return journey.checkQueuedClosures
+    return checkQueuedClosures
       ? checkedIntegrationCommand({
           host,
           workspace,
@@ -169,10 +189,7 @@ export async function claimedLaunchWithStoryCommit(
       env,
     );
   return {
-    record,
-    start,
-    reporting,
-    landingContext,
+    ...claimed,
     workspace,
     branch,
     identity,
@@ -181,12 +198,9 @@ export async function claimedLaunchWithStoryCommit(
     trunkTip,
     integrate,
     integrateWithContext,
-    // A later commit made in the workspace and pushed to the story branch, and
-    // its trunk publication with or without the launch's landing context.
-    laterTrunkPublication: (name: string) => {
-      commit(workspace, name);
-      const tip = git(workspace, "rev-parse", "HEAD");
-      git(workspace, "push", "origin", `HEAD:refs/heads/${branch}`);
+    // Publishes a later story branch tip to trunk with or without the
+    // launch's landing context.
+    laterTrunkPublication: ({ tip }: { tip: string }) => {
       const publish = (context: readonly string[]) =>
         reportingChild(command(tip, context), origin.machine);
       return {
@@ -195,7 +209,6 @@ export async function claimedLaunchWithStoryCommit(
         withoutContext: () => publish([]),
       };
     },
-    // The printed result of an integration that exited successfully.
     integrated: async (env = process.env): Promise<unknown> => {
       const ran = await integrate(env);
       expect(ran.ok, ran.stderr).toBe(true);
@@ -204,33 +217,9 @@ export async function claimedLaunchWithStoryCommit(
   };
 }
 
-export const writeShared = (checkout: string, body: string) => {
-  writeFileSync(path.join(checkout, "shared.txt"), body);
-};
-
-// Story work that commits its own `shared.txt`.
-export const storyChangesShared = (checkout: string) => {
-  writeShared(checkout, "story\n");
-  git(checkout, "add", "shared.txt");
-  git(checkout, "commit", "-m", "Story shared.txt");
-};
-
-// A claimed launch whose story commit and trunk both change `shared.txt`, so
-// its integration stops on a conflict.
-export const conflictedLaunch = (
-  origin: StartOrigin,
-  server: DashboardServer,
-) =>
-  claimedLaunchWithStoryCommit(origin, server, true, {
-    storyWork: storyChangesShared,
-    trunkWork: (writer) => {
-      writeShared(writer, "trunk\n");
-    },
-  });
-
 // Resolves that conflict in the workspace and answers the committed merge.
 export const resolveMerge = (workspace: string) => {
-  writeShared(workspace, "story and trunk\n");
+  writeFileSync(path.join(workspace, "shared.txt"), "story and trunk\n");
   git(workspace, "add", "shared.txt");
   git(workspace, "commit", "--no-edit");
   return git(workspace, "rev-parse", "HEAD");

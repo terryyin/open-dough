@@ -113,13 +113,14 @@ export class AcceptedAttemptBuilder {
   }
 
   /**
-   * The start published its Take, at this revision when known.
-   * @param {string} [revision]
+   * The start published its Take, with the revision and story when known.
+   * @param {string} [revision] @param {string} [identity]
    */
-  published(revision) {
+  published(revision, identity) {
     this.#publication = {
       kind: "published",
       ...(revision !== undefined && { revision }),
+      ...(identity !== undefined && { identity }),
     };
     return this;
   }

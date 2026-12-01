@@ -5,7 +5,7 @@ import { sourceRevision } from "../../dashboard/test-support/intentCodeBrowsePag
 // The real installed integration captures the completed execution; ordinary
 // live Review and multiple retained choices stay covered in the review suite.
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { writeRevisionFiles } from "../../Distribution/tests/support/repository-revision-files.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import { trackStoryResultReads } from "../../dashboard/test-support/support/storyResultRequests.ts";
 import { waitForHistoricalReview } from "../../dashboard/test-support/support/completedReviewRequests.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
@@ -26,7 +26,6 @@ import {
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
 import { retainedIntentLanding } from "../../dashboard/test-support/support/retainedIntentLanding.ts";
 import { selectDoneStoryInIntent } from "../../dashboard/test-support/support/selectDoneStoryInIntent.ts";
-import { trunkCommitFromAnotherWriter } from "../../dashboard/test-support/support/storyBranchIntegration.ts";
 import { shallowPublishedHistory } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import {
   git,
@@ -51,53 +50,54 @@ for (const history of ["published", "shallow"] as const)
     codexProtocol,
   }) => {
     if (codexProtocol === undefined) throw new Error("No native fixture");
-    const implementation = makeMe.aRepository
-      .withRevision("execution", {
-        backlog: null,
+    const at = new Date().toISOString();
+    const implementation = makeMe.aCheckoutWork
+      .editing("execution", {
+        at,
         files: {
           "dashboard/tests/a.spec.ts": `${lines("a")}captured story test\n`,
         },
       })
-      .please().revisions[0];
+      .please();
     const { story, accepted } = await retainedIntentLanding(
       dashboard,
       origin,
       codexProtocol,
       implementation,
-      // The later writer below supplies this reading's conflicting trunk;
-      // an unrelated writer before integration adds no relevant evidence.
-      { trunkAdvanced: false },
     );
-    const later = makeMe.aRepository
-      .withRevision("later-trunk", {
-        backlog: null,
-        remove: [".planning/open-dough.json", "dashboard/tests/a.spec.ts"],
-        files: {
-          "dashboard/tests/current-a.spec.ts": "later trunk renamed test\n",
-          "dashboard/tests/later.spec.ts": "later-only test\n",
-          [unchanged]: "later trunk rewrites unchanged source\n",
-        },
-      })
-      .please().revisions[0];
-    const published = trunkCommitFromAnotherWriter(
-      origin,
-      "after-completion.txt",
-      (writer) => {
-        writeRevisionFiles(writer, later);
+    const { published } = await performCheckoutWork(
+      {
+        integration: origin.project,
+        fixture: origin.machine,
+        origin: origin.origin,
       },
+      makeMe.aCheckoutWork
+        .publishingTrunkWork("published", {
+          at,
+          remove: [".planning/open-dough.json", "dashboard/tests/a.spec.ts"],
+          files: {
+            "after-completion.txt": "after-completion.txt\n",
+            "dashboard/tests/current-a.spec.ts": "later trunk renamed test\n",
+            "dashboard/tests/later.spec.ts": "later-only test\n",
+            [unchanged]: "later trunk rewrites unchanged source\n",
+          },
+        })
+        .please(),
     );
     if (history === "shallow") shallowPublishedHistory(origin);
-    const local = makeMe.aRepository
-      .withRevision("retained-local", {
-        backlog: null,
-        files: {
-          "dashboard/tests/a.spec.ts": "local edit after landing\n",
-          "dashboard/tests/local.spec.ts": "local-only test\n",
-          [unchanged]: "local rewrites unchanged source\n",
-        },
-      })
-      .please().revisions[0];
-    writeRevisionFiles(story.workspace, local);
+    await performCheckoutWork(
+      { integration: story.workspace, fixture: origin.machine },
+      makeMe.aCheckoutWork
+        .editing("retained-local", {
+          at,
+          files: {
+            "dashboard/tests/a.spec.ts": "local edit after landing\n",
+            "dashboard/tests/local.spec.ts": "local-only test\n",
+            [unchanged]: "local rewrites unchanged source\n",
+          },
+        })
+        .please(),
+    );
     expect(git(story.workspace, "status", "--porcelain")).toContain(
       "dashboard/tests/a.spec.ts",
     );

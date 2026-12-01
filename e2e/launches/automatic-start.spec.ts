@@ -37,12 +37,9 @@ test("a landed execution reporting completed with its next queued ready story st
 }) => {
   const { reporting } =
     await test.step("Given a Claude execution with a model and effort landed its story", async () => {
-      const launched = await claimedLaunchWithStoryCommit(
-        origin,
-        dashboard,
-        false,
-        { choices },
-      );
+      const launched = await claimedLaunchWithStoryCommit(origin, dashboard, {
+        choices,
+      });
       await launched.integrated();
       return launched;
     });

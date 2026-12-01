@@ -1,25 +1,22 @@
 // A prepared comparison can be accepted before native identity. handleLanding
 // reserves it; bindRecord imports that pair and the accumulated reporting.
 // Completion and other launches stay independent, including an older replay.
-import path from "node:path";
-import { expect, onTestFinished, test, vi } from "vitest";
-import { LandingAuthorityBuilder } from "../../../Distribution/tests/support/launchLandingEvidenceTestData.mjs";
+import { expect, test, vi } from "vitest";
+import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { deliverCompletion } from "../../server/completionDelivery.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import { handleLanding } from "../../server/launchLandingReporting.ts";
 import { bindRecord } from "../../server/launchRecordBinding.ts";
 import { keptRecords } from "../../server/launchRecordStore.ts";
 import { completionSchema } from "../../src/completionReport.ts";
+import { source } from "../support/doneCaptureCase.ts";
+import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
 import {
-  commit,
-  commonGitDir,
-  git,
-} from "../../test-support/support/launchLanding.ts";
-import { dashboardOrigin } from "../support/publisherDashboardOrigin.ts";
+  dashboardOrigin,
+  dashboardReporting,
+} from "../support/publisherDashboardOrigin.ts";
 
-const source = makeMe.aPublishedSource.openDough.please();
 const settledAt = "2026-11-28T01:02:00.000Z";
 const earlyMessage = "Landing accepted; publication finish duties remain.";
 const laterMessage =
@@ -28,61 +25,52 @@ const laterMessage =
 test("a landing accepted before native binding imports that pair and keeps completion independent of its receipt", async () => {
   const identity = "SEED-413#pending";
   const branch = "claude/pending-landing";
-  const checkout = await materializeRepository(
-    makeMe.aRepository
-      .withRevision("base")
-      .withWorkspace(branch, { from: "base" })
-      .please(),
-  );
-  onTestFinished(async () => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
-    await checkout.cleanup();
-  });
-  vi.stubEnv("HOME", path.join(checkout.fixture, "home"));
-  const { execution: workspace } = checkout;
-  if (workspace === undefined) throw new Error("Missing the launch worktree.");
-  const repository = commonGitDir(workspace);
-  const base = git(workspace, "ls-remote", "origin", "refs/heads/main").slice(
-    0,
-    40,
-  );
-  const revision = commit(workspace, "before-native-binding.txt");
-  const landing = makeMe.aLandingSubmission
-    .forLaunch({ identity })
-    .comparing({ base, revision })
+  const {
+    checkout: { base, gitDirectory: repository },
+    worktrees,
+    work: { "before-native-binding": revision },
+  } = await aDoneCaptureCase()
+    .withOrigin()
+    .withWorkspace(branch)
+    .withWork(
+      (at) =>
+        makeMe.aCheckoutWork.committing("before-native-binding", { at: at(0) }),
+      { in: branch },
+    )
+    .kept()
     .please();
-  const authority = new LandingAuthorityBuilder()
+  const workspace = worktrees[branch];
+  const authority = makeMe.aLandingAuthority
     .ofRepository(repository)
     .inWorktree({ workspace, branch })
     .forStory(identity)
     .please();
-  const reporting = {
-    origin: dashboardOrigin,
-    reference: landing.reference,
-    command: "report",
-  };
   const pending = makeMe.anAcceptedAttempt
-    .withId(landing.reference)
+    .withId(dashboardReporting.reference)
     .adHocStart(
       { workspace: "isolated", landing: "review" },
       { instruction: "Land before the session" },
     )
     .reportingTo(dashboardOrigin)
-    .capturingLanding({ reporting, landingRepository: authority })
+    .capturingLanding({
+      reporting: dashboardReporting,
+      landingRepository: authority,
+    })
+    .published(base, identity)
     .please();
-  await keepAttempt({
-    ...pending,
-    publication: { kind: "published", identity, revision: base },
-  });
+  await keepAttempt(pending);
+  const landing = makeMe.aLandingSubmission
+    .forLaunch({ reference: pending.id, identity })
+    .comparing({ base, revision })
+    .please();
   const other = makeMe.aLaunchRecord
     .adHoc({ title: "Other launch", instruction: "Leave this launch alone" })
     .inClaudeSession({ sessionId: "other-session" })
     .please();
-  await bindRecord(source.id, other);
-  const [untouched] = await keptRecords(source.id);
+  await bindRecord(source, other);
+  const [untouched] = await keptRecords(source);
   if (untouched === undefined) throw new Error("Missing the other launch.");
-  const records = () => keptRecords(source.id);
+  const records = () => keptRecords(source);
   const attempt = async () =>
     (await keptAttempts())?.find((entry) => entry.id === pending.id);
   const boundLaunch = async () =>
@@ -93,7 +81,7 @@ test("a landing accepted before native binding imports that pair and keeps compl
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-28T01:00:00.000Z"));
   const prepared = await handleLanding(landing, dashboardOrigin, "prepare");
-  git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+  await git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
   const pendingReceipt = await handleLanding(
     landing,
     dashboardOrigin,
@@ -154,9 +142,9 @@ test("a landing accepted before native binding imports that pair and keeps compl
       repository,
     })
     .inClaudeSession({ sessionId: "pending-session" })
-    .reportingThrough(reporting)
+    .reportingThrough(dashboardReporting)
     .please();
-  await bindRecord(source.id, native);
+  await bindRecord(source, native);
   const bound = await boundLaunch();
   expect(bound?.landing).toEqual(held.landing);
   expect(bound?.landingReporting).toEqual({
@@ -187,7 +175,7 @@ test("a landing accepted before native binding imports that pair and keeps compl
     message: laterMessage,
   });
 
-  await bindRecord(source.id, {
+  await bindRecord(source, {
     ...native,
     landing: undefined,
     landingReporting: undefined,

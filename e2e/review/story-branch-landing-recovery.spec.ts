@@ -1,13 +1,12 @@
-// A claimed Story Branch Mode launch whose published story tip conflicts with
-// fetched trunk: the installed `history-preserving-publication.mjs integrate`
-// preserves the stopped merge, and once that merge is resolved and committed
-// in the launch's worktree the same command publishes it and the real receiver
-// records the fetched trunk tip and that merge on the launch record. Raw HTTP
-// against the real installed start and a real bare origin
-// (../../dashboard/test-support/support/startOrigin.ts) with the synthetic `claude`.
+// Installed integration preserves a real stopped merge and records the
+// resolved comparison through the real dashboard receiver.
 
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
+import { cloneAsAnotherWriter } from "../../Distribution/tests/skills/dough-execute-plan/publication-test-fixtures.mjs";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
@@ -25,13 +24,9 @@ import {
   type StartOrigin,
 } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
-  anotherWriterClone,
   claimedLaunchWithStoryCommit,
   claimedRecord,
-  conflictedLaunch,
   resolveMerge,
-  storyChangesShared,
-  writeShared,
 } from "../../dashboard/test-support/support/storyBranchIntegration.ts";
 
 let origin: StartOrigin;
@@ -47,23 +42,54 @@ test.afterEach(async () => {
   origin.cleanup();
 });
 
-// Another writer's conflicting trunk commit, which lands ahead of the next
-// push so that push is rejected.
-function racingTrunkWriter(origin: StartOrigin) {
-  const writer = anotherWriterClone(origin, "racing");
-  writeShared(writer, "trunk\n");
-  git(writer, "add", "shared.txt");
-  git(writer, "commit", "-m", "Trunk shared.txt");
+function conflictingStoryWork(at: string) {
+  return makeMe.aCheckoutWork
+    .committing("story", { at, files: { "story.txt": "story.txt\n" } })
+    .committing("storyShared", {
+      at,
+      files: { "shared.txt": "story\n" },
+    })
+    .please();
+}
+
+function conflictedLaunch() {
+  const at = new Date().toISOString();
+  return claimedLaunchWithStoryCommit(origin, server, {
+    storyWork: conflictingStoryWork(at),
+    trunkWork: makeMe.aCheckoutWork
+      .publishingTrunkWork("trunkTip", {
+        at,
+        files: {
+          "shared.txt": "trunk\n",
+          "trunk-only.txt": "trunk-only.txt\n",
+        },
+      })
+      .please(),
+  });
+}
+
+// This writer's commit is published by the next-push fault.
+async function racingTrunkWriter(origin: StartOrigin) {
+  const writer = path.join(origin.machine, "racing-writer");
+  await cloneAsAnotherWriter(origin.origin, writer);
+  const { tip } = await performCheckoutWork(
+    { integration: writer, fixture: origin.machine },
+    makeMe.aCheckoutWork
+      .committing("tip", {
+        at: new Date().toISOString(),
+        files: { "shared.txt": "trunk\n" },
+      })
+      .please(),
+  );
   const fault = landingGitFault(origin.machine);
   fault.raceNextPush(writer);
-  return { tip: git(writer, "rev-parse", "HEAD"), env: fault.env };
+  return { tip, env: fault.env };
 }
 
 test("a conflicted trunk integration is preserved, and its resolved merge is published and recorded as the launch's landing", async () => {
   const { reporting, workspace, branch, trunkTip, ...story } =
-    await conflictedLaunch(origin, server);
+    await conflictedLaunch();
 
-  // The conflict stops the integration with nothing pushed or retained.
   const stopped = await story.integrate();
   expect((stopped as { code?: unknown }).code, stopped.stderr).toBe(1);
   expect(JSON.parse(stopped.stdout)).toMatchObject({
@@ -78,7 +104,6 @@ test("a conflicted trunk integration is preserved, and its resolved merge is pub
   expect(untouched.landing).toBeUndefined();
   expect(untouched.landingReporting?.preparations).toEqual([]);
 
-  // The agent resolves and commits the merge; the same command publishes it.
   const resolved = resolveMerge(workspace);
   const integrated = capturedPublicationSchema.parse(await story.integrated());
   expect(integrated).toMatchObject({
@@ -106,7 +131,6 @@ test("a conflicted trunk integration is preserved, and its resolved merge is pub
     revision: resolved,
     receipt: receipt.receipt,
   });
-  // The one pair retained before the push is the resolved merge's.
   expect(landed.landingReporting?.preparations).toHaveLength(1);
   expect(landed.landingReporting?.preparations[0]).toMatchObject({
     delivery: receipt.delivery,
@@ -117,13 +141,12 @@ test("a conflicted trunk integration is preserved, and its resolved merge is pub
 
 test("a resolved merge stays checked out when the dashboard is closed, and the run after its restart publishes and records it", async () => {
   const { reporting, landingContext, workspace, branch, trunkTip, ...story } =
-    await conflictedLaunch(origin, server);
+    await conflictedLaunch();
   const context = readFileSync(landingContext, "utf8");
   const launched = await claimedRecord(server);
   expect((await story.integrate()).ok).toBe(false);
   const resolved = resolveMerge(workspace);
 
-  // The pair cannot be retained: nothing is pushed and the merge stays.
   const dashboard = server.origin;
   await server.close();
   const failed = await story.integrate();
@@ -168,13 +191,21 @@ test("a resolved merge stays checked out when the dashboard is closed, and the r
 });
 
 test("a pair retained before a rejected push gives way to the resolved merge's pair, which is the one recorded", async () => {
+  const at = new Date().toISOString();
   const { workspace, trunkTip, ...story } = await claimedLaunchWithStoryCommit(
     origin,
     server,
-    true,
-    { storyWork: storyChangesShared },
+    {
+      storyWork: conflictingStoryWork(at),
+      trunkWork: makeMe.aCheckoutWork
+        .publishingTrunkWork("trunkTip", {
+          at,
+          files: { "trunk-only.txt": "trunk-only.txt\n" },
+        })
+        .please(),
+    },
   );
-  const racing = racingTrunkWriter(origin);
+  const racing = await racingTrunkWriter(origin);
 
   // The clean merge is retained, its push is rejected, and the merge computed
   // again on the racing tip stops on the conflict.

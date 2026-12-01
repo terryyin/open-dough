@@ -8,6 +8,8 @@
 // context is refused before its push. Raw HTTP against the real installed start
 // and a real bare origin (../../dashboard/test-support/support/startOrigin.ts) with the synthetic `claude`.
 
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
@@ -40,8 +42,16 @@ test.afterEach(async () => {
 });
 
 test("after the recorded integration from an open expectation, a later trunk publication is accepted without landing and the launch keeps its first pair", async () => {
+  const at = new Date().toISOString();
   const { workspace, branch, trunkTip, ...story } =
-    await claimedLaunchWithStoryCommit(origin, server);
+    await claimedLaunchWithStoryCommit(origin, server, {
+      trunkWork: makeMe.aCheckoutWork
+        .publishingTrunkWork("trunkTip", {
+          at,
+          files: { "trunk-only.txt": "trunk-only.txt\n" },
+        })
+        .please(),
+    });
   const integrated = capturedPublicationSchema.parse(await story.integrated());
   expect(integrated).toMatchObject({
     classification: "published",
@@ -65,7 +75,18 @@ test("after the recorded integration from an open expectation, a later trunk pub
     openFirstLandingExpectation({ repository, workspace, branch }),
   ).resolves.toBeUndefined();
 
-  const repair = story.laterTrunkPublication("repair.txt");
+  const repairAt = new Date().toISOString();
+  const { tip } = await performCheckoutWork(
+    { integration: workspace, fixture: origin.machine },
+    makeMe.aCheckoutWork
+      .committing("repair", {
+        at: repairAt,
+        files: { "repair.txt": "repair.txt\n" },
+      })
+      .pushingToStoryBranch("tip", { at: repairAt, branch })
+      .please(),
+  );
+  const repair = story.laterTrunkPublication({ tip });
 
   // A second comparison for this launch is refused before anything is pushed.
   const refused = await repair.withContext();

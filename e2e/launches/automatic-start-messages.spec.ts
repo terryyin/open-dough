@@ -33,11 +33,7 @@ test("a hold on the failed trunk build alerts once, opens the held story, and it
 }) => {
   const landed =
     await test.step("Given a landed execution whose trunk build failed", async () => {
-      const launched = await claimedLaunchWithStoryCommit(
-        origin,
-        dashboard,
-        false,
-      );
+      const launched = await claimedLaunchWithStoryCommit(origin, dashboard);
       await launched.integrated();
       const revision = (await origin.originGit("rev-parse", "main")).trim();
       const failing = actionsForRuns([

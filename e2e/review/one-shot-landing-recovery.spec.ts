@@ -2,6 +2,8 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import {
   test,
   expect,
@@ -10,10 +12,7 @@ import {
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { oneShot } from "../../dashboard/test-support/support/oneShotLaunch.ts";
 import { requestFor } from "../../dashboard/test-support/support/launchDashboard.ts";
-import {
-  commit,
-  git,
-} from "../../dashboard/test-support/support/launchLanding.ts";
+import { git } from "../../dashboard/test-support/support/launchLanding.ts";
 import { landingGitFault } from "../../dashboard/test-support/support/launchLandingFault.ts";
 import { context } from "../../dashboard/test-support/support/oneShotLanding.ts";
 import { retireReviewRun } from "../../dashboard/test-support/support/oneShotReview.ts";
@@ -49,10 +48,25 @@ test("a lost reconciled push result and record write recover the exact original 
   const original = stored(dashboard.home)[0];
   if (original === undefined) throw new Error("No real launch");
   const { established, reporting } = context(original);
-  commit(established.workspace, "own-1.txt");
-  const originalTip = commit(established.workspace, "own-2.txt");
-  const anotherWriter = commit(origin.project, "another-writer.txt");
-  git(origin.project, "push", "origin", "main");
+  const at = new Date().toISOString();
+  const { "own-2": originalTip } = await performCheckoutWork(
+    { integration: established.workspace, fixture: origin.machine },
+    makeMe.aCheckoutWork
+      .committing("own-1", { at })
+      .committing("own-2", { at })
+      .please(),
+  );
+  const projectCheckout = {
+    integration: origin.project,
+    fixture: origin.machine,
+  };
+  const { published: anotherWriter } = await performCheckoutWork(
+    projectCheckout,
+    makeMe.aCheckoutWork
+      .committing("another-writer", { at })
+      .pushingToTrunk("published", { at })
+      .please(),
+  );
   const gitFault = landingGitFault(origin.machine);
   gitFault.losePush();
   const lost = await publishLanding(original, origin.machine, gitFault.env, [
@@ -81,8 +95,14 @@ test("a lost reconciled push result and record write recover the exact original 
   expect(gitFault.pushes()).toBe(1);
   git(origin.project, "fetch", "origin");
   git(origin.project, "reset", "--hard", "origin/main");
-  const newerTrunk = commit(origin.project, "newer-trunk.txt");
-  git(origin.project, "push", "origin", "main");
+  const advancedAt = new Date().toISOString();
+  const { published: newerTrunk } = await performCheckoutWork(
+    projectCheckout,
+    makeMe.aCheckoutWork
+      .committing("newer-trunk", { at: advancedAt })
+      .pushingToTrunk("published", { at: advancedAt })
+      .please(),
+  );
   await dashboard.close();
   const fault = completionWriteFault(origin.machine);
   const receiver = await startDashboardServer({

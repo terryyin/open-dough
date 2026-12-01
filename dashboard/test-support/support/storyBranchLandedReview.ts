@@ -2,97 +2,123 @@
 // refinement, then a claimed execution (./storyBranchIntegration.ts) whose
 // branch merges trunk while it runs and changes a file trunk also changes, and
 // the pair its installed trunk integration delivers.
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { FakeCodex } from "./fakeCodex.ts";
-import { git, scripts } from "./launchLanding.ts";
+import { commitBacklogCompletion } from "./completedStoryPublication.ts";
+import { git } from "./launchLanding.ts";
 import { capturedChoice } from "./oneShotReviewChoices.ts";
 import { expect } from "./pageTest.ts";
-import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
+import type { StartOrigin } from "./startOrigin.ts";
 import {
-  claimedLaunchWithStoryCommit,
+  claimedStoryBranchLaunch,
   claimedRecord,
-  trunkCommitFromAnotherWriter,
+  storyBranchIntegration,
 } from "./storyBranchIntegration.ts";
 
 const sharedLines = [...Array(9).keys()].map((index) => `line ${index + 1}`);
 
-// One line of the file trunk and the story both change.
-function changeSharedLine(checkout: string, line: number, text: string) {
-  const file = path.join(checkout, "shared.txt");
-  const lines = readFileSync(file, "utf8").trimEnd().split("\n");
-  lines[line - 1] = text;
-  writeFileSync(file, `${lines.join("\n")}\n`);
-}
-
-// The story's earlier one-shot refinement, landed and retired, and its claimed
-// Story Branch execution with its story tip on the remote branch. During
-// execution trunk changes line 5 of the shared file and the branch merges it;
-// the story then changes line 1 and completes itself in the backlog. Trunk's
-// tip, awaiting integration, also changes line 9.
+// The story's earlier one-shot refinement lands and retires. During the next
+// execution the story branch merges trunk's line 5, then changes line 1 and
+// closes the backlog. A later trunk tip adds its own change at line 9.
 async function storyBranchExecutionAfterRefinement(
   dashboard: DashboardServer,
   origin: StartOrigin,
   native: FakeCodex,
-  // Further committed story facts, before its real CLI completion.
-  change?: (workspace: string) => void,
 ) {
-  writeFileSync(
-    path.join(origin.project, "shared.txt"),
-    `${sharedLines.join("\n")}\n`,
+  const at = new Date().toISOString();
+  const project = {
+    integration: origin.project,
+    fixture: origin.machine,
+    origin: origin.origin,
+  };
+  await performCheckoutWork(
+    project,
+    makeMe.aCheckoutWork
+      .committing("shared", {
+        at,
+        files: { "shared.txt": `${sharedLines.join("\n")}\n` },
+      })
+      .pushingToTrunk("published", { at })
+      .please(),
   );
-  git(origin.project, "add", "shared.txt");
-  git(origin.project, "commit", "-m", "A file both will change");
-  git(origin.project, "push", "origin", "main");
   const refinement = await capturedChoice(dashboard, origin, native, "refined");
   git(origin.project, "pull", "--quiet", "--ff-only", "origin", "main");
 
-  const execution = native;
-  execution.threadId = "story-branch-execution";
-  const story = await claimedLaunchWithStoryCommit(origin, dashboard, true, {
-    host: "codex",
-    storyWork: (workspace) => {
-      const earlierTrunk = trunkCommitFromAnotherWriter(
-        origin,
-        "merged-trunk-only.txt",
-        (writer) => {
-          changeSharedLine(writer, 5, "trunk's earlier line");
+  Object.assign(native, { threadId: "story-branch-execution" });
+  const claimed = await claimedStoryBranchLaunch(dashboard, "codex");
+  const { workspace, branch } = claimed.start;
+  const checkout = { ...project, integration: workspace };
+  await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .committing("story", { at, files: { "story.txt": "story.txt\n" } })
+      .please(),
+  );
+  const earlierLines = [...sharedLines];
+  earlierLines[4] = "trunk's earlier line";
+  const { earlierTrunk } = await performCheckoutWork(
+    project,
+    makeMe.aCheckoutWork
+      .publishingTrunkWork("earlierTrunk", {
+        at,
+        files: {
+          "merged-trunk-only.txt": "merged-trunk-only.txt\n",
+          "shared.txt": `${earlierLines.join("\n")}\n`,
         },
-      );
-      git(workspace, "fetch", "--quiet", "origin");
-      git(workspace, "merge", "--no-ff", "--no-edit", "origin/main");
-      expect(git(workspace, "rev-parse", "HEAD^2")).toBe(earlierTrunk);
-      git(
-        workspace,
-        "push",
-        "origin",
-        `HEAD:refs/heads/${git(workspace, "branch", "--show-current")}`,
-      );
-      changeSharedLine(workspace, 1, "the story's line");
-      change?.(workspace);
-      execFileSync(
-        process.execPath,
-        [
-          path.join(
-            scripts(workspace, "dough-product-backlog"),
-            "product-backlog.mjs",
-          ),
-          "complete",
-          "--identity",
-          queuedIdentity,
-        ],
-        { cwd: workspace, encoding: "utf8", stdio: "pipe" },
-      );
-      git(workspace, "add", "-A");
-      git(workspace, "commit", "-m", "Change the shared file and complete");
-    },
-    trunkWork: (writer) => {
-      changeSharedLine(writer, 9, "trunk's line");
-    },
-  });
+      })
+      .please(),
+  );
+  git(workspace, "fetch", "--quiet", "origin");
+  const { merged } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .mergingTipByHand("merged", { at, tip: earlierTrunk })
+      .please(),
+  );
+  expect(git(workspace, "rev-parse", `${merged}^2`)).toBe(earlierTrunk);
+  await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .pushingToStoryBranch("publishedMerge", { at, branch })
+      .please(),
+  );
+
+  const storyLines = [...earlierLines];
+  storyLines[0] = "the story's line";
+  await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .editing("storyEdit", {
+        at,
+        files: { "shared.txt": `${storyLines.join("\n")}\n` },
+      })
+      .please(),
+  );
+  commitBacklogCompletion(workspace, "Change the shared file and complete");
+  const { storyTip } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .pushingToStoryBranch("storyTip", { at, branch })
+      .please(),
+  );
+  const laterLines = [...earlierLines];
+  laterLines[8] = "trunk's line";
+  const { trunkTip } = await performCheckoutWork(
+    project,
+    makeMe.aCheckoutWork
+      .publishingTrunkWork("trunkTip", {
+        at,
+        files: {
+          "trunk-only.txt": "trunk-only.txt\n",
+          "shared.txt": `${laterLines.join("\n")}\n`,
+        },
+      })
+      .please(),
+  );
+  const story = storyBranchIntegration(origin, claimed, { storyTip, trunkTip });
   return { refinement, story };
 }
 

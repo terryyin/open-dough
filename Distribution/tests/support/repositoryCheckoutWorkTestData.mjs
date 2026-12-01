@@ -5,17 +5,18 @@
 
 /** @typedef {{ at: string }} DatedStep */
 /** @typedef {DatedStep & { files: Readonly<Record<string, string>> }} DatedFileChanges */
-/** @typedef {DatedFileChanges & { message: string }} DatedCommit */
+/** @typedef {import("./repositoryTestData.mjs").GitPerson} GitPerson */
+/** @typedef {DatedFileChanges & { message: string, remove?: readonly string[], author?: GitPerson }} DatedCommit */
 /** @typedef {DatedCommit & { readonly branch: string }} DatedSideCommit */
 /** @typedef {DatedStep & { readonly message: string }} DatedReword */
 /** @typedef {DatedStep & { file: string, incoming: string, resolution: string }} DatedCherryPick */
 /** @typedef {DatedStep & { target: string, mode: "fixup" | "squash", file: string, content: string }} DatedAutosquash */
 /** @typedef {DatedStep & { readonly tip: string }} DatedTipMerge */
 /** @typedef {"fast-forward" | "merge" | "rebase" | "rebase-onto"} TrunkWork */
-/** @typedef {{ kind: "commit" } & DatedCommit | { kind: TrunkWork } & DatedCommit | { kind: "amend" | "edit" } & DatedFileChanges | { kind: "branch-commit" } & DatedSideCommit | { kind: "reword" } & DatedReword | { kind: "push" } & DatedStep | { kind: "cherry-pick" } & DatedCherryPick | { kind: "autosquash" } & DatedAutosquash | { kind: "merge-tip" } & DatedTipMerge} WorkStep */
+/** @typedef {{ kind: "commit" | "publish-trunk" } & DatedCommit | { kind: TrunkWork } & DatedCommit | { kind: "amend" | "edit" } & DatedFileChanges | { kind: "branch-commit" } & DatedSideCommit | { kind: "reword" } & DatedReword | { kind: "push", branch?: string } & DatedStep | { kind: "cherry-pick" } & DatedCherryPick | { kind: "autosquash" } & DatedAutosquash | { kind: "merge-tip" } & DatedTipMerge} WorkStep */
 /** @template {string} Name @typedef {WorkStep & { name: Name }} NamedStep */
 /** @typedef {DatedStep & Partial<Pick<DatedFileChanges, "files">>} FileChangesFacts */
-/** @typedef {FileChangesFacts & Partial<Pick<DatedCommit, "message">>} CommitFacts */
+/** @typedef {FileChangesFacts & Partial<Pick<DatedCommit, "message" | "remove" | "author">>} CommitFacts */
 /** @typedef {CommitFacts & Partial<Pick<DatedSideCommit, "branch">>} SideCommitFacts */
 /** @template {string} [Name=string] @typedef {readonly NamedStep<Name>[]} CheckoutWork */
 
@@ -149,6 +150,30 @@ export class CheckoutWorkBuilder {
    */
   pushingToTrunk(name, push) {
     return this.#with(name, { ...push, kind: "push" });
+  }
+
+  /**
+   * Sends this checkout's tip to the named remote story branch.
+   * @template {string} NewName
+   * @param {NewName} name
+   * @param {DatedStep & { branch: string }} push
+   */
+  pushingToStoryBranch(name, push) {
+    return this.#with(name, { ...push, kind: "push" });
+  }
+
+  /**
+   * Another checkout publishes the change, leaving this checkout untouched.
+   * @template {string} NewName
+   * @param {NewName} name
+   * @param {CommitFacts} commit
+   */
+  publishingTrunkWork(name, commit) {
+    return this.#with(name, {
+      ...namedWork(name),
+      ...commit,
+      kind: "publish-trunk",
+    });
   }
 
   /**
