@@ -5,14 +5,14 @@
 // with the real CLI `gh`: the in-process transport does not create that
 // child. `GitHubRequests` captures `DOUGH_READ_TIMEOUT_MS` when `ghRead.ts`
 // is evaluated, so the short bound is set before that module loads.
-// Departure and boundary close stay with their predecessor specs.
+// Departure: ./authenticated-read-owned-lifetime.spec.ts.
 
-import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { readingAdditionAt } from "../../src/authenticatedReadRules.ts";
 import {
   processAlive,
+  readExitSignal,
   readPid,
 } from "../../test-support/support/processGroup.ts";
 import {
@@ -69,13 +69,7 @@ const ofSource = (query: string) => ({ source: source.id, query });
 
 const childPid = () => readPid(boundary.gh.pidPath);
 
-function childExitedBy(): string | undefined {
-  try {
-    return readFileSync(`${boundary.gh.pidPath}.exited`, "utf8").trim();
-  } catch {
-    return undefined;
-  }
-}
+const childExitedBy = () => readExitSignal(boundary.gh.pidPath);
 
 const timedOut = (reading: string) => ({
   error: `The local GitHub CLI did not answer within ${String(boundMs / 1000)} seconds while reading ${reading}.`,
@@ -180,7 +174,9 @@ test(
       expect(childExitedBy()).toBe("SIGTERM");
       expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
       holding.release();
-      expect((await readAt(server, ofSource(shared.query))).status).toBe(200);
+      const retried = await readAt(server, ofSource(shared.query));
+      expect(retried.status).toBe(200);
+      expect(JSON.parse(retried.body)).toEqual(shared.answer);
       expect(allocationRequestsSince(server, holding.before)).toEqual([
         asked,
         asked,

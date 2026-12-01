@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Hitomi-chan",
-  "email": "hitomi-chan@example.org",
-  "identity": "SEED-413#shared-github-reads-and-revision-stream-via-vitest",
-  "mode": "story-branch",
-  "branch": "claude/prove-shared-github-reads-and-the-revision-strea",
-  "host": "claude"
-}

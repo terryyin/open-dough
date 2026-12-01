@@ -1,8 +1,9 @@
 // The authenticated HTTP fallback observes real Git, including its sharing
 // with the revision stream and its durable confirmation record.
 
+import { describe, expect, test } from "vitest";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
 import { controlledStreamServer } from "./controlledRevisionStream.ts";
@@ -17,7 +18,7 @@ import {
 
 const revisionA = "a1".repeat(20);
 
-test.describe("authenticated read boundary revision check (development environment)", () => {
+describe("authenticated read boundary revision check (development environment)", () => {
   test("one verified check answers overlapping streams and HTTP, and fresh HTTP waits for the next check", async () => {
     const server = await controlledStreamServer();
     const origin = await streamOrigin(server.home, 1);
@@ -47,8 +48,8 @@ test.describe("authenticated read boundary revision check (development environme
       expect(changed).toEqual({
         revision: published,
         changed: true,
-        askedAt: expect.any(String),
-        confirmedAt: expect.any(String),
+        askedAt: expect.any(String) as unknown,
+        confirmedAt: expect.any(String) as unknown,
       });
       expect(await stream.nextEvent()).toEqual(changed);
       expect(await second.nextEvent()).toEqual(changed);
@@ -97,38 +98,51 @@ test.describe("authenticated read boundary revision check (development environme
       const writeFailure = await check();
       expect(writeFailure.status).toBe(502);
       expect(JSON.parse(writeFailure.body)).toMatchObject({
-        error: expect.stringContaining("could not be saved"),
+        error: expect.stringContaining("could not be saved") as unknown,
       });
       origin.failOriginProbe("unavailable");
       const unavailable = await check();
       expect(unavailable.status).toBe(502);
       expect(JSON.parse(unavailable.body)).toMatchObject({
-        error: expect.stringContaining("published trunk is unavailable"),
+        error: expect.stringContaining(
+          "published trunk is unavailable",
+        ) as unknown,
       });
       origin.failOriginProbe("credentials");
       const refused = await check();
       expect(refused.status).toBe(502);
       expect(JSON.parse(refused.body)).toMatchObject({
-        error: expect.stringContaining("HTTP 401"),
+        error: expect.stringContaining("HTTP 401") as unknown,
       });
       expect(await boardConfirmation(origin.review, "main")).toEqual(recorded);
+    });
+  });
+
+  test.each([
+    { refusal: "a since that is not a commit", ask: { since: "main" } },
+    {
+      refusal: "a since mixed with a pinned revision",
+      ask: { since: revisionA, revision: revisionA },
+    },
+    {
+      refusal: "a since mixed with a path",
+      ask: { since: revisionA, path: ".planning/PRODUCT-BACKLOG.md" },
+    },
+  ])("refuses $refusal as a revision check", ({ ask }) => {
+    expect(parseRequestedRead(new URLSearchParams(ask))).toMatchObject({
+      kind: "refused",
+      status: 400,
     });
   });
 
   test("refuses invalid revision checks without contacting the origin", async () => {
     await withStreamOrigin(await streamServer(), async (origin, server) => {
       const callsBefore = server.ghCalls().length;
-      for (const query of [
-        `source=open-dough&since=main`,
-        `source=open-dough&since=${revisionA}&revision=${revisionA}`,
-        `source=open-dough&since=${revisionA}&path=${encodeURIComponent(".planning/PRODUCT-BACKLOG.md")}`,
-      ]) {
-        const response = await rawRequest({
-          url: `${server.baseURL}/__authenticated-read?${query}`,
-          headers: { Origin: server.origin },
-        });
-        expect(response.status, query).toBe(400);
-      }
+      const malformed = await rawRequest({
+        url: `${server.baseURL}/__authenticated-read?source=open-dough&since=main`,
+        headers: { Origin: server.origin },
+      });
+      expect(malformed.status).toBe(400);
       const unknown = await rawRequest({
         url: `${server.baseURL}/__authenticated-read?source=not-a-real-project&since=${revisionA}`,
         headers: { Origin: server.origin },

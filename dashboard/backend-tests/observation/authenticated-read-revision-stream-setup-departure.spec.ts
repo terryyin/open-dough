@@ -2,11 +2,11 @@
 // closes, while request-owner scope resolution is still pending must ask
 // origin nothing for that open and leave no paced observation. Driven
 // in-process through the Vite plugin hooks and a plain http.Server (as
-// ./authenticated-read-plugin-hooks.spec.ts) so closeServer() closes the
+// ./authenticated-read-owned-close.spec.ts) so closeServer() closes the
 // boundary while this process and the traced Git origin keep observing. The
 // synthetic `gh` hold is FAKE_GH_AUTH_HOLD on ../../test-support/fixtures/fake-gh.
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { describe, expect, test } from "vitest";
 import { existsSync, unlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -20,6 +20,9 @@ import { streamOrigin } from "./revisionStreamBoundary.ts";
 
 const knownSourceId = "open-dough";
 const paceMs = 80;
+// A departed open that wrongly joined first asks origin only after its
+// initial answer settles: about 0.5 s after release, past four paces.
+const orphanPaces = 12;
 
 type SetupServer = {
   readonly origin: string;
@@ -77,9 +80,7 @@ async function setupDepartureServer(): Promise<SetupServer> {
   };
 }
 
-test.describe.configure({ mode: "serial" });
-
-test.describe("revision stream setup departure (in-process boundary)", () => {
+describe("revision stream setup departure (in-process boundary)", () => {
   test("a page departing during held setup causes no Git operations over several paces", async () => {
     const server = await setupDepartureServer();
     try {
@@ -91,7 +92,7 @@ test.describe("revision stream setup departure (in-process boundary)", () => {
       departing.cutAfter(0);
       await new Promise((resolve) => setTimeout(resolve, 50));
       releaseAuth(server.holdPath);
-      await new Promise((resolve) => setTimeout(resolve, paceMs * 4));
+      await new Promise((resolve) => setTimeout(resolve, paceMs * orphanPaces));
       expect(server.operations()).toBe(0);
     } finally {
       await server.close();

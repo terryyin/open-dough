@@ -153,6 +153,7 @@ export async function stalledAllocation(
     );
     return {
       query: shared.query,
+      asked: shared.asked,
       release: async () => {
         held.release();
         await cleanup();

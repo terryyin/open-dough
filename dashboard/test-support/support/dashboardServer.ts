@@ -3,7 +3,7 @@
 // directory across starts.
 
 import { installFakeCodex, type FakeCodex } from "./fakeCodex.ts";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { installFakeClaude, type FakeClaudeControls } from "./fakeClaude.ts";
@@ -60,7 +60,6 @@ export type DashboardServer = {
   output(): string;
   ghCalls(): string[][];
   ghPid(): number | undefined;
-  ghExitedBy(): string | undefined;
   close(): Promise<void>;
 } & ServerTimeControls &
   FakeClaudeControls;
@@ -205,13 +204,6 @@ export async function startDashboardServer(
     },
     ghPid() {
       return readPid(gh.pidPath);
-    },
-    ghExitedBy() {
-      try {
-        return readFileSync(`${gh.pidPath}.exited`, "utf8").trim();
-      } catch {
-        return undefined;
-      }
     },
     ...time.controls,
     ...claude.controls,

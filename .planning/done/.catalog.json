@@ -8,6 +8,12 @@
       "blob": "d7ea359c8878da0594b2c78dae8275035301b9f9"
     },
     {
+      "fileName": "SEED-413_shared-github-reads-and-revision-stream-via-vitest.json",
+      "identity": "SEED-413#shared-github-reads-and-revision-stream-via-vitest",
+      "completedAt": "2026-12-01T14:53:31.181Z",
+      "blob": "ee73ae2cd3d3ed75dc457cdb451c7e0e4e3072d5"
+    },
+    {
       "fileName": "SEED-353_declare-runtime-observation-repository-state.json",
       "identity": "SEED-353#declare-runtime-observation-repository-state",
       "completedAt": "2026-12-01T14:33:57.376Z",

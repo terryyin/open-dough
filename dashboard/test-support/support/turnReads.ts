@@ -1,9 +1,7 @@
 // Support for request admission and cancellation cases: a published revision whose
 // trunk has twelve separate allocations, each a different pinned read,
-// GitHub holding them until released one at a time (./heldGitHubAnswer.ts), and
-// how a test sees how many reads have reached GitHub.
+// GitHub holding them until released one at a time (./heldGitHubAnswer.ts).
 
-import { expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import {
   agentIdentity,
@@ -15,7 +13,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import { everyRepository, publishes } from "./fakeGitHub.ts";
 import type { GhRequest } from "./ghRequest.ts";
 import { heldInTurn } from "./heldGitHubAnswer.ts";
-import { askedSince, verifyPublishedBacklog } from "./sharedReads.ts";
+import { verifyPublishedBacklog } from "./sharedReads.ts";
 import { describedRevisions } from "../describedRevisions.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { profileAdditionRead } from "./sharedAllocationReads.ts";
@@ -83,12 +81,3 @@ export async function servedAllocationTurns(
   server.github.serve(everyRepository, held.answer);
   return { ...held, before: server.github.calls.length };
 }
-
-export const arrived = (
-  server: DashboardServer,
-  before: number,
-  count: number,
-) =>
-  expect
-    .poll(() => askedSince(server, before).length, { timeout: 10_000 })
-    .toBe(count);

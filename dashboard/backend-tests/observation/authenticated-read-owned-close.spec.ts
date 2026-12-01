@@ -2,7 +2,9 @@
 // ../../server/localBoundaryPlugin.ts closeServer) releases held pinned reads
 // and queued waits while the client stays connected. A later
 // read is refused before GitHub is asked. In process over Node HTTP with the
-// real CLI `gh`. Departure and the read's own bound stay with predecessor specs.
+// real CLI `gh`. Departure and the read's own bound stay with predecessor specs;
+// the launched boundary process's own shutdown signal:
+// ./authenticated-read-subprocess-lifecycle.spec.ts.
 
 import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -109,7 +111,7 @@ test(
     const boundary = await opened();
     const server = serverOf(boundary);
     try {
-      const { query, release } = await stalledAllocation(server);
+      const { query, asked, release } = await stalledAllocation(server);
       onTestFinished(release);
       const before = server.github.calls.length;
       keepReading(boundary, query);
@@ -122,6 +124,7 @@ test(
       await boundary.closeBoundary();
       await released(pid);
       expect(server.github.calls).toHaveLength(before + 1);
+      expect(allocationRequestsSince(server, before)).toEqual([asked]);
     } finally {
       await boundary.close();
     }

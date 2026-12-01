@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Prove shared GitHub reads and the revision stream in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest) — SEED-413#shared-github-reads-and-revision-stream-via-vitest ([plan](slice-plans/936-prove-shared-github-reads-and-revision-stream-on-vitest/PLAN.md))
-
 ## Backlog list
 
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
