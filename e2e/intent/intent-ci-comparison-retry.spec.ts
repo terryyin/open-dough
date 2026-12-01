@@ -38,10 +38,8 @@ historyTest(
       origin,
       keptComparedStoryBranch.history,
     );
-    let asked = 0;
     let baselineListings = 0;
     setup.interceptActions((argv) => {
-      asked += 1;
       if (listedHeadSha(argv) !== setup.baseline) return undefined;
       baselineListings += 1;
       return baselineListings === 1 ? noConnection : undefined;
@@ -69,7 +67,7 @@ historyTest(
 
     // The final answer and its valid proof summaries are remembered: Check
     // again, and selecting the story again, read them without GitHub.
-    const askedBefore = asked;
+    const askedBefore = setup.actionsAsked();
     const comparisons = reads.finished.comparison;
     const proofs = reads.finished.proof;
     await checkAgain.click();
@@ -81,7 +79,7 @@ historyTest(
       comparisonReading(again.panel).identities.nth(0),
     ).toContainText(shortSha(setup.baseline));
     await expect.poll(() => reads.finished.proof).toBe(proofs + 6);
-    expect(asked).toBe(askedBefore);
+    expect(setup.actionsAsked()).toBe(askedBefore);
   },
 );
 

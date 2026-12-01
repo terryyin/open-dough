@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   chooseIntentOnly,
   fileSource,
@@ -76,8 +77,8 @@ test("Intent lists sources locations' Bash, Node and Java files, opens each with
   });
 
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await expectIntentGroupsCollapsed(intent);
   await chooseIntentOnly(intent);
 

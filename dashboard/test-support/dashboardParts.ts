@@ -20,15 +20,11 @@ export function parts(page: Page) {
       exact: true,
     }),
     project: page.getByRole("radiogroup", { name: "Project" }),
-    // The banner's Development and Intent choices of the selected project.
-    perspective: page.getByRole("radiogroup", { name: "Perspective" }),
     // Recent stories on the action row names the selection.
     recentStories: dashboardActions.getByRole("button", {
       name: /^Recent stories/,
     }),
-    development: page.getByRole("radio", { name: "Development", exact: true }),
-    intentChoice: page.getByRole("radio", { name: "Intent", exact: true }),
-    // The Intent perspective's content, in place of Development's.
+    // The review content, in place of the Board.
     intent: page.getByRole("main", { name: "Intent", exact: true }),
     board,
     backlog: board.getByRole("region", { name: "Backlog", exact: true }),

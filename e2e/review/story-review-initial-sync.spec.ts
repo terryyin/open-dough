@@ -129,7 +129,7 @@ test("cold review panes share initial sync and only the remaining pane opens the
     await remaining.expectFeedback("Running initial sync");
   });
   await test.step("When I leave Review changes in the first tab", () =>
-    first.returnToDevelopment());
+    first.backToBoard());
   await test.step("And the review wait elapses in the second tab", () =>
     other.clock.fastForward(storyReviewWaitMs + 1));
   await test.step("Then the second tab still shows initial sync", () =>

@@ -49,7 +49,7 @@ import {
   mainRun,
   publishStoryCi,
   repository,
-  toggleOnDevelopment,
+  toggleOnBoard,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 
 test("missing proof is read through the project's adapter and recovered for the same passing attempt", async ({
@@ -145,7 +145,7 @@ test("a running ciAdapter story branch shows its completed ancestor attempt's pr
     proof: testsSummary(ancestor, signup),
   });
   await openAdapterProof(page);
-  const panel = await toggleOnDevelopment(page, running.title);
+  const panel = await toggleOnBoard(page, running.title);
   const proof = proofOf(panel);
 
   await expectCiAnswer(

@@ -1,3 +1,4 @@
+import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import type { Locator } from "@playwright/test";
 import {
   openProjectFileTiming,
@@ -9,7 +10,6 @@ import {
 // read by a dashboard that collects nothing (../../dashboard/test-support/support/projectScopeHistoryFixture.ts).
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { intentReviewFiles } from "../../dashboard/test-support/intentReviewFiles.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   chooseRecentStory,
   chooseWholeProject,
@@ -99,10 +99,8 @@ test("the bookmark distinguishes collected trunk timing from a Done landing and 
   });
   const offset = await test.step("When I scroll the Proof reading", () =>
     scrollIntentReadingHalfway(intent));
-  await test.step("And I show Development", () =>
-    parts(page).development.click());
-  await test.step("And I return to Intent", () =>
-    parts(page).intentChoice.click());
+  await test.step("And I go Back to Board", () => returnToBoard(page));
+  await test.step("And I go Back to the review", () => page.goBack());
   await test.step("Then the selected file, Proof and scroll position remain", async () => {
     await intentReviewFiles(intent).expectSelected(`Modified ${path}`);
     await expect(fileReadingTab(intent, "Proof")).toHaveAttribute(
@@ -177,10 +175,9 @@ test("project refresh keeps the collected history and Proof beside an unmeasured
     });
   await test.step("And the project chart has three measured points", () =>
     expect(trunk.marks).toHaveCount(3));
-  await test.step("When I show Development and return to Intent with no story selected", async () => {
-    const { development, intentChoice } = parts(page);
-    await development.click();
-    await intentChoice.click();
+  await test.step("When I go Back to Board and Back to the review with no story selected", async () => {
+    await returnToBoard(page);
+    await page.goBack();
   });
   await test.step("Then the same project Proof and chart remain selected", async () => {
     await expect(fileReadingTab(intent, "Proof")).toHaveAttribute(

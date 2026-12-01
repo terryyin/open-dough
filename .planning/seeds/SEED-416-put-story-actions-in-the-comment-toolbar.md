@@ -63,59 +63,28 @@ planning references. Git retains its history.
 ## Story decomposition
 
 
-<a id="return-to-the-board-without-view-switches"></a>
+<a id="correct-the-board-return-focus-request-and-proof"></a>
 
-### Return to the Board without view switches
+### Correct the Board return's focus request and proof
 
-**Identity:** SEED-416#return-to-the-board-without-view-switches
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-416#return-to-the-board-without-view-switches","dependencies":[{"supplier":{"identity":"SEED-416#review-the-current-scope-from-the-toolbar","href":"seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar"},"implementation":"required","rationale":"The current selectors are the fallback route to project review. Removing them before the shared action ships would strand that workflow.","condition":"The shared Review changes action is published and opens the selected story comparison or the existing project Intent and repository browser with no selected story.","state":"satisfied","resolution":{"revision":"5dfb0c278cb1648c5b9cb4fd96d038d1a7403aec","path":".planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#review-the-current-scope-from-the-toolbar","summary":"The shared toolbar Review changes action is published. With a story selected it opens that story's comparison: a Taken story opens its first changed file, and a Backlog story with no landed run explains that no comparison is available. With nothing selected it opens the existing Project Intent file and view, the repository browser. Proof on the merged tree: dashboard/frontend-tests/review/review-changes-current-scope.spec.ts and dashboard/frontend-tests/review/review-changes-project-intent.spec.ts. Removing the Development and Intent selectors and Back to Board stays in this consumer's own scope.\nCondition satisfied: The shared Review changes action is published and opens the selected story comparison or the existing project Intent and repository browser with no selected story.\nAccepted integration: fd482766f44682ccb663afb22eea278956dcff1f on origin/refs/heads/main."}}]}
-```
+**Identity:** SEED-416#correct-the-board-return-focus-request-and-proof
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/914-return-to-the-board-without-view-switches/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6aca82fd6d7481c9b7de97736ebba77c1178018c960cbcb3d9e39c3bfdb1c149","plan":"b5b6eae0228d992d14551246f84e2b41198cfc02740db18f468a35391d926329"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"17e2b8ef0386940607fe9638bb1def99234a8e15327d9f69ea25e0b29f75d32f","plan":"f560856808a1e0bb32de00d06572f83ec8a80eb548170276fc01ce305ec9f93e"}}
 ```
 
-**Goal.** A Dashboard developer starts work on the Board, opens review at
-the scope they are working on, and returns to that project and story context
-with one action.
+**Goal.** A Dashboard developer who presses **Back to Board** while published
+work cannot be read keeps the keyboard where they put it when a later automatic
+check recovers. Maintainers read the Board return's browser proof without a
+shared fake that knows one helper's window, and the phone-width review check
+again observes the review below the banner.
 
-**Scope.**
+**Scope.** Bounded retrospective correction of
+Return to the Board without view switches (`7eb65c0ed:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
+(commits `e2ee1a44..4c2de4e2`). Back to Board's request to focus **Review
+changes** ends when the published read it waits for settles without published
+work. Restore the GitHub ask counters local to the two CI comparison specs,
+restore the 390px review placement and readability observation, and rename the
+CI status round-trip helper. Every promise of that story and every expected
+read count stay as they are.
 
-- Use the Board as the ordinary Dashboard entry and remove the banner's
-  Development and Intent selectors. Enter review through **Review changes**
-  in Dashboard actions or the existing session-specific review entry.
-  The toolbar opens the selected story's review, or Project Intent and its
-  repository browser when no story is selected.
-- Put a visible, keyboard-accessible **Back to Board** in the review header
-  at wide and narrow widths. Return to the current project's Board with the
-  current story selection, including a selection changed through Recent
-  stories during review. With no selection, return to the whole Board.
-  Return keyboard focus to **Review changes** in Dashboard actions. Preserve
-  the comparison or status focus provided by the existing review entry.
-- Preserve meaningful destinations: an existing `perspective=intent`
-  bookmark opens that project's review, a retained CI follow-up link opens
-  its named story and landing, and a story reference opens its named story on
-  the Board. Browser Back and Forward continue to restore supported history
-  destinations, including the roster and the return from System settings.
-  A directly opened review also offers **Back to Board**.
-- Retire selector-only navigation and proof. Keep Development and Product
-  intent as domain concepts and retain the existing review content and session
-  comparisons. Changes to review presentation beyond its return control and
-  changes to Refresh belong outside this story.
-
-**Key examples.**
-
-1. A developer selects a Taken story on the Board and opens **Review changes**.
-   The story comparison opens. **Back to Board** shows the same project with
-   that story still selected. If the developer chose another story through
-   Recent stories in review, the Board shows that current selection instead.
-2. With no story selected, the toolbar opens Project Intent and its repository
-   browser. On a phone the developer can use **Back to Board** to return to the
-   project's Board with no story selected. A review opened from a Recently done
-   session reads that session's changes and returns with the owning story
-   selected.
-3. A developer opens a saved `perspective=intent` address for a second project.
-   That project's review opens, and **Back to Board** opens that project's Board
-   even on a fresh visit. Browser Back returns to review and Forward returns to
-   the Board. Existing story references and retained follow-up addresses still
-   reach their distinct targets.
+**Plan:** [921 Correct the Board return's focus request and proof](../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md)

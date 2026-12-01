@@ -31,8 +31,8 @@ test("a session's changes in Intent and a final report in the one side panel", a
 
   await journey.phase(
     "a final report opens in the Side panel",
-    ({ board, perspective }) => {
-      perspective.choose("Development");
+    ({ intent, board }) => {
+      intent.backToBoard();
       board
         .storyCard("Story B")
         .readFinalReport()
@@ -74,10 +74,11 @@ test("a final report stays shown while the page changes to Intent and back", asy
 }) => {
   await journey.phase(
     "the final report keeps its session's report on Intent",
-    ({ board, perspective, intent }) => {
+    ({ board }) => {
       board.storyCard("Story B").readFinalReport().expectText(storyBReport);
-      perspective.choose("Intent");
-      intent
+      board
+        .storyCard("Story B")
+        .openChanges("keyboard")
         .expectSelectedStory(otherQueuedIdentity)
         .expectText("No Intent locations are configured for Open Dough.")
         .sidePanel.finalReport.expectText(storyBReport)
@@ -87,8 +88,8 @@ test("a final report stays shown while the page changes to Intent and back", asy
   await page.goBack();
   await journey.phase(
     "browser Back keeps the same final report on the Board",
-    ({ board, perspective }) => {
-      perspective.expectChosen("Development");
+    ({ board, intent }) => {
+      intent.expectNotShown();
       board
         .storyCard("Story B")
         .expectShown()
@@ -121,13 +122,11 @@ test("a Story card opens Intent beside another story's final report", async ({
       intent.expectSelectedStory(queuedIdentity).expectFocusedPathReading();
       sidePanel.finalReport.expectText(storyBReport).sidePanel.expectItems(1);
     }));
-  await test.step("When I return to Development", () =>
-    journey.phase("Choose Development", ({ perspective }) =>
-      perspective.choose("Development"),
-    ));
+  await test.step("When I go Back to Board", () =>
+    journey.phase("Back to Board", ({ intent }) => intent.backToBoard()));
   await test.step("Then Story A remains selected and the original report stays mounted", async () => {
     await journey.phase(
-      "Development shows both stories' content",
+      "the Board shows both stories' content",
       ({ board, sidePanel }) => {
         board.storyCard("Story A").expectSelected();
         sidePanel.finalReport.expectText(storyBReport).sidePanel.expectItems(1);

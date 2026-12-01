@@ -125,8 +125,8 @@ async function verifiedRef(
 export async function locallyReadableReviewTarget(
   source: PublishedSource,
   signal: AbortSignal,
+  repository = reviewRepositoryPath(source),
 ) {
-  const repository = reviewRepositoryPath(source);
   if (!existsSync(path.join(repository, "HEAD"))) return undefined;
   try {
     return await verifiedRef(repository, source.ref, signal);

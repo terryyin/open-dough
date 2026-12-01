@@ -2,6 +2,7 @@
 // project-freshness and historical-reading journeys. Callers arrange the
 // revision facts and observe the page's promised state.
 
+import { isDoneStoryPreconditionRead } from "./doneStoryPrecondition.ts";
 import type { Page } from "@playwright/test";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { writeRevisionFiles } from "../../../Distribution/tests/support/repository-revision-files.mjs";
@@ -21,6 +22,7 @@ export function recordIntentLocations(page: Page) {
     noteFirstRequest = resolve;
   });
   page.on("request", (request) => {
+    if (isDoneStoryPreconditionRead(page, request)) return;
     const url = new URL(request.url());
     const revision =
       url.pathname === storyReviewResultEndpoint &&

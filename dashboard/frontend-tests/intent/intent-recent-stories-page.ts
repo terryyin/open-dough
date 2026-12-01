@@ -1,4 +1,5 @@
 // Operate the Recent stories scope choices and observe the resulting Intent view.
+import { backToBoard } from "../review/back-to-board-page.ts";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import type { PublishedSource } from "../../src/publishedSource.ts";
@@ -90,12 +91,10 @@ export function intentRecentStories(project: PublishedSource) {
         .element(intent)
         .toHaveAttribute("data-selected-story", identity);
     },
-    // Intent stays shown and the chosen perspective.
+    // Review stays shown with its way back to the Board.
     async intentStays() {
       await expect.element(intent).toBeVisible();
-      await expect
-        .element(page.getByRole("radio", { name: "Intent", exact: true }))
-        .toBeChecked();
+      await expect.element(backToBoard).toBeVisible();
     },
     // Intent shows the story's own view, from its start, with the list closed.
     async showsStoryFromStart(identity: string) {

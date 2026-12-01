@@ -61,7 +61,7 @@ test("a synced Taken review stays readable while origin is unreachable and advan
     const review = await openIntentReviewChanges(page, card);
     await review.files.showOnlyChanged();
     await review.files.expectTreeRows(["src", "  a.ts", "d.md"]);
-    await review.returnToDevelopment();
+    await review.backToBoard();
   });
   const away = await test.step("When origin becomes unreachable", () =>
     takeOriginOffline(origin.origin));
@@ -136,8 +136,7 @@ test("a cold Taken review retains its initial sync failure and opens the origina
     await review.expectFeedback(failure);
     await review.expectRetrySyncAvailable();
   });
-  await test.step("When I return to Development", () =>
-    review.returnToDevelopment());
+  await test.step("When I go Back to Board", () => review.backToBoard());
   await test.step("And origin returns", () => {
     renameSync(away, origin.origin);
   });

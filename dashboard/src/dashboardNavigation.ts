@@ -57,7 +57,7 @@ export function useDashboardNavigation({
   const {
     route,
     selectProject,
-    selectPerspective,
+    showIntent,
     openFollowUp,
     openRoster: navigateToRoster,
     showStories,
@@ -129,7 +129,7 @@ export function useDashboardNavigation({
   return {
     route,
     selectProject,
-    selectPerspective,
+    showIntent,
     openFollowUp,
     showStories,
     openRoster,

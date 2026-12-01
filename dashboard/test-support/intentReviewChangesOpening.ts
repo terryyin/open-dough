@@ -34,6 +34,13 @@ export const toolbarReviewChanges = (page: Page) =>
     exact: true,
   });
 
+// The toolbar's Review changes opens review of the current scope: the
+// selected story's, or the whole project's with no story selected.
+export async function reviewCurrentScope(page: Page) {
+  await toolbarReviewChanges(page).click();
+  await expect(parts(page).intent).toBeVisible();
+}
+
 async function selectStory(card: Locator) {
   await showCardColumn(card);
   const selected = await card.evaluate((element) =>

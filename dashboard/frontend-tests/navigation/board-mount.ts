@@ -75,10 +75,8 @@ function ReadingBoard({
           createElement(DashboardBanner, {
             key: "banner",
             source: work.source,
-            perspective: "development",
             onOpenSettings: unexpected,
             onSelect: choose,
-            onSelectPerspective: unexpected,
           }),
           // The action row's actions for the selected story.
           createElement(

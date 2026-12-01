@@ -63,7 +63,6 @@ export function intentCiPageTree({
   launches,
   select,
   retryReference,
-  choosePerspective,
   onCommit,
   onSelection,
 }: {
@@ -73,7 +72,6 @@ export function intentCiPageTree({
   readonly launches: MachineSessions;
   readonly select: (project: PublishedSource | undefined) => void;
   readonly retryReference: () => void;
-  readonly choosePerspective: (showsIntent: boolean) => void;
   readonly onCommit: (committed: Shown) => void;
   readonly onSelection: (selection: PageStorySelection | undefined) => void;
 }) {
@@ -122,12 +120,8 @@ export function intentCiPageTree({
               },
               banner: createElement(DashboardBanner, {
                 source,
-                perspective: route.perspective,
                 onOpenSettings: noop,
                 onSelect: select,
-                onSelectPerspective: (next) => {
-                  choosePerspective(next === "intent");
-                },
               }),
               children: (storyNotice) =>
                 createElement(

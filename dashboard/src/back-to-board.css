@@ -1,0 +1,53 @@
+/* Review's Back to Board (./BackToBoard.tsx) at the end of the review
+   header (./intent-page.css), beside its crumb and the row after it: a
+   story's meta, or Project Intent's title, whose browser revision stays in
+   the same column below it. Every later row spans both columns, so a story's
+   title keeps the header's full width. The return sets no row's height, so
+   the header is as tall as without it. */
+
+.intent-header:has(> .review-return) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+}
+
+.intent-header:has(> .review-return) > * {
+  grid-column: 1 / -1;
+}
+
+.intent-header:has(> .review-return)
+  > :is(
+    .intent-story-crumb,
+    .intent-story-crumb + *,
+    .intent-browser-revision
+  ) {
+  grid-column: 1;
+}
+
+.intent-header > .review-return {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin-block-end: calc(-1 * var(--control-size));
+}
+
+.review-return > .frame-button {
+  min-inline-size: var(--control-size);
+  padding-inline: var(--space-2);
+}
+
+.review-return-label {
+  display: none;
+}
+
+/* Where the label shows, the tooltip would only repeat it, as for the
+   toolbar's actions (./banner.css). */
+@container page (width >= 48rem) {
+  .review-return-label {
+    display: inline;
+  }
+
+  .review-return > .frame-tooltip {
+    visibility: hidden;
+  }
+}

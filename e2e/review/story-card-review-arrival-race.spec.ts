@@ -18,6 +18,7 @@ import {
   expectIntentReviewOpened,
   openIntentReviewChanges,
   pressToolbarReviewChanges,
+  returnToBoard,
   returnToIntentReviewHome,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { holdStoryReviewOf } from "../../dashboard/test-support/support/holdReviewResponse.ts";
@@ -86,12 +87,12 @@ test("selecting story B and pressing Review changes while story A is opening sti
   );
   keepLaunchRecords(dashboard, [firstPair.record, secondPair.record]);
   const a = await openBacklog(page, origin);
-  const { backlog, development, intent } = parts(page);
+  const { backlog, intent } = parts(page);
   const b = backlog.getByRole("article", { name: storyB.title, exact: true });
   const firstReview = await openIntentReviewChanges(page, a);
   await firstReview.files.choose("Added a-kept.txt");
   await firstReview.diffs.expectLines("added", ["+kept from Story A"]);
-  await development.click();
+  await returnToBoard(page);
 
   const first = await holdStoryReviewOf(page, dashboard.origin, queuedIdentity);
   const second = await holdStoryReviewOf(
@@ -115,7 +116,7 @@ test("selecting story B and pressing Review changes while story A is opening sti
     await test.step("When I clear the delayed review through Whole project", async () => {
       await chooseWholeProject(page);
       await expect(intent).not.toHaveAttribute("data-selected-story");
-      await development.click();
+      await returnToBoard(page);
     });
 
     await test.step("When I select story B and press Review changes while story A is opening", () =>

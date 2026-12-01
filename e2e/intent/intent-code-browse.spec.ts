@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   chooseIntentOnly,
   expectLabelledEntrySource,
@@ -109,8 +110,8 @@ test("Intent lists matched code test files under include patterns, omits helpers
   });
 
   await openUntilRead(page, "/?project=open-dough");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await expect(
     intent.getByRole("heading", { name: "No story selected", exact: true }),
   ).toBeVisible();

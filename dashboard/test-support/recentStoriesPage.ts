@@ -4,6 +4,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import { storySummary } from "./intentModePage.ts";
+import { reviewCurrentScope } from "./reviewChangesPage.ts";
 
 export function recentStoriesButton(page: Page): Locator {
   return parts(page).recentStories;
@@ -42,10 +43,11 @@ async function startIsReadable(part: Locator): Promise<boolean> {
 }
 
 async function selectedStoryStartReadable(page: Page): Promise<boolean> {
-  const { intent, intentChoice } = parts(page);
-  const start = (await intentChoice.isChecked())
-    ? storySummary(intent).getByRole("heading", { level: 2 })
-    : page.locator(".story-card-selected").first();
+  const { intent } = parts(page);
+  const start =
+    (await intent.count()) > 0
+      ? storySummary(intent).getByRole("heading", { level: 2 })
+      : page.locator(".story-card-selected").first();
   return (await start.count()) === 0 || startIsReadable(start);
 }
 
@@ -72,6 +74,13 @@ export async function dismissRecentStoriesWithEscape(page: Page) {
   await expectRecentStoriesClosed(page);
 }
 
+function storyRows(page: Page, identity: string): Locator {
+  return recentStoriesPopover(page)
+    .getByRole("list", { name: "Recent stories", exact: true })
+    .getByRole("button")
+    .filter({ has: page.getByText(identity, { exact: true }) });
+}
+
 export function recentStoriesRow(
   page: Page,
   {
@@ -82,11 +91,9 @@ export function recentStoriesRow(
     readonly identity: string;
   },
 ): Locator {
-  return recentStoriesPopover(page)
-    .getByRole("list", { name: "Recent stories", exact: true })
-    .getByRole("button")
-    .filter({ has: page.getByText(project, { exact: true }) })
-    .filter({ has: page.getByText(identity, { exact: true }) });
+  return storyRows(page, identity).filter({
+    has: page.getByText(project, { exact: true }),
+  });
 }
 
 // Chooses the Recent stories row for that project and story identity, then
@@ -106,6 +113,21 @@ export async function chooseWholeProject(page: Page) {
   await choices
     .getByRole("button", { name: "Whole project", exact: true })
     .click();
+  await expectRecentStoriesClosed(page);
+  return parts(page).intent;
+}
+
+// Opens the selected story's Story Home: Review changes enters review, then
+// Recent stories chooses the whole project and that story again, which a new
+// selection opens at CI comparison.
+export async function openSelectedStoryHome(page: Page) {
+  const label = await recentStoriesButton(page).getAttribute("aria-label");
+  const identity = /^Recent stories, (.+) selected$/.exec(label ?? "")?.[1];
+  if (identity === undefined) throw new Error(`No story selected: ${label}`);
+  await reviewCurrentScope(page);
+  await chooseWholeProject(page);
+  await openRecentStories(page);
+  await storyRows(page, identity).first().click();
   await expectRecentStoriesClosed(page);
   return parts(page).intent;
 }

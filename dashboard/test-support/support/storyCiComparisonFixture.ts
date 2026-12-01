@@ -99,6 +99,8 @@ export type StoryCiComparisonSetup = {
   // Sees every Actions request first; its answer replaces the served one,
   // and undefined falls through to it.
   readonly interceptActions: (answerer: ActionsAnswerer) => void;
+  // The Actions asks answered, leaving out a Done story precondition's.
+  readonly actionsAsked: () => number;
 };
 
 export function serveActionsFor(
@@ -182,5 +184,6 @@ export function serveActionsFor(
     interceptActions(answerer: ActionsAnswerer) {
       intercept = answerer;
     },
+    actionsAsked: committed.actionsAsked,
   };
 }

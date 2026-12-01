@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useBackToBoard } from "./BackToBoard.tsx";
 import { DashboardActions } from "./DashboardActions.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { useBoardProjection, type BoardProjection } from "./boardProjection.ts";
@@ -105,6 +106,9 @@ function ConfiguredDashboardBody({
   projection,
 }: ContentProps & { readonly projection: BoardProjection | undefined }) {
   const { presentTerminal } = usePageSessions();
+  const backToBoard = useBackToBoard(showsBoard, () => {
+    showStories(source);
+  });
   return (
     <>
       <DashboardActions
@@ -123,6 +127,8 @@ function ConfiguredDashboardBody({
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
+        reviewChangesTakesFocus={backToBoard.reviewChangesTakesFocus}
+        onReviewChangesFocused={backToBoard.reviewChangesFocused}
       />
       <PerspectiveScroll
         perspective={showsIntent ? "intent" : showsRoster ? "roster" : "board"}
@@ -176,6 +182,7 @@ function ConfiguredDashboardBody({
           visibility={visibility}
           limitStands={limitedUntil !== undefined}
           openRoster={openRoster}
+          returnToBoard={backToBoard.returnToBoard}
           projection={projection}
         />
         {showsRoster && (

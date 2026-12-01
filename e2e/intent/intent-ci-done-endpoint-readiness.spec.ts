@@ -15,6 +15,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { publishComparedStoryBranch } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
+import { watchHistoryRequests } from "../../dashboard/test-support/support/storyCiComparisonRetry.ts";
 import {
   completePublishedHistory,
   shallowPublishedHistory,
@@ -26,15 +27,7 @@ test("a Done reference waits for pending publication evidence, explains a settle
   origin,
 }) => {
   const setup = await publishComparedStoryBranch(page, origin);
-  const historyRequests: string[] = [];
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (
-      url.pathname === "/__authenticated-read" &&
-      url.searchParams.get("intent") === "ci-history"
-    )
-      historyRequests.push(url.searchParams.get("revision") ?? "");
-  });
+  const historyRequests = watchHistoryRequests(page);
   let release: (() => void) | undefined;
   let notify: (() => void) | undefined;
   const held = new Promise<void>((resolve) => {

@@ -1,95 +1,89 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { ReadProblem } from "../../src/readProblem.ts";
-import { expectDocumentStill, readsWhole } from "./board-accessibility.ts";
+import { expectDocumentStill } from "./board-accessibility.ts";
 import {
   currentHistoryIndex,
-  development,
-  intent,
-  intentChoice,
   mountPerspectiveFrame,
   params,
-  perspective,
   project,
   showsProjectBoard,
   showsUnconfiguredIntent,
 } from "./development-intent-frame-page.ts";
-import { compactProject } from "./dashboard-header-reading.ts";
+import { changePageAddress } from "../configuration/system-settings-frame.ts";
+import {
+  expectBoardWith,
+  returnToBoard,
+  reviewChanges,
+} from "../review/back-to-board-page.ts";
+import {
+  banner,
+  compactProject,
+  dashboardActions,
+  expectBannerRow,
+  expectOnlyBannerControls,
+  projectChoices,
+  projectTabsFit,
+} from "./dashboard-header-reading.ts";
+import { fitsViewport } from "./frame-icon-control.ts";
 
-test("Development and Intent keep their names, marks and selected project's published work", async () => {
-  await mountPerspectiveFrame();
-  await showsProjectBoard("Open Dough");
-  const marks = perspective.element().querySelectorAll("svg");
-  expect(marks).toHaveLength(2);
-  expect(
-    [...marks].map((mark) => mark.getAttribute("data-perspective-mark")),
-  ).toEqual(["development", "intent"]);
-  expect([...marks].map((mark) => mark.getAttribute("aria-hidden"))).toEqual([
-    "true",
-    "true",
-  ]);
-  expect(marks.item(0).innerHTML).not.toBe(marks.item(1).innerHTML);
-  expect(
-    [
-      ...perspective
-        .element()
-        .querySelectorAll("label > span:not(.frame-tooltip)"),
-    ].map((mark) => mark.textContent),
-  ).toEqual(["", ""]);
-  await expect
-    .element(page.getByRole("radio", { name: "Structure", exact: true }))
-    .not.toBeInTheDocument();
-  const before = currentHistoryIndex();
+function expectToolbarFits() {
+  const controls = [
+    ...dashboardActions.element().querySelectorAll("button, select"),
+  ].filter((control) => control.checkVisibility());
+  expect(controls.length).toBeGreaterThan(0);
+  for (const control of controls)
+    expect(fitsViewport(control), control.textContent).toBe(true);
+}
 
-  await intentChoice.click();
-  await showsUnconfiguredIntent("Open Dough");
-  await expect.element(project("Open Dough")).toBeChecked();
-  expect(currentHistoryIndex()).toBe(before + 1);
-  expect(params().get("project")).toBeNull();
-  expect(params().get("perspective")).toBe("intent");
+test.each([
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+])(
+  "an ordinary visit at $width px shows the Board under a banner of sessions, project and settings, and review opens by Review changes and closes by Back to Board",
+  async (viewport) => {
+    await mountPerspectiveFrame(viewport);
+    await showsProjectBoard("Open Dough");
+    expect(
+      banner.getByRole("radiogroup", { name: "Perspective" }).query(),
+    ).toBeNull();
+    for (const name of ["Development", "Intent"])
+      expect(page.getByRole("radio", { name, exact: true }).query()).toBeNull();
+    const projectControl = projectTabsFit() ? projectChoices : compactProject;
+    await expectBannerRow(projectControl);
+    expectOnlyBannerControls();
+    expectToolbarFits();
+    const before = currentHistoryIndex();
 
-  await project("Doughnut").click();
-  await expect.element(project("Doughnut")).toBeChecked();
-  await showsUnconfiguredIntent("Doughnut");
-  await expect
-    .element(
-      page.getByText(/Published work read at revision d7d7d7d, retrieved/),
-    )
-    .toBeInTheDocument();
-  expect(params().get("project")).toBe("doughnut");
-  expect(params().get("perspective")).toBe("intent");
+    expect(fitsViewport(reviewChanges.element())).toBe(true);
+    await reviewChanges.click();
+    await showsUnconfiguredIntent("Open Dough");
+    expect(currentHistoryIndex()).toBe(before + 1);
+    expect(params().get("project")).toBeNull();
+    expect(params().get("perspective")).toBe("intent");
+    await expectBannerRow(projectControl);
 
-  await development.click();
-  await showsProjectBoard("Doughnut");
-  expect(params().get("project")).toBe("doughnut");
-  expect(params().get("perspective")).toBeNull();
-});
+    if (projectControl === compactProject)
+      await compactProject.selectOptions("doughnut");
+    else await project("Doughnut").click();
+    await showsUnconfiguredIntent("Doughnut");
+    await expect
+      .element(
+        page.getByText(/Published work read at revision d7d7d7d, retrieved/),
+      )
+      .toBeInTheDocument();
+    expect(params().get("project")).toBe("doughnut");
+    expect(params().get("perspective")).toBe("intent");
 
-test("at a phone width the perspective stays reachable under the compact title, and choosing a project there keeps Intent", async () => {
-  const height = 844;
-  await mountPerspectiveFrame({ width: 390, height });
-  await expect.element(compactProject).toHaveValue("open-dough");
-  await intentChoice.click();
-  await showsUnconfiguredIntent("Open Dough");
-  await compactProject.selectOptions("doughnut");
-  await expect.element(compactProject).toHaveValue("doughnut");
-  const explanation = await showsUnconfiguredIntent("Doughnut");
-  expect(params().get("project")).toBe("doughnut");
-  expect(params().get("perspective")).toBe("intent");
-  const banner = page.getByRole("banner").element().getBoundingClientRect();
-  const choice = perspective.element().getBoundingClientRect();
-  expect(banner.top).toBe(0);
-  expect(banner.height).toBeLessThan(height / 4);
-  expect(choice.left).toBeGreaterThanOrEqual(0);
-  expect(choice.right).toBeLessThanOrEqual(innerWidth);
-  expect(choice.top).toBeGreaterThanOrEqual(banner.top);
-  expect(choice.bottom).toBeLessThanOrEqual(banner.bottom);
-  const content = intent.element().getBoundingClientRect();
-  expect(content.top).toBeGreaterThanOrEqual(banner.bottom);
-  expect(content.top).toBeLessThan(height);
-  expect(readsWhole(explanation.element())).toBe(true);
-  expectDocumentStill();
-});
+    await returnToBoard("pointer");
+    await expectBoardWith(undefined);
+    await showsProjectBoard("Doughnut");
+    expect(params().get("project")).toBe("doughnut");
+    expect(params().get("perspective")).toBeNull();
+    expectToolbarFits();
+    expectDocumentStill();
+  },
+);
 
 test("with the published read failed, Intent still says only that no intent locations are configured, and Development keeps the read problem", async () => {
   const message =
@@ -132,11 +126,11 @@ test("with the published read failed, Intent still says only that no intent loca
   }
   await expectFailedDevelopmentRead();
 
-  await intentChoice.click();
+  changePageAddress("project=open-dough&perspective=intent");
   await showsUnconfiguredIntent("Open Dough");
   await expect
     .element(problem.getByText(message, { exact: true }))
     .toBeVisible();
-  await development.click();
+  await returnToBoard("pointer");
   await expectFailedDevelopmentRead();
 });

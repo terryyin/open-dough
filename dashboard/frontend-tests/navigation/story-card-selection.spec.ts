@@ -6,6 +6,7 @@ import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
+import { returnToBoard, reviewChanges } from "../review/back-to-board-page.ts";
 
 type Card = ReturnType<typeof page.getByRole>;
 
@@ -103,13 +104,8 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
   expect(document.querySelector(".side-panel")).toBeNull();
 
   const intent = page.getByRole("main", { name: "Intent", exact: true });
-  const intentChoice = page.getByRole("radio", { name: "Intent", exact: true });
-  const development = page.getByRole("radio", {
-    name: "Development",
-    exact: true,
-  });
   const only = intent.getByText("Changes only", { exact: true });
-  await intentChoice.click();
+  await reviewChanges.click();
   await expect
     .element(intent)
     .toHaveAttribute("data-selected-story", completed.identity);
@@ -117,13 +113,13 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
   await expect
     .element(intent.getByRole("checkbox", { name: "Changes only" }))
     .not.toBeInTheDocument();
-  await development.click();
+  await returnToBoard("pointer");
   await board.expectStoryHighlight(doneCard);
   await doneArea.click();
   await board.expectStorySelection(doneCard, false);
-  await intentChoice.click();
+  await reviewChanges.click();
   await expect.element(intent).toBeVisible();
   await expect.element(intent).not.toHaveAttribute("data-selected-story");
   await expect.element(only).not.toBeInTheDocument();
-  await development.click();
+  await returnToBoard("pointer");
 });

@@ -4,6 +4,7 @@
 // with the run's proof calls answered by `artifacts` and `zip`; the proof
 // calls observed; and the judgment's own text, without Proof.
 
+import { reviewCurrentScope } from "./reviewChangesPage.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
 import { parts } from "./dashboardPage.ts";
@@ -66,8 +67,8 @@ export async function openFailedRun(
   };
   published.serveCi(ci);
   await openUntilRead(page);
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  const { intent } = parts(page);
+  await reviewCurrentScope(page);
   const panel = await chooseCiStatus(intent);
   return { published, panel, proof: proofOf(panel) };
 }

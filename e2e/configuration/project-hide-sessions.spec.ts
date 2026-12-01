@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { filesColumn } from "../../dashboard/test-support/intentModePage.ts";
 import { mkdirSync } from "node:fs";
@@ -132,8 +133,8 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
   await closeSidePanel(terminal);
   await expect(terminal).toHaveCount(0);
 
-  const { intent: intentMain, intentChoice } = parts(page);
-  await intentChoice.check();
+  await reviewCurrentScope(page);
+  const { intent: intentMain } = parts(page);
   const pygardonIntent = "No Intent locations are configured for Pygardon.";
   await expect(intentMain).toContainText(pygardonIntent);
   await expect(intentMain).not.toContainText("Doughnut");

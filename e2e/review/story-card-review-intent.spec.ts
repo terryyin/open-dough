@@ -1,3 +1,4 @@
+import { openSelectedStoryHome } from "../../dashboard/test-support/recentStoriesPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   storyA,
@@ -24,6 +25,7 @@ import {
   expectIntentReviewFocused,
   expectIntentReviewOpened,
   pressToolbarReviewChanges,
+  returnToBoard,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   intentDiffReading,
@@ -112,9 +114,9 @@ async function openTakenStory(
   await page.setViewportSize({ width: 1920, height: 900 });
   await openBacklog(page, origin);
   await showColumn(page, "Taken");
-  const { intent, board, taken, development, intentChoice } = parts(page);
+  const { intent, board, taken } = parts(page);
   const card = taken.getByRole("article", { name: "Story A", exact: true });
-  return { card, intent, board, development, intentChoice, session };
+  return { card, intent, board, session };
 }
 
 test("Review changes opens the first changed file beside its terminal and Back returns to that card", async ({
@@ -122,11 +124,14 @@ test("Review changes opens the first changed file beside its terminal and Back r
   dashboard,
   origin,
 }) => {
-  const { card, intent, board, development, intentChoice, session } =
-    await openTakenStory(page, dashboard, origin);
+  const { card, intent, board, session } = await openTakenStory(
+    page,
+    dashboard,
+    origin,
+  );
   const files = intentReviewFiles(intent);
   await emptyArea(card).click();
-  await intentChoice.click();
+  await openSelectedStoryHome(page);
   await expectStoryTab(intent, "CI comparison");
   await browseStoryFiles(intent);
   await files.expectNoSelection();
@@ -135,7 +140,7 @@ test("Review changes opens the first changed file beside its terminal and Back r
   await intentStory(intent).expandFolderPath("a-tests/second-folder");
   await files.collapseFolder("second-folder");
   await files.collapseLocation("a-tests");
-  await development.click();
+  await returnToBoard(page);
 
   await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
@@ -164,8 +169,11 @@ test("Review changes remembers the chosen file across views and deselection rest
   dashboard,
   origin,
 }) => {
-  const { card, intent, development, intentChoice, session } =
-    await openTakenStory(page, dashboard, origin);
+  const { card, intent, session } = await openTakenStory(
+    page,
+    dashboard,
+    origin,
+  );
   const files = intentReviewFiles(intent);
   const reading = intentDiffReading(intent);
   await openCurrentTakenTerminal(storyCardSessions(card));
@@ -179,7 +187,7 @@ test("Review changes remembers the chosen file across views and deselection rest
   await files.row(storyFile).click();
   await expect(reading.name).toHaveText(storyFile);
 
-  await development.click();
+  await returnToBoard(page);
   await expectSelected(card, true);
   await pressToolbarReviewChanges(page, card);
   await expectIntentReviewOpened(intent);
@@ -187,18 +195,18 @@ test("Review changes remembers the chosen file across views and deselection rest
   await expect(reading.name).toHaveText(storyFile);
 
   await chooseStoryTab(intent, "Intent coverage");
-  await development.click();
+  await returnToBoard(page);
   await pressToolbarReviewChanges(page, card);
   await expectIntentReviewOpened(intent);
   await files.expectSelected(storyFile);
   await expect(reading.name).toHaveText(storyFile);
 
-  await development.click();
+  await returnToBoard(page);
   await emptyArea(card).click();
   await expectSelected(card, false);
   await emptyArea(card).click();
   await expectSelected(card, true);
-  await intentChoice.click();
+  await page.goBack();
   await expectStoryTab(intent, "CI comparison");
   await browseStoryFiles(intent);
   await files.expectChangedFiles(changedFiles);

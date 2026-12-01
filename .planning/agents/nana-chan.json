@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Nana-chan",
-  "email": "nana-chan@example.org",
-  "identity": "SEED-416#return-to-the-board-without-view-switches",
-  "mode": "story-branch",
-  "branch": "claude/return-to-the-board-without-view-switches",
-  "host": "claude"
-}

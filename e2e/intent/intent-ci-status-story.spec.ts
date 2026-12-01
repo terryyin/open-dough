@@ -32,7 +32,7 @@ import {
   publishStoryCi,
   repository,
   runningRun,
-  toggleOnDevelopment,
+  toggleOnBoard,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import {
   openUntilRead,
@@ -63,7 +63,7 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
 
   await test.step("a Taken Story Branch Mode story: CI comparison names its branch, Failed with its run while main passes", async () => {
     const before = calls.length;
-    const panel = await toggleOnDevelopment(page, failing.title);
+    const panel = await toggleOnBoard(page, failing.title);
     await expectCiScope(panel, failing.branch);
     await expect(panel.locator(".intent-ci-story")).toHaveText("Story branch.");
     await expect(panel).not.toContainText(failing.title);
@@ -87,7 +87,7 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
   });
 
   await test.step("only planning commits over main: the shared ancestor's main run counts, named, and the branch's commits have no result", async () => {
-    const panel = await toggleOnDevelopment(page, planningOnly.title);
+    const panel = await toggleOnBoard(page, planningOnly.title);
     await expectCiScope(panel, planningOnly.branch);
     await expectCiAnswer(panel, `${mainPassed}, run on main`);
     await expect(panel).toContainText(
@@ -104,7 +104,7 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
     // appears under the running branch.
     const late = ci.hold(failing.branch);
     const lateRead = freshCiStatusReadSettled(page, failing.branch);
-    let panel = await toggleOnDevelopment(page, failing.title);
+    let panel = await toggleOnBoard(page, failing.title);
     await expectCiScope(panel, failing.branch);
     await expectCiAnswer(panel, storyFailed);
     await expect(ciStatusReading(panel).freshness).toContainText(
@@ -113,7 +113,7 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
     await expect(ciStatusReading(panel).checking).toContainText(
       `Checking the CI of ${failing.branch}…`,
     );
-    panel = await toggleOnDevelopment(page, running.title);
+    panel = await toggleOnBoard(page, running.title);
     await expectCiScope(panel, running.branch);
     await expectCiAnswer(panel, storyRunning);
     late.release();
@@ -148,7 +148,7 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
   });
 
   await test.step("clearing the selection shows main again", async () => {
-    const panel = await toggleOnDevelopment(page, running.title);
+    const panel = await toggleOnBoard(page, running.title);
     await expectCiScope(panel, "main");
     await expect(panel.locator(".intent-ci-story")).toHaveCount(0);
     await expectCiAnswer(panel, mainPassed);
@@ -176,7 +176,7 @@ test("a push to the shown story branch, seen by the revision check, reads its ju
   const calls = ci.published.requests;
   await openUntilRead(page, "/?project=open-dough&perspective=intent");
   await chooseCiStatus(parts(page).intent);
-  const panel = await toggleOnDevelopment(page, failing.title);
+  const panel = await toggleOnBoard(page, failing.title);
   await expectCiScope(panel, failing.branch);
   await expectCiAnswer(
     panel,
@@ -224,7 +224,7 @@ test("a push to the shown story branch, seen by the revision check, reads its ju
   });
 
   await test.step("with main shown, the watched story branch moving reads no judgment", async () => {
-    const trunkPanel = await toggleOnDevelopment(page, failing.title);
+    const trunkPanel = await toggleOnBoard(page, failing.title);
     await expectCiScope(trunkPanel, "main");
     await expectCiAnswer(
       trunkPanel,

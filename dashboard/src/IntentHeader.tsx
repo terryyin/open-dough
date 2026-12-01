@@ -1,8 +1,10 @@
-// Intent's persistent header for project evidence or a selected story.
+// Intent's persistent header for project evidence or a selected story, with
+// review's Back to Board (./BackToBoard.tsx).
 // The story's comparison bar holds the files toggle, comparison choice,
 // and summary above the reading pane.
 
 import type { ReactNode } from "react";
+import { BackToBoard } from "./BackToBoard.tsx";
 import { IntentStoryCompare } from "./IntentStoryCompare.tsx";
 import { IntentComparisonBar } from "./IntentComparisonBar.tsx";
 import { compareOf } from "./IntentStoryComparison.tsx";
@@ -37,6 +39,7 @@ export function IntentHeader({
       id={reviewFeedbackId}
       tabIndex={reviewFeedbackId === undefined ? undefined : -1}
     >
+      <BackToBoard />
       <p className="intent-story-crumb">
         {story === undefined ? "Project Intent" : "Selected story"}
       </p>
