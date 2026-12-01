@@ -59,7 +59,7 @@ Out of scope: any product change, and any other Board return behavior.
 | Consumer and premise | Observation and result |
 | --- | --- |
 | Slice 1: no current test distinguishes the end-on-settle branch. | On 1 December 2026 at `b73d1dd7`, a scratch edit changed the condition to `returning && !showsBoard`. The run was `npm run test:dashboard:frontend -- 'frontend-tests/(review/(back-to-board-[a-z-]+\|review-changes-(current-scope\|project-intent))\|navigation/development-intent-frame(-sessions)?\|intent/intent-(session-review-opening\|read-recovery[a-z-]*))\.spec\.ts$' --reporter=dot`, which passed 7 files and 26 tests. The scratch was reverted and the tree was clean afterwards. |
-| Slice 1: the held first read can fail with a transient `ReadProblem`. | Unverified remainder. `mountBoardFrame` takes `initialSnapshot?: Error \| Promise<PublishedWork>`. Check before authoring that a pending promise later rejected with `new ReadProblem("did not answer", undefined, "transient")` reaches the recovery state, as the immediate `ReadProblem` does. If it does not, return through execution reassessment. |
+| Slice 1: the held first read can fail with a transient `ReadProblem`, and the new case discriminates. | On 1 December 2026 at `d572c4d7`, a scratch spec in `dashboard/frontend-tests/review/` mounted the Board frame with `initialSnapshot` a pending promise, pressed Back to Board by keyboard, then rejected it with `new ReadProblem("did not answer", undefined, "transient")`, focused Start session and advanced the recovery clock 16 seconds. Run as `env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR npm run test:dashboard:frontend -- 'frontend-tests/review/back-to-board-scratch-premise\.spec\.ts$' --reporter=dot`, it passed: Review changes showed and Start session kept focus. With the end condition scratched to `returning && !showsBoard`, the same run failed at `toHaveFocus` after Review changes showed. Both scratches were reverted and the tree was clean afterwards. Start session had to be visible before focusing it. |
 
 ## Ordered slices
 
@@ -91,6 +91,12 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJ
 | --- | --- | --- |
 | A request raised during a pending read ends when that read fails, so recovery does not take focus | 1 | New mounted case, shown to fail under the scratch mutation |
 | Focus lands on Review changes when the pending read succeeds | 1 | Existing "before published work is read" case passes unchanged |
+
+## Plan concerns
+
+Slice-plan refinement was not needed: the plan has one Behavior slice with one
+proof owner and no Structure. This review found no remaining slice-specific
+concern.
 
 ## Local gate
 

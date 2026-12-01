@@ -69,7 +69,7 @@ planning references. Git retains its history.
 
 **Identity:** SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"70cf377962c92b13cf5688b1b8bcb302fa1a699fd0909a627c09c94a82c7697c","plan":"651ad1b407354fa12094ede0fac2b04a5079be4a21f242f28995bc0219d64b63"}}
 ```
 
 **Goal.** Maintainers of the Board return can trust that a regression is caught
