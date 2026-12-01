@@ -184,7 +184,7 @@ holds `s4-return.md` and its run records.
 ### 5. Completion and session cases relate records without random ids
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a completion, follow-up or session case whose attempt, session,
 reporting reference and delivery come from builder defaults → receipts,
@@ -200,6 +200,24 @@ and the ad hoc session selection answer as today.
 Proof: the changed backend specs, every spec importing the two support
 modules, and the E2E spec pass; `git grep -n "randomUUID()"` under the
 changed files shows only deliberate differences.
+
+Completion and session fixtures use the fixed attempt default in isolated
+homes and allocate separate identities in the builder when launches share
+a store. The accepted attempt fills its reporting reference before the
+kept launch and installed report consume that context. The Recently done
+fixture declares the implementation file alongside the worktree's other
+files. The completion gate selected 37 backend cases, the capture and
+replay gate selected 34, and three E2E journeys passed with strict status.
+The explicit fresh delivery and the temporary message filename remain
+intentional uses of randomness.
+
+The retained-landing sibling landed at `284265540c1ebc896ab4e82c79ef0e92cd13b257`.
+This slice preserves that sibling's optional published story identity in
+`AcceptedAttemptBuilder`. Eight focused cases passed with strict status
+in a detached checkout combining that trunk with the execution changes.
+That run exercised the sibling's unchanged retained-landing refusal and
+shared-checkout specs alongside this slice's returned closure. The
+checkout's Git evidence directory holds `s5-return.md` and its run records.
 
 ### 6. E2E launches begin from named revisions
 
@@ -217,6 +235,14 @@ publication-receipt and reconciliation-refusal answers are unchanged.
   `-publication-receipt-failure`, `-second-server-orphan`,
   `-story-attachments`, `-start-dependencies`, `-codex-recovery`,
   `cursor-startup-trust` and `responsive-session-reconciliation-refusals`.
+- The candidate audit also found setup inputs in
+  `agent-launch-ad-hoc-attachments-cursor`, `agent-launch-ad-hoc-cursor`,
+  `agent-launch-preparation-codex`, `agent-launch-preparation-cursor`,
+  `agent-launch-start-codex`, `agent-launch-start-cursor`,
+  `responsive-session-reconciliation-completed` and
+  `responsive-session-reconciliation`. Use the named revision for the setup
+  in that same family. Keep independently sampled before/after trunk values
+  where the assertion compares them.
 
 Proof: those E2E specs pass with strict status.
 
@@ -264,6 +290,16 @@ typecheck pass.
   observer directory `/tmp/dough-ci-501/watch-kn1IjM`, process 91547,
   shell session 96805, yielded cell `g286:10`. Trunk CI for the Take is
   unobserved by this coordinator.
+- Story-branch CI passed on slices 1 and 2 in runs 46650877165 and
+  46652377807. The slice 3 run 46653885550 was cancelled at the same
+  timestamp that its descendant slice 4 run 46655005210 entered the
+  branch concurrency queue. The workflow cancels superseded push runs.
+- Slice 4's run 46655005210 exposed a frontend reconciliation test race.
+  The test now observes failed-read retirement before advancing the retry
+  clock. The forced-ordering check and all four focused cases passed.
+  Managed repair `5433a956c91b6ad28f80dbd104a5a8a22d19d40c` was accepted,
+  and the saved slice 5 changes were restored through the original stash
+  record. See [diagnosis](diagnosis-session-reconciliation.md).
 
 ## ADR 0010 comparison
 

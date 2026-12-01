@@ -1,6 +1,5 @@
 // A story-linked ad hoc session after its Done story was published and the
 // original worktree retired. It keeps the legacy capture's exact comparison.
-import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -19,7 +18,6 @@ import { git, lines } from "./storyReviewWorktree.ts";
 import { push } from "./storyReviewTrunkCommits.ts";
 
 type AdHocCompletedStory = {
-  readonly reference: string;
   readonly identity: string;
   readonly title: string;
   readonly completion: string;
@@ -33,16 +31,15 @@ export async function retainAdHocCompletedStory(
   {
     title,
     intentCoverage,
-    implementation,
+    implementationFiles,
     landingRepository = origin.project,
   }: {
     readonly title: string;
     readonly intentCoverage?: IntentCoverage;
-    readonly implementation?: (workspace: string) => void;
+    readonly implementationFiles?: Readonly<Record<string, string>>;
     readonly landingRepository?: string;
   },
 ): Promise<AdHocCompletedStory> {
-  const reference = randomUUID();
   makeMe
     .theWorkspace(origin.project)
     .writeAt("shared.txt", lines("line"))
@@ -54,17 +51,18 @@ export async function retainAdHocCompletedStory(
     story: storyA,
     queued: [storyB],
     mode: "story-branch",
-    publisher: reference,
   });
   const { workspace, branch } = start;
   const claim = git(workspace, "rev-parse", "HEAD");
   makeMe
     .theWorkspace(workspace)
-    .writeAt("shared.txt", lines("line").replace("line 0\n", "story first\n"))
-    .writeAt("ad-hoc-result.txt", "completed from ad hoc session\n")
+    .writeAll({
+      "shared.txt": lines("line").replace("line 0\n", "story first\n"),
+      "ad-hoc-result.txt": "completed from ad hoc session\n",
+      ...implementationFiles,
+    })
+    .commitAll("story implementation")
     .please();
-  implementation?.(workspace);
-  makeMe.theWorkspace(workspace).commitAll("story implementation").please();
   git(workspace, "fetch", "--quiet", "origin", "main");
   git(workspace, "merge", "--quiet", "--no-edit", "origin/main");
   const completion = publishCompletedStory(origin, {
@@ -95,7 +93,6 @@ export async function retainAdHocCompletedStory(
     })
     .reportingThrough({
       origin: dashboard.origin,
-      reference,
       command: "report",
     })
     .inIsolatedWorkspace({
@@ -109,7 +106,6 @@ export async function retainAdHocCompletedStory(
     .please();
   keepLaunchRecords(dashboard, [record]);
   return {
-    reference,
     identity: queuedIdentity,
     title: "Story A",
     completion,

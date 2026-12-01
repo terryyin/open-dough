@@ -4,7 +4,6 @@
 // record writer imports before it is applied. The launch's installed
 // reporting script runs in process; its one request reaches production
 // completion admission and delivery over a private machine home.
-import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
@@ -38,7 +37,6 @@ async function trackedLaunch(
   const accepted = makeMe.anAcceptedAttempt
     .executing({ identity, title, host: "codex" })
     .reportingTo(origin)
-    .withId(randomUUID())
     .please();
   // A published backlog that no longer lists the story: readable completed
   // closure.
@@ -50,7 +48,7 @@ async function trackedLaunch(
     (reporting): LaunchRecord => {
       const claimed = makeMe.aLaunchRecord
         .executing({ identity, title })
-        .inCodexSession({ sessionId: "tracked-native-session" })
+        .inCodexSession()
         .onStoryBranch({ workspace: home.workspace, branch: "codex/tracked" })
         .reportingThrough(reporting)
         .withFirstInput({ state: "awaiting" })

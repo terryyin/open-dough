@@ -6,7 +6,6 @@
 // (../../dashboard/src/recentlyDoneView.ts). An unbound record stays out.
 import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import {
   expect,
   test,
@@ -61,14 +60,9 @@ async function publishRetainedSessions(
       report:
         "Outcome: Caught\nPromise: Range-resume assessment survives cleanup.\nFault: Drop saved coverage after retirement.\nEvidence: The Range-resume baseline matched after restoration.\n",
     },
-    implementation: (workspace) => {
-      makeMe
-        .theWorkspace(workspace)
-        .writeAt(
-          vendorPath,
-          '"""Sharadar vendor fixture edited by the ad hoc completion."""\nVALUE = 13\n',
-        )
-        .please();
+    implementationFiles: {
+      [vendorPath]:
+        '"""Sharadar vendor fixture edited by the ad hoc completion."""\nVALUE = 13\n',
     },
   });
   const reported = makeMe.aLaunchRecord
@@ -198,7 +192,6 @@ test("selecting a completed ad hoc session opens its Done story in Intent with h
       .adHoc({ instruction: "Standalone miss", title: "Standalone miss" })
       .reportingThrough({
         origin: dashboard.origin,
-        reference: randomUUID(),
         command: "report",
       })
       .markedDone()
