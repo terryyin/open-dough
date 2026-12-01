@@ -14,6 +14,7 @@ import { commitDeclaredRevision } from "../../../Distribution/tests/support/repo
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import type { CiRunAnswer } from "./baseCiActions.ts";
+import type { FakeGitHub } from "./fakeGitHub.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { queuedIdentity } from "./startOrigin.ts";
 import { dashboardDeveloper } from "./startOriginPreparation.ts";
@@ -45,7 +46,7 @@ function commitAgentWork(
 // Taken Story Branch with a completed branch tip build and the same
 // pre-story baseline as done journeys. Leaves the story Taken (no wrap-up).
 export async function publishTakenComparedStoryBranch(
-  page: Page,
+  pageOrGitHub: Page | FakeGitHub,
   origin: StartOrigin,
 ): Promise<{
   readonly identity: string;
@@ -75,7 +76,7 @@ export async function publishTakenComparedStoryBranch(
   git(workspace, "push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
 
   pull(origin.project);
-  const committed = await publishCommittedOrigin(page, {
+  const committed = await publishCommittedOrigin(pageOrGitHub, {
     repoDir: origin.origin,
     revision: claim,
     repository: "terryyin/open-dough",

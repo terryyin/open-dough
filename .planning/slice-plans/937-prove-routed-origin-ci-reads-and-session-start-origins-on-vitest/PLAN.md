@@ -147,7 +147,7 @@ checkout restoration is registered in `onTestFinished`.
 
 ### 3. Compare Taken CI from one verified claim and branch snapshot
 Type: Behavior
-Status: planned
+Status: done
 
 An off-watch Story Branch comparison obtains its claim parent and the
 required branch's head together, including after a move. Deletion remains
@@ -162,6 +162,12 @@ profile, origin and checkout restoration owned by the case. The source file
 has 237 lines. If the conversion would exceed 250, keep the two independent
 scenarios in capability-named specs and share existing repository data
 builders.
+
+Accepted: five independent Vitest cases (default, range, move, deletion,
+changed claim) in 247 lines. They share one setup with the checkout renamed.
+`publishTakenComparedStoryBranch` also accepts `FakeGitHub`, and its two E2E
+consumers passed. Vitest's reported case time includes about 1.5 s of setup.
+The split adds three setups that the final timing comparison must count.
 
 ### 4. Read named retained CI history from Review while offline
 Type: Behavior
