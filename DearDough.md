@@ -135,6 +135,9 @@ Former local code: DD-611.
 - Execution: SEED-423#remove-unreached-distribution-code (plan 779, first implementation `67b66d67c`)
 - Execution: SEED-424#poll-open-codex-sessions (plan 784, first implementation `b5b4a3ed8`)
 - Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`)
+- Execution: SEED-413#reuse-published-completion-across-follow-up-admissions (plan 919, first implementation `ac228478d`)
+  - Timestamp: 2026-12-01T08:05:30+08:00. Tool: Codex. Open Dough release: 0.3.117 (installed `.agents/skills/dough-update/VERSION` at Take `59a565387`).
+  - Evidence: `ac228478d:.planning/slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md`, slice 1. Two focused cases hit their 5 s timeout in a two-worker run alongside other local work near load 16. Isolated comparisons established the separate behavior evidence, then the one-worker gate passed 836 tests. The refusal passed three controlled trials at 1-minute load 20.41 to 33.55 with low-priority CPU generators. Inference: workload and worker count may explain the different outcomes. The 1-minute average alone did not predict the case's margin.
 
 [Account and evidence for these executions at ODF-209](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-209.md#evidence-2026-11-30-open-dough-odf-209).
 [Account and evidence at ODF-209](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-209.md#evidence-2026-11-23-open-dough-dd-611).
