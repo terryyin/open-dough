@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sessionId": "b982fa06-e6ea-4136-9e18-3f87dcc7efcd",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T14:46:28.517Z",
+  "story": "SEED-353#declare-runtime-observation-repository-state",
+  "ranges": [
+    {
+      "base": "118e42a3b2668128cd7982a114e7985576123a22",
+      "candidate": "00e7f26d6266642a09fd3debb828dbcc03297cea"
+    },
+    {
+      "base": "00e7f26d6266642a09fd3debb828dbcc03297cea",
+      "candidate": "5e3c000ebbd41b473f82a6ac643f721ff44ffda9"
+    },
+    {
+      "base": "5e3c000ebbd41b473f82a6ac643f721ff44ffda9",
+      "candidate": "6f97dd9affd01ebb5ed9b26f563338964ffcee02"
+    },
+    {
+      "base": "6f97dd9affd01ebb5ed9b26f563338964ffcee02",
+      "candidate": "410f6f1b0171040b0224bd621957074384aa014e"
+    },
+    {
+      "base": "410f6f1b0171040b0224bd621957074384aa014e",
+      "candidate": "61a24ad24d5ec9f1c1e033d5abf2bb2f3b5a6afe"
+    },
+    {
+      "base": "61a24ad24d5ec9f1c1e033d5abf2bb2f3b5a6afe",
+      "candidate": "7a27a3a73b639cedee514b11b9005cddae227894"
+    },
+    {
+      "base": "7a27a3a73b639cedee514b11b9005cddae227894",
+      "candidate": "cddf7cf996a3b1d36645c2e2eecd96a57a77946f"
+    },
+    {
+      "base": "21d2c034ed2eab3cee22c075c798647add6c0c96",
+      "candidate": "7e796b67b23eed14beca1b9151a7191aba7836a7"
+    }
+  ]
+}
