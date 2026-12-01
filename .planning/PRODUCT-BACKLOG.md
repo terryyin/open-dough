@@ -32,6 +32,7 @@ intent introduced or affected by a newly developed story.
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 - [Make early Claude completion proof fast and reliable](seeds/SEED-341-simplify-session-tests.md#simplify-remaining-session-tests) — SEED-341#simplify-remaining-session-tests ([plan](slice-plans/924-make-early-claude-completion-proof-reliable/PLAN.md))
 - [Keep review cues current with SSE](seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse) — SEED-335#keep-review-cues-current-with-sse ([plan](slice-plans/925-keep-review-cues-current-with-sse/PLAN.md))
+- [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 
 ## Backlog list
 
@@ -39,7 +40,6 @@ intent introduced or affected by a newly developed story.
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
-- [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status
 - [See CI follow-up status change live](seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status) — SEED-336#stream-ci-follow-up-status
 - [See host status while the sidebar is open](seeds/SEED-336-live-dashboard-status.md#stream-host-status) — SEED-336#stream-host-status
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs

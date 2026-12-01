@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Maki-chan",
+  "email": "maki-chan@example.org",
+  "identity": "SEED-336#stream-session-status",
+  "mode": "story-branch",
+  "branch": "codex/see-session-status-change-live",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
