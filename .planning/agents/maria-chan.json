@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Maria-chan",
-  "email": "maria-chan@example.org",
-  "identity": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
-  "mode": "story-branch",
-  "branch": "claude/prove-the-board-return-ends-its-focus-request-wh",
-  "host": "claude"
-}
