@@ -1,15 +1,11 @@
-// The judged branch's CI judgment as Intent's one CI evidence owner reads it
-// (`./IntentCiEvidence.tsx`), through `./authenticatedIntentCiStatusRead.ts`.
-// Each show asks for any kept answer and a fresh CI read together: a kept
-// answer appears at once labelled previously retrieved until the fresh
-// answer replaces it, or a failure is shown beside it without presenting the
-// kept answer as newly verified. It is read again when the branch changes,
-// when the branch is observed at a new head, and on Check again; nothing is
-// read on time alone, and nothing without a branch. A judgment of another
-// branch is never given as this one's.
+// The judged branch's CI status shows a kept answer while reading fresh status.
+// A branch change, new head, Check again, or the end of a held read's GitHub
+// wait starts a read. Only a fresh answer replaces the kept judgment.
 
 import { useEffect, useRef, useState } from "react";
 import type { IntentCiStatus as Judgment } from "./authenticatedIntentCiStatusRead.ts";
+import { ciWaitLine, ciWaitOf } from "./intentCiWait.ts";
+import { useIntentCiWait } from "./intentReadRecovery.tsx";
 import { useIntentCiReads } from "./pageReads.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 
@@ -52,6 +48,8 @@ export type JudgedReading = {
   readonly refreshFailed: string | undefined;
   readonly checkAgain: () => void;
   readonly round: string | undefined;
+  // A timed status retry keeps the current proof read round for the same run.
+  readonly proofReadRound?: string | undefined;
 };
 
 // BRANCH's judgment, read while BRANCH is given; HEAD is the branch's head
@@ -70,6 +68,10 @@ export function useIntentCiJudgment(
     undefined,
   );
   const [check, setCheck] = useState(0);
+  const [limitedUntil, setLimitedUntil] = useState<Date | undefined>();
+  const [proofReadRound, setProofReadRound] = useState<string>();
+  const retryingWait = useRef(false);
+  const heldUntil = useRef<Date | undefined>(undefined);
   // The head this judgment follows: the first one observed only records it,
   // since the judgment already reads the branch's head; a later one re-reads.
   const [followed, setFollowed] = useState(head);
@@ -81,6 +83,8 @@ export function useIntentCiJudgment(
     setReading(true);
     setPreviouslyRetrieved(false);
     setRefreshFailed(undefined);
+    setLimitedUntil(undefined);
+    setProofReadRound(undefined);
     setFollowed(head);
   } else if (head !== undefined && head !== followed) {
     setFollowed(head);
@@ -92,8 +96,12 @@ export function useIntentCiJudgment(
   useEffect(() => {
     if (branch === undefined) return;
     const controller = new AbortController();
+    const afterWait = retryingWait.current;
+    retryingWait.current = false;
+    heldUntil.current = undefined;
     setReading(true);
     setRefreshFailed(undefined);
+    setLimitedUntil(undefined);
     if (
       judgmentRef.current !== undefined &&
       judgmentRef.current.branch === branch &&
@@ -106,11 +114,17 @@ export function useIntentCiJudgment(
     let fresh: FreshResult | undefined;
     let keptShown = false;
 
+    const show = (answer: Judgment, kept: boolean) => {
+      setJudgment(answer);
+      setPreviouslyRetrieved(kept);
+      // The proof for this same attempt has its own pending GitHub recovery.
+      if (!afterWait) setProofReadRound(answer.checkedAt);
+    };
+
     const showKept = (answer: Judgment) => {
       if (keptShown || controller.signal.aborted) return;
       keptShown = true;
-      setJudgment(answer);
-      setPreviouslyRetrieved(true);
+      show(answer, true);
     };
 
     const keptJudgmentOf = (keptAnswer: KeptResult): Judgment | undefined =>
@@ -123,38 +137,38 @@ export function useIntentCiJudgment(
       const keptJudgment = keptJudgmentOf(keptAnswer);
       if (result.kind === "error") {
         if (keptJudgment !== undefined) {
-          setJudgment(keptJudgment);
-          setPreviouslyRetrieved(true);
+          show(keptJudgment, true);
           setRefreshFailed(failureOf(result.error));
           return;
         }
-        setPreviouslyRetrieved(false);
         setRefreshFailed(undefined);
-        setJudgment(boundaryUnread(branch, result.error));
+        show(boundaryUnread(branch, result.error), false);
         return;
       }
       const { answer } = result;
       if (answer.state === "unread") {
         if (keptJudgment !== undefined) {
-          setJudgment(keptJudgment);
-          setPreviouslyRetrieved(true);
+          show(keptJudgment, true);
           setRefreshFailed(answer.reason ?? unreadReason);
           return;
         }
-        setPreviouslyRetrieved(false);
         setRefreshFailed(undefined);
-        setJudgment(answer);
+        show(answer, false);
         return;
       }
-      setPreviouslyRetrieved(false);
       setRefreshFailed(undefined);
-      setJudgment(answer);
+      show(answer, false);
     };
 
     const settleFresh = () => {
       if (fresh === undefined || kept === undefined) return;
       applyFresh(fresh, kept);
-      if (!controller.signal.aborted) setReading(false);
+      if (!controller.signal.aborted) {
+        const wait = fresh.kind === "error" ? ciWaitOf(fresh.error) : undefined;
+        heldUntil.current = wait;
+        setLimitedUntil(wait);
+        setReading(false);
+      }
     };
 
     void readKeptStatus(source, branch, controller.signal)
@@ -189,17 +203,32 @@ export function useIntentCiJudgment(
   }, [source, branch, check, readStatus, readKeptStatus]);
 
   const current = readFor === key;
+  const until = current && branch !== undefined ? limitedUntil : undefined;
+  useIntentCiWait(until, () => {
+    if (heldUntil.current === undefined) return;
+    heldUntil.current = undefined;
+    retryingWait.current = true;
+    setLimitedUntil(undefined);
+    setCheck((n) => n + 1);
+  });
+  const wait = until === undefined ? undefined : ciWaitLine(until);
+  const shown =
+    current && branch !== undefined && judgment?.branch === branch
+      ? judgment
+      : undefined;
   return {
     shown:
-      current && judgment?.branch === branch && branch !== undefined
-        ? judgment
-        : undefined,
+      shown?.state === "unread" && wait !== undefined
+        ? { ...shown, reason: wait }
+        : shown,
     reading: current ? reading : true,
     previouslyRetrieved: current && previouslyRetrieved,
-    refreshFailed: current ? refreshFailed : undefined,
+    refreshFailed:
+      current && previouslyRetrieved ? (wait ?? refreshFailed) : undefined,
     checkAgain: () => {
       setCheck((n) => n + 1);
     },
     round: key === undefined ? undefined : `${key}@${String(check)}`,
+    proofReadRound,
   };
 }

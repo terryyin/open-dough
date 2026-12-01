@@ -9,6 +9,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { IntentCiStatus as Judgment } from "./authenticatedIntentCiStatusRead.ts";
 import { createCiProofReading, type ProofRead } from "./ciProofReading.ts";
+import { ciWaitLine } from "./intentCiWait.ts";
+import { useIntentCiWait } from "./intentReadRecovery.tsx";
 import { useIntentCiReads } from "./pageReads.tsx";
 import { shortSha } from "./baseCiWording.ts";
 import {
@@ -43,6 +45,7 @@ export type ShownProof = {
 export function useIntentCiShownProof(
   source: PublishedSource,
   judgment: Judgment | undefined,
+  proofReadRound?: string,
 ): ShownProof | undefined {
   const { readProof } = useIntentCiReads();
   const run =
@@ -55,7 +58,7 @@ export function useIntentCiShownProof(
   const key =
     judgment === undefined || !readable
       ? undefined
-      : `${source.id}|${JSON.stringify(ciProofSubjectOf(run))}|${judgment.checkedAt}`;
+      : `${source.id}|${JSON.stringify(ciProofSubjectOf(run))}|${proofReadRound ?? judgment.checkedAt}`;
   const [owner] = useState(() => createCiProofReading(readProof));
   const answer = useSyncExternalStore(
     owner.subscribe,
@@ -78,11 +81,19 @@ export function useIntentCiShownProof(
       shown === undefined ? undefined : ciProofSubjectOf(shown),
     );
   }, [owner, source, key]);
+  const current =
+    key !== undefined && answer?.key === key ? answer.read : undefined;
+  useIntentCiWait(
+    current?.kind === "waiting" ? current.until : undefined,
+    () => {
+      void owner.retryHeld();
+    },
+  );
 
   if (judgment === undefined || judgment.unpublished === true) return undefined;
   return {
     run,
-    read: key !== undefined && answer?.key === key ? answer.read : undefined,
+    read: current,
   };
 }
 
@@ -113,6 +124,7 @@ function unavailableOf(
   adapter: boolean,
   read: Exclude<ProofRead, { kind: "summary" }>,
 ): string {
+  if (read.kind === "waiting") return ciWaitLine(read.until);
   if (read.kind === "unanswered")
     return adapter
       ? adapterReadFailedLine(read.detail)
@@ -151,7 +163,7 @@ export function shownProofStateOf(
       kind: "unavailable",
       run,
       line: unavailableOf(adapter, read),
-      ...(read.kind !== "unanswered" && read.reason === "too-large"
+      ...(read.kind === "unavailable" && read.reason === "too-large"
         ? { problem: true as const }
         : {}),
     };

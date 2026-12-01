@@ -17,6 +17,8 @@ import {
   createSelectedCiComparisonReading,
   type ComparisonReadState,
 } from "./ciComparisonReading.ts";
+import { ciWaitLine } from "./intentCiWait.ts";
+import { useIntentCiWait } from "./intentReadRecovery.tsx";
 import { useIntentCiReads } from "./pageReads.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import {
@@ -44,14 +46,10 @@ export function useIntentCiComparison(
 ): ComparisonReading {
   const { readComparison } = useIntentCiReads();
   const [owner] = useState(() => createCiComparisonReading(readComparison));
-  const reading = useCurrentReading(
-    owner,
-    comparisonReadingKey(source, identity),
-  );
   useEffect(() => {
     void owner.select(source, identity, head);
   }, [owner, source, identity, head]);
-  return reading;
+  return useCurrentReading(owner, comparisonReadingKey(source, identity));
 }
 
 export function useSelectedIntentCiComparison(
@@ -73,7 +71,6 @@ export function useSelectedIntentCiComparison(
     identity === undefined || range === undefined
       ? undefined
       : selectedCiComparisonKey(source, identity, range);
-  const reading = useCurrentReading(owner, key);
   const start = range?.start;
   const end = range?.end;
   useEffect(() => {
@@ -83,7 +80,7 @@ export function useSelectedIntentCiComparison(
         : { identity, range: { start, end } };
     void owner.select(source, target);
   }, [owner, source, identity, start, end]);
-  return reading;
+  return useCurrentReading(owner, key);
 }
 
 function useCurrentReading<Answer>(
@@ -107,10 +104,19 @@ function useCurrentReading<Answer>(
     [owner],
   );
   const current = state.key === key;
+  const until = current ? state.limitedUntil : undefined;
+  useIntentCiWait(until, () => {
+    if (owner.getSnapshot().limitedUntil === until) void owner.checkAgain();
+  });
   return {
     shown: current ? state.shown : undefined,
     reading: current ? state.reading : true,
-    failed: current ? state.failed : undefined,
+    failed:
+      until !== undefined
+        ? ciWaitLine(until)
+        : current
+          ? state.failed
+          : undefined,
     checkAgain: () => {
       if (current) void owner.checkAgain();
     },

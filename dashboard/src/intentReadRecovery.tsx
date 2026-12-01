@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -18,7 +19,11 @@ import {
 import { usePageVisibility, type Visibility } from "./pageVisibility.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { ReadProblem } from "./readProblem.ts";
-import { noteLimitUntil, standingLimit } from "./readingLimit.ts";
+import {
+  noteLimitUntil,
+  standingLimit,
+  useStandingLimit,
+} from "./readingLimit.ts";
 import {
   TransientRecoveryOnPage,
   useOptionalTransientRecoverySchedule,
@@ -120,16 +125,41 @@ export function IntentReadRecoveryOfItsOwn({
   readonly children: ReactNode;
 }) {
   const recovery = useContext(intentRecovery);
-  const { visibility } = usePageVisibility();
   if (recovery !== null) return children;
+  return <StandaloneIntentRecovery>{children}</StandaloneIntentRecovery>;
+}
+
+function StandaloneIntentRecovery({
+  children,
+}: {
+  readonly children: ReactNode;
+}) {
+  const { visibility } = usePageVisibility();
+  const until = useStandingLimit();
   return (
     <IntentReadRecovery
       visibility={visibility}
-      limitStands={standingLimit() !== undefined}
+      limitStands={until !== undefined}
     >
       {children}
     </IntentReadRecovery>
   );
+}
+
+function mayRecoverNow() {
+  return document.visibilityState !== "hidden" && standingLimit() === undefined;
+}
+
+// A selected CI reader consumes its own held answer when the shared wait ends.
+export function useIntentCiWait(until: Date | undefined, retry: () => void) {
+  const recovery = useContext(intentRecovery);
+  const due = recovery?.limitedDue;
+  const retryHeld = useEffectEvent(retry);
+  useEffect(() => {
+    if (until === undefined) return;
+    noteLimitUntil(until);
+    if (due && mayRecoverNow()) retryHeld();
+  }, [until, due]);
 }
 
 // Owns the Retry request for one reader at its current source and revision.
@@ -178,13 +208,7 @@ export function useIntentReadRecovery(
         transientDue &&
         schedule.isDue("intent")) ||
       (failure.current === "limited" && limitedDue);
-    if (
-      due &&
-      document.visibilityState !== "hidden" &&
-      standingLimit() === undefined
-    ) {
-      retryRead();
-    }
+    if (due && mayRecoverNow()) retryRead();
   });
 
   return { retry, retryRead, recordSettled };

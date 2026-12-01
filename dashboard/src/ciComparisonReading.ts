@@ -4,6 +4,7 @@ import type {
   readIntentCiComparison,
   readSelectedIntentCiComparison,
 } from "./authenticatedIntentCiComparisonRead.ts";
+import { ciWaitOf } from "./intentCiWait.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import {
   selectedCiComparisonKey,
@@ -15,6 +16,7 @@ export type ComparisonReadState<Answer> = {
   readonly shown: Answer | undefined;
   readonly reading: boolean;
   readonly failed: string | undefined;
+  readonly limitedUntil?: Date | undefined;
   readonly checkedAgain: number;
 };
 
@@ -65,7 +67,12 @@ function createComparisonReading<Request extends StoryRequest, Answer>(
     const request = new AbortController();
     controller = request;
     const round = askedAgain;
-    publish({ ...state, reading: true, failed: undefined });
+    publish({
+      ...state,
+      reading: true,
+      failed: undefined,
+      limitedUntil: undefined,
+    });
     return readComparison(current.source, current.target, request.signal)
       .then((shown) => {
         if (request.signal.aborted) return;
@@ -77,6 +84,7 @@ function createComparisonReading<Request extends StoryRequest, Answer>(
           ...state,
           shown: undefined,
           reading: false,
+          limitedUntil: ciWaitOf(error),
           failed:
             error instanceof Error && error.message !== ""
               ? error.message

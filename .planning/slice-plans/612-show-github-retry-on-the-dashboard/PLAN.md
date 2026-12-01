@@ -51,17 +51,11 @@ calls. Seven then-current journeys and one Browser Mode test distinguished
 the previous behavior. The original tables and commands are recoverable from
 the published Take at `90f364b15`.
 
-Slice 1 ran authored lint with the observation backend group (278 cases),
-the entire E2E observation group (118 cases) plus Intent's boundary recovery,
-and observation, navigation and Intent Browser Mode proof (392 cases). The
-frontend selection used fresh batches of at most 40 specs after two larger
-runs lost the Vite browser connection. Terminal records, assertion locations
-and the consumer trace are in the checkout's Git evidence directory, starting
-with `slice-1-report.md`. The fallback observed B at the ordinary 15-second
-page-clock check within a 120-second hold, with zero further GitHub calls.
-The independent refactor limited the extra fixture revision to the advancing
-case and rechecked all four fixture consumers. Dashboard typecheck, build
-and the fresh-read navigation spec passed after typing the timer cleanup.
+Slice 1 ran authored lint, 278 backend cases, 118 E2E observation cases,
+Intent boundary recovery and 392 Browser Mode cases. The frontend proof
+passed in fresh batches after two larger runs lost the Vite connection.
+Refactor proof, typecheck, build and the fresh-read case passed. See
+`slice-1-report.md` in the checkout's Git evidence directory.
 Slice 1 was accepted on the story branch at `c874255239291fa5e1999b72481749c81c040727`.
 CI attempt `46589526274/1` exposed an obsolete Distribution expectation that
 the browser intercepts live CI. The test now observes the boundary's typed
@@ -137,6 +131,7 @@ real 120-second owner hold. The cold visit showed the verified Git revision, the
 marked account's retry time and zero additional GitHub calls. Authored lint,
 19 E2E cases, 12 Browser Mode cases and four focused E2E cases after the CI
 repair passed. Exact commands and observations are in `slice-2-report.md`.
+Accepted on the story branch at `51014a000c0b950066f351748838a288d1baaec9`.
 
 ### 3. The CI read boundary reports GitHub's wait
 Type: Behavior
@@ -154,10 +149,11 @@ The authenticated route returned typed waits after a real 429 and on held
 status, proof and Done comparison, with zero further GitHub calls. The kept
 status still answered. Authored lint, 361 backend cases and 12 E2E cases
 passed. See `slice-3-report.md` for the trace, commands and results.
+Accepted on the story branch at `3c3981819495dbfb38c8cb14b9267d8ded07f0e3`.
 
 ### 4. The open CI view reads its withheld detail again at T
 Type: Behavior
-Status: planned
+Status: done
 Proof: Browser Vitest renders a Done comparison, status and proof during a
 typed wait. Each still-selected read occurs once at T. A later directed
 wait moves the retry time.
@@ -165,6 +161,11 @@ wait moves the retry time.
 Behavior: Given a limited CI answer, the same reader shows the GitHub retry
 time and asks once when the shared wait ends and the page is visible. Reuse
 the Intent recovery owner and preserve selection and other read triggers.
+
+Mounted proof observed a later T, one reread of status and the same run's
+proof, deferral while hidden and retry of only the held comparison endpoint.
+Authored lint, 381 Browser Mode cases, 33 Node cases, 20 E2E cases and four
+Distribution client cases passed. See `slice-4-report.md`.
 
 ### 5. One open stream carries Board changes through the wait
 Type: Behavior
@@ -244,4 +245,4 @@ Disposition: receiving slice 5
 ### G3. The CI provider wait is projected as unavailable evidence
 Reported: slice 1 — "CI readers reduce the GitHub acquisition wait to unavailable evidence and lack a timed retry."
 Story clause: "Each reports its own wait where it is shown, and the page reads it once on its own when the wait ends."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: `intent-ci-github-wait.spec.ts` renders the typed wait and observes each still-selected detail reread once when the wait ends.
