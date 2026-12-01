@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Eimi-chan",
-  "email": "eimi-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-335#keep-review-cues-current-with-sse",
-  "host": "claude"
-}
