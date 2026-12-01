@@ -96,6 +96,16 @@ same command without `GITHUB_ACTIONS=true` leaves no evidence file. Remove the
 local evidence file afterwards. Land on trunk, then confirm the first hosted
 run's `dashboard-frontend-failure-output` artifact contains the file.
 
+Accepted local proof (1 December 2026, load 8.4, AC, Node 24.21.0): with
+`GITHUB_ACTIONS=true`, 1/1 passed and the 20-record (3,521 bytes) evidence
+file held server and browser upgrade status 101, `ack:prepare` and
+`response:prepare` under matching `rpcId`/`sessionId`. Without it, 1/1 passed
+and no evidence file appeared. The runner change is the reviewed probe's
+bytes plus the widened gate, so the independent refactor was not required.
+Execution started in Story Branch Mode, so the first hosted check is the
+story-branch run; reaching trunk needs a Dough Land `--keep-worktree`
+go-ahead.
+
 ### 2. The observation window closes with its result recorded and the capture removed
 Type: Behavior
 Status: planned
