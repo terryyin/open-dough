@@ -29,10 +29,12 @@ Out of scope, kept as plan 925 decided:
   approved this so the ~10 direct test call sites, including
   `test-support/support/inProcessAuthenticatedRead.ts`, stay unchanged.
   Production passes the shared instance from `localBoundaries()`.
-- Files at 240–249 lines (`publishedObservation.ts` 249,
-  `recently-done-review-cue-mount-page.ts` 249, `board-frame-observation-supply.ts`
-  246, `revisionStreamSchedule.ts` 240). They need no change until an edit
-  would push one past 250.
+- Files at 240–250 lines (`publishedObservation.ts` 250,
+  `recently-done-review-cue-mount-page.ts` 249,
+  `frontend-tests/navigation/board-frame-observation-supply.ts` 246,
+  `revisionStreamSchedule.ts` 247). They need no change until an edit would
+  push one past 250; `publishedObservation.ts` is at the limit, so an edit
+  there may not add lines.
 
 Moving `PageReadsOnPage`'s optional `reviewStream` is in scope (slice 2),
 because the prop goes away when reviews own their context.
@@ -44,11 +46,11 @@ because the prop goes away when reviews own their context.
    `OrderedStoryReviewMarks` replace the shown one. Every frontend review read
    source answers a plain `Map`: `reviewStateStore` in
    `frontend-tests/stories/recently-done-review-state-mount-page.ts:45-63`,
-   `frontend-tests/sessions/agent-launch-retained-history.spec.ts:124`, and
+   `frontend-tests/sessions/agent-launch-retained-history.spec.ts:126`, and
    the rejecting `unreadReviewStates` in
    `test-support/component-mount/unreadPageReads.ts:69`. The frame's
    streamed answers carry their own instance `"frame"` and counter
-   (`board-frame-observation-supply.ts:90, 225-233`). So no test proves the
+   (`frontend-tests/navigation/board-frame-observation-supply.ts:55, 225-233`). So no test proves the
    story's rule that "of two answers from one server instance, the one with
    the later change sequence is kept". The preparation reproduced the gap (see
    premises). A review GET held while a newer change streams, then released,
@@ -59,10 +61,11 @@ because the prop goes away when reviews own their context.
    (`doneStoriesRead.ts:35`). `PageReadsOnPage` (`:122-145`) holds the
    page's review stream. `src/localSettingState.ts` gained `replaces`,
    `offer` and `resume`, and only reviews use them.
-   [See session status change live](../../seeds/SEED-336-live-dashboard-status.md#stream-session-status)
-   and
+   Session status now streams on the same connection through
+   `usePublishedObservation`'s sessions notice, outside both.
    [See CI follow-up status change live](../../seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status)
-   will stream more status on the same connection and would widen both again.
+   (plan 927) adopts the review page-store pattern and would widen both
+   again.
 3. **Misplaced page value (slice 1).** `OrderedStoryReviewMarks` is the page's
    value, but it lives in the HTTP read source module
    `src/storyReviewStatesReadSource.ts`. `src/reviewStateStream.ts` imports it
@@ -123,7 +126,7 @@ because the prop goes away when reviews own their context.
 - The file size limit is 250 lines. Current sizes: `storyReviewStates.ts` 99,
   `localSettingState.ts` 71, `pageReads.tsx` 211, `reviewStateStream.ts` 54,
   `storyReviewStatesReadSource.ts` 49, `storyReviewState.ts` 76,
-  `ConfiguredDashboard.tsx` 218,
+  `ConfiguredDashboard.tsx` 231,
   `recently-done-review-stream-mount.spec.ts` 70,
   `recently-done-review-state-mount-page.ts` 208,
   `story-review-state-changes.spec.ts` 70,
@@ -162,24 +165,33 @@ because the prop goes away when reviews own their context.
     "the supplier's page-store pattern". The pattern is unchanged. It now
     lives in the review module, and a second real consumer may lift it into a
     shared module then.
-- **Slice 3 removal.** Delete a case only after the surviving proof
-  discriminates. If a survivor stays green with the behavior removed, keep
-  the case and record that as a learning.
+  - Plan 927 was Taken on trunk at `c4bdea600` while this plan was
+    prepared. Before slice 2, check trunk's log for `pageReads.tsx`,
+    `localSettingState.ts` and the review modules. When CI follow-ups
+    already use the creator's stream parameter or `offer`/`resume`, slice 2
+    moves that consumer onto the same owned store, lifted into one shared
+    stream-store module, instead of restoring those contracts around it.
+- **Slice 3 removal.** Each removed proof's survivor was shown to fail
+  without the behavior in preparation, so slice 3 deletes without a further
+  scratch run.
 - No human checkpoint or trunk-only step. Story Branch or Trunk Mode is the
   executor's ordinary choice.
 
 ## Decisive premises
 
-Observed in this checkout at `a1ae4f930` on 1 December 2026, on AC power with
-a load average of about 4–6, using Node 24.21.0 from `.node-version`. The
-scratch spec was deleted afterwards, and `git status` was clean.
+Observed in this workspace at `7fc01fad9` (trunk moved past `a1ae4f930` on
+`ConfiguredDashboard.tsx`, the mounted frame and the server's stream
+boundaries) on 1 December 2026, on AC power with a load average of about 3,
+using Node 24.21.0 from `.node-version`. Every scratch edit and scratch spec
+was reverted or deleted afterwards, and `git status` was clean. Each command
+ran under `caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES`.
 
 | Consumer and premise | Observation and result | Unverified remainder |
 | --- | --- | --- |
-| Slice 1: a held review GET that answers after a newer streamed change restores the stale cue today, so the planned case fails without ordering. | A scratch `frontend-tests/sessions/zz-scratch-held-review-mount.spec.ts` was run with `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/sessions/zz-scratch-held-review-mount.spec.ts`. On `openReviewCue()`, it called `pygardonReview.hold()` before `mount()` and waited for `held.asked` and one subscription. It streamed `open-dough`, then `savedElsewhere("pygardon", {identity: linked.identity, reviewed: true})` and streamed `pygardon`, and the linked cue went `false`. It then called `held.release()`, saved and streamed an Open Dough unreview, and waited for `localSessionTitle`'s cue to show `true`. The final `cueOf(linked row)` was **`true`** (expected `false`), so the stale plain-`Map` GET replaced the streamed answer. | The green half is this slice's own red-green: stamping is the change. The case stays red after the change unless the frame forwards the store's stamp (decision above). |
-| Slice 2: the review mount specs discriminate the streamed read stop and its ordering. | Retained from plan 925 at `1520542ff`. With the streamed answer's read stop removed, the quiet-minute case in `recently-done-review-stream-mount.spec.ts` failed with 12 review reads. Slice 4's four `recently-done-settled-links-mount.spec.ts` cases were red on `3748cd9bb`. The `src/` and `frontend-tests/` paths these run through have not changed since (`git diff --stat 1520542ff a1ae4f930`). Slice 1 adds the ordering discrimination. | None. |
-| Slice 3: once the first `story-review-state-changes.spec.ts` case is gone, the survivors still fail without its behavior. | **Not observed.** A scratch edit removing the announcement in `changeReviewState` was refused in preparation as an implementation edit. Reading `authenticated-read-revision-stream-reviews.spec.ts:96-113` shows it polls for a `sequence: 1` frame on both streams after a save. `story-review-state-admission.spec.ts:223-234` asserts `saved.sequence > before.sequence`. | Slice 3's first step: scratch-remove the announcement and the sequence increment in turn, run each survivor, and record the result. Keep the case if a survivor stays green. |
-| Slice 3: the refresh spec still discriminates with its last step removed. | Retained from plan 925 slice 3. The first test was red on `c723ce167` at "the other page shows it reviewed", with no clock fast-forward. That step stays, and the zero-read count still covers the mark and the unreview. | None. |
+| Slice 1: a held review GET that answers after a newer streamed change restores the stale cue today, so the planned case fails without ordering. | Scratch `frontend-tests/sessions/zz-scratch-held-review-mount.spec.ts`, run with `npm run --silent test:dashboard:frontend -- <it>`. On `openReviewCue()`: `pygardonReview.hold()` before `mount()`, await `held.asked` and one subscription, stream `open-dough`, `savedElsewhere("pygardon", {identity: linked.identity, reviewed: true})`, stream `pygardon`, poll the linked cue to `false`. Then `held.release()`, save and stream an Open Dough unreview, poll `localSessionTitle`'s cue to `true`. The final `cueOf(linked row)` was **`true`** (expected `false`): the stale plain-`Map` GET replaced the streamed answer. | The green half is this slice's own red-green: stamping is the change. The case stays red after the change unless the frame forwards the store's stamp (decision above). |
+| Slice 2: the review mount specs discriminate the streamed read stop. | `offer`'s three read-stop lines scratch-removed from `src/localSettingState.ts`; `npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/sessions/recently-done-review-stream-mount.spec.ts` failed the quiet-minute case (review reads not empty); the gap and other-project cases passed. Slice 4 of plan 925 showed the four `recently-done-settled-links-mount.spec.ts` cases red at `3748cd9bb`. Slice 1 adds the ordering discrimination. | None. |
+| Slice 3: once the first `story-review-state-changes.spec.ts` case is gone, the survivors still fail without its behavior. | The listener loop in `ReviewStateChanges.saved` (`server/reviewStateChanges.ts`) scratch-removed: `npm run --silent test:dashboard:backend -- dashboard/backend-tests/observation/authenticated-read-revision-stream-reviews.spec.ts` failed at `:100`, no `sequence: 1` frame within 5 s. `this.sequence += 1` scratch-removed instead: `npm run --silent test:dashboard:backend -- dashboard/backend-tests/review/story-review-state-admission.spec.ts` failed only "every review state answer names this server instance and the sequence of its last saved change" (`:224`). The failed-save case stays. | None. |
+| Slice 3: the refresh spec still discriminates with its third save step removed. | The listener loop scratch-removed again: `npm run --silent test:e2e -- e2e/stories/recently-done-review-state-refresh.spec.ts` failed the first test at `:127-128`, "Then the other page shows it reviewed", with no clock fast-forward. That step stays, and the zero-read count moves to the unreview step. | None. |
 
 No paid, credentialed or developer-operated probe is needed.
 
@@ -264,11 +276,8 @@ Type: Structure (retrospective correction: redundant proof)
 Status: planned
 Estimate: 10 active minutes
 
-Structure: first settle the slice 3 premise. Scratch-remove the
-announcement in `changeReviewState` and run the Playwright stream-reviews
-spec, which must fail. Then scratch-remove the sequence increment and run
-`story-review-state-admission.spec.ts`, which must fail. Revert both. Then
-delete the first case of `story-review-state-changes.spec.ts` and update its
+Structure: the survivors' discrimination is settled (see premises).
+Delete the first case of `story-review-state-changes.spec.ts` and update its
 header, keeping the failed-save case. In the first test of
 `recently-done-review-state-refresh.spec.ts`, assert `other.reads()` is 0 in
 the unreview step, and delete the third save step. Behavior is unchanged.
@@ -312,10 +321,7 @@ one proof loop. Findings 1 and 3 share slice 1 because the moved type is what
 the read source must answer. Slice 1 comes before slice 2 so that the
 ownership move is checked by the ordering proof.
 
-One remaining concern blocks `ready`. Slice 3's discrimination of the
-surviving backend proofs was not observed, because preparation could not make
-a scratch product edit. Its consequence is bounded: slice 3 keeps the case
-if a survivor stays green, and slices 1 and 2 do not depend on it.
+This review found no remaining slice-specific concern.
 
 ## Local gate
 

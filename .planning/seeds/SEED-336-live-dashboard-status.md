@@ -53,7 +53,7 @@ and construct the observation handler with only that status’s dependencies.
 
 **Identity:** SEED-336#tighten-review-stream-ordering-and-ownership
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md","assessment":"not-ready","reasons":["Slice 3 premise unobserved: the surviving backend proofs (authenticated-read-revision-stream-reviews.spec.ts, story-review-state-admission.spec.ts) were not shown to fail with the announcement or sequence increment scratch-removed; the preparation scratch product edit was refused."],"basis":{"document":"30775ec6acd947c9a7f3926f7a4a27708ec3df3758e42754227cb16094893e2c","plan":"5ccbc34dcb71a18ff828f5b0c200430e5cae6cfeaadeee92cb463db2571eebac"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4a6fb8508f4ced2904ec4534ccdc19bd23b7d206e1af71a3b3a9b054a6b6d4db","plan":"7e4efeb79ba5446b7da27266179eba14f93c7366d4149040ec7f0fa73c8c649c"}}
 ```
 
 **Goal.** Maintainers changing how the page orders review answers can trust
