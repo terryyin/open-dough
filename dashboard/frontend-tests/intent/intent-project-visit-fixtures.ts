@@ -14,6 +14,7 @@ import {
   openDoughSource,
 } from "./intent-ci-status-fixtures.ts";
 import { intentStoryCompare } from "./intent-story-compare-page.ts";
+import { reviewChanges } from "../review/back-to-board-page.ts";
 
 export const storyA = {
   identity: "SEED-1#story-a",
@@ -58,14 +59,6 @@ const candidatesText = makeMe.aTestOptimizationCandidatesRecord
   .please();
 
 export const intent = page.getByRole("main", { name: "Intent", exact: true });
-export const development = page.getByRole("radio", {
-  name: "Development",
-  exact: true,
-});
-export const intentChoice = page.getByRole("radio", {
-  name: "Intent",
-  exact: true,
-});
 export const story = intentStoryCompare();
 
 export const intentContext = () =>
@@ -168,7 +161,7 @@ export async function selectTakenStoryInIntent() {
   const card = projectVisitCard();
   await card.getByRole("heading", { name: storyA.title, exact: true }).click();
   await board.expectStorySelection(card, true);
-  await intentChoice.click();
+  await reviewChanges.click();
   await expect
     .element(intent)
     .toHaveAttribute("data-selected-story", storyA.identity);

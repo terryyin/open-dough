@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "f8c8ceed-a967-40a3-87ba-3447d922e290",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T04:03:21.825Z",
+  "story": "SEED-416#correct-the-board-return-focus-request-and-proof",
+  "ranges": [
+    {
+      "base": "bb4766e5198bf000d7b6f0561d91eb5da55a8a44",
+      "candidate": "d259f81bddf1c6389c0a0024181d65ae9c91c52d"
+    },
+    {
+      "base": "d259f81bddf1c6389c0a0024181d65ae9c91c52d",
+      "candidate": "3d7c61b8c0317e9c91a373df3f834bc895e695d5"
+    },
+    {
+      "base": "3d7c61b8c0317e9c91a373df3f834bc895e695d5",
+      "candidate": "2a9eccb3e0aac1130ef026c998f553307aa93c22"
+    },
+    {
+      "base": "2a9eccb3e0aac1130ef026c998f553307aa93c22",
+      "candidate": "b73d1dd7c16ee4f6433fe986ddc26b4d8144efa4"
+    },
+    {
+      "base": "b73d1dd7c16ee4f6433fe986ddc26b4d8144efa4",
+      "candidate": "7d01f0043f58dac773da41ce55a22b2e50d7a93e"
+    },
+    {
+      "base": "7d01f0043f58dac773da41ce55a22b2e50d7a93e",
+      "candidate": "e866e8fc3ccb8cbf06ec45fb6765a26b5e1d6bf3"
+    }
+  ]
+}

@@ -25,7 +25,8 @@ import {
   type TerminalNotificationSender,
 } from "./terminalNotifier.ts";
 
-const observeMs = 5_000;
+// The period between observations. A waiting test bounds its wait by it.
+export const heldStartObserveMs = 5_000;
 
 // One observation: the messages it newly saved.
 export async function observeHeldStarts(
@@ -85,7 +86,7 @@ export class AutomaticStartInbox {
     this.observe = () => observeAndNotify(file, origin, label, send, signal);
     void repeatUntilStopped(
       signal,
-      () => observeMs,
+      () => heldStartObserveMs,
       async () => {
         await this.observed();
         return undefined;

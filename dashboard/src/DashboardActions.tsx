@@ -11,11 +11,26 @@ import { RecentStories } from "./recentStoriesControl.tsx";
 import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
 import "./dashboard-actions.css";
 
-function ReviewChanges() {
+// Review changes takes the keyboard while `takesFocus`, also once it first
+// shows, and reports that it has.
+function ReviewChanges({
+  takesFocus,
+  onFocused,
+}: {
+  readonly takesFocus: boolean;
+  readonly onFocused: () => void;
+}) {
   const openCurrentScope = useOpenCurrentScopeReview();
+  const button = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!takesFocus) return;
+    button.current?.focus();
+    onFocused();
+  }, [takesFocus, onFocused]);
   return (
     <span className="tooltip-control tooltip-start dashboard-action">
       <button
+        ref={button}
         type="button"
         className="frame-button"
         aria-label="Review changes"
@@ -39,6 +54,8 @@ export function DashboardActions({
   work,
   launches,
   presentTerminal,
+  reviewChangesTakesFocus = false,
+  onReviewChangesFocused = () => {},
 }: {
   readonly source: PublishedSource;
   readonly perspective: DashboardPerspective;
@@ -49,6 +66,10 @@ export function DashboardActions({
   readonly work: PublishedWork | undefined;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
+  // Back to Board's request for the keyboard on Review changes
+  // (./BackToBoard.tsx).
+  readonly reviewChangesTakesFocus?: boolean;
+  readonly onReviewChangesFocused?: () => void;
 }) {
   const actions = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -72,7 +93,12 @@ export function DashboardActions({
           project={source.id}
           onSelectProject={onSelectProject}
         />
-        {work !== undefined && <ReviewChanges />}
+        {work !== undefined && (
+          <ReviewChanges
+            takesFocus={reviewChangesTakesFocus}
+            onFocused={onReviewChangesFocused}
+          />
+        )}
       </div>
       {selectedStoryActions}
       <StartSession

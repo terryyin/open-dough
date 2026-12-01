@@ -6,6 +6,7 @@ import { boardWork, story } from "../navigation/board-work.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import { fitsViewport } from "../navigation/frame-icon-control.ts";
 import { box } from "./launch-layout-page.ts";
+import { returnToBoard, reviewChanges } from "../review/back-to-board-page.ts";
 
 const wide = { width: 1000, height: 700 };
 const phone = { width: 390, height: 700 };
@@ -132,11 +133,11 @@ test("the project row keeps its direction and Checked time without Refresh or a 
   expect(start().element().closest(".project-actions")).toBeNull();
 });
 
-test("Dashboard actions stay below the banner in Intent and the launcher stays mounted across perspectives", async () => {
+test("Dashboard actions stay below the banner in review and the launcher stays mounted through review and back", async () => {
   await mountBoardFrame(boardWork([]), wide);
   const launcher = start().element();
 
-  await page.getByRole("radio", { name: "Intent", exact: true }).click();
+  await reviewChanges.click();
 
   await expect
     .element(page.getByRole("main", { name: "Intent" }))
@@ -148,7 +149,7 @@ test("Dashboard actions stay below the banner in Intent and the launcher stays m
   );
   expect(start().element()).toBe(launcher);
 
-  await page.getByRole("radio", { name: "Development", exact: true }).click();
+  await returnToBoard("pointer");
 
   await expect.element(start()).toBeVisible();
   expect(start().element()).toBe(launcher);

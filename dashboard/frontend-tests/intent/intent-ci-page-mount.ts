@@ -116,9 +116,6 @@ export async function mountIntentCiPage({
       launches,
       select,
       retryReference,
-      choosePerspective: (showsIntent) => {
-        void show({ ...shown, showsIntent });
-      },
       onCommit,
       onSelection,
     });

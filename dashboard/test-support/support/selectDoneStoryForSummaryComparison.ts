@@ -3,6 +3,7 @@ import { comparisonReading } from "../intentCiComparisonPage.ts";
 // proceed while CI reads in parallel; comparison journeys first wait for
 // their CI timing proofs before opening an entry or folder Summary.
 
+import { openSelectedStoryHome } from "../recentStoriesPage.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./preparationPage.ts";
 import { parts } from "../dashboardPage.ts";
@@ -68,12 +69,11 @@ export async function selectTakenStoryForSummaryComparison(
 ) {
   await page.goto("/");
   await showColumn(page, "Taken");
-  const { taken, intentChoice, intent } = parts(page);
+  const { taken } = parts(page);
   const card = taken.getByRole("article", { name: title, exact: true });
   await card.getByRole("heading", { level: 3 }).click();
   await expectSelected(card, true);
-  await intentChoice.click();
-  await expect(intent).toBeVisible();
+  const intent = await openSelectedStoryHome(page);
   const panel = intent.getByRole("region", {
     name: "CI timing comparison",
     exact: true,

@@ -37,62 +37,178 @@ Preserve every distinct behavior check at some tier. Remove an end-to-end
 variant only when a cheaper test proves the same rule and a remaining journey
 still proves the integration. No dashboard behavior changes.
 
+## Starting evidence and delivery order
+
+On 2026-11-13, the 112 session specs averaged 60 lines per case. The then-longest
+cases ranged from 150 to 206 lines. That inventory predates the quiet completion,
+attention completion, and Recently done setup corrections recorded under this
+seed, and the completed
+[published changes review](../done/SEED-427_review-published-changes.json).
+Refresh the case roster at refinement of each follow-up.
+
+The interim `dashboard/tests/sessions/` owns no product specs following the
+SEED-334 move. Plan against `e2e/sessions/`,
+`dashboard/frontend-tests/sessions/`, and `dashboard/backend-tests/sessions/`.
+The [backend runner cutover](SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner)
+owns runner changes. [Launch and session repository state](SEED-353-declarative-git-test-state.md#declare-launch-session-repository-state)
+owns shared repository fixture redesign. Each session story can simplify its
+own cases using the current runner and builders.
+
+Start with the held Claude launch because the seed has an observed timeout at
+that boundary. The later candidates are listed by expected maintainer value
+and reuse of the first result. Each has an independent stopping point. The
+selected queue slot and identity carry the first outcome. The other candidates
+stay in this seed for individual selection and refinement.
+
 <a id="simplify-remaining-session-tests"></a>
 
-### Simplify the remaining session tests
+### Make early Claude completion proof fast and reliable
 
 **Identity:** SEED-341#simplify-remaining-session-tests
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/924-make-early-claude-completion-proof-reliable/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"2a6cfc844baa54b0905182ff6c344a5150681badd178eb5ca31accbffcc871f8","plan":"796ff37bdae9a929046abaa255c46c803ab1fcfbdd48f67273138779ec2d7ea6"}}
+```
+
+**Goal.** Give Dashboard maintainers short, reliable Node Vitest feedback when
+a Claude session reports before its native identity is known. Keep the default
+timeout and measure the gain from removing repeated installed Take work.
+
+**Scope.** Simplify `dashboard/backend-tests/sessions/agent-completion-binding.spec.ts`.
+The start's published outcome is a precondition for this proof. Preserve the
+real Claude adapter's first input, production receiver and store, and the
+native listing consumed by Recheck. Preserve the distinct reporting, binding,
+stale write, and manual Done outcomes with named cases and MakeMe data.
+The November 30 first-input case timed out at 5.4 s at load 37 and ran in
+1.5 s alone at load 27. Keep the adjacent deletion-before-settlement case
+as an integration control. The remaining completion journeys and broader
+session-family simplification have their own candidates below.
+
+**Key examples.**
+
+- A queued Claude execution reaches native dispatch. Its actual first input
+  supplies the launch reference and installed reporting command, and a report
+  asserting an unconfirmed native session ID receives a 409.
+- While native confirmation is held, a quiet or attention submission through
+  the installed command returns a receipt for the launch alone. Confirmation
+  through normal settlement or Recheck binds that same receipt to the session.
+  Stale native writes preserve it. Manual Done marks the session and still
+  preserves the receipt.
+- An older unbound quiet receipt with no launch reference attaches to its
+  record while the session stays open.
+
+<a id="simplify-recently-done-selection-and-paging"></a>
+
+### Make Recently done selection and paging proof read like the UI
+
+**Identity:** SEED-341#simplify-recently-done-selection-and-paging
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-**Goal:** Simplify the session families across `e2e/sessions/`,
-`dashboard/frontend-tests/sessions/`, and `dashboard/backend-tests/sessions/`:
-sidebar reading and navigation, Recently done selection and paging, final
-reports and touch, workspace retirement, completion reporting, and Running
-Cursor. Remove case-table loops, shorten cases through clean production seams
-and MakeMe defaults while retiring session `test-support` wrappers and
-whole-app substitutes, and move single-service session behavior to strongly
-typed backend handler tests or narrow owning UI component mounts while keeping
-a few representative end-to-end journeys. Apply the
-[production testability rule](../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#design-production-code-for-testability)
-to each family. For example, the Recently done paging view should render
-from its typed page data and paging actions without setting up host discovery.
+**Outcome.** A maintainer can read which list and page is open, which session
+is selected, and what reopens without following host discovery or application
+boot setup. Prove paging, layout, and local selection with the owning view
+and typed page data and actions. Use the real state owner for reopening and
+scope switches, following the
+[Project Intent revision example](https://github.com/terryyin/open-dough/blob/2294ce3f9f4fa243024941f689e862ee01b7d0bf/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#project-intent-revision-family-example).
+Keep integrated navigation, placement, persistence, and no unintended reads
+in the representative journeys that observe them. This result stands on its
+own if the review and sidebar candidates are deferred.
 
-Refresh the Recently done review roster after
-[Review published changes](https://github.com/terryyin/open-dough/blob/d0489607774ee6a3dd2c69b3fd5e0409288e68ab/.planning/seeds/SEED-427-review-published-changes.md#review-published-changes),
-then simplify the surviving review proof alongside the other session cases.
+<a id="simplify-session-sidebar-reading"></a>
 
-Use the [Project Intent revision family](https://github.com/terryyin/open-dough/blob/2294ce3f9f4fa243024941f689e862ee01b7d0bf/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#project-intent-revision-family-example)
-as the frontend example. Mount the session view with the real state owner when
-reopening or switching scopes is the behavior. Keep integrated navigation in
-a representative E2E journey, and check that an existing test proves the same
-recovery before cutting it from a longer case.
+### Make session sidebar reading and navigation proof short
 
-#### Starting evidence
+**Identity:** SEED-341#simplify-session-sidebar-reading
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
 
-On 2026-11-13 the 112 session specs averaged 60 lines per case. The longest
-cases (150–206 lines) are in `agent-launch-codex-observation`,
-`agent-completion-quiet`, `agent-completion-attention`,
-`agent-launch-recent-delete`, `recently-done-sessions-select-ad-hoc`,
-`session-attribution`, `sessions-sidebar`, `session-management-touch`,
-`recently-done-sessions-sidebar` and `recently-done-sessions-sidebar-paging`.
-Existing browser-free rule tests beside `session-reading-rule.spec.ts` in
-`dashboard/backend-tests/sessions/` show the receiving tier for pure rules.
-On 2026-11-30, `sessions/agent-completion-binding.spec.ts:181` failed the
-default 5 s timeout at load 37 (5.4 s). Alone at load 27 it took 1.5 s,
-and each held-launch case there takes about 1.5 s. Under the failure
-policy it is a defect, and this story owns making the held launch cheap
-enough.
-Refinement should split this into stories small enough to finish quickly.
+**Outcome.** A maintainer can see which session state, row, or action explains
+the sidebar result without following case tables. Prove pure read and
+attribution rules alongside `session-reading-rule.spec.ts` and show local
+ordering, status, and interaction in the owning mount. Keep representative
+keyboard or touch navigation and its recovery in E2E when they cross real
+boundaries. Recently done paging and Running Cursor controls have their own
+owners.
 
-Since SEED-334 (`64f15182b`) and its finish-dissolving half, session families
-no longer sit under interim Integrated UI Test: `dashboard/tests/sessions/`
-holds no product specs. Representative workflows live in E2E Test
-(`e2e/sessions/`, `npm run test:e2e`); detailed UI lives in Dashboard Frontend
-Test (`dashboard/frontend-tests/sessions/`, `npm run test:dashboard:frontend`);
-backend contracts remain under `dashboard/backend-tests/sessions/`. The sibling
-retirement story still owns Intent and navigation under the interim runner.
-Refinement should target the FE/E2E/Backend homes above rather than the emptied
-interim folder, and settle overlap with any remaining cheapening of those
-homes before work starts.
+<a id="simplify-recently-done-review-proof"></a>
+
+### Simplify the surviving Recently done review proof
+
+**Identity:** SEED-341#simplify-recently-done-review-proof
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A maintainer can see which session review cue or published
+comparison a case explains. Start from the live published-range journey in
+`e2e/sessions/recently-done-published-sessions.spec.ts`, the ad hoc review-cue
+journey, and their mounted review-cue and review-mark counterparts. Retain a
+real published-range observation with and without local launch evidence and
+the distinct mark and cue transitions. Verify receiving proof before cutting
+variants. The [touch review follow-up](SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage)
+owns matching titles and steps to viewports. Review comparator changes and
+expired-history recovery have their own stories.
+
+<a id="simplify-remaining-completion-reporting"></a>
+
+### Shorten Dashboard completion reporting proof
+
+**Identity:** SEED-341#simplify-remaining-completion-reporting
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A maintainer can distinguish quiet and attention completion,
+recovery, and delivery to the correct session without repeated whole-app
+setup. Keep installed delivery, native actions, and persistence across
+restart or reload in the journeys that uniquely observe them. Use the typed
+receiver and narrow mounted owners for additional rule and display variants.
+Early Claude binding and final-report reading are separate outcomes.
+
+<a id="simplify-session-final-report-and-touch"></a>
+
+### Shorten final-report and touch proof
+
+**Identity:** SEED-341#simplify-session-final-report-and-touch
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A maintainer can read the final report or touch action under proof
+without reconstructing unrelated session-management setup. Put report
+rendering, divider, and local touch details in an owning component mount.
+Keep the native final-report and representative touch management paths that
+prove the action reaches the right session across layers. Published review
+and workspace retirement have separate proof.
+
+<a id="simplify-session-workspace-retirement"></a>
+
+### Shorten session workspace retirement proof
+
+**Identity:** SEED-341#simplify-session-workspace-retirement
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A maintainer can identify the evidence that a retired checkout's
+session is still available or explains why its action is held. Put record and
+startup rules at typed backend boundaries and the held report cue at its
+owning mount. Retain actual retirement and host-specific terminal lifetime
+where they supply independent integration evidence.
+
+<a id="simplify-running-cursor-session-proof"></a>
+
+### Shorten Running Cursor session proof
+
+**Identity:** SEED-341#simplify-running-cursor-session-proof
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A maintainer can distinguish cursor runner recovery, scope,
+session placement, and controls without following setup shared across the
+whole app. Use the typed runner or scope owner for pure variants, and an
+owning mount for display and local controls. Keep real replacement, restart,
+and noninterference observations when no smaller tier can see them.

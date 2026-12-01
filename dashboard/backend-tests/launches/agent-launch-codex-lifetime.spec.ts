@@ -103,7 +103,7 @@ async function post(endpoint: string, body: object) {
     marks,
     new MachineSessionObservation(vi.fn(), vi.fn(), { waitMs: 1, reuseMs: 0 }),
     { nudge: vi.fn() },
-    new ReviewInitialSync(),
+    new ReviewInitialSync(new ProjectRefresh()),
     new ProjectRefresh(),
     { nudge: vi.fn() },
   );

@@ -5,6 +5,7 @@ import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
 import { ReviewInitialSync } from "../../server/reviewInitialSync.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { installReviewInitialSyncMiddleware } from "../../server/reviewInitialSyncBoundary.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { reviewInitialSyncEndpoint } from "../../src/reviewInitialSync.ts";
@@ -13,7 +14,7 @@ test("the initial-sync route refuses a cross-site start before touching the conf
   const { project } = await configuredFixtureProject(
     makeMe.aRepository.please(),
   );
-  const owner = new ReviewInitialSync();
+  const owner = new ReviewInitialSync(new ProjectRefresh());
   const socket = new Socket();
   Object.defineProperty(socket, "remoteAddress", { value: "127.0.0.1" });
   const request = new IncomingMessage(socket);

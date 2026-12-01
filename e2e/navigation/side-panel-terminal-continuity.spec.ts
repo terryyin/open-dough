@@ -1,5 +1,5 @@
 // An attached terminal stays one session while the developer reshapes the
-// page around it: a chosen Side panel width, a perspective change, a window
+// page around it: a chosen Side panel width, Review changes, a window
 // narrow enough for the terminal to cover the page, browser history beneath
 // it, and a reload. Story A's session is listed by the synthetic `claude`,
 // which records every attachment and the lines it receives. Width limits,
@@ -87,8 +87,8 @@ test("the terminal keeps its session and my chosen width through Intent, a cover
   await test.step("When I read Intent beside the terminal", () =>
     view.phase(
       "Intent reads Story A beside its terminal",
-      ({ perspective, intent, terminal }) => {
-        perspective.choose("Intent").expectChosen("Intent");
+      ({ board, intent, terminal }) => {
+        board.reviewChanges();
         intent.expectSelectedStory(queuedIdentity);
         terminal.expectText("echo keep this line");
       },
@@ -97,7 +97,7 @@ test("the terminal keeps its session and my chosen width through Intent, a cover
     await page.setViewportSize({ width: 420, height: wideWindow.height });
     await width.expectCovering(screen.panel);
   });
-  await test.step("And I go Back to Development under the terminal", async () => {
+  await test.step("And I go Back to the Board under the terminal", async () => {
     await page.goBack();
     await expect(page.locator(".page-column .intent-perspective")).toHaveCount(
       0,

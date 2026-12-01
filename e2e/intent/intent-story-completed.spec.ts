@@ -14,9 +14,11 @@
 // Selecting the done story and pressing Review changes opens path reading,
 // and toggling its selection clears the highlight on the Board.
 
-import { pressToolbarReviewChanges } from "../../dashboard/test-support/reviewChangesPage.ts";
+import {
+  pressToolbarReviewChanges,
+  returnToBoard,
+} from "../../dashboard/test-support/reviewChangesPage.ts";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { expandIntentGroup } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import {
   expect,
@@ -133,8 +135,7 @@ test("Intent overlays a completed story's published history comparison, naming i
   });
 
   await test.step("Review changes opens path reading and the Board highlight stays until cleared", async () => {
-    const { development, intentChoice } = parts(page);
-    await development.click();
+    await returnToBoard(page);
     await showColumn(page, "Recently done");
     await emptyArea(card).click();
     await expectSelected(card, false);
@@ -142,12 +143,12 @@ test("Intent overlays a completed story's published history comparison, naming i
     await expect(story.filesReading).toBeVisible();
     await expect(intent).toHaveAttribute("data-selected-story", "SEED-A#a");
     await expect(story.title).toHaveText("Story A");
-    await development.click();
+    await returnToBoard(page);
     await showColumn(page, "Recently done");
     await expectSelected(card, true);
     await emptyArea(card).click();
     await expectSelected(card, false);
-    await intentChoice.click();
+    await page.goBack();
     await expect(intent).not.toHaveAttribute("data-selected-story");
     await expect(scoped).toHaveCount(0);
   });

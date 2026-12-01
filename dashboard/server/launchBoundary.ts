@@ -124,7 +124,7 @@ export function installAgentLaunchMiddleware(
     publishedReview(refresh),
   );
   const landedCi = new LandedCiCollection();
-  const reviewInitialSync = new ReviewInitialSync();
+  const reviewInitialSync = new ReviewInitialSync(refresh);
   const closeReviewInitialSyncRequests = installReviewInitialSyncMiddleware(
     middlewares,
     reviewInitialSync,

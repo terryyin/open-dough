@@ -78,7 +78,7 @@ test("Published diff file and line notes show and keep their immutable context",
     ]);
     await notes.saveDiffNote(`${side} ${number} observation`);
   }
-  await review.returnToDevelopment();
+  await review.backToBoard();
   await showColumn(page, "Recently done");
   await notes.open(card);
   for (const { side, number, text } of lineNotes) {

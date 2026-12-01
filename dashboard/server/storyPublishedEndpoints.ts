@@ -10,6 +10,7 @@ import {
 } from "./gitRunner.ts";
 import { fetchGitTarget } from "./gitTargetFetch.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import { locallyReadableReviewTarget } from "./reviewRepositoryStorage.ts";
 import {
   storyCompletionEndpoints,
   type PublishedStoryEndpoints,
@@ -66,6 +67,22 @@ export const fetchedTarget = (
   source: PublishedSource,
   repository: string,
 ): PublishedTarget => ({ repository, published: `origin/${source.ref}` });
+
+// Pin the last Review sync for readers that can reuse immutable history.
+// If it has no readable commit yet, leave the ref for the reader's failure path.
+export async function lastSyncedTarget(
+  source: PublishedSource,
+  repository: string,
+  signal: AbortSignal,
+): Promise<PublishedTarget> {
+  const target = fetchedTarget(source, repository);
+  const published = await locallyReadableReviewTarget(
+    source,
+    signal,
+    repository,
+  );
+  return { ...target, published: published ?? target.published };
+}
 
 const unavailable = (error: unknown): PublishedStoryEndpoints => ({
   kind: "unavailable",

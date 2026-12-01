@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { DoneCatalog } from "../../src/authenticatedDoneRead.ts";
+import { reviewChanges } from "../review/back-to-board-page.ts";
 import {
   mountSessions,
   type DoneCatalogs,
@@ -159,9 +160,6 @@ export async function openSelection(
 
 export const terminal = () => page.getByRole("region", { name: "Terminal" });
 
-export const development = () =>
-  page.getByRole("radio", { name: "Development", exact: true });
-
 // Pygardon's done catalog as the case answers, holds or fails it; other
 // projects publish none.
 export function pygardonCatalog() {
@@ -216,6 +214,6 @@ export const intent = () =>
   page.getByRole("main", { name: "Intent", exact: true });
 
 export async function readInIntent() {
-  await page.getByRole("radio", { name: "Intent", exact: true }).click();
+  await reviewChanges.click();
   await expect.element(intent()).toBeVisible();
 }

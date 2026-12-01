@@ -7,12 +7,12 @@ import { page, userEvent } from "vitest/browser";
 import { doneCard } from "./recently-done-column-page.ts";
 import {
   adHocTitle,
-  development,
   intent,
   linked,
   openSelection,
   readInIntent,
 } from "./recently-done-selection-mount-page.ts";
+import { returnToBoard } from "../review/back-to-board-page.ts";
 
 test("a linked row chosen from Intent wears an inset ring at an ad hoc row's height, and Development highlights its done card", async () => {
   const shown = await openSelection();
@@ -33,7 +33,7 @@ test("a linked row chosen from Intent wears an inset ring at an ad hoc row's hei
   if (row === undefined) throw new Error("No linked row.");
   expect(getComputedStyle(row).boxShadow).toMatch(/inset/);
 
-  await development().click();
+  await returnToBoard("pointer");
   await expect
     .element(doneCard(linked.title))
     .toHaveClass(/story-card-selected/);

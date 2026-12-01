@@ -27,15 +27,15 @@ export async function showReport(
   return shownReport;
 }
 
-// Development as it was: still chosen, Intent unopened, nothing attached, and
+// The Board as it was: still shown, Intent unopened, nothing attached, and
 // the Side panel still showing the report shown before, or, without one, empty.
 export async function expectDevelopmentKept(
   page: Page,
   dashboard: DashboardServer,
   shownReport?: FinalReportParts,
 ) {
-  const { development, intent } = parts(page);
-  await expect(development).toBeChecked();
+  const { board, intent } = parts(page);
+  await expect(board).toBeVisible();
   await expect(intent).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get("perspective")).toBeNull();
   if (shownReport === undefined) {

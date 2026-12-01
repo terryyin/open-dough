@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { recentStoriesKey } from "../../src/recentStories.ts";
 import { withFramePreference } from "../../test-support/component-mount/framePreferences.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
@@ -18,6 +18,7 @@ import {
   wholeProject,
 } from "./recent-stories-frame.ts";
 import { controlDestinationCueTime } from "./story-destination-cue.ts";
+import { expectBoard } from "../review/back-to-board-page.ts";
 
 const viewport = { width: 1280, height: 800 };
 
@@ -67,9 +68,7 @@ test("the keyboard can clear the Board to Whole project and reselect an ordered 
   await expect.element(recent).toHaveFocus();
   await boardReading.expectStorySelection(storyCard(latest.title), false);
   await expect.element(projectRadio(label)).toBeChecked();
-  await expect
-    .element(page.getByRole("radio", { name: "Development", exact: true }))
-    .toBeChecked();
+  await expectBoard();
   expect(JSON.parse(localStorage.getItem(recentStoriesKey) ?? "null")).toEqual([
     { project: id, identity: latest.identity },
     { project: id, identity: first.identity },

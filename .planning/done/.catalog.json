@@ -8,10 +8,40 @@
       "blob": "3c11c7e2ef2125cbed9bd658e95e5e655914cd5b"
     },
     {
+      "fileName": "SEED-416_correct-the-board-return-focus-request-and-proof.json",
+      "identity": "SEED-416#correct-the-board-return-focus-request-and-proof",
+      "completedAt": "2026-12-01T03:54:35.999Z",
+      "blob": "e4021e32270ea7d0faf43a59c26a4f9731d2a76f"
+    },
+    {
+      "fileName": "SEED-441_retire-cursor-exit-file-proof-wait.json",
+      "identity": "SEED-441#retire-cursor-exit-file-proof-wait",
+      "completedAt": "2026-12-01T00:58:32.594Z",
+      "blob": "85ba50c0b3619673d5c7aa19e32578ff87a282ee"
+    },
+    {
+      "fileName": "SEED-430_run-cold-initial-sync-on-shared-check.json",
+      "identity": "SEED-430#run-cold-initial-sync-on-shared-check",
+      "completedAt": "2026-12-01T00:39:38.650Z",
+      "blob": "06a00651578006c062b0b51802ba67361c5fe788"
+    },
+    {
+      "fileName": "SEED-413_reuse-published-completion-across-follow-up-admissions.json",
+      "identity": "SEED-413#reuse-published-completion-across-follow-up-admissions",
+      "completedAt": "2026-12-01T00:39:28.198Z",
+      "blob": "3acdca281aa4032f00b981cb29394bda53b4d9ca"
+    },
+    {
       "fileName": "SEED-418_order-combined-sessions-by-history.json",
       "identity": "SEED-418#order-combined-sessions-by-history",
       "completedAt": "2026-11-30T23:50:49.908Z",
       "blob": "7a6458137cf1ff49015358dc98c03db22ad5468d"
+    },
+    {
+      "fileName": "SEED-416_return-to-the-board-without-view-switches.json",
+      "identity": "SEED-416#return-to-the-board-without-view-switches",
+      "completedAt": "2026-11-30T23:25:29.556Z",
+      "blob": "8102b3f70cc1619cfc9c92708f923150e7f95913"
     },
     {
       "fileName": "SEED-366_correct-held-automatic-start-alerts-and-titles.json",

@@ -65,7 +65,7 @@ export async function mountAttemptSummary(
   };
   const readKeptStatus: IntentCiReadSource["readKeptStatus"] = () =>
     Promise.resolve(lastRetrieved ?? { none: true });
-  await mountIntentCiPage({
+  const mounted = await mountIntentCiPage({
     viewport: { width: 1280, height: 900 },
     work: makeMe.aPublishedWork.of(openDoughSource).at(treeRevision).please(),
     reads: {
@@ -80,7 +80,11 @@ export async function mountAttemptSummary(
       ci: inertCiReads({ readStatus, readKeptStatus, readProof }),
     },
   });
-  return { readProof };
+  return {
+    readProof,
+    showDevelopment: mounted.showDevelopment,
+    showIntent: mounted.showIntent,
+  };
 }
 
 // The same entry totals with either file breakdowns or only entry figures.

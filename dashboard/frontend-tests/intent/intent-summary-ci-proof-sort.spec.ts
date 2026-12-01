@@ -61,7 +61,7 @@ const entry = makeMe.aCiProofEntry
   )
   .please();
 test("a folder's Summary shows its own figures above its children and keeps a Counts sort, outside row last, while drilling down and across Development", async () => {
-  await mountAttemptSummary([entry]);
+  const shown = await mountAttemptSummary([entry]);
   const summary = await openSummary("dashboard/tests");
   const startUrl = window.location.href;
   const entryFigures = [
@@ -129,16 +129,12 @@ test("a folder's Summary shows its own figures above its children and keeps a Co
   await userEvent.click(childName(summary, "folder/"));
   await folderSorted();
 
-  await userEvent.click(
-    page.getByRole("radio", { name: "Development", exact: true }),
-  );
+  await shown.showDevelopment();
   const intent = page.getByRole("main", { name: "Intent", exact: true });
   await expect
     .poll(() => intent.query()?.checkVisibility() ?? false)
     .toBe(false);
-  await userEvent.click(
-    page.getByRole("radio", { name: "Intent", exact: true }),
-  );
+  await shown.showIntent();
   await folderSorted();
 
   expect(window.location.href).toBe(startUrl);

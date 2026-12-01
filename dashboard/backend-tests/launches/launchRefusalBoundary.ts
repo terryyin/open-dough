@@ -72,7 +72,7 @@ export function launchBoundary() {
     () => Promise.resolve([]),
     { waitMs: 1, reuseMs: 0 },
   );
-  const initialSync = new ReviewInitialSync();
+  const initialSync = new ReviewInitialSync(new ProjectRefresh());
 
   async function send(
     route: string,

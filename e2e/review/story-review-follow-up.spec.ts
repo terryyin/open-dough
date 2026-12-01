@@ -98,7 +98,7 @@ test.describe("published file Follow up", () => {
       await startSessionField(dialog).fill(instruction);
       await dialog.getByRole("button", { name: "Start", exact: true }).click();
       await expect(dialog).toBeHidden();
-      await review.returnToDevelopment();
+      await review.backToBoard();
       await expect(
         parts(page).recentlyDone.getByRole("article", {
           name: standaloneSessionName("Ad hoc", instruction),

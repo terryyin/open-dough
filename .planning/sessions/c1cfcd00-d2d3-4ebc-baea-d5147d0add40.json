@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "c1cfcd00-d2d3-4ebc-baea-d5147d0add40",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T05:25:05.596Z",
+  "story": "SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof",
+  "ranges": [
+    {
+      "base": "f5fee5dd737d86b517c51e1cc39934197cbaa0c7",
+      "candidate": "ab73dc23501b6e9e5e930b872bdaa5e5187ad364"
+    }
+  ]
+}

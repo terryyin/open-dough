@@ -48,26 +48,11 @@ export const sessionSyncBounds: ReviewSyncBounds = {
 export class ReviewSyncDeadline {
   private readonly startedAt = Date.now();
   private started?: Promise<{ signal: AbortSignal; seconds: number }>;
-  private verifiedTrunk?: PublishedSource;
 
   constructor(private readonly bounds: ReviewSyncBounds = reviewSyncBounds) {}
 
   static forSession() {
     return new ReviewSyncDeadline(sessionSyncBounds);
-  }
-
-  reuseVerifiedTrunk(source: PublishedSource) {
-    this.verifiedTrunk = source;
-  }
-
-  // Whether the open's initial sync just verified `source`'s trunk.
-  covers(source: PublishedSource) {
-    const verified = this.verifiedTrunk;
-    return (
-      verified?.id === source.id &&
-      verified.repository === source.repository &&
-      verified.ref === source.ref
-    );
   }
 
   // What remains of `totalMs` since this open started.

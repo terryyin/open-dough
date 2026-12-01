@@ -1,5 +1,6 @@
 // A selected Taken story's published comparison gives way to its permanent
 // completion when the project advances, even with an unreadable old capture.
+import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import path from "node:path";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -70,8 +71,9 @@ test("a selected Taken story moves from published trunk to its published complet
     repository: "terryyin/open-dough",
     realHistory: true,
   });
-  await page.goto("/");
-  const { taken, intentChoice, intent } = parts(page);
+  await page.goto("/?perspective=intent");
+  await returnToBoard(page);
+  const { taken, intent } = parts(page);
   await taken
     .getByRole("article", { name: "Story A", exact: true })
     .getByRole("heading", { name: "Story A", exact: true })
@@ -79,7 +81,7 @@ test("a selected Taken story moves from published trunk to its published complet
   const first = page.waitForResponse(
     (response) => new URL(response.url()).pathname === storyReviewEndpoint,
   );
-  await intentChoice.click();
+  await page.goBack();
   const active = storyReviewSchema.parse(await (await first).json());
   expect(active).toMatchObject({
     kind: "published-taken",

@@ -73,10 +73,8 @@ export async function mountOpenSessions(
           },
           children: createElement(DashboardBanner, {
             source: doughnut,
-            perspective: "development",
             onOpenSettings: doNothing,
             onSelect: doNothing,
-            onSelectPerspective: doNothing,
           }),
         }),
       }),

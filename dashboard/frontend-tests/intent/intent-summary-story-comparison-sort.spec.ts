@@ -40,17 +40,20 @@ const trunkChildren = [
   "root.spec.ts",
 ];
 
+// The stand-in page leaves review and reopens it through its own entry;
+// Review changes and Back to Board are proved on the configured Dashboard.
 async function selectFromDevelopment(
+  shown: { showDevelopment(): Promise<void>; showIntent(): Promise<void> },
   identity: string,
   title: string,
   previous: string,
 ) {
-  press(page.getByRole("radio", { name: "Development", exact: true }));
+  await shown.showDevelopment();
   const card = developmentCard(title);
   await card.toggle();
   await card.isSelected(true);
   await developmentCard(previous).isSelected(false);
-  press(page.getByRole("radio", { name: "Intent", exact: true }));
+  await shown.showIntent();
   await expect
     .element(page.getByRole("main", { name: "Intent", exact: true }))
     .toHaveAttribute("data-selected-story", identity);
@@ -86,7 +89,7 @@ test("Summary keeps its sort through drilling and story selection, falling back 
   const historicalLocations = makeMe.anIntentLocationsAnswer
     .locating(...(facts.scope?.locations ?? []))
     .please();
-  await openSummaryComparison(
+  const shown = await openSummaryComparison(
     { ...facts, work },
     {
       completion: facts.work.revision,
@@ -123,7 +126,7 @@ test("Summary keeps its sort through drilling and story selection, falling back 
   );
 
   async function selectQueued() {
-    await selectFromDevelopment(queued.identity, "Story B", "Story A");
+    await selectFromDevelopment(shown, queued.identity, "Story B", "Story A");
     const view = intentStoryCompare();
     await expect
       .element(view.viewTab("CI comparison"))
@@ -136,7 +139,7 @@ test("Summary keeps its sort through drilling and story selection, falling back 
   }
 
   async function returnToDone() {
-    await selectFromDevelopment(facts.identity, "Story A", "Story B");
+    await selectFromDevelopment(shown, facts.identity, "Story A", "Story B");
     await intentStoryCompare().listRevision();
     await openSummary(entry);
   }

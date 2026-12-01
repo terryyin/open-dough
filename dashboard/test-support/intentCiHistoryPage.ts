@@ -8,6 +8,7 @@
 // its links in turn, the day a date falls on as the history says it, and its
 // chart's drawn points and line.
 
+import { reviewCurrentScope } from "./reviewChangesPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   measureHistoryChartLabelWords,
@@ -110,8 +111,8 @@ export async function openProjectCiStatus(page: Page, address = "/") {
 
 // Show Project Intent's CI status on the page already opened and read.
 export async function chooseProjectCiStatus(page: Page) {
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  const { intent } = parts(page);
+  await reviewCurrentScope(page);
   return chooseCiStatus(intent);
 }
 

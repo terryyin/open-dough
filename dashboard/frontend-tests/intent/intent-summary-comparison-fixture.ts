@@ -60,11 +60,14 @@ export async function openSummaryComparison(
   scope.answers.proof = proofAnswer(story);
   if (!needsPage(options)) {
     await mountCiScope(story, scope.source);
+    const withoutPage = () =>
+      Promise.reject(
+        new Error("This summary is mounted without page story selection."),
+      );
     return {
-      selectStory: () =>
-        Promise.reject(
-          new Error("This summary is mounted without page story selection."),
-        ),
+      selectStory: withoutPage,
+      showDevelopment: withoutPage,
+      showIntent: withoutPage,
       comparisonReads: scope.asked.comparisons,
       proofReads: scope.asked.proofs,
     };
@@ -167,6 +170,8 @@ async function openSummaryOnPage(
   await intentStoryCompare().listRevision();
   return {
     selectStory: (identity: string) => mounted.selectStory(identity),
+    showDevelopment: mounted.showDevelopment,
+    showIntent: mounted.showIntent,
     comparisonReads: scope.asked.comparisons,
     proofReads: scope.asked.proofs,
   };

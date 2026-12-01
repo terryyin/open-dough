@@ -19,6 +19,7 @@ import {
   workWithPublishedDetail,
 } from "./intent-read-recovery-page.tsx";
 import { activateButton } from "../page-objects/activateButton.ts";
+import { backToBoard, reviewChanges } from "../review/back-to-board-page.ts";
 
 const featurePath = pygardonFeatures.jobs;
 const featureFiles = makeMe.somePublishedFiles.ofPygardonFeatures
@@ -27,11 +28,6 @@ const featureFiles = makeMe.somePublishedFiles.ofPygardonFeatures
 const folder = pygardonFeatures.folder;
 const goal = "Keep selection while startup detail settles.";
 const seedText = `# Queued seed\n\n**Identity:** SEED-302#queued\n\n**Goal:** ${goal}\n`;
-const development = page.getByRole("radio", {
-  name: "Development",
-  exact: true,
-});
-const intentChoice = page.getByRole("radio", { name: "Intent", exact: true });
 const queuedCard = () =>
   page.getByRole("article", { name: "Queued seed", exact: true });
 
@@ -89,25 +85,25 @@ test("a feature selected while startup detail completes stays selected with its 
   expect(detailSettled).toBe(false);
 
   // Membership is already on the Board while the canonical detail stays held.
-  await activateButton(development);
+  await activateButton(backToBoard);
   await expect.element(queuedCard()).toBeVisible();
   await expect
     .element(queuedCard().getByText("Reading preparation…", { exact: true }))
     .toBeVisible();
 
-  await activateButton(intentChoice);
+  await activateButton(reviewChanges);
   await (await browser.open(featurePath)).shows("Scenario: Archive a job");
   expect(locationsReads).toHaveLength(1);
 
   releaseDetail();
   await expect.poll(() => detailSettled).toBe(true);
-  await activateButton(development);
+  await activateButton(backToBoard);
   const card = queuedCard();
   await expect
     .element(card.getByText("Reading preparation…", { exact: true }))
     .not.toBeInTheDocument();
 
-  await activateButton(intentChoice);
+  await activateButton(reviewChanges);
   await browser.showsFolderExpanded(folder);
   const reading = intentFileReading(featurePath);
   await reading.isSelected();

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "4cab0a09-c834-4138-9f98-6ead81bb9218",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T05:18:28.664Z",
+  "story": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
+  "ranges": [
+    {
+      "base": "d572c4d770adfde64100b3232cce21bba90f6495",
+      "candidate": "b8f05aeb37c94bd777a83642e0530f48ade1118e"
+    }
+  ]
+}

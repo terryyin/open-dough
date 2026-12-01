@@ -4,6 +4,7 @@
 
 import { execFile, type ExecException } from "node:child_process";
 import { gitExecutable } from "../../Distribution/src/skills/dough-execute-plan/scripts/git-executable.mjs";
+import { firstGitFetchDiagnostic } from "./gitFetchDiagnostic.ts";
 import { ownedProcess } from "./productionProcess.mjs";
 
 export type GitCall = {
@@ -23,11 +24,18 @@ export type GitOutput = { readonly stdout: string; readonly stderr: string };
 export class GitFailure extends Error {
   readonly stdout: string;
   readonly stderr: string;
-  constructor(cause: ExecException, { stdout, stderr }: GitOutput) {
+  readonly firstDiagnostic: string | undefined;
+
+  constructor(
+    cause: ExecException,
+    { stdout, stderr }: GitOutput,
+    firstDiagnostic?: string,
+  ) {
     super(cause.message, { cause });
     this.name = "GitFailure";
     this.stdout = stdout;
     this.stderr = stderr;
+    this.firstDiagnostic = firstDiagnostic;
   }
 }
 
@@ -118,9 +126,11 @@ export async function fetchGitTransport(
     env: callEnv,
     ...(signal === undefined ? {} : { signal }),
   });
-  if (report !== undefined) {
-    running.child.stderr.setEncoding("utf8").on("data", report);
-  }
+  const firstDiagnostic = firstGitFetchDiagnostic();
+  running.child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+    firstDiagnostic.observe(chunk);
+    report?.(chunk);
+  });
   const result = await running.exited;
   signal?.throwIfAborted();
   if (result.code !== 0) {
@@ -133,6 +143,7 @@ export async function fetchGitTransport(
       "git fetch",
       result.code,
       errorLine ?? diagnostics,
+      firstDiagnostic.read(),
     );
   }
 }
@@ -143,6 +154,7 @@ function transportFailure(
   cmd: string,
   code: number | null,
   stderr: string,
+  firstDiagnostic?: string,
 ) {
   return new GitFailure(
     Object.assign(new Error(message), {
@@ -150,6 +162,7 @@ function transportFailure(
       ...(code === null ? {} : { code }),
     }),
     { stdout: "", stderr },
+    firstDiagnostic,
   );
 }
 

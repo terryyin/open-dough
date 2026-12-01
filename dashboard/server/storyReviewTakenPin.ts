@@ -20,8 +20,9 @@ import {
   type ReviewSyncDeadline,
   withSyncFailure,
 } from "./reviewRepository.ts";
+import { unverifiedRef } from "./reviewSyncProblem.ts";
 import { coveredHead } from "./sharedVerifiedOriginTrunk.ts";
-import { chosenTrunk, unverified } from "./storyReviewConfirmedTrunk.ts";
+import { chosenTrunk } from "./storyReviewConfirmedTrunk.ts";
 import { keptHead } from "./verifiedBoardBranches.ts";
 
 type Unavailable = Extract<StoryReview, { kind: "unavailable" }>;
@@ -106,7 +107,7 @@ async function syncedPin(
   const trunk = await syncedRef(source.ref, call);
   if (trunk === undefined)
     return unavailable(
-      failedSyncExplanation(failure ?? { problem: unverified(source) }),
+      failedSyncExplanation(failure ?? { problem: unverifiedRef(source.ref) }),
     );
   return {
     trunk,
