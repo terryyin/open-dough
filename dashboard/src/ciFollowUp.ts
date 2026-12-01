@@ -1,6 +1,7 @@
 // Local read projection for Recently done cards.
 import { z } from "zod";
 export const ciFollowUpEndpoint = "/__project-configuration/ci-follow-up";
+export const ciFollowUpsEvent = "ci-follow-ups";
 const cardSchema = z.object({
   revision: z.string(),
   identity: z.string().optional(),

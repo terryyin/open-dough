@@ -113,6 +113,7 @@ const schema = z.object({
   landings: z.record(z.string(), landingSchema),
 });
 export type FollowUpLedger = z.infer<typeof schema>;
+export type FollowUpSaved = (ledger: FollowUpLedger) => void;
 export const followUpStore = (
   home?: string,
 ): MachineJsonStore<FollowUpLedger> => ({
@@ -129,7 +130,24 @@ export const followUpKey = (
 export const readFollowUps = (
   home?: string,
 ): Promise<StoreRead<FollowUpLedger>> => readMachineJson(followUpStore(home));
-export const changeFollowUps = (
+export function changeFollowUps(
   change: (ledger: FollowUpLedger) => FollowUpLedger | typeof leaveMachineJson,
   home?: string,
-) => replaceMachineJson(followUpStore(home), change);
+  saved?: FollowUpSaved,
+): Promise<void> {
+  const store = followUpStore(home);
+  if (saved === undefined) return replaceMachineJson(store, change);
+  let next: ReturnType<typeof change> = leaveMachineJson;
+  return replaceMachineJson(
+    store,
+    (current) => {
+      next = change(current);
+      return next;
+    },
+    () => {
+      // Enqueue the exact durable version without waiting for any readers.
+      if (next !== leaveMachineJson) saved(next);
+      return Promise.resolve();
+    },
+  );
+}

@@ -3,6 +3,28 @@
 **Identity:** SEED-336#stream-ci-follow-up-status
 **Source:** [Story](../../seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status)
 
+## Execution context
+
+- Story Branch Mode in the owned workspace
+  `/Users/terryyin/git/open-dough/.worktrees/see-ci-follow-up-status-change-live`,
+  branch `codex/see-ci-follow-up-status-change-live`, starting revision
+  `7fc01fad9cb5d19df7c2ddc4c0ebf49797e8013b`. Its creation ref names this story.
+- Integration checkout `/Users/terryyin/git/open-dough`. Integration target
+  `origin/refs/heads/main`. The accepted Take at
+  `c4bdea600c6dd55a15e83a48158ce92f184f3d43` is also the first published base on
+  `origin/refs/heads/codex/see-ci-follow-up-status-change-live`.
+- Publisher `dashboard-territory.local-open-dough`, workspace author `Julia-chan`.
+  Locked npm setup and dashboard typecheck passed in this checkout. Chromium
+  prerequisite validation also passed.
+- GitHub Actions `ci.yml` (CI), observed on the execution branch. Codex
+  coordinator `codex-181489c4-eb01-4c69-9b13-79503c2750f9`, observer
+  `/tmp/dough-ci-501/watch-D3PJpv`, process `41772`, session `26245`, cell `g270:9`.
+- Changed since readiness review. The supplied review-stream dependency has
+  landed at `c49ef4910e11701316d0ca6411083b945029cf5b`. The current stream uses
+  `ReviewStateChanges`, `openReviewStates`, and a machine-session channel.
+  The CI follow-up read now verifies trunk through the shared project refresh.
+  The named review-stream correction is still in preparation at Take.
+
 ## Goal and scope
 
 A page holding the revision stream receives its Board project's CI follow-up
@@ -20,17 +42,14 @@ meanings or the HTTP/1.1 stream budget. The retained follow-up
 review keeps its on-demand read. This plan authorizes no implementation by
 itself.
 
-**Supplier.** The story waits on
+**Supplier.** The recorded dependency was satisfied by
 [Keep review cues current with SSE](../../seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
-(recorded dependency), whose plan
-[925](../925-keep-review-cues-current-with-sse/PLAN.md) adds the typed
-`reviews=1` ask, the per-server `ReviewStateChanges` created in
-`localBoundaries()`, and the schedule's held/released hand-off to a page store.
-Before slice 1, reread what landed in `requestedRevisionStream.ts`,
-`revisionStreamObservation.ts`, `revisionCheckRead.ts`,
-`revisionStreamSchedule.ts`, `localBoundaries.ts` and the frontend frame stream
-stub, and follow that delivered shape exactly for the CI follow-up ask, event
-and page store; replace any name below that the supplier settled differently.
+in plan 925. The typed `reviews=1` ask, per-server `ReviewStateChanges` in
+`localBoundaries()`, and the schedule's delivery and release calls to a page
+store provide the integration seams. The named
+[review-stream correction](../../seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership)
+keeps that store in review-owned state. Keep CI follow-up page state in its own
+feature boundary and reuse the stream schedule for delivery and release.
 
 ## Architecture and PFE
 
@@ -57,8 +76,8 @@ PFE at `b3e24ef8f`:
 
 | Responsibility | Existing owner and disposition |
 | --- | --- |
-| Card answer | `server/ciFollowUpBoundary.ts` `followUpAnswer(source, ledger, signal)` (101 lines). Reuse unchanged for snapshots and change frames. Each answer runs `checkoutStoryEndpoints`, a `git fetch` per retained identity, so one computation per project per change is shared by all its streams. |
-| Ledger writes | `server/ciFollowUpStore.ts` `changeFollowUps`, called from `ciFollowUpAdmission.ts` and `ciFollowUpRetention.ts`. Leave the writers alone: announce per project after each completed follow-up pass in `landedCiCollection.ts` (`collectRecordedProjectCi`) and after receipt admission in `launchLandingReporting.ts`; the collaborator recomputes and sends only when the answer differs from the last one sent. |
+| Card answer | `server/ciFollowUpBoundary.ts` `followUpAnswer(source, ledger, refresh, signal)` is shared by snapshots, change frames, and the card GET. One answer joins the verified trunk refresh and resolves the published completion for each distinct retained identity. Each changed answer is computed once for the project's open streams. |
+| Ledger writes | `server/ciFollowUpStore.ts` uses the existing durable replacement callback. Collection and receipt admission enqueue the exact saved ledger after each local write. This preserves accepted versions during overlapping reads and avoids picking up another process's writes during a quiet pass. Each subscriber receives only answers that differ from its last confirmed answer. |
 | Per-server shared state | `server/localBoundaries.ts` creates one `ProjectRefresh` and passes it to authenticated read and agent launch. Create one `CiFollowUpChanges` there the same way and pass it to `installAgentLaunchMiddleware` (to `LandedCiCollection` and landing reporting) and `installAuthenticatedReadMiddleware`, each as an optional last parameter. |
 | Stream wire | The supplier's typed ask and event writing. Add a `ciFollowUps` ask; such a stream writes one `event: ci-follow-ups` frame with its project's answer at open and one per changed answer. Unasked streams stay byte-identical. |
 | Page cards | `src/CiFollowUpViews.tsx` `useCiFollowUps(project)` (88 lines) reads at mount and every `checkIntervalMs` (15 s), keeping the last answer on failure. It moves to the supplier's page-store pattern: while the page holds the stream, apply streamed answers and stop the interval; at release resume the interval after one period; re-read once whenever the Board's shown revision changes. Its only caller is `RecentlyDone.tsx`. |
@@ -122,7 +141,7 @@ trace with terms `useCiFollowUps`, `readCards`, `followUpAnswer`,
 
 ### 1. A stream that asks receives CI follow-up cards and their changes
 Type: Behavior
-Status: planned
+Status: done
 Proof: slice 1 row above; the backend CI follow-up consumers and the
 supplier's raw-stream consumers green.
 
@@ -133,8 +152,16 @@ unreadable ledger, or another project's change sends nothing, and a stream
 without the ask sees no CI follow-up frame.
 
 Add `CiFollowUpChanges`, created in `localBoundaries()`; announce from the
-follow-up pass and receipt admission; parse the ask; write and end the frames
-with the stream's response.
+follow-up pass and receipt admission through the durable write callback; use
+`ciFollowUps=1` and `event: ci-follow-ups` with the `CiFollowUpAnswer` body.
+
+Proof on the slice 1 candidate: 87 backend Vitest cases and 17 supplier
+Playwright cases passed. The new typed cases observe both viewers, project
+isolation, equal-answer suppression and unreadable evidence. The new wire
+cases observe the opening snapshot, a changed frame and the unasked revision
+answer. Distribution ledger suites, authored lint and dashboard typecheck
+passed. The retained `s1-return.md` in this worktree's Git evidence directory
+identifies each command, setup, assertion and terminal result.
 
 ### 2. Streaming pages show CI follow-up changes without a periodic read
 Type: Behavior
@@ -177,8 +204,8 @@ Follow the shared
 as written for every local and CI failure.
 
 ADR 0010 comparison: the quiet-minute case's before and after counts
-(`readCards` calls, stream subscriptions) recorded in this plan; each avoided
-read also avoids a `git fetch` per retained identity on the server. Worth
+(`readCards` calls, stream subscriptions) recorded in this plan. An avoided
+read also avoids resolving each retained identity's published completion. Worth
 keeping: zero recurring CI follow-up reads on a streaming page with no added
 connection, and a settled outcome shown when recorded instead of up to 15 s
 later. Bounded cost: one snapshot computation per stream open, one per project

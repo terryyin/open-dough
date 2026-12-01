@@ -10,6 +10,7 @@ import type { RepeatProvider } from "./ciFollowUpProvider.ts";
 import {
   followUpKey,
   readFollowUps,
+  type FollowUpSaved,
   type RepeatRequest,
 } from "./ciFollowUpStore.ts";
 
@@ -25,6 +26,7 @@ type FollowUpCollection = {
     signal: AbortSignal,
   ) => Promise<boolean>;
   readonly signal: AbortSignal;
+  readonly saved?: FollowUpSaved;
 };
 
 export async function collectCiFollowUps({
@@ -35,6 +37,7 @@ export async function collectCiFollowUps({
   retainedProvider,
   matchesStoryCompletion,
   signal,
+  saved,
 }: FollowUpCollection): Promise<void> {
   const ended = () => signal.aborted;
   const held = await readFollowUps(home);
@@ -60,6 +63,7 @@ export async function collectCiFollowUps({
           ? current
           : { ...current, outcome },
       home,
+      saved,
     );
   }
   const provider = configuredProvider();
@@ -100,10 +104,12 @@ export async function collectCiFollowUps({
             explanation: request,
           },
           home,
+          saved,
         );
         continue;
       }
-      if (!(await spendRepeat(source.id, landing, request, home))) continue;
+      if (!(await spendRepeat(source.id, landing, request, home, saved)))
+        continue;
       // An interruption here deliberately spends the allowance without sending.
       if (ended()) return;
       const submission = await provider.submit(request, signal);
@@ -119,6 +125,7 @@ export async function collectCiFollowUps({
           outcome: { kind: "unverified", explanation },
         }),
         home,
+        saved,
       );
     } catch {
       // Failed reads admit nothing. A spent intent can only be observed later.
@@ -130,6 +137,7 @@ export async function collectCiFollowUps({
             explanation: provider.preparationFailure,
           },
           home,
+          saved,
         );
     }
   }

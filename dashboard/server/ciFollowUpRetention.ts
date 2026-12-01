@@ -1,10 +1,12 @@
 // Frozen follow-up evidence outlives the bounded ordinary chart window.
+import { isDeepStrictEqual } from "node:util";
 import { leaveMachineJson } from "./machineJsonStore.ts";
 import { buildKeyOf } from "../src/landedCiBuildKey.ts";
 import type { ProjectHistory } from "./landedCiHistoryStore.ts";
 import {
   changeFollowUps,
   readFollowUps,
+  type FollowUpSaved,
   type RepeatRequest,
 } from "./ciFollowUpStore.ts";
 
@@ -12,18 +14,25 @@ export async function updateRepeat(
   key: string,
   change: (request: RepeatRequest) => RepeatRequest,
   home?: string,
+  saved?: FollowUpSaved,
 ): Promise<void> {
-  await changeFollowUps((ledger) => {
-    const landing = ledger.landings[key];
-    if (landing?.request === undefined) return leaveMachineJson;
-    return {
-      ...ledger,
-      landings: {
-        ...ledger.landings,
-        [key]: { ...landing, request: change(landing.request) },
-      },
-    };
-  }, home);
+  await changeFollowUps(
+    (ledger) => {
+      const landing = ledger.landings[key];
+      if (landing?.request === undefined) return leaveMachineJson;
+      const request = change(landing.request);
+      if (isDeepStrictEqual(request, landing.request)) return leaveMachineJson;
+      return {
+        ...ledger,
+        landings: {
+          ...ledger.landings,
+          [key]: { ...landing, request },
+        },
+      };
+    },
+    home,
+    saved,
+  );
 }
 
 // Chart pruning can forget a build, but never select its requested faster
@@ -65,20 +74,25 @@ export async function retainRepeatAssessment(
     explanation: string;
   },
   home: string,
+  saved?: FollowUpSaved,
 ): Promise<void> {
-  await changeFollowUps((ledger) => {
-    const landing = ledger.landings[key];
-    if (
-      landing === undefined ||
-      landing.request !== undefined ||
-      JSON.stringify(landing.assessment) === JSON.stringify(assessment)
-    )
-      return leaveMachineJson;
-    return {
-      ...ledger,
-      landings: { ...ledger.landings, [key]: { ...landing, assessment } },
-    };
-  }, home);
+  await changeFollowUps(
+    (ledger) => {
+      const landing = ledger.landings[key];
+      if (
+        landing === undefined ||
+        landing.request !== undefined ||
+        JSON.stringify(landing.assessment) === JSON.stringify(assessment)
+      )
+        return leaveMachineJson;
+      return {
+        ...ledger,
+        landings: { ...ledger.landings, [key]: { ...landing, assessment } },
+      };
+    },
+    home,
+    saved,
+  );
 }
 
 // Existing finalized subjects survive corruption, but rebuilding from a latest

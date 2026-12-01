@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { ciConfiguration } from "./baseCiJudgment.ts";
 import { collectCiFollowUps } from "./ciFollowUpCollection.ts";
+import type { FollowUpSaved } from "./ciFollowUpStore.ts";
 import {
   configuredRepeatProvider,
   retainedRepeatProvider,
@@ -20,12 +21,14 @@ export async function collectProjectCiFollowUps(
   source: PublishedSource,
   history: ProjectHistory,
   signal: AbortSignal,
+  saved?: FollowUpSaved,
 ): Promise<void> {
   if (projectEnvironment() !== "production") return;
   await collectCiFollowUps({
     source,
     history,
     signal,
+    ...(saved === undefined ? {} : { saved }),
     home: homedir(),
     configuredProvider: () =>
       configuredRepeatProvider(

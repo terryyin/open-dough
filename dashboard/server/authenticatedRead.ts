@@ -36,8 +36,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
 import type { BoundaryCleanup, BoundaryMiddlewares } from "./localBoundary.ts";
-import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
+import { admittedAuthenticatedRead } from "./admittedAuthenticatedRead.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { ReviewStateChanges } from "./reviewStateChanges.ts";
 import { BranchHeads } from "./branchHeads.ts";
 import { AvatarImages } from "./avatarImages.ts";
@@ -53,8 +54,6 @@ import { parseRequestedRead } from "./requestedRead.ts";
 import { parseRequestedRevisionStream } from "./requestedRevisionStream.ts";
 import { RevisionStreamObservation } from "./revisionStreamObservation.ts";
 import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
-import type { PublishedSource } from "../src/publishedSource.ts";
-import { configuredProject } from "./projectConfiguration.ts";
 import { disconnectGh } from "./ghRead.ts";
 // The endpoint paths, shared with the browser.
 import {
@@ -63,48 +62,12 @@ import {
   authenticatedReadEndpoint,
 } from "../src/authenticatedReadRules.ts";
 
-// Only a request naming a configured project held by
-// `./projectConfiguration.ts` is answered; there is no arbitrary
-// repository, path, or shell command acceptance here. Extra file reads must
-// name a pinned revision and a path reachable from that revision's records.
-// The catalog source an accepted request names, or why it is refused: both
-// endpoints answer only a local same-origin GET naming a known source.
-function admitted(
-  req: IncomingMessage,
-  params: URLSearchParams,
-): PublishedSource | Extract<Outcome, { readonly kind: "refused" }> {
-  try {
-    verifyLocalOrigin(req);
-  } catch (error) {
-    if (error instanceof RefusedRequest) {
-      return { kind: "refused", status: error.status, message: error.message };
-    }
-    throw error;
-  }
-  if (req.method !== "GET") {
-    return {
-      kind: "refused",
-      status: 405,
-      message: "Only GET is accepted here.",
-    };
-  }
-  const id = params.get("source");
-  const source = id === null ? undefined : configuredProject(id);
-  return (
-    source ?? {
-      kind: "refused",
-      status: 404,
-      message: "Unknown catalog source.",
-    }
-  );
-}
-
 async function answer(
   req: IncomingMessage,
   boundary: Boundary,
   url: URL,
 ): Promise<Outcome | AvatarOutcome | DiagnosticOutcome> {
-  const source = admitted(req, url.searchParams);
+  const source = admittedAuthenticatedRead(req, url.searchParams);
   if ("kind" in source) {
     return source;
   }
@@ -179,6 +142,7 @@ export function installAuthenticatedReadMiddleware(
   refresh: ProjectRefresh,
   reviewChanges = new ReviewStateChanges(),
   subscribeSessions?: SubscribeMachineSessionRevision,
+  ciFollowUpChanges = new CiFollowUpChanges(refresh),
 ): BoundaryCleanup {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
@@ -192,6 +156,7 @@ export function installAuthenticatedReadMiddleware(
     boundary,
     reviewChanges,
     subscribeSessions,
+    ciFollowUpChanges,
   );
   let closed = false;
   const handler: Connect.NextHandleFunction = (req, res, next) => {
@@ -215,7 +180,7 @@ export function installAuthenticatedReadMiddleware(
     if (url.pathname === authenticatedReadEndpoint) {
       const stream = parseRequestedRevisionStream(url.searchParams);
       if (stream !== undefined) {
-        const source = admitted(req, url.searchParams);
+        const source = admittedAuthenticatedRead(req, url.searchParams);
         if ("kind" in source) {
           respond(res, source, "");
           return;

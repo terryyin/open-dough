@@ -38,6 +38,8 @@ import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
 import { textBody } from "./jsonRequestBody.ts";
 import { knownSource } from "./sessionAdmission.ts";
 import type { LandedCiCollection } from "./landedCiCollection.ts";
+import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
+import type { FollowUpSaved } from "./ciFollowUpStore.ts";
 
 // One attempt-and-record store. Landing reads and replaces; continuation also
 // lists and keeps attempts. Optional on `handleLanding`; defaults to this machine.
@@ -76,6 +78,7 @@ async function saveLandingRecordChange(
 export async function submitLanding(
   req: IncomingMessage,
   collection?: Pick<LandedCiCollection, "nudge">,
+  changes?: CiFollowUpChanges,
 ): Promise<LandingReceipt> {
   verifyLocalOrigin(req);
   const origin = `http://${req.headers.host}`;
@@ -85,7 +88,7 @@ export async function submitLanding(
     await textBody(req, undefined, 128 * 1024),
   );
   knownSource(submission.source);
-  return deliverLanding(submission, origin, operation, collection);
+  return deliverLanding(submission, origin, operation, collection, changes);
 }
 
 export async function deliverLanding(
@@ -93,8 +96,19 @@ export async function deliverLanding(
   origin: string,
   operation: LandingOperation,
   collection?: Pick<LandedCiCollection, "nudge">,
+  changes?: CiFollowUpChanges,
 ): Promise<LandingReceipt> {
-  const receipt = await handleLanding(submission, origin, operation);
+  const receipt = await handleLanding(
+    submission,
+    origin,
+    operation,
+    undefined,
+    changes === undefined
+      ? undefined
+      : (ledger) => {
+          void changes.announce(submission.source, ledger);
+        },
+  );
   // The recorded landing's CI is collected whether or not a page is open.
   if (operation === "record") void collection?.nudge();
   return receipt;
@@ -105,6 +119,7 @@ async function pinNewLanding(
   attempts: readonly LaunchAttemptRecord[],
   records: readonly LaunchRecord[],
   answered: LandingDecision,
+  saved?: FollowUpSaved,
 ): Promise<void> {
   if (!answered.isNew) return;
   await writePins(answered.landing.repository, answered.pinWrites);
@@ -116,7 +131,7 @@ async function pinNewLanding(
     )?.landingReporting?.preparations ??
     [];
   if (!preparations.some((entry) => entry.delivery === report.delivery))
-    await registerFollowUpReceipt(report.source, answered.landing);
+    await registerFollowUpReceipt(report.source, answered.landing, saved);
 }
 
 // Prepares or records one admitted submission for the dashboard at `origin`.
@@ -125,6 +140,7 @@ export async function handleLanding(
   origin: string,
   operation: LandingOperation,
   stores: LandingStores = machineLandingStores,
+  saved?: FollowUpSaved,
 ): Promise<LandingReceipt> {
   try {
     const delivery = {
@@ -147,7 +163,7 @@ export async function handleLanding(
         records,
       });
       if (answered === undefined) return undefined;
-      await pinNewLanding(report, attempts, records, answered);
+      await pinNewLanding(report, attempts, records, answered, saved);
       await saveLandingRecordChange(
         stores,
         report.source,
@@ -162,7 +178,7 @@ export async function handleLanding(
       const attempts = kept[report.source] ?? [];
       const records = await stores.keptRecords(report.source);
       const answered = await decideLanding({ ...delivery, attempts, records });
-      await pinNewLanding(report, attempts, records, answered);
+      await pinNewLanding(report, attempts, records, answered, saved);
       decided = answered;
       if (answered.nextAttempts === undefined) {
         // The landing can become retained between locking attempts for read and write.

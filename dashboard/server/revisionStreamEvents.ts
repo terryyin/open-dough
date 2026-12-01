@@ -1,9 +1,10 @@
 // One revision-stream SSE frame on an open response: today's revision-check
-// answer or failure shape as a `data:` event, review states as a named
-// event for a stream that asked for them, or ending the response.
+// answer or failure shape as a `data:` event, a named event for a channel
+// carried by the stream, or ending the response.
 
 import type { ServerResponse } from "node:http";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
+import { ciFollowUpsEvent, type CiFollowUpAnswer } from "../src/ciFollowUp.ts";
 import { machineSessionsRevisionEvent } from "../src/machineSessionsRevision.ts";
 import {
   storyReviewStatesEvent,
@@ -30,14 +31,27 @@ export function writeRevisionStreamEvent(
   res.write(`data: ${body}\n\n`);
 }
 
+function writeNamedEvent(
+  res: ServerResponse,
+  event: string,
+  payload: unknown,
+): void {
+  if (res.writableEnded || res.destroyed) return;
+  res.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+}
+
 export function writeReviewStatesEvent(
   res: ServerResponse,
   event: StoryReviewStatesEvent,
 ): void {
-  if (res.writableEnded || res.destroyed) return;
-  res.write(
-    `event: ${storyReviewStatesEvent}\ndata: ${JSON.stringify(event)}\n\n`,
-  );
+  writeNamedEvent(res, storyReviewStatesEvent, event);
+}
+
+export function writeCiFollowUpsEvent(
+  res: ServerResponse,
+  answer: CiFollowUpAnswer,
+): void {
+  writeNamedEvent(res, ciFollowUpsEvent, answer);
 }
 
 export function endRevisionStream(res: ServerResponse): void {
@@ -51,10 +65,7 @@ export function writeMachineSessionRevision(
   res: ServerResponse,
   revision: string,
 ): void {
-  if (res.writableEnded || res.destroyed) return;
-  res.write(
-    `event: ${machineSessionsRevisionEvent}\ndata: ${JSON.stringify({ revision })}\n\n`,
-  );
+  writeNamedEvent(res, machineSessionsRevisionEvent, { revision });
 }
 
 export function unansweredRevisionObservation(reading: string): Outcome {

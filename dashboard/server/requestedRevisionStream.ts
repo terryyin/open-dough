@@ -2,12 +2,13 @@
 // (`./authenticatedRead.ts`) asks for a revision stream rather than one
 // check: it names the revision already shown with `at` (not `since`, so
 // check accounting stays on today's checks), optional `watch` branches, and
-// `reviews=1` when it also asks for story review states.
+// `reviews=1` and `ciFollowUps=1` ask for machine-local cards and cues.
 // Malformed or mixed parameters are refused here before any `gh` call.
 
 import {
   commitShaPattern,
   revisionStreamAtParameter,
+  revisionStreamCiFollowUpsParameter,
   revisionStreamReviewsParameter,
 } from "../src/authenticatedReadRules.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
@@ -19,6 +20,7 @@ export type RevisionStreamAsk = {
   readonly at: string;
   readonly watched: readonly string[];
   readonly reviews: boolean;
+  readonly ciFollowUps: boolean;
 };
 
 const streamAlone = [
@@ -52,11 +54,22 @@ export function parseRequestedRevisionStream(
   if (reviews !== null && reviews !== "1") {
     return refused("A revision stream asks for review states with reviews=1.");
   }
+  const ciFollowUps = params.get(revisionStreamCiFollowUpsParameter);
+  if (ciFollowUps !== null && ciFollowUps !== "1") {
+    return refused(
+      "A revision stream asks for CI follow-ups with ciFollowUps=1.",
+    );
+  }
   const watched = parseWatchedBranches(
     params.getAll("watch"),
     "revision stream",
   );
   return "kind" in watched
     ? watched
-    : { at, watched, reviews: reviews === "1" };
+    : {
+        at,
+        watched,
+        reviews: reviews === "1",
+        ciFollowUps: ciFollowUps === "1",
+      };
 }

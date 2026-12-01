@@ -17,11 +17,15 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { requestOwnerScope } from "./ghRead.ts";
 import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
 import type { RevisionStreamAsk } from "./requestedRevisionStream.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
-import { endRevisionStream } from "./revisionStreamEvents.ts";
+import {
+  endRevisionStream,
+  writeCiFollowUpsEvent,
+} from "./revisionStreamEvents.ts";
 import type { ReviewStateChanges } from "./reviewStateChanges.ts";
 import { openReviewStates } from "./reviewStatesStream.ts";
 import {
@@ -48,7 +52,9 @@ export class RevisionStreamObservation {
   constructor(
     private readonly readers: RevisionStreamReaders,
     private readonly reviewChanges: ReviewStateChanges,
-    private readonly subscribeSessions?: SubscribeMachineSessionRevision,
+    private readonly subscribeSessions:
+      SubscribeMachineSessionRevision | undefined,
+    private readonly ciFollowUpChanges: CiFollowUpChanges,
   ) {}
 
   async open(
@@ -79,6 +85,15 @@ export class RevisionStreamObservation {
     traceRevisionObservation(`stream opened at ${ask.at}`);
     if (ask.reviews)
       await openReviewStates(res, this.reviewChanges).catch(() => undefined);
+    if (ask.ciFollowUps) {
+      await this.ciFollowUpChanges.subscribe(
+        source,
+        admission.signal,
+        (cards) => {
+          writeCiFollowUpsEvent(res, cards);
+        },
+      );
+    }
     if (this.departed(admission, res)) return;
     // An undefined scope shares nothing: each stream observes alone.
     const key =

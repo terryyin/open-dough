@@ -116,7 +116,7 @@ const done = makeMe.aDoneRecord
     agent: endpointAgent.agent,
   })
   .please();
-const description = withSecondTrunkCompletion(
+export const followUpCheckoutDescription = withSecondTrunkCompletion(
   endpointPrefix
     .withRevision("done", {
       author: endpointAuthor,
@@ -140,7 +140,7 @@ const description = withSecondTrunkCompletion(
 ).please();
 
 export async function openFollowUpCheckout() {
-  const checkout = await materializeRepository(description);
+  const checkout = await materializeRepository(followUpCheckoutDescription);
   stubFixtureHome(checkout.fixture, checkout.origin);
   const unmount = mountProjectConfiguration("development");
   onTestFinished(async () => {

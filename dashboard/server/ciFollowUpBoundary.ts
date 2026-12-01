@@ -1,6 +1,7 @@
 // Retained evidence only: browsing never acquires CI.
 import type { IncomingMessage } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import type { CiFollowUpAnswer } from "../src/ciFollowUp.ts";
 import { configuredProject } from "./projectConfiguration.ts";
 import { readFollowUps, type FollowUpLedger } from "./ciFollowUpStore.ts";
 import { historyWallTimeMs } from "../src/landedCiHistory.ts";
@@ -16,7 +17,7 @@ export async function followUpAnswer(
   ledger: FollowUpLedger,
   refresh: FollowUpRefresh,
   signal: AbortSignal,
-) {
+): Promise<CiFollowUpAnswer> {
   const completed = await completedFollowUps(source, ledger, refresh, signal);
   return {
     cards: completed.flatMap((landing) => {
