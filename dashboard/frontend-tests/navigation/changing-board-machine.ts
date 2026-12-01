@@ -2,8 +2,8 @@ import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { BoardFrameMachine } from "./board-frame-mount.ts";
 
 // A Board frame machine (`./board-frame-mount.ts`) whose answer the case
-// changes: each read answers the latest answer under its own revision, and
-// the first change answers the running attempt's wait, which asks for a read.
+// changes. Each read returns the latest answer under its own revision.
+// `answer` also resolves the running attempt's wait, prompting a read.
 export function changingBoardMachine(first: MachineAnswer) {
   let answers = 1;
   const revisioned = (answer: MachineAnswer) => ({
@@ -24,11 +24,16 @@ export function changingBoardMachine(first: MachineAnswer) {
       ),
     waitForChange: () => change,
   } satisfies BoardFrameMachine;
+  const setAnswer = (next: MachineAnswer) => {
+    answers += 1;
+    current = revisioned(next);
+  };
   return {
     machine,
+    // Changes what the next read sees when acceptance itself prompts it.
+    setAnswer,
     answer: (next: MachineAnswer) => {
-      answers += 1;
-      current = revisioned(next);
+      setAnswer(next);
       changed(true);
     },
   };

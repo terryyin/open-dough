@@ -18,6 +18,7 @@ import {
   selectedStoryActions,
 } from "../page-objects/storyActions.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
+import { changingBoardMachine } from "../navigation/changing-board-machine.ts";
 import { launchDialog } from "./ad-hoc-launch-page.ts";
 import { box, phone, resizeLaunchViewport } from "./launch-layout-page.ts";
 
@@ -36,23 +37,19 @@ const doneSession = (entry: typeof followed, sessionId: string) =>
     .markedDoneAt("2026-11-17T00:00:00.000Z")
     .please();
 
-async function mountTaken(
+const takenAnswer = (
   records: (
     ...done: LaunchRecord[]
   ) => ReturnType<typeof makeMe.aMachineAnswer.observingDone>,
-  machine: BoardFrameMachine = {},
-) {
-  const answer = records(
-    doneSession(followed, "followed"),
-    doneSession(other, "other"),
-  ).please();
-  await mountBoardFrame(
+) => records(doneSession(followed, "followed"), doneSession(other, "other"));
+
+const mountTaken = (machine: BoardFrameMachine) =>
+  mountBoardFrame(
     boardWork([], { taken: [followed, other] }),
     wide,
     "stories",
-    { answer, ...machine },
+    machine,
   );
-}
 
 const reopenable = (...done: LaunchRecord[]) =>
   makeMe.aMachineAnswer.observingDone(...done);
@@ -72,7 +69,7 @@ const lostWithKeptStart = (...done: LaunchRecord[]) =>
     .observingUnavailable(...done);
 
 test("a retained Done session that still opens its terminal withholds the selected story's Follow up", async () => {
-  await mountTaken(reopenable);
+  await mountTaken({ answer: takenAnswer(reopenable).please() });
   await boardReading.selectStory(followed.title);
   await expect.element(followUp).not.toBeInTheDocument();
 });
@@ -81,7 +78,7 @@ test("once no retained session opens a terminal, the selected story's row Follow
   const accept = vi
     .fn<NonNullable<BoardFrameMachine["accept"]>>()
     .mockResolvedValue({ kind: "failed", explanation: "Declined." });
-  await mountTaken(lost, { accept });
+  await mountTaken({ answer: takenAnswer(lost).please(), accept });
   await boardReading.selectStory(followed.title);
   await expect
     .element(
@@ -110,7 +107,7 @@ test("a Follow up opened for one selected story stays bound to it after the sele
   const accept = vi
     .fn<NonNullable<BoardFrameMachine["accept"]>>()
     .mockResolvedValue({ kind: "failed", explanation: "Declined." });
-  await mountTaken(lost, { accept });
+  await mountTaken({ answer: takenAnswer(lost).please(), accept });
   await boardReading.selectStory(followed.title);
   await followUp.click();
   await launchDialog().instruction.fill("Check the cache");
@@ -136,7 +133,7 @@ test("a Follow up opened for one selected story stays bound to it after the sele
 });
 
 test("at phone width the selected story's Follow up shows its named icon and opens its dialog", async () => {
-  await mountTaken(lost);
+  await mountTaken({ answer: takenAnswer(lost).please() });
   await boardReading.selectStory(followed.title);
   await resizeLaunchViewport(phone.portrait);
 
@@ -162,9 +159,14 @@ test("while the selected story is starting, its row Follow up is unavailable and
     .owned(true)
     .running(true)
     .please();
-  await mountTaken(lostWithKeptStart, {
-    accept: () => Promise.resolve({ kind: "accepted", attempt: running }),
-    waitForChange: () => new Promise<boolean>(() => undefined),
+  const startup = takenAnswer(lostWithKeptStart);
+  const { machine, setAnswer } = changingBoardMachine(startup.please());
+  await mountTaken({
+    ...machine,
+    accept: () => {
+      setAnswer(startup.answeringAttempts(running).please());
+      return Promise.resolve({ kind: "accepted", attempt: running });
+    },
   });
   await boardReading.selectStory(followed.title);
   await expect.element(followUp).toBeEnabled();

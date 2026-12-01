@@ -5,6 +5,9 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import type { MachineReadSource } from "../../src/machineReadSource.ts";
+import { sessionListing } from "../../src/sessionListing.ts";
+import { sessionKey } from "../../src/sessionReference.ts";
 import {
   catalogs,
   followUp,
@@ -101,14 +104,26 @@ test("a card holding a closed follow-up offers only the story's own sessions as 
     .completedWith({ message: "" })
     .markedDoneAt("2026-11-16T11:55:00.000Z")
     .please();
+  const retained = makeMe.anObservedLaunch
+    .of(own)
+    .withSessionState(makeMe.aSessionState.unavailable().please())
+    .please();
+  const readRetainedSession: MachineReadSource["readRetainedSession"] = (
+    asked,
+  ) =>
+    Promise.resolve(
+      sessionKey(asked) === sessionKey(own.session)
+        ? { kind: "found", record: retained, revision: "history-1" }
+        : { kind: "missing" },
+    );
   await mountSessions(
     makeMe.aMachineAnswer
+      .observing(sessionListing(retained))
       .observingUnavailable(
-        own,
         followUp(followTitle, "2026-11-16T13:40:00.000Z", { bound: true }),
       )
       .please(),
-    catalogs({ "open-dough": [source] }),
+    { ...catalogs({ "open-dough": [source] }), readRetainedSession },
   );
 
   await expect.poll(() => heldSessions(source.title).all()).toHaveLength(2);

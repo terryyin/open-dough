@@ -33,15 +33,12 @@ const keptStart = {
 const accepted = () =>
   makeMe.anAcceptedAttempt.executing({ ...kept, source: "open-dough" });
 
-async function mountKeptStart(
-  answer = makeMe.aMachineAnswer.keepingStarts(keptStart),
-  machine: BoardFrameMachine = {},
-) {
+async function mountKeptStart(machine: BoardFrameMachine) {
   await mountBoardFrame(
     boardWork([], { taken: [kept, plain] }),
     wide,
     "stories",
-    { answer: answer.please(), ...machine },
+    machine,
     { otherWork: [boardWork([], { id: "other", label: "Other Project" })] },
   );
 }
@@ -76,10 +73,19 @@ const resumedSessionAnswer = () => {
 async function selectResumableKeptStart(
   accept: NonNullable<BoardFrameMachine["accept"]>,
 ) {
-  const { machine, answer } = changingBoardMachine(
-    makeMe.aMachineAnswer.keepingStarts(keptStart).please(),
+  const keptAnswer = makeMe.aMachineAnswer.keepingStarts(keptStart);
+  const { machine, setAnswer, answer } = changingBoardMachine(
+    keptAnswer.please(),
   );
-  await mountKeptStart(undefined, { ...machine, accept });
+  await mountKeptStart({
+    ...machine,
+    accept: async (...args) => {
+      const reply = await accept(...args);
+      if (reply.kind === "accepted")
+        setAnswer(keptAnswer.answeringAttempts(reply.attempt).please());
+      return reply;
+    },
+  });
   await boardReading.selectStory(kept.title);
   return answer;
 }
@@ -91,20 +97,23 @@ const resume = async () => {
 
 test("a recording stop beside the kept start describes the row's Start with the card's failed answer", async () => {
   const explanation = "Origin published the Take but its record stopped.";
-  await mountKeptStart(
-    makeMe.aMachineAnswer.keepingStarts(keptStart).answeringAttempts(
-      makeMe.anAttemptObservation
-        .of(
-          accepted()
-            .published("a".repeat(40))
-            .ended({ kind: "failed", reason: "unrecorded", explanation })
-            .please(),
-        )
-        .owned(true)
-        .running(false)
-        .please(),
-    ),
-  );
+  await mountKeptStart({
+    answer: makeMe.aMachineAnswer
+      .keepingStarts(keptStart)
+      .answeringAttempts(
+        makeMe.anAttemptObservation
+          .of(
+            accepted()
+              .published("a".repeat(40))
+              .ended({ kind: "failed", reason: "unrecorded", explanation })
+              .please(),
+          )
+          .owned(true)
+          .running(false)
+          .please(),
+      )
+      .please(),
+  });
   await boardReading.selectStory(kept.title);
   await expect
     .element(storyCard(kept.title).getByText(`Launch failed: ${explanation}`))
