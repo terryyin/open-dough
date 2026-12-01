@@ -82,6 +82,10 @@ Proof: In `dashboard/backend-tests/review/story-review-initial-sync.spec.ts`, a 
 
 Accepted 2026-12-01. The same ready revision opened the published Done completion both within and after the reuse window. The recent result added no origin call, and disabling reuse added one probe. The complete Review backend replay passed all 347 cases with one worker and the default test timeout, after the trunk fixture repair. The `s3-*` run records, consumer trace, and case observations are in the checkout's Git evidence directory.
 
+## Execution complete
+
+Product advice: no change. The delivered Review and Board reads share one refresh and the recorded confirmation under ADR 0008. Preserve the remaining CI reader work in the existing North Star topic.
+
 ## Concern evidence
 
 Refinement not needed: the three slices each own one outcome and proof loop; the earlier oversize of slice 2 came from rewriting cold browser journeys that no browser can reach, now retired under the developer's rule, and its production and backend change exists as a passing attempt. No remaining slice-specific concern identified in this review.
@@ -102,3 +106,5 @@ Disposition: proved by slice 1: `dashboard/backend-tests/review/story-review-sha
 ## Proof and local gate
 
 Focused proof composed as `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- <specs>` (E2E through `npm run --silent test:e2e -- <spec>`), with `NO_COLOR`, `FORCE_COLOR` and `GIT_ALTERNATE_OBJECT_DIRECTORIES` unset under `caffeinate -s -i`. Before landing, run the full dashboard backend group (the shared check and `ReviewInitialSync` are reached by launch and session backend specs) and every E2E spec using `holdLaterTrunkTransfers`. Follow the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md) for every failing or flaky test.
+
+Local gate accepted at `0147b52ce6991fd34645e3187d14f0c2a240e04c`. In an AC-powered checkout with concurrent worktree activity, `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- --workers=1` passed strictly with 2,253 passed and one skipped across both engines. The one-worker condition retained the default case timeout and the entire selection. `local-backend-gate.log.run.json` and `.proof.json` retain the command and exact selection. The 39-case slice 2 browser replay covers all retained held-transfer readers and the warm Review journey. The final slice's fallback removal was verified at the mounted Review boundary and across the backend Review group.
