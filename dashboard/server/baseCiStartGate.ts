@@ -80,10 +80,10 @@ export async function baseCiStartAnswer(
   return baseCiFound(source.ref, judgment);
 }
 
-// The automatic start's base CI decision: it holds on a failed finished
-// build, or on a running build whose nearest completed ancestor failed, and
-// otherwise proceeds, confirming the non-pass judgment the manual gate above
-// would ask about.
+// The automatic start's base CI decision: it holds when the published head
+// could not be verified, on a failed finished build, or on a running build
+// whose nearest completed ancestor failed, and otherwise proceeds, confirming
+// the non-pass judgment the manual gate above would ask about.
 export type AutomaticBaseCiDecision =
   | Extract<AutomaticStartOutcome, { state: "held" }>
   | { readonly state: "proceed"; readonly baseCi?: BaseCiConfirmation };
@@ -100,6 +100,12 @@ export function automaticBaseCiDecision(
   judgment: BaseCiJudgment,
 ): AutomaticBaseCiDecision {
   if (judgment.state === "pass") return { state: "proceed" };
+  if (judgment.unverified === true)
+    return {
+      state: "held",
+      reason: "published head unverified",
+      detail: judgment.reason ?? "",
+    };
   const failed = failedBuild(judgment);
   if (failed !== undefined)
     return {

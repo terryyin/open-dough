@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-435_hold-automatic-start-on-unverified-git.json",
+      "identity": "SEED-435#hold-automatic-start-on-unverified-git",
+      "completedAt": "2026-12-01T10:45:15.313Z",
+      "blob": "3c1cae3d6d81ba3df2b47fb9e4e8a5841e0cdfb8"
+    },
+    {
       "fileName": "SEED-452_observe-frontend-tester-startup-timeouts.json",
       "identity": "SEED-452#observe-frontend-tester-startup-timeouts",
       "completedAt": "2026-12-01T10:36:54.333Z",

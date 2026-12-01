@@ -1,11 +1,20 @@
 // The automatic start of the next story a completed report names, on the
 // reporting attempt the machine keeps, with a recording launch acceptance,
-// a supplied base CI judgment and a supplied published backlog.
+// a supplied base CI judgment and a supplied published backlog; an
+// unreachable origin is judged by the production base judgment of a
+// configured fixture project.
 // The report naming it: ../sessions/agent-completion-next-story.spec.ts.
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { sessionPolicy } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-policy.mjs";
 import {
@@ -17,13 +26,19 @@ import {
   saveAutomaticStartSetting,
 } from "../../server/automaticStartSetting.ts";
 import type { BaseCiJudgment } from "../../server/baseCiNearest.ts";
+import { judgeLaunchBase } from "../../server/baseCiStartGate.ts";
 import type { PublishedEntry } from "../../server/completionClosure.ts";
+import { executionCheckout } from "../../server/executionCheckout.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { knownSource } from "../../server/sessionAdmission.ts";
 import type {
   Acceptance,
   AgentLaunchRequest,
   LaunchAttemptRecord,
 } from "../../src/agentLaunch.ts";
+import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
+import { configuredFixtureProject } from "../support/fixtureProject.ts";
 
 const now = new Date().toISOString();
 const nextStory = "SEED-366#tell-the-developer-why-an-automatic-start-was-held";
@@ -220,7 +235,7 @@ test.each<{ name: string; judgment: BaseCiJudgment }>([
   },
   { name: "a running build with no finished one", judgment: running },
   {
-    name: "an unread build",
+    name: "a CI read that could not be judged at a verified head",
     judgment: { ...passing, state: "unread", reason: "no checks" },
   },
 ])("$name starts, confirming that judgment", async ({ judgment }) => {
@@ -228,4 +243,32 @@ test.each<{ name: string; judgment: BaseCiJudgment }>([
   expect(accepted).toMatchObject([
     { baseCi: { revision: judgment.revision, state: judgment.state } },
   ]);
+});
+
+test("an origin that cannot verify the published head holds the start and accepts nothing", async () => {
+  const { project, repository } = await configuredFixtureProject(
+    ordinaryTrunkModeCompletedHistory(),
+  );
+  renameSync(repository.origin, `${repository.origin}-away`);
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
+  const configured = knownSource(project.id);
+  const attempt = reportingAttempt(nextStory);
+  await keepAttempt(attempt);
+  const held = {
+    state: "held",
+    reason: "published head unverified",
+    detail: "The published head of main could not be verified",
+  };
+
+  expect(
+    await startNextStory(attempt.id, {
+      ...inputs,
+      source: configured,
+      baseCi: () =>
+        judgeLaunchBase(configured, executionCheckout(configured), refresh),
+    }),
+  ).toEqual(held);
+  expect((await keptStart(attempt.id))?.outcome).toEqual(held);
+  expect(accepted).toEqual([]);
 });
