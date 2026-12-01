@@ -289,6 +289,15 @@ after the wait starts while the first page streams through it; the saving
 page's continued stream through a GitHub hold is the supplier's
 `revision-stream-lost.spec.ts`.
 
+CI repair (run 46619930677, e2e shard 4/6, on `a1ae4f930`): the Command+Enter
+close in `e2e/terminals/agent-terminal-submit-and-close.spec.ts` raced its one
+prompt sessions read — the spec listed the session working only after the
+press, and `rereadSessions` could be answered by an observation begun before
+the Enter. The spec now lists it working before the press, and both prompt
+rereads share `rereadFresh`, answered only by an observation begun after the
+ask. Red with the listing held until the reread answered; 20/20 repeats and
+all terminal e2e green; record `diagnosis-ci-46619930677-terminal-close.md`.
+
 ## Verification
 
 Apply [AGENTS.md test automation](../../../AGENTS.md#test-automation):

@@ -137,14 +137,14 @@ test.describe("Command+Enter submit and close", () => {
       await scene.terminal.focusInput();
     });
 
+    await test.step("And the session is listed working by the time its Enter is confirmed", () => {
+      dashboard.claudeSessionBecomes(scene.session.id, "working");
+    });
+
     await test.step("When the developer types follow up and presses Command+Enter", async () => {
       await scene.terminal.insertText("follow up");
       scene.sentBefore = scene.sent.length;
       await scene.terminal.pressKey(submitAndCloseKey);
-    });
-
-    await test.step("And the session starts working", () => {
-      dashboard.claudeSessionBecomes(scene.session.id, "working");
     });
 
     await test.step("Then the session receives that one Enter and both lines", async () => {
