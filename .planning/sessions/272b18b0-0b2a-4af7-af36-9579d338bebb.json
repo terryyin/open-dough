@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "272b18b0-0b2a-4af7-af36-9579d338bebb",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T05:57:50.802Z",
+  "story": "SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof",
+  "ranges": [
+    {
+      "base": "f9f3171fa427904eaa174cb901047322117f0966",
+      "candidate": "9cc86370a051f4faf89db77193253088893a6630"
+    },
+    {
+      "base": "9cc86370a051f4faf89db77193253088893a6630",
+      "candidate": "dae0b0e6e7e9e36e6108c73537db5cacbe6fd71a"
+    },
+    {
+      "base": "dae0b0e6e7e9e36e6108c73537db5cacbe6fd71a",
+      "candidate": "69329f1d7b9e44c94b3d1ec247e4b2cdbce2f1ba"
+    }
+  ]
+}
