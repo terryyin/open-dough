@@ -111,7 +111,7 @@ lines; slice 3 removes the remaining Recheck loop.
 ### 3. Recheck binds a report after uncertain settlement
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 An early quiet or attention report is retained while Claude's initial list
@@ -124,6 +124,23 @@ that mixed the two confirmation operations.
 Proof: both named Recheck cases observe the uncertain outcome before
 confirmation, then read the bound record and the preserved receipt from the
 store after the existing native writes and Done. Run the final gate below.
+
+Delivered: named Recheck cases reached 272 lines in one file, over the
+250-line check, so the spec split as planned. The binding spec (69 lines)
+holds first input, normal settlement and legacy. The new
+`agent-completion-recheck-binding.spec.ts` (50 lines) holds both Recheck cases.
+The shared held-launch fixture moved to
+`dashboard/backend-tests/support/heldClaudeCompletion.ts` (214 lines), whose
+setup function registers hooks like `statusJourney`. Aggregate lines grew to
+333, the price of the size check. After refactoring, the widened gate
+(`agent-completion-(binding|recheck-binding|early-recovery)`) passed 7 cases at
+load about 5: first input 579, normal quiet 529, normal attention 557, legacy
+157, early recovery 1,493, Recheck quiet 646 and Recheck attention 574 ms.
+Held-case sum fell from 5.30 s at baseline to 2.89 s.
+
+Named follow-up from refactoring: `agent-completion-early-recovery.spec.ts`
+repeats most of this held-launch setup and still runs the installed Take with
+a 30 s wait. It stayed unchanged here as the independent control.
 
 ## Proof ownership
 
