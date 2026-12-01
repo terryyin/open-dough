@@ -286,7 +286,7 @@ needs the fixture to expose its agent.
 ### 3. Read comparison endpoints once, tagged by phase
 
 Type: Structure (retrospective correction: interface residue)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: `StoryCiComparisonSource` exposes `endpoints(identity)` in place
@@ -308,6 +308,15 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJ
 The `intent/` groups hold every comparison reader, including the
 trunk-finality ceiling journey (`intent-ci-comparison-trunk-finality.spec.ts`,
 plan 905 G1), which reads the `trunkHead` replacement.
+
+Delivered: the typecheck, the backend `intent/` group (352 tests) and the
+whole E2E `intent/` group pass after the refactor. Earlier passes also
+covered the review, frontend and Distribution readers the consumer trace
+listed. Only Done facts now carry `trunk`, the ceiling for later builds.
+The Taken answer has no trunk, and the `?? ""` fallback is gone. The
+refactor removed the memory fake's `reads.taken` counter rather than
+converting it: once there was a single read, the counter only repeated
+`reads.endpoints` or the answer's phase. No expectation lost its meaning.
 
 ### 4. Require the shared refresh below the launch owner
 

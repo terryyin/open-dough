@@ -46,6 +46,8 @@ export function storyCiComparisonEvidence({
   readonly proofReader?: ComparisonBuildSource["proofOf"];
 }) {
   const repository = repositoryHistoryReads(history);
+  // The verified trunk the endpoints answer at, the later-build ceiling.
+  const trunk = history.revisions.at(-1)?.name ?? "";
   const reads = {
     revisions: [] as string[],
     proofs: [] as CiProofRun[],
@@ -86,17 +88,20 @@ export function storyCiComparisonEvidence({
     project,
     landingReceipts: () => Promise.resolve(receipts),
     observationNow: now,
-    publishedEndpoints: () =>
+    endpoints: () =>
       Promise.resolve(
         done === undefined
-          ? { kind: "absent" }
-          : { kind: "facts", facts: done },
-      ),
-    takenEndpoints: () =>
-      Promise.resolve(
-        taken === undefined
-          ? { kind: "absent" }
-          : { kind: "facts", facts: taken },
+          ? {
+              phase: "taken",
+              endpoints:
+                taken === undefined
+                  ? { kind: "absent" }
+                  : { kind: "facts", facts: taken },
+            }
+          : {
+              phase: "done",
+              endpoints: { kind: "facts", facts: done, trunk },
+            },
       ),
     buildsFor: (branch) => {
       reads.branches.push(branch);
@@ -106,7 +111,6 @@ export function storyCiComparisonEvidence({
       reads.verified.push(revision);
       await repository.verifyRevision(revision);
     },
-    trunkHead: history.revisions.at(-1)?.name ?? "",
   };
-  return { source, builds, reads };
+  return { source, builds, reads, trunk };
 }

@@ -13,7 +13,10 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import { gitProblem } from "./gitRunner.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
+import {
+  publishedStoryEndpoints,
+  type PublishedStoryEndpointFacts,
+} from "./storyPublishedEndpoints.ts";
 import {
   takenClaimAndTip,
   takenStoryClaim,
@@ -24,14 +27,20 @@ import {
 import { verifiedSnapshot } from "./verifiedBranchHistory.ts";
 
 type ReviewCall = ReturnType<typeof localRecordGitCall>;
-type PublishedEndpoints = Awaited<ReturnType<typeof publishedStoryEndpoints>>;
+// Done facts carry the verified trunk they were read at, the ceiling for
+// later trunk builds.
+export type DoneComparisonEndpoints =
+  | {
+      readonly kind: "facts";
+      readonly facts: PublishedStoryEndpointFacts;
+      readonly trunk: string;
+    }
+  | { readonly kind: "unavailable"; readonly explanation: string };
 
-// The phase whose endpoints answer, and the verified trunk they were read at
-// (absent when no check verified one).
-export type ComparisonEndpoints = { readonly trunk?: string } & (
-  | { readonly phase: "done"; readonly endpoints: PublishedEndpoints }
-  | { readonly phase: "taken"; readonly endpoints: TakenStoryEndpoints }
-);
+// The phase whose endpoints answer.
+export type ComparisonEndpoints =
+  | { readonly phase: "done"; readonly endpoints: DoneComparisonEndpoints }
+  | { readonly phase: "taken"; readonly endpoints: TakenStoryEndpoints };
 
 const unavailable = (explanation: string) =>
   ({ kind: "unavailable", explanation }) as const;
@@ -64,7 +73,6 @@ export async function comparisonEndpoints(
   if ("phase" in answer) return answer;
   return {
     phase: "taken",
-    trunk: answer.pin.trunk,
     endpoints: takenEndpoints(answer.claim, answer.tip, source.ref),
   };
 }
@@ -82,7 +90,9 @@ async function endpointsAt(
     identity,
     review.signal,
   );
-  if (done.kind !== "absent") return { phase: "done", trunk, endpoints: done };
+  if (done.kind === "unavailable") return { phase: "done", endpoints: done };
+  if (done.kind === "facts")
+    return { phase: "done", endpoints: { ...done, trunk } };
   try {
     return await takenStoryClaim(source, identity, review, trunk);
   } catch (error) {

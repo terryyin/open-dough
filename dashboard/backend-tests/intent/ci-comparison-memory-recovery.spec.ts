@@ -36,10 +36,13 @@ test("an unavailable whole comparison recovers, then final Done reads acquire no
   });
   const observed = observedComparisonSource({
     ...evidence.source,
-    publishedEndpoints: () =>
+    endpoints: () =>
       Promise.resolve({
-        kind: "unavailable",
-        explanation: "Claim history is unavailable",
+        phase: "done",
+        endpoints: {
+          kind: "unavailable",
+          explanation: "Claim history is unavailable",
+        },
       }),
   });
   expect(await comparisonRead(observed.source)).toMatchObject({
@@ -48,7 +51,6 @@ test("an unavailable whole comparison recovers, then final Done reads acquire no
   });
   expect(observed.reads).toEqual({
     endpoints: 1,
-    taken: 0,
     context: 0,
     verify: 0,
     runs: 0,
@@ -66,7 +68,6 @@ test("an unavailable whole comparison recovers, then final Done reads acquire no
   });
   expect(observed.reads).toEqual({
     endpoints: 2,
-    taken: 0,
     context: 1,
     verify: 1,
     runs: 2,
@@ -136,7 +137,6 @@ test("an unavailable Baseline is listed again, then a recovered answer is rememb
   });
   expect(observed.reads).toEqual({
     endpoints: 1,
-    taken: 0,
     context: 1,
     verify: 1,
     runs: 2,
@@ -152,7 +152,6 @@ test("an unavailable Baseline is listed again, then a recovered answer is rememb
   });
   expect(observed.reads).toEqual({
     endpoints: 2,
-    taken: 0,
     context: 2,
     verify: 2,
     runs: 4,

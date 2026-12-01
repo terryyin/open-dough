@@ -38,7 +38,6 @@ export function observedComparisonSource(initial: StoryCiComparisonSource) {
   let current = initial;
   const reads = {
     endpoints: 0,
-    taken: 0,
     context: 0,
     verify: 0,
     runs: 0,
@@ -58,13 +57,9 @@ export function observedComparisonSource(initial: StoryCiComparisonSource) {
       localReads.observationClock += 1;
       return current.observationNow();
     },
-    publishedEndpoints(identity) {
+    endpoints(identity) {
       reads.endpoints += 1;
-      return current.publishedEndpoints(identity);
-    },
-    takenEndpoints(identity) {
-      reads.taken += 1;
-      return current.takenEndpoints(identity);
+      return current.endpoints(identity);
     },
     async buildsFor(branch) {
       reads.context += 1;
@@ -95,9 +90,6 @@ export function observedComparisonSource(initial: StoryCiComparisonSource) {
     verifyRevision(revision) {
       reads.verify += 1;
       return current.verifyRevision(revision);
-    },
-    get trunkHead() {
-      return current.trunkHead;
     },
   };
   return {
