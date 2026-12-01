@@ -292,21 +292,50 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 
 **Identity:** SEED-413#shared-github-reads-and-revision-stream-via-vitest
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/936-prove-shared-github-reads-and-revision-stream-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"737ceb57d185ca7c8ff0a9b97df19c96895016ac8551a9c947334139c73e0011","plan":"db682c6bdf6eb84e2ff2b0abd765ab10733552d9dae3adee5fe109aeaa5956b5"}}
 ```
 
-- **Goal.** Developers changing the Dashboard's shared GitHub reads or its
-  revision stream get fast, typed Node Vitest feedback instead of Chromium
-  backend cases.
-- **Scope.** The 12 `dashboard/backend-tests/observation/` specs still on the
-  legacy runner at the 1 December 2026 recount (about 28 cases):
+- **Goal.** Give Dashboard maintainers fast Node Vitest feedback on shared
+  authenticated GitHub reads, verified Git refreshes, and revision-stream
+  delivery. The backend runner cutover can then remove the legacy runner
+  without losing this family's product proof.
+- **Scope.** The fetched trunk at `beb694e309` selects 28 legacy cases across
+  12 specs in `dashboard/backend-tests/observation/`:
   `authenticated-read-{plugin-hooks,revision-check,revision-stream,revision-stream-reviews,revision-stream-setup-departure,shared-failures,shared-trunk,shared-waiters,shutdown,subprocess-lifecycle,turns,verified-branches}`.
-  The three revision specs are the remainder the
-  [published refresh lifecycle](https://github.com/terryyin/open-dough/blob/1c16742096a870ab1cb988b9757c1b3b64c3fad9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#published-refresh-lifecycle-via-vitest)
-  left. Several specs changed in the last week, so recount from fetched
-  trunk at refinement. Keep real processes, HTTP and Git only where they
-  supply the observation. The failure-evidence specs stay with
-  [their story](#github-failure-evidence-via-vitest).
+  Consolidate duplicate lifetime cases into the existing Node proof and
+  move each remaining observation to Node Vitest. Use typed production
+  entry points for read outcomes where they carry the promise. Keep actual
+  sockets, Git, files, or child processes where the assertion depends on
+  them. Preserve the Dashboard's behavior and the separate end-to-end
+  journeys. The stream work carries forward the remaining
+  [published refresh lifecycle proof](https://github.com/terryyin/open-dough/blob/1c16742096a870ab1cb988b9757c1b3b64c3fad9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#published-refresh-lifecycle-via-vitest).
+  [Bounded diagnostic evidence](#github-failure-evidence-via-vitest),
+  [routed origins](#routed-origin-ci-and-start-origins-via-vitest), and
+  [runner retirement](#retire-legacy-dashboard-backend-runner) each have
+  their own story.
+- **Key examples.**
+  - Two requests share a held pinned GitHub read. One departure leaves
+    its peer's answer live. Last departure or timeout ends the child, and
+    the next request gets a fresh answer. Closing the Dashboard ends
+    active and queued work while clients are still connected.
+  - Overlapping Board opens share one verified trunk check and its ask
+    time. Streams and an ordinary HTTP check can share a check, while
+    a fresh HTTP check waits for the next observation. Closing the
+    Dashboard during a held Git transfer ends the transfer and settles the
+    waiting open.
+  - A branch that moves during fetch keeps its former confirmation until
+    a later verified check. A failed probe preserves a deleted branch's
+    last confirmation until origin confirms its absence. Origin outage,
+    credential refusal, and confirmation-write failure keep their distinct
+    answers and preserve the last durable confirmation.
+  - An admitted stream sends an uncacheable SSE response and its first
+    event promptly, including in preview with gzip accepted. Invalid reads
+    and cross-site opens are refused before upstream work. After admission
+    one departing stream leaves the other's cadence live. A departure or
+    boundary close during held setup leaves no observation for that open.
+  - With review frames requested, two streams receive the initial state and
+    the next saved change in order. A refused save adds no frame and a
+    stream that omitted the review request receives revision answers alone.
 - **Split.** Terry split this out of the runner cutover on 1 December 2026.
 
 <a id="routed-origin-ci-and-start-origins-via-vitest"></a>
