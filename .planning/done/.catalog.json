@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-336_show-github-retry-on-the-dashboard.json",
+      "identity": "SEED-336#show-github-retry-on-the-dashboard",
+      "completedAt": "2026-12-01T07:35:47.013Z",
+      "blob": "b5ac1a1fa4b428d972fb35cc6c8aee2371c2deb3"
+    },
+    {
       "fileName": "SEED-367_wait-for-a-quiet-machine-before-load-sensitive-proof.json",
       "identity": "SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof",
       "completedAt": "2026-12-01T05:43:20.761Z",
@@ -3540,12 +3546,6 @@
       "identity": "SEED-208#declare-fixture-defaults-on-fixtures",
       "completedAt": "2026-11-01T07:49:16.575Z",
       "blob": "d7b7b085a919ba2ab2e9b8fbf83887933df6fa63"
-    },
-    {
-      "fileName": "SEED-210_confirm-broken-base-before-start.json",
-      "identity": "SEED-210#confirm-broken-base-before-start",
-      "completedAt": "2026-11-01T07:29:07.153Z",
-      "blob": "8fcd483af6832b20c3099247b1f482c614845e39"
     }
   ],
   "unreadable": []

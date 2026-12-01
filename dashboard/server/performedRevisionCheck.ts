@@ -12,9 +12,9 @@ import type {
   SharedVerifiedOriginTrunk,
 } from "./sharedVerifiedOriginTrunk.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
-import { requireCoreReadsAllowed } from "./ghRead.ts";
 import { readingRefOf } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import type { ConfirmedBranch } from "./boardConfirmation.ts";
 
 type CheckReaders = {
   readonly pinned: PinnedTexts;
@@ -29,12 +29,11 @@ export function performHttpRevisionCheck(
   read: RevisionCheckRead,
   signal: AbortSignal,
 ): Promise<Outcome> {
-  return performRevisionCheck(readers, source, read, signal, async () => {
-    await requireCoreReadsAllowed(signal);
-    return demandVerifiedTrunk(readers.trunks, readers.pinned, source, signal, {
+  return performRevisionCheck(readers, source, read, signal, () =>
+    demandVerifiedTrunk(readers.trunks, readers.pinned, source, signal, {
       fresh: read.fresh,
-    });
-  });
+    }),
+  );
 }
 
 export async function performRevisionCheck(
@@ -43,6 +42,7 @@ export async function performRevisionCheck(
   { since, watched }: Pick<RevisionCheckRead, "since" | "watched">,
   signal: AbortSignal,
   observe: () => AskedOriginTrunk | Promise<AskedOriginTrunk>,
+  reportProjectBranches = false,
 ): Promise<Outcome> {
   if (watched.length > 0) {
     const recorded = await takenEntriesByBranch(
@@ -71,6 +71,15 @@ export async function performRevisionCheck(
     confirmedAt,
     askedAt,
   };
+  if (reportProjectBranches && verified.branches?.length) {
+    await rememberReportedHeads(
+      { pinned, branches },
+      source,
+      verified.branches,
+      signal,
+    );
+    return answered({ ...checked, observedBranches: verified.branches });
+  }
   if (watched.length === 0 || checked.changed) return answered(checked);
   const heads = new Map(
     verified.branches?.map(({ branch, head }) => [branch, head]),
@@ -80,14 +89,23 @@ export async function performRevisionCheck(
     if (head === undefined) return [];
     return [{ branch, head }];
   });
-  const named = reported.flatMap(({ branch, head }) =>
-    head === null ? [] : [{ branch, head }],
-  );
-  await branches.remember(source, named, signal);
-  for (const { head } of named) pinned.heardNamed(source, head);
+  await rememberReportedHeads({ pinned, branches }, source, reported, signal);
   return answered(
     reported.length === watched.length
       ? { ...checked, branches: reported }
       : checked,
   );
+}
+
+async function rememberReportedHeads(
+  { pinned, branches }: CheckReaders,
+  source: PublishedSource,
+  reported: readonly ConfirmedBranch[],
+  signal: AbortSignal,
+): Promise<void> {
+  const named = reported.flatMap(({ branch, head }) =>
+    head === null ? [] : [{ branch, head }],
+  );
+  await branches.remember(source, named, signal);
+  for (const { head } of named) pinned.heardNamed(source, head);
 }

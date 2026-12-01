@@ -2,12 +2,9 @@
 // acquisition as an unread judgment that says why, and the judged branch's
 // commit history, marked unpublished when GitHub has no story branch of that
 // name.
-import {
-  GitHubAcquisitionFailed,
-  GitHubAcquisitionHeld,
-  readGitHubActions,
-} from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import { GitHubAcquisitionFailed } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { readCiGitHubActions } from "./ciGitHubWait.ts";
 import {
   type BaseCiJudgment,
   type ListedCommit,
@@ -20,11 +17,6 @@ export function githubAcquisitionUnread(
   error: unknown,
   fallback: string,
 ): BaseCiJudgment {
-  if (error instanceof GitHubAcquisitionHeld)
-    return unread(
-      `GitHub directed a wait of ${String(error.waitSeconds)} s before the next request`,
-    );
-  if (error instanceof GitHubAcquisitionFailed) return unread(error.message);
   return unread(error instanceof Error ? error.message : fallback);
 }
 
@@ -48,7 +40,7 @@ export async function readBranchHistory(
   signal: AbortSignal,
 ): Promise<ListedCommit[] | BaseCiJudgment> {
   try {
-    const commits = (await readGitHubActions(
+    const commits = (await readCiGitHubActions(
       [
         "api",
         `repos/${source.repository}/commits?sha=${encodeURIComponent(branch)}&per_page=${String(historyPage)}`,

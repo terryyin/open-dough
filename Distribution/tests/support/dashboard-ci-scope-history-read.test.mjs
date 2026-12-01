@@ -6,7 +6,8 @@ import {
   readIntentCiScopeHistory,
   readIntentCiHistory,
 } from "../../../dashboard/src/authenticatedIntentCiHistoryRead.ts";
-import { authenticatedGet } from "../../../dashboard/src/authenticatedGet.ts";
+import { readIntentCiStatus } from "../../../dashboard/src/authenticatedIntentCiStatusRead.ts";
+import { ReadProblem } from "../../../dashboard/src/readProblem.ts";
 import { noteLimit } from "../../../dashboard/src/readingLimit.ts";
 import { makeMe } from "./makeMe.mjs";
 
@@ -161,7 +162,7 @@ test("the browser reads the local scope boundary and refuses another scope or en
   }
 });
 
-test("an upstream rate limit still withholds live acquisition while both collected histories read local evidence", async () => {
+test("live CI reports the boundary's wait while both collected histories read local evidence", async () => {
   const source = makeMe.aPublishedSource
     .with({
       id: "open-dough",
@@ -180,25 +181,38 @@ test("an upstream rate limit still withholds live acquisition while both collect
     .please();
   const originalFetch = globalThis.fetch;
   const originalClock = Date.now;
+  const openedAt = 1000;
+  const retryAfterSeconds = 90;
+  const liveStatus = `/__authenticated-read?source=${source.id}&intent=ci-status`;
+  const limited = "GitHub limited live CI acquisition.";
   const calls = [];
-  Date.now = () => 1000;
+  Date.now = () => openedAt;
   globalThis.fetch = async (url) => {
-    calls.push(String(url));
-    return Response.json(
-      String(url).includes("scope=") ? scope : { entries: [] },
-    );
+    const request = String(url);
+    calls.push(request);
+    if (request === liveStatus) {
+      return Response.json(
+        { error: limited, retryAfterSeconds },
+        { status: 502 },
+      );
+    }
+    return Response.json(request.includes("scope=") ? scope : { entries: [] });
   };
   try {
     noteLimit(60);
     await assert.rejects(
-      authenticatedGet(
-        "source=open-dough&intent=ci-status",
-        "live CI",
-        new AbortController().signal,
-      ),
-      /GitHub limited/,
+      readIntentCiStatus(source, source.ref, new AbortController().signal),
+      (error) => {
+        assert.ok(error instanceof ReadProblem);
+        assert.equal(error.message, limited);
+        assert.equal(
+          error.limited?.resumesAt.getTime(),
+          openedAt + retryAfterSeconds * 1000,
+        );
+        return true;
+      },
     );
-    assert.equal(calls.length, 0);
+    assert.deepEqual(calls, [liveStatus]);
     assert.deepEqual(
       await readIntentCiScopeHistory(
         source,
@@ -212,7 +226,7 @@ test("an upstream rate limit still withholds live acquisition while both collect
       await readIntentCiHistory(source, new AbortController().signal),
       { entries: [] },
     );
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3);
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalClock;

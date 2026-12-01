@@ -87,9 +87,6 @@ test("withheld detail is read on its own once the wait ends on a visible page, b
       `GitHub's rate limit withheld the commit that added ${path} at ${revision}.`,
     );
   await expect(unreachableCard).toContainText(unreachableGap);
-  await expect(problem).toContainText(
-    "Detail the limit withheld is labeled where it is shown; this page reads it then, or when it is next seen.",
-  );
   const github = githubFor(page);
   const asked = github.calls.length;
 

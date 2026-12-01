@@ -140,7 +140,7 @@ export function publishedReadStatus() {
     .filter({ hasText: "Reading unanswered detail again" });
   const rateLimit = page
     .getByRole("alert")
-    .filter({ hasText: "Reading waits for GitHub's rate limit" });
+    .filter({ has: page.getByRole("heading", { name: "GitHub rate limit" }) });
 
   return {
     async showsUnansweredDetail() {

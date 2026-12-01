@@ -18,6 +18,7 @@ import {
 } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { ciConfiguration, judgeBranchCi } from "./baseCiJudgment.ts";
+import { withCiGitHubWait } from "./ciGitHubWait.ts";
 import {
   ciStatusAnswerKey,
   keepCiStatusAnswer,
@@ -107,8 +108,8 @@ export function readingIntentCiStatusOf(
 }
 
 // Performs one CI status read: the kept form answers memory without CI; a
-// fresh read always answers, with an unread judgment naming its reason when
-// the CI could not be read, and keeps a keepable answer for later shows.
+// fresh read keeps a keepable answer, reports a GitHub wait to the boundary,
+// or returns an unread judgment with the reason CI could not be read.
 export async function performIntentCiStatusRead(
   source: PublishedSource,
   read: IntentCiStatusRead,
@@ -116,18 +117,18 @@ export async function performIntentCiStatusRead(
 ): Promise<Outcome> {
   const branch = judgedBranch(source, read);
   const folder = executionCheckout(source);
-  const key = ciStatusAnswerKey(
-    source.repository,
-    branch,
-    readingPathOf(folder.path),
-  );
+  const readingPath = readingPathOf(folder.path);
+  const key = ciStatusAnswerKey(source.repository, branch, readingPath);
   if (read.kept === true) {
     const kept = keptCiStatusAnswer(key);
     if (kept === undefined) return answered({ none: true });
     const answer: IntentCiStatusAnswer = { ...kept, freshness: "kept" };
     return answered(answer);
   }
-  const judgment = await judgeBranchCi(source, folder, branch, signal);
+  const judge = () => judgeBranchCi(source, folder, branch, signal);
+  const judgment = await (readingPath === "github"
+    ? withCiGitHubWait(judge)
+    : judge());
   const stored: StoredCiStatusAnswer = {
     branch,
     checkedAt: new Date().toISOString(),

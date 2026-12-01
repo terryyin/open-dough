@@ -18,7 +18,6 @@ vi.mock(import("../../server/ghRead.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
   runGh: vi.fn(),
   execGh: vi.fn(),
-  requireCoreReadsAllowed: vi.fn().mockResolvedValue(undefined),
 }));
 
 const {

@@ -61,6 +61,11 @@ Former local code: DD-259.
 - Execution: SEED-430#run-cold-initial-sync-on-shared-check (plan 916, first implementation `5c0ba7969`). Timestamp 2026-11-30T23:26:21Z. Tool Codex. Open Dough release unknown.
   - Evidence: Authored lint and the focused Review and Board suites passed. The native Node loader rejected the new `GitFailure` parameter property before tests could exercise the affected readers. [Hosted backend job](https://github.com/terryyin/open-dough/actions/runs/46536421119/job/142263434234).
   - Observed effect: Slice 2 paused while `c7a3c34c2` restored native loading. The native shard, Distribution checks and Usage browser replay passed before slice 2 resumed.
+- Execution: SEED-336#show-github-retry-on-the-dashboard (plan 612, first implementation `c874255239`).
+  - Timestamp: unknown.
+  - Tool: Codex. Model: gpt-6.2-sol. Open Dough release: 0.3.117 (checkout at Take).
+  - Evidence: Slice 1 passed scoped Dashboard backend, frontend and E2E proof, omitting the native Distribution client-history test. Its stale expectation that the browser withholds live CI failed in [Distribution Tests (2/3)](https://github.com/terryyin/open-dough/actions/runs/46589526274/job/142443631989).
+  - Observed effect: Slice 2 paused. Local reproduction matched the missing rejection, and `01fd246a0` verified the boundary's typed wait and both local history reads before slice 2 resumed.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 

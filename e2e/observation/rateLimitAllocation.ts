@@ -1,8 +1,6 @@
-import type { Page } from "@playwright/test";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderAgentProfile } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import type { OriginAnswer } from "../../dashboard/test-support/originAnswers.ts";
-import { githubFor } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   keepingOrigin,
   publishes,
@@ -13,9 +11,8 @@ import {
   sharedAgentPath,
 } from "../../dashboard/test-support/support/sharedAllocationReads.ts";
 import {
-  readUrl,
+  readAt,
   verifyPublishedBacklog,
-  type SharedRead,
 } from "../../dashboard/test-support/support/sharedReads.ts";
 
 // Use a real allocation in an unselected project so its first account
@@ -36,7 +33,7 @@ function publishedRateLimitProfile() {
 }
 
 // The unselected project uses the same dashboard and GitHub core owner as
-// the open Board. Its real published revision makes the lookup admissible.
+// the selected Board. Its real revision makes the lookup admissible.
 export async function admittedRateLimitProfile(
   dashboard: Parameters<typeof verifyPublishedBacklog>[0],
 ) {
@@ -51,15 +48,8 @@ export async function admittedRateLimitProfile(
   return { ...allocation, source };
 }
 
-export function readRateLimitProfile(page: Page, read: SharedRead) {
-  const origin = new URL(page.url()).origin;
-  return page.request.get(readUrl(origin, read), {
-    headers: { Origin: origin },
-  });
-}
-
 export async function requestRateLimitedProfile(
-  page: Page,
+  dashboard: Parameters<typeof verifyPublishedBacklog>[0],
   {
     matches,
     published,
@@ -68,7 +58,7 @@ export async function requestRateLimitedProfile(
   }: Awaited<ReturnType<typeof admittedRateLimitProfile>>,
   refusal: OriginAnswer,
 ) {
-  const github = githubFor(page);
+  const { github } = dashboard;
   github.serve(
     source.repository,
     keepingOrigin(
@@ -78,7 +68,7 @@ export async function requestRateLimitedProfile(
     ),
   );
   try {
-    return await readRateLimitProfile(page, { source: source.id, query });
+    return await readAt(dashboard, { source: source.id, query });
   } finally {
     github.serve(source.repository, published);
   }

@@ -3,6 +3,7 @@
 import type { CiProof, CiProofSubject } from "./ciProof.ts";
 import type { readIntentCiProof } from "./authenticatedIntentCiProofRead.ts";
 import { createCiProofReading } from "./ciProofReading.ts";
+import { ciWaitLine } from "./intentCiWait.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import {
   selectedCiComparisonKey,
@@ -112,6 +113,18 @@ function createEndpointProofs<Answer, Endpoint extends string>(
         }),
       );
     },
+    waitingUntil() {
+      let latest: Date | undefined;
+      for (const [, reader] of readers) {
+        const until = reader.waitingUntil();
+        if (until !== undefined && (latest === undefined || until > latest))
+          latest = until;
+      }
+      return latest;
+    },
+    retryHeld() {
+      for (const [, reader] of readers) void reader.retryHeld();
+    },
     proofsFor(
       source: PublishedSource,
       answer: Answer | undefined,
@@ -132,7 +145,13 @@ function createEndpointProofs<Answer, Endpoint extends string>(
           let proof: CiProof | undefined;
           if (slot.kind === "build" && subject === undefined)
             proof = { kind: "unavailable", reason: "none" };
-          else if (key !== undefined && current?.key === key)
+          else if (key !== undefined && current?.key === key) {
+            if (current.read.kind === "waiting") {
+              return [
+                endpoint,
+                { kind: "unavailable", line: ciWaitLine(current.read.until) },
+              ];
+            }
             proof =
               current.read.kind === "unanswered"
                 ? {
@@ -143,6 +162,7 @@ function createEndpointProofs<Answer, Endpoint extends string>(
                       : { detail: current.read.detail }),
                   }
                 : current.read;
+          }
           return [
             endpoint,
             comparisonProofOf(

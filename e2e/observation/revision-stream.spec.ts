@@ -23,7 +23,6 @@ import {
   openStreamingAtA,
   queuedSlotRequests,
   streamServerEnv,
-  untilStreamingAt,
   setPageVisibility,
 } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import {
@@ -77,24 +76,24 @@ test("two streaming tabs show the next published Board without Refresh", async (
   page,
   afterGitHubStops,
 }) => {
-  const { origin, other, streamsAtB } =
+  const { origin, other } =
     await test.step("Given both tabs are streaming the Board at A", async () => {
       const origin = await openStreamingAtA(page, afterGitHubStops);
       const other = await openSecondStreamingAtA(page, origin.revisions.A);
-      return {
-        origin,
-        other,
-        streamsAtB: Promise.all([
-          untilStreamingAt(page, origin.revisions.B),
-          untilStreamingAt(other, origin.revisions.B),
-        ]),
-      };
+      return { origin, other };
     });
+  const reopened = await test.step("And any stream reopen is recorded", () => {
+    const reopened: Request[] = [];
+    for (const tab of [page, other])
+      tab.on("request", (request) => {
+        if (isRevisionStream(request.url())) reopened.push(request);
+      });
+    return reopened;
+  });
   await test.step("When origin publishes B", () => {
     origin.advanceTo("B");
   });
   await test.step("Then both tabs show the membership and revision at B", async () => {
-    await streamsAtB;
     await Promise.all([
       expectSettledPage(page, titlesOfB),
       expectSettledPage(other, titlesOfB),
@@ -117,6 +116,9 @@ test("two streaming tabs show the next published Board without Refresh", async (
       await expectPublishedRevision(tab, origin.revisions.B);
     }
     expect(restMembershipAsked(origin.requests)).toEqual([]);
+  });
+  await test.step("And neither tab reopened its stream", () => {
+    expect(reopened).toEqual([]);
   });
 });
 

@@ -7,7 +7,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { StoryBranchHeads } from "../../src/authenticatedBranchRead.ts";
 import { noteLimit } from "../../src/readingLimit.ts";
 import type {
-  RevisionCheck,
+  RevisionSample,
   RevisionStreamHandlers,
   RevisionStreamSubscription,
 } from "../../src/revisionCheckRead.ts";
@@ -19,7 +19,7 @@ import {
 import { useRevisionStreamSchedule } from "../../src/revisionStreamSchedule.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 
-const shownRevision = "a1".repeat(20);
+export const shownRevision = "a1".repeat(20);
 export const nextRevision = "b2".repeat(20);
 const source = makeMe.aPublishedSource.openDough.please();
 
@@ -36,20 +36,14 @@ export function controlledRevisionDelivery(): {
   readonly subscribeRevision: RevisionDeliveryAnswers["subscribeRevision"];
   readonly checkRevision: RevisionDeliveryAnswers["checkRevision"];
   readonly subscriptions: ControlledSubscription[];
-  readonly deliverCheck: (at: number, check: RevisionCheck) => void;
+  readonly deliverSample: (at: number, sample: RevisionSample) => void;
   readonly deliverLoss: (at: number) => void;
 } {
   const subscriptions: ControlledSubscription[] = [];
   const subscribeRevision: RevisionDeliveryAnswers["subscribeRevision"] = (
     ...args
   ) => {
-    const [, shown, watched, handlers] = args;
-    if (shown !== shownRevision) {
-      throw new Error(`Unexpected shown revision ${shown}`);
-    }
-    if (watched.length !== 0) {
-      throw new Error(`Unexpected watched branches ${watched.join(",")}`);
-    }
+    const [, , handlers] = args;
     const close = vi.fn();
     const held: ControlledSubscription = {
       handlers,
@@ -68,8 +62,8 @@ export function controlledRevisionDelivery(): {
     subscribeRevision,
     checkRevision,
     subscriptions,
-    deliverCheck: (at, check) => {
-      subscriptions[at]?.handlers.onCheck(check);
+    deliverSample: (at, sample) => {
+      subscriptions[at]?.handlers.onSample(sample);
     },
     deliverLoss: (at) => {
       subscriptions[at]?.handlers.onLost();
@@ -103,6 +97,7 @@ export async function mountRevisionDelivery(
     "subscribeRevision" | "checkRevision" | "delivery"
   > & {
     readonly watchedHeads?: StoryBranchHeads;
+    readonly shownRefAskedAt?: string;
   },
 ): Promise<{
   readonly depart: () => void;
@@ -122,6 +117,7 @@ export async function mountRevisionDelivery(
     checkRevision: options.checkRevision,
     source,
     shownRevision,
+    shownRefAskedAt: options.shownRefAskedAt,
     watchedHeads: options.watchedHeads ?? new Map(),
     readSettled: true,
     visibility: "visible",

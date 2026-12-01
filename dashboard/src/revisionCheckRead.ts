@@ -1,8 +1,7 @@
 // Revision-check answers from the local authenticated read boundary
-// (`../server/authenticatedRead.ts`): a `since` fetch, or a stream `data`
-// event opened with `at`. Both shapes become the page's `RevisionCheck` and
-// share the same watched-branch query. Snapshot, file, and commit-time reads
-// stay in `./authenticatedRead.ts`.
+// (`../server/authenticatedRead.ts`): a `since` fetch checks the shown pin,
+// and a stream opened with `at` observes the project's current revision and
+// verified story branches across successive snapshots.
 
 import { z } from "zod";
 import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
@@ -22,15 +21,19 @@ import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
 import { noteLimit, standingLimit } from "./readingLimit.ts";
 
+const branchHeads = z.array(
+  z.object({ branch: z.string().min(1), head: commitSha.nullable() }),
+);
+
 const okCheck = z.object({
   revision: commitSha,
   changed: z.boolean(),
   askedAt: z.iso.datetime().optional(),
   confirmedAt: z.iso.datetime().optional(),
-  branches: z
-    .array(z.object({ branch: z.string().min(1), head: commitSha.nullable() }))
-    .optional(),
+  branches: branchHeads.optional(),
 });
+
+const okSample = okCheck.extend({ observedBranches: branchHeads.optional() });
 
 const streamErrorAnswer = z.object({
   error: z.string().min(1),
@@ -61,14 +64,37 @@ export type RevisionCheck = (
   | { readonly changed: true; readonly revision: string }
 ) & { readonly confirmation?: RevisionConfirmation };
 
+export type RevisionSample = {
+  readonly revision: string;
+  readonly heads: StoryBranchHeads;
+  readonly confirmation?: RevisionConfirmation;
+};
+
+function headsOf(
+  branches: z.infer<typeof branchHeads> | undefined,
+): StoryBranchHeads {
+  return new Map(
+    (branches ?? []).map(({ branch, head }) => [branch, head ?? undefined]),
+  );
+}
+
+function confirmationAtPin(
+  { revision, changed, askedAt, confirmedAt }: z.infer<typeof okCheck>,
+  pin: string,
+): { readonly confirmation?: RevisionConfirmation } | undefined {
+  if (changed !== (revision !== pin)) return undefined;
+  if (askedAt === undefined && confirmedAt === undefined) return {};
+  if (askedAt === undefined || confirmedAt === undefined) return undefined;
+  return { confirmation: { askedAt, confirmedAt } };
+}
+
 function watchedBranchesQuery(watched: readonly string[]): string {
   return watched
     .map((branch) => `&watch=${encodeURIComponent(branch)}`)
     .join("");
 }
 
-// Interprets one revision-check answer body — from a `since` fetch or a
-// stream `data` event — into the page's `RevisionCheck`.
+// Interprets one revision-check answer from a `since` fetch.
 export function revisionCheckFromAnswer(
   body: unknown,
   shown: string,
@@ -78,11 +104,12 @@ export function revisionCheckFromAnswer(
   const parsed = okCheck.safeParse(body);
   // Undefined when the boundary could not list branch heads for this check.
   const branches = parsed.data?.branches;
+  const metadata = parsed.success
+    ? confirmationAtPin(parsed.data, shown)
+    : undefined;
   if (
     !parsed.success ||
-    parsed.data.changed !== (parsed.data.revision !== shown) ||
-    (parsed.data.askedAt === undefined) !==
-      (parsed.data.confirmedAt === undefined) ||
+    metadata === undefined ||
     (branches !== undefined &&
       (branches.length !== watched.length ||
         branches.some(({ branch }, at) => branch !== watched[at])))
@@ -91,33 +118,22 @@ export function revisionCheckFromAnswer(
       `The local authenticated read answered in a shape this dashboard does not understand while checking ${reading}.`,
     );
   }
-  const { askedAt, confirmedAt } = parsed.data;
-  const metadata =
-    askedAt === undefined || confirmedAt === undefined
-      ? {}
-      : { confirmation: { askedAt, confirmedAt } };
   return parsed.data.changed
     ? { changed: true, revision: parsed.data.revision, ...metadata }
     : {
         changed: false,
         ...metadata,
-        heads: new Map(
-          (branches ?? []).map(({ branch, head }) => [
-            branch,
-            head ?? undefined,
-          ]),
-        ),
+        heads: headsOf(branches),
       };
 }
 
 // A stream `data` event that carries today's failure or limited shape, or a
 // success answer. Limited answers update the page's rate-limit record.
-export function revisionCheckFromStreamData(
+function revisionSampleFromStreamData(
   data: string,
-  shown: string,
-  watched: readonly string[],
+  openedAt: string,
   reading: string,
-): RevisionCheck {
+): RevisionSample {
   let body: unknown;
   try {
     body = JSON.parse(data) as unknown;
@@ -138,23 +154,23 @@ export function revisionCheckFromStreamData(
       recovery,
     );
   }
-  return revisionCheckFromAnswer(body, shown, watched, reading);
+  const parsed = okSample.safeParse(body);
+  if (!parsed.success) throw unexpectedAnswer(reading);
+  const metadata = confirmationAtPin(parsed.data, openedAt);
+  if (metadata === undefined) throw unexpectedAnswer(reading);
+  const { revision, observedBranches } = parsed.data;
+  return { revision, heads: headsOf(observedBranches), ...metadata };
 }
 
-// The EventSource URL for one source's revision stream at the shown revision
-// and watched branches (`at`, not `since`).
-export function revisionStreamUrl(
-  source: PublishedSource,
-  shown: string,
-  watched: readonly string[],
-): string {
-  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(source.id)}&${revisionStreamAtParameter}=${encodeURIComponent(shown)}${watchedBranchesQuery(watched)}`;
+// The EventSource URL for one source, opened with the current Board pin.
+function revisionStreamUrl(source: PublishedSource, shown: string): string {
+  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(source.id)}&${revisionStreamAtParameter}=${encodeURIComponent(shown)}`;
 }
 
 // Typed handlers for one revision-stream subscription: decoded checks and
 // stream-shaped failures, or transport loss while the EventSource is held.
 export type RevisionStreamHandlers = {
-  readonly onCheck: (check: RevisionCheck) => void;
+  readonly onSample: (sample: RevisionSample) => void;
   readonly onFailure: (error: unknown) => void;
   readonly onLost: () => void;
 };
@@ -164,26 +180,23 @@ export type RevisionStreamSubscription = {
 };
 
 // Opens the browser EventSource for one source's revision stream and delivers
-// decoded `RevisionCheck` answers or stream failures. Transport loss is
+// decoded samples or stream failures. Transport loss is
 // reported through `onLost`; the caller closes so the browser does not retry
 // sooner than the page's pace (`./revisionStreamSchedule.ts`).
 export function subscribePublishedRevision(
   source: PublishedSource,
   shown: string,
-  watched: readonly string[],
   handlers: RevisionStreamHandlers,
 ): RevisionStreamSubscription {
   const reading = readingRefOf(source);
-  const stream = new EventSource(revisionStreamUrl(source, shown, watched));
+  const stream = new EventSource(revisionStreamUrl(source, shown));
   stream.onmessage = (event) => {
     const data: unknown = event.data;
     if (typeof data !== "string") {
       return;
     }
     try {
-      handlers.onCheck(
-        revisionCheckFromStreamData(data, shown, watched, reading),
-      );
+      handlers.onSample(revisionSampleFromStreamData(data, shown, reading));
     } catch (error: unknown) {
       handlers.onFailure(error);
     }

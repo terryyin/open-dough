@@ -22,6 +22,7 @@ import {
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { readCiAdapterProof } from "./ciAdapterProof.ts";
 import { readCiProofArtifact } from "./ciProofArtifact.ts";
+import { withCiGitHubWait } from "./ciGitHubWait.ts";
 import { parsePinnedIntentRead } from "./intentReadParameters.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
@@ -115,8 +116,8 @@ export type IntentCiProofReaders = {
   readonly adapter: typeof readCiAdapterProof;
 };
 
-// Performs one CI proof read: it always answers, with the reason when no
-// proof can be shown. `folderOf` resolves the execution checkout an adapter
+// Performs one CI proof read, reporting a GitHub wait to the boundary or
+// answering with the reason when no proof can be shown. `folderOf` resolves the execution checkout an adapter
 // attempt's proof is asked in. Optional `readers` bind the same artifact and
 // adapter seams `readIntentCiProof` already accepts for collection.
 export async function performIntentCiProofRead(
@@ -127,12 +128,8 @@ export async function performIntentCiProofRead(
   readers?: Partial<IntentCiProofReaders>,
 ): Promise<Outcome> {
   const subject = ciProofSubjectOf(read);
-  const proof = await readIntentCiProof(
-    source,
-    subject,
-    signal,
-    folderOf,
-    readers,
+  const proof = await withCiGitHubWait(() =>
+    readIntentCiProof(source, subject, signal, folderOf, readers),
   );
   const answer: IntentCiProofAnswer = {
     ...subject,

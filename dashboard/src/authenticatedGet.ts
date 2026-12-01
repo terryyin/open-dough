@@ -12,6 +12,7 @@ import {
   commitShaPattern,
   longestDirectedWaitSeconds,
   notAskedOfGitHub,
+  type AuthenticatedReadOptions,
 } from "./authenticatedReadRules.ts";
 import { ReadProblem } from "./readProblem.ts";
 import { noteLimit, noteWithheld, standingLimit } from "./readingLimit.ts";
@@ -39,19 +40,16 @@ const errorAnswer = z.object({
   recovery: transientReadRecovery,
 });
 
-// While the page's limit stands (`./readingLimit.ts`), a read is answered as
-// limited here, never asked; a limited answer from the boundary sets or
-// extends that limit. Either limited problem carries `reading` and when
-// reading resumes.
+// While the page's limit stands (`./readingLimit.ts`), withhold reads that
+// always ask GitHub. A limited answer from the boundary sets or extends that
+// limit. Either limited problem carries `reading` and when reading resumes.
 export async function authenticatedGet(
   query: string,
   reading: string,
   signal: AbortSignal,
-  // Collected history is served locally and acquires no upstream evidence.
-  // The upstream login's standing limit must not withhold those reads.
-  options: { readonly local?: true } = {},
+  options: AuthenticatedReadOptions = {},
 ): Promise<unknown> {
-  const standing = options.local === true ? undefined : standingLimit();
+  const standing = options.asksGitHub === true ? standingLimit() : undefined;
   if (standing !== undefined) {
     noteWithheld();
     throw new ReadProblem(notAskedOfGitHub(reading), {

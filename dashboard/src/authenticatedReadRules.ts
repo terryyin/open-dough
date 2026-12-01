@@ -13,6 +13,11 @@ import type { PublishedSource } from "./publishedSource.ts";
 
 export const authenticatedReadEndpoint = "/__authenticated-read";
 
+// A read that always asks GitHub can be withheld before reaching the boundary.
+export type AuthenticatedReadOptions = {
+  readonly asksGitHub?: true;
+};
+
 // The search parameter a revision stream uses for the revision the page
 // already shows. Distinct from `since` so request accounting and
 // `isCheck` keep counting only today's revision checks.

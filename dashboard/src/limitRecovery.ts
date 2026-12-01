@@ -9,9 +9,8 @@
 // shortened. A hidden page waits until it is seen again; hiding cancels that
 // page's pending recovery timer and outstanding recovery wait without ending
 // a shared upstream read, and retains the due time and step so reveal asks
-// once when due. Until then no revision check, launch-reconciliation fresh
-// read, or visibility toggle resets or bypasses the wait. One schedule owns
-// both recoveries; there is no second timer beside it.
+// once when due. Git-backed revision checks and fresh reads continue through
+// GitHub's wait. One schedule owns both recoveries.
 
 import { useEffect } from "react";
 import type { ObservationOutcomes } from "./observationOutcomes.ts";
@@ -41,7 +40,7 @@ export function recordSettledOutcomes(
 
 // Asks `readAfresh` once recovery is due, says whether revision checks may
 // be scheduled, when the visible page next reads on its own, and whether an
-// outstanding recovery or standing limit blocks another fresh read.
+// outstanding transient recovery blocks another fresh read.
 export function useLimitRecovery({
   withheld,
   readSettled,
@@ -74,15 +73,11 @@ export function useLimitRecovery({
     if (limitRecoveryDue || transientRecoveryDue) readAfresh();
   }, [limitRecoveryDue, transientRecoveryDue]);
   return {
-    // Settled reads exclude checks while withheld or while transient
-    // recovery is still unresolved (empty page or unanswered detail).
-    checksMayRun: readSettled && !withheld && !transientPending,
+    // Wait for unresolved transient recovery of an empty page or detail.
+    checksMayRun: readSettled && !transientPending,
     recoversAt:
       standingLimit ?? (transientPending ? transientUntil : undefined),
-    // A fresh read must not bypass an outstanding recovery wait or the
-    // login-wide standing limit. Due recovery asks through `readAfresh`
-    // above, not this gate.
-    freshReadBlocked: withheld || limitStands || transientPending,
+    freshReadBlocked: transientPending,
     limitedUntil: standingLimit,
   };
 }

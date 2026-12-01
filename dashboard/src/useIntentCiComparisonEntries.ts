@@ -11,6 +11,7 @@
 // home ask CI nothing again.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useIntentCiWait } from "./intentReadRecovery.tsx";
 import type { readIntentCiProof } from "./authenticatedIntentCiProofRead.ts";
 import {
   createCiComparisonProofs,
@@ -101,6 +102,8 @@ function useEndpointProofs<Answer, Proofs>(
   create: (readProof: typeof readIntentCiProof) => {
     readonly subscribe: (listener: () => void) => () => void;
     readonly getSnapshot: () => number;
+    readonly waitingUntil: () => Date | undefined;
+    readonly retryHeld: () => void;
     readonly dispose: () => void;
     readonly select: (
       source: PublishedSource,
@@ -129,6 +132,7 @@ function useEndpointProofs<Answer, Proofs>(
   useEffect(() => {
     void owner.select(source, answer, checkedAgain);
   }, [owner, source, answer, checkedAgain]);
+  useIntentCiWait(owner.waitingUntil(), owner.retryHeld);
   return owner.proofsFor(source, answer, checkedAgain);
 }
 

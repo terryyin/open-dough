@@ -1,24 +1,17 @@
 // Stream delivery of revision answers for the published observation
 // (`./publishedObservation.ts`): while a snapshot is shown, the page is
-// visible, the observation chose `"stream"`, and no read is under way, hold
-// one typed subscription from the observation reads (`./revisionCheckRead.ts`).
-// Each check is reacted to the same way as a polling answer
-// (`./revisionAnswer.ts`). Closing the page, hiding it, starting a read,
-// losing the slot, waiting out a rate limit, or changing the shown revision
-// or watched branches ends the subscription; a later settle at a new revision
-// opens again there. Silence longer than the pace plus the read wait bound,
-// counted from the last successful answer or from when this observation began,
-// is reported as a failed check is today — including when every open fails
-// before answering. The page closes any held subscription itself (so the
-// browser does not retry sooner than the pace) and reopens no more often than
-// the pace. The first answer after a reopen clears the problem. Wire decoding
-// and EventSource stay in the authenticated adapter.
+// visible and holds a stream slot, keep one subscription for the project.
+// Settled snapshots consume samples relative to their current pin. Silence
+// or transport loss closes the subscription and limits reopens to the pace.
 
-import { useEffect } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { readingRefOf, readWaitLimitMs } from "./authenticatedReadRules.ts";
-import { useLimitedUntil } from "./readingLimit.ts";
+import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
-import type { RevisionStreamSubscription } from "./revisionCheckRead.ts";
+import type {
+  RevisionSample,
+  RevisionStreamSubscription,
+} from "./revisionCheckRead.ts";
 import {
   reactToRevisionCheck,
   reactToRevisionCheckFailure,
@@ -28,16 +21,16 @@ import {
   type RevisionDeliveryAnswers,
 } from "./revisionCheckSchedule.ts";
 
-// Silence longer than one pace plus the shared read wait bound is lost
-// freshness: the stream should have answered within one observation that may
-// itself wait that long for GitHub. The bound counts from the last successful
-// answer, or from when the observation began, across failed or hung opens.
+// Allow one check interval plus the shared read wait bound for a Git answer.
+// Count from the last successful answer or the start of observation, across
+// failed or hung opens.
 export const revisionStreamSilenceMs = checkIntervalMs + readWaitLimitMs;
 
 export function useRevisionStreamSchedule({
   subscribeRevision,
   source,
   shownRevision,
+  shownRefAskedAt,
   watchedHeads,
   readSettled,
   visibility,
@@ -49,21 +42,70 @@ export function useRevisionStreamSchedule({
   onBranchesMoved,
   onFailed,
 }: RevisionDeliveryAnswers): void {
-  const limitedUntil = useLimitedUntil();
-  const watchKey = JSON.stringify([...watchedHeads]);
+  const [settledSource, setSettledSource] = useState<PublishedSource>();
+  if (settledSource !== source) {
+    if (readSettled && shownRevision !== undefined) setSettledSource(source);
+    else if (settledSource !== undefined) setSettledSource(undefined);
+  }
+  const ready = shownRevision !== undefined && settledSource === source;
+  const visible = visibility !== "hidden";
+  const readRequested = useRef(false);
   useEffect(() => {
-    if (
-      delivery !== "stream" ||
-      !readSettled ||
-      source === undefined ||
-      shownRevision === undefined ||
-      visibility === "hidden"
-    ) {
+    readRequested.current = false;
+  }, [readSettled, source]);
+
+  const openingRevision = useEffectEvent(() => shownRevision);
+  const actOn = useEffectEvent(
+    (observedSource: PublishedSource, sample: RevisionSample) => {
+      if (
+        observedSource !== source ||
+        !visible ||
+        delivery !== "stream" ||
+        !readSettled ||
+        readRequested.current ||
+        shownRevision === undefined ||
+        (sample.confirmation !== undefined &&
+          shownRefAskedAt !== undefined &&
+          sample.confirmation.askedAt < shownRefAskedAt)
+      )
+        return;
+      const confirmation =
+        sample.confirmation === undefined
+          ? {}
+          : { confirmation: sample.confirmation };
+      const check =
+        sample.revision === shownRevision
+          ? { changed: false as const, heads: sample.heads, ...confirmation }
+          : {
+              changed: true as const,
+              revision: sample.revision,
+              ...confirmation,
+            };
+      readRequested.current =
+        reactToRevisionCheck(check, watchedHeads, {
+          onChanged,
+          onUnchanged,
+          onBranchesMoved,
+        }) === "reading";
+    },
+  );
+  const reportFailure = useEffectEvent(
+    (observedSource: PublishedSource, error: unknown) => {
+      if (
+        observedSource === source &&
+        visible &&
+        readSettled &&
+        !readRequested.current
+      )
+        reactToRevisionCheckFailure(error, { onFailed });
+    },
+  );
+
+  useEffect(() => {
+    if (delivery !== "stream" || !ready || source === undefined || !visible) {
       return;
     }
-    const watched = [...watchedHeads.keys()];
     const reading = readingRefOf(source);
-    const handlers = { onChanged, onUnchanged, onBranchesMoved, onFailed };
     let closed = false;
     let subscription: RevisionStreamSubscription | undefined;
     let silenceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -118,12 +160,8 @@ export function useRevisionStreamSchedule({
       }, revisionStreamSilenceMs);
     };
 
-    // Pace reopens leave the silence deadline alone; a rate-limit wait ending
-    // arms a fresh bound immediately before the first open after T.
-    const scheduleOpenAfter = (
-      waitMs: number,
-      afterWait: "open" | "arm-and-open" = "open",
-    ) => {
+    // Pace reopens leave the silence deadline alone.
+    const scheduleReopen = () => {
       if (closed || reopenTimer !== undefined) {
         return;
       }
@@ -132,11 +170,8 @@ export function useRevisionStreamSchedule({
         if (closed) {
           return;
         }
-        if (afterWait === "arm-and-open") {
-          armSilence();
-        }
         open();
-      }, waitMs);
+      }, checkIntervalMs);
     };
 
     const loseStream = (report: boolean) => {
@@ -146,32 +181,27 @@ export function useRevisionStreamSchedule({
       onDeliveryLost();
       stopHolding();
       if (report) {
-        reactToRevisionCheckFailure(lostStreamProblem(), handlers);
+        reportFailure(source, lostStreamProblem());
       }
-      scheduleOpenAfter(checkIntervalMs);
+      scheduleReopen();
     };
 
     const open = () => {
       if (closed || subscription !== undefined) {
         return;
       }
+      const revision = openingRevision();
+      if (revision === undefined) return;
       answered = false;
-      const next = subscribeRevision(source, shownRevision, watched, {
-        onCheck: (check) => {
+      const next = subscribeRevision(source, revision, {
+        onSample: (sample) => {
           if (closed || subscription !== next) {
             return;
           }
           onReceived();
           answered = true;
           armSilence();
-          if (
-            reactToRevisionCheck(check, watchedHeads, handlers) === "reading"
-          ) {
-            closed = true;
-            clearReopen();
-            clearSilence();
-            stopHolding();
-          }
+          actOn(source, sample);
         },
         onFailure: (error: unknown) => {
           if (closed || subscription !== next) {
@@ -181,19 +211,11 @@ export function useRevisionStreamSchedule({
           if (error instanceof Error && error.name === "AbortError") {
             return;
           }
-          // A limited or failed answer over the stream: same reaction as a
-          // check, and the page closes the subscription itself. A standing
-          // rate limit re-runs this effect to open at T; any other failure
-          // reopens at the pace.
+          // Report a failed answer as a check failure and reopen at the pace.
           answered = true;
-          reactToRevisionCheckFailure(error, handlers);
+          reportFailure(source, error);
           stopHolding();
-          if (error instanceof ReadProblem && error.limited !== undefined) {
-            clearReopen();
-            clearSilence();
-            return;
-          }
-          scheduleOpenAfter(checkIntervalMs);
+          scheduleReopen();
         },
         onLost: () => {
           if (closed || subscription !== next) {
@@ -208,31 +230,13 @@ export function useRevisionStreamSchedule({
       subscription = next;
     };
 
-    // While a rate limit stands, wait until T then arm and open (same wait
-    // the check delivery embeds in its timer). The silence bound starts when
-    // that wait ends — not while the directed notice stands — so a long
-    // Retry-After cannot spend or trip the bound during the wait.
-    const waitForLimit = Math.max(0, limitedUntil - Date.now());
-    if (waitForLimit > 0) {
-      scheduleOpenAfter(waitForLimit, "arm-and-open");
-    } else {
-      armSilence();
-      open();
-    }
+    armSilence();
+    open();
     return () => {
       closed = true;
       clearReopen();
       clearSilence();
       stopHolding();
     };
-  }, [
-    delivery,
-    limitedUntil,
-    readSettled,
-    shownRevision,
-    source,
-    subscribeRevision,
-    visibility,
-    watchKey,
-  ]);
+  }, [delivery, ready, source, subscribeRevision, visible]);
 }

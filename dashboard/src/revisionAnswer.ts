@@ -50,8 +50,8 @@ export function reactToRevisionCheck(
   return "continue";
 }
 
-// A failed or limited check: the page records the problem, and delivery may
-// continue at its pace (including waiting out a standing limit).
+// A failed check: the page records the problem, and delivery may continue
+// at its pace.
 export function reactToRevisionCheckFailure(
   error: unknown,
   { onFailed }: Pick<RevisionAnswerHandlers, "onFailed">,

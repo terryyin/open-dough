@@ -177,6 +177,7 @@ export function usePublishedObservation(
     subscribeRevision: reads.subscribeRevision,
     source,
     shownRevision: work?.revision,
+    shownRefAskedAt: work?.refAskedAt,
     watchedHeads,
     readSettled: checksMayRun,
     visibility,

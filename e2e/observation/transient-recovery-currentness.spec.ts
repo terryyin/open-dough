@@ -31,6 +31,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { selectSettledDoughnut } from "../../dashboard/test-support/doughnutJourney.ts";
+import { limitSaid } from "../../dashboard/test-support/limitNotice.ts";
 import {
   filesBesideUnreachable,
   opened as limitedOpened,
@@ -41,7 +42,10 @@ import {
   unreachableSeed,
   unreachableTitle,
 } from "../../dashboard/test-support/limitedReadingRecords.ts";
-import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
+import {
+  isCheck,
+  untilPageReadsAnswered,
+} from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   dashboardStory,
   refreshHistory,
@@ -191,12 +195,12 @@ test("a rate limit during transient recovery postpones recovery demand until the
     { persistent: true },
   );
   await page.clock.runFor(15_250);
-  await expect(parts(page).problem).toContainText("GitHub limited the rate");
+  await expect(parts(page).problem).toContainText(limitSaid);
   const afterLimit = reads.length;
   await setPageVisibility(page, "hidden");
   await setPageVisibility(page, "visible");
-  expect(await checksAskedWhilePassing(page, 1_750)).toBe(0);
-  expect(reads.slice(afterLimit)).toEqual([]);
+  expect(await checksAskedWhilePassing(page, 1_750)).toBe(1);
+  expect(reads.slice(afterLimit).filter((url) => !isCheck(url))).toEqual([]);
 
   unreachable.release();
   expect(await checksAskedWhilePassing(page, 750)).toBe(0);

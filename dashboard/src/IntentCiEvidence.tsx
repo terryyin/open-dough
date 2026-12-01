@@ -132,7 +132,11 @@ export function IntentCiEvidenceProvider({
     judgedBranch,
     target.kind === "judged" ? target.head : undefined,
   );
-  const proof = useIntentCiShownProof(source, judged.shown);
+  const proof = useIntentCiShownProof(
+    source,
+    judged.shown,
+    judged.proofReadRound,
+  );
   const history = useIntentCiHistory(
     source,
     target.kind === "judged" && target.story === undefined

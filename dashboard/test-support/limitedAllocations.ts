@@ -7,6 +7,7 @@ import { materializeRepository } from "../../Distribution/tests/support/reposito
 import type { RepositoryBuilder } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { expect } from "./dashboardTest.ts";
+import { publishMain } from "./committedOriginRepo.ts";
 import { describedRevisions } from "./describedRevisions.ts";
 import { publishes } from "./support/fakeGitHub.ts";
 import {
@@ -60,7 +61,7 @@ const plannedAt = new Date("2026-10-07T08:50:00.000Z");
 
 export async function publishedLimitedAllocations(
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
-  { besideUnavailable = false } = {},
+  { besideUnavailable = false, withLaterPublication = false } = {},
 ) {
   const stories = [
     keptStory,
@@ -105,7 +106,7 @@ export async function publishedLimitedAllocations(
       date: plannedAt.toISOString(),
     },
   });
-  const history = stories
+  const publishedHistory = stories
     .reduce<RepositoryBuilder<string>>(
       (repo, { slug, agent, human, entry }) =>
         repo.withRevision(slug, {
@@ -122,15 +123,19 @@ export async function publishedLimitedAllocations(
         }),
       planned,
     )
-    .withRevision("published")
-    .please();
-  const {
-    origin,
-    revisions,
-    trunkSha: revision,
-    cleanup,
-  } = await materializeRepository(history);
+    .withRevision("published");
+  const history = (
+    withLaterPublication
+      ? publishedHistory.withRevision("later")
+      : publishedHistory
+  ).please();
+  const { origin, revisions, trunkSha, cleanup } =
+    await materializeRepository(history);
   afterGitHubStops(cleanup);
+  const revision = withLaterPublication ? revisions["published"] : trunkSha;
+  const laterRevision = revisions["later"];
+  if (revision === undefined) throw new Error("No published revision.");
+  if (withLaterPublication) publishMain(origin, revision);
   const published = publishes(
     {
       ...describedRevisions(history, revisions)["published"],
@@ -149,6 +154,7 @@ export async function publishedLimitedAllocations(
   };
   return {
     published,
+    laterRevision,
     titles: { taken: stories.map(({ title }) => title), backlog: [] },
     planPaths: stories.map(({ planPath }) => planPath),
     kept: takeOf(keptStory),

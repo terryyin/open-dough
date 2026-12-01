@@ -37,6 +37,7 @@ import {
   storyCiComparisonSource,
   type StoryCiComparisonSource,
 } from "./storyCiComparisonSource.ts";
+import { withCiGitHubWait } from "./ciGitHubWait.ts";
 
 export type { IntentCiComparisonRead, StoryCiComparisonAnswer };
 export { parseIntentCiComparisonRead };
@@ -78,12 +79,14 @@ export function ciComparisonReader(
       const key = selectedCiComparisonKey(source, identity, range);
       const kept = selected.get(key);
       if (kept !== undefined) return answered(kept);
-      const answer = await performSelectedComparison(
-        evidence ?? comparisonAcquisition(source, signal),
-        source.id,
-        identity,
-        range,
-        new Date().toISOString(),
+      const answer = await withCiGitHubWait(() =>
+        performSelectedComparison(
+          evidence ?? comparisonAcquisition(source, signal),
+          source.id,
+          identity,
+          range,
+          new Date().toISOString(),
+        ),
       );
       signal.throwIfAborted();
       if (
@@ -106,16 +109,25 @@ export function ciComparisonReader(
 
     const checkedAt = new Date().toISOString();
     const acquisition = evidence ?? comparisonAcquisition(source, signal);
-    const done = await performDoneComparison(
-      acquisition,
-      read.identity,
-      checkedAt,
-    );
-    const answer =
-      done?.answer ??
-      (await performTakenComparison(acquisition, read.identity, checkedAt));
+    const { answer, landedPending } = await withCiGitHubWait(async () => {
+      const done = await performDoneComparison(
+        acquisition,
+        identity,
+        checkedAt,
+      );
+      return (
+        done ?? {
+          answer: await performTakenComparison(
+            acquisition,
+            identity,
+            checkedAt,
+          ),
+          landedPending: false,
+        }
+      );
+    });
     signal.throwIfAborted();
-    if (done?.landedPending !== true) answers.set(key, answer);
+    if (!landedPending) answers.set(key, answer);
     return answered(answer);
   };
 }

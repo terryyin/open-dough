@@ -129,7 +129,7 @@ for (const failure of ["settings", "listing"] as const) {
   });
 }
 
-test("Intent shows local locations while a standing GitHub limit holds back the Board check", async ({
+test("Intent shows local locations after a Git-backed Board check during a GitHub wait", async ({
   page,
   dashboard,
 }) => {
@@ -143,24 +143,22 @@ test("Intent shows local locations while a standing GitHub limit holds back the 
   const board = await openDoughnut(page, revision);
   const allocation = await admittedRateLimitProfile(dashboard);
   const limited = await requestRateLimitedProfile(
-    page,
+    dashboard,
     allocation,
     rateLimitedAnswer(429, { "Retry-After": "900" }),
   );
-  expect(limited.status()).toBe(502);
-  expect(await limited.json()).toMatchObject({ retryAfterSeconds: 900 });
+  expect(limited.status).toBe(502);
+  expect(JSON.parse(limited.body)).toMatchObject({ retryAfterSeconds: 900 });
 
+  const github = githubFor(page);
+  const before = github.calls.length;
   const check = await readAt(dashboard, {
     source: "doughnut",
     query: `&since=${revision}&fresh=1`,
   });
-  expect(check.status).toBe(502);
-  expect(check.body).toContain(
-    `main of ${doughnut.repository} was not asked of GitHub`,
-  );
-
-  const github = githubFor(page);
-  const before = github.calls.length;
+  expect(check.status).toBe(200);
+  expect(JSON.parse(check.body)).toMatchObject({ revision, changed: false });
+  expect(github.calls.slice(before)).toEqual([]);
   const locations = page.waitForResponse(locationsAt(revision));
   const intent = await board.openIntent();
   const response = await locations;

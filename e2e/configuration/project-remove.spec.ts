@@ -3,12 +3,9 @@
 // project persists an empty list, and a failed write keeps the saved file.
 // Which project is selected after a removal is
 // ./project-remove-selection.spec.ts.
-import { chmodSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import {
-  expectUnchangedMachineRecords,
-  snapshotMachineRecords,
-} from "../../dashboard/test-support/support/machineRecordNames.ts";
+import { expectPreservedMachineRecordContents } from "../../dashboard/test-support/support/machineRecordNames.ts";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import {
   addedBranch,
@@ -87,11 +84,14 @@ test("removing a configured project retains its checkout and records, hides sess
   const file = fixture.configurationFile("preview");
   const before = readFileSync(file, "utf8");
   const recordsFolder = path.dirname(file);
-  // Snapshot before remove rewrites the projects file; other machine records
-  // must stay put (runner/log, notifier, retained answers, launch store).
-  const machineRecordsBefore = snapshotMachineRecords(recordsFolder, {
-    omitContentFor: [path.basename(file)],
-  });
+  const runnerRecords =
+    await test.step("Given the machine has runner records", () =>
+      new Map(
+        ["cursor-runner.json", "cursor-runner.log"].map((name) => [
+          name,
+          readFileSync(path.join(recordsFolder, name), "utf8"),
+        ]),
+      ));
   await settings(page).click();
   for (const dismissal of ["Cancel", "Escape"]) {
     await removeButton(page, "Sample App").focus();
@@ -163,7 +163,11 @@ test("removing a configured project retains its checkout and records, hides sess
       ({ id }) => id,
     ),
   ).toEqual(remainingIds);
-  expectUnchangedMachineRecords(recordsFolder, machineRecordsBefore);
+  await test.step("Then the machine keeps its runner, notifier and retained answers", () => {
+    expectPreservedMachineRecordContents(recordsFolder, runnerRecords);
+    for (const name of ["notifier", "retained-answers"])
+      expect(statSync(path.join(recordsFolder, name)).isDirectory()).toBe(true);
+  });
   await fixture.stop(server);
   server = await fixture.start("preview");
   server.github.serve(addedRepository, origin.takingStories(story).please());

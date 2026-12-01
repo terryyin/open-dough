@@ -3,7 +3,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readingRefOf } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { requireCoreReadsAllowed } from "./ghRead.ts";
 import { performRevisionCheck } from "./performedRevisionCheck.ts";
 import { reportedFailure } from "./readFailureMessage.ts";
 import type { Outcome } from "./readOutcome.ts";
@@ -68,11 +67,8 @@ export class RevisionStreamSubscriber {
           watched: this.ask.watched,
         },
         signal,
-        async () => {
-          if (this.ask.watched.length > 0)
-            await requireCoreReadsAllowed(signal);
-          return observation;
-        },
+        () => observation,
+        this.ask.watched.length === 0,
       );
       this.write(outcome);
     } catch (error) {

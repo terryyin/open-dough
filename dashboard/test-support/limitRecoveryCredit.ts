@@ -16,7 +16,7 @@ import { expectSettledPage, parts, rosterParts } from "./dashboardPage.ts";
 import { storyCard } from "./storyCardControls.ts";
 import { credit, detailHuman, expectHumanInitials } from "./agentCredit.ts";
 import { limiting } from "./limitedReadingJourney.ts";
-import { limitedUntil } from "./limitNotice.ts";
+import { limitedUntil, limitSaid } from "./limitNotice.ts";
 import { readsBesideChecks } from "./originObservation.ts";
 import { untilReported } from "./support/directedWait.ts";
 import { serveCommitted } from "./committedFiles.ts";
@@ -164,10 +164,7 @@ export async function expectRecovered(page: Page, solaExplained: string) {
     // Neither a limit nor its withheld detail is said any more; an unrelated
     // empty/missing plan history stays a terminal gap and does not arm
     // project-local recovery.
-    for (const said of [
-      "GitHub limited the rate",
-      "GitHub's rate limit withheld",
-    ])
+    for (const said of [limitSaid, "GitHub's rate limit withheld"])
       await expect(page.locator("body")).not.toContainText(said);
     const yumaCard = card(page, justTaken);
     await expect(credit(yumaCard).owner).toContainText(recoveredHuman);

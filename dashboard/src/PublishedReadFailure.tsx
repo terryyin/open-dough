@@ -53,11 +53,7 @@ export function PublishedReadFailure({
         )}
       </p>
       {limitedUntil ? (
-        <ReadingLimitNotice
-          until={limitedUntil}
-          work={work}
-          withheld={withheld}
-        />
+        <ReadingLimitNotice until={limitedUntil} withheld={withheld} />
       ) : recoversAt && work === undefined ? (
         <p>
           This page reads the published work at <Moment at={recoversAt} />, or

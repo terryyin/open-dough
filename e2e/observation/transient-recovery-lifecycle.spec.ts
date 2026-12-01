@@ -15,6 +15,7 @@ import {
 } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectProblemAndNoSnapshot,
+  expectPublishedRevision,
   expectSettledPage,
   shortRevision,
   parts,
@@ -197,20 +198,21 @@ test("switching projects clears project-local recovery while a standing login li
   await expect(preparationFacts(withheldCard)).toContainText(
     `GitHub's rate limit withheld ${withheldSeed} at ${revision}.`,
   );
-  await publishMovingHistory(
+  const doughnut = await publishMovingHistory(
     page,
     doughnutHistory,
     "published",
     afterGitHubStops,
     doughnutRepository,
   );
-  const beforeSwitch = reads.length;
-
   await projectTab(page, "Doughnut").check();
   await expect(parts(page).problem).toContainText(limitSaid);
   await expect(projectTab(page, "Doughnut")).toBeChecked();
   // The page carries its standing login limit across project selection.
-  expect(reads.slice(beforeSwitch)).toEqual([]);
+  await expectPublishedRevision(page, doughnut.revisions.published);
+  expect(
+    reads.some((url) => new URL(url).searchParams.get("source") === "doughnut"),
+  ).toBe(true);
 });
 
 test("an ordinary transient failure does not hold back another project's reads", async ({
