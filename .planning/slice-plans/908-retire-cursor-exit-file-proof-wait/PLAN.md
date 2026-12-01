@@ -125,3 +125,9 @@ Slice-plan refinement was not needed. One behavior slice owns one proof loop,
 and the examples follow one rule: Cursor uses the host's wait, and the
 exit-file loop stays the unavailable-facility fallback. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The Cursor wait now follows the host's own
+AwaitShell handback, and the exit-file loop stays the fallback the Codex and
+unavailable-facility paths already name.
