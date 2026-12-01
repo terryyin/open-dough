@@ -199,7 +199,7 @@ describe("authenticated read boundary revision stream (Vite preview)", () => {
     await server?.close();
   });
 
-  test("Accept-Encoding: gzip receives the first event promptly", async () => {
+  test("preview-mode with Accept-Encoding: gzip receives the first event promptly", async () => {
     if (server === undefined) throw new Error("The preview did not start");
     const origin = await streamOrigin(server.home);
     try {

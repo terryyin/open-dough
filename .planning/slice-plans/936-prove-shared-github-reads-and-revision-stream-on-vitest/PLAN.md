@@ -276,6 +276,12 @@ its own describe's setup hook. Five consecutive whole-spec runs passed with
 the case at 0.5–1.1 s, and a 2.5 s delayed first frame still failed it.
 Refactor pass skipped: only the subject spec changed.
 
+CI repair: the regrouped preview case lost its title, and
+`Distribution/tests/test-runner/dashboard-concurrent-runs.sh` selects and
+asserts that exact title, so CI's Distribution Tests found no tests. The
+original title is restored and that script passes locally. The consumer
+trace for a renamed case title has to include the scripts that select it.
+
 ### 7. Stream departure during setup prevents an orphan observation
 
 Type: Behavior
