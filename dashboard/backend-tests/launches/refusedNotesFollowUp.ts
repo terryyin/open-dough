@@ -60,6 +60,7 @@ export async function arrangeRefusedFollowUp(instruction: string) {
     })
     .please();
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   const unmount = mountProjectConfiguration("development");
   const withoutFixture = <T>(kept: Record<string, T>) =>
     Object.fromEntries(
@@ -68,6 +69,7 @@ export async function arrangeRefusedFollowUp(instruction: string) {
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
     try {
       await replaceAttempts(withoutFixture);
       await replaceRecords(withoutFixture);
@@ -164,8 +166,8 @@ export async function arrangeRefusedFollowUp(instruction: string) {
       project,
       request,
       run,
-      (id) => continueKeptAttempt(owner, project, id, progress, run),
-      new ProjectRefresh(),
+      (id) => continueKeptAttempt(owner, project, id, progress, run, refresh),
+      refresh,
       undefined,
       undefined,
       followUpInput,

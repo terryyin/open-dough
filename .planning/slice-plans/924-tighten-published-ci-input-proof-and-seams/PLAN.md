@@ -321,7 +321,7 @@ converting it: once there was a single read, the counter only repeated
 ### 4. Require the shared refresh below the launch owner
 
 Type: Structure (retrospective correction: silent sharing loss)
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Structure: remove the five `new ProjectRefresh()` defaults and make
@@ -334,6 +334,17 @@ Proof: the typecheck above, then:
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run --silent test:dashboard:backend -- backend-tests/launches/
 ```
+
+Delivered: with the defaults removed, the typecheck refused 12 test files
+and no server file. The premise row counts 13 but names 12. After the
+callers were fixed, the typecheck and the backend `launches/` group (494
+tests) pass. The refactor moved the now-required `refresh` ahead of each
+defaulted parameter in `continueKeptAttempt`, `unconfirmedStart`,
+`preAcceptanceAnswer` and `preContinuationAnswer`, so no caller passes
+`undefined` to reach a default. The change in `agentLaunches.ts` swaps two
+arguments and leaves it at 250 lines. Each test still creates its own
+refresh: in 7 sites the close must follow the owner's drain in an existing
+teardown, so a shared helper would split that order.
 
 ### 5. Keep one proof of Review-ordered retained history
 

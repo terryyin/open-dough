@@ -12,7 +12,7 @@
 // The dialog's warning, Back, Cancel and Continue:
 // ../../../e2e/launches/agent-launch-start-session-existing-changes.spec.ts.
 import path from "node:path";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { agentLaunchRequestSchema } from "../../src/launchRequest.ts";
@@ -21,9 +21,10 @@ import { recordedRequest } from "../../server/hostLaunch.ts";
 import { keptRecords } from "../../server/launchRecordStore.ts";
 import { attemptRun } from "../../server/launchRun.ts";
 import { started, unconfirmedStart } from "../../server/launchStart.ts";
-import { localFolder, type LocalFolder } from "../../server/localFolder.ts";
+import { localFolder } from "../../server/localFolder.ts";
 import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { startStore } from "../../server/startStore.ts";
 import { unattachedInput } from "../../server/unattachedInput.ts";
@@ -68,19 +69,25 @@ async function changedCheckout(landing: "review" | "auto-land") {
   const request = makeMe.aLaunchRequest.adHoc({ instruction: text }).please();
   if (request.workflow !== "ad-hoc") throw new Error("Expected ad hoc.");
   const policy = { workspace: "default-checkout", landing } as const;
+  const folder = localFolder("~/git/open-dough", home);
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
   return {
     project: origin.project,
     home,
-    folder: localFolder("~/git/open-dough", home),
+    folder,
     request,
     policy,
+    // The pre-acceptance answer for this checkout, judged through one refresh.
+    unconfirmed: (asked: AgentLaunchRequest) =>
+      unconfirmedStart(source, asked, folder, refresh),
   };
 }
 
 type ChangedCheckout = Awaited<ReturnType<typeof changedCheckout>>;
 
-async function fingerprintOf(request: AgentLaunchRequest, folder: LocalFolder) {
-  const found = await unconfirmedStart(source, request, folder);
+async function fingerprintOf({ request, unconfirmed }: ChangedCheckout) {
+  const found = await unconfirmed(request);
   if (found?.kind !== "existing-changes")
     throw new Error(`Expected existing changes: ${JSON.stringify(found)}`);
   return found.fingerprint;
@@ -140,7 +147,7 @@ test("an unattached session takes no tracking choice", () => {
 
 test("existing changes answer their current fingerprint, keeping nothing, until a Start confirms it", async () => {
   const changed = await changedCheckout("review");
-  const { request, policy, folder } = changed;
+  const { request, policy, unconfirmed } = changed;
 
   // With or without the policy named, and with a confirmation of something
   // else, the same current changes are answered.
@@ -150,7 +157,7 @@ test("existing changes answer their current fingerprint, keeping nothing, until 
     { ...request, policy },
     { ...request, policy, existingChanges: "0".repeat(64) },
   ])
-    found.push(await unconfirmedStart(source, asked, folder));
+    found.push(await unconfirmed(asked));
   expect(found).toEqual([found[0], found[0], found[0]]);
   expect(found[0]).toMatchObject({ kind: "existing-changes", count: 4 });
   expect(await keptRecords(source.id)).toEqual([]);
@@ -159,21 +166,21 @@ test("existing changes answer their current fingerprint, keeping nothing, until 
   if (warning?.kind !== "existing-changes")
     throw new Error("Expected an existing-changes warning.");
   expect(
-    await unconfirmedStart(
-      source,
-      { ...request, policy, existingChanges: warning.fingerprint },
-      folder,
-    ),
+    await unconfirmed({
+      ...request,
+      policy,
+      existingChanges: warning.fingerprint,
+    }),
   ).toBeUndefined();
 });
 
 test("a confirmed Start without a policy records the launch without a policy or an established session", async () => {
-  const { request, folder } = await changedCheckout("review");
+  const changed = await changedCheckout("review");
   const confirmed = {
-    ...request,
-    existingChanges: await fingerprintOf(request, folder),
+    ...changed.request,
+    existingChanges: await fingerprintOf(changed),
   };
-  expect(await unconfirmedStart(source, confirmed, folder)).toBeUndefined();
+  expect(await changed.unconfirmed(confirmed)).toBeUndefined();
   const accepted = makeMe.anAcceptedAttempt.requesting(confirmed).please();
   const unmount = mountProjectConfiguration("production");
   try {

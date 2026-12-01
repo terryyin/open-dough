@@ -23,6 +23,7 @@ import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
 import type { NativeDispatch } from "../../server/nativeSessionRun.ts";
 import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { RecordedLaunchRequest } from "../../src/agentLaunch.ts";
 import {
@@ -48,6 +49,7 @@ let unmount: () => void;
 let dispatched: { request: RecordedLaunchRequest; cwd: string }[];
 let refusals: number;
 let progress: StartProgress;
+let refresh: ProjectRefresh;
 
 // Records each native dispatch, refusing the first `refusals` of them.
 const native: NativeDispatch = () => ({
@@ -85,16 +87,18 @@ beforeEach(async () => {
   dispatched = [];
   refusals = 0;
   progress = new StartProgress();
+  refresh = new ProjectRefresh();
   origin = await startOrigin(repository);
   // Kept attempts, starts and records live in this test's own machine.
   vi.stubEnv("HOME", path.join(origin.machine, "home"));
   unmount = mountProjectConfiguration("production");
 });
 
-afterEach(() => {
+afterEach(async () => {
   unmount();
   vi.unstubAllEnvs();
   origin.cleanup();
+  await refresh.close();
 });
 
 const attempt = () =>
@@ -113,6 +117,10 @@ const run = (
     doneMarks: { reported: vi.fn() },
     native,
   });
+
+// Continue's answer before acceptance for the kept attempt.
+const continuation = (kept: ReturnType<typeof attempt>) =>
+  preContinuationAnswer(source, kept.id, kept.request, progress, refresh);
 
 test("a kept execution checkout start asks about changes made since, then continues there without a second start", async () => {
   const command = vi.fn(makeMe.aStartCommand.please());
@@ -133,13 +141,9 @@ test("a kept execution checkout start asks about changes made since, then contin
   const firstStarts = command.mock.calls.length;
   const note = path.join(origin.project, "note.txt");
   writeFileSync(note, "later\n");
-  expect(
-    await preContinuationAnswer(source, kept.id, kept.request, progress),
-  ).toMatchObject({ kind: "existing-changes" });
+  expect(await continuation(kept)).toMatchObject({ kind: "existing-changes" });
   rmSync(note);
-  expect(
-    await preContinuationAnswer(source, kept.id, kept.request, progress),
-  ).toBeUndefined();
+  expect(await continuation(kept)).toBeUndefined();
 
   expect(await run(kept, command)).toMatchObject({
     kind: "launched",
@@ -180,9 +184,7 @@ test("a timed-out execution checkout start keeps its published claim and continu
     });
     expect(dispatched).toEqual([]);
     await start.arrival;
-    expect(
-      await preContinuationAnswer(source, kept.id, kept.request, progress),
-    ).toMatchObject({
+    expect(await continuation(kept)).toMatchObject({
       kind: "uncertain",
       reason: "unconfirmed",
       explanation: expect.stringContaining("still running") as unknown,
@@ -192,9 +194,7 @@ test("a timed-out execution checkout start keeps its published claim and continu
   }
   await vi.waitFor(
     async () => {
-      expect(
-        await preContinuationAnswer(source, kept.id, kept.request, progress),
-      ).toBeUndefined();
+      expect(await continuation(kept)).toBeUndefined();
     },
     { timeout: 3000 },
   );

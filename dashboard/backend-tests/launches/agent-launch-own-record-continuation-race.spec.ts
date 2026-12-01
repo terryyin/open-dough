@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { attemptWorker } from "../../server/launchAttemptWorker.ts";
 import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
@@ -6,6 +6,7 @@ import {
   acquireWriteLock,
   releaseWriteLock,
 } from "../../server/machineJsonLock.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
@@ -143,12 +144,15 @@ test("Continue sees its own confirmed record that arrived after pre-acceptance",
     reachedPreAcceptance = resolve;
   });
   const writer = { locked: false };
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
   const before = vi.fn(async (kept: AgentLaunchRequest) => {
     const answer = await preContinuationAnswer(
       source,
       attempt.id,
       kept,
       new StartProgress(),
+      refresh,
       machine,
     );
     await acquireWriteLock(lock);
