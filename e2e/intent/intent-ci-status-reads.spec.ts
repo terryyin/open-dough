@@ -105,7 +105,7 @@ test("CI status that could not be read names main and the reason; Check again re
   await test.step("Check again after the runs are readable shows Passed", async () => {
     runsMissing = false;
     await panel.getByRole("button", { name: "Check again" }).click();
-    await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
     await expect(heading).toBeVisible();
     await expect(panel.locator(".intent-ci-reason")).toHaveCount(0);
     await expectChecked(panel);

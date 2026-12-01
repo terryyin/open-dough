@@ -76,10 +76,10 @@ test("a listed run from 10:00 to 10:03 shows CI wall time 3 min with the attempt
   await intentChoice.click();
   const panel = await chooseCiStatus(intent);
   const proof = proofOf(panel);
-  await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+  await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
   await expectEvidenceLabels(evidenceLabels(proof), [
     "Run 41 · attempt 1",
-    "Revision a1b2c3d",
+    `Revision ${shortSha(judged)}`,
     wallTime,
   ]);
 });

@@ -23,6 +23,7 @@ import {
   commitPublishedOrigin,
   publishedCommitAnswer,
   type PublishedOrigin,
+  type TrunkAncestry,
 } from "./publishedOrigin.ts";
 
 // A published repository's answerer and the real origin its trunk is
@@ -55,6 +56,7 @@ type Publishing = {
   readonly files?: Readonly<Record<string, string>>;
   readonly committed?: Readonly<Record<string, Date>>;
   readonly history?: PathHistories;
+  readonly ancestry?: TrunkAncestry;
 };
 
 // Answers `revision` for any ref, and as the only branch head the published

@@ -5,6 +5,7 @@
 // calls observed; and the judgment's own text, without Proof.
 
 import type { Locator, Page } from "@playwright/test";
+import { shortSha } from "../src/baseCiWording.ts";
 import { expect } from "./dashboardTest.ts";
 import { parts } from "./dashboardPage.ts";
 import {
@@ -36,7 +37,7 @@ export const run: ProofRun = makeMe.aCiProofCollectorRun
   })
   .please();
 export const artifactId = 9041;
-export const failedVerdict = "Failed at a1b2c3d (Add login)";
+export const failedVerdict = `Failed at ${shortSha(judged)} (Add login)`;
 
 export async function openFailedRun(
   page: Page,

@@ -16,6 +16,8 @@ import {
 import type { OriginAnswer } from "./originAnswers.ts";
 import { untilPageReadsAnswered } from "./pageRequestNotes.ts";
 import { intentSettingsText } from "./support/intentSettingsFile.ts";
+import { fixtureCommitter } from "./support/publishedOrigin.ts";
+import { judged, trunkCiAncestry } from "./support/trunkCiAnswers.ts";
 
 export const browsedAt = (at: "A" | "B") => ({
   "dashboard/src/login.ts": `export const login = "login at ${at}";\n`,
@@ -29,8 +31,21 @@ export async function openIntentAtABeforeB(
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
   zip: () => OriginAnswer | Promise<OriginAnswer>,
 ) {
+  // The judged trunk's ancestors, committed as every judged trunk holds them.
+  const [login, docs] = trunkCiAncestry.ancestors as [string, string];
   const history = makeMe.aRepository
+    .withRevision("login", {
+      backlog: null,
+      message: login,
+      committer: fixtureCommitter,
+    })
+    .withRevision("docs", {
+      parents: ["login"],
+      message: docs,
+      committer: fixtureCommitter,
+    })
     .withRevision("A", {
+      parents: ["docs"],
       message: "Publish login",
       files: {
         ...openDough.files,
@@ -50,6 +65,8 @@ export async function openIntentAtABeforeB(
     trunk: "A",
     afterGitHubStops,
   });
+  if (project.revisions.login !== judged)
+    throw new Error("The published trunk must hold the judged commit");
   let head = project.revisions.A;
   const opened = await openPublishedIntent(page, project, () => head, { zip });
   // The opening judgment reads A's history and runs; trunk moves only once

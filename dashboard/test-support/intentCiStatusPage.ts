@@ -23,17 +23,22 @@ export {
   runUrl,
   trunkCi,
 } from "./support/trunkCiAnswers.ts";
+import { trunkCiAncestry } from "./support/trunkCiAnswers.ts";
 
 export function publishProject(
   page: Page,
   project: CatalogPublication,
   extra: Readonly<Record<string, string>> = {},
 ) {
-  return publishCommittedFiles(page, {
-    repository: project.repository,
-    ref: project.ref,
-    files: { ...project.files, ...extra },
-  });
+  return publishCommittedFiles(
+    page,
+    {
+      repository: project.repository,
+      ref: project.ref,
+      files: { ...project.files, ...extra },
+    },
+    trunkCiAncestry,
+  );
 }
 
 // CI status as Intent's homepage region (empty selection / beside location

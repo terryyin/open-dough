@@ -16,6 +16,7 @@ import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import {
   judgmentCalls,
   trunkCi,
+  trunkCiAncestry,
 } from "../../test-support/support/trunkCiAnswers.ts";
 import { authenticatedReadEndpoint } from "../../src/authenticatedReadRules.ts";
 
@@ -23,7 +24,7 @@ test("the CI status read refuses an unsafe branch name and a pinned revision bef
   const server = await startDashboardServer(developmentBoundary);
   try {
     // Open Dough's trunk, published at `revision`, with no CI runs listed.
-    const published = publishes({});
+    const published = publishes({ ancestry: trunkCiAncestry });
     const { revision } = published;
     const ci = trunkCi(revision, () => []);
     server.github.serve(

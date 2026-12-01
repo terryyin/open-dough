@@ -1,3 +1,4 @@
+import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { readFailure } from "../../dashboard/test-support/intentReadRecoveryPage.ts";
 import {
   expectCiAnswer,
@@ -74,7 +75,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
   await expect(
     panel.getByRole("heading", { name: "CI status of main" }),
   ).toBeVisible();
-  await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+  await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
   await expect(panel).toContainText(
     "2 later commits have no result of their own.",
   );
@@ -106,7 +107,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
     await page.keyboard.press("End");
     await expect(candidates).toBeFocused();
     await intentTab.click();
-    await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
   });
 });
 
@@ -141,7 +142,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
     await expect(
       panel.getByRole("heading", { name: "CI status of main" }),
     ).toBeVisible();
-    await expectCiAnswer(panel, "Failed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Failed at ${shortSha(judged)} (Add login)`);
     await expect(panel.getByRole("link", { name: runUrl })).toBeVisible();
     await expectChecked(panel);
   });

@@ -21,7 +21,10 @@ import {
   expectServedHomesReach,
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
-import { commitPublishedOrigin } from "./support/publishedOrigin.ts";
+import {
+  commitPublishedOrigin,
+  type TrunkAncestry,
+} from "./support/publishedOrigin.ts";
 import {
   keepingOrigin,
   type PublishedOriginAnswerer,
@@ -104,18 +107,20 @@ export async function publishCommittedFileHistory<Name extends string>(
 }
 
 // Commits `published.files` alone (no backlog unless they hold one) as the
-// configured ref's one commit and serves them at its revision, beside any
-// branches, returned with the observed requests; fails unless Git under each
-// served HOME finds that revision.
+// configured ref's commit, after `ancestry`'s when given, and serves them at
+// its revision, beside any branches, returned with the observed requests;
+// fails unless Git under each served HOME finds that revision.
 export function publishCommittedFiles(
   page: Page,
   published: Omit<PublishedFiles, "revision">,
+  ancestry?: TrunkAncestry,
 ) {
   const { repository, ref = "main" } = published;
   const committedTo = commitPublishedOrigin({
     branch: ref,
     backlog: null,
     files: published.files,
+    ancestry,
   });
   const { revision } = committedTo;
   const moving = publishMovingFiles(

@@ -139,7 +139,7 @@ Each slice targets one proof loop within 15 active minutes.
 ### 1. Publish the commit history that trunk CI fixtures judge
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure. Convert the `trunkCi`-based fixtures that name invented ancestor
 SHAs to a real routed three-commit trunk using the existing committed-origin
@@ -155,6 +155,15 @@ same verdict, skipped count and exact run/attempt. Require the fixture's
 actual origin to hold the run's ancestor. Use the existing committed-origin
 Actions fixture and its real Git history proof. This slice owns the shared
 fixture proof gate.
+
+Delivered. The `trunkCi` consumers publish through `commitPublishedOrigin`,
+which now takes `trunkCiAncestry` (`support/trunkCiAnswers.ts`); `judged`
+is that history's real first commit, and `publishProject` always publishes
+it. Both builders share `fixtureCommitter`, so the same messages give the
+same SHAs. `committedOrigin.ts` and `intentSummaryCiProofFixtures.ts` were
+unchanged. Proof: the focused status, proof and summary journeys plus the
+full backend (2139) and E2E groups passed before refactoring; the focused
+command passed again after it.
 
 ### 2. Judge configured trunk status at its verified Git head
 

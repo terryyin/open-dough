@@ -1,3 +1,4 @@
+import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import {
   ciProofReading,
   artifactId,
@@ -95,7 +96,7 @@ test("each proof that cannot be shown gives one reason under Proof, the verdict 
     await expectAttemptAt(
       proof,
       `Run ${String(shownRun.runId)} · attempt 1`,
-      "a1b2c3d",
+      shortSha(judged),
     );
     // One judgment and one proof listing each time.
     expect(listed() - before).toBe(2);
@@ -172,7 +173,7 @@ test("each proof that cannot be shown gives one reason under Proof, the verdict 
     await expectAttemptAt(
       proof,
       `Run ${String(shownRun.runId)} · attempt 1`,
-      "a1b2c3d",
+      shortSha(judged),
     );
     expect(listed() - before).toBe(2);
     expect(await verdictOf(panel)).toBe(verdict);
@@ -197,7 +198,7 @@ test("a running result with no completed ancestor shows no completed run, so one
         .please(),
     ],
   );
-  await expectCiAnswer(panel, "Running at a1b2c3d (Add login)");
+  await expectCiAnswer(panel, `Running at ${shortSha(judged)} (Add login)`);
   await expect(ciProofReading(proof).unavailable).toHaveText([
     "No completed GitHub Actions run is shown, so there is no CI proof to show.",
   ]);
