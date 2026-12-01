@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "f9ccc122-34b7-4fa9-b62a-c023f8afcb80",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T00:53:04.873Z",
+  "story": "SEED-413#reuse-published-completion-across-follow-up-admissions",
+  "ranges": [
+    {
+      "base": "59a5653878546c9147515050edbb9534d3df8bc3",
+      "candidate": "ac228478d267143d9d51262bce1e1ddd2938190b"
+    },
+    {
+      "base": "ac228478d267143d9d51262bce1e1ddd2938190b",
+      "candidate": "484232ef9632cde4ec2166e74bb78651385f016f"
+    },
+    {
+      "base": "484232ef9632cde4ec2166e74bb78651385f016f",
+      "candidate": "431ef0bc46c1ed5633c1beb9b20eebb3b63c6b19"
+    }
+  ]
+}
