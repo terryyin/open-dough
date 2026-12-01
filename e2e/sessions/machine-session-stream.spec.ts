@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
+import { watchRecordReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import { markDone } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   githubFor,
@@ -20,6 +22,8 @@ import {
 import { publishMovingHistory } from "../../dashboard/test-support/publishedMovingOrigin.ts";
 import {
   isRevisionStream,
+  routeFailingRevisionStreams,
+  setPageVisibility,
   streamServerEnv,
 } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import {
@@ -63,6 +67,17 @@ function watchRevisionStream(page: Page) {
   };
 }
 
+async function returnToRejectedStream(page: Page) {
+  const restore = await routeFailingRevisionStreams(page);
+  await setPageVisibility(page, "hidden");
+  const refused = page.waitForResponse(
+    (response) => isRevisionStream(response.url()) && response.status() === 500,
+  );
+  await setPageVisibility(page, "visible");
+  await refused;
+  return restore;
+}
+
 test("two project pages see a session work, wait, report and finish on their existing streams", async ({
   page,
   context,
@@ -89,10 +104,11 @@ test("two project pages see a session work, wait, report and finish on their exi
       doughnut.revisions.published,
     );
   });
-  const other =
+  const { other, peerReads } =
     await test.step("And I have two tabs with page polling paused", async () => {
       await pausePageClockAt(page, new Date());
-      return context.newPage();
+      const other = await context.newPage();
+      return { other, peerReads: await watchRecordReads(other) };
     });
   const streams =
     await test.step("When I open Open Dough and Doughnut in separate tabs", async () => {
@@ -128,7 +144,6 @@ test("two project pages see a session work, wait, report and finish on their exi
     await expect(ownRow).toHaveCount(0);
     await expect(peerRow).toHaveCount(0);
   });
-
   const session = await test.step("When the story launches a session", () =>
     launchedStory(dashboard, origin, queuedIdentity, titleA));
   const entries =
@@ -141,7 +156,6 @@ test("two project pages see a session work, wait, report and finish on their exi
       ]);
       return entries;
     });
-
   await test.step("When the session needs input", () => {
     dashboard.claudeSessionBecomes(session.sessionId, "blocked");
   });
@@ -160,7 +174,42 @@ test("two project pages see a session work, wait, report and finish on their exi
       ),
     ]);
   });
-
+  await test.step("And both tabs so far used a single stream", () => {
+    expect(streams.map((stream) => stream.count())).toEqual([1, 1]);
+  });
+  const restoreStream =
+    await test.step("When Doughnut returns without a stream", () =>
+      returnToRejectedStream(other));
+  await test.step(
+    "And Doughnut settles its first HTTP fallback read",
+    peerReads.passOnePace,
+  );
+  await test.step("And the session resumes working", () => {
+    dashboard.claudeSessionBecomes(session.sessionId, "working");
+  });
+  await test.step("Then Open Dough updates while Doughnut still shows that input is needed", async () => {
+    await expect(sessionStateOf(entries)).toHaveText("Working");
+    await expectSessionsSidebarSessionEntryShown(
+      peerRow,
+      "Needs input",
+      "needs-input",
+    );
+  });
+  await test.step("And Doughnut catches up through one conditional HTTP read", async () => {
+    expect(await peerReads.answeredDuring()).toEqual({
+      held: true,
+      unchanged: false,
+    });
+    await expectSessionsSidebarSessionEntryShown(peerRow, "Working", "working");
+  });
+  await test.step("When the stream is available again", restoreStream);
+  await test.step("Then Doughnut reopens an admitted stream", async () => {
+    const reopened = other.waitForResponse(
+      (response) => isRevisionStream(response.url()) && response.ok(),
+    );
+    await other.clock.runFor(checkIntervalMs);
+    await reopened;
+  });
   await test.step("When the session reports", () => session.report());
   await test.step("And the session completes its work", () => {
     dashboard.claudeSessionBecomes(session.sessionId, "done-live");
@@ -173,7 +222,6 @@ test("two project pages see a session work, wait, report and finish on their exi
     await expect(unreadSessionReport(ownRow, unreadWords)).toBeVisible();
     await expect(unreadSessionReport(peerRow, unreadWords)).toBeVisible();
   });
-
   await test.step("When the session is marked Done", async () => {
     const done = await markDone(dashboard, {
       source: "open-dough",
@@ -190,7 +238,7 @@ test("two project pages see a session work, wait, report and finish on their exi
   });
   await test.step("And Doughnut's Board keeps showing its own work", () =>
     expectMembership(other, { taken: [], backlog: [doughnutSharedTitle] }));
-  await test.step("And both tabs used their original stream throughout", () => {
-    expect(streams.map((stream) => stream.count())).toEqual([1, 1]);
+  await test.step("And Open Dough kept its original stream", () => {
+    expect(streams[0]?.count()).toBe(1);
   });
 });

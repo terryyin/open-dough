@@ -8,8 +8,12 @@ import {
   useState,
 } from "react";
 import type { Alerts, MachineAnswer, LaunchWithState } from "./agentLaunch.ts";
+import { readWaitLimitMs } from "./authenticatedReadRules.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
-import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
+import {
+  machineSessionsConfirmationMs,
+  type MachineSessionsNotice,
+} from "./machineSessionsRevision.ts";
 import { usePageVisibility } from "./pageVisibility.ts";
 import type { useProjects } from "./projectList.tsx";
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
@@ -17,6 +21,8 @@ import { sessionKey } from "./sessionReference.ts";
 import { replaced } from "./sessionRecords.ts";
 
 type ReadFacts = Omit<MachineAnswer, "records">;
+export const machineSessionsSilenceMs =
+  machineSessionsConfirmationMs + readWaitLimitMs;
 
 export function useMachineOverview(
   projects: ReturnType<typeof useProjects>,
@@ -55,18 +61,33 @@ export function useMachineOverview(
   const deletedAt = useRef(new Map<string, number>());
   const { visibility, settleRevealed } = usePageVisibility();
   const everRead = useRef(false);
+  const lastReadSucceeded = useRef(false);
   // The revision of the latest full answer this page's reads took.
   const heldRevision = useRef<string | undefined>(undefined);
+  const actionVersion = useRef(0);
+  const recordsChangedAt = useRef(new Map<string, number>());
+  const factsChangedAt = useRef(0);
+  const lastAskedNotice = useRef<MachineSessionsNotice | undefined>(undefined);
+  const updateSchedule = useRef<(() => void) | undefined>(undefined);
+  const invalidateRevision = useCallback(() => {
+    actionVersion.current += 1;
+    heldRevision.current = undefined;
+    lastAskedNotice.current = undefined;
+    queueMicrotask(() => {
+      updateSchedule.current?.();
+    });
+    return actionVersion.current;
+  }, []);
   const setRecords = useCallback(
     (
+      keys: readonly string[],
       change: (known: readonly LaunchWithState[]) => readonly LaunchWithState[],
     ) => {
-      // An action changed what the page shows outside the poll: the held
-      // revision no longer matches this view, so the next poll asks in full.
-      heldRevision.current = undefined;
+      const changedAt = invalidateRevision();
+      for (const key of keys) recordsChangedAt.current.set(key, changedAt);
       setSessions((current) => ({ ...current, known: change(current.known) }));
     },
-    [],
+    [invalidateRevision],
   );
   const asks = useRef(0);
   const [readsSettled, setReadsSettled] = useState(0);
@@ -77,13 +98,11 @@ export function useMachineOverview(
   const lastRequested = useRef(0);
   // The next asked read must observe evidence begun after it; only
   // `rereadOffers` (Host switch) sets this. Regular polls stay unmarked.
-  const freshAsk = useRef(false);
+  const freshAsk = useRef<symbol | undefined>(undefined);
   const reread = useCallback(() => {
     setRequested((value) => value + 1);
   }, []);
   const latestNotice = useEffectEvent(() => notice);
-  const lastAskedNotice = useRef<MachineSessionsNotice | undefined>(undefined);
-  const takeNotice = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
     if (visibility === "hidden") return;
     let current = true;
@@ -92,55 +111,57 @@ export function useMachineOverview(
     const unwanted = new AbortController();
     let reading = false;
     let waiting: ReturnType<typeof setTimeout> | undefined;
-    function pendingNotice() {
+    const fallbackAt = Date.now() + checkIntervalMs;
+    function liveNotice() {
       const latest = latestNotice();
-      const previous = lastAskedNotice.current;
-      if (latest === undefined || latest.signal.aborted) return false;
-      if (latest.revision === heldRevision.current) {
-        lastAskedNotice.current = latest;
-        return false;
-      }
-      return (
-        latest.revision !== previous?.revision ||
-        latest.signal !== previous.signal
-      );
+      if (latest === undefined || latest.signal.aborted) return undefined;
+      const expiresAt = latest.receivedAt + machineSessionsSilenceMs;
+      return Date.now() < expiresAt ? { latest, expiresAt } : undefined;
     }
     const read = () => {
       reading = true;
       clearTimeout(waiting);
-      const latest = latestNotice();
-      if (latest !== undefined && !latest.signal.aborted)
-        lastAskedNotice.current = latest;
+      lastAskedNotice.current = liveNotice()?.latest;
 
       const askedAt = Date.now();
+      const action = actionVersion.current;
       asks.current += 1;
       const ask = asks.current;
       const fresh = freshAsk.current;
-      freshAsk.current = false;
       void machine
         .readSessionsSince(
           heldRevision.current,
           unwanted.signal,
-          fresh ? { fresh: true } : undefined,
+          fresh === undefined ? undefined : { fresh: true },
         )
         .then((answered) => {
           if (!current) return;
+          if (freshAsk.current === fresh) freshAsk.current = undefined;
+          const superseded = action !== actionVersion.current;
+          lastReadSucceeded.current = answered !== undefined && !superseded;
           if (answered !== undefined && "unchanged" in answered) {
             // What the page holds still stands: only this ask answered it.
             setSessions((current) => ({ ...current, answeredAsk: ask }));
           } else if (answered !== undefined) {
             const { records, revision, ...facts } = answered;
-            heldRevision.current = revision;
+            if (!superseded) heldRevision.current = revision;
             const kept = records.filter(
               (record) =>
                 (deletedAt.current.get(sessionKey(record.session)) ?? -1) <
                 askedAt,
             );
             setSessions((current) => ({
-              known: replaced(kept, current.known, current.read ? askedAt : 0),
+              ...(factsChangedAt.current > action ? current : facts),
+              known: replaced(
+                kept,
+                current.known,
+                current.read ? askedAt : 0,
+                (record) =>
+                  (recordsChangedAt.current.get(sessionKey(record.session)) ??
+                    0) > action,
+              ),
               read: true,
               answeredAsk: ask,
-              ...facts,
             }));
           }
           setOffersReading(false);
@@ -150,36 +171,66 @@ export function useMachineOverview(
           setSettledFor(projects);
         });
     };
+    const schedule = () => {
+      if (!current || reading) return;
+      clearTimeout(waiting);
+      const live = liveNotice();
+      if (live !== undefined) {
+        const { latest, expiresAt } = live;
+        if (latest.revision === heldRevision.current) {
+          lastAskedNotice.current = latest;
+          if (lastReadSucceeded.current) {
+            waiting = setTimeout(schedule, expiresAt - Date.now());
+            return;
+          }
+        } else if (
+          latest.revision !== lastAskedNotice.current?.revision ||
+          latest.signal !== lastAskedNotice.current.signal
+        ) {
+          read();
+          return;
+        }
+      }
+      waiting = setTimeout(read, Math.max(0, fallbackAt - Date.now()));
+    };
     if (
       visibility === "revealed" ||
       !everRead.current ||
       lastRequested.current !== requested ||
       lastProjects.current !== projects ||
-      pendingNotice()
+      freshAsk.current !== undefined
     ) {
       lastRequested.current = requested;
       lastProjects.current = projects;
       read();
-    } else waiting = setTimeout(read, checkIntervalMs);
-    takeNotice.current = () => {
-      if (!reading && pendingNotice()) read();
-    };
+    } else schedule();
+    updateSchedule.current = schedule;
     return () => {
       current = false;
-      takeNotice.current = undefined;
+      updateSchedule.current = undefined;
       clearTimeout(waiting);
       unwanted.abort();
     };
   }, [visibility, readsSettled, settleRevealed, requested, projects, machine]);
   useEffect(() => {
-    takeNotice.current?.();
+    const signal = notice?.signal;
+    const update = () => {
+      updateSchedule.current?.();
+    };
+    signal?.addEventListener("abort", update);
+    update();
+    return () => {
+      signal?.removeEventListener("abort", update);
+    };
   }, [notice]);
 
-  const setFacts = useCallback((facts: ReadFacts) => {
-    // Same as setRecords: facts from an action are not the poll's revision.
-    heldRevision.current = undefined;
-    setSessions((current) => ({ ...current, ...facts }));
-  }, []);
+  const setFacts = useCallback(
+    (facts: ReadFacts) => {
+      factsChangedAt.current = invalidateRevision();
+      setSessions((current) => ({ ...current, ...facts }));
+    },
+    [invalidateRevision],
+  );
   return {
     sessions,
     settledFor,
@@ -189,7 +240,7 @@ export function useMachineOverview(
     reread,
     rereadOffers: () => {
       setOffersReading(true);
-      freshAsk.current = true;
+      freshAsk.current = Symbol();
       reread();
     },
     setFacts,

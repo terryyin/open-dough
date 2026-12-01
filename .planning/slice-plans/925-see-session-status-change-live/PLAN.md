@@ -209,11 +209,14 @@ detail. See `slice2-return.md`, `slice2-final.log.run.json` and
 `slice2-consumer-trace-with-dispositions.md` in checkout evidence.
 Independent review clarified the journey's steps and reran that E2E with
 authored lint. See `slice2-refactor-return.md`.
+Accepted on `origin/codex/see-session-status-change-live` at
+`6976c3cddfcab4d69276070e116620e0d96a16d2` and attached to the existing
+branch observer. Publication receipt is in `slice2-delivery.log`.
 
 ### 3. Quiet streams replace recurring overview reads
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Examples 2–3, with mounted races and existing action and history readers.
 
 Once a usable session confirmation has reconciled the page, the timer yields
@@ -225,6 +228,23 @@ bookkeeping, explicit post-action requests and fresh Host switch semantics.
 An SSE trigger cannot downgrade a pending fresh ask or hide a change that
 arrives during an in-flight read. Keep attempt and inbox refresh evidence
 independent wherever their previous progress depended on the timer.
+
+Accepted proof at the slice 3 boundary: authored lint and Dashboard types
+passed. Mounted Chromium passed 32 cases in 12 files. A matched live notice
+kept the overview quiet, Git confirmations did not hide session silence,
+and failed reconciliation recovered by conditional GET with the held
+revision. The delayed-response tests protected confirmed Done and deletion
+and still accepted an unrelated session from the pre-deletion answer.
+The fresh Host switch read settled before the next notice took its turn.
+Inbox and followed-attempt reads progressed on their own timers. Playwright
+passed 44 cases with one worker. The extended two-project journey observed
+the peer's failed stream open, conditional catch-up and recovered SSE while
+the other page held its original stream. The run also exercised Host switch,
+post-action reads, terminal actions, Recently done and on-demand history.
+See `slice3-return.md`, `slice3-verified.log.run.json` and
+`slice3-consumer-trace-with-dispositions.md` in checkout evidence.
+Independent review separated the browser recovery steps and reran the
+focused E2E and authored lint. See `slice3-refactor-return.md`.
 
 ### 4. Feedback maintenance uses the page's observed overview
 
@@ -255,12 +275,12 @@ browser polling turn. Record the fixture and remaining limits with the result.
 ### G1. Browser overview cadence during server delivery rollout
 Reported: slice 1 — "The browser still uses its existing overview schedule."
 Story clause: "A connected page reconciles its overview on a changed observation and skips steady overview GETs."
-Disposition: interim until slices 2, 3
+Disposition: proved by slice 3: machine-session-stream-fallback.spec.ts and the two-project browser recovery journey
 
 ### G2. A pre-action overview can replace confirmed session state
 Reported: slice 2 — "Inspection of setRecords and replaced found that a full overview already in flight can replace a newer confirmed record with an older state for the same session. The deletion timestamp only filters deleted records."
 Story clause: "Delayed reads must respect a newer confirmed action, including deletion."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: mounted held Done and deletion replies with preserved independent rows
 
 ### G3. Settings has a separate overview reader during rollout
 Reported: slice 2 — "Settings retains its separate reads until slice 4."

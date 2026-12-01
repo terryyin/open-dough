@@ -17,9 +17,6 @@ export type ReadSessions = {
   // Asks for a prompt machine-sessions read on the same path as the internal
   // poll trigger, without marking a fresh Host-switch observation.
   readonly rereadSessions: () => void;
-  // How many of the page's machine observations have settled, at their
-  // visible-page pace: other machine-local reads follow it.
-  readonly observations: number;
   readonly creations: MachineAnswer["creations"];
   readonly hostOperations: MachineAnswer["hostOperations"];
   // Asks for the retained sessions' full entries (`./retainedHistory.ts`),

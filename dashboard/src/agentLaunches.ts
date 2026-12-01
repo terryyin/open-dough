@@ -93,7 +93,6 @@ export function useAgentLaunches(
   return {
     rereadOffers,
     rereadSessions: reread,
-    observations: readsSettled,
     records: readAnswered ? configuredKnown : undefined,
     readHistory: retained.readHistory,
     workspaces: sessions.workspaces,

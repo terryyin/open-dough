@@ -33,6 +33,7 @@ export const machineSessionsRevisionEventSchema = z.object({
 export type MachineSessionsNotice = {
   readonly revision: string;
   readonly signal: AbortSignal;
+  readonly receivedAt: number;
 };
 
 export function machineSessionsRevisionFrom(data: string): string | undefined {

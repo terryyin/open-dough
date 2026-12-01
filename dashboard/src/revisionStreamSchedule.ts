@@ -109,7 +109,7 @@ export function useRevisionStreamSchedule({
         delivery === "stream" &&
         !signal.aborted
       )
-        onSessionsNotice?.({ revision, signal });
+        onSessionsNotice?.({ revision, signal, receivedAt: Date.now() });
     },
   );
 

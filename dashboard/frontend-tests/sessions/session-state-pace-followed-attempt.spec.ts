@@ -4,6 +4,7 @@ import type { LaunchAttemptRecord } from "../../src/agentLaunch.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
+import { controlledRevisionDelivery } from "../observation/revision-stream-delivery-supply.ts";
 import {
   mountSessionCards,
   readyStory,
@@ -107,4 +108,36 @@ test("a pace begins only once the read that a followed attempt's change asks for
   await expect
     .poll(() => readTimes)
     .toEqual([opened, changedAt, settledAt + checkIntervalMs]);
+});
+
+test("a failed attempt wait retries while the session stream keeps the overview quiet", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const delivery = controlledRevisionDelivery();
+  const attempt = makeMe.anAcceptedAttempt.adHoc().please();
+  const initial = {
+    ...attemptAnswer(attempt, 1, true).please(),
+    revision: "running",
+  };
+  const waitForAttemptChange = vi
+    .fn<MachineReadSource["waitForAttemptChange"]>()
+    .mockResolvedValueOnce(undefined)
+    .mockImplementation(() => new Promise(() => undefined));
+  const machine = await mountSessionCards({
+    reading: initial,
+    machineReads: { waitForAttemptChange },
+    subscribeRevision: delivery.subscribeRevision,
+  });
+  await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(1);
+  await expect.poll(() => delivery.subscriptions).toHaveLength(1);
+  delivery.subscriptions[0]?.handlers.onSessionsRevision?.("running");
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(2);
+  expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
+    id: attempt.id,
+    changes: 1,
+  });
+  expect(machine.readSessionsSince).toHaveBeenCalledTimes(1);
 });
