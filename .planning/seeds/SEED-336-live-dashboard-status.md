@@ -122,6 +122,33 @@ stream budget, review-state meanings and save rules are unchanged.
 6. Revealing older rows or a new publication on the selected project → settled
    rows keep their labels while their links are resolved again.
 
+<a id="tighten-review-stream-ordering-and-ownership"></a>
+
+### Tighten review stream ordering and ownership
+
+**Identity:** SEED-336#tighten-review-stream-ordering-and-ownership
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md","assessment":"not-ready","reasons":["Slice 3 premise unobserved: the surviving backend proofs (authenticated-read-revision-stream-reviews.spec.ts, story-review-state-admission.spec.ts) were not shown to fail with the announcement or sequence increment scratch-removed; the preparation scratch product edit was refused."],"basis":{"document":"30775ec6acd947c9a7f3926f7a4a27708ec3df3758e42754227cb16094893e2c","plan":"5ccbc34dcb71a18ff828f5b0c200430e5cae6cfeaadeee92cb463db2571eebac"}}
+```
+
+**Goal.** Maintainers changing how the page orders review answers can trust
+that a stale review read answering after a newer streamed change fails a
+test. The next status that streams on the same connection finds the page's
+shared reads and polled settings free of review streaming. Developers keep
+the same review cues.
+
+**Scope.** Bounded retrospective correction of
+[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/a1ae4f93044fdbc5e8c281432704141bce32e8c3/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
+(SEED-335#keep-review-cues-current-with-sse, commits `5073e31e0..a1ae4f930`).
+Every review read answers ordered marks, and the escape that let an unordered
+answer replace the shown one is removed. A mount case proves the ordering.
+Review states own their streamed page state, so the shared page holder and
+the polled local setting return to their pre-story contracts. Remove one
+duplicated backend case and one redundant e2e save step. Product promises stay
+as they are.
+
+**Plan:** [932 Tighten review stream ordering and ownership](../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md)
+
 <a id="stream-session-status"></a>
 
 ### See session status change live

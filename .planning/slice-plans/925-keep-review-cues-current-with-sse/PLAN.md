@@ -337,6 +337,23 @@ snapshot frame per stream open and one small frame per save.
   (examples 2–3) from the gap and fallback cases (example 4) under the sizing
   rules.
 
+## Execution complete
+
+Product advice: no priority change. The delivered behavior meets all six
+examples; the next sibling,
+[See session status change live](../../seeds/SEED-336-live-dashboard-status.md#stream-session-status),
+can reuse this story's pattern on the same connection: a typed ask per event
+family on the revision stream (`reviews=1`), answers stamped with
+`serverInstance` and sequence, and a recurring read that stops only once the
+stream has answered and resumes one interval after release. One correction,
+[Tighten review stream ordering and ownership](../../seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership)
+([plan](../932-tighten-review-stream-ordering-and-ownership/PLAN.md)), proves
+the newest-answer rule a held read could break, moves review streaming out of
+the shared page state before session status widens it, and removes two
+redundant cases; its plan stays not-ready until slice 3's surviving-proof
+premise is observed. Process review is deferred into wrap-up with Intent
+Coverage.
+
 ## Story obligations
 
 ### G1. A failed opening review snapshot leaves the stream without review states
