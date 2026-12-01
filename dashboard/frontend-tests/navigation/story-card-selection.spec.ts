@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { mountBoardFrame } from "./board-frame-mount.ts";
-import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
+import { emptyMachineAnswer } from "./board-frame-machine-sessions.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";

@@ -14,6 +14,7 @@ import { authenticatedSessionServices } from "../../src/sessionServices.ts";
 import { withPagePreferences } from "../../test-support/component-mount/framePreferences.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
+import { boardFrameMachineSessions } from "../navigation/board-frame-machine-sessions.ts";
 import {
   boardFrameObservationSupplying,
   forceRevisionStreamDelivery,
@@ -119,7 +120,7 @@ export async function mountIntentRecovery(
         reads: pageReadsSupplying({
           sessions: authenticatedSessionServices,
           observation,
-          machine: supply.machine,
+          machine: boardFrameMachineSessions(),
           intent: readSource,
         }),
         settingsOpen: false,

@@ -158,8 +158,16 @@ review frames with the stream's response.
 
 ### 2. Board frame machine reads in their own module
 Type: Structure
-Status: planned
+Status: done
 Proof: the nine specs importing `board-frame-observation-supply.ts` green, unchanged.
+Accepted proof (2026-12-01): the Board frame machine (`BoardFrameMachine`,
+defaults, `waitForChange`) now lives in
+`frontend-tests/navigation/board-frame-machine-sessions.ts`; the mount,
+`session-card-mount.ts` and `intent-read-recovery-page.tsx` build it directly,
+and the observation supply (213 lines) no longer carries machine options.
+Twelve frontend specs reaching it (the six direct importers, three through
+those support modules, and three launch specs covering `read`, `accept` and
+`waitForChange`) passed, 47 tests.
 
 Move the `MachineReadSource` supply out of
 `frontend-tests/navigation/board-frame-observation-supply.ts` so slice 3 can

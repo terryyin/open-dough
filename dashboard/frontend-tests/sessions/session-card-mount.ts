@@ -19,6 +19,7 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import type { InstructionTranscriptionSource } from "../../src/instructionTranscriptionSource.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
+import { boardFrameMachineSessions } from "../navigation/board-frame-machine-sessions.ts";
 import { boardFrameObservationSupplying } from "../navigation/board-frame-observation-supply.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 
@@ -164,7 +165,7 @@ export async function mountSessionCards({
           : supply.observation.readDetailFile(...args),
     },
     machine: {
-      ...supply.machine,
+      ...boardFrameMachineSessions(),
       ...machineReads,
       readSessionsSince,
       deleteRecord: deleteRecord ?? defaults.machine.deleteRecord,

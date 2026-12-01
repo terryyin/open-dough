@@ -1,7 +1,5 @@
-// Typed observation and machine replies for Board frame ConfiguredDashboard mounts.
+// Typed observation replies for Board frame ConfiguredDashboard mounts.
 import { onTestFinished } from "vitest";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { PublishedSnapshot } from "../../src/authenticatedRead.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
@@ -13,14 +11,12 @@ import type {
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import {
   backlogMarkdownOf,
-  emptyMachineAnswer,
   readBoardFixtureFile,
   rosterProfileTexts,
 } from "./board-frame-fixture-text.ts";
 
 export {
   backlogMarkdownOf,
-  emptyMachineAnswer,
   forceRevisionStreamDelivery,
 } from "./board-frame-fixture-text.ts";
 
@@ -44,7 +40,6 @@ export function holdPublishedSnapshot(work: PublishedWork) {
 
 export type BoardFrameObservation = {
   readonly observation: PublishedObservationReadSource;
-  readonly machine: MachineReadSource;
   readonly snapshotAsks: {
     readonly sourceId: string;
     readonly revision: string | undefined;
@@ -63,9 +58,6 @@ export function boardFrameObservationSupplying(
     detailFile,
     readProfiles,
     checkRevision,
-    machineAnswer = emptyMachineAnswer(),
-    machineRead,
-    accept,
     doneCatalog,
     listPublishedSessions,
   }: {
@@ -73,10 +65,6 @@ export function boardFrameObservationSupplying(
     detailFile?: PublishedObservationReadSource["readDetailFile"];
     readProfiles?: PublishedObservationReadSource["readProfiles"];
     checkRevision?: PublishedObservationReadSource["checkRevision"];
-    machineAnswer?: MachineAnswer & { readonly revision?: string };
-    // A case-owned reader it can change, hold pending or fail.
-    machineRead?: MachineReadSource["readSessionsSince"];
-    accept?: MachineReadSource["requestAcceptance"];
     // A case-owned done catalog read, in place of each snapshot's catalog.
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // A case-owned published sessions list, in place of each snapshot's list.
@@ -207,33 +195,8 @@ export function boardFrameObservationSupplying(
     },
   };
 
-  const machine: MachineReadSource = {
-    ...pageReadsSupplying({}).machine,
-    readHistorySince: () => Promise.resolve(undefined),
-    waitForAttemptChange: () => Promise.resolve(undefined),
-    readSessionsSince:
-      machineRead ??
-      ((...args) => {
-        const [held, , options] = args;
-        const revision = machineAnswer.revision ?? "m".repeat(40);
-        return Promise.resolve(
-          options?.fresh !== true && held === revision
-            ? { unchanged: true, revision }
-            : { ...machineAnswer, revision },
-        );
-      }),
-    requestAcceptance:
-      accept ??
-      (() =>
-        Promise.resolve({
-          kind: "failed",
-          explanation: "This Board frame supplies no acceptance.",
-        })),
-  };
-
   return {
     observation,
-    machine,
     snapshotAsks,
     detailPaths,
     queueSnapshot: (work) => {
