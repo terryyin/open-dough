@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 - [Wait for required conditions before load-sensitive proof](seeds/SEED-367-bounded-slice-active-time.md#wait-for-a-quiet-machine-before-load-sensitive-proof) — SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof ([plan](slice-plans/923-wait-for-required-conditions-before-load-sensitive-proof/PLAN.md))
 - [Make early Claude completion proof fast and reliable](seeds/SEED-341-simplify-session-tests.md#simplify-remaining-session-tests) — SEED-341#simplify-remaining-session-tests ([plan](slice-plans/924-make-early-claude-completion-proof-reliable/PLAN.md))
-- [Keep the Board current through GitHub backoff](seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard) — SEED-336#show-github-retry-on-the-dashboard ([plan](slice-plans/612-show-github-retry-on-the-dashboard/PLAN.md))
 
 ## Backlog list
 
