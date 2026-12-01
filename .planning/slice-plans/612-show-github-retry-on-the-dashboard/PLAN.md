@@ -1,252 +1,175 @@
-# Show GitHub retry on the dashboard
+# Keep the Board current through GitHub backoff
 
 **Identity:** SEED-336#show-github-retry-on-the-dashboard
 **Source:** [Story](../../seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard)
 
 ## Goal and scope
 
-A developer keeps reading the last published snapshot during GitHub backoff
-and sees the backend's wait, next planned attempt when known, actual retry in
-progress, and recovery. A streaming page keeps its connection through the
-wait and retry; transport health remains distinguishable from upstream health.
-HTTP fallback and a first visit without a snapshot report the same backend
-status. The backend retries for active observation without a browser request
-at expiry. The source's five examples define the complete promised journey.
+During a GitHub rate limit, Board observation that local Git answers keeps
+running: the revision stream (watched branches or not), HTTP revision checks,
+Taken branch heads and pinned Board reads. Only reads that ask GitHub (a
+profile addition's account, GitHub Actions CI status/proof/comparison) wait,
+report their own wait, and are read once when it ends. The notice names only
+what waits. The story's five examples define the promised journey.
 
-Exclude sibling review/session/CI/host event migrations, additional status
-connections, manual retry overrides, and a general migration of ordinary
-transient content recovery. Preserve source selection, the existing stream
-budget, authentication/admission, snapshot interpretation, and useful content
-catch-up. This plan authorizes no implementation by itself.
+Excluded: backend-owned retry scheduling, SSE retry status, changes to the
+owner's passive cooldown operation, Review changes reads, a manual retry, and
+the sibling review/session/CI follow-up/host streaming stories. Required
+restriction (story): no GitHub request before the request owner's wait ends;
+the owner stays the only admission authority. This plan authorizes no
+implementation by itself.
 
 ## Architecture and PFE
 
-Follow Accepted [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them),
-[ADR 0002 — Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution),
-[ADR 0010 — Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md),
-and the [Architectural North Star](../../NORTH-STAR.md) (plain Vitest for
-backend handler and narrow UI component unit tests, `@playwright/test` only for
-representative `e2e/` journeys, and zero new wrappers or instrumentation added
-to `test-support`). Status is
-machine-local observation evidence, never story state. SSE and HTTP carry
-the same domain meanings, including planned time versus attempt versus success.
+Follow Accepted [ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them)
+(observation evidence, never story state),
+[ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
+and the [Architectural North Star](../../NORTH-STAR.md): plain Vitest for unit
+tests (Node for backend, Vitest Browser Mode for UI), `@playwright/test` only in
+`e2e/` for representative journeys, no new wrapper in `test-support` (any other
+touch there only removes code), and production seams shaped so specs exercise
+production code directly.
 
-PFE at `22bb416f10d6d8c723a12f8d93f51d008b1d3c3c`:
+PFE at `30af4b096`:
 
 | Responsibility | Existing owner and disposition |
 | --- | --- |
-| Machine-wide GitHub admission/wait | Change the shared request owner only as needed to expose authoritative current wait without an upstream read: `src/skills/dough-execute-plan/scripts/github-request-admission.mjs`, `github-requests.mjs`, and owner wire/client handling. Reuse its validated directed/fallback times, extension, persistence, first-read admission and scope. Do not add a dashboard cooldown authority or read its private persisted file directly. |
-| Active published-source observation | Extend `dashboard/server/revisionStreamObservation.ts` and `sourceRevisionStream.ts`, reusing `revisionChecks.ts`/`sharedObservation.ts` for listings. One source/scope observation owns demand, timer, wait/retry/recovery and cancellation. A status read joins that observation; it does not drive a due retry. |
-| Transport and HTTP/1.1 slots | Reuse `revisionStreamEvents.ts`, `requestedRevisionStream.ts`, and `revisionStreamSlot.ts`. Keep one dashboard stream per eligible visible page and the current cap; broaden status eligibility beyond a completed snapshot. Reuse existing local origin/source admission for HTTP status. |
-| Browser status/content | Change `revisionStreamSchedule.ts`, `revisionCheckRead.ts`, `readingLimit.ts`, `limitRecovery.ts`, and `publishedObservation.ts` so status updates do not tear down transport. Reuse the published snapshot readers for catch-up on backend recovery; GETs fetching content are not retry scheduling. Keep ordinary transient error policy distinct. |
-| Feedback | Extend `PublishedReadStatus.tsx`/`ReadingLimitNotice.tsx` and the existing failure/announcement surface. Retain snapshot revision/time and selection. Report connection loss separately; a heartbeat proves only transport liveness. |
+| GitHub admission and wait | Request owner (`Distribution/src/skills/dough-execute-plan/scripts/github-request-admission.mjs`), reached through `dashboard/server/ghRead.ts`. Reuse unchanged: it already answers a held GitHub read as limited without asking GitHub. |
+| Git-backed revision observation | `sharedVerifiedOriginTrunk.ts`, `performedRevisionCheck.ts`, `revisionStreamSubscriber.ts`, `performedBranchRead.ts`. Remove the `requireCoreReadsAllowed` gate from the three callers, then delete it from `ghRead.ts` when unused. |
+| Page-wide limit | `dashboard/src/readingLimit.ts` and `authenticatedGet.ts`, which today withhold every non-`local` read. Withhold proactively only reads that always ask GitHub, declared by the reader through a typed option in the shared read contract (`authenticatedReadRules.ts`), not by inspecting query text. CI reads reach the boundary, where GitHub Actions reads get the owner's limited answer. |
+| Observation gating | `limitRecovery.ts` (`checksMayRun`, `freshReadBlocked`) and `revisionStreamSchedule.ts` (`limitedUntil` effect dependency and close-on-limited). A standing limit or limit-withheld detail stops neither checks nor the stream; recovery at T still re-reads withheld detail through the existing memoized `readAfresh`. |
+| Feedback | `ReadingLimitNotice.tsx` / `PublishedReadStatus.tsx` and the per-detail withheld labels. Change wording only; no new layout or component. |
 
-The owner greeting already advertises optional operations under protocol 2.
-Keep a passive status operation additive and capability-gated: generalize
-`github-request-owner-link.mjs`'s current workflow-rerun-only operation gate.
-A responsive older owner must receive no unsupported status frame and must
-not be replaced to acquire the capability. Continue normal published reads
-through it, retaining validated waits learned from held/refused read answers;
-missing passive status is unknown, never recovery. The dashboard still owns
-its next observation attempt and the existing owner still admits GitHub reads.
-Do not carry status across a change of host/login scope.
-
-Expected oversized edit: `sourceRevisionStream.ts` is **255 lines**. Slice 1
-separates subscriber/HTTP stream delivery from shared source observation and
-its scheduling, keeping its public entry point and `RevisionStreamObservation`
-callers stable. Preserve listing sharing, per-subscriber watched answers,
-setup-departure cancellation, and last-subscriber cleanup through the existing
-backend stream specs. Do not split at arbitrary line counts.
-
-Near the limit: `revisionStreamSchedule.ts` 245, `publishedObservation.ts` 249,
-backend stream spec 247, shared `github-requests.mjs` 228 and owner 245.
-Slices 2–3 keep status projection separate from connection lifecycle and
-snapshot orchestration; grow focused specs in new files using existing support.
-If owner handling exceeds 250, separate passive status handling from request
-execution along their existing protocol boundary, preserving clients. Recheck
-every proposed edit under the installed refactor skill's file-size rule.
+Every edited file is under 250 lines (`revisionStreamSchedule.ts` 238,
+`publishedObservation.ts` 245); this change removes code from both. Recheck
+each edit under the installed refactor skill's file-size rule.
 
 ## Decisive premises and preparation observations
 
-Observed 2026-11-13 in this owned checkout at `22bb416f10d6d8c723a12f8d93f51d008b1d3c3c`.
-Initial test setup could not create a bundle below absent local `node_modules`;
-`npm ci` exited 0, and the same focused routes then passed. No product change
-was needed for that setup defect. The browser run used AC power and the
-maintained macOS guard. No scratch observation edit remains.
+Observed 2026-12-01 in this owned workspace at `30af4b096`, after `npm ci`
+(exit 0), on AC power with load average about 4–5. Every scratch edit was
+reverted; `git status` showed only planning files afterwards.
 
-| Premise and consuming operation | Result-bearing observation | Unverified remainder and owner |
+| Premise and consuming operation | Result-bearing observation | Unverified remainder |
 | --- | --- | --- |
-| Real backend stream route can observe sharing, cleanup and a GitHub wait (slice 1). | Command A below exited 0: two selected cases reached real HTTP and fake `gh`, shared listings across streams, stopped pace after last close, and delivered a 120-second limited event. | New due-time scheduler and progress states require slice 2 proof. No claim that these baseline tests already prove them. |
-| The current browser journey retains the snapshot through a wait and recovers (slice 2). | Command B exited 0: A and its retrieval time remained, no premature GitHub read, browser reopen at T and eventual B. | Replace its old close/reopen expectations with direct same-connection and backend-originated-attempt assertions. |
-| Removing one catch close would keep the connection (slice 2). | **False.** Command B still exited 0 with only the catch-handler `stopHolding()` removed in a scratch edit. `noteLimit` also changes the effect dependency; cleanup closes it. The edit was reverted. | Slice 2 separates status subscription from lifecycle eligibility. Existing test is not accepted as discrimination for keeping a stream. |
-| Status before a snapshot and backend-owned HTTP fallback exist today (slice 3). | **False by contract trace:** `requestedRevisionStream.ts` requires `at`; `revisionStreamSchedule.ts` requires a settled shown revision; `limitRecovery.ts` invokes browser `readAfresh` after its limit expires. The successful B journey exercises that existing timer-driven path. | Slice 3 adds status/demand independent of snapshot and proves it through the real boundary. No retained test is claimed for the new route. |
-| Optional owner capability absence can preserve normal reads (slice 2). | Command C exited 0 (2 passed): the legacy owner answered the read without receiving an unsupported action frame; startup refused a responsive incompatible owner without replacement or a GitHub call. | Slice 2 extends the same fixture to the new status operation and keeps workflow-rerun gating distinct. |
+| Git-backed stream answers during a held wait with zero GitHub calls once the gate goes (slice 1). | Command A, with the scratch gate removed from `revisionStreamSubscriber.ts` and the watched expectation changed to `{revision: published, changed: true}`: exit 0, and its existing `server.github.calls.slice(before)` equals `[]` assertion passed for the watched and plain streams. | Unchanged revision with a moved watched branch reads heads from the same Git advertisement (`performRevisionCheck`); slice 1's journey proves it. |
+| Backend consumers of the three gates (slice 1). | Command B with all three gates removed: one failure, `a watched stream reports a standing core wait without a REST branch listing`; 37 Vitest files (216 tests) and the remaining Playwright backend cases passed. | None. |
+| Browser and journey consumers (slice 1). | Command C (26 limit, auto-refresh, stream and Intent journeys) with the gates removed plus a scratch browser change (withhold only `committed=added` and `intent=ci-` queries, ignore the limit in the stream effect and `checksMayRun`/`freshReadBlocked`): 7 failures. Command D (frontend `observation` and `intent`): 1 failure of 390, `a standing rate limit pauses opening the subscription until it ends`. Command C with only the server gates removed: the same 7 fail. | All four `limit-recovery-*` journeys and `limited-reading-*` recovery behavior passed under the scratch, so recovery at T is unchanged. |
+| Discriminating proof (slices 1–2). | Under the server scratch, six journeys failed on `Expected: 502, Received: 200` for a check or stream answered during the wait, and `revision-stream-lost` lost its resume notice. The journeys therefore discriminate gate presence. A plain Node unit test of `performRevisionCheck` cannot: the gate sits in its callers' `observe` closures, and the module-level `GitHubRequests` client would contact a real owner. | None; proof stays at the real boundary for the gate and in Vitest for browser gating and wording. |
+
+The seven journey consumers: `e2e/intent/intent-read-boundary-recovery.spec.ts:132`,
+`e2e/observation/auto-refresh-rate-limit.spec.ts:84`,
+`limit-recovery-check.spec.ts:39`, `limited-reading-check.spec.ts:40`,
+`limited-reading-detail.spec.ts:42`, `limited-reading-profile-history.spec.ts:41`,
+`revision-stream-lost.spec.ts:54`.
 
 ```sh
-# A: real backend boundary; controlled observation pace
-npm run test:dashboard:backend -- dashboard/backend-tests/observation/authenticated-read-revision-stream.spec.ts --grep 'two streams of one source|rate-limited listing'
-# B: real browser/server/request owner; controlled page and owner clocks
-caffeinate -s -i npm run test:e2e -- e2e/observation/revision-stream-lost.spec.ts --grep 'a rate-limited stream answer'
-# C: legacy capability and owner replacement policy
-node --test --test-name-pattern='a legacy read-only owner|startup refuses' src/skills/dough-execute-plan/scripts/ci-github-workflow-repeat-transport.test.mjs src/skills/dough-execute-plan/scripts/github-request-owner-startup.test.mjs
+# A: watched stream during a held wait (real boundary, fake gh)
+npm run --silent test:dashboard:backend -- dashboard/backend-tests/observation/authenticated-read-verified-branches.spec.ts --grep 'standing core wait'
+# B: backend observation consumers
+caffeinate -s -i npm run --silent test:dashboard:backend -- dashboard/backend-tests/observation
+# C: limit, auto-refresh, stream and Intent journeys
+caffeinate -s -i npm run --silent test:e2e -- e2e/observation/limit*.spec.ts e2e/observation/limited*.spec.ts e2e/observation/auto-refresh*.spec.ts e2e/observation/revision-stream*.spec.ts e2e/intent/intent-read-boundary-recovery.spec.ts
+# D: frontend observation and Intent
+caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/observation dashboard/frontend-tests/intent
 ```
 
-The passive owner status operation and backend retry/heartbeat are new work,
-not premises that they already exist. Existing controlled clock and HTTP
-fixtures are available through the successful routes above. Extend their
-observation clocks rather than substituting a mocked scheduler. No paid,
-credentialed or developer-operated probe is required for this story's proof.
+All runs used `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES`.
+No paid, credentialed or developer-operated probe is needed.
 
-## Outside-in proof and affected consumers
+## Outside-in proof
 
-For the unit proof of waiting, retrying and recovery,
-[render the notice](../../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#design-production-code-for-testability) from the typed observation status without
-starting a stream or arranging a GitHub response. Exercise scheduling through
-the observation owner with its clock and request owner. The streaming journey
-still proves delivery to the page.
-
-| Promise | Owning slice | Observable proof |
+| Promise | Slice | Observable proof |
 | --- | --- | --- |
-| Example 1: same connection, retained A/time, wait → real attempt → success, no browser request at T | 2 | New real-boundary streaming journey plus controlled backend test: pause browser clock/request activity, advance backend/owner clock to T, block and then release fake GitHub so retrying is observable; upstream request starts once, same connection survives until recovery, notice clears only on success. Include unchanged-revision success. |
-| Example 2: shared retry, extension, fallback wait without usable GitHub time | 2 | Two stream subscribers plus request-owner admission tests: hold until T, extend beyond old T, observe updated backend status on both; no upstream start during either wait, one source/scope listing on resume. Use existing owner fallback policy rather than browser-invented time. |
-| Owner compatibility and scope correctness | 2 | Legacy owner still serves ordinary reads, receives zero unsupported status frames and is not replaced; capable owner status costs zero GitHub calls; previous clients still read the extended greeting; workflow rerun keeps its own capability; owner loss/login change produces unknown or current-scope status. |
-| Example 3: healthy long wait versus lost/silent stream | 2 | Advance controlled clocks beyond the ordinary silence bound while transport remains healthy; no false loss. Then suppress transport liveness/close it: show connection loss with A and the last upstream status retained, reconnect and receive current status. A heartbeat must not clear GitHub failure or update snapshot retrieval time. |
-| Example 4: HTTP fallback interest, autonomous attempt and catch-up | 3 | Real browser slot-budget journey plus backend HTTP test: slotless page registers bounded observation demand, stops GETs while that demand is active, backend/owner advances to T and attempts once; next GET reports current status. Slot handover keeps one demand/attempt owner. |
-| Example 5: initial wait, catch-up, visibility and source departure | 3 | Real initial-page journey: no snapshot/valid `at` precondition for status; waiting then retrying shown before content, success triggers normal read. Hide/leave/reveal and switch source: last demand cancels observation, other page continues, no stale answer changes new source. |
+| Example 1: streaming page with a watched branch shows B and the moved head during the wait, same connection, zero GitHub requests | 1 | Rewrite `revision-stream-lost.spec.ts:54` as the representative streaming journey: limit learned from a held profile addition; trunk and the watched branch move; the page shows B and the head before T with no new stream open and no GitHub call. Frontend Vitest: invert `revision-stream-delivery.spec.ts:85` so a standing limit leaves the subscription open. |
+| Example 2: HTTP fallback checks and Board reads answer from Git during the wait | 1 | Flip the check assertions in `limited-reading-detail` and `limited-reading-profile-history` from 502 to answered. Frontend Vitest for `useLimitRecovery`: a standing limit and limit-withheld detail leave `checksMayRun` true and `freshReadBlocked` false. |
+| Example 3: a withheld profile account waits until T, read once at T, later directed wait moves T | 1–2 | Retained: `limit-recovery-credit-*`, `limit-recovery-detail`, `limit-recovery-tabs` and `limited-reading-profile-history` (passed under the Command C scratch); rerun in slice 2 with the new wording. |
+| Example 4: GitHub Actions CI comparison waits and reads once at T | 2 | Frontend Vitest in `dashboard/frontend-tests/intent/`: a limited CI comparison answer shows its wait until T and is read once at T. Owner holding a GitHub read without asking is retained in `authenticated-read-admission.spec.ts` (Node Vitest). |
+| Example 5: first visit during a wait opens the Board from Git; only GitHub-backed detail reports its wait | 2 | `limited-reading-detail` (limit met during the first open) asserts the opened Board and the new wording. Vitest Browser Mode component test renders the notice from its typed inputs (`until`, `work`, `withheld`) without a stream or GitHub. |
 
-Consumer starting points: browser `revision-stream*.spec.ts`,
-`auto-refresh-rate-limit`, `auto-refresh-visibility`, `limited-reading-*`,
-`limit-recovery-*`; backend `authenticated-read-revision-stream*.spec.ts`,
-`authenticated-read-admission.spec.ts`, request-owner wire/admission/client tests
-under `src/skills/dough-execute-plan/scripts/`, and shared GitHub requests used
-by dashboard reads and CI observers. Inspect setup/assertions and trace changed
-protocols into those observers before selecting their focused regression proof.
-
-For each slice apply the installed
+Before each slice, apply the installed
 `dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect`,
-searching the project for the changed effect: `revisionStreamUrl`, `Automatic checks resume then.`,
-`limitedUntil`, `retryAfterSeconds`, and any added owner operation. Expand
-listed support/page-object exports to their journeys. Disposition each consumer
-as run, reused with matching evidence, or excluded because the effect does not
-reach its boundary. Do not infer unaffected consumers from filenames alone.
+searching for `requireCoreReadsAllowed`, `standingLimit`, `useStandingLimit`,
+`limitedUntil`, `checksMayRun`, `freshReadBlocked`, `Automatic checks resume
+then.`, `reads the published work then` and `asks GitHub nothing`.
 
 ## Ordered slices
 
-### 1. Separate shared source observation from stream delivery
-Type: Structure
-Status: planned
-Proof: Existing backend stream, setup-departure, browser stream and slot/visibility
-journeys retain their external behavior. Run the observation folder suites
-when they fit focused feedback; include reached owner consumers if changed.
-
-Separate the 255-line `sourceRevisionStream.ts` along the cohesive seam above,
-enabling immediately following slice 2. Keep API, subscriber-specific answers,
-single shared listing, cancellation and tracked-controller cleanup unchanged.
-Do not build general event subscriptions for later status migrations.
-
-Before altering retry behavior, capture the comparable two-page wait/recovery
-baseline below using the existing fake-GitHub/HTTP journey and controlled clocks;
-add no instrumentation or wrappers to `test-support`
-([Architectural North Star](../../NORTH-STAR.md)).
-
-### 2. Keep a streaming page informed while the backend waits and retries
+### 1. Board observation answers from Git during a GitHub wait
 Type: Behavior
 Status: planned
-Proof: Examples 1–3 through the real browser/server/owner boundary; focused
-owner admission/status tests and the complete affected observation consumers.
+Proof: Examples 1–2 above, then Commands B–D (C limited to the seven
+consumers plus `revision-stream*.spec.ts`) green.
 
-Behavior: Given snapshot A on visible streaming pages, GitHub backoff preserves
-A and the connection, reports the backend's wait and actual retry at T without
-a browser request, shares the attempt, handles an extended limit, and clears
-the notice only after successful observation. Connection loss is independently
-reported and recovery catches up.
+Behavior: Given a GitHub wait learned from a held profile addition, when the
+streaming or HTTP fallback page observes trunk and watched branches, it shows B
+and moved heads before T on the same connection, with zero GitHub requests,
+while the addition stays withheld.
 
-Expose the minimal passive owner wait status needed by the observer, without
-running GitHub or creating a second admission policy, with the legacy-owner
-compatibility path above. Implement the common
-source/scope observation lifecycle once: demand → observing/waiting → retrying
-→ observed or new wait/failure, with timer/in-flight cancellation on last demand
-and boundary shutdown. An asynchronous failure must be observed by this owner.
-Send transport liveness independently of GitHub progress. Separate browser status
-projection from stream effect dependencies, preserve content catch-up, and align
-status wording.
+Remove the three server gates and the then-unused `requireCoreReadsAllowed`.
+Give `authenticatedGet` a typed `asksGitHub` declaration, set only by the
+profile addition reader, replacing the default withholding and the `local`
+option collected history used to escape it. Drop `limitedUntil` from
+the stream effect and its close-on-limited branch. A standing limit and
+limit-withheld detail no longer stop checks or fresh reads. Consumers:
+rewrite `revision-stream-lost.spec.ts:54`; delete
+`limited-reading-check.spec.ts`, `auto-refresh-rate-limit.spec.ts` and
+`limit-recovery-check.spec.ts`, whose promise (checks wait for GitHub) this
+story retires, together with the `test-support` exports only they used;
+flip the check steps in `limited-reading-detail`, `limited-reading-profile-history`
+and `intent-read-boundary-recovery`; invert frontend `revision-stream-delivery.spec.ts:85`;
+delete the backend `standing core wait` case.
 
-Interim boundary: existing HTTP fallback keeps its previous behavior until
-slice 3 joins it to the same lifecycle. Slice 2 must not remove fallback or
-require a new owner protocol operation from unrelated existing clients.
+Interim: the notice may still say "Automatic checks resume then." or "reads the
+published work then"; slice 2 replaces that wording.
 
-### 3. Report backend retry before a snapshot and without a stream slot
+### 2. Only GitHub-backed detail says it waits
 Type: Behavior
 Status: planned
-Proof: Examples 4–5 through real HTTP and browser routes; full affected
-observation journeys, existing slot budget and withheld-content recovery cases.
+Proof: Examples 3–5 above, the notice component test, and the
+`limit-recovery-*`/`limited-reading-*` journeys green with the new wording.
 
-Behavior: Given a slotless visible page or a first visit during backoff, current
-backend status appears without a completed snapshot. Active demand causes the
-backend to retry at T even if no browser GET arrives then; later HTTP/stream
-observation catches up. Visibility, departure, reconnect and slot changes
-preserve the shared lifecycle and stop demand when no page remains interested.
+Behavior: Given a standing GitHub wait, the notice names only the detail that
+waits for GitHub and when it is read again, never checks or the published work;
+a first visit opens the Board from Git; GitHub Actions CI reads show their own
+wait and read once at T.
 
-Use the same domain status and source/scope observer as slice 2. Establish
-bounded HTTP observation interest with explicit release and eventual cleanup
-for a vanished page; test active interest across T independently of polling.
-Status reads bypass browser upstream-withholding only for this local operation;
-they never bypass request-owner admission for GitHub. Backend recovery permits
-the existing initial/withheld content readers to catch up, without a competing
-page-clock retry. Preserve ordinary transient failures and source-switch
-cancellation. Finish the contract documentation and comparative evidence.
+Change `ReadingLimitNotice.tsx` wording for its three cases; keep labels per
+withheld detail. The CI readers send their reads to the boundary and show its
+limited answer with T; CI adapter projects are outside this story's promise. Align wording across the Board, roster and
+Intent views.
 
-## Verification and comparison basis
+## Verification
 
-Apply [AGENTS.md test automation](../../../AGENTS.md#test-automation): before
-test changes resolve installed dough-makeme and, for browser tests/support,
-dough-page-objects against `.planning/open-dough.json`. Use existing builders,
-controlled owner/page/backend clocks and observable events; no wall-clock
-sleeps, `test.slow()` or suite/hook timeout overrides. New tests must discriminate
-the promised behavior: disabling autonomous scheduling, transport liveness or
-status eligibility must fail their corresponding journey.
+Apply [AGENTS.md test automation](../../../AGENTS.md#test-automation):
+installed `dough-makeme` and, for browser tests, `dough-page-objects` before
+test changes; no `test.slow()` or timeout overrides; delegated focused proof
+starts with `npm run --silent lint -- --authored &&`. Local gates per slice:
+the focused commands above, dashboard typecheck/build for changed TS, and
+staged lint. Long macOS runs: awake, AC power, `caffeinate -s -i`.
 
-Local gates: run the focused affected owner tests and observation suites above,
-dashboard typecheck/build for changed TS/wire contracts, and staged lint. Broader
-checks are added only for reached consumers, such as shared owner clients.
-For long runs on macOS: awake on AC, `caffeinate -s -i`; on battery, lid open and
-`caffeinate -i`, inspecting sleep logs afterwards. Inspect host load/memory and
-competing runs before expensive proof; respect full-suite admission. No full
-repository suite is required merely for this preparation's Markdown changes.
+Follow the shared
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+as written for every local and CI failure.
 
-Prospective comparison under ADR 0010: use the same two visible pages, source,
-fake GitHub limit/recovery, controlled 120-second wait and unchanged snapshot
-for before/after. Record browser/local requests, upstream attempts, response
-bytes, backend observation work and observed-change-to-stable-display time.
-Worth keeping: actual automatic backend retry with no expiry-time browser
-trigger, no premature upstream read or duplicated per-page attempt, no extra
-SSE connection, and no false connection-loss alarm during a healthy wait.
-Retained snapshot and shared steady-state GitHub pace must not regress. Explain
-added status/heartbeat bytes and their bounded cost against the user-visible
-gain; make no general traffic or latency improvement claim from this fixture.
-
-Follow [the project's failing and flaky test policy](../../../AGENTS.md#failing-and-flaky-tests)
-as written for every local/CI failure: base attribution is no exemption, and
-rerunning until green is no repair. An exact active repair owner is a
-coordination boundary whose files must be preserved. Published revision failures
-remain the executor's responsibility through applicable final CI.
+ADR 0010 comparison: with the same fixture (one held profile addition, 120 s
+wait, trunk advancing once), before/after record boundary requests, GitHub
+requests and time from push to the Board showing B. Worth keeping: B shown
+before T with zero GitHub requests before T. Bounded cost: Git-backed checks
+continue at their ordinary pace during the wait.
 
 ## Current decisions and readiness review
 
-- Same retry authority and status meanings across delivery modes; browser content
-  interpretation stays in the existing snapshot reader. Request-owner wait,
-  dashboard demand, transport health and published snapshot freshness are distinct.
-- No human checkpoint/trunk-only action or new product decision is needed.
-  No implementation or Take is authorized by this preparation.
-- Slice-plan refinement was not needed: one preserved-behavior reorganization
-  immediately enables the common streaming lifecycle; the following slice joins
-  bootstrap/fallback consumers to it. Each has one proof loop and a safe boundary.
-- No remaining slice-specific concern was identified within the inspected
-  boundaries. New behavior has explicit proof owners; preparation observations
-  are limited to the baseline and the false one-close premise above.
-
-## Learnings
-
-The browser's limit state currently couples presentation, content recovery and
-transport cleanup. Separating only the immediate close cannot preserve a stream;
-both its effect eligibility and source of progress must change together.
+- One rule: the browser withholds only reads that always ask GitHub; everything
+  else reaches the boundary, where the request owner alone admits GitHub reads.
+  That leaves CI adapter reads to the boundary too, with no delivery or
+  verification promise here (story scope limits).
+- No human checkpoint or trunk-only step; Story Branch or Trunk Mode is the
+  executor's ordinary choice.
+- Slice-plan refinement was not needed: the server and browser gates share
+  the same seven journey consumers (observed), so splitting them would rewrite
+  those journeys twice. Wording is a separate proof loop with an interim named
+  above.
+- No remaining slice-specific concern was identified within these boundaries.
+  Slice 1 is mostly deletions; if it overruns, split the three journey
+  deletions into their own Behavior-preserving step under the sizing rules.

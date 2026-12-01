@@ -12,7 +12,9 @@ scope: five stories
 ## Why this matters
 
 Developers monitoring work need a steady view of published and machine-local
-status. The browser currently closes its revision stream during GitHub backoff.
+status. Board observation now reads published work from Git, yet a GitHub
+rate limit still stops it: the page holds back its Board reads and revision
+stream until the wait ends.
 Local review state and sidebar links are polled independently, which adds
 requests and can make **Needs review** flash. Session status, CI follow-up, and
 host status have their own browser refresh schedules.
@@ -21,9 +23,10 @@ host status have their own browser refresh schedules.
 
 Keeping the current behavior or manually refreshing leaves avoidable requests
 and delays. Retaining settled review links alone would remove a source of
-flicker, and belongs in the review story. Moving GitHub retry scheduling and
-its indicator first gives developers a clear account of what the dashboard is
-doing and establishes a connection that can keep carrying local updates. Then
+flicker, and belongs in the review story. Keeping Git-backed observation
+running through GitHub backoff first, and saying only what still waits for
+GitHub, gives developers a current Board and keeps one connection that can
+carry local updates. Then
 bring review, session, CI follow-up, and host status onto that connection in
 order of user value. Each story delivers a usable view when later work waits.
 Host status comes last because its current sampler is already shared and the
@@ -54,81 +57,68 @@ have their own story.
 
 <a id="show-github-retry-on-the-dashboard"></a>
 
-### Show GitHub retry on the dashboard
+### Keep the Board current through GitHub backoff
 
 **Identity:** SEED-336#show-github-retry-on-the-dashboard
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/612-show-github-retry-on-the-dashboard/PLAN.md","assessment":"not-ready","reasons":["Realign plan 612 proof rows with plain Vitest unit tests (Node Vitest for typed observation handlers, Vitest + Chromium for UI notice states, e2e/ only for representative stream journeys) and zero test-support wrappers."],"basis":{"document":"94ec0694b0aeaaab9e15682a4cf24982fcbfdccef569aa8c573005c8c6865b6c","plan":"569740ee29d8583a3c5e301607f8956881be0f3c2dc897af45ff728900e35f64"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/612-show-github-retry-on-the-dashboard/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"3c92323b55688ea9c0874cbf0d665be27988f2ec2d96a6a85a5b5165328f618e","plan":"7243df5a467c40b29a23df4b2d9d925621bdb80f925834567c85c6aa585e8363"}}
 ```
 
 #### Goal
 
-A developer can keep reading the last published snapshot during GitHub backoff
-and see that the dashboard will retry automatically, when it plans to retry
-if known, and when that retry is in progress.
+A developer watching the Board during a GitHub rate limit keeps seeing
+published work advance, because observation that Git answers no longer waits
+for GitHub. Only the detail that GitHub alone can supply says it waits, and
+when it is read again.
 
 #### Scope
 
-- Backend owns GitHub wait, next attempt, and recovery for active
-  published-source observation; browser reports waiting, next planned retry when
-  known, actual attempt in progress, and recovery after a successful read
-  (neither timer expiry nor opening a connection establishes an attempt or
-  recovery).
-- Keep the last published snapshot readable with revision and retrieval time
-  throughout waiting and retrying; an eligible visible page keeps its SSE
-  connection through both, keeping GitHub progress and dashboard connection
-  health independently observable (including silent/lost connections).
-- Shared GitHub request owner remains authority for wait and admission: no
-  GitHub request before wait ends, extensions move reported retry later, and
-  backend schedules one shared attempt across interested pages without a browser
-  request at expiry.
-- Pages without an HTTP/1.1 stream slot retrieve current status and catch up
-  over HTTP while backend still retries on schedule; a first visit during a wait
-  learns status before any snapshot exists, without asking or waiting on GitHub.
-- Preserve visibility-scoped demand, connection budget, source selection, and
-  snapshot catch-up; a departed page cannot overwrite the selected source.
+- While the request owner holds GitHub reads back, reads that local Git
+  answers keep running at their ordinary pace on the local read boundary and in
+  the page: the revision stream (with or without watched story branches), the
+  HTTP revision check, branch heads of Taken entries, and the published Board
+  records and files read at a pin.
+- Reads that ask GitHub stay held until the owner's wait ends: a profile
+  addition's GitHub account (the human credited and avatar) and GitHub Actions
+  CI status, proof and comparison. Each reports its own wait where it is
+  shown, and the page reads it once on its own when the wait ends.
+- The rate-limit notice near the published source summary names what waits for
+  GitHub and when it is read again; it no longer says that checks or the
+  published work wait.
+- A visible streaming page keeps its connection through the wait. A first
+  visit during a wait reads the published work from Git.
 
 #### Scope limits and restrictions
 
-Review cues, sessions, CI follow-up, and host status migrate in their own
-stories. Add no manual retry override, extra stream per status, terminal
-transport, or durable story state; keep existing transient content-read error
-meanings, GitHub wait protection, local auth, and HTTP/1.1 stream budget. Having
-a snapshot is not a prerequisite for reporting backend status.
+Required restriction: no GitHub request before the request owner's wait ends,
+and a later directed wait moves the reported time. GitHub sets the wait;
+asking early risks a longer one. The request owner remains the only admission
+authority.
+
+Not undertaken: backend-owned retry scheduling or SSE retry status, changes to
+the owner's passive cooldown operation, Review changes reads (such as a Taken
+story's branch head resolved through GitHub), CI adapter projects whose CI is
+not GitHub, a manual retry, and review, session, CI follow-up and host
+streaming (their own stories). Transient read failure meanings, local auth and
+the HTTP/1.1 stream budget are unchanged.
 
 #### Key examples
 
-1. Visible streaming page shows snapshot A; GitHub rate-limits until T → retains
-   A and retrieval time on the same connection, announces automatic retry at T
-   with zero GitHub requests during the wait, backend attempts at T without a
-   browser request and reports retrying, and success clears the notice even if
-   revision is still A.
-2. Two pages observe one project; shared retry is refused with a later wait or no
-   usable GitHub time → both show the new planned attempt (or owner fallback)
-   without inventing success or retrying at old T.
-3. Streaming page waits past the ordinary silence bound → healthy connection
-   stays distinct from closed/silent; connection loss reports lost dashboard
-   freshness while retaining A and last GitHub status, and reconnecting catches
-   up without restarting the GitHub wait.
-4. HTTP/1.1 slotless page stops status GETs before T while interest is active →
-   backend still attempts once at T, and the next GET catches up.
-5. First visit during a shared wait (no snapshot) → sees retry status before
-   content; backend recovery enables initial content read; hiding/leaving ends
-   demand without disturbing other pages.
-
-#### UI, architecture, and evidence
-
-Describe wait, active retry, and connection loss distinctly near the published
-source summary without new layout/components; one backend observation status has
-the same meaning across SSE, HTTP, and browser without moving published-work
-interpretation to the backend (historical prose at
-`248e6e284:.planning/seeds/SEED-336-live-dashboard-status.md`).
-
-Observed on 2026-11-13 at `22bb416f10d6d8c723a12f8d93f51d008b1d3c3c`: backend
-stream sharing/cleanup and 120 s rate-limit events pass; removing only the
-immediate close call in a scratch check still closed the stream via effect
-cleanup, so retry/status updates must be separated from stream lifecycle
-eligibility ([slice plan](../slice-plans/612-show-github-retry-on-the-dashboard/PLAN.md)).
+1. Visible streaming page shows snapshot A and watches a Taken entry's story
+   branch; GitHub limits reads until T; trunk advances to B and the branch
+   moves → before T the page shows B and the new branch head on the same
+   connection, with zero GitHub requests.
+2. HTTP fallback page during the same wait → its revision checks and Board
+   reads answer from Git and the Board advances to B; zero GitHub requests
+   before T.
+3. A newly added profile's GitHub account is withheld by the wait → the roster
+   and detail show the human as waiting for GitHub until T while the rest of
+   the Board stays current; at T the page reads that account once and credits
+   the human without a reload. A later directed wait moves T without a request.
+4. A Done story's GitHub Actions CI comparison is opened during the wait → it
+   says it waits for GitHub until T, then reads once at T.
+5. First visit to a project during a wait → the Board opens from Git; only the
+   GitHub-backed detail reports its wait.
 
 <a id="keep-review-cues-current-with-sse"></a>
 
@@ -157,7 +147,7 @@ dashboard through server-sent events (SSE), without waiting for a poll.
   poll every 15 s; `00295c11c`); preserve published done-story and Ad hoc
   association rules (unverified links supply no warning).
 - Keep SSE and local review updates live during GitHub backoff using
-  [Show GitHub retry on the dashboard](#show-github-retry-on-the-dashboard),
+  [Keep the Board current through GitHub backoff](#show-github-retry-on-the-dashboard),
   reuse the HTTP/1.1 stream budget with catch-up for dropped/slotless pages, and
   keep the local review file distinct from published completion under
   [ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
