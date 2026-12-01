@@ -405,3 +405,14 @@ Run each slice's focused check on a fully awake Mac on AC power under
 refactoring before each delivery. Slices 3 and 4 change shared seams, so
 their focused checks are whole backend groups and, for slice 3, the E2E
 `intent` group. Hosted CI runs the full groups.
+
+## Execution complete
+
+Product advice: no change. The correction closed findings 1–6 without
+changing launch, Review or comparison behavior. The only visible change is
+Review's wording, which now separates "could not be verified" from "no
+longer published". The out-of-scope items remain where the plan's Goal and
+scope routes them. One optional tidy-up remains:
+`ci-comparison-mounted-taken-branch.spec.ts` still finds its agent profile
+by a `/yui/i` file-name scan. That needs the fixture to expose its agent and
+warrants no correction story.
