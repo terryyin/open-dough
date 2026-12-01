@@ -62,17 +62,8 @@ export function landedCiPass(answers: {
   readonly trunkHead?: string;
 }) {
   const project = answers.project ?? passProject;
-  const remoteTrunk = `origin/${project.ref}`;
   const head = answers.trunkHead ?? answers.trunk.at(-1) ?? "";
-  const { history } = answers.builds;
-  const builds: ComparisonBuildSource = {
-    ...answers.builds,
-    history: {
-      ...history,
-      laterTrunk: (landing, at, limit) =>
-        history.laterTrunk(landing, at === remoteTrunk ? head : at, limit),
-    },
-  };
+  const { builds } = answers;
   const home = answers.home ?? machineHome();
   const asked = { proofs: 0 };
   const inputs = async (stopped: AbortSignal): Promise<LandedCiPassInputs> => ({
@@ -82,6 +73,7 @@ export function landedCiPass(answers: {
       .flatMap(({ landing }) => (landing === undefined ? [] : [landing])),
     history: await keptLandedCiHistory(project.id, home),
     landingOrder: () => Promise.resolve(answers.trunk),
+    trunk: () => Promise.resolve(head),
     read: () =>
       Promise.resolve(
         answers.readable?.() === false

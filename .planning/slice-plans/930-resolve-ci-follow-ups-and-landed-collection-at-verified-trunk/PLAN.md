@@ -134,7 +134,7 @@ in `backend-tests/support/fixtureProject.ts`.
 ### 3. Give the Landed pass an explicit trunk input
 
 Type: Structure
-Status: planned
+Status: done
 Proof: the current Landed scope, exact/equivalent/later selection, pending
 states, timing backfill, abort and retained-window cases remain green.
 
@@ -148,6 +148,16 @@ Keep retained-attempt timing and proof on its existing read path. Where
 the automatic CI follow-up pass to its own production module, preserving its
 call after Landed collection and its existing production-only gate. This
 exposes the acquisition boundary slice 4 replaces.
+
+Delivered: `landingResolution(landing, trunk, read, now)` reads one
+`TrunkRead` answer per judgment for both the Landed lookup and the later-run
+wait; `collectLandedCiPass` takes optional `trunk`, defaulting to
+`trackingTrunk(source)` (`origin/<ref>`), so the existing pass specs needed no
+edits. `landedCiPassInputs.ts` supplies the fixture pin directly. The follow-up
+pass did not need to move. Proof: typecheck and the `landed-ci` family plus
+`ci-comparison-finality-later-judgment` (43 files, 92 tests). Slice 4 supplies
+the verified trunk from `collectProjectLandedCi` and decides whether `trunk`
+stays optional.
 
 ### 4. Collect later-build evidence at the verified trunk
 

@@ -147,21 +147,31 @@ export async function landedSlotResolution(
   }
 }
 
+// The trunk revision a pass judges later builds against, one answer for both
+// the Landed lookup and the wait for a later run; none when it is unread.
+export type TrunkRead = () => Promise<string | undefined>;
+
+// The project's trunk as its execution checkout's tracking ref names it.
+export function trackingTrunk(source: PublishedSource): TrunkRead {
+  return () => Promise.resolve(`origin/${source.ref}`);
+}
+
 // What the Landed rule resolves one landing to now: the landed revision's own
 // completed build, a confirmed skip's equivalent build, a cancelled landing's
 // later trunk build, or why there is none; or, while that may still change,
 // what the landing waits for.
 export async function landingResolution(
-  source: PublishedSource,
   landing: LandingReference,
+  trunk: TrunkRead,
   read: () => Promise<PassRead>,
   now: () => number,
 ): Promise<LandedResolution> {
   try {
+    const trunkHead = await trunk();
+    if (trunkHead === undefined) return unread;
     const ci = await read();
     if (ci.kind === "unread") return unread;
     const { builds } = ci;
-    const trunkHead = `origin/${source.ref}`;
     const slot = await lookupResultBuild(
       landing.revision,
       landing.revision,

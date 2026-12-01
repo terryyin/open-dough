@@ -19,7 +19,7 @@ import {
 import { keepLandedCiCollectedEvidence } from "./landedCiKeepEvidence.ts";
 import { hasLandingOrder, measuredBuildOf } from "./landedCiMeasuredBuilds.ts";
 import { reopenableRetainedNoProofSkip } from "./landedCiNoProofReopen.ts";
-import { landingResolution } from "./landedCiResolution.ts";
+import { landingResolution, type TrunkRead } from "./landedCiResolution.ts";
 import { collectRetainedAttemptTiming } from "./landedCiAttemptTiming.ts";
 import {
   answeredCollectedMeasureOf,
@@ -41,6 +41,7 @@ export async function collectLandingResolution(args: {
   landing: LandingReference;
   history: ProjectHistory;
   order: readonly string[] | undefined;
+  trunk: TrunkRead;
   read: Parameters<typeof landingResolution>[2];
   readProof: LandedProofRead;
   proofSignal: AbortSignal;
@@ -71,7 +72,12 @@ export async function collectLandingResolution(args: {
       );
       return { kind: "continue", history };
     }
-    const resolved = await landingResolution(source, landing, read, args.now);
+    const resolved = await landingResolution(
+      landing,
+      args.trunk,
+      read,
+      args.now,
+    );
     // A read the end of collection cut short says nothing of its CI.
     if (ended()) return { kind: "ended", history };
     const collected = await proofRetainedWith(

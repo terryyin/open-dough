@@ -26,6 +26,7 @@ import {
 import { readLandingOrder } from "./launchLandingGit.ts";
 import { landedCiReadSignal } from "./landedCiPassRead.ts";
 import { observationNow } from "./observationClock.ts";
+import { trackingTrunk, type TrunkRead } from "./landedCiResolution.ts";
 
 // The trunk order of the candidates' revisions the project's local
 // checkouts know.
@@ -43,6 +44,8 @@ export type LandedCiPassInputs = {
   now?: () => number;
   // The machine home whose landed CI history the pass keeps.
   home?: string;
+  // The trunk later builds are judged against; the checkout's tracking ref.
+  trunk?: TrunkRead;
 } & ({ repository: string } | { landingOrder: LandingOrderRead }) &
   Pick<Parameters<typeof collectLandingResolution>[0], "read" | "readProof">;
 
@@ -101,6 +104,7 @@ export async function collectLandedCiPass(
       landing,
       history,
       order,
+      trunk: args.trunk ?? trackingTrunk(source),
       read,
       readProof,
       proofSignal: landedCiReadSignal(stopped),
