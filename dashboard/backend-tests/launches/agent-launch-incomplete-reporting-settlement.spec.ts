@@ -1,8 +1,7 @@
 // Attempt settlement distinguishes an incomplete install from an older,
 // compatible reporting install at the boundary before native dispatch.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFileSync, unlinkSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
   afterEach,
@@ -44,9 +43,14 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
+import type { StartRepository } from "../../test-support/support/startOriginInstallation.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
-const repository = queuedReadyRepository().please();
+const repository = queuedReadyRepository();
+const landingExpectation = path.join(
+  scriptsOf(""),
+  "first-landing-expectation.mjs",
+);
 const request = makeMe.aLaunchRequest
   .executing({ identity: queuedIdentity, title: queuedTitle })
   .please();
@@ -66,17 +70,18 @@ let dispatch: MockInstance<typeof claudeHost.launch>;
 const publication = vi.fn<(receipt: PublicationReceipt) => Promise<void>>();
 
 beforeAll(async () => {
-  const initial = await startOrigin(repository);
+  const description = repository.please();
+  const initial = await startOrigin(description);
   try {
-    keepStartedOrigin("claude", repository, initial);
+    keepStartedOrigin("claude", description, initial);
   } finally {
     initial.cleanup();
   }
 });
 
-beforeEach(async () => {
+async function prepareRun(description: StartRepository) {
   pending = undefined;
-  origin = await startOrigin(repository);
+  origin = await startOrigin(description);
   home = path.join(origin.machine, "home");
   vi.stubEnv("HOME", home);
   vi.spyOn(claudeHost, "executionStartRefusal").mockResolvedValue(undefined);
@@ -88,7 +93,7 @@ beforeEach(async () => {
     sessionState: makeMe.aSessionState.loaded("working").please(),
   });
   publication.mockReset().mockResolvedValue(undefined);
-});
+}
 
 afterEach(async () => {
   await Promise.allSettled([pending]);
@@ -110,21 +115,12 @@ function run(command = makeMe.aStartCommand.please()) {
   return pending;
 }
 
-// Publishes the project's install to origin's trunk and returns its revision.
-function publishInstall(description: string) {
-  const git = (...args: string[]) =>
-    execFileSync("git", args, { cwd: origin.project, encoding: "utf8" }).trim();
-  git("add", "-A");
-  git("commit", "-m", description);
-  git("push", "-q", "origin", "main");
-  return git("rev-parse", "HEAD");
-}
-
 describe("a kept start with incomplete reporting support", () => {
   let kept: StartRecord;
   let missing: string;
 
   beforeEach(async () => {
+    await prepareRun(repository.please());
     const first = await run(makeMe.aStartCommand.refusingClaim().please());
     assert(first.kind === "failed" && first.reason === "start-refused");
     const draft = await store.kept(source.id, queuedIdentity);
@@ -159,8 +155,14 @@ describe("a kept start with incomplete reporting support", () => {
 });
 
 test("a fresh Take with incomplete reporting support settles without a native launch", async () => {
-  plantIncompleteInstall(origin.project);
-  const head = publishInstall("Install landing without its sibling");
+  await prepareRun(
+    repository
+      .withRevision("incomplete-reporting", {
+        remove: [landingExpectation],
+      })
+      .please(),
+  );
+  const revision = origin.revision("incomplete-reporting");
 
   // The start answers its published Take; that the installed start publishes
   // the claim to origin's trunk is proven by
@@ -180,17 +182,24 @@ test("a fresh Take with incomplete reporting support settles without a native la
   expect(dispatch).not.toHaveBeenCalled();
   expect(publication).toHaveBeenCalledWith({
     kind: "published",
-    revision: head,
+    revision,
   });
   expect(await store.kept(source.id, queuedIdentity)).toMatchObject({
-    start: { publishedSha: head },
+    start: { publishedSha: revision },
   });
 });
 
 test("an older install without landing still dispatches with completion reporting", async () => {
-  unlinkSync(path.join(scriptsOf(origin.project), "dashboard-landing.mjs"));
-  plantIncompleteInstall(origin.project);
-  publishInstall("Install completion reporting without landing");
+  await prepareRun(
+    repository
+      .withRevision("completion-only", {
+        remove: [
+          landingExpectation,
+          path.join(scriptsOf(""), "dashboard-landing.mjs"),
+        ],
+      })
+      .please(),
+  );
 
   const result = await run();
 

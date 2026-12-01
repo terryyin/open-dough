@@ -37,7 +37,6 @@ import {
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 import {
   executionCheckoutSession,
-  git,
   worktrees,
 } from "../../test-support/support/startSessionLanding.ts";
 
@@ -70,9 +69,6 @@ const native: NativeDispatch = () => ({
     });
   },
 });
-
-const originMain = async () =>
-  (await origin.originGit("rev-parse", "main")).trim();
 
 beforeAll(async () => {
   const initial = await startOrigin(repository);
@@ -124,14 +120,18 @@ const continuation = (kept: ReturnType<typeof attempt>) =>
 
 test("a kept execution checkout start asks about changes made since, then continues there without a second start", async () => {
   const command = vi.fn(makeMe.aStartCommand.please());
-  const before = await originMain();
+  const revision = origin.revision("base");
   refusals = 1;
   const kept = attempt();
   expect(await run(kept, command)).toMatchObject({
     kind: "failed",
     sessionStartKept: true,
   });
-  const session = executionCheckoutSession(origin.project, "auto-land", before);
+  const session = executionCheckoutSession(
+    origin.project,
+    "auto-land",
+    revision,
+  );
   expect(keptSessionStarts(origin)[kept.id]).toMatchObject({
     workspace: origin.project,
     branch: "main",
@@ -159,7 +159,7 @@ test("a kept execution checkout start asks about changes made since, then contin
 
 test("a timed-out execution checkout start keeps its published claim and continues there with landing authority", async () => {
   vi.stubEnv("DOUGH_START_TIMEOUT_MS", "500");
-  const before = await originMain();
+  const revision = origin.revision("base");
   const kept = makeMe.anAcceptedAttempt
     .adHocStart({ workspace: "default-checkout", landing: "auto-land" })
     .reportingTo("http://127.0.0.1:9")
@@ -198,8 +198,11 @@ test("a timed-out execution checkout start keeps its published claim and continu
     },
     { timeout: 3000 },
   );
-  const revision = git(origin.project, "rev-parse", "HEAD");
-  const session = executionCheckoutSession(origin.project, "auto-land", before);
+  const session = executionCheckoutSession(
+    origin.project,
+    "auto-land",
+    revision,
+  );
   expect(keptSessionStarts(origin)[kept.id]).toMatchObject({
     session,
     claim: { publishedSha: revision },

@@ -116,17 +116,17 @@ Proof: lint and `npm run typecheck:dashboard` pass; the backend
 `launches/agent-launch-start.spec.ts` and one spec served by each of
 `completedStoryHistory.ts` and `storyCiComparisonTakenFixture.ts` pass.
 
-Accepted proof against `5a835ff16b082ce7f084860b54d40ba02fddf4f1`:
-full lint and typecheck; 15 Vitest cases for start and completed history;
-the existing private origin isolation spec with only its import moved; and
-one strict E2E CI comparison with a Taken story branch.
+Against `5a835ff16b082ce7f084860b54d40ba02fddf4f1`, full lint and typecheck,
+15 Vitest cases for start and completed history, the existing private origin
+isolation spec, and one strict E2E CI comparison with a Taken story branch
+passed.
 The old value import scan was empty. The checkout's Git evidence directory
 holds `s2-return.md` and its run records.
 
 ### 3. Backend starts begin from named revisions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a backend launch, handoff, model, held or isolated start case
 states its recorded revision as the description's named revision → refusals,
@@ -142,6 +142,17 @@ checks still observe trunk after the action.
   `support/takenStoryReader.ts`.
 
 Proof: every changed spec and every spec importing `takenStoryReader.ts` pass.
+
+All 59 cases in the 17 selected Node Vitest specs passed with strict status
+against `d35be352b4893ec56274db77f5ea19167e2a6a32`. Eight specs now read
+their setup from named revisions, including `queued`, the incomplete and
+completion-only reporting installs, and the broken formatter. Real
+publication, the before/after trunk comparisons, and the visible writer in
+`takenStoryReader.ts` continue to read Git. The checkout's Git evidence
+directory holds the site map and terminal proof in `s3-return.md`.
+The changed files are slice subject specs. A search of the fixture owners
+found existing repository description and repair operations, with no
+refactor candidate introduced by the spec edits.
 
 ### 4. Backend throwaway repositories are declared
 
@@ -244,6 +255,23 @@ typecheck pass.
   observer directory `/tmp/dough-ci-501/watch-kn1IjM`, process 91547,
   shell session 96805, yielded cell `g286:10`. Trunk CI for the Take is
   unobserved by this coordinator.
+
+## ADR 0010 comparison
+
+The beneficiary is the maintainer reading or changing a fixture. Keep the
+declaration when it makes the initial repository state easier to read while
+preserving the real action, distinguishing assertions, and fixture isolation.
+Count case-local setup and expectation-building lines, including any helper
+that only builds that scenario. Describe the Git steps the reader previously
+had to infer and those the shared materializer still performs.
+
+Measure the same two lost-start argument cases before and after slice 4 and
+the scrollable Board terminal case before and after slice 7, one focused run
+per side. Capture each case's duration, the runner's terminal duration, and
+local load at launch, on the same Mac with the same worker limits. These
+samples can expose a large cost or change in selection. Different concurrent
+work and cache state limit a timing conclusion. Readability is the intended
+gain under [ADR 0010, Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md).
 
 ## Concern review
 

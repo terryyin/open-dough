@@ -78,7 +78,7 @@ beforeEach(async () => {
   home = path.join(origin.machine, "home");
   vi.spyOn(baseCi, "judgeBranchCi").mockResolvedValue({
     state: "pass",
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     subject: "Fixture base",
     laterWithoutResult: 0,
   });
