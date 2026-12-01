@@ -244,3 +244,48 @@ test("a first revision states no backlog with backlog: null, or the backlog byte
     bytes,
   );
 });
+
+test("declared branch heads, the trunk at an earlier revision and a head off its history included, reach every copy's origin", async (t) => {
+  const description = makeMe.aRepository
+    .withRevision("trunk")
+    .withRevision("story", { files: { "story.txt": "story\n" } })
+    .withRevision("rewritten", { parents: ["trunk"] })
+    .withBranch("main", "trunk")
+    .withBranch("story/one", "story")
+    .please();
+  const heads = async (/** @type {string} */ origin) =>
+    (
+      await git(origin, "for-each-ref", "--format=%(refname) %(objectname)")
+    ).stdout.trim();
+
+  const copies = [
+    await materializeRepository(description),
+    await materializeRepository(description),
+  ];
+  for (const { origin, integration, revisions, cleanup } of copies) {
+    t.after(cleanup);
+
+    assert.equal(
+      await heads(origin),
+      [
+        `refs/heads/main ${revisions.trunk}`,
+        `refs/heads/story/one ${revisions.story}`,
+      ].join("\n"),
+    );
+    assert.equal(
+      (await git(integration, "rev-parse", "HEAD")).stdout.trim(),
+      revisions.rewritten,
+    );
+  }
+});
+
+test("a branch head names a declared revision", () => {
+  assert.throws(
+    () =>
+      makeMe.aRepository
+        .withRevision("trunk")
+        // @ts-expect-error the revision is not declared
+        .withBranch("story/one", "missing"),
+    /Branch story\/one names unknown revision missing/,
+  );
+});

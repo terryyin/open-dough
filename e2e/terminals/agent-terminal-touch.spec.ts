@@ -6,6 +6,8 @@ import {
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 // Ordinary page/xterm/WebSocket/PTY touch path; native stand-in supplies replies.
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
@@ -23,9 +25,7 @@ import {
   terminalScreenParts,
   typeLine,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/committedFiles.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { describedFiles } from "../../dashboard/test-support/describedRevisions.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
@@ -59,6 +59,7 @@ const { name, portrait, landscape } = phoneLaunchTouchViewport;
 test.describe(`${name} terminal input`, () => {
   test.use({ viewport: portrait, hasTouch: true });
   test("touch continues the same session through covering, editing, reduced height, rotation and close/reopen", async ({
+    afterGitHubStops,
     page,
     dashboard,
   }) => {
@@ -81,12 +82,14 @@ test.describe(`${name} terminal input`, () => {
     const native = await composeSession(dashboard, "open-dough", continued);
     // Leave reading room below the selected story across the panel resizes.
     const later = { identity: "SEED-901#later", title: "Later story" };
-    publishCommittedFiles(page, {
-      repository: "terryyin/open-dough",
-      files: describedFiles(
-        makeMe.aRepository.takingStories(...earlier, continued, later).please(),
-      ),
-    });
+    await publishCommittedFileHistory(
+      page,
+      makeMe.aRepository
+        .withCheckoutIdentity(fixtureCommitter)
+        .takingStories(...earlier, continued, later)
+        .please(),
+      { repository: "terryyin/open-dough", trunk: "base", afterGitHubStops },
+    );
     await openUntilRead(page);
     const { banner, board } = parts(page);
     const sidebar = sessionsSidebarParts(page);

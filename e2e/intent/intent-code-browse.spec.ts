@@ -40,6 +40,7 @@ import {
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 
 test("Intent lists matched code test files under include patterns, omits helpers and product files, and reads exact text with the observed revision", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -84,30 +85,36 @@ test("Intent lists matched code test files under include patterns, omits helpers
     ["observation", "authenticated-read-shared.spec.ts"],
     ["runtime", "serving-modes.spec.ts"],
   ] as const;
-  const { revision } = publishIntentProject(page, openDough, settings, {
-    ...Object.fromEntries(
-      groupedSources.map(([group, file]) => [
-        `dashboard/tests/${group}/${file}`,
+  const { revision } = await publishIntentProject(
+    page,
+    openDough,
+    settings,
+    {
+      ...Object.fromEntries(
+        groupedSources.map(([group, file]) => [
+          `dashboard/tests/${group}/${file}`,
+          browseSpec,
+        ]),
+      ),
+      "dashboard/test-support/intentPerspectivePage.ts":
+        "export const helper = 1;\n",
+      "dashboard/frontend-tests/test-harness/touch-reading-observation.spec.ts":
         browseSpec,
-      ]),
-    ),
-    "dashboard/test-support/intentPerspectivePage.ts":
-      "export const helper = 1;\n",
-    "dashboard/frontend-tests/test-harness/touch-reading-observation.spec.ts":
-      browseSpec,
-    "dashboard/frontend-tests/test-harness/pageLayout.ts":
-      "export const helper = 1;\n",
-    ...Object.fromEntries(
-      backendGroupedSources.map(([group, file]) => [
-        `dashboard/backend-tests/${group}/${file}`,
-        browseSpec,
-      ]),
-    ),
-    "dashboard/backend-tests/launches/ownRecordContinuation.ts":
-      "export const continuation = true;\n",
-    "tests/compare-versions.sh": shellCheck,
-    "tests/support/x.sh": "#!/usr/bin/env bash\necho support\n",
-  });
+      "dashboard/frontend-tests/test-harness/pageLayout.ts":
+        "export const helper = 1;\n",
+      ...Object.fromEntries(
+        backendGroupedSources.map(([group, file]) => [
+          `dashboard/backend-tests/${group}/${file}`,
+          browseSpec,
+        ]),
+      ),
+      "dashboard/backend-tests/launches/ownRecordContinuation.ts":
+        "export const continuation = true;\n",
+      "tests/compare-versions.sh": shellCheck,
+      "tests/support/x.sh": "#!/usr/bin/env bash\necho support\n",
+    },
+    afterGitHubStops,
+  );
 
   await openUntilRead(page, "/?project=open-dough");
   await reviewCurrentScope(page);

@@ -1,9 +1,9 @@
-import path from "node:path";
+import { realpathSync } from "node:fs";
 import { productionSeedProjects } from "../server/projectConfigurationSeed.ts";
 import { publishCommittedOrigin } from "./committedOrigin.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
-import { git } from "./support/startOriginObservation.ts";
+import { catalogOrigin } from "./support/catalogProjectOrigin.ts";
 
 // Use the installed checkout's origin for browser reads on this server,
 // without changing the checkout or the origin that native Git uses.
@@ -14,13 +14,11 @@ export async function serveInstalledCatalogProject(
   const project = productionSeedProjects.find(({ id }) => id === projectId);
   if (project === undefined)
     throw new Error(`Project ${projectId} is missing from the catalog.`);
-  const repoDir = await git(
-    path.join(home, "git", project.id),
-    "remote",
-    "get-url",
-    "origin",
+  const { origin: repoDir, trunk } = catalogOrigin(
+    realpathSync(home),
+    project.id,
   );
-  const revision = await git(repoDir, "rev-parse", `refs/heads/${project.ref}`);
+  const revision = trunk();
   await publishCommittedOrigin(github, {
     repoDir,
     repository: project.repository,

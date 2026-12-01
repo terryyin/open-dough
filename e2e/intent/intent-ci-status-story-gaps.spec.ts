@@ -21,9 +21,11 @@ import {
 
 import type { Locator } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
-import { publishCommittedFiles } from "../../dashboard/test-support/committedFiles.ts";
 import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 import { doughnut } from "../../dashboard/test-support/intentCodeBrowseFixtures.ts";
 import {
@@ -149,10 +151,18 @@ test("a selected story without a published story branch is named and explained, 
 });
 
 test("a selected story whose agent profiles cannot be read has an unknown branch, saying why, and no status", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  publishCommittedFiles(page, doughnut);
+  await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", { backlog: null, files: doughnut.files })
+      .please(),
+    { repository: doughnut.repository, trunk: "published", afterGitHubStops },
+  );
   const profiles = await holdAuthenticatedReadsWhere(
     page,
     (query) =>

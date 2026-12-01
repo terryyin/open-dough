@@ -41,9 +41,6 @@ async function branchReads() {
     signal,
   } = await opened(description, source);
   const { trunk: revision, resolved: head, advanced: checkedHead } = revisions;
-  publishBranch(origin, source.ref, revision);
-  publishBranch(origin, branch, head);
-  publishBranch(origin, otherBranch, checkedHead);
 
   const provider = vi.mocked(runGh);
   const heads = vi.mocked(execGh);

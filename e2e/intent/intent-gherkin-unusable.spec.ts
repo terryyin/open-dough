@@ -34,15 +34,22 @@ import {
 // Settings problems: ../../dashboard/frontend-tests/intent/intent-gherkin-settings-problems.spec.ts
 
 test("Intent names empty, missing, and unsupported locations while others browse; failed file reads retry", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  publishIntentProject(page, doughnut, mixedSettings, {
-    "e2e_test/features/usable/usable.feature": usableFeature,
-    "empty_features/README.md": "# no features here\n",
-    "frontend/src/app.ts": "export {}\n",
-    "scripts/helpers.mjs": "export const helpers = {};\n",
-  });
+  await publishIntentProject(
+    page,
+    doughnut,
+    mixedSettings,
+    {
+      "e2e_test/features/usable/usable.feature": usableFeature,
+      "empty_features/README.md": "# no features here\n",
+      "frontend/src/app.ts": "export {}\n",
+      "scripts/helpers.mjs": "export const helpers = {};\n",
+    },
+    afterGitHubStops,
+  );
 
   await openUntilRead(page, "/?project=doughnut");
   await reviewCurrentScope(page);

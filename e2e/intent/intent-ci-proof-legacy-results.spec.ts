@@ -32,6 +32,7 @@ const v1Entries =
   '[{"path":"dashboard/tests","unit":"tests","passed":19,"failed":1,"other":0,"durationMs":120000,"parts":[{"part":1,"status":"present","passed":19,"failed":1,"other":0,"durationMs":120000}]},{"path":"tests","unit":"checks","passed":5,"failed":0,"other":0,"parts":[{"part":1,"status":"present","passed":5,"failed":0,"other":0}]}]';
 
 test("a version 1 summary from a GitHub Actions run is invalid and shows no results", async ({
+  afterGitHubStops,
   page,
 }) => {
   const { proof } =
@@ -39,6 +40,7 @@ test("a version 1 summary from a GitHub Actions run is invalid and shows no resu
       const text = `{"schemaVersion":1,"repository":"${run.repository}","runId":${String(run.runId)},"runAttempt":${String(run.attempt)},"revision":"${judged}","entries":${v1Entries}}\n`;
       return openFailedRun(
         page,
+        afterGitHubStops,
         () => runArtifactsAnswer(run, artifactId),
         () => summaryTextZipAnswer(text),
       );

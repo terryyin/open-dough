@@ -4,17 +4,17 @@
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
 import {
   expectMembership,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import {
   enlargedView,
   expectPortrait,
 } from "../../dashboard/test-support/agentPortrait.ts";
 import { avatarPng } from "../../dashboard/test-support/avatarAnswers.ts";
-import { describedFiles } from "../../dashboard/test-support/describedRevisions.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 
 const nerdStory = "See who owns Taken work";
@@ -36,45 +36,53 @@ const profile = (name: string, identity: string) =>
     })
     .please();
 
-async function openBoard(page: Page) {
-  publishCommittedFiles(page, {
-    repository: "terryyin/open-dough",
-    files: describedFiles({
-      backlog: {
-        taken: [
-          makeMe.aBacklogEntry
-            .with({
-              title: nerdStory,
-              identity: nerdIdentity,
-              href: "seeds/SEED-021-observe-published-story-progress.md#identify-taken-work-owner",
-            })
-            .please(),
-          makeMe.aBacklogEntry
-            .with({
-              title: atlasStory,
-              identity: atlasIdentity,
-              href: "seeds/SEED-038-agent-and-tool-avatars.md#recognize-agents-and-tools-by-avatar",
-            })
-            .please(),
+async function openBoard(
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+) {
+  await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", {
+        backlog: {
+          taken: [
+            makeMe.aBacklogEntry
+              .with({
+                title: nerdStory,
+                identity: nerdIdentity,
+                href: "seeds/SEED-021-observe-published-story-progress.md#identify-taken-work-owner",
+              })
+              .please(),
+            makeMe.aBacklogEntry
+              .with({
+                title: atlasStory,
+                identity: atlasIdentity,
+                href: "seeds/SEED-038-agent-and-tool-avatars.md#recognize-agents-and-tools-by-avatar",
+              })
+              .please(),
+          ],
+        },
+        agentProfiles: [
+          profile("stanly", nerdIdentity),
+          profile("Rina", atlasIdentity),
         ],
-      },
-      agentProfiles: [
-        profile("stanly", nerdIdentity),
-        profile("Rina", atlasIdentity),
-      ],
-    }),
-  });
+      })
+      .please(),
+    { repository: "terryyin/open-dough", trunk: "published", afterGitHubStops },
+  );
   await page.goto("/");
   await expectMembership(page, { taken: [nerdStory, atlasStory], backlog: [] });
   return parts(page).taken;
 }
 
 test("a nerds member's card shows the photo as its portrait, enlarged on hover, while a current agent keeps its atlas tile", async ({
+  afterGitHubStops,
   page,
 }) => {
   const photo = avatarPng(40);
   await page.route(photoUrl, (route) => route.fulfill(photo));
-  const taken = await openBoard(page);
+  const taken = await openBoard(page, afterGitHubStops);
   const card = taken.getByRole("article", { name: nerdStory });
 
   const portrait = credit(card).portrait;
@@ -99,6 +107,7 @@ test("a nerds member's card shows the photo as its portrait, enlarged on hover, 
 });
 
 test("a nerds member's card without the photo shows the name and no portrait, and no error", async ({
+  afterGitHubStops,
   page,
 }) => {
   const problems: string[] = [];
@@ -113,7 +122,7 @@ test("a nerds member's card without the photo shows the name and no portrait, an
       problems.push(message.text());
   });
   await page.route(photoUrl, (route) => route.fulfill({ status: 404 }));
-  const taken = await openBoard(page);
+  const taken = await openBoard(page, afterGitHubStops);
   const card = taken.getByRole("article", { name: nerdStory });
 
   await expect(credit(card).agent).toHaveText("stanly-chan");

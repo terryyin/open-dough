@@ -13,6 +13,7 @@ import {
   githubFor,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
 import { rem } from "../../dashboard/test-support/boardPage.ts";
 import {
   expectMembership,
@@ -23,10 +24,7 @@ import {
   storyCardDoneDisclosure,
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  publishCommittedFileHistory,
-  publishCommittedFiles,
-} from "../../dashboard/test-support/committedFiles.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import {
   doneReadsAt,
@@ -176,13 +174,21 @@ test("a launch returned to the backlog reads Returned to backlog under the unfin
 });
 
 test("a returned launch whose native session still works keeps that note under the unfinished card, and reopening it restores its native reading", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
   const now = Date.now();
   const returnedId = listed(dashboard, now, queuedTitle, 5 * hour);
   keepLaunchRecords(dashboard, [returnedLaunch(now, returnedId)]);
-  publishCommittedFiles(page, { repository, files: publishedFiles() });
+  await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", { backlog: null, files: publishedFiles() })
+      .please(),
+    { repository, trunk: "published", afterGitHubStops },
+  );
   await page.setViewportSize({ width: 80 * rem, height: 900 });
   await page.goto("/");
   await expectMembership(page, { taken: [], backlog: [queuedTitle] });

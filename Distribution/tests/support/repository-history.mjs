@@ -119,6 +119,7 @@ export async function buildRepository(
     revisions,
     trunkBranch = "main",
     checkoutIdentity = integrationDeveloper,
+    branches = {},
     ...description
   },
   { gitTemplates, layer },
@@ -166,5 +167,12 @@ export async function buildRepository(
     commits,
     checkoutIdentity,
   );
+  for (const [branch, name] of Object.entries(branches)) {
+    if (!origin) throw new Error(`Branch ${branch} needs an origin`);
+    // Pushed from the checkout, so a head off the trunk's history arrives
+    // with its objects; the trunk may move back to an earlier revision.
+    const head = `${commits.get(name)}:refs/heads/${branch}`;
+    await git(integration, "push", "--quiet", "--force", "origin", head);
+  }
   return { revisions: Object.fromEntries(commits), trunkSha, candidateSha };
 }

@@ -71,6 +71,7 @@ export { describedWorkspaces } from "./repository-workspace.mjs";
  * @typedef {{
  *   trunkBranch?: string,
  *   checkoutIdentity?: GitPerson,
+ *   branches?: Readonly<Record<string, Name>>,
  *   revisions: readonly [NamedRevision<Name>, ...NamedRevision<Name>[]],
  *   workspace?: RepositoryWorkspace<Name>,
  *   workspaces?: readonly RepositoryWorkspace<Name>[],
@@ -87,6 +88,7 @@ export { describedWorkspaces } from "./repository-workspace.mjs";
  * @typedef {{
  *   trunkBranch?: string,
  *   checkoutIdentity?: GitPerson,
+ *   branches?: Readonly<Record<string, Name>>,
  *   workspaces?: WorkspaceInProgress<Name>[],
  * }} RepositoryFacts
  */
@@ -163,6 +165,24 @@ export class RepositoryBuilder {
     return new RepositoryBuilder(this.#revisions, {
       ...this.#facts,
       trunkBranch,
+    });
+  }
+
+  /**
+   * The origin's `branch` points at the named revision. Naming the trunk
+   * branch moves the origin's trunk there, so it may sit at an earlier
+   * revision than the last declared one; the integration checkout keeps the
+   * last.
+   * @param {string} branch
+   * @param {Name} at
+   * @returns {RepositoryBuilder<Name>}
+   */
+  withBranch(branch, at) {
+    if (!this.#revisions.some((revision) => revision.name === at))
+      throw new Error(`Branch ${branch} names unknown revision ${at}`);
+    return new RepositoryBuilder(this.#revisions, {
+      ...this.#facts,
+      branches: { ...this.#facts.branches, [branch]: at },
     });
   }
 

@@ -42,6 +42,7 @@ export const failedVerdict = `Failed at ${shortSha(judged)} (Add login)`;
 
 export async function openFailedRun(
   page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   artifacts: () => OriginAnswer,
   zip: () => OriginAnswer | Promise<OriginAnswer>,
   runs: () => readonly CiRunAnswer[] = () => [
@@ -55,7 +56,7 @@ export async function openFailedRun(
       .please(),
   ],
 ) {
-  const published = publishProject(page, openDough, {
+  const published = await publishProject(page, openDough, afterGitHubStops, {
     ".planning/open-dough.json": intentSettingsText(openDoughSettings),
     "dashboard/tests/browse.spec.ts": browseSpec,
   });

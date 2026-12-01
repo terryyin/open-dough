@@ -12,7 +12,9 @@ import {
   projectIntentFrame,
   storyTab,
 } from "./intentModePage.ts";
-import { publishCommittedFiles } from "./committedFiles.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { publishCommittedFileHistory } from "./committedFiles.ts";
+import { fixtureCommitter } from "./support/publishedOrigin.ts";
 import type { Locator, Page } from "@playwright/test";
 
 // The trunk's served CI and the judgment's calls live page-free beside the
@@ -25,20 +27,31 @@ export {
 } from "./support/trunkCiAnswers.ts";
 import { trunkCiAncestry } from "./support/trunkCiAnswers.ts";
 
-export function publishProject(
+// The project's files as its trunk's head, over `trunkCiAncestry`'s
+// revisions, all committed by the fixture committer.
+export async function publishProject(
   page: Page,
   project: CatalogPublication,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   extra: Readonly<Record<string, string>> = {},
 ) {
-  return publishCommittedFiles(
+  const [login, docs] = trunkCiAncestry.ancestors as [string, string];
+  const published = await publishCommittedFileHistory(
     page,
-    {
-      repository: project.repository,
-      ref: project.ref,
-      files: { ...project.files, ...extra },
-    },
-    trunkCiAncestry,
+    makeMe.aRepository
+      .withTrunkBranch(project.ref)
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("login", { backlog: null, message: login })
+      .withRevision("docs", { backlog: null, message: docs })
+      .withRevision("published", {
+        backlog: null,
+        files: { ...project.files, ...extra },
+        message: trunkCiAncestry.headMessage,
+      })
+      .please(),
+    { repository: project.repository, trunk: "published", afterGitHubStops },
   );
+  return { ...published, revision: published.revisions.published };
 }
 
 // CI status as Intent's homepage region (empty selection / beside location

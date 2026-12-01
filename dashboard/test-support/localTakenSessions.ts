@@ -4,12 +4,11 @@
 import type { LaunchRecord } from "../src/agentLaunch.ts";
 import { recordsOf } from "./agentLaunchBoundary.ts";
 import { githubFor } from "./dashboardTest.ts";
-import {
-  publishCommittedFileHistory,
-  publishCommittedFiles,
-} from "./committedFiles.ts";
+import type { Page } from "@playwright/test";
+import { publishCommittedFileHistory } from "./committedFiles.ts";
 import { describedBacklog } from "./describedRevisions.ts";
 import { backlogPath } from "./publishedOrigin.ts";
+import { fixtureCommitter } from "./support/publishedOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { repository, workspaceEntry } from "./recentlyDoneRecords.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
@@ -26,7 +25,7 @@ const unplannedBacklog = describedBacklog(makeMe.aRepository.please());
 
 // The story is first Taken, then absent from the same published history.
 export async function publishTakenMembership(
-  page: Parameters<typeof publishCommittedFiles>[0],
+  page: Page,
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
 ) {
   const description = makeMe.aRepository
@@ -52,13 +51,21 @@ export async function publishTakenMembership(
 }
 // Commits the unplanned backlog and serves it at that commit.
 export const publishCommittedMembership = (
-  page: Parameters<typeof publishCommittedFiles>[0],
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   publishedRepository = repository,
 ) =>
-  publishCommittedFiles(page, {
-    repository: publishedRepository,
-    files: { [backlogPath]: unplannedBacklog },
-  });
+  publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("unplanned", {
+        backlog: null,
+        files: { [backlogPath]: unplannedBacklog },
+      })
+      .please(),
+    { repository: publishedRepository, trunk: "unplanned", afterGitHubStops },
+  );
 export const savedLocalSessionRecords = async (
   dashboard: Parameters<typeof recordsOf>[0],
 ) => (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];

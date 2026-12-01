@@ -67,11 +67,13 @@ const description = makeMe.aRepository
     parents: ["trunk"],
     files: { [planPath]: rewrittenPlan },
   })
+  .withBranch(source.ref, "trunk")
+  .withBranch(branch, "first")
   .please();
 
 async function branchPlan(limit?: number) {
   const {
-    repository: { origin, integration, revisions, fixture },
+    repository: { origin, revisions, fixture },
     read: verifyTrunk,
     pinned,
     signal,
@@ -80,8 +82,7 @@ async function branchPlan(limit?: number) {
   const publish = (head: string | undefined) => {
     publishBranch(origin, branch, head);
   };
-  git(integration, "push", "--quiet", origin, `${first}:refs/heads/${branch}`);
-  await expect(verifyTrunk("trunk")).resolves.toMatchObject({
+  await expect(verifyTrunk()).resolves.toMatchObject({
     kind: "verified",
     revision,
   });

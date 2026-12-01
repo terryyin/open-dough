@@ -8,6 +8,9 @@
 
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   shortRevision,
   expectMembership,
@@ -16,7 +19,6 @@ import {
   openDirection,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import { refuseOriginThroughServedHomes } from "../../dashboard/test-support/support/fixtureOriginRefusal.ts";
 import {
@@ -46,6 +48,7 @@ const credentialMarker = "gho_should-never-reach-a-browser-4c3b2a1f0e9d";
 test.use({ extraEnv: { GH_TOKEN: credentialMarker } });
 
 test("authenticated project observation: each catalog project opens and reloads through the local boundary; a refused credential reports a read failure that a reload after restored access recovers", async ({
+  afterGitHubStops,
   page,
   github,
   dashboard: server,
@@ -69,17 +72,37 @@ test("authenticated project observation: each catalog project opens and reloads 
       });
   });
   const observed = new Map(
-    Object.values(catalogPublications).map((published) => [
-      published.repository,
-      publishCommittedFiles(page, published),
-    ]),
+    await Promise.all(
+      Object.values(catalogPublications).map(
+        async (published) =>
+          [
+            published.repository,
+            await publishCommittedFileHistory(
+              page,
+              makeMe.aRepository
+                .withTrunkBranch(published.ref)
+                .withCheckoutIdentity(fixtureCommitter)
+                .withRevision("published", {
+                  backlog: null,
+                  files: published.files,
+                })
+                .please(),
+              {
+                repository: published.repository,
+                trunk: "published",
+                afterGitHubStops,
+              },
+            ),
+          ] as const,
+      ),
+    ),
   );
   await page.goto(server.baseURL);
   const { direction, problem, readRevision } = parts(page);
 
   const pinned = Object.values(catalogExpectations).map((expectation) => ({
     ...expectation,
-    revision: observed.get(expectation.repository)?.revision ?? "",
+    revision: observed.get(expectation.repository)?.revisions.published ?? "",
   }));
   for (const expected of pinned) {
     const calls = observed.get(expected.repository)?.requests ?? [];
@@ -143,7 +166,7 @@ test("authenticated project observation: each catalog project opens and reloads 
 
   const doughnutRepository = catalogPublications.doughnut.repository;
   const originalDoughnutRevision =
-    observed.get(doughnutRepository)?.revision ?? "";
+    observed.get(doughnutRepository)?.revisions.published ?? "";
   let restoreAccess: (() => void) | undefined;
 
   await test.step("with its credential refused, the selected project reports its own actionable failure and no snapshot", async () => {

@@ -130,11 +130,17 @@ type ProofDownloads = {
 // tree above), its proof downloads answered by ARTIFACTS and ZIP.
 export async function openIntent(
   page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   zip: () => OriginAnswer | Promise<OriginAnswer>,
   artifacts: () => OriginAnswer = () => runArtifactsAnswer(run, artifactId),
   files: Readonly<Record<string, string>> = published,
 ) {
-  const project = publishProject(page, openDough, files);
+  const project = await publishProject(
+    page,
+    openDough,
+    afterGitHubStops,
+    files,
+  );
   return openPublishedIntent(page, project, () => project.revision, {
     zip,
     artifacts,
