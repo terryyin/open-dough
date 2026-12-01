@@ -36,6 +36,7 @@ import { performIntentCiProofRead } from "./intentCiProofRead.ts";
 import { performIntentCiStatusRead } from "./intentCiStatusRead.ts";
 import { performProjectBrowseRead } from "./projectBrowseRead.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import { reviewRepositoryPath } from "./reviewRepositoryStorage.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import { readingOf } from "./readingRequestedRead.ts";
 import type { RequestedRead } from "./requestedRead.ts";
@@ -117,7 +118,10 @@ export async function perform(
             case "intent-candidates-at":
               return await performIntentCandidatesRead(source, read, signal);
             case "intent-ci-status":
-              return await performIntentCiStatusRead(source, read, signal);
+              return await performIntentCiStatusRead(source, read, signal, {
+                pinned,
+                trunks,
+              });
             case "intent-ci-proof":
               return await performIntentCiProofRead(
                 source,
@@ -126,11 +130,18 @@ export async function perform(
                 (asked) => executionCheckout(asked).path,
               );
             case "intent-ci-comparison":
-              return await performIntentCiComparisonRead(source, read, signal);
+              return await performIntentCiComparisonRead(source, read, signal, {
+                pinned,
+                trunks,
+              });
             case "intent-ci-history":
               return await performIntentCiHistoryRead(source, read, {
                 signal,
-                localRepository: executionCheckout(source).path,
+                // Review first; the checkout adds what only it retains.
+                repositories: [
+                  reviewRepositoryPath(source),
+                  executionCheckout(source).path,
+                ],
               });
             case "project-tree-at":
             case "project-file-at":

@@ -36,6 +36,7 @@ export function useAgentLaunches(
     readsSettled,
     asks,
     reread,
+    rereadFresh,
     rereadOffers,
     setFacts,
     setRecords,
@@ -92,7 +93,7 @@ export function useAgentLaunches(
   );
   return {
     rereadOffers,
-    rereadSessions: reread,
+    rereadSessions: rereadFresh,
     records: readAnswered ? configuredKnown : undefined,
     readHistory: retained.readHistory,
     workspaces: sessions.workspaces,

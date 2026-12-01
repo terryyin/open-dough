@@ -7,7 +7,10 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
-import { publishLaterHead } from "../../dashboard/test-support/support/publishLaterHead.ts";
+import {
+  originCommit,
+  publishLaterHead,
+} from "../../dashboard/test-support/support/publishLaterHead.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
@@ -33,37 +36,14 @@ for (const conclusion of ["success", "failure"] as const) {
     // running revision. Its more recent completed result must not be selected.
     // It is committed before the running revision so the date-ordered target
     // listing keeps the running revision first whatever second each lands in.
-    const sibling = (
-      await origin.originGit(
-        "-c",
-        "user.name=Dashboard Developer",
-        "-c",
-        "user.email=developer@example.test",
-        "commit-tree",
-        `${completed.head}^{tree}`,
-        "-p",
-        completed.head,
-        "-m",
-        "sibling completed base",
-      )
-    ).trim();
+    const sibling = await originCommit(origin, "sibling completed base", [
+      completed.head,
+    ]);
     const running = await publishLaterHead(origin, page, "running base");
-    const merge = (
-      await origin.originGit(
-        "-c",
-        "user.name=Dashboard Developer",
-        "-c",
-        "user.email=developer@example.test",
-        "commit-tree",
-        `${running.head}^{tree}`,
-        "-p",
-        running.head,
-        "-p",
-        sibling,
-        "-m",
-        "planning while CI runs",
-      )
-    ).trim();
+    const merge = await originCommit(origin, "planning while CI runs", [
+      running.head,
+      sibling,
+    ]);
     await origin.originGit("update-ref", "refs/heads/main", merge);
     const ancestor = running.head;
     const published = running.published;

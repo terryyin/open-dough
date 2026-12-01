@@ -11,6 +11,7 @@ import {
   preContinuationAnswer,
   type LaunchMachine,
 } from "../../server/launchPreAcceptance.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 import type { LaunchAttemptRecord } from "../../src/launchOutcome.ts";
@@ -40,23 +41,26 @@ const missingCheckout = path.join(tmpdir(), "dough-missing-checkout");
 
 function continued(machine: LaunchMachine) {
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
+      await refresh.close();
     } finally {
       unwritable = undefined;
     }
   });
   const progress = new StartProgress();
   const before = vi.fn((id: string, request: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, request, progress, machine),
+    preContinuationAnswer(source, id, request, progress, refresh, machine),
   );
   const run = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected launch dispatch.");
   });
   return {
     machine,
+    refresh,
     before,
     run,
     continueAttempt: (id: string) =>
@@ -147,6 +151,7 @@ test("Continue settles an interrupted execution from its record even if its chec
     await preAcceptanceAnswer(
       source,
       evidence.attempt.request,
+      boundary.refresh,
       boundary.machine,
     ),
   ).toMatchObject({

@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -67,9 +68,10 @@ async function admission(
       () => {
         throw new Error("Unexpected continuation.");
       },
-      contextInput(readableCatalog(story).catalogRead),
+      new ProjectRefresh(),
       undefined,
       machine,
+      contextInput(readableCatalog(story).catalogRead),
     );
 
   const initialAttempts = await machine.attempts.keptAttempts();

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsubomi-chan",
+  "email": "tsubomi-chan@example.org",
+  "identity": "SEED-435#hold-automatic-start-on-unverified-git",
+  "mode": "story-branch",
+  "branch": "claude/hold-an-automatic-start-when-the-published-head",
+  "host": "claude"
+}

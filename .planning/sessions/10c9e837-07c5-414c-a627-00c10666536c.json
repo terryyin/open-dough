@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "10c9e837-07c5-414c-a627-00c10666536c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T10:26:49.826Z",
+  "story": "SEED-435#tighten-published-ci-input-proof-and-seams",
+  "ranges": [
+    {
+      "base": "b6733f9da01cfb18f334919a1e2668ccddd662db",
+      "candidate": "51265ef7be2f66ea9f8a1462530d1caf712a9021"
+    },
+    {
+      "base": "51265ef7be2f66ea9f8a1462530d1caf712a9021",
+      "candidate": "3ad593b87091c52d6439679e62f7df8540952c9c"
+    },
+    {
+      "base": "3ad593b87091c52d6439679e62f7df8540952c9c",
+      "candidate": "164352dc59d763372c0a46e1840b60ba777761b9"
+    },
+    {
+      "base": "164352dc59d763372c0a46e1840b60ba777761b9",
+      "candidate": "10650c8e615da9840ad3d5c8424355b4dd27cfd9"
+    },
+    {
+      "base": "10650c8e615da9840ad3d5c8424355b4dd27cfd9",
+      "candidate": "a53306bcd4ee7446b2881a668a484626ffe38161"
+    },
+    {
+      "base": "a53306bcd4ee7446b2881a668a484626ffe38161",
+      "candidate": "c9756432eab0d7cab2dc9f91e481649e68b039e2"
+    },
+    {
+      "base": "c9756432eab0d7cab2dc9f91e481649e68b039e2",
+      "candidate": "fc5a916c5192c079fcc886e8e09da8639f3459e4"
+    }
+  ]
+}

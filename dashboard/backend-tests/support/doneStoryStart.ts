@@ -2,6 +2,7 @@
 // follow-up inputs and a host collaborator that records each received input.
 // Start reads the Review repository the board's refresh has already synced;
 // the case also publishes and reads that history (doneStoryPublishedHistory.ts).
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import path from "node:path";
 import { expect, onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -64,9 +65,11 @@ export async function aDoneStoryStart(
   const baseline = revision(base);
   const tree = revision("completion");
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
   });
   const { run, received, refuseNext } = receivingHost(project.id);
   // A matching kept attempt continues through the production checks and run.
@@ -77,6 +80,7 @@ export async function aDoneStoryStart(
       id,
       new StartProgress(),
       run,
+      refresh,
     );
     await owner.drain();
     return continued;
@@ -103,6 +107,9 @@ export async function aDoneStoryStart(
       ),
       run,
       continueAttempt,
+      refresh,
+      undefined,
+      undefined,
       {
         ...followUpReads,
         notesFile: path.join(home, "story-notes.json"),

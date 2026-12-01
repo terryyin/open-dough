@@ -91,23 +91,23 @@ export function useMachineOverview(
   );
   const asks = useRef(0);
   const [readsSettled, setReadsSettled] = useState(0);
-  // The project list under which the latest ended read was asked.
   const [settledFor, setSettledFor] = useState<typeof projects>();
   const [offersReading, setOffersReading] = useState(false);
   const [requested, setRequested] = useState(0);
   const lastRequested = useRef(0);
-  // The next asked read must observe evidence begun after it; only
-  // `rereadOffers` (Host switch) sets this. Regular polls stay unmarked.
+  // Explicit fresh requests wait for an observation begun after the ask.
   const freshAsk = useRef<symbol | undefined>(undefined);
   const reread = useCallback(() => {
     setRequested((value) => value + 1);
   }, []);
+  const rereadFresh = useCallback(() => {
+    freshAsk.current = Symbol();
+    reread();
+  }, [reread]);
   const latestNotice = useEffectEvent(() => notice);
   useEffect(() => {
     if (visibility === "hidden") return;
     let current = true;
-    // A read this effect no longer wants, such as once the page is hidden,
-    // stops waiting; other viewers' observation goes on.
     const unwanted = new AbortController();
     let reading = false;
     let waiting: ReturnType<typeof setTimeout> | undefined;
@@ -238,10 +238,10 @@ export function useMachineOverview(
     readsSettled,
     asks,
     reread,
+    rereadFresh,
     rereadOffers: () => {
       setOffersReading(true);
-      freshAsk.current = Symbol();
-      reread();
+      rereadFresh();
     },
     setFacts,
     setRecords,

@@ -22,21 +22,9 @@ export function answerCommittedCommits(options: {
   readonly readable: (at: string) => boolean;
   readonly realHistory: boolean;
   readonly history: History;
-  readonly targetHistoryAnswer: (
-    repoDir: string,
-    tip: string,
-    perPage: number | undefined,
-  ) => OriginAnswer;
 }): OriginAnswer | undefined {
-  const {
-    request,
-    repoDir,
-    published,
-    readable,
-    realHistory,
-    history,
-    targetHistoryAnswer,
-  } = options;
+  const { request, repoDir, published, readable, realHistory, history } =
+    options;
   // Each agent profile listed at the revision was added by a commit of its
   // own; these history reads are answered but not observed.
   const profiles = (at = published()) => ({
@@ -45,18 +33,6 @@ export function answerCommittedCommits(options: {
     ),
   });
   if (request.kind === "commit-list") {
-    // Target-head history for base CI (no path): real commits of main/SHA.
-    if (request.path === "") {
-      const tip =
-        request.revision === "main" || request.revision === published()
-          ? published()
-          : readable(request.revision)
-            ? request.revision
-            : commitOf(repoDir, `refs/heads/${request.revision}`);
-      if (tip !== undefined)
-        return targetHistoryAnswer(repoDir, tip, request.perPage);
-      return undefined;
-    }
     if (readable(request.revision)) {
       if (realHistory) {
         return history.list(request.revision, request.path, request.perPage);

@@ -13,7 +13,11 @@ import { publishedStoryEvidence } from "./storyPublishedEvidence.ts";
 import { publishedStoryComparison } from "./storyReviewPublished.ts";
 import { reviewRepositoryPath, withSyncFailure } from "./reviewRepository.ts";
 import { takenPin, type TakenOpen } from "./storyReviewTakenPin.ts";
-import { takenStoryClaim } from "./takenStoryEndpoints.ts";
+import {
+  takenClaimAndTip,
+  takenStoryClaim,
+  uncoveredTipExplanation,
+} from "./takenStoryEndpoints.ts";
 
 type PublishedTakenReview = Extract<
   StoryReview,
@@ -32,8 +36,9 @@ const builtComparisons = rememberedByKey<PublishedTakenReview>(32);
 
 // An open asks the project's shared origin check for the trunk, reads the
 // claim there, and asks again with the story branch required: one check
-// covers both when the Board already watches that branch. The claim is
-// revalidated at the trunk of the check that covered the branch.
+// covers both when the Board already watches that branch. The claim and its
+// tip are resolved at one answering snapshot by the rule CI comparison
+// shares (`./takenStoryEndpoints.ts`).
 export async function publishedTakenReview(
   source: PublishedSource,
   identity: string,
@@ -45,36 +50,22 @@ export async function publishedTakenReview(
     const namedHead = "head" in read ? read.head : undefined;
     const directory = reviewRepositoryPath(source);
     const call = { cwd: directory, signal, maxBuffer: 64 * 1024 * 1024 };
-    let pin = await takenPin(source, signal, opening);
-    if ("kind" in pin) return pin;
+    const first = await takenPin(source, signal, opening);
+    if ("kind" in first) return first;
     const git = async (...args: string[]) =>
       (await runGit(args, call)).stdout.trim();
-    let taken = await takenStoryClaim(source, identity, call, pin.trunk);
-    const storyBranch =
-      taken.kind === "claim" &&
-      taken.facts.mode === "story-branch" &&
-      taken.facts.branch !== undefined &&
-      isSafeBranchName(taken.facts.branch)
-        ? taken.facts.branch
-        : undefined;
-    let branchHead =
-      storyBranch === undefined ? undefined : await pin.head(storyBranch);
-    // A check that already covered the branch answers it; otherwise the
-    // next check is asked with the branch required.
-    if (
-      opening !== undefined &&
-      pin.syncFailure === undefined &&
-      storyBranch !== undefined &&
-      branchHead === undefined
-    ) {
-      const covered = await takenPin(source, signal, opening, [storyBranch]);
-      if ("kind" in covered) return covered;
-      if (covered.trunk !== pin.trunk)
-        taken = await takenStoryClaim(source, identity, call, covered.trunk);
-      pin = covered;
-      branchHead = await pin.head(storyBranch);
-    }
-    const { syncFailure } = pin;
+    // A check that already covered the branch answers it; otherwise an
+    // open with no failed check asks the next with the branch required.
+    const answer = await takenClaimAndTip(
+      first,
+      (trunk) => takenStoryClaim(source, identity, call, trunk),
+      opening !== undefined && first.syncFailure === undefined
+        ? (branch) => takenPin(source, signal, opening, [branch])
+        : undefined,
+    );
+    if ("kind" in answer) return answer;
+    const { claim: taken, tip } = answer;
+    const { syncFailure } = answer.pin;
     if (taken.kind === "absent")
       return unavailable(
         "Origin does not record an execution claim for this Taken story.",
@@ -86,18 +77,10 @@ export async function publishedTakenReview(
       return unavailable("The Taken story does not record a published branch.");
     if (!isSafeBranchName(target))
       return unavailable("The recorded branch name is not usable.");
-    const tip =
-      mode === "trunk"
-        ? trunk
-        : target === storyBranch
-          ? branchHead
-          : await pin.head(target);
     if (tip === undefined && syncFailure !== undefined)
       return unavailable(failedSyncExplanation(syncFailure));
-    if (tip === undefined || tip === null)
-      return unavailable(
-        `The recorded story branch ${target} is not published on origin.`,
-      );
+    if (tip === null || tip === undefined)
+      return unavailable(uncoveredTipExplanation(target, tip));
     const comparisonKey = (head: string) =>
       [directory, source.backlogPath, identity, head, trunk, tip].join("\n");
     if (namedHead !== undefined) {

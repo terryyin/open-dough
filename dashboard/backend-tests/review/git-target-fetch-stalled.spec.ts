@@ -4,10 +4,7 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import {
-  fetchAdvertisedCommit,
-  fetchGitTarget,
-} from "../../server/gitTargetFetch.ts";
+import { fetchGitTarget } from "../../server/gitTargetFetch.ts";
 import { processRunning } from "../../test-support/support/processGroup.ts";
 import { git, opened, published } from "./verifiedOriginTrunkCase.ts";
 import {
@@ -52,28 +49,5 @@ test("the last waiter leaving a held named-target fetch ends its helper and free
   expect(processRunning(helper)).toBe(false);
   await fetchGitTarget("origin", "main", call(new AbortController().signal));
   expect(git(reader, "rev-parse", "FETCH_HEAD")).toBe(trunkSha);
-  expect(readFileSync(log, "utf8")).toBe("call\nheld\ncall\n");
-});
-
-test("stopping an advertised-commit fetch held in upload-pack ends its helper", async () => {
-  const { trunkSha, reader, log, call, pid, gone } = await stalledReader();
-  const caller = new AbortController();
-  const stalled = fetchAdvertisedCommit(
-    "origin",
-    trunkSha,
-    call(caller.signal),
-  );
-  const helper = await pid;
-  expect(processRunning(helper)).toBe(true);
-  caller.abort();
-  await expect(stalled).rejects.toThrow();
-  await gone;
-  expect(processRunning(helper)).toBe(false);
-  await fetchAdvertisedCommit(
-    "origin",
-    trunkSha,
-    call(new AbortController().signal),
-  );
-  expect(git(reader, "rev-parse", `${trunkSha}^{commit}`)).toBe(trunkSha);
   expect(readFileSync(log, "utf8")).toBe("call\nheld\ncall\n");
 });

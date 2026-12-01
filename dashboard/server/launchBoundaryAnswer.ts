@@ -41,6 +41,7 @@ import { sessionBranchEntryEndpoint } from "../src/sessionBranchResult.ts";
 import { submitSessionBranchEntry } from "./sessionBranchEntry.ts";
 import type { ReviewInitialSync } from "./reviewInitialSync.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import type { AutomaticStartInbox } from "./automaticStartInbox.ts";
 import { storyReviewResultResponse } from "./storyReviewResultRead.ts";
 import {
   automaticStartMessages,
@@ -84,6 +85,7 @@ export async function answer(
   landedCi: Pick<LandedCiCollection, "nudge">,
   initialSync: ReviewInitialSync,
   refresh: ProjectRefresh,
+  heldStarts: Pick<AutomaticStartInbox, "nudge">,
 ): Promise<AgentLaunchAnswer> {
   try {
     if (
@@ -101,8 +103,12 @@ export async function answer(
     if (url.pathname === completionEndpoint)
       return {
         status: 200,
-        body: await submitCompletion(req, doneMarks, (...args) =>
-          launches.accept(...args),
+        body: await submitCompletion(
+          req,
+          doneMarks,
+          (...args) => launches.accept(...args),
+          refresh,
+          heldStarts,
         ),
       };
     if (url.pathname === sessionBranchEntryEndpoint)

@@ -202,6 +202,9 @@ export async function refusedBeforeHost(
           new Error("a refused follow-up continued a host"),
         );
       },
+      new ProjectRefresh(),
+      undefined,
+      undefined,
       contextInput(catalogRead),
     );
   } catch (error) {

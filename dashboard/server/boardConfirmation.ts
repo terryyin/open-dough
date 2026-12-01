@@ -8,6 +8,10 @@ import path from "node:path";
 import { z } from "zod";
 import { commitIdSchema } from "../src/launchLanding.ts";
 import { replaceDurableJson } from "./durableJsonReplacement.ts";
+import {
+  processRevisionObservationTrace,
+  traceDurableWrite,
+} from "./revisionObservationTrace.ts";
 
 export type ConfirmedBranch = {
   readonly branch: string;
@@ -63,10 +67,16 @@ export async function recordBoardConfirmation(
   const file = recordPath(repository);
   const temporary = `${file}.tmp`;
   try {
-    await replaceDurableJson(
-      temporary,
-      file,
-      JSON.stringify({ ref: branch, ...confirmation }),
+    await traceDurableWrite(
+      processRevisionObservationTrace(),
+      `board confirmation record ${confirmation.confirmedAt}`,
+      (step) =>
+        replaceDurableJson(
+          temporary,
+          file,
+          JSON.stringify({ ref: branch, ...confirmation }),
+          step,
+        ),
     );
   } catch (error) {
     await rm(temporary, { force: true }).catch(() => undefined);

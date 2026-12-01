@@ -6,17 +6,19 @@ import {
   chooseCiStatus,
   expectChecked,
   judged,
+  judgmentCalls,
   publishProject,
   runUrl,
   trunkCi,
 } from "../../dashboard/test-support/intentCiStatusPage.ts";
 
 // Reading Intent's CI status (../../dashboard/src/IntentCiStatus.tsx) again and from its
-// configured source: a 404 on main's history or runs is Could not be read
-// with its reason, Check again replaces a judgment that could not be read, and
-// a ciAdapter project is judged from its discover attempts (SEED-219 example
-// 8) with a story branch that also counts main's discover results of shared
-// commits, run on main (SEED-219#ci-status-review-corrections). Boundary
+// configured source: main is judged at its verified Git head with no GitHub
+// history read, a 404 on its runs is Could not be read with its reason, Check
+// again replaces a judgment that could not be read, and a ciAdapter project
+// is judged from its discover attempts (SEED-219 example 8) with a story
+// branch that also counts main's discover results of shared commits, run on
+// main (SEED-219#ci-status-review-corrections). Boundary
 // refusals and the kept form are in ../../dashboard/backend-tests/intent/intent-ci-status-read-boundary.spec.ts.
 // The tab itself is in ./intent-ci-status.spec.ts; a running head with its
 // nearest completed ancestor, and Check again after it finishes showing Passed
@@ -40,8 +42,8 @@ import {
   failing,
   planningOnly,
 } from "../../dashboard/test-support/intentCiStoryBoard.ts";
+import { branchJudgmentCalls } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
-  branchJudgmentCalls,
   failedRun,
   mainRun,
   publishStoryCi,
@@ -50,14 +52,13 @@ import {
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { httpErrorAnswer } from "../../dashboard/test-support/originAnswers.ts";
 
-test("CI status that could not be read names main and the reason; Check again reads it again", async ({
+test("CI status whose runs could not be read names main and the reason; Check again reads it again", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  let historyMissing = true;
   let runsMissing = true;
   const published = publishProject(page, openDough);
-  const ci = trunkCi(published.revision, () =>
+  const ci = trunkCi(() =>
     runsMissing
       ? httpErrorAnswer(404, "Not Found")
       : [
@@ -66,47 +67,34 @@ test("CI status that could not be read names main and the reason; Check again re
             .please(),
         ],
   );
-  published.serveCi((call) =>
-    historyMissing &&
-    call.request.kind === "commit-list" &&
-    call.request.revision === "main"
-      ? httpErrorAnswer(404, "Not Found")
-      : ci(call),
-  );
+  published.serveCi(ci);
   await openUntilRead(page);
   await reviewCurrentScope(page);
   const { intent } = parts(page);
   const panel = await chooseCiStatus(intent);
   const heading = panel.getByRole("heading", { name: "CI status of main" });
 
-  await test.step("a 404 on main's history is Could not be read with its reason, never not published", async () => {
+  await test.step("a 404 on the runs is Could not be read with its reason, never not published", async () => {
     await expect(heading).toBeVisible();
-    await expectCiAnswer(panel, "Could not be read");
-    const reason = panel.locator(".intent-ci-reason");
-    await expect(reason).toContainText("404");
-    await expect(reason).toContainText("/commits?sha=main");
-    await expect(panel).not.toContainText("not published");
-    await expect(panel).not.toContainText(/passed/i);
-    await expectChecked(panel);
-  });
-
-  await test.step("a 404 on the runs is Could not be read with its reason", async () => {
-    historyMissing = false;
-    await panel.getByRole("button", { name: "Check again" }).click();
     await expect(panel.locator(".intent-ci-reason")).toContainText(
       /\/actions\/.*failed: HTTP 404/,
     );
     await expectCiAnswer(panel, "Could not be read");
     await expect(heading).toBeVisible();
     await expect(panel).not.toContainText(/passed/i);
+    await expect(panel).not.toContainText("not published");
     await expect(panel.getByRole("link")).toHaveCount(0);
     await expectChecked(panel);
+    expect(judgmentCalls(published.requests)).toEqual([
+      "actions-runs",
+      "actions-workflow",
+    ]);
   });
 
   await test.step("Check again after the runs are readable shows Passed", async () => {
     runsMissing = false;
     await panel.getByRole("button", { name: "Check again" }).click();
-    await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
     await expect(heading).toBeVisible();
     await expect(panel.locator(".intent-ci-reason")).toHaveCount(0);
     await expectChecked(panel);
@@ -204,10 +192,8 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
     );
     await expect(panel.getByRole("link", { name: mainRun })).toBeVisible();
     await expect(panel).not.toContainText(shortSha(trunkHead));
-    // Only the branch's history from GitHub; the discovers answer the runs.
-    expect(branchJudgmentCalls(calls.slice(before))).toEqual([
-      `commit-list ${planningOnly.branch}`,
-    ]);
+    // Nothing from GitHub: Review holds the history; discovers answer runs.
+    expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
     expect(askedBranches()).toEqual(["codex/planning-only", "main", "main"]);
   });
 

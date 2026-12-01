@@ -21,6 +21,7 @@ import {
   machineAutomaticStartMessagesFile,
 } from "../../server/automaticStartMessages.ts";
 import { keepAttempt } from "../../server/launchAttemptStore.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { refusal as refusalOf } from "../../server/startResult.ts";
 import {
   configuredProject,
@@ -138,11 +139,18 @@ test("a completion whose reporting attempt disappeared launches nothing and save
     .please();
   expect(configuredProject(report.source)).toBeDefined();
   let accepts = 0;
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
 
-  await startAfterReport(report, "http://127.0.0.1:4173", () => {
-    accepts += 1;
-    return Promise.reject(new Error("no start expected"));
-  });
+  await startAfterReport(
+    report,
+    "http://127.0.0.1:4173",
+    () => {
+      accepts += 1;
+      return Promise.reject(new Error("no start expected"));
+    },
+    refresh,
+  );
   await observe();
 
   expect(accepts).toBe(0);

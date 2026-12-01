@@ -1,7 +1,7 @@
 // Read only the completed-story evidence required by shown sidebar rows.
 // Launches share one catalog per project, reusing the Board's current catalog.
 // This owner never navigates or opens/attaches a session.
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { launchSubject, type LaunchWithState } from "./agentLaunch.ts";
 import type { DoneStories } from "./doneStories.ts";
 import { useDoneLinkReads } from "./pageReads.tsx";
@@ -60,6 +60,10 @@ const linkFactsOf = (record: LaunchWithState): LinkFacts[] => {
       ];
 };
 
+// Each shown row's confirmed completed-story link, by row key. A confirmed
+// link stays until its project's next catalog answer replaces it, so a
+// settled row keeps its link while the context's change reads it again; at
+// each check a project is read again only while one of its rows is unlinked.
 export function useShownDoneLinks(
   records: readonly LaunchWithState[] | undefined,
 ) {
@@ -71,10 +75,8 @@ export function useShownDoneLinks(
   const sources = JSON.stringify(projects);
   const shown = work?.done;
   const revision = work?.revision;
-  const [answer, setAnswer] = useState<{
-    context: string;
-    links: ReadonlyMap<string, string>;
-  }>();
+  const confirmed = useRef<ReadonlyMap<string, string>>(new Map());
+  const [links, setLinks] = useState(confirmed.current);
   const context = JSON.stringify([
     rows,
     sources,
@@ -87,21 +89,21 @@ export function useShownDoneLinks(
     const listed = JSON.parse(rows) as LinkFacts[];
     if (listed.length === 0) return;
     const configured = JSON.parse(sources) as PublishedSource[];
+    const listedKeys = new Set(listed.map(({ key }) => key));
     let alive = true;
     let reading = false;
     const controller = new AbortController();
-    const read = async () => {
+    const unlinked = (launches: readonly LinkFacts[]) =>
+      launches.some(({ key }) => !confirmed.current.has(key));
+    const read = async (every: boolean) => {
       if (reading) return;
       reading = true;
-      const links = new Map<string, string>();
-      const publish = () => {
-        if (alive) setAnswer({ context, links: new Map(links) });
-      };
       await withinReadWait(controller.signal, async (signal) =>
         Promise.all(
           configured.map(async (source) => {
             const launches = listed.filter((row) => row.source === source.id);
             if (launches.length === 0) return;
+            if (!every && !unlinked(launches)) return;
             const catalog = async (): Promise<DoneStories | undefined> => {
               const current = currentCatalog(work, source.id);
               if (current !== undefined) return current;
@@ -114,21 +116,25 @@ export function useShownDoneLinks(
               }
             };
             const done = await catalog();
-            if (done?.status !== "catalogued") return;
+            if (!alive || done?.status !== "catalogued") return;
+            const answered = new Map(
+              [...confirmed.current].filter(([key]) => listedKeys.has(key)),
+            );
             for (const { key, identity, recentOnly } of launches) {
               if (linkIn(done, identity, { recentOnly }) === "linked")
-                links.set(key, identity);
+                answered.set(key, identity);
+              else answered.delete(key);
             }
-            publish();
+            confirmed.current = answered;
+            setLinks(answered);
           }),
         ),
       );
-      publish();
       reading = false;
     };
-    void read();
+    void read(true);
     const interval = setInterval(() => {
-      void read();
+      void read(false);
     }, checkIntervalMs);
     return () => {
       alive = false;
@@ -136,5 +142,5 @@ export function useShownDoneLinks(
       clearInterval(interval);
     };
   }, [context, reads]);
-  return answer?.context === context ? answer.links : undefined;
+  return links;
 }

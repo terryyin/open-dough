@@ -1,3 +1,4 @@
+import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { readFailure } from "../../dashboard/test-support/intentReadRecoveryPage.ts";
 import {
@@ -53,7 +54,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
     "dashboard/tests/browse.spec.ts": browseSpec,
   });
   published.serveCi(
-    trunkCi(published.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({ headSha: judged, conclusion: "success", url: runUrl })
         .please(),
@@ -75,7 +76,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
   await expect(
     panel.getByRole("heading", { name: "CI status of main" }),
   ).toBeVisible();
-  await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+  await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
   await expect(panel).toContainText(
     "2 later commits have no result of their own.",
   );
@@ -87,7 +88,6 @@ test("CI status names main, its nearest Passed result, later commits without a r
   expect(judgmentCalls(published.requests)).toEqual([
     "actions-runs",
     "actions-workflow",
-    "commit-list main",
   ]);
 
   await test.step("arrow keys, Home and End move between the two mode tabs", async () => {
@@ -107,7 +107,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
     await page.keyboard.press("End");
     await expect(candidates).toBeFocused();
     await intentTab.click();
-    await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Passed at ${shortSha(judged)} (Add login)`);
   });
 });
 
@@ -117,7 +117,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
   await page.setViewportSize({ width: 1280, height: 800 });
   const doughnutCi = publishProject(page, doughnut);
   doughnutCi.serveCi(
-    trunkCi(doughnutCi.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({ headSha: judged, conclusion: "cancelled", url: runUrl })
         .please(),
@@ -126,7 +126,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
   const pygardonCi = publishProject(page, pygardon, {
     ".planning/open-dough.json": "{ not json\n",
   });
-  pygardonCi.serveCi(trunkCi(pygardonCi.revision, () => []));
+  pygardonCi.serveCi(trunkCi(() => []));
   await openUntilRead(page, "/?project=doughnut");
   await reviewCurrentScope(page);
   const { intent } = parts(page);
@@ -142,7 +142,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
     await expect(
       panel.getByRole("heading", { name: "CI status of main" }),
     ).toBeVisible();
-    await expectCiAnswer(panel, "Failed at a1b2c3d (Add login)");
+    await expectCiAnswer(panel, `Failed at ${shortSha(judged)} (Add login)`);
     await expect(panel.getByRole("link", { name: runUrl })).toBeVisible();
     await expectChecked(panel);
   });

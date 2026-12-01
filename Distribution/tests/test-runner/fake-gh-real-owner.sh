@@ -92,6 +92,9 @@ for signal in SIGTERM SIGINT; do
   for child in ${children}; do
     ! kill -0 "${child}" 2> /dev/null || fail "${signal} left child ${child}"
   done
+  # The fake GitHub records the close asynchronously; a record landing after
+  # the next truncation would pass for that iteration's arrival.
+  wait_for "the held request to close (${signal})" 10 "grep -qx closed \"${arrivals}\""
 done
 
 # A signal while mktemp still creates the reply directory retires it too.

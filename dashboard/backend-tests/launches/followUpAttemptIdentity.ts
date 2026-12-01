@@ -1,6 +1,7 @@
 // A private HOME and the real attempt owner. The host is the run callback.
 // While it is refusing, that call fails as the legacy refused scenario settled
 // (the start stays kept). A later call for the same attempt launches.
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -74,6 +75,7 @@ export async function withFollowUpAttempts<T>(
     .please();
   let unmount = (): void => undefined;
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   try {
     unmount = mountProjectConfiguration("development");
     appendConfiguredProject(project);
@@ -130,9 +132,13 @@ export async function withFollowUpAttempts<T>(
             owner.continueAttempt(
               project.id,
               id,
-              (kept) => preContinuationAnswer(project, id, kept, progress),
+              (kept) =>
+                preContinuationAnswer(project, id, kept, progress, refresh),
               run,
             ),
+          refresh,
+          undefined,
+          undefined,
           input,
         );
         await owner.drain();
@@ -143,6 +149,7 @@ export async function withFollowUpAttempts<T>(
   } finally {
     owner.close();
     await owner.drain();
+    await refresh.close();
     removeConfiguredProject(project.id);
     unmount();
     vi.unstubAllEnvs();

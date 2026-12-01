@@ -28,7 +28,7 @@ import {
   repository,
 } from "../../dashboard/test-support/limitedReadingRecords.ts";
 import {
-  observedRead,
+  openedWhileLimited,
   planClocksAnswered,
   publishedLimitedAllocations,
 } from "../../dashboard/test-support/limitedAllocations.ts";
@@ -44,39 +44,21 @@ test("the Board follows trunk while GitHub withholds profile detail", async ({
   page,
   afterGitHubStops,
 }) => {
-  const { published, laterRevision, titles, kept, withheld, planPaths } =
-    await publishedLimitedAllocations(afterGitHubStops, {
-      withLaterPublication: true,
-    });
+  const allocations = await publishedLimitedAllocations(afterGitHubStops, {
+    withLaterPublication: true,
+  });
+  const { published, laterRevision, titles, kept, withheld } = allocations;
   if (laterRevision === undefined) throw new Error("No later publication.");
   const [refused, skipped] = withheld;
   const { revision } = published;
   await pausePageClockAt(page, opened);
   const retryAfterSeconds = 120;
-  const answers = limiting(page, published, retryAfterSeconds);
-  serveCommitted(page, repository, published, answers.answer);
-  answers.limit(refused.matches, kept.matches);
-  const firstTake = await holdAuthenticatedReadsWhere(
+  await openedWhileLimited(
     page,
-    refused.readsTake,
-    [],
+    allocations,
+    () => page.goto("/"),
+    retryAfterSeconds,
   );
-  const laterTake = await holdAuthenticatedReadsWhere(
-    page,
-    skipped.readsTake,
-    [],
-  );
-  const clocks = planClocksAnswered(page, revision, planPaths);
-  const firstRefusal = observedRead(page, refused.readsTake);
-  try {
-    await page.goto("/");
-    await clocks;
-    firstTake.release();
-    expect((await firstRefusal).status()).toBe(502);
-  } finally {
-    firstTake.release();
-    laterTake.release();
-  }
   await expectSettledPage(page, titles);
   const resumesAt = opened.getTime() + retryAfterSeconds * 1_000;
   const until = await limitedUntil(page, resumesAt);

@@ -22,14 +22,22 @@ process.once("exit", () => {
     rmSync(origin, { recursive: true, force: true });
 });
 
+// The author and committer of every fixture commit, at one fixed time, so
+// the same history gives the same SHAs in every origin.
+export const fixtureCommitter = {
+  name: "Fixture Committer",
+  email: "fixture@example.com",
+  date: "2026-01-01T00:00:00Z",
+};
+
 const commitEnv = {
   ...process.env,
-  GIT_AUTHOR_NAME: "Fixture Committer",
-  GIT_AUTHOR_EMAIL: "fixture@example.com",
-  GIT_COMMITTER_NAME: "Fixture Committer",
-  GIT_COMMITTER_EMAIL: "fixture@example.com",
-  GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z",
-  GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z",
+  GIT_AUTHOR_NAME: fixtureCommitter.name,
+  GIT_AUTHOR_EMAIL: fixtureCommitter.email,
+  GIT_COMMITTER_NAME: fixtureCommitter.name,
+  GIT_COMMITTER_EMAIL: fixtureCommitter.email,
+  GIT_AUTHOR_DATE: fixtureCommitter.date,
+  GIT_COMMITTER_DATE: fixtureCommitter.date,
 };
 
 export function publishedCommitAnswer(
@@ -44,22 +52,58 @@ export function publishedCommitAnswer(
   }
 }
 
-// Commits `backlog` at the backlog path (an empty one when not given, none
-// when null) and every file in `files` (which win over the backlog path) as
-// the one commit on `branch`.
-export function commitPublishedOrigin(published: {
-  readonly branch: string;
-  readonly backlog?: string | null;
-  readonly files?: Readonly<Record<string, string>>;
-}): PublishedOrigin {
-  const origin = mkdtempSync(path.join(tmpdir(), "dough-published-origin-"));
-  origins.push(origin);
-  const git = (...args: string[]) =>
+// A trunk's earlier history: empty commits, oldest first, each the parent
+// of the next, and the published commit's subject.
+export type TrunkAncestry = {
+  readonly ancestors: readonly string[];
+  readonly headMessage: string;
+};
+
+type Git = (...args: string[]) => string;
+
+function gitIn(origin: string): Git {
+  return (...args) =>
     execFileSync("git", ["-C", origin, ...args], {
       env: commitEnv,
       encoding: "utf8",
     }).trim();
+}
+
+// Commits each ancestor message as `fixtureCommitter`; returns their SHAs,
+// oldest first.
+function commitAncestors(git: Git, messages: readonly string[]): string[] {
+  return messages.map((message) => {
+    git("commit", "--quiet", "--allow-empty", "-m", message);
+    return git("rev-parse", "HEAD");
+  });
+}
+
+// The SHAs `ancestry`'s ancestors have in any origin, oldest first.
+export function ancestorRevisions(ancestry: TrunkAncestry): string[] {
+  const repo = mkdtempSync(path.join(tmpdir(), "dough-ancestry-"));
+  try {
+    const git = gitIn(repo);
+    git("init", "--quiet");
+    return commitAncestors(git, ancestry.ancestors);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
+// Commits `backlog` at the backlog path (an empty one when not given, none
+// when null) and every file in `files` (which win over the backlog path) as
+// the published commit on `branch`, after `ancestry`'s commits when given.
+export function commitPublishedOrigin(published: {
+  readonly branch: string;
+  readonly backlog?: string | null;
+  readonly files?: Readonly<Record<string, string>>;
+  readonly ancestry?: TrunkAncestry | undefined;
+}): PublishedOrigin {
+  const origin = mkdtempSync(path.join(tmpdir(), "dough-published-origin-"));
+  origins.push(origin);
+  const git = gitIn(origin);
   git("init", "--quiet", "-b", published.branch);
+  commitAncestors(git, published.ancestry?.ancestors ?? []);
   const { backlog = "" } = published;
   const contents = {
     ...(backlog === null ? {} : { [backlogPath]: backlog }),
@@ -76,7 +120,8 @@ export function commitPublishedOrigin(published: {
     "--quiet",
     "--allow-empty",
     "-m",
-    `Publish fixture ${String(publications)}`,
+    published.ancestry?.headMessage ??
+      `Publish fixture ${String(publications)}`,
   );
   return { origin, revision: git("rev-parse", "HEAD") };
 }

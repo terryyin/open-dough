@@ -9,81 +9,91 @@ scope: one story
 
 # SEED-435 — Read published Git inputs to CI from local Git
 
-<a id="read-published-ci-inputs-from-local-git"></a>
+<a id="hold-automatic-start-on-unverified-git"></a>
 
-### Read published Git inputs to CI from local Git
+### Hold an automatic start when the published head cannot be verified
 
-**Identity:** SEED-435#read-published-ci-inputs-from-local-git
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-435#read-published-ci-inputs-from-local-git","dependencies":[{"supplier":{"identity":"SEED-430#read-published-project-data-from-local-git","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#read-published-project-data-from-local-git"},"implementation":"Board-opening test fixtures that publish through real routed Git origins","rationale":"The Board's Git read can only be proved where the suites hold a real origin at the answered revision; switching it first would break every Board open in the suites.","condition":"SEED-430#read-published-project-data-from-local-git has landed on origin/main: committed origins, publishes() and the default answer publish through real routed origins whose main holds the answered revision.","state":"satisfied","resolution":{"revision":"1e2edf48ff3abdb521ad2bef8828b47dafa80eef","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#read-published-project-data-from-local-git","summary":"Origin main accepted f05e15351e85617fab1bf8fa97b8f7f6c0eb7568. At the before-cleanup revision, plan 819 slices 1-4 are done: publishCommittedOrigin routes its origin through every dashboard HOME its fake GitHub serves and keeps the origin's main at the answered revision; publishes() without a revision commits a real origin that serving by name routes, with a republication replacing only its own earlier route; the default answer commits a real origin linked for the seeded projects; answer wrappers keep their origin. committed-origin-actions.spec.ts checks ls-remote under the dashboard HOME, and both full suites passed on each slice. Intent Coverage at 4baf31b4f found the republication path missing from maintained checks; plan 824 slice 6 owns that proof.\nCondition satisfied: committed origins, publishes() and the default answer publish through real routed origins whose main holds the answered revision.\nCondition satisfied: SEED-430#read-published-project-data-from-local-git has landed on origin/main: committed origins, publishes() and the default answer publish through real routed origins whose main holds the answered revision.\nAccepted integration: f05e15351e85617fab1bf8fa97b8f7f6c0eb7568 on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-430#follow-published-progress-from-local-git","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git"},"implementation":"The shared verified project refresh over trunk and watched branches","rationale":"CI display and pre-launch judgment need the same published branch evidence as the Board. A separate CI fetch cannot provide the shared observation or its freshness guarantees.","condition":"SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.","state":"satisfied","resolution":{"revision":"00f50db1827d870ecd899ba2e3cde097f7c38300","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#follow-published-progress-from-local-git","summary":"Plan 823 slices 8–10 and obligations G1–G2 verify that the Board checks trunk and the authorized watched heads in Git, validates that the objects are locally readable, and publishes those heads and time in one durable confirmation. The real HTTP and stream boundary verifies fresh demand receives the next eligible check within its own wait bound. The real-origin deletion and race cases verify unavailable or unverified heads preserve the prior confirmation.\nCondition satisfied: SEED-430#follow-published-progress-from-local-git has landed on origin/main: the Board's verified check publishes locally readable trunk and watched branch revisions and can require a new check within the caller's wait bound.\nAccepted integration: 57d07d1a23d4ddef7b903aaae3e5f090ace90b11 on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-430#read-board-records-at-published-pins","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#read-board-records-at-published-pins"},"implementation":"Pinned Git reads of published records at the verified revision","rationale":"CI display and pre-launch judgment need the same published branch evidence as the Board. A separate CI fetch cannot provide the shared observation or its freshness guarantees.","condition":"SEED-430#read-board-records-at-published-pins has landed on origin/main: published records read locally at the admitted pin with zero GitHub API calls.","state":"satisfied","resolution":{"revision":"d87a0a87e63612378a454e378606cb00bd49dcbf","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#read-board-records-at-published-pins","summary":"Plan 887 slices 3 through 6 verify exact records at the displayed Review Git revision with no execution checkout and zero GitHub API calls for those records. Focused observations separate missing from unreadable data, retain admitted branch plans after rewrite and garbage collection, and reconcile verified publication from local history.\nCondition satisfied: SEED-430#read-board-records-at-published-pins has landed on origin/main: published records read locally at the admitted pin with zero GitHub API calls.\nAccepted integration: c2082ac8ea045340ac4b2adac5bd0edbf15b969f on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-430#share-one-refresh-across-board-and-review","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review"},"implementation":"One bounded project refresh shared by the Board and the Review repository","rationale":"CI display and pre-launch judgment need the same published branch evidence as the Board. A separate CI fetch cannot provide the shared observation or its freshness guarantees.","condition":"SEED-430#share-one-refresh-across-board-and-review has landed on origin/main: Board and Review use one bounded project refresh.","state":"satisfied","resolution":{"revision":"cbf6cd647560f2660b0ec1b185e69f2174d637de","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#share-one-refresh-across-board-and-review","summary":"Plan 888 slices 1–6 (all done, obligations settled) delivered at accepted integration cd5df10cf2a35a6596129b0ccdfb5def2470e006 on origin/main: localBoundaries() creates one ProjectRefresh per server mount and passes the same instance to the authenticated read (Board) and launch/Review boundaries; confirmOriginTrunk (originTrunkConfirmation.ts) confirms trunk and watched branches into the Review repository behind one shared check with fresh demand and a bounded wait (SharedVerifiedOriginTrunk); Done Review opens read that confirmed trunk (storyReviewConfirmedTrunk.ts), proved by story-review-shared-board-trunk.spec.ts (one advertisement and one fetch for a Board read and a Done open on one refresh). The shared check already confirms the Board's watched branch heads, including admitted Taken claims, with the freshness rule CI launch judgment needs, readable from the Review repository with the execution checkout absent. Required refs for branches outside the Board's watch set remain in SEED-430#move-remaining-review-opens-onto-shared-refresh; refinement may add that dependency if CI needs them.\nCondition satisfied: SEED-430#share-one-refresh-across-board-and-review has landed on origin/main: Board and Review use one bounded project refresh.\nAccepted integration: cd5df10cf2a35a6596129b0ccdfb5def2470e006 on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-430#move-remaining-review-opens-onto-shared-refresh","href":"seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh"},"implementation":"Shared refresh demands for explicitly required refs with verified coverage kept separate from Board watches.","rationale":"CI status already accepts a safe named branch without a Board watch. A Taken claim can also name a branch outside the watch set. The existing watched-branch snapshot cannot establish whether that branch is present or absent. The shared refresh supplier owns the required-ref contract and its concurrency proof, which the CI consumers need to avoid a second Git lookup.","condition":"Origin main contains the shared refresh's required-ref demand and proof that it returns a verified head or confirmed absence for a requested branch without adding a Board watch.","state":"satisfied","resolution":{"revision":"fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d","path":".planning/seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh","summary":"Plan 900 delivered the verified required head in coverage separate from Board watches at e506c230c7586b9f0e2e92a058fabbfe6b32cab2. Plan 911 slice 3 delivered the remaining proof at b288681222af0f8f0078ca9494a4497a23e44d93. At the before-cleanup revision 49f74bb637034c56bd0778d2210e1ae7e542310e, slice 3 records accepted proof of a confirmed absence (head: null) for an unwatched required branch and isolation of a moved required branch from Board confirmation. The current shared-origin-trunk-required-branch.spec.ts replay passed all three real-origin tests, covering a verified head without widening Board watches, the isolated race, and confirmed deletion.\nCondition satisfied: Origin main contains the shared refresh's required-ref demand and proof that it returns a verified head or confirmed absence for a requested branch without adding a Board watch.\nAccepted integration: 4635da0a1e96cf203c942c0d1227ff99555510ba on origin/refs/heads/main."}}]}
-```
+**Identity:** SEED-435#hold-automatic-start-on-unverified-git
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c73d03432aec2f781c3f07c0a1863219382f664bf3945d6afa72914557a130a3","plan":"ecf775d41550338f587ff8537f10db3102b0a8d0f991360cdd436ce00435c8e4"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/931-hold-automatic-start-on-unverified-git/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"1f601fa366421845c5aac2880de82876e22b402ebec9c5b91513790e1355a691","plan":"f99d7c42464e71992d29b91e632971422a5f89822a14d830d1d4fec1e93d1bff"}}
 ```
 
-**Goal.** A developer inspecting CI or starting work can judge the selected
-check against the publication the Dashboard verified, even when the execution
-checkout lacks that Git history.
+**Goal.** A developer who lets the Dashboard start the next queued story
+after a landed report never gets a story started on a trunk whose published
+head nobody verified. Today the automatic start confirms any unread base
+judgment itself and starts, including when origin cannot be reached
+(`dashboard/backend-tests/launches/automatic-start.spec.ts`, "an unread
+build starts").
 
-**Scope.** Use the project's shared origin refresh to resolve configured trunk
-and any exact story branch a live CI read needs. Read commit subjects,
-first-parent history and published comparison endpoints at the admitted
-commits in the Review repository. Default and selected comparisons give Done
-evidence priority. For a Taken story, use the published claim parent as the
-baseline and the confirmed tip for its mode as the provisional endpoint.
-Retained history uses local Git ancestry to place recorded landings and
-measured builds in order. Keep exact-run rules, and distinguish a readable
-history with no matching run, a confirmed absent story branch, and evidence
-the Dashboard could not read.
+**Scope.** The automatic start holds when the fresh shared check of
+published Git answers no verified head for the trunk: origin unreachable,
+or a check that failed, was reused or was unrecorded. The hold reads like
+the other automatic-start holds: its own reason, a detail naming the
+trunk branch whose published head could not be verified, one Messages
+entry and one notification. Nothing is accepted, so no native session and
+no Taken claim follow. Every other base judgment keeps its current
+automatic rule: pass starts; a failed build, or a running build after a
+failed one, holds; any other running build or a CI read that could not be
+judged at a verified head starts, confirming that judgment. The manual
+start, its confirmation flow, and the Messages inbox are unchanged.
 
-An automatic pass for a new execution start requires a recorded, successful
-Git check begun after that launch attempt asks. Keep the developer's existing
-confirmation flow for non-pass judgments, with a new check on Continue. A kept
-CI status read returns the saved answer without remote work. An ordinary CI
-status refresh may reuse eligible Git coverage while asking the CI provider
-for a new result.
+**Key examples.**
 
-**Scope limits.** CI providers continue to supply runs, workflows, jobs, artifacts,
-and adapter discovery. Local CI configuration, adapter execution, actual launch
-actions and landing capture retain their existing requirements. The work covers
-the Git inputs used to answer these Dashboard reads and the pre-launch
-judgment. It does not move CI collection or change its retention rules.
+- Origin cannot be reached when a report naming a queued story lands. The
+  start is held with a reason saying the published head is unverified and
+  a detail naming `main`. One Messages entry and one notification appear;
+  no execution is accepted and the story stays queued.
+- The Git check verifies the trunk, but the CI provider cannot be read.
+  The start proceeds, confirming that unread judgment at the verified
+  revision, as today.
+- After origin recovers, the developer opens the held story from its
+  message and starts it manually. The manual start judges fresh Git again
+  and asks or starts under its own rules.
 
-**Key examples**
+**Source.** Product advice from the execution of
+[Read published Git inputs to CI from local Git](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git),
+accepted by the developer on 2026-12-01.
 
-- Origin publishes a head beyond the execution checkout. The selected check
-  has a completed run at a first-parent ancestor and no run at the head.
-  Intent reports the ancestor's subject and run, and counts the later commit
-  from the verified Git history. A kept read makes no remote request.
-- Intent asks for a safe named branch outside the Board watch set. A verified
-  head lets a run at a shared trunk ancestor count for that branch. Verified
-  absence gives the unpublished result. A failed check gives unread status
-  and leaves any kept verdict available.
-- A previously passing project cannot reach origin when a developer starts new
-  execution. Its kept pass remains available to Intent. Pre-acceptance reports
-  the current Git failure through the unread judgment without using the prior
-  pass to admit the start.
-- A Taken Story Branch tip advances while trunk stays fixed. Intent compares
-  the claim parent's baseline to the newly confirmed tip's provisional build.
-  In Trunk Mode it uses confirmed trunk for the provisional result. If origin
-  confirms the recorded branch is gone, the branch evidence is unavailable.
-  A failed check cannot establish that the branch is gone.
-- An Actions comparison can read its published endpoints and history from
-  Review with the execution checkout absent when the existing CI settings
-  resolve the workflow. Adapter discovery and execution keep their configured
-  checkout requirements.
-- A retained landing and its earlier and later measured builds are readable in
-  Review while the execution checkout is absent. An earlier landing's history
-  excludes a build measured after it, even when their timestamps tie.
+<a id="resolve-ci-follow-ups-and-landed-collection-at-verified-trunk"></a>
 
-**Evaluation.** Observe exact revisions, verdicts and run identities on the
-Dashboard and at the launch boundary. Record origin Git operations and CI
-provider requests to show that Git acquisition belongs to the shared refresh
-and historical reads use the admitted objects locally.
+### Resolve CI follow-ups and Landed collection at the verified trunk
 
-**Source.** Split from [SEED-430](https://github.com/terryyin/open-dough/blob/3d82837c0b238efc15fefd4d67ac75cb58bf7bc1/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md).
-Begin with [branch history](../../dashboard/server/baseCiGitHubReads.ts),
-[CI judgment](../../dashboard/server/baseCiJudgment.ts),
-[Taken endpoints](../../dashboard/server/takenStoryEndpoints.ts),
-[revision history](../../dashboard/server/baseCiRevisionGit.ts), and
-[landing order](../../dashboard/server/intentCiHistoryRead.ts).
+**Identity:** SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/930-resolve-ci-follow-ups-and-landed-collection-at-verified-trunk/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e311474838221c255a513ca757b96be8125d33e8743b5a6beef7f7b28c5d7bdb","plan":"2af881a0bbb6cfeef802d1e6c86feb937d047707b78c2e746c4c475d7472e76f"}}
+```
+
+**Goal.** A developer reading a landing's CI can reconcile the completed
+follow-up with the published Done landing and see the same later build in
+Landed history and Intent comparison when both judge the same verified trunk
+with the same CI evidence.
+
+**Scope.** Completed follow-up cards and detail resolve the published Done
+endpoints in Review at the trunk verified by the server's shared project
+refresh. A Landed collection pass uses that same refresh to pin the trunk
+for new judgments and reads their published Git inputs in Review. An
+unverified trunk makes a follow-up read with eligible evidence retryable and
+a new Landed judgment pending for a read. CI providers, their settings and
+requests, repeat admission, the collection schedule, and retained history
+keep their existing rules. At wrap-up, retire "Share one refresh for
+published Dashboard Git reads" if its remaining readers have adopted the
+shared boundary and no active work still needs the topic.
+
+**Key examples.**
+
+- A cancelled landing is followed by a completed trunk build on origin. The
+  execution checkout's tracking ref still points to the landing. Collection
+  and Intent comparison at the newer verified trunk select the same later
+  revision and run attempt.
+- The execution checkout goes away. Opening the follow-up list and detail
+  still shows the saved evidence for the exact published Done landing,
+  including when another retained entry names the same story at a different
+  revision.
+- A check cannot verify origin although old Git objects remain readable.
+  The follow-up read is retryable and keeps the last confirmed cards on
+  screen. An unresolved landing waits for a read and is judged again once
+  verification recovers.
+
+**Source.** Product advice from the same execution as
+[Hold an automatic start when the published head cannot be verified](#hold-automatic-start-on-unverified-git),
+accepted by the developer on 2026-12-01.

@@ -9,7 +9,7 @@ import { startInProcessAuthenticatedRead } from "../../test-support/support/inPr
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { streamOrigin, streamUrl } from "./revisionStreamBoundary.ts";
 
-test("the same-origin stream sends a named machine token and an ordinary Git confirmation on one response", async () => {
+test("one admitted response carries named review and machine events and an ordinary Git confirmation", async () => {
   const read = vi.fn(() => Promise.resolve(makeMe.aMachineAnswer.please()));
   const sessions = new MachineSessionObservation(
     read,
@@ -22,6 +22,7 @@ test("the same-origin stream sends a named machine token and an ordinary Git con
       installAuthenticatedReadMiddleware(
         middlewares,
         refresh,
+        undefined,
         sessions.subscribeRevision,
       ),
   });
@@ -43,7 +44,7 @@ test("the same-origin stream sends a named machine token and an ordinary Git con
   const revision = local.repository.trunkSha;
   const url = streamUrl(
     { baseURL: server.origin, origin: server.origin },
-    `&at=${revision}`,
+    `&at=${revision}&reviews=1`,
   );
   const refused = await rawRequest({
     url,
@@ -77,6 +78,7 @@ test("the same-origin stream sends a named machine token and an ordinary Git con
       break;
   }
   const frames = bytes.split("\n\n");
+  expect(frames[0]).toMatch(/^event: review-states\n/);
   expect(frames).toContain(machine);
   const git = frames.find((frame) => frame.startsWith("data: "));
   expect(JSON.parse(git?.slice("data: ".length) ?? "null")).toMatchObject({

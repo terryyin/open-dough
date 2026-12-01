@@ -1,5 +1,6 @@
 // A refused story follow-up that kept its notes, for the acceptance cases
 // that resume it. The cases themselves state what the retry sends.
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -59,6 +60,7 @@ export async function arrangeRefusedFollowUp(instruction: string) {
     })
     .please();
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   const unmount = mountProjectConfiguration("development");
   const withoutFixture = <T>(kept: Record<string, T>) =>
     Object.fromEntries(
@@ -67,6 +69,7 @@ export async function arrangeRefusedFollowUp(instruction: string) {
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
     try {
       await replaceAttempts(withoutFixture);
       await replaceRecords(withoutFixture);
@@ -163,7 +166,10 @@ export async function arrangeRefusedFollowUp(instruction: string) {
       project,
       request,
       run,
-      (id) => continueKeptAttempt(owner, project, id, progress, run),
+      (id) => continueKeptAttempt(owner, project, id, progress, run, refresh),
+      refresh,
+      undefined,
+      undefined,
       followUpInput,
     );
     await owner.drain();

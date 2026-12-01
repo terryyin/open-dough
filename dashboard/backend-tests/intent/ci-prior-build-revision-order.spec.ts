@@ -1,5 +1,11 @@
 // Measured builds that were not themselves dashboard landings still need
 // local revision order. No completion date can establish this boundary.
+// The dispatch offers Review first; a repository retaining more of the
+// recorded revisions still supplies the order when Review lacks one. The
+// mounted ci-history-mounted-review.spec.ts proves Review's order with the
+// checkout absent and origin offline
+// (SEED-435#read-published-ci-inputs-from-local-git slice 8).
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,10 +15,18 @@ import {
   parseIntentCiHistoryRead,
   performIntentCiHistoryRead,
 } from "../../server/intentCiHistoryRead.ts";
-import { commonGitDir } from "../../test-support/support/launchLanding.ts";
-import { keepLandedCiHistory } from "../../test-support/support/landedCiHistory.ts";
-import { landedTrunk } from "../../test-support/support/landedCiTrunk.ts";
-import { startOrigin } from "../../test-support/support/startOrigin.ts";
+import {
+  homeReviewRepository,
+  takeOriginOffline,
+} from "../../test-support/support/reviewRepositoryFixture.ts";
+import {
+  startOrigin,
+  type StartOrigin,
+} from "../../test-support/support/startOrigin.ts";
+import {
+  futureExcluded,
+  keptTiedHistory,
+} from "../support/tiedRetainedHistory.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 let home = "";
@@ -22,92 +36,55 @@ afterEach(() => {
   home = "";
 });
 
+// The bare Review repository of `home`, holding origin's trunk through
+// `through`.
+function reviewHolding(origin: StartOrigin, through: string): string {
+  const review = homeReviewRepository(home);
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: review, encoding: "utf8" });
+  execFileSync("git", ["init", "--quiet", "--bare", review]);
+  git("fetch", "--quiet", origin.origin, `${through}:refs/remotes/origin/main`);
+  return review;
+}
+
+// The project history read with `repositories` offered for local order.
+async function projectHistory(repositories: readonly string[]) {
+  const named = parseIntentCiHistoryRead(
+    new URLSearchParams({ source: "open-dough", intent: "ci-history" }),
+  );
+  if (named?.kind !== "intent-ci-history")
+    throw new Error("expected intent-ci-history read");
+  return performIntentCiHistoryRead(source, named, { home, repositories });
+}
+
 test("the local history read orders unrecorded measured revisions and excludes a future proxy from an earlier landing", async () => {
   home = mkdtempSync(path.join(tmpdir(), "ci-prior-build-revision-order-"));
   const origin = await startOrigin();
   try {
-    const names = [
-      "prior",
-      "measured-between",
-      "cancelled-before",
-      "selected",
-      "future",
-    ];
-    const trunk = landedTrunk(
-      origin,
-      names.map((title) => ({ title, kind: "code" })),
-      ["prior", "cancelled-before", "selected"],
+    const trunk = await keptTiedHistory(origin, home);
+    expect(await projectHistory([origin.project])).toMatchObject(
+      futureExcluded(trunk.revision("selected")),
     );
-    const builder = makeMe.aLandedCiHistory.inTrunkOrder(
-      trunk.landings.map((landing) => landing.revision),
-    );
-    for (const [title, measured, runId, selection] of [
-      ["prior", "measured-between", 1, "later"],
-      ["cancelled-before", "future", 2, "later"],
-      ["selected", "selected", 3, "exact"],
-    ] as const) {
-      const facts = trunk.landing(title);
-      const revision = trunk.revision(measured);
-      const landing = makeMe.aLaunchLanding
-        .capturedFrom({ repository: commonGitDir(origin.project) })
-        .comparing({ base: trunk.revision("prior"), revision: facts.revision })
-        .deliveredAs({ delivery: facts.receipt, receipt: facts.receipt })
-        .receivedAt(facts.at)
-        .please();
-      builder.recording(
-        landing,
-        `run/${runId}/1`,
-        makeMe.aKeptBuild
-          .with({
-            revision,
-            state: "pass",
-            runId,
-            runAttempt: 1,
-            // All wall times and timestamps are identical; they cannot order builds.
-            startedAt: "2026-11-05T10:00:00Z",
-            completedAt: "2026-11-05T10:01:40Z",
-            proof: makeMe.aCiProof
-              .forRun({ revision, runId })
-              .entries([makeMe.aCiProofEntry.at("tests").counting(1).please()])
-              .please(),
-          })
-          .please(),
-        selection,
+  } finally {
+    origin.cleanup();
+  }
+});
+
+test("when Review lacks a recorded build's revision, the repository retaining it still orders the history", async () => {
+  home = mkdtempSync(path.join(tmpdir(), "ci-prior-build-revision-order-"));
+  const origin = await startOrigin();
+  try {
+    const trunk = await keptTiedHistory(origin, home);
+    // Review synced before the future build's commit.
+    const review = reviewHolding(origin, trunk.revision("selected"));
+    const offline = takeOriginOffline(origin);
+    try {
+      expect(await projectHistory([review, origin.project])).toMatchObject(
+        futureExcluded(trunk.revision("selected")),
       );
+    } finally {
+      offline.restore();
     }
-    await keepLandedCiHistory(home, builder.please());
-    const named = parseIntentCiHistoryRead(
-      new URLSearchParams({
-        source: "open-dough",
-        intent: "ci-history",
-      }),
-    );
-    expect(named).toMatchObject({ kind: "intent-ci-history" });
-    if (named?.kind !== "intent-ci-history")
-      throw new Error("expected intent-ci-history read");
-    const outcome = await performIntentCiHistoryRead(source, named, {
-      home,
-      localRepository: origin.project,
-    });
-    expect(outcome).toMatchObject({
-      kind: "answered",
-      answer: {
-        reference: {
-          endpoint: trunk.revision("selected"),
-          sampleCount: 1,
-          selected: { key: "run/3/1", ms: 100000 },
-          evidence: [
-            { key: "run/1/1", status: "included", ms: 100000 },
-            {
-              key: "run/2/1",
-              status: "excluded",
-              reason: "Measured build is at or after the selected endpoint",
-            },
-            { key: "run/3/1", status: "selected", ms: 100000 },
-          ],
-        },
-      },
-    });
   } finally {
     origin.cleanup();
   }

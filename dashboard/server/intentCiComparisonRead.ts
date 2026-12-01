@@ -1,7 +1,8 @@
 // Intent's story CI comparison read for the local authenticated read
 // boundary (`./authenticatedRead.ts`): `intent=ci-comparison` with one story
 // `identity`. Resolves baseline, branch and landed endpoints from published
-// history (done) or the published claim and live profile (Taken). Malformed
+// history (done) or the published claim and live profile (Taken), both at
+// the trunk the mounted refresh verifies. Malformed
 // identities are refused here before any `gh` or Git call. A done story's
 // final answer is remembered for this process
 // (`./intentCiComparisonAnswers.ts`); Taken answers, unavailable answers and
@@ -35,6 +36,7 @@ import { answered, type Outcome } from "./readOutcome.ts";
 import { rememberedByKey } from "./rememberedByKey.ts";
 import {
   storyCiComparisonSource,
+  type ComparisonRefresh,
   type StoryCiComparisonSource,
 } from "./storyCiComparisonSource.ts";
 import { withCiGitHubWait } from "./ciGitHubWait.ts";
@@ -53,9 +55,9 @@ export async function performIntentCiComparisonRead(
   source: PublishedSource,
   read: IntentCiComparisonRead,
   signal: AbortSignal,
-  evidence?: StoryCiComparisonSource,
+  acquisition: StoryCiComparisonSource | ComparisonRefresh,
 ): Promise<Outcome> {
-  return defaultReader(source, read, signal, evidence);
+  return defaultReader(source, read, signal, acquisition);
 }
 
 const defaultReader = ciComparisonReader(
@@ -72,8 +74,13 @@ export function ciComparisonReader(
     source: PublishedSource,
     read: IntentCiComparisonRead,
     signal: AbortSignal,
-    evidence?: StoryCiComparisonSource,
+    acquisition: StoryCiComparisonSource | ComparisonRefresh,
   ): Promise<Outcome> => {
+    // Acquisition starts only when no kept answer serves the read.
+    const evidence = () =>
+      "trunks" in acquisition
+        ? comparisonAcquisition(source, signal, acquisition)
+        : acquisition;
     const { identity, range } = read;
     if (range !== undefined) {
       const key = selectedCiComparisonKey(source, identity, range);
@@ -81,7 +88,7 @@ export function ciComparisonReader(
       if (kept !== undefined) return answered(kept);
       const answer = await withCiGitHubWait(() =>
         performSelectedComparison(
-          evidence ?? comparisonAcquisition(source, signal),
+          evidence(),
           source.id,
           identity,
           range,
@@ -108,23 +115,28 @@ export function ciComparisonReader(
     if (kept !== undefined) return answered(kept);
 
     const checkedAt = new Date().toISOString();
-    const acquisition = evidence ?? comparisonAcquisition(source, signal);
+    const reading = evidence();
     const { answer, landedPending } = await withCiGitHubWait(async () => {
-      const done = await performDoneComparison(
-        acquisition,
-        identity,
-        checkedAt,
-      );
-      return (
-        done ?? {
-          answer: await performTakenComparison(
-            acquisition,
+      const endpoints = await reading.endpoints(identity);
+      switch (endpoints.phase) {
+        case "done":
+          return performDoneComparison(
+            reading,
+            endpoints.endpoints,
             identity,
             checkedAt,
-          ),
-          landedPending: false,
-        }
-      );
+          );
+        case "taken":
+          return {
+            answer: await performTakenComparison(
+              reading,
+              endpoints.endpoints,
+              identity,
+              checkedAt,
+            ),
+            landedPending: false,
+          };
+      }
     });
     signal.throwIfAborted();
     if (!landedPending) answers.set(key, answer);
@@ -132,7 +144,15 @@ export function ciComparisonReader(
   };
 }
 
-function comparisonAcquisition(source: PublishedSource, signal: AbortSignal) {
+function comparisonAcquisition(
+  source: PublishedSource,
+  signal: AbortSignal,
+  refresh: ComparisonRefresh,
+) {
   const bound = AbortSignal.timeout(readWaitLimitMs);
-  return storyCiComparisonSource(source, AbortSignal.any([bound, signal]));
+  return storyCiComparisonSource(
+    source,
+    AbortSignal.any([bound, signal]),
+    refresh,
+  );
 }

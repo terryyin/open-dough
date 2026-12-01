@@ -15,7 +15,7 @@ import type {
 export type ReadSessions = {
   readonly rereadOffers: () => void;
   // Asks for a prompt machine-sessions read on the same path as the internal
-  // poll trigger, without marking a fresh Host-switch observation.
+  // poll trigger, answered only by an observation begun after the ask.
   readonly rereadSessions: () => void;
   readonly creations: MachineAnswer["creations"];
   readonly hostOperations: MachineAnswer["hostOperations"];

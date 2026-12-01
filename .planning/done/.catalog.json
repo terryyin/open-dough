@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-335_keep-review-cues-current-with-sse.json",
+      "identity": "SEED-335#keep-review-cues-current-with-sse",
+      "completedAt": "2026-12-01T10:25:25.919Z",
+      "blob": "458614389e776c37c2417870e2f31f21c6178c4a"
+    },
+    {
+      "fileName": "SEED-435_tighten-published-ci-input-proof-and-seams.json",
+      "identity": "SEED-435#tighten-published-ci-input-proof-and-seams",
+      "completedAt": "2026-12-01T10:14:06.663Z",
+      "blob": "7ae09770097c852bcf1f2ebb807aff8f858b74ce"
+    },
+    {
+      "fileName": "SEED-413_published-intent-evidence-via-vitest.json",
+      "identity": "SEED-413#published-intent-evidence-via-vitest",
+      "completedAt": "2026-12-01T09:56:06.354Z",
+      "blob": "b43290b3a513d4ce64a55eb954bc0fc716d86866"
+    },
+    {
+      "fileName": "SEED-341_move-early-recovery-onto-held-claude-fixture.json",
+      "identity": "SEED-341#move-early-recovery-onto-held-claude-fixture",
+      "completedAt": "2026-12-01T08:55:47.788Z",
+      "blob": "a6abb554566e0a603557dfa96fbe866b1aa0e13a"
+    },
+    {
+      "fileName": "SEED-341_simplify-remaining-session-tests.json",
+      "identity": "SEED-341#simplify-remaining-session-tests",
+      "completedAt": "2026-12-01T08:10:47.449Z",
+      "blob": "dd66a8087be92a46d3adb124a451cc2cc6a3abf5"
+    },
+    {
       "fileName": "SEED-336_show-github-retry-on-the-dashboard.json",
       "identity": "SEED-336#show-github-retry-on-the-dashboard",
       "completedAt": "2026-12-01T07:35:47.013Z",
@@ -18,6 +48,12 @@
       "identity": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
       "completedAt": "2026-12-01T05:34:27.003Z",
       "blob": "7644c2dc5b409bc955c0da0c5c89dd8a13e15239"
+    },
+    {
+      "fileName": "SEED-435_read-published-ci-inputs-from-local-git.json",
+      "identity": "SEED-435#read-published-ci-inputs-from-local-git",
+      "completedAt": "2026-12-01T05:32:47.903Z",
+      "blob": "3c11c7e2ef2125cbed9bd658e95e5e655914cd5b"
     },
     {
       "fileName": "SEED-416_correct-the-board-return-focus-request-and-proof.json",
@@ -3522,30 +3558,6 @@
       "identity": "SEED-215#visible-selected-story",
       "completedAt": "2026-11-01T15:26:05.233Z",
       "blob": "cc42708af889bca1be2396281a3793ecb9aeafde"
-    },
-    {
-      "fileName": "SEED-212_use-terminal-with-mobile-keyboard.json",
-      "identity": "SEED-212#use-terminal-with-mobile-keyboard",
-      "completedAt": "2026-11-01T08:32:10.502Z",
-      "blob": "76d23e947ed4617cbd0ce030fb4ca82b2d9f789d"
-    },
-    {
-      "fileName": "SEED-214_completed-base-ci-ancestor.json",
-      "identity": "SEED-214#completed-base-ci-ancestor",
-      "completedAt": "2026-11-01T08:31:25.035Z",
-      "blob": "bd9e132127374305b20ff40e41f7a88d0ddc8e80"
-    },
-    {
-      "fileName": "SEED-213_renovate-intent-sidebar.json",
-      "identity": "SEED-213#renovate-intent-sidebar",
-      "completedAt": "2026-11-01T08:27:28.684Z",
-      "blob": "4353236c1fe2207db69f0e3d377613be1a071ec1"
-    },
-    {
-      "fileName": "SEED-208_declare-fixture-defaults-on-fixtures.json",
-      "identity": "SEED-208#declare-fixture-defaults-on-fixtures",
-      "completedAt": "2026-11-01T07:49:16.575Z",
-      "blob": "d7b7b085a919ba2ab2e9b8fbf83887933df6fa63"
     }
   ],
   "unreadable": []

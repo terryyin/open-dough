@@ -29,7 +29,10 @@ to mount the smallest rendered component or view that owns the interaction.
 Supply narrow typed inputs or shared contracts and keep controls beside the
 specs. Test support holds only MakeMe data builders and `e2e/` page
 objects — add zero wrappers and only remove session `test-support` wrappers as
-production seams become directly testable. A few end-to-end journeys remain in
+production seams become directly testable. One recorded exception, accepted by
+Terry on 2026-12-01: `dashboard/backend-tests/support/heldClaudeCompletion.ts`
+owns the held Claude launch shared by the early completion specs, because one
+spec holding both confirmations exceeded the 250-line file check. A few end-to-end journeys remain in
 `e2e/` (`@playwright/test`) for what only the integrated page shows: pace,
 placement, persistence across restarts and reloads, and no unintended reads.
 
@@ -54,47 +57,9 @@ owns runner changes. [Launch and session repository state](SEED-353-declarative-
 owns shared repository fixture redesign. Each session story can simplify its
 own cases using the current runner and builders.
 
-Start with the held Claude launch because the seed has an observed timeout at
-that boundary. The later candidates are listed by expected maintainer value
-and reuse of the first result. Each has an independent stopping point. The
-selected queue slot and identity carry the first outcome. The other candidates
-stay in this seed for individual selection and refinement.
-
-<a id="simplify-remaining-session-tests"></a>
-
-### Make early Claude completion proof fast and reliable
-
-**Identity:** SEED-341#simplify-remaining-session-tests
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/924-make-early-claude-completion-proof-reliable/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"2a6cfc844baa54b0905182ff6c344a5150681badd178eb5ca31accbffcc871f8","plan":"796ff37bdae9a929046abaa255c46c803ab1fcfbdd48f67273138779ec2d7ea6"}}
-```
-
-**Goal.** Give Dashboard maintainers short, reliable Node Vitest feedback when
-a Claude session reports before its native identity is known. Keep the default
-timeout and measure the gain from removing repeated installed Take work.
-
-**Scope.** Simplify `dashboard/backend-tests/sessions/agent-completion-binding.spec.ts`.
-The start's published outcome is a precondition for this proof. Preserve the
-real Claude adapter's first input, production receiver and store, and the
-native listing consumed by Recheck. Preserve the distinct reporting, binding,
-stale write, and manual Done outcomes with named cases and MakeMe data.
-The November 30 first-input case timed out at 5.4 s at load 37 and ran in
-1.5 s alone at load 27. Keep the adjacent deletion-before-settlement case
-as an integration control. The remaining completion journeys and broader
-session-family simplification have their own candidates below.
-
-**Key examples.**
-
-- A queued Claude execution reaches native dispatch. Its actual first input
-  supplies the launch reference and installed reporting command, and a report
-  asserting an unconfirmed native session ID receives a 409.
-- While native confirmation is held, a quiet or attention submission through
-  the installed command returns a receipt for the launch alone. Confirmation
-  through normal settlement or Recheck binds that same receipt to the session.
-  Stale native writes preserve it. Manual Done marks the session and still
-  preserves the receipt.
-- An older unbound quiet receipt with no launch reference attaches to its
-  record while the session stays open.
+The candidates are listed by expected maintainer value. Each has an
+independent stopping point and stays in this seed for individual selection and
+refinement.
 
 <a id="simplify-recently-done-selection-and-paging"></a>
 

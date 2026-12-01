@@ -1,20 +1,24 @@
 // Whether a request to the local authenticated read boundary
 // (`./authenticatedRead.ts`) asks for a revision stream rather than one
 // check: it names the revision already shown with `at` (not `since`, so
-// check accounting stays on today's checks) and optional `watch` branches.
+// check accounting stays on today's checks), optional `watch` branches, and
+// `reviews=1` when it also asks for story review states.
 // Malformed or mixed parameters are refused here before any `gh` call.
 
 import {
   commitShaPattern,
   revisionStreamAtParameter,
+  revisionStreamReviewsParameter,
 } from "../src/authenticatedReadRules.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
 import { parseWatchedBranches } from "./requestedRead.ts";
 
-// The revision and watched branches one open stream is answered for.
+// The revision and watched branches one open stream is answered for, and
+// whether it also carries story review states.
 export type RevisionStreamAsk = {
   readonly at: string;
   readonly watched: readonly string[];
+  readonly reviews: boolean;
 };
 
 const streamAlone = [
@@ -44,9 +48,15 @@ export function parseRequestedRevisionStream(
   if (!commitShaPattern.test(at)) {
     return refused("The revision already shown is not a commit sha.");
   }
+  const reviews = params.get(revisionStreamReviewsParameter);
+  if (reviews !== null && reviews !== "1") {
+    return refused("A revision stream asks for review states with reviews=1.");
+  }
   const watched = parseWatchedBranches(
     params.getAll("watch"),
     "revision stream",
   );
-  return "kind" in watched ? watched : { at, watched };
+  return "kind" in watched
+    ? watched
+    : { at, watched, reviews: reviews === "1" };
 }

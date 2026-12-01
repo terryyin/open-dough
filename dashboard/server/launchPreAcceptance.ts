@@ -15,6 +15,7 @@ import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { StopUnconfirmedFound } from "../src/sessionStop.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { existingChanges } from "./executionCheckoutChanges.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { baseCiStartAnswer } from "./baseCiStartGate.ts";
 import { recordedRequest } from "./hostLaunch.ts";
 import {
@@ -151,11 +152,13 @@ export async function startWorkspace(
 // What a launch's start answers before the launch is accepted, with nothing
 // run: a kept start another host owns is refused; changes in the default
 // checkout the request did not confirm, or that changed since, are answered
-// first; then the base CI start gate (`./baseCiStartGate.ts`).
+// first; then the base CI start gate (`./baseCiStartGate.ts`), judged
+// through the server's shared refresh.
 export async function unconfirmedStart(
   source: PublishedSource,
   request: AgentLaunchRequest,
   folder: LocalFolder,
+  refresh: ProjectRefresh,
   readKeptStart: typeof keptStart = keptStart,
 ): Promise<ExistingChangesFound | BaseCiFound | undefined> {
   if (
@@ -166,12 +169,13 @@ export async function unconfirmedStart(
     if (found !== undefined && found.fingerprint !== request.existingChanges)
       return found;
   }
-  return baseCiStartAnswer(source, request, folder, readKeptStart);
+  return baseCiStartAnswer(source, request, folder, readKeptStart, refresh);
 }
 
 export async function preAcceptanceAnswer(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
   const folder = machine.checkout(source);
@@ -198,7 +202,7 @@ export async function preAcceptanceAnswer(
   const records =
     (await machine.readableRecordsByProject())?.get(source.id) ?? [];
   return pendingInputRecord(records, request) === undefined
-    ? unconfirmedStart(source, request, folder, machine.keptStart)
+    ? unconfirmedStart(source, request, folder, refresh, machine.keptStart)
     : undefined;
 }
 
@@ -208,6 +212,7 @@ export function preContinuationAnswer(
   id: string,
   request: AgentLaunchRequest,
   progress: StartProgress,
+  refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
 ): Promise<Unaccepted | undefined> {
   const session = request.workflow === "ad-hoc";
@@ -216,5 +221,5 @@ export function preContinuationAnswer(
     : progress.for(request.workflow).running(source.id, request.identity);
   return running
     ? Promise.resolve(startStillRunning(session ? "session" : "story"))
-    : preAcceptanceAnswer(source, request, machine);
+    : preAcceptanceAnswer(source, request, refresh, machine);
 }

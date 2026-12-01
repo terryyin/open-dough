@@ -25,6 +25,7 @@ import {
   type RevisionAnswerHandlers,
 } from "./revisionAnswer.ts";
 import type { RevisionDelivery } from "./revisionStreamSlot.ts";
+import type { ReviewStateDelivery } from "./reviewStateStream.ts";
 
 // How long a shown snapshot waits before asking whether the selected
 // project's `main` still names its revision: often enough that newly
@@ -56,6 +57,8 @@ export type RevisionDeliveryAnswers = RevisionAnswerHandlers &
     readonly delivery: RevisionDelivery;
     readonly onReceived: () => void;
     readonly onDeliveryLost: () => void;
+    // Where a held stream delivers story review states.
+    readonly reviewDelivery: ReviewStateDelivery;
     readonly onSessionsNotice?:
       ((notice: MachineSessionsNotice) => void) | undefined;
   };

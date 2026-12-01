@@ -1,6 +1,7 @@
 import { comparisonReading } from "../../dashboard/test-support/intentCiComparisonPage.ts";
 // Retained integration: real Git/provider acquisition reaches Check again and
-// process memory, and actual shallow claim history recovers after unshallowing.
+// process memory, and actual shallow claim history recovers once Review alone
+// is unshallowed.
 // Fast read/provider memory rules and mounted controls own the other variants.
 
 import {
@@ -23,6 +24,10 @@ import { comparedStoryBranchCompletionOntoTip } from "../../dashboard/test-suppo
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { publishDeclaredTrunk } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import {
+  completeReviewHistory,
+  shallowPublishedHistory,
+} from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 
 // The completed history is the worker's; this case's origin is its copy.
 const historyTest = test.extend(startingFromKeptComparedStoryBranch);
@@ -94,8 +99,8 @@ test("unrecoverable published history shows the published-review explanation wit
     files: { "src/built.ts": "built\n" },
   });
   await publishDeclaredTrunk(origin, comparedStoryBranchCompletionOntoTip());
-  // Shallow execution checkout: claim history cannot be recovered.
-  git(origin.project, "fetch", "--quiet", "--depth=1", "origin", "main");
+  // Shallow published history: claim history cannot be recovered.
+  shallowPublishedHistory(origin);
   const published = git(origin.origin, "rev-parse", "main");
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
@@ -113,11 +118,12 @@ test("unrecoverable published history shows the published-review explanation wit
   await expect(panel).not.toContainText("run ");
   await expect(panel).not.toContainText("+");
 
-  // The whole-answer gap is not remembered: once the claim history is
-  // recoverable, Check again shows the comparison.
+  // The whole-answer gap is not remembered: once Review holds the claim
+  // history, Check again shows the comparison while the execution checkout
+  // stays shallow.
   const checkAgain = checkAgainOf(panel);
   await expect(checkAgain).toBeEnabled();
-  git(origin.project, "fetch", "--quiet", "--unshallow", "origin", "main");
+  completeReviewHistory(origin);
   await checkComparisonAgain(page, panel);
   await expect(panel.locator(".intent-ci-comparison")).not.toHaveCount(0);
   await expect(comparisonReading(panel).gap).toHaveCount(0);

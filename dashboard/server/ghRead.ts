@@ -9,8 +9,7 @@
 // owner's turns at GitHub. This module owns only what is the boundary's: its bounds,
 // its local diagnostics of a failed read (`./readDiagnostics.ts`), and each
 // request's timing (`./readTiming.ts`).
-// Which commit a published branch names is asked in `./ghRevision.ts`;
-// the account matched to an adding commit is read in `./ghCommit.ts`. Each call
+// The account matched to an adding commit is read in `./ghCommit.ts`. Each call
 // has a fixed argument array -- never a shell string, and never a
 // caller-supplied repository. Kept apart from
 // `./localOrigin.ts`'s request-refusal concern: everything here already
@@ -27,7 +26,6 @@ import { configuredLimit } from "./configuredLimit.ts";
 
 export {
   GhFailure,
-  isNotFound,
   parsedJson,
   rateLimitStop,
   type GhFailureReason,

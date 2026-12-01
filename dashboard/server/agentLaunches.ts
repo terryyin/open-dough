@@ -50,7 +50,6 @@ import {
   continueKeptAttempt,
 } from "./agentLaunchAccept.ts";
 import { observedMachineRecords } from "./machineSessionObservation.ts";
-import { followUpContextInput } from "./followUpAdmission.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
 
 // How long a launch verification waits for its host's session listing.
@@ -162,7 +161,7 @@ export class AgentLaunches {
         request,
         this.runAttempt(source),
         (id) => this.continueRequest(source, id),
-        followUpContextInput(this.refresh),
+        this.refresh,
         reportingOrigin,
         this.machine,
       ),
@@ -204,6 +203,7 @@ export class AgentLaunches {
       id,
       this.progress,
       this.runAttempt(source),
+      this.refresh,
       this.machine,
     );
   }

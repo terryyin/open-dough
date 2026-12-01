@@ -1,10 +1,12 @@
-// One subscription for a visible project whenever its settled snapshot can stream.
-// Silence and transport loss close the stream and pace reopens.
+// One subscription for a visible project with a settled snapshot.
+// Closing it releases both local event channels and paces ordinary reopens.
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { readingRefOf, readWaitLimitMs } from "./authenticatedReadRules.ts";
+import { readingRefOf } from "./authenticatedReadRules.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
+import { streamSilenceWatch } from "./revisionStreamSilence.ts";
+import type { StoryReviewStatesEvent } from "./storyReviewState.ts";
 import type {
   RevisionSample,
   RevisionStreamSubscription,
@@ -17,9 +19,6 @@ import {
   checkIntervalMs,
   type RevisionDeliveryAnswers,
 } from "./revisionCheckSchedule.ts";
-
-// Bound Git silence from the last answer, across failed or hung opens.
-export const revisionStreamSilenceMs = checkIntervalMs + readWaitLimitMs;
 
 export function useRevisionStreamSchedule({
   subscribeRevision,
@@ -37,7 +36,14 @@ export function useRevisionStreamSchedule({
   onUnchanged,
   onBranchesMoved,
   onFailed,
+  reviewDelivery,
 }: RevisionDeliveryAnswers): void {
+  const deliverReviews = useEffectEvent((event: StoryReviewStatesEvent) => {
+    reviewDelivery.deliver(event);
+  });
+  const releaseReviews = useEffectEvent(() => {
+    reviewDelivery.release();
+  });
   const [settledSource, setSettledSource] = useState<PublishedSource>();
   if (settledSource !== source) {
     if (readSettled && shownRevision !== undefined) setSettledSource(source);
@@ -122,16 +128,8 @@ export function useRevisionStreamSchedule({
     let subscription:
       | { stream: RevisionStreamSubscription; sessions: AbortController }
       | undefined;
-    let silenceTimer: ReturnType<typeof setTimeout> | undefined;
     let reopenTimer: ReturnType<typeof setTimeout> | undefined;
     let answered = false;
-
-    const clearSilence = () => {
-      if (silenceTimer !== undefined) {
-        clearTimeout(silenceTimer);
-        silenceTimer = undefined;
-      }
-    };
 
     const clearReopen = () => {
       if (reopenTimer !== undefined) {
@@ -146,6 +144,7 @@ export function useRevisionStreamSchedule({
         subscription = undefined;
         closing.sessions.abort();
         closing.stream.close();
+        releaseReviews();
       }
     };
 
@@ -154,18 +153,14 @@ export function useRevisionStreamSchedule({
         `The revision stream for ${reading} closed or fell silent, so freshness was lost.`,
       );
 
-    // Opens leave the deadline alone; only an answer or expiration re-arms it.
-    const armSilence = () => {
-      clearSilence();
-      silenceTimer = setTimeout(() => {
-        silenceTimer = undefined;
-        if (closed) {
-          return;
-        }
-        loseStream(true);
-        armSilence();
-      }, revisionStreamSilenceMs);
-    };
+    // Reopens leave the Git deadline alone.
+    const silence = streamSilenceWatch(() => {
+      if (closed) {
+        return;
+      }
+      loseStream(true);
+      silence.arm();
+    });
 
     const scheduleReopen = () => {
       if (closed || reopenTimer !== undefined) {
@@ -210,7 +205,7 @@ export function useRevisionStreamSchedule({
           }
           onReceived();
           answered = true;
-          armSilence();
+          silence.arm();
           actOn(source, sample);
         },
         onFailure: (error: unknown) => {
@@ -233,16 +228,19 @@ export function useRevisionStreamSchedule({
           }
           loseStream(answered);
         },
+        onReviewStates: (event: StoryReviewStatesEvent) => {
+          if (!closed && subscription?.stream === next) deliverReviews(event);
+        },
       });
       subscription = { stream: next, sessions };
     };
 
-    armSilence();
+    silence.arm();
     open();
     return () => {
       closed = true;
       clearReopen();
-      clearSilence();
+      silence.clear();
       stopHolding();
     };
   }, [delivery, ready, source, subscribeRevision, visible]);

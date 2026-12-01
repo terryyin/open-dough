@@ -17,7 +17,7 @@
 // Request refusal: `./localOrigin.ts`; which read a request asks for:
 // `./requestedRead.ts`; performing it: `./performedRead.ts`, on a story
 // branch `./performedBranchRead.ts`, and what it comes to `./readOutcome.ts`;
-// gh calls include `./ghRevision.ts` and `./ghCommit.ts` via `./ghRead.ts`; path
+// gh calls include `./ghCommit.ts` via `./ghRead.ts`; path
 // reachability: `./reachablePaths.ts`, `./recordsBesideBacklog.ts`, and
 // `./branchReachability.ts`; pinned-text memo: `./pinnedTexts.ts`; revision
 // checks: `./performedRevisionCheck.ts` and `./originTrunkConfirmation.ts`;
@@ -38,6 +38,7 @@ import type { Connect } from "vite";
 import type { BoundaryCleanup, BoundaryMiddlewares } from "./localBoundary.ts";
 import { RefusedRequest, verifyLocalOrigin } from "./localOrigin.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import { ReviewStateChanges } from "./reviewStateChanges.ts";
 import { BranchHeads } from "./branchHeads.ts";
 import { AvatarImages } from "./avatarImages.ts";
 import { performAvatarRead, type AvatarOutcome } from "./avatarRead.ts";
@@ -171,10 +172,12 @@ function respond(
 // Mounted identically by both Vite launch modes. Requests outside these
 // endpoints' exact paths are passed on untouched; only a request that names
 // one is ever inspected, let alone answered. The project refresh is the
-// server's own (`./projectRefresh.ts`), shared with the launch boundary.
+// server's own (`./projectRefresh.ts`), shared with the launch boundary,
+// and so are its review state changes, saved by the project configuration.
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
   refresh: ProjectRefresh,
+  reviewChanges = new ReviewStateChanges(),
   subscribeSessions?: SubscribeMachineSessionRevision,
 ): BoundaryCleanup {
   const tracked = new Set<AbortController>();
@@ -185,7 +188,11 @@ export function installAuthenticatedReadMiddleware(
     branches: new BranchHeads(),
     avatars: new AvatarImages(),
   };
-  const streams = new RevisionStreamObservation(boundary, subscribeSessions);
+  const streams = new RevisionStreamObservation(
+    boundary,
+    reviewChanges,
+    subscribeSessions,
+  );
   let closed = false;
   const handler: Connect.NextHandleFunction = (req, res, next) => {
     const url = new URL(req.url ?? "", "http://placeholder");

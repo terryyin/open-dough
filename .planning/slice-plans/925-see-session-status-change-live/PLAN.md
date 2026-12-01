@@ -398,6 +398,24 @@ assertion. The same case passed before and after restoration. No proof
 follow-up is needed. Deferred process review recorded the verified startup
 consumer omission under ODF-150 in `DearDough.md`.
 
+### Reconcile integrated review-cue streaming
+
+Trunk accepted the named review-cue sibling at
+`c49ef4910e11701316d0ca6411083b945029cf5b` during wrap-up. Reconciled its
+review-state event and release with the session notice and abort, preserving
+its first review frame and ordinary Git confirmation on the same admitted
+response. Preserved its fresh reread after terminal submission in the shared
+overview, with machine notices still conditional. The combined wire test
+observed all three frame kinds. Authored lint, Dashboard types, seven Node
+cases, eight retained wire cases, 26 mounted cases and 13 one-worker E2Es
+passed. See `sibling-merge-node.log` and `sibling-merge-browser.log`.
+
+Repeated the 60-second comparison with both event types on the connection,
+using the same fixture and counting machine frames by name. Both pages kept
+one stream. There were zero overview GETs, seven machine frames (840 bytes),
+15 native reads and a 248 ms observation-to-cue upper bound for the single
+recorded transition. Evidence is `session-traffic-merged.log`.
+
 ## Execution complete
 
 Product advice: Keep the existing priority order. The matched two-page

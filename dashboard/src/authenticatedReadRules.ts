@@ -23,6 +23,10 @@ export type AuthenticatedReadOptions = {
 // `isCheck` keep counting only today's revision checks.
 export const revisionStreamAtParameter = "at";
 
+// The search parameter, set to `1`, by which a revision stream also asks for
+// story review states.
+export const revisionStreamReviewsParameter = "reviews";
+
 // Beside it, the boundary serves the GitHub avatar of the human credited for
 // one listed agent profile at a pinned revision.
 export const authenticatedAvatarEndpoint = "/__authenticated-avatar";

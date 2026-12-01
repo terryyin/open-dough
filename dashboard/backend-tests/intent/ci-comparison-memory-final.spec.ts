@@ -48,7 +48,6 @@ test("a completed build's timing reason stays final even when jobs later become 
   });
   expect(observed.reads).toEqual({
     endpoints: 1,
-    taken: 0,
     context: 1,
     verify: 1,
     runs: 2,
@@ -63,7 +62,6 @@ test("a completed build's timing reason stays final even when jobs later become 
   expect(await comparisonRead(observed.source)).toBe(final);
   expect(observed.reads).toEqual({
     endpoints: 1,
-    taken: 0,
     context: 1,
     verify: 1,
     runs: 2,

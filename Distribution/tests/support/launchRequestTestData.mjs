@@ -240,6 +240,19 @@ export class LaunchRequestBuilder {
     return this;
   }
 
+  /**
+   * The developer confirmed this base CI judgment before the start.
+   * @param {import("../../../dashboard/src/baseCiConfirmation.ts").BaseCiConfirmation} confirmation
+   */
+  confirmingBaseCi(confirmation) {
+    const request = this.#chosen();
+    this.#request = /** @type {AgentLaunchRequest} */ ({
+      ...request,
+      baseCi: { ...confirmation },
+    });
+    return this;
+  }
+
   /** @returns {AgentLaunchRequest} */
   please() {
     return structuredClone(this.#chosen());

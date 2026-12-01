@@ -1,9 +1,14 @@
 // One revision-stream SSE frame on an open response: today's revision-check
-// answer or failure shape as a `data:` event, or ending the response.
+// answer or failure shape as a `data:` event, review states as a named
+// event for a stream that asked for them, or ending the response.
 
 import type { ServerResponse } from "node:http";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
 import { machineSessionsRevisionEvent } from "../src/machineSessionsRevision.ts";
+import {
+  storyReviewStatesEvent,
+  type StoryReviewStatesEvent,
+} from "../src/storyReviewState.ts";
 import type { Outcome } from "./readOutcome.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
 
@@ -23,6 +28,16 @@ export function writeRevisionStreamEvent(
         });
   traceRevisionObservation(`stream event ${body}`);
   res.write(`data: ${body}\n\n`);
+}
+
+export function writeReviewStatesEvent(
+  res: ServerResponse,
+  event: StoryReviewStatesEvent,
+): void {
+  if (res.writableEnded || res.destroyed) return;
+  res.write(
+    `event: ${storyReviewStatesEvent}\ndata: ${JSON.stringify(event)}\n\n`,
+  );
 }
 
 export function endRevisionStream(res: ServerResponse): void {

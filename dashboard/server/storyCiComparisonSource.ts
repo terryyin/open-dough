@@ -1,27 +1,36 @@
 // Acquisition used by the authenticated story comparison read. Endpoint facts
 // remain owned by the published Git readers; build selection consumes the
-// same external history/provider/artifact boundary in every caller.
+// same external history/provider/artifact boundary in every caller. Done
+// evidence and the Taken claim and tip are read in Review at one snapshot the
+// mounted refresh verified (`./storyComparisonEndpoints.ts`), whose trunk is
+// also the ceiling for later trunk builds; ancestry, workflow-at-revision and
+// subjects come from Review. CI settings and adapter commands stay in the
+// execution checkout, whose root must be the project's own for an adapter.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
 import {
   comparisonBuildSource,
   type ComparisonBuildSource,
 } from "./comparisonBuildSource.ts";
-import { runGit } from "./gitRunner.ts";
+import { ciConfiguration } from "./baseCiJudgment.ts";
+import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
+import { defaultGitOutputLimit, gitProblem, runGit } from "./gitRunner.ts";
 import { executionCheckout } from "./executionCheckout.ts";
-import { lookupContext, workflowOf } from "./intentCiComparisonSlots.ts";
+import { lookupContext } from "./intentCiComparisonSlots.ts";
+import { localRecordGitCall } from "./localPinnedRecords.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
+import {
+  comparisonEndpoints,
+  type ComparisonEndpoints,
+} from "./storyComparisonEndpoints.ts";
 import { readableRecordsByProject } from "./launchRecordStore.ts";
 import { readStoredLandedCiHistory } from "./landedCiHistoryStore.ts";
 import type { LandingReceiptFacts } from "./landedCiReceipt.ts";
 import { observationNow } from "./observationClock.ts";
-import {
-  checkoutStoryEndpoints,
-  type PublishedStoryEndpointFacts,
-} from "./storyPublishedEndpoints.ts";
-import {
-  takenStoryEndpoints,
-  type TakenStoryEndpoints,
-} from "./takenStoryEndpoints.ts";
+import { checkoutRootProblem } from "./storyPublishedEndpoints.ts";
+
+// The mounted refresh whose verified trunk admits a comparison's Git.
+export type ComparisonRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
 
 export type ComparisonBuildContext =
   | { readonly builds: ComparisonBuildSource }
@@ -29,19 +38,12 @@ export type ComparisonBuildContext =
   | { readonly unavailable: string };
 
 export type StoryCiComparisonSource = {
-  readonly publishedEndpoints: (
-    identity: string,
-  ) => Promise<
-    | { readonly kind: "facts"; readonly facts: PublishedStoryEndpointFacts }
-    | { readonly kind: "unavailable"; readonly explanation: string }
-    | { readonly kind: "absent" }
-  >;
-  readonly takenEndpoints: (identity: string) => Promise<TakenStoryEndpoints>;
+  // The phase whose endpoints answer, read once at one verified trunk.
+  readonly endpoints: (identity: string) => Promise<ComparisonEndpoints>;
   readonly buildsFor: (
     branch: string | undefined,
   ) => Promise<ComparisonBuildContext>;
   readonly verifyRevision: (revision: string) => Promise<void>;
-  readonly trunkHead: string;
   readonly project: Pick<PublishedSource, "id" | "ref">;
   readonly landingReceipts: () => Promise<LandingReceiptFacts>;
   readonly observationNow: () => number;
@@ -52,40 +54,72 @@ export type StoryCiComparisonSource = {
 export function storyCiComparisonSource(
   source: PublishedSource,
   signal: AbortSignal,
+  refresh: ComparisonRefresh,
   home?: string,
 ): StoryCiComparisonSource {
+  const review = localRecordGitCall(source, signal);
+  // The read's one wait budget, shared by a required-branch recheck.
+  const deadline = Date.now() + readWaitLimitMs;
   return {
-    publishedEndpoints: (identity) =>
-      checkoutStoryEndpoints(source, identity, signal),
-    takenEndpoints: (identity) => takenStoryEndpoints(source, identity, signal),
+    endpoints: (identity) =>
+      comparisonEndpoints(source, identity, refresh, review, deadline),
     async buildsFor(branch) {
-      const context = await lookupContext(source, signal, branch);
+      const rootProblem = await adapterRootProblem(source, signal);
+      if (rootProblem !== undefined) return { unavailable: rootProblem };
+      const context = await lookupContext(source, signal, branch, {
+        git: review,
+      });
       if ("unavailable" in context) return context;
-      const { call, lookupOrGap } = context;
+      const { call, workflow, lookupOrGap } = context;
       if ("state" in lookupOrGap) return { judgment: lookupOrGap };
       return {
-        builds: comparisonBuildSource(lookupOrGap, call, workflowOf(call), {
+        builds: comparisonBuildSource(lookupOrGap, call, workflow, {
           repository: source.repository,
           signal,
         }),
       };
     },
     async verifyRevision(revision) {
-      await runGit(["rev-parse", "--verify", `${revision}^{commit}`], {
-        cwd: executionCheckout(source).path,
-        signal,
-        maxBuffer: 64 * 1024 * 1024,
-      });
+      await runGit(["rev-parse", "--verify", `${revision}^{commit}`], review);
     },
-    trunkHead: `origin/${source.ref}`,
     project: source,
-    async landingReceipts() {
-      const [launchesByProject, retained] = await Promise.all([
-        readableRecordsByProject(home),
-        readStoredLandedCiHistory(home),
-      ]);
-      return { launchesByProject, retained };
-    },
+    landingReceipts: () => comparisonLandingReceipts(home),
     observationNow,
   };
+}
+
+// An adapter runs in the execution checkout, so it must be the project's own
+// Git root; GitHub Actions needs no checkout Git.
+async function adapterRootProblem(
+  source: PublishedSource,
+  signal: AbortSignal,
+): Promise<string | undefined> {
+  let settings: string;
+  try {
+    settings = executionCheckout(source).path;
+  } catch {
+    return undefined; // The lookup reports an unknown checkout.
+  }
+  if (ciConfiguration(settings).adapter === undefined) return undefined;
+  try {
+    return await checkoutRootProblem(settings, {
+      cwd: settings,
+      signal,
+      maxBuffer: defaultGitOutputLimit,
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return `The execution checkout could not be read: ${gitProblem(error)}`;
+  }
+}
+
+// Launch and retained history documents on the machine `home` names.
+export async function comparisonLandingReceipts(
+  home?: string,
+): Promise<LandingReceiptFacts> {
+  const [launchesByProject, retained] = await Promise.all([
+    readableRecordsByProject(home),
+    readStoredLandedCiHistory(home),
+  ]);
+  return { launchesByProject, retained };
 }
