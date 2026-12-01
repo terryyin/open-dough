@@ -82,7 +82,7 @@ for (const provenance of ["equivalent", "later"] as const) {
                       identity: finalityIdentity,
                       title: "Comparison",
                     })
-                    .withCapturedLanding(capture)
+                    .withLanding(capture)
                     .please(),
                 ],
               ],

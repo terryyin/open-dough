@@ -23,7 +23,7 @@ const landing = capturedComparisonLanding(
 );
 const record = makeMe.aLaunchRecord
   .executing({ identity, title: "landed" })
-  .withCapturedLanding(landing)
+  .withLanding(landing)
   .please();
 
 test("a landing whose CI cannot be read is a pending read gap until it can be, then its exact point", async () => {

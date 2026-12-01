@@ -75,7 +75,7 @@ Budget for every slice: 15 active minutes, excluding commands.
 ### 1. A launch states its landing one way
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a done launch stated with `withLanding(<captured landing>)` →
 Intent CI comparison finality, landed history, kept-commit release, scope
@@ -91,6 +91,14 @@ Proof: those backend specs, every spec importing the two support modules
 (`grep -rl` under `dashboard/` and `e2e/`), the E2E spec, and the
 Distribution checks in Local verification pass; `grep -rn withCapturedLanding`
 finds nothing outside planning records.
+
+Accepted proof at the first increment: 41 backend cases including the
+opt-in Sessions replay, one mounted frontend case, 22 strict E2E cases,
+nine repository check files, and the native evidence identity check.
+The launch outcome resolves the explicit landing using the report's
+reference and keeps the revision shorthand as its fallback.
+No retired method usages remain. The independent refactor made no edits.
+The checkout's Git evidence directory holds `s1-return.md` and its run records.
 
 ### 2. Start-origin importers name the installation module
 
@@ -210,6 +218,25 @@ today.
 
 Proof: those E2E specs pass with strict status; lint and the dashboard
 typecheck pass.
+
+## Execution context
+
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`, assigned
+  agent Mihiro-chan. The Dashboard established the Take before execution.
+- Owned checkout `/Users/terryyin/git/open-dough/.worktrees/declare-launch-and-session-repository-state-thro`,
+  branch `codex/declare-launch-and-session-repository-state-thro`, starting
+  revision `4ad5bb64c58ca2c4f425e65f663bb8fa35386c4f`. Integration checkout
+  `/Users/terryyin/git/open-dough`.
+- The remote execution branch on `origin` accepted the Take at
+  `54aaaffdcce6afda804677435c36c20469a3e33f`. The authorized integration
+  target for closure is `origin/main`.
+- Checkout readiness passed with `node scripts/setup-native.mjs npm` and
+  `npm run typecheck:dashboard` on Node 24.21.0, with AC power and
+  `caffeinate -s -i`.
+- GitHub Actions `ci.yml` (CI), Codex coordinator `mihiro-seed353-launch`,
+  observer directory `/tmp/dough-ci-501/watch-kn1IjM`, process 91547,
+  shell session 96805, yielded cell `g286:10`. Trunk CI for the Take is
+  unobserved by this coordinator.
 
 ## Concern review
 

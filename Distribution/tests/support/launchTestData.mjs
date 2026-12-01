@@ -221,13 +221,13 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
       this.#session ??
       claudeSession({ sessionId: `${slug}-session`, shortId: slug })
     )(requested.title);
+    const reporting = this.reportingFacts();
     const launchFacts = {
       launchedAt: this.#launchedAt,
       ...(this.#firstInput && { firstInput: this.#firstInput }),
       ...(this.#defaultStart && { defaultStart: this.#defaultStart }),
-      ...this.outcomeFacts(this.#launchedAt),
+      ...this.outcomeFacts(this.#launchedAt, reporting?.reference),
     };
-    const { reporting, landing } = this.reportingFacts();
     const requestField = requestFacts(requested, {
       host: session.host,
       model: this.#model,
@@ -243,7 +243,6 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
         ? establishedSessionFacts(adHocWorkspace)
         : storyBranchFacts(requested, storyBranch)),
       ...launchFacts,
-      ...(landing && { landing }),
     };
   }
 }

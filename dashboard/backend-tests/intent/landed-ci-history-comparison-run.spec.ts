@@ -36,7 +36,7 @@ test("history and comparison wait for no run and a queued run, then agree on the
       identity: finalityIdentity,
       title: "Comparison",
     })
-    .withCapturedLanding(captured)
+    .withLanding(captured)
     .please();
   const facts = finalityComparisonFacts("code");
   const evidence = storyCiComparisonEvidence({
