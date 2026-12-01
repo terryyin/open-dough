@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-441_retire-cursor-exit-file-proof-wait.json",
+      "identity": "SEED-441#retire-cursor-exit-file-proof-wait",
+      "completedAt": "2026-12-01T00:58:32.594Z",
+      "blob": "85ba50c0b3619673d5c7aa19e32578ff87a282ee"
+    },
+    {
       "fileName": "SEED-413_reuse-published-completion-across-follow-up-admissions.json",
       "identity": "SEED-413#reuse-published-completion-across-follow-up-admissions",
       "completedAt": "2026-12-01T00:39:28.198Z",
