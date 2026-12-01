@@ -111,19 +111,26 @@ function selectedRange(
   return range;
 }
 
-// A published review whose recorded changes could not be read.
+// A published review whose recorded changes could not be read: one session's,
+// or the chosen sessions' when reviewed together.
 export const unreadPublishedChanges = (
   missing: "repository" | "objects" | "changes",
-): StoryReview => ({
-  kind: "landing-unavailable",
-  comparison: "published-session",
-  explanation: {
-    repository: "This project's Review repository is missing or unreadable.",
-    objects:
-      "This session's published commits are not in this project's Review repository.",
-    changes: "This session's published changes could not be read.",
-  }[missing],
-});
+  of: "session" | "chosen sessions" = "session",
+): StoryReview => {
+  const whose = {
+    session: "This session's",
+    "chosen sessions": "The chosen sessions'",
+  }[of];
+  return {
+    kind: "landing-unavailable",
+    comparison: "published-session",
+    explanation: {
+      repository: "This project's Review repository is missing or unreadable.",
+      objects: `${whose} published commits are not in this project's Review repository.`,
+      changes: `${whose} published changes could not be read.`,
+    }[missing],
+  };
+};
 
 export async function publishedSessionReview(
   source: PublishedSessionSource,
