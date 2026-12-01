@@ -157,7 +157,7 @@ refactor candidate introduced by the spec edits.
 ### 4. Backend throwaway repositories are declared
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a unit case needing a repository for a production function starts
 from a declared one → the lost-start pair, the Codex workspace choice across
@@ -171,6 +171,15 @@ staged checkout work and Continue still refuses with it unchanged.
   visible action.
 
 Proof: those four specs pass.
+
+All 15 cases passed with strict status against
+`9c69c0834e4a6367eca68932734fd885890f7fec`. The collision case creates
+three branch tips through shared checkout work so no extra worktree folders
+can hide a missed branch slug. The release case materializes a real origin
+with trunk and no tag. Continue checks the staged draft addition before
+comparing the diff afterward. All changes are in the four subject specs and
+reuse existing fixture operations. The checkout's Git evidence directory
+holds `s4-return.md` and its run records.
 
 ### 5. Completion and session cases relate records without random ids
 
@@ -272,6 +281,17 @@ local load at launch, on the same Mac with the same worker limits. These
 samples can expose a large cost or change in selection. Different concurrent
 work and cache state limit a timing conclusion. Readability is the intended
 gain under [ADR 0010, Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md).
+
+The lost-start fixture moved from 16 to 18 nonblank setup and lifecycle
+lines. Both expected revision inputs now name their declaration, displacing
+two Git reads. Five other local Git calls became a description of the
+`base` and the unpublished `claim` on `claude/x`. The shared materializer
+handles Git setup, copy, and cleanup. Both cases passed before and after.
+Their durations were 62 and 45 ms before, and 146 and 127 ms after.
+Terminal runner time moved from 4.350 s to 1.400 s at respective loads of
+8.55 / 8.48 / 8.07 and 5.24 / 6.67 / 7.36. The one-run samples show the
+case-local materialization cost and give mixed timing evidence. The
+maintainer can read the Git relationship directly from the test.
 
 ## Concern review
 
