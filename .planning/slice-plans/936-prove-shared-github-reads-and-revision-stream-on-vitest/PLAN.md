@@ -253,7 +253,7 @@ subject specs changed.
 ### 6. Established streams share cadence and publish observed failures
 
 Type: Behavior
-Status: planned
+Status: done
 
 Streams at different displayed revisions share a verified check. One
 departure leaves a peer subscribed. Last departure or boundary close ends
@@ -266,6 +266,15 @@ operations, each subscriber's changed flag, confirmation beside the
 reported observation, and no further Git after the last departure or
 boundary close. Retain distinct failure events and the unchanged durable
 confirmation after the write failure. Run the whole migrated spec.
+
+Accepted: every listed observation was already asserted. Breaking shared
+ticks, last-departure close, close's timer cleanup, the write-failure event,
+or the unavailable/credential distinction each failed its own case. A
+whole-spec run timed out the slice 5 preview case at 5 s under load, because
+preview startup (about 4 s) counted inside the case. The preview now starts in
+its own describe's setup hook. Five consecutive whole-spec runs passed with
+the case at 0.5–1.1 s, and a 2.5 s delayed first frame still failed it.
+Refactor pass skipped: only the subject spec changed.
 
 ### 7. Stream departure during setup prevents an orphan observation
 

@@ -1,9 +1,10 @@
 // The authenticated revision stream uses real Git for trunk, while its
 // watched branches still use the REST listing. A controlled pace separates
 // successive origin checks from the requests that share one.
-import { describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
+import type { DashboardServer } from "../../test-support/support/dashboardServer.ts";
 import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
 import {
   controlledPaceMs,
@@ -185,26 +186,39 @@ describe("authenticated read boundary revision stream (development environment)"
       },
     );
   });
+});
 
-  test("preview-mode with Accept-Encoding: gzip receives the first event promptly", async () => {
-    await withStreamOrigin(
-      await streamServer({}, "preview"),
-      async (origin, server) => {
-        const revision = origin.repository.trunkSha;
-        const stream = openStream(server, `&at=${revision}`, {
-          "Accept-Encoding": "gzip",
-        });
-        const opened = await settledWithin(stream.headers, 2_000);
-        expect(opened.timedOut).toBe(false);
-        if (opened.timedOut) return;
-        expect(opened.value.status).toBe(200);
-        const event = await settledWithin(stream.nextEvent(), 2_000);
-        expect(event.timedOut).toBe(false);
-        if (!event.timedOut) {
-          expect(event.value).toEqual(confirmed(revision, false));
-        }
-        stream.close();
-      },
-    );
+describe("authenticated read boundary revision stream (Vite preview)", () => {
+  // Starting the real preview takes about 4 s under load, so the server is
+  // fixture setup and only the open itself counts against promptness.
+  let server: DashboardServer | undefined;
+  beforeAll(async () => {
+    server = await streamServer({}, "preview");
+  });
+  afterAll(async () => {
+    await server?.close();
+  });
+
+  test("Accept-Encoding: gzip receives the first event promptly", async () => {
+    if (server === undefined) throw new Error("The preview did not start");
+    const origin = await streamOrigin(server.home);
+    try {
+      const revision = origin.repository.trunkSha;
+      const stream = openStream(server, `&at=${revision}`, {
+        "Accept-Encoding": "gzip",
+      });
+      const opened = await settledWithin(stream.headers, 2_000);
+      expect(opened.timedOut).toBe(false);
+      if (opened.timedOut) return;
+      expect(opened.value.status).toBe(200);
+      const event = await settledWithin(stream.nextEvent(), 2_000);
+      expect(event.timedOut).toBe(false);
+      if (!event.timedOut) {
+        expect(event.value).toEqual(confirmed(revision, false));
+      }
+      stream.close();
+    } finally {
+      await origin.close();
+    }
   });
 });
