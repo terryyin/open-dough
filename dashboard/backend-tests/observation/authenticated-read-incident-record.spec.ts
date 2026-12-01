@@ -3,7 +3,7 @@
 // server lists the failed reads an earlier one retained, with where each
 // failed and the request owner it was sent to, in private files that hold
 // nothing secret. This process's own failures:
-// ./authenticated-read-diagnostics.spec.ts. The record's bounds:
+// ./authenticated-read-diagnostic-failures-node.spec.ts. The record's bounds:
 // ./authenticated-read-incident-record-bounds.spec.ts.
 
 import { mkdtempSync, rmSync } from "node:fs";

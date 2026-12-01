@@ -1,9 +1,8 @@
 // Bounds and attribution for local authenticated-read diagnostics
 // (../../server/readDiagnostics.ts): newest-100 eviction, source filtering,
-// optional/malformed/oversized metadata omission, ordinary waiter departure,
-// and the admitted pin on allocation lookup. Cause naming, refusal, shared-waiter
-// count, and launch-mode mounting:
-// ./authenticated-read-diagnostics.spec.ts. The incident record's bounds:
+// optional/malformed/oversized metadata omission. Admitted failure causes,
+// waiter departure, and pin attribution:
+// ./authenticated-read-diagnostic-failures-node.spec.ts. The incident record's bounds:
 // ./authenticated-read-incident-record-bounds.spec.ts.
 
 import {
@@ -12,17 +11,12 @@ import {
   expect,
   test,
 } from "./diagnosticAllocationCase.ts";
-import { failsWith, hangs } from "../../test-support/support/fakeGitHub.ts";
+import { failsWith } from "../../test-support/support/fakeGitHub.ts";
 import {
   httpErrorAnswer,
   rateLimitedAnswer,
 } from "../../test-support/originAnswers.ts";
-import {
-  abandonedRequest,
-  rawRequest,
-} from "../../test-support/support/rawHttp.ts";
-import { readAt, readUrl } from "../../test-support/support/sharedReads.ts";
-import { allocationRequestsSince } from "../../test-support/support/sharedAllocationReads.ts";
+import { readAt } from "../../test-support/support/sharedReads.ts";
 import {
   inspect,
   knownSourceId,
@@ -121,70 +115,5 @@ test("omits optional, malformed, and oversized metadata and never retains secret
     expect(seen.failures[1]?.rateLimit).toBeUndefined();
   } finally {
     await isolated.close();
-  }
-});
-
-test("ordinary waiter departure does not record a diagnostic failure", async ({
-  allocation,
-}) => {
-  const isolated = await startDashboardServer({
-    ...developmentBoundary,
-    readTimeoutMs: 5_000,
-    liveServer: "separate process",
-  });
-  try {
-    await admitAllocation(isolated, allocation);
-    answerSharedAllocation(isolated, allocation, hangs);
-    const before = isolated.github.calls.length;
-    const abandoned = abandonedRequest({
-      url: readUrl(isolated.baseURL, {
-        source: knownSourceId,
-        query: allocation.shared.query,
-      }),
-      headers: { Origin: isolated.origin },
-    });
-    await expect
-      .poll(() => allocationRequestsSince(isolated, before), { timeout: 5_000 })
-      .toEqual([allocation.shared.asked]);
-    abandoned.cutAfter(0);
-    await expect
-      .poll(() => isolated.github.unansweredCalls, { timeout: 5_000 })
-      .toBe(0);
-    expect((await inspect(isolated)).failures).toEqual([]);
-  } finally {
-    await isolated.close();
-  }
-});
-
-test("allocation failures carry the admitted pin rather than the adding SHA", async ({
-  allocation,
-}) => {
-  const server = await startDashboardServer(developmentBoundary);
-  try {
-    const { revision, shared } = allocation;
-    expect(shared.sha).not.toBe(revision);
-    await admitAllocation(server, allocation);
-    answerSharedAllocation(server, allocation, httpErrorAnswer(500));
-    expect(
-      (
-        await rawRequest({
-          url: readUrl(server.baseURL, {
-            source: knownSourceId,
-            query: shared.query,
-          }),
-          headers: { Origin: server.origin },
-        })
-      ).status,
-    ).toBe(502);
-    const seen = await inspect(server);
-    expect(seen.failures.at(-1)).toMatchObject({
-      source: knownSourceId,
-      category: "addition",
-      pin: revision,
-      cause: "http",
-      status: 500,
-    });
-  } finally {
-    await server.close();
   }
 });

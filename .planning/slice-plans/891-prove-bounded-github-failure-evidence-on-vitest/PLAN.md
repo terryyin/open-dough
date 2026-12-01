@@ -108,12 +108,26 @@ Scratch edits were reverted.
 | Slices 1–2: the legacy diagnostics cases pass on Node Vitest as the baseline that the in-process cases replace. | Same scratch, with `test.describe.configure` removed and `describe` from Vitest: all 9 cases passed, 3 ms to 4.3 s. Newest-100 took 4.0 s and the three-cause case 4.3 s, each on a launched server. | None. |
 | Proof route: `-g` filters a backend Vitest run; `-t` is refused. | `-t` exited 1: `The test:dashboard:backend command does not support: -t.` `-g "refused lookup"` ran 1 and skipped 3. | None. |
 
+## Execution context
+
+Story Branch Mode in the established worktree on
+`codex/prove-bounded-github-failure-evidence-in-node-vi`. The starting
+revision was `118e42a3b2668128cd7982a114e7985576123a22`. Origin accepted
+the Take at `978009ad907b87fbb8549abcc7c47aa17780882a` on both main and
+the execution branch. The publisher is `dashboard-territory.local-open-dough`,
+with Eimi-chan as the assigned author.
+
+The Codex stream observes the origin execution branch of
+`terryyin/open-dough` via `ci.yml` (workflow CI). Coordinator
+`codex-e6c0d8b1`, mailbox `/tmp/dough-ci-501/watch-ZY2D21`, PID 68556,
+command session 86743, yielded cell `g302:21`.
+
 ## Ordered slices
 
 ### 1. Record one safe diagnostic for an admitted failure
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: an admitted failure (shared timeout, unmarked 403, marked rate
@@ -136,6 +150,14 @@ npm run --silent lint -- --authored && \
   dashboard/backend-tests/observation/<new diagnostics spec> \
   dashboard/backend-tests/observation/authenticated-read-diagnostics-admission-node.spec.ts
 ```
+
+Accepted proof: four in-process failure cases and three admission
+equivalents passed in the focused Node command. The retained legacy bounds
+spec passed its two remaining cases. Suppressing the history write failed
+the three positive evidence assertions and the restored spec passed. The
+runner selects the new failure and admission specs as Vitest and no longer
+lists the retired diagnostics spec. Independent refactor found no change
+needed. See checkout evidence `slice1-return.md`.
 
 ### 2. Keep only the newest safe diagnostic entries
 
@@ -242,5 +264,5 @@ for every local and CI failure. Hosted CI runs the full groups.
 
 ### G1. Oversized-output incident record (first reported in slice 1 of plan 862)
 Reported: slice 1 — "The incident-history record check was not carried over: source, category `content`, cause `output-bound`, no status or rate limit, and no secret in the history."
-Story clause: "leave bounded, safe evidence of failures"
+Story clause: "authenticated GitHub reads leave bounded, safe evidence of their failures"
 Disposition: receiving slice 3

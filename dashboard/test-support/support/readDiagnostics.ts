@@ -1,5 +1,5 @@
 // Shared helpers for local authenticated-read diagnostics inspection
-// (`../../backend-tests/observation/authenticated-read-diagnostics.spec.ts` and
+// (`../../backend-tests/observation/authenticated-read-diagnostic-failures-node.spec.ts` and
 // `../../backend-tests/observation/authenticated-read-diagnostics-bounds.spec.ts`), and the
 // incident record a machine directory holds (`../../server/incidentRecord.ts`,
 // `../../backend-tests/observation/authenticated-read-incident-record*.spec.ts`).
