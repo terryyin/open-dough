@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-341_simplify-remaining-session-tests.json",
+      "identity": "SEED-341#simplify-remaining-session-tests",
+      "completedAt": "2026-12-01T08:10:47.449Z",
+      "blob": "dd66a8087be92a46d3adb124a451cc2cc6a3abf5"
+    },
+    {
       "fileName": "SEED-416_prove-the-board-return-ends-its-focus-request-when-the-read-fails.json",
       "identity": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
       "completedAt": "2026-12-01T05:34:27.003Z",
@@ -3528,24 +3534,6 @@
       "identity": "SEED-213#renovate-intent-sidebar",
       "completedAt": "2026-11-01T08:27:28.684Z",
       "blob": "4353236c1fe2207db69f0e3d377613be1a071ec1"
-    },
-    {
-      "fileName": "SEED-208_declare-fixture-defaults-on-fixtures.json",
-      "identity": "SEED-208#declare-fixture-defaults-on-fixtures",
-      "completedAt": "2026-11-01T07:49:16.575Z",
-      "blob": "d7b7b085a919ba2ab2e9b8fbf83887933df6fa63"
-    },
-    {
-      "fileName": "SEED-210_confirm-broken-base-before-start.json",
-      "identity": "SEED-210#confirm-broken-base-before-start",
-      "completedAt": "2026-11-01T07:29:07.153Z",
-      "blob": "8fcd483af6832b20c3099247b1f482c614845e39"
-    },
-    {
-      "fileName": "SEED-192_browse-configured-test-source.json",
-      "identity": "SEED-192#browse-configured-test-source",
-      "completedAt": "2026-11-01T05:42:23.467Z",
-      "blob": "be797290ec803fb1ec5c4d1d7e6ecf9842319204"
     }
   ],
   "unreadable": []

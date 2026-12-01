@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Airi-chan",
-  "email": "airi-chan@example.org",
-  "identity": "SEED-341#simplify-remaining-session-tests",
-  "mode": "story-branch",
-  "branch": "claude/make-early-claude-completion-proof-fast-and-reli",
-  "host": "claude"
-}
