@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ProjectEnvironment } from "../../server/projectConfiguration.ts";
 import { installProjectConfigurationMiddleware } from "../../server/projectConfigurationBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { projectListEndpoint } from "../../src/projectConfiguration.ts";
 import { startInProcessBoundaryHttp } from "../../test-support/support/inProcessBoundaryHttp.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
@@ -20,7 +21,7 @@ async function mountProjectList(environment: ProjectEnvironment) {
     const server = await startInProcessBoundaryHttp(
       {
         name: "dough-project-configuration",
-        install: installProjectConfigurationMiddleware,
+        install: installProjectConfigurationMiddleware(new ProjectRefresh()),
       },
       environment,
     );

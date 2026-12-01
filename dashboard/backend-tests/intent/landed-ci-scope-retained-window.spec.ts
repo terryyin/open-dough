@@ -5,18 +5,15 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { githubApi } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { readCiAdapterProof } from "../../server/ciAdapterProof.ts";
 import { ciProofArtifactReader } from "../../server/ciProofArtifact.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { ciScopeHistorySchema } from "../../src/ciScopeHistory.ts";
 import { landedCiHistorySchema } from "../../src/landedCiHistory.ts";
 import { commitTrunkChanges } from "../../test-support/support/trunkCommitBatch.ts";
 import { archiveOf, listedArtifact } from "../support/ciProofMemory.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const scope = "dashboard/tests";
@@ -128,20 +125,15 @@ test("an unordered twenty-first landing keeps the window until Git order shows w
   const archive = vi.fn().mockResolvedValue(archiveOf(proof.summary));
   const artifact = ciProofArtifactReader({ listing, archive });
   const collect = async () =>
-    collectLandedCiPass({
+    collectCheckoutLandedCiPass({
       source,
-      receipts: [newest],
-      history: await keptLandedCiHistory(source.id),
       repository,
+      receipts: [newest],
       stopped: stopped.signal,
-      read: passRead(source, repository, stopped.signal, {
+      read: {
         providers: { github },
-      }),
-      readProof: (project, attempt, signal) =>
-        readIntentCiProof(project, attempt, signal, () => repository, {
-          artifact,
-          adapter: readCiAdapterProof,
-        }),
+      },
+      proofs: { artifact },
     });
   const readScope = async (landing: typeof newest) =>
     performIntentCiHistoryRead(source, {

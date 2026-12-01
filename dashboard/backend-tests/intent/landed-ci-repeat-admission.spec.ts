@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { storyB } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { collectedReceipt, repeatPassInputs } from "./landedCiRepeatReceipt.ts";
@@ -83,7 +84,12 @@ test("an eligible Done receipt whose original jobs are incomplete explains why a
   );
   await collectCiFollowUps(pass);
   const ledger = await readRepeatLedger(kept.home);
-  const { cards } = await followUpAnswer(source, ledger, pass.signal);
+  const { cards } = await followUpAnswer(
+    source,
+    ledger,
+    caseRefresh(),
+    pass.signal,
+  );
   expect(cards[0]?.explanation ?? "", "incomplete original jobs").toContain(
     "Original exact-attempt jobs are incomplete",
   );

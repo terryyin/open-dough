@@ -15,7 +15,7 @@ import {
 import { ciConfiguration } from "./baseCiJudgment.ts";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
 import { defaultGitOutputLimit, gitProblem, runGit } from "./gitRunner.ts";
-import { executionCheckout } from "./executionCheckout.ts";
+import { checkoutRootProblem, executionCheckout } from "./executionCheckout.ts";
 import { lookupContext } from "./intentCiComparisonSlots.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
@@ -27,7 +27,6 @@ import { readableRecordsByProject } from "./launchRecordStore.ts";
 import { readStoredLandedCiHistory } from "./landedCiHistoryStore.ts";
 import type { LandingReceiptFacts } from "./landedCiReceipt.ts";
 import { observationNow } from "./observationClock.ts";
-import { checkoutRootProblem } from "./storyPublishedEndpoints.ts";
 
 // The mounted refresh whose verified trunk admits a comparison's Git.
 export type ComparisonRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;

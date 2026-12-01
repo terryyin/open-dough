@@ -6,8 +6,7 @@ import { materializeLocalCheckout } from "../../../Distribution/tests/support/re
 import { GitHubAcquisitionFailed } from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const description = makeMe.aRepository
@@ -49,15 +48,12 @@ test("a queued exact attempt is a linked scope gap before any proof is requested
   );
   const stopped = new AbortController();
   const readProof = vi.fn();
-  await collectLandedCiPass({
+  await collectCheckoutLandedCiPass({
     source,
-    receipts: [landing],
-    history: await keptLandedCiHistory(source.id),
     repository,
+    receipts: [landing],
     stopped: stopped.signal,
-    read: passRead(source, repository, stopped.signal, {
-      providers: { github: gh },
-    }),
+    read: { providers: { github: gh } },
     readProof,
   });
   stopped.abort();
@@ -94,20 +90,19 @@ test("a queued exact attempt is a linked scope gap before any proof is requested
 test("an unread CI landing keeps independent local trunk order in the file store", async () => {
   const { landing, repository } = await acceptedLanding();
   const stopped = new AbortController();
-  await collectLandedCiPass({
+  await collectCheckoutLandedCiPass({
     source,
-    receipts: [landing],
-    history: await keptLandedCiHistory(source.id),
     repository,
+    receipts: [landing],
     stopped: stopped.signal,
-    read: passRead(source, repository, stopped.signal, {
+    read: {
       providers: {
         github: (args: readonly string[]) =>
           Promise.reject(
             new GitHubAcquisitionFailed(args[1], { kind: "http", status: 503 }),
           ),
       },
-    }),
+    },
     readProof: vi.fn(),
   });
   stopped.abort();

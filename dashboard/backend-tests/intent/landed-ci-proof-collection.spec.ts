@@ -1,7 +1,10 @@
+import {
+  caseRefresh,
+  configuredFixtureProject,
+} from "../support/fixtureProject.ts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { githubApi } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { ciProofArtifactReader } from "../../server/ciProofArtifact.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { collectProjectLandedCi } from "../../server/landedCiCollection.ts";
@@ -12,8 +15,9 @@ import { archiveOf } from "../support/ciProofMemory.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const scope = "dashboard/tests";
+// A published backlog lets the shared refresh verify the trunk.
 const description = makeMe.aRepository
-  .withBaseBeforeEveryLaunch()
+  .takingStories({ identity: "SEED-1#landed", title: "Landed" })
   .withRevision("revision")
   .please();
 
@@ -94,13 +98,11 @@ async function githubLanding({
   caseMs?: number;
   fileMs?: number;
 } = {}) {
-  const checkout = await materializeLocalCheckout(undefined, description, {
-    gitTemplates: false,
-  });
+  const { repository: checkout, home } =
+    await configuredFixtureProject(description);
   const stopped = new AbortController();
-  onTestFinished(async () => {
+  onTestFinished(() => {
     stopped.abort();
-    await checkout.cleanup();
   });
 
   const repository = checkout.integration;
@@ -165,7 +167,8 @@ async function githubLanding({
       repository,
       receipts: [landing] as const,
       stopped: stopped.signal,
-      home: checkout.fixture,
+      refresh: caseRefresh(),
+      home,
     },
     providers: {
       runs: { github },

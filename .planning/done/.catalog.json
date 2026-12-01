@@ -8,6 +8,12 @@
       "blob": "3c1cae3d6d81ba3df2b47fb9e4e8a5841e0cdfb8"
     },
     {
+      "fileName": "SEED-435_resolve-ci-follow-ups-and-landed-collection-at-verified-trunk.json",
+      "identity": "SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk",
+      "completedAt": "2026-12-01T10:43:27.397Z",
+      "blob": "e2c9bb616bfd61d49acf6b73aa222d310ba89f37"
+    },
+    {
       "fileName": "SEED-336_stream-session-status.json",
       "identity": "SEED-336#stream-session-status",
       "completedAt": "2026-12-01T10:38:39.770Z",

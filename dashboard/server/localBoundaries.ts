@@ -40,7 +40,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
     {
       name: "dough-project-configuration",
       install: (middlewares, httpServer) =>
-        installProjectConfigurationMiddleware(
+        installProjectConfigurationMiddleware(refresh)(
           middlewares,
           httpServer,
           reviewChanges,

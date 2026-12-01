@@ -2,6 +2,8 @@
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { onTestFinished, vi } from "vitest";
+import { stubFixtureHome } from "./fixtureHome.ts";
+import { withSecondTrunkCompletion } from "./landedCiFollowUpSecondIdentity.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import type { RepeatRequest } from "../../server/ciFollowUpStore.ts";
@@ -114,31 +116,32 @@ const done = makeMe.aDoneRecord
     agent: endpointAgent.agent,
   })
   .please();
-const description = endpointPrefix
-  .withRevision("done", {
-    author: endpointAuthor,
-    doneRecords: [done],
-    remove: [endpointProfilePath],
-  })
-  .withRevision("trunk", {
-    parents: ["claim"],
-    files: { "other.txt": "other\n" },
-  })
-  .withRevision("landing", {
-    parents: ["trunk", "done"],
-    author: endpointAuthor,
-    doneRecords: [done],
-    remove: [endpointProfilePath],
-  })
-  .withRevision("later", {
-    parents: ["landing"],
-    files: { "later.txt": "same story identity, different landing\n" },
-  })
-  .please();
+const description = withSecondTrunkCompletion(
+  endpointPrefix
+    .withRevision("done", {
+      author: endpointAuthor,
+      doneRecords: [done],
+      remove: [endpointProfilePath],
+    })
+    .withRevision("trunk", {
+      parents: ["claim"],
+      files: { "other.txt": "other\n" },
+    })
+    .withRevision("landing", {
+      parents: ["trunk", "done"],
+      author: endpointAuthor,
+      doneRecords: [done],
+      remove: [endpointProfilePath],
+    })
+    .withRevision("later", {
+      parents: ["landing"],
+      files: { "later.txt": "same story identity, different landing\n" },
+    }),
+).please();
 
 export async function openFollowUpCheckout() {
   const checkout = await materializeRepository(description);
-  vi.stubEnv("HOME", checkout.fixture);
+  stubFixtureHome(checkout.fixture, checkout.origin);
   const unmount = mountProjectConfiguration("development");
   onTestFinished(async () => {
     unmount();

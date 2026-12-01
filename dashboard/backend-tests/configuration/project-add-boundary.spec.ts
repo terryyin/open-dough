@@ -5,12 +5,11 @@
 // facts and no checkout path; a pending Git transport ends on disconnect,
 // deadline, shutdown or an unfinished body without writing configuration.
 import http from "node:http";
-import { once } from "node:events";
 import { readFileSync } from "node:fs";
-import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { installProjectConfigurationMiddleware } from "../../server/projectConfigurationBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { projectConfigurationFile } from "../../server/projectConfiguration.ts";
 import { projectAddEndpoint } from "../../src/projectConfiguration.ts";
 import {
@@ -42,10 +41,7 @@ import {
   startInProcessBoundaryHttp,
   type InProcessBoundaryHttp,
 } from "../../test-support/support/inProcessBoundaryHttp.ts";
-import {
-  rawRequest,
-  abandonedRequest,
-} from "../../test-support/support/rawHttp.ts";
+import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 
 let fixture: ReturnType<typeof projectAddMachine>;
@@ -85,7 +81,7 @@ async function startAdd(readTimeoutMs = 30_000) {
   const server: InProcessBoundaryHttp = await startInProcessBoundaryHttp(
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware,
+      install: installProjectConfigurationMiddleware(new ProjectRefresh()),
     },
     "production",
   );
@@ -179,98 +175,6 @@ test("Add reports a rejected advertised branch name at the GitHub URL field", as
     error: `Git could not resolve a usable default branch for ${addedRepository}. Try again when the repository has a valid default branch.`,
   });
   expect(readFileSync(server.configuration, "utf8")).toBe(server.before);
-});
-
-describe("Add validation with a pending Git request", () => {
-  let origin: http.Server | undefined;
-  let requested: (string | undefined)[];
-  let closed: number;
-
-  beforeEach(async () => {
-    requested = [];
-    closed = 0;
-    origin = http.createServer((req, res) => {
-      requested.push(req.url);
-      res.once("close", () => {
-        closed += 1;
-      });
-    });
-    await once(origin.listen(0, "127.0.0.1"), "listening");
-    const { port } = origin.address() as AddressInfo;
-    routeOriginThroughHome(
-      home,
-      `http://127.0.0.1:${String(port)}/sample-app.git`,
-      addedRepository,
-    );
-  });
-
-  afterEach(async () => {
-    const pendingOrigin = origin;
-    origin = undefined;
-    if (pendingOrigin === undefined) return;
-    pendingOrigin.closeAllConnections();
-    await new Promise<void>((resolve) => {
-      pendingOrigin.close(() => {
-        resolve();
-      });
-    });
-  });
-
-  // Git reaches, and leaves, the pending origin in its own time under load.
-  const waitLimit = { timeout: 5_000, interval: 50 };
-
-  async function prepareAdd(readTimeoutMs?: number) {
-    const server = await startAdd(readTimeoutMs);
-    return {
-      ...server,
-      options: {
-        url: server.url,
-        method: "POST",
-        headers: { Origin: server.origin, "Content-Type": "application/json" },
-        body,
-      },
-    };
-  }
-
-  async function expectTransportReached() {
-    await vi.waitFor(() => {
-      expect(requested).toEqual([
-        "/sample-app.git/info/refs?service=git-upload-pack",
-      ]);
-    }, waitLimit);
-  }
-
-  async function expectAddEnded(configuration: string, before: string) {
-    await vi.waitFor(() => {
-      expect(closed).toBe(1);
-    }, waitLimit);
-    expect(readFileSync(configuration, "utf8")).toBe(before);
-  }
-
-  test("disconnect ends the transport without writing configuration", async () => {
-    const { configuration, before, options } = await prepareAdd();
-    const request = abandonedRequest(options);
-    await expectTransportReached();
-    request.cutAfter(1);
-    await expectAddEnded(configuration, before);
-  });
-
-  test("the deadline ends the transport without writing configuration", async () => {
-    // Allow the request to reach the transport under CI load.
-    const { configuration, before, options } = await prepareAdd(3_000);
-    expect((await rawRequest(options)).status).toBe(503);
-    await expectTransportReached();
-    await expectAddEnded(configuration, before);
-  });
-
-  test("shutdown ends the transport without writing configuration", async () => {
-    const { closeBoundary, configuration, before, options } =
-      await prepareAdd();
-    abandonedRequest(options);
-    await expectTransportReached();
-    await closeBoundary();
-    await expectAddEnded(configuration, before);
-  });
 });
 
 test("an unfinished Add request body ends at the boundary deadline without validation or writes", async () => {

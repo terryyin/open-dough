@@ -3,16 +3,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { readCiAdapterProof } from "../../server/ciAdapterProof.ts";
 import { ciProofArtifactReader } from "../../server/ciProofArtifact.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { proofSummaryForEntry } from "../../test-support/support/ciProofArtifacts.ts";
 import { archiveOf, listedArtifact } from "../support/ciProofMemory.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 
@@ -93,20 +90,15 @@ test.each([
       .fn<() => Promise<never>>()
       .mockRejectedValue(new Error("unexpected discovery"));
 
-    await collectLandedCiPass({
+    await collectCheckoutLandedCiPass({
       source,
-      receipts: [],
-      history: await keptLandedCiHistory(source.id),
       repository,
+      receipts: [],
       stopped: stopped.signal,
-      read: passRead(source, repository, stopped.signal, {
+      read: {
         providers: { github },
-      }),
-      readProof: (project, attempt, signal) =>
-        readIntentCiProof(project, attempt, signal, () => repository, {
-          artifact,
-          adapter: readCiAdapterProof,
-        }),
+      },
+      proofs: { artifact },
     });
     stopped.abort();
 

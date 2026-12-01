@@ -1,9 +1,12 @@
 // The adapter's two declared units stay separate on one collected attempt.
+import {
+  caseRefresh,
+  configuredFixtureProject,
+} from "../support/fixtureProject.ts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { answeredCommandAttempts } from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempts.mjs";
 import type { readCommandProof } from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempt.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { collectProjectLandedCi } from "../../server/landedCiCollection.ts";
@@ -20,19 +23,27 @@ const description = makeMe.aRepository
       makeMe.projectCiSettings.with({ ciAdapter: command }).please(),
     ),
   })
-  .withRevision("revision")
+  // A published backlog lets the shared refresh verify the trunk.
+  .withRevision("revision", {
+    backlog: {
+      taken: [
+        {
+          identity: "SEED-1#landed",
+          title: "Landed",
+          href: "seeds/SEED-1.md#landed",
+        },
+      ],
+    },
+  })
   .please();
 
 test("retains and reads independent case and file timings from one validated adapter attempt with Intent closed", async () => {
-  const checkout = await materializeLocalCheckout(undefined, description, {
-    gitTemplates: false,
-  });
+  const { repository: checkout, home } =
+    await configuredFixtureProject(description);
   const repository = checkout.integration;
-  const home = checkout.fixture;
   const stopped = new AbortController();
-  onTestFinished(async () => {
+  onTestFinished(() => {
     stopped.abort();
-    await checkout.cleanup();
   });
 
   const landing = makeMe.aLaunchLanding
@@ -80,7 +91,14 @@ test("retains and reads independent case and file timings from one validated ada
   const adapter = ciAdapterProofReader(proof);
   const artifact = vi.fn();
   await collectProjectLandedCi(
-    { source, receipts: [landing], repository, stopped: stopped.signal, home },
+    {
+      source,
+      receipts: [landing],
+      repository,
+      stopped: stopped.signal,
+      refresh: caseRefresh(),
+      home,
+    },
     {
       runs: {
         adapter: {

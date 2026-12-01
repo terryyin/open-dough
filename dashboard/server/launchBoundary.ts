@@ -88,7 +88,7 @@ import {
 import { dashboardOrigin } from "./dashboardOrigin.ts";
 import { FeedbackMaintenanceCheck } from "./feedbackMaintenanceCheck.ts";
 import { publishedReview } from "./feedbackMaintenanceReview.ts";
-import { LandedCiCollection } from "./landedCiCollection.ts";
+import { LandedCiCollection, machineLifecycle } from "./landedCiCollection.ts";
 import { ReviewInitialSync } from "./reviewInitialSync.ts";
 import { installReviewInitialSyncMiddleware } from "./reviewInitialSyncBoundary.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
@@ -123,7 +123,7 @@ export function installAgentLaunchMiddleware(
     () => dashboardOrigin(httpServer),
     publishedReview(refresh),
   );
-  const landedCi = new LandedCiCollection();
+  const landedCi = new LandedCiCollection(machineLifecycle(refresh));
   const reviewInitialSync = new ReviewInitialSync(refresh);
   const closeReviewInitialSyncRequests = installReviewInitialSyncMiddleware(
     middlewares,

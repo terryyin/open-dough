@@ -2,16 +2,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { githubApi } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { readCiAdapterProof } from "../../server/ciAdapterProof.ts";
 import { ciProofArtifactReader } from "../../server/ciProofArtifact.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
-import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { proofSummaryForEntry } from "../../test-support/support/ciProofArtifacts.ts";
 import { comparisonCiWorkflow } from "../../test-support/support/storyCiComparisonWorkflows.ts";
 import { archiveOf, listedArtifact } from "../support/ciProofMemory.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const planning = { ".planning/landing-note.md": "Planning-only change\n" };
@@ -91,21 +87,16 @@ test("a skipped Planning landing and its exact predecessor share a scoped build 
     archive,
   });
 
-  await collectLandedCiPass({
+  await collectCheckoutLandedCiPass({
     source,
-    receipts: [exact, skipped],
-    history: await keptLandedCiHistory(source.id),
     repository,
+    receipts: [exact, skipped],
     stopped: stopped.signal,
-    read: passRead(source, repository, stopped.signal, {
+    read: {
       providers: { github },
       readArtifact: artifact,
-    }),
-    readProof: (project, subject, signal) =>
-      readIntentCiProof(project, subject, signal, () => repository, {
-        artifact,
-        adapter: readCiAdapterProof,
-      }),
+    },
+    proofs: { artifact },
   });
 
   expect(

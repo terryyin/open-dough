@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
@@ -59,7 +60,12 @@ test("interruption while the provider reply is lost retains intent and reconcile
   const restarted = { ...first, signal: new AbortController().signal };
   await collectCiFollowUps(restarted);
   const ledger = await readRepeatLedger(home);
-  const { cards } = await followUpAnswer(source, ledger, restarted.signal);
+  const { cards } = await followUpAnswer(
+    source,
+    ledger,
+    caseRefresh(),
+    restarted.signal,
+  );
   expect(cards).toMatchObject([{ kind: "unverified", repeatMs: 106000 }]);
   expect(cards[0]?.explanation).toContain("acceptance is unverified");
   expect(reruns).toEqual([71]);
@@ -95,7 +101,12 @@ async function reconcileUnverified(
   });
   await collectCiFollowUps(pass);
   const ledger = await readRepeatLedger(home);
-  const { cards } = await followUpAnswer(source, ledger, pass.signal);
+  const { cards } = await followUpAnswer(
+    source,
+    ledger,
+    caseRefresh(),
+    pass.signal,
+  );
   expect(cards[0]?.explanation).toContain(
     unavailable === "repeat proof"
       ? "comparable CI proof is incomplete"
@@ -129,8 +140,14 @@ test("new current reference and history eviction cannot rewrite the frozen decis
   runs.set(71, { original, repeat: { seconds: 106, status: "in_progress" } });
   await collectCiFollowUps(pass);
   const cards = async () =>
-    (await followUpAnswer(source, await readRepeatLedger(home), pass.signal))
-      .cards;
+    (
+      await followUpAnswer(
+        source,
+        await readRepeatLedger(home),
+        caseRefresh(),
+        pass.signal,
+      )
+    ).cards;
   expect(await cards()).toMatchObject([{ kind: "progress" }]);
 
   const historyRead = () =>

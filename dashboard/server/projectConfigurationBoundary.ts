@@ -1,5 +1,6 @@
 import { ciFollowUpEndpoint } from "../src/ciFollowUp.ts";
 import { answerCiFollowUp } from "./ciFollowUpBoundary.ts";
+import type { FollowUpRefresh } from "./completedCiFollowUps.ts";
 import { storyReviewStateEndpoint } from "../src/storyReviewState.ts";
 import { answerStoryReviewStates } from "./storyReviewStates.ts";
 import { ReviewStateChanges } from "./reviewStateChanges.ts";
@@ -40,9 +41,11 @@ async function answer(
   req: IncomingMessage,
   pathname: string,
   signal: AbortSignal,
+  refresh: FollowUpRefresh,
   changes: ReviewStateChanges,
 ) {
-  if (pathname === ciFollowUpEndpoint) return answerCiFollowUp(req, signal);
+  if (pathname === ciFollowUpEndpoint)
+    return answerCiFollowUp(req, refresh, signal);
   if (pathname === storyReviewStateEndpoint)
     return answerStoryReviewStates(req, signal, changes);
   if (pathname === storyNotesEndpoint)
@@ -88,33 +91,36 @@ async function answer(
   );
 }
 
-// Review state changes are the server's own (`./reviewStateChanges.ts`),
+// Follow-up reads verify their trunk through the server's shared refresh;
+// review state changes are the server's own (`./reviewStateChanges.ts`),
 // shared with the authenticated read boundary's revision streams.
-export function installProjectConfigurationMiddleware(
-  middlewares: BoundaryMiddlewares,
-  httpServer: HttpServer | null,
-  changes = new ReviewStateChanges(),
-): () => void {
-  return localJsonEndpoints(
-    [
-      projectListEndpoint,
-      ciFollowUpEndpoint,
-      storyReviewStateEndpoint,
-      storyNotesEndpoint,
-      projectSettingsEndpoint,
-      projectAddEndpoint,
-      projectRemoveEndpoint,
-      projectVisibilityEndpoint,
-    ],
-    (req, pathname, signal) => answer(req, pathname, signal, changes),
-    (error) =>
-      error instanceof ProjectInputProblem
-        ? { status: 400, body: { error: error.message, field: error.field } }
-        : {
-            status: 503,
-            body: {
-              error: error instanceof Error ? error.message : String(error),
+export const installProjectConfigurationMiddleware =
+  (refresh: FollowUpRefresh) =>
+  (
+    middlewares: BoundaryMiddlewares,
+    httpServer: HttpServer | null,
+    changes = new ReviewStateChanges(),
+  ): (() => void) =>
+    localJsonEndpoints(
+      [
+        projectListEndpoint,
+        ciFollowUpEndpoint,
+        storyReviewStateEndpoint,
+        storyNotesEndpoint,
+        projectSettingsEndpoint,
+        projectAddEndpoint,
+        projectRemoveEndpoint,
+        projectVisibilityEndpoint,
+      ],
+      (req, pathname, signal) =>
+        answer(req, pathname, signal, refresh, changes),
+      (error) =>
+        error instanceof ProjectInputProblem
+          ? { status: 400, body: { error: error.message, field: error.field } }
+          : {
+              status: 503,
+              body: {
+                error: error instanceof Error ? error.message : String(error),
+              },
             },
-          },
-  )(middlewares, httpServer);
-}
+    )(middlewares, httpServer);

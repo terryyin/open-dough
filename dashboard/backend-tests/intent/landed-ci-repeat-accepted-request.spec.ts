@@ -1,6 +1,7 @@
 import { beforeAll, expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
 import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
@@ -87,7 +88,7 @@ test("a kept accepted request asks for no rerun, reads its repeat in progress, t
     "progress read",
   ).toBe("progress");
   expect(
-    (await followUpAnswer(source, progressing, signal)).cards,
+    (await followUpAnswer(source, progressing, caseRefresh(), signal)).cards,
     "progress card",
   ).toMatchObject([{ kind: "progress", explanation: "CI rerun in progress" }]);
 
@@ -98,7 +99,7 @@ test("a kept accepted request asks for no rerun, reads its repeat in progress, t
     true,
   );
   expect(
-    (await followUpAnswer(source, finished, signal)).cards,
+    (await followUpAnswer(source, finished, caseRefresh(), signal)).cards,
     "slow card",
   ).toMatchObject([
     {
