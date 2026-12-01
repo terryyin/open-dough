@@ -66,6 +66,7 @@ export async function mountBoardFrame(
     intentReads,
     done,
     ci,
+    ciFollowUp,
     review,
     reviewStates,
     storyNotes,
@@ -86,6 +87,7 @@ export async function mountBoardFrame(
     intentReads?: IntentReadSource;
     done?: DoneRecordReadSource;
     ci?: IntentCiReadSource;
+    ciFollowUp?: PageReads["ciFollowUp"];
     review?: ReviewSource;
     // Each project's story review states, read and changed.
     reviewStates?: StoryReviewStatesReadSource;
@@ -138,6 +140,7 @@ export async function mountBoardFrame(
     ...(intentReads === undefined ? {} : { intent: intentReads }),
     ...(done === undefined ? {} : { done }),
     ...(ci === undefined ? {} : { ci }),
+    ...(ciFollowUp === undefined ? {} : { ciFollowUp }),
     ...(review === undefined ? {} : { review }),
     ...(reviewStates === undefined ? {} : { reviewStates }),
     ...(storyNotes === undefined ? {} : { storyNotes }),
@@ -205,6 +208,7 @@ export async function mountBoardFrame(
     snapshotAsks: supply.snapshotAsks,
     detailPaths: supply.detailPaths,
     subscriptionCount: supply.subscriptionCount,
+    ciFollowUpStream: supply.ciFollowUpStream,
     reviewStatesStreamed: supply.reviewStatesStreamed,
     revisionStreamLost: supply.revisionStreamLost,
     revisionUnchanged: supply.revisionUnchanged,

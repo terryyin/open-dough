@@ -1,35 +1,7 @@
-import { useEffect, useState } from "react";
 import { provisionalRepeatRule, type CiFollowUpAnswer } from "./ciFollowUp.ts";
-import { useCiFollowUpReads } from "./pageReads.tsx";
-import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 import { executionTimeWords } from "./ciProofTimeWords.ts";
 import "./ci-follow-up.css";
 import { FollowUpLink } from "./ciFollowUpNavigation.tsx";
-
-// One local read per project/refresh, shared by every visible Done card.
-export function useCiFollowUps(project: string): CiFollowUpAnswer | undefined {
-  const reads = useCiFollowUpReads();
-  const [value, setValue] = useState<CiFollowUpAnswer>();
-  useEffect(() => {
-    let current = true;
-    setValue(undefined);
-    const read = () => {
-      void reads.readCards(project).then(
-        (answer) => {
-          if (current) setValue(answer);
-        },
-        () => undefined,
-      );
-    };
-    read();
-    const interval = setInterval(read, checkIntervalMs);
-    return () => {
-      current = false;
-      clearInterval(interval);
-    };
-  }, [project, reads]);
-  return value;
-}
 
 export function CiFollowUpCard({
   answer,

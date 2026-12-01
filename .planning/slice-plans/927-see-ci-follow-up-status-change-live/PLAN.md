@@ -19,6 +19,8 @@
 - GitHub Actions `ci.yml` (CI), observed on the execution branch. Codex
   coordinator `codex-181489c4-eb01-4c69-9b13-79503c2750f9`, observer
   `/tmp/dough-ci-501/watch-D3PJpv`, process `41772`, session `26245`, cell `g270:9`.
+- Slice 1 was accepted on that branch at
+  `037de2d25d06c2f5283716e200b0248b850d9443` and registered with the observer.
 - Changed since readiness review. The supplied review-stream dependency has
   landed at `c49ef4910e11701316d0ca6411083b945029cf5b`. The current stream uses
   `ReviewStateChanges`, `openReviewStates`, and a machine-session channel.
@@ -72,23 +74,14 @@ shape. North Star topics this plan follows
 - **Act as soon as the page allows** — new frontend cases act directly and
   wait only on retrying assertions.
 
-PFE at `b3e24ef8f`:
+Existing owners, inspected at `b3e24ef8f` and rechecked at execution:
 
 | Responsibility | Existing owner and disposition |
 | --- | --- |
 | Card answer | `server/ciFollowUpBoundary.ts` `followUpAnswer(source, ledger, refresh, signal)` is shared by snapshots, change frames, and the card GET. One answer joins the verified trunk refresh and resolves the published completion for each distinct retained identity. Each changed answer is computed once for the project's open streams. |
 | Ledger writes | `server/ciFollowUpStore.ts` uses the existing durable replacement callback. Collection and receipt admission enqueue the exact saved ledger after each local write. This preserves accepted versions during overlapping reads and avoids picking up another process's writes during a quiet pass. Each subscriber receives only answers that differ from its last confirmed answer. |
-| Per-server shared state | `server/localBoundaries.ts` creates one `ProjectRefresh` and passes it to authenticated read and agent launch. Create one `CiFollowUpChanges` there the same way and pass it to `installAgentLaunchMiddleware` (to `LandedCiCollection` and landing reporting) and `installAuthenticatedReadMiddleware`, each as an optional last parameter. |
-| Stream wire | The supplier's typed ask and event writing. Add a `ciFollowUps` ask; such a stream writes one `event: ci-follow-ups` frame with its project's answer at open and one per changed answer. Unasked streams stay byte-identical. |
-| Page cards | `src/CiFollowUpViews.tsx` `useCiFollowUps(project)` (88 lines) reads at mount and every `checkIntervalMs` (15 s), keeping the last answer on failure. It moves to the supplier's page-store pattern: while the page holds the stream, apply streamed answers and stop the interval; at release resume the interval after one period; re-read once whenever the Board's shown revision changes. Its only caller is `RecentlyDone.tsx`. |
-
-File sizes: `landedCiCollection.ts` is 244 lines and `authenticatedRead.ts`
-240. Slice 1 adds a parameter and one announcement to each; if
-`landedCiCollection.ts` passes 250, move `collectProjectCiFollowUps` and
-`collectRecordedProjectCi` (the follow-up pass, lines 107–160) into their own
-module beside it in the same slice, keeping the collection loop and its
-importers unchanged. For `authenticatedRead.ts`, use the seam the supplier
-used for its review ask. Every other expected edit stays under 250.
+| Server lifecycle | `localBoundaries()` shares the project refresh and one `CiFollowUpChanges` between authenticated read and agent launch. Slice 1 extracted local GET admission to keep the middleware under 250 lines. |
+| Page cards | `RecentlyDone.tsx` consumes `useCiFollowUps` from the feature's own page state. The revision schedule delivers transport open, card frames and release. Slice 3 adds the read on a new shown publication. |
 
 ## Decisive premises and preparation observations
 
@@ -101,16 +94,12 @@ reverted; `git status` showed only planning files afterwards.
 | The CI automatic-repeat e2e proves the settled card only through the page's periodic read, so a streaming rewrite is red first (slice 2). | Command E unchanged: pass. Scratch without `page.clock.runFor(15000)`: **fail** at `slow card`; the card still read `CI rerun in progress` after the ledger settled. | None. |
 | That journey can hold a revision stream (slice 2). | It opened none by default (fixtures prehold slots; request log showed only two `ci-follow-up` GETs). Scratch with `preholdRevisionStreamSlots: false` and `streamServerEnv` (as `e2e/observation/revision-stream-lost.spec.ts` uses), merged with `recheckingLandedCi`: the page opened a revision stream and the journey passed. Slice 2 adds that opt-in. | The supplier's ask on that stream; rechecked before slice 1. |
 | The ledger settles inside the page's own dashboard process (slice 1's in-process announcement reaches slice 2's journey). | The same scratch run: one dashboard served the stream and its own collection settled the request (`savedRepeatRequest(dashboard, 71)` reached `settled`), with no other server. Collection runs in the agent-launch boundary built by the same `localBoundaries()` as authenticated read. | None. |
-| A read after a new publication answers the newly Done story's card even when the project's checkout lags origin (slice 3). | Scratch Node spec with `openFollowUpCheckout`, a seeded request, and `refs/remotes/origin/main` rewound to `completion~1`; Command P: `answerCiFollowUp` answered one card. With the `fetchGitTarget` call in `checkoutStoryEndpoints` removed: **fail**, `expected [] to have a length of 1`. The read-time fetch brings the published revision. | None. |
+| A read after a new publication answers the newly Done story's card even when the project's checkout lags origin (slice 3). | Scratch Node spec with `openFollowUpCheckout`, a seeded request, and `refs/remotes/origin/main` rewound to `completion~1`: `answerCiFollowUp` answered one card. Removing the old read-time fetch made that assertion fail with zero cards. The current reader joins the authorized verified trunk refresh. | None. |
 
 ```sh
 # E: the CI automatic-repeat journey
 env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES caffeinate -s -i npm run --silent test:e2e -- e2e/intent/recently-done-ci-automatic-repeat.spec.ts
-# P: the scratch published-later spec (deleted after the observation)
-env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES caffeinate -s -i npm run --silent test:dashboard:backend -- dashboard/backend-tests/intent/<scratch>.spec.ts
 ```
-
-No paid, credentialed or developer-operated probe is needed.
 
 CI follow-up consumers to run: backend `intent/landed-ci-follow-up-reading.spec.ts`,
 `intent/landed-ci-automatic-repeat.spec.ts`,
@@ -126,10 +115,10 @@ consumers (its Command A) for the unasked-stream promise.
 | --- | --- | --- |
 | A stream that asks gets its project's cards at open and each changed answer after a recorded change; an unchanged answer or unreadable ledger sends nothing; an unasked stream is unchanged | 1 | Node Vitest on `CiFollowUpChanges` (typed, no HTTP): announcing a project after a ledger change delivers its new answer once to subscribers; a repeat announcement with the same answer delivers nothing; an unreadable ledger delivers nothing. One raw-HTTP framing case: a `ciFollowUps` stream's first frame is `event: ci-follow-ups` with the snapshot, and an announcement appears as the next frame. Supplier's Command A green unchanged. |
 | Example 1: an in-progress card settles on a streaming page without a reload or periodic read; a quiet minute makes zero CI follow-up GETs on one connection | 2 | Rewrite `e2e/intent/recently-done-ci-automatic-repeat.spec.ts` as the representative streaming journey: stream opt-in, no `page.clock.runFor`, the card shows `Possible CI slowdown` with its timings after the ledger settles, and zero `ci-follow-up` GETs after the first. Red first (observed above). |
-| Example 1's comparison | 2 | Vitest Browser Mode with fake timers: 60 s on a streaming page with one follow-up card counts `ciFollowUp.readCards` calls and stream subscriptions. Run first on current code to record the baseline (expected 5 reads: one at mount, four intervals), then 0 reads and one subscription. |
+| Example 1's comparison | 2 | Vitest Browser Mode with fake timers: count `ciFollowUp.readCards` calls and stream subscriptions during a 60 s quiet period on a streaming page with one follow-up card. Capture startup separately before comparing the quiet periods. |
 | Example 3: a page without a slot reads at its check; a stream gap keeps cards and the first reopen's snapshot reconciles | 2 | Vitest Browser Mode in a new `intent/recently-done-ci-follow-up-stream-mount.spec.ts`: a non-streaming page advances one interval to the settled card; a streaming page whose subscription ends keeps its card, and a reopen snapshot replaces it. |
 | Example 4: an unreadable ledger keeps the last confirmed cards | 1–2 | Slice 1's unreadable case (nothing sent), plus a mount case where a failing read keeps the shown card. |
-| Example 2: a new published revision brings a newly Done story's card | 3 | Vitest Browser Mode in the slice 2 spec: on a streaming page, the Board's shown revision changes and exactly one `readCards` follows, whose answer shows the new card; no further read in the next minute. Red first. The server side is settled above (Command P). |
+| Example 2: a new published revision brings a newly Done story's card | 3 | Vitest Browser Mode in the slice 2 spec: on a streaming page, the Board's shown revision changes and exactly one `readCards` follows, whose answer shows the new card. Observe no further read in the next minute. Red first. The server side is settled by the published-later premise above. |
 
 Before each slice, apply the installed
 `dough-story-refinement/references/executable-proof.md`, running the consumer
@@ -161,11 +150,14 @@ isolation, equal-answer suppression and unreadable evidence. The new wire
 cases observe the opening snapshot, a changed frame and the unasked revision
 answer. Distribution ledger suites, authored lint and dashboard typecheck
 passed. The retained `s1-return.md` in this worktree's Git evidence directory
-identifies each command, setup, assertion and terminal result.
+identifies each command, setup, assertion and terminal result. The independent
+refactor shared named SSE serialization across the three typed writers.
+`s1-refactor-focused.log.run.json` and `s1-refactor-reviews.log.run.json` record
+the renewed wire and card GET proof.
 
 ### 2. Streaming pages show CI follow-up changes without a periodic read
 Type: Behavior
-Status: planned
+Status: done
 Proof: examples 1, 3 and 4 above; the frontend and e2e CI follow-up consumers
 green.
 
@@ -179,6 +171,26 @@ First record the quiet-minute baseline. Then: the adapter asks for CI
 follow-ups and decodes the event; the schedule hands it to the card store with
 held and released; `useCiFollowUps` applies the streamed answer and stops or
 resumes its recurring read.
+
+The mounted comparison observed one startup read before the original quiet
+minute, followed by four recurring reads. The live candidate had zero recurring
+reads on the same one subscription over 60 seconds. The four baseline answers
+represent 856 UTF-8 JSON body bytes for the fixture (214 per answer), compared
+with zero recurring card response body bytes while held. This models response
+bodies and excludes transport overhead. For this single retained identity the
+baseline would resolve four published completions, and the live quiet minute
+would resolve zero. An initial fallback read can occur before EventSource opens.
+
+The real phone journey failed before the change at the settled warning, with
+the ledger already settled. It passed afterwards on one stream with zero new
+card GETs after opening. The 93 mounted browser cases and nine Chromium
+journeys passed, including fallback while slots are occupied, failed reads,
+reopen, response ordering, retained detail and stream limits. The feature owns
+its page state, listens for EventSource open and invalidates a prior GET when
+the connection takes over. `s2-return.md` in the checkout's Git evidence
+directory identifies the exact commands, terminal results and observations.
+The independent refactor shared the opening and periodic card read operation.
+The four renewed mount cases passed in `s2-refactor-focused.log.run.json`.
 
 ### 3. A new publication brings its follow-up card with one read
 Type: Behavior
@@ -203,29 +215,13 @@ Follow the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 as written for every local and CI failure.
 
-ADR 0010 comparison: the quiet-minute case's before and after counts
-(`readCards` calls, stream subscriptions) recorded in this plan. An avoided
-read also avoids resolving each retained identity's published completion. Worth
-keeping: zero recurring CI follow-up reads on a streaming page with no added
-connection, and a settled outcome shown when recorded instead of up to 15 s
-later. Bounded cost: one snapshot computation per stream open, one per project
-per recorded change, and one read per published revision.
+## Current decisions
 
-## Current decisions and readiness review
-
-- CI follow-up frames go only to streams that ask, following the supplier's
-  ask; unasked streams stay byte-identical.
-- One answer computation per project per announcement, sent only when it
-  differs from the last answer sent; the event carries the existing
-  `ciFollowUpAnswerSchema`.
-- A new published revision triggers one client read rather than a server
-  recomputation on trunk observation: the read-time fetch already answers the
-  published revision (Command P), and it keeps the stream observation
-  untouched.
-- No human checkpoint or trunk-only step; Story Branch or Trunk Mode is the
-  executor's ordinary choice.
-- Slice-plan refinement was not needed: server delivery, page delivery and the
-  publication read are separate proof loops of modest size.
-- Remaining concerns: none found by this review. The supplier's delivered
-  names and seams are reread before slice 1 as stated above; the recorded
-  dependency, not a readiness concern, holds the start until it lands.
+- The verified-trunk card read can answer the new publication on demand.
+  Keeping that read with the page's displayed revision leaves the server's
+  existing observation schedule in place.
+- Under [ADR 0010](../../../docs/adrs/0010-definition-of-improvement-accepted.md),
+  the comparison is worth keeping if a held stream has zero recurring card
+  reads and shows the settled outcome when recorded. The bounded work is one
+  snapshot computation per open, one per project per recorded change, and
+  one card read per newly displayed published revision.

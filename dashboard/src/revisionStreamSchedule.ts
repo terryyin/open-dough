@@ -1,17 +1,18 @@
 // One subscription for a visible project with a settled snapshot.
-// Closing it releases both local event channels and paces ordinary reopens.
+// Closing it releases the local event channels and paces ordinary reopens.
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { readingRefOf } from "./authenticatedReadRules.ts";
+import { useCiFollowUpPage } from "./ciFollowUpPage.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
 import { streamSilenceWatch } from "./revisionStreamSilence.ts";
-import type { StoryReviewStatesEvent } from "./storyReviewState.ts";
 import type {
   RevisionSample,
   RevisionStreamSubscription,
 } from "./revisionCheckRead.ts";
 import {
+  checkFromRevisionSample,
   reactToRevisionCheck,
   reactToRevisionCheckFailure,
 } from "./revisionAnswer.ts";
@@ -19,6 +20,7 @@ import {
   checkIntervalMs,
   type RevisionDeliveryAnswers,
 } from "./revisionCheckSchedule.ts";
+import type { StoryReviewStatesEvent } from "./storyReviewState.ts";
 
 export function useRevisionStreamSchedule({
   subscribeRevision,
@@ -38,6 +40,7 @@ export function useRevisionStreamSchedule({
   onFailed,
   reviewDelivery,
 }: RevisionDeliveryAnswers): void {
+  const followUps = useCiFollowUpPage();
   const deliverReviews = useEffectEvent((event: StoryReviewStatesEvent) => {
     reviewDelivery.deliver(event);
   });
@@ -71,18 +74,7 @@ export function useRevisionStreamSchedule({
           sample.confirmation.askedAt < shownRefAskedAt)
       )
         return;
-      const confirmation =
-        sample.confirmation === undefined
-          ? {}
-          : { confirmation: sample.confirmation };
-      const check =
-        sample.revision === shownRevision
-          ? { changed: false as const, heads: sample.heads, ...confirmation }
-          : {
-              changed: true as const,
-              revision: sample.revision,
-              ...confirmation,
-            };
+      const check = checkFromRevisionSample(sample, shownRevision);
       readRequested.current =
         reactToRevisionCheck(check, watchedHeads, {
           onChanged,
@@ -124,6 +116,7 @@ export function useRevisionStreamSchedule({
       return;
     }
     const reading = readingRefOf(source);
+    const cards = followUps?.forProject(source.id);
     let closed = false;
     let subscription:
       | { stream: RevisionStreamSubscription; sessions: AbortController }
@@ -145,6 +138,7 @@ export function useRevisionStreamSchedule({
         closing.sessions.abort();
         closing.stream.close();
         releaseReviews();
+        cards?.release();
       }
     };
 
@@ -195,23 +189,32 @@ export function useRevisionStreamSchedule({
       if (revision === undefined) return;
       answered = false;
       const sessions = new AbortController();
+      const current = () => !closed && subscription?.sessions === sessions;
       const next = subscribeRevision(source, revision, {
+        ...(cards === undefined
+          ? {}
+          : {
+              ciFollowUps: {
+                opened: () => {
+                  if (current()) cards.hold();
+                },
+                changed: (answer) => {
+                  if (current()) cards.receive(answer);
+                },
+              },
+            }),
         onSessionsRevision: (revision) => {
           noteSessions(source, revision, sessions.signal);
         },
         onSample: (sample) => {
-          if (closed || subscription?.stream !== next) {
-            return;
-          }
+          if (!current()) return;
           onReceived();
           answered = true;
           silence.arm();
           actOn(source, sample);
         },
         onFailure: (error: unknown) => {
-          if (closed || subscription?.stream !== next) {
-            return;
-          }
+          if (!current()) return;
           onReceived();
           if (error instanceof Error && error.name === "AbortError") {
             return;
@@ -223,13 +226,11 @@ export function useRevisionStreamSchedule({
           scheduleReopen();
         },
         onLost: () => {
-          if (closed || subscription?.stream !== next) {
-            return;
-          }
+          if (!current()) return;
           loseStream(answered);
         },
-        onReviewStates: (event: StoryReviewStatesEvent) => {
-          if (!closed && subscription?.stream === next) deliverReviews(event);
+        onReviewStates: (event) => {
+          if (current()) deliverReviews(event);
         },
       });
       subscription = { stream: next, sessions };
@@ -243,5 +244,5 @@ export function useRevisionStreamSchedule({
       silence.clear();
       stopHolding();
     };
-  }, [delivery, ready, source, subscribeRevision, visible]);
+  }, [delivery, followUps, ready, source, subscribeRevision, visible]);
 }

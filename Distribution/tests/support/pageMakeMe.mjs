@@ -64,6 +64,9 @@ import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTest
  *     readonly aCreationRecord: CreationRecordBuilder;
  *     readonly aDoneRecord: DoneRecordBuilder;
  *     readonly aFollowUp: FollowUpBuilder;
+ *     readonly aCiFollowUpCard: import("./factBuilder.mjs").FactBuilder<
+ *       import("../../../dashboard/src/ciFollowUp.ts").CiFollowUpAnswer["cards"][number]
+ *     >;
  *     readonly aSessionState: SessionStateBuilder;
  *     readonly anObservedLaunch: ObservedLaunchBuilder;
  *     readonly aMachineAnswer: MachineAnswerBuilder;
@@ -139,6 +142,7 @@ export const makeMe = Object.defineProperties(/** @type {PageMakeMe} */ ({}), {
       return new FollowUpBuilder();
     },
   },
+  aCiFollowUpCard: { value: { with: copyFacts } },
   // Node-free launch record; Node-only reviewed-session examples stay on makeMe.mjs.
   aLaunchLanding: {
     get() {

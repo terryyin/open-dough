@@ -58,7 +58,7 @@ export async function expectWholeOnPhone(part: Locator, name: string) {
   await expectNoSidewaysScrollIn(part.page(), part);
 }
 
-const followUpLink = (card: Locator) =>
+export const followUpLink = (card: Locator) =>
   card.getByRole("link", {
     name: "Review original, repeat and saved reference",
   });

@@ -8,7 +8,7 @@
 // keyboard in the list keeps a useful place across a refresh
 // (`./recentlyDoneFocus.ts`).
 
-import { useCiFollowUps } from "./CiFollowUpViews.tsx";
+import { useCiFollowUps } from "./ciFollowUpPage.tsx";
 import { useRef } from "react";
 import { launchRetentionDays } from "./agentLaunch.ts";
 import { entryCount } from "./columnSummary.ts";

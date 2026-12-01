@@ -14,8 +14,13 @@ import {
   authenticatedReadEndpoint,
   readingRefOf,
   revisionStreamAtParameter,
+  revisionStreamCiFollowUpsParameter,
   revisionStreamReviewsParameter,
 } from "./authenticatedReadRules.ts";
+import {
+  listenForCiFollowUps,
+  type CiFollowUpStreamEvents,
+} from "./ciFollowUpStreamRead.ts";
 import {
   machineSessionsRevisionEvent,
   machineSessionsRevisionFrom,
@@ -147,9 +152,10 @@ function revisionSampleFromStreamData(
 }
 
 // The EventSource URL for one source, opened with the current Board pin and
-// asking for story review states too.
-function revisionStreamUrl(source: PublishedSource, shown: string): string {
-  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(source.id)}&${revisionStreamAtParameter}=${encodeURIComponent(shown)}&${revisionStreamReviewsParameter}=1`;
+// asking for story review states and CI cards when the page shows them.
+function revisionStreamUrl(id: string, at: string, cards: boolean): string {
+  const followUps = cards ? `&${revisionStreamCiFollowUpsParameter}=1` : "";
+  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(id)}&${revisionStreamAtParameter}=${encodeURIComponent(at)}&${revisionStreamReviewsParameter}=1${followUps}`;
 }
 
 // Typed handlers for one revision-stream subscription: decoded checks, the
@@ -161,6 +167,7 @@ export type RevisionStreamHandlers = {
   readonly onFailure: (error: unknown) => void;
   readonly onLost: () => void;
   readonly onSessionsRevision?: (revision: string) => void;
+  readonly ciFollowUps?: CiFollowUpStreamEvents;
 };
 
 export type RevisionStreamSubscription = {
@@ -177,7 +184,10 @@ export function subscribePublishedRevision(
   handlers: RevisionStreamHandlers,
 ): RevisionStreamSubscription {
   const reading = readingRefOf(source);
-  const stream = new EventSource(revisionStreamUrl(source, shown));
+  const stream = new EventSource(
+    revisionStreamUrl(source.id, shown, handlers.ciFollowUps !== undefined),
+  );
+  const stopCards = listenForCiFollowUps(stream, handlers.ciFollowUps);
   // An undecodable review frame is left out; revisions carry on.
   const reviewStates = (event: MessageEvent<unknown>) => {
     const decoded = storyReviewStatesFromFrame(event.data);
@@ -208,6 +218,7 @@ export function subscribePublishedRevision(
   };
   return {
     close: () => {
+      stopCards?.();
       stream.removeEventListener(
         machineSessionsRevisionEvent,
         noteSessionsRevision,
