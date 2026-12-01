@@ -315,3 +315,11 @@ Refinement was not needed. Each slice owns one finding with its own proof
 loop, and the four slices stay under the limit. No remaining slice-specific
 concern was found. Slice 1's fix rule is a current decision, and its red-first
 case re-observes the reproduced symptom on the executing checkout.
+
+## Execution complete
+
+Product advice: no change to direction or priorities. The outcome review
+found one proof gap. No test distinguishes the request ending when a pending
+read fails, because a scratch removal of that condition left 26 of 26 focused
+tests passing. The follow-up correction is
+[plan 922](../922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md).

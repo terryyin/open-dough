@@ -88,3 +88,22 @@ CI status round-trip helper. Every promise of that story and every expected
 read count stay as they are.
 
 **Plan:** [921 Correct the Board return's focus request and proof](../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md)
+
+<a id="prove-the-board-return-ends-its-focus-request-when-the-read-fails"></a>
+
+### Prove the Board return ends its focus request when the read fails
+
+**Identity:** SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails
+
+**Goal.** Maintainers of the Board return can trust that a regression is caught
+when a developer presses **Back to Board** while the first published read is
+still pending, that read fails, and a later recovery shows **Review changes**
+and takes the keyboard from the control the developer chose.
+
+**Scope.** Bounded retrospective correction of
+[Correct the Board return's focus request and proof](#correct-the-board-return-focus-request-and-proof)
+(commits `d259f81b..b73d1dd7`). Add the missing proof of one case: the focus
+request ends when the read it waits for settles without published work. Every
+other promise and behavior stays as it is.
+
+**Plan:** [922 Prove the Board return ends its focus request when the read fails](../slice-plans/922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md)
