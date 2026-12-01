@@ -243,3 +243,7 @@ scope of the viewing action. Session identity and CI observation identity
 stay with their respective domain owners. Slice-plan refinement was unnecessary
 because each slice owns its read, visible result and consumer proof. No
 remaining slice-specific design concern was identified.
+
+## Execution complete
+
+Product advice: Keep the existing SEED-338 traffic observation after its prerequisites deploy. The paired local results support retaining the scoped reads. No change to the queued outcome.
