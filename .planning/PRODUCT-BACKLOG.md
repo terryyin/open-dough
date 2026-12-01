@@ -32,10 +32,10 @@ intent introduced or affected by a newly developed story.
 - [Declare launch and session repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-launch-session-repository-state) — SEED-353#declare-launch-session-repository-state ([plan](slice-plans/933-declare-launch-session-repository-state/PLAN.md))
 - [Declare runtime and observation repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-runtime-observation-repository-state) — SEED-353#declare-runtime-observation-repository-state ([plan](slice-plans/935-declare-runtime-observation-repository-state/PLAN.md))
 - [Prove bounded GitHub failure evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest) — SEED-413#github-failure-evidence-via-vitest ([plan](slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md))
+- [Prove shared GitHub reads and the revision stream in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest) — SEED-413#shared-github-reads-and-revision-stream-via-vitest ([plan](slice-plans/936-prove-shared-github-reads-and-revision-stream-on-vitest/PLAN.md))
 
 ## Backlog list
 
-- [Prove shared GitHub reads and the revision stream in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest) — SEED-413#shared-github-reads-and-revision-stream-via-vitest
 - [Prove routed-origin CI reads and session start origins in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#routed-origin-ci-and-start-origins-via-vitest) — SEED-413#routed-origin-ci-and-start-origins-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
