@@ -152,6 +152,13 @@ focused `intent-ci-cues-dark-contrast` run passed 1/1 without writing
 evidence. The result is [DD-671](../../../docs/maintainer/project-test-findings.md#dd-671).
 Story closure integrates the removal and finding into trunk.
 
+## Execution complete
+
+Product advice: no change. The window closed with the cause unresolved
+([DD-671](../../../docs/maintainer/project-test-findings.md#dd-671)). The
+maintainer decides at the next hosted tester startup timeout whether to
+restore the capture for another window or pursue the deferred Vitest patch.
+
 ## Concern evidence
 
 Refinement not needed: two cohesive Behavior slices, each with one proof
