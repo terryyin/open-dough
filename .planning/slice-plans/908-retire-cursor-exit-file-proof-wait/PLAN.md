@@ -77,12 +77,17 @@ Observed 2026-11-30 in this workspace at
 
 ### 1. Cursor proof waits use AwaitShell
 Type: Behavior
-Status: planned
+Status: done
 Proof: the four rows above.
 
 ```sh
 npm run --silent lint -- --authored && npm test -- Distribution/tests/skills/dough-execute-plan/cursor-proof-wait.test.mjs
 ```
+
+Accepted proof: before the edit, all three cases failed. After the edit, the
+command above exits 0. Consumer trace on the diff found no consumer to update:
+installed copies update from a released payload, linked anchors remain, and
+the dashboard `AwaitShell` hits are usage analytics. Refactor pass: no edits.
 
 Behavior: Distribution wait guidance whose Cursor item polls the exit file, and
 an active register entry for that loop → the Cursor item names foreground
