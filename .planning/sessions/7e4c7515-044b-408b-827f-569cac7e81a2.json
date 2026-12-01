@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "7e4c7515-044b-408b-827f-569cac7e81a2",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T11:00:55.166Z",
+  "story": "SEED-435#hold-automatic-start-on-unverified-git",
+  "ranges": [
+    {
+      "base": "694a8bcb38624289d163a27e991565fb244c721f",
+      "candidate": "b275d7e7f8b7fd1e964cb5498613eeedd7414bbb"
+    },
+    {
+      "base": "b275d7e7f8b7fd1e964cb5498613eeedd7414bbb",
+      "candidate": "72ebf39327334994125d86fc6e95d1ba5c85f09a"
+    },
+    {
+      "base": "72ebf39327334994125d86fc6e95d1ba5c85f09a",
+      "candidate": "586f778b5acec65abbcf8fdcda61e6de9f9a42de"
+    }
+  ]
+}
