@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
+  "title": "Prove the Board return ends its focus request when the read fails",
+  "completedAt": "2026-12-01T05:34:27.003Z",
+  "developer": "Terry Yin",
+  "agent": "Maria-chan",
+  "host": "claude"
+}
