@@ -118,7 +118,7 @@ worktree.
 
 ### 2. The observation window closes with its result recorded and the capture removed
 Type: Behavior
-Status: planned
+Status: done
 Proof: per-run artifact classification, byte-identical removal, findings entry
 
 Behavior: counted hosted runs carry the capture → the first matching tester
@@ -137,6 +137,20 @@ scripts/test-frontend.mjs dashboard/frontend.vitest.config.mts` is empty, and
 neither module exists. One focused `npm run --silent test:dashboard:frontend
 -- intent-ci-cues-dark-contrast` passes. The findings entry and the removal
 publish to trunk.
+
+Accepted proof (1 December 2026): the capture landed on trunk as
+`24ee5f240`. The five counted trunk runs, 46605415026, 46606400875,
+46609781938, 46611749054 and 46621961931, all passed `dashboard-frontend`,
+and each artifact held the evidence file (673,721–676,516 bytes). The scratch
+summary found 358 connections per run (352 testers, 6 orchestrators), all
+upgrades 101, every tester answered on prepare, and no `Cannot connect` record. That is the third key example: the
+window closed with the cause unresolved. The only other frontend failure in
+the window (run 46617498758) was on a branch without the capture. After
+removal, `git diff edc4fb196^ -- scripts/test-frontend.mjs
+dashboard/frontend.vitest.config.mts` is empty, both modules are gone, and the
+focused `intent-ci-cues-dark-contrast` run passed 1/1 without writing
+evidence. The result is [DD-671](../../../docs/maintainer/project-test-findings.md#dd-671).
+Story closure integrates the removal and finding into trunk.
 
 ## Concern evidence
 
