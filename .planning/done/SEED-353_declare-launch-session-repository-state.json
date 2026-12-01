@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-353#declare-launch-session-repository-state",
+  "title": "Declare launch and session repository state through MakeMe",
+  "completedAt": "2026-12-01T14:27:47.683Z",
+  "developer": "Terry Yin",
+  "agent": "Mihiro-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol",
+  "intentCoverage": {
+    "report": "Outcome: Caught\n\n**Promise.** Under SEED-353#declare-launch-session-repository-state, slice 4, a lost start on the declared workspace returns the base as its starting revision and the unpublished claim as its candidate. The check used completed revision `f76d804aaf7ca400dda0d595f86133511f28e68d`.\n\n**Fault and witness.** In a detached scratch checkout, the parent lookup in `dashboard/server/startGit.ts:105` temporarily read `HEAD` in place of `HEAD^`. A separate invocation of `lostStartArguments` on a materialized `claude/x` workspace checked the declared revisions against independent Git reads. The actual parent was `21ba57175b4368555f93c4569a964ec7472cd1a2` and HEAD was `d89197176acda0f6080da1a2fc63538bc1159c81`. The faulted function returned the HEAD SHA for both arguments.\n\n**Maintained proof.** The same authored lint and focused Vitest command ran for the baseline, fault, and restored source. The two selected cases passed at baseline. With the fault active, the exact argument-array assertion in `dashboard/backend-tests/launches/execution-start-result.spec.ts:216` failed at the starting SHA, receiving the claim where it expected the named base. The case for a different branch or missing workspace passed. No fixture or assertion was edited. Restoring the original bytes returned the scratch checkout to its original clean status and revision. Both selected cases passed again before the scratch checkout was removed.\n\n**Next proof action.** Retain the existing lost-start assertion. The probe supports no additional proof or repair for this path.\n\n- **Test runtime.** 3.547 s (measured as the sum of the runner-reported baseline 2.35 s, fault 0.602 s, and restored 0.595 s). This excludes lint, setup, and the separate witness.\n- **Human effort.** Unavailable. No human input was requested or recorded during the check, and human time was not measured separately.\n- **Agent effort.** Unavailable. Active agent time was not measured separately from tool runtime.\n\n\n- **Invocation-to-report elapsed.** 85783 ms (measured), from 1796135144816 to 1796135230599 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition for f76d804aaf7ca400dda0d595f86133511f28e68d. Caught. Retain the maintained assertion with no follow-up.\n"
+  }
+}
