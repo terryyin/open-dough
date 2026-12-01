@@ -257,7 +257,7 @@ cases in 152 lines. Add `concurrent-copies` to the final roster.
 
 ### 8. Prepare current skills and clean only the failed layout's state
 Type: Behavior
-Status: planned
+Status: done
 
 A fresh prepare sees a working-tree skill change. Failed preparation or
 initialization removes only its own artifacts and preserves the original
@@ -272,6 +272,12 @@ integrity, cleanup of the partial path before owner close, and complete
 trace and owned directories after close. Retire the nested proof fixture
 only after tracing its last caller. Keep source restoration and environment
 cleanup in the case lifecycle.
+
+Accepted: both remaining isolation cases and the demand case run on Vitest.
+The demand case uses a direct `startRunArtifacts` owner and real Git resolved
+before the shim, and keeps every outer and nested observation. The
+`artifact-demand` fixture had no other caller and is retired.
+`proofRecordRun.ts` keeps its Intent callers.
 
 ## Local gate and concern review
 
@@ -295,6 +301,14 @@ renamed or split paths. Record zero legacy selections for this roster,
 strict Node passes, a disposition for all 19 original cases, and comparable
 one-worker timings and setup costs for the cutover consumer. Keep reductions
 grounded in observed equivalents.
+
+Final roster, 1 December 2026, load about 4.6, one worker. The baseline
+selection plus `handoff-codex` and `concurrent-copies` lists 0 Chromium
+cases. All 25 Node cases passed strictly in 37.5 s elapsed, with about 30 s
+of file time. That is 22 converted cases (the 19 originals, with the two
+Taken comparison cases now five) plus the three reference cases. The baselines
+were 84.4 s legacy and 55.0 s reverted all-Node. The Taken comparison's five
+setups account for 8.2 s, the largest file.
 
 Slice-plan refinement was unnecessary. The mounted read, native receiver,
 and private fixture experiments settled their independent proof routes.
