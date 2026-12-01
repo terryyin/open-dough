@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "181489c4-eb01-4c69-9b13-79503c2750f9",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T13:52:22.990Z",
+  "story": "SEED-336#stream-ci-follow-up-status",
+  "ranges": [
+    {
+      "base": "c4bdea600c6dd55a15e83a48158ce92f184f3d43",
+      "candidate": "037de2d25d06c2f5283716e200b0248b850d9443"
+    },
+    {
+      "base": "037de2d25d06c2f5283716e200b0248b850d9443",
+      "candidate": "ceacba42be3621cceadd563b6bcb2c18f102dfeb"
+    },
+    {
+      "base": "ceacba42be3621cceadd563b6bcb2c18f102dfeb",
+      "candidate": "e0f74af41fa1ed10df7ec193408ac8fba7989b9d"
+    },
+    {
+      "base": "e0f74af41fa1ed10df7ec193408ac8fba7989b9d",
+      "candidate": "f24dfb9fe7ed29346f96fef8786c2b46d6119796"
+    },
+    {
+      "base": "f24dfb9fe7ed29346f96fef8786c2b46d6119796",
+      "candidate": "7f644428bcbbd52a5ad99b161ddde32871b169c2"
+    },
+    {
+      "base": "0e8e32d6ffc77b569244e794eecac297630113e5",
+      "candidate": "a1878e441bc9831a492d12bce8454a8df8bba030"
+    }
+  ]
+}
