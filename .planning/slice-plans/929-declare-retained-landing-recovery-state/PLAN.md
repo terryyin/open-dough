@@ -3,6 +3,21 @@
 **Identity:** SEED-353#declare-retained-landing-recovery-state
 **Source:** [Declare retained landing and recovery state through MakeMe](../../seeds/SEED-353-declarative-git-test-state.md#declare-retained-landing-recovery-state)
 
+## Execution context
+
+- Story Branch Mode on `codex/declare-retained-landing-and-recovery-state-thro`
+  with publisher `dashboard-territory.local-open-dough` and agent Nao-chan.
+  The established Take `9444be4a6782f9af32e24014a288924613684c99` was
+  accepted on `origin/main` and the execution branch. The starting revision
+  was `2f290065d91a774ab5e3f4baf36b157746adf646`.
+- The linked execution checkout is
+  `.worktrees/declare-retained-landing-and-recovery-state-thro` relative to the
+  integration checkout. Locked installation and authored lint succeeded there.
+- Codex observes the execution branch through GitHub Actions `ci.yml` (`CI`).
+  Observer coordinator `nao-0d703bfa`, mailbox `/tmp/dough-ci-501/watch-VCKTof`,
+  PID `88111`, command session `15583`, yielded cell `g275:7`.
+- No explicit replan override was supplied.
+
 ## Goal and scope
 
 A developer reads each retained landing case from the launch, landing
@@ -79,7 +94,7 @@ Budget for every slice: 15 active minutes, excluding commands.
 ### 1. Retained launches settle from declared state
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a retained landing case starts from a declared settled launch with
 its authority, published identity and declared result → capture refusals,
@@ -94,6 +109,15 @@ answer as today, typed and through the installed retry.
 
 Proof: those four specs pass through the backend command in Local
 verification.
+
+Accepted proof: authored lint and the four backend specs passed (5 tests).
+The installed retry and typed capture both refused the deleted launch, leaving
+the later record and pins intact. Expiry cases used the declared settlement
+time and proved attempt-loss refusal, durable tombstone on pin-lock failure,
+and receipt replay after workspace removal. The deprecated launch replay
+helper had four consumers, all migrated in this slice. The attempt builder's
+optional published identity preserves the previous zero- and one-argument
+forms. Dashboard typecheck passed.
 
 ### 2. Retained, pending and story-bound captures compare named revisions
 
