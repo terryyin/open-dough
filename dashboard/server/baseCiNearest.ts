@@ -35,6 +35,9 @@ export type BaseCiJudgment = (
       // No story branch of the judged name is published: origin confirmed
       // its absence; never the configured ref.
       readonly unpublished?: true;
+      // The shared check of published Git answered no verified head for the
+      // judged branch, so no history was read.
+      readonly unverified?: true;
     } & RunIdentity)
 ) & {
   readonly ciAdapter?: true;

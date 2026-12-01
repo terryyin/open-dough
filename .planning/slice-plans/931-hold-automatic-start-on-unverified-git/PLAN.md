@@ -71,7 +71,7 @@ env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --sil
 ### 1. Hold the automatic start on an unverified published head
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: a Node Vitest case in `automatic-start.spec.ts` drives
 `startNextStory` with the production base judgment against a configured
 fixture project whose origin is unreachable. It records the held outcome
@@ -90,6 +90,13 @@ Add the `unverified` marker in `verifiedBranchHistory` and
 function's comment and the automatic-start spec's header. Rename the
 existing "an unread build" case so it names a CI read that could not be
 judged at a verified head. Its typed judgment carries no marker.
+
+Learnings: the consumer trace selected `review/board-confirmation.spec.ts`,
+which premise B missed; its exact unread expectation now matches with
+`toMatchObject`. Accepted focused proof added `board-confirmation`,
+`launch-base-fresh-git`, `authenticated-branch-read-boundary` and
+`story-review-shared-check-notice` to the planned command and passed with 58
+tests. Removing the hold branch alone made the new case start instead of hold.
 
 ## Outside-in proof and local gates
 

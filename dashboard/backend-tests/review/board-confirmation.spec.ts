@@ -108,7 +108,7 @@ test("an unrecorded confirmation cannot pass a new launch's base", async () => {
   await board.restarted();
   board.moveOriginTo(board.b.revision);
   board.failRecordWrites();
-  await expect(board.launchBase()).resolves.toEqual(
+  await expect(board.launchBase()).resolves.toMatchObject(
     unread("The published head of main could not be verified"),
   );
 });

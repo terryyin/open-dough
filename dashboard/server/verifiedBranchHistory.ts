@@ -6,9 +6,10 @@
 // trunk; a story branch requires the check's exact coverage, even outside the
 // Board's watch, and is judged at its covered head. Only a confirmed absence
 // gives the branch's unpublished judgment; any check that answers no
-// verified head gives an unread one, so no provider history is asked. A
-// `fresh` history (a new launch's base, `./baseCiStartGate.ts`) is answered
-// only by a check begun after it asked, so a reused pass cannot stand in.
+// verified head gives an unverified unread one, so no provider history is
+// asked. A `fresh` history (a new launch's base, `./baseCiStartGate.ts`) is
+// answered only by a check begun after it asked, so a reused pass cannot
+// stand in.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { BranchHistory } from "./baseCiJudgment.ts";
 import { judgedRevisions, unread } from "./baseCiNearest.ts";
@@ -43,7 +44,10 @@ export function verifiedBranchHistory(
         unpublished: true,
       };
     if (head === undefined)
-      return unread(`The published head of ${branch} could not be verified`);
+      return {
+        ...unread(`The published head of ${branch} could not be verified`),
+        unverified: true,
+      };
     const commits = await firstParentHistory(
       head,
       localRecordGitCall(source, signal),
