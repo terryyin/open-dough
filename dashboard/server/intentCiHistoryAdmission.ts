@@ -18,16 +18,19 @@ type ProjectHistoryRead =
       readonly measure?: typeof historyMeasure.value;
       readonly history?: never;
       readonly observation?: never;
+      readonly entry?: never;
     }
   | {
       readonly measure: typeof historyMeasure.value;
       readonly history: typeof historyGlance.value;
       readonly observation?: never;
+      readonly entry?: never;
     }
   | {
       readonly measure: typeof historyMeasure.value;
       readonly history: typeof historyEvidence.value;
       readonly observation: string;
+      readonly entry?: string;
     };
 
 export type IntentCiHistoryRead = {
@@ -43,6 +46,7 @@ export type IntentCiHistoryRead = {
       readonly measure?: never;
       readonly history?: typeof historyGlance.value;
       readonly observation?: never;
+      readonly entry?: never;
       readonly scope?: string;
       readonly revision: string;
       readonly through: string;
@@ -115,12 +119,14 @@ export function parseIntentCiHistoryRead(
     return refused(historyRefusal);
   const history = params.get(historyGlance.name);
   const observation = params.get(historyEvidence.observation);
+  const entry = params.get(historyEvidence.entry);
   const names = [
     "intent",
     ...(params.has("gap-reasons") ? ["gap-reasons"] : []),
     ...(params.has(historyMeasure.name) ? [historyMeasure.name] : []),
     ...(history === null ? [] : [historyGlance.name]),
     ...(observation === null ? [] : [historyEvidence.observation]),
+    ...(entry === null ? [] : [historyEvidence.entry]),
   ];
   if (
     names.some((name) => params.getAll(name).length !== 1) ||
@@ -131,17 +137,28 @@ export function parseIntentCiHistoryRead(
     return refused(historyRefusal);
 
   const project = { kind: "intent-ci-history", ...vocabulary } as const;
-  if (history === null && observation === null)
+  if (history === null && observation === null && entry === null)
     return measure === historyMeasure.value ? { ...project, measure } : project;
   if (measure === historyMeasure.value) {
-    if (history === historyGlance.value && observation === null)
+    if (
+      history === historyGlance.value &&
+      observation === null &&
+      entry === null
+    )
       return { ...project, measure, history };
     if (
       history === historyEvidence.value &&
       observation !== null &&
+      entry !== "" &&
       historyObservationSchema.safeParse(observation).success
     )
-      return { ...project, measure, history, observation };
+      return {
+        ...project,
+        measure,
+        history,
+        observation,
+        ...(entry === null ? {} : { entry }),
+      };
   }
   return refused(historyRefusal);
 }

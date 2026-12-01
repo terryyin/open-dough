@@ -25,9 +25,15 @@ import {
   type ScopeHistoryEndpoint,
   type ScopeHistoryGlance,
 } from "./ciScopeHistory.ts";
-import { measuredHistoryOf } from "./landedCiHistory.ts";
+import {
+  landedCiEntryKey,
+  measuredEntryOf,
+  measuredHistoryOf,
+  type MeasuredEntry,
+} from "./landedCiHistory.ts";
 import {
   historyEvidence,
+  projectCiHistoryEntryEvidenceSchema,
   projectCiHistoryEvidenceSchema,
   projectCiHistoryGlanceSchema,
   type ProjectCiHistory,
@@ -43,6 +49,12 @@ function projectHistoryQuery(source: PublishedSource, history: string) {
     [historyMeasure.name]: historyMeasure.value,
     [historyGlance.name]: history,
   });
+}
+
+function historyEvidenceQuery(source: PublishedSource, observation: string) {
+  const query = projectHistoryQuery(source, historyEvidence.value);
+  query.set(historyEvidence.observation, observation);
+  return query;
 }
 
 export async function readIntentCiHistory(
@@ -72,8 +84,7 @@ export async function readIntentCiHistoryEvidence(
   signal: AbortSignal,
 ): Promise<ProjectCiHistoryEvidence> {
   const reading = readingCiMeasureHistoryOf(source.repository);
-  const query = projectHistoryQuery(source, historyEvidence.value);
-  query.set(historyEvidence.observation, observation);
+  const query = historyEvidenceQuery(source, observation);
   const parsed = projectCiHistoryEvidenceSchema.safeParse(
     await authenticatedGet(query.toString(), reading, signal),
   );
@@ -85,6 +96,26 @@ export async function readIntentCiHistoryEvidence(
   )
     throw unexpectedAnswer(reading);
   return { ...measured, observation };
+}
+
+export async function readIntentCiHistoryEntryEvidence(
+  source: PublishedSource,
+  observation: string,
+  key: string,
+  signal: AbortSignal,
+): Promise<MeasuredEntry> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = historyEvidenceQuery(source, observation);
+  query.set(historyEvidence.entry, key);
+  const parsed = projectCiHistoryEntryEvidenceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  if (!parsed.success || parsed.data.observation !== observation)
+    throw unexpectedAnswer(reading);
+  const entry = measuredEntryOf(parsed.data.entry);
+  if (entry === undefined || landedCiEntryKey(entry) !== key)
+    throw unexpectedAnswer(reading);
+  return entry;
 }
 
 export async function readIntentCiScopeHistory(

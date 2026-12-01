@@ -112,6 +112,7 @@ export function inertCiReads(
         observation: "a".repeat(64),
       }),
     readHistoryEvidence: unanswered,
+    readHistoryEntryEvidence: unanswered,
     // Collected Done wall-time and scope history stay pending unless a case
     // answers them.
     readDoneWallTimeHistory: unanswered,

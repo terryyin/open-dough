@@ -121,21 +121,12 @@ Capture the same-data browser baseline for both views before any product edit
 using the measurement procedure below. The existing detail-read paths carry
 inspection until slice 3.
 
-Observed in mounted Chromium. A held overview supplies 45 retained listings.
-The range test reveals 20, 40 and 45 in order, preserves the reached range
-and cross-project selection, and moves focus from a removed row after
-refresh. Its held history reader records zero calls. The reached link and
-review-cue tests resolve older rows from their published sources, and a
-separate held inspection read preserves the visible review cue on receipt.
-All 19 mounted cases passed. The local dashboard E2E observed zero history
-reads on expansion, gzip history on explicit Board inspection, revision
-reuse, the linked completed story, and the retained final report. Both E2E
-specs passed. Inspection keeps its existing reader through this slice.
-The retained-history E2E alone passed again after the independent review
-made warm reopen wait for the browser to consume the first response.
-
-The literal runs and scope are in `slice1-implementation.md` and the
-`slice1-refactor-e2e.log` Git evidence.
+All 19 mounted cases passed, including the held overview's 20, 40 and 45
+rows, cross-project selection, published review cues and focus after
+removal with zero history calls. The two browser specs passed sidebar
+opening without history, the completed-story link, final report and gzip
+on explicit inspection. The warm-reopen check waited for body consumption.
+Git evidence `slice1-implementation.md` and `slice1-refactor-e2e.log`.
 
 ### 2. A page follows its settled launch by attempt ID
 
@@ -199,7 +190,7 @@ CI run 46621808812 exposed the old Distribution response fixture. Its exact nego
 ### 5. Selecting a CI chart entry reads its evidence
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Explicitly activating a measured or gapped chart mark reads evidence
 for that entry while the chart stays visible. Keyboard focus and pointer
 movement still expose the compact date and measurement or gap. Switching
@@ -208,6 +199,10 @@ Proof: A typed handler proves the selected entry and shown observation limit
 the response. A mounted chart proves keyboard and pointer activation, late
 answers and the unchanged readout. Compare the CI initial-chart, inspected mark
 and evidence-list journeys against the slice 1 baseline.
+
+The typed, mounted and browser checks passed, including exact mark keys,
+zero reads on hover and focus, retry and late-response isolation.
+See `slice5-implementation.md` in Git evidence.
 
 ## Paired measurement
 

@@ -133,7 +133,9 @@ test.each([
   "history=evidence&observation=not-an-observation",
   `history=glance&observation=${"a".repeat(64)}`,
   `observation=${"a".repeat(64)}`,
-  `history=evidence&observation=${"a".repeat(64)}&entry=unrecognized`,
+  `history=evidence&observation=${"a".repeat(64)}&entry=`,
+  `history=evidence&observation=${"a".repeat(64)}&entry=one&entry=two`,
+  "history=glance&entry=one",
   `history=evidence&observation=${"a".repeat(64)}&revision=${"a".repeat(40)}&through=2026-11-05T10:00:00Z`,
   `history=evidence&observation=${"a".repeat(64)}&observation=${"b".repeat(64)}`,
 ])("scope admission rejects %s", (query) => {

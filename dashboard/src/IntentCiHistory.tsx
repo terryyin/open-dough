@@ -3,7 +3,7 @@
 import { IntentCiPriorBuildReference } from "./IntentCiPriorBuildReference.tsx";
 import { ProjectCiHistoryDisclosure } from "./ProjectCiHistoryDisclosure.tsx";
 import { landedHistorySeries } from "./landedCiHistorySeries.ts";
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   measureHistoryChartLabelWords,
   measureHistoryTitleWords,
@@ -15,7 +15,10 @@ import {
   pointTimeWords,
 } from "./ciHistoryWords.ts";
 import { HistoryChart } from "./HistoryChart.tsx";
+import { intentCiHistorySourceKey } from "./intentCiHistorySourceKey.ts";
 import { isPoint, type LandedCiPoint } from "./landedCiHistory.ts";
+import { ProjectCiHistoryEntryDetails } from "./ProjectCiHistoryEntryDetails.tsx";
+import type { PublishedSource } from "./publishedSource.ts";
 import type { HistoryReading } from "./useIntentCiHistory.ts";
 import "./intent-ci-history.css";
 
@@ -49,6 +52,16 @@ export function IntentCiHistory({
 }) {
   const heading = useId();
   const { source, shown, failed } = history;
+  const scope = JSON.stringify([
+    intentCiHistorySourceKey(source),
+    shown?.observation,
+  ]);
+  const [selection, select] = useState<{
+    readonly scope: string;
+    readonly entry?: { readonly key: string; readonly source: PublishedSource };
+  }>({ scope });
+  if (selection.scope !== scope) select({ scope });
+  const chosen = selection.scope === scope ? selection.entry : undefined;
   const entries = shown?.entries ?? [];
   const points = entries.filter(isPoint);
   const latest = points.at(-1);
@@ -89,7 +102,20 @@ export function IntentCiHistory({
                   label: measureHistoryChartLabelWords,
                   averageMs: shown.reference?.averageMs,
                 })}
+                chosenKey={chosen?.key}
+                onChoose={(key) => {
+                  if (chosen?.key !== key)
+                    select({ scope, entry: { key, source } });
+                }}
               />
+              {chosen !== undefined && (
+                <ProjectCiHistoryEntryDetails
+                  key={chosen.key}
+                  entryKey={chosen.key}
+                  observation={shown.observation}
+                  source={chosen.source}
+                />
+              )}
             </>
           )}
           {shown.reference !== undefined && (

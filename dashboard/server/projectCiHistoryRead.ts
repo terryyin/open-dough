@@ -1,7 +1,10 @@
 // The project projections share the full ordered history, including the
 // evidence that can change while the compact chart remains the same.
 import { createHash } from "node:crypto";
-import type { LandedCiHistory } from "../src/landedCiHistory.ts";
+import {
+  landedCiEntryKey,
+  type LandedCiHistory,
+} from "../src/landedCiHistory.ts";
 import {
   changedHistoryObservation,
   historyEvidence,
@@ -24,10 +27,25 @@ export function answerProjectCiHistory(
   const observation = createHash("sha256")
     .update(JSON.stringify([source.id, source.repository, source.ref, full]))
     .digest("hex");
-  if (read.history === historyEvidence.value)
-    return read.observation === observation
-      ? answered({ ...full, observation })
-      : { kind: "refused", status: 409, message: changedHistoryObservation };
+  if (read.history === historyEvidence.value) {
+    if (read.observation !== observation)
+      return {
+        kind: "refused",
+        status: 409,
+        message: changedHistoryObservation,
+      };
+    if (read.entry === undefined) return answered({ ...full, observation });
+    const entry = full.entries.find(
+      (entry) => landedCiEntryKey(entry) === read.entry,
+    );
+    return entry === undefined
+      ? {
+          kind: "refused",
+          status: 404,
+          message: "This entry is not in the displayed CI history.",
+        }
+      : answered({ observation, entry });
+  }
   const { entries, reference } = full;
   const glance: ProjectCiHistoryGlance = {
     observation,

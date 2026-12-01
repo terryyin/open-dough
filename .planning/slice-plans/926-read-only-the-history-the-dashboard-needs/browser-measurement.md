@@ -63,3 +63,31 @@ used by review. The first post-change sample under a one-minute load of
 The matched bracket supports the transfer result, with variable timing.
 The separate retained-history E2E saw one scoped GET to inspect details,
 zero on warm reopen, and one after a new history revision on next inspection.
+
+## Project Intent CI after slice 5
+
+The same matched procedure used three baseline runs at `b94adba5d` and three
+scoped runs with accepted slice 5 code. Both checkouts used the locked install,
+the same kept history and one Chromium worker on AC. The machine's
+one-minute load was 6.35 before baseline and 5.35 before the scoped run.
+Samples are in Git evidence as `ci-bracket-{before,after}.jsonl` and proof
+receipts as `browser-ci-bracket-{before,after}.{log,exit}`.
+
+```sh
+DOUGH_HISTORY_SAMPLE_OUTPUT=/tmp/dough-history-337-892dde6d/ci-bracket-before.jsonl caffeinate -s -i npm run test:e2e -- e2e/intent/dashboard-history-measurement.spec.ts --grep 'Project Intent chart' --workers=1 --repeat-each=3
+DOUGH_HISTORY_SAMPLE_PHASE=scoped DOUGH_HISTORY_SAMPLE_OUTPUT=/tmp/dough-history-337-892dde6d/ci-bracket-after.jsonl caffeinate -s -i npm run test:e2e -- e2e/intent/dashboard-history-measurement.spec.ts --grep 'Project Intent chart' --workers=1 --repeat-each=3
+```
+
+| Project Intent action | Baseline | Scoped |
+| --- | --- | --- |
+| Initial CI history | 1 full GET, 4,524 B transferred, 4,225 B decoded | 1 glance GET, 3,291 B transferred, 2,993 B decoded |
+| First usable chart from navigation | 386–471 ms | 413–437 ms |
+| Activate the latest measured mark | 0 GETs, compact readout in 17–32 ms | 1 exact entry GET, 749–751 B transferred, 453 B decoded, evidence in 48–57 ms |
+| Open Builds and evidence | 0 GETs, full rows in 83–125 ms | 1 window GET, 4,603–4,605 B transferred, 4,306 B decoded, full rows in 197–420 ms |
+| Reopen Builds and evidence | 0 GETs, 257–383 ms | 0 GETs, 346–366 ms |
+
+The initial history response transfers 27% fewer bytes. Including the
+same overview and automatic-start-message traffic gives 6,337 B before
+and 5,104 B after. A reader opening both evidence paths transfers about
+8.65 kB across the three history GETs. That extra transfer and wait occur
+on explicit inspection. The first-chart timing ranges overlap.

@@ -14,6 +14,7 @@ import {
 export const historyEvidence = {
   value: "evidence",
   observation: "observation",
+  entry: "entry",
 } as const;
 
 export const historyObservationSchema = z.hash("sha256");
@@ -26,6 +27,15 @@ export const projectCiHistoryGlanceSchema = landedCiHistorySchema.extend({
 export const projectCiHistoryEvidenceSchema = landedCiHistorySchema.extend({
   observation: historyObservationSchema,
 });
+
+export const projectCiHistoryEntryEvidenceSchema = z.object({
+  observation: historyObservationSchema,
+  entry: landedCiHistorySchema.shape.entries.element,
+});
+
+export type ProjectCiHistoryEntryEvidence = z.infer<
+  typeof projectCiHistoryEntryEvidenceSchema
+>;
 
 export type ProjectCiHistoryGlance = z.infer<
   typeof projectCiHistoryGlanceSchema
