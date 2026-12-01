@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import {
-  mkdirSync,
   mkdtempSync,
   rmSync,
   statSync,
@@ -10,6 +9,9 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { gitFilesIdentity } from "../../server/gitFilesIdentity.ts";
 
 const trunk = "origin/main";
@@ -41,20 +43,26 @@ function gitIn(home: string) {
     });
 }
 
-function checkoutWithWorktree() {
-  const home = temporaryHome();
-  const git = gitIn(home);
-  const checkout = path.join(home, "checkout");
-  const worktree = path.join(checkout, ".worktrees", "a");
-  mkdirSync(checkout);
-  writeFileSync(path.join(checkout, "file.txt"), "one\n");
-  git(checkout, "init", "--quiet", "--initial-branch=main");
-  git(checkout, "config", "extensions.worktreeConfig", "true");
-  git(checkout, "add", ".");
-  git(checkout, "commit", "--quiet", "--no-gpg-sign", "-m", "one");
-  git(checkout, "update-ref", trunkRef, "HEAD");
-  git(checkout, "worktree", "add", "--quiet", "-b", "claude/a", worktree);
-  return { git, checkout, worktree };
+const checkoutIdentity = { name: "Replay", email: "replay@example.com" };
+
+function oneRevision() {
+  return makeMe.aRepository.withRevision("one", {
+    files: { "file.txt": "one\n" },
+  });
+}
+
+async function checkoutWithWorktree(
+  repository: RepositoryBuilder<"one" | "two"> = oneRevision(),
+) {
+  const copy = await materializeRepository(
+    repository
+      .withWorkspace("claude/a", { from: "one", checkoutIdentity })
+      .please(),
+  );
+  onTestFinished(copy.cleanup);
+  const { integration: checkout, execution: worktree } = copy;
+  if (worktree === undefined) throw new Error("Expected the declared worktree");
+  return { git: gitIn(temporaryHome()), checkout, worktree };
 }
 
 async function settledIdentity(checkout: string): Promise<string> {
@@ -69,20 +77,20 @@ async function settledIdentity(checkout: string): Promise<string> {
 }
 
 test("an unchanged checkout keeps its Git identity", async () => {
-  const { checkout } = checkoutWithWorktree();
+  const { checkout } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   expect(await settledIdentity(checkout)).toBe(held);
 });
 
 test("a worktree's author config changes the checkout's Git identity", async () => {
-  const { git, checkout, worktree } = checkoutWithWorktree();
+  const { git, checkout, worktree } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   git(worktree, "config", "--worktree", "author.name", "Tsubomi");
   expect(await settledIdentity(checkout)).not.toBe(held);
 });
 
 test("advancing a worktree branch changes the checkout's Git identity", async () => {
-  const { git, checkout, worktree } = checkoutWithWorktree();
+  const { git, checkout, worktree } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   writeFileSync(path.join(worktree, "file.txt"), "two\n");
   git(worktree, "commit", "--quiet", "--no-gpg-sign", "-am", "two");
@@ -90,15 +98,8 @@ test("advancing a worktree branch changes the checkout's Git identity", async ()
 });
 
 test("advancing trunk changes the checkout's Git identity", async () => {
-  const { git, checkout } = checkoutWithWorktree();
-  git(
-    checkout,
-    "commit",
-    "--quiet",
-    "--no-gpg-sign",
-    "--allow-empty",
-    "-m",
-    "two",
+  const { git, checkout } = await checkoutWithWorktree(
+    oneRevision().withRevision("two").withBranch("main", "one"),
   );
   const held = await settledIdentity(checkout);
   git(checkout, "update-ref", trunkRef, "HEAD");
@@ -106,14 +107,14 @@ test("advancing trunk changes the checkout's Git identity", async () => {
 });
 
 test("packing refs changes the checkout's Git identity", async () => {
-  const { git, checkout } = checkoutWithWorktree();
+  const { git, checkout } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   git(checkout, "pack-refs", "--all");
   expect(await settledIdentity(checkout)).not.toBe(held);
 });
 
 test("switching a worktree to another branch changes the checkout's Git identity", async () => {
-  const { git, checkout, worktree } = checkoutWithWorktree();
+  const { git, checkout, worktree } = await checkoutWithWorktree();
   git(checkout, "branch", "claude/b");
   const held = await settledIdentity(checkout);
   git(worktree, "switch", "--quiet", "claude/b");
@@ -121,7 +122,7 @@ test("switching a worktree to another branch changes the checkout's Git identity
 });
 
 test("adding a worktree changes the checkout's Git identity", async () => {
-  const { git, checkout } = checkoutWithWorktree();
+  const { git, checkout } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   git(
     checkout,
@@ -136,7 +137,7 @@ test("adding a worktree changes the checkout's Git identity", async () => {
 });
 
 test("removing a worktree folder changes the checkout's Git identity", async () => {
-  const { checkout, worktree } = checkoutWithWorktree();
+  const { checkout, worktree } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   rmSync(worktree, { recursive: true });
   expect(await settledIdentity(checkout)).not.toBe(held);
@@ -157,7 +158,7 @@ test("a recent Git file change withholds the checkout's Git identity", async () 
 });
 
 test("a new file and Git index refresh in the main checkout keep its Git identity", async () => {
-  const { git, checkout } = checkoutWithWorktree();
+  const { git, checkout } = await checkoutWithWorktree();
   const held = await settledIdentity(checkout);
   writeFileSync(path.join(checkout, "notes.txt"), "new\n");
   expect(await settledIdentity(checkout)).toBe(held);

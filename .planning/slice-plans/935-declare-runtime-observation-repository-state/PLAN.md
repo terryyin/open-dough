@@ -114,7 +114,7 @@ are unchanged.
 ### 2. The Git-file identity checkout is declared
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a declared checkout with worktree `claude/a` (its own identity
 declared) at `one` → author config, worktree commits, trunk advance,
@@ -127,6 +127,13 @@ unchanged checkouts, new files and index refreshes still keep it.
   recency one case observes stays.
 
 Proof: `observation/git-files-identity.spec.ts` passes.
+
+Result: the checkout and worktree are `materializeRepository` of `one` with
+workspace `claude/a` and its identity. The advancing-trunk case declares `two`
+with `main` at `one`. The switch case's `git branch claude/b` stays a visible
+step: the builder declares only origin heads, and an origin `claude/b` would
+make `switch` create a local ref as well as move HEAD. 11 of 11 passed with
+authored lint.
 
 ### 3. Fed-back inputs read named revisions
 
