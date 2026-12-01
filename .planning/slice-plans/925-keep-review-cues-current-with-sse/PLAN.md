@@ -111,7 +111,7 @@ and `sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts`.
 | --- | --- | --- |
 | A stream that asks for review states gets every configured project's states at open and each later saved change; a refused save sends nothing; a stream without the ask is unchanged | 1 | Node Vitest: `ReviewStateChanges` with `changeReviewState` (typed, no HTTP): a save announces its project's answer and sequence; a refused change announces nothing. One raw-HTTP framing case: a `reviews=1` stream's first frame is `event: review-states` with the snapshot, and a POST from another request appears as the next review frame; Command A stays green unchanged. |
 | Example 2: a save on one page updates the other without a periodic read; another project's cues are unchanged | 3 | Rewrite `recently-done-review-state-refresh.spec.ts` as the representative streaming journey: two pages, no clock fast-forward, the other page's card shows reviewed then unreviewed, a Pygardon card stays as it was, and zero review-state GETs after open (request counting on the page). Red first on current code. |
-| Example 3: during a GitHub wait the save still reaches the other page with zero review or GitHub GETs | 3 | The same journey runs under a GitHub limit set as the `limited-reading-*` journeys set it (`e2e/observation/rateLimitAllocation.ts`), asserting the rate-limit notice stays and no GitHub request is made during the wait. |
+| Example 3: during a GitHub wait the save still reaches the other page with zero review or GitHub GETs | 3, 5 | The same journey runs under a GitHub limit set as the `limited-reading-*` journeys set it (`e2e/observation/rateLimitAllocation.ts`), asserting the rate-limit notice stays and no GitHub request is made during the wait. |
 | Example 4: a stream gap keeps cues visible; the next open or check reconciles them | 3 | Vitest Browser Mode in a new `sessions/recently-done-review-stream-mount.spec.ts`: end the stub subscription, save through another store answer, cues stay; reopen with a snapshot (or advance one interval without a slot) reconciles. |
 | Example 5: a failed save keeps the confirmed state and changes no other page | 3 | Retained `e2e/stories/recently-done-review-state-failed-save.spec.ts` (run) plus slice 1's refused-save case. |
 | Example 6 and example 1's labels: revealing older rows or a new publication keeps settled labels while links are resolved again | 4 | The Command C reveal case kept as a spec (red first), plus a selected-project revision change with the catalog held. |
@@ -176,9 +176,10 @@ slice 3.
 
 ### 3. Streaming pages show review changes without a periodic read
 Type: Behavior
-Status: planned
-Proof: examples 2–5 and the review half of example 1 above; the listed
-review-state consumers green.
+Status: done
+Proof: examples 2, 4, 5, example 3's zero-read half and the review half of
+example 1 above; the listed review-state consumers green. Example 3's notice
+and continued publications moved to slice 5 (split 2026-12-01).
 
 Behavior: Given two visible pages holding the stream, when one marks a story
 reviewed or unreviewed, the other page's Board card, selected story actions and
@@ -193,6 +194,33 @@ recurring read; the frame stub answers snapshots from the frame's review
 source. Rework `pollNow`-based failed-review cases onto the non-streaming
 path or a late snapshot, keeping each case's promise.
 
+Accepted proof (2026-12-01): example 2 — `e2e/stories/recently-done-review-state-refresh.spec.ts`
+first test, red first on `c723ce167`, then the other page shows reviewed,
+unreviewed, reviewed with 0 review GETs; another project's cues —
+`frontend-tests/sessions/recently-done-review-stream-mount.spec.ts` "a streamed
+change of one project leaves another project's shown cues as they were";
+example 3 zero-read half — the refresh spec's second test (an unselected
+project's GitHub wait: 0 review GETs, no GitHub call); example 4 — the stream
+mount spec's gap case; example 5 — retained failed-save e2e; example 1 review
+half — the stream mount spec's quiet-minute case. Quiet minute (cue frame,
+three projects): review reads 12 (4 per project) before, 0 after; Pygardon
+catalog reads 0 before and after; one held subscription. Full frontend group,
+18 e2e journeys (review-state, Ad hoc cue, five `revision-stream*`) and the
+backend stream specs green.
+
+Learnings: G1 is settled on the page, not the server — the recurring review
+read stops only at a delivered review answer in each stream hold, so a stream
+that never answers review states keeps today's path and the `pollNow` cases
+needed no rework. E2E pages pre-hold both stream slots; a streaming journey
+uses `test.use({ preholdRevisionStreamSlots: false })` with
+`streamServerEnv` and `DOUGH_REVISION_CHECK_REUSE_MS: "0"`. A stub stream
+without samples releases at the 45 s silence bound, so quiet-minute cases send
+unchanged samples at the pace. A GitHub wait shows its notice only when the
+selected project's own reads are refused (`publishedLimitedAllocations`,
+`limiting`, `holdAuthenticatedReadsWhere`); a refusal on an unselected project
+(`rateLimitAllocation.ts`) shows none. Sizing: example 3's notice needs done
+records on the limited-reading fixture, which did not fit slice 3.
+
 ### 4. Settled sidebar links stay while they are resolved again
 Type: Behavior
 Status: planned
@@ -204,6 +232,30 @@ Behavior: Given settled linked rows, when older rows are revealed or the
 selected project publishes, their **Needs review** labels stay while links are
 resolved again; a quiet minute reads no catalog for projects whose rows are all
 linked; an unlinked row keeps its recurring read until it links.
+
+Before delegating, recheck the quiet-minute catalog premise: slice 3's cue
+frame measured 0 Pygardon catalog reads in a quiet minute before and after,
+not the expected 4. Find the frame and rows that make the recurring link read
+observable (unlinked rows, or a context change) before relying on that count;
+the reveal case (Command C) remains this slice's red-first proof.
+
+### 5. A GitHub wait keeps its notice while review changes stream
+Type: Behavior
+Status: planned
+Proof: example 3's notice and continued publications; the limited-reading
+journeys and the review-state refresh e2e green.
+
+Behavior: Given two pages streaming the selected project while GitHub limits
+its reads, when one page saves a review, the other shows it with the
+rate-limit notice still visible, zero review and GitHub GETs during the wait,
+and a revision published during the wait still reaches it.
+
+Extend the limited-reading fixture (`publishedLimitedAllocations` in
+`dashboard/test-support/`) to publish done records, and replace the refresh
+spec's unselected-project wait test with this journey, reusing
+`withLaterPublication`, `publishMain` and `expectPublishedRevision`. A probe of
+`e2e/observation/limited-reading-detail.spec.ts` with
+`preholdRevisionStreamSlots: false` showed the notice on a streaming page.
 
 ## Verification
 
@@ -250,4 +302,10 @@ snapshot frame per stream open and one small frame per save.
 Reported: slice 1 — "If the snapshot read fails, the stream carries on with revisions only."
 Story clause: "A page without a stream slot (the HTTP/1.1 budget) or with a dropped stream
   keeps its recurring check and reads review states at that check, as today."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `frontend-tests/sessions/recently-done-review-cue-mount.spec.ts` "pending local review evidence stays unknown and its pre-save answer cannot restore a cleared cue" (a stream without review states keeps the recurring read) and `src/storyReviewStates.ts` stopping its read only at a delivered answer
+
+### G2. Example 3's notice and continued publications are not observed (first reported in slice 3)
+Reported: slice 3 — "Example 3: notice and continued publication are not proven"
+Story clause: "the Board and rate-limit notice stay, a saved review reaches the other page with zero review or
+  GitHub GETs during the wait, and published updates continue."
+Disposition: receiving slice 5

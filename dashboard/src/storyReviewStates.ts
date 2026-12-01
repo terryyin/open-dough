@@ -2,7 +2,11 @@
 // done's cards share them: one local read per project, read again at the
 // shared check interval so every page of the server shows another page's
 // change at its next read, and a change shown at once from its own answer. An
-// answer to a request started before the latest one shown is not shown.
+// answer to a request started before the latest one shown is not shown. While
+// the page's revision stream delivers the project's states
+// (`./reviewStateStream.ts`), they replace the recurring read until the
+// stream is released. Of two answers from one server instance, the one with
+// the later change sequence is kept.
 import { useSyncExternalStore } from "react";
 import { localSettingState } from "./localSettingState.ts";
 import { heldOnPagePerKey } from "./pageReads.tsx";
@@ -10,6 +14,15 @@ import type {
   StoryReviewMark,
   StoryReviewStateChange,
 } from "./storyReviewState.ts";
+import { OrderedStoryReviewMarks } from "./storyReviewStatesReadSource.ts";
+
+type Marks = ReadonlyMap<string, StoryReviewMark>;
+
+const replaces = (candidate: Marks, shown: Marks) =>
+  !(candidate instanceof OrderedStoryReviewMarks) ||
+  !(shown instanceof OrderedStoryReviewMarks) ||
+  candidate.serverInstance !== shown.serverInstance ||
+  candidate.sequence >= shown.sequence;
 
 export type StoryReviewStates = {
   // Each marked story's mark by identity, once the first read answers.
@@ -18,18 +31,18 @@ export type StoryReviewStates = {
   readonly change: (change: StoryReviewStateChange) => Promise<void>;
 };
 
-const projectReviewStates = (
-  source: (
-    change?: StoryReviewStateChange,
-  ) => Promise<ReadonlyMap<string, StoryReviewMark>>,
-) =>
-  localSettingState<
-    ReadonlyMap<string, StoryReviewMark>,
-    StoryReviewStateChange
-  >(source);
-
-const useProjectReviewStates = heldOnPagePerKey((reads, project) =>
-  projectReviewStates((change) => reads.reviewStates(project, change)),
+const useProjectReviewStates = heldOnPagePerKey(
+  (reads, project, reviewStream) => {
+    const state = localSettingState<Marks, StoryReviewStateChange>(
+      (change) => reads.reviewStates(project, change),
+      replaces,
+    );
+    reviewStream.watch(project, {
+      answered: state.offer,
+      released: state.resume,
+    });
+    return state;
+  },
 );
 
 const unknown = () => undefined;

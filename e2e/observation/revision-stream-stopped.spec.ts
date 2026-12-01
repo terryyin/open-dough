@@ -40,7 +40,7 @@ import {
   repository,
 } from "../../dashboard/test-support/branchProgressRecords.ts";
 import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
-import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSchedule.ts";
+import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSilence.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,

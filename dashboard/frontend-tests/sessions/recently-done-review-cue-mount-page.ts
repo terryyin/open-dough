@@ -125,10 +125,13 @@ export function openReviewCue({
       : { [linked.identity]: openDoughMarkedAt },
   );
   const pygardonReview = steered(() => store.read("pygardon"));
-  const reviewStates: StoryReviewStatesReadSource = (project, change) =>
-    change === undefined && project === "pygardon"
+  const reviewReads: string[] = [];
+  const reviewStates: StoryReviewStatesReadSource = (project, change) => {
+    if (change === undefined) reviewReads.push(project);
+    return change === undefined && project === "pygardon"
       ? pygardonReview.next()
       : store.read(project, change);
+  };
   let pygardonCatalogReads = 0;
   const pygardonCatalog = steered(() => Promise.resolve(catalogued(pygardon)));
   const doneCatalog = (source: { id: string }): Promise<DoneCatalog> => {
@@ -183,6 +186,10 @@ export function openReviewCue({
     pygardonReview,
     pygardonCatalog,
     pygardonCatalogReads: () => pygardonCatalogReads,
+    // Each review state read of a project, without a change, in order.
+    reviewReads: () => [...reviewReads],
+    // Another page's change, saved on this machine.
+    savedElsewhere: store.read,
     reviewed: store.reviewed,
   };
 }

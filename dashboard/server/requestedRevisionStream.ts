@@ -8,6 +8,7 @@
 import {
   commitShaPattern,
   revisionStreamAtParameter,
+  revisionStreamReviewsParameter,
 } from "../src/authenticatedReadRules.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
 import { parseWatchedBranches } from "./requestedRead.ts";
@@ -47,7 +48,7 @@ export function parseRequestedRevisionStream(
   if (!commitShaPattern.test(at)) {
     return refused("The revision already shown is not a commit sha.");
   }
-  const reviews = params.get("reviews");
+  const reviews = params.get(revisionStreamReviewsParameter);
   if (reviews !== null && reviews !== "1") {
     return refused("A revision stream asks for review states with reviews=1.");
   }

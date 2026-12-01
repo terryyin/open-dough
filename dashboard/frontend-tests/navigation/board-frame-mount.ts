@@ -128,6 +128,7 @@ export async function mountBoardFrame(
     ...(revisionCheck === undefined ? {} : { checkRevision: revisionCheck }),
     ...(doneCatalog === undefined ? {} : { doneCatalog }),
     ...(listPublishedSessions === undefined ? {} : { listPublishedSessions }),
+    ...(reviewStates === undefined ? {} : { reviewStates }),
   });
   const projects = snapshots.map(({ source }) => source);
   const reads = pageReadsSupplying({
@@ -204,5 +205,8 @@ export async function mountBoardFrame(
     snapshotAsks: supply.snapshotAsks,
     detailPaths: supply.detailPaths,
     subscriptionCount: supply.subscriptionCount,
+    reviewStatesStreamed: supply.reviewStatesStreamed,
+    revisionStreamLost: supply.revisionStreamLost,
+    revisionUnchanged: supply.revisionUnchanged,
   };
 }

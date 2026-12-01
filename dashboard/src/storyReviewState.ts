@@ -62,3 +62,15 @@ export const storyReviewStatesEventSchema = z.object({
 export type StoryReviewStatesEvent = z.infer<
   typeof storyReviewStatesEventSchema
 >;
+
+// One `review-states` frame's data, or undefined when it is not one.
+export function storyReviewStatesFromFrame(
+  data: unknown,
+): StoryReviewStatesEvent | undefined {
+  if (typeof data !== "string") return undefined;
+  try {
+    return storyReviewStatesEventSchema.safeParse(JSON.parse(data)).data;
+  } catch {
+    return undefined;
+  }
+}
