@@ -153,20 +153,101 @@ these families stays for its sibling.
 
 **Identity:** SEED-353#declare-launch-session-repository-state
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/933-declare-launch-session-repository-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"448ad5417b5c940508e3667bac30ad5abc7ed29c701c15c209b883cbb214f979","plan":"ad8b658de97da9a132c94b302f7f15e41b1b0a4c1419635c5aa3e04617cdb8e6"}}
 ```
 
-**For / why.** A developer reads other launch/start/continuation/follow-up and
-session-association cases from their repository and related-record facts. Include
-remaining incidental UUID defaults, ambiguous/competing histories and shared setup.
-Two overlaps are left for this story to weigh as it migrates their callers:
-`withCapturedLanding` beside `withLanding(builder)`, and the installation
-re-exports `startOriginPreparation.ts` keeps for its importers.
-**Evaluation.** Named initial history and internally related IDs retain the same
-launch, continuation and session-association/refusal results; actual starts and
-returned reporting contexts stay the evidence where their behavior is under proof.
-**Safe stopping point.** Launch/session setup is declarative with no change to
-host, local-session or published-assignment meanings.
+**Goal.** A developer reads a launch, start, continuation, follow-up or
+session case from the named revision it starts on and the records it relates,
+instead of a `rev-parse main` lookup fed back as the launch's revision, a
+`randomUUID()` that only ties one builder step to the next, or a throwaway
+repository built from `git init`/`commit --allow-empty` calls. Each case then
+shows which revision, launch and session its result is about, and the shared
+launch builders offer one way to state a launch's landing.
+
+**Scope.**
+
+- *Named starting revisions.* Where a recorded launch, attempt or expected
+  start takes the origin's trunk revision as an input
+  (`revision: (await origin.originGit("rev-parse", "main")).trim()`, a
+  `before`/`original` kept only to state that input), use the description's
+  named revision (`origin.revision("base")` or the name the case declares).
+  Covers `dashboard/backend-tests/launches/` and `sessions/` and the launch,
+  session and terminal specs under `e2e/launches/`, `e2e/sessions/` and
+  `e2e/terminals/`.
+- *Incidental identities.* Drop `.withId(randomUUID())`, invented session
+  ids, reporting references and delivery ids used only to relate builder
+  steps (for example `agent-completion-*`, `heldClaudeCompletion.ts`,
+  `admittedCodexLaunch.ts`, `recently-done-sessions-select-ad-hoc`): the
+  builders' fixed defaults serve where each case already has its own machine
+  home, and builder-internal uniqueness where cases share one. Deliberately
+  different, malformed or absent identities stay explicit
+  (`follow-up-published-session-admission`'s absent publications).
+- *Throwaway repositories.* Cases that build a repository with local `git`
+  calls to give a production function its input (`launch-workspace`'s
+  taken branches and folders, `execution-start-result`'s lost start,
+  `released-installation-tag`'s origin and clone) declare it with
+  `makeMe.aRepository` and the shared materializer. Setup commits in
+  continuation, competing-claim and start-lost cases that arrange history
+  before the action become declared revisions or checkout work.
+- *One way to state a landing.* `withCapturedLanding` and `withLanding` set
+  the same launch-record landing. Keep one `withLanding` on the launch outcome
+  builder that takes a finished landing or its builder, and migrate every
+  `withCapturedLanding` caller, including the Intent, review and session
+  support that use it.
+- *No re-export shim.* `startOriginPreparation.ts` stops re-exporting
+  `dashboardDeveloper` and `installedStartSkills`; their importers name
+  `startOriginInstallation.ts`.
+
+Stay visible: observations after an action (trunk unchanged after a refusal,
+the published claim revision a real start returned, `worktree list`,
+`branch --show-current`, the preparation-assignment ref), real starts and
+returned reporting contexts under proof, pushes, held pushes, hooks installed
+to make a write fail, and commits that happen during the action (another
+writer's competing claim, unrelated work after a lost start). No production
+change; no speedup promise. Compare representative construction before and
+after under ADR 0010.
+
+Excluded: the retained-landing, one-shot and Story Branch Mode families and
+`storyBranchIntegration.ts` callers (retained-landing sibling); the
+`start-origin-*` private fixture contracts (owned by
+[SEED-413's runner retirement](SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner));
+runtime, observation, publication and source fixtures and Intent or review
+cases outside launch and session behavior (runtime and observation sibling).
+
+**Key examples.**
+
+- Given the default origin description, a recorded Cursor execution launch
+  whose model verification fails states `revision: origin.revision("base")`;
+  the card still shows the sign-in failure, Cursor is never called and no
+  profile is Taken.
+- Given an accepted ad hoc attempt with no `withId`, two completion cases in
+  their own reporting homes each report through the builder's default id and
+  get their own receipts; a case proving a mismatched or unknown launch still
+  names that other id.
+- Given a declared repository with trunk revision `base` and a workspace on
+  `claude/x` holding unpublished `claim`, the lost-start arguments are
+  `--starting-revision` = `base` and `--candidate-sha` = `claim`, read from
+  the named revisions rather than `rev-parse HEAD^`/`HEAD`; on
+  `claude/other` they are empty.
+- Given a declared repository with `codex/fix-it`, `claude/fix-it-2` and
+  `cursor/fix-it-3` branches and a `.worktrees/fix-it-4` folder, a Codex
+  launch still chooses `.worktrees/fix-it-5` on `codex/fix-it-5`.
+- Given a done launch stated with `withLanding(<captured landing>)`, the
+  Intent CI comparison finality and landed history cases read the same
+  comparison they read through `withCapturedLanding`; no caller of
+  `withCapturedLanding` remains.
+- Given a real preparation start interrupted by a failing `pre-commit` hook,
+  then foreign work declared as staged in its workspace, Continue still
+  refuses because the retained preparation cannot be verified and the staged
+  diff is unchanged; the failing hook stays the case's visible action.
+- Given a real start that published its claim, the claim revision a test
+  compares against is still read from the origin after the start: an
+  observation of the result, not a declared input.
+
+**Safe stopping point.** Each migrated family keeps its assertions and
+isolation; unmigrated launch and session cases keep working with the
+builders' existing API until the landing spelling is unified, which lands
+together with all its callers.
 
 <a id="declare-runtime-observation-repository-state"></a>
 
