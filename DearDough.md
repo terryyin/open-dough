@@ -889,6 +889,7 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
   - Open Dough release: unreleased repository guidance at `0f9598f67`, base 0.3.117.
   - Evidence: Slice 3's `s3-focused` failed in the ESLint autofix preview at `normalizeSlashes`, pointing to the otherwise valid queued repository binding. The single-file read-only ESLint run exposed an unbound store method passed to a mock and a shorthand void callback.
   - Observed effect: Repairing the mock callbacks let the exact authored gate and all seven Claude cases pass. The preview crash had hidden both findings.
+- Execution: SEED-341#move-early-recovery-onto-held-claude-fixture (plan 928, first implementation `02bff7489`). At 2026-12-01T08:33:42.337Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, authored lint in `s1-focused-a` crashed at `normalizeSlashes` under `no-unsafe-assignment` on an unchanged fixture line. Single-file ESLint exposed a `no-confusing-void-expression` in the changed fixture; fixing it cleared the gate.
 
 ## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
 
