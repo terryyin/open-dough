@@ -4,6 +4,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
+import type { CheckoutWork } from "../../../Distribution/tests/support/repositoryCheckoutWorkTestData.mjs";
 import { launch, recordsOf } from "../agentLaunchBoundary.ts";
 import { installedSkillPath } from "../../server/launchHosts.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
@@ -27,7 +29,6 @@ export async function claimedRecord(
 }
 
 type Host = "claude" | "codex";
-// The model and effort a launch chooses.
 type Choices = Pick<StoryLaunchRequest, "model" | "effort">;
 
 // Launches the queued story's execution in Story Branch Mode and answers its
@@ -65,8 +66,7 @@ export async function claimedStoryBranchLaunch(
   return { record, start, reporting, landingContext };
 }
 
-// Another writer's own clone of the origin.
-export function anotherWriterClone(origin: StartOrigin, name: string) {
+function anotherWriterClone(origin: StartOrigin, name: string) {
   const writer = path.join(origin.machine, `writer-${name}`);
   mkdirSync(writer);
   git(writer, "clone", "--quiet", origin.origin, ".");
@@ -75,8 +75,6 @@ export function anotherWriterClone(origin: StartOrigin, name: string) {
   return writer;
 }
 
-// Another writer's trunk commit, landed through its own clone, with whatever
-// else `alsoChanging` changes there.
 export function trunkCommitFromAnotherWriter(
   origin: StartOrigin,
   name: string,
@@ -93,8 +91,8 @@ export function trunkCommitFromAnotherWriter(
 
 // A claimed launch whose story commit is on its remote branch, trunk having
 // advanced meanwhile unless told otherwise, and the installed integration
-// command for it. `journey` names another host, further story commits made in
-// the workspace, and what else the trunk commit changes.
+// command for it. Declared story work precedes the branch push, and local
+// work follows it.
 export async function claimedLaunchWithStoryCommit(
   origin: StartOrigin,
   server: DashboardServer,
@@ -102,25 +100,65 @@ export async function claimedLaunchWithStoryCommit(
   journey: {
     readonly host?: Host;
     readonly choices?: Choices;
-    readonly storyWork?: (workspace: string) => void;
-    readonly trunkWork?: (writer: string) => void;
-    readonly localWork?: (workspace: string) => void;
+    readonly storyWork?: CheckoutWork | ((workspace: string) => void);
+    readonly trunkWork?: CheckoutWork<"trunkTip"> | ((writer: string) => void);
+    readonly localWork?:
+      CheckoutWork<"reviewedTip"> | ((workspace: string) => void);
     readonly checkQueuedClosures?: boolean;
   } = {},
 ) {
   const host = journey.host ?? "claude";
-  const { record, start, reporting, landingContext } =
-    await claimedStoryBranchLaunch(server, host, journey.choices);
+  const claimed = await claimedStoryBranchLaunch(server, host, journey.choices);
+  const { start, landingContext } = claimed;
   const { workspace, branch, identity } = start;
-  commit(workspace, "story.txt");
-  journey.storyWork?.(workspace);
-  const storyTip = git(workspace, "rev-parse", "HEAD");
-  git(workspace, "push", "origin", `HEAD:refs/heads/${branch}`);
-  journey.localWork?.(workspace);
-  const reviewedTip = git(workspace, "rev-parse", "HEAD");
-  const trunkTip = trunkAdvanced
-    ? trunkCommitFromAnotherWriter(origin, "trunk-only.txt", journey.trunkWork)
-    : (await origin.originGit("rev-parse", "main")).trim();
+  const at = new Date().toISOString();
+  const checkout = {
+    integration: workspace,
+    fixture: origin.machine,
+    origin: origin.origin,
+  };
+  const { storyWork, localWork, trunkWork } = journey;
+  await performCheckoutWork(checkout, [
+    ...makeMe.aCheckoutWork
+      .committing("story", {
+        at,
+        files: { "story.txt": "story.txt\n" },
+      })
+      .please(),
+    ...(typeof storyWork === "function" ? [] : (storyWork ?? [])),
+  ]);
+  if (typeof storyWork === "function") storyWork(workspace);
+  const { storyTip } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .pushingToStoryBranch("storyTip", { at, branch })
+      .please(),
+  );
+  let reviewedTip = storyTip;
+  if (typeof localWork === "function") {
+    localWork(workspace);
+    reviewedTip = git(workspace, "rev-parse", "HEAD");
+  } else if (localWork !== undefined) {
+    ({ reviewedTip } = await performCheckoutWork(checkout, localWork));
+  }
+  let trunkTip = start.publishedSha;
+  if (trunkAdvanced) {
+    trunkTip =
+      typeof trunkWork === "function"
+        ? trunkCommitFromAnotherWriter(origin, "trunk-only.txt", trunkWork)
+        : (
+            await performCheckoutWork(
+              { ...checkout, integration: origin.project },
+              trunkWork ??
+                makeMe.aCheckoutWork
+                  .publishingTrunkWork("trunkTip", {
+                    at,
+                    files: { "trunk-only.txt": "trunk-only.txt\n" },
+                  })
+                  .please(),
+            )
+          ).trunkTip;
+  }
   const command = (publishedTip: string, context: readonly string[]) => {
     const publication = makeMe.aPublishedIntegration
       .with({ publishedTip, branch, targetRef: "refs/heads/main" })
@@ -169,10 +207,7 @@ export async function claimedLaunchWithStoryCommit(
       env,
     );
   return {
-    record,
-    start,
-    reporting,
-    landingContext,
+    ...claimed,
     workspace,
     branch,
     identity,
@@ -181,12 +216,12 @@ export async function claimedLaunchWithStoryCommit(
     trunkTip,
     integrate,
     integrateWithContext,
-    // A later commit made in the workspace and pushed to the story branch, and
-    // its trunk publication with or without the launch's landing context.
-    laterTrunkPublication: (name: string) => {
-      commit(workspace, name);
-      const tip = git(workspace, "rev-parse", "HEAD");
-      git(workspace, "push", "origin", `HEAD:refs/heads/${branch}`);
+    // Publishes a later story branch tip to trunk with or without the
+    // launch's landing context.
+    laterTrunkPublication: (work: string | { tip: string }) => {
+      const tip = typeof work === "string" ? commit(workspace, work) : work.tip;
+      if (typeof work === "string")
+        git(workspace, "push", "origin", `HEAD:refs/heads/${branch}`);
       const publish = (context: readonly string[]) =>
         reportingChild(command(tip, context), origin.machine);
       return {
@@ -195,7 +230,6 @@ export async function claimedLaunchWithStoryCommit(
         withoutContext: () => publish([]),
       };
     },
-    // The printed result of an integration that exited successfully.
     integrated: async (env = process.env): Promise<unknown> => {
       const ran = await integrate(env);
       expect(ran.ok, ran.stderr).toBe(true);
@@ -204,33 +238,9 @@ export async function claimedLaunchWithStoryCommit(
   };
 }
 
-export const writeShared = (checkout: string, body: string) => {
-  writeFileSync(path.join(checkout, "shared.txt"), body);
-};
-
-// Story work that commits its own `shared.txt`.
-export const storyChangesShared = (checkout: string) => {
-  writeShared(checkout, "story\n");
-  git(checkout, "add", "shared.txt");
-  git(checkout, "commit", "-m", "Story shared.txt");
-};
-
-// A claimed launch whose story commit and trunk both change `shared.txt`, so
-// its integration stops on a conflict.
-export const conflictedLaunch = (
-  origin: StartOrigin,
-  server: DashboardServer,
-) =>
-  claimedLaunchWithStoryCommit(origin, server, true, {
-    storyWork: storyChangesShared,
-    trunkWork: (writer) => {
-      writeShared(writer, "trunk\n");
-    },
-  });
-
 // Resolves that conflict in the workspace and answers the committed merge.
 export const resolveMerge = (workspace: string) => {
-  writeShared(workspace, "story and trunk\n");
+  writeFileSync(path.join(workspace, "shared.txt"), "story and trunk\n");
   git(workspace, "add", "shared.txt");
   git(workspace, "commit", "--no-edit");
   return git(workspace, "rev-parse", "HEAD");

@@ -19,7 +19,8 @@
 - No explicit replan override was supplied.
 - Slice 1 was accepted on the execution branch at
   `a95b28559a0028dc074a39d4f7f3cb689cbd222f`, and slice 2 at
-  `b5069b26cf353c83860a4ecc192c30059ee52bc5`.
+  `b5069b26cf353c83860a4ecc192c30059ee52bc5`. Slice 3 was accepted at
+  `9911d799e2b9799de49d461ef395008a9fa589fc`.
 
 ## Goal and scope
 
@@ -175,7 +176,7 @@ write and acknowledgement.
 ### 4. Story Branch Mode landings declare story and trunk work
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a real Story Branch Mode launch whose story commit is declared and
 pushed to its branch, with another writer's declared trunk advance, local
@@ -193,6 +194,15 @@ landing answer as today.
 
 Proof: those four E2E specs and `story-branch-landing-context.spec.ts` pass,
 and so do the Distribution repository builder tests in Local verification.
+
+Accepted proof: 16 Chromium tests passed on their first attempt across the
+five planned specs and six reached Intent, Review, and automatic-start specs.
+The real integration stopped on `shared.txt` and recorded the resolved merge
+pair. A racing writer advanced trunk between preparation and push, causing
+the push to be refused. The later repair preserved the original receipt. The retained unfinished case
+proved its published prefix, local suffix and usable next slice. The capture
+spec retained its test grouping and passed a focused three-test run. Nine
+Distribution repository suites and the native evidence identity check passed.
 
 ### 5. Every claimed-launch caller declares its work; the callbacks go
 
@@ -219,6 +229,34 @@ Proof: `grep -rn` finds no importer of the deleted names; lint and the
 dashboard typecheck pass; every spec served by the migrated support modules
 (`grep -rl` their names under `dashboard/` and `e2e/`), the backend
 `launches/` group and the E2E `review/` story-branch and one-shot specs pass.
+
+## ADR 0010 comparison
+
+Construction counts use formatted lines at the scenario's setup sites,
+excluding unchanged test operations and assertions. Where a declaration is
+shared within the spec, its local lines are reported separately. Times are
+per-test observations on this Mac under ordinary concurrent load. One
+before/after pair supports a descriptive comparison only.
+
+- Deleted launch refusal (`retained-landing-capture-refusals.spec.ts`): six
+  construction lines invoked the shared replay before, including the later
+  launch helper call. The declared form has 48 construction lines and a
+  13-line spec-local declaration reused by both cases. The old shared module
+  hid origin preparation, real Start settlement, trunk discovery, creation
+  of both result commits, and the later launch's prepare, push and record.
+  The new case names both launches and comparisons, and shows the later
+  prepare, push and record at their execution point. The same two-test spec
+  reported 1,232 ms for this case at the Take and 414 ms at `9911d799e`, with
+  1-minute host load 5.09 at the latter launch. Whole-spec times were 5.11 s
+  and 7.09 s, respectively.
+
+## Story obligations
+
+### G1. The claimed launch still accepts work callbacks
+
+Reported: slice 4 — "Interim: its callback options remain for the callers slice 5 migrates."
+Story clause: "takes declared story, local and trunk work"
+Disposition: interim until slices 5
 
 ## Concern review
 

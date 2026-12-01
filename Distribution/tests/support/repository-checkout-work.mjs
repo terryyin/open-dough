@@ -227,10 +227,15 @@ export async function performCheckoutWork(checkout, work) {
           "push",
           "--quiet",
           "origin",
-          "HEAD",
+          step.branch === undefined ? "HEAD" : `HEAD:refs/heads/${step.branch}`,
         ]);
         commits.push([step.name, await revParse(integration, "HEAD")]);
         break;
+      case "publish-trunk": {
+        const { published } = await publishTrunkWork(checkout, step);
+        commits.push([step.name, published]);
+        break;
+      }
       case "fast-forward":
       case "merge":
       case "rebase":

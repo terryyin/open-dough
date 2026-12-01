@@ -1,5 +1,6 @@
 // Real installed start/publication/reporting and dashboard terminal/Done
 // boundaries. Synthetic Claude supplies only native session and follow-up work.
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -17,7 +18,6 @@ import {
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
   capturedPublicationSchema,
-  commit,
   git,
 } from "../../dashboard/test-support/support/launchLanding.ts";
 import { startBoundary } from "../../dashboard/test-support/support/launchDashboard.ts";
@@ -48,18 +48,27 @@ test.afterEach(async () => {
 });
 
 test("a retained unfinished landing keeps the published prefix, local suffix, claim and session usable for its next slice; manual Done changes only session acknowledgment", async () => {
+  const at = new Date().toISOString();
   const story = await claimedLaunchWithStoryCommit(origin, server, true, {
     checkQueuedClosures: true,
-    storyWork(workspace) {
-      writeFileSync(
-        path.join(workspace, ".planning/slice-plans/A/PLAN.md"),
-        pendingPlan,
-      );
-      git(workspace, "commit", "-am", "Record pending release slice");
-    },
-    localWork: (workspace) => {
-      commit(workspace, "local-reviewed.txt");
-    },
+    trunkWork: makeMe.aCheckoutWork
+      .publishingTrunkWork("trunkTip", {
+        at,
+        files: { "trunk-only.txt": "trunk-only.txt\n" },
+      })
+      .please(),
+    storyWork: makeMe.aCheckoutWork
+      .committing("pendingRelease", {
+        at,
+        files: { ".planning/slice-plans/A/PLAN.md": pendingPlan },
+      })
+      .please(),
+    localWork: makeMe.aCheckoutWork
+      .committing("reviewedTip", {
+        at,
+        files: { "local-reviewed.txt": "local-reviewed.txt\n" },
+      })
+      .please(),
   });
   const { workspace, branch, start, record, reporting } = story;
   if (
