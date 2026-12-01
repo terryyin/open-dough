@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "4b586e8b-6fe2-4653-b264-77f8ebb4ef4a",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T11:00:32.485Z",
+  "story": "SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk",
+  "ranges": [
+    {
+      "base": "9074ca114261eda21f00961d0ad0098787535890",
+      "candidate": "add30f5e1381ea1683fcf942df7d13eb2b3a7850"
+    },
+    {
+      "base": "add30f5e1381ea1683fcf942df7d13eb2b3a7850",
+      "candidate": "0c3898816a89e7782276f886c65776556836a3ab"
+    },
+    {
+      "base": "0c3898816a89e7782276f886c65776556836a3ab",
+      "candidate": "f8c84ae0b2786d503681626302c776eb68024957"
+    },
+    {
+      "base": "f8c84ae0b2786d503681626302c776eb68024957",
+      "candidate": "08a916ae4211c1e7b3ba7fd21fcab8afe320269b"
+    },
+    {
+      "base": "08a916ae4211c1e7b3ba7fd21fcab8afe320269b",
+      "candidate": "e6d9177529c31311948af0480185db85bc346c70"
+    },
+    {
+      "base": "e6d9177529c31311948af0480185db85bc346c70",
+      "candidate": "89b090aeb465a84682d4f7ad0cef225f11cb2813"
+    },
+    {
+      "base": "89b090aeb465a84682d4f7ad0cef225f11cb2813",
+      "candidate": "04348cf404128fd4f1bb3ed83d84169e93a8888b"
+    }
+  ]
+}
