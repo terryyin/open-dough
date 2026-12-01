@@ -223,7 +223,7 @@ records on the limited-reading fixture, which did not fit slice 3.
 
 ### 4. Settled sidebar links stay while they are resolved again
 Type: Behavior
-Status: planned
+Status: done
 Proof: example 6 and the link half of example 1 above;
 `sessions/recently-done-review-cue-mount.spec.ts` and the Ad hoc e2e
 `recently-done-sessions-review-cue-ad-hoc.spec.ts` green.
@@ -238,6 +238,24 @@ frame measured 0 Pygardon catalog reads in a quiet minute before and after,
 not the expected 4. Find the frame and rows that make the recurring link read
 observable (unlinked rows, or a context change) before relying on that count;
 the reveal case (Command C) remains this slice's red-first proof.
+
+Accepted proof (2026-12-01): `frontend-tests/sessions/recently-done-settled-links-mount.spec.ts`,
+four cases red on `3748cd9bb` then green — the reveal (Command C) and a
+selected-project publication with the Pygardon catalog held keep the settled
+row's cue; a quiet streaming minute for all-linked projects reads 0 catalogs
+and asks 0 snapshots (before: 4 and 4) on one subscription; an unlinked row's
+project is read at each check (4 per minute) until it links, then 0. Full
+frontend group and the Ad hoc cue and review-state refresh e2e green.
+
+Learnings: the premise recheck found slice 3's 0 catalog reads was a
+measurement artifact — a synchronous `pollNow()` loop hides reads behind an
+awaited step, and the default cue frame's Taken row is in no catalog. The cue
+page's `quietMinute(shown)` now advances each check with
+`vi.advanceTimersByTimeAsync` and returns catalog reads, snapshot asks and
+review reads; slice 3's quiet-minute case uses it and still fails (12 review
+reads) with the streamed answer's read stop removed. A row whose project is
+removed from configuration keeps its last confirmed link; without that
+project's review states it shows no cue.
 
 ### 5. A GitHub wait keeps its notice while review changes stream
 Type: Behavior

@@ -1,8 +1,8 @@
 // The Recently done review cue cases' frame: one story identity completed in
 // both Pygardon and Open Dough (reviewed only in Open Dough), its Pygardon and
-// Open Dough Done rows, a Pygardon Taken story row and a Doughnut ad hoc row,
-// over each project's review states and done catalog the case answers, holds
-// or fails.
+// Open Dough Done rows, a Pygardon Taken story row (unless a case leaves it
+// out) and a Doughnut ad hoc row, over each project's review states and done
+// catalog the case answers, holds or fails.
 import { expect, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -10,6 +10,7 @@ import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults
 import type { DoneCatalog } from "../../src/authenticatedDoneRead.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
+import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { reviewStateStore } from "../stories/recently-done-review-state-mount-page.ts";
 import {
   adHocRecord,
@@ -41,11 +42,10 @@ export function cueSession(
     .please();
 }
 
-const rows = [
+const linkedRows = [
   cueSession(linked.title, 1),
   cueSession(duplicateTitle, 2),
   cueSession(localSessionTitle, 3, "open-dough"),
-  takenRecord,
 ];
 
 const catalogOf = (title: string) =>
@@ -109,8 +109,11 @@ export function openReviewCue({
   reported = [],
   sessions,
   openDoughMarkedAt,
+  taken = true,
 }: {
   extra?: ReturnType<typeof cueSession>[];
+  // Whether Pygardon's Taken story row, which no catalog lists, is shown.
+  taken?: boolean;
   // When Open Dough's linked story was marked reviewed; now by default.
   openDoughMarkedAt?: string;
   // Retained sessions whose Open reads their final report.
@@ -160,7 +163,11 @@ export function openReviewCue({
                 .please(),
             ),
           makeMe.aMachineAnswer
-            .observingDone(...rows, ...extra)
+            .observingDone(
+              ...linkedRows,
+              ...(taken ? [takenRecord] : []),
+              ...extra,
+            )
             .observingUnavailable(adHocRecord),
         )
         .please(),
@@ -188,6 +195,25 @@ export function openReviewCue({
     pygardonCatalogReads: () => pygardonCatalogReads,
     // Each review state read of a project, without a change, in order.
     reviewReads: () => [...reviewReads],
+    // A quiet streaming minute's Pygardon catalog reads and snapshot asks and
+    // review state reads: four checks, each answered by an unchanged revision.
+    quietMinute: async (shown: Awaited<ReturnType<typeof mountSessions>>) => {
+      const { frame } = shown;
+      const catalog = pygardonCatalogReads;
+      const asks = frame.snapshotAsks.length;
+      const review = reviewReads.length;
+      for (let tick = 0; tick < 4; tick += 1) {
+        await vi.advanceTimersByTimeAsync(checkIntervalMs);
+        frame.revisionUnchanged();
+      }
+      return {
+        catalogReads: pygardonCatalogReads - catalog,
+        snapshotAsks: frame.snapshotAsks
+          .slice(asks)
+          .filter(({ sourceId }) => sourceId === "pygardon").length,
+        reviewReads: reviewReads.slice(review),
+      };
+    },
     // Another page's change, saved on this machine.
     savedElsewhere: store.read,
     reviewed: store.reviewed,

@@ -12,7 +12,6 @@ import {
   pollWithFakeTimers,
 } from "./recently-done-review-cue-mount-page.ts";
 import { linked } from "./recently-done-selection-mount-page.ts";
-import { pollNow } from "./recently-done-sidebar-mount-page.ts";
 
 // Every configured project, as the stream answers them.
 const projects = ["pygardon", "open-dough", "doughnut"];
@@ -24,15 +23,8 @@ test("a quiet streaming minute reads no review states once the stream answers th
   await expect.poll(shown.frame.subscriptionCount).toBe(1);
   await shown.frame.reviewStatesStreamed(projects);
   await expect.poll(() => cueOf(shown.row(linked.title))).toBe(true);
-  const readsBefore = frame.reviewReads().length;
 
-  // The stream answers the unchanged revision at each pace.
-  for (let tick = 0; tick < 4; tick += 1) {
-    pollNow();
-    shown.frame.revisionUnchanged();
-  }
-
-  expect(frame.reviewReads().slice(readsBefore)).toEqual([]);
+  expect((await frame.quietMinute(shown)).reviewReads).toEqual([]);
   expect(cueOf(shown.row(linked.title))).toBe(true);
 });
 

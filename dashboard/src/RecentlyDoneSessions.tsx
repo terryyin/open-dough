@@ -171,7 +171,7 @@ export function RecentlyDoneSessions({
                     record={record}
                     onOpen={onOpen}
                     selection={selection}
-                    completedStory={links?.get(sessionKey(record.session))}
+                    completedStory={links.get(sessionKey(record.session))}
                     reviewObserved={shown}
                   />
                 ))}
