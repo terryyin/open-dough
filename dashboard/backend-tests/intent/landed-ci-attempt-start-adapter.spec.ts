@@ -5,12 +5,10 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { buildKeyOf } from "../../src/landedCiBuildKey.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const command = ["adapter"];
@@ -103,13 +101,12 @@ test("legacy adapter timing refreshes the original opaque attempt, never the new
   const adapter = ciAdapterProofReader(proof);
   const github = vi.fn().mockRejectedValue(new Error("unexpected GitHub"));
 
-  await collectLandedCiPass({
+  await collectCheckoutLandedCiPass({
     source,
-    receipts: [landing],
-    history: await keptLandedCiHistory(source.id),
     repository,
+    receipts: [landing],
     stopped: stopped.signal,
-    read: passRead(source, repository, stopped.signal, {
+    read: {
       providers: {
         adapter: {
           discover,
@@ -118,12 +115,8 @@ test("legacy adapter timing refreshes the original opaque attempt, never the new
         github,
       },
       readArtifact: artifact,
-    }),
-    readProof: (project, subject, signal) =>
-      readIntentCiProof(project, subject, signal, () => repository, {
-        adapter,
-        artifact,
-      }),
+    },
+    proofs: { adapter, artifact },
   });
 
   const kept = await keptLandedCiHistory(source.id);

@@ -162,7 +162,7 @@ stays optional.
 ### 4. Collect later-build evidence at the verified trunk
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: with a stale checkout ref, Landed history and a fresh Intent
 comparison at the same verified trunk identify the same later revision and
 run attempt. With origin unavailable, an unresolved landing stays pending
@@ -178,6 +178,26 @@ uses the pass stop signal and a bounded wait. Preserve background retry,
 receipt order and retained backfill. A pass that only uses retained evidence
 needs no new trunk check. Remove the temporary tracking-ref binding in
 slice 3.
+
+Delivered: `passTrunk` in `landedCiPassRead.ts` checks `verifiedSnapshot`
+through the shared refresh once per pass when a judgment first needs it;
+`passRead` reads selection Git in Review via `localRecordGitCall`; the refresh
+reaches `collectProjectLandedCi` through `launchBoundary.ts` and
+`machineLifecycle(refresh)`; the automatic follow-up pass moved to
+`landedCiFollowUpPass.ts`; `trackingTrunk` is gone and `trunk` is required.
+Direct pass specs share `collectCheckoutLandedCiPass` in
+`backend-tests/support/landedCiCheckoutPass.ts`, the one place the tracking
+ref stands in for the trunk. Proof: `landed-ci-verified-trunk-later-build.spec.ts`
+(rewound ref still selects `run/304/1`, one `ls-remote`, no checkout fetch;
+Intent comparison agrees at the same pin; offline origin leaves `pending/read`
+with no provider read, later pass recovers), the `landed-ci` and
+`ci-comparison` families (79 files, 209 tests) and the reached suites (205
+files, 732 tests). The Intent side uses the existing `storyCiComparisonEvidence`
+provider and history seam with a real verified trunk head. Learning: a
+fixture's trunk verifies only when it publishes a backlog.
+Follow-up for wrap-up: `landed-ci-proof-adapter-units.spec.ts` writes its
+backlog `taken` entry and href by hand because `takingStories` cannot accept
+the base's files from `withBaseBeforeEveryLaunch`.
 
 ## Outside-in proof and local gates
 

@@ -127,7 +127,14 @@ export async function adapterRepeatEvidence({
   let adapter = ciAdapterProofReader(proof);
   const signal = new AbortController().signal;
   await collectProjectLandedCi(
-    { source, receipts: [landing], repository, home, stopped: signal },
+    {
+      source,
+      receipts: [landing],
+      repository,
+      home,
+      stopped: signal,
+      refresh: caseRefresh(),
+    },
     {
       runs: {
         github,

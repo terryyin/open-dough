@@ -10,7 +10,7 @@ import {
   retainedRepeatProvider,
 } from "../../server/ciFollowUpProvider.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { collectProjectCiFollowUps } from "../../server/landedCiCollection.ts";
+import { collectProjectCiFollowUps } from "../../server/landedCiFollowUpPass.ts";
 import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 import { adapterRepeatEvidence } from "./landedCiAdapterRepeatEvidence.ts";
 

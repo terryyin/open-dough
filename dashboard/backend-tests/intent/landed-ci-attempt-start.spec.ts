@@ -7,14 +7,12 @@ import {
 } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { readCiAdapterProof } from "../../server/ciAdapterProof.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { unverifiedAttemptTiming } from "../../src/ciAttemptTiming.ts";
+import { attemptStartEvidence } from "./landedCiAttemptStartData.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const description = makeMe.aRepository
@@ -29,11 +27,8 @@ for (const bounds of ["available", "unavailable"] as const) {
       gitTemplates: false,
     });
     const repository = checkout.integration;
-    const {
-      base,
-      original: originalRevision,
-      newer: newerRevision,
-    } = checkout.revisions;
+    const { original: originalRevision, newer: newerRevision } =
+      checkout.revisions;
     const stopped = new AbortController();
     vi.stubEnv("HOME", checkout.fixture);
     onTestFinished(async () => {
@@ -42,100 +37,9 @@ for (const bounds of ["available", "unavailable"] as const) {
       await checkout.cleanup();
     });
 
-    const originalLanding = makeMe.aLaunchLanding
-      .capturedFrom({ repository })
-      .comparing({ base, revision: originalRevision })
-      .deliveredAs({
-        delivery: "legacy",
-        receipt: "41000000-0000-4000-8000-000000000001",
-      })
-      .receivedAt("2026-11-05T09:00:00.000Z")
-      .please();
-    const newerLanding = makeMe.aLaunchLanding
-      .capturedFrom({ repository })
-      .comparing({ base: originalRevision, revision: newerRevision })
-      .deliveredAs({
-        delivery: "41000000-0000-4000-8000-000000000002",
-        receipt: "41000000-0000-4000-8000-000000000002",
-      })
-      .receivedAt("2026-11-05T12:00:00.000Z")
-      .please();
-    const original = makeMe.aCiRun
-      .with({
-        id: 41,
-        attempt: 1,
-        headSha: originalRevision,
-        createdAt: "2026-11-05T10:00:00Z",
-        startedAt: "2026-11-05T10:01:00Z",
-        completedAt: "2026-11-05T10:03:00Z",
-      })
-      .please();
-    const rerun = makeMe.aCiRun
-      .with({
-        id: 41,
-        attempt: 2,
-        headSha: originalRevision,
-        createdAt: "2026-11-05T10:00:00Z",
-        startedAt: "2026-11-05T11:00:00Z",
-        completedAt: "2026-11-05T11:00:10Z",
-      })
-      .please();
-    const latest = makeMe.aCiRun
-      .with({
-        id: 42,
-        attempt: 1,
-        headSha: newerRevision,
-        createdAt: "2026-11-05T12:00:00Z",
-        startedAt: "2026-11-05T12:02:00Z",
-        completedAt: "2026-11-05T12:04:00Z",
-      })
-      .please();
-    const proof = makeMe.aCiProof
-      .forRun({ revision: originalRevision, runId: 41 })
-      .entries([makeMe.aCiProofEntry.at("tests").counting(1).please()])
-      .please();
-    const latestProof = makeMe.aCiProof
-      .forRun({ revision: newerRevision, runId: 42 })
-      .entries([makeMe.aCiProofEntry.at("tests").counting(1).please()])
-      .please();
-    await updateProjectHistory(source.id, () =>
-      makeMe.aLandedCiHistory
-        .inTrunkOrder([originalRevision, newerRevision])
-        .recording(
-          originalLanding,
-          "run/41/1",
-          makeMe.aKeptBuild
-            .with({
-              revision: originalRevision,
-              state: "pass",
-              runId: 41,
-              runAttempt: 1,
-              runUrl: "https://ci.invalid/runs/41",
-              startedAt: original.createdAt,
-              completedAt: original.completedAt,
-              timingBasis: undefined,
-              proof,
-            })
-            .please(),
-        )
-        .recording(
-          newerLanding,
-          "run/42/1",
-          makeMe.aKeptBuild
-            .with({
-              revision: newerRevision,
-              state: "pass",
-              runId: 42,
-              runAttempt: 1,
-              runUrl: "https://ci.invalid/runs/42",
-              startedAt: latest.startedAt,
-              completedAt: latest.completedAt,
-              proof: latestProof,
-            })
-            .please(),
-        )
-        .please(),
-    );
+    const { originalLanding, newerLanding, original, rerun, latest, history } =
+      attemptStartEvidence(repository, checkout.revisions);
+    await updateProjectHistory(source.id, () => history);
 
     expect(
       await performIntentCiHistoryRead(source, {
@@ -193,21 +97,16 @@ for (const bounds of ["available", "unavailable"] as const) {
     );
     const artifact = vi.fn();
 
-    await collectLandedCiPass({
+    await collectCheckoutLandedCiPass({
       source,
-      receipts: [originalLanding, newerLanding],
-      history: await keptLandedCiHistory(source.id),
       repository,
+      receipts: [originalLanding, newerLanding],
       stopped: stopped.signal,
-      read: passRead(source, repository, stopped.signal, {
+      read: {
         providers: { github },
         readArtifact: artifact,
-      }),
-      readProof: (project, subject, signal) =>
-        readIntentCiProof(project, subject, signal, () => repository, {
-          artifact,
-          adapter: readCiAdapterProof,
-        }),
+      },
+      proofs: { artifact },
     });
 
     const kept = await keptLandedCiHistory(source.id);

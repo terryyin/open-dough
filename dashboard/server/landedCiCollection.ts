@@ -21,14 +21,6 @@
 // collects nothing either unless its test asks: its harness sets
 // `DOUGH_TEST_LANDED_CI_COLLECTION=off`.
 
-import { homedir } from "node:os";
-import { collectCiFollowUps } from "./ciFollowUpCollection.ts";
-import { ciConfiguration } from "./baseCiJudgment.ts";
-import { landingCompletesStory } from "./completedStoryCapture.ts";
-import {
-  configuredRepeatProvider,
-  retainedRepeatProvider,
-} from "./ciFollowUpProvider.ts";
 import type { LaunchLanding } from "../src/launchLanding.ts";
 import type { LaunchRecord } from "../src/launchRecord.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -38,12 +30,10 @@ import {
   readIntentCiProof,
   type IntentCiProofReaders,
 } from "./intentCiProofRead.ts";
-import {
-  keptLandedCiHistory,
-  type ProjectHistory,
-} from "./landedCiHistoryStore.ts";
+import { keptLandedCiHistory } from "./landedCiHistoryStore.ts";
+import { collectProjectCiFollowUps } from "./landedCiFollowUpPass.ts";
 import { collectLandedCiPass } from "./landedCiPass.ts";
-import { landedCiReadSignal, passRead } from "./landedCiPassRead.ts";
+import { landedCiReadSignal, passRead, passTrunk } from "./landedCiPassRead.ts";
 import { readableRecordsByProject } from "./launchRecordStore.ts";
 import {
   projectEnvironment,
@@ -51,6 +41,10 @@ import {
 } from "./projectConfiguration.ts";
 import { repeatUntilStopped } from "./repeatingCheck.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import { localRecordGitCall } from "./localPinnedRecords.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
+
+type TrunkRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
 
 // How often recorded landings are collected again, so a pending one is
 // checked until it is final. A test may shorten it through the environment.
@@ -77,12 +71,14 @@ export async function collectProjectLandedCi(
     receipts,
     repository,
     stopped,
+    refresh,
     home,
   }: {
     readonly source: PublishedSource;
     readonly receipts: readonly LaunchLanding[];
     readonly repository: string;
     readonly stopped: AbortSignal;
+    readonly refresh: TrunkRefresh;
     readonly home?: string;
   },
   { runs, proofs }: LandedCiProviders = {},
@@ -95,7 +91,9 @@ export async function collectProjectLandedCi(
     repository,
     stopped,
     ...(home === undefined ? {} : { home }),
+    trunk: passTrunk(source, refresh, stopped),
     read: passRead(source, repository, stopped, {
+      git: (signal) => localRecordGitCall(source, signal),
       ...(runs === undefined ? {} : { providers: runs }),
       ...(artifact === undefined ? {} : { readArtifact: artifact }),
     }),
@@ -109,6 +107,7 @@ async function collectRecordedProjectCi(
   records: readonly LaunchRecord[],
   providers: LandedCiProviders,
   stopped: AbortSignal,
+  refresh: TrunkRefresh,
 ): Promise<void> {
   await collectProjectLandedCi(
     {
@@ -118,6 +117,7 @@ async function collectRecordedProjectCi(
       ),
       repository: executionCheckout(source).path,
       stopped,
+      refresh,
     },
     providers,
   );
@@ -129,34 +129,6 @@ async function collectRecordedProjectCi(
     );
 }
 
-export async function collectProjectCiFollowUps(
-  source: PublishedSource,
-  history: ProjectHistory,
-  signal: AbortSignal,
-): Promise<void> {
-  if (projectEnvironment() !== "production") return;
-  await collectCiFollowUps({
-    source,
-    history,
-    signal,
-    home: homedir(),
-    configuredProvider: () =>
-      configuredRepeatProvider(
-        source,
-        ciConfiguration(executionCheckout(source).path),
-      ),
-    retainedProvider: (request) => retainedRepeatProvider(source, request),
-    matchesStoryCompletion: async (identity, capture, signal) =>
-      (await landingCompletesStory(
-        source,
-        identity,
-        capture,
-        { remote: capture.remote, target: source.ref },
-        signal,
-      )) === "matched",
-  });
-}
-
 // Whether a server collects, how often it collects again, and its pass.
 export type LandedCiLifecycle = {
   readonly collects: () => boolean;
@@ -165,8 +137,10 @@ export type LandedCiLifecycle = {
 };
 
 // This machine's lifecycle: its environment decides whether it collects, and
-// each pass reads its launch records and configured projects' CI.
+// each pass reads its launch records and configured projects' CI at the trunk
+// the server's shared refresh verifies.
 export function machineLifecycle(
+  refresh: TrunkRefresh,
   providers: LandedCiProviders = {},
 ): LandedCiLifecycle {
   return {
@@ -182,6 +156,7 @@ export function machineLifecycle(
           records.get(source.id) ?? [],
           providers,
           stopped,
+          refresh,
         );
       }
     },
@@ -195,7 +170,7 @@ export class LandedCiCollection {
   // The pass asked for once the one under way ends.
   private next: Promise<void> | undefined;
 
-  constructor(private readonly lifecycle = machineLifecycle()) {
+  constructor(private readonly lifecycle: LandedCiLifecycle) {
     if (!lifecycle.collects()) return;
     void repeatUntilStopped(
       this.stopped.signal,

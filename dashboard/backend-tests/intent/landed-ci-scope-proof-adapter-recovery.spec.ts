@@ -6,11 +6,9 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { proofSummaryForEntry } from "../../test-support/support/ciProofArtifacts.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const command = ["adapter"];
@@ -85,13 +83,12 @@ test("a failed adapter proof command resumes after collector restart with the ex
     const stopped = new AbortController();
     const adapter = ciAdapterProofReader(requested);
     try {
-      await collectLandedCiPass({
+      await collectCheckoutLandedCiPass({
         source,
-        receipts,
-        history: await keptLandedCiHistory(source.id),
         repository,
+        receipts,
         stopped: stopped.signal,
-        read: passRead(source, repository, stopped.signal, {
+        read: {
           providers: {
             adapter: {
               discover,
@@ -99,12 +96,8 @@ test("a failed adapter proof command resumes after collector restart with the ex
             },
           },
           readArtifact: artifact,
-        }),
-        readProof: (project, subject, signal) =>
-          readIntentCiProof(project, subject, signal, () => repository, {
-            adapter,
-            artifact,
-          }),
+        },
+        proofs: { adapter, artifact },
       });
     } finally {
       stopped.abort();

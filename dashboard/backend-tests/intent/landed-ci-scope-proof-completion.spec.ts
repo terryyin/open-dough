@@ -1,3 +1,4 @@
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -28,12 +29,14 @@ import {
   keptScopeFileProof,
 } from "../../test-support/support/scopeHistoryProofs.ts";
 import { archiveOf, listedArtifact } from "../support/ciProofMemory.ts";
+import { stubFixtureHome } from "../support/fixtureHome.ts";
 import { dashboardReporting } from "../support/publisherDashboardOrigin.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const branch = "scoped-completion";
+// A published backlog lets the shared refresh verify the trunk.
 const description = makeMe.aRepository
-  .withBaseBeforeEveryLaunch()
+  .takingStories({ identity: "SEED-1#landed", title: "Landed" })
   .withWorkspace(branch, { from: "base" })
   .withUnpublishedRevision("revision", {
     files: { "scope-proof-completion.txt": "a completed change\n" },
@@ -42,7 +45,7 @@ const description = makeMe.aRepository
 
 test("retrying a completion delivery preserves its landing's one scoped measurement", async () => {
   const checkout = await materializeRepository(description);
-  vi.stubEnv("HOME", checkout.fixture);
+  stubFixtureHome(checkout.fixture, checkout.origin);
   vi.stubEnv("DOUGH_TEST_LANDED_CI_COLLECTION", "on");
   onTestFinished(async () => {
     vi.unstubAllEnvs();
@@ -119,7 +122,7 @@ test("retrying a completion delivery preserves its landing's one scoped measurem
     archive,
   });
   const collection = new LandedCiCollection(
-    machineLifecycle({
+    machineLifecycle(caseRefresh(), {
       runs: { github },
       proofs: { artifact },
     }),

@@ -22,7 +22,10 @@ import { deliverLanding } from "../../server/launchLandingReporting.ts";
 import { replaceRecords } from "../../server/launchRecordDocument.ts";
 import { keptSession } from "../../server/launchRecordStore.ts";
 import type { LaunchLanding } from "../../src/launchLanding.ts";
-import { configuredFixtureProject } from "../support/fixtureProject.ts";
+import {
+  caseRefresh,
+  configuredFixtureProject,
+} from "../support/fixtureProject.ts";
 import { dashboardReporting } from "../support/publisherDashboardOrigin.ts";
 import {
   heldGithubReads,
@@ -154,6 +157,7 @@ export async function collectReceiptBuild(
       repository,
       home,
       stopped: new AbortController().signal,
+      refresh: caseRefresh(),
     },
     {
       runs: { github: heldGithubReads(runs) },

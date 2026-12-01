@@ -4,11 +4,9 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
-import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
-import { collectLandedCiPass } from "../../server/landedCiPass.ts";
-import { passRead } from "../../server/landedCiPassRead.ts";
 import { proofSummaryForEntry } from "../../test-support/support/ciProofArtifacts.ts";
+import { collectCheckoutLandedCiPass } from "../support/landedCiCheckoutPass.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const command = ["adapter"];
@@ -89,13 +87,12 @@ test("two exact landing receipts for the same adapter attempt contribute one col
     }),
   );
 
-  await collectLandedCiPass({
+  await collectCheckoutLandedCiPass({
     source,
-    receipts,
-    history: await keptLandedCiHistory(source.id),
     repository,
+    receipts,
     stopped: stopped.signal,
-    read: passRead(source, repository, stopped.signal, {
+    read: {
       providers: {
         adapter: {
           discover,
@@ -103,12 +100,8 @@ test("two exact landing receipts for the same adapter attempt contribute one col
         },
       },
       readArtifact: artifact,
-    }),
-    readProof: (project, subject, signal) =>
-      readIntentCiProof(project, subject, signal, () => repository, {
-        adapter,
-        artifact,
-      }),
+    },
+    proofs: { adapter, artifact },
   });
 
   const key = `adapter/${JSON.stringify([runId, attemptId, revision])}`;

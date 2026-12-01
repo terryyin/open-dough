@@ -13,7 +13,6 @@
 // unanswered, and, for a bounded wait, while the Landed rule found no build
 // for it that CI may still make.
 
-import type { PublishedSource } from "../src/publishedSource.ts";
 import { newestRunFor } from "./baseCiNearest.ts";
 import {
   lookupResultBuild,
@@ -150,11 +149,6 @@ export async function landedSlotResolution(
 // The trunk revision a pass judges later builds against, one answer for both
 // the Landed lookup and the wait for a later run; none when it is unread.
 export type TrunkRead = () => Promise<string | undefined>;
-
-// The project's trunk as its execution checkout's tracking ref names it.
-export function trackingTrunk(source: PublishedSource): TrunkRead {
-  return () => Promise.resolve(`origin/${source.ref}`);
-}
 
 // What the Landed rule resolves one landing to now: the landed revision's own
 // completed build, a confirmed skip's equivalent build, a cancelled landing's
