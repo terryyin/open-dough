@@ -71,6 +71,10 @@ CI attempt `46589526274/1` exposed an obsolete Distribution expectation that
 the browser intercepts live CI. The test now observes the boundary's typed
 wait and both local histories. The reproduced failure and four passing cases
 are retained in `ci-46589526274-repair-report.md`.
+The same attempt exposed a project-removal test sampling the automatic
+start inbox's temporary lock. The journey now compares its retained runner
+records and directories, with the exact lock witness and three passing
+cases retained in `ci-46589526274-project-remove-report.md`.
 
 ## Outside-in proof
 
