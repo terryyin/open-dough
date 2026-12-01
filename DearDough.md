@@ -66,6 +66,7 @@ Former local code: DD-259.
   - Tool: Codex. Model: gpt-6.2-sol. Open Dough release: 0.3.117 (checkout at Take).
   - Evidence: Slice 1 passed scoped Dashboard backend, frontend and E2E proof, omitting the native Distribution client-history test. Its stale expectation that the browser withholds live CI failed in [Distribution Tests (2/3)](https://github.com/terryyin/open-dough/actions/runs/46589526274/job/142443631989).
   - Observed effect: Slice 2 paused. Local reproduction matched the missing rejection, and `01fd246a0` verified the boundary's typed wait and both local history reads before slice 2 resumed.
+- Execution: SEED-337#read-only-the-history-the-dashboard-needs (plan 926, first implementation `35c9dbded`). Observed on 2026-12-01 in Codex with installed guidance release 0.3.117 at Take. The slice 4 trace listed `Distribution/tests/support/dashboard-ci-scope-history-read.test.mjs`, but the focused gate and acceptance left its direct client call untested. The old response fixture failed [Distribution Tests (2/3)](https://github.com/terryyin/open-dough/actions/runs/46621808812/job/142553201651). Slice 5 paused while `636fd431e` reproduced and repaired the case, then resumed.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 
