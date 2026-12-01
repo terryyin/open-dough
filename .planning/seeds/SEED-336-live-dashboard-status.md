@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-13
 planted_during: Terry requested a staged move of live dashboard status to SSE after observing staggered Needs review flashes
 trigger_when: selected from the product backlog
-scope: five stories
+scope: four stories
 ---
 
 # SEED-336 — Keep dashboard status current with SSE
@@ -15,8 +15,8 @@ Developers monitoring work need a steady view of published and machine-local
 status. During a GitHub wait the Board continues following published work
 from Git on its revision stream or at the fallback check cadence.
 Local review state and sidebar links are polled independently, which adds
-requests and can make **Needs review** flash. Session status, CI follow-up, and
-host status have their own browser refresh schedules.
+requests and can make **Needs review** flash. Session status and CI follow-up have
+their own browser refresh schedules.
 
 ## Alternatives and rollout
 
@@ -24,15 +24,13 @@ Keeping the current behavior or manually refreshing leaves avoidable requests
 and delays. Retaining settled review links alone would remove a source of
 flicker, and belongs in the review story. The Board keeps its revision stream
 open across published updates during GitHub backoff. Bring review, session,
-CI follow-up, and host status onto that connection in order of user value. Each story delivers a usable view when later work waits.
-Host status comes last because its current sampler is already shared and the
-browser only reads it while the sidebar is visible.
+and CI follow-up status onto that connection in order of user value. Each story delivers a usable view when later work waits.
 
 Follow [ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them).
 Use [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md) to
 compare update latency, requests, transferred bytes, and backend work with the
 current behavior as the stories land. Terminal traffic stays on WebSocket.
-For all five stories, SSE events, snapshots, and HTTP fallbacks map directly to
+For all four stories, SSE events, snapshots, and HTTP fallbacks map directly to
 the same domain concepts, identities, and meanings, sharing one typed contract
 between `dashboard/server/` and `dashboard/src/` under
 [ADR 0002](../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
@@ -100,7 +98,7 @@ dashboard through server-sent events (SSE), without waiting for a poll.
 Not undertaken: a review change written outside this dashboard process (another
 dashboard server or a direct file edit) reaches a streaming page only when its
 stream reopens or the page reloads; a second stream or per-project stream;
-session, CI follow-up and host streaming (their own stories). The HTTP/1.1
+session and CI follow-up streaming (their own stories). The HTTP/1.1
 stream budget, review-state meanings and save rules are unchanged.
 
 #### Key examples
@@ -206,27 +204,3 @@ Use the shared stream for changes to the existing CI follow-up status. A
 visible done card updates from rerun in progress to the settled outcome, with
 its existing explanation and evidence links, without recurring CI follow-up
 GETs on a streaming page. A page catching up reads the current recorded state.
-This delivers live card feedback independently of host status.
-
-<a id="stream-host-status"></a>
-
-### See host status while the sidebar is open
-
-**Identity:** SEED-336#stream-host-status
-```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
-```
-
-#### Goal
-
-A developer viewing the Sessions sidebar sees current CPU and free-disk
-figures, with one shared backend sample for interested pages.
-
-#### Scope and evaluation
-
-Use the shared stream while the status is in view. Opening two sidebars shows
-their host figures without recurring per-page host-status GETs. Closing the
-last interested sidebar or hiding its page ends the sampling demand. Preserve
-the meaning and availability of the existing figures. Compare the traffic and
-sampling cost with the existing shared, visibility-scoped polling before
-keeping the migration. It is the first story to defer if the gain is too small.
