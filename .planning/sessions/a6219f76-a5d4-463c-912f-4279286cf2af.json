@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "sessionId": "a6219f76-a5d4-463c-912f-4279286cf2af",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T15:13:21.743Z",
+  "story": "SEED-413#shared-github-reads-and-revision-stream-via-vitest",
+  "ranges": [
+    {
+      "base": "44c146d005d8ad04d6624811ba7f187017cd0c8b",
+      "candidate": "00c1a79ab23114b4450472a38e55918897bda7f1"
+    },
+    {
+      "base": "00c1a79ab23114b4450472a38e55918897bda7f1",
+      "candidate": "d9e9c7551002e5b0639e7f4db93ed7777ffd5fc6"
+    },
+    {
+      "base": "d9e9c7551002e5b0639e7f4db93ed7777ffd5fc6",
+      "candidate": "b5835856d37849c0019b26500b69d9a8462cd15d"
+    },
+    {
+      "base": "b5835856d37849c0019b26500b69d9a8462cd15d",
+      "candidate": "64a1014578dd3c1776ca9cf87e924cd88615ceb9"
+    },
+    {
+      "base": "64a1014578dd3c1776ca9cf87e924cd88615ceb9",
+      "candidate": "90d624534c066eeab773f39354939a4b61aa1caf"
+    },
+    {
+      "base": "90d624534c066eeab773f39354939a4b61aa1caf",
+      "candidate": "e3cec9d2bd11d73096729cb2a7f33a496a33dc17"
+    },
+    {
+      "base": "e3cec9d2bd11d73096729cb2a7f33a496a33dc17",
+      "candidate": "a43016459be7d5a376c67d71b33af465aaeca71c"
+    },
+    {
+      "base": "a43016459be7d5a376c67d71b33af465aaeca71c",
+      "candidate": "4d93bdb582f648a1f69510d55ddf3186d2b2ef0d"
+    },
+    {
+      "base": "4d93bdb582f648a1f69510d55ddf3186d2b2ef0d",
+      "candidate": "1ec89b3acd5207d2804f52b8a6221f4a2be9005b"
+    },
+    {
+      "base": "1ec89b3acd5207d2804f52b8a6221f4a2be9005b",
+      "candidate": "d7aea49b156928b08443470e7a729ff2f222593c"
+    },
+    {
+      "base": "d7aea49b156928b08443470e7a729ff2f222593c",
+      "candidate": "33c3964e97fbb6b804ecf1c5aed318fa7f5fbd75"
+    },
+    {
+      "base": "ee4b8147c07f019723706ef80dab8cc5694a495a",
+      "candidate": "e2773fa512c44ddc53c5b4a2e57f263e95e6eea8"
+    }
+  ]
+}
