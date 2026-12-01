@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yuma-chan",
+  "email": "yuma-chan@example.org",
+  "identity": "SEED-435#tighten-published-ci-input-proof-and-seams",
+  "mode": "story-branch",
+  "branch": "claude/tighten-published-ci-input-proof-and-seams",
+  "host": "claude"
+}

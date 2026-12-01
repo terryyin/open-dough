@@ -33,10 +33,10 @@ intent introduced or affected by a newly developed story.
 - [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
 - [Run early deletion proof on the held Claude fixture](seeds/SEED-341-simplify-session-tests.md#move-early-recovery-onto-held-claude-fixture) — SEED-341#move-early-recovery-onto-held-claude-fixture ([plan](slice-plans/928-run-early-deletion-proof-on-the-held-claude-fixture/PLAN.md))
+- [Tighten published CI input proof and seams](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#tighten-published-ci-input-proof-and-seams) — SEED-435#tighten-published-ci-input-proof-and-seams ([plan](slice-plans/924-tighten-published-ci-input-proof-and-seams/PLAN.md))
 
 ## Backlog list
 
-- [Tighten published CI input proof and seams](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#tighten-published-ci-input-proof-and-seams) — SEED-435#tighten-published-ci-input-proof-and-seams
 - [Hold an automatic start when the published head cannot be verified](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#hold-automatic-start-on-unverified-git) — SEED-435#hold-automatic-start-on-unverified-git
 - [Resolve CI follow-ups and Landed collection at the verified trunk](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk) — SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
