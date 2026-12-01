@@ -194,6 +194,7 @@ and gap-only histories, closing and reopening, and Check again.
 The typed, mounted and browser proof passed. The wire showed one glance
 before demand, one evidence GET for each opened observation, and warm reuse.
 `slice4-implementation.md` retains setup, commands and receipts in Git evidence.
+CI run 46621808812 exposed the old Distribution response fixture. Its exact negotiated read passed after repair. See `ci-repair-46621808812-report.md`.
 
 ### 5. Selecting a CI chart entry reads its evidence
 
