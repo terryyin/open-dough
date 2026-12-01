@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "31e910b8-145e-41dc-ac02-1a067b9a7a07",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T13:17:25.154Z",
+  "story": "SEED-413#shared-github-reads-and-revision-stream-via-vitest",
+  "ranges": [
+    {
+      "base": "978009ad907b87fbb8549abcc7c47aa17780882a",
+      "candidate": "35e6fec1c55364cd3b470d9b184659531ce9903e"
+    }
+  ]
+}
