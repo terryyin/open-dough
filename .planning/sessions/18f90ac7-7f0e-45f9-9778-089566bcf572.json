@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "18f90ac7-7f0e-45f9-9778-089566bcf572",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T09:09:57.773Z",
+  "story": "SEED-341#move-early-recovery-onto-held-claude-fixture",
+  "ranges": [
+    {
+      "base": "edbd8f865df50fa2ec573e3d43e8e4d393daa199",
+      "candidate": "02bff7489e83dfded186b65789978cbe57a749af"
+    },
+    {
+      "base": "02bff7489e83dfded186b65789978cbe57a749af",
+      "candidate": "dbab7728c7981adcb995587d4261873afc11b6d5"
+    },
+    {
+      "base": "11f9a6dd3fb03b1763e17b095f389b60d8e4aef2",
+      "candidate": "489bfd9bff36d001b5867a026bd98082ebae0959"
+    }
+  ]
+}
