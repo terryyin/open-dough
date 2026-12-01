@@ -236,7 +236,7 @@ its E2E callers.
 
 ### 7. Start from installed skills and private copies with named revisions
 Type: Behavior
-Status: planned
+Status: done
 
 An empty request starts with the single initial commit and a valid empty
 backlog. Described, kept and run-wide origins give later copies the right
@@ -249,6 +249,11 @@ backlog identity evidence, bare and checkout Git checks, config and pack
 isolation, pushes, cleanup and surviving peer reads. The isolation spec
 is already 250 lines. Keep copy ownership with this proof and the installer
 source and failure cases with slice 8.
+
+Accepted: the default and private cases run on Vitest. The concurrent case
+moved unchanged to `start-origin-concurrent-copies`. `startOrigin` and run
+artifacts need no Playwright worker. The isolation spec keeps its two slice 8
+cases in 152 lines. Add `concurrent-copies` to the final roster.
 
 ### 8. Prepare current skills and clean only the failed layout's state
 Type: Behavior
