@@ -141,3 +141,86 @@ test("a failed attempt wait retries while the session stream keeps the overview 
   });
   expect(machine.readSessionsSince).toHaveBeenCalledTimes(1);
 });
+
+async function mountAttemptWaitRetry() {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const delivery = controlledRevisionDelivery();
+  const attempt = makeMe.anAcceptedAttempt.adHoc().please();
+  let failOldWait: () => void = () => {
+    throw new Error("The old wait was not started.");
+  };
+  const oldWait = new Promise<undefined>((resolve) => {
+    failOldWait = () => {
+      resolve(undefined);
+    };
+  });
+  const waitForAttemptChange = vi
+    .fn<MachineReadSource["waitForAttemptChange"]>()
+    .mockReturnValueOnce(oldWait)
+    .mockImplementation(() => new Promise(() => undefined));
+  const machine = await mountSessionCards({
+    reading: {
+      ...attemptAnswer(attempt, 1, true).please(),
+      revision: "initial",
+    },
+    machineReads: { waitForAttemptChange },
+    subscribeRevision: delivery.subscribeRevision,
+  });
+  await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(1);
+  expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
+    id: attempt.id,
+    changes: 1,
+  });
+  await expect.poll(() => delivery.subscriptions).toHaveLength(1);
+
+  async function observeNewerAttempt() {
+    const working = workingSession(
+      makeMe.aLaunchRecord.executing(readyStory).please(),
+    );
+    machine.answerWith({
+      ...attemptAnswer(attempt, 2, true).observing(working).please(),
+      revision: "newer",
+    });
+    delivery.subscriptions[0]?.handlers.onSessionsRevision?.("newer");
+    await expect.element(cardSession().state).toHaveTextContent("Working");
+  }
+
+  async function expectOnePromptWaitForNewerCounter() {
+    await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(2);
+    expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
+      id: attempt.id,
+      changes: 2,
+    });
+    await vi.advanceTimersByTimeAsync(checkIntervalMs);
+    expect(waitForAttemptChange).toHaveBeenCalledTimes(2);
+    expect(machine.readSessionsSince).toHaveBeenCalledTimes(2);
+  }
+
+  return {
+    failOldWait,
+    observeNewerAttempt,
+    expectOnePromptWaitForNewerCounter,
+    waitForAttemptChange,
+  };
+}
+
+test("a newer attempt counter skips the retry delay after the old wait fails", async () => {
+  const retry = await mountAttemptWaitRetry();
+  retry.failOldWait();
+  await vi.advanceTimersByTimeAsync(0);
+
+  await retry.observeNewerAttempt();
+  await retry.expectOnePromptWaitForNewerCounter();
+});
+
+test("a newer attempt counter starts one prompt wait once the old request fails", async () => {
+  const retry = await mountAttemptWaitRetry();
+  await retry.observeNewerAttempt();
+  expect(retry.waitForAttemptChange).toHaveBeenCalledTimes(1);
+
+  retry.failOldWait();
+  await retry.expectOnePromptWaitForNewerCounter();
+});

@@ -117,6 +117,20 @@ their consequences in the overview or count its GETs.
   Observer `codex-3bdcaefe` owns `/tmp/dough-ci-501/watch-4RwUhB`,
   PID 97932, command session 50085 and cell `g235:16`.
 
+### Attempt wait repair
+
+The branch CI frontend job in attempt 1 of run 46617498758 failed its
+refused-admission retry case at `ccb406aeacf133502de18b9421bc2dacaecbd099`.
+The same case failed locally on that revision. An active wait and a
+scheduled retry now have distinct states, so a new attempt counter can
+replace the failed wait's retry without overlapping an in-flight wait.
+The unchanged retained assertion and both relative orderings passed.
+Authored lint, Dashboard types, 30 mounted cases and eight one-worker E2E
+cases passed. See [diagnosis](diagnosis-attempt-wait-retry.md) and
+`ci-attempt-wait-repair-return.md` in checkout evidence.
+Independent review separated the two timing cases. The four-case mounted
+spec passed again. See `ci-attempt-wait-refactor-return.md`.
+
 ### Matched traffic baseline
 
 At `d1500fde5a75d81380651939bfd2046a17805e55` on the Mac on AC, run one
