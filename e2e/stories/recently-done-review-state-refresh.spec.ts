@@ -128,22 +128,19 @@ test("another page of the same server shows each saved review change from its st
     await other.card.expectReviewed(true);
   });
 
-  await test.step("Unreview it here: the other page shows it not reviewed", async () => {
-    await reviewed.unreview("Unreview this story?", "mouse");
-    await reviewed.expectReviewed(false);
-    await other.card.expectReviewed(false);
-  });
-
-  await test.step("Mark it as reviewed again here: the other page shows it reviewed, having read no review states", async () => {
-    await reviewed.markAsReviewed.click();
-    await other.card.expectReviewed(true);
-    expect(other.reads()).toBe(0);
-  });
-
   await test.step("Refresh to a later published story: listed first of four, story A still reviewed", async () => {
     await refreshedTo(page, await publishLaterStory(origin, published, now));
     await expectEntries(doneStoryReview(page).column, [later.title, ...titles]);
     await reviewed.expectReviewed(true);
+  });
+
+  await test.step("Unreview it here and see both pages update without another review read", async () => {
+    await reviewed.unreview("Unreview this story?", "mouse");
+    await Promise.all([
+      reviewed.expectReviewed(false),
+      other.card.expectReviewed(false),
+    ]);
+    expect(other.reads()).toBe(0);
   });
 
   await test.step("Select the later story: four entries, and it shows not reviewed", async () => {

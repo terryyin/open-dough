@@ -1,26 +1,12 @@
 // The read (and change) of one project's story review states; the
 // authenticated implementation binds the local endpoint.
 import { localSettingRequest } from "./localSettingRequest.ts";
+import { OrderedStoryReviewMarks } from "./orderedStoryReviewMarks.ts";
 import {
   storyReviewStateEndpoint,
   storyReviewStatesAnswerSchema,
-  type StoryReviewMark,
   type StoryReviewStateChange,
-  type StoryReviewStatesAnswer,
 } from "./storyReviewState.ts";
-
-// A project's marks as the dashboard server answered them, with the serving
-// server instance and the sequence of its last saved change, so a page can
-// keep the newest answer from one instance.
-export class OrderedStoryReviewMarks extends Map<string, StoryReviewMark> {
-  readonly serverInstance: string;
-  readonly sequence: number;
-  constructor({ stories, serverInstance, sequence }: StoryReviewStatesAnswer) {
-    super(Object.entries(stories));
-    this.serverInstance = serverInstance;
-    this.sequence = sequence;
-  }
-}
 
 const notRead = "The review state could not be read.";
 
@@ -34,7 +20,7 @@ export const reviewStateNotSaved = "The review state could not be saved.";
 export type StoryReviewStatesReadSource = (
   project: string,
   change?: StoryReviewStateChange,
-) => Promise<ReadonlyMap<string, StoryReviewMark>>;
+) => Promise<OrderedStoryReviewMarks>;
 
 export const authenticatedStoryReviewStatesReads: StoryReviewStatesReadSource =
   async (project, change) =>

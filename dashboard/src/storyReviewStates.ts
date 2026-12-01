@@ -7,22 +7,16 @@
 // (`./reviewStateStream.ts`), they replace the recurring read until the
 // stream is released. Of two answers from one server instance, the one with
 // the later change sequence is kept.
-import { useSyncExternalStore } from "react";
-import { localSettingState } from "./localSettingState.ts";
-import { heldOnPagePerKey } from "./pageReads.tsx";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import { heldOnPage, useStoryReviewStatesRead } from "./pageReads.tsx";
+import {
+  reviewStateStream,
+  type ReviewStateStream,
+} from "./reviewStateStream.ts";
 import type {
   StoryReviewMark,
   StoryReviewStateChange,
 } from "./storyReviewState.ts";
-import { OrderedStoryReviewMarks } from "./storyReviewStatesReadSource.ts";
-
-type Marks = ReadonlyMap<string, StoryReviewMark>;
-
-const replaces = (candidate: Marks, shown: Marks) =>
-  !(candidate instanceof OrderedStoryReviewMarks) ||
-  !(shown instanceof OrderedStoryReviewMarks) ||
-  candidate.serverInstance !== shown.serverInstance ||
-  candidate.sequence >= shown.sequence;
 
 export type StoryReviewStates = {
   // Each marked story's mark by identity, once the first read answers.
@@ -31,19 +25,11 @@ export type StoryReviewStates = {
   readonly change: (change: StoryReviewStateChange) => Promise<void>;
 };
 
-const useProjectReviewStates = heldOnPagePerKey(
-  (reads, project, reviewStream) => {
-    const state = localSettingState<Marks, StoryReviewStateChange>(
-      (change) => reads.reviewStates(project, change),
-      replaces,
-    );
-    reviewStream.watch(project, {
-      answered: state.offer,
-      released: state.resume,
-    });
-    return state;
-  },
+const StoryReviewStatesContext = createContext<ReviewStateStream | undefined>(
+  undefined,
 );
+export const StoryReviewStatesOnPage = StoryReviewStatesContext.Provider;
+const useUnstreamedReviewStates = heldOnPage(reviewStateStream);
 
 const unknown = () => undefined;
 const unsubscribed = () => () => undefined;
@@ -51,7 +37,10 @@ export function useStoryReviewStates(
   project: string,
   enabled: boolean,
 ): StoryReviewStates {
-  const state = useProjectReviewStates(project);
+  const unstreamed = useUnstreamedReviewStates();
+  const stream = useContext(StoryReviewStatesContext) ?? unstreamed;
+  const read = useStoryReviewStatesRead();
+  const state = stream.project(project, read);
   const reviewed = useSyncExternalStore(
     enabled ? state.subscribe : unsubscribed,
     enabled ? state.snapshot : unknown,

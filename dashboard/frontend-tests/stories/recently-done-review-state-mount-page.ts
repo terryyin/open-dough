@@ -8,6 +8,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
+import { OrderedStoryReviewMarks } from "../../src/orderedStoryReviewMarks.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
 import type { StoryReviewMark } from "../../src/storyReviewState.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
@@ -35,6 +36,8 @@ export function reviewStateStore(
       ),
     ]),
   );
+  const serverInstance = "review-state-store";
+  let sequence = 0;
   const changes: string[] = [];
   let gate: Promise<void> | undefined;
   const of = (project: string) => {
@@ -57,9 +60,14 @@ export function reviewStateStore(
         });
       else if (reviewed) stories.set(identity, { reviewedAt: now() });
       else stories.delete(identity);
+      sequence += 1;
       if (gate !== undefined) await gate;
     }
-    return new Map(stories);
+    return new OrderedStoryReviewMarks({
+      stories: Object.fromEntries(stories),
+      serverInstance,
+      sequence,
+    });
   };
   return {
     read,

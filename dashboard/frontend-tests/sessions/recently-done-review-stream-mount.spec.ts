@@ -28,6 +28,32 @@ test("a quiet streaming minute reads no review states once the stream answers th
   expect(cueOf(shown.row(linked.title))).toBe(true);
 });
 
+test("a review read answering after a newer streamed change keeps the streamed cue", async () => {
+  const frame = openReviewCue();
+  const held = frame.pygardonReview.hold();
+  const shown = await frame.mount();
+  await held.asked;
+  await expect.poll(shown.frame.subscriptionCount).toBe(1);
+  await shown.frame.reviewStatesStreamed(["open-dough"]);
+  await frame.savedElsewhere("pygardon", {
+    identity: linked.identity,
+    reviewed: true,
+  });
+  await shown.frame.reviewStatesStreamed(["pygardon"]);
+  await expect.poll(() => cueOf(shown.row(linked.title))).toBe(false);
+  expect(cueOf(shown.row(localSessionTitle))).toBe(false);
+
+  held.release();
+  await frame.savedElsewhere("open-dough", {
+    identity: linked.identity,
+    reviewed: false,
+  });
+  await shown.frame.reviewStatesStreamed(["open-dough"]);
+
+  await expect.poll(() => cueOf(shown.row(localSessionTitle))).toBe(true);
+  expect(cueOf(shown.row(linked.title))).toBe(false);
+});
+
 test("a stream gap keeps the shown cues, and the reopened stream's states reconcile them", async () => {
   pollWithFakeTimers();
   const frame = openReviewCue();

@@ -6,6 +6,7 @@ import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import { sessionListing } from "../../src/sessionListing.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
+import { reviewStateStore } from "../stories/recently-done-review-state-mount-page.ts";
 import { doneCard } from "./recently-done-column-page.ts";
 import { mountSessionCards, revealPage } from "./session-card-mount.ts";
 
@@ -123,7 +124,7 @@ test("a history answer adding a retained session's detail keeps its Needs review
     done,
     reading: reading("history-1", sessionListing(full)),
     machineReads: { readRetainedSession },
-    reviewStates: () => Promise.resolve(new Map()),
+    reviewStates: reviewStateStore().read,
   });
   await page.getByRole("button", { name: /^Sessions/ }).click();
   const region = page.getByRole("region", { name: "Recently done sessions" });

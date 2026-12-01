@@ -47,33 +47,6 @@ and construct the observation handler with only that status’s dependencies.
 
 ## Story decomposition
 
-<a id="tighten-review-stream-ordering-and-ownership"></a>
-
-### Tighten review stream ordering and ownership
-
-**Identity:** SEED-336#tighten-review-stream-ordering-and-ownership
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4a6fb8508f4ced2904ec4534ccdc19bd23b7d206e1af71a3b3a9b054a6b6d4db","plan":"7e4efeb79ba5446b7da27266179eba14f93c7366d4149040ec7f0fa73c8c649c"}}
-```
-
-**Goal.** Maintainers changing how the page orders review answers can trust
-that a stale review read answering after a newer streamed change fails a
-test. The next status that streams on the same connection finds the page's
-shared reads and polled settings free of review streaming. Developers keep
-the same review cues.
-
-**Scope.** Bounded retrospective correction of
-[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/89ab111313b10ffd2b320f9e9eb5c33de76decfd/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
-(SEED-335#keep-review-cues-current-with-sse, commits `5073e31e0..a1ae4f930`).
-Every review read answers ordered marks, and the escape that let an unordered
-answer replace the shown one is removed. A mount case proves the ordering.
-Review states own their streamed page state, so the shared page holder and
-the polled local setting return to their pre-story contracts. Remove one
-duplicated backend case and one redundant e2e save step. Product promises stay
-as they are.
-
-**Plan:** [932 Tighten review stream ordering and ownership](../slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md)
-
 <a id="stream-ci-follow-up-status"></a>
 
 ### See CI follow-up status change live
