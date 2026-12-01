@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Shunka-chan",
+  "email": "shunka-chan@example.org",
+  "identity": "SEED-353#declare-runtime-observation-repository-state",
+  "mode": "story-branch",
+  "branch": "claude/declare-runtime-and-observation-repository-state",
+  "host": "claude"
+}
