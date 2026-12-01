@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useVisibleProjects } from "./projectList.tsx";
 import { DashboardBanner } from "./DashboardBanner.tsx";
 import { usePublishedObservation } from "./publishedObservation.ts";
 import { useBoardScrolling } from "./boardScroll.ts";
 import { useAgentLaunches } from "./agentLaunches.ts";
+import type { FeedbackMaintenanceOverview } from "./FeedbackMaintenanceSettings.tsx";
 import { PageFrame } from "./PageFrame.tsx";
 import {
   FollowUpNavigationOnPage,
@@ -13,6 +14,7 @@ import { parseRoute } from "./dashboardRouteUrl.ts";
 import { useDashboardNavigation } from "./dashboardNavigation.ts";
 import { LaunchesOnPage } from "./pageLaunches.ts";
 import { StoryLaunchHandoffOnPage } from "./storyLaunchHandoff.tsx";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ConfiguredDashboardContent } from "./configuredDashboardContent.tsx";
 import { ConfiguredDashboardFrame } from "./configuredDashboardFrame.tsx";
@@ -25,12 +27,18 @@ export type DashboardSelection = {
   readonly select: (source: PublishedSource | undefined) => void;
 };
 
-export function ConfiguredDashboard(props: {
+type ConfiguredDashboardProps = {
   readonly reads: PageReads;
   readonly settingsOpen: boolean;
   readonly onOpenSettings: () => void;
   readonly onDashboardReady: (value: DashboardSelection) => void;
-}) {
+  readonly children?: (
+    dashboard: ReactNode,
+    overview: FeedbackMaintenanceOverview,
+  ) => ReactNode;
+};
+
+export function ConfiguredDashboard(props: ConfiguredDashboardProps) {
   return (
     <TransientRecoveryOnPage>
       <ConfiguredDashboardBody {...props} />
@@ -43,16 +51,13 @@ function ConfiguredDashboardBody({
   settingsOpen,
   onOpenSettings,
   onDashboardReady,
-}: {
-  readonly reads: PageReads;
-  readonly settingsOpen: boolean;
-  readonly onOpenSettings: () => void;
-  readonly onDashboardReady: (value: DashboardSelection) => void;
-}) {
+  children,
+}: ConfiguredDashboardProps) {
   useBoardScrolling(settingsOpen);
   const projects = useVisibleProjects();
   // Story review states arrive on the page's revision stream.
   const [reviewStream] = useState(reviewStateStream);
+  const [sessionsNotice, noteSessions] = useState<MachineSessionsNotice>();
   const initialSource = useRef(
     parseRoute(window.location, projects).route.source,
   );
@@ -74,6 +79,7 @@ function ConfiguredDashboardBody({
     initialSource.current,
     reads.observation,
     reviewStream,
+    noteSessions,
   );
   const readFailure = attempt.status === "failed" ? attempt.problem : undefined;
   const launches = useAgentLaunches(
@@ -84,6 +90,7 @@ function ConfiguredDashboardBody({
       readAfresh,
     },
     reads.machine,
+    sessionsNotice,
   );
 
   const {
@@ -139,7 +146,7 @@ function ConfiguredDashboardBody({
     />
   );
 
-  return (
+  const dashboard = (
     <PageReadsOnPage reads={reads} reviewStream={reviewStream}>
       <LaunchesOnPage value={launches}>
         <StoryLaunchHandoffOnPage>
@@ -215,4 +222,10 @@ function ConfiguredDashboardBody({
       </LaunchesOnPage>
     </PageReadsOnPage>
   );
+  return children === undefined
+    ? dashboard
+    : children(dashboard, {
+        feedbackMaintenance: launches.feedbackMaintenance,
+        rereadSessions: launches.rereadSessions,
+      });
 }

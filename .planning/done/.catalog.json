@@ -8,6 +8,12 @@
       "blob": "3c1cae3d6d81ba3df2b47fb9e4e8a5841e0cdfb8"
     },
     {
+      "fileName": "SEED-336_stream-session-status.json",
+      "identity": "SEED-336#stream-session-status",
+      "completedAt": "2026-12-01T10:38:39.770Z",
+      "blob": "0a5f5694cd75d8899ee5b582f88316b05d7ca45c"
+    },
+    {
       "fileName": "SEED-452_observe-frontend-tester-startup-timeouts.json",
       "identity": "SEED-452#observe-frontend-tester-startup-timeouts",
       "completedAt": "2026-12-01T10:36:54.333Z",

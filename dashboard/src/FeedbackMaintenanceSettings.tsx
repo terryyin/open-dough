@@ -4,13 +4,9 @@
 // (`./LaunchHostModel.tsx`), and a line naming the next due date read and the
 // last automatic launch's outcome from the machine's sessions answer
 // (`./feedbackMaintenanceState.ts`).
-import { useEffect, useRef, useState } from "react";
-import { readMachineSessionsSince } from "./machineSessionsReads.ts";
-import {
-  maintenanceStatusText,
-  type FeedbackMaintenanceState,
-} from "./feedbackMaintenanceState.ts";
-import { checkIntervalMs } from "./revisionCheckSchedule.ts";
+import { useEffect, useState } from "react";
+import { maintenanceStatusText } from "./feedbackMaintenanceState.ts";
+import type { ReadSessions } from "./readSessions.ts";
 import { LaunchHostModel } from "./LaunchHostModel.tsx";
 import {
   feedbackMaintenanceEndpoint,
@@ -72,38 +68,15 @@ function describe(setting: FeedbackMaintenanceSetting): string {
   ].join(", ");
 }
 
-// Where feedback maintenance stands, read with the machine's sessions now,
-// after each change of the setting, and then at the page's steady pace;
-// undefined while unread or while this dashboard checks nothing.
-function useMaintenanceState(
-  setting: FeedbackMaintenanceSetting | undefined,
-): FeedbackMaintenanceState | undefined {
-  const [state, setState] = useState<FeedbackMaintenanceState>();
-  // The revision of the latest full answer this check took.
-  const heldRevision = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    let current = true;
-    heldRevision.current = undefined;
-    const read = () => {
-      void readMachineSessionsSince(heldRevision.current).then((answer) => {
-        if (!current || answer === undefined) return;
-        if ("unchanged" in answer) return;
-        if (answer.revision !== undefined)
-          heldRevision.current = answer.revision;
-        setState(answer.feedbackMaintenance);
-      });
-    };
-    read();
-    const reading = setInterval(read, checkIntervalMs);
-    return () => {
-      current = false;
-      clearInterval(reading);
-    };
-  }, [setting]);
-  return state;
-}
+export type FeedbackMaintenanceOverview = Pick<
+  ReadSessions,
+  "feedbackMaintenance" | "rereadSessions"
+>;
 
-export function FeedbackMaintenanceSettings() {
+export function FeedbackMaintenanceSettings({
+  feedbackMaintenance,
+  rereadSessions,
+}: FeedbackMaintenanceOverview) {
   const projects = useProjects();
   const {
     value: setting,
@@ -116,7 +89,6 @@ export function FeedbackMaintenanceSettings() {
     "The feedback maintenance setting could not be read.",
     updateFailure,
   );
-  const maintenance = useMaintenanceState(setting);
   const [host, setHost] = useState<HostIdentity>("claude");
   const [model, setModel] = useState("");
   const [effort, setEffort] = useState("");
@@ -136,15 +108,17 @@ export function FeedbackMaintenanceSettings() {
     host,
   );
   function update(turnOff: boolean) {
-    void change(() =>
-      turnOff
-        ? settingRequest(feedbackMaintenanceRemoveEndpoint, {})
-        : settingRequest(feedbackMaintenanceSaveEndpoint, {
+    void change(async () => {
+      const updated = turnOff
+        ? await settingRequest(feedbackMaintenanceRemoveEndpoint, {})
+        : await settingRequest(feedbackMaintenanceSaveEndpoint, {
             host,
             ...(model === "" ? {} : { model }),
             ...(host !== "codex" || effort === "" ? {} : { effort }),
-          }),
-    );
+          });
+      rereadSessions();
+      return updated;
+    });
   }
   const enabled = setting?.enabled === true;
   return (
@@ -159,9 +133,9 @@ export function FeedbackMaintenanceSettings() {
         Feedback maintenance:{" "}
         {setting === undefined ? "Status unavailable" : describe(setting)}
       </p>
-      {maintenance !== undefined && (
+      {feedbackMaintenance !== undefined && (
         <p role="status" className="settings-note">
-          {maintenanceStatusText(maintenance)}
+          {maintenanceStatusText(feedbackMaintenance)}
         </p>
       )}
       <p className="settings-note">

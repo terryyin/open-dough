@@ -18,6 +18,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { requestOwnerScope } from "./ghRead.ts";
+import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
 import type { RevisionStreamAsk } from "./requestedRevisionStream.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
 import { endRevisionStream } from "./revisionStreamEvents.ts";
@@ -47,6 +48,7 @@ export class RevisionStreamObservation {
   constructor(
     private readonly readers: RevisionStreamReaders,
     private readonly reviewChanges: ReviewStateChanges,
+    private readonly subscribeSessions?: SubscribeMachineSessionRevision,
   ) {}
 
   async open(
@@ -90,7 +92,7 @@ export class RevisionStreamObservation {
       });
       this.byKey.set(key, observation);
     }
-    observation.open(ask, req, res, admission);
+    observation.open(ask, req, res, admission, this.subscribeSessions);
   }
 
   // Releases an open its page left, or the boundary closed, before it joined.

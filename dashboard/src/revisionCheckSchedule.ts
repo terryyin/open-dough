@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from "react";
 import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { Visibility } from "./pageVisibility.ts";
 import type { PublishedObservationReadSource } from "./publishedObservationReadSource.ts";
 import type { PublishedSource } from "./publishedSource.ts";
@@ -58,6 +59,8 @@ export type RevisionDeliveryAnswers = RevisionAnswerHandlers &
     readonly onDeliveryLost: () => void;
     // Where a held stream delivers story review states.
     readonly reviewDelivery: ReviewStateDelivery;
+    readonly onSessionsNotice?:
+      ((notice: MachineSessionsNotice) => void) | undefined;
   };
 
 export function useRevisionCheckSchedule({

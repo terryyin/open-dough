@@ -92,6 +92,7 @@ export class SharedObservation<T, K extends Key = Key> {
     private readonly observe: (key: K) => Promise<T>,
     // How long a settled result serves later demand, read on each demand.
     private readonly reuseMs: () => number,
+    private readonly onSettled?: (value: T) => void,
   ) {}
 
   // The observation under `key`: a settled one within the reuse window, the
@@ -149,6 +150,7 @@ export class SharedObservation<T, K extends Key = Key> {
         if (this.running !== running) return;
         this.running = undefined;
         this.settled = { key, generation, at: observationNow(), value };
+        this.onSettled?.(value);
       },
       () => {
         if (this.running === running) this.running = undefined;

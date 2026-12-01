@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
 - [Resolve CI follow-ups and Landed collection at the verified trunk](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk) — SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk ([plan](slice-plans/930-resolve-ci-follow-ups-and-landed-collection-at-verified-trunk/PLAN.md))
 

@@ -33,7 +33,7 @@ import {
   sessionShown,
 } from "../src/sessionShown.ts";
 import type { MachineSessionObservation } from "./machineSessionObservation.ts";
-import { configuredLimit } from "./configuredLimit.ts";
+import { machineSessionObservationPaceMs } from "./machineSessionRevisionDelivery.ts";
 import { repeatUntilStopped } from "./repeatingCheck.ts";
 import { dashboardDestinationUrl } from "../src/dashboardDestination.ts";
 import {
@@ -41,12 +41,6 @@ import {
   sendTerminalNotification,
   type TerminalNotificationSender,
 } from "./terminalNotifier.ts";
-
-// How often the sessions are read. A test may shorten it through the
-// environment.
-function checkMs(): number {
-  return configuredLimit("DOUGH_ALERT_CHECK_MS", 15_000);
-}
 
 const noDestination =
   "The dashboard has no listening loopback HTTP address for notification clicks.";
@@ -166,10 +160,14 @@ export class SessionAlerts {
 
   private async run(): Promise<void> {
     const { signal } = this.stopped;
-    await repeatUntilStopped(signal, checkMs, async () => {
-      await this.poll(signal);
-      return undefined;
-    });
+    await repeatUntilStopped(
+      signal,
+      machineSessionObservationPaceMs,
+      async () => {
+        await this.poll(signal);
+        return undefined;
+      },
+    );
   }
 
   private async poll(signal: AbortSignal): Promise<void> {

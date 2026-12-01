@@ -35,7 +35,6 @@ const sessionsOf = (
   return {
     rereadOffers: () => undefined,
     rereadSessions: () => undefined,
-    observations: 1,
     creations: answer.creations,
     hostOperations: answer.hostOperations,
     readHistory: () => undefined,

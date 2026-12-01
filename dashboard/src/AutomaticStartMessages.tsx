@@ -3,25 +3,18 @@
 // answered unread messages. A message's story opens through the page's story
 // references, which leave the message unread and give their own unavailable
 // feedback while this list stays open and readable. Mark as read keeps the
-// read on this machine; every open page reads the inbox again as its machine
-// observations settle, so the mark reaches them, and a read mark this page
+// read on this machine; every visible page refreshes its inbox, so the mark
+// reaches them, and a read mark this page
 // confirmed outlasts an answer read before it.
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Inbox } from "lucide-react";
 import { IconButton } from "./Icon.tsx";
 import { MessagesList, type Read } from "./AutomaticStartMessagesList.tsx";
-import { LaunchesOnPage } from "./pageLaunches.ts";
 import {
   useAutomaticStartMessageReadMarks,
   useAutomaticStartMessagesReads,
 } from "./pageReads.tsx";
+import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 import "./automatic-start-messages.css";
 
 // An answer with every read mark this page confirmed kept read.
@@ -35,13 +28,11 @@ function keepingMarks(answer: Read, marked: ReadonlySet<string>): Read {
   };
 }
 
-// Reads the inbox on arrival, each time Messages opens and each time the
-// page's machine observations settle; a read the page moved on from is
-// cancelled and reports nothing. `markRead` answers whether the mark held.
-function useMessages(
-  open: boolean,
-  observations: number,
-): { answer: Read; markRead: (id: string) => Promise<boolean> } {
+// The inbox can change independently of the machine-session overview.
+function useMessages(open: boolean): {
+  answer: Read;
+  markRead: (id: string) => Promise<boolean>;
+} {
   const read = useAutomaticStartMessagesReads();
   const mark = useAutomaticStartMessageReadMarks();
   const marked = useRef(new Set<string>());
@@ -59,30 +50,47 @@ function useMessages(
     [mark],
   );
   useEffect(() => {
-    const controller = new AbortController();
-    read(controller.signal).then(
-      (answered) => {
-        if (!controller.signal.aborted)
+    let controller: AbortController | undefined;
+    let next: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      const pending = new AbortController();
+      controller = pending;
+      try {
+        const answered = await read(pending.signal);
+        if (!pending.signal.aborted)
           setAnswer(keepingMarks(answered, marked.current));
-      },
-      () => {
-        if (!controller.signal.aborted)
+      } catch {
+        if (!pending.signal.aborted)
           setAnswer((last) =>
             last.kind === "messages" ? last : { kind: "failed" },
           );
-      },
-    );
-    return () => {
-      controller.abort();
+      }
+      if (!pending.signal.aborted)
+        next = setTimeout(() => {
+          void refresh();
+        }, checkIntervalMs);
     };
-  }, [read, open, observations]);
+    const stop = () => {
+      controller?.abort();
+      clearTimeout(next);
+    };
+    const visibilityChanged = () => {
+      stop();
+      if (document.visibilityState !== "hidden") void refresh();
+    };
+    document.addEventListener("visibilitychange", visibilityChanged);
+    visibilityChanged();
+    return () => {
+      document.removeEventListener("visibilitychange", visibilityChanged);
+      stop();
+    };
+  }, [read, open]);
   return { answer, markRead };
 }
 
 export function MessagesControl() {
   const [open, setOpen] = useState(false);
-  const observations = useContext(LaunchesOnPage)?.observations ?? 0;
-  const { answer, markRead } = useMessages(open, observations);
+  const { answer, markRead } = useMessages(open);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const panelId = useId();

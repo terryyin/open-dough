@@ -24,6 +24,29 @@ export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
 
+export const machineSessionsRevisionEvent = "machine-sessions-revision";
+export const machineSessionsConfirmationMs = 15_000;
+export const machineSessionsRevisionEventSchema = z.object({
+  revision: z.string().min(1),
+});
+
+export type MachineSessionsNotice = {
+  readonly revision: string;
+  readonly signal: AbortSignal;
+  readonly receivedAt: number;
+};
+
+export function machineSessionsRevisionFrom(data: string): string | undefined {
+  try {
+    const decoded = machineSessionsRevisionEventSchema.safeParse(
+      JSON.parse(data),
+    );
+    return decoded.success ? decoded.data.revision : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const unchangedSchema = z.object({
   unchanged: z.literal(true),
   revision: z.string().min(1),

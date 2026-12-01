@@ -56,6 +56,7 @@ export function useLaunchRecordActions({
     "deleteRecord" | "markDone" | "markRead"
   >;
   readonly setRecords: (
+    keys: readonly string[],
     change: (known: readonly LaunchWithState[]) => readonly LaunchWithState[],
   ) => void;
   // Keeps what a read says besides its records.
@@ -65,11 +66,10 @@ export function useLaunchRecordActions({
 }): LaunchRecordActions {
   const replaceRecord = useCallback(
     (answered: LaunchWithState) => {
-      setRecords((current) =>
+      const key = sessionKey(answered.session);
+      setRecords([key], (current) =>
         current.map((record) =>
-          sessionKey(record.session) === sessionKey(answered.session)
-            ? answered
-            : record,
+          sessionKey(record.session) === key ? answered : record,
         ),
       );
     },
@@ -104,11 +104,10 @@ export function useLaunchRecordActions({
       if (answer.kind === "state-known") {
         replaceRecord(answer.record);
       } else if (answer.kind === "deleted") {
-        deletedAt.current.set(sessionKey(record.session), Date.now());
-        setRecords((current) =>
-          current.filter(
-            (each) => sessionKey(each.session) !== sessionKey(record.session),
-          ),
+        const key = sessionKey(record.session);
+        deletedAt.current.set(key, Date.now());
+        setRecords([key], (current) =>
+          current.filter((each) => sessionKey(each.session) !== key),
         );
       }
       return answer;
@@ -124,10 +123,11 @@ export function useLaunchRecordActions({
         // entry the developer recovered, not only the answered key.
         const previousKey = sessionKey(record.session);
         const answered = answer.record;
-        setRecords((current) =>
+        const nextKey = sessionKey(answered.session);
+        setRecords([previousKey, nextKey], (current) =>
           current.map((entry) =>
             sessionKey(entry.session) === previousKey ||
-            sessionKey(entry.session) === sessionKey(answered.session)
+            sessionKey(entry.session) === nextKey
               ? answered
               : entry,
           ),

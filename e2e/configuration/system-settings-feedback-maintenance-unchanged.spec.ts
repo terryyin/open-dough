@@ -1,8 +1,5 @@
-// With the settings view open on a quiet machine, the feedback-maintenance
-// check sends the revision it holds. A second check is answered unchanged
-// (under 1 KiB) and the feedback-maintenance status line stays shown.
-
-import type { Page, Response } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
 import { sessionsRevisionHeader } from "../../dashboard/src/machineSessionsRevision.ts";
@@ -11,71 +8,212 @@ import {
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import {
+  openSettings,
+  settingsLine,
+} from "../../dashboard/test-support/feedbackMaintenanceDuePage.ts";
 import { serveInstalledOpenDough } from "../../dashboard/test-support/installedCatalogPublication.ts";
 import {
   givePageItsTurns,
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
+import {
+  isRevisionStream,
+  streamServerEnv,
+} from "../../dashboard/test-support/revisionStreamJourney.ts";
+import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
+import { keepMoreLaunchRecordsBesideServer } from "../../dashboard/test-support/support/launchStore.ts";
+import { projectConfigurationMachine } from "../../dashboard/test-support/support/projectConfigurationMachine.ts";
+import {
+  back,
+  settings,
+} from "../../dashboard/test-support/support/systemSettingsPage.ts";
 
-test.use({ projectFolders: ["open-dough"] });
+function isOverview(request: Request) {
+  return (
+    new URL(request.url()).pathname === agentLaunchEndpoint &&
+    request.method() === "GET"
+  );
+}
 
-const section = (page: Page) =>
-  page.getByRole("region", { name: "Feedback maintenance", exact: true });
+function watchDeliveries(page: Page) {
+  const overviews: Request[] = [];
+  const streams: Request[] = [];
+  page.on("request", (request) => {
+    if (isOverview(request)) overviews.push(request);
+    if (isRevisionStream(request.url())) streams.push(request);
+  });
+  return { overviews, streams };
+}
 
-const maintenanceLine = (page: Page) =>
-  section(page)
-    .getByRole("status")
-    .filter({ hasText: "Last automatic launch" });
+function completedMaintenanceStatus(due: string) {
+  return `Next due date not read yet. Last automatic launch: done (due ${due}).`;
+}
 
-test("a second feedback-maintenance check on a quiet machine is answered unchanged under 1 KiB", async ({
-  page,
-  dashboard,
-}) => {
-  await serveInstalledOpenDough(dashboard);
-  await pausePageClockAt(page, new Date());
-  await page.goto("/?view=settings");
-  await expect(maintenanceLine(page)).toBeVisible();
-  // The setting's answer leads to a full read of its own, so the page's
-  // start-up reads are over only once it has sent and seen answered every
-  // request it sends without page time passing.
-  await untilPageRequestsAnswered(page);
-  const shown = await maintenanceLine(page).innerText();
+test.describe("with a stream", () => {
+  test.use({
+    projectFolders: ["open-dough"],
+    preholdRevisionStreamSlots: false,
+    extraEnv: { ...streamServerEnv, DOUGH_ALERT_CHECK_MS: "250" },
+  });
 
-  const answers: {
-    readonly held: boolean;
-    readonly unchanged: boolean;
-    readonly bytes: number;
-  }[] = [];
-  const noted = async (response: Response) => {
-    const request = response.request();
-    if (
-      request.method() !== "GET" ||
-      new URL(request.url()).pathname !== agentLaunchEndpoint
-    )
-      return;
-    const body = await response.text();
-    const answer = JSON.parse(body) as { unchanged?: true };
-    answers.push({
-      held: request.headers()[sessionsRevisionHeader] !== undefined,
-      unchanged: answer.unchanged === true,
-      bytes: Buffer.byteLength(body),
+  test("Settings shows changed feedback maintenance on the Board's stream and stays quiet", async ({
+    page,
+    dashboard,
+  }) => {
+    const { overviews, streams, due } =
+      await test.step("Given Open Dough is installed and page polling is paused", async () => {
+        await serveInstalledOpenDough(dashboard);
+        await pausePageClockAt(page, new Date());
+        return { ...watchDeliveries(page), due: dayFromToday(-1) };
+      });
+
+    const completedLaunch =
+      await test.step("And a maintenance launch has finished", () =>
+        makeMe.aLaunchRecord
+          .adHoc({
+            title: "Feedback maintenance",
+            storyIdentity: "SEED-001#feedback-maintenance",
+            maintenance: { due },
+          })
+          .inClaudeSession({ sessionId: "maintenance-complete" })
+          .markedDone()
+          .please());
+
+    await test.step("When the developer opens the Board on an admitted stream", async () => {
+      const admitted = page.waitForResponse(
+        (response) => isRevisionStream(response.url()) && response.ok(),
+      );
+      await page.goto("/");
+      await admitted;
     });
-  };
-  page.on("response", noted);
-  try {
-    await page.clock.runFor(checkIntervalMs);
-    await givePageItsTurns(page);
-    await expect.poll(() => answers.length).toBeGreaterThan(0);
-    await untilPageRequestsAnswered(page);
-  } finally {
-    page.off("response", noted);
-  }
 
-  expect(answers.length).toBeGreaterThan(0);
-  for (const answered of answers) {
-    expect(answered.held).toBe(true);
-    expect(answered.unchanged).toBe(true);
-    expect(answered.bytes).toBeLessThan(1_024);
-  }
-  await expect(maintenanceLine(page)).toHaveText(shown);
+    await test.step("Then the Board settles one overview read", async () => {
+      await untilPageRequestsAnswered(page);
+      expect(overviews).toHaveLength(1);
+    });
+
+    await test.step("When the developer opens Settings", () =>
+      settings(page).click());
+
+    await test.step("Then Settings shows the current maintenance fact from that overview", async () => {
+      await expect(settingsLine(page)).toHaveText(
+        "Next due date not read yet. Last automatic launch: none yet.",
+      );
+      await untilPageRequestsAnswered(page);
+      expect(overviews).toHaveLength(1);
+    });
+
+    await test.step("When the machine records the completed maintenance launch", () =>
+      keepMoreLaunchRecordsBesideServer(dashboard.home, [completedLaunch]));
+
+    await test.step("Then Settings shows the completion before any browser poll", () =>
+      expect(settingsLine(page)).toHaveText(completedMaintenanceStatus(due)));
+
+    await test.step("And the changed overview read carries the revision already held", async () => {
+      await untilPageRequestsAnswered(page);
+      expect(overviews).toHaveLength(2);
+      expect(overviews[1]?.headers()[sessionsRevisionHeader]).toBeDefined();
+    });
+
+    await test.step("When a polling interval passes on the quiet machine", async () => {
+      await page.clock.runFor(checkIntervalMs);
+      await givePageItsTurns(page);
+    });
+
+    await test.step("Then Settings keeps the completion without reading again", async () => {
+      await expect(settingsLine(page)).toHaveText(
+        completedMaintenanceStatus(due),
+      );
+      expect(overviews).toHaveLength(2);
+    });
+
+    await test.step("When the developer returns to the Board", () =>
+      back(page).click());
+
+    await test.step("Then the Board restores Settings focus and keeps the same overview", async () => {
+      await expect(settings(page)).toBeFocused();
+      await untilPageRequestsAnswered(page);
+      expect(overviews).toHaveLength(2);
+    });
+
+    await test.step("And the page has still opened just one stream", () => {
+      expect(streams).toHaveLength(1);
+    });
+  });
+});
+
+test.describe("without configured projects", () => {
+  let fixture: ReturnType<typeof projectConfigurationMachine>;
+  test.beforeEach(() => {
+    fixture = projectConfigurationMachine();
+  });
+  test.afterEach(async () => fixture.close());
+
+  test("an initially open Settings view with no configured projects still reads one conditional overview", async ({
+    page,
+  }) => {
+    const server =
+      await test.step("Given the dashboard has no projects", () => {
+        fixture.save("[]\n");
+        return fixture.start("preview");
+      });
+
+    const { overviews, streams } =
+      await test.step("And page polling is paused", async () => {
+        await pausePageClockAt(page, new Date());
+        return watchDeliveries(page);
+      });
+
+    const initial =
+      await test.step("When the developer opens Settings directly", async () => {
+        const response = page.waitForResponse((answer) =>
+          isOverview(answer.request()),
+        );
+        await openSettings(page, server);
+        return response;
+      });
+
+    await test.step("Then Settings settles one overview read", async () => {
+      expect(initial.ok()).toBe(true);
+      await untilPageRequestsAnswered(page);
+      expect(overviews).toHaveLength(1);
+    });
+
+    const response =
+      await test.step("When the visible page spends one polling interval without a stream", async () => {
+        const next = page.waitForResponse((response) =>
+          isOverview(response.request()),
+        );
+        await page.clock.runFor(checkIntervalMs);
+        return next;
+      });
+
+    await test.step("Then a conditional read sends the held overview revision", () => {
+      expect(
+        response.request().headers()[sessionsRevisionHeader],
+      ).toBeDefined();
+    });
+
+    await test.step("And the unchanged answer is under 1 KiB", async () => {
+      const body = await response.text();
+      expect(JSON.parse(body)).toMatchObject({ unchanged: true });
+      expect(Buffer.byteLength(body)).toBeLessThan(1_024);
+    });
+
+    await test.step("When the developer returns to the Board", () =>
+      back(page).click());
+
+    await test.step("Then the empty Board restores Settings focus", async () => {
+      await expect(settings(page)).toBeFocused();
+      await expect(
+        page.getByRole("heading", { name: "No projects configured" }),
+      ).toBeVisible();
+    });
+
+    await test.step("And the page has used just the two overview reads and no streams", () => {
+      expect(overviews).toHaveLength(2);
+      expect(streams).toHaveLength(0);
+    });
+  });
 });

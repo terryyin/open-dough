@@ -32,6 +32,7 @@ import { shownSnapshotOf } from "./startupReconciliation.ts";
 import { shownAtRevision } from "./publishedWork.ts";
 import { useObservationAttempt } from "./observationAttempt.ts";
 import { useObservedRevisionDelivery } from "./observedRevisionDelivery.ts";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import {
   focusedStoryCard,
   restoreSnapshotFocus,
@@ -45,6 +46,7 @@ export function usePublishedObservation(
   initialSource: PublishedSource | undefined,
   reads: PublishedObservationReadSource,
   reviewDelivery: ReviewStateDelivery,
+  onSessionsNotice?: (notice: MachineSessionsNotice) => void,
 ) {
   const schedule = useTransientRecoverySchedule();
   // The project this dashboard is currently observing. Selecting another
@@ -71,12 +73,10 @@ export function usePublishedObservation(
     restart,
   } = useObservationAttempt();
   const { request, requestSnapshot, requestMovedProgress } = useReadRequest();
-  // Whether the latest read, detail included, has finished.
   const [readSettled, setReadSettled] = useState(false);
   const { visibility, visibilityChanges, settleRevealed } = usePageVisibility();
   const heldFocus = useRef<FocusedStoryCard | undefined>(undefined);
   const deferredFocus = useRef<FocusedStoryCard | undefined>(undefined);
-  // The snapshot shown, for a read of moved branches' progress to start from.
   const shownWork = useRef<PublishedWork | undefined>(undefined);
   shownWork.current = retrieval.work;
   // Letting go of the current read leaves shown only what it answered.
@@ -178,6 +178,7 @@ export function usePublishedObservation(
     checkRevision: reads.checkRevision,
     subscribeRevision: reads.subscribeRevision,
     reviewDelivery,
+    onSessionsNotice,
     source,
     shownRevision: work?.revision,
     shownRefAskedAt: work?.refAskedAt,

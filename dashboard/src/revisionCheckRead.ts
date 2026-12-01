@@ -16,6 +16,10 @@ import {
   revisionStreamAtParameter,
   revisionStreamReviewsParameter,
 } from "./authenticatedReadRules.ts";
+import {
+  machineSessionsRevisionEvent,
+  machineSessionsRevisionFrom,
+} from "./machineSessionsRevision.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
 import { throwStreamFailure } from "./revisionStreamFailure.ts";
@@ -156,6 +160,7 @@ export type RevisionStreamHandlers = {
   readonly onReviewStates: (event: StoryReviewStatesEvent) => void;
   readonly onFailure: (error: unknown) => void;
   readonly onLost: () => void;
+  readonly onSessionsRevision?: (revision: string) => void;
 };
 
 export type RevisionStreamSubscription = {
@@ -179,6 +184,14 @@ export function subscribePublishedRevision(
     if (decoded !== undefined) handlers.onReviewStates(decoded);
   };
   stream.addEventListener(storyReviewStatesEvent, reviewStates);
+  const noteSessionsRevision = (event: Event) => {
+    const data: unknown =
+      event instanceof MessageEvent ? event.data : undefined;
+    if (typeof data !== "string") return;
+    const revision = machineSessionsRevisionFrom(data);
+    if (revision !== undefined) handlers.onSessionsRevision?.(revision);
+  };
+  stream.addEventListener(machineSessionsRevisionEvent, noteSessionsRevision);
   stream.onmessage = (event) => {
     const data: unknown = event.data;
     if (typeof data !== "string") {
@@ -195,6 +208,10 @@ export function subscribePublishedRevision(
   };
   return {
     close: () => {
+      stream.removeEventListener(
+        machineSessionsRevisionEvent,
+        noteSessionsRevision,
+      );
       stream.onmessage = null;
       stream.onerror = null;
       stream.removeEventListener(storyReviewStatesEvent, reviewStates);
