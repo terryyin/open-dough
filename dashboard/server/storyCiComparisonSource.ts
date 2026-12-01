@@ -1,13 +1,11 @@
 // Acquisition used by the authenticated story comparison read. Endpoint facts
 // remain owned by the published Git readers; build selection consumes the
 // same external history/provider/artifact boundary in every caller. Done
-// evidence and a Trunk Mode Taken claim are read in Review at the trunk the
-// mounted refresh verified (`./verifiedBranchHistory.ts`), which is also
-// the ceiling for later trunk builds; ancestry, workflow-at-revision and
+// evidence and the Taken claim and tip are read in Review at one snapshot the
+// mounted refresh verified (`./storyComparisonEndpoints.ts`), whose trunk is
+// also the ceiling for later trunk builds; ancestry, workflow-at-revision and
 // subjects come from Review. CI settings and adapter commands stay in the
 // execution checkout, whose root must be the project's own for an adapter.
-// A Story Branch Taken claim still acquires its tip in the execution
-// checkout and walks it there.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
 import {
@@ -15,31 +13,25 @@ import {
   type ComparisonBuildSource,
 } from "./comparisonBuildSource.ts";
 import { ciConfiguration } from "./baseCiJudgment.ts";
-import {
-  defaultGitOutputLimit,
-  gitProblem,
-  runGit,
-  type GitCall,
-} from "./gitRunner.ts";
+import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
+import { defaultGitOutputLimit, gitProblem, runGit } from "./gitRunner.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import { lookupContext } from "./intentCiComparisonSlots.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import { verifiedBranchHead } from "./verifiedBranchHistory.ts";
+import {
+  comparisonEndpoints,
+  type ComparisonEndpoints,
+} from "./storyComparisonEndpoints.ts";
 import { readableRecordsByProject } from "./launchRecordStore.ts";
 import { readStoredLandedCiHistory } from "./landedCiHistoryStore.ts";
 import type { LandingReceiptFacts } from "./landedCiReceipt.ts";
 import { observationNow } from "./observationClock.ts";
 import {
   checkoutRootProblem,
-  publishedStoryEndpoints,
   type PublishedStoryEndpointFacts,
 } from "./storyPublishedEndpoints.ts";
-import {
-  takenStoryClaim,
-  takenStoryEndpoints,
-  type TakenStoryEndpoints,
-} from "./takenStoryEndpoints.ts";
+import type { TakenStoryEndpoints } from "./takenStoryEndpoints.ts";
 
 // The mounted refresh whose verified trunk admits a comparison's Git.
 export type ComparisonRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
@@ -77,62 +69,43 @@ export function storyCiComparisonSource(
   home?: string,
 ): StoryCiComparisonSource {
   const review = localRecordGitCall(source, signal);
-  let admitted: Promise<string | null | undefined> | undefined;
-  const verified = () => {
-    admitted ??= verifiedBranchHead(source, source.ref, refresh, signal);
-    return admitted;
-  };
-  const unverified = {
-    kind: "unavailable",
-    explanation: `The published head of ${source.ref} could not be verified.`,
-  } as const;
+  // The read's one wait budget, shared by a required-branch recheck.
+  const deadline = Date.now() + readWaitLimitMs;
+  let resolved: Promise<ComparisonEndpoints> | undefined;
   let trunkHead = "";
-  // Until a Story Branch claim reads its covered tip in Review, its tip is
-  // fetched into, and walked in, the execution checkout.
-  let history: GitCall | undefined = review;
+  const endpoints = async (identity: string) => {
+    resolved ??= comparisonEndpoints(
+      source,
+      identity,
+      refresh,
+      review,
+      deadline,
+    );
+    const answer = await resolved;
+    trunkHead = answer.trunk ?? "";
+    return answer;
+  };
   return {
     async publishedEndpoints(identity) {
-      const pin = await verified();
-      if (typeof pin !== "string") return unverified;
-      trunkHead = pin;
-      return publishedStoryEndpoints(
-        source,
-        { repository: review.cwd, published: pin },
-        identity,
-        signal,
-      );
+      const answer = await endpoints(identity);
+      return answer.phase === "done" ? answer.endpoints : { kind: "absent" };
     },
     async takenEndpoints(identity) {
-      const pin = await verified();
-      if (typeof pin !== "string") return unverified;
-      trunkHead = pin;
-      try {
-        const taken = await takenStoryClaim(source, identity, review, pin);
-        if (taken.kind !== "claim") return taken;
-        const { identity: claimed, mode, storyStart, agent } = taken.facts;
-        if (mode === "story-branch") {
-          history = undefined;
-          return await takenStoryEndpoints(source, identity, signal);
-        }
-        const facts = { identity: claimed, mode, storyStart, agent };
-        return { kind: "facts", facts: { ...facts, liveTip: pin } };
-      } catch (error) {
-        if (signal.aborted) throw error;
-        return {
-          kind: "unavailable",
-          explanation: `Taken story comparison endpoints could not be read: ${gitProblem(error)}`,
-        };
-      }
+      const answer = await endpoints(identity);
+      if (answer.phase === "taken") return answer.endpoints;
+      return answer.endpoints.kind === "unavailable"
+        ? answer.endpoints
+        : {
+            kind: "unavailable",
+            explanation: `${identity} has published completion evidence.`,
+          };
     },
     async buildsFor(branch) {
       const rootProblem = await adapterRootProblem(source, signal);
       if (rootProblem !== undefined) return { unavailable: rootProblem };
-      const context = await lookupContext(
-        source,
-        signal,
-        branch,
-        history === undefined ? {} : { git: history },
-      );
+      const context = await lookupContext(source, signal, branch, {
+        git: review,
+      });
       if ("unavailable" in context) return context;
       const { call, workflow, lookupOrGap } = context;
       if ("state" in lookupOrGap) return { judgment: lookupOrGap };

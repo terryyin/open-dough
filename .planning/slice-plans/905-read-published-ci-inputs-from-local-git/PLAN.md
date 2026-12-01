@@ -141,7 +141,12 @@ Disposition: proved by slice 6: `e2e/intent/intent-ci-comparison-trunk-finality.
 ### G2. Taken Story Branch comparison still acquires through the execution checkout
 Reported: slice 6 — "Until slice 7, a Taken Story Branch comparison reads the claim twice: once in Review to learn the mode, then through the old checkout path."
 Story clause: "For a Taken story, use the published claim parent as the baseline and the confirmed tip for its mode as the provisional endpoint."
-Disposition: interim until slices 7
+Disposition: proved by slice 7: `dashboard/backend-tests/intent/ci-comparison-mounted-taken-branch.spec.ts` (`s7-mounted15`) — with the execution checkout renamed away, the story start is the claim parent and the branch build is exact at the snapshot's covered tip, through 4 origin upload-packs and no checkout fetch; a claim changed during the required-branch check is read from the answering snapshot. `takenStoryEndpoints()`, `liveTipOf` and `ghRevision.ts` are deleted.
+
+### G3. A failed required-branch check is not driven separately
+Reported: slice 7 — "The \"unreadable branch\" wording is observed in the case where the second check did not cover the branch. A failed second check gives the same wording by construction, but no test drives that path."
+Story clause: "A failed check cannot establish that the branch is gone."
+Disposition: proved by slice 7: `storyComparisonEndpoints.ts` reads a failed and an uncovered required check through the same `undefined` head from `verifiedSnapshot`, giving the could-not-be-verified explanation, never the deleted one; `ci-comparison-mounted-taken-branch.spec.ts` case 2 observes that explanation, and `intent-ci-status-story-branch.spec.ts` observes an unreachable origin giving unread rather than unpublished.
 
 ## Ordered slices
 
@@ -335,7 +340,7 @@ Done journey with the checkout renamed away, and backend `intent/`,
 ### 7. Compare Taken Story Branch CI at its covered tip
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior. Resolve Done precedence, the Taken claim, its parent and the
 provisional tip against the answering snapshot. Ask for the recorded branch

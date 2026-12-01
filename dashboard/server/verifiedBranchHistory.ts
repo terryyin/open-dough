@@ -18,6 +18,7 @@ import type { PinnedTexts } from "./pinnedTexts.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   coveredHead,
+  type OriginTrunkDemand,
   type SharedVerifiedOriginTrunk,
 } from "./sharedVerifiedOriginTrunk.ts";
 
@@ -58,25 +59,48 @@ export function verifiedBranchHistory(
 // refresh: the trunk revision for the configured ref, a story branch's exact
 // covered head, `null` for a confirmed absence, or undefined when the check
 // answered no verified head. A departed demand rethrows its abort.
-export async function verifiedBranchHead(
+async function verifiedBranchHead(
   source: PublishedSource,
   branch: string,
-  { pinned, trunks }: Pick<ProjectRefresh, "pinned" | "trunks">,
+  refresh: Pick<ProjectRefresh, "pinned" | "trunks">,
   signal: AbortSignal,
   fresh = false,
 ): Promise<string | null | undefined> {
   const trunkRef = branch === source.ref;
-  const demanded = await trunks.demand(
+  const snapshot = await verifiedSnapshot(
     source,
-    pinned,
+    refresh,
     signal,
     trunkRef ? { fresh } : { fresh, required: [branch] },
   );
+  if (snapshot === undefined) return undefined;
+  return trunkRef ? snapshot.trunk : snapshot.head(branch);
+}
+
+// One answering check, as a comparison's endpoints read it
+// (`./storyComparisonEndpoints.ts`): its verified trunk and each branch it
+// covered, by `coveredHead`. Undefined when the check answered no verified
+// head.
+export type VerifiedSnapshot = {
+  readonly trunk: string;
+  readonly head: (branch: string) => string | null | undefined;
+};
+
+export async function verifiedSnapshot(
+  source: PublishedSource,
+  { pinned, trunks }: Pick<ProjectRefresh, "pinned" | "trunks">,
+  signal: AbortSignal,
+  demand: OriginTrunkDemand = {},
+): Promise<VerifiedSnapshot | undefined> {
+  const demanded = await trunks.demand(source, pinned, signal, demand);
   if (demanded.kind === "departed") {
     signal.throwIfAborted();
     throw signal.reason;
   }
   const trunk = demanded.kind === "observed" ? demanded.value.trunk : undefined;
   if (trunk?.kind !== "verified" || trunk.unrecorded === true) return undefined;
-  return trunkRef ? trunk.revision : coveredHead(trunk, branch);
+  return {
+    trunk: trunk.revision,
+    head: (branch) => coveredHead(trunk, branch),
+  };
 }

@@ -145,20 +145,6 @@ export async function fetchGitTarget(
   );
 }
 
-// Fetch exactly an advertised commit, also into a reader that tracks only
-// trunk. The transport owns Git and its helpers through cancellation.
-export async function fetchAdvertisedCommit(
-  remote: string,
-  commit: string,
-  call: GitCall,
-): Promise<void> {
-  await fetchGitTransport(
-    ["fetch", "--quiet", "--no-write-fetch-head", remote, commit],
-    call,
-  );
-  await runGit(["rev-parse", "--verify", `${commit}^{commit}`], call);
-}
-
 // Ensures the repository holds `revision`, first fetching the trunk `target`
 // from `remote` when it lacks the commit, as a machine that has not fetched
 // since another one published would.

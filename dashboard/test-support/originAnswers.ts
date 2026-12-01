@@ -107,19 +107,6 @@ export function asHeadsListing(
   return headsAnswer({ ...branches, main: sha }, mainAnswer.headers);
 }
 
-// GitHub's answer naming the commit a published branch head points at.
-export function branchRefAnswer(branch: string, sha: string): RawAnswer {
-  return {
-    status: 200,
-    contentType: "application/json; charset=utf-8",
-    body: JSON.stringify({
-      ref: `refs/heads/${branch}`,
-      node_id: "REF_fixture",
-      object: { sha, type: "commit" },
-    }),
-  };
-}
-
 // A commit as GitHub describes one: its sha, and its Git committer's name
 // and time.
 export function fixtureCommit(

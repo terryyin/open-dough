@@ -113,7 +113,7 @@ export function isCiJudgmentCall({ request }: GhCall): boolean {
   return isActionsRequest(request);
 }
 
-// The judgment's GitHub calls among `calls`, each named by the branch asked:
+// The judgment's GitHub calls among `calls`, each named by what it asked:
 // a ref read by name, a runs listing by its branch, and the workflow lookup.
 export function branchJudgmentCalls(calls: readonly GhCall[]): string[] {
   return calls
@@ -121,8 +121,7 @@ export function branchJudgmentCalls(calls: readonly GhCall[]): string[] {
       if (request.kind === "actions-workflow") return [request.kind];
       if (request.kind === "actions-runs")
         return [`actions-runs ${request.branch}`];
-      if (request.kind === "ref") return [`ref ${request.ref}`];
-      return request.kind === "branch" ? [`branch ${request.branch}`] : [];
+      return request.kind === "ref" ? [`ref ${request.ref}`] : [];
     })
     .sort();
 }

@@ -13,7 +13,7 @@ import { publishedStoryEvidence } from "./storyPublishedEvidence.ts";
 import { publishedStoryComparison } from "./storyReviewPublished.ts";
 import { reviewRepositoryPath, withSyncFailure } from "./reviewRepository.ts";
 import { takenPin, type TakenOpen } from "./storyReviewTakenPin.ts";
-import { takenStoryClaim } from "./takenStoryEndpoints.ts";
+import { claimedStoryBranch, takenStoryClaim } from "./takenStoryEndpoints.ts";
 
 type PublishedTakenReview = Extract<
   StoryReview,
@@ -50,13 +50,7 @@ export async function publishedTakenReview(
     const git = async (...args: string[]) =>
       (await runGit(args, call)).stdout.trim();
     let taken = await takenStoryClaim(source, identity, call, pin.trunk);
-    const storyBranch =
-      taken.kind === "claim" &&
-      taken.facts.mode === "story-branch" &&
-      taken.facts.branch !== undefined &&
-      isSafeBranchName(taken.facts.branch)
-        ? taken.facts.branch
-        : undefined;
+    const storyBranch = claimedStoryBranch(taken);
     let branchHead =
       storyBranch === undefined ? undefined : await pin.head(storyBranch);
     // A check that already covered the branch answers it; otherwise the

@@ -5,7 +5,6 @@
 import type { Page } from "@playwright/test";
 import { githubFor } from "./dashboardTest.ts";
 import {
-  branchRefAnswer,
   commitAnswer,
   headsAnswer,
   noConnection,
@@ -126,15 +125,6 @@ export function publishMovingFiles(
           ),
           [ref]: trunk.revision,
         }),
-      );
-    }
-    if (request.kind === "branch") {
-      observe(requests, call);
-      const head = branches.get(request.branch);
-      return Promise.resolve(
-        head === undefined
-          ? notFoundAnswer()
-          : branchRefAnswer(request.branch, head.revision),
       );
     }
     if (request.kind === "compare") {

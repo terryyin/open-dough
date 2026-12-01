@@ -13,7 +13,6 @@ import {
 // otherwise for a directory's JSON listing. A commit list
 // asks for the commits that changed one path in a revision's history, as many
 // as one page holds. A
-// branch request asks which commit one published branch head names; a
 // matching-refs request lists every published branch head, conditionally on
 // an `If-None-Match` header's entity tag when one is given. A compare request
 // asks how a head commit relates to a base commit.
@@ -33,11 +32,6 @@ export type GhRequest =
       readonly kind: "matching-refs";
       readonly repository: string;
       readonly ifNoneMatch: string | undefined;
-    }
-  | {
-      readonly kind: "branch";
-      readonly repository: string;
-      readonly branch: string;
     }
   | {
       readonly kind: "content";
@@ -154,16 +148,6 @@ export function parseRequest(argv: readonly string[]): GhRequest {
       kind: "matching-refs",
       repository: heads[1],
       ifNoneMatch: headerArgument(argv, "If-None-Match"),
-    };
-  }
-  const branch = /^repos\/([^/]+\/[^/]+)\/git\/ref\/heads\/(.+)$/.exec(
-    endpoint,
-  );
-  if (branch?.[1] !== undefined && branch[2] !== undefined) {
-    return {
-      kind: "branch",
-      repository: branch[1],
-      branch: branch[2].split("/").map(decodeURIComponent).join("/"),
     };
   }
   const commitList = /^repos\/([^/]+\/[^/]+)\/commits\?(.+)$/.exec(endpoint);
