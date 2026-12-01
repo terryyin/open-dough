@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-336#stream-ci-follow-up-status",
+  "title": "See CI follow-up status change live",
+  "completedAt": "2026-12-01T13:14:57.068Z",
+  "developer": "Terry Yin",
+  "agent": "Julia-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol",
+  "intentCoverage": {
+    "report": "**Caught.** The maintained Chromium journey caught the loss of a settled CI slowdown update on an existing revision stream for `SEED-336#stream-ci-follow-up-status` at `f24dfb9fe7ed29346f96fef8786c2b46d6119796`.\n\nThe scratch fault in `dashboard/src/ciFollowUpStreamRead.ts` discarded a decoded frame containing a `slow` card before calling `cards.changed`. The fixture and test assertions stayed intact. The phone journey used Story A and run 71 with a 105-second original, a 106-second repeat, and a 100-second average.\n\nThe baseline and restored runs each selected the one test in `e2e/intent/recently-done-ci-automatic-repeat.spec.ts` and passed. In the faulted run, the opening card showed progress, the connection was confirmed, and the ledger reached the settled state. Independently, Chromium recorded receipt of a valid `slow` frame carrying the fixture's three timings. The maintained `slow card` assertion at line 73 failed because the DOM still displayed “CI rerun in progress” instead of “Possible CI slowdown”. The pre-probe and restored Git states matched byte for byte, the restored rerun passed, and the scratch checkout was retired. The fault diff, strict run records, browser witness, and error context are retained alongside this report.\n\nEach run used the same focused command.\n\n```sh\nnpm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES caffeinate -s -i npm run --silent test:e2e -- e2e/intent/recently-done-ci-automatic-repeat.spec.ts\n```\n\n**Next proof action.** Keep the existing journey and its settled-card assertion for this fault.\n\n- **Test runtime.** 62,883 ms measured across the strict Playwright runs. The baseline took 37,067 ms, the faulted run took 16,895 ms, and the restored run took 8,921 ms. The composed commands, including authored lint, took 75,838 ms in total.\n- **Human effort.** Unavailable. This delegated probe had no separately measured human effort.\n- **Agent effort.** Unavailable. The host exposed elapsed time without a separate active-agent effort measurement.\n\n\n- **Invocation-to-report elapsed.** 186596 ms (measured), from 1796130576000 to 1796130762596 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\n## Wrap-up disposition\n\nChecked revision `f24dfb9fe7ed29346f96fef8786c2b46d6119796`. Caught. Keep the existing settled-card assertion. This observation requires no follow-up.\n"
+  }
+}

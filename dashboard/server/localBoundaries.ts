@@ -16,6 +16,7 @@
 // project configuration and streamed by its authenticated read boundary.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
+import { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
@@ -35,6 +36,7 @@ import { installUsageMiddleware } from "./usageBoundary.ts";
 export function localBoundaries(): readonly LocalBoundary[] {
   const refresh = new ProjectRefresh();
   const reviewChanges = new ReviewStateChanges();
+  const ciFollowUpChanges = new CiFollowUpChanges(refresh);
   let sessions: MachineSessionObservation | undefined;
   return [
     {
@@ -79,6 +81,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
           (signal, send) => {
             sessions?.subscribeRevision(signal, send);
           },
+          ciFollowUpChanges,
         ),
     },
     {
@@ -88,6 +91,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
           middlewares,
           httpServer,
           refresh,
+          ciFollowUpChanges,
         );
         sessions = launch.sessions;
         return launch;

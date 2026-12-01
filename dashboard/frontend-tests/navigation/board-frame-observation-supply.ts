@@ -50,6 +50,7 @@ export type BoardFrameObservation = {
   readonly revisionChanged: (revision: string) => void;
   readonly revisionCheckFailed: (error: Error) => void;
   readonly subscriptionCount: () => number;
+  readonly ciFollowUpStream: () => RevisionStreamHandlers["ciFollowUps"];
   // The held stream's review states of these projects, read from the frame's
   // review source, as the stream's snapshot at open or after a change.
   readonly reviewStatesStreamed: (projects: readonly string[]) => Promise<void>;
@@ -221,6 +222,7 @@ export function boardFrameObservationSupplying(
       heldStream().onFailure(error);
     },
     subscriptionCount: () => streamHandlers.length,
+    ciFollowUpStream: () => heldStream().ciFollowUps,
     reviewStatesStreamed: async (projects) => {
       const read = reviewStates ?? pageReadsSupplying({}).reviewStates;
       const answers = await Promise.all(

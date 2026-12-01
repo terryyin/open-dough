@@ -12,6 +12,7 @@ import { submitLanding } from "./launchLandingReporting.ts";
 import { submitCompletion, completionEndpoint } from "./completionReporting.ts";
 import type { NativeDoneMarks } from "./doneMarks.ts";
 import type { LandedCiCollection } from "./landedCiCollection.ts";
+import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { heldCursorSessions } from "./hosts/cursor/heldSessions.ts";
 import { recoverCursorSession } from "./hosts/cursor/recover.ts";
 import { deleted } from "./launchRecordDeletion.ts";
@@ -86,13 +87,17 @@ export async function answer(
   initialSync: ReviewInitialSync,
   refresh: ProjectRefresh,
   heldStarts: Pick<AutomaticStartInbox, "nudge">,
+  ciFollowUpChanges?: CiFollowUpChanges,
 ): Promise<AgentLaunchAnswer> {
   try {
     if (
       url.pathname === landingPrepareEndpoint ||
       url.pathname === landingEndpoint
     ) {
-      return { status: 200, body: await submitLanding(req, landedCi) };
+      return {
+        status: 200,
+        body: await submitLanding(req, landedCi, ciFollowUpChanges),
+      };
     }
     if (url.pathname === sessionAttachmentEndpoint) {
       return {

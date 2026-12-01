@@ -1,6 +1,7 @@
 // Retained evidence only: browsing never acquires CI.
 import type { IncomingMessage } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import type { CiFollowUpAnswer } from "../src/ciFollowUp.ts";
 import { configuredProject } from "./projectConfiguration.ts";
 import { readFollowUps, type FollowUpLedger } from "./ciFollowUpStore.ts";
 import { historyWallTimeMs } from "../src/landedCiHistory.ts";
@@ -16,10 +17,16 @@ export async function followUpAnswer(
   ledger: FollowUpLedger,
   refresh: FollowUpRefresh,
   signal: AbortSignal,
-) {
-  const completed = await completedFollowUps(source, ledger, refresh, signal);
+): Promise<CiFollowUpAnswer> {
+  const { publishedRevision, landings } = await completedFollowUps(
+    source,
+    ledger,
+    refresh,
+    signal,
+  );
   return {
-    cards: completed.flatMap((landing) => {
+    ...(publishedRevision === undefined ? {} : { publishedRevision }),
+    cards: landings.flatMap((landing) => {
       const request = landing.request;
       const evidence = request ?? landing.assessment;
       const originalMs = historyWallTimeMs(
@@ -91,13 +98,14 @@ export async function answerCiFollowUp(
       503,
       "Retained follow-up evidence is unavailable.",
     );
-  const [landing] =
+  const completed =
     identity === null || revision === null
-      ? []
+      ? undefined
       : await completedFollowUps(source, read.document, refresh, signal, {
           identity,
           revision,
         });
+  const landing = completed?.landings[0];
   const reading =
     landing === undefined ? undefined : retainedFollowUpOf(landing);
   if (reading === undefined)

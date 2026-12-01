@@ -22,6 +22,7 @@ import { PageReadsOnPage, type PageReads } from "./pageReads.tsx";
 import { reviewStateStream } from "./reviewStateStream.ts";
 import { StoryReviewStatesOnPage } from "./storyReviewStates.ts";
 import { TransientRecoveryOnPage } from "./transientRecovery.ts";
+import { CiFollowUpsOnPage } from "./ciFollowUpPage.tsx";
 
 export type DashboardSelection = {
   readonly source: PublishedSource | undefined;
@@ -42,7 +43,9 @@ type ConfiguredDashboardProps = {
 export function ConfiguredDashboard(props: ConfiguredDashboardProps) {
   return (
     <TransientRecoveryOnPage>
-      <ConfiguredDashboardBody {...props} />
+      <CiFollowUpsOnPage>
+        <ConfiguredDashboardBody {...props} />
+      </CiFollowUpsOnPage>
     </TransientRecoveryOnPage>
   );
 }

@@ -43,6 +43,7 @@ import { repeatUntilStopped } from "./repeatingCheck.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
+import type { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 
 type TrunkRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
 
@@ -108,6 +109,7 @@ async function collectRecordedProjectCi(
   providers: LandedCiProviders,
   stopped: AbortSignal,
   refresh: TrunkRefresh,
+  changes?: CiFollowUpChanges,
 ): Promise<void> {
   await collectProjectLandedCi(
     {
@@ -126,6 +128,11 @@ async function collectRecordedProjectCi(
       source,
       await keptLandedCiHistory(source.id),
       landedCiReadSignal(stopped),
+      changes === undefined
+        ? undefined
+        : (ledger) => {
+            void changes.announce(source.id, ledger);
+          },
     );
 }
 
@@ -142,6 +149,7 @@ export type LandedCiLifecycle = {
 export function machineLifecycle(
   refresh: TrunkRefresh,
   providers: LandedCiProviders = {},
+  changes?: CiFollowUpChanges,
 ): LandedCiLifecycle {
   return {
     collects,
@@ -157,6 +165,7 @@ export function machineLifecycle(
           providers,
           stopped,
           refresh,
+          changes,
         );
       }
     },

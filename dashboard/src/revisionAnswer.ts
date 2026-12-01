@@ -8,6 +8,7 @@ import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
 import type {
   RevisionCheck,
   RevisionConfirmation,
+  RevisionSample,
 } from "./revisionCheckRead.ts";
 import { movedBranches } from "./movedBranchProgress.ts";
 
@@ -24,6 +25,16 @@ export type RevisionAnswerHandlers = {
 // Whether delivery should ask again at its pace (`continue`), or a read the
 // answer started will resettle the observation (`reading`).
 export type RevisionAnswerReaction = "continue" | "reading";
+
+export function checkFromRevisionSample(
+  { revision, confirmation, heads }: RevisionSample,
+  shownRevision: string,
+): RevisionCheck {
+  const confirmed = confirmation === undefined ? {} : { confirmation };
+  return revision === shownRevision
+    ? { changed: false, heads, ...confirmed }
+    : { changed: true, revision, ...confirmed };
+}
 
 export function reactToRevisionCheck(
   check: RevisionCheck,

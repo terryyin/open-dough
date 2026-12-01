@@ -15,13 +15,21 @@ import {
 } from "../../dashboard/test-support/support/ciFollowUpSavedRequests.ts";
 import { expectNoSidewaysScrollIn } from "../../dashboard/test-support/pageLayout.ts";
 import {
+  isRevisionStream,
+  streamServerEnv,
+} from "../../dashboard/test-support/revisionStreamJourney.ts";
+import { ciFollowUpEndpoint } from "../../dashboard/src/ciFollowUp.ts";
+import { ConnectionMark } from "../observation/connectionMark.ts";
+import {
   ciFollowUpWarning,
   expectWholeOnPhone,
+  followUpLink,
   shownCiFollowUpCard,
 } from "../../dashboard/test-support/support/ciFollowUpReadingPage.ts";
 
 test.use({
-  extraEnv: recheckingLandedCi,
+  extraEnv: { ...recheckingLandedCi, ...streamServerEnv },
+  preholdRevisionStreamSlots: false,
   viewport: { width: 390, height: 844 },
 });
 // The case whose origin starts from the kept published story.
@@ -43,18 +51,25 @@ keptStoryTest(
     const saved = () => savedRepeatRequest(dashboard, 71)?.outcome;
     kept.provider(71).setRepeat({ status: "queued" });
     await expect.poll(() => saved()?.kind, "progress saved").toBe("progress");
-    await page.clock.install();
+    const followUpReads: string[] = [];
+    const streams: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (isRevisionStream(url)) streams.push(url);
+      if (new URL(url).pathname === ciFollowUpEndpoint) followUpReads.push(url);
+    });
     await page.goto(dashboard.baseURL);
     const card = await shownCiFollowUpCard(page, "Story A");
     await expect(card, "progress card").toContainText("CI rerun in progress");
     await expect(card, "provisional rule").toContainText(
       "Provisional rule: repeat once at or above 5%",
     );
+    await expect.poll(() => streams.length).toBe(1);
+    await new ConnectionMark(page).shows("connected");
+    const openedReads = followUpReads.length;
     kept.provider(71).setRepeat({ seconds: 106 });
     // The pass that reads the finished repeat settles the request.
     await expect.poll(() => saved()?.settled, "repeat saved").toBe(true);
-    // The page reads its cards again at its own pace.
-    await page.clock.runFor(15000);
     await expect(card, "slow card").toContainText("Possible CI slowdown");
     const warning = ciFollowUpWarning(card);
     await expect(warning, "red warning").toHaveCSS("color", "rgb(220, 38, 38)");
@@ -67,8 +82,11 @@ keptStoryTest(
       "does not prove a regression or its cause",
     );
     await expect(card, "Done").toContainText("Done");
+    await expect(followUpLink(card)).toBeVisible();
     await expectWholeOnPhone(warning, "warning");
     await expectNoSidewaysScrollIn(page, card);
     expect(rerunRuns(github), "no rerun request").toEqual([]);
+    expect(followUpReads).toHaveLength(openedReads);
+    expect(streams).toHaveLength(1);
   },
 );

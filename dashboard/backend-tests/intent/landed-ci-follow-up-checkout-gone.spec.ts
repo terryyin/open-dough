@@ -116,6 +116,7 @@ test("saved exact follow-up is read without the checkout, and an unverified trun
   const detail = (revision: string) =>
     `&identity=${encodeURIComponent(endpointIdentity)}&revision=${revision}`;
   const confirmed = {
+    publishedRevision: checkout.trunkSha,
     cards: [
       { revision: completion, identity: endpointIdentity, kind: "recovered" },
       { revision: secondDone, identity: secondIdentity, kind: "recovered" },
