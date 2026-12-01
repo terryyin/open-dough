@@ -233,7 +233,7 @@ turns revision facts into a file map that about six specs wrap back into a
 ### 6. Construction is compared and the residue checked
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a developer reading the representative cases sees the declared
 repository and the visible actions. The ADR 0010 comparison shows whether
@@ -249,6 +249,34 @@ the change is an improvement.
 
 Proof: the comparison is recorded in this plan. Lint, the dashboard
 typecheck and the specs that any residue change touches pass.
+
+Result: each representative case now reads its repository from one
+description; the Git steps left are the observed actions. Runtime is unchanged
+within noise (after/before about 1.0, both worktrees alternated at load 5.5–6.4,
+first round discarded as warm-up). By ADR 0010 this is an improvement: the hidden
+steps are gone, construction is no longer, and runtime is neutral.
+
+| Spec | Construction before → after | Hidden steps before → after | Runtime after/before (rounds 2, 3) |
+| --- | --- | --- | --- |
+| `verified-board-branch-claims` | builder + 3 `publishBranch` → 3 `withBranch` in the description | 3 → 0 | backend pair 1.03, 1.03 |
+| `git-files-identity` | 14-line init/commit/`update-ref`/worktree script + 9-line empty commit → 20-line declared revision and workspace | 8 (advancing trunk: 9) → 0 | (same backend pair) |
+| `taken-agent-profile` | 4-line `publishCommittedFiles` (helper-made commit, ref, committer) → 11-line declared history | 3 → 0 | 0.94, 1.06 |
+
+Residue: `authenticated-read-verified-branches` still sets `main` and
+`story/one` with `publishBranch` before its first read in the advance-race
+case. It stays for SEED-413's shared GitHub reads story, which moves it off the
+legacy runner; `withBranch` states those heads then. The `publishBranch` calls in
+`branch-pin-retention` and `branch-read-boundary` move heads after
+observation, so they stay visible actions. The `rev-parse` blob lookups in
+`read-record-failures` and `retained-answers-heard` find the object to
+corrupt, so they stay. `production-deployment` mocks `rev-parse` and runs no
+Git. `judged` in `support/trunkCiAnswers.ts` stays: it comes from the excluded
+`ancestorRevisions` answerer. `recentlyDoneRecords.publishedFiles(facts)` stays
+open: removing its round trip means exporting `queuedBacklog` and editing four
+E2E specs and `recentlyDoneProgressive`. That was too large for this slice's
+clock. The remaining test-support and E2E `rev-parse`/`push`/`update-ref`
+sites are landing, launch, review and Intent flows; they go to the Intent and
+review sibling or SEED-413.
 
 ## Concern review
 
