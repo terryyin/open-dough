@@ -1,7 +1,8 @@
 // Fake GitHub answers for base-CI judgment: Actions workflow lookup and push
 // runs of the selected check, plus the empty-path commit listing shape the
-// judgment reads. `../committedOrigin.ts` and `./publishedRepository.ts`
-// share these so the default passing head and journey overrides stay one rule.
+// judgment reads, and the naming of a judgment's calls among those served.
+// `../committedOrigin.ts` and `./publishedRepository.ts` share these so the
+// default passing head and journey overrides stay one rule.
 
 import { execFileSync } from "node:child_process";
 import { apiRun } from "../../../Distribution/tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
@@ -181,4 +182,24 @@ export function targetHistoryAnswer(
       };
     }),
   );
+}
+
+// The judgment's GitHub calls among `calls`, each named by the branch asked:
+// a history or ref read by name, a runs listing by its branch, and the
+// workflow lookup.
+export function branchJudgmentCalls(calls: readonly GhCall[]): string[] {
+  return calls
+    .flatMap(({ request }) => {
+      if (request.kind === "actions-workflow") return [request.kind];
+      if (request.kind === "actions-runs")
+        return [`actions-runs ${request.branch}`];
+      if (request.kind === "ref") return [`ref ${request.ref}`];
+      if (request.kind === "branch") return [`branch ${request.branch}`];
+      return request.kind === "commit-list" &&
+        request.path === "" &&
+        !/^[0-9a-f]{40}$/.test(request.revision)
+        ? [`commit-list ${request.revision}`]
+        : [];
+    })
+    .sort();
 }

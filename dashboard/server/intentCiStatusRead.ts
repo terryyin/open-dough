@@ -2,11 +2,10 @@
 // (`./authenticatedRead.ts`): the selected check's judgment of one branch of
 // the published source (`intent=ci-status`), the configured ref unless the
 // request names a `judged` branch the safe-branch rule accepts. It names no
-// revision: the configured ref is judged at the head the shared origin-trunk
-// check verified, its first parents read from Review
-// (`./verifiedTrunkHistory.ts`); a story branch still resolves its head from
-// its own commit listing (`./baseCiJudgment.ts`, the launch's rule). The
-// execution checkout supplies the CI settings (`./executionCheckout.ts`).
+// revision: the branch is judged at the head the shared origin-trunk check
+// verified, a story branch at its exactly covered head, with first parents
+// read from Review (`./verifiedBranchHistory.ts`). The execution checkout
+// supplies the CI settings (`./executionCheckout.ts`).
 // Anything else is refused here before any `gh` call.
 //
 // A fresh read asks CI and keeps a keepable answer in this process
@@ -32,7 +31,7 @@ import { executionCheckout } from "./executionCheckout.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
 import type { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
-import { verifiedTrunkHistory } from "./verifiedTrunkHistory.ts";
+import { verifiedBranchHistory } from "./verifiedBranchHistory.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
 
 export type IntentCiStatusRead = {
@@ -144,9 +143,7 @@ export async function performIntentCiStatusRead(
     folder,
     branch,
     signal,
-    branch === source.ref
-      ? verifiedTrunkHistory(source, pinned, trunks)
-      : undefined,
+    verifiedBranchHistory(source, branch, pinned, trunks),
   );
   const stored: StoredCiStatusAnswer = {
     branch,

@@ -3,8 +3,8 @@
 // ./intentCiStoryBoard.ts and, beside it, the CI the judgment reads: each
 // published branch's history by name (any other name is not published,
 // GitHub's `404`), the selected check's workflow, and its push runs per
-// branch. A history can be held to answer late, and a commit pushed to a
-// branch moves its published head.
+// branch. A branch's runs and history can be held to answer late, and a
+// commit pushed to a branch moves its published head.
 
 import type { Locator, Page, Request } from "@playwright/test";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
@@ -31,7 +31,6 @@ import {
   type CiAnswerer,
   type CiRunAnswer,
 } from "./support/baseCiActions.ts";
-import type { GhCall } from "./support/fakeGitHub.ts";
 
 export const repository = "terryyin/open-dough";
 export const mainRun = "https://ci.invalid/runs/main-login";
@@ -76,8 +75,12 @@ export async function publishStoryCi(
     ],
   };
   const held = new Map<string, Promise<void>>();
-  const historyOf = async (branch: string, perPage?: number) => {
+  // `branch`'s answer once any hold on it is released.
+  const released = async <T>(branch: string, answer: () => T) => {
     await held.get(branch);
+    return answer();
+  };
+  const historyOf = (branch: string, perPage?: number) => {
     const tip = commitOf(repoDir, `refs/heads/${branch}`);
     return tip === undefined
       ? notFoundAnswer()
@@ -86,9 +89,13 @@ export async function publishStoryCi(
   const answer: CiAnswerer = ({ request }) => {
     if (request.kind === "actions-workflow") return actionsWorkflowAnswer();
     if (request.kind === "actions-runs")
-      return actionsRunsAnswer(runs[request.branch] ?? [], request.branch);
+      return released(request.branch, () =>
+        actionsRunsAnswer(runs[request.branch] ?? [], request.branch),
+      );
     return request.kind === "commit-list"
-      ? historyOf(request.revision, request.perPage)
+      ? released(request.revision, () =>
+          historyOf(request.revision, request.perPage),
+        )
       : undefined;
   };
   published.serveCi(answer);
@@ -117,23 +124,6 @@ export async function publishStoryCi(
       else published.moveBranch(branch, at);
     },
   };
-}
-
-// The judgment's GitHub calls among `calls`, each named by the branch asked:
-// a history by name, a runs listing by its branch, and the workflow lookup.
-export function branchJudgmentCalls(calls: readonly GhCall[]): string[] {
-  return calls
-    .flatMap(({ request }) => {
-      if (request.kind === "actions-workflow") return [request.kind];
-      if (request.kind === "actions-runs")
-        return [`actions-runs ${request.branch}`];
-      return request.kind === "commit-list" &&
-        request.path === "" &&
-        !/^[0-9a-f]{40}$/.test(request.revision)
-        ? [`commit-list ${request.revision}`]
-        : [];
-    })
-    .sort();
 }
 
 // The board's card of `title`, Taken, queued, or Recently done.

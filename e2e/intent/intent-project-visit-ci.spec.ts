@@ -20,8 +20,8 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { failing } from "../../dashboard/test-support/intentCiStoryBoard.ts";
+import { branchJudgmentCalls } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
-  branchJudgmentCalls,
   failedRun,
   freshCiStatusReadSettled,
   mainRun,
@@ -220,7 +220,6 @@ test("the bookmark reads trunk and story judgments independently while observati
       "actions-runs codex/example-story",
       "actions-runs main",
       "actions-workflow",
-      "commit-list codex/example-story",
     ]);
   });
   await test.step("And the story CI panel reads the new head", async () => {

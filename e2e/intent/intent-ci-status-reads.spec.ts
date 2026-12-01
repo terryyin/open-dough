@@ -41,8 +41,8 @@ import {
   failing,
   planningOnly,
 } from "../../dashboard/test-support/intentCiStoryBoard.ts";
+import { branchJudgmentCalls } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
-  branchJudgmentCalls,
   failedRun,
   mainRun,
   publishStoryCi,
@@ -191,10 +191,8 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
     );
     await expect(panel.getByRole("link", { name: mainRun })).toBeVisible();
     await expect(panel).not.toContainText(shortSha(trunkHead));
-    // Only the branch's history from GitHub; the discovers answer the runs.
-    expect(branchJudgmentCalls(calls.slice(before))).toEqual([
-      `commit-list ${planningOnly.branch}`,
-    ]);
+    // Nothing from GitHub: Review holds the history; discovers answer runs.
+    expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
     expect(askedBranches()).toEqual(["codex/planning-only", "main", "main"]);
   });
 

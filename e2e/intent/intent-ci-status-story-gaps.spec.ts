@@ -14,7 +14,7 @@ import {
 // story shows its CI timing comparison instead (./intent-ci-comparison.spec.ts);
 // conflicting or unreadable agent profiles leave its branch unknown, saying
 // why; a recorded name the dashboard cannot use is that story's gap; and a
-// recorded branch GitHub no longer publishes is said so by name. None shows a
+// recorded branch origin no longer publishes is said so by name. None shows a
 // live branch judgment in another's place (SEED-219 example 5). Judged story
 // branches: ./intent-ci-status-story.spec.ts.
 
@@ -34,8 +34,8 @@ import {
   twoOwners,
   unusable,
 } from "../../dashboard/test-support/intentCiStoryBoard.ts";
+import { branchJudgmentCalls } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
-  branchJudgmentCalls,
   card,
   publishStoryCi,
   toggleOnDevelopment,
@@ -142,10 +142,8 @@ test("a selected story without a published story branch is named and explained, 
       `The recorded branch ${removed.branch} of ${removed.title} is no longer published, so it has no CI status.`,
     );
     await expectNoStatus(panel);
-    // Its history alone was asked: GitHub has no such branch.
-    expect(branchJudgmentCalls(calls.slice(before))).toEqual([
-      "commit-list codex/removed-branch",
-    ]);
+    // Origin confirmed its absence: GitHub was asked nothing.
+    expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
   });
 
   await test.step("clearing the selection shows main again", async () => {

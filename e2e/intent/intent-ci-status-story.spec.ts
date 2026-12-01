@@ -24,8 +24,8 @@ import {
   planningOnly,
   running,
 } from "../../dashboard/test-support/intentCiStoryBoard.ts";
+import { branchJudgmentCalls } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
-  branchJudgmentCalls,
   failedRun,
   freshCiStatusReadSettled,
   mainRun,
@@ -77,12 +77,12 @@ test("CI status judges the selected story's branch, counts trunk runs of shared 
     await expect(panel.getByRole("link", { name: failedRun })).toBeVisible();
     await expect(panel).not.toContainText("run on");
     await expectChecked(panel);
-    // History, the branch's runs, the trunk's runs, and the workflow lookup.
+    // The branch's runs, the trunk's runs and the workflow lookup; its
+    // history is the published head's first parents in Review.
     expect(branchJudgmentCalls(calls.slice(before))).toEqual([
       "actions-runs codex/example-story",
       "actions-runs main",
       "actions-workflow",
-      "commit-list codex/example-story",
     ]);
   });
 
@@ -215,7 +215,6 @@ test("a push to the shown story branch, seen by the revision check, reads its ju
       "actions-runs codex/example-story",
       "actions-runs main",
       "actions-workflow",
-      "commit-list codex/example-story",
     ]);
     await expect(ciStatusReading(panel).checkedTime).not.toHaveAttribute(
       "datetime",

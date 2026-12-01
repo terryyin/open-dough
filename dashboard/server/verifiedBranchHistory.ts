@@ -1,0 +1,62 @@
+// A judged branch's history for a CI status read (`./intentCiStatusRead.ts`):
+// the head the server's shared origin-trunk check verified
+// (`./sharedVerifiedOriginTrunk.ts`), joined with the Board's refresh, and
+// its first parents read from Review with local-only Git
+// (`./localPinnedRecords.ts`). The configured ref is judged at the verified
+// trunk; a story branch requires the check's exact coverage, even outside the
+// Board's watch, and is judged at its covered head. Only a confirmed absence
+// gives the branch's unpublished judgment; any check that answers no
+// verified head gives an unread one, so no provider history is asked.
+import type { PublishedSource } from "../src/publishedSource.ts";
+import type { BranchHistory } from "./baseCiJudgment.ts";
+import { judgedRevisions, unread } from "./baseCiNearest.ts";
+import { firstParentHistory } from "./baseCiRevisionGit.ts";
+import { localRecordGitCall } from "./localPinnedRecords.ts";
+import type { PinnedTexts } from "./pinnedTexts.ts";
+import {
+  coveredHead,
+  type SharedVerifiedOriginTrunk,
+} from "./sharedVerifiedOriginTrunk.ts";
+
+export function verifiedBranchHistory(
+  source: PublishedSource,
+  branch: string,
+  pinned: PinnedTexts,
+  trunks: SharedVerifiedOriginTrunk,
+): BranchHistory {
+  const trunkRef = branch === source.ref;
+  return async (signal) => {
+    const demanded = await trunks.demand(
+      source,
+      pinned,
+      signal,
+      trunkRef ? {} : { required: [branch] },
+    );
+    if (demanded.kind === "departed") {
+      signal.throwIfAborted();
+      throw signal.reason;
+    }
+    const trunk =
+      demanded.kind === "observed" ? demanded.value.trunk : undefined;
+    const unverified = unread(
+      `The published head of ${branch} could not be verified`,
+    );
+    if (trunk?.kind !== "verified" || trunk.unrecorded === true)
+      return unverified;
+    const head = trunkRef ? trunk.revision : coveredHead(trunk, branch);
+    if (head === null)
+      return {
+        ...unread(`${branch} is not published on origin`),
+        unpublished: true,
+      };
+    if (head === undefined) return unverified;
+    const commits = await firstParentHistory(
+      head,
+      localRecordGitCall(source, signal),
+      judgedRevisions,
+    );
+    return commits.length === 0
+      ? unread(`No commit history was found for ${branch}`)
+      : commits;
+  };
+}
