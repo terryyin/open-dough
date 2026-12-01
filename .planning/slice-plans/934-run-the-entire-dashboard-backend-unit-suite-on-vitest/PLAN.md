@@ -13,7 +13,7 @@ No legacy runner remains for new backend specs to land on.
 The story records its three product suppliers in the seed:
 [GitHub failure evidence](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest),
 [shared GitHub reads and the revision stream](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest)
-and [routed-origin CI and start origins](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#routed-origin-ci-and-start-origins-via-vitest).
+and [routed-origin CI and start origins](https://github.com/terryyin/open-dough/blob/c774e1219cd1144a7d8ee45d2bb97f915fbe66b3/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#routed-origin-ci-and-start-origins-via-vitest).
 This plan owns the seven runner and fixture specs left at the 1 December
 2026 recount (`2f290065d`), the runner removal, and any legacy backend spec
 added after that recount without another owner.
