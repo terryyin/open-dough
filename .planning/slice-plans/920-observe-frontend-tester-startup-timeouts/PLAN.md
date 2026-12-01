@@ -106,6 +106,16 @@ Execution started in Story Branch Mode, so the first hosted check is the
 story-branch run; reaching trunk needs a Dough Land `--keep-worktree`
 go-ahead.
 
+Hosted proof: story-branch [run 46544668486](https://github.com/terryyin/open-dough/actions/runs/46544668486)
+on `7937b838` passed `dashboard-frontend`, and its
+`dashboard-frontend-failure-output` artifact held a 3,209-record (669,648
+bytes) evidence file. That run's `e2e / shard 6/6` failure in
+`automatic-start-messages.spec.ts:26` was already repaired on trunk by
+`d084bcf67`; merging trunk (`b3599790`) brought it in, and the spec passed
+locally. On 1 December 2026 the developer approved landing with Dough Land
+`--keep-worktree` once the branch CI is green, followed by slice 2 in this
+worktree.
+
 ### 2. The observation window closes with its result recorded and the capture removed
 Type: Behavior
 Status: planned
