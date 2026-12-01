@@ -49,7 +49,7 @@ test.afterEach(async () => {
 
 test("a retained unfinished landing keeps the published prefix, local suffix, claim and session usable for its next slice; manual Done changes only session acknowledgment", async () => {
   const at = new Date().toISOString();
-  const story = await claimedLaunchWithStoryCommit(origin, server, true, {
+  const story = await claimedLaunchWithStoryCommit(origin, server, {
     checkQueuedClosures: true,
     trunkWork: makeMe.aCheckoutWork
       .publishingTrunkWork("trunkTip", {
@@ -58,6 +58,7 @@ test("a retained unfinished landing keeps the published prefix, local suffix, cl
       })
       .please(),
     storyWork: makeMe.aCheckoutWork
+      .committing("story", { at, files: { "story.txt": "story.txt\n" } })
       .committing("pendingRelease", {
         at,
         files: { ".planning/slice-plans/A/PLAN.md": pendingPlan },

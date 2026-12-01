@@ -44,10 +44,12 @@ async function gitAt(cwd, at, args, editors) {
 }
 
 /** @param {string} cwd @param {DatedCommit} work */
-const commitAt = (cwd, { at, message, files }) =>
+const commitAt = (cwd, { at, message, files, remove = [], author }) =>
   commitDeclaredRevision(cwd, {
     message,
     files,
+    remove,
+    ...(author !== undefined && { author: { ...author, date: at } }),
     committer: { ...integrationDeveloper, date: at },
   });
 

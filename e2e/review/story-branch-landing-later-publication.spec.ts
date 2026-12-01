@@ -44,7 +44,7 @@ test.afterEach(async () => {
 test("after the recorded integration from an open expectation, a later trunk publication is accepted without landing and the launch keeps its first pair", async () => {
   const at = new Date().toISOString();
   const { workspace, branch, trunkTip, ...story } =
-    await claimedLaunchWithStoryCommit(origin, server, true, {
+    await claimedLaunchWithStoryCommit(origin, server, {
       trunkWork: makeMe.aCheckoutWork
         .publishingTrunkWork("trunkTip", {
           at,

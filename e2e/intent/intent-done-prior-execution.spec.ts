@@ -1,7 +1,11 @@
 // A launch's fixed first publication may precede its story's CLI completion.
 // Done Intent must read that completion, not the earlier retained increment.
+import {
+  agentIdentity,
+  agentNameOf,
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { writeRevisionFiles } from "../../Distribution/tests/support/repository-revision-files.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 import { trackStoryResultReads } from "../../dashboard/test-support/support/storyResultRequests.ts";
 import {
   storyReviewEndpoint,
@@ -27,8 +31,9 @@ import { commitBacklogCompletion } from "../../dashboard/test-support/support/co
 import { capturedPublicationSchema } from "../../dashboard/test-support/support/launchLanding.ts";
 import { selectDoneStoryInIntent } from "../../dashboard/test-support/support/selectDoneStoryInIntent.ts";
 import {
-  claimedLaunchWithStoryCommit,
+  claimedStoryBranchLaunch,
   claimedRecord,
+  storyBranchIntegration,
 } from "../../dashboard/test-support/support/storyBranchIntegration.ts";
 import { shallowPublishedHistory } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { lines } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
@@ -48,41 +53,57 @@ test("a Done story's later completion outranks its execution launch's first capt
 }) => {
   if (codexProtocol === undefined) throw new Error("No native fixture");
   publishIntentTrunk(origin.project);
-  const revisions = makeMe.aRepository
-    .withRevision("first-increment", {
-      backlog: null,
-      files: {
-        "dashboard/tests/a.spec.ts": `${lines("a")}earlier captured increment\n`,
-      },
-    })
-    .withRevision("completed", {
-      backlog: null,
-      files: {
-        "dashboard/tests/a.spec.ts": `${lines("a")}the final completed execution\n`,
-      },
-    })
-    .please().revisions;
-  const first = revisions[0];
-  const completed = revisions[1];
-  if (completed === undefined) throw new Error("Missing completion facts");
-  const story = await claimedLaunchWithStoryCommit(origin, dashboard, false, {
-    host: "codex",
-    storyWork(workspace) {
-      writeRevisionFiles(workspace, first);
-      makeMe
-        .theWorkspace(workspace)
-        .commitAll("first test increment before completion")
-        .please();
-    },
-  });
+  const claimed = await claimedStoryBranchLaunch(dashboard, "codex");
+  const { workspace, branch, agent } = claimed.start;
+  const claimant = agentNameOf(agent);
+  if (claimant === undefined) throw new Error("Missing the story's author");
+  const { agent: name, email } = agentIdentity(claimant);
+  const at = new Date().toISOString();
+  const checkout = { integration: workspace, fixture: origin.machine };
+  const { storyTip } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .committing("story", { at, files: { "story.txt": "story.txt\n" } })
+      .committing("first-increment", {
+        at,
+        author: { name, email },
+        message: "first test increment before completion",
+        files: {
+          "dashboard/tests/a.spec.ts": `${lines("a")}earlier captured increment\n`,
+        },
+      })
+      .pushingToStoryBranch("storyTip", { at, branch })
+      .please(),
+  );
+  const story = storyBranchIntegration(origin, claimed, { storyTip });
   const captured = capturedPublicationSchema.parse(await story.integrated())
     .landing.receipt;
-  writeRevisionFiles(story.workspace, completed);
+  await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .editing("completed", {
+        at,
+        files: {
+          "dashboard/tests/a.spec.ts": `${lines("a")}the final completed execution\n`,
+        },
+      })
+      .please(),
+  );
   const completion = commitBacklogCompletion(
     story.workspace,
     "complete after the first captured increment",
   );
-  const later = story.laterTrunkPublication("after-completion.txt");
+  const { tip } = await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .committing("after-completion", {
+        at,
+        files: { "after-completion.txt": "after-completion.txt\n" },
+      })
+      .pushingToStoryBranch("tip", { at, branch: story.branch })
+      .please(),
+  );
+  const later = story.laterTrunkPublication({ tip });
   const published = await later.withoutContext();
   expect(published.ok, published.stderr).toBe(true);
   expect((await claimedRecord(dashboard)).landing?.revision).toBe(

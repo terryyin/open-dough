@@ -54,7 +54,7 @@ test.describe("a claimed Story Branch Mode launch's trunk integration", () => {
   });
 
   test("records the fetched trunk tip and the accepted merge without an explicit landing-context flag, and refuses a candidate that is not the workspace HEAD", async () => {
-    const story = await claimedLaunchWithStoryCommit(origin, server, true, {
+    const story = await claimedLaunchWithStoryCommit(origin, server, {
       trunkWork: trunkAdvance(),
     });
     const { record, reporting, storyTip, trunkTip } = story;
@@ -166,7 +166,7 @@ test.describe("a claimed Story Branch Mode launch's trunk integration", () => {
 
   test("a fast-forward integration records the comparison from fetched trunk to the story tip", async () => {
     const { reporting, trunkTip, storyTip, workspace, ...story } =
-      await claimedLaunchWithStoryCommit(origin, server, false);
+      await claimedLaunchWithStoryCommit(origin, server);
     const integrated = capturedPublicationSchema.parse(
       await story.integrated(),
     );
@@ -189,7 +189,7 @@ test.describe("a claimed Story Branch Mode launch's trunk integration", () => {
 
   test("an accepted integration whose landing record fails keeps Git acceptance and names the reporting-only retry", async () => {
     const { landingContext, trunkTip, storyTip, workspace, branch, integrate } =
-      await claimedLaunchWithStoryCommit(origin, server, true, {
+      await claimedLaunchWithStoryCommit(origin, server, {
         trunkWork: trunkAdvance(),
       });
     const fault = landingGitFault(origin.machine);

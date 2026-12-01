@@ -23,9 +23,9 @@ import {
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
-import { trunkCommitFromAnotherWriter } from "../../dashboard/test-support/support/storyBranchIntegration.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../Distribution/tests/support/repository-checkout-work.mjs";
 
 async function clonePublishedWork(
   dashboard: DashboardServer,
@@ -119,7 +119,19 @@ test("a fresh clone reads the retired admission's story and its exact published 
     expect(readBorrowedCheckout(origin.project)).toEqual(borrowed);
   });
   await test.step("Given another writer advances trunk after closure", async () => {
-    const advanced = trunkCommitFromAnotherWriter(origin, later);
+    const { advanced } = await performCheckoutWork(
+      {
+        integration: origin.project,
+        fixture: origin.machine,
+        origin: origin.origin,
+      },
+      makeMe.aCheckoutWork
+        .publishingTrunkWork("advanced", {
+          at: new Date().toISOString(),
+          files: { [later]: `${later}\n` },
+        })
+        .please(),
+    );
     expect(advanced).not.toBe(final);
     await publishCommittedOrigin(dashboard.github, {
       repoDir: origin.origin,

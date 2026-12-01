@@ -17,6 +17,7 @@ import {
   sharedCheckoutNoteText,
 } from "../../../Distribution/src/skills/dough-execute-plan/scripts/shared-checkout-note.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import {
@@ -30,7 +31,6 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
-import { trunkCommitFromAnotherWriter } from "../../test-support/support/storyBranchIntegration.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { admitCodexLaunch } from "../support/admittedCodexLaunch.ts";
 import { installInProcessCodex } from "../support/inProcessCodex.ts";
@@ -114,7 +114,19 @@ test("each admitted launch keeps its accepted comparison when another launch lan
       ),
     ),
   ).toBe(false);
-  const advanced = trunkCommitFromAnotherWriter(origin, "other-writer.txt");
+  const { advanced } = await performCheckoutWork(
+    {
+      integration: origin.project,
+      fixture: origin.machine,
+      origin: origin.origin,
+    },
+    makeMe.aCheckoutWork
+      .publishingTrunkWork("advanced", {
+        at: new Date().toISOString(),
+        files: { "other-writer.txt": "other-writer.txt\n" },
+      })
+      .please(),
+  );
 
   const earlierFinal = await finishAdmittedClaim(earlier, advanced);
   expect(existsSync(earlier.claim.workspace)).toBe(false);

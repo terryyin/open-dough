@@ -44,6 +44,7 @@ test.afterEach(async () => {
 
 function conflictingStoryWork(at: string) {
   return makeMe.aCheckoutWork
+    .committing("story", { at, files: { "story.txt": "story.txt\n" } })
     .committing("storyShared", {
       at,
       files: { "shared.txt": "story\n" },
@@ -53,7 +54,7 @@ function conflictingStoryWork(at: string) {
 
 function conflictedLaunch() {
   const at = new Date().toISOString();
-  return claimedLaunchWithStoryCommit(origin, server, true, {
+  return claimedLaunchWithStoryCommit(origin, server, {
     storyWork: conflictingStoryWork(at),
     trunkWork: makeMe.aCheckoutWork
       .publishingTrunkWork("trunkTip", {
@@ -194,7 +195,6 @@ test("a pair retained before a rejected push gives way to the resolved merge's p
   const { workspace, trunkTip, ...story } = await claimedLaunchWithStoryCommit(
     origin,
     server,
-    true,
     {
       storyWork: conflictingStoryWork(at),
       trunkWork: makeMe.aCheckoutWork

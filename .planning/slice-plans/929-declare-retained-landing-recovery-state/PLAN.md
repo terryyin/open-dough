@@ -20,7 +20,8 @@
 - Slice 1 was accepted on the execution branch at
   `a95b28559a0028dc074a39d4f7f3cb689cbd222f`, and slice 2 at
   `b5069b26cf353c83860a4ecc192c30059ee52bc5`. Slice 3 was accepted at
-  `9911d799e2b9799de49d461ef395008a9fa589fc`.
+  `9911d799e2b9799de49d461ef395008a9fa589fc`, and slice 4 at
+  `be5854450fc27fd46ea399bd21af729fea30b1bb`.
 
 ## Goal and scope
 
@@ -207,7 +208,7 @@ Distribution repository suites and the native evidence identity check passed.
 ### 5. Every claimed-launch caller declares its work; the callbacks go
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the Intent, session and automatic-start cases that reuse the
 claimed launch or another writer's trunk commit start from declared work →
@@ -230,6 +231,15 @@ dashboard typecheck pass; every spec served by the migrated support modules
 (`grep -rl` their names under `dashboard/` and `e2e/`), the backend
 `launches/` group and the E2E `review/` story-branch and one-shot specs pass.
 
+Accepted proof: all 21 scoped Chromium tests and 529 backend checks passed on
+first attempts after preserving the claim author on the prior Intent
+increment and the real authored Review completion. The backend launch group
+and admitted shared-checkout spec covered 499 Vitest and 30 Chromium cases.
+Every former caller uses declared work and the legacy names have zero code
+references. The nine repository suites, native evidence identity, authored
+lint and dashboard typecheck passed. Guarded delivery runs full lint after
+selective formatting.
+
 ## ADR 0010 comparison
 
 Construction counts use formatted lines at the scenario's setup sites,
@@ -250,13 +260,24 @@ before/after pair supports a descriptive comparison only.
   1-minute host load 5.09 at the latter launch. Whole-spec times were 5.11 s
   and 7.09 s, respectively.
 
+- Conflicted integration (`story-branch-landing-recovery.spec.ts`): the
+  two-line setup call now reaches 24 declaration lines in the same spec.
+  Previously, the shared helper supplied the story edit, its branch push,
+  and the competing writer's trunk edit through imperative calls. The local
+  declaration shows both `shared.txt` contents and the competing publish.
+  The shared launch still performs the declared branch push. The case
+  observes the real stopped merge, resolves it, and checks the captured
+  pair. The same one-case browser selection passed without retries at the
+  Take and on the slice 5 candidate, with 3,600 ms and 3,452 ms per-test
+  times. The 1-minute host load at the latter launch was 6.38.
+
 ## Story obligations
 
 ### G1. The claimed launch still accepts work callbacks
 
 Reported: slice 4 — "Interim: its callback options remain for the callers slice 5 migrates."
 Story clause: "takes declared story, local and trunk work"
-Disposition: interim until slices 5
+Disposition: proved by slice 5: retired-symbol search across dashboard, e2e and Distribution, and direct reader checks in all 21 scoped Chromium and 529 backend cases
 
 ## Concern review
 
