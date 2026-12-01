@@ -314,3 +314,10 @@ Slice-plan refinement was unnecessary. The mounted read, native receiver,
 and private fixture experiments settled their independent proof routes.
 The remaining cases fit the eight slices without a new wrapper or timeout
 policy. No remaining slice-specific concern was identified.
+
+## Execution complete
+
+Product advice: no change. Routed CI reads and the Start-origin roster now
+run in Node with nothing left on Chromium, ready for the runner cutover.
+The Taken comparison's five independent setups are the roster's largest
+cost, at 8.2 s.
