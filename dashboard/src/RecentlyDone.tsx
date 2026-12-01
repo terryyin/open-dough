@@ -71,16 +71,18 @@ export function RecentlyDoneReadGaps({
 export function RecentlyDone({
   view,
   sourceId,
+  publishedRevision,
   project,
   launches,
 }: {
   readonly view: RecentlyDoneView;
   readonly sourceId: string;
+  readonly publishedRevision: string;
   // The project's name.
   readonly project: string;
   readonly launches: MachineSessions;
 }) {
-  const ciFollowUps = useCiFollowUps(sourceId);
+  const ciFollowUps = useCiFollowUps(sourceId, publishedRevision);
   const reviewStates = useStoryReviewStates(sourceId, true);
   const section = useRef<HTMLElement>(null);
   const { selectedIdentity, toggle } = useStorySelection(sourceId);

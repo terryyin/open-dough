@@ -21,6 +21,8 @@
   `/tmp/dough-ci-501/watch-D3PJpv`, process `41772`, session `26245`, cell `g270:9`.
 - Slice 1 was accepted on that branch at
   `037de2d25d06c2f5283716e200b0248b850d9443` and registered with the observer.
+- Slice 2 was accepted there at `ceacba42be3621cceadd563b6bcb2c18f102dfeb`
+  and registered with the same observer.
 - Changed since readiness review. The supplied review-stream dependency has
   landed at `c49ef4910e11701316d0ca6411083b945029cf5b`. The current stream uses
   `ReviewStateChanges`, `openReviewStates`, and a machine-session channel.
@@ -118,7 +120,7 @@ consumers (its Command A) for the unasked-stream promise.
 | Example 1's comparison | 2 | Vitest Browser Mode with fake timers: count `ciFollowUp.readCards` calls and stream subscriptions during a 60 s quiet period on a streaming page with one follow-up card. Capture startup separately before comparing the quiet periods. |
 | Example 3: a page without a slot reads at its check; a stream gap keeps cards and the first reopen's snapshot reconciles | 2 | Vitest Browser Mode in a new `intent/recently-done-ci-follow-up-stream-mount.spec.ts`: a non-streaming page advances one interval to the settled card; a streaming page whose subscription ends keeps its card, and a reopen snapshot replaces it. |
 | Example 4: an unreadable ledger keeps the last confirmed cards | 1–2 | Slice 1's unreadable case (nothing sent), plus a mount case where a failing read keeps the shown card. |
-| Example 2: a new published revision brings a newly Done story's card | 3 | Vitest Browser Mode in the slice 2 spec: on a streaming page, the Board's shown revision changes and exactly one `readCards` follows, whose answer shows the new card. Observe no further read in the next minute. Red first. The server side is settled by the published-later premise above. |
+| Example 2: a new published revision brings a newly Done story's card | 3 | Vitest Browser Mode in `recently-done-ci-follow-up-publication.spec.ts` holds the incoming Board snapshot, then releases it. Exactly one card read follows the displayed publication. Observe the new card and no further read in the next minute. |
 
 Before each slice, apply the installed
 `dough-story-refinement/references/executable-proof.md`, running the consumer
@@ -194,12 +196,28 @@ The four renewed mount cases passed in `s2-refactor-focused.log.run.json`.
 
 ### 3. A new publication brings its follow-up card with one read
 Type: Behavior
-Status: planned
-Proof: example 2 above; slice 2's spec and the e2e journey green.
+Status: done
+Proof: example 2 above, the slice 2 mount and phone journeys, and G1 below.
 
 Behavior: Given a streaming page, when the Board shows a new published
 revision, the page reads its CI follow-up cards once and shows a newly Done
 story's card; no recurring read follows.
+
+The publication case failed before the change because the newly Done card had
+no follow-up. With the change, the Board's displayed revision triggers one read
+and the one connection stays held. The follow-up stays visible when a delayed
+frame arrives with a verified revision the Board has moved past. Both the GET
+and SSE reuse the card projection's verified revision without another Git check.
+The amended evidence in `s3-order-return.md` records 75 browser, 55 backend and
+nine Chromium cases passing with authored lint and dashboard typecheck.
+
+## Story obligations
+
+### G1. Preserve the newly Done card through delayed frames
+
+Reported: slice 3 — "Independent review found that a delayed card projection at the previous verified revision can arrive after the publication read and replace the newly Done card."
+Story clause: "its card shows the follow-up on that revision update."
+Disposition: proved by slice 3: `dashboard/frontend-tests/intent/recently-done-ci-follow-up-publication.spec.ts`, delayed-frame case. Disabling the supersession guard erased the displayed follow-up. Restoring it preserved the card and let a current frame update it. The real card GET and raw SSE tests confirm the verified publication provenance shared by those paths.
 
 ## Verification
 

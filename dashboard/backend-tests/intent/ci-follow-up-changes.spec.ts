@@ -54,9 +54,11 @@ test("a saved outcome changes the cards on every open stream for its project", a
   await save((request) => ({ ...request, outcome }));
 
   for (const send of [first, second])
-    expect(send).toHaveBeenLastCalledWith({
-      cards: [expect.objectContaining(outcome)],
-    });
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        cards: [expect.objectContaining(outcome)],
+      }),
+    );
 });
 
 test("a saved change outside the card answer leaves the stream quiet", async () => {
@@ -106,9 +108,11 @@ test("an unreadable ledger supplies no substitute for the last confirmed cards",
   ).rejects.toThrow("unreadable");
   await changes.subscribe(source, signal, reopening);
 
-  expect(shown).toHaveBeenCalledExactlyOnceWith({
-    cards: [expect.objectContaining(request.outcome)],
-  });
+  expect(shown).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      cards: [expect.objectContaining(request.outcome)],
+    }),
+  );
   expect(reopening).not.toHaveBeenCalled();
   expect((await readFollowUps()).kind).toBe("unreadable");
 });

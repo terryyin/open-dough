@@ -18,9 +18,15 @@ export async function followUpAnswer(
   refresh: FollowUpRefresh,
   signal: AbortSignal,
 ): Promise<CiFollowUpAnswer> {
-  const completed = await completedFollowUps(source, ledger, refresh, signal);
+  const { publishedRevision, landings } = await completedFollowUps(
+    source,
+    ledger,
+    refresh,
+    signal,
+  );
   return {
-    cards: completed.flatMap((landing) => {
+    ...(publishedRevision === undefined ? {} : { publishedRevision }),
+    cards: landings.flatMap((landing) => {
       const request = landing.request;
       const evidence = request ?? landing.assessment;
       const originalMs = historyWallTimeMs(
@@ -92,13 +98,14 @@ export async function answerCiFollowUp(
       503,
       "Retained follow-up evidence is unavailable.",
     );
-  const [landing] =
+  const completed =
     identity === null || revision === null
-      ? []
+      ? undefined
       : await completedFollowUps(source, read.document, refresh, signal, {
           identity,
           revision,
         });
+  const landing = completed?.landings[0];
   const reading =
     landing === undefined ? undefined : retainedFollowUpOf(landing);
   if (reading === undefined)

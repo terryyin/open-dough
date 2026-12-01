@@ -17,13 +17,33 @@ type CardSnapshot = {
   readonly answer: CiFollowUpAnswer | undefined;
 };
 
+type ReadCards = () => Promise<CiFollowUpAnswer>;
+
 function projectCards() {
   let shown: CardSnapshot = { held: false, answer: undefined };
+  let shownRevision: string | undefined;
+  const shownPublications = new Set<string>();
   let readSequence = 0;
   const viewers = new Set<() => void>();
   const show = (next: CardSnapshot) => {
     shown = next;
     for (const viewer of viewers) viewer();
+  };
+  // An unmarked or not-yet-shown revision has no known order on this page.
+  const superseded = ({ publishedRevision }: CiFollowUpAnswer) =>
+    publishedRevision !== undefined &&
+    publishedRevision !== shownRevision &&
+    shownPublications.has(publishedRevision);
+  const read = (readCards: ReadCards) => {
+    const sequence = ++readSequence;
+    void readCards().then(
+      (answer) => {
+        if (sequence === readSequence && !superseded(answer)) {
+          show({ ...shown, answer });
+        }
+      },
+      () => undefined,
+    );
   };
   return {
     snapshot: () => shown,
@@ -33,15 +53,16 @@ function projectCards() {
         viewers.delete(viewer);
       };
     },
-    read: (readCards: () => Promise<CiFollowUpAnswer>) => {
-      if (shown.held) return;
-      const sequence = ++readSequence;
-      void readCards().then(
-        (answer) => {
-          if (sequence === readSequence) show({ held: false, answer });
-        },
-        () => undefined,
-      );
+    readWhileReleased: (readCards: ReadCards) => {
+      if (!shown.held) read(readCards);
+    },
+    showRevision: (revision: string, readCards: ReadCards) => {
+      const previous = shownRevision;
+      shownRevision = revision;
+      shownPublications.add(revision);
+      if (shown.held && previous !== undefined && previous !== revision) {
+        read(readCards);
+      }
     },
     hold: () => {
       if (shown.held) return;
@@ -49,6 +70,7 @@ function projectCards() {
       show({ ...shown, held: true });
     },
     receive: (answer: CiFollowUpAnswer) => {
+      if (superseded(answer)) return;
       readSequence += 1;
       show({ held: true, answer });
     },
@@ -90,9 +112,12 @@ export function useCiFollowUpPage() {
   return useContext(CiFollowUpPage);
 }
 
-// One project answer serves every visible Done card. A stream hold invalidates
-// earlier reads and a release restarts the interval with the confirmed cards.
-export function useCiFollowUps(project: string): CiFollowUpAnswer | undefined {
+// One project answer serves every visible Done card. On the held stream,
+// only a different displayed publication asks for another read.
+export function useCiFollowUps(
+  project: string,
+  publishedRevision: string,
+): CiFollowUpAnswer | undefined {
   const reads = useCiFollowUpReads();
   const page = useCiFollowUpPage();
   const cards = useMemo(
@@ -103,16 +128,23 @@ export function useCiFollowUps(project: string): CiFollowUpAnswer | undefined {
     cards.subscribe,
     cards.snapshot,
   );
-  const read = useCallback(() => {
-    cards.read(() => reads.readCards(project));
-  }, [cards, project, reads]);
-  useEffect(read, [read]);
+  const readCards = useCallback(
+    () => reads.readCards(project),
+    [project, reads],
+  );
+  const readWhileReleased = useCallback(() => {
+    cards.readWhileReleased(readCards);
+  }, [cards, readCards]);
+  useEffect(readWhileReleased, [readWhileReleased]);
+  useEffect(() => {
+    cards.showRevision(publishedRevision, readCards);
+  }, [cards, publishedRevision, readCards]);
   useEffect(() => {
     if (held) return;
-    const interval = setInterval(read, checkIntervalMs);
+    const interval = setInterval(readWhileReleased, checkIntervalMs);
     return () => {
       clearInterval(interval);
     };
-  }, [held, read]);
+  }, [held, readWhileReleased]);
   return answer;
 }

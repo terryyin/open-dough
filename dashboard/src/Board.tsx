@@ -121,6 +121,7 @@ export function BoardRegion({
           <RecentlyDone
             view={recent}
             sourceId={sourceId}
+            publishedRevision={work.revision}
             project={project}
             launches={launches}
           />

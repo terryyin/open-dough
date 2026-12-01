@@ -23,13 +23,18 @@ export type FollowUpRequest = {
   readonly revision: string;
 };
 
+type CompletedFollowUps = {
+  readonly publishedRevision?: string;
+  readonly landings: readonly SelectedLanding[];
+};
+
 export async function completedFollowUps(
   source: PublishedSource,
   ledger: FollowUpLedger,
   refresh: FollowUpRefresh,
   signal: AbortSignal,
   requested?: FollowUpRequest,
-): Promise<SelectedLanding[]> {
+): Promise<CompletedFollowUps> {
   const candidates = Object.values(ledger.landings).filter(
     (landing) =>
       landing.project === source.id &&
@@ -39,7 +44,7 @@ export async function completedFollowUps(
         (landing.identity === requested.identity &&
           landing.revision === requested.revision)),
   );
-  if (candidates.length === 0) return [];
+  if (candidates.length === 0) return { landings: [] };
   const snapshot = await verifiedSnapshot(source, refresh, signal);
   if (snapshot === undefined)
     throw new UnreadFollowUpEvidence(
@@ -72,5 +77,5 @@ export async function completedFollowUps(
     if (landing !== undefined)
       selected.push({ ...landing, at: facts.completedAt });
   }
-  return selected;
+  return { publishedRevision: snapshot.trunk, landings: selected };
 }

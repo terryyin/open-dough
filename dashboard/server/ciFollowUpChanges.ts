@@ -46,12 +46,12 @@ export class CiFollowUpChanges {
       this.projects.set(source.id, viewers);
     }
     const group = viewers;
-    let confirmed: CiFollowUpAnswer | undefined;
+    let confirmed: CiFollowUpAnswer["cards"] | undefined;
     const deliver = (answer: CiFollowUpAnswer) => {
-      if (signal.aborted || isDeepStrictEqual(confirmed, answer)) return;
+      if (signal.aborted || isDeepStrictEqual(confirmed, answer.cards)) return;
       try {
         send(answer);
-        confirmed = answer;
+        confirmed = answer.cards;
       } catch {
         traceRevisionObservation("stream could not write CI follow-up cards");
       }

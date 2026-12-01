@@ -40,11 +40,12 @@ async function wireSetup() {
   const followUp = await openFollowUpRequest(checkout.revisions.landing);
   return {
     changes,
+    publishedRevision: checkout.trunkSha,
     ...followUp,
     open: async (query: string) => {
       const url = streamUrl(
         { baseURL: server.origin, origin: server.origin },
-        `&at=${checkout.trunkSha}${query}`,
+        `&at=${checkout.revisions.landing}${query}`,
       );
       const response = await new Promise<IncomingMessage>((resolve, reject) => {
         get(url, { headers: { Origin: server.origin } }, resolve).once(
@@ -82,11 +83,12 @@ function followUpFrame(bytes: string | undefined) {
 }
 
 test("an opted-in stream frames the project's snapshot before its changed cards", async () => {
-  const { changes, key, open, request } = await wireSetup();
+  const { changes, key, open, request, publishedRevision } = await wireSetup();
   const frames = await open("&ciFollowUps=1");
   expect(
     followUpFrame((await frames.next()).value as string | undefined),
   ).toMatchObject({
+    publishedRevision,
     cards: [request.outcome],
   });
   const outcome = {
@@ -105,7 +107,10 @@ test("an opted-in stream frames the project's snapshot before its changed cards"
 
   for await (const frame of frames) {
     if (frame.startsWith("data: ")) continue;
-    expect(followUpFrame(frame)).toMatchObject({ cards: [outcome] });
+    expect(followUpFrame(frame)).toMatchObject({
+      publishedRevision,
+      cards: [outcome],
+    });
     return;
   }
   expect.unreachable("The open stream ended before the changed cards");

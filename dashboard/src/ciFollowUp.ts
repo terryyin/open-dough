@@ -13,6 +13,7 @@ const cardSchema = z.object({
   explanation: z.string(),
 });
 export const ciFollowUpAnswerSchema = z.object({
+  publishedRevision: z.string().optional(),
   cards: z.array(cardSchema),
 });
 export type CiFollowUpAnswer = z.infer<typeof ciFollowUpAnswerSchema>;
