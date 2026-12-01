@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { ReadProblem } from "../../src/readProblem.ts";
-import { expectDocumentStill } from "./board-accessibility.ts";
+import { expectDocumentStill, readsWhole } from "./board-accessibility.ts";
 import {
   currentHistoryIndex,
+  intent,
   mountPerspectiveFrame,
   params,
   project,
@@ -66,7 +67,7 @@ test.each([
     if (projectControl === compactProject)
       await compactProject.selectOptions("doughnut");
     else await project("Doughnut").click();
-    await showsUnconfiguredIntent("Doughnut");
+    const explanation = await showsUnconfiguredIntent("Doughnut");
     await expect
       .element(
         page.getByText(/Published work read at revision d7d7d7d, retrieved/),
@@ -74,6 +75,12 @@ test.each([
       .toBeInTheDocument();
     expect(params().get("project")).toBe("doughnut");
     expect(params().get("perspective")).toBe("intent");
+    const content = intent.element().getBoundingClientRect();
+    expect(content.top).toBeGreaterThanOrEqual(
+      banner.element().getBoundingClientRect().bottom,
+    );
+    expect(content.top).toBeLessThan(viewport.height);
+    expect(readsWhole(explanation.element())).toBe(true);
 
     await returnToBoard("pointer");
     await expectBoardWith(undefined);

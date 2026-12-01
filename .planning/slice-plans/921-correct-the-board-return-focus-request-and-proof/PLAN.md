@@ -235,7 +235,7 @@ lose one member that none of them read.
 ### 3. The phone-width review check sees review below the banner and readable
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 8 active minutes
 
 Weakness removed: the two-width frame case no longer catches review content
@@ -255,6 +255,12 @@ without it. Revert the scratch. Then:
 caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:dashboard:frontend -- 'frontend-tests/navigation/development-intent-frame\.spec\.ts$' --reporter=dot
 ```
+
+Delivered: the two-width case has the removed case's observations back,
+using its `intent`, `banner` and `readsWhole` readers. With a scratch
+`.intent-perspective { margin-top: -400px; }` it failed at both widths: the
+Intent top was about −270 against the banner's bottom of 69. With the scratch
+removed it passed, 3 of 3.
 
 ### 4. The CI status round-trip helper names the round trip
 
