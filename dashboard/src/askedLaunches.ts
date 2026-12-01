@@ -6,8 +6,7 @@
 // listed; a failed or uncertain one stays beside that action. A lost answer
 // is only a problem once a read asked after it answered, which shows any
 // attempt the service accepted. An accepted attempt that such a read no
-// longer carries needs no attention any more: the page reads how it settled
-// from the machine's sessions history (`./retainedHistory.ts`).
+// longer carries can be read by its retained attempt ID.
 
 import { useCallback, useEffect } from "react";
 import type {
@@ -18,6 +17,7 @@ import type {
 import type { requestAgentAcceptance } from "./agentLaunchClient.ts";
 import { withAttachmentClaims } from "./launchAttachmentClient.ts";
 import { useKeyedState } from "./keyedState.ts";
+import type { MachineReadSource } from "./machineReadSource.ts";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 import {
   answeredAttempt,
@@ -26,12 +26,12 @@ import {
   type PageAttempt,
 } from "./pageAttempt.ts";
 import { sessionKey } from "./sessionReference.ts";
+import { useFollowedAttempts } from "./followedAttempts.ts";
 
 export function useAskedLaunches({
   accept,
   observed,
-  resolved,
-  readHistory,
+  readRetainedAttempt,
   records,
   answeredAsk,
   asksSoFar,
@@ -39,10 +39,7 @@ export function useAskedLaunches({
 }: {
   readonly accept: typeof requestAgentAcceptance;
   readonly observed: readonly AttemptObservation[];
-  // The attempts the history read so far says no longer need attention, and
-  // how to ask it.
-  readonly resolved: readonly AttemptObservation[];
-  readonly readHistory: () => void;
+  readonly readRetainedAttempt: MachineReadSource["readRetainedAttempt"];
   readonly records: readonly LaunchWithState[];
   // Which read of the machine's sessions, counted as asked, answered
   // latest, and how many were asked so far.
@@ -51,16 +48,22 @@ export function useAskedLaunches({
   readonly reread: () => void;
 }) {
   const { values: pages, set: setPage } = useKeyedState<PageAttempt>();
+  const resolved = useFollowedAttempts(
+    pages,
+    observed,
+    answeredAsk,
+    readRetainedAttempt,
+  );
 
   // The latest observation of an attempt: as the machine's sessions last
-  // answered it, else as their history did, or as accepted when no read has
+  // answered it, else as its retained read did, or as accepted when no read has
   // named it yet.
   const latest = useCallback(
     (attempt: AttemptObservation, acceptedAfter: number) =>
       answeredAsk <= acceptedAfter
         ? attempt
         : (observed.find((read) => read.id === attempt.id) ??
-          resolved.find((read) => read.id === attempt.id) ??
+          resolved.get(attempt.id) ??
           attempt),
     [answeredAsk, observed, resolved],
   );
@@ -71,14 +74,7 @@ export function useAskedLaunches({
         setPage(key, page.problem);
       if (page.kind !== "accepted") continue;
       const { outcome } = latest(page.attempt, page.acceptedAfter);
-      if (outcome === undefined) {
-        if (
-          page.acceptedAfter < answeredAsk &&
-          !observed.some((read) => read.id === page.attempt.id)
-        )
-          readHistory();
-        continue;
-      }
+      if (outcome === undefined) continue;
       if (outcome.kind !== "launched") {
         setPage(key, problemOf(outcome));
         continue;
@@ -90,7 +86,7 @@ export function useAskedLaunches({
       setPage(key, undefined);
       page.onLaunched(record);
     }
-  }, [pages, latest, observed, readHistory, records, setPage, answeredAsk]);
+  }, [pages, latest, records, setPage, answeredAsk]);
 
   // Asks the local service to accept `request`, kept under `key`. Image files
   // from the dialog are claimed first so the JSON accept names only claim ids.

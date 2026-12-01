@@ -1,20 +1,24 @@
 // The browser's GET of the machine's sessions from the local launch boundary
 // (`../server/launchBoundary.ts`), naming the revision it holds, if any
-// (`./machineSessionsRevision.ts`), and its GET of their history, under the
-// same revision rule. What either answers crossed a process/HTTP boundary, so
-// it is checked as external input.
+// (`./machineSessionsRevision.ts`), or asking for one session or attempt.
+// Each answer crosses a process boundary and is checked as external input.
 
 import type { z } from "zod";
+import { sessionKey, type SessionReference } from "./sessionReference.ts";
 import { agentLaunchEndpoint, type MachineAnswer } from "./agentLaunch.ts";
 import {
   machineSessionsReadSchema,
+  retainedSessionReadSchema,
+  retainedSessionScope,
+  retainedAttemptReadSchema,
+  sessionsAttemptAudience,
+  sessionsAttemptParameter,
   sessionsAudienceParameter,
   sessionsFreshHeader,
-  sessionsHistoryAudience,
-  sessionsHistoryReadSchema,
   sessionsRevisionHeader,
   type MachineSessionsRead,
-  type SessionsHistoryRead,
+  type RetainedAttemptRead,
+  type RetainedSessionRead,
 } from "./machineSessionsRevision.ts";
 
 export type MachineSessionsReadOptions = {
@@ -52,24 +56,48 @@ export async function readMachineSessionsSince(
   );
 }
 
-// The machine's sessions history: every retained done session in full, with
-// the history's revision, or only that `held`,
-// the revision of the asker's latest history, still stands; undefined when
-// no trustworthy answer came.
-export async function readSessionsHistorySince(
-  held: string | undefined,
-  signal?: AbortSignal,
-): Promise<SessionsHistoryRead | undefined> {
-  const audience = new URLSearchParams({
-    [sessionsAudienceParameter]: sessionsHistoryAudience,
+export async function readRetainedAttempt(
+  attemptId: string,
+  signal: AbortSignal,
+): Promise<RetainedAttemptRead | undefined> {
+  const query = new URLSearchParams({
+    [sessionsAudienceParameter]: sessionsAttemptAudience,
+    [sessionsAttemptParameter]: attemptId,
   });
-  return readSince(
-    `${agentLaunchEndpoint}?${audience.toString()}`,
-    sessionsHistoryReadSchema,
-    held,
+  const answer = await readSince(
+    `${agentLaunchEndpoint}?${query.toString()}`,
+    retainedAttemptReadSchema,
+    undefined,
     signal,
     false,
   );
+  if (answer?.kind === "found" && answer.attempt.id !== attemptId)
+    return undefined;
+  return answer;
+}
+
+export async function readRetainedSession(
+  session: SessionReference,
+  signal: AbortSignal,
+): Promise<RetainedSessionRead | undefined> {
+  const query = new URLSearchParams({
+    [sessionsAudienceParameter]: retainedSessionScope.audience,
+    [retainedSessionScope.host]: session.host,
+    [retainedSessionScope.session]: session.sessionId,
+  });
+  const answer = await readSince(
+    `${agentLaunchEndpoint}?${query.toString()}`,
+    retainedSessionReadSchema,
+    undefined,
+    signal,
+    false,
+  );
+  if (
+    answer?.kind === "found" &&
+    sessionKey(answer.record.session) !== sessionKey(session)
+  )
+    return undefined;
+  return answer;
 }
 
 async function readSince<Answer>(

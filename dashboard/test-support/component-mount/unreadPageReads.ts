@@ -37,6 +37,8 @@ export const unreadCiReads: IntentCiReadSource = {
   readStatus: unread("CI status"),
   readKeptStatus: unread("kept CI status"),
   readHistory: unread("CI history"),
+  readHistoryEntryEvidence: unread("CI history entry evidence"),
+  readHistoryEvidence: unread("CI history evidence"),
   readDoneWallTimeHistory: unread("Done wall-time history"),
   readScopeHistory: unread("CI scope history"),
 };
@@ -87,7 +89,8 @@ const unreadObservation: PublishedObservationReadSource = {
 const unreadMachine: MachineReadSource = {
   readSessionsSince: unread("machine sessions"),
   requestAcceptance: unread("agent acceptance"),
-  readHistorySince: unread("session history"),
+  readRetainedSession: unread("retained session"),
+  readRetainedAttempt: unread("retained attempt"),
   waitForAttemptChange: unread("launch attempt change"),
   deleteRecord: unread("session record deletion"),
   markDone: unread("session mark done"),

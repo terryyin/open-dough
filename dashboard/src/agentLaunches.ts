@@ -12,7 +12,7 @@ import {
 } from "./launchRecordActions.ts";
 import { launchOffers, type LaunchOffers } from "./launchOffers.ts";
 import type { ReadSessions } from "./readSessions.ts";
-import { useRetainedHistory } from "./retainedHistory.ts";
+import { useRetainedSessions } from "./retainedHistory.ts";
 import { storyStarts } from "./storyStarts.ts";
 
 export type MachineSessions = ReadSessions &
@@ -54,16 +54,18 @@ export function useAgentLaunches(
     answeredAsk,
     historyRevision,
   } = sessions;
-  const { readHistorySince } = machine;
-  const retained = useRetainedHistory(known, historyRevision, readHistorySince);
+  const retained = useRetainedSessions(
+    known,
+    historyRevision,
+    machine.readRetainedSession,
+  );
   const attempts = useLaunchAttempts({
     source: {
       accept: machine.requestAcceptance,
       waitForChange: machine.waitForAttemptChange,
     },
     observed,
-    resolved: retained.attempts,
-    readHistory: retained.readHistory,
+    readRetainedAttempt: machine.readRetainedAttempt,
     keptStarts,
     hostOperations: sessions.hostOperations,
     attemptEvidence: !readAnswered
@@ -95,7 +97,7 @@ export function useAgentLaunches(
     rereadOffers,
     rereadSessions: rereadFresh,
     records: readAnswered ? configuredKnown : undefined,
-    readHistory: retained.readHistory,
+    readRetainedSession: retained.readRetainedSession,
     workspaces: sessions.workspaces,
     sessionsSettled: settledFor === projects,
     creations,

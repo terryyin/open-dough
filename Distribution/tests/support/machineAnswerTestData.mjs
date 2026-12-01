@@ -30,6 +30,7 @@ export class MachineAnswerBuilder {
   #records = [];
   /** @type {AttemptObservation[]} */
   #attempts = [];
+  #attemptsReadable = true;
   /** @type {EstablishingStart[]} */
   #establishing = [];
   /** @type {CreationView[]} */
@@ -40,6 +41,11 @@ export class MachineAnswerBuilder {
   #keptStarts = [];
   /** @type {HeldWorkspace[]} */
   #workspaces = [];
+
+  withUnreadableAttempts() {
+    this.#attemptsReadable = false;
+    return this;
+  }
 
   /**
    * This machine's worktrees holding a story's claim.
@@ -191,7 +197,7 @@ export class MachineAnswerBuilder {
         },
       },
       attempts: structuredClone(this.#attempts),
-      attemptsReadable: true,
+      attemptsReadable: this.#attemptsReadable,
       records: structuredClone(this.#records),
       creations: structuredClone(this.#creations),
       alerts: { available: false, reason: "No alerts are arranged." },

@@ -14,6 +14,12 @@
       "blob": "e2c9bb616bfd61d49acf6b73aa222d310ba89f37"
     },
     {
+      "fileName": "SEED-337_read-only-the-history-the-dashboard-needs.json",
+      "identity": "SEED-337#read-only-the-history-the-dashboard-needs",
+      "completedAt": "2026-12-01T10:40:38.171Z",
+      "blob": "2085c5b9400dc741ec35db277b6a00edf21db4a5"
+    },
+    {
       "fileName": "SEED-336_stream-session-status.json",
       "identity": "SEED-336#stream-session-status",
       "completedAt": "2026-12-01T10:38:39.770Z",

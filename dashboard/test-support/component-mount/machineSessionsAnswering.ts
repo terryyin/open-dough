@@ -37,7 +37,7 @@ const sessionsOf = (
     rereadSessions: () => undefined,
     creations: answer.creations,
     hostOperations: answer.hostOperations,
-    readHistory: () => undefined,
+    readRetainedSession: () => undefined,
     records: answer.records,
     workspaces: answer.workspaces,
     sessionsSettled: true,

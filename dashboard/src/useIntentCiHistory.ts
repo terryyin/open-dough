@@ -9,14 +9,16 @@
 
 import { useEffect, useState } from "react";
 import { unreadMeasureHistoryReason } from "./ciHistoryMeasureCapability.ts";
+import { intentCiHistorySourceKey } from "./intentCiHistorySourceKey.ts";
 import { useIntentCiReads } from "./pageReads.tsx";
-import type { MeasuredHistory } from "./landedCiHistory.ts";
+import type { ProjectCiHistory } from "./projectCiHistory.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 
 // The history shown, if any has been read for the source, and why the
 // latest read failed, if it did.
 export type HistoryReading = {
-  readonly shown: MeasuredHistory | undefined;
+  readonly source: PublishedSource;
+  readonly shown: ProjectCiHistory | undefined;
   readonly failed: string | undefined;
 };
 
@@ -25,12 +27,13 @@ export function useIntentCiHistory(
   round: string | undefined,
 ): HistoryReading | undefined {
   const { readHistory } = useIntentCiReads();
-  const [shown, setShown] = useState<MeasuredHistory | undefined>(undefined);
+  const [shown, setShown] = useState<ProjectCiHistory | undefined>(undefined);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   // Another source's history is never shown as this one's.
-  const [readFor, setReadFor] = useState(source.id);
-  if (readFor !== source.id) {
-    setReadFor(source.id);
+  const sourceKey = intentCiHistorySourceKey(source);
+  const [readFor, setReadFor] = useState(sourceKey);
+  if (readFor !== sourceKey) {
+    setReadFor(sourceKey);
     setShown(undefined);
     setFailed(undefined);
   }
@@ -59,7 +62,7 @@ export function useIntentCiHistory(
   }, [source, round, readHistory]);
 
   if (round === undefined) return undefined;
-  return readFor === source.id
-    ? { shown, failed }
-    : { shown: undefined, failed: undefined };
+  return readFor === sourceKey
+    ? { source, shown, failed }
+    : { source, shown: undefined, failed: undefined };
 }

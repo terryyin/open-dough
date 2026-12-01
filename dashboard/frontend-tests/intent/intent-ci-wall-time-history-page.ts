@@ -29,6 +29,8 @@ export async function openTrunkHistory(
   intent?: IntentReadSource,
 ) {
   const historyReads: string[] = [];
+  const observation = "a".repeat(64);
+  const evidenceReads: string[] = [];
   await mountJudgedRunProof({
     entries: [],
     judgment: {
@@ -41,7 +43,11 @@ export async function openTrunkHistory(
     ci: {
       readHistory: (source) => {
         historyReads.push(source.id);
-        return Promise.resolve(answer);
+        return Promise.resolve({ ...answer, observation });
+      },
+      readHistoryEvidence: (...[, asked]) => {
+        evidenceReads.push(asked);
+        return Promise.resolve({ ...answer, observation });
       },
     },
   });
@@ -84,6 +90,7 @@ export async function openTrunkHistory(
     headingText,
     mark,
     historyReads,
+    evidenceReads,
     openEvidenceByKeyboard,
     scrollingSideways,
   };

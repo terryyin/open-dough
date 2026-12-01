@@ -6,7 +6,7 @@
 // so each point carries CI time without runner waits. A Done scope names its
 // published endpoint/date and path at that same boundary, reading collected
 // test execution time. The Done and scope views ask for the glance answer
-// (`./ciHistoryGlanceCapability.ts`); CI status keeps the full one.
+// (`./ciHistoryGlanceCapability.ts`); CI status requests evidence on demand.
 
 import {
   doneWallTimeGlanceSchema,
@@ -26,28 +26,96 @@ import {
   type ScopeHistoryGlance,
 } from "./ciScopeHistory.ts";
 import {
-  landedCiHistorySchema,
+  landedCiEntryKey,
+  measuredEntryOf,
   measuredHistoryOf,
-  type MeasuredHistory,
+  type MeasuredEntry,
 } from "./landedCiHistory.ts";
+import {
+  historyEvidence,
+  projectCiHistoryEntryEvidenceSchema,
+  projectCiHistoryEvidenceSchema,
+  projectCiHistoryGlanceSchema,
+  type ProjectCiHistory,
+  type ProjectCiHistoryEvidence,
+} from "./projectCiHistory.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 
-export async function readIntentCiHistory(
-  source: PublishedSource,
-  signal: AbortSignal,
-): Promise<MeasuredHistory> {
-  const reading = readingCiMeasureHistoryOf(source.repository);
-  const query = new URLSearchParams({
+function projectHistoryQuery(source: PublishedSource, history: string) {
+  return new URLSearchParams({
     source: source.id,
     intent: "ci-history",
     "gap-reasons": "timing-basis",
     [historyMeasure.name]: historyMeasure.value,
+    [historyGlance.name]: history,
   });
-  const body = await authenticatedGet(query.toString(), reading, signal);
-  const parsed = landedCiHistorySchema.safeParse(body);
-  const history = parsed.success ? measuredHistoryOf(parsed.data) : undefined;
-  if (history === undefined) throw unexpectedAnswer(reading);
-  return history;
+}
+
+function historyEvidenceQuery(source: PublishedSource, observation: string) {
+  const query = projectHistoryQuery(source, historyEvidence.value);
+  query.set(historyEvidence.observation, observation);
+  return query;
+}
+
+export async function readIntentCiHistory(
+  source: PublishedSource,
+  signal: AbortSignal,
+): Promise<ProjectCiHistory> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = projectHistoryQuery(source, historyGlance.value);
+  const parsed = projectCiHistoryGlanceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  const measured = parsed.success
+    ? measuredHistoryOf({ entries: parsed.data.entries })
+    : undefined;
+  if (!parsed.success || measured === undefined)
+    throw unexpectedAnswer(reading);
+  return {
+    observation: parsed.data.observation,
+    entries: measured.entries,
+    reference: parsed.data.reference,
+  };
+}
+
+export async function readIntentCiHistoryEvidence(
+  source: PublishedSource,
+  observation: string,
+  signal: AbortSignal,
+): Promise<ProjectCiHistoryEvidence> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = historyEvidenceQuery(source, observation);
+  const parsed = projectCiHistoryEvidenceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  const measured = parsed.success ? measuredHistoryOf(parsed.data) : undefined;
+  if (
+    !parsed.success ||
+    parsed.data.observation !== observation ||
+    measured === undefined
+  )
+    throw unexpectedAnswer(reading);
+  return { ...measured, observation };
+}
+
+export async function readIntentCiHistoryEntryEvidence(
+  source: PublishedSource,
+  observation: string,
+  key: string,
+  signal: AbortSignal,
+): Promise<MeasuredEntry> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = historyEvidenceQuery(source, observation);
+  query.set(historyEvidence.entry, key);
+  const parsed = projectCiHistoryEntryEvidenceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  if (!parsed.success || parsed.data.observation !== observation)
+    throw unexpectedAnswer(reading);
+  const entry = measuredEntryOf(parsed.data.entry);
+  if (entry === undefined || landedCiEntryKey(entry) !== key)
+    throw unexpectedAnswer(reading);
+  return entry;
 }
 
 export async function readIntentCiScopeHistory(

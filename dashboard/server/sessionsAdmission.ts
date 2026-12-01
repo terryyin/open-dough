@@ -2,30 +2,68 @@
 // whether the ask must be answered by an observation begun after it arrived.
 import type { IncomingHttpHeaders } from "node:http";
 import {
+  retainedSessionScope,
+  retainedSessionScopeSchema,
+  sessionsAttemptAudience,
+  sessionsAttemptIdSchema,
+  sessionsAttemptParameter,
   sessionsAudienceParameter,
   sessionsFreshHeader,
   sessionsHistoryAudience,
   sessionsRevisionHeader,
 } from "../src/machineSessionsRevision.ts";
+import type { SessionReference } from "../src/sessionReference.ts";
 import { RefusedRequest } from "./localOrigin.ts";
+import { requireExactQuery } from "./sessionAdmission.ts";
 
-// The regular answer's viewers, or the retained history's.
-type SessionsAudience = "overview" | "history";
+type SessionsAudience =
+  | { readonly audience: "overview" | "history" }
+  | { readonly audience: "attempt"; readonly attemptId: string }
+  | { readonly audience: "session"; readonly session: SessionReference };
 
-export type AdmittedSessions = {
-  readonly kind: "sessions";
-  readonly audience: SessionsAudience;
+export type SessionsAsk = SessionsAudience & {
   // The revision of the asked answer the viewer holds, if any.
   readonly held: string | undefined;
   // The read must be answered by an observation begun after it arrived.
   readonly fresh: boolean;
 };
 
+export type AdmittedSessions = SessionsAsk & { readonly kind: "sessions" };
+
 function audienceOf(url: URL): SessionsAudience {
   const asked = url.searchParams.getAll(sessionsAudienceParameter);
-  if (asked.length === 0) return "overview";
-  if (asked.length === 1 && asked[0] === sessionsHistoryAudience)
-    return "history";
+  if (asked.length === 1 && asked[0] === sessionsAttemptAudience) {
+    requireExactQuery(
+      url,
+      [sessionsAudienceParameter, sessionsAttemptParameter],
+      "sessions",
+    );
+    const attempt = sessionsAttemptIdSchema.safeParse(
+      url.searchParams.get(sessionsAttemptParameter),
+    );
+    if (attempt.success)
+      return { audience: "attempt", attemptId: attempt.data };
+  } else if (asked.length === 1 && asked[0] === retainedSessionScope.audience) {
+    const { host, session } = retainedSessionScope;
+    requireExactQuery(
+      url,
+      [sessionsAudienceParameter, host, session],
+      "sessions",
+    );
+    const scope = retainedSessionScopeSchema.safeParse({
+      host: url.searchParams.get(host),
+      sessionId: url.searchParams.get(session),
+    });
+    if (scope.success) return { audience: "session", session: scope.data };
+  } else if (
+    !url.searchParams.has(sessionsAttemptParameter) &&
+    !url.searchParams.has(retainedSessionScope.host) &&
+    !url.searchParams.has(retainedSessionScope.session)
+  ) {
+    if (asked.length === 0) return { audience: "overview" };
+    if (asked.length === 1 && asked[0] === sessionsHistoryAudience)
+      return { audience: "history" };
+  }
   throw new RefusedRequest(400, "The sessions request is malformed.");
 }
 
@@ -38,7 +76,7 @@ export function sessionsRequest(
   const fresh = headers[sessionsFreshHeader];
   return {
     kind: "sessions",
-    audience: audienceOf(url),
+    ...audienceOf(url),
     held: typeof held === "string" ? held : undefined,
     fresh: typeof fresh === "string",
   };

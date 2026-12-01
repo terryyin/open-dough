@@ -161,17 +161,14 @@ test("the previous reader keeps measured builds and understandable gaps by defau
           "gap-reasons",
         ),
       ).toBe("timing-basis");
-      // The Done glance names each build without its run link. Current
+      // The glanced histories name each build without its run link. Current
       // measure points use timeMs; the previous reader still answers wallTimeMs.
       expect(current.entries.filter((entry) => entry.kind === "point")).toEqual(
         previous?.entries
           .filter((entry) => entry.kind === "point")
           .map((point) => {
             const { wallTimeMs, ...rest } = point;
-            const currentPoint = { ...rest, timeMs: wallTimeMs };
-            return selected
-              ? { ...currentPoint, runUrl: undefined }
-              : currentPoint;
+            return { ...rest, timeMs: wallTimeMs, runUrl: undefined };
           }),
       );
       const specific = current.entries.find(

@@ -132,6 +132,7 @@ export async function watchRecordReads(page: Page) {
     await untilRecordReadsAnswered(page);
   };
   return {
+    untilAnswered: () => untilRecordReadsAnswered(page),
     passOnePace,
     answeredDuring: (pace = passOnePace) => answeredDuring(page, pace),
   };

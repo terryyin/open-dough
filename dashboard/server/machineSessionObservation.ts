@@ -1,23 +1,11 @@
-// The machine's sessions as this server observes them, shared by every
-// viewer's sessions answer (`./launchBoundaryAnswer.ts`) and the notification
-// observer (`./sessionAlerts.ts`) through one shared observation
-// (`./sharedObservation.ts`): every catalog project's launch records with each
-// session's state, the launch attempts, creations, catalog facts, starts,
-// alerts availability, and workspaces; and, for a viewer asking for the
-// history instead, its retained done sessions and the attempts that no longer
-// need attention (`../src/launchAttemptSelection.ts`,
-// `../src/machineSessionsRevision.ts`). Each answer's revision is the digest
-// of its fragments (`./machineSessionsFragments.ts`). Assemble a whole
-// answer only when a viewer holds a different revision. Viewers share
-// running observations and reuse a recent one for a second. A fresh demand
-// waits for an observation begun after it arrived.
-// An observation stands only for the project catalog and the
-// machine-document revision (`./machineJsonStore.ts`) it began under: a
-// catalog change, or any process changing a machine document, makes the next
-// demand observe afresh. Native session and installation changes are seen at
-// most a second plus one observation later. Each waiter waits at most the read
-// wait, then is told to ask again; one leaving never ends the observation for
-// the others.
+// One shared observation supplies sessions HTTP reads, stream revisions and
+// notifications. The machine's records, attempts and catalog facts are observed
+// once and projected for each audience. Fragments carry a digest, and the
+// current overview and legacy history are assembled only when requested.
+// A newer catalog or machine document starts a new observation. Otherwise
+// viewers can share ongoing or recent work. Fresh reads wait for an observation
+// started after arrival. A timed-out waiter can retry while other viewers
+// continue to share the observation.
 
 import {
   storyOf,
@@ -46,9 +34,10 @@ import {
   SessionsAnswerFragments,
 } from "./machineSessionsFragments.ts";
 import { configuredProjects } from "./projectConfiguration.ts";
-import type { AdmittedSessions } from "./sessionsAdmission.ts";
+import type { SessionsAsk } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
 import { MachineSessionRevisionDelivery } from "./machineSessionRevisionDelivery.ts";
+import { scopedSessionsAnswer } from "./scopedSessionsAnswer.ts";
 
 const unanswered = `The machine's sessions were not observed within ${readWaitLimitMs / 1000} seconds. Ask again.`;
 
@@ -84,10 +73,13 @@ type ObservedAnswer = {
 };
 
 // The regular answer, with the observation's records and its history.
-export type ObservedMachineSessions = ObservedAnswer & {
-  readonly records: readonly LaunchWithState[];
-  readonly history: ObservedAnswer;
-};
+export type ObservedMachineSessions = ObservedAnswer &
+  Pick<
+    MachineSessionsReading,
+    "attempts" | "attemptsReadable" | "records" | "recordsReadable"
+  > & {
+    readonly history: ObservedAnswer;
+  };
 
 const observedAnswer = ({
   revision,
@@ -101,6 +93,8 @@ const observedAnswer = ({
 // What one observation reads: the records, then the answer after them.
 export type MachineSessionsReading = {
   readonly records: readonly LaunchWithState[];
+  // Internal evidence for scoped reads, outside the overview wire.
+  readonly recordsReadable?: boolean;
 } & MachineSessionsRest;
 
 // The inputs an observation stands for: the project catalog and the
@@ -111,14 +105,14 @@ export async function machineSessionInputs(): Promise<readonly unknown[]> {
 
 // Observe the story sessions the machine shows.
 export async function observedMachineRecords(
-  kept: ReadonlyMap<string, readonly LaunchRecord[]>,
+  kept: ReadonlyMap<string, readonly LaunchRecord[]> | undefined,
 ) {
-  const stored = configuredProjects().flatMap(({ id }) => kept.get(id) ?? []);
+  const stored = configuredProjects().flatMap(({ id }) => kept?.get(id) ?? []);
   const visible = stored.filter(
     ({ request }) => storyOf(request) !== undefined,
   );
   const records = await withStates(machineFolder(), visible, "recurring");
-  return { records };
+  return { records, recordsReadable: kept !== undefined };
 }
 
 // The machine's sessions as `launches` and the server's state read them now.
@@ -128,10 +122,11 @@ export async function readMachineSessions(
   maintenance: Pick<FeedbackMaintenanceCheck, "state">,
 ): Promise<MachineSessionsReading> {
   const { attempts, readable } = await launches.attempts();
-  const { records } = await launches.machineObservation();
+  const { records, recordsReadable } = await launches.machineObservation();
   const feedbackMaintenance = maintenance.state(records, attempts);
   return {
     records,
+    recordsReadable,
     ...(feedbackMaintenance !== undefined && { feedbackMaintenance }),
     attempts,
     attemptsReadable: readable,
@@ -148,11 +143,6 @@ export async function readMachineSessions(
     workspaces: await localWorkspaces(),
   };
 }
-
-// Who asks for the machine's sessions: the audience, the revision of its
-// answer the viewer holds, and whether an observation begun after the ask
-// must answer it.
-export type SessionsAsk = Omit<AdmittedSessions, "kind">;
 
 export class MachineSessionObservation {
   private readonly shared: SharedObservation<ObservedMachineSessions>;
@@ -177,13 +167,16 @@ export class MachineSessionObservation {
       (signal) => this.observed(signal),
       limits.reuseMs,
     );
-    this.shared = new SharedObservation(
+    this.shared = new SharedObservation<ObservedMachineSessions>(
       async () => {
-        const reading = await read();
+        const { recordsReadable = true, ...reading } = await read();
         const { overview, history } = fragments.answers(reading);
         return {
           ...observedAnswer(overview),
           records: reading.records,
+          recordsReadable,
+          attempts: reading.attempts,
+          attemptsReadable: reading.attemptsReadable,
           history: observedAnswer(history),
         };
       },
@@ -228,10 +221,15 @@ export class MachineSessionObservation {
   // by every viewer of that revision. When `fresh`, the answer comes from an
   // observation begun after this ask.
   async answerFor(
-    { audience, held, fresh }: SessionsAsk,
+    ask: SessionsAsk,
     signal: AbortSignal,
   ): Promise<SharedAnswer> {
-    const observed = await this.observed(signal, fresh);
+    const observed = await this.observed(signal, ask.fresh);
+    const { audience, held } = ask;
+    if (audience === "attempt" || audience === "session")
+      return {
+        serialized: JSON.stringify(scopedSessionsAnswer(ask, observed)),
+      };
     const asked = audience === "history" ? observed.history : observed;
     if (asked.revision === held) return { serialized: asked.unchanged };
     return {

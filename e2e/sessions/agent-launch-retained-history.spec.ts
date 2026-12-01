@@ -1,34 +1,31 @@
-// A page reads the machine's sessions history only when a developer opens or
-// acts on a retained session or expands Recently done sessions: once per such
-// opening, and again only once the overview names a newer history revision.
-// Polls while nothing retained is opened never ask it. The browser's own
-// fetch accepts and decodes the gzip-encoded history. A history read that
-// fails is
-// ../../dashboard/frontend-tests/sessions/agent-launch-retained-history.spec.ts.
+// Recently done lists the overview. Session details reads only the record
+// being inspected and reuses the answer while its revision holds.
 
-import type { Page, Request } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
+  retainedSessionReadSchema,
+  retainedSessionScope,
   sessionsAudienceParameter,
   sessionsHistoryAudience,
-  sessionsRevisionHeader,
 } from "../../dashboard/src/machineSessionsRevision.ts";
+import type { SessionReference } from "../../dashboard/src/sessionReference.ts";
 import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
-import { sessionDetailsControl } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
+import {
+  closeSessionDetails,
+  sessionDetails,
+} from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import { doneStoryFiles } from "../../dashboard/test-support/support/followUpStories.ts";
-import {
-  recentlyDoneParts,
-  showRecentlyDone,
-} from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
+import { showRecentlyDone } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import { showPage } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
 import { watchRecordReads } from "../../dashboard/test-support/sessionStatePace.ts";
@@ -50,27 +47,48 @@ const retainedStory = {
   title: "Retained session story",
 };
 
-const isHistoryUrl = (url: URL) =>
-  url.pathname === agentLaunchEndpoint &&
-  url.searchParams.get(sessionsAudienceParameter) === sessionsHistoryAudience;
-
-const isHistoryRead = (request: Request) =>
-  request.method() === "GET" && isHistoryUrl(new URL(request.url()));
-
-// Every history read the page asks, with the history revision it named, and
-// the content coding of each answer it received.
-function historyReads(page: Page) {
-  const asked: (string | undefined)[] = [];
-  const codings: (string | undefined)[] = [];
+function sessionHistoryReads(page: Page) {
+  const requested: { host: string | null; sessionId: string | null }[] = [];
+  const bulk: string[] = [];
+  const replies: Promise<unknown>[] = [];
+  const audience = (url: URL) =>
+    url.pathname === agentLaunchEndpoint
+      ? url.searchParams.get(sessionsAudienceParameter)
+      : undefined;
   page.on("request", (request) => {
-    if (isHistoryRead(request))
-      asked.push(request.headers()[sessionsRevisionHeader]);
+    if (request.method() !== "GET") return;
+    const url = new URL(request.url());
+    if (audience(url) === sessionsHistoryAudience) bulk.push(request.url());
+    if (audience(url) === retainedSessionScope.audience)
+      requested.push({
+        host: url.searchParams.get(retainedSessionScope.host),
+        sessionId: url.searchParams.get(retainedSessionScope.session),
+      });
   });
   page.on("response", (response) => {
-    if (isHistoryRead(response.request()))
-      codings.push(response.headers()["content-encoding"]);
+    if (audience(new URL(response.url())) === retainedSessionScope.audience)
+      replies.push(response.json() as Promise<unknown>);
   });
-  return { asked, codings };
+  return {
+    expectScopes: (...sessions: readonly SessionReference[]) => {
+      expect({ requested, bulk }).toEqual({ requested: sessions, bulk: [] });
+    },
+    expectRetainedAnswer: async (
+      index: number,
+      session: LaunchRecord["session"],
+    ) => {
+      const answer = await replies[index];
+      expect(answer).toEqual({
+        kind: "found",
+        revision: expect.any(String),
+        record: expect.objectContaining({ session }),
+      });
+      const parsed = retainedSessionReadSchema.parse(answer);
+      if (parsed.kind !== "found")
+        throw new Error("Expected a retained answer.");
+      return parsed.revision;
+    },
+  };
 }
 
 function retained(dashboard: DashboardServer, now: number, title: string) {
@@ -103,9 +121,9 @@ async function showRetained(
     ),
   });
   await pausePageClockAt(page, opened);
-  const { passOnePace } = await watchRecordReads(page);
+  const { passOnePace, untilAnswered } = await watchRecordReads(page);
   keepLaunchStore(dashboard, { "open-dough": records });
-  const { asked, codings } = historyReads(page);
+  const reads = sessionHistoryReads(page);
   await showPage(page, origin);
   const onBoard = (title: string) =>
     sessionEntriesIn(
@@ -113,62 +131,102 @@ async function showRetained(
     ).filter({
       hasText: title,
     });
-  return { passOnePace, asked, codings, onBoard };
+  return { passOnePace, untilAnswered, ...reads, onBoard };
 }
 
-test("one history read per opening, none while nothing retained is opened, and again only once its revision moves", async ({
+test("Recently done lists without history and details read only the inspected session", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const now = openedAt;
-  const first = retained(dashboard, now, "First retained session");
-  const { passOnePace, asked, codings, onBoard } = await showRetained(
-    page,
-    dashboard,
-    origin,
-    [first],
-  );
-  const entry = onBoard("First retained session");
-  const details = sessionDetailsControl(entry);
-  const sidebar = recentlyDoneParts(page);
+  const {
+    first,
+    firstScope,
+    passOnePace,
+    untilAnswered,
+    expectScopes,
+    expectRetainedAnswer,
+    onBoard,
+  } = await test.step("Given a retained session on the Board", async () => {
+    const first = retained(dashboard, openedAt, "First retained session");
+    const shown = await showRetained(page, dashboard, origin, [first]);
+    return {
+      first,
+      firstScope: {
+        host: first.session.host,
+        sessionId: first.session.sessionId,
+      },
+      ...shown,
+    };
+  });
 
-  await test.step("polls while nothing retained is opened ask no history", async () => {
-    await expect(entry).toBeVisible();
+  await test.step("When the page polls the machine overview", async () => {
+    await expect(onBoard(first.request.title)).toBeVisible();
     await passOnePace();
     await givePageItsTurns(page);
-    expect(asked).toEqual([]);
   });
 
-  await test.step("expanding Recently done sessions reads it once, gzip-encoded", async () => {
-    await showRecentlyDone(page);
-    await expect(sidebar.entries).toHaveCount(1);
-    await expect.poll(() => asked).toEqual([undefined]);
-    await expect.poll(() => codings).toEqual(["gzip"]);
+  await test.step("Then no history has been requested", () => {
+    expectScopes();
   });
 
-  await test.step("opening again while its revision stands reads nothing", async () => {
-    await sidebar.header.click();
-    await sidebar.header.click();
+  const sidebar = await test.step("When I expand Recently done sessions", () =>
+    showRecentlyDone(page));
+
+  await test.step("Then the retained row appears without a history request", async () => {
     await expect(sidebar.entries).toHaveCount(1);
-    await sidebar.button.click();
-    await details.click();
-    await expect(details).toHaveAttribute("aria-expanded", "true");
     await givePageItsTurns(page);
-    expect(asked).toHaveLength(1);
+    expectScopes();
   });
 
-  await test.step("a moved history is read again only at the next opening", async () => {
-    const second = retained(dashboard, now, "Second retained session");
-    keepLaunchStore(dashboard, {
-      "open-dough": [first, second],
+  await test.step("When I close the Sessions sidebar", () =>
+    sidebar.button.click());
+
+  await test.step("And I inspect the session on the Board", () =>
+    sessionDetails(onBoard(first.request.title)));
+
+  const firstRevision =
+    await test.step("Then the first inspection reads only that retained session", async () => {
+      await untilAnswered();
+      expectScopes(firstScope);
+      return expectRetainedAnswer(0, first.session);
     });
-    await passOnePace();
+
+  await test.step("When I close the session details", () =>
+    closeSessionDetails(onBoard(first.request.title)));
+
+  await test.step("And I reopen the same session details", () =>
+    sessionDetails(onBoard(first.request.title)));
+
+  await test.step("Then the reopened details use the held history", async () => {
+    await givePageItsTurns(page);
+    expectScopes(firstScope);
+  });
+
+  await test.step("When I close the session details", () =>
+    closeSessionDetails(onBoard(first.request.title)));
+
+  await test.step("Given a second session completed before the next poll", () => {
+    const second = retained(dashboard, openedAt, "Second retained session");
+    keepLaunchStore(dashboard, { "open-dough": [first, second] });
+  });
+
+  await test.step("When the page polls the machine overview", passOnePace);
+
+  await test.step("Then the second session appears without a history read", async () => {
     await expect(onBoard("Second retained session")).toBeVisible();
     await givePageItsTurns(page);
-    expect(asked).toHaveLength(1);
-    await details.click();
-    await expect.poll(() => asked).toHaveLength(2);
-    expect(asked[1]).toEqual(expect.any(String));
+    expectScopes(firstScope);
+  });
+
+  await test.step("When I inspect the first session again", () =>
+    sessionDetails(onBoard(first.request.title)));
+
+  await test.step("Then the new observation is read for that same session alone", async () => {
+    await untilAnswered();
+    expectScopes(firstScope, firstScope);
+    expect(await expectRetainedAnswer(1, first.session)).not.toBe(
+      firstRevision,
+    );
   });
 });

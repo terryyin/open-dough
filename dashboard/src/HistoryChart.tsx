@@ -55,9 +55,11 @@ export type ChooseEntry = (key: string, mark: HTMLButtonElement) => void;
 function MarkReadout({
   layout,
   onChoose,
+  chosenKey,
 }: {
   readonly layout: ChartLayout;
   readonly onChoose: ChooseEntry | undefined;
+  readonly chosenKey: string | undefined;
 }) {
   const [inspected, setInspected] = useState<string>();
   const shown =
@@ -80,7 +82,11 @@ function MarkReadout({
               aria-label={mark.readout}
               aria-current={mark === shown ? "true" : undefined}
               aria-pressed={
-                onChoose === undefined ? undefined : isSelected(mark)
+                onChoose === undefined
+                  ? undefined
+                  : chosenKey === undefined
+                    ? isSelected(mark)
+                    : chosenKey === key
               }
               style={{ left: mark.x, top: mark.y }}
               onPointerEnter={inspect}
@@ -103,9 +109,11 @@ function MarkReadout({
 export function HistoryChart({
   series,
   onChoose,
+  chosenKey,
 }: {
   readonly series: HistoryChartSeries;
   readonly onChoose?: ChooseEntry;
+  readonly chosenKey?: string | undefined;
 }) {
   const { box, width } = useBoxWidth();
   const layout =
@@ -124,7 +132,11 @@ export function HistoryChart({
           {layout !== undefined && <HistoryChartPlot layout={layout} />}
         </svg>
         {layout !== undefined && (
-          <MarkReadout layout={layout} onChoose={onChoose} />
+          <MarkReadout
+            layout={layout}
+            onChoose={onChoose}
+            chosenKey={chosenKey}
+          />
         )}
       </div>
       {layout !== undefined && layout.trendOverflows.length > 0 && (

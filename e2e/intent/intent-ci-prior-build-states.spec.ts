@@ -27,10 +27,10 @@ test("five complete zeros give a zero reference with its median, line and each b
   const panel = await openJudgedCiStatus(page);
   const history = historyOf(panel);
   await expect(history).toContainText("Prior-build average · 0 s");
-  await expect(history).toContainText("Median 0 s");
   await expect(history).toContainText("0 s · 5 prior builds used");
   await expect(buildHistoryReading(history).referenceLine).toHaveCount(1);
   const builds = await evidenceByKeyboard(page, panel);
+  await expect(history).toContainText("Median 0 s");
   await expect(buildEvidenceRows(builds)).toHaveCount(6);
   await expect(buildEvidenceRows(builds).first()).toContainText("0 s");
   await expectNoSidewaysScrollIn(page, history);

@@ -7,6 +7,7 @@ import {
   isEstablishedOneShot,
   type EstablishedContext,
   type LaunchRecord,
+  type LaunchWithState,
 } from "./launchRecord.ts";
 import type { EstablishedSession } from "./unattachedSession.ts";
 import { launchSubject } from "./launchWorkflow.ts";
@@ -19,17 +20,20 @@ export type ReviewLandedRun = {
 };
 
 export function reviewLandedRunsOf(
-  records: readonly LaunchRecord[] | undefined,
+  records:
+    | readonly (LaunchRecord & Pick<LaunchWithState, "landingListing">)[]
+    | undefined,
   source: string,
   identity: string,
   workspaceGone: (workspace: string) => boolean,
 ): ReviewLandedRun[] {
   return (records ?? [])
     .flatMap((record): ReviewLandedRun[] => {
+      const landing = record.landing ?? record.landingListing;
       const established =
         record.start ??
         record.preparation ??
-        (record.landing?.identity === identity
+        (landing?.identity === identity
           ? record.establishedSession
           : undefined);
       if (
@@ -38,7 +42,7 @@ export function reviewLandedRunsOf(
         launchSubject(record.request).identity !== identity ||
         !(
           isEstablishedOneShot(established) ||
-          record.landing !== undefined ||
+          landing !== undefined ||
           workspaceGone(established.workspace)
         )
       )

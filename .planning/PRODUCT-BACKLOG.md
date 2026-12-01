@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
-
 ## Backlog list
 
 - [Tighten review stream ordering and ownership](seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership) — SEED-336#tighten-review-stream-ordering-and-ownership

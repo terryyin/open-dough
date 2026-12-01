@@ -134,7 +134,7 @@ export async function mountSessionCards({
   machineReads?: Partial<
     Pick<
       MachineReadSource,
-      "readSessionsSince" | "readHistorySince" | "waitForAttemptChange"
+      "readSessionsSince" | "readRetainedSession" | "waitForAttemptChange"
     >
   >;
   readRunningCursorSessions?: SessionServices["readRunningCursorSessions"];

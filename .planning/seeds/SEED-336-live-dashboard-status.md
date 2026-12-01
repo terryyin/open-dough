@@ -44,8 +44,6 @@ objects are permitted; any touch outside them removes from `test-support`).
 For each status, the unit test suite should be able to
 [render the owning view](../../Distribution/src/skills/dough-post-change-refactor/references/refactor-checks.md#design-production-code-for-testability) from its typed status
 and construct the observation handler with only that status’s dependencies.
-[History payloads](SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs)
-have their own story.
 
 ## Story decomposition
 

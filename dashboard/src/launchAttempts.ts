@@ -27,6 +27,7 @@ import {
 import type { requestAgentAcceptance } from "./agentLaunchClient.ts";
 import type { StartAnswer } from "./useLaunchConfirmation.tsx";
 import type { FollowUpSource } from "./followUpRequest.ts";
+import type { MachineReadSource } from "./machineReadSource.ts";
 import {
   adHocKey,
   askedRequests,
@@ -104,8 +105,7 @@ export type LaunchAttempts = StartupRecoveries & {
 export function useLaunchAttempts({
   source,
   observed,
-  resolved,
-  readHistory,
+  readRetainedAttempt,
   keptStarts,
   hostOperations,
   attemptEvidence,
@@ -118,10 +118,7 @@ export function useLaunchAttempts({
 }: {
   readonly source: LaunchAttemptSource;
   readonly observed: readonly AttemptObservation[];
-  // The attempts the history read so far says no longer need attention, and
-  // how to ask it (`./retainedHistory.ts`).
-  readonly resolved: readonly AttemptObservation[];
-  readonly readHistory: () => void;
+  readonly readRetainedAttempt: MachineReadSource["readRetainedAttempt"];
   readonly keptStarts: readonly KeptStart[];
   readonly hostOperations: HostOperations;
   readonly attemptEvidence: AttemptEvidence;
@@ -141,8 +138,7 @@ export function useLaunchAttempts({
   } = useAskedLaunches({
     accept: source.accept,
     observed,
-    resolved,
-    readHistory,
+    readRetainedAttempt,
     records,
     answeredAsk,
     asksSoFar,

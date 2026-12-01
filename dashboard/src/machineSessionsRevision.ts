@@ -17,12 +17,28 @@
 
 import { z } from "zod";
 import { launchRecordsSchema, launchWithStateSchema } from "./agentLaunch.ts";
-import { attemptObservationSchema } from "./launchOutcome.ts";
+import { sessionHostSchema } from "./sessionReference.ts";
+import {
+  attemptObservationSchema,
+  launchAttemptSchema,
+} from "./launchOutcome.ts";
 
 export const sessionsRevisionHeader = "x-open-dough-sessions-revision";
 export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
+export const retainedSessionScope = {
+  audience: "session",
+  host: "host",
+  session: "session",
+} as const;
+export const retainedSessionScopeSchema = z.object({
+  host: sessionHostSchema,
+  sessionId: z.string().min(1),
+});
+export const sessionsAttemptAudience = "attempt";
+export const sessionsAttemptParameter = "attempt";
+export const sessionsAttemptIdSchema = launchAttemptSchema.shape.id;
 
 export const machineSessionsRevisionEvent = "machine-sessions-revision";
 export const machineSessionsConfirmationMs = 15_000;
@@ -78,3 +94,26 @@ export const sessionsHistoryReadSchema = z.union([
 ]);
 
 export type SessionsHistoryRead = z.infer<typeof sessionsHistoryReadSchema>;
+
+// A page following its own accepted launch can ask for that attempt after it
+// leaves the overview. An unreadable store cannot establish absence.
+export const retainedAttemptReadSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("found"), attempt: attemptObservationSchema }),
+  z.object({ kind: z.literal("missing") }),
+  z.object({ kind: z.literal("unreadable") }),
+]);
+
+export type RetainedAttemptRead = z.infer<typeof retainedAttemptReadSchema>;
+
+// One retained session as it stood at a particular history observation.
+export const retainedSessionReadSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("found"),
+    revision: z.string().min(1),
+    record: launchWithStateSchema,
+  }),
+  z.object({ kind: z.literal("missing") }),
+  z.object({ kind: z.literal("unreadable") }),
+]);
+
+export type RetainedSessionRead = z.infer<typeof retainedSessionReadSchema>;

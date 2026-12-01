@@ -3,6 +3,7 @@ import {
   useLaunchAttempts,
   type LaunchAttemptSource,
 } from "../../src/launchAttempts.ts";
+import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { AttemptEvidence } from "../../src/startupRecoveries.ts";
 
 const nothing = () => undefined;
@@ -19,16 +20,17 @@ export function useMountedLaunchAttempts(
   {
     evidence = "read",
     reread = nothing,
+    readRetainedAttempt = () => Promise.resolve(undefined),
   }: {
     evidence?: AttemptEvidence;
     reread?: () => void;
+    readRetainedAttempt?: MachineReadSource["readRetainedAttempt"];
   } = {},
 ) {
   return useLaunchAttempts({
     source,
     observed: machine.attempts,
-    resolved: [],
-    readHistory: nothing,
+    readRetainedAttempt,
     keptStarts: machine.keptStarts,
     hostOperations: machine.hostOperations,
     attemptEvidence: evidence,

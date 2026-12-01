@@ -12,6 +12,8 @@ export type BoardFrameMachine = {
   readonly answer?: MachineAnswer & { readonly revision?: string };
   // A case-owned reader it can change, hold pending or fail.
   readonly read?: MachineReadSource["readSessionsSince"];
+  readonly readRetainedSession?:
+    MachineReadSource["readRetainedSession"] | undefined;
   readonly accept?: (
     ...args: Parameters<MachineReadSource["requestAcceptance"]>
   ) => Promise<AcceptanceAnswer>;
@@ -22,12 +24,14 @@ export type BoardFrameMachine = {
 export function boardFrameMachineSessions({
   answer = emptyMachineAnswer(),
   read,
+  readRetainedSession,
   accept,
   waitForChange = () => Promise.resolve(undefined),
 }: BoardFrameMachine = {}): MachineReadSource {
+  const machine = pageReadsSupplying({}).machine;
   return {
-    ...pageReadsSupplying({}).machine,
-    readHistorySince: () => Promise.resolve(undefined),
+    ...machine,
+    readRetainedSession: readRetainedSession ?? machine.readRetainedSession,
     waitForAttemptChange: waitForChange,
     readSessionsSince:
       read ??

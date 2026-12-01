@@ -179,6 +179,8 @@ test("live CI reports the boundary's wait while both collected histories read lo
       entries: [],
     })
     .please();
+  const observation = "a".repeat(64);
+  const project = { ...makeMe.aCiHistoryAnswer.please(), observation };
   const originalFetch = globalThis.fetch;
   const originalClock = Date.now;
   const openedAt = 1000;
@@ -196,7 +198,7 @@ test("live CI reports the boundary's wait while both collected histories read lo
         { status: 502 },
       );
     }
-    return Response.json(request.includes("scope=") ? scope : { entries: [] });
+    return Response.json(request.includes("scope=") ? scope : project);
   };
   try {
     noteLimit(60);
@@ -224,9 +226,18 @@ test("live CI reports the boundary's wait while both collected histories read lo
     );
     assert.deepEqual(
       await readIntentCiHistory(source, new AbortController().signal),
-      { entries: [] },
+      { observation, entries: [], reference: undefined },
     );
     assert.equal(calls.length, 3);
+    const projectRead = new URL(calls[2], "http://localhost");
+    assert.equal(projectRead.pathname, "/__authenticated-read");
+    assert.deepEqual([...projectRead.searchParams].sort(), [
+      ["gap-reasons", "timing-basis"],
+      ["history", "glance"],
+      ["intent", "ci-history"],
+      ["measure", "time-without-runner-waits"],
+      ["source", source.id],
+    ]);
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalClock;

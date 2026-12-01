@@ -10,6 +10,7 @@ import type {
   MachineAnswer,
   RunningStart,
 } from "./agentLaunch.ts";
+import type { ReadRetainedSession } from "./retainedHistory.ts";
 
 // The machine's sessions and what their latest read said.
 export type ReadSessions = {
@@ -19,9 +20,8 @@ export type ReadSessions = {
   readonly rereadSessions: () => void;
   readonly creations: MachineAnswer["creations"];
   readonly hostOperations: MachineAnswer["hostOperations"];
-  // Asks for the retained sessions' full entries (`./retainedHistory.ts`),
-  // which `records` then carries, when a retained session is opened.
-  readonly readHistory: () => void;
+  // Reads detail for the session being inspected; its listing stays current.
+  readonly readRetainedSession: ReadRetainedSession;
   // Records oldest first per project, with latest observations; unread until supplied.
   readonly records: readonly LaunchWithState[] | undefined;
   // Worktrees local Git found holding a story's claim at the latest read.

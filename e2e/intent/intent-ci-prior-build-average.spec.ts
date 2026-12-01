@@ -184,8 +184,6 @@ test("project history explains its five-build average, strict slow exclusion and
     "Prior-build average · 1 min 43 s · 5 prior builds used",
   );
   await expect(readout.change).toHaveText("vs. prior average · +17 s (+17%)");
-  await expect(history).toContainText("Median 1 min 40 s");
-  await expect(history).toContainText("strictly more than 15%");
   const ciCalls = () =>
     github.calls.filter(({ request }) => request.kind.startsWith("actions-"));
   const calls = ciCalls().length;
@@ -193,6 +191,8 @@ test("project history explains its five-build average, strict slow exclusion and
   await expect(buildEvidenceRows(builds)).toHaveCount(7);
   await expect(buildEvidenceRows(builds).nth(5)).toContainText("1 min 56 s");
   const samples = priorBuildReferenceReading(history);
+  await expect(history).toContainText("Median 1 min 40 s");
+  await expect(history).toContainText("strictly more than 15%");
   await expect(samples.included).toHaveCount(5);
   await expect(samples.excluded).toHaveText(/Nov 6.*1 min 56 s.*Slow outlier/);
   await expect(samples.selected).toHaveText(/Nov 7.*2 min/);

@@ -1,15 +1,5 @@
-// The page's one owner of the machine's sessions history
-// (`./machineSessionsReads.ts`): the full entries of retained done sessions,
-// whose listing facts alone the overview carries (`./sessionListing.ts`),
-// and the attempts that no longer need attention, which the overview leaves
-// out (`./launchAttemptSelection.ts`). Nothing reads it until a developer
-// opens or acts on a retained session or expands Recently done sessions, or
-// the page follows a launch it asked for whose attempt the overview no longer
-// carries (`./askedLaunches.ts`); each such need reads it once, and only when
-// the overview names a history revision the page does not hold. Until a read
-// answers, or when it fails, every retained session shows its listing facts
-// as before, and the next need asks again.
-
+// One page reads a retained record when its details or follow-up is opened.
+// The overview owns listing facts, and a removed listing owns no detail.
 import {
   createContext,
   useCallback,
@@ -17,93 +7,96 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
-import { withRetainedDetail } from "./sessionListing.ts";
-import type { AttemptObservation } from "./launchOutcome.ts";
+import { useKeyedState } from "./keyedState.ts";
 import type { LaunchWithState } from "./launchRecord.ts";
 import type { MachineReadSource } from "./machineReadSource.ts";
+import { withRetainedDetail } from "./sessionListing.ts";
 import { sessionKey } from "./sessionReference.ts";
 
-type HeldHistory = {
+type HeldSession = {
   readonly revision: string;
-  readonly entries: ReadonlyMap<string, LaunchWithState>;
-  readonly attempts: readonly AttemptObservation[];
+  readonly record: LaunchWithState;
 };
 
-export type RetainedHistory = {
-  // The machine's sessions with each retained one's full entry once read.
-  readonly records: readonly LaunchWithState[];
-  // The attempts that no longer need attention, once read.
-  readonly attempts: readonly AttemptObservation[];
-  // Asks for the history when the page does not hold its named revision.
-  readonly readHistory: () => void;
-};
+export type ReadRetainedSession = (
+  record: Pick<LaunchWithState, "doneAt" | "session"> | undefined,
+) => void;
 
-const noAttempts: readonly AttemptObservation[] = [];
-
-// `known` are the overview's sessions, and `named` the history revision its
-// latest full answer names, if any.
-export function useRetainedHistory(
+export function useRetainedSessions(
   known: readonly LaunchWithState[],
-  named: string | undefined,
-  readHistorySince: MachineReadSource["readHistorySince"],
-): RetainedHistory {
-  const [held, setHeld] = useState<HeldHistory>();
-  // What a read asked now goes by: the history held and the revision named.
-  const heldNow = useRef<HeldHistory | undefined>(undefined);
-  const namedNow = useRef(named);
+  revision: string | undefined,
+  readSession: MachineReadSource["readRetainedSession"],
+) {
+  const { values: held, set } = useKeyedState<HeldSession>();
+  const reading = useRef(new Map<string, AbortController>());
+
   useEffect(() => {
-    namedNow.current = named;
-  }, [named]);
-  const reading = useRef(false);
-  const readHistory = useCallback(() => {
-    const holding = heldNow.current;
-    if (
-      reading.current ||
-      (holding !== undefined && holding.revision === namedNow.current)
-    )
-      return;
-    reading.current = true;
-    void readHistorySince(holding?.revision).then((answer) => {
-      reading.current = false;
-      if (answer === undefined) return;
-      const now: HeldHistory | undefined =
-        "unchanged" in answer
-          ? holding && { ...holding, revision: answer.revision }
-          : {
-              revision: answer.revision,
-              entries: new Map(
-                answer.records.map((entry) => [
-                  sessionKey(entry.session),
-                  entry,
-                ]),
-              ),
-              attempts: answer.attempts,
-            };
-      heldNow.current = now;
-      setHeld(now);
-    });
-  }, [readHistorySince]);
+    const reads = reading.current;
+    return () => {
+      for (const controller of reads.values()) controller.abort();
+      reads.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reading.current.size === 0 && held.size === 0) return;
+    const retained = new Set(
+      known
+        .filter(({ doneAt }) => doneAt !== undefined)
+        .map(({ session }) => sessionKey(session)),
+    );
+    for (const [key, controller] of reading.current) {
+      if (retained.has(key)) continue;
+      controller.abort();
+      reading.current.delete(key);
+    }
+    for (const key of held.keys()) {
+      if (!retained.has(key)) set(key, undefined);
+    }
+  }, [known, held, set]);
+
+  const readRetainedSession = useCallback<ReadRetainedSession>(
+    (record) => {
+      if (record?.doneAt === undefined) return;
+      const { host, sessionId } = record.session;
+      const session = { host, sessionId };
+      const key = sessionKey(session);
+      if (
+        reading.current.has(key) ||
+        (revision !== undefined && held.get(key)?.revision === revision)
+      )
+        return;
+
+      const controller = new AbortController();
+      reading.current.set(key, controller);
+      void readSession(session, controller.signal).then((answer) => {
+        if (controller.signal.aborted) return;
+        reading.current.delete(key);
+        if (answer?.kind === "found") set(key, answer);
+        if (answer?.kind === "missing") set(key, undefined);
+      });
+    },
+    [held, revision, readSession, set],
+  );
+
   const records = useMemo(
     () =>
-      held === undefined
+      held.size === 0
         ? known
         : known.map((record) =>
             withRetainedDetail(
               record,
-              held.entries.get(sessionKey(record.session)),
+              held.get(sessionKey(record.session))?.record,
             ),
           ),
     [known, held],
   );
-  return { records, attempts: held?.attempts ?? noAttempts, readHistory };
+  return { records, readRetainedSession };
 }
 
-// Asks the page's history read, wherever a retained session is opened or
-// acted on; nothing outside a page.
-export const RetainedHistoryOnPage = createContext<() => void>(() => {
-  // Outside a page nothing holds the history.
-});
+export const RetainedSessionsOnPage = createContext<ReadRetainedSession>(
+  () => undefined,
+);
 
-export const useReadRetainedHistory = () => useContext(RetainedHistoryOnPage);
+export const useReadRetainedSession = () => useContext(RetainedSessionsOnPage);

@@ -20,7 +20,7 @@ import type { FollowUpSource, FollowUpTarget } from "./followUpRequest.ts";
 import { storyFollowUpSessions } from "./followUpSessions.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
-import { useReadRetainedHistory } from "./retainedHistory.ts";
+import { useReadRetainedSession } from "./retainedHistory.ts";
 import { offersFollowUp } from "./sessionAccess.ts";
 import { retainedSessionReference } from "./storySessions.ts";
 import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
@@ -63,7 +63,6 @@ export function StoryFollowUpSession({
   // and an anchored diff keep the entry's own name.
   readonly inDashboardActions?: boolean;
 }) {
-  const readHistory = useReadRetainedHistory();
   const { presentTerminal } = usePageSessions();
   const published = useCurrentPublishedSessions(sourceId);
   const candidates = storyFollowUpSessions(
@@ -89,7 +88,6 @@ export function StoryFollowUpSession({
       sourceId={sourceId}
       launches={launches}
       presentTerminal={presentTerminal}
-      onOpen={readHistory}
       autoOpen={autoOpen}
       showTrigger={showTrigger}
       inDashboardActions={inDashboardActions}
@@ -116,6 +114,7 @@ export function SessionFollowUp({
   launches,
 }: Launching & { readonly record: LaunchWithState }) {
   const { hostOperations, presentTerminal } = usePageSessions();
+  const readRetainedSession = useReadRetainedSession();
   if (!offersFollowUp([record], hostOperations)) return null;
   const source: FollowUpSource = { session: retainedSessionReference(record) };
   const context = sessionContext(record);
@@ -125,6 +124,9 @@ export function SessionFollowUp({
       sourceId={sourceId}
       launches={launches}
       presentTerminal={presentTerminal}
+      onOpen={() => {
+        readRetainedSession(record);
+      }}
       followUp={{
         source,
         name: context.label,
@@ -135,9 +137,9 @@ export function SessionFollowUp({
 }
 
 // The selected done story's Follow up in Selected story actions, once its
-// record at `revision` is read. Its sessions' listings lack what only the
-// sessions history carries, so opening it asks for that history. A story
-// whose session still opens a terminal offers none.
+// record at `revision` is read. The dialog lists attachment candidates and
+// reads a retained one when its details open. A story whose session still
+// opens a terminal offers none.
 export function StoryFollowUp(props: StoryLaunch) {
   const { hostOperations } = usePageSessions();
   if (!offersFollowUp(props.sessions, hostOperations)) return null;

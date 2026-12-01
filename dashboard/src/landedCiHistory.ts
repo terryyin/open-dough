@@ -219,23 +219,27 @@ export type MeasuredHistory = {
 export const isPoint = (entry: MeasuredEntry): entry is MeasuredPoint =>
   entry.kind === "point";
 
-// The history with each point's time under the history's measure: the named
+// A point's time under the history's measure: the named
 // measure's milliseconds when present, otherwise CI wall time from the
 // attempt's start and completion. Undefined when a point has none, as no
 // answer of the boundary's does, so a time is never invented.
+export function measuredEntryOf(
+  entry: LandedCiEntry,
+): MeasuredEntry | undefined {
+  if (entry.kind === "gap") return entry;
+  const timeMs =
+    entry.timeMs ?? historyWallTimeMs(entry.startedAt, entry.completedAt);
+  return timeMs === undefined ? undefined : { ...entry, timeMs };
+}
+
 export function measuredHistoryOf(
   history: LandedCiHistory,
 ): MeasuredHistory | undefined {
   const entries: MeasuredEntry[] = [];
   for (const entry of history.entries) {
-    if (entry.kind === "gap") {
-      entries.push(entry);
-      continue;
-    }
-    const ms =
-      entry.timeMs ?? historyWallTimeMs(entry.startedAt, entry.completedAt);
-    if (ms === undefined) return undefined;
-    entries.push({ ...entry, timeMs: ms });
+    const measured = measuredEntryOf(entry);
+    if (measured === undefined) return undefined;
+    entries.push(measured);
   }
   return {
     entries,

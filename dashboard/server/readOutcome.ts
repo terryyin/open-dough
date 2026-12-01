@@ -4,6 +4,10 @@
 // `./listedRecordsRead.ts`, `./doneCatalogRead.ts`, and `./containmentRead.ts`.
 
 import type { ProfileAddition } from "./localProfileAddition.ts";
+import type {
+  ProjectCiHistoryEntryEvidence,
+  ProjectCiHistoryGlance,
+} from "../src/projectCiHistory.ts";
 import type { LandedCiHistory } from "../src/landedCiHistory.ts";
 import type {
   CiScopeHistory,
@@ -118,6 +122,8 @@ type Answer =
   // The project's measured landed builds (`./intentCiHistoryRead.ts`), and
   // a selected or scoped read's history, in full or as its glance.
   | LandedCiHistory
+  | ProjectCiHistoryGlance
+  | ProjectCiHistoryEntryEvidence
   | CiScopeHistory
   | DoneWallTimeGlance
   | ScopeHistoryGlance

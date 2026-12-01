@@ -1,35 +1,9 @@
-// Project Intent's CI time without runner waits history in CI status
-// (`./IntentCiJudgedBranch.tsx`), after the trunk's judgment and Proof and
-// before Check again, as its CI evidence owner reads it
-// (`./useIntentCiHistory.ts`). Under a heading with how many builds are
-// measured and over which dates, it says the history is collected from
-// dashboard-recorded landings, gives the latest measured build's CI time
-// without runner waits, draws the measured builds as a line of that time by
-// date that each gap breaks (`./HistoryChart.tsx`), and lists each point and
-// gap under Builds and evidence in the history's order: a point with its
-// date, that time, each landing it stands for and how -- the landed
-// revision's own build, a reused equivalent or a later trunk build, with the
-// build's revision -- and the run attempt it was measured from, linked to its
-// run; a gap with the date its landing was recorded, why it has no
-// measurement -- pending and what it waits for, or why it never will -- its
-// landed revision, or the build it names and how that build stands for the
-// landing -- the build that failed or named no measurement, the build whose
-// CI proof could not be used, or the landing's own cancelled build -- and the
-// run attempt it names, linked to its run when there is one. So a keyboard, a
-// screen reader and a phone get the same evidence without colour
-// (`./ciHistoryWords.ts`). With no measured build it says so in words and
-// draws nothing, still listing any gap. Until its first read answers it says
-// it is reading; a failed read says why, beside any history already shown.
-// The judgment and Proof keep their own reading; nothing here changes them.
-// Its look is `./intent-ci-history.css`'s.
-
-import {
-  IntentCiPriorBuildReference,
-  PriorBuildReferenceEvidence,
-} from "./IntentCiPriorBuildReference.tsx";
+// The measured Project Intent history beside its independently read judgment
+// and Proof. Builds and evidence reads the chart's observation on disclosure.
+import { IntentCiPriorBuildReference } from "./IntentCiPriorBuildReference.tsx";
+import { ProjectCiHistoryDisclosure } from "./ProjectCiHistoryDisclosure.tsx";
 import { landedHistorySeries } from "./landedCiHistorySeries.ts";
-import { useId } from "react";
-import { shortSha } from "./baseCiWording.ts";
+import { useId, useState } from "react";
 import {
   measureHistoryChartLabelWords,
   measureHistoryTitleWords,
@@ -37,23 +11,14 @@ import {
 } from "./ciHistoryMeasureCapability.ts";
 import {
   buildDateWords,
-  gapReasonWords,
-  landingWords,
   measuredBuildsWords,
-  pointLandingsWords,
   pointTimeWords,
-  standsForWords,
-  type HistoryWords,
 } from "./ciHistoryWords.ts";
-import { HistoryRunAttempt } from "./HistoryRunAttempt.tsx";
 import { HistoryChart } from "./HistoryChart.tsx";
-import {
-  isPoint,
-  landedCiEntryKey,
-  type LandedCiGap,
-  type LandedCiPoint,
-  type MeasuredPoint,
-} from "./landedCiHistory.ts";
+import { intentCiHistorySourceKey } from "./intentCiHistorySourceKey.ts";
+import { isPoint, type LandedCiPoint } from "./landedCiHistory.ts";
+import { ProjectCiHistoryEntryDetails } from "./ProjectCiHistoryEntryDetails.tsx";
+import type { PublishedSource } from "./publishedSource.ts";
 import type { HistoryReading } from "./useIntentCiHistory.ts";
 import "./intent-ci-history.css";
 
@@ -80,71 +45,23 @@ function Extent({ points }: { readonly points: readonly LandedCiPoint[] }) {
   );
 }
 
-// Words with each revision set as code.
-function Words({ words }: { readonly words: HistoryWords }) {
-  return (
-    <>
-      {words.map((part, index) =>
-        typeof part === "string" ? (
-          part
-        ) : (
-          <code key={index}>{shortSha(part.revision)}</code>
-        ),
-      )}
-    </>
-  );
-}
-
-// One measured build in words: "Nov 5 · 6 min 5 s · exact revision a1b2c3d
-// (SEED-9#e) · reused equivalent a1b2c3d for b2c3d4e (SEED-9#r1) · Run 41 ·
-// attempt 1", the run attempt linked to its run.
-function BuildEvidence({ point }: { readonly point: MeasuredPoint }) {
-  return (
-    <li>
-      <time dateTime={point.startedAt}>{buildDateWords(point.startedAt)}</time>
-      {` · ${pointTimeWords(point)} · `}
-      <Words words={pointLandingsWords(point)} />
-      <HistoryRunAttempt run={point} />
-    </li>
-  );
-}
-
-// One landing with no measurement in words: "Nov 9 · Pending · CI queued or
-// running · landed revision b2c3d4e · Run 42 · attempt 1", "Nov 9 · Failed ·
-// exact revision e5f6a7b (SEED-9#g) · Run 45 · attempt 1", or "Nov 9 · CI
-// proof expired · reused equivalent a1b2c3d for b2c3d4e (SEED-9#r1) · Run 41
-// · attempt 1", the run attempt it names linked to its run.
-function GapEvidence({ gap }: { readonly gap: LandedCiGap }) {
-  const build = gap.reason === "pending" ? undefined : gap.build;
-  return (
-    <li>
-      <time dateTime={gap.receivedAt}>{buildDateWords(gap.receivedAt)}</time>
-      {` · ${gapReasonWords(gap)} · `}
-      {build === undefined ? (
-        <>
-          {"landed revision "}
-          <Words words={landingWords(gap)} />
-          {gap.reason === "pending" && <HistoryRunAttempt run={gap} />}
-        </>
-      ) : (
-        <>
-          <Words
-            words={standsForWords(build.provenance, build.revision, [gap])}
-          />
-          <HistoryRunAttempt run={build} />
-        </>
-      )}
-    </li>
-  );
-}
-
 export function IntentCiHistory({
   history,
 }: {
   readonly history: HistoryReading;
 }) {
   const heading = useId();
-  const { shown, failed } = history;
+  const { source, shown, failed } = history;
+  const scope = JSON.stringify([
+    intentCiHistorySourceKey(source),
+    shown?.observation,
+  ]);
+  const [selection, select] = useState<{
+    readonly scope: string;
+    readonly entry?: { readonly key: string; readonly source: PublishedSource };
+  }>({ scope });
+  if (selection.scope !== scope) select({ scope });
+  const chosen = selection.scope === scope ? selection.entry : undefined;
   const entries = shown?.entries ?? [];
   const points = entries.filter(isPoint);
   const latest = points.at(-1);
@@ -185,34 +102,30 @@ export function IntentCiHistory({
                   label: measureHistoryChartLabelWords,
                   averageMs: shown.reference?.averageMs,
                 })}
+                chosenKey={chosen?.key}
+                onChoose={(key) => {
+                  if (chosen?.key !== key)
+                    select({ scope, entry: { key, source } });
+                }}
               />
+              {chosen !== undefined && (
+                <ProjectCiHistoryEntryDetails
+                  key={chosen.key}
+                  entryKey={chosen.key}
+                  observation={shown.observation}
+                  source={chosen.source}
+                />
+              )}
             </>
           )}
           {shown.reference !== undefined && (
             <IntentCiPriorBuildReference reference={shown.reference} />
           )}
           {entries.length > 0 && (
-            <details className="intent-ci-history-evidence">
-              <summary>Builds and evidence</summary>
-              <ul aria-label="Builds and evidence">
-                {entries.map((entry) =>
-                  entry.kind === "point" ? (
-                    <BuildEvidence
-                      key={landedCiEntryKey(entry)}
-                      point={entry}
-                    />
-                  ) : (
-                    <GapEvidence key={landedCiEntryKey(entry)} gap={entry} />
-                  ),
-                )}
-              </ul>
-              {shown.reference !== undefined && (
-                <PriorBuildReferenceEvidence
-                  reference={shown.reference}
-                  entries={entries}
-                />
-              )}
-            </details>
+            <ProjectCiHistoryDisclosure
+              source={source}
+              observation={shown.observation}
+            />
           )}
         </>
       )}

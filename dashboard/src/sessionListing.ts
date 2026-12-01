@@ -1,11 +1,11 @@
 // The machine's sessions overview lists a retained Done session by its
 // listing facts (`../server/machineSessionsFragments.ts`). Reporting handoff,
 // landing evidence, first input text and resolved follow-up context come with
-// the history when a developer opens or acts on a retained session or expands
-// Recently done sessions (`./retainedHistory.ts`); the listing keeps only the
-// handoff's reference, which names the session's published record. Open sessions are listed in
-// full except that a follow-up lists its source without the resolved context
-// or the copy in its first input text.
+// its scoped read when a developer inspects a retained session
+// (`./retainedHistory.ts`). The listing keeps the handoff's reference,
+// which names the session's published record. Open sessions are listed in full
+// except that a follow-up lists its source without the resolved context or the
+// copy in its first input text.
 
 import type { FollowUp } from "./followUpRequest.ts";
 import type { FirstInput, LaunchWithState } from "./launchRecord.ts";
@@ -34,14 +34,16 @@ function withoutFields<T extends object>(
   ) as T;
 }
 
-function definedFields<T extends object, K extends keyof T>(
+function missingFields<T extends object, K extends keyof T>(
+  listing: T,
   value: T | undefined,
   fields: readonly K[],
 ): { [Field in K]?: T[Field] } {
   const picked: { [Field in K]?: T[Field] } = {};
   if (value === undefined) return picked;
   for (const field of fields) {
-    if (value[field] !== undefined) picked[field] = value[field];
+    if (listing[field] === undefined && value[field] !== undefined)
+      picked[field] = value[field];
   }
   return picked;
 }
@@ -69,6 +71,10 @@ export function sessionListing(record: LaunchWithState): LaunchWithState {
           ),
         }),
     ...(done &&
+      record.landing !== undefined && {
+        landingListing: { identity: record.landing.identity },
+      }),
+    ...(done &&
       record.request.reporting !== undefined && {
         reportingReference: record.request.reporting.reference,
       }),
@@ -91,7 +97,7 @@ export function withRetainedDetail(
   if (full === undefined || listing.doneAt === undefined) return listing;
   const request = {
     ...listing.request,
-    ...definedFields(full.request, historyOnlyFields.request),
+    ...missingFields(listing.request, full.request, historyOnlyFields.request),
   };
   if (
     request.workflow === "ad-hoc" &&
@@ -100,18 +106,26 @@ export function withRetainedDetail(
   )
     request.followUp = {
       ...request.followUp,
-      ...definedFields(full.request.followUp, historyOnlyFields.followUp),
+      ...missingFields(
+        request.followUp,
+        full.request.followUp,
+        historyOnlyFields.followUp,
+      ),
     };
   return {
     ...listing,
-    ...definedFields(full, historyOnlyFields.record),
+    ...missingFields(listing, full, historyOnlyFields.record),
     request,
     ...(listing.firstInput === undefined
       ? {}
       : {
           firstInput: {
             ...listing.firstInput,
-            ...definedFields(full.firstInput, historyOnlyFields.firstInput),
+            ...missingFields(
+              listing.firstInput,
+              full.firstInput,
+              historyOnlyFields.firstInput,
+            ),
           },
         }),
   };
