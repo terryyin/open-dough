@@ -272,6 +272,9 @@ backend and E2E (794) groups. CI repair: the fresh check could delay a
 kept hold past the automatic-start inbox's first 5-second observation, so
 the alert waited a whole repeat; `submitCompletion` now nudges the inbox
 once the start's answer settles (`automatic-start-notification.spec.ts`).
+The next CI run hit an unrelated race in
+`fake-gh-real-owner.sh`; it now waits for each held request to close
+before reusing its arrivals log.
 
 ### 5. Separate comparison Git history from provider settings
 
