@@ -19,10 +19,8 @@
 - GitHub Actions `ci.yml` (CI), observed on the execution branch. Codex
   coordinator `codex-181489c4-eb01-4c69-9b13-79503c2750f9`, observer
   `/tmp/dough-ci-501/watch-D3PJpv`, process `41772`, session `26245`, cell `g270:9`.
-- Slice 1 was accepted on that branch at
-  `037de2d25d06c2f5283716e200b0248b850d9443` and registered with the observer.
-- Slice 2 was accepted there at `ceacba42be3621cceadd563b6bcb2c18f102dfeb`
-  and registered with the same observer.
+- The observer received the three accepted branch revisions,
+  `037de2d25d06c2f5283716e200b0248b850d9443`, `ceacba42be3621cceadd563b6bcb2c18f102dfeb`, and `e0f74af41fa1ed10df7ec193408ac8fba7989b9d`.
 - Changed since readiness review. The supplied review-stream dependency has
   landed at `c49ef4910e11701316d0ca6411083b945029cf5b`. The current stream uses
   `ReviewStateChanges`, `openReviewStates`, and a machine-session channel.
@@ -243,3 +241,7 @@ as written for every local and CI failure.
   reads and shows the settled outcome when recorded. The bounded work is one
   snapshot computation per open, one per project per recorded change, and
   one card read per newly displayed published revision.
+
+## Execution complete
+
+Product advice: Keep the queue order. After integration this story supplies the live CI follow-up condition for the existing dashboard traffic observation.
