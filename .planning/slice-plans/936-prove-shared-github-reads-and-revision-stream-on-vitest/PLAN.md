@@ -367,3 +367,15 @@ with independent proof for pinned lifetime, Git confirmation, transport,
 stream setup, and review delivery. The cases that share a source file keep
 their runner green while later slices check their own observations. No
 remaining slice-specific concern was identified.
+
+## Execution complete
+
+Product advice: ready for wrap-up. The supplier condition on
+[runner retirement](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner)
+is met: no shared GitHub read or revision-stream unit case depends on the
+legacy backend runner. Give Intent Coverage the preview gzip promptness
+promise as its risky promise. Removing `res.flushHeaders()` in
+`dashboard/server/revisionStreamObservation.ts` left the preview case
+passing. So either the flush is unnecessary, or the case does not reproduce
+compression buffering and its startup cost needs reconsidering. Otherwise
+no change to priorities.
