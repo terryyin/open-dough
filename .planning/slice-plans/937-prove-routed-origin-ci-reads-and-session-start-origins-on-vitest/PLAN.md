@@ -127,7 +127,7 @@ Accepted: both cases kept every original assertion on Vitest, with
 
 ### 2. Compare Done CI at exact retained endpoints
 Type: Behavior
-Status: planned
+Status: done
 
 A Done Actions comparison and a selected range answer after the execution
 checkout disappears. The Board and comparison share verified trunk and the
@@ -139,6 +139,11 @@ from `completeComparedStoryHistory`, serve it through the existing
 call the mounted read. Keep a Board demand, exact upload-pack count, run and
 attempt observations, and selected range. Restore the checkout even if a
 proof fails.
+
+Accepted: the Vitest case composes `startOrigin`, `publishCommittedOrigin`
+and the declared Actions data, with no page fixture. It kept the Board demand,
+two upload-packs, runs 102 and 103 attempt 2, and the selected range. The
+checkout restoration is registered in `onTestFinished`.
 
 ### 3. Compare Taken CI from one verified claim and branch snapshot
 Type: Behavior
