@@ -16,8 +16,7 @@ Excluded: backend-owned retry scheduling, SSE retry status, changes to the
 owner's passive cooldown operation, Review changes reads, a manual retry, and
 the sibling review/session/CI follow-up/host streaming stories. Required
 restriction (story): no GitHub request before the request owner's wait ends;
-the owner stays the only admission authority. This plan authorizes no
-implementation by itself.
+the owner stays the only admission authority.
 
 ## Architecture and PFE
 
@@ -45,11 +44,9 @@ PFE at `30af4b096`:
 
 ## Decisive premises and preparation observations
 
-Preparation at `30af4b096` showed that removing the server gates alone
-makes the watched stream and checks answer with HTTP 200 and zero GitHub
-calls. Seven then-current journeys and one Browser Mode test distinguished
-the previous behavior. The original tables and commands are recoverable from
-the published Take at `90f364b15`.
+Preparation at `30af4b096` distinguished the old server gates from Git-backed
+checks and streams with zero GitHub calls. The original proof is recoverable
+from the published Take at `90f364b15`.
 
 Slice 1 ran authored lint, 278 backend cases, 118 E2E observation cases,
 Intent boundary recovery and 392 Browser Mode cases. The frontend proof
@@ -179,6 +176,13 @@ The real stream followed B and a later branch-only change on one connection
 during the owner hold, with zero provider calls. Mounted delivery rejected
 duplicate and stale samples. Authored lint, 17 E2E cases, 278 backend cases
 and 146 Browser Mode cases passed. See `slice-5-report.md`.
+Accepted on the story branch at `b46b54b84fe9df35244fae3d947d4392051145f4`.
+
+## Execution complete
+
+Product advice: no change. The two Board delivery paths stay current, and
+the Actions wait returns through the existing retry schedule. SEED-338's
+planned traffic observation remains the place to measure deployed request cost.
 
 ## Verification
 
@@ -224,11 +228,9 @@ the checkout's Git evidence directory as `backoff-comparison-*`.
   and the integration target is `origin/main`.
 - Published claim and starting branch candidate `90f364b1503f78bd3762ab37f25dd61b903c91cc`.
   Publisher `dashboard-territory.local-open-dough`, agent Shunka-chan.
-- GitHub Actions `ci.yml` on `origin/codex/keep-the-board-current-through-github-backoff`.
-  Codex coordinator `codex-seed336-e5a1fa49`, observer
-  `/tmp/dough-ci-501/watch-DX90zG`, PID `59469`, stream session `63572`.
-- Locked setup `npm ci` and `npm run --silent lint -- --authored` succeeded
-  in this checkout.
+- GitHub Actions `ci.yml` on the story branch. Coordinator `codex-seed336-e5a1fa49`,
+  observer `/tmp/dough-ci-501/watch-DX90zG`, PID `59469`, stream session `63572`.
+- `npm ci` and `npm run --silent lint -- --authored` succeeded in this checkout.
 
 ## Story obligations
 
