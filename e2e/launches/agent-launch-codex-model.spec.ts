@@ -100,7 +100,7 @@ test("execution chooses a discovered model before preparation and native creatio
   codexProtocol.modelPageSize = 1;
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

@@ -36,7 +36,7 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
   const original = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

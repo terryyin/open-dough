@@ -34,7 +34,7 @@ test("accepted input with lost acknowledgment resumes its prepared conversation 
   if (native === undefined) throw new Error("Missing native fixture.");
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
   });
   const request = makeMe.aLaunchRequest

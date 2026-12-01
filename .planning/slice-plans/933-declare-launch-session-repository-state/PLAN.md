@@ -222,7 +222,7 @@ checkout's Git evidence directory holds `s5-return.md` and its run records.
 ### 6. E2E launches begin from named revisions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a dashboard launch case states its recorded launch revision as the
 named revision → model, effort, attachment, base CI, trust, orphan,
@@ -245,6 +245,15 @@ publication-receipt and reconciliation-refusal answers are unchanged.
   where the assertion compares them.
 
 Proof: those E2E specs pass with strict status.
+
+All 40 cases in the 24 selected E2E files passed with strict status
+against `7a88bd6701aa7ce10b956990ddd4bd9737033ce3`. Setup in 22 specs
+names the declared revision, including Codex recovery's `queued` and
+card startup's `changed review`. The base CI and reconciliation refusal
+specs read revisions around real publications and required no change.
+The checkout's Git evidence directory holds `s6-return.md` and the
+strict record. The subject spec edits reuse the existing revision
+reader and preserve their actions and assertions.
 
 ### 7. E2E sessions and terminals begin from declared state
 
@@ -299,7 +308,9 @@ typecheck pass.
   clock. The forced-ordering check and all four focused cases passed.
   Managed repair `5433a956c91b6ad28f80dbd104a5a8a22d19d40c` was accepted,
   and the saved slice 5 changes were restored through the original stash
-  record. See [diagnosis](diagnosis-session-reconciliation.md).
+  record. The repaired frontend job passed in run 46658443371 before
+  slice 5's descendant run 46659799710 superseded that workflow.
+  See [diagnosis](diagnosis-session-reconciliation.md).
 
 ## ADR 0010 comparison
 

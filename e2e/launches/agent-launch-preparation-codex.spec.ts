@@ -43,7 +43,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
 }) => {
   if (codexProtocol === undefined) throw new Error("Native fixture missing.");
   const native = codexProtocol;
-  const before = (await origin.originGit("rev-parse", "main")).trim();
+  const before = origin.revision("base");
   const published = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: before,

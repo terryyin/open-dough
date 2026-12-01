@@ -13,7 +13,7 @@ test("Start execution explains that Cursor sign-in failed during model verificat
 }) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

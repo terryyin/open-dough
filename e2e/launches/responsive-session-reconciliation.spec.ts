@@ -55,7 +55,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   // 60s, and the default 30s test budget ended this journey on CI.
   test.setTimeout(60_000);
   const reads = collectAuthenticatedReads(page);
-  const before = (await origin.originGit("rev-parse", "main")).trim();
+  const before = origin.revision("base");
   const push = origin.holdPushes();
   dashboard.claudeScenario("held");
   await pausePageClock(page);
@@ -196,8 +196,11 @@ test("a refinement's announcement, read before its session settles, keeps the st
   dashboard.claudeScenario("held");
   await pausePageClock(page);
   const reads = collectAuthenticatedReads(page);
-  const before = (await origin.originGit("rev-parse", "main")).trim();
-  expectServedHomesReach(dashboard.github, defaultRepository, before);
+  expectServedHomesReach(
+    dashboard.github,
+    defaultRepository,
+    origin.revision("base"),
+  );
   const { published, story } = await openStories(page, origin);
 
   await pressStoryStart(story, "refinement");

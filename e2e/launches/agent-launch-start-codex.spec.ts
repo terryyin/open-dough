@@ -61,14 +61,19 @@ test("Codex card start publishes one claim and retries its retained workspace be
   const native = codexProtocol;
   if (native === undefined) throw new Error("Missing native fixture.");
   const original = (await origin.originGit("rev-parse", "main")).trim();
+  const startingRevision = origin.revision("changed review");
   const published = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: startingRevision,
     repository: "terryyin/open-dough",
     follows: true,
   });
   await pausePageClockAt(page, new Date());
-  expectServedHomesReach(dashboard.github, published.repository, original);
+  expectServedHomesReach(
+    dashboard.github,
+    published.repository,
+    startingRevision,
+  );
   await openUntilRead(page);
   const { backlog, taken, readRevision } = parts(page);
   const queued = backlog.getByRole("article", { name: "Story A", exact: true });
