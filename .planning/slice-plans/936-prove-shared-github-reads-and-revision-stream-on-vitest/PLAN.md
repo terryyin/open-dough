@@ -202,7 +202,7 @@ subject specs changed and no existing accessor matches the new `askedAt`.
 ### 4. Watched branch confirmations follow verified Git
 
 Type: Behavior
-Status: planned
+Status: done
 
 A branch moves between advertisement and fetch, or a probe fails after a
 deletion. The former confirmation survives. A later verified check reports
@@ -214,6 +214,16 @@ Proof: Migrate the two `verified-branches` cases. Start from
 Use the same private origin, branch move and failed probe. Keep the
 independent file and operation assertions. Verify no fallback GitHub lookup
 and prove that a failed check cannot advance the file or report absence.
+
+Accepted: both cases start from `performHttpRevisionCheck` with a mocked,
+never-called `runGh`. A held check raced by branch moves rejects as origin
+unavailable and keeps the former confirmation; the next check records the
+later head. After deletion, a failed probe keeps the file and the restored
+origin confirms absence with a newer time. Writing the file from a raced check,
+or answering absence from an unverified trunk, failed the cases. The typed
+entry throws `GhFailure` from `verifiedTrunk`; the HTTP 502 text remains
+observed by `revision-check`'s failure case. Refactor pass skipped: only the
+subject spec changed.
 
 ### 5. Stream admission and first frame work over the wire
 
