@@ -361,7 +361,7 @@ the Taken CI fetch and `liveTipOf` paths once their callers are gone.
 ### 8. Order retained CI evidence in Review Git
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior. A project, scoped or named landing history can recover measured
 revision order from Review with the execution checkout absent and origin
@@ -374,3 +374,13 @@ dispatch with a bare Review repository and exact landing/build revisions
 whose timestamps tie. Add a missing-Review-object case with existing
 retained evidence. Preserve `landed-ci-history-read-window.spec.ts` and
 verify there are no remote Git or CI calls for browsing.
+
+Delivered. The `intent-ci-history` dispatch (`performedRead.ts`) offers
+`readLandingOrder` the Review repository before the execution checkout, and
+`intentCiHistoryRead.ts` takes that `repositories` list. Proof: the mounted
+`ci-history-mounted-review.spec.ts` (checkout renamed away, origin offline,
+earlier build included, tied future build excluded, exact landing, no origin
+or GitHub calls; it fails without Review in the dispatch),
+`ci-prior-build-revision-order.spec.ts` including a Review lacking the future
+object, `landed-ci-history-read-window.spec.ts`, backend `intent/`, E2E
+`intent` and the Distribution history tests.

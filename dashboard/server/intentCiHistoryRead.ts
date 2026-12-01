@@ -172,10 +172,11 @@ export function doneWallTimeHistoryOf(
 export async function performIntentCiHistoryRead(
   source: PublishedSource,
   read?: IntentCiHistoryRead,
-  // The requesting checkout and the machine home whose history is read.
+  // The local Git the dispatch offers for order and the machine home whose
+  // history is read.
   reading: {
     readonly signal?: AbortSignal | undefined;
-    readonly localRepository?: string | undefined;
+    readonly repositories?: readonly string[] | undefined;
     readonly home?: string | undefined;
   } = {},
 ): Promise<Outcome> {
@@ -194,9 +195,7 @@ export async function performIntentCiHistoryRead(
       ...retained.flatMap((landing) =>
         landing.repository === undefined ? [] : [landing.repository],
       ),
-      ...(reading.localRepository === undefined
-        ? []
-        : [reading.localRepository]),
+      ...(reading.repositories ?? []),
     ],
     [
       ...retained.map((landing) => landing.revision),

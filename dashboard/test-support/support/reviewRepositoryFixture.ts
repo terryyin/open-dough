@@ -127,6 +127,18 @@ export function renameExecutionCheckout(origin: FixtureOrigin) {
   };
 }
 
+// The origin repository moves away, so no Git can reach it; `restore` moves
+// it back.
+export function takeOriginOffline(origin: { readonly origin: string }) {
+  const offline = `${origin.origin}-offline`;
+  renameSync(origin.origin, offline);
+  return {
+    restore: () => {
+      renameSync(offline, origin.origin);
+    },
+  };
+}
+
 // Origin's trunk advances while the execution checkout still tracks the
 // trunk it last synced, which this returns.
 export function trunkAdvancedPastCheckout(origin: FixtureOrigin): string {
