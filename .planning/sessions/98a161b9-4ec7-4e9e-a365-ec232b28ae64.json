@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "98a161b9-4ec7-4e9e-a365-ec232b28ae64",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T11:50:44.397Z",
+  "story": "SEED-336#tighten-review-stream-ordering-and-ownership",
+  "ranges": [
+    {
+      "base": "c4bdea600c6dd55a15e83a48158ce92f184f3d43",
+      "candidate": "4c2aa74e66ad48d89a4c72a1da8a0901cfbc3b97"
+    }
+  ]
+}
