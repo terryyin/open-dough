@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [See CI follow-up status change live](seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status) — SEED-336#stream-ci-follow-up-status ([plan](slice-plans/927-see-ci-follow-up-status-change-live/PLAN.md))
-
 ## Backlog list
 
 - [Tighten review stream ordering and ownership](seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership) — SEED-336#tighten-review-stream-ordering-and-ownership

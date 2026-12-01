@@ -61,7 +61,7 @@ because the prop goes away when reviews own their context.
    `offer` and `resume`, and only reviews use them.
    [See session status change live](../../seeds/SEED-336-live-dashboard-status.md#stream-session-status)
    and
-   [See CI follow-up status change live](../../seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status)
+   [See CI follow-up status change live](https://github.com/terryyin/open-dough/blob/52a4f46f7e3858d7ce2254228d92bd2d67f81bf6/.planning/seeds/SEED-336-live-dashboard-status.md#stream-ci-follow-up-status)
    will stream more status on the same connection and would widen both again.
 3. **Misplaced page value (slice 1).** `OrderedStoryReviewMarks` is the page's
    value, but it lives in the HTTP read source module
