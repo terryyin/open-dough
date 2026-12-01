@@ -9,7 +9,7 @@
 // the cartoons are never in the repository. The synthetic `claude`
 // (./fixtures/fake-claude) is attached; the real one is never reached.
 
-import { existsSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
@@ -18,7 +18,10 @@ import {
   sessionNamedBy,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import {
+  attempts,
+  recordsOf,
+} from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expectServed } from "../../dashboard/test-support/agentPortrait.ts";
 import { avatarPng } from "../../dashboard/test-support/avatarAnswers.ts";
 import { expectTerminalPreviewFits } from "../../dashboard/test-support/terminalPortraitPreview.ts";
@@ -35,7 +38,6 @@ import {
 import {
   keepLaunchRecords,
   keptLaunchStore,
-  launchStoreFile,
 } from "../../dashboard/test-support/support/launchStore.ts";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -84,7 +86,11 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
     .click();
   await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
   const sessionId = await sessionNamedBy(entry);
-  await expect.poll(() => existsSync(launchStoreFile(dashboard))).toBe(true);
+  // The page notes the settled start reconciled, which rewrites its kept
+  // record; only then does the case replace that record with its own.
+  await expect
+    .poll(async () => (await attempts(dashboard))[0]?.reconciledAt)
+    .toBeDefined();
   const [adHoc] = keptLaunchStore(dashboard)["open-dough"] ?? [];
   if (!adHoc || !("session" in adHoc))
     throw new Error("Expected the kept ad hoc launch");

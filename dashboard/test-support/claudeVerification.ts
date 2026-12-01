@@ -43,12 +43,15 @@ export async function uncertainLaunch(
   const acceptance = nextAcceptedAttemptId(page);
   await launch.submit();
   const attemptId = await acceptance;
+  // Ending the wait stops the launch, so it waits until the launch hangs,
+  // having listed any session it starts.
   await expect
-    .poll(() => dashboard.claudeLaunchCalls(), {
+    .poll(() => dashboard.heldClaudePid(), {
       timeout: 30_000,
       intervals: [100],
     })
-    .toHaveLength(1);
+    .toBeDefined();
+  expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
   await dashboard.endLaunchWait();
   await expect
     .poll(async () => (await attemptOf(dashboard, attemptId)).outcome?.kind, {
