@@ -84,6 +84,12 @@ Learning: the paid native `delivery-evidence` cases `scheduling`, `consumers`
 and review hash this file as input. Their recorded results now predate the
 change. Rerunning them is manual and left to the developer.
 
+## Execution complete
+
+Product advice: no change. The delivered guidance matches the story's scope,
+and the review found no correction or new product priority. Its value is
+judged on the next story whose proof needs a specific host or load band.
+
 ## Local gate
 
 Run `git diff --check` and the focused guidance review above. Apply the
