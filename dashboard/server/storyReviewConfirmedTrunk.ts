@@ -2,10 +2,7 @@
 // Board's confirmed origin trunk from the project refresh
 // (`./projectRefresh.ts`), whose check fetched it into this project's Review
 // repository. An open joins or asks for that check within what remains of
-// its wait; a named read asks no remote. A failed check answers the last
-// recorded confirmation with the failure as a notice; before any shared
-// confirmation, the last Review sync answers locally with the failure as its
-// notice, and an open with no earlier sync reports the failure.
+// its wait; a named read asks no remote.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   storyReviewWaitMs,
@@ -15,8 +12,6 @@ import {
   boardConfirmation,
   type BoardConfirmation,
 } from "./boardConfirmation.ts";
-import { GhFailure } from "./ghFailure.ts";
-import { GitFailure, gitProblem } from "./gitRunner.ts";
 import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { OriginTrunkDemand } from "./sharedVerifiedOriginTrunk.ts";
@@ -32,6 +27,11 @@ import {
   type ReviewSyncDeadline,
   withSyncFailure,
 } from "./reviewRepository.ts";
+import {
+  reviewSyncProblem,
+  unconfirmedTrunkProblem,
+  unverifiedRef,
+} from "./reviewSyncProblem.ts";
 
 export type ReviewTrunk = PublishedTarget & {
   readonly syncFailure?: ReviewSyncFailure;
@@ -73,16 +73,6 @@ export async function lastConfirmedTrunk(
   const repository = reviewRepositoryPath(source);
   return chosenTrunk(source, undefined, trunkIn(source, repository, signal));
 }
-
-// A failed check words its notice as the Review sync does: Git's own
-// sentence, a timeout, or the trunk or story branch origin could not verify.
-// A refusal names Git's first complaint, before its generic remote trailer.
-const refusalLine = (failure: GitFailure) =>
-  failure.stderr.split("\n").find((line) => /^(fatal|error):/.test(line)) ??
-  gitProblem(failure);
-const unverifiedRef = (ref: string) => `origin's ${ref} could not be verified`;
-export const unverified = (source: PublishedSource) =>
-  unverifiedRef(source.ref);
 
 type VerifiedTrunk = Extract<ConfirmedOriginTrunk, { kind: "verified" }>;
 
@@ -139,26 +129,17 @@ async function checked(
     if (demanded.kind !== "observed")
       return { problem: originDidNotAnswer(deadline.seconds) };
     const { trunk } = demanded.value;
-    const failed =
-      trunk.kind === "verified"
-        ? demand.required?.find((branch) => trunk.unconfirmed?.includes(branch))
-        : trunk.kind === "rejected"
-          ? trunk.branch
-          : undefined;
-    if (failed !== undefined) return { problem: unverifiedRef(failed) };
-    if (trunk.kind === "verified") return { trunk };
-    return { problem: unverified(source) };
+    if (trunk.kind !== "verified")
+      return { problem: unconfirmedTrunkProblem(source.ref, trunk) };
+    const failed = demand.required?.find((branch) =>
+      trunk.unconfirmed?.includes(branch),
+    );
+    return failed === undefined
+      ? { trunk }
+      : { problem: unverifiedRef(failed) };
   } catch (error) {
     if (signal.aborted) throw error;
-    return {
-      problem: !(error instanceof GhFailure)
-        ? gitProblem(error)
-        : error.reason.kind === "timed-out"
-          ? originDidNotAnswer(deadline.seconds)
-          : error.cause instanceof GitFailure
-            ? refusalLine(error.cause)
-            : unverified(source),
-    };
+    return { problem: reviewSyncProblem(source.ref, error, deadline.seconds) };
   }
 }
 
@@ -210,8 +191,6 @@ export async function chosenTrunk<T>(
   if ("trunk" in demanded) return choice.verified(demanded.trunk);
   if ("recorded" in demanded)
     return choice.recorded(demanded.recorded, demanded.syncFailure);
-  // An initial sync this open just verified answers without a notice.
-  if (syncDeadline.covers(source)) return choice.lastSync();
   const { lastSyncedAt } = await lastReviewSync(reviewRepositoryPath(source));
   return choice.lastSync({ problem: demanded.problem, lastSyncedAt });
 }

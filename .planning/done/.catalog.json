@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-430_run-cold-initial-sync-on-shared-check.json",
+      "identity": "SEED-430#run-cold-initial-sync-on-shared-check",
+      "completedAt": "2026-12-01T00:39:38.650Z",
+      "blob": "06a00651578006c062b0b51802ba67361c5fe788"
+    },
+    {
       "fileName": "SEED-413_reuse-published-completion-across-follow-up-admissions.json",
       "identity": "SEED-413#reuse-published-completion-across-follow-up-admissions",
       "completedAt": "2026-12-01T00:39:28.198Z",

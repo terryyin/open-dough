@@ -81,7 +81,7 @@ Dashboard and at the launch boundary. Record origin Git operations and CI
 provider requests to show that Git acquisition belongs to the shared refresh
 and historical reads use the admitted objects locally.
 
-**Source.** Split from [SEED-430](SEED-430-read-published-project-data-from-local-git.md).
+**Source.** Split from [SEED-430](https://github.com/terryyin/open-dough/blob/3d82837c0b238efc15fefd4d67ac75cb58bf7bc1/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md).
 Begin with [branch history](../../dashboard/server/baseCiGitHubReads.ts),
 [CI judgment](../../dashboard/server/baseCiJudgment.ts),
 [Taken endpoints](../../dashboard/server/takenStoryEndpoints.ts),

@@ -7,6 +7,7 @@ import {
   ReviewInitialSync,
   type ReviewInitialSyncRequest,
 } from "../../server/reviewInitialSync.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { admitReviewInitialSync } from "../../server/reviewInitialSyncBoundary.ts";
 import { configuredProject } from "../../server/projectConfiguration.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
@@ -31,8 +32,12 @@ async function coldSync() {
       .please(),
     (fixture) => path.join(fixture.fixture, "absent-checkout"),
   );
-  const sync = new ReviewInitialSync(inactivityMs);
-  onTestFinished(() => sync.close());
+  const refresh = new ProjectRefresh({ inactivityMs });
+  const sync = new ReviewInitialSync(refresh);
+  onTestFinished(async () => {
+    await sync.close();
+    await refresh.close();
+  });
   const ask = (operation: ReviewInitialSyncRequest["operation"]) => {
     const url = new URL(reviewInitialSyncEndpoint, "http://127.0.0.1:4173");
     url.searchParams.set("source", project.id);
@@ -43,7 +48,7 @@ async function coldSync() {
       new AbortController().signal,
     );
   };
-  return { repository, project, sync, ask };
+  return { repository, project, sync, refresh, ask };
 }
 
 test("Git advances beyond the former per-open deadline and verifies the fetched target", async () => {
@@ -77,7 +82,7 @@ test("Git advances beyond the former per-open deadline and verifies the fetched 
   });
   const shown = execFileSync(
     "git",
-    ["show", `refs/remotes/origin/${project.ref}:change.txt`],
+    ["show", `refs/open-dough/board/${project.ref}:change.txt`],
     {
       cwd: reviewRepositoryPath(project),
       encoding: "utf8",
@@ -108,7 +113,7 @@ test("unchanged counters and diagnostic traffic cannot keep Git alive, and retry
   vi.advanceTimersByTime(1);
   const failure = {
     kind: "failed",
-    problem: "Initial sync stalled: Git made no progress for 0.2 seconds.",
+    problem: "origin did not answer within 50 seconds",
   };
   await waitForGit(() => ask("status")).toEqual(failure);
   expect(() => process.kill(stalled, 0)).toThrow("ESRCH");
@@ -133,12 +138,14 @@ test("origin refusal stays visible on reopen until an explicit retry succeeds", 
   renameSync(repository.origin, away);
   try {
     ask("start");
-    const failure = {
-      kind: "failed",
-      problem: "fatal: Could not read from remote repository.",
-    };
-    await waitForGit(() => ask("status")).toEqual(failure);
-    expect(ask("start")).toEqual(failure);
+    await waitForGit(() => ask("status")).toMatchObject({ kind: "failed" });
+    const refusal = ask("status");
+    if (refusal.kind !== "failed")
+      throw new Error("Expected initial sync to fail.");
+    expect(refusal.problem).toMatch(
+      /^fatal: .+ does not appear to be a git repository$/,
+    );
+    expect(ask("start")).toEqual(refusal);
   } finally {
     renameSync(away, repository.origin);
   }
@@ -149,8 +156,8 @@ test("origin refusal stays visible on reopen until an explicit retry succeeds", 
   });
 });
 
-test("server shutdown clears the active Git attempt and its transport process group", async () => {
-  const { ask, repository, sync } = await coldSync();
+test("server shutdown clears the attempt, and closing the shared refresh ends its Git transport process group", async () => {
+  const { ask, repository, sync, refresh } = await coldSync();
   const git = gatedGit(repository.fixture);
   inactivityClock(inactivityMs);
 
@@ -160,7 +167,9 @@ test("server shutdown clears the active Git attempt and its transport process gr
   if (pid === undefined) throw new Error("Expected the running Git process");
   git.send("hold-child");
   await waitForGit(git.events).toContainEqual(expect.stringMatching(/^child /));
+  // The server closes its shared refresh last, ending the check's Git.
   await sync.close();
+  await refresh.close();
 
   expect(() => process.kill(pid, 0)).toThrow("ESRCH");
   expect(() => ask("retry")).toThrow();

@@ -2,8 +2,12 @@
 // fails or cannot verify origin's trunk or a watched story branch keeps the
 // confirmed comparison, with a notice worded as the Review sync words its own
 // failures.
+import { renameSync } from "node:fs";
 import { beforeAll, expect, test, vi } from "vitest";
-import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import {
+  commitDeclaredRevision,
+  prepareRepository,
+} from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { GhFailure } from "../../server/ghFailure.ts";
 import {
@@ -80,6 +84,41 @@ test.each(failedCheckNotices)(
     expect(reopened.syncFailure?.problem).toMatch(problem);
   },
 );
+
+test("a fetch refusal after a successful probe keeps the confirmation with Git's first error", async () => {
+  const { repository, review, pack, openReview } = await sharedRefresh(
+    ordinaryTrunkModeCompletedHistory(),
+    { heldFrom: 3 },
+  );
+  await openReview();
+  const former = await boardConfirmation(review, "main");
+  expect(former?.revision).toBe(repository.trunkSha);
+  vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
+  await commitDeclaredRevision(repository.integration, {
+    files: { "later.txt": "published later\n" },
+  });
+  git(repository.integration, "push", "--quiet", "origin", "HEAD:main");
+
+  const held = readUntilClosed(pack.heldFifo);
+  const reopening = openReview();
+  releaseWhenFinished(pack.releaseFifo, [reopening]);
+  await expect(held).resolves.toBe("held\n");
+  expect(pack.calls()).toBe(4);
+  renameSync(repository.origin, `${repository.origin}-away`);
+  await signalFifo(pack.releaseFifo, true);
+
+  const reopened = await reopening;
+  expect(reopened).toMatchObject({
+    kind: "published",
+    completion: repository.revisions.completion,
+    syncFailure: { lastSyncedAt: former?.confirmedAt },
+  });
+  if (reopened.kind !== "published") throw new Error("No published review");
+  expect(reopened.syncFailure?.problem).toMatch(
+    /^fatal: .+ does not appear to be a git repository$/,
+  );
+  await expect(boardConfirmation(review, "main")).resolves.toEqual(former);
+});
 
 test("after a shared confirmation, an unverified trunk keeps it and names the trunk origin could not verify", async () => {
   const { repository, openReview, confirmedAt } = await confirmedThenReopened();
