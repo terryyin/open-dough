@@ -12,9 +12,8 @@ scope: five stories
 ## Why this matters
 
 Developers monitoring work need a steady view of published and machine-local
-status. Board observation now reads published work from Git, yet a GitHub
-rate limit still stops it: the page holds back its Board reads and revision
-stream until the wait ends.
+status. During a GitHub wait the Board continues following published work
+from Git on its revision stream or at the fallback check cadence.
 Local review state and sidebar links are polled independently, which adds
 requests and can make **Needs review** flash. Session status, CI follow-up, and
 host status have their own browser refresh schedules.
@@ -23,12 +22,9 @@ host status have their own browser refresh schedules.
 
 Keeping the current behavior or manually refreshing leaves avoidable requests
 and delays. Retaining settled review links alone would remove a source of
-flicker, and belongs in the review story. Keeping Git-backed observation
-running through GitHub backoff first, and saying only what still waits for
-GitHub, gives developers a current Board and keeps one connection that can
-carry local updates. Then
-bring review, session, CI follow-up, and host status onto that connection in
-order of user value. Each story delivers a usable view when later work waits.
+flicker, and belongs in the review story. The Board keeps its revision stream
+open across published updates during GitHub backoff. Bring review, session,
+CI follow-up, and host status onto that connection in order of user value. Each story delivers a usable view when later work waits.
 Host status comes last because its current sampler is already shared and the
 browser only reads it while the sidebar is visible.
 
@@ -61,7 +57,7 @@ have their own story.
 
 **Identity:** SEED-335#keep-review-cues-current-with-sse
 ```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-335#keep-review-cues-current-with-sse","dependencies":[{"supplier":{"identity":"SEED-336#show-github-retry-on-the-dashboard","href":"seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard"},"implementation":"Git-backed observation and an open revision stream through GitHub backoff","rationale":"Review events ride the revision stream, and key example 3 needs that stream to stay open during a GitHub wait. Starting first would make this story keep the stream open through backoff itself, duplicating the Taken supplier's work in the same stream schedule.","condition":"During GitHub backoff a visible streaming page keeps its revision stream connection open and Git-backed Board reads continue.","state":"waiting"}]}
+{"schemaVersion":1,"identity":"SEED-335#keep-review-cues-current-with-sse","dependencies":[{"supplier":{"identity":"SEED-336#show-github-retry-on-the-dashboard","href":"seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard"},"implementation":"Git-backed observation and an open revision stream through GitHub backoff","rationale":"Review events ride the revision stream, and key example 3 needs that stream to stay open during a GitHub wait. Starting first would make this story keep the stream open through backoff itself, duplicating the Taken supplier's work in the same stream schedule.","condition":"During GitHub backoff a visible streaming page keeps its revision stream connection open and Git-backed Board reads continue.","state":"satisfied","resolution":{"revision":"bd614b273613baad1643384f3361b6491fd2f123","path":".planning/seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard","summary":"The integrated Board follows a new trunk revision and a later watched branch movement on one open stream during a 120-second owner hold, with zero GitHub calls (e2e/observation/revision-stream-lost.spec.ts). The request owner and Git-backed Board reads remain independent, so the revision stream is available for the consumer's review events.\nCondition satisfied: During GitHub backoff a visible streaming page keeps its revision stream connection open and Git-backed Board reads continue.\nAccepted integration: 7c5b29c81b9f6fa2db03fc916a2a11d340e44c46 on origin/refs/heads/main."}}]}
 ```
 ```json dough-story-state
 {"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/925-keep-review-cues-current-with-sse/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"69b3b8d5b54eb0b51c53b2ea3a89df913660cba685a7c156f3c82e1c651e9cde","plan":"feb5553ec04ce5228bbc87e628edf85cebc5fa63045a3fefa9f5fa4da94b32d7"}}
@@ -93,9 +89,9 @@ dashboard through server-sent events (SSE), without waiting for a poll.
   never removes a settled row's label while reads are pending.
 - Published done-story and Ad hoc association rules are unchanged: an
   unverified link supplies no warning.
-- Review events stay live through GitHub backoff, because the stream does
-  under
-  [Keep the Board current through GitHub backoff](#show-github-retry-on-the-dashboard).
+- Review events stay live through GitHub backoff on the revision stream
+  established by
+  [Keep the Board current through GitHub backoff](https://github.com/terryyin/open-dough/blob/bd614b273613baad1643384f3361b6491fd2f123/.planning/seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard).
   The local review file stays distinct from published completion under
   [ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
 

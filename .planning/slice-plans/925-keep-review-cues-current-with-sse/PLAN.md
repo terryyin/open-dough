@@ -19,11 +19,11 @@ per-project stream; session, CI follow-up and host streaming; changes to the
 HTTP/1.1 stream budget, review-state meanings or save rules. Story notes keep
 their own recurring read. This plan authorizes no implementation by itself.
 
-Start waits for the recorded dependency on
-[Keep the Board current through GitHub backoff](../../seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard)
-(plan 612, Taken): example 3 needs its open stream during a GitHub wait. After
-it lands, recheck `revisionStreamSchedule.ts`, `revisionCheckRead.ts` and the
-`limit*`/`limited*` e2e fixtures against this plan before slice 3.
+[Keep the Board current through GitHub backoff](https://github.com/terryyin/open-dough/blob/bd614b273613baad1643384f3361b6491fd2f123/.planning/seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard)
+landed the open stream that example 3 needs. Before slice 3, recheck the
+`RevisionSample` subscription in `revisionStreamSchedule.ts` and
+`revisionCheckRead.ts` and the `limit*`/`limited*` E2E fixtures. Extend the
+existing subscription with review events.
 
 ## Architecture and PFE
 
@@ -53,8 +53,8 @@ PFE at `4bf3e2366`:
 | Review state storage and change | `dashboard/server/storyReviewStates.ts` (`changeReviewState`). Reuse; after a successful replace, announce the project's answer to a new per-server `ReviewStateChanges` collaborator. A refused or failed save announces nothing. |
 | Per-server shared state across boundaries | `localBoundaries()` already creates one `ProjectRefresh` per server and passes it to two installs. Create one `ReviewStateChanges` there the same way and pass it to `installProjectConfigurationMiddleware` and `installAuthenticatedReadMiddleware` as an optional last parameter (default: a private instance), so the ~10 direct test call sites, including `test-support/support/inProcessAuthenticatedRead.ts`, stay unchanged. |
 | Stream wire | `requestedRevisionStream.ts` (`RevisionStreamAsk`), `revisionStreamObservation.ts` (`open`), `revisionStreamEvents.ts`. Extend: a typed `reviews` ask (`reviews=1`); such a stream writes one `event: review-states` frame with every configured project's states at open and one per later change, until it closes. Revision frames are unchanged. |
-| Browser stream adapter | `src/revisionCheckRead.ts` (`subscribePublishedRevision`, 219 lines). Add the `reviews` parameter and a `review-states` listener decoding the shared schema into an `onReviewStates` handler. |
-| Stream lifecycle | `src/revisionStreamSchedule.ts` (238 lines) opens and closes the one subscription. Pass the handler through and report held/released to the review store; no other change. |
+| Browser stream adapter | `src/revisionCheckRead.ts` (`subscribePublishedRevision`, 232 lines). Add the `reviews` parameter and a `review-states` listener decoding the shared schema into an `onReviewStates` handler. |
+| Stream lifecycle | `src/revisionStreamSchedule.ts` (242 lines) keeps one subscription for the visible project across revision and head changes. Pass the handler through and report held/released to the review store; no other change. |
 | Page review state | `src/storyReviewStates.ts` over `src/localSettingState.ts` (recurring read at `checkIntervalMs`, 15 s). Review states gain streamed delivery: while the page holds a stream the recurring read stops; at release it resumes after one interval (no read at release), and a reopen's snapshot replaces it. `storyNotes.ts` keeps the unchanged recurring behavior. |
 | Answer order | `localSettingState` orders only its own requests. Every review answer and event carries the serving process's identity and change sequence; the page keeps the newest from the current process and accepts any from a new process. |
 | Shown links | `src/recentlyDoneShownLinks.ts` (`useShownDoneLinks`, 140 lines) returns `undefined` whenever its context changes and re-reads every 15 s. Keep confirmed links per row key until a new answer replaces them; re-read a project's catalog only while one of its listed rows lacks a confirmed link, or when the context changes. |
@@ -64,7 +64,7 @@ File sizes: every expected edit stays at or under 250 lines except
 2 moves its machine read supply (lines 207–230, `MachineReadSource`) into its
 own module beside it, a cohesive seam (machine sessions vs published
 observation); its nine importing specs keep their imports through the existing
-entry. `revisionStreamSchedule.ts` (238) and `authenticatedRead.ts` (240) take
+entry. `revisionStreamSchedule.ts` (242) and `authenticatedRead.ts` (240) take
 only a few lines; if either passes 250, move the schedule's silence watchdog or
 the stream admission branch into its own module in the same slice.
 `recently-done-review-cue-mount.spec.ts` (248) gets new cases in a new spec
