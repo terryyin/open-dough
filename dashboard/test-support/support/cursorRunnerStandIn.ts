@@ -101,7 +101,7 @@ export async function standInCursorRunner(
   } catch (error) {
     await closeListener();
     throw new Error(
-      "The Cursor runner stand-in could not own this machine's address. Use liveServer for a retained runner.",
+      "The Cursor runner stand-in could not own this machine's address. Use the real Cursor runner for a retained machine.",
       { cause: error },
     );
   }

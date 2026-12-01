@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_published-intent-evidence-via-vitest.json",
+      "identity": "SEED-413#published-intent-evidence-via-vitest",
+      "completedAt": "2026-12-01T09:56:06.354Z",
+      "blob": "b43290b3a513d4ce64a55eb954bc0fc716d86866"
+    },
+    {
       "fileName": "SEED-341_move-early-recovery-onto-held-claude-fixture.json",
       "identity": "SEED-341#move-early-recovery-onto-held-claude-fixture",
       "completedAt": "2026-12-01T08:55:47.788Z",
