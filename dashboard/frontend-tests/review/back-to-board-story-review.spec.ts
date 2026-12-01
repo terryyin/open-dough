@@ -2,11 +2,13 @@
 // changes, returns to the Board with that story still selected: from the
 // no-comparison explanation by keyboard, and at 390px by a tap. Pressed on a
 // review address before published work is read, it hands the keyboard to
-// Review changes once that shows. Pressed after that read failed, a later
-// recovery shows Review changes and leaves the keyboard where it is.
+// Review changes once that shows. Pressed after that read failed, or before
+// it while it then fails, a later recovery shows Review changes and leaves the
+// keyboard where it is.
 
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import type { PublishedWork } from "../../src/publishedWork.ts";
 import { ReadProblem } from "../../src/readProblem.ts";
 import { inertCiReads } from "../intent/intent-ci-status-fixtures.ts";
 import { onRecoveryClock } from "../intent/intent-read-recovery-page.tsx";
@@ -87,27 +89,50 @@ test("Back to Board pressed on a review address before published work is read fo
   await expect.element(storyCard(backlog.title)).toBeVisible();
 });
 
-test("Back to Board pressed after the published read failed leaves the keyboard on the chosen control when recovery shows Review changes", async () => {
-  onRecoveryClock();
+function boardOnReviewAddress(initialSnapshot: Promise<PublishedWork> | Error) {
   const work = boardWork([backlog]);
   reviewAddress(work.source.id);
-  await mountBoardFrame(
+  return mountBoardFrame(
     work,
     wide,
     "stories",
     {},
-    {
-      initialSnapshot: new ReadProblem(
-        "did not answer",
-        undefined,
-        "transient",
-      ),
-      ci: inertCiReads(),
-    },
+    { initialSnapshot, ci: inertCiReads() },
+  ).then(() => work);
+}
+
+const unanswered = () =>
+  new ReadProblem("did not answer", undefined, "transient");
+
+async function chooseStartSession(work: PublishedWork) {
+  const chosen = startSession(work.source.label);
+  await expect.element(chosen).toBeVisible();
+  (chosen.element() as HTMLElement).focus();
+  return chosen;
+}
+
+test("Back to Board pressed after the published read failed leaves the keyboard on the chosen control when recovery shows Review changes", async () => {
+  onRecoveryClock();
+  const work = await boardOnReviewAddress(unanswered());
+  await returnToBoard("keyboard");
+  const chosen = await chooseStartSession(work);
+
+  await vi.advanceTimersByTimeAsync(16_000);
+  await expect.element(reviewChanges).toBeVisible();
+  await expect.element(chosen).toHaveFocus();
+});
+
+test("Back to Board pressed before the published read fails leaves the keyboard on the chosen control when recovery shows Review changes", async () => {
+  onRecoveryClock();
+  let fail: (problem: ReadProblem) => void = () => {};
+  const work = await boardOnReviewAddress(
+    new Promise<PublishedWork>((...settle) => {
+      fail = settle[1];
+    }),
   );
   await returnToBoard("keyboard");
-  const chosen = startSession(work.source.label);
-  (chosen.element() as HTMLElement).focus();
+  fail(unanswered());
+  const chosen = await chooseStartSession(work);
 
   await vi.advanceTimersByTimeAsync(16_000);
   await expect.element(reviewChanges).toBeVisible();

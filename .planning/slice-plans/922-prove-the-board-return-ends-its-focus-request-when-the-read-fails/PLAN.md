@@ -66,7 +66,7 @@ Out of scope: any product change, and any other Board return behavior.
 ### 1. A pending return whose read then fails keeps the developer's focus
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 8 active minutes
 
 Behavior: review is open at a `perspective=intent` address while the first
@@ -84,6 +84,16 @@ Then run:
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:dashboard:frontend -- 'frontend-tests/review/back-to-board-[a-z-]+\.spec\.ts$' --reporter=dot
 ```
+
+Accepted proof (1 December 2026, on `bb1dc8e7` plus the slice's uncommitted
+spec edit): the focused command above passed 5 of 5 tests. With line 31 of
+`BackToBoard.tsx` scratched to `returning && !showsBoard`, only the new case
+"Back to Board pressed before the published read fails…" failed, at
+`toHaveFocus` after Review changes showed; the scratch was reverted. The
+failed-read cases share in-spec `boardOnReviewAddress`, `unanswered` and
+`chooseStartSession`; no test support was added. Refactor pass skipped: only
+the subject spec changed and no existing representation of these helpers was
+found.
 
 ## Proof ownership
 
