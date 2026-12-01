@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6d872dd6-b285-453c-8325-c6028aa51acf",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T08:28:38.199Z",
+  "story": "SEED-341#move-early-recovery-onto-held-claude-fixture",
+  "ranges": [
+    {
+      "base": "b94adba5dc3488cc0f26909360e6885c676b8344",
+      "candidate": "f4b78e4c968c02847bd6189e879e75f372749d57"
+    }
+  ]
+}
