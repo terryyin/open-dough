@@ -68,6 +68,7 @@ export class RevisionStreamSubscriber {
         },
         signal,
         () => observation,
+        this.ask.watched.length === 0,
       );
       this.write(outcome);
     } catch (error) {

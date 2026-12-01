@@ -45,10 +45,10 @@ export type RevisionDeliveryAnswers = RevisionAnswerHandlers &
   > & {
     readonly source: PublishedSource | undefined;
     readonly shownRevision: string | undefined;
+    readonly shownRefAskedAt?: string | undefined;
     // The story branches the shown progress is read from, with the heads shown.
     readonly watchedHeads: StoryBranchHeads;
-    // Whether the latest read, detail included, has finished. Delivery waits
-    // for it, so a check or stream and a read never overlap.
+    // Whether a revision answer may act on the latest settled read.
     readonly readSettled: boolean;
     readonly visibility: Visibility;
     // Observation's chosen delivery; only `"check"` asks here.

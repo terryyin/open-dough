@@ -76,12 +76,6 @@ cases retained in `ci-46589526274-project-remove-report.md`.
 | Example 4: GitHub Actions CI comparison waits and reads once at T | 3–4 | The authenticated boundary returns the typed retry time on held Actions status, proof and comparison reads with zero provider requests before T. Browser Vitest observes each open result waiting until T and retrying once at T. |
 | Example 5: first visit during a wait opens the Board from Git; only GitHub-backed detail reports its wait | 2 | `limited-reading-detail` (limit met during the first open) asserts the opened Board and the new wording. Vitest Browser Mode component test renders the notice from its typed inputs (`until`, `work`, `withheld`) without a stream or GitHub. |
 
-Before each slice, apply the installed
-`dough-story-refinement/references/executable-proof.md#choose-proof-from-the-changed-effect`,
-searching for `requireCoreReadsAllowed`, `standingLimit`, `useStandingLimit`,
-`limitedUntil`, `checksMayRun`, `freshReadBlocked`, `Automatic checks resume
-then.`, `reads the published work then` and `asks GitHub nothing`.
-
 ## Ordered slices
 
 ### 1. Board observation answers from Git during a GitHub wait
@@ -166,10 +160,11 @@ Mounted proof observed a later T, one reread of status and the same run's
 proof, deferral while hidden and retry of only the held comparison endpoint.
 Authored lint, 381 Browser Mode cases, 33 Node cases, 20 E2E cases and four
 Distribution client cases passed. See `slice-4-report.md`.
+Accepted on the story branch at `202d99c138422f5c474ace4c693bec86b69ff5c6`.
 
 ### 5. One open stream carries Board changes through the wait
 Type: Behavior
-Status: planned
+Status: done
 Proof: Example 1's journey shows B and a later watched-branch head during
 the controlled wait with one stream open and zero provider requests.
 Frontend Vitest observes a changed pin being read once on that subscription
@@ -179,6 +174,11 @@ Behavior: A visible streaming Board keeps the original connection when it
 reads an updated snapshot or branch head during backoff. Bind delivery to
 the visible project and report current confirmed heads from the shared Git
 observation. Preserve visibility, slot and transport recovery behavior.
+
+The real stream followed B and a later branch-only change on one connection
+during the owner hold, with zero provider calls. Mounted delivery rejected
+duplicate and stale samples. Authored lint, 17 E2E cases, 278 backend cases
+and 146 Browser Mode cases passed. See `slice-5-report.md`.
 
 ## Verification
 
@@ -240,7 +240,7 @@ Disposition: proved by slice 2: `reading-limit-notice.spec.ts` and the cold visi
 ### G2. Revision and watched-head changes reopen the stream
 Reported: slice 1 — "The stream stays open when the limit starts, then reopens through its existing snapshot-change path."
 Story clause: "A visible streaming page keeps its connection through the wait."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `revision-stream-lost.spec.ts` observes both changes before T on one open connection, with zero additional GitHub requests.
 
 ### G3. The CI provider wait is projected as unavailable evidence
 Reported: slice 1 — "CI readers reduce the GitHub acquisition wait to unavailable evidence and lack a timed retry."

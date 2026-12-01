@@ -1,7 +1,6 @@
 // Typed observation and machine replies for Board frame ConfiguredDashboard mounts.
 import { onTestFinished } from "vitest";
 import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import type { AcceptanceAnswer } from "../../src/agentLaunchClient.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { PublishedSnapshot } from "../../src/authenticatedRead.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
@@ -77,9 +76,7 @@ export function boardFrameObservationSupplying(
     machineAnswer?: MachineAnswer & { readonly revision?: string };
     // A case-owned reader it can change, hold pending or fail.
     machineRead?: MachineReadSource["readSessionsSince"];
-    accept?: (
-      ...args: Parameters<MachineReadSource["requestAcceptance"]>
-    ) => Promise<AcceptanceAnswer>;
+    accept?: MachineReadSource["requestAcceptance"];
     // A case-owned done catalog read, in place of each snapshot's catalog.
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // A case-owned published sessions list, in place of each snapshot's list.
@@ -93,6 +90,12 @@ export function boardFrameObservationSupplying(
   const detailPaths: string[] = [];
   const streamHandlers: RevisionStreamHandlers[] = [];
   const unread = pageReadsSupplying({}).observation;
+  const heldStream = () => {
+    const handlers = streamHandlers.at(-1);
+    if (handlers === undefined)
+      throw new Error("The Board hasn't bound its revision subscription.");
+    return handlers;
+  };
 
   const resolveSnapshot = async (
     sourceId: string,
@@ -193,7 +196,7 @@ export function boardFrameObservationSupplying(
           changed: false,
           heads: new Map(),
         } satisfies RevisionCheck)),
-    subscribeRevision: (...[, , , handlers]) => {
+    subscribeRevision: (...[, , handlers]) => {
       streamHandlers.push(handlers);
       return {
         close: () => {
@@ -237,18 +240,10 @@ export function boardFrameObservationSupplying(
       queued.push(work);
     },
     revisionChanged: (revision) => {
-      const handlers = streamHandlers.at(-1);
-      if (handlers === undefined) {
-        throw new Error("The Board hasn't bound its revision subscription.");
-      }
-      handlers.onCheck({ changed: true, revision });
+      heldStream().onSample({ revision, heads: new Map() });
     },
     revisionCheckFailed: (error) => {
-      const handlers = streamHandlers.at(-1);
-      if (handlers === undefined) {
-        throw new Error("The Board hasn't bound its revision subscription.");
-      }
-      handlers.onFailure(error);
+      heldStream().onFailure(error);
     },
     subscriptionCount: () => streamHandlers.length,
   };

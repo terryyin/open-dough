@@ -25,6 +25,7 @@ import type {
 } from "./projectBrowseRead.ts";
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import type { ReportedFailure } from "./readFailureMessage.ts";
+import type { ConfirmedBranch } from "./boardConfirmation.ts";
 
 // What a successful read answers, as the browser reader
 // (`../src/authenticatedRead.ts`, `../src/authenticatedBranchRead.ts`) checks it.
@@ -49,10 +50,8 @@ type Answer =
       readonly changed: boolean;
       readonly askedAt?: string;
       readonly confirmedAt?: string;
-      readonly branches?: ReadonlyArray<{
-        readonly branch: string;
-        readonly head: string | null;
-      }>;
+      readonly branches?: readonly ConfirmedBranch[];
+      readonly observedBranches?: readonly ConfirmedBranch[];
     }
   | {
       readonly revision: string;

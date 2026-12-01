@@ -76,23 +76,27 @@ ownerClockTest(
     await test.step("And the wait started without reopening the stream", () => {
       expect(streams).toHaveLength(1);
     });
-    const { repinned } =
-      await test.step("When only the watched branch advances", () => {
-        const repinned = untilStreamingAt(page, origin.at("trunk").revision);
-        origin.moveBranch(branch, origin.at("moved"));
-        return { repinned };
-      });
-    await test.step("Then the Board shows the moved head's progress", async () => {
-      await expect(
-        sliceBar(progress, "7 of 8 slices recorded complete"),
-      ).toBeVisible();
-      await repinned;
-    });
     await test.step("When trunk advances", () => {
       origin.moveTrunk(origin.at("later"));
     });
-    await test.step("Then the Board advances during the same GitHub wait", async () => {
+    await test.step("Then the Board shows the new trunk on the existing stream", async () => {
       await expectPublishedRevision(page, origin.at("later").revision);
+      await expect(
+        sliceBar(progress, "6 of 8 slices recorded complete"),
+      ).toBeVisible();
+      expect(streams).toHaveLength(1);
+    });
+    await test.step("When only the watched branch advances after the new trunk is shown", () => {
+      origin.moveBranch(branch, origin.at("moved"));
+    });
+    await test.step("Then the Board shows the moved head's progress on the same stream", async () => {
+      await expect(
+        sliceBar(progress, "7 of 8 slices recorded complete"),
+      ).toBeVisible();
+      await expectPublishedRevision(page, origin.at("later").revision);
+      expect(streams).toHaveLength(1);
+    });
+    await test.step("And the update sent no requests to GitHub during the hold", () => {
       expect(githubFor(page).calls.slice(before)).toEqual([]);
       expect(owner.standingOwnerPid()).toBe(owner.ownerPid);
     });

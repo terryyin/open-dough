@@ -10,9 +10,10 @@ import {
   mountRevisionDelivery,
   nextRevision,
   onDeliveryClock,
+  shownRevision,
 } from "./revision-stream-delivery-supply.ts";
 
-test("a typed changed revision asks the pin once and closes the subscription", async () => {
+test("successive samples of a new revision ask its pin once on the open subscription", async () => {
   onDeliveryClock();
   const control = controlledRevisionDelivery();
   const mounted = await mountRevisionDelivery({
@@ -22,13 +23,34 @@ test("a typed changed revision asks the pin once and closes the subscription", a
   await expect.poll(() => control.subscriptions.length).toBe(1);
   expect(control.subscriptions[0]?.close).not.toHaveBeenCalled();
 
-  control.deliverCheck(0, { changed: true, revision: nextRevision });
+  const sample = { revision: nextRevision, heads: new Map() };
+  control.deliverSample(0, sample);
+  control.deliverSample(0, sample);
   expect(mounted.changed).toEqual([nextRevision]);
-  expect(mounted.received).toBe(1);
-  expect(control.subscriptions[0]?.close).toHaveBeenCalledTimes(1);
+  expect(mounted.received).toBe(2);
+  expect(control.subscriptions[0]?.close).not.toHaveBeenCalled();
 
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(control.subscriptions.length).toBe(1);
+});
+
+test("a sample asked before the shown pin cannot replace it", async () => {
+  const now = onDeliveryClock();
+  const older = new Date(now - 1000).toISOString();
+  const control = controlledRevisionDelivery();
+  const mounted = await mountRevisionDelivery({
+    ...control,
+    delivery: "stream",
+    shownRefAskedAt: new Date(now).toISOString(),
+  });
+  await expect.poll(() => control.subscriptions.length).toBe(1);
+  control.deliverSample(0, {
+    revision: nextRevision,
+    heads: new Map(),
+    confirmation: { askedAt: older, confirmedAt: older },
+  });
+  expect(mounted.received).toBe(1);
+  expect(mounted.changed).toEqual([]);
 });
 
 test("an unanswered loss reopens at the pace and reports at the silence bound from observation start; an answered loss reports at once", async () => {
@@ -61,7 +83,7 @@ test("an unanswered loss reopens at the pace and reports at the silence bound fr
 
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(control.subscriptions.length).toBe(3);
-  control.deliverCheck(2, { changed: false, heads: new Map() });
+  control.deliverSample(2, { revision: shownRevision, heads: new Map() });
   expect(mounted.unchanged).toBe(1);
   control.deliverLoss(2);
   expect(mounted.failed).toHaveLength(2);
@@ -92,7 +114,7 @@ test("a GitHub wait leaves the revision subscription open", async () => {
   await expect.poll(() => control.subscriptions.length).toBe(1);
   imposeStandingLimitSeconds(60);
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  control.deliverCheck(0, { changed: false, heads: new Map() });
+  control.deliverSample(0, { revision: shownRevision, heads: new Map() });
   expect(mounted.unchanged).toBe(1);
   expect(control.subscriptions[0]?.close).not.toHaveBeenCalled();
   expect(control.subscriptions.length).toBe(1);

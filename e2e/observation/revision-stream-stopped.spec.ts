@@ -195,7 +195,7 @@ stoppedStreamTest(
     try {
       await test.step("replaced server across R': first answer names R', page reads it, problem clears", async () => {
         origin.advanceTo("B");
-        const caughtUp = untilStreamingAt(page, revisionB);
+        const replacedStream = untilStreamingAt(page, revisionA);
         replacement = await replacePreview(dashboard, github, machine);
         expect(
           await remoteBranchHead(
@@ -213,7 +213,7 @@ stoppedStreamTest(
         await expectSettledPage(page, titlesOfB);
         await expect(readRevision).toContainText(shortRevision(revisionB));
         await expect(problem).toHaveCount(0);
-        await caughtUp;
+        await replacedStream;
       });
     } finally {
       await replacement?.close();
