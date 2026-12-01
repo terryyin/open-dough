@@ -179,7 +179,7 @@ test("a restarted Dashboard continues a Codex execution with the original Take a
   const native = codexProtocol;
   if (native === undefined) throw new Error("Missing native fixture.");
   const workspace = path.join(origin.project, ".worktrees", "story-a");
-  const original = (await origin.originGit("rev-parse", "main")).trim();
+  const original = origin.revision("queued");
   const request = makeMe.aLaunchRequest
     .executing({ identity: queuedIdentity, title: "Story A", host: "codex" })
     .withInstruction("Implement the selected slice.")

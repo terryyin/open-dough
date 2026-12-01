@@ -28,9 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Declare launch and session repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-launch-session-repository-state) — SEED-353#declare-launch-session-repository-state ([plan](slice-plans/933-declare-launch-session-repository-state/PLAN.md))
-- [Declare runtime and observation repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-runtime-observation-repository-state) — SEED-353#declare-runtime-observation-repository-state ([plan](slice-plans/935-declare-runtime-observation-repository-state/PLAN.md))
-- [Prove bounded GitHub failure evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest) — SEED-413#github-failure-evidence-via-vitest ([plan](slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md))
 - [Prove shared GitHub reads and the revision stream in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest) — SEED-413#shared-github-reads-and-revision-stream-via-vitest ([plan](slice-plans/936-prove-shared-github-reads-and-revision-stream-on-vitest/PLAN.md))
 
 ## Backlog list

@@ -19,9 +19,9 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { fixtureFiles as snapshot } from "../../test-support/support/startOriginObservation.ts";
+import { installedStartSkills } from "../../test-support/support/startOriginInstallation.ts";
 import {
   createStartOriginPreparationDirectory,
-  installedStartSkills,
   prepareStartOrigin,
   startOriginArtifactKey,
   startOriginPreparationVariable,

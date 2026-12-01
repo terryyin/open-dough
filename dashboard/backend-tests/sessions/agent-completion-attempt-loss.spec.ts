@@ -3,7 +3,6 @@
 // native thread for recovery, binds no record and submits no first input. The
 // attempt runs through production `attemptRun` and the real Codex host over
 // the in-process fake Codex daemon.
-import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
@@ -77,7 +76,6 @@ for (const fault of ["missing", "unreadable"] as const) {
     };
     const attempt = makeMe.anAcceptedAttempt
       .adHoc({ host: "codex", instruction: "Start this bounded assignment." })
-      .withId(randomUUID())
       .acceptedAt(new Date().toISOString())
       .reportingTo("http://127.0.0.1:4173")
       .please();

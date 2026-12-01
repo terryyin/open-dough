@@ -1,5 +1,5 @@
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 
 // Commits `file` in the checkout at `at`, holding `content` when given, and
 // answers the commit.

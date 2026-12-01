@@ -17,7 +17,9 @@ import {
   selectedProjectId,
 } from "./dashboardPage.ts";
 import { credit } from "./agentCredit.ts";
-import { publishCommittedFiles, serveCommitted } from "./publishedOrigin.ts";
+import { serveCommitted } from "./publishedOrigin.ts";
+import { fixtureCommitter } from "./support/publishedOrigin.ts";
+import { publishCommittedFileHistory } from "./committedFiles.ts";
 import { noConnection, notFoundAnswer } from "./originAnswers.ts";
 import { publishes } from "./support/fakeGitHub.ts";
 import { openUntilRead } from "./pageRequestNotes.ts";
@@ -141,14 +143,26 @@ export function publishUnlistableProfiles(page: Page): string {
 
 // Pygardon commits no backlog, so its read fails before any published work
 // is known.
-const pygardon = { repository: "terryyin/pygardon", files: {} };
+const pygardon = "terryyin/pygardon";
+
+// `files` alone as the fixture committer's one trunk commit.
+const committedFiles = (files: Readonly<Record<string, string>>) =>
+  makeMe.aRepository
+    .withCheckoutIdentity(fixtureCommitter)
+    .withRevision("published", { backlog: null, files })
+    .please();
 
 // Publishes each roster project, returning the revisions committed.
-export async function publishRosterOrigins(page: Page) {
-  const { revision } = publishCommittedFiles(page, {
-    repository: openDough.repository,
-    files: openDoughFiles,
-  });
+export async function publishRosterOrigins(
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+) {
+  const published = { trunk: "published" as const, afterGitHubStops };
+  const { revisions } = await publishCommittedFileHistory(
+    page,
+    committedFiles(openDoughFiles),
+    { repository: openDough.repository, ...published },
+  );
   const doughnutRevision = publishUnlistableProfiles(page);
   const profiles = await holdAuthenticatedReadsWhere(
     page,
@@ -161,8 +175,11 @@ export async function publishRosterOrigins(page: Page) {
     { error: "Published agent profiles are unavailable." },
     { persistent: true },
   );
-  publishCommittedFiles(page, pygardon);
-  return { openDough: revision, doughnut: doughnutRevision };
+  await publishCommittedFileHistory(page, committedFiles({}), {
+    repository: pygardon,
+    ...published,
+  });
+  return { openDough: revisions.published, doughnut: doughnutRevision };
 }
 
 // The address names each given project, view and story; null means none.

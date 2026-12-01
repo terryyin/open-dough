@@ -60,7 +60,7 @@ test("binding preserves a legacy quiet receipt without closing an unbound sessio
   const completion = makeMe.aCompletionReport.saying("").please();
   const record = makeMe.aLaunchRecord
     .adHoc({ instruction: "Legacy session", title: "Legacy session" })
-    .inCodexSession({ sessionId: "legacy-session" })
+    .inCodexSession()
     .please();
   await bindRecord("open-dough", { ...record, completion });
   const [bound] = await keptRecords("open-dough");

@@ -101,6 +101,9 @@ test("failed reconciliation keeps the row and retries by its held revision despi
   const stream = delivery.subscriptions[0];
   stream?.handlers.onSessionsRevision?.("new");
   await expect.poll(() => read).toHaveBeenCalledTimes(2);
+  // The failed read's cleanup precedes scheduling its retry.
+  const failedRead = read.mock.calls[1]?.[1];
+  await expect.poll(() => failedRead?.aborted).toBe(true);
   await expect.element(state).toHaveTextContent("Working");
   stream?.handlers.onSessionsRevision?.("new");
   await vi.advanceTimersByTimeAsync(checkIntervalMs);

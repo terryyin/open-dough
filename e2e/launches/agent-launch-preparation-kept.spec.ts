@@ -48,7 +48,7 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
 }) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

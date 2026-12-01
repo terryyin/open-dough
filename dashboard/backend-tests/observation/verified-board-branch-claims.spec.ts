@@ -3,7 +3,6 @@ import { renderAgentProfile } from "../../../Distribution/src/skills/dough-produ
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
-import { publishBranch } from "../../test-support/committedOriginRepo.ts";
 import { sharedReadsFacts } from "../../test-support/support/sharedReads.ts";
 import { opened } from "../review/verifiedOriginTrunkCase.ts";
 
@@ -31,13 +30,13 @@ test("the Board verifies the branch named by each valid execution claim", async 
           ".planning/agents/mana-chan.json": renderAgentProfile(misplaced),
         },
       })
+      .withBranch("story/one", "older")
+      .withBranch("story/two", "published")
+      .withBranch("story/misplaced", "older")
       .please(),
   );
 
   const { older, published } = repository.revisions;
-  publishBranch(repository.origin, "story/one", older);
-  publishBranch(repository.origin, "story/two", published);
-  publishBranch(repository.origin, "story/misplaced", older);
   await expect(read()).resolves.toMatchObject({
     kind: "verified",
     revision: published,

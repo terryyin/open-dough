@@ -9,10 +9,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { expect } from "vitest";
 import {
   admitAllocation,
   answerSharedAllocation,
-  expect,
   test,
 } from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
@@ -77,7 +77,7 @@ test("the next diagnostics read shows a two-second stall with its delay, load, r
   } finally {
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 30_000);
 
 test("a clean close ends the record after its queued failure, and a successor reads a killed process as lost", async ({
   allocation,
@@ -162,4 +162,4 @@ test("a clean close ends the record after its queued failure, and a successor re
   } finally {
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 30_000);

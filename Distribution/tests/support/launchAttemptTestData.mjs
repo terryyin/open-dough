@@ -16,6 +16,7 @@ import { LaunchRequestBuilder } from "./launchRequestTestData.mjs";
 /** @typedef {NonNullable<LaunchAttemptRecord["worker"]>} AttemptWorker */
 /** @typedef {import("./launchRequestTestData.mjs").IncomingStoryFacts} IncomingStoryFacts */
 /** @typedef {import("./launchRequestTestData.mjs").IncomingAdHocFacts} IncomingAdHocFacts */
+/** @typedef {Pick<LaunchAttemptRecord, "landingRepository" | "landingPreparations" | "landing"> & {reporting?: import("./launchReportingTestData.mjs").StatedReporting | undefined}} LandingCaptureFacts */
 
 // By default an attempt has a fixed id and time, with no publication or outcome.
 export class AcceptedAttemptBuilder {
@@ -25,7 +26,7 @@ export class AcceptedAttemptBuilder {
   #acceptedAt = "2026-01-01T00:00:00.000Z";
   /** @type {string | undefined} */
   #reportingOrigin;
-  /** @type {Pick<LaunchAttemptRecord, "reporting" | "landingRepository" | "landingPreparations" | "landing">} */
+  /** @type {LandingCaptureFacts} */
   #landingCapture = {};
   /** @type {LaunchAttemptRecord["publication"]} */
   #publication = { kind: "none" };
@@ -44,8 +45,8 @@ export class AcceptedAttemptBuilder {
   /** @type {LaunchAttemptRecord["completionReceipts"]} */
   #completionReceipts;
 
-  /** @param {string} id a UUID */
-  withId(id) {
+  /** @param {string} [id] a UUID, allocated when launches share a store */
+  withId(id = globalThis.crypto.randomUUID()) {
     this.#id = id;
     return this;
   }
@@ -97,10 +98,7 @@ export class AcceptedAttemptBuilder {
     return this;
   }
 
-  /**
-   * The dashboard origin the attempt's session reports to.
-   * @param {string} origin
-   */
+  /** @param {string} origin the dashboard the attempt's session reports to */
   reportingTo(origin) {
     this.#reportingOrigin = origin;
     return this;
@@ -125,19 +123,13 @@ export class AcceptedAttemptBuilder {
     return this;
   }
 
-  /**
-   * The process working on the start, as the machine noted it.
-   * @param {AttemptWorker} worker
-   */
+  /** @param {AttemptWorker} worker the process the machine noted at start */
   workedBy(worker) {
     this.#worker = { ...worker };
     return this;
   }
 
-  /**
-   * The start crossed its warning threshold at this time while running.
-   * @param {string} at an ISO date-time
-   */
+  /** @param {string} at when the running start crossed its warning threshold */
   slowSince(at) {
     this.#slowSince = at;
     return this;
@@ -210,9 +202,9 @@ export class AcceptedAttemptBuilder {
   }
 
   /**
-   * Landing capture facts the attempt keeps: reporting context, repository
-   * authority, preparations, and a recorded landing when the case states them.
-   * @param {Pick<LaunchAttemptRecord, "reporting" | "landingRepository" | "landingPreparations" | "landing">} facts
+   * The reporting context and landing facts. An omitted reporting reference
+   * names the attempt itself.
+   * @param {LandingCaptureFacts} facts
    */
   capturingLanding(facts) {
     this.#landingCapture = structuredClone(facts);
@@ -225,9 +217,16 @@ export class AcceptedAttemptBuilder {
       throw new Error(
         "choose .requesting(...), .executing(...), .refining(...) or .adHoc(...) first",
       );
+    const { reporting, ...landingCapture } = this.#landingCapture;
     return {
       id: this.#id,
-      ...this.#landingCapture,
+      ...landingCapture,
+      ...(Object.hasOwn(this.#landingCapture, "reporting") && {
+        reporting: reporting && {
+          ...reporting,
+          reference: reporting.reference ?? this.#id,
+        },
+      }),
       ...(this.#reportingOrigin !== undefined && {
         reportingOrigin: this.#reportingOrigin,
       }),

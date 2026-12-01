@@ -48,7 +48,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   );
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

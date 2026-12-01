@@ -49,6 +49,7 @@ test.use({
 });
 
 test("its Sessions sidebar Session entry opens Open Dough's stories, the terminal and its Taken entry; Mark as done takes it out of the sidebar and Open terminal puts it back, through a reload", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -66,7 +67,7 @@ test("its Sessions sidebar Session entry opens Open Dough's stories, the termina
   await expect(active).toHaveCount(1);
   await expect(sessionEntriesIn(recent)).toHaveCount(0);
   const sessionId = await sessionNamedBy(active);
-  publishCommittedMembership(page, pygardonRepository);
+  await publishCommittedMembership(page, afterGitHubStops, pygardonRepository);
   await chooseProject(page, "Pygardon");
   await expectProjectChoice(page, "Pygardon");
 

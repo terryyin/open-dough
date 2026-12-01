@@ -44,10 +44,9 @@ for (const text of ["", "why is the CI slow?"]) {
     cursor,
   }) => {
     const blank = text.trim() === "";
-    const original = (await origin.originGit("rev-parse", "main")).trim();
     await publishCommittedOrigin(page, {
       repoDir: origin.origin,
-      revision: original,
+      revision: origin.revision("base"),
       repository: "terryyin/open-dough",
       follows: true,
     });
@@ -179,7 +178,7 @@ test("a blank Cursor Start session with a chosen model is refused before create-
   const trunk = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: trunk,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

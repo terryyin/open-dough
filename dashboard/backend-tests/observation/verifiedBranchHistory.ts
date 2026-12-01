@@ -66,6 +66,9 @@ const description = makeMe.aRepository
     files: { [planPath]: nextPlan },
     committer: { ...integrationDeveloper, date: nextTime },
   })
+  .withBranch(source.ref, "trunk")
+  .withBranch(branch, "resolved")
+  .withBranch(otherBranch, "advanced")
   .please();
 
 export const verifiedBranchHistory = {

@@ -33,7 +33,7 @@ export { CompletionSubmissionBuilder } from "./completionSubmissionTestData.mjs"
  *   landedRevision?: string,
  *   landingReceipt?: string,
  *   landingIdentity?: string,
- *   capturedLanding?: import("../../../dashboard/src/launchLanding.ts").LaunchLanding,
+ *   landing?: NonNullable<LaunchRecord["landing"]> | LaunchLandingBuilder,
  *   landingReporting?: import("../../../dashboard/src/launchLanding.ts").LandingReporting,
  *   doneAt?: string,
  *   doneProblem?: string,
@@ -104,12 +104,11 @@ export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
   }
 
   /**
-   * The captured landing, including the receipt, represented comparison and
-   * collection date that drive this case.
-   * @param {import("../../../dashboard/src/launchLanding.ts").LaunchLanding} landing
+   * The captured landing, or its builder for the launch's reporting reference.
+   * @param {NonNullable<LaunchOutcome["landing"]>} landing
    */
-  withCapturedLanding(landing) {
-    this.#outcome = { ...this.#outcome, capturedLanding: landing };
+  withLanding(landing) {
+    this.#outcome = { ...this.#outcome, landing };
     return this;
   }
 
@@ -195,15 +194,16 @@ export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
   /**
    * The record fields of the stated outcome, received at `at`.
    * @param {string} at an ISO date-time
+   * @param {string} [reference] the launch's reporting reference
    */
-  outcomeFacts(at) {
+  outcomeFacts(at, reference) {
     const {
       completion,
       reportRead,
       landedRevision,
       landingReceipt,
       landingIdentity,
-      capturedLanding,
+      landing: statedLanding,
       landingReporting,
       doneAt,
       doneProblem,
@@ -211,17 +211,19 @@ export class LaunchOutcomeBuilder extends LaunchDoneCaptureBuilder {
       branchEntry,
     } = this.#outcome;
     const report = completion && finalReport(completion, at);
-    const landing =
-      capturedLanding ??
-      (landedRevision === undefined
-        ? undefined
-        : received(
-            new LaunchLandingBuilder()
-              .comparing({ base: "c3".repeat(20), revision: landedRevision })
-              .receivedAt(at),
-            landingReceipt,
-            landingIdentity,
-          ).please());
+    let landing =
+      statedLanding instanceof LaunchLandingBuilder
+        ? statedLanding.pleaseFor(reference)
+        : statedLanding;
+    if (landing === undefined && landedRevision !== undefined) {
+      landing = received(
+        new LaunchLandingBuilder()
+          .comparing({ base: "c3".repeat(20), revision: landedRevision })
+          .receivedAt(at),
+        landingReceipt,
+        landingIdentity,
+      ).please();
+    }
     if (reportRead && !report)
       throw new Error("only a launch that reported can have its report read");
     if (returnedToBacklog && !report)

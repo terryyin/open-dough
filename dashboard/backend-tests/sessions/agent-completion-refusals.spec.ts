@@ -31,7 +31,7 @@ test("refused deliveries keep the earlier completion message", async () => {
           instruction: "Complete bounded work.",
           title: "Complete bounded work",
         })
-        .inCodexSession({ sessionId: "reporting-thread" })
+        .inCodexSession()
         .reportingThrough(reporting)
         .please(),
   );

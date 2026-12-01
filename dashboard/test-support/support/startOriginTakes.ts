@@ -15,7 +15,7 @@ import {
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { queuedIdentity } from "./queuedStories.ts";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 
 const exec = promisify(execFile);
 

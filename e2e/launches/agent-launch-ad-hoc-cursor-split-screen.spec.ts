@@ -28,7 +28,7 @@ test("a pasted Cursor instruction delivered in split screens is shown as accepte
 }) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

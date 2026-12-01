@@ -10,15 +10,14 @@ import {
   pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   shortRevision,
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  publishCommittedFileHistory,
-  publishCommittedFiles,
-} from "../../dashboard/test-support/committedFiles.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
@@ -136,10 +135,19 @@ test("reopening a project preserves its admitted records and branch progress at 
     afterGitHubStops,
   });
   const { A: revisionA, B: revisionB, head: branchHead } = origin.revisions;
-  const { revision: revisionDoughnut } = publishCommittedFiles(page, {
-    repository: doughnutRepository,
-    files: { [backlogPath]: doughnutBacklog, ...doughnutRecords },
-  });
+  const {
+    revisions: { published: revisionDoughnut },
+  } = await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", {
+        backlog: null,
+        files: { [backlogPath]: doughnutBacklog, ...doughnutRecords },
+      })
+      .please(),
+    { repository: doughnutRepository, trunk: "published", afterGitHubStops },
+  );
   const routed = (ref = "main") =>
     remoteBranchHead(gitHubRepositoryUrl(repository), `refs/heads/${ref}`, {
       cwd: dashboard.home,

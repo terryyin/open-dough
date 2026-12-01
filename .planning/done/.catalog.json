@@ -8,6 +8,24 @@
       "blob": "d7ea359c8878da0594b2c78dae8275035301b9f9"
     },
     {
+      "fileName": "SEED-353_declare-runtime-observation-repository-state.json",
+      "identity": "SEED-353#declare-runtime-observation-repository-state",
+      "completedAt": "2026-12-01T14:33:57.376Z",
+      "blob": "b105e16258a091fbd60700f5b4cde1453a8a8b51"
+    },
+    {
+      "fileName": "SEED-353_declare-launch-session-repository-state.json",
+      "identity": "SEED-353#declare-launch-session-repository-state",
+      "completedAt": "2026-12-01T14:27:47.683Z",
+      "blob": "d1db5ea79bf865b3f75fbb665dd96c751ac5ec5e"
+    },
+    {
+      "fileName": "SEED-413_github-failure-evidence-via-vitest.json",
+      "identity": "SEED-413#github-failure-evidence-via-vitest",
+      "completedAt": "2026-12-01T14:14:35.806Z",
+      "blob": "1f9676adf79bed54f7829835f66b7348be0cdc26"
+    },
+    {
       "fileName": "SEED-353_declare-retained-landing-recovery-state.json",
       "identity": "SEED-353#declare-retained-landing-recovery-state",
       "completedAt": "2026-12-01T13:25:24.344Z",

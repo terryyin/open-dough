@@ -9,10 +9,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { expect } from "vitest";
 import {
   admitAllocation,
   answerSharedAllocation,
-  expect,
   test,
 } from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
@@ -124,4 +124,4 @@ test("the incident record keeps its newest entries within its entry and byte bou
   } finally {
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 30_000);

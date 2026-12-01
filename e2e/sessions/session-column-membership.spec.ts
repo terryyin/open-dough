@@ -7,6 +7,8 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renameSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import {
   openTerminalControl,
@@ -47,7 +49,6 @@ import {
   repository,
 } from "../../dashboard/test-support/recentlyDoneRecords.ts";
 import { keptSessions } from "../../dashboard/test-support/recentlyDoneSessions.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
@@ -131,26 +132,34 @@ function keepLocalSession(
 }
 
 test("a session on a Done story retains its state if marking Done or reopening is refused", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
   const identity = "SEED-190#inspect-local-work";
   const title = "Inspect the completed work";
   keepLocalSession(dashboard, "inspect local work", identity);
-  publishCommittedFiles(page, {
-    repository,
-    files: publishedFiles({
-      doneRecords: [
-        makeMe.aDoneRecord
-          .completed({
-            identity,
-            title,
-            completedAt: new Date(Date.now() - 120_000).toISOString(),
-          })
-          .please(),
-      ],
-    }),
-  });
+  await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", {
+        backlog: null,
+        files: publishedFiles({
+          doneRecords: [
+            makeMe.aDoneRecord
+              .completed({
+                identity,
+                title,
+                completedAt: new Date(Date.now() - 120_000).toISOString(),
+              })
+              .please(),
+          ],
+        }),
+      })
+      .please(),
+    { repository, trunk: "published", afterGitHubStops },
+  );
   await page.goto("/");
   const terminal = terminalPanel(page);
   const active = sessionEntriesIn(storyCard(parts(page).recentlyDone, title));

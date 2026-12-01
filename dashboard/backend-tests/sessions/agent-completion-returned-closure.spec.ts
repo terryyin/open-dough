@@ -4,7 +4,6 @@
 // open, and product closure evidence still means published completion only.
 // Production delivery, binding and final report reads run over a private
 // machine home, with no Dashboard server.
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
@@ -69,12 +68,20 @@ async function trackedExecution(
 ) {
   const repository = path.join(root, `${name}-repository`);
   const { revision } = plantTrackedClosureRepository(repository, backlog);
-  const reference = randomUUID();
-  const reporting = { origin, reference, command: "dashboard-completion" };
+  const attempt = makeMe.anAcceptedAttempt
+    .executing({ ...story, host: "cursor" })
+    .capturingLanding({
+      reporting: { origin, command: "dashboard-completion" },
+    })
+    .withId()
+    .reportingTo(origin)
+    .please();
+  const { reporting } = attempt;
+  if (reporting === undefined)
+    throw new Error("Attempt has no reporting context");
   const record = makeMe.aLaunchRecord
     .executing(story)
     .inCursorSession({
-      sessionId: randomUUID(),
       continuation: { workspace: repository },
     })
     .onStoryBranch({
@@ -90,20 +97,11 @@ async function trackedExecution(
     .withLanding(
       makeMe.aLaunchLanding
         .capturedFrom({ repository, identity: story.identity })
-        .comparing({ base: revision, revision })
-        .forLaunch(reference)
-        .please(),
+        .comparing({ base: revision, revision }),
     )
     .launchedAt(new Date().toISOString())
     .please();
-  await keepAttempt(
-    makeMe.anAcceptedAttempt
-      .executing({ ...story, host: "cursor" })
-      .withId(reference)
-      .reportingTo(origin)
-      .capturingLanding({ reporting })
-      .please(),
-  );
+  await keepAttempt(attempt);
   if (bound) await bindRecord("open-dough", record);
   const kept = () => keptSession("open-dough", record.session);
   return {
@@ -115,7 +113,10 @@ async function trackedExecution(
     ) =>
       deliverCompletion(
         makeMe.aCompletionSubmission
-          .reportingFor({ host: "cursor", reference })
+          .reportingFor({
+            host: record.session.host,
+            reference: reporting.reference,
+          })
           .withOutcome(outcome)
           .saying(message)
           .please(),

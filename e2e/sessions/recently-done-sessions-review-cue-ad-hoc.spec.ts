@@ -56,10 +56,6 @@ test("confirmed Ad hoc and repeated story sessions share review changes while un
   const message = "Completed the shared story.";
   const second = makeMe.aLaunchRecord
     .executing({ identity: linked.identity, title: secondTitle })
-    .inClaudeSession({
-      sessionId: "shared-review-report",
-      shortId: "review-report",
-    })
     .onStoryBranch({
       workspace: path.join(origin.machine, "retired-report"),
       branch: "claude/shared-review",
@@ -71,10 +67,6 @@ test("confirmed Ad hoc and repeated story sessions share review changes while un
   const unreadTitle = "Unread open session of the completed story";
   const unread = makeMe.aLaunchRecord
     .executing({ identity: linked.identity, title: unreadTitle })
-    .inClaudeSession({
-      sessionId: "unread-open-review-report",
-      shortId: "unread-review",
-    })
     .onStoryBranch({
       workspace: path.join(origin.machine, "retired-unread-report"),
       branch: "claude/unread-review",

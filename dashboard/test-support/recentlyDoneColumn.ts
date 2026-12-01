@@ -1,5 +1,6 @@
 // The Recently done journeys' view of the column
 // (../../e2e/stories/recently-done-stories.spec.ts,
+// ../../e2e/stories/recently-done-record-gaps.spec.ts,
 // ../../e2e/sessions/recently-done-story-sessions-expired.spec.ts,
 // ../../e2e/sessions/recently-done-published-sessions.spec.ts):
 // synthetic session listing, published sessions on their Done cards, the

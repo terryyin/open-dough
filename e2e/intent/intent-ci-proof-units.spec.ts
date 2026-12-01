@@ -105,10 +105,12 @@ const unitsSummary = () =>
   );
 
 test("one location's test cases and test files stay apart, never one count, through CI status, its Summary, a folder of two source files and each file's Proof, with time and gaps in the unit that reported them", async ({
+  afterGitHubStops,
   page,
 }) => {
   const { intent, home } = await openIntent(
     page,
+    afterGitHubStops,
     () => summaryTextZipAnswer(unitsSummary()),
     undefined,
     tree,

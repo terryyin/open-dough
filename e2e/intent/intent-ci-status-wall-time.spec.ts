@@ -54,10 +54,11 @@ const wallTime = "CI wall time 3 min";
 const notRecorded = "CI wall time not recorded";
 
 test("a listed run from 10:00 to 10:03 shows CI wall time 3 min with the attempt", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const published = publishProject(page, openDough);
+  const published = await publishProject(page, openDough, afterGitHubStops);
   published.serveCi(
     trunkCi(() => [
       makeMe.aCiRun

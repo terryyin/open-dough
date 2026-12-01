@@ -16,10 +16,11 @@ import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSideb
 test.use({ projectFolders: ["open-dough", "doughnut", "pygardon"] });
 
 test("Open on a linked Recently done row goes to the Board, attaches its terminal, and Close returns focus to its Board entry", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
-  const { shown } = await openSelectionPage(page, dashboard);
+  const { shown } = await openSelectionPage(page, dashboard, afterGitHubStops);
   const { board, intent } = parts(page);
   await shown.open(linked.title).click();
   const terminal = terminalPanel(page);

@@ -19,6 +19,7 @@ import { keepLandedCiHistory } from "../../dashboard/test-support/support/landed
 import { keepLandedCiMeasurements } from "../../dashboard/test-support/support/keepLandedCiMeasurements.ts";
 
 test("five prior builds at 5 min without runner waits and a 4 min landing show âˆ’1 min (âˆ’20%) on the chart and compact readout", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -32,7 +33,7 @@ test("five prior builds at 5 min without runner waits and a 4 min landing show â
     fiveMin,
     fourMin,
   ]);
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(buildHistoryReading(history).heading).toContainText(
     "CI time without runner waits history",
@@ -53,6 +54,7 @@ test("five prior builds at 5 min without runner waits and a 4 min landing show â
 });
 
 test("a build kept with wall time but no measure is a hollow mark whose status and evidence name the unavailable measure", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -97,7 +99,7 @@ test("a build kept with wall time but no measure is a hollow mark whose status a
       )
       .please(),
   );
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   const chart = measureHistoryChart(history);
   await expect(chart.measured).toHaveCount(1);
@@ -111,6 +113,7 @@ test("a build kept with wall time but no measure is a hollow mark whose status a
 });
 
 test("chart points and Latest measured build use kept CI time without runner waits when it differs from wall time", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -138,7 +141,7 @@ test("chart points and Latest measured build use kept CI time without runner wai
       )
       .please(),
   );
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(buildHistoryReading(history).latest).toHaveText("5 min");
   await expect(measureHistoryChart(history).drawing).toBeVisible();

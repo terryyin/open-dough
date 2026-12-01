@@ -5,7 +5,7 @@ import {
   takeRevision,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { withLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { byYui } from "./storyReviewTrunkAmbiguity.ts";
 import { yui } from "./storyReviewTrunkCommits.ts";
 import { branch } from "./storyReviewWorktree.ts";

@@ -54,6 +54,7 @@ import {
 } from "../../dashboard/test-support/support/ciProofCollected.ts";
 
 test("an entry's and its folders' CI summaries come from CI's collected file breakdown: root figures, immediate children, drill-down and file reading, with no source read and no second CI read", async ({
+  afterGitHubStops,
   page,
 }) => {
   const text = bothEntriesSummary(true);
@@ -108,6 +109,7 @@ test("an entry's and its folders' CI summaries come from CI's collected file bre
   });
   const { project, intent, home, bodyReads } = await openIntent(
     page,
+    afterGitHubStops,
     async () => {
       await released;
       return summaryTextZipAnswer(text);

@@ -5,6 +5,9 @@
 // boundary, the shared profile reader, and the page decide everything shown.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   expectMembership,
   parts,
@@ -19,7 +22,6 @@ import {
   inspectedDetail,
   storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import {
   enlargedView,
   expectOwnerMarks,
@@ -37,12 +39,20 @@ import {
 } from "../../dashboard/test-support/takenAgentProfileRecords.ts";
 
 test("each Taken card shows its published agent profile, or says plainly that none is recorded or readable", async ({
+  afterGitHubStops,
   page,
 }) => {
-  const { requests, revision } = publishCommittedFiles(page, {
-    repository,
-    files,
-  });
+  const {
+    requests,
+    revisions: { published: revision },
+  } = await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", { backlog: null, files })
+      .please(),
+    { repository, trunk: "published", afterGitHubStops },
+  );
 
   const reads = collectAuthenticatedReads(page);
   await page.goto("/");

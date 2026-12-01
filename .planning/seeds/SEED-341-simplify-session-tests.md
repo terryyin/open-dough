@@ -53,9 +53,8 @@ The interim `dashboard/tests/sessions/` owns no product specs following the
 SEED-334 move. Plan against `e2e/sessions/`,
 `dashboard/frontend-tests/sessions/`, and `dashboard/backend-tests/sessions/`.
 The [backend runner cutover](SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner)
-owns runner changes. [Launch and session repository state](SEED-353-declarative-git-test-state.md#declare-launch-session-repository-state)
-owns shared repository fixture redesign. Each session story can simplify its
-own cases using the current runner and builders.
+owns runner changes. Each session story can simplify its own cases using the
+current runner and builders.
 
 The candidates are listed by expected maintainer value. Each has an
 independent stopping point and stays in this seed for individual selection and

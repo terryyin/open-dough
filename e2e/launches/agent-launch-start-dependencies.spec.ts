@@ -31,10 +31,9 @@ test("a blocker published after the card rendered refuses real startup before cl
   origin,
   dashboard,
 }) => {
-  const revision = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.project,
-    revision,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

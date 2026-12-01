@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sessionId": "e6c0d8b1-4612-40bf-b016-a2341b49ac4e",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T14:47:21.455Z",
+  "story": "SEED-413#github-failure-evidence-via-vitest",
+  "ranges": [
+    {
+      "base": "978009ad907b87fbb8549abcc7c47aa17780882a",
+      "candidate": "4986ad785ab50804b2189382de750bdee22ade04"
+    },
+    {
+      "base": "4986ad785ab50804b2189382de750bdee22ade04",
+      "candidate": "d718b169ef524778ee47223b1e471fb4ef4595e1"
+    },
+    {
+      "base": "d718b169ef524778ee47223b1e471fb4ef4595e1",
+      "candidate": "58cc2aa009932b050fb708ad62bcd554ed53011f"
+    },
+    {
+      "base": "58cc2aa009932b050fb708ad62bcd554ed53011f",
+      "candidate": "608b5939666cb549d405de84c0793cb6432f6381"
+    },
+    {
+      "base": "608b5939666cb549d405de84c0793cb6432f6381",
+      "candidate": "5f56d2803057fa10911b2c055ef8755e34ee4f49"
+    },
+    {
+      "base": "5f56d2803057fa10911b2c055ef8755e34ee4f49",
+      "candidate": "943f149245c3d1a7e79c7f96ae5f249a25e78ab1"
+    },
+    {
+      "base": "943f149245c3d1a7e79c7f96ae5f249a25e78ab1",
+      "candidate": "92cf974255819eb21b49493f280ee20c1cfe110c"
+    },
+    {
+      "base": "e76590a9bfaf87435727a33b8b1d8e85842af707",
+      "candidate": "863d61cd162fccd4bb206097ab24bc4eda2762d3"
+    }
+  ]
+}

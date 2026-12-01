@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { launchRetentionDays } from "../../src/launchRecord.ts";
 import {
   keepAttempt,
@@ -35,6 +36,7 @@ import { git } from "../../test-support/support/launchLanding.ts";
 const day = 86_400_000;
 const settled = Date.parse("2026-01-01T00:00:00.000Z");
 const pruning = settled + (launchRetentionDays + 1) * day;
+const branch = "claude/session";
 const ids = {
   expired: "00000000-0000-4000-8000-0000000e0001",
   current: "00000000-0000-4000-8000-0000000e0002",
@@ -46,34 +48,21 @@ let machine: string;
 let checkout: string;
 let workspace: string;
 
-beforeEach(() => {
+beforeEach(async () => {
   machine = mkdtempSync(path.join(tmpdir(), "expired-attempt-pruning-"));
   vi.stubEnv("HOME", path.join(machine, "home"));
-  checkout = path.join(machine, "open-dough");
-  workspace = path.join(machine, "session");
-  mkdirSync(checkout);
-  git(checkout, "init", "--quiet", "--initial-branch=main");
-  git(
-    checkout,
-    "-c",
-    "user.name=T",
-    "-c",
-    "user.email=t@example.org",
-    "commit",
-    "--quiet",
-    "--allow-empty",
-    "-m",
-    "base",
+  const repository = await materializeLocalCheckout(
+    undefined,
+    makeMe.aRepository
+      .withRevision("base", { backlog: null })
+      .withWorkspace(branch, { from: "base" })
+      .please(),
+    { parent: machine },
   );
-  git(
-    checkout,
-    "worktree",
-    "add",
-    "--quiet",
-    "-b",
-    "claude/session",
-    workspace,
-  );
+  if (repository.execution === undefined)
+    throw new Error("Missing the kept start's worktree.");
+  checkout = repository.integration;
+  workspace = repository.execution;
 });
 
 afterEach(() => {
@@ -95,7 +84,7 @@ const settledAttempt = (id: string, source: string, at: number) =>
 const start = {
   host: "claude" as const,
   workspace: "",
-  branch: "claude/session",
+  branch,
   startedAt: new Date(settled).toISOString(),
 };
 const attachments = (id: string) =>

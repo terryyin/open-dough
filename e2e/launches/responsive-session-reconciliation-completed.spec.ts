@@ -47,8 +47,7 @@ test("a start whose server closed while its session launched reconciles once tha
   github,
 }) => {
   dashboard.claudeScenario("held");
-  const before = (await origin.originGit("rev-parse", "main")).trim();
-  expectServedHomesReach(github, defaultRepository, before);
+  expectServedHomesReach(github, defaultRepository, origin.revision("base"));
   const { published, story, takenStory, other } = await openStories(
     page,
     origin,

@@ -3,40 +3,33 @@
 // machine's sessions for the project, in one newest-first list: a done story
 // by when it was done and a session by when it was launched. A done card
 // names its title, completion time, developer, and the agent with its host
-// when recorded; a record older than the shared 30-day window is left out. A
-// revision with no done records lists the sessions as before; a done-record
-// read that fails is said, and each malformed record is named by its file
-// with its problem, while the sessions are still listed. Which records there
-// are, and when each was done, is the done catalog published beside them; a
-// catalog that does not describe them is said with its `catalog-done` repair,
-// and only the records of the stories shown are read.
+// when recorded; a record older than the shared 30-day window is left out.
+// Which records there are, and when each was done, is the done catalog
+// published beside them, and only the records of the stories shown are read.
 // The Git origin publishes the files ../../dashboard/test-support/recentlyDoneRecords.ts
-// and ../../dashboard/test-support/recentlyDoneReadFailures.ts declare; the
-// synthetic `claude` (./fixtures/fake-claude) lists the kept sessions. The
-// local read boundary, the shared done-record reader, and the page decide
-// everything shown. That a done card holds its story's sessions is
+// declares; the synthetic `claude` (./fixtures/fake-claude) lists the kept
+// sessions. The local read boundary, the shared done-record reader, and the
+// page decide everything shown. What the column says of records it cannot
+// read is ./recently-done-record-gaps.spec.ts. That a done card holds its
+// story's sessions is
 // ../../dashboard/frontend-tests/sessions/recently-done-story-card-sessions-mount.spec.ts.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import {
-  columnCountOf,
   expectMembership,
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/publishedOrigin.ts";
 import {
   doneReadsAt,
-  failFirstDoneRead,
-  isDoneCatalog,
   noteDoneReads,
-  recordsAskedAt,
 } from "../../dashboard/test-support/recentlyDoneReads.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { doneStories } from "../../dashboard/test-support/recentlyDoneRecords.ts";
-import { doneStoryReadFailures } from "../../dashboard/test-support/recentlyDoneReadFailures.ts";
 import { hostDescriptions } from "../../dashboard/src/hostDescription.ts";
 import {
   expectEntries,
@@ -58,22 +51,32 @@ function recordedCredit(story: {
     .join(" · ");
 }
 
-// Keeps this machine's two sessions, listed by the synthetic `claude`.
-function keepSessions(dashboard: DashboardServer, now: number) {
-  keepLaunchRecords(
-    dashboard,
-    sessionsOutsideDoneStories(dashboard, now, { adHoc: true }),
-  );
-}
-
 test("Recently done lists published Done stories, newest first, with each card's facts", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
   const now = Date.now();
-  keepSessions(dashboard, now);
+  keepLaunchRecords(
+    dashboard,
+    sessionsOutsideDoneStories(dashboard, now, { adHoc: true }),
+  );
   noteDoneReads(page);
-  const { revision } = publishCommittedFiles(page, doneStories.published(now));
+  const publication = doneStories.published(now);
+  const {
+    revisions: { published: revision },
+  } = await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", { backlog: null, files: publication.files })
+      .please(),
+    {
+      repository: publication.repository,
+      trunk: "published",
+      afterGitHubStops,
+    },
+  );
   await page.goto("/");
   await expectMembership(page, {
     taken: [],
@@ -127,110 +130,5 @@ test("Recently done lists published Done stories, newest first, with each card's
         doneStories.removed.recordPath,
       ].toSorted(),
     );
-  });
-});
-
-test("missing and malformed Done records show their respective gaps while open sessions keep their own story card", async ({
-  page,
-  dashboard,
-}) => {
-  const now = Date.now();
-  keepSessions(dashboard, now);
-  noteDoneReads(page);
-  const { recentlyDone: recent } = parts(page);
-
-  await test.step("no Done record directory: no Done story cards, with no error", async () => {
-    publishCommittedFiles(page, doneStories.publishedWithoutRecords());
-    await page.goto("/");
-    await expectMembership(page, {
-      taken: [],
-      backlog: [doneStories.queued.title],
-    });
-    await expectEntries(recent, []);
-    await expect(sessionEntriesIn(parts(page).backlog)).toHaveCount(1);
-    await expect(recent.locator(".done-story")).toHaveCount(0);
-    await expect(recent).not.toContainText(/could not be read|unreadable/);
-  });
-
-  await test.step("a done catalog read that fails: the column says done stories could not be read, with its count incomplete", async () => {
-    const { revision } = publishCommittedFiles(
-      page,
-      doneStories.published(now),
-    );
-    await failFirstDoneRead(
-      page,
-      (query) => query.get("revision") === revision && isDoneCatalog(query),
-      "The published Done catalog could not be read.",
-    );
-    await page.reload();
-    await expectMembership(page, {
-      taken: [],
-      backlog: [doneStories.queued.title],
-    });
-    await expect(recent).toContainText("Done stories could not be read.");
-    await expect(recent).not.toContainText("catalog-done");
-    expect(recordsAskedAt(page, revision)).toEqual([]);
-    await expectEntries(recent, []);
-    await expect(sessionEntriesIn(parts(page).backlog)).toHaveCount(1);
-    await expect(recent.locator(".done-story")).toHaveCount(0);
-    await expect(columnCountOf(recent)).toHaveText("Entry count incomplete");
-  });
-
-  await test.step("done records published without a catalog: the column names the gap and its repair, reads no record,", async () => {
-    const { revision } = publishCommittedFiles(
-      page,
-      doneStoryReadFailures.withoutCatalog(now),
-    );
-    await page.reload();
-    await expectMembership(page, {
-      taken: [],
-      backlog: [doneStories.queued.title],
-    });
-    await expect(recent).toContainText(
-      "Done stories could not be read. The done catalog does not describe the published done records: done catalog is not published beside the 3 done records. Run the product backlog's `catalog-done` to rebuild it from the done records, then publish the rebuilt catalog.",
-    );
-    await expectEntries(recent, []);
-    await expect(columnCountOf(recent)).toHaveText("Entry count incomplete");
-    expect(recordsAskedAt(page, revision)).toEqual([]);
-  });
-
-  await test.step("a done record published beside a catalog that does not list it: the column names the stale catalog and the same repair, reads no record,", async () => {
-    const { revision } = publishCommittedFiles(
-      page,
-      doneStoryReadFailures.staleCatalog(now),
-    );
-    await page.reload();
-    await expectMembership(page, {
-      taken: [],
-      backlog: [doneStories.queued.title],
-    });
-    await expect(recent).toContainText(
-      `Done stories could not be read. The done catalog does not describe the published done records: done catalog does not list done/${doneStories.lastWeek.file}. Run the product backlog's \`catalog-done\` to rebuild it from the done records, then publish the rebuilt catalog.`,
-    );
-    await expectEntries(recent, []);
-    await expect(recent.locator(".done-story")).toHaveCount(0);
-    expect(recordsAskedAt(page, revision)).toEqual([]);
-  });
-
-  await test.step("malformed done records beside readable ones: the column names each file with its problem, and still shows the readable cards", async () => {
-    publishCommittedFiles(page, doneStoryReadFailures.malformed.published(now));
-    await page.reload();
-    await expectMembership(page, {
-      taken: [],
-      backlog: [doneStories.queued.title],
-    });
-    await expect(
-      recent
-        .getByRole("list", { name: "Unreadable done records" })
-        .getByRole("listitem"),
-    ).toHaveText([
-      `Done record ${doneStoryReadFailures.malformed.futureFile} is unreadable: done record schemaVersion must be 1.`,
-      `Done record ${doneStoryReadFailures.malformed.misnamedFile} is unreadable: done record names another identity.`,
-    ]);
-    await expectEntries(recent, [
-      doneStories.executed.title,
-      doneStories.removed.title,
-    ]);
-    await expect(recent).not.toContainText("Done stories could not be read.");
   });
 });

@@ -37,7 +37,7 @@ const record = (capture: ReturnType<typeof capturedComparisonLanding>) =>
       identity: finalityIdentity,
       title: "Comparison",
     })
-    .withCapturedLanding(capture)
+    .withLanding(capture)
     .please();
 
 for (const capture of ["launch", "retained history"] as const) {

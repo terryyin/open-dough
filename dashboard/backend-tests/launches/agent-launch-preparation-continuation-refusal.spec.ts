@@ -22,6 +22,7 @@ import {
   queuedReadyRepository,
   storyB,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { writeLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
 import {
   publicationOf,
   started,
@@ -162,18 +163,18 @@ describe("a preparation interrupted before its commit", () => {
 
   test("preserves staged foreign work when it cannot verify the retained preparation", async () => {
     const file = "foreign-draft.txt";
-    const foreign = path.join(workspace, file);
-    writeFileSync(foreign, "Keep this unrelated work.\n");
-    await exec("git", ["add", "--", file], { cwd: workspace });
+    const draft = "Keep this unrelated work.\n";
+    writeLocalState(workspace, { staged: { [file]: draft } });
     const diff = () => exec("git", ["diff", "--cached"], { cwd: workspace });
     const { stdout: staged } = await diff();
+    expect(staged).toContain(`+${draft}`);
     const denied = await start();
     expectSafetyRefusal(
       denied,
       "the retained preparation's exact local allocation and published ownership could not be verified; no announcement was made",
     );
     expect((await diff()).stdout).toBe(staged);
-    expect(readFileSync(foreign, "utf8")).toBe("Keep this unrelated work.\n");
+    expect(readFileSync(path.join(workspace, file), "utf8")).toBe(draft);
     expect(await origin.takenProfiles()).toEqual([]);
   });
 

@@ -4,7 +4,7 @@ import {
   sidePanelNamesOf,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 // A confirmed ad hoc launch with nothing typed opens its session in the page's
-// terminal at once, on the committed origin of ../launches/agent-launch-story-card.spec.ts (../../dashboard/test-support/launchJourney.ts):
+// terminal at once on a scrollable Board:
 // the keyboard is in the terminal, its toolbar names the label, "Ad hoc
 // session" and the session id, what is typed reaches the session, Dashboard
 // actions stays quiet (no success log), the session's entry and Sessions
@@ -13,14 +13,13 @@ import {
 // (./fixtures/fake-claude) echoes what is typed; the real one is never reached.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { test as installedTest } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { renderPublishedBacklog } from "../../Distribution/tests/support/published-backlog.mjs";
 import {
-  queuedReadyPlanning,
+  queuedReadyRepository,
   storyA,
   storyB,
 } from "../../Distribution/tests/support/queued-repository.mjs";
-import { openDoughFolder } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
@@ -44,113 +43,105 @@ import {
 } from "../../dashboard/test-support/boardPage.ts";
 import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import { openWhileStarting } from "../../dashboard/test-support/support/adHocTerminalStartup.ts";
-import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
-function publishScrollableBacklog(project: string) {
-  const additional = [1, 2, 3, 4, 5, 6].map((number) => {
-    return makeMe.aBacklogEntry
+installedTest.describe("a scrollable Board", () => {
+  const additional = [1, 2, 3, 4, 5, 6].map((number) =>
+    makeMe.aBacklogEntry
       .with({
         identity: `SEED-READING-${number}#terminal`,
         href: `seeds/reading-${number}.md#terminal`,
         title: `Backlog story ${number} for the reading position`,
       })
-      .please();
-  });
-  const { backlog, files } = queuedReadyPlanning(additional);
+      .please(),
+  );
   const queued = [storyA, storyB, ...additional];
-  makeMe
-    .theWorkspace(project)
-    .writeAll(files)
-    .writeAt(
-      ".planning/PRODUCT-BACKLOG.md",
-      renderPublishedBacklog({ ...backlog, queued }),
-    )
-    .commitAll("Publish a scrollable fixture backlog")
-    .please();
-  push(project);
-  return queued.map(({ title }) => title);
-}
-
-// Accepted cost: one real ad hoc launch, the only full proof that a session
-// started with nothing typed opens in the terminal at once with the keyboard
-// in it. Its arguments are proved in
-// ../launches/agent-launch-ad-hoc.spec.ts.
-test("starting with nothing typed opens the session in the terminal with the keyboard in it, and Close returns the keyboard to Start session", async ({
-  page,
-  dashboard,
-}) => {
-  dashboard.claudeScenario("launched");
-  const backlog = publishScrollableBacklog(openDoughFolder(dashboard));
-  await page.setViewportSize({ width: 1280, height: 480 });
-  await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
-  await expectSettledPage(page, { backlog, taken: [] });
-  const button = page.getByRole("button", {
-    name: "Start session in Open Dough",
+  installedTest.use({
+    originRepository: queuedReadyRepository({ queued }).please(),
   });
-  const dialog = page.getByRole("dialog", {
-    name: "Start a session in Open Dough in Claude Code",
-  });
-  const panel = terminalPanel(page);
-  const { rows } = terminalScreenParts(panel);
-  const { taken } = parts(page);
 
-  // Keep a reading place away from either end of the published Board.
-  const readingPosition = 40;
-  await expect.poll(() => bottomOf(page)).toBeGreaterThan(readingPosition);
-  await wheelTo(page, readingPosition);
-  await button.click();
-  await expect(dialog).toBeVisible();
-  // Where the page is once the dialog is open; the launch does not move it.
-  const scroll = await scrollYOf(page);
-  expect(scroll).toBeGreaterThan(0);
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await dialog.getByRole("button", { name: "Start" }).click();
+  // Accepted cost: one real ad hoc launch, the only full proof that a session
+  // started with nothing typed opens in the terminal at once with the keyboard
+  // in it. Its arguments are proved in
+  // ../launches/agent-launch-ad-hoc.spec.ts.
+  installedTest(
+    "starting with nothing typed opens the session in the terminal with the keyboard in it, and Close returns the keyboard to Start session",
+    async ({ page, dashboard, origin }) => {
+      dashboard.claudeScenario("launched");
+      await page.setViewportSize({ width: 1280, height: 480 });
+      await openInstalledStoryBoard(page, origin);
+      await expectSettledPage(page, {
+        backlog: queued.map(({ title }) => title),
+        taken: [],
+      });
+      const button = page.getByRole("button", {
+        name: "Start session in Open Dough",
+      });
+      const dialog = page.getByRole("dialog", {
+        name: "Start a session in Open Dough in Claude Code",
+      });
+      const panel = terminalPanel(page);
+      const { rows } = terminalScreenParts(panel);
+      const { taken } = parts(page);
 
-  const entry = sessionEntriesIn(taken);
-  await expect(entry).toHaveCount(1, { timeout: launchWaitMs });
-  const sessionId = await sessionNamedBy(entry);
-  const launch = keptLaunchRecords(dashboard).find(
-    (record) => "session" in record && record.session.sessionId === sessionId,
+      // Keep a reading place away from either end of the published Board.
+      const readingPosition = 40;
+      await expect.poll(() => bottomOf(page)).toBeGreaterThan(readingPosition);
+      await wheelTo(page, readingPosition);
+      await button.click();
+      await expect(dialog).toBeVisible();
+      // Where the page is once the dialog is open; the launch does not move it.
+      const scroll = await scrollYOf(page);
+      expect(scroll).toBeGreaterThan(0);
+      await expect(startSessionField(dialog)).toHaveValue("");
+      await dialog.getByRole("button", { name: "Start" }).click();
+
+      const entry = sessionEntriesIn(taken);
+      await expect(entry).toHaveCount(1, { timeout: launchWaitMs });
+      const sessionId = await sessionNamedBy(entry);
+      const launch = keptLaunchRecords(dashboard).find(
+        (record) =>
+          "session" in record && record.session.sessionId === sessionId,
+      );
+      if (launch === undefined || !("session" in launch))
+        throw new Error("Missing admitted terminal launch.");
+      const title = launch.request.title;
+      await expect(
+        taken.getByRole("article", { name: title, exact: true }),
+      ).toBeVisible();
+      await expect(panel).toHaveCount(1);
+      await expect(terminalScreenParts(panel).heading).toHaveText(title);
+      await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
+        "Ad hoc session",
+      );
+      await expect(rows).toContainText(`attached ${sessionId.slice(0, 8)}`);
+      await expect(terminalScreenParts(panel).input).toBeFocused();
+      await page.keyboard.type("hello there");
+      await page.keyboard.press("Enter");
+      await expect(rows).toContainText("echo hello there");
+
+      await expect(parts(page).adHocStarted).toHaveCount(0);
+      await expect(entry).toContainText("Shown in terminal");
+      expect(await scrollYOf(page)).toBe(scroll);
+      const { button: sessions, entries } = sessionsSidebarParts(page);
+      await sessions.click();
+      await expect(entries.first().getByRole("button")).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+
+      await closeSidePanel(panel, { using: "mouse" });
+      await expect(panel).toHaveCount(0);
+      await expect(button).toBeFocused();
+      await expect(entry).not.toContainText("Shown in terminal");
+      await expect(currentTakenTerminalControl(entry)).toBeVisible();
+      expect(dashboard.claudeAttaches().map((attach) => attach.id)).toEqual([
+        sessionId.slice(0, 8),
+      ]);
+    },
   );
-  if (launch === undefined || !("session" in launch))
-    throw new Error("Missing admitted terminal launch.");
-  const title = launch.request.title;
-  await expect(
-    taken.getByRole("article", { name: title, exact: true }),
-  ).toBeVisible();
-  await expect(panel).toHaveCount(1);
-  await expect(terminalScreenParts(panel).heading).toHaveText(title);
-  await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
-    "Ad hoc session",
-  );
-  await expect(rows).toContainText(`attached ${sessionId.slice(0, 8)}`);
-  await expect(terminalScreenParts(panel).input).toBeFocused();
-  await page.keyboard.type("hello there");
-  await page.keyboard.press("Enter");
-  await expect(rows).toContainText("echo hello there");
-
-  await expect(parts(page).adHocStarted).toHaveCount(0);
-  await expect(entry).toContainText("Shown in terminal");
-  expect(await scrollYOf(page)).toBe(scroll);
-  const { button: sessions, entries } = sessionsSidebarParts(page);
-  await sessions.click();
-  await expect(entries.first().getByRole("button")).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-
-  await closeSidePanel(panel, { using: "mouse" });
-  await expect(panel).toHaveCount(0);
-  await expect(button).toBeFocused();
-  await expect(entry).not.toContainText("Shown in terminal");
-  await expect(currentTakenTerminalControl(entry)).toBeVisible();
-  expect(dashboard.claudeAttaches().map((attach) => attach.id)).toEqual([
-    sessionId.slice(0, 8),
-  ]);
 });
 
 test("a terminal the developer closed while its session started stays closed once it starts, and Open terminal still opens it", async ({

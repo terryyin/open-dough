@@ -2,7 +2,6 @@
 // production `attemptRun` and the real Claude Code host over the synthetic
 // `claude`, with the installed reporting script run in process. Each spec
 // calls `heldClaudeCompletion()` once at top level to register its fixture.
-import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
@@ -110,7 +109,6 @@ export function heldClaudeCompletion() {
   } = {}): Promise<HeldLaunch> {
     const attempt = makeMe.anAcceptedAttempt
       .executing({ identity: queuedIdentity, title: queuedTitle })
-      .withId(randomUUID())
       .acceptedAt(new Date().toISOString())
       .reportingTo(reportingOrigin)
       .please();

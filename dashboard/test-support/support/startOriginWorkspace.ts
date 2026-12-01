@@ -15,10 +15,8 @@ import {
   type WorkspaceWithLocalState,
   writeLocalState,
 } from "../../../Distribution/tests/support/repository-local-state.mjs";
-import {
-  dashboardDeveloper,
-  type StartRepository,
-} from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
+import type { StartRepository } from "./startOriginPreparation.ts";
 
 const exec = promisify(execFile);
 const git = (cwd: string, ...args: string[]) =>

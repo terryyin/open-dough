@@ -32,10 +32,7 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
-import {
-  git,
-  worktree,
-} from "../../test-support/support/startSessionLanding.ts";
+import { worktree } from "../../test-support/support/startSessionLanding.ts";
 
 const exec = promisify(execFile);
 const source = makeMe.aPublishedSource.openDough.please();
@@ -54,10 +51,10 @@ type Dispatched = {
   readonly cwd: string | undefined;
 };
 
-// The story the stand-in's draft names, published at the project's HEAD.
+// The story the stand-in's draft names, reported at the declared base.
 const admitted = () => ({
   identity: "SEED-900#ad-hoc-work",
-  revision: git(origin.project, "rev-parse", "HEAD"),
+  revision: origin.revision("base"),
 });
 
 let origin: StartOrigin;

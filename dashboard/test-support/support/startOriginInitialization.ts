@@ -14,9 +14,9 @@ import {
   commitDeclaredRevision,
   declaredParents,
 } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import {
   createStartOriginPreparationDirectory,
-  dashboardDeveloper,
   preparedRevisions,
   preparedStartOrigin,
   prepareStartOrigin,

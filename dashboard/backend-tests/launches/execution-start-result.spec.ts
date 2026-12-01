@@ -3,11 +3,10 @@
 // published facts, a stop's status, error, and recovery, and anything else
 // as unreadable.
 
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { establishedStart } from "../../server/startRecording.ts";
 import { establishedStartSchema } from "../../src/launchRecord.ts";
 import { lostStartArguments } from "../../server/startGit.ts";
@@ -193,38 +192,39 @@ test("words every stop status the start command reports, keeping a stop's worksp
 });
 
 describe("the arguments that resume a start lost with the server", () => {
-  let repository: string;
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-C", repository, ...args], {
-      encoding: "utf8",
-    }).trim();
+  const branch = "claude/x";
+  let workspace: string;
+  let revisions: Record<"base" | "claim", string>;
 
-  beforeEach(() => {
-    repository = mkdtempSync(path.join(tmpdir(), "dough-lost-start-"));
-    execFileSync("git", ["init", "-q", "-b", "claude/x", repository]);
-    git("config", "user.name", "T");
-    git("config", "user.email", "t@example.test");
-    git("commit", "-q", "--allow-empty", "-m", "start");
-    git("commit", "-q", "--allow-empty", "-m", "claim");
-  });
-
-  afterEach(() => {
-    rmSync(repository, { recursive: true, force: true });
+  beforeEach(async () => {
+    const checkout = await materializeLocalCheckout(
+      undefined,
+      makeMe.aRepository
+        .withRevision("base", { backlog: null })
+        .withWorkspace(branch, { from: "base" })
+        .withUnpublishedRevision("claim")
+        .please(),
+    );
+    onTestFinished(checkout.cleanup);
+    if (checkout.execution === undefined)
+      throw new Error("Missing the lost start's workspace.");
+    workspace = checkout.execution;
+    revisions = checkout.revisions;
   });
 
   test("the candidate is the workspace HEAD and the starting revision its parent", async () => {
-    expect(await lostStartArguments(repository, "claude/x")).toEqual([
+    expect(await lostStartArguments(workspace, branch)).toEqual([
       "--starting-revision",
-      git("rev-parse", "HEAD^"),
+      revisions.base,
       "--candidate-sha",
-      git("rev-parse", "HEAD"),
+      revisions.claim,
     ]);
   });
 
   test("a workspace on another branch, or a missing one, yields none", async () => {
-    expect(await lostStartArguments(repository, "claude/other")).toEqual([]);
+    expect(await lostStartArguments(workspace, "claude/other")).toEqual([]);
     expect(
-      await lostStartArguments(path.join(repository, "missing"), "claude/x"),
+      await lostStartArguments(path.join(workspace, "missing"), branch),
     ).toEqual([]);
   });
 });
