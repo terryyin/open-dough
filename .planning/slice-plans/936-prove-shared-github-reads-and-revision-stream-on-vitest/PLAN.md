@@ -285,7 +285,7 @@ trace for a renamed case title has to include the scripts that select it.
 ### 7. Stream departure during setup prevents an orphan observation
 
 Type: Behavior
-Status: planned
+Status: done
 
 The request-owner scope resolution is held before a stream joins. A cut
 socket or boundary close must leave no work for that subscriber. A live peer
@@ -297,6 +297,14 @@ before the trigger, release it, and observe the expected response end or
 first events and the Git counts over subsequent paces. Use the existing
 clock or observed disconnect where needed to distinguish cleanup from a
 test that never admitted the open. Run the four cases together.
+
+Accepted: all four cases run on Node. A departed open that still joined
+starts paced Git about 0.5 s later, so the cut-socket case now waits 12 paces
+with no operations. It failed with that fault, and the live-peer case also
+caught it. A peer close that leaves observation running failed the peer case.
+A boundary close that ignores setup left the response open. Two final runs
+took 4.5 s for the spec at load about 3.7. Refactor pass skipped: only the
+subject spec changed. The seed's trunk link amendment is absorbed here.
 
 ### 8. Review frames reach only subscribed streams in saved order
 

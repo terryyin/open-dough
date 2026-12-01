@@ -309,7 +309,7 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
   them. Preserve the Dashboard's behavior and the separate end-to-end
   journeys. The stream work carries forward the remaining
   [published refresh lifecycle proof](https://github.com/terryyin/open-dough/blob/1c16742096a870ab1cb988b9757c1b3b64c3fad9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#published-refresh-lifecycle-via-vitest).
-  [Bounded diagnostic evidence](#github-failure-evidence-via-vitest),
+  [Bounded diagnostic evidence](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest),
   [routed origins](#routed-origin-ci-and-start-origins-via-vitest), and
   [runner retirement](#retire-legacy-dashboard-backend-runner) each have
   their own story.
