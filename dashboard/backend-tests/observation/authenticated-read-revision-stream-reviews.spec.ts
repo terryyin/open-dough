@@ -5,14 +5,13 @@
 // on every such stream in order. A refused save sends nothing, and a stream
 // without the ask carries revision answers alone.
 import http from "node:http";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { expect, test } from "vitest";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import {
   storyReviewStateEndpoint,
   storyReviewStatesEvent,
 } from "../../src/storyReviewState.ts";
 import {
-  openStream,
   streamServer,
   streamUrl,
   withStreamOrigin,
@@ -59,7 +58,10 @@ test("streams that ask receive review states at open and each saved change", asy
     const revision = origin.repository.trunkSha;
     const url = streamUrl(server, `&at=${revision}&reviews=1`);
     const pages = [framesOf(url, server.origin), framesOf(url, server.origin)];
-    const unasked = openStream(server, `&at=${revision}`);
+    const unasked = framesOf(
+      streamUrl(server, `&at=${revision}`),
+      server.origin,
+    );
     const reviewFrames = (page: (typeof pages)[number]) =>
       page.frames.filter(({ event }) => event === storyReviewStatesEvent);
     try {
@@ -72,10 +74,10 @@ test("streams that ask receive review states at open and each saved change", asy
               projects: expect.objectContaining({
                 "open-dough": {
                   stories: {},
-                  serverInstance: expect.any(String),
+                  serverInstance: expect.any(String) as unknown,
                   sequence: 0,
                 },
-              }),
+              }) as unknown,
             },
           });
       const save = (body: string) =>
@@ -103,18 +105,27 @@ test("streams that ask receive review states at open and each saved change", asy
               data: {
                 projects: {
                   "open-dough": {
-                    stories: { [identity]: { reviewedAt: expect.any(String) } },
-                    serverInstance: expect.any(String),
+                    stories: {
+                      [identity]: { reviewedAt: expect.any(String) as unknown },
+                    },
+                    serverInstance: expect.any(String) as unknown,
                     sequence: 1,
                   },
                 },
               },
             },
           ]);
-      expect(await unasked.nextEvent()).toMatchObject({
-        revision,
-        changed: false,
-      });
+      const framesBeforeLaterRevision = unasked.frames.length;
+      await expect
+        .poll(() => unasked.frames.slice(framesBeforeLaterRevision)[0])
+        .toEqual({
+          event: "message",
+          data: expect.objectContaining({
+            revision,
+            changed: false,
+          }) as unknown,
+        });
+      expect(reviewFrames(unasked)).toEqual([]);
     } finally {
       for (const page of pages) page.close();
       unasked.close();

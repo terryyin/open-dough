@@ -309,7 +309,7 @@ subject spec changed. The seed's trunk link amendment is absorbed here.
 ### 8. Review frames reach only subscribed streams in saved order
 
 Type: Behavior
-Status: planned
+Status: done
 
 Two streams requesting review states receive their initial frame, no frame
 for a refused save, and the next sequence for an accepted save. A stream
@@ -320,6 +320,13 @@ the unrequested stream too. Observe it through a revision event after the
 save and assert it received no review frame. Keep the successful and
 refused POST through the real review-state boundary. Run the migrated spec
 and the typed `review/story-review-state-changes.spec.ts` proof.
+
+Accepted: the reviews spec runs on Node. The unrequested stream is now read
+with the spec's own frame reader. After the save it receives a revision
+event and no review frame. Broadcasting review states to every stream,
+announcing a refused save, or leaving the sequence at 0 each failed the case.
+Three runs passed, with the case at 1.1–1.8 s. Refactor pass skipped: only
+the subject spec changed.
 
 ## Local verification and concern review
 
@@ -344,6 +351,16 @@ a maintained observer for each of the 28 original cases, strict passes and
 comparable one-worker durations. Record the counts and fixture removals for
 the runner-cutover consumer. The rest of Dashboard Backend Test stays on
 its current routing until that consumer acts.
+
+Final verification on 1 December 2026, load about 3.8: the baseline
+selection lists zero Chromium cases. The proof record holds 31 Node cases,
+and all passed strictly. The combined runner took 30.6 s, against 63.9 s for
+36 cases at the baseline. `shared-failures`, `shared-waiters`, `plugin-hooks`
+and `turns` are deleted, and their cases are observed by `owned-lifetime`,
+`owned-bound` and `owned-close`. The other eight source specs keep their
+paths on Node. The three new cases are `revision-check`'s parser refusals.
+Removed fixtures: `ghExitedBy` (now `readExitSignal` in `processGroup.ts`)
+and `turnReads.arrived`.
 
 Refinement was not needed. The slice sequence reuses the existing owners
 with independent proof for pinned lifetime, Git confirmation, transport,
