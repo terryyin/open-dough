@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 - [Keep review cues current with SSE](seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse) — SEED-335#keep-review-cues-current-with-sse ([plan](slice-plans/925-keep-review-cues-current-with-sse/PLAN.md))
 - [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
-- [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
 
 ## Backlog list
 
