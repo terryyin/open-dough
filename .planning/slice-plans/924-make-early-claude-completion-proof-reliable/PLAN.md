@@ -88,7 +88,7 @@ Git. At load about 7, the gate's binding selector passed all six in 665, 618,
 ### 2. A report sent before native confirmation survives normal binding
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 An installed quiet completion or attention report from the held launch
@@ -102,6 +102,11 @@ each stale write independently observable, including a premature Done mark.
 Proof: the two named normal-settlement cases read the actual attempt and
 session records through production readers. The sender result and saved
 records supply independent observations of the same receipt.
+
+Delivered: two named normal-settlement cases; `reportEarly` takes the
+attention message, or none for a quiet completion. At load about 7 the binding
+selector passed all six (quiet 570 ms, attention 599 ms). The file grew by 8
+lines; slice 3 removes the remaining Recheck loop.
 
 ### 3. Recheck binds a report after uncertain settlement
 

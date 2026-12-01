@@ -136,20 +136,19 @@ async function heldLaunch() {
 type HeldLaunch = Awaited<ReturnType<typeof heldLaunch>>;
 
 // The installed script at the launch's reporting command reports early.
-async function reportEarly(launch: HeldLaunch, quiet: boolean) {
+// With no message it is a quiet completion; a message makes it unfinished.
+async function reportEarly(launch: HeldLaunch, message?: string) {
   const command = /^- reporting command: (.+)$/m.exec(launch.instruction)?.[1];
   if (command === undefined) throw new Error("No reporting command");
   const { script, argv } = reportingInvocation(command);
-  const message = path.join(origin.machine, "early.txt");
-  writeFileSync(message, "Work unfinished: a decision needs the maintainer.");
+  const file = path.join(origin.machine, "early.txt");
+  if (message !== undefined) writeFileSync(file, message);
+  const outcome =
+    message === undefined
+      ? ["--outcome", "completed"]
+      : ["--outcome", "unfinished", "--message-file", file];
   const receipt = completionReceiptSchema.parse(
-    await reportInstalled(
-      script,
-      quiet
-        ? [...argv, "--outcome", "completed"]
-        : [...argv, "--outcome", "unfinished", "--message-file", message],
-      { reported: vi.fn() },
-    ),
+    await reportInstalled(script, [...argv, ...outcome], { reported: vi.fn() }),
   );
   expect(receipt.state).toBe("pending-native-session");
   expect(receipt).not.toHaveProperty("session");
@@ -211,20 +210,29 @@ test("a held Claude Code execution's first input names its reporting command, an
   ).rejects.toMatchObject({ status: 409 });
 });
 
-for (const quiet of [false, true]) {
-  const kind = quiet ? "quiet completion" : "attention report";
-  test(`an early ${kind} binds when its launch settles and survives later native writers and Mark as done`, async () => {
-    const launch = await heldLaunch();
-    const receipt = await reportEarly(launch, quiet);
-    claude.releaseHeldClaude();
-    await launch.settled;
-    expect((await launch.kept())?.outcome?.kind).toBe("launched");
-    await expectBoundReceiptSurvives(launch, receipt);
-  });
+test("an early quiet completion binds when its launch settles and survives later native writers and Mark as done", async () => {
+  const launch = await heldLaunch();
+  const receipt = await reportEarly(launch);
+  claude.releaseHeldClaude();
+  await launch.settled;
+  expect((await launch.kept())?.outcome?.kind).toBe("launched");
+  await expectBoundReceiptSurvives(launch, receipt);
+});
 
+test("an early attention report binds when its launch settles and survives later native writers and Mark as done", async () => {
+  const launch = await heldLaunch();
+  const receipt = await reportEarly(launch, "A decision needs the maintainer.");
+  claude.releaseHeldClaude();
+  await launch.settled;
+  expect((await launch.kept())?.outcome?.kind).toBe("launched");
+  await expectBoundReceiptSurvives(launch, receipt);
+});
+
+for (const message of ["A decision needs the maintainer.", undefined]) {
+  const kind = message === undefined ? "quiet completion" : "attention report";
   test(`an early ${kind} binds through a Recheck after an uncertain settlement and survives later native writers and Mark as done`, async () => {
     const launch = await heldLaunch();
-    const receipt = await reportEarly(launch, quiet);
+    const receipt = await reportEarly(launch, message);
     claude.claudeListingFails(true);
     claude.releaseHeldClaude();
     await launch.settled;
