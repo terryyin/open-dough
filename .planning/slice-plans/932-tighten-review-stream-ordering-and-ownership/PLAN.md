@@ -396,3 +396,11 @@ runners' strict reporters. Apply post-change refactoring before each
 delivery. Follow the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 for every local and CI failure. Hosted CI runs the full groups.
+
+## Execution complete
+
+Product advice: no change. Stale review replies are covered by the red-green
+mount proof, and the review-owned store keeps recurring reads out of the
+streaming page. The CI follow-up story can reuse the review module's pattern
+when its consumer arrives. The test cleanup retains sequence, notification,
+failed-save, zero-read, and on-page refresh observations.
