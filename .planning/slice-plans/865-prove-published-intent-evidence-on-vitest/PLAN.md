@@ -4,6 +4,23 @@
 
 **Identity:** SEED-413#published-intent-evidence-via-vitest
 
+## Execution context
+
+- Story Branch Mode in the owned
+  `/Users/terryyin/git/open-dough/.worktrees/prove-published-intent-evidence-in-node-vitest`
+  checkout on `codex/prove-published-intent-evidence-in-node-vitest`, created
+  for this identity. The local integration checkout is
+  `/Users/terryyin/git/open-dough`. The authorized trunk is `origin/main`.
+- Publisher `dashboard-territory.local-open-dough`, agent `Kirara-chan`,
+  starting revision `9074ca114261eda21f00961d0ad0098787535890`. The established
+  claim `303b5da5741f11707b3586da3b4d16a61eefacff` is accepted on trunk and
+  the execution branch.
+- Codex coordinator `kirara-d080d0bb` observes GitHub Actions `ci.yml` on
+  `terryyin/open-dough:codex/prove-published-intent-evidence-in-node-vitest`.
+  Observer `/tmp/dough-ci-501/watch-3SfY4s`, PID 29840, tool session 65236,
+  cell `g249:15`. Checkout-local locked dependencies, native runtime and
+  Dashboard typecheck verified before slice 1.
+
 ## Goal and scope
 
 Give Dashboard maintainers fast regression proof of the published Intent
@@ -89,7 +106,7 @@ it observes.
 ### 1. Prove that listing and opening a file agree on the selected scope
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given published settings and source blobs at an admitted pin, a locations
 read lists the matching sources, and a scoped file read returns the
@@ -102,6 +119,21 @@ listing and its labels, and the absence of a contents read for a refused path.
 Preserve the Java, TypeScript, Gherkin and explicit-source contrasts. A
 folder-only rule must fail the matching-and-neighbor proof. `--list` on the
 three paths shows only `[node]` cases.
+
+Accepted proof: one-worker, lint-first focused proof passed 10 cases and
+`--list` named the same 10 Node cases. The Java cases use literal test titles
+so the static listing counts each one. In Java, selection and locations,
+call-through observations identify the selected local file read and confirm
+that refused files never reach it. The real same-folder TypeScript neighbor
+returns a reachability refusal and is absent from the listing.
+
+The Java spec's old mounted Dashboard launch lost its last caller. Retired
+that launch and two fixture-only tests of its ownership guard. The mounted
+Board and Taken Review test still uses the boundary selector. Its three
+cases, the selector's incident-lifecycle exclusion, the worker's boundary
+artifact request and four live Cursor stand-in cases passed. The existing
+runner-cutover story owns removing the now-redundant `liveServer` annotations
+across the remaining fixtures.
 
 ### 2. Prove CI status admission, verified-head judgment and kept answers
 

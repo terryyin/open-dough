@@ -18,9 +18,7 @@ export type DashboardServerOptions = FakeClaudeOptions & {
   // for a spec that never opens a page (../../backend-tests/); `dev` and `preview`
   // start Vite.
   readonly mode: DashboardServerMode;
-  // Boundary only: mount in this worker with the Cursor runner stand-in.
-  readonly mountBoundary?: boolean;
-  // Ask for a live server by naming the proof that needs it.
+  // Names the behavior a test proves in a separate server process.
   readonly liveServer?: string | undefined;
   // Catalog projects installed under the fixture machine's HOME.
   readonly projectFolders?: readonly string[] | undefined;
@@ -59,9 +57,7 @@ export type DashboardServerOptions = FakeClaudeOptions & {
   // Preview only: serve this directory or resolve a shared build instead
   // of building a private copy.
   readonly prebuilt?: string | (() => Promise<string>) | undefined;
-  // Extra server environment over the harness's PATH and fake host wiring.
-  // Live servers receive it in their child environment. A mounted server
-  // applies it to the worker for the lifetime of its boundary.
+  // Extra child environment over the harness's PATH and fake host wiring.
   readonly extraEnv?: Readonly<Record<string, string>>;
   // Directories placed ahead of the harness binaries on PATH.
   readonly pathPrefix?: readonly string[];
@@ -75,12 +71,11 @@ export type DashboardServerOptions = FakeClaudeOptions & {
 };
 
 // What a server start serves from the run's shared artifacts
-// (./runArtifacts.ts): a preview serves the app build, and a start that
-// serves from source or mounts the boundary in this worker needs no server
-// bundle.
-export function servedArtifacts(
-  mode: DashboardServerMode,
-  mounted: boolean,
-): { app: boolean; bundle: boolean } {
-  return { app: mode === "preview", bundle: !mounted && mode !== "dev" };
+// (./runArtifacts.ts): a preview serves the app build, and a dev server
+// serves from source without a server bundle.
+export function servedArtifacts(mode: DashboardServerMode): {
+  app: boolean;
+  bundle: boolean;
+} {
+  return { app: mode === "preview", bundle: mode !== "dev" };
 }

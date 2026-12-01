@@ -23,7 +23,7 @@ export type ServerInputWorkerFixtures = {
 };
 
 // The run artifacts a worker requests for the named hosts' queued origins and
-// what its unmounted server start serves (servedArtifacts).
+// what its server start serves (servedArtifacts).
 export async function serverInputKeys(
   hosts: readonly Host[],
   served: FixtureServerMode | undefined,
@@ -42,7 +42,7 @@ export async function serverInputKeys(
   const serves =
     served === undefined
       ? { app: false, bundle: false }
-      : servedArtifacts(served, false);
+      : servedArtifacts(served);
   return [
     ...origins,
     ...(serves.app ? [app.dashboardAppArtifactKey] : []),

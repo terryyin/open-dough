@@ -1,6 +1,6 @@
 // Dashboard fixtures get a private HOME, fake GitHub, and synthetic hosts.
-// Boundary mode can mount in the worker. Live servers run the boundary
-// program or Vite. A caller can keep a machine directory across starts.
+// Servers run the boundary program or Vite. A caller can keep a machine
+// directory across starts.
 
 import { installFakeCodex, type FakeCodex } from "./fakeCodex.ts";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -19,10 +19,6 @@ import {
 } from "./fakeGitHub.ts";
 import { publishes } from "./publishedRepository.ts";
 import { dashboardFixtureLifetime } from "./dashboardFixtureLifetime.ts";
-import {
-  launchMountedDashboard,
-  withMountedDashboard,
-} from "./mountedDashboardServer.ts";
 import { standInCursorRunner } from "./cursorRunnerStandIn.ts";
 import { testServerPort } from "./testServerPort.ts";
 import {
@@ -69,28 +65,17 @@ export type DashboardServer = {
 } & ServerTimeControls &
   FakeClaudeControls;
 
-export function startDashboardServer(
+export async function startDashboardServer(
   options: DashboardServerOptions,
 ): Promise<DashboardServer> {
-  return options.mode === "boundary" &&
-    options.mountBoundary &&
-    options.liveServer === undefined
-    ? withMountedDashboard(() => start(options, true))
-    : start(options, false);
-}
-
-async function start(
-  options: DashboardServerOptions,
-  mounted: boolean,
-): Promise<DashboardServer> {
-  const served = servedArtifacts(options.mode, mounted);
+  const served = servedArtifacts(options.mode);
   const previewBuild = served.app ? options.prebuilt : undefined;
   const prebuilt =
     typeof previewBuild === "function" ? await previewBuild() : previewBuild;
   const serverBundle = served.bundle ? await sharedServerBundle() : undefined;
   const ownsMachine = options.machine === undefined;
   const cursorRunner = options.cursorRunner ?? "real";
-  if (!mounted && cursorRunner === "stand-in" && !ownsMachine) {
+  if (cursorRunner === "stand-in" && !ownsMachine) {
     throw new Error(
       "A Cursor runner stand-in needs a harness-owned machine; caller-owned restart machines keep the real runner.",
     );
@@ -140,7 +125,7 @@ async function start(
   env["DOUGH_REVISION_CHECK_REUSE_MS"] = String(
     options.revisionCheckReuseMs ?? 0,
   );
-  env["DOUGH_REVISION_OBSERVATION_TRACE"] = mounted ? "0" : "1";
+  env["DOUGH_REVISION_OBSERVATION_TRACE"] = "1";
   const time = installServerTimeControls(tempRoot, options);
   Object.assign(env, time.env);
 
@@ -155,7 +140,7 @@ async function start(
   };
   // Install before listening so ensureCursorRunner accepts the stand-in.
   const standIn =
-    mounted || cursorRunner === "stand-in"
+    cursorRunner === "stand-in"
       ? await standInCursorRunner(resources.home).catch(
           async (error: unknown) => {
             await dashboardFixtureLifetime({
@@ -175,49 +160,42 @@ async function start(
     },
   );
 
-  const launchLive = async () => {
-    const { spawn, outDir } = await serverLaunch(
-      {
-        mode: options.mode,
-        restartable: options.restartable,
-        port,
-        environment,
-        prebuilt,
-        buildDir: path.join(tempRoot, "dist"),
-        serverBundle,
-      },
-      env,
-    );
-    const { launched: server, url: baseURL } = await startOnOwnAddress(
+  const {
+    launched: server,
+    url: baseURL,
+    outDir,
+  } = await serverLaunch(
+    {
+      mode: options.mode,
+      restartable: options.restartable,
       port,
-      spawn,
-      `The ${options.mode} server this test started could not start`,
-    );
-    return {
-      baseURL,
-      outDir,
-      pid: () => server.child.pid ?? 0,
-      output: () => server.output(),
-      async close() {
-        await server.stop();
-        await closeOwned();
-      },
-    };
-  };
-  const server = mounted
-    ? await launchMountedDashboard({ environment, env, port }, closeOwned)
-    : await launchLive().catch(async (error: unknown) => {
-        await closeOwned();
-        throw error;
-      });
-
-  const dashboard: DashboardServer = {
-    baseURL: server.baseURL,
-    origin: server.baseURL,
-    get pid() {
-      return server.pid();
+      environment,
+      prebuilt,
+      buildDir: path.join(tempRoot, "dist"),
+      serverBundle,
     },
-    outDir: server.outDir,
+    env,
+  )
+    .then(async ({ spawn, outDir }) => {
+      const launch = await startOnOwnAddress(
+        port,
+        spawn,
+        `The ${options.mode} server this test started could not start`,
+      );
+      return { ...launch, outDir };
+    })
+    .catch(async (error: unknown) => {
+      await closeOwned();
+      throw error;
+    });
+
+  return {
+    baseURL,
+    origin: baseURL,
+    get pid() {
+      return server.child.pid ?? 0;
+    },
+    outDir,
     serverBundle,
     github,
     codex,
@@ -237,9 +215,9 @@ async function start(
     },
     ...time.controls,
     ...claude.controls,
-    close: () => server.close(),
+    async close() {
+      await server.stop();
+      await closeOwned();
+    },
   };
-  // Mounted callers can copy the ordinary controls without reading a PID.
-  if (mounted) Object.defineProperty(dashboard, "pid", { enumerable: false });
-  return dashboard;
 }

@@ -1,7 +1,6 @@
 // What a server start requests from the run's shared artifacts. A landed-CI
 // case's custom boundary start (../../test-support/support/landedCiHistoryTest.ts)
-// waits for its worker's boundary inputs and starts an unmounted boundary
-// server.
+// waits for its worker's boundary inputs and starts the boundary server.
 import { expect, test } from "vitest";
 import { servedArtifacts } from "../../test-support/support/dashboardServerOptions.ts";
 import { serverBundleArtifactKey } from "../../test-support/support/serverBundle.ts";
@@ -11,7 +10,7 @@ test("a custom boundary start has its bundle prepared and requests no app", asyn
   expect(await serverInputKeys([], "boundary")).toEqual([
     serverBundleArtifactKey,
   ]);
-  expect(servedArtifacts("boundary", false)).toEqual({
+  expect(servedArtifacts("boundary")).toEqual({
     app: false,
     bundle: true,
   });
