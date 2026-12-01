@@ -33,8 +33,7 @@ export type BaseCiJudgment = (
       readonly runUrl?: string;
       readonly runBranch?: string;
       // No story branch of the judged name is published: origin confirmed
-      // its absence, or GitHub's history listing answered `404`; never the
-      // configured ref.
+      // its absence; never the configured ref.
       readonly unpublished?: true;
     } & RunIdentity)
 ) & {

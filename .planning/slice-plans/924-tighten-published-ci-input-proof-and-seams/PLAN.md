@@ -189,7 +189,7 @@ clean afterwards.
 ### 1. Prove the launch's fresh base judgment where it is made
 
 Type: Structure (retrospective correction: test-suite weakness)
-Status: planned
+Status: done
 Estimate: 12 active minutes
 
 Structure: add `launch-base-fresh-git.spec.ts` with two cases.
@@ -217,6 +217,16 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJ
   caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run --silent test:e2e -- e2e/launches/agent-launch-base-ci-recheck.spec.ts e2e/launches/agent-launch-base-ci-unread.spec.ts e2e/launches/agent-launch-base-ci-completed-history.spec.ts
 ```
+
+Delivered: the focused command passed at `b6733f9da` plus the slice's
+changes. Each new case failed under its named scratch edit, and the other
+case still passed. The settings use `makeMe.projectCiSettings`, and the
+confirmed request uses a new `confirmingBaseCi` launch-request builder step. Learning: an
+inline MakeMe `please()` passed as a `writeFileSync` argument crashed typed
+ESLint's `no-floating-promises`; binding it to a `const` first avoids this.
+The refactor pass was skipped because the change touches only the slice's
+subject specs and one comment. The E2E adapter installer looks similar but
+belongs to the browser harness, and the plan adds no test-support wrapper.
 
 ### 2. Resolve a Taken claim and its tip by one rule in Review and comparison
 
