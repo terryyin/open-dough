@@ -199,6 +199,14 @@ Follow-up for wrap-up: `landed-ci-proof-adapter-units.spec.ts` writes its
 backlog `taken` entry and href by hand because `takingStories` cannot accept
 the base's files from `withBaseBeforeEveryLaunch`.
 
+## Execution complete
+
+Product advice: no change. Completed follow-ups and Landed collection now
+read at one verified trunk as the story promised; the delivered behavior
+supports the current queue without reprioritization. Process review is
+deferred into wrap-up with its Intent Coverage check, because the execution
+relocated and consolidated existing landed-ci tests.
+
 ## Outside-in proof and local gates
 
 | Promise | Owner | Check |
