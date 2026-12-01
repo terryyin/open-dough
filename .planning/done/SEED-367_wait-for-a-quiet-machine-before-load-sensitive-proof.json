@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof",
+  "title": "Wait for required conditions before load-sensitive proof",
+  "completedAt": "2026-12-01T05:43:20.761Z",
+  "developer": "Terry Yin",
+  "agent": "Rio-chan",
+  "host": "claude"
+}

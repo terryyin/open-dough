@@ -31,7 +31,6 @@ intent introduced or affected by a newly developed story.
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git ([plan](slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md))
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 - [Prove the Board return ends its focus request when the read fails](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#prove-the-board-return-ends-its-focus-request-when-the-read-fails) — SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails ([plan](slice-plans/922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md))
-- [Wait for required conditions before load-sensitive proof](seeds/SEED-367-bounded-slice-active-time.md#wait-for-a-quiet-machine-before-load-sensitive-proof) — SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof ([plan](slice-plans/923-wait-for-required-conditions-before-load-sensitive-proof/PLAN.md))
 
 ## Backlog list
 
