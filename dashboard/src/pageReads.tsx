@@ -14,10 +14,6 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
-  reviewStateStream,
-  type ReviewStateStream,
-} from "./reviewStateStream.ts";
-import {
   authenticatedAutomaticStartMessageReadMarks,
   authenticatedAutomaticStartMessagesReads,
   type AutomaticStartMessageReadMarks,
@@ -114,30 +110,20 @@ type OnPage = {
   readonly reads: PageReads;
   // The page's identity for the values it holds, kept for the page's life.
   readonly page: object;
-  readonly reviewStream: ReviewStateStream;
 };
 
 const PageReadsContext = createContext<OnPage | undefined>(undefined);
 
-// A page without a revision stream's review states (`reviewStream`) reads
-// them at its recurring check.
 export function PageReadsOnPage({
   reads,
-  reviewStream,
   children,
 }: {
   readonly reads: PageReads;
-  readonly reviewStream?: ReviewStateStream;
   readonly children?: ReactNode;
 }) {
-  // The page holds each project's values (notes, review states), created
-  // from these reads on first use.
+  // The page holds values created from these reads on first use.
   const page = useMemo(() => ({}), []);
-  const unstreamed = useMemo(() => reviewStateStream(), []);
-  const onPage = useMemo(
-    () => ({ reads, page, reviewStream: reviewStream ?? unstreamed }),
-    [reads, page, reviewStream, unstreamed],
-  );
+  const onPage = useMemo(() => ({ reads, page }), [reads, page]);
   return (
     <PageReadsContext.Provider value={onPage}>
       {children}
@@ -159,15 +145,15 @@ const usePageReads = (): PageReads => useOnPage().reads;
 // notes: the returned hook gives the page's value for a key, created from the
 // page's reads on first use and kept for the page's life.
 export function heldOnPagePerKey<T>(
-  create: (reads: PageReads, key: string, reviewStream: ReviewStateStream) => T,
+  create: (reads: PageReads, key: string) => T,
 ): (key: string) => T {
   const byPage = new WeakMap<object, Map<string, T>>();
   return function useHeldOnPage(key) {
-    const { reads, page, reviewStream } = useOnPage();
+    const { reads, page } = useOnPage();
     const byKey = byPage.get(page) ?? new Map<string, T>();
     byPage.set(page, byKey);
     if (byKey.has(key)) return byKey.get(key) as T;
-    const created = create(reads, key, reviewStream);
+    const created = create(reads, key);
     byKey.set(key, created);
     return created;
   };
@@ -189,6 +175,8 @@ export function heldOnPage<T>(create: (reads: PageReads) => T): () => T {
 export const useIntentReads = (): IntentReadSource => usePageReads().intent;
 export const useIntentCiReads = (): IntentCiReadSource => usePageReads().ci;
 export const useReviewReads = (): ReviewSource => usePageReads().review;
+export const useStoryReviewStatesRead = (): StoryReviewStatesReadSource =>
+  usePageReads().reviewStates;
 export const useStoryResultReads = () => usePageReads().storyResult;
 export const useSessionServices = (): SessionServices =>
   usePageReads().sessions;

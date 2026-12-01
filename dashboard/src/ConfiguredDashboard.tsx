@@ -20,6 +20,7 @@ import { ConfiguredDashboardContent } from "./configuredDashboardContent.tsx";
 import { ConfiguredDashboardFrame } from "./configuredDashboardFrame.tsx";
 import { PageReadsOnPage, type PageReads } from "./pageReads.tsx";
 import { reviewStateStream } from "./reviewStateStream.ts";
+import { StoryReviewStatesOnPage } from "./storyReviewStates.ts";
 import { TransientRecoveryOnPage } from "./transientRecovery.ts";
 
 export type DashboardSelection = {
@@ -146,8 +147,8 @@ function ConfiguredDashboardBody({
     />
   );
 
-  const dashboard = (
-    <PageReadsOnPage reads={reads} reviewStream={reviewStream}>
+  const page = (
+    <PageReadsOnPage reads={reads}>
       <LaunchesOnPage value={launches}>
         <StoryLaunchHandoffOnPage>
           <FollowUpNavigationOnPage value={openFollowUp}>
@@ -221,6 +222,11 @@ function ConfiguredDashboardBody({
         </StoryLaunchHandoffOnPage>
       </LaunchesOnPage>
     </PageReadsOnPage>
+  );
+  const dashboard = (
+    <StoryReviewStatesOnPage value={reviewStream}>
+      {page}
+    </StoryReviewStatesOnPage>
   );
   return children === undefined
     ? dashboard

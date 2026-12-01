@@ -213,6 +213,8 @@ GitHub Actions `ci.yml` (CI) observes the story branch via coordinator
 shell session `38954`. The trunk Take was outside this observer's coverage.
 Replanning permission follows the existing scope.
 
+Slice 1 was accepted on the story branch at `ce18020abef6db7f08609959e13be13f7bc11699`.
+
 ## Ordered slices
 
 ### 1. Order every review answer by its server stamp
@@ -266,7 +268,7 @@ change to make. Literal commands, observations and trace dispositions are in
 ### 2. Review states own their streamed page state
 
 Type: Structure (retrospective correction: review streaming in shared page state)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: apply the slice 2 decision. `heldOnPagePerKey`, `PageReadsOnPage`
@@ -296,6 +298,19 @@ npm run --silent lint -- --authored && npx tsc --build dashboard/tsconfig.json &
   e2e/sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts
 ```
 
+Accepted proof over `ce18020ab`: authored lint, dashboard typecheck, all 1,072
+tests in 361 frontend files, and 17 E2E cases across the 12 reached review and
+Story Notes specs passed. The full frontend run used both Vitest Chromium GC
+environment settings from plan 895's retained fallback (`e6fc4c1d7^`), with
+default workers, and logged collection. Earlier runs hit two runner failures
+before a test registered, a tester connection timeout and an orchestrator
+socket close. Both Intent cases passed in a focused check. The exact mechanism
+of the first interruption remains unconfirmed. The passing full run used a
+local command setting. Its run record is `slice-2-frontend-chromium-gc.log.run.json`.
+The other commands, reader dispositions and failure observations are in
+`slice-2-return.md` in the checkout's Git evidence directory. The independent
+refactor was read-only. Pinned trunk `f08a8e945` had no sibling frontend change.
+
 ### 3. Keep one proof each of review announcement and stream delivery
 
 Type: Structure (retrospective correction: redundant proof)
@@ -306,7 +321,10 @@ Structure: the survivors' discrimination is settled (see premises).
 Delete the first case of `story-review-state-changes.spec.ts` and update its
 header, keeping the failed-save case. In the first test of
 `recently-done-review-state-refresh.spec.ts`, assert `other.reads()` is 0 in
-the unreview step, and delete the third save step. Behavior is unchanged.
+the unreview step, and delete the third save step. The existing refresh
+assertion needs a saved review to distinguish retention from a reset. Run that
+refresh and its unchanged review assertion after the other page shows Mark as
+reviewed, then Unreview before selecting the later story. Behavior is unchanged.
 
 Proof:
 
@@ -339,6 +357,14 @@ Record the refresh spec's first-test duration before and after the change.
 | Review streaming stays out of shared page state | 2 | Typecheck: `heldOnPagePerKey` takes `(reads, key)`, and `localSettingState` has no `offer`, `resume` or `replaces` |
 | A saved change is announced with the next sequence; a failed save announces nothing | 3 | Stream-reviews Playwright spec, admission spec and failed-save case, each shown to fail without the behavior |
 | Examples 3, 5 and 6 | — | Unchanged specs (refresh second test, failed-save e2e, settled-links mount), run in slices 2–3 |
+
+## Story obligations
+
+### G2. Full frontend verification after a runner disconnect
+
+Reported: slice 2 — "The ordinary whole-frontend gate stays incomplete until the coordinator judges a distinct diagnostic and subsequent required proof under the linked failure policy."
+Story clause: "Developers keep the same review cues."
+Disposition: proved by slice 2: `slice-2-frontend-chromium-gc.proof.json` records a passing unfiltered run of all 1,072 cases, including the review cue and Story Notes mount assertions, with the documented Chromium GC fallback active.
 
 ## Plan concerns
 
