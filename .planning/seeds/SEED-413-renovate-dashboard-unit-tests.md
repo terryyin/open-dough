@@ -264,56 +264,6 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 This plan is awaiting story refinement and is not ready for execution.
 It is not queued.
 
-<a id="published-intent-evidence-via-vitest"></a>
-
-### Prove published Intent evidence in Node Vitest
-
-**Identity:** SEED-413#published-intent-evidence-via-vitest
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-413#published-intent-evidence-via-vitest","dependencies":[{"supplier":{"identity":"SEED-434#browse-published-intent-from-local-git","href":"seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git"},"implementation":"Publish the local Git consumers for pinned Intent candidates, location listings and scoped file reads.","rationale":"The proof migration is defined against the surviving published read boundary. The current GitHub-backed readers and their failure fixtures cannot exercise the selected Git boundary.","condition":"The published Intent readers for candidates, location settings and listing, and scoped file-at use the Review repository at the admitted revision.","state":"satisfied","resolution":{"revision":"d4012fb79b4470cc47d62036464b15cd1f781b72","path":".planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git","summary":"The completed supplier plan 902 slices 5–7 and the exact passing repair run 46335947934 verify that pinned candidates, location settings and listing, and scoped file-at use the admitted Review repository. The real-origin Intent tests observed exact older pinned bytes, absent and unreadable inputs, recovery at the same pin, refusal of an unselected neighbor, and unpublished pin refusal. Each measured read made zero GitHub calls with one shared cold Git fetch and no warm fetch. Browser recovery checks observed the local failure and retry behavior for locations and candidates. These facts settle the local Intent prerequisite for the Vitest proof migration.\nCondition satisfied: The published Intent readers for candidates, location settings and listing, and scoped file-at use the Review repository at the admitted revision.\nAccepted integration: 38e0039600fbc16ba038821441a37b5ef5deca0c on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-435#read-published-ci-inputs-from-local-git","href":"seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git"},"implementation":"Publish the CI status path that consumes verified local branch history.","rationale":"The selected family includes the fresh CI status read and its interaction proof. Its current provider commit-list assertion exercises the path the supplier is replacing.","condition":"CI status consumes verified local Git branch history while CI run and workflow evidence still comes from its configured provider.","state":"satisfied","resolution":{"revision":"b70aee3844af49e2ea72059bf5916f0d3d03eedc","path":".planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git","summary":"Plan 905 slices 2 and 3 (90d9092a8, 9d2496005) made Intent CI status judge the configured ref at the shared check's verified trunk and a named story branch at its covered head, reading first parents and subjects from Review through `verifiedBranchHistory.ts`; slice 4 removed the GitHub commit-list reader `readBranchHistory`. Actions still supplies runs and the workflow. `intent-ci-status-read-boundary.spec.ts`, `intent-ci-status-shared-refresh.spec.ts` and `intent-ci-status-story-branch.spec.ts` observed the verified revision, subjects, later-without-result counts and exact runs with zero GitHub commit-list or ref requests, and the story branch's CI passed at f2f064956 before integration at 931a21fe8.\nCondition satisfied: CI status consumes verified local Git branch history while CI run and workflow evidence still comes from its configured provider.\nAccepted integration: 931a21fe8eae623da2bba94af370c363b67e0807 on origin/refs/heads/main."}},{"supplier":{"identity":"SEED-324#close-landed-ci-repeat-check-gaps","href":"seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps"},"implementation":"Publish the repeat correction and its final backend proof dispositions.","rationale":"The campaign assigns the repeat proof to plan 607 first. Only accepted delivery identifies its actual residual product-unit cases and avoids converting another story’s cases twice.","condition":"The repeat correction has landed and its accepted proof dispositions make the surviving backend cases and their owners recoverable.","state":"satisfied","resolution":{"revision":"cab1462759ae5824958396f60da8b2b33570181b","path":".planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps","summary":"At accepted integration 980e5bbab the archived plan 607 selection listed 48 backend cases, split into 47 Node Vitest cases across ten maintained specs and one Playwright case, landed-ci-server-lifetime, owned by runner cutover as fixture lifecycle proof. The old standalone collector and its spec were retired. No repeat product-unit case remains on the legacy runner. The six browser files retain their E2E owners. The archived plan records the exact seven-case backend and eight-case browser controlled-load acceptance.\nCondition satisfied: The repeat correction has landed and its accepted proof dispositions make the surviving backend cases and their owners recoverable.\nAccepted integration: 980e5bbabb77c7fdbb325e9319c5e3981a61d32e on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6c33e8d4b76ac6372af8f95dd21fded49a041ec1c44f9476c2b282a39b4a01cd","plan":"58a668ae90b11a48131e6650a509a0f2f9ed70ec935993412a6d89ca9f4cd4b9"}}
-```
-
-**Goal.** Give Dashboard maintainers fast Node Vitest feedback that Intent
-shows evidence from the selected published project and revision, and that its
-readers distinguish absent evidence from evidence they cannot read.
-
-**Scope.** Account for the six legacy Intent specs in the campaign inventory.
-Preserve candidate record and location selection, source-file reachability,
-unavailable and recovery outcomes, and CI status admission and fresh and kept
-reads. Use the published read boundaries delivered by
-[SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
-and [SEED-435](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
-SEED-434 already moved the candidates and locations-problems paths to
-Node Vitest. [The repeat correction](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
-left no product-unit residue for this story. The source migrations, repeat
-behavior and load proof, browser journeys, and runner cutover have their
-own owners.
-
-**Key examples.**
-
-- A published pin has candidates and declared source patterns. Reading Intent
-  returns that pin’s fixed record and matching paths, and opening a selected
-  file returns that pin’s bytes. A neighboring file outside the selection is
-  refused before its contents are read.
-- Settings may be absent, malformed, or unreadable, and a valid location
-  may have no matching files. The locations read distinguishes those answers
-  from a failed listing. An absent candidates record and an unreadable one
-  likewise remain distinguishable, including recovery when the failure warrants it.
-- An unsafe or mixed CI status request is refused before provider work.
-  A permitted fresh read with unavailable CI evidence returns a fresh unread
-  judgment. With no answer kept for that target, the kept read returns none
-  without a provider request. When the origin cannot be verified, a fresh
-  read answers unread and the kept verdict survives.
-
-The safe stopping point is a maintained proof owner or recorded replacement
-for each observed case. The six paths now select 26 cases, 13 of them still
-on Chromium. The plan records the recount and the supplier boundaries.
-
-**Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
-
 <a id="retire-legacy-dashboard-backend-runner"></a>
 
 ### Run the entire Dashboard backend unit suite on Node Vitest
@@ -417,7 +367,7 @@ or removed once its behavior or duplicate is accounted for.
 | 21 review Playwright paths | [Published Review comparisons in Node Vitest](https://github.com/terryyin/open-dough/blob/cc7802ace20bd4475751c5e75713d983290607e5/.planning/slice-plans/863-prove-published-review-comparisons-on-vitest/PLAN.md#proof-and-local-gate), completed on Node Vitest with three Review journeys retained in E2E |
 | 10 review Playwright paths | [Prove retained landing capture in Node Vitest](https://github.com/terryyin/open-dough/blob/079e46bf6b7d47136c435480541b9b8decd2cc29/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest) |
 | 2 review Playwright paths, `one-shot-landing-capture-admission` and `one-shot-landing-recovery-retention` | [Prove the remaining landing capture cases in Node Vitest](https://github.com/terryyin/open-dough/blob/ed5e110964c82617a106b1c8bd181bb426088d11/.planning/slice-plans/895-prove-remaining-landing-capture-on-vitest/PLAN.md), completed on Node Vitest
-| 6 intent Playwright paths | [Prove published Intent evidence in Node Vitest](#published-intent-evidence-via-vitest) |
+| Six published Intent paths | [Published Intent evidence](https://github.com/terryyin/open-dough/blob/f7db4c7859c85b42732529d352997ab00d151213/.planning/slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md#final-family-measurement), completed with all 26 cases on Node Vitest and the browser journeys in E2E |
 | 2 observation Playwright paths | [Dashboard machine observations in Node Vitest](https://github.com/terryyin/open-dough/blob/acf16a47afc535fd6ddc787ee13c116b723a8e72/.planning/slice-plans/866-prove-machine-observation-on-vitest/PLAN.md#final-comparison), completed on Node Vitest with the Sessions sidebar retained in E2E |
 | Five observation harness specs | [Runner cutover](#retire-legacy-dashboard-backend-runner) |
 | 13 configuration specs and nine product-facing runtime specs listed below | [Configuration and serving](https://github.com/terryyin/open-dough/blob/13d7e049249851833514e2eb598eacb022d34fba/.planning/slice-plans/868-prove-dashboard-configuration-and-serving-on-vitest/PLAN.md), completed on Node Vitest |
