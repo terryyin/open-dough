@@ -7,6 +7,7 @@ import { fixtureRepository, stubFixtureHome } from "./fixtureHome.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   appendConfiguredProject,
   mountProjectConfiguration,
@@ -58,4 +59,11 @@ export async function sharedFixtureProject<Name extends string>(
     .please();
   appendConfiguredProject(project);
   return { repository, home, project, release };
+}
+
+// The case's own server refresh, closed when the case finishes.
+export function caseRefresh() {
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
+  return refresh;
 }

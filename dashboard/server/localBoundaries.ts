@@ -33,7 +33,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
   return [
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware,
+      install: installProjectConfigurationMiddleware(refresh),
     },
     {
       name: "dough-openai-configuration",

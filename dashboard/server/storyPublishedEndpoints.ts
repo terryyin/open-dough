@@ -1,15 +1,7 @@
-// A configured project's published history, read from a repository its caller
-// names: the Review repository for reviews, the execution checkout for CI.
-import { realpath } from "node:fs/promises";
+// A configured project's published history, read from the Review repository
+// its caller names.
 import type { PublishedSource } from "../src/publishedSource.ts";
-import {
-  defaultGitOutputLimit,
-  runGit,
-  gitProblem,
-  type GitCall,
-} from "./gitRunner.ts";
-import { fetchGitTarget } from "./gitTargetFetch.ts";
-import { executionCheckout } from "./executionCheckout.ts";
+import { runGit, gitProblem, type GitCall } from "./gitRunner.ts";
 import { locallyReadableReviewTarget } from "./reviewRepositoryStorage.ts";
 import {
   storyCompletionEndpoints,
@@ -88,45 +80,3 @@ const unavailable = (error: unknown): PublishedStoryEndpoints => ({
   kind: "unavailable",
   explanation: `Published completion history could not be read: ${gitProblem(error)}`,
 });
-
-// CI reads its execution checkout after validating it and fetching its target.
-export async function checkoutStoryEndpoints(
-  source: PublishedSource,
-  identity: string,
-  signal: AbortSignal,
-): Promise<PublishedStoryEndpoints> {
-  const directory = executionCheckout(source).path;
-  const call: GitCall = {
-    cwd: directory,
-    signal,
-    maxBuffer: defaultGitOutputLimit,
-  };
-  try {
-    const rootProblem = await checkoutRootProblem(directory, call);
-    if (rootProblem !== undefined)
-      return { kind: "unavailable", explanation: rootProblem };
-    await fetchGitTarget("origin", source.ref, { ...call, signal });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    return unavailable(error);
-  }
-  return publishedStoryEndpoints(
-    source,
-    fetchedTarget(source, directory),
-    identity,
-    signal,
-  );
-}
-
-// Why `directory` cannot stand for this project's own checkout: its Git
-// walks up to a parent checkout's history.
-export async function checkoutRootProblem(
-  directory: string,
-  call: GitCall,
-): Promise<string | undefined> {
-  return (await realpath(
-    (await runGit(["rev-parse", "--show-toplevel"], call)).stdout.trim(),
-  )) === (await realpath(directory))
-    ? undefined
-    : "The execution checkout no longer points to this project's Git root.";
-}

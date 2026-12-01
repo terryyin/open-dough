@@ -1,6 +1,7 @@
 import { beforeAll, expect, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
 import { deliverLanding } from "../../server/launchLandingReporting.ts";
@@ -95,7 +96,7 @@ test("a Done receipt at exactly 105 seconds against five kept 100 second prior b
   expect(reruns, "rerun requests").toEqual([71]);
   const ledger = await readRepeatLedger(home);
   expect(
-    (await followUpAnswer(source, ledger, pass.signal)).cards,
+    (await followUpAnswer(source, ledger, caseRefresh(), pass.signal)).cards,
     "accepted request's card",
   ).toMatchObject([
     {

@@ -1,28 +1,64 @@
-// Resolve retained records through the existing published completion owner.
+// Resolve retained records through the existing published completion owner,
+// all read in Review at one trunk the mounted refresh verified.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { FollowUpLedger } from "./ciFollowUpStore.ts";
-import { checkoutStoryEndpoints } from "./storyPublishedEndpoints.ts";
+import { localRecordGitCall } from "./localPinnedRecords.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
+import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
+import { verifiedSnapshot } from "./verifiedBranchHistory.ts";
 
 type Landing = FollowUpLedger["landings"][string];
 export type SelectedLanding = Landing & { readonly at: string };
 
+// The mounted refresh whose verified trunk admits follow-up Git.
+export type FollowUpRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
+
+// Thrown when the trunk or a relevant endpoint is unread; the local JSON
+// adapter answers it as a retryable 503.
+export class UnreadFollowUpEvidence extends Error {}
+
+// Detail limits the candidates to its requested identity and revision.
+export type FollowUpRequest = {
+  readonly identity: string;
+  readonly revision: string;
+};
+
 export async function completedFollowUps(
   source: PublishedSource,
   ledger: FollowUpLedger,
+  refresh: FollowUpRefresh,
   signal: AbortSignal,
+  requested?: FollowUpRequest,
 ): Promise<SelectedLanding[]> {
   const candidates = Object.values(ledger.landings).filter(
     (landing) =>
       landing.project === source.id &&
       landing.identity !== undefined &&
-      (landing.request !== undefined || landing.assessment !== undefined),
+      (landing.request !== undefined || landing.assessment !== undefined) &&
+      (requested === undefined ||
+        (landing.identity === requested.identity &&
+          landing.revision === requested.revision)),
   );
+  if (candidates.length === 0) return [];
+  const snapshot = await verifiedSnapshot(source, refresh, signal);
+  if (snapshot === undefined)
+    throw new UnreadFollowUpEvidence(
+      `The published head of ${source.ref} could not be verified.`,
+    );
+  const review = localRecordGitCall(source, signal);
   const selected: SelectedLanding[] = [];
   for (const identity of new Set(
     candidates.map((landing) => landing.identity),
   )) {
     if (identity === undefined) continue;
-    const endpoints = await checkoutStoryEndpoints(source, identity, signal);
+    const endpoints = await publishedStoryEndpoints(
+      source,
+      { repository: review.cwd, published: snapshot.trunk },
+      identity,
+      signal,
+    );
+    if (endpoints.kind === "unavailable")
+      throw new UnreadFollowUpEvidence(endpoints.explanation);
     if (endpoints.kind !== "facts") continue;
     const facts = endpoints.facts;
     const revision =

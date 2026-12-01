@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { installProjectConfigurationMiddleware } from "../../server/projectConfigurationBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { projectConfigurationFile } from "../../server/projectConfiguration.ts";
 import {
   projectListEndpoint,
@@ -30,7 +31,7 @@ beforeEach(async () => {
   server = await startInProcessBoundaryHttp(
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware,
+      install: installProjectConfigurationMiddleware(new ProjectRefresh()),
     },
     "production",
   );

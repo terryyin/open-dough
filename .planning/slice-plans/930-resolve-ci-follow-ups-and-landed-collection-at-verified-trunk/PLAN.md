@@ -103,7 +103,7 @@ and the `landed-ci` backend family (41 files, 90 tests) passed unchanged.
 ### 2. Read the exact completed follow-up when the checkout is gone
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: follow-up cards and detail survive checkout removal at the mounted
 project-configuration boundary. Failed verification is retryable and a
 verified wrong-revision detail is 404.
@@ -118,6 +118,18 @@ identity, and avoid CI provider requests. Remove `checkoutStoryEndpoints`
 with the last call. Route existing repeat tests through the fixture origin
 where they exercise completion selection. Use the existing card client's
 failed-read behavior to preserve confirmed cards.
+
+Delivered: `installProjectConfigurationMiddleware(refresh)` takes the shared
+refresh from `localBoundaries()`; `completedFollowUps` verifies one trunk and
+reads `publishedStoryEndpoints` in Review, throwing `UnreadFollowUpEvidence`
+(503) when unread. `checkoutRootProblem` moved to `executionCheckout.ts`.
+Proof: `landed-ci-follow-up-checkout-gone.spec.ts` through the mounted handler
+(two identities, one `ls-remote`, zero checkout fetches, 404 decoy, 503 then
+recovery) plus the `landed-ci` and `project-configuration` families,
+`story-review-state-admission`, `serving-modes` and `ci-comparison-git-root`.
+Learning: test agent names come from the fixed list in
+`product-backlog-agent-profile.mjs`; tests reach a refresh via `caseRefresh()`
+in `backend-tests/support/fixtureProject.ts`.
 
 ### 3. Give the Landed pass an explicit trunk input
 

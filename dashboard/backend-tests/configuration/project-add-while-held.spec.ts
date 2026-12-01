@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { execGh } from "../../server/ghRead.ts";
 import { installProjectConfigurationMiddleware } from "../../server/projectConfigurationBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { projectAddEndpoint } from "../../src/projectConfiguration.ts";
 import {
   privateSettingsMachine,
@@ -73,7 +74,7 @@ test("Add discovers the branch through Git while API reads remain held back, ask
   const server = await startInProcessBoundaryHttp(
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware,
+      install: installProjectConfigurationMiddleware(new ProjectRefresh()),
     },
     "production",
   );

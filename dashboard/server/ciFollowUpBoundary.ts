@@ -5,15 +5,19 @@ import { configuredProject } from "./projectConfiguration.ts";
 import { readFollowUps, type FollowUpLedger } from "./ciFollowUpStore.ts";
 import { historyWallTimeMs } from "../src/landedCiHistory.ts";
 import { RefusedRequest } from "./localOrigin.ts";
-import { completedFollowUps } from "./completedCiFollowUps.ts";
+import {
+  completedFollowUps,
+  type FollowUpRefresh,
+} from "./completedCiFollowUps.ts";
 import { retainedFollowUpOf } from "./ciFollowUpReading.ts";
 
 export async function followUpAnswer(
   source: PublishedSource,
   ledger: FollowUpLedger,
+  refresh: FollowUpRefresh,
   signal: AbortSignal,
 ) {
-  const completed = await completedFollowUps(source, ledger, signal);
+  const completed = await completedFollowUps(source, ledger, refresh, signal);
   return {
     cards: completed.flatMap((landing) => {
       const request = landing.request;
@@ -58,6 +62,7 @@ export async function followUpAnswer(
 
 export async function answerCiFollowUp(
   req: IncomingMessage,
+  refresh: FollowUpRefresh,
   signal: AbortSignal,
 ) {
   const params = new URL(req.url ?? "", "http://local").searchParams;
@@ -78,7 +83,7 @@ export async function answerCiFollowUp(
         503,
         "Automatic CI follow-up is blocked: allowance evidence is unreadable. The original bytes are preserved.",
       );
-    return followUpAnswer(source, read.document, signal);
+    return followUpAnswer(source, read.document, refresh, signal);
   }
   const read = await readFollowUps();
   if (source === undefined || read.kind !== "document")
@@ -86,10 +91,13 @@ export async function answerCiFollowUp(
       503,
       "Retained follow-up evidence is unavailable.",
     );
-  const completed = await completedFollowUps(source, read.document, signal);
-  const landing = completed.find(
-    (item) => item.identity === identity && item.revision === revision,
-  );
+  const [landing] =
+    identity === null || revision === null
+      ? []
+      : await completedFollowUps(source, read.document, refresh, signal, {
+          identity,
+          revision,
+        });
   const reading =
     landing === undefined ? undefined : retainedFollowUpOf(landing);
   if (reading === undefined)

@@ -4,6 +4,7 @@
 import { expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { answerCiFollowUp } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
 import { wallTimeReferenceOf } from "../../server/ciWallTimeReference.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
@@ -87,7 +88,11 @@ test("later landing keeps original 120s once as slow outlier; never samples the 
     reason: outlierReason,
   });
   expect(
-    await answerCiFollowUp(followUpGet(`id=${source.id}`), stopped.signal),
+    await answerCiFollowUp(
+      followUpGet(`id=${source.id}`),
+      caseRefresh(),
+      stopped.signal,
+    ),
   ).toMatchObject({
     cards: [
       {
@@ -159,7 +164,11 @@ test("saved samples, exclusions and workflow survive window eviction and a newer
   await updateProjectHistory(source.id, () => makeMe.aLandedCiHistory.please());
 
   expect(
-    await answerCiFollowUp(followUpGet(`id=${source.id}`), stopped.signal),
+    await answerCiFollowUp(
+      followUpGet(`id=${source.id}`),
+      caseRefresh(),
+      stopped.signal,
+    ),
   ).toMatchObject({
     cards: [
       {
@@ -177,6 +186,7 @@ test("saved samples, exclusions and workflow survive window eviction and a newer
       followUpGet(
         `id=${source.id}&identity=${encodeURIComponent(endpointIdentity)}&revision=${completion}`,
       ),
+      caseRefresh(),
       stopped.signal,
     ),
   ).toMatchObject({
@@ -203,6 +213,7 @@ test("saved samples, exclusions and workflow survive window eviction and a newer
       followUpGet(
         `id=${source.id}&identity=${encodeURIComponent(endpointIdentity)}&revision=${later}`,
       ),
+      caseRefresh(),
       stopped.signal,
     ),
   ).rejects.toMatchObject({ status: 404 } satisfies Partial<RefusedRequest>);

@@ -1,5 +1,6 @@
 import { ciFollowUpEndpoint } from "../src/ciFollowUp.ts";
 import { answerCiFollowUp } from "./ciFollowUpBoundary.ts";
+import type { FollowUpRefresh } from "./completedCiFollowUps.ts";
 import { storyReviewStateEndpoint } from "../src/storyReviewState.ts";
 import { answerStoryReviewStates } from "./storyReviewStates.ts";
 import { storyNotesEndpoint } from "../src/storyNote.ts";
@@ -37,8 +38,10 @@ async function answer(
   req: IncomingMessage,
   pathname: string,
   signal: AbortSignal,
+  refresh: FollowUpRefresh,
 ) {
-  if (pathname === ciFollowUpEndpoint) return answerCiFollowUp(req, signal);
+  if (pathname === ciFollowUpEndpoint)
+    return answerCiFollowUp(req, refresh, signal);
   if (pathname === storyReviewStateEndpoint)
     return answerStoryReviewStates(req, signal);
   if (pathname === storyNotesEndpoint)
@@ -84,25 +87,29 @@ async function answer(
   );
 }
 
-export const installProjectConfigurationMiddleware = localJsonEndpoints(
-  [
-    projectListEndpoint,
-    ciFollowUpEndpoint,
-    storyReviewStateEndpoint,
-    storyNotesEndpoint,
-    projectSettingsEndpoint,
-    projectAddEndpoint,
-    projectRemoveEndpoint,
-    projectVisibilityEndpoint,
-  ],
-  answer,
-  (error) =>
-    error instanceof ProjectInputProblem
-      ? { status: 400, body: { error: error.message, field: error.field } }
-      : {
-          status: 503,
-          body: {
-            error: error instanceof Error ? error.message : String(error),
+// Follow-up reads verify their trunk through the server's shared refresh.
+export const installProjectConfigurationMiddleware = (
+  refresh: FollowUpRefresh,
+) =>
+  localJsonEndpoints(
+    [
+      projectListEndpoint,
+      ciFollowUpEndpoint,
+      storyReviewStateEndpoint,
+      storyNotesEndpoint,
+      projectSettingsEndpoint,
+      projectAddEndpoint,
+      projectRemoveEndpoint,
+      projectVisibilityEndpoint,
+    ],
+    (req, pathname, signal) => answer(req, pathname, signal, refresh),
+    (error) =>
+      error instanceof ProjectInputProblem
+        ? { status: 400, body: { error: error.message, field: error.field } }
+        : {
+            status: 503,
+            body: {
+              error: error instanceof Error ? error.message : String(error),
+            },
           },
-        },
-);
+  );

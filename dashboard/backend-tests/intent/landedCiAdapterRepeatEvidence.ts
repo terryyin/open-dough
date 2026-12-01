@@ -7,6 +7,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { ciConfiguration } from "../../server/baseCiJudgment.ts";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import {
   adapterRepeatProvider,
@@ -222,6 +223,7 @@ export async function adapterRepeatEvidence({
       const { cards } = await followUpAnswer(
         source,
         ledger,
+        caseRefresh(),
         new AbortController().signal,
       );
       return { cards, request: ledger.landings[key]?.request };

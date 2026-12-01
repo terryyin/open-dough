@@ -3,6 +3,7 @@ import { githubRequest } from "../../../Distribution/tests/skills/dough-execute-
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { spendRepeat } from "../../server/ciFollowUpAdmission.ts";
 import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import { githubRepeatProvider } from "../../server/ciFollowUpGithubProvider.ts";
 import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
@@ -114,7 +115,7 @@ test("a kept eligible receipt whose rerun request the provider refuses reads ref
     "refused",
   );
   expect(
-    (await followUpAnswer(source, ledger, inputs.signal)).cards,
+    (await followUpAnswer(source, ledger, caseRefresh(), inputs.signal)).cards,
     "refused card",
   ).toMatchObject([
     {
@@ -162,7 +163,7 @@ test("a kept eligible receipt whose rerun request gets no definitive reply stays
     true,
   );
   expect(
-    (await followUpAnswer(source, ledger, inputs.signal)).cards,
+    (await followUpAnswer(source, ledger, caseRefresh(), inputs.signal)).cards,
     "stays unverified",
   ).toMatchObject([
     {

@@ -13,6 +13,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { machineDashboardPath } from "../../server/machineHome.ts";
 import { installProjectConfigurationMiddleware } from "../../server/projectConfigurationBoundary.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   storyReviewStateEndpoint,
   storyReviewStatesAnswerSchema,
@@ -37,7 +38,7 @@ beforeEach(async () => {
   server = await startInProcessBoundaryHttp(
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware,
+      install: installProjectConfigurationMiddleware(new ProjectRefresh()),
     },
     "production",
   );
