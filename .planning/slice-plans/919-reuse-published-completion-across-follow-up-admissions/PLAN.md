@@ -17,6 +17,15 @@ Excluded: the shared fixture cost in `backend-tests/support/doneStoryStart.ts`
 and its per-launch `synced()`. If reuse alone misses the load target, record
 that as a learning and stop for a decision; do not widen scope.
 
+## Execution context
+
+Story Branch Mode in the owned `admit-file-follow-ups-under-load-without-rereadi`
+worktree on `codex/admit-file-follow-ups-under-load-without-rereadi`. The
+published Take and starting candidate on that branch are `59a565387854`.
+Integration targets `origin/main`. The Codex observer uses workflow `ci.yml`
+on the execution branch and coordinator `yumi-f9ccc122`, directory
+`/tmp/dough-ci-501/watch-ZjbZGU`, cell `g191:11`, PID 73350.
+
 ## Current findings
 
 - Before a Board confirmation, `lastConfirmedTrunk` answers through
@@ -71,7 +80,7 @@ observation, not a premise; it needs a recorded natural or synthetic load.
 ### 1. Named reads at one synced revision reuse the derived completion
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Pre-condition: a Done story's completion is synced into the Review
@@ -98,6 +107,31 @@ Proof:
   sessions and follow-up admission specs in `review/` and `launches/` stay
   green, including `published-session-review-request.spec.ts:195`, which
   discriminates the unresolved fallback.
+
+Observed on 1 December 2026 in the execution checkout:
+
+- The new Vitest case counts one done-record read across the initial named
+  comparison and successive Start admissions, and two after publishing to
+  origin and starting again. The same test against the Take's product bytes
+  reports `expected 2 to be 1` immediately after the first Start.
+- The original refusal case passed in 2555, 2438 and 2357 ms at sampled
+  one-minute starting loads of 20.41, 28.37 and 33.55. The Mac was on AC.
+  Twenty-one `yes` processes at nice +19 supplied synthetic load and were
+  reaped after the batch. A scratch edit allowing line 9,999 failed when the
+  request reached the receiving host. The edit was restored.
+- The full `review/ launches/` gate passed 836 tests in 216 files, including
+  the known load-sensitive cases. The run used `--workers 1` to reduce
+  contention after an earlier two-worker focused run timed out alongside
+  other local work. The independent refactor passes the existing Review
+  repository path and extends request cancellation to the local session
+  pin read. The same Git ref query preserves the full gate and load evidence.
+  Six focused files passed 36 tests covering the affected boundaries, and
+  dashboard typecheck passed after the refactor.
+- The consumer trace covers typed Start admission, Done Review open and
+  named file and result reads, published landing, and published session
+  reads. The CI checkout still uses its own fetched target, and Taken
+  Review supplies a separate trunk choice. The command records and trace
+  reports are under `git rev-parse --git-path open-dough/evidence`.
 
 ## Known failures met during planning
 
