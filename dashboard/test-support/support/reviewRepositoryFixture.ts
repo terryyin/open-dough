@@ -82,6 +82,12 @@ export function completePublishedHistory(origin: FixtureOrigin): void {
     "origin",
     "main",
   );
+  completeReviewHistory(origin);
+}
+
+// Only the Review repository regains that history; the execution checkout
+// stays one commit deep.
+export function completeReviewHistory(origin: FixtureOrigin): void {
   reviewGit(
     origin.machine,
     "fetch",

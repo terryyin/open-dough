@@ -129,7 +129,10 @@ export async function perform(
                 (asked) => executionCheckout(asked).path,
               );
             case "intent-ci-comparison":
-              return await performIntentCiComparisonRead(source, read, signal);
+              return await performIntentCiComparisonRead(source, read, signal, {
+                pinned,
+                trunks,
+              });
             case "intent-ci-history":
               return await performIntentCiHistoryRead(source, read, {
                 signal,

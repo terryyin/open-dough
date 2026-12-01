@@ -85,16 +85,9 @@ export async function checkoutStoryEndpoints(
     maxBuffer: defaultGitOutputLimit,
   };
   try {
-    if (
-      (await realpath(
-        (await runGit(["rev-parse", "--show-toplevel"], call)).stdout.trim(),
-      )) !== (await realpath(directory))
-    )
-      return {
-        kind: "unavailable",
-        explanation:
-          "The execution checkout no longer points to this project's Git root.",
-      };
+    const rootProblem = await checkoutRootProblem(directory, call);
+    if (rootProblem !== undefined)
+      return { kind: "unavailable", explanation: rootProblem };
     await fetchGitTarget("origin", source.ref, { ...call, signal });
   } catch (error) {
     if (signal.aborted) throw error;
@@ -106,4 +99,17 @@ export async function checkoutStoryEndpoints(
     identity,
     signal,
   );
+}
+
+// Why `directory` cannot stand for this project's own checkout: its Git
+// walks up to a parent checkout's history.
+export async function checkoutRootProblem(
+  directory: string,
+  call: GitCall,
+): Promise<string | undefined> {
+  return (await realpath(
+    (await runGit(["rev-parse", "--show-toplevel"], call)).stdout.trim(),
+  )) === (await realpath(directory))
+    ? undefined
+    : "The execution checkout no longer points to this project's Git root.";
 }

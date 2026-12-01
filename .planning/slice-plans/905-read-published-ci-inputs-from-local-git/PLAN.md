@@ -131,6 +131,18 @@ post-change refactor and normal per-slice delivery.
 | Taken Story Branch endpoints use one admitted snapshot even when the branch needs explicit coverage | Slice 7. Mounted demand outside the Board watch with branch movement, loss of coverage or confirmed deletion. Observe claim parent, branch SHA, selected ancestry, and exact jobs and attempts in Actions and adapter journeys. |
 | Retained history excludes future evidence and survives an absent checkout without fetching | Slice 8. Authenticated retained history at named landing, earlier non-landing measured commit, future build with tied timestamps, and the retained-order fallback when Review lacks an object. |
 
+## Story obligations
+
+### G1. Later-build ceiling not observed at the mounted read
+Reported: slice 6 — "The later-build ceiling at the verified trunk SHA is not observed in the mounted case, because this fixture has no later trunk build."
+Story clause: "Keep exact-run rules"
+Disposition: proved by slice 6: `e2e/intent/intent-ci-comparison-trunk-finality.spec.ts` ("a completed Trunk comparison shows No build without selecting the available later trunk build") passed in `s6-e2e-groups` with the ceiling now the literal verified SHA (`trunkHead` in `storyCiComparisonSource.ts`); the cancelled and skipped landing journeys passed in the same run.
+
+### G2. Taken Story Branch comparison still acquires through the execution checkout
+Reported: slice 6 — "Until slice 7, a Taken Story Branch comparison reads the claim twice: once in Review to learn the mode, then through the old checkout path."
+Story clause: "For a Taken story, use the published claim parent as the baseline and the confirmed tip for its mode as the provisional endpoint."
+Disposition: interim until slices 7
+
 ## Ordered slices
 
 Pair admitted Git revisions and ancestry with provider attempt identity.
@@ -284,7 +296,7 @@ backend `intent/` group and the whole `e2e/intent` group passed.
 ### 6. Compare Done and Taken Trunk CI at verified trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior. A non-kept default or selected comparison resolves Done evidence
 first at the confirmed trunk and uses that same pin as its later-build ceiling.
@@ -300,6 +312,19 @@ whose execution checkout is absent or behind. Assert endpoint SHAs,
 selected-range boundaries, exact attempt and shared origin operations. Adapt
 `ci-comparison-git-root.spec.ts` to exercise the applicable checkout root
 guard and prove a parent checkout cannot supply published evidence.
+
+Delivered. `storyCiComparisonSource.ts` asks `verifiedBranchHead`
+(`verifiedBranchHistory.ts`) once per read. Done endpoints come from
+`publishedStoryEndpoints` in Review at that SHA, which is also the
+later-build ceiling. Taken Trunk Mode uses `takenStoryClaim` at the pin, and
+`buildsFor` reads history from Review while settings and adapters stay with
+the checkout. An adapter checkout keeps the root guard
+(`checkoutRootProblem`). Taken Story Branch stays on its old acquisition
+(G2). Proof: the new `ci-comparison-mounted-review.spec.ts` (checkout
+absent, exact endpoints and attempts, two origin upload-packs shared with
+the Board, exact selected range), the adapted git-root and retry cases, the
+Done journey with the checkout renamed away, and backend `intent/`,
+`review/`, `launches/` and E2E `intent`, `review` and `launches` groups.
 
 ### 7. Compare Taken Story Branch CI at its covered tip
 

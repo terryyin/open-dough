@@ -15,6 +15,7 @@ import { judgedRevisions, unread } from "./baseCiNearest.ts";
 import { firstParentHistory } from "./baseCiRevisionGit.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import {
   coveredHead,
   type SharedVerifiedOriginTrunk,
@@ -27,32 +28,21 @@ export function verifiedBranchHistory(
   trunks: SharedVerifiedOriginTrunk,
   fresh = false,
 ): BranchHistory {
-  const trunkRef = branch === source.ref;
   return async (signal) => {
-    const demanded = await trunks.demand(
+    const head = await verifiedBranchHead(
       source,
-      pinned,
+      branch,
+      { pinned, trunks },
       signal,
-      trunkRef ? { fresh } : { fresh, required: [branch] },
+      fresh,
     );
-    if (demanded.kind === "departed") {
-      signal.throwIfAborted();
-      throw signal.reason;
-    }
-    const trunk =
-      demanded.kind === "observed" ? demanded.value.trunk : undefined;
-    const unverified = unread(
-      `The published head of ${branch} could not be verified`,
-    );
-    if (trunk?.kind !== "verified" || trunk.unrecorded === true)
-      return unverified;
-    const head = trunkRef ? trunk.revision : coveredHead(trunk, branch);
     if (head === null)
       return {
         ...unread(`${branch} is not published on origin`),
         unpublished: true,
       };
-    if (head === undefined) return unverified;
+    if (head === undefined)
+      return unread(`The published head of ${branch} could not be verified`);
     const commits = await firstParentHistory(
       head,
       localRecordGitCall(source, signal),
@@ -62,4 +52,31 @@ export function verifiedBranchHistory(
       ? unread(`No commit history was found for ${branch}`)
       : commits;
   };
+}
+
+// The head the shared check verified for `branch`, joining the Board's
+// refresh: the trunk revision for the configured ref, a story branch's exact
+// covered head, `null` for a confirmed absence, or undefined when the check
+// answered no verified head. A departed demand rethrows its abort.
+export async function verifiedBranchHead(
+  source: PublishedSource,
+  branch: string,
+  { pinned, trunks }: Pick<ProjectRefresh, "pinned" | "trunks">,
+  signal: AbortSignal,
+  fresh = false,
+): Promise<string | null | undefined> {
+  const trunkRef = branch === source.ref;
+  const demanded = await trunks.demand(
+    source,
+    pinned,
+    signal,
+    trunkRef ? { fresh } : { fresh, required: [branch] },
+  );
+  if (demanded.kind === "departed") {
+    signal.throwIfAborted();
+    throw signal.reason;
+  }
+  const trunk = demanded.kind === "observed" ? demanded.value.trunk : undefined;
+  if (trunk?.kind !== "verified" || trunk.unrecorded === true) return undefined;
+  return trunkRef ? trunk.revision : coveredHead(trunk, branch);
 }

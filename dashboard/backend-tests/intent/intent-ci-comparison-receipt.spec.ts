@@ -12,8 +12,8 @@ import {
 } from "../support/finalityComparisonFacts.ts";
 import { storyCiComparisonEvidence } from "../support/storyCiComparisonEvidence.ts";
 import { test } from "../support/comparisonMemory.ts";
-import { comparisonProject, landing } from "../support/comparisonRead.ts";
-import { storyCiComparisonSource } from "../../server/storyCiComparisonSource.ts";
+import { landing } from "../support/comparisonRead.ts";
+import { comparisonLandingReceipts } from "../../server/storyCiComparisonSource.ts";
 import { keepLaunchStoreText } from "../../test-support/support/launchStore.ts";
 import { keepLandedCiHistory } from "../../test-support/support/landedCiHistory.ts";
 import { machineDocumentAt } from "../../server/machineHome.ts";
@@ -42,11 +42,6 @@ for (const capture of ["unreadable launch", "unreadable history"] as const) {
       );
     }
     const facts = finalityComparisonFacts("code");
-    const production = storyCiComparisonSource(
-      comparisonProject,
-      new AbortController().signal,
-      home,
-    );
     const evidence = storyCiComparisonEvidence({
       ...facts,
       now: () => Date.parse(receivedAt) + 3 * hour,
@@ -54,7 +49,7 @@ for (const capture of ["unreadable launch", "unreadable history"] as const) {
     expect(
       await comparisonRead({
         ...evidence,
-        landingReceipts: () => production.landingReceipts(),
+        landingReceipts: () => comparisonLandingReceipts(home),
       }),
     ).toMatchObject({
       landed: { kind: "none" },
@@ -63,7 +58,7 @@ for (const capture of ["unreadable launch", "unreadable history"] as const) {
     expect(
       await comparisonRead({
         ...evidence,
-        landingReceipts: () => production.landingReceipts(),
+        landingReceipts: () => comparisonLandingReceipts(home),
       }),
     ).toMatchObject({
       landed: {
