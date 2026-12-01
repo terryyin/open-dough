@@ -110,16 +110,24 @@ export async function judgeCommandAdapter(
   }
 }
 
-// Judges `branch` of `source` from the execution checkout's CI settings, at the
-// head its own commit listing resolves, read once for either CI. Bound by the authenticated read wait,
-// and ended early by `signal` when given. A nonempty `ciAdapter` uses
-// discover attempts from the execution checkout; otherwise GitHub Actions. A name
-// the safe-branch rule refuses is never asked about.
+// The judged revisions of a branch, newest first, or the judgment that ends
+// the read when they cannot be listed.
+export type BranchHistory = (
+  signal: AbortSignal,
+) => Promise<ListedCommit[] | BaseCiJudgment>;
+
+// Judges `branch` of `source` from the execution checkout's CI settings, along
+// the revisions `history` lists (by default the branch's GitHub commit
+// listing), read once for either CI. Bound by the authenticated read wait, and
+// ended early by `signal` when given. A nonempty `ciAdapter` uses discover
+// attempts from the execution checkout; otherwise GitHub Actions. A name the
+// safe-branch rule refuses is never asked about.
 export async function judgeBranchCi(
   source: PublishedSource,
   folder: LocalFolder,
   branch: string,
   signal?: AbortSignal,
+  history: BranchHistory = (bound) => readBranchHistory(source, branch, bound),
 ): Promise<BaseCiJudgment> {
   if (!isSafeBranchName(branch))
     return unread(`${branch} is not a branch name this dashboard reads`);
@@ -128,7 +136,7 @@ export async function judgeBranchCi(
     signal === undefined ? bound : AbortSignal.any([bound, signal]);
   try {
     const { adapter, workflow } = ciConfiguration(folder.path);
-    const commits = await readBranchHistory(source, branch, controller);
+    const commits = await history(controller);
     if (!Array.isArray(commits)) return commits;
     if (adapter !== undefined)
       return {

@@ -87,7 +87,6 @@ test("CI status names main, its nearest Passed result, later commits without a r
   expect(judgmentCalls(published.requests)).toEqual([
     "actions-runs",
     "actions-workflow",
-    "commit-list main",
   ]);
 
   await test.step("arrow keys, Home and End move between the two mode tabs", async () => {

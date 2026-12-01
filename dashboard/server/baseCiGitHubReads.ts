@@ -10,11 +10,10 @@ import {
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   type BaseCiJudgment,
+  judgedRevisions,
   type ListedCommit,
   unread,
 } from "./baseCiNearest.ts";
-
-const historyPage = 30;
 
 export function githubAcquisitionUnread(
   error: unknown,
@@ -51,7 +50,7 @@ export async function readBranchHistory(
     const commits = (await readGitHubActions(
       [
         "api",
-        `repos/${source.repository}/commits?sha=${encodeURIComponent(branch)}&per_page=${String(historyPage)}`,
+        `repos/${source.repository}/commits?sha=${encodeURIComponent(branch)}&per_page=${String(judgedRevisions)}`,
       ],
       signal,
     )) as ListedCommit[];

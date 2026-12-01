@@ -174,7 +174,6 @@ test("the bookmark reads trunk and story judgments independently while observati
     expect(branchJudgmentCalls(calls.slice(beforeTrunk))).toEqual([
       "actions-runs main",
       "actions-workflow",
-      "commit-list main",
     ]);
     await expectCiScope(ciPanel(intent), failing.branch);
   });

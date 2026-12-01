@@ -117,7 +117,10 @@ export async function perform(
             case "intent-candidates-at":
               return await performIntentCandidatesRead(source, read, signal);
             case "intent-ci-status":
-              return await performIntentCiStatusRead(source, read, signal);
+              return await performIntentCiStatusRead(source, read, signal, {
+                pinned,
+                trunks,
+              });
             case "intent-ci-proof":
               return await performIntentCiProofRead(
                 source,

@@ -2,10 +2,12 @@
 // (`./authenticatedRead.ts`): the selected check's judgment of one branch of
 // the published source (`intent=ci-status`), the configured ref unless the
 // request names a `judged` branch the safe-branch rule accepts. It names no
-// revision: the judgment resolves the branch head from its own commit
-// listing (`./baseCiJudgment.ts`, the launch's rule). The execution checkout
-// supplies the CI settings (`./executionCheckout.ts`). Anything else is
-// refused here before any `gh` call.
+// revision: the configured ref is judged at the head the shared origin-trunk
+// check verified, its first parents read from Review
+// (`./verifiedTrunkHistory.ts`); a story branch still resolves its head from
+// its own commit listing (`./baseCiJudgment.ts`, the launch's rule). The
+// execution checkout supplies the CI settings (`./executionCheckout.ts`).
+// Anything else is refused here before any `gh` call.
 //
 // A fresh read asks CI and keeps a keepable answer in this process
 // (`./intentCiStatusAnswers.ts`). The kept form (`kept=1`) answers that
@@ -27,7 +29,10 @@ import {
 } from "./intentCiStatusAnswers.ts";
 import { intentReadMixedParameters } from "./intentReadParameters.ts";
 import { executionCheckout } from "./executionCheckout.ts";
+import type { PinnedTexts } from "./pinnedTexts.ts";
 import { answered, type Outcome } from "./readOutcome.ts";
+import type { SharedVerifiedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
+import { verifiedTrunkHistory } from "./verifiedTrunkHistory.ts";
 import { refused, type RefusedParameters } from "./refusedParameters.ts";
 
 export type IntentCiStatusRead = {
@@ -113,6 +118,13 @@ export async function performIntentCiStatusRead(
   source: PublishedSource,
   read: IntentCiStatusRead,
   signal: AbortSignal,
+  {
+    pinned,
+    trunks,
+  }: {
+    readonly pinned: PinnedTexts;
+    readonly trunks: SharedVerifiedOriginTrunk;
+  },
 ): Promise<Outcome> {
   const branch = judgedBranch(source, read);
   const folder = executionCheckout(source);
@@ -127,7 +139,15 @@ export async function performIntentCiStatusRead(
     const answer: IntentCiStatusAnswer = { ...kept, freshness: "kept" };
     return answered(answer);
   }
-  const judgment = await judgeBranchCi(source, folder, branch, signal);
+  const judgment = await judgeBranchCi(
+    source,
+    folder,
+    branch,
+    signal,
+    branch === source.ref
+      ? verifiedTrunkHistory(source, pinned, trunks)
+      : undefined,
+  );
   const stored: StoredCiStatusAnswer = {
     branch,
     checkedAt: new Date().toISOString(),

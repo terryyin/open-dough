@@ -42,6 +42,10 @@ export type BaseCiJudgment = (
   readonly completedAt?: string;
 };
 
+// The judgment window: at most this many revisions of a branch's history,
+// newest first, are searched for a judged result.
+export const judgedRevisions = 30;
+
 export type ListedCommit = {
   readonly sha?: unknown;
   readonly commit?: { readonly message?: unknown };

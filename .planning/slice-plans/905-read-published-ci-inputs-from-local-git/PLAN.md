@@ -168,7 +168,7 @@ command passed again after it.
 ### 2. Judge configured trunk status at its verified Git head
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior. Given real published history with a run at an earlier first parent,
 a status request at the locally verified head reports that run's identity,
@@ -182,6 +182,16 @@ and status in `e2e/intent/intent-ci-status.spec.ts` and
 `intent-ci-status-reads.spec.ts`. Use observed local origin operations and
 Actions workflow/run calls on slice 1's real history.
 Keep the legacy branch and launch paths covered until their cutovers.
+
+Delivered. `verifiedTrunkHistory.ts` demands the shared check and reads
+`firstParentHistory` (`baseCiRevisionGit.ts`) through `localRecordGitCall`;
+`judgeBranchCi` takes it as an optional `BranchHistory`, defaulting to
+`readBranchHistory` for story-branch status and launch. The 30-revision
+window is `judgedRevisions` in `baseCiNearest.ts`. Proof:
+`intent-ci-status-read-boundary.spec.ts`, the new
+`intent-ci-status-shared-refresh.spec.ts` (one held check for status and
+Board; kept and malformed forms add no origin or GitHub calls) and every
+trace-selected suite passed.
 
 ### 3. Judge a published story branch at the shared verified head
 
