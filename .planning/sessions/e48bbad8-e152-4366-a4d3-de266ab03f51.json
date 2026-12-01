@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "e48bbad8-e152-4366-a4d3-de266ab03f51",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T05:46:38.576Z",
+  "story": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
+  "ranges": [
+    {
+      "base": "bb1dc8e78c8840803a528e60221952c4220fee23",
+      "candidate": "9b749e6ff34f573acbc34c4d7565ba62dc7eb6fe"
+    },
+    {
+      "base": "9b749e6ff34f573acbc34c4d7565ba62dc7eb6fe",
+      "candidate": "048b17a052c8466d170017ca1fb7b36335061df0"
+    },
+    {
+      "base": "048b17a052c8466d170017ca1fb7b36335061df0",
+      "candidate": "d65979743da2ea2a0bab61032d71ad6dfbe94d2b"
+    }
+  ]
+}
