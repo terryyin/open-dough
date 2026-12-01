@@ -145,7 +145,7 @@ callers.
 ### 2. Dashboard shutdown releases pinned children and queued reads
 
 Type: Behavior
-Status: planned
+Status: done
 
 Close the installed boundary with clients still connected. Active children
 end, a shared read made one upstream call, queued requests make none, and a
@@ -160,6 +160,13 @@ boundary process. Check `owned-close` fails when the close hook omits cleanup
 and passes with the hook restored. Retire the overlapping `plugin-hooks`,
 `turns` and final `shared-waiters` checks only after their Node counterparts
 pass. Four legacy cases are accounted for here.
+
+Accepted: `owned-close` observes the close hook, one shared upstream call
+(now asserted as the shared allocation), queued reads with none, and the 503
+closing refusal. Omitting the cleanup in `closeServer()` failed all four
+cases. `subprocess-lifecycle` runs on Node and observes the child gone after
+the launched boundary exits, before fixture close. `plugin-hooks`, `turns`
+and `shared-waiters` are retired, and the `arrived` helper left with them.
 
 ### 3. Board and fallback readers share verified trunk
 

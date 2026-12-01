@@ -2,7 +2,7 @@
 // closes, while request-owner scope resolution is still pending must ask
 // origin nothing for that open and leave no paced observation. Driven
 // in-process through the Vite plugin hooks and a plain http.Server (as
-// ./authenticated-read-plugin-hooks.spec.ts) so closeServer() closes the
+// ./authenticated-read-owned-close.spec.ts) so closeServer() closes the
 // boundary while this process and the traced Git origin keep observing. The
 // synthetic `gh` hold is FAKE_GH_AUTH_HOLD on ../../test-support/fixtures/fake-gh.
 
