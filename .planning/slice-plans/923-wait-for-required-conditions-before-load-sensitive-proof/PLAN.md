@@ -51,7 +51,7 @@ start behavior.
 ### 1. Make a proof condition visible and resumable
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 Behavior: a known proof condition is relevant to scheduling. During
@@ -74,6 +74,15 @@ observe that there is no extra record or scheduling step. Check that the
 guidance identifies where the developer reads the decision input and where
 the executor records the next action. This is a guidance walk-through with
 representative inputs. No long runner is needed to exercise this change.
+
+Accepted proof: the maintainer behavior review walked all three examples
+through the revised section and passed. `git diff --check` and
+`npm run --silent lint -- --authored` exited 0. The refactor pass kept
+"next condition" next to "next eligible action", so the four sibling
+handoffs that return a deferral's owner and next condition stay aligned.
+Learning: the paid native `delivery-evidence` cases `scheduling`, `consumers`
+and review hash this file as input. Their recorded results now predate the
+change. Rerunning them is manual and left to the developer.
 
 ## Local gate
 
