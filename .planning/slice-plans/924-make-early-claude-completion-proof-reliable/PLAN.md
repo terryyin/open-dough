@@ -62,7 +62,7 @@ caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u NO_COLOR -u FORCE_CO
 ### 1. The first Claude input identifies its installed reporter
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 An accepted story execution starts under the held Claude fixture. Its native
@@ -76,6 +76,14 @@ Proof: run the binding selector and compare the first-input and held case
 timings with the baseline. Run the installed Take check above once for the
 boundary change. The existing legacy case still reads the same receipt with
 no Done mark. Keep the adjacent deletion test as an independent control.
+
+Delivered: `heldLaunch` uses `makeMe.aStartCommand`; `afterEach` releases the
+held Claude and awaits settlement on every exit. The `beforeAll` origin
+preparation stays: removing it moved about 1.1 s of one-time preparation into
+the first case. The dispatch poll is bounded at the default 5 s case timeout,
+not `expect.poll`'s 1 s default, because the private workspace still runs real
+Git. At load about 7, the gate's binding selector passed all six in 665, 618,
+614, 500, 927 and 129 ms. The installed Take check passed both cases.
 
 ### 2. A report sent before native confirmation survives normal binding
 

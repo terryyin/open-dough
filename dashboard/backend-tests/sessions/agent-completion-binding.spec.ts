@@ -50,6 +50,7 @@ let origin: StartOrigin;
 let claude: FakeClaudeControls;
 let unmount: () => void;
 let marks: NativeDoneMarks;
+let settling: Promise<unknown> | undefined;
 
 beforeAll(async () => {
   const initial = await startOrigin(repository);
@@ -82,7 +83,10 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
+  claude.releaseHeldClaude();
+  await settling;
+  settling = undefined;
   unmount();
   vi.unstubAllEnvs();
   origin.cleanup();
@@ -111,12 +115,15 @@ async function heldLaunch() {
         progress: new StartProgress(),
         doneMarks: { reported: vi.fn() },
         native: launchHost,
+        command: makeMe.aStartCommand.please(),
         notes,
       }),
   );
-  // The Take publication and workspace run real Git before `claude`.
+  settling = settled;
+  // The private workspace runs real Git before `claude`; only the case's
+  // default timeout bounds that wait.
   await expect
-    .poll(() => claude.claudeLaunches(), { timeout: 30_000 })
+    .poll(() => claude.claudeLaunches(), { timeout: 5_000 })
     .toHaveLength(1);
   return {
     attempt,
@@ -202,8 +209,6 @@ test("a held Claude Code execution's first input names its reporting command, an
       { reported: vi.fn() },
     ),
   ).rejects.toMatchObject({ status: 409 });
-  claude.releaseHeldClaude();
-  await launch.settled;
 });
 
 for (const quiet of [false, true]) {
