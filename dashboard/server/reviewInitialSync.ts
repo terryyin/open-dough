@@ -39,29 +39,20 @@ export class ReviewInitialSync {
     this.refresh = refresh;
   }
 
-  // A recorded Board confirmation makes the open warm, even if an earlier
-  // initial attempt failed. Only the exact initial sync revision can resume.
-  async forReview(
-    source: PublishedSource,
-    request: AbortSignal,
-    resume: true | string,
-  ) {
+  // A recorded Board confirmation admits the open. If a ready attempt
+  // loses its confirmation, clear it so the next start can check again.
+  async requiredForReview(source: PublishedSource, request: AbortSignal) {
     const read = { source, operation: "status" } as const;
     const before = this.answer(read, request);
-    const current = (
-      await boardConfirmation(reviewRepositoryPath(source), source.ref)
-    )?.revision;
+    const confirmation = await boardConfirmation(
+      reviewRepositoryPath(source),
+      source.ref,
+    );
     const status = this.answer(read, request);
-    if (current === undefined) {
-      if (status.kind === "ready" && status === before)
-        this.statuses.delete(keyOf(source));
-      return "pending";
-    }
-    return status.kind === "ready" &&
-      current === status.revision &&
-      current === resume
-      ? "verified"
-      : "warm";
+    if (confirmation !== undefined) return false;
+    if (status.kind === "ready" && status === before)
+      this.statuses.delete(keyOf(source));
+    return true;
   }
 
   answer(

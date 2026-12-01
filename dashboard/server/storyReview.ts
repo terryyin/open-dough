@@ -108,16 +108,10 @@ export async function storyReview(
           signal,
         );
   }
-  const handoff = async (source: PublishedSource) => {
+  const needsInitialSync = async (source: PublishedSource) => {
     if (initialSync === undefined || input.read.initialSync === undefined)
       return false;
-    const observed = await initialSync.forReview(
-      source,
-      signal,
-      input.read.initialSync,
-    );
-    if (observed === "verified") syncDeadline.reuseVerifiedTrunk(source);
-    return observed === "pending";
+    return initialSync.requiredForReview(source, signal);
   };
   const pending = { kind: "initial-sync-required" } as const;
   if ("subject" in input.read && input.read.taken === true) {
@@ -129,7 +123,7 @@ export async function storyReview(
       throw new RefusedRequest(400, "The Taken review request is malformed.");
     const { source, identity } = input.read.subject;
     const project = knownSource(source);
-    if (await handoff(project)) return pending;
+    if (await needsInitialSync(project)) return pending;
     return publishedTakenReview(project, identity, signal, {
       syncDeadline,
       refresh,
@@ -140,7 +134,8 @@ export async function storyReview(
     const named = run ?? reference;
     if (named !== undefined) {
       const project = knownSource(subject.source);
-      if (isSessionId(named) && (await handoff(project))) return pending;
+      if (isSessionId(named) && (await needsInitialSync(project)))
+        return pending;
       const recorded = await recordedLandingReview(
         project,
         subject.identity,
@@ -152,13 +147,13 @@ export async function storyReview(
     }
   }
   const request = await keptStoryReview(input.read);
-  if ("completed" in request && (await handoff(request.completed)))
+  if ("completed" in request && (await needsInitialSync(request.completed)))
     return pending;
   if (
     "run" in request &&
     request.run.record.landing?.remote === "origin" &&
     request.run.record.landing.target === `refs/heads/${request.source.ref}` &&
-    (await handoff(request.source))
+    (await needsInitialSync(request.source))
   )
     return pending;
   const review = await answered(request, signal, reader);

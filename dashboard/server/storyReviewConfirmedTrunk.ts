@@ -192,8 +192,6 @@ export async function chosenTrunk<T>(
   if ("trunk" in demanded) return choice.verified(demanded.trunk);
   if ("recorded" in demanded)
     return choice.recorded(demanded.recorded, demanded.syncFailure);
-  // An initial sync this open just verified answers without a notice.
-  if (syncDeadline.covers(source)) return choice.lastSync();
   const { lastSyncedAt } = await lastReviewSync(reviewRepositoryPath(source));
   return choice.lastSync({ problem: demanded.problem, lastSyncedAt });
 }

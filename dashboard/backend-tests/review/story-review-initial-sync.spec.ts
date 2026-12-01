@@ -2,12 +2,16 @@ import { once } from "node:events";
 import { renameSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
+import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import {
   boundaryMiddlewareChain,
   installBoundary,
 } from "../../server/localBoundary.ts";
 import { localBoundaries } from "../../server/localBoundaries.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
+import { knownSource } from "../../server/sessionAdmission.ts";
 import {
   reviewInitialSyncEndpoint,
   reviewInitialSyncStatusSchema,
@@ -17,12 +21,20 @@ import {
   storyReviewSchema,
 } from "../../src/storyReviewContract.ts";
 import type { StoryReviewRead } from "../../src/storyReviewRead.ts";
+import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/completedStoryHistory.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
+import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { trunkModeStory } from "../../test-support/support/storyReviewTrunkMode.ts";
-import { takenStoryReader } from "../support/takenStoryReader.ts";
+import { configuredFixtureProject } from "../support/fixtureProject.ts";
+import { heldUploadPack } from "../support/heldUploadPack.ts";
 
-async function coldStory() {
-  const story = await takenStoryReader(trunkModeStory({ published: 2 }));
+async function coldStory<Name extends string>(
+  history: RepositoryDescription<Name>,
+) {
+  const { project, repository } = await configuredFixtureProject(
+    history,
+    ({ fixture }) => path.join(fixture, "absent-checkout"),
+  );
   vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "30000");
   const middlewares = boundaryMiddlewareChain();
   const http = createServer((req, res) => {
@@ -61,7 +73,7 @@ async function coldStory() {
       operation === "status" ? "GET" : "POST",
       reviewInitialSyncEndpoint,
       {
-        source: story.subject.source,
+        source: project.id,
         ...(operation === "retry" ? { retry: "true" } : {}),
       },
     );
@@ -70,44 +82,42 @@ async function coldStory() {
   };
   const open = async (
     syncRequest: NonNullable<StoryReviewRead["initialSync"]>,
-    taken = true,
+    kind: "taken" | "completed" | "unspecified" = "taken",
   ) => {
     const response = await request("GET", storyReviewEndpoint, {
-      ...story.subject,
+      source: project.id,
+      identity: queuedIdentity,
       initialSync: String(syncRequest),
-      ...(taken ? { taken: "true" } : {}),
+      ...(kind === "unspecified" ? {} : { [kind]: "true" }),
     });
     expect(response.status).toBe(200);
     return storyReviewSchema.parse(JSON.parse(response.body));
   };
   const board = () =>
     request("GET", "/__authenticated-read", {
-      source: story.subject.source,
+      source: project.id,
       fresh: "1",
     });
-  return {
-    origin: story.origin,
-    revisions: story.revisions,
-    open,
-    observe,
-    board,
-  };
+  const reviewDirectory = reviewRepositoryPath(knownSource(project.id));
+  return { ...repository, reviewDirectory, open, observe, board };
 }
 
+const coldTakenStory = () => coldStory(trunkModeStory({ published: 2 }));
+
 test("a cold published review distinguishes its sync requirement from a story with no comparison", async () => {
-  const story = await coldStory();
+  const story = await coldTakenStory();
 
   await expect(story.open(true)).resolves.toEqual({
     kind: "initial-sync-required",
   });
   await expect(story.observe("status")).resolves.toEqual({ kind: "idle" });
-  await expect(story.open(true, false)).resolves.toMatchObject({
+  await expect(story.open(true, "unspecified")).resolves.toMatchObject({
     kind: "unavailable",
   });
 });
 
 test("the resumed open answers at the confirmation, and a stale resume past the reuse window shows the check's notice", async () => {
-  const story = await coldStory();
+  const story = await coldTakenStory();
   const { s1: earlier, s2: verified } = story.revisions;
   if (earlier === undefined || verified === undefined)
     throw new Error("The published story needs both recorded revisions.");
@@ -142,7 +152,7 @@ test("the resumed open answers at the confirmation, and a stale resume past the 
 });
 
 test("a refused initial attempt stays pending and failed until an explicit retry", async () => {
-  const story = await coldStory();
+  const story = await coldTakenStory();
   const verified = story.revisions.s2;
   if (verified === undefined)
     throw new Error("The published story needs a revision.");
@@ -185,7 +195,7 @@ test("a refused initial attempt stays pending and failed until an explicit retry
 });
 
 test("a Board confirmation makes Review warm after an earlier initial sync failure", async () => {
-  const story = await coldStory();
+  const story = await coldTakenStory();
   const away = `${story.origin}-away`;
   renameSync(story.origin, away);
   try {
@@ -202,4 +212,36 @@ test("a Board confirmation makes Review warm after an earlier initial sync failu
     kind: "published-taken",
     head: story.revisions.s2,
   });
+});
+
+test("a Done open after initial sync asks the shared check within and after its reuse window", async () => {
+  const story = await coldStory(ordinaryTrunkModeCompletedHistory());
+  const origin = heldUploadPack(
+    story.fixture,
+    story.reviewDirectory,
+    story.origin,
+    { heldFrom: Number.MAX_SAFE_INTEGER },
+  );
+  await expect(story.open(true, "completed")).resolves.toEqual({
+    kind: "initial-sync-required",
+  });
+  await expect(story.observe("start")).resolves.toEqual({ kind: "running" });
+  const ready = { kind: "ready", revision: story.trunkSha };
+  await expect.poll(() => story.observe("status")).toEqual(ready);
+  expect(origin.calls()).toBe(2);
+
+  const expected = {
+    kind: "published",
+    completion: story.revisions.completion,
+  };
+  const reused = await story.open(ready.revision, "completed");
+  expect(reused).toMatchObject(expected);
+  expect(reused).not.toHaveProperty("syncFailure");
+  expect(origin.calls()).toBe(2);
+
+  vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
+  const checked = await story.open(ready.revision, "completed");
+  expect(checked).toMatchObject(expected);
+  expect(checked).not.toHaveProperty("syncFailure");
+  expect(origin.calls()).toBe(3);
 });

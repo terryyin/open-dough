@@ -68,15 +68,19 @@ Proof: Start from `slice-9-attempt.patch`: `review-initial-sync.spec.ts` (joins 
 
 Accepted 2026-12-01. The held Git transfer reached origin once after its probe, kept running through caller departure, and published the Board confirmation with no Review tracking ref. Four mounted HTTP cases verified cold admission, exact confirmation, stale refusal, explicit retry, and independent Board recovery. Progress and shutdown passed at the owned transport boundary. Backend replays passed 109 and 46 cases, and the direct and indirect held-transfer browser consumers and warm Review passed all 39 cases. The independent refactor reused the same failure representation in Taken Review and simplified the remaining Git fetch queue, with 24 focused cases passing. The `s2-*` records and consumer trace are in the checkout's Git evidence directory. The repaired slice 1 prefix was accepted at `c7a3c34c24e670861b8ad41b98e6a37e84ce511c` on the execution branch.
 
+Published at `c24617b45f29c5dc8d722c0af994a210ed2a1c04`. [CI attempt 1](https://github.com/terryyin/open-dough/actions/runs/46540986695/attempts/1) reproduced five combined-session failures once the fixture's November 1 record expired at the December 1 UTC cutoff. The execution branch incorporated the already-landed SEED-418 correction by merging trunk `91a6a7d4858169fb95964cf04a833de6ca33443b`. All thirteen combined-session, history-order, and file-read cases passed on the merge. `ci-repair-46540986695-merged.log.run.json` records the replay. The merge was accepted at `768ea507374a94ab9905973f84d2f2740027d498` on the same execution branch.
+
 ### 3. Ask the shared check from a Done open after the initial-sync handoff
 
 Type: Behavior
 
-Status: planned
+Status: done
 
 Behavior: Given initial sync is ready, a Done open goes through the shared check and may answer from its recent result; the handoff (`reviewRepository.ts` `reuseVerifiedTrunk`, `covers`) is removed.
 
-Proof: In `dashboard/backend-tests/review/story-review-initial-sync.spec.ts`, a Done open after the handoff asks the shared check, observed by its origin calls against a reuse window (fails before the change, since the handoff skips the check). Replay the backend review group. Owns G2.
+Proof: In `dashboard/backend-tests/review/story-review-initial-sync.spec.ts`, a mounted Done open after the handoff asks the shared check. Its recent result serves the first resume at two upload-pack calls, and a zero reuse window causes a third call. The test-only baseline at `c24617b45` already passed because `chosenTrunk` asks the shared check before reading `covers` on its fallback path. Retain the same observation after removing the obsolete fallback state and replay the backend Review group. Owns G2.
+
+Accepted 2026-12-01. The same ready revision opened the published Done completion both within and after the reuse window. The recent result added no origin call, and disabling reuse added one probe. The complete Review backend replay passed all 347 cases with one worker and the default test timeout, after the trunk fixture repair. The `s3-*` run records, consumer trace, and case observations are in the checkout's Git evidence directory.
 
 ## Concern evidence
 
@@ -87,7 +91,7 @@ Refinement not needed: the three slices each own one outcome and proof loop; the
 ### G2. A Done open after an initial-sync handoff asks the shared check (first reported in plan 888 slice 5)
 Reported: slice 3 — "after an initial-sync handoff, a Done open now always asks the shared check, which may reuse a recent result. Previously the handoff let it skip the remote step."
 Story clause: "A Done open after the initial-sync handoff asks the shared check and may reuse a recent result."
-Disposition: return
+Disposition: proved by slice 3: `dashboard/backend-tests/review/story-review-initial-sync.spec.ts` › "a Done open after initial sync asks the shared check within and after its reuse window".
 
 ### G3. Review shows the first diagnostic when a fetch refuses after a successful probe
 
