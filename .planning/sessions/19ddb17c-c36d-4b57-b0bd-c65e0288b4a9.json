@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "19ddb17c-c36d-4b57-b0bd-c65e0288b4a9",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T13:29:03.836Z",
+  "story": "SEED-336#tighten-review-stream-ordering-and-ownership",
+  "ranges": [
+    {
+      "base": "e0cb2bd100bc8063293d3d5b27ac427083675935",
+      "candidate": "ce18020abef6db7f08609959e13be13f7bc11699"
+    },
+    {
+      "base": "ce18020abef6db7f08609959e13be13f7bc11699",
+      "candidate": "8bab6fa6848f0f268a97b19d3b67221ce4bca9f5"
+    },
+    {
+      "base": "8bab6fa6848f0f268a97b19d3b67221ce4bca9f5",
+      "candidate": "b1d31e04d4f2c6f97a1d0a3f4b8f4e9939ddc8f0"
+    },
+    {
+      "base": "b1d31e04d4f2c6f97a1d0a3f4b8f4e9939ddc8f0",
+      "candidate": "9fdbf14b986d3c0d9b133c75209ef646a02f5f9b"
+    },
+    {
+      "base": "9fdbf14b986d3c0d9b133c75209ef646a02f5f9b",
+      "candidate": "691fab0df665437136da0e7578f00dc12a2978d7"
+    }
+  ]
+}
