@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-14
 planted_during: Terry reviewed Git setup in the file-diff follow-up admission test
 trigger_when: selected from the product backlog
-scope: eight stories
+scope: nine stories
 ---
 
 # SEED-353 — Declarative Git test state
@@ -45,6 +45,7 @@ Under [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md), co
 | 6 | [Declare retained landing and recovery state through MakeMe](#declare-retained-landing-recovery-state) | Story-branch/one-shot authority, captures, binding/refusal and recovery arrangement. |
 | 7 | [Declare launch and session repository state through MakeMe](#declare-launch-session-repository-state) | Other launch/start/continuation/follow-up and session-association histories and incidental identities. |
 | 8 | [Declare runtime and observation repository state through MakeMe](#declare-runtime-observation-repository-state) | Runtime/publication/source fixtures, Git-file/process observations, private-copy isolation and cleanup. |
+| 9 | [Declare Intent and review repository state through MakeMe](#declare-intent-review-repository-state) | Intent, review, readiness, done-catalog and board residue split from story 8 on 2026-12-01. |
 
 Queue order: Intent aligns with the backlog's Purpose/proof direction; review increases topology risk; delivery, launches and runtime follow. Preserve unrelated order and Taken ownership. Shared code creates no blocking dependency; each outcome remains useful if later work is cancelled.
 
@@ -255,16 +256,120 @@ together with all its callers.
 
 **Identity:** SEED-353#declare-runtime-observation-repository-state
 ```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/935-declare-runtime-observation-repository-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"82f0614461747cd7132ae61d867824d75246650c669926da4e73a285cb93a471","plan":"dae5d62ff1d468bd3375fabd349fb78b14ebf041dd4b1767e723e32994a01875"}}
+```
+
+**Goal.** A developer reads a runtime, publication, Git-file identity or
+private-copy case from the repository it starts with: the named revisions on
+trunk, which branches point at which of them, and the checkout and worktree
+the production code reads. Today a second file publisher
+(`publishCommittedFiles`), `publishBranch` calls placed before the first read, and
+`rev-parse`/`get-url` answers fed back as inputs hide those facts. These cases
+then explain themselves through the shared repository builder.
+
+**Scope.**
+
+- *One file publisher.* Every `publishCommittedFiles` caller (support
+  modules and the E2E stories, sessions, terminals, navigation, Intent and
+  observation specs) states its files, ancestors and committer as a
+  repository description through the existing `publishCommittedFileHistory`,
+  and `publishCommittedFiles` goes. Served-answer routing stays.
+- *Declared branch heads.* Where a case points `main` or a story branch at a
+  named revision before the first read (`publishBranch`/`publishMain`,
+  `update-ref`, or a push of a declared revision), the description states it.
+  Extend the repository builder for that demonstrated need. Covers the
+  plain-Vitest `observation/` board-claim, branch-read-boundary,
+  pin-retention and read-http cases and the `runtime/` committed-origin cases.
+  `authenticated-read-verified-branches` still runs on the legacy backend
+  runner and belongs to
+  [SEED-413's shared GitHub reads story](SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest),
+  so under the sequencing rule above it waits for that conversion.
+- *Git-file identity.* `git-files-identity`'s checkout with a worktree on
+  `claude/a` becomes a declared repository and workspace; the worktree's own
+  identity, which lets a case write worktree configuration, is declared.
+  The `git init` whose recency one case observes stays its action.
+- *Fed-back inputs.* `installedCatalogPublication`'s `remote get-url` and
+  `rev-parse refs/heads/<ref>`, and `serveOriginBaseCi`'s trunk `rev-parse`,
+  read the description's named revision. A locally planted pin fetched into a
+  private review copy before a read in the Intent candidates, file-at and
+  locations-problems cases is declared when the builder can state it,
+  otherwise it stays visible arrangement.
+
+Stay visible: pushes and `publishMain`/`publishBranch` after the server
+observed, competing and racing writers, branch deletion, reflog expiry and GC,
+loose-object corruption of private copies, `pack-refs`, `switch`, worktree
+config writes under proof, the published-main journeys' commits and pushes,
+and every read that asserts a result. Run ids that `run-processes` and
+`run-process-observation` prove stay explicit. Transport gates
+(`heldUploadPack`, `hangingOrigin`), the routing `.gitconfig` of
+`fixtureOriginRoute`/`fixtureOriginRefusal`, the recording `git` shim and
+`taggedInstallation`'s real release install are harness plumbing, not
+described history, and stay. So does the published-main fixture
+(`publishedMainFixture.ts`, `publishedMainSource.ts`): almost every caller
+publishes a copy of the live product source, an installation the harness
+owns, and its `commit`, `publish` and `push` are the journeys' actions. Compare representative construction before and
+after under ADR 0010. No production change; no speedup promise.
+
+Excluded: the synchronous published-origin answerer
+(`commitPublishedOrigin`, `ancestorRevisions`, `publishes` without a
+revision, `publishCommittedBacklog`, `publishGitOriginFailure`). Its callers
+already state branch, backlog, files and ancestry as facts. Materializing a
+description is asynchronous, and the 2026-12-01 scratch typecheck showed
+that awaiting it reaches `fakeGitHub.serve` and `seededProjectPublications`,
+about 236 importers, which outweighs replacing a 40-line commit helper
+under ADR 0010. Also excluded: Intent, review, story-readiness, done-catalog and board cases that
+build history with workspace commits, `storyReviewTrunkCommits`,
+`intentStoryWorktree`, `completedStoryPublication`, `storyDependencyFixture`
+and similar support (the
+[Intent and review sibling](#declare-intent-review-repository-state)); the
+launch, session, retained-landing and `startOrigin*` families, and
+`catalogProjectOrigin`, built through the start-origin contract.
+
+**Key examples.**
+
+- Given an Intent CI status publication declared with its two trunk
+  ancestors and the published files, the status reads the same ancestry; the
+  ancestors' SHAs come from the description's named revisions.
+- Given a declared origin with `story/one` and `story/misplaced` at `older`
+  and `story/two` at `published`, the Board still verifies the branch each
+  valid execution claim names, with no `publishBranch` call before the read.
+- Given published Taken records declared with their committer
+  `Fixture Committer`, each Taken card still credits that human; the
+  committer is a stated fact rather than a wrapper default.
+- Given a declared checkout with a worktree on `claude/a` at `one`, a
+  worktree author change and a commit `two` in the worktree still change the
+  settled Git-file identity, and `pack-refs` and `switch` still do not.
+- Given an installed catalog project declared at revision `published`, its
+  publication answers that revision without asking Git for its URL or ref.
+
+**Safe stopping point.** Each migrated family keeps its assertions,
+isolation and cleanup; `publishCommittedFiles` is removed only together with
+its last caller.
+
+<a id="declare-intent-review-repository-state"></a>
+
+### Declare Intent and review repository state through MakeMe
+
+**Identity:** SEED-353#declare-intent-review-repository-state
+```json dough-story-state
 {"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-**For / why.** A developer can read runtime/source/publication, Git-file identity,
-process and fixture-isolation scenarios from their starting facts. Include scoped
-runtime/observation helpers and differently named indirect repository construction.
-**Evaluation.** Declared starting state preserves publication/source selection and
-independent identity/process observations. Isolation cases still mutate, publish,
-corrupt and clean private copies as their visible actions and observe peers.
-**Safe stopping point.** Runtime/observation construction is readable with sharing,
-cleanup and mutation proof intact. Check direct and indirect candidates across the
-original roots against this allocation; migrate this story's residue and retain
-other unfinished stories' obligations rather than claiming them complete.
+**For / why.** A developer reads an Intent, review, story-readiness,
+done-catalog or board case from its declared history instead of workspace
+commit chains, clones and pushes. On 2026-12-01 Terry split this residue off
+the runtime and observation story, which the launch and session sibling's
+exclusion had named for it.
+**Candidates (2026-12-01 scan at f08a8e945, about 75 files).** About 40
+backend `intent/` and `review/` specs (for example
+`ci-comparison-mounted-taken-branch`, `story-review-completed-merge-side`,
+`shared-origin-trunk-required-branch`), 18 E2E Intent, review and stories
+specs, and support such as `storyReviewTrunkCommits` (`commitAllAs`, 26
+importers), `intentStoryWorktree` (14), `completedStoryPublication`,
+`completedStoryVisibleActions`, `storyDependencyFixture`, `storyReadinessCli`
+and `projectScopeHistoryFixture`. Incidental `randomUUID()` ids in review
+session cases that are not session behavior belong here too.
+**Evaluation.** Declared history preserves each case's topology, authorship,
+merges and observed reads; actions after observation stay visible.
+**Safe stopping point.** Each migrated family keeps its assertions. Refine
+and split further when one plan cannot hold the residue.
