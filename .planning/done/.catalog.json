@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-353_declare-runtime-observation-repository-state.json",
+      "identity": "SEED-353#declare-runtime-observation-repository-state",
+      "completedAt": "2026-12-01T14:33:57.376Z",
+      "blob": "b105e16258a091fbd60700f5b4cde1453a8a8b51"
+    },
+    {
       "fileName": "SEED-435_hold-automatic-start-on-unverified-git.json",
       "identity": "SEED-435#hold-automatic-start-on-unverified-git",
       "completedAt": "2026-12-01T10:45:15.313Z",

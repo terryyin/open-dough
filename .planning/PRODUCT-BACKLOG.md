@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Tighten review stream ordering and ownership](seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership) — SEED-336#tighten-review-stream-ordering-and-ownership ([plan](slice-plans/932-tighten-review-stream-ordering-and-ownership/PLAN.md))
 - [Declare retained landing and recovery state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-retained-landing-recovery-state) — SEED-353#declare-retained-landing-recovery-state ([plan](slice-plans/929-declare-retained-landing-recovery-state/PLAN.md))
 - [Declare launch and session repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-launch-session-repository-state) — SEED-353#declare-launch-session-repository-state ([plan](slice-plans/933-declare-launch-session-repository-state/PLAN.md))
-- [Declare runtime and observation repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-runtime-observation-repository-state) — SEED-353#declare-runtime-observation-repository-state ([plan](slice-plans/935-declare-runtime-observation-repository-state/PLAN.md))
 
 ## Backlog list
 
