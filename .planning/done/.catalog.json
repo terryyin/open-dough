@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-416_correct-the-board-return-focus-request-and-proof.json",
+      "identity": "SEED-416#correct-the-board-return-focus-request-and-proof",
+      "completedAt": "2026-12-01T03:54:35.999Z",
+      "blob": "e4021e32270ea7d0faf43a59c26a4f9731d2a76f"
+    },
+    {
       "fileName": "SEED-441_retire-cursor-exit-file-proof-wait.json",
       "identity": "SEED-441#retire-cursor-exit-file-proof-wait",
       "completedAt": "2026-12-01T00:58:32.594Z",
@@ -3540,30 +3546,6 @@
       "identity": "SEED-208#reduce-dashboard-proof-cost",
       "completedAt": "2026-11-01T05:32:18.498Z",
       "blob": "47bd8dc045cdd93bca176e0e02bbc2e1990b5e2d"
-    },
-    {
-      "fileName": "SEED-211_sessions-sidebar-host-status.json",
-      "identity": "SEED-211#sessions-sidebar-host-status",
-      "completedAt": "2026-11-01T03:38:54.358Z",
-      "blob": "0603c32384e06f168406419ca0ae36f6799f5c52"
-    },
-    {
-      "fileName": "SEED-208_trustworthy-ci-completion.json",
-      "identity": "SEED-208#trustworthy-ci-completion",
-      "completedAt": "2026-11-01T03:04:07.282Z",
-      "blob": "23b9d1a70bf1b3cdf36a5f470ca595f178578f39"
-    },
-    {
-      "fileName": "SEED-010_record-source-review-observations.json",
-      "identity": "SEED-010#record-source-review-observations",
-      "completedAt": "2026-11-01T02:29:59.447Z",
-      "blob": "e4c74181001111092ec70dc47fb89f5e1614ae25"
-    },
-    {
-      "fileName": "SEED-209_bound-local-test-resources.json",
-      "identity": "SEED-209#bound-local-test-resources",
-      "completedAt": "2026-11-01T02:00:35.462Z",
-      "blob": "24a13baf30efed8605df1af68e850052ab3fb002"
     }
   ],
   "unreadable": []

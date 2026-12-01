@@ -4,7 +4,8 @@
 
 **Source:** [Prove the Board return ends its focus request when the read fails](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#prove-the-board-return-ends-its-focus-request-when-the-read-fails),
 a bounded retrospective correction of
-[Correct the Board return's focus request and proof](../../seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#correct-the-board-return-focus-request-and-proof)
+Correct the Board return's focus request and proof
+(`73d97e87:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
 (SEED-416#correct-the-board-return-focus-request-and-proof). That correction
 ran under plan 921 (`b73d1dd7:.planning/slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md`)
 in commits `d259f81b`, `3d7c61b8`, `2a9eccb3` and `b73d1dd7`. Its outcome

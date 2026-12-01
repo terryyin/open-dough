@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git ([plan](slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md))
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
-- [Correct the Board return focus request and proof](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#correct-the-board-return-focus-request-and-proof) — SEED-416#correct-the-board-return-focus-request-and-proof ([plan](slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md))
 
 ## Backlog list
 

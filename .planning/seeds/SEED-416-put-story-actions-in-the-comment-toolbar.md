@@ -63,32 +63,6 @@ planning references. Git retains its history.
 ## Story decomposition
 
 
-<a id="correct-the-board-return-focus-request-and-proof"></a>
-
-### Correct the Board return's focus request and proof
-
-**Identity:** SEED-416#correct-the-board-return-focus-request-and-proof
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"17e2b8ef0386940607fe9638bb1def99234a8e15327d9f69ea25e0b29f75d32f","plan":"f560856808a1e0bb32de00d06572f83ec8a80eb548170276fc01ce305ec9f93e"}}
-```
-
-**Goal.** A Dashboard developer who presses **Back to Board** while published
-work cannot be read keeps the keyboard where they put it when a later automatic
-check recovers. Maintainers read the Board return's browser proof without a
-shared fake that knows one helper's window, and the phone-width review check
-again observes the review below the banner.
-
-**Scope.** Bounded retrospective correction of
-Return to the Board without view switches (`7eb65c0ed:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
-(commits `e2ee1a44..4c2de4e2`). Back to Board's request to focus **Review
-changes** ends when the published read it waits for settles without published
-work. Restore the GitHub ask counters local to the two CI comparison specs,
-restore the 390px review placement and readability observation, and rename the
-CI status round-trip helper. Every promise of that story and every expected
-read count stay as they are.
-
-**Plan:** [921 Correct the Board return's focus request and proof](../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md)
-
 <a id="prove-the-board-return-ends-its-focus-request-when-the-read-fails"></a>
 
 ### Prove the Board return ends its focus request when the read fails
@@ -104,7 +78,8 @@ still pending, that read fails, and a later recovery shows **Review changes**
 and takes the keyboard from the control the developer chose.
 
 **Scope.** Bounded retrospective correction of
-[Correct the Board return's focus request and proof](#correct-the-board-return-focus-request-and-proof)
+Correct the Board return's focus request and proof
+(`73d97e87:.planning/seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md`)
 (commits `d259f81b..b73d1dd7`). Add the missing proof of one case: the focus
 request ends when the read it waits for settles without published work. Every
 other promise and behavior stays as it is.
