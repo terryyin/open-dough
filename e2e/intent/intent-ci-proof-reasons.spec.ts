@@ -52,6 +52,7 @@ const oversizedSummaryBytes = 1_363_148;
 const unavailable = "This run's CI proof summary";
 
 test("each proof that cannot be shown gives one reason under Proof, the verdict reads as with no summary, and Check again reads both again", async ({
+  afterGitHubStops,
   page,
 }) => {
   let shownRun = run;
@@ -63,6 +64,7 @@ test("each proof that cannot be shown gives one reason under Proof, the verdict 
   });
   const { published, panel, proof } = await openFailedRun(
     page,
+    afterGitHubStops,
     () => artifacts(),
     () => zip(),
     () => [
@@ -181,10 +183,12 @@ test("each proof that cannot be shown gives one reason under Proof, the verdict 
 });
 
 test("a running result with no completed ancestor shows no completed run, so one line says there is no proof to show", async ({
+  afterGitHubStops,
   page,
 }) => {
   const { published, panel, proof } = await openFailedRun(
     page,
+    afterGitHubStops,
     () => runArtifactsAnswer(run, artifactId),
     () => summaryZipAnswer({}),
     () => [

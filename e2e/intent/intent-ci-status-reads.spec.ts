@@ -53,11 +53,12 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { httpErrorAnswer } from "../../dashboard/test-support/originAnswers.ts";
 
 test("CI status whose runs could not be read names main and the reason; Check again reads it again", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   let runsMissing = true;
-  const published = publishProject(page, openDough);
+  const published = await publishProject(page, openDough, afterGitHubStops);
   const ci = trunkCi(() =>
     runsMissing
       ? httpErrorAnswer(404, "Not Found")

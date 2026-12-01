@@ -168,7 +168,7 @@ lint, `typecheck:dashboard`, the 13 E2E importers of the two catalog modules
 ### 4. Support publications are declared histories
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the agent-roster, Intent project, Intent CI status, local Taken
 session and recently-done selection publications state their files,
@@ -184,6 +184,21 @@ as today.
 
 Proof: `npm run typecheck:dashboard` passes, and every spec importing those
 five modules passes.
+
+Result: the five helpers declare their publications through
+`withCheckoutIdentity(fixtureCommitter)` and `publishCommittedFileHistory`;
+`trunkCiAncestry` is the named revisions `login` → `docs` → `published`.
+Doughnut's roster `serveCommitted` stays (excluded answerer). The ripple was
+wider than the premise's six sites: four openers (`openJudgedCiStatus`,
+`openFailedRun`, `openIntent`, `publishDoughnutCasePosition`) take
+`afterGitHubStops`, and 21 E2E specs await them. The migrated publications no
+longer run `publishCommittedFiles`' `expectServedHomesReach` fixture
+self-check; routing is unchanged. Residue for slice 6: `judged` in
+`support/trunkCiAnswers.ts` still comes from `ancestorRevisions` (excluded
+answerer) and matches the materialized `login` only because the commits are
+byte-identical. Proof: lint, typecheck and the 70 E2E specs the consumer trace
+selected (115 tests, strict); after the refactor pass, a representative spec per
+helper (11 of 11).
 
 ### 5. E2E publications are declared histories
 

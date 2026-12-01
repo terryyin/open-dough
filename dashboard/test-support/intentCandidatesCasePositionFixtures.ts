@@ -60,9 +60,16 @@ export const doughnutCaseCandidatesRecord =
 
 export function publishDoughnutCasePosition(
   page: Parameters<typeof publishIntentProject>[0],
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
 ) {
-  return publishIntentProject(page, doughnut, doughnutFeatureSettings, {
-    [testOptimizationCandidatesPath]: doughnutCaseCandidatesRecord,
-    [doughnutCaseFeaturePath]: doughnutCaseFeatureSource,
-  });
+  return publishIntentProject(
+    page,
+    doughnut,
+    doughnutFeatureSettings,
+    {
+      [testOptimizationCandidatesPath]: doughnutCaseCandidatesRecord,
+      [doughnutCaseFeaturePath]: doughnutCaseFeatureSource,
+    },
+    afterGitHubStops,
+  );
 }

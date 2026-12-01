@@ -44,17 +44,34 @@ import {
 } from "../../dashboard/test-support/intentGherkinBrowseFixtures.ts";
 
 test("Intent browses Doughnut and Pygardon Gherkin locations, reads exact text with line numbers, and replaces content on project change", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const doughnutPin = publishIntentProject(page, doughnut, doughnutSettings, {
-    "e2e_test/features/recall/recall_note.feature": recallFeature,
-    "e2e_test/features/recall/__image_snapshots__/recall.png": "png-bytes",
-  }).revision;
-  const pygardonPin = publishIntentProject(page, pygardon, pygardonSettings, {
-    "e2e_test/features/smoke/smoke.feature": "Feature: Smoke\n",
-    "e2e_test/packaged/features/packaged.feature": packagedFeature,
-  }).revision;
+  const doughnutPin = (
+    await publishIntentProject(
+      page,
+      doughnut,
+      doughnutSettings,
+      {
+        "e2e_test/features/recall/recall_note.feature": recallFeature,
+        "e2e_test/features/recall/__image_snapshots__/recall.png": "png-bytes",
+      },
+      afterGitHubStops,
+    )
+  ).revision;
+  const pygardonPin = (
+    await publishIntentProject(
+      page,
+      pygardon,
+      pygardonSettings,
+      {
+        "e2e_test/features/smoke/smoke.feature": "Feature: Smoke\n",
+        "e2e_test/packaged/features/packaged.feature": packagedFeature,
+      },
+      afterGitHubStops,
+    )
+  ).revision;
 
   await openUntilRead(page, "/?project=doughnut");
   await reviewCurrentScope(page);

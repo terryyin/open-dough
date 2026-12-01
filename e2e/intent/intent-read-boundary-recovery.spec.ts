@@ -55,15 +55,17 @@ const location = { path: "scripts", files: ["scripts/example.test.mjs"] };
 
 for (const failure of ["settings", "listing"] as const) {
   test(`Intent recovers from an unreadable local ${failure} object at the same revision`, async ({
+    afterGitHubStops,
     page,
     dashboard,
   }) => {
     await pausePageClockAt(page, opened);
-    const { revision } = publishIntentProject(
+    const { revision } = await publishIntentProject(
       page,
       doughnut,
       doughnutSettings,
       locationFiles,
+      afterGitHubStops,
     );
     const board = await openDoughnut(page, revision);
     const reads = countLocationsReads(page);
@@ -130,15 +132,17 @@ for (const failure of ["settings", "listing"] as const) {
 }
 
 test("Intent shows local locations after a Git-backed Board check during a GitHub wait", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
   await pausePageClockAt(page, opened);
-  const { revision } = publishIntentProject(
+  const { revision } = await publishIntentProject(
     page,
     doughnut,
     doughnutSettings,
     locationFiles,
+    afterGitHubStops,
   );
   const board = await openDoughnut(page, revision);
   const allocation = await admittedRateLimitProfile(dashboard);

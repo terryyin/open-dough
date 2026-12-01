@@ -119,8 +119,11 @@ export async function chooseProjectCiStatus(page: Page) {
 // Open Dough's published project with its trunk's CI judged, and Project
 // Intent's CI status opened on it beside the history the journey keeps: its
 // panel.
-export async function openJudgedCiStatus(page: Page) {
-  const project = publishProject(page, openDough);
+export async function openJudgedCiStatus(
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+) {
+  const project = await publishProject(page, openDough, afterGitHubStops);
   project.serveCi(
     trunkCi(() => [
       makeMe.aCiRun

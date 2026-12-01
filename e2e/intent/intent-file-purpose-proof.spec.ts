@@ -61,10 +61,11 @@ import { summaryTextZipAnswer } from "../../dashboard/test-support/support/ciPro
 import { intentFile } from "../../dashboard/test-support/support/intentStoryPage.ts";
 
 test("a selected file offers Purpose source and Proof CI results, keeping the chosen tab across files", async ({
+  afterGitHubStops,
   page,
 }) => {
   const text = bothEntriesSummary(true);
-  const { project, intent } = await openIntent(page, () =>
+  const { project, intent } = await openIntent(page, afterGitHubStops, () =>
     summaryTextZipAnswer(text),
   );
 

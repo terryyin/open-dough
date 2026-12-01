@@ -19,12 +19,13 @@ import { expectNoSidewaysScrollIn } from "../../dashboard/test-support/pageLayou
 import { keepLandedCiMeasurements } from "../../dashboard/test-support/support/keepLandedCiMeasurements.ts";
 
 test("five complete zeros give a zero reference with its median, line and each build's evidence", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
   await keepLandedCiMeasurements(dashboard.home, [0, 0, 0, 0, 0, 1200]);
   await page.setViewportSize({ width: 390, height: 844 });
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(history).toContainText("Prior-build average · 0 s");
   await expect(history).toContainText("0 s · 5 prior builds used");
@@ -37,6 +38,7 @@ test("five complete zeros give a zero reference with its median, line and each b
 });
 
 test("selected missing proof keeps a usable prior average and available observed timing, with no invented difference", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -45,7 +47,7 @@ test("selected missing proof keeps a usable prior average and available observed
     [100000, 100000, 100000, 100000, 100000, 120000],
     false,
   );
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(history).toContainText("Prior-build average · 1 min 40 s");
   await expect(history).toContainText(
@@ -61,6 +63,7 @@ test("selected missing proof keeps a usable prior average and available observed
 });
 
 test("four post-filter values show their evidence and insufficient history without a numeric average or reference line", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -68,7 +71,7 @@ test("four post-filter values show their evidence and insufficient history witho
     dashboard.home,
     [100000, 100000, 100000, 100000, 116000, 120000],
   );
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(history).toContainText(
     "Prior-build average · Insufficient history · 4 prior builds used",
@@ -84,6 +87,7 @@ test("four post-filter values show their evidence and insufficient history witho
 });
 
 test("refresh recomputes the displayed endpoint reference from the changed retained snapshot without display rounding", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -91,7 +95,7 @@ test("refresh recomputes the displayed endpoint reference from the changed retai
     dashboard.home,
     [100000, 100000, 100000, 100000, 100000, 115000],
   );
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(history).toContainText("Prior-build average · 1 min 40 s");
   await expect(history).toContainText("5 prior builds used");
@@ -109,6 +113,7 @@ test("refresh recomputes the displayed endpoint reference from the changed retai
 });
 
 test("an invalid measured start keeps its original gap and readable receipt date beside an available prior reference", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -131,7 +136,7 @@ test("an invalid measured start keeps its original gap and readable receipt date
     throw new Error("Selected retained build is missing");
   selectedBuild.startedAt = "not-a-date";
   writeFileSync(file, JSON.stringify(retained));
-  const panel = await openJudgedCiStatus(page);
+  const panel = await openJudgedCiStatus(page, afterGitHubStops);
   const history = historyOf(panel);
   await expect(history).toContainText("Prior-build average · 1 min 40 s");
   await expect(history).toContainText(

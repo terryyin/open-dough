@@ -21,9 +21,10 @@ import {
 } from "../../dashboard/test-support/intentCandidatesCasePositionFixtures.ts";
 
 test("opening a recorded Purpose case reads its pinned source through the dashboard exactly once", async ({
+  afterGitHubStops,
   page,
 }) => {
-  publishDoughnutCasePosition(page);
+  await publishDoughnutCasePosition(page, afterGitHubStops);
   const projectFileReadsOf = noteProjectFileReads(page);
   await openUntilRead(page, "/?project=doughnut&perspective=intent");
   const { intent } = parts(page);

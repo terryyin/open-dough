@@ -35,6 +35,7 @@ import {
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 
 test("Intent lists sources locations' Bash, Node and Java files, opens each with its hint's styling, and reads unhinted or ungrammared files as plain text", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -64,17 +65,23 @@ test("Intent lists sources locations' Bash, Node and Java files, opens each with
   const shellTest = "scripts/test/worktree_setup.sh.test";
   const nodeTestPath = "scripts/ci/ci-proof-outcomes.test.mjs";
   const plainCheck = 'echo "plain"\n';
-  publishIntentProject(page, doughnut, settings, {
-    [shellTest]: shellCheck,
-    [nodeTestPath]: nodeTest,
-    "scripts/ci/ci-proof-fixtures.mjs": "export const fixtures = [];\n",
-    "checks/a.check": plainCheck,
-    "checks/notes.md": "# Notes\n",
-    "checks/CalculatorExamples.java":
-      'class CalculatorExamples { String s = "java"; }\n',
-    "checks/a.unknown": 'class Example { String s = "unknown"; }\n',
-    "e2e/README.md": "# None\n",
-  });
+  await publishIntentProject(
+    page,
+    doughnut,
+    settings,
+    {
+      [shellTest]: shellCheck,
+      [nodeTestPath]: nodeTest,
+      "scripts/ci/ci-proof-fixtures.mjs": "export const fixtures = [];\n",
+      "checks/a.check": plainCheck,
+      "checks/notes.md": "# Notes\n",
+      "checks/CalculatorExamples.java":
+        'class CalculatorExamples { String s = "java"; }\n',
+      "checks/a.unknown": 'class Example { String s = "unknown"; }\n',
+      "e2e/README.md": "# None\n",
+    },
+    afterGitHubStops,
+  );
 
   await openUntilRead(page, "/?project=doughnut");
   await reviewCurrentScope(page);

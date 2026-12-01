@@ -24,7 +24,8 @@ import {
   openDoughSettings,
   publishIntentProject,
 } from "./intentCodeBrowseFixtures.ts";
-import { publishCommittedFiles } from "./committedFiles.ts";
+import { publishCommittedFileHistory } from "./committedFiles.ts";
+import { fixtureCommitter } from "./support/publishedOrigin.ts";
 import { doneRecordAt } from "./recentlyDoneRecords.ts";
 import { recentlyDoneParts } from "./recentlyDoneSessionsSidebarPage.ts";
 import type { tapWhereShown } from "./pageLayout.ts";
@@ -62,14 +63,19 @@ export const readSpec = "dashboard/tests/browse.spec.ts";
 // Publishes the three projects; given `unreadableLinkedRecord`, Pygardon's
 // done story's record names another identity, so its catalog names that
 // record unreadable.
-export function publishSelectionProjects(
+export async function publishSelectionProjects(
   page: Page,
   now: number,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   unreadableLinkedRecord = false,
 ) {
-  publishIntentProject(page, openDough, openDoughSettings, {
-    [readSpec]: browseSpec,
-  });
+  await publishIntentProject(
+    page,
+    openDough,
+    openDoughSettings,
+    { [readSpec]: browseSpec },
+    afterGitHubStops,
+  );
   const { pygardon, doughnut } = catalogPublications;
   const record = makeMe.aDoneRecord
     .completed({
@@ -101,14 +107,18 @@ export function publishSelectionProjects(
       .please(),
     { pinned: pygardon.revision, done: pygardon.revision },
   );
-  publishCommittedFiles(page, {
-    repository: pygardon.repository,
-    files: done.files,
-  });
-  publishCommittedFiles(page, {
-    repository: doughnut.repository,
-    files: doughnut.files,
-  });
+  for (const { repository, files } of [
+    { repository: pygardon.repository, files: done.files },
+    doughnut,
+  ])
+    await publishCommittedFileHistory(
+      page,
+      makeMe.aRepository
+        .withCheckoutIdentity(fixtureCommitter)
+        .withRevision("published", { backlog: null, files })
+        .please(),
+      { repository, trunk: "published", afterGitHubStops },
+    );
 }
 
 // How many more ad hoc sessions a case keeps in each project, each launched
@@ -195,6 +205,7 @@ export function keepSelectionSessions(
 export async function openSelectionPage(
   page: Page,
   dashboard: DashboardServer,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
   tap?: typeof tapWhereShown,
   {
     newer = {},
@@ -209,7 +220,12 @@ export async function openSelectionPage(
   const now = Date.now();
   if (tap === undefined)
     await page.setViewportSize({ width: 1600, height: 900 });
-  publishSelectionProjects(page, now, unreadableLinkedRecord);
+  await publishSelectionProjects(
+    page,
+    now,
+    afterGitHubStops,
+    unreadableLinkedRecord,
+  );
   keepSelectionSessions(dashboard, now, newer);
   await openUntilRead(page, address);
   const shown = recentlyDoneParts(page);

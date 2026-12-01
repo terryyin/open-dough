@@ -36,22 +36,37 @@ import {
 } from "../../dashboard/test-support/intentCodeBrowseFixtures.ts";
 
 test("Intent lists Doughnut javascript and Pygardon TypeScript/Python matches, omits helpers and product, and styles selected source", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  publishIntentProject(page, doughnut, doughnutSettings, {
-    "scripts/backend-test-worktree-admission.test.mjs": nodeTest,
-    "scripts/backend-test-worktree-admission-fixtures.mjs":
-      "export const fixtures = [];\n",
-  });
-  const pygardonPin = publishIntentProject(page, pygardon, pygardonSettings, {
-    "frontend/src/pages/AspyPage.devices.spec.tsx": devicesSpec,
-    "frontend/src/pages/AspyPage.tsx": aspyPage,
-    "frontend/src/pages/AspyPage.spec.helpers.tsx":
-      "export const helpers = {};\n",
-    "tests/test_example.py": pythonTest,
-    "tests/worktree_check_support.py": "SUPPORT = True\n",
-  }).revision;
+  await publishIntentProject(
+    page,
+    doughnut,
+    doughnutSettings,
+    {
+      "scripts/backend-test-worktree-admission.test.mjs": nodeTest,
+      "scripts/backend-test-worktree-admission-fixtures.mjs":
+        "export const fixtures = [];\n",
+    },
+    afterGitHubStops,
+  );
+  const pygardonPin = (
+    await publishIntentProject(
+      page,
+      pygardon,
+      pygardonSettings,
+      {
+        "frontend/src/pages/AspyPage.devices.spec.tsx": devicesSpec,
+        "frontend/src/pages/AspyPage.tsx": aspyPage,
+        "frontend/src/pages/AspyPage.spec.helpers.tsx":
+          "export const helpers = {};\n",
+        "tests/test_example.py": pythonTest,
+        "tests/worktree_check_support.py": "SUPPORT = True\n",
+      },
+      afterGitHubStops,
+    )
+  ).revision;
 
   await openUntilRead(page, "/?project=doughnut");
   await reviewCurrentScope(page);

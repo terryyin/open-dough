@@ -46,10 +46,11 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { intentSettingsText } from "../../dashboard/test-support/support/intentSettingsFile.ts";
 
 test("CI status names main, its nearest Passed result, later commits without a result, the run, and when it was checked; the mode strip keeps its keys", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const published = publishProject(page, openDough, {
+  const published = await publishProject(page, openDough, afterGitHubStops, {
     ".planning/open-dough.json": intentSettingsText(openDoughSettings),
     "dashboard/tests/browse.spec.ts": browseSpec,
   });
@@ -112,10 +113,11 @@ test("CI status names main, its nearest Passed result, later commits without a r
 });
 
 test("CI status is shown without Intent locations and with unreadable Intent settings; a cancelled run is Failed and no result never reads as passed", async ({
+  afterGitHubStops,
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const doughnutCi = publishProject(page, doughnut);
+  const doughnutCi = await publishProject(page, doughnut, afterGitHubStops);
   doughnutCi.serveCi(
     trunkCi(() => [
       makeMe.aCiRun
@@ -123,7 +125,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
         .please(),
     ]),
   );
-  const pygardonCi = publishProject(page, pygardon, {
+  const pygardonCi = await publishProject(page, pygardon, afterGitHubStops, {
     ".planning/open-dough.json": "{ not json\n",
   });
   pygardonCi.serveCi(trunkCi(() => []));

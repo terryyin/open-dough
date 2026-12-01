@@ -53,6 +53,7 @@ test.use({
 
 for (const text of ["why is the\nCI\t slow?", ""]) {
   test(`Codex Start session ${JSON.stringify(text)} retains identity through reload/restart, navigation and done/reopen`, async ({
+    afterGitHubStops,
     page,
     dashboard,
     codexProtocol,
@@ -181,7 +182,11 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
         blank ? "Awaiting first instruction" : "Ready for review",
       );
       expect(stored(restarted.home)[0]).toEqual(saved);
-      publishCommittedMembership(page, pygardonRepository);
+      await publishCommittedMembership(
+        page,
+        afterGitHubStops,
+        pygardonRepository,
+      );
       await chooseProject(page, "Pygardon");
       const sidebar = sessionsSidebarParts(page);
       await sidebar.button.click();
