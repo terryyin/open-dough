@@ -46,17 +46,19 @@ export const startOriginPreparationVariable =
 // The commit each revision name of a prepared origin's description became:
 // harness metadata kept beside the bare origin, never a ref in it.
 export type StartRevisions = Readonly<Record<string, string>>;
-const revisionsFile = "revisions.json";
 
-function keepRevisions(directory: string, revisions: StartRevisions) {
-  writeFileSync(path.join(directory, revisionsFile), JSON.stringify(revisions));
+export function keepRevisions(file: string, revisions: StartRevisions) {
+  writeFileSync(file, JSON.stringify(revisions));
 }
 
-export function preparedRevisions(directory: string): StartRevisions {
-  return JSON.parse(
-    readFileSync(path.join(directory, revisionsFile), "utf8"),
-  ) as StartRevisions;
-}
+export const keptRevisions = (file: string) =>
+  JSON.parse(readFileSync(file, "utf8")) as StartRevisions;
+
+const revisionsFile = (directory: string) =>
+  path.join(directory, "revisions.json");
+
+export const preparedRevisions = (directory: string) =>
+  keptRevisions(revisionsFile(directory));
 
 // The shared descriptions global setup prepares once per layout per run. Any
 // description that starts from one of their first revisions adds its later
@@ -149,7 +151,7 @@ export async function prepareStartOrigin(
       ]);
       await exec("git", ["-C", origin, "remote", "remove", "origin"]);
       await exec("git", ["-C", origin, "config", "maintenance.auto", "false"]);
-      keepRevisions(directory, built.revisions);
+      keepRevisions(revisionsFile(directory), built.revisions);
     } finally {
       await built.cleanup();
     }
@@ -186,7 +188,7 @@ export function keepStartedOrigin(
   const directory = createStartOriginPreparationDirectory();
   privateDirectories.push(directory);
   cpSync(started.origin, path.join(directory, layout), { recursive: true });
-  keepRevisions(directory, started.revisions);
+  keepRevisions(revisionsFile(directory), started.revisions);
   const key = privateKey(layout, description);
   privatelyPrepared.set(key, Promise.resolve(directory));
 }

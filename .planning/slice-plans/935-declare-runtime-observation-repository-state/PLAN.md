@@ -138,7 +138,7 @@ authored lint.
 ### 3. Fed-back inputs read named revisions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an installed catalog project and the served base CI answer the
 declared revision without asking Git for a URL or ref. A pin planted in a
@@ -152,6 +152,18 @@ it; otherwise it stays visible arrangement. Corruption stays the action.
 
 Proof: the three Intent specs, every spec importing the two support modules,
 and lint pass.
+
+Result: `serveInstalledCatalogProject` takes the origin path and trunk from
+`catalogOrigin`. The catalog keeps its materialized revisions beside the bare
+origin through `startOriginPreparation`'s `keepRevisions`/`keptRevisions`, the
+same store prepared start origins use. The premise for `serveOriginBaseCi` was
+false: it answers origin `main` on every call while journeys publish Takes and
+revisions, so it is a live read, not starting state, and stays. The Intent
+specs' planted fetch writes into the dashboard's private review copy after the
+server created it; the builder cannot state it, so it stays visible. Proof:
+lint, `typecheck:dashboard`, the 13 E2E importers of the two catalog modules
+(26 of 26, strict) after the refactor pass, and the three Intent specs (18 of
+18).
 
 ### 4. Support publications are declared histories
 
