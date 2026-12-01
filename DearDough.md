@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 668. Removed numbers are never reused.
-- Recovery: `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
+- Recovery: `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row (also in ODF-521's account) and plan 907 occurrence detail removed on 2026-12-01; `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -346,7 +346,6 @@ Former local code: DD-591.
 
 ## DD-608 — Implementers return a slice partly done with most of its clock left <a id="dd-608"></a>
 
-- Execution: SEED-413#speed-dashboard-done-session-review-proof (plan 801; first implementation `a42a333c3`)
 - Execution: SEED-430#read-published-project-data-from-local-git (plan 819, first implementation `99cb6c402`)
 - Execution: SEED-413#prove-session-workspace-starts-on-vitest (plan 848, first implementation `fed47784`)
 - Execution: SEED-420#browse-the-project-at-a-revision (plan 841, first implementation `89953945a`)
@@ -354,12 +353,6 @@ Former local code: DD-591.
 - Execution: SEED-413#fast-runtime-unit-cases (plan 879, first implementation `b7f5b8ff0`)
 - Execution: SEED-430#share-one-refresh-across-board-and-review (plan 888, first implementation `fac4c20e7`)
 - Execution: SEED-416#resume-the-selected-taken-story-from-the-toolbar (plan 907, first implementation `b6d0cc19c`)
-  - Timestamp: 2026-11-30T08:21:23+08:00
-  - Tool: Claude Code
-  - Model: claude-opus-5-5
-  - Open Dough release: unknown
-  - Evidence: slice 2 (`bf89668d4`) first returned incomplete at 8.6 of 15 active minutes with 8 of 23 E2E cases failing. The agent said each fix needed decisions for individual callers and a replay took 3.5 minutes. After coordinator guidance it finished within the same clock.
-  - Observed effect: one extra coordinator round. None of the four failure kinds needed a human decision.
 - Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`)
   - Timestamp: unknown (2026-11-30; slice 5 commit `6ec66f563` at 2026-11-30T23:21:52+08:00)
   - Tool: Claude Code
@@ -367,6 +360,13 @@ Former local code: DD-591.
   - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
   - Evidence: slice 5's implementer returned at 5.1 of 15 active minutes naming a keyboard-focus gap (focus left the dialog after Mark as read) instead of closing it. The coordinator sent it back and the fix landed in the same slice, `6ec66f563`.
   - Observed effect: one extra coordinator round; the gap needed no human decision.
+- Execution: SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk (plan 930, first implementation `add30f5e1`)
+  - Timestamp: unknown (2026-12-01; slice 2 commit `0c3898816` at 2026-12-01T17:45:02+08:00, slice 4 commit `08a916ae4` at 2026-12-01T18:19:31+08:00)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
+  - Evidence: slice 2's implementer first returned claiming the 15-minute limit while `slice-clock.mjs pause` reported 5.2 elapsed, then twice more with named proof gaps at 9.1 and 10.6; slice 4's returned at 5.2 and 9.8 elapsed with work left. Briefs stated that the clock alone decides; each resume finished in the same slice.
+  - Observed effect: five extra coordinator round trips across two slices; none needed a human decision.
 
 [Account and evidence at ODF-521](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-521.md#evidence-2026-11-30-open-dough-dd-608).
 
