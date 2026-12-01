@@ -5,6 +5,7 @@
 // a fresh visit returns to its own project's Board. The mounted
 // development-intent-frame specs cover the Board and review content.
 
+import type { Page } from "@playwright/test";
 import { catalogPublications } from "../../dashboard/test-support/catalogProjectRecords.ts";
 import {
   chooseProject,
@@ -12,6 +13,9 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   expectAddress,
   expectNotConfiguredIntent,
@@ -21,7 +25,6 @@ import {
   expectCatalogStories,
   openDoughProject,
 } from "../../dashboard/test-support/projectCatalogJourney.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/committedFiles.ts";
 import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { sidePanelPages } from "../../dashboard/test-support/sidePanelPages.ts";
 import {
@@ -34,16 +37,33 @@ test.use({
   viewport: { width: 1440, height: 900 },
 });
 
+// Commits Open Dough's and Doughnut's catalog files alone, each as the
+// fixture committer's one trunk commit of its project.
+async function publishCatalogStories(
+  page: Page,
+  afterGitHubStops: (cleanup: () => Promise<void>) => void,
+) {
+  for (const { repository, files } of [
+    catalogPublications.openDough,
+    catalogPublications.doughnut,
+  ])
+    await publishCommittedFileHistory(
+      page,
+      makeMe.aRepository
+        .withCheckoutIdentity(fixtureCommitter)
+        .withRevision("published", { backlog: null, files })
+        .please(),
+      { repository, trunk: "published", afterGitHubStops },
+    );
+}
+
 test("Back, Forward, reload and System settings return to the chosen project and its Board or review", async ({
+  afterGitHubStops,
   page,
 }) => {
   const view =
     await test.step("Given Open Dough's published Development stories", async () => {
-      for (const publication of [
-        catalogPublications.openDough,
-        catalogPublications.doughnut,
-      ])
-        publishCommittedFiles(page, publication);
+      await publishCatalogStories(page, afterGitHubStops);
       await page.goto("/");
       await expectCatalogStories(page, openDoughProject);
       return sidePanelPages(page);
@@ -106,14 +126,11 @@ test("Back, Forward, reload and System settings return to the chosen project and
 });
 
 test("a second project's review bookmark returns to that project's Board through history and reload", async ({
+  afterGitHubStops,
   page,
 }) => {
   await test.step("Given Doughnut's review opened from its bookmark on a fresh visit", async () => {
-    for (const publication of [
-      catalogPublications.openDough,
-      catalogPublications.doughnut,
-    ])
-      publishCommittedFiles(page, publication);
+    await publishCatalogStories(page, afterGitHubStops);
     await page.goto("/?project=doughnut&perspective=intent");
     await expectNotConfiguredIntent(page, "Doughnut");
   });

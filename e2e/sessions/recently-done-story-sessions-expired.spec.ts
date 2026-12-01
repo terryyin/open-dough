@@ -1,10 +1,12 @@
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
+import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
+import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   expectMembership,
   parts,
   standaloneSessionName,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { publishCommittedFiles } from "../../dashboard/test-support/committedFiles.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { doneStorySessions } from "../../dashboard/test-support/recentlyDoneSessions.ts";
 import { doneStories } from "../../dashboard/test-support/recentlyDoneRecords.ts";
@@ -15,6 +17,7 @@ import {
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 
 test("a session of a Done story outside the window creates no Recently done entry", async ({
+  afterGitHubStops,
   page,
   dashboard,
 }) => {
@@ -44,7 +47,19 @@ test("a session of a Done story outside the window creates no Recently done entr
       (one, other) => Date.parse(one.launchedAt) - Date.parse(other.launchedAt),
     ),
   );
-  publishCommittedFiles(page, doneStories.publishedWithLastWeek(now));
+  const publication = doneStories.publishedWithLastWeek(now);
+  await publishCommittedFileHistory(
+    page,
+    makeMe.aRepository
+      .withCheckoutIdentity(fixtureCommitter)
+      .withRevision("published", { backlog: null, files: publication.files })
+      .please(),
+    {
+      repository: publication.repository,
+      trunk: "published",
+      afterGitHubStops,
+    },
+  );
   await page.goto("/");
   await expectMembership(page, {
     taken: [],

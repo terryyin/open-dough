@@ -1,6 +1,6 @@
-// Fixed files published as one real commit: the commit's revision answers the
-// local `gh` as ./publishedFiles.ts serves files, and Git under every
-// dashboard HOME the page's fake GitHub serves reaches the commit's origin
+// A declared repository history published as real commits: its revisions
+// answer the local `gh` as ./publishedFiles.ts serves files, and Git under
+// every dashboard HOME the page's fake GitHub serves reaches its origin
 // (./support/fixtureOriginRoute.ts).
 
 import type { Page } from "@playwright/test";
@@ -12,19 +12,13 @@ import { describedRevisions } from "./describedRevisions.ts";
 import {
   publishMovingFiles,
   type MovingFiles,
-  type PublishedFiles,
   type PublishedRevision,
 } from "./publishedFiles.ts";
-import type { CiAnswerer } from "./support/baseCiActions.ts";
 import type { RepositoryAnswerer } from "./support/fakeGitHub.ts";
 import {
   expectServedHomesReach,
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
-import {
-  commitPublishedOrigin,
-  type TrunkAncestry,
-} from "./support/publishedOrigin.ts";
 import {
   keepingOrigin,
   type PublishedOriginAnswerer,
@@ -101,40 +95,6 @@ export async function publishCommittedFileHistory<Name extends string>(
     moveBranch(branch: string, at: PublishedRevision | undefined) {
       publishBranch(origin, branch, at?.revision);
       moving.moveBranch(branch, at);
-    },
-  };
-}
-
-// Commits `published.files` alone (no backlog unless they hold one) as the
-// configured ref's commit, after `ancestry`'s when given, and serves them at
-// its revision, beside any branches, returned with the observed requests;
-// fails unless Git under each served HOME finds that revision.
-export function publishCommittedFiles(
-  page: Page,
-  published: Omit<PublishedFiles, "revision">,
-  ancestry?: TrunkAncestry,
-) {
-  const { repository, ref = "main" } = published;
-  const committedTo = commitPublishedOrigin({
-    branch: ref,
-    backlog: null,
-    files: published.files,
-    ancestry,
-  });
-  const { revision } = committedTo;
-  const moving = publishMovingFiles(
-    page,
-    { ...published, revision },
-    committedTo,
-  );
-  const github = githubFor(page);
-  routeServedHomesToPublication(github, repository);
-  expectServedHomesReach(github, repository, revision, ref);
-  return {
-    requests: moving.requests,
-    revision,
-    serveCi: (answer: CiAnswerer) => {
-      moving.serveCi(answer);
     },
   };
 }

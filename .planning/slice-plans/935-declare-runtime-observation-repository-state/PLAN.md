@@ -203,7 +203,7 @@ helper (11 of 11).
 ### 5. E2E publications are declared histories
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: each remaining `publishCommittedFiles` caller states its
 publication as a declared history → stories, sessions, navigation, Intent
@@ -218,6 +218,17 @@ gaps and observation pages answer as today. `publishCommittedFiles` is gone.
 
 Proof: those E2E specs pass with strict status;
 `grep -rn publishCommittedFiles dashboard e2e` finds nothing.
+
+Result: the 12 specs declare their publications and `publishCommittedFiles`
+is deleted with its `publishedOrigin.ts` re-export. recently-done-stories'
+record-gap steps republish after the server observed, so each stays a visible
+`publishDoneFiles` action. The refactor pass split the record-gap and
+follow-up-notes tests into `recently-done-record-gaps.spec.ts` and
+`recently-done-follow-up-notes.spec.ts` to stay under the file-size limit.
+Proof: the 12 specs (20 of 20, strict), then the five refactored specs (6 of
+6, strict); the grep finds nothing. For slice 6: `recentlyDoneRecords.publishedFiles(facts)`
+turns revision facts into a file map that about six specs wrap back into a
+`withRevision`; declaring the facts directly would remove that round trip.
 
 ### 6. Construction is compared and the residue checked
 
