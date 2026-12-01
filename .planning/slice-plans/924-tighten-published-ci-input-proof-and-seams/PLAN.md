@@ -4,7 +4,7 @@
 
 **Source:** [Tighten published CI input proof and seams](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#tighten-published-ci-input-proof-and-seams),
 a bounded retrospective correction of
-[Read published Git inputs to CI from local Git](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+[Read published Git inputs to CI from local Git](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 (SEED-435#read-published-ci-inputs-from-local-git). That story ran under plan
 905 (`f2f064956:.planning/slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md`;
 see its Delivered notes and Story obligations G1–G3). The reviewed commits
@@ -80,7 +80,7 @@ Out of scope, each handled elsewhere by wrap-up:
 ## Preserved promises and constraints
 
 - Every promise and key example of
-  [SEED-435#read-published-ci-inputs-from-local-git](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+  [SEED-435#read-published-ci-inputs-from-local-git](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
   and plan 905's proof map holds. In particular:
   - A reused, failed or unrecorded check never passes a new launch's base.
   - A non-pass keeps the developer confirmation, and Continue rechecks fresh.

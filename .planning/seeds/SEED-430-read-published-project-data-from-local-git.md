@@ -33,7 +33,7 @@ and machine gh credential.
 
 **Follow-up stories.** The rest of the published read inventory is tracked
 in [Intent and attribution](SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
-and [CI inputs](SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
+and [CI inputs](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
 [Add Project](../../dashboard/server/projectAddition.ts) resolves the default branch
 from origin's symbolic `HEAD` when configuring a project.
 

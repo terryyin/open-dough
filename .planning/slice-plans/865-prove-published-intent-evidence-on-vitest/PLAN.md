@@ -14,7 +14,7 @@ supplies the six legacy paths at `43b6506e7` and the comparison method.
 
 [SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
 delivered candidates, locations and selected file reads from the admitted
-Review repository. [SEED-435](../../seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
+Review repository. [SEED-435](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git)
 owns the move of CI branch history to local Git. The repeat correction
 ([plan 607](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/slice-plans/607-close-landed-ci-repeat-check-gaps/PLAN.md)) owns its product
 repairs, repeat acceptance, high-load runs and open obligations. This plan owns

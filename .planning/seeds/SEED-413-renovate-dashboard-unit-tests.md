@@ -285,7 +285,7 @@ Preserve candidate record and location selection, source-file reachability,
 unavailable and recovery outcomes, and CI status admission and fresh and kept
 reads. Use the published read boundaries delivered by
 [SEED-434](https://github.com/terryyin/open-dough/blob/d4012fb79b4470cc47d62036464b15cd1f781b72/.planning/seeds/SEED-434-browse-published-intent-from-local-git.md#browse-published-intent-from-local-git)
-and [SEED-435](SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
+and [SEED-435](https://github.com/terryyin/open-dough/blob/b70aee3844af49e2ea72059bf5916f0d3d03eedc/.planning/seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git).
 After [the repeat correction](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps)
 lands, account for any product-unit proof it leaves on the legacy runner.
 The source migrations, repeat behavior and load proof, browser journeys,
