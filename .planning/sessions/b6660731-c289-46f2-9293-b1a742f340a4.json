@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b6660731-c289-46f2-9293-b1a742f340a4",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T12:41:24.562Z",
+  "story": "SEED-413#retire-legacy-dashboard-backend-runner",
+  "ranges": [
+    {
+      "base": "d62d8f9a0df75eefbb000c870f41103503e3cfba",
+      "candidate": "4ad5bb64c58ca2c4f425e65f663bb8fa35386c4f"
+    }
+  ]
+}
