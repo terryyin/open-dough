@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "bdc172ee-1d97-40b5-958b-893a8278c877",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T09:22:04.987Z",
+  "story": "SEED-435#hold-automatic-start-on-unverified-git",
+  "ranges": [
+    {
+      "base": "dab4621e986cccbcbaea81ceafb11a0755c5a69f",
+      "candidate": "3facb615f6518f4142d7877cf01a9ca53912440e"
+    }
+  ]
+}
