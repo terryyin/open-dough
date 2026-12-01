@@ -81,7 +81,7 @@ temporary CI diagnostic.
 
 ### 1. Hosted frontend runs record tester socket evidence
 Type: Behavior
-Status: planned
+Status: done
 Proof: focused runner runs plus `npm run --silent lint -- --authored`
 
 Behavior: a frontend group run under GitHub Actions → the ordinary runner
