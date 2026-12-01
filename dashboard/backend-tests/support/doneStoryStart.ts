@@ -56,7 +56,6 @@ export async function aDoneStoryStart(
 ) {
   const { repository, home, project } = await configuredFixtureProject(history);
   const source = knownSource(project.id);
-  const followUpReads = followUpContextInput();
   const revision = (name: string) => {
     const sha = repository.revisions[name];
     if (sha === undefined) throw new Error(`No ${name} revision`);
@@ -66,6 +65,7 @@ export async function aDoneStoryStart(
   const tree = revision("completion");
   const owner = new LaunchAttemptOwner();
   const refresh = new ProjectRefresh();
+  const followUpReads = followUpContextInput(refresh);
   onTestFinished(async () => {
     owner.close();
     await owner.drain();

@@ -9,16 +9,20 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { beforeEach, expect, test } from "vitest";
 import {
   developmentBoundary,
   startDashboardServer,
+  type DashboardServer,
 } from "../../test-support/support/dashboardServer.ts";
 import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
-import { keepingOrigin } from "../../test-support/support/publishedRepository.ts";
+import {
+  keepingOrigin,
+  type PublishedOriginAnswerer,
+} from "../../test-support/support/publishedRepository.ts";
 import { fixtureCommitter } from "../../test-support/support/publishedOrigin.ts";
 import { publishBranch } from "../../test-support/committedOriginRepo.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
@@ -75,11 +79,33 @@ const runsOnce = [
   "actions-workflow",
 ];
 
-test("a story branch outside the Board's watch is judged at its covered head, then changes, disappears and goes unread with origin", async () => {
-  const server = await startDashboardServer(developmentBoundary);
-  const fixture = mkdtempSync(path.join(tmpdir(), "ci-status-story-"));
-  const published = publishes({ ancestry: trunkCiAncestry });
-  const runs: Record<string, CiRunAnswer[]> = {
+// The mounted server, the trunk it publishes with a passing trunk run, the
+// runs each branch has, and Review counting origin's upload-packs unheld.
+// Review's remote is the origin directory itself; moving it to `away`
+// leaves origin unreachable.
+let server: DashboardServer;
+let fixture: string;
+let review: string;
+let away: string;
+let published: PublishedOriginAnswerer;
+let runs: Record<string, CiRunAnswer[]>;
+let pack: ReturnType<typeof heldUploadPack>;
+
+beforeEach(async ({ onTestFinished }) => {
+  fixture = mkdtempSync(path.join(tmpdir(), "ci-status-story-"));
+  onTestFinished(() => {
+    rmSync(fixture, { recursive: true, force: true });
+  });
+  published = publishes({ ancestry: trunkCiAncestry });
+  away = `${published.origin}-away`;
+  server = await startDashboardServer(developmentBoundary);
+  review = homeReviewRepository(server.home);
+  onTestFinished(async () => {
+    await server.close();
+    if (existsSync(away)) renameSync(away, published.origin);
+    rmSync(review, { recursive: true, force: true });
+  });
+  runs = {
     main: [
       makeMe.aCiRun
         .with({ headSha: judged, conclusion: "success", url: runUrl })
@@ -96,94 +122,83 @@ test("a story branch outside the Board's watch is judged at its covered head, th
       return published(call);
     }, published),
   );
-  const review = homeReviewRepository(server.home);
-  const pack = heldUploadPack(fixture, review, published.origin, {
+  pack = heldUploadPack(fixture, review, published.origin, {
     heldFrom: Number.MAX_SAFE_INTEGER,
   });
-  // Review's remote is the origin directory itself; moving it away leaves
-  // origin unreachable.
-  const away = `${published.origin}-away`;
-  const status = async () =>
-    JSON.parse(
-      (await readAt(server, `&intent=ci-status&judged=${branch}`)).body,
-    ) as unknown;
-  try {
-    const board = await readAt(server, "");
-    expect(board.status).toBe(200);
-    const started = pushStory(
-      published.origin,
-      published.revision,
-      "Start the story",
-    );
-    const before = server.github.calls.length;
-    const boardCalls = pack.calls();
+});
 
-    await test.step("the shared trunk ancestor's run counts at the covered head", async () => {
-      expect(await status()).toMatchObject({
-        branch,
-        state: "pass",
-        revision: judged,
-        subject: "Add login",
-        laterWithoutResult: 3,
-        runUrl,
-        runBranch: "main",
-        freshness: "fresh",
-      });
-      // One advertisement for the trunk and the demanded branch, and the
-      // transfer that keeps the branch head readable in Review.
-      expect(pack.calls() - boardCalls).toBe(2);
-      expect(branchJudgmentCalls(server.github.calls.slice(before))).toEqual(
-        runsOnce,
-      );
-    });
+const status = async () =>
+  JSON.parse(
+    (await readAt(server, `&intent=ci-status&judged=${branch}`)).body,
+  ) as unknown;
 
-    await test.step("a push to the branch changes its judgment", async () => {
-      const fixed = pushStory(published.origin, started, "Fix the story");
-      runs[branch] = [
-        makeMe.aCiRun
-          .with({ headSha: fixed, conclusion: "failure", url: storyRun })
-          .please(),
-      ];
-      expect(await status()).toMatchObject({
-        branch,
-        state: "failed",
-        revision: fixed,
-        subject: "Fix the story",
-        laterWithoutResult: 0,
-        runUrl: storyRun,
-        runBranch: branch,
-      });
-    });
+test("a story branch outside the Board's watch is judged at its covered head, then changes, disappears and goes unread with origin", async () => {
+  const board = await readAt(server, "");
+  expect(board.status).toBe(200);
+  const started = pushStory(
+    published.origin,
+    published.revision,
+    "Start the story",
+  );
+  const before = server.github.calls.length;
+  const boardCalls = pack.calls();
 
-    await test.step("a confirmed deletion gives the branch's unpublished result", async () => {
-      publishBranch(published.origin, branch, undefined);
-      expect(await status()).toMatchObject({
-        branch,
-        state: "unread",
-        unpublished: true,
-        freshness: "fresh",
-      });
-    });
+  // The shared trunk ancestor's run counts at the covered head.
+  expect(await status()).toMatchObject({
+    branch,
+    state: "pass",
+    revision: judged,
+    subject: "Add login",
+    laterWithoutResult: 3,
+    runUrl,
+    runBranch: "main",
+    freshness: "fresh",
+  });
+  // One advertisement for the trunk and the demanded branch, and the
+  // transfer that keeps the branch head readable in Review.
+  expect(pack.calls() - boardCalls).toBe(2);
+  expect(branchJudgmentCalls(server.github.calls.slice(before))).toEqual(
+    runsOnce,
+  );
 
-    await test.step("an unreachable origin gives unread evidence, not unpublished", async () => {
-      pushStory(published.origin, published.revision, "Start the story");
-      renameSync(published.origin, away);
-      const unread = await status();
-      expect(unread).toMatchObject({
-        branch,
-        state: "unread",
-        reason: `The published head of ${branch} could not be verified`,
-      });
-      expect(unread).not.toHaveProperty("unpublished");
-    });
-    // Runs by branch alone: no commit list or ref read for CI.
-    expect(branchJudgmentCalls(server.github.calls.slice(before))).toEqual(
-      [...runsOnce, ...runsOnce].sort(),
-    );
-  } finally {
-    await server.close();
-    if (existsSync(away)) renameSync(away, published.origin);
-    rmSync(review, { recursive: true, force: true });
-    rmSync(fixture, { recursive: true, force: true });
-  }
+  // A push to the branch changes its judgment.
+  const fixed = pushStory(published.origin, started, "Fix the story");
+  runs[branch] = [
+    makeMe.aCiRun
+      .with({ headSha: fixed, conclusion: "failure", url: storyRun })
+      .please(),
+  ];
+  expect(await status()).toMatchObject({
+    branch,
+    state: "failed",
+    revision: fixed,
+    subject: "Fix the story",
+    laterWithoutResult: 0,
+    runUrl: storyRun,
+    runBranch: branch,
+  });
+
+  // A confirmed deletion gives the branch's unpublished result.
+  publishBranch(published.origin, branch, undefined);
+  expect(await status()).toMatchObject({
+    branch,
+    state: "unread",
+    unpublished: true,
+    freshness: "fresh",
+  });
+
+  // An unreachable origin gives unread evidence, not unpublished.
+  pushStory(published.origin, published.revision, "Start the story");
+  renameSync(published.origin, away);
+  const unread = await status();
+  expect(unread).toMatchObject({
+    branch,
+    state: "unread",
+    reason: `The published head of ${branch} could not be verified`,
+  });
+  expect(unread).not.toHaveProperty("unpublished");
+  // Runs by branch alone: no commit list or ref read for CI.
+  expect(branchJudgmentCalls(server.github.calls.slice(before))).toEqual(
+    [...runsOnce, ...runsOnce].sort(),
+  );
 });

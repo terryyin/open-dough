@@ -35,7 +35,7 @@ import {
   requirePublishedFollowUpSessionStory,
 } from "./followUpStory.ts";
 import { performDoneCatalogRead } from "./doneCatalogRead.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { ReviewSyncDeadline } from "./reviewRepository.ts";
 import { confirmedTrunkRead } from "./storyReviewConfirmedTrunk.ts";
 import { keptSession, pendingInputOf } from "./launchRecordStore.ts";
@@ -84,7 +84,7 @@ export const launchFileAdmission =
 
 // Accept and a retained start resolve a follow-up's context from these reads.
 export function followUpContextInput(
-  refresh = new ProjectRefresh(),
+  refresh: ProjectRefresh,
 ): FollowUpContextInput {
   const catalogRead: DoneStoryCatalogRead = (source, read, signal) =>
     performDoneCatalogRead(

@@ -104,7 +104,7 @@ from it.
 
 ### 1. Route CI status through the verified Board refresh
 Type: Behavior
-Status: planned
+Status: done
 
 A cold trunk status and an in-flight Board read use one advertisement and
 transfer. Kept and malformed status asks add no origin or Actions calls.
@@ -118,6 +118,12 @@ counts. Use the same case-owned `ProjectRefresh` for follow-up inputs in
 `doneStoryStart.ts`; make the argument required in `followUpAdmission.ts`.
 Run both status specs, `review/shared-origin-trunk-required-branch`, the eight
 consumer specs listed above and the dashboard typecheck.
+
+Accepted: both cases kept every original assertion on Vitest, with
+`onTestFinished` cleanup registered in `beforeEach`. The focused roster passed
+11 files and 27 tests strictly in Node, and the typecheck passed. Only
+`agentLaunchAccept.ts`, `doneStoryStart.ts` and
+`agent-launch-follow-up-published-records` call `followUpContextInput`.
 
 ### 2. Compare Done CI at exact retained endpoints
 Type: Behavior
