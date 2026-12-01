@@ -10,10 +10,10 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { expect } from "vitest";
 import {
   admitAllocation,
   answerSharedAllocation,
-  expect,
   test,
 } from "./diagnosticAllocationCase.ts";
 import { httpErrorAnswer } from "../../test-support/originAnswers.ts";
@@ -138,4 +138,4 @@ test("a dev server restarted in place lists both instances' failures, reads the 
   } finally {
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 60_000);

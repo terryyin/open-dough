@@ -9,6 +9,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { expect } from "vitest";
 import {
   privateRequestOwner,
   withdrawRequestOwners,
@@ -16,7 +17,6 @@ import {
 import {
   admitAllocation,
   answerSharedAllocation,
-  expect,
   test,
 } from "./diagnosticAllocationCase.ts";
 import {
@@ -203,4 +203,4 @@ test("a replaced server lists the failures the earlier one retained, newest firs
     await github.close();
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 30_000);

@@ -217,7 +217,7 @@ Slice 2 was accepted on the execution branch at
 ### 4. Read bounded incident evidence across processes on Node Vitest
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: a new dashboard on the same machine reads earlier failures,
@@ -234,6 +234,17 @@ in place. Import `test` and `expect` from `vitest` directly, make
 own timeout. Their assertions do not change. Scratch-break
 `installIncidentLifecycle`'s close (skip `flushIncidents`): the clean-close
 case fails. Revert and all six pass.
+
+Accepted proof: five incident-record cases in four files moved to Node
+Vitest with original assertions, real processes, and individual timeouts.
+Fixture users import Vitest's `expect` directly for discovery and use the
+existing allocation fixture extended from Vitest's `test`. Skipping the
+close flush omitted `process-ended` and failed the clean-close assertion.
+After restoration the nine-file consumer gate passed 15 cases with no
+retries, including the one Playwright stall-folding case owned by slice 5.
+Independent refactor found no change needed. See checkout evidence
+`slice4-return.md`. Slice 3 was accepted on the execution branch at
+`58cc2aa009932b050fb708ad62bcd554ed53011f`.
 
 ### 5. Fold excess stalls at close on Node Vitest, and close the family
 

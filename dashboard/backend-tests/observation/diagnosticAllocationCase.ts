@@ -1,22 +1,19 @@
+import { test as base } from "vitest";
 import type { OriginAnswer } from "../../test-support/originAnswers.ts";
 import type { DashboardServer } from "../../test-support/support/dashboardServer.ts";
 import {
   everyRepository,
   type RepositoryAnswerer,
 } from "../../test-support/support/fakeGitHub.ts";
-import { test as base } from "../../test-support/support/pageTest.ts";
 import { keepingOrigin } from "../../test-support/support/publishedRepository.ts";
 import { sharedAllocationsPublished } from "../../test-support/support/sharedAllocationReads.ts";
 import { verifyPublishedBacklog } from "../../test-support/support/sharedReads.ts";
-
-export { expect } from "../../test-support/support/pageTest.ts";
 
 type DiagnosticAllocation = Awaited<
   ReturnType<typeof sharedAllocationsPublished>
 >;
 
 export const test = base.extend<{ allocation: DiagnosticAllocation }>({
-  // Playwright requires the empty destructuring pattern for independent fixtures.
   // eslint-disable-next-line no-empty-pattern
   allocation: async ({}, use) => {
     const allocation = await sharedAllocationsPublished();
