@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-452_observe-frontend-tester-startup-timeouts.json",
+      "identity": "SEED-452#observe-frontend-tester-startup-timeouts",
+      "completedAt": "2026-12-01T10:36:54.333Z",
+      "blob": "7316d9706aafd17ad63e4085e12acb9e3525c8c7"
+    },
+    {
       "fileName": "SEED-335_keep-review-cues-current-with-sse.json",
       "identity": "SEED-335#keep-review-cues-current-with-sse",
       "completedAt": "2026-12-01T10:25:25.919Z",

@@ -253,3 +253,38 @@ two removals timed out on CI and a hardening pass followed.
 
 This record retains the local headroom evidence and the E2E
 adjustment. The diagnostic gap is [ODF-506](findings/ODF-506.md).
+
+## Frontend tester startup timeouts were not seen in a five-run capture window (open, unqueued)
+
+<a id="dd-671"></a>
+
+### DD-671 — Five hosted frontend runs carrying the tester socket capture showed no startup timeout, so the stale-waiter cause remains unconfirmed
+
+A hosted `dashboard-frontend` tester once failed with `Cannot connect to the
+server in 60 seconds` ([original failed job](https://github.com/terryyin/open-dough/actions/runs/46215278403/job/141197858192)).
+The SEED-324 diagnosis reproduced a stale waiter locally: a replacement
+upgrade returns HTTP 101 under the same tester identity, and preparation still
+times out. To test that on hosted runners, trunk carried the passive socket
+capture from `edc4fb196` between `24ee5f240` and its removal. The window
+closed after five counted trunk runs with no tester startup timeout, so the
+cause remains unconfirmed.
+
+#### Occurrences
+
+- Execution: `SEED-452#observe-frontend-tester-startup-timeouts` / plan 920, capture commit `7937b8384`, landed as `24ee5f240`
+  - Timestamp: 2026-12-01T08:16Z to 2026-12-01T10:08Z (counted `dashboard-frontend` jobs)
+  - Tool: Claude Code · Model: claude-opus-5-5 · Open Dough release: 0.3.117 (`VERSION` at `24ee5f240`)
+  - Evidence: each counted run's `dashboard-frontend-failure-output` artifact held `frontend-socket-evidence.jsonl`. These artifacts expire 7 days after their runs.
+
+    | Run (trunk revision) | Frontend job | Evidence | Connections | Upgrades not 101 | Prepare responses | Startup timeouts |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | [46605415026](https://github.com/terryyin/open-dough/actions/runs/46605415026) (`24ee5f240`) | success, 3 min 2 s | 3,238 records, 675,835 bytes | 358 | 0 | 352 | 0 |
+    | [46606400875](https://github.com/terryyin/open-dough/actions/runs/46606400875) (`e1212e426`) | success, 2 min 37 s | 3,227 records, 673,721 bytes | 358 | 0 | 352 | 0 |
+    | [46609781938](https://github.com/terryyin/open-dough/actions/runs/46609781938) (`931a21fe8`) | success, 2 min 42 s | 3,241 records, 676,390 bytes | 358 | 0 | 352 | 0 |
+    | [46611749054](https://github.com/terryyin/open-dough/actions/runs/46611749054) (`63ec6548b`) | success, 2 min 52 s | 3,228 records, 673,919 bytes | 358 | 0 | 352 | 0 |
+    | [46621961931](https://github.com/terryyin/open-dough/actions/runs/46621961931) (`9707b33d5`) | success, 3 min 43 s | 3,239 records, 676,516 bytes | 358 | 0 | 352 | 0 |
+
+    Each run had 6 browser sessions, each with one orchestrator connection and many tester connections; the 6 connections without a prepare response are the orchestrators. Every tester connection received a prepare response. Every `server-error` record was `ECONNRESET` and came after that connection's prepare response, at teardown. Runner free memory stayed between 10 and 15 GB. The story-branch run [46544668486](https://github.com/terryyin/open-dough/actions/runs/46544668486) (`7937b8384`) showed the same shape. The one failed frontend job in the window, [46617498758](https://github.com/terryyin/open-dough/actions/runs/46617498758) on another story branch, did not carry the capture and failed on an assertion in `responsive-unattached-startup.spec.ts`, not a tester startup.
+  - Observed effect: no failure on the observed runs. Four frontend jobs took 157–182 s, inside the 146–215 s range of the probe and earlier trunk runs; the fifth took 223 s, on a single run.
+  - Classification: the third key example. Five counted runs passed without a tester startup timeout, so neither the stale-waiter sequence nor persistent upgrade failure was observed.
+- Next: the capture has been removed from trunk. When a hosted frontend tester times out at startup again, the maintainer decides whether to restore the capture from `edc4fb196` for another window or to pursue the deferred Vitest patch on the local reproduction alone.
