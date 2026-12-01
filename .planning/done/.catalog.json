@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_shared-github-reads-and-revision-stream-via-vitest.json",
+      "identity": "SEED-413#shared-github-reads-and-revision-stream-via-vitest",
+      "completedAt": "2026-12-01T14:53:31.181Z",
+      "blob": "ee73ae2cd3d3ed75dc457cdb451c7e0e4e3072d5"
+    },
+    {
       "fileName": "SEED-336_tighten-review-stream-ordering-and-ownership.json",
       "identity": "SEED-336#tighten-review-stream-ordering-and-ownership",
       "completedAt": "2026-12-01T13:15:15.510Z",

@@ -282,7 +282,7 @@ then explain themselves through the shared repository builder.
   pin-retention and read-http cases and the `runtime/` committed-origin cases.
   `authenticated-read-verified-branches` still runs on the legacy backend
   runner and belongs to
-  [SEED-413's shared GitHub reads story](SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest),
+  [SEED-413's shared GitHub reads story](https://github.com/terryyin/open-dough/blob/83b053ca1d50259f7a4add95642c0d6e3213f51b/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest),
   so under the sequencing rule above it waits for that conversion.
 - *Git-file identity.* `git-files-identity`'s checkout with a worktree on
   `claude/a` becomes a declared repository and workspace; the worktree's own

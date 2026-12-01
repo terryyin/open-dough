@@ -32,7 +32,7 @@ This plan owns the seven legacy specs (15 cases) in
 Exclusions:
 
 - The other legacy observation specs, owned by
-  [shared GitHub reads and the revision stream](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest).
+  [shared GitHub reads and the revision stream](https://github.com/terryyin/open-dough/blob/83b053ca1d50259f7a4add95642c0d6e3213f51b/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest).
 - The runner removal and the backend Playwright config.
 - Production changes to diagnostics or the incident record. Change one only
   if a slice's proof finds a defect, under the failure policy.
