@@ -37,6 +37,7 @@ export const unreadCiReads: IntentCiReadSource = {
   readStatus: unread("CI status"),
   readKeptStatus: unread("kept CI status"),
   readHistory: unread("CI history"),
+  readHistoryEvidence: unread("CI history evidence"),
   readDoneWallTimeHistory: unread("Done wall-time history"),
   readScopeHistory: unread("CI scope history"),
 };

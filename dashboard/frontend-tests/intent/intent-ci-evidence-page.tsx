@@ -125,6 +125,7 @@ export function ciReadsOf(story: ComparedStory) {
     },
     readKeptStatus: () => Promise.resolve({ none: true } as const),
     readHistory: unreadCiReads.readHistory,
+    readHistoryEvidence: unreadCiReads.readHistoryEvidence,
     readDoneWallTimeHistory: unreadCiReads.readDoneWallTimeHistory,
     readScopeHistory: unreadCiReads.readScopeHistory,
   };

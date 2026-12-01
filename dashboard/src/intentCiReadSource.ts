@@ -5,6 +5,7 @@ import {
 import {
   readIntentCiDoneWallTimeHistory,
   readIntentCiHistory,
+  readIntentCiHistoryEvidence,
   readIntentCiScopeHistory,
 } from "./authenticatedIntentCiHistoryRead.ts";
 import { readIntentCiProof } from "./authenticatedIntentCiProofRead.ts";
@@ -22,6 +23,7 @@ export type IntentCiReadSource = {
   readonly readStatus: typeof readIntentCiStatus;
   readonly readKeptStatus: typeof readKeptIntentCiStatus;
   readonly readHistory: typeof readIntentCiHistory;
+  readonly readHistoryEvidence: typeof readIntentCiHistoryEvidence;
   readonly readDoneWallTimeHistory: typeof readIntentCiDoneWallTimeHistory;
   readonly readScopeHistory: typeof readIntentCiScopeHistory;
 };
@@ -33,6 +35,7 @@ export const authenticatedIntentCiReads: IntentCiReadSource = {
   readStatus: readIntentCiStatus,
   readKeptStatus: readKeptIntentCiStatus,
   readHistory: readIntentCiHistory,
+  readHistoryEvidence: readIntentCiHistoryEvidence,
   readDoneWallTimeHistory: readIntentCiDoneWallTimeHistory,
   readScopeHistory: readIntentCiScopeHistory,
 };

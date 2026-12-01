@@ -134,11 +134,8 @@ specs passed. Inspection keeps its existing reader through this slice.
 The retained-history E2E alone passed again after the independent review
 made warm reopen wait for the browser to consume the first response.
 
-```sh
-npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:frontend -- frontend-tests/sessions/recently-done-sessions-sidebar-mount.spec.ts frontend-tests/sessions/recently-done-sessions-select-check-mount.spec.ts frontend-tests/sessions/recently-done-review-cue-mount.spec.ts frontend-tests/sessions/agent-launch-retained-history.spec.ts --workers=1
-npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/sessions/agent-launch-retained-history.spec.ts e2e/sessions/recently-done-sessions-sidebar-navigation.spec.ts --workers=1
-npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/sessions/agent-launch-retained-history.spec.ts --workers=1
-```
+The literal runs and scope are in `slice1-implementation.md` and the
+`slice1-refactor-e2e.log` Git evidence.
 
 ### 2. A page follows its settled launch by attempt ID
 
@@ -180,7 +177,7 @@ and the [paired browser measurements](browser-measurement.md).
 ### 4. Project CI status draws before Builds and evidence is opened
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Open Project Intent CI status and receive the compact history and
 reference figures. Opening Builds and evidence reads that displayed window's
 evidence in one request. Chart, judgment and Proof stay usable during loading
@@ -193,6 +190,10 @@ dates, gap semantics, provenance and reference figures of the full answer.
 The evidence disclosure preserves ordering, run attempts and links, reference
 membership and median. Render only the relevant evidence state. Verify measured
 and gap-only histories, closing and reopening, and Check again.
+
+The typed, mounted and browser proof passed. The wire showed one glance
+before demand, one evidence GET for each opened observation, and warm reuse.
+`slice4-implementation.md` retains setup, commands and receipts in Git evidence.
 
 ### 5. Selecting a CI chart entry reads its evidence
 

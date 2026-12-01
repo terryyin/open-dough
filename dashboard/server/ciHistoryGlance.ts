@@ -6,7 +6,7 @@
 // the selected endpoint and provenance, and the reference's compact figures;
 // it leaves out the per-build membership, median and dates behind those
 // figures, and the run links and landing metadata only the former lists read.
-// The project read and the follow-up ledger keep their full references.
+// The follow-up ledger keeps its full reference.
 import {
   isThroughEndpoint,
   type PriorBuildFigures,
@@ -23,7 +23,7 @@ import type { BaseCiRunIdentity } from "../src/baseCiConfirmation.ts";
 import { evidenceOfEntry } from "../src/landedCiBuildKey.ts";
 import type { LandedCiEntry } from "../src/landedCiHistory.ts";
 
-function priorBuildFiguresOf(
+export function priorBuildFiguresOf(
   reference: PriorBuildReference,
 ): PriorBuildFigures {
   const { endpoint, selected, sampleCount, averageMs, difference } = reference;
@@ -50,15 +50,16 @@ const attemptOf = ({
 // An entry as the Done chart reads it: a point keyed by its attempt with the
 // landings it names, a pending landing without the attempt it waits on, and a
 // final gap with the build that stands for it.
-function doneEntryOf(entry: LandedCiEntry): LandedCiEntry {
+export function historyGlanceEntryOf(entry: LandedCiEntry): LandedCiEntry {
   if (entry.kind === "point") {
-    const { revision, startedAt, completedAt, landings } = entry;
+    const { revision, startedAt, completedAt, landings, timeMs } = entry;
     return {
       kind: "point",
       revision,
       ...attemptOf(entry),
       startedAt,
       completedAt,
+      ...(timeMs === undefined ? {} : { timeMs }),
       landings,
     };
   }
@@ -106,7 +107,7 @@ export function doneWallTimeGlanceOf(done: {
         const sample = evidenceOfEntry(entry, reference.evidence);
         return sample !== undefined && isThroughEndpoint(sample);
       })
-      .map(doneEntryOf),
+      .map(historyGlanceEntryOf),
     reference: priorBuildFiguresOf(reference),
   };
 }

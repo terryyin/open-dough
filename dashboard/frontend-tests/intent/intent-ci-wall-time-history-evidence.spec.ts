@@ -13,13 +13,15 @@ async function mountHistory(answer: MeasuredHistory) {
   return history;
 }
 
-function revealEvidence(history: Locator) {
+async function revealEvidence(history: Locator) {
   const disclosure = history.getByText("Builds and evidence", { exact: true });
-  (disclosure.element() as HTMLElement).click();
-  return history
-    .getByRole("list", { name: "Builds and evidence", exact: true })
-    .getByRole("listitem")
-    .elements();
+  await disclosure.click();
+  const list = history.getByRole("list", {
+    name: "Builds and evidence",
+    exact: true,
+  });
+  await expect.element(list).toBeVisible();
+  return list.getByRole("listitem").elements();
 }
 
 function chartGeometry(history: Locator) {
@@ -91,7 +93,7 @@ test("accepted landing order keeps a middle gap while reversed build dates retai
   );
   expect(timeAttributes([heading])).toEqual([lastBuild, firstBuild]);
   expect(history.getByRole("definition").element().textContent).toBe("3 min");
-  const rows = revealEvidence(history);
+  const rows = await revealEvidence(history);
   expect(rows.map((row) => row.textContent)).toEqual([
     `${dateWords(firstBuild)} · 6 min 5 s · exact revision a1a1a1a · Run 211 · attempt 1`,
     `${dateWords(gap)} · No build · landed revision b2b2b2b`,
@@ -191,7 +193,7 @@ test("a window of the newest 20 measured builds shows them in trunk order with t
     expect(history.getByRole(role).elements(), role).toHaveLength(0);
   }
 
-  const rows = revealEvidence(history);
+  const rows = await revealEvidence(history);
   const measures = (after: number, through: number) =>
     builds
       .filter(({ day }) => after < day && day <= through)

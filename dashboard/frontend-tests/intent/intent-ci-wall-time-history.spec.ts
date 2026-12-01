@@ -73,7 +73,9 @@ test("a measured build is a point of CI time without runner waits beside the tru
   await expect.element(mark("Nov 5 · 6 min 5 s")).toBeVisible();
 
   expect([window.innerWidth, window.innerHeight]).toEqual([390, 844]);
+  expect(opened.evidenceReads).toEqual([]);
   const evidence = await opened.openEvidenceByKeyboard();
+  expect(opened.evidenceReads).toEqual(["a".repeat(64)]);
   expect(
     evidence
       .getByRole("listitem")
@@ -93,6 +95,12 @@ test("a measured build is a point of CI time without runner waits beside the tru
   );
 
   expect(opened.scrollingSideways(), "scrolling sideways").toEqual([]);
+  const disclosure = history.getByText("Builds and evidence", { exact: true });
+  await disclosure.click();
+  await expect.element(evidence).not.toBeInTheDocument();
+  await disclosure.click();
+  await expect.element(evidence).toBeVisible();
+  expect(opened.evidenceReads).toEqual(["a".repeat(64)]);
 
   // Check again starts a new refresh round, which reads the history again.
   expect(historyReads).toEqual(["open-dough"]);

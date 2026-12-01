@@ -14,6 +14,8 @@ import { attemptLink } from "../../dashboard/test-support/ciEvidenceLabelsPage.t
 
 import { authenticatedReadEndpoint } from "../../dashboard/src/authenticatedReadRules.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
+import { historyGlance } from "../../dashboard/src/ciHistoryGlanceCapability.ts";
+import { historyEvidence } from "../../dashboard/src/projectCiHistory.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import {
@@ -25,6 +27,7 @@ import {
   openProjectCiStatus,
   publishTrunk,
 } from "../../dashboard/test-support/intentCiHistoryPage.ts";
+import { checkCiAgain } from "../../dashboard/test-support/intentCiStatusPage.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { expectNoSidewaysScrollIn } from "../../dashboard/test-support/pageLayout.ts";
 import type { CiRunAnswer } from "../../dashboard/test-support/support/baseCiActions.ts";
@@ -47,17 +50,20 @@ import { originMain } from "../../dashboard/test-support/support/sessionDialog.t
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import type { Page } from "@playwright/test";
 
-// How many times the page has asked for the trunk's CI status judgment
-// afresh, and for the CI time without runner waits history, so far.
+// The request counts for trunk judgment, compact history and evidence.
 function intentCiReads(page: Page) {
-  const reads = { judgment: 0, history: 0 };
+  const reads = { judgment: 0, chart: 0, evidence: 0, legacy: 0 };
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (url.pathname !== authenticatedReadEndpoint) return;
     const intent = url.searchParams.get("intent");
     if (intent === "ci-status" && url.searchParams.get("kept") !== "1")
       reads.judgment += 1;
-    if (intent === "ci-history") reads.history += 1;
+    if (intent !== "ci-history") return;
+    const history = url.searchParams.get(historyGlance.name);
+    if (history === historyGlance.value) reads.chart += 1;
+    else if (history === historyEvidence.value) reads.evidence += 1;
+    else reads.legacy += 1;
   });
   return reads;
 }
@@ -144,12 +150,18 @@ test.describe("checking pending landings again", () => {
     // The day the dashboard recorded it, on the reader's clock.
     const pendingGap = `${dayWords(second.at)} · Pending · CI queued or running · landed revision ${shortSha(second.revision)} · Run 42 · attempt 1`;
 
-    await test.step("CI status shows the pending gap after the last point, linked to its run", async () => {
+    await test.step("Then CI status draws the measured build before any evidence request", async () => {
       await expect(heading).toHaveText(
         "CI time without runner waits history 1 measured build · Nov 5",
       );
       await expect(buildHistoryReading(history).chart).toBeVisible();
-      await showBuildHistoryEvidence(history);
+      expect(reads).toEqual({ judgment: 1, chart: 1, evidence: 0, legacy: 0 });
+    });
+
+    await test.step("When I open Builds and evidence", () =>
+      showBuildHistoryEvidence(history));
+
+    await test.step("Then the pending gap follows the measured build and links to its run", async () => {
       await expect(buildEvidenceRows(builds)).toHaveText([
         firstPoint,
         pendingGap,
@@ -159,8 +171,11 @@ test.describe("checking pending landings again", () => {
         "https://ci.invalid/runs/42",
       );
       await expectNoSidewaysScrollIn(page, history);
+    });
+
+    await test.step("And opening the list reads the displayed evidence once", async () => {
       await untilPageReadsAnswered(page);
-      expect(reads).toEqual({ judgment: 1, history: 1 });
+      expect(reads).toEqual({ judgment: 1, chart: 1, evidence: 1, legacy: 0 });
     });
 
     // Its CI completes in 7 min 10 s, and collection measures it.
@@ -183,20 +198,26 @@ test.describe("checking pending landings again", () => {
         },
       });
 
-    await test.step("time alone, with a revision check that finds the trunk where it was, reads nothing again", async () => {
+    await test.step("When a revision check finds the trunk unchanged", async () => {
       await passTimeUntilChecked(page);
       await untilPageReadsAnswered(page);
-      expect(reads).toEqual({ judgment: 1, history: 1 });
+    });
+
+    await test.step("Then the chart and evidence keep the same reads and the pending gap", async () => {
+      expect(reads).toEqual({ judgment: 1, chart: 1, evidence: 1, legacy: 0 });
       await expect(buildEvidenceRows(builds)).toHaveText([
         firstPoint,
         pendingGap,
       ]);
     });
 
-    await test.step("the trunk moves on: the refreshed trunk reading reads the history again, and the point appears", async () => {
+    await test.step("When the trunk moves and the revision check refreshes it", async () => {
       await advanceTrunk(origin);
       await passTimeUntilChecked(page);
       await untilPageReadsAnswered(page);
+    });
+
+    await test.step("Then the chart and evidence show the completed build from one updated read each", async () => {
       await expect(buildEvidenceRows(builds)).toHaveText([
         firstPoint,
         `Nov 5 · 7 min 10 s · exact revision ${shortSha(second.revision)} · Run 42 · attempt 1`,
@@ -204,18 +225,17 @@ test.describe("checking pending landings again", () => {
       await expect(heading).toHaveText(
         "CI time without runner waits history 2 measured builds · Nov 5",
       );
-      expect(reads).toEqual({ judgment: 2, history: 2 });
+      expect(reads).toEqual({ judgment: 2, chart: 2, evidence: 2, legacy: 0 });
     });
 
-    await test.step("Check again reads the judgment and the history again, together", async () => {
-      const checkAgain = panel.getByRole("button", {
-        name: "Check again",
-        exact: true,
-      });
-      await checkAgain.click();
+    await test.step("When I check CI again", () => checkCiAgain(panel));
+
+    await test.step("Then the refreshed judgment and chart reuse the current evidence", async () => {
       await untilPageReadsAnswered(page);
-      await expect(checkAgain).toBeEnabled();
-      expect(reads).toEqual({ judgment: 3, history: 3 });
+      await expect(
+        panel.getByRole("button", { name: "Check again", exact: true }),
+      ).toBeEnabled();
+      expect(reads).toEqual({ judgment: 3, chart: 3, evidence: 2, legacy: 0 });
     });
   });
 });

@@ -6,7 +6,7 @@
 // so each point carries CI time without runner waits. A Done scope names its
 // published endpoint/date and path at that same boundary, reading collected
 // test execution time. The Done and scope views ask for the glance answer
-// (`./ciHistoryGlanceCapability.ts`); CI status keeps the full one.
+// (`./ciHistoryGlanceCapability.ts`); CI status requests evidence on demand.
 
 import {
   doneWallTimeGlanceSchema,
@@ -25,29 +25,66 @@ import {
   type ScopeHistoryEndpoint,
   type ScopeHistoryGlance,
 } from "./ciScopeHistory.ts";
+import { measuredHistoryOf } from "./landedCiHistory.ts";
 import {
-  landedCiHistorySchema,
-  measuredHistoryOf,
-  type MeasuredHistory,
-} from "./landedCiHistory.ts";
+  historyEvidence,
+  projectCiHistoryEvidenceSchema,
+  projectCiHistoryGlanceSchema,
+  type ProjectCiHistory,
+  type ProjectCiHistoryEvidence,
+} from "./projectCiHistory.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 
-export async function readIntentCiHistory(
-  source: PublishedSource,
-  signal: AbortSignal,
-): Promise<MeasuredHistory> {
-  const reading = readingCiMeasureHistoryOf(source.repository);
-  const query = new URLSearchParams({
+function projectHistoryQuery(source: PublishedSource, history: string) {
+  return new URLSearchParams({
     source: source.id,
     intent: "ci-history",
     "gap-reasons": "timing-basis",
     [historyMeasure.name]: historyMeasure.value,
+    [historyGlance.name]: history,
   });
-  const body = await authenticatedGet(query.toString(), reading, signal);
-  const parsed = landedCiHistorySchema.safeParse(body);
-  const history = parsed.success ? measuredHistoryOf(parsed.data) : undefined;
-  if (history === undefined) throw unexpectedAnswer(reading);
-  return history;
+}
+
+export async function readIntentCiHistory(
+  source: PublishedSource,
+  signal: AbortSignal,
+): Promise<ProjectCiHistory> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = projectHistoryQuery(source, historyGlance.value);
+  const parsed = projectCiHistoryGlanceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  const measured = parsed.success
+    ? measuredHistoryOf({ entries: parsed.data.entries })
+    : undefined;
+  if (!parsed.success || measured === undefined)
+    throw unexpectedAnswer(reading);
+  return {
+    observation: parsed.data.observation,
+    entries: measured.entries,
+    reference: parsed.data.reference,
+  };
+}
+
+export async function readIntentCiHistoryEvidence(
+  source: PublishedSource,
+  observation: string,
+  signal: AbortSignal,
+): Promise<ProjectCiHistoryEvidence> {
+  const reading = readingCiMeasureHistoryOf(source.repository);
+  const query = projectHistoryQuery(source, historyEvidence.value);
+  query.set(historyEvidence.observation, observation);
+  const parsed = projectCiHistoryEvidenceSchema.safeParse(
+    await authenticatedGet(query.toString(), reading, signal),
+  );
+  const measured = parsed.success ? measuredHistoryOf(parsed.data) : undefined;
+  if (
+    !parsed.success ||
+    parsed.data.observation !== observation ||
+    measured === undefined
+  )
+    throw unexpectedAnswer(reading);
+  return { ...measured, observation };
 }
 
 export async function readIntentCiScopeHistory(

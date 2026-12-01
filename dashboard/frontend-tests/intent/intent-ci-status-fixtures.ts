@@ -107,7 +107,11 @@ export function inertCiReads(
     readProof: () =>
       Promise.resolve(makeMe.aCiProof.unavailable("none").please()),
     readHistory: () =>
-      Promise.resolve(makeMe.aCiHistoryAnswer.pleaseMeasured()),
+      Promise.resolve({
+        ...makeMe.aCiHistoryAnswer.pleaseMeasured(),
+        observation: "a".repeat(64),
+      }),
+    readHistoryEvidence: unanswered,
     // Collected Done wall-time and scope history stay pending unless a case
     // answers them.
     readDoneWallTimeHistory: unanswered,
