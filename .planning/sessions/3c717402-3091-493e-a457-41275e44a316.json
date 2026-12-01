@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "3c717402-3091-493e-a457-41275e44a316",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T13:14:22.358Z",
+  "story": "SEED-413#github-failure-evidence-via-vitest",
+  "ranges": [
+    {
+      "base": "beb694e309b6d6c5b3c1b1fe59832d4aca8f9df2",
+      "candidate": "b22a2d4fb08cf92cfa60e8001defdfd028b47948"
+    }
+  ]
+}
