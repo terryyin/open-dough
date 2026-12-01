@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "2e6f812d-d3c4-486c-9efd-a8c566450bd4",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T10:38:59.917Z",
+  "story": "SEED-335#keep-review-cues-current-with-sse",
+  "ranges": [
+    {
+      "base": "d95f1ae4b9692f711d3156c4dd8c82ab2454085f",
+      "candidate": "5073e31e05b087c94d75b15dd763562bf7b112d9"
+    },
+    {
+      "base": "5073e31e05b087c94d75b15dd763562bf7b112d9",
+      "candidate": "c723ce167efc01cf849e5d92958db77082746f45"
+    },
+    {
+      "base": "c723ce167efc01cf849e5d92958db77082746f45",
+      "candidate": "3748cd9bba60c0b6d0abc2a1864c0ead8b48e950"
+    },
+    {
+      "base": "3748cd9bba60c0b6d0abc2a1864c0ead8b48e950",
+      "candidate": "1520542ff90c4f0a04f2c0812754f0b67087b0b5"
+    },
+    {
+      "base": "1520542ff90c4f0a04f2c0812754f0b67087b0b5",
+      "candidate": "a1ae4f93044fdbc5e8c281432704141bce32e8c3"
+    },
+    {
+      "base": "a1ae4f93044fdbc5e8c281432704141bce32e8c3",
+      "candidate": "f676f62d53b3ba6a03a6109091da50848e7f615c"
+    },
+    {
+      "base": "f676f62d53b3ba6a03a6109091da50848e7f615c",
+      "candidate": "d43040e16145c15cbd4cfad44326983f554148f4"
+    },
+    {
+      "base": "c49ef4910e11701316d0ca6411083b945029cf5b",
+      "candidate": "2f7fee77fb19e98a8e7143b01ca24dda722911f8"
+    },
+    {
+      "base": "89ab111313b10ffd2b320f9e9eb5c33de76decfd",
+      "candidate": "e62be5e2b9ea175c0cbc62b81f6c065a3ea12580"
+    }
+  ]
+}
