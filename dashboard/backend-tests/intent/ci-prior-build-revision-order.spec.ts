@@ -1,8 +1,9 @@
 // Measured builds that were not themselves dashboard landings still need
 // local revision order. No completion date can establish this boundary.
-// The dispatch offers Review first, so the order survives an absent checkout
-// and an offline origin, and a repository retaining more of the recorded
-// revisions still supplies it when Review lacks one
+// The dispatch offers Review first; a repository retaining more of the
+// recorded revisions still supplies the order when Review lacks one. The
+// mounted ci-history-mounted-review.spec.ts proves Review's order with the
+// checkout absent and origin offline
 // (SEED-435#read-published-ci-inputs-from-local-git slice 8).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -16,7 +17,6 @@ import {
 } from "../../server/intentCiHistoryRead.ts";
 import {
   homeReviewRepository,
-  renameExecutionCheckout,
   takeOriginOffline,
 } from "../../test-support/support/reviewRepositoryFixture.ts";
 import {
@@ -65,27 +65,6 @@ test("the local history read orders unrecorded measured revisions and excludes a
     expect(await projectHistory([origin.project])).toMatchObject(
       futureExcluded(trunk.revision("selected")),
     );
-  } finally {
-    origin.cleanup();
-  }
-});
-
-test("Review orders the retained history with the execution checkout absent and origin offline", async () => {
-  home = mkdtempSync(path.join(tmpdir(), "ci-prior-build-revision-order-"));
-  const origin = await startOrigin();
-  try {
-    const trunk = await keptTiedHistory(origin, home);
-    const review = reviewHolding(origin, trunk.revision("future"));
-    const moved = renameExecutionCheckout(origin);
-    const offline = takeOriginOffline(origin);
-    try {
-      expect(await projectHistory([review, origin.project])).toMatchObject(
-        futureExcluded(trunk.revision("selected")),
-      );
-    } finally {
-      offline.restore();
-      moved.restore();
-    }
   } finally {
     origin.cleanup();
   }

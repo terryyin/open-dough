@@ -349,7 +349,7 @@ teardown, so a shared helper would split that order.
 ### 5. Keep one proof of Review-ordered retained history
 
 Type: Structure (retrospective correction: duplicated proof)
-Status: planned
+Status: done
 Estimate: 5 active minutes
 
 Structure: delete the `:73` case from `ci-prior-build-revision-order.spec.ts`,
@@ -362,6 +362,14 @@ Proof:
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run --silent test:dashboard:backend -- ci-prior-build-revision-order.spec.ts ci-history-mounted-review.spec.ts landed-ci-history-read-window.spec.ts
 ```
+
+Delivered: the duplicate case is deleted. The mounted
+`ci-history-mounted-review.spec.ts` case, which expects the same
+`futureExcluded(selected)` order with no origin fetch or GitHub call, passed
+in the focused run with the two kept cases and
+`landed-ci-history-read-window.spec.ts`. `renameExecutionCheckout` stays
+because six other files use it. The refactor pass was skipped: the change
+only deletes one case and its import in the slice's subject spec.
 
 ## Proof ownership
 
