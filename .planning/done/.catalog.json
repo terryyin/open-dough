@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-435_resolve-ci-follow-ups-and-landed-collection-at-verified-trunk.json",
+      "identity": "SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk",
+      "completedAt": "2026-12-01T10:43:27.397Z",
+      "blob": "e2c9bb616bfd61d49acf6b73aa222d310ba89f37"
+    },
+    {
       "fileName": "SEED-335_keep-review-cues-current-with-sse.json",
       "identity": "SEED-335#keep-review-cues-current-with-sse",
       "completedAt": "2026-12-01T10:25:25.919Z",

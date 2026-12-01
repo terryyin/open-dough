@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Ai-chan",
-  "email": "ai-chan@example.org",
-  "identity": "SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk",
-  "mode": "story-branch",
-  "branch": "claude/resolve-ci-follow-ups-and-landed-collection-at-t",
-  "host": "claude"
-}
