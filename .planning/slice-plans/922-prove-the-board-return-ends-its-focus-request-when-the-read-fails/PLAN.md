@@ -113,3 +113,9 @@ concern.
 Run the focused check above on a fully awake Mac on AC under
 `caffeinate -s -i` ([AGENTS.md](../../../AGENTS.md)). Apply post-change
 refactoring before publication. Hosted CI runs the full groups.
+
+## Execution complete
+
+Product advice: no change. The correction adds mutation-proven protection for
+the Board return's end-on-settle branch, in line with the near-future
+direction on worthwhile intent protection; no queue priority changes.
