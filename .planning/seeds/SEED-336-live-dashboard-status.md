@@ -197,27 +197,63 @@ stream budget, review-state meanings and save rules are unchanged.
 
 **Identity:** SEED-336#stream-session-status
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/925-see-session-status-change-live/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c404784e9548625e8eb652d8c81488037c5b2b84d423a45e052ab685b141e483","plan":"076414bf02fb0a0f75272ce821bee61842da4f4ec87a049b8ba01980278286f9"}}
 ```
 
 #### Goal
 
-A developer watching the Board and Sessions sidebar sees a session start,
-wait for input, report, or finish as soon as the dashboard observes it.
+A developer watching the Board or Sessions sidebar sees sessions start, need
+input, report, and finish when the dashboard observes those changes. Two open
+pages stay current without each asking the machine for the same status on a
+timer.
 
-#### Scope and evaluation
+#### Scope
 
-- Reuse the shared dashboard stream and the existing server-side machine-session
-  observation across projects. Keep explicit post-action reads and catch-up
-  where needed. Share native host sampling where a host requires it, and send
-  compact changes or a revision notification rather than repeating snapshots.
-- A session changes while two pages are open. Each page reflects the same
-  observed state and attention cue, without steady overview GETs or a second
-  observation loop for each tab. Feedback maintenance can reuse the same live
-  session state where it currently polls that overview. An idle tab should
-  consume less traffic than the current conditional polling baseline.
+- Carry machine-wide overview changes on the dashboard's existing SSE
+  connection. The shared server observation supplies the same session identities,
+  status and attention cues as the HTTP overview, including sessions from
+  other configured projects. Keep native sampling shared; the number of
+  viewers does not set its cadence.
+- Keep one overview per page for the Board, sidebar and Feedback maintenance.
+  A connected page reconciles its overview on a changed observation and skips
+  steady overview GETs. Use a compact revision notice and read the overview
+  when needed to reconcile it. Preserve prompt reads from actions and the fresh
+  read after switching hosts. Retained session detail still loads on demand.
+- When delivery is unavailable, visible pages use the conditional HTTP
+  overview. Keep the last confirmed view while catching up and reconcile when
+  the page returns or streaming recovers. Delayed reads must respect a newer
+  confirmed action, including deletion. Published story progress continues to
+  come from Git. CI follow-up, host status, review cues and terminal transport
+  have their own delivery paths.
+- Compare a quiet streaming page with the existing conditional overview
+  polling under matching conditions. Count overview requests and attributable
+  bytes, and check that two viewers share native sampling. Compare the delay
+  from a settled changed machine observation to its visible cue. The gain is
+  fewer requests and bytes at idle, and changes rendered without waiting for
+  the next browser polling turn.
+- Long local macOS checks need a fully awake host on AC power. The traffic
+  comparison uses the same fixture, number of pages and observation cadence
+  in both runs.
 
-Faster session visibility is useful before CI follow-up or host status migrates.
+#### Key examples
+
+1. Two visible pages have streams and show work from different projects. A
+   session starts, is observed waiting for input, submits a report, then is
+   observed Done. The matching card and sidebar views reflect each resulting
+   observation and attention cue, with both viewers using the same machine
+   observation and no additional SSE connection per page.
+2. One page loses its stream or has no stream slot while a session changes.
+   Its conditional HTTP reads bring it current while keeping settled rows
+   during a failed read. When its stream recovers, or the page returns from
+   hidden, it catches up and a healthy stream replaces periodic overview reads.
+3. A developer switches hosts or changes a session while streaming. The action
+   gets its prompt read with the existing freshness rules. An older in-flight
+   answer cannot bring back a deleted row, and opening a retained session still
+   fetches its full detail only when needed.
+4. Feedback maintenance is open on a streaming page. A new maintenance status
+   reaches the setting using the page's overview. Once the page settles, a quiet
+   minute uses no periodic overview GETs and transfers fewer session-related
+   bytes than conditional polling.
 
 <a id="stream-ci-follow-up-status"></a>
 
