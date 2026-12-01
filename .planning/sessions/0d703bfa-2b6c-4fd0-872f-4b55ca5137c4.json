@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "0d703bfa-2b6c-4fd0-872f-4b55ca5137c4",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T13:52:18.939Z",
+  "story": "SEED-353#declare-retained-landing-recovery-state",
+  "ranges": [
+    {
+      "base": "9444be4a6782f9af32e24014a288924613684c99",
+      "candidate": "a95b28559a0028dc074a39d4f7f3cb689cbd222f"
+    },
+    {
+      "base": "a95b28559a0028dc074a39d4f7f3cb689cbd222f",
+      "candidate": "b5069b26cf353c83860a4ecc192c30059ee52bc5"
+    },
+    {
+      "base": "b5069b26cf353c83860a4ecc192c30059ee52bc5",
+      "candidate": "9911d799e2b9799de49d461ef395008a9fa589fc"
+    },
+    {
+      "base": "9911d799e2b9799de49d461ef395008a9fa589fc",
+      "candidate": "be5854450fc27fd46ea399bd21af729fea30b1bb"
+    },
+    {
+      "base": "be5854450fc27fd46ea399bd21af729fea30b1bb",
+      "candidate": "283367157ccb6824194892c52362735e2f8376cc"
+    },
+    {
+      "base": "283367157ccb6824194892c52362735e2f8376cc",
+      "candidate": "29be00aad5353fd6d323e81dd2ca34e78072ce78"
+    },
+    {
+      "base": "29be00aad5353fd6d323e81dd2ca34e78072ce78",
+      "candidate": "f03a84cf7fca40ee55fe1a6e17bb41998914d99e"
+    }
+  ]
+}
