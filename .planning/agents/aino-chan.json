@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-336#show-github-retry-on-the-dashboard",
+  "host": "claude"
+}
