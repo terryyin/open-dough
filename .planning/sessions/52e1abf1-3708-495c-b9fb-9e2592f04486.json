@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "52e1abf1-3708-495c-b9fb-9e2592f04486",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T13:47:53.476Z",
+  "story": "SEED-413#routed-origin-ci-and-start-origins-via-vitest",
+  "ranges": [
+    {
+      "base": "284265540c1ebc896ab4e82c79ef0e92cd13b257",
+      "candidate": "b5ed86617d5698aa23dace81666cc41e84a4d47c"
+    }
+  ]
+}
