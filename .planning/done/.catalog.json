@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_github-failure-evidence-via-vitest.json",
+      "identity": "SEED-413#github-failure-evidence-via-vitest",
+      "completedAt": "2026-12-01T14:14:35.806Z",
+      "blob": "1f9676adf79bed54f7829835f66b7348be0cdc26"
+    },
+    {
       "fileName": "SEED-353_declare-retained-landing-recovery-state.json",
       "identity": "SEED-353#declare-retained-landing-recovery-state",
       "completedAt": "2026-12-01T13:25:24.344Z",

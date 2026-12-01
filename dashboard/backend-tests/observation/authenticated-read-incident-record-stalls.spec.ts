@@ -8,7 +8,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { expect, test } from "vitest";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import {
   incidentEntries,
@@ -84,4 +84,4 @@ test("stalls past the third in one window are folded into one entry, with the lo
   } finally {
     rmSync(machine, { recursive: true, force: true });
   }
-});
+}, 30_000);

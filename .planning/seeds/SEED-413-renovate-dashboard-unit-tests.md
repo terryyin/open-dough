@@ -233,59 +233,6 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
   observation while an ordinary ask still reuses a held observation. A full
   answer accepted as gzip decodes to the plain response.
 
-<a id="github-failure-evidence-via-vitest"></a>
-
-### Prove bounded GitHub failure evidence in Node Vitest
-
-**Identity:** SEED-413#github-failure-evidence-via-vitest
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"41562c1f13d227f18c6bf54b4d7b63cfa5a82e3ee69bf53468ad89e4306bb676","plan":"ae9bf0b9a47996772520f5fac05aa83d9540960d25844dadafa952be936e130a"}}
-```
-
-- **Goal.** Dashboard and CI maintainers get fast Node Vitest feedback that
-  authenticated GitHub reads leave bounded, safe evidence of their failures.
-  This removes the family's last Chromium backend cases and so supplies the
-  [runner cutover](#retire-legacy-dashboard-backend-runner).
-- **Scope.** The seven `dashboard/backend-tests/observation/` specs still on
-  the legacy runner at the 1 December 2026 recount (`c20edc5a5`, 15 cases):
-  `authenticated-read-diagnostics{,-bounds}` and
-  `authenticated-read-incident-record{,-bounds,-lifecycle,-restart,-stalls}`.
-  - Prove the failure diagnostic, its newest-100 and safe-metadata bounds,
-    attribution to the admitted pin, and the oversized-answer incident record
-    in process over Node HTTP. Start no dashboard server for these cases.
-  - Keep real dashboard processes where the observation is about processes:
-    the record across a replaced server, the record's bounds across writers,
-    clean close and a killed process, the in-place restart, and stalls.
-  - Retire the three diagnostics cases that the delivered
-    `authenticated-read-diagnostics-admission-node` spec already proves:
-    the empty history, the refusals, and the production mount.
-  - Lifetime, shared ownership and diagnostic admission were delivered by
-    [GitHub request lifetime and shared ownership](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-request-lifetime-and-evidence-via-vitest).
-- **Exclusions.** The other observation specs, which belong to
-  [shared GitHub reads and the revision stream](#shared-github-reads-and-revision-stream-via-vitest),
-  and the runner removal.
-- **Key examples.**
-  - Two readers wait on one admitted shared read and GitHub refuses it. The
-    diagnostic read lists one entry with its cause, status and admitted pin.
-    A reader that leaves early adds no entry.
-  - After 101 failures, the history keeps the newest 100 of that source.
-    Another source's list stays empty. Malformed, oversized or secret-like
-    request metadata never appears.
-  - GitHub answers an admitted read with more than the output bound. The
-    incident history records the source, the cause `output-bound` and a
-    local failure, with no status, no rate limit and no secret.
-  - A replacement dashboard on the same machine lists the earlier process's
-    failures, newest first, with their attribution. It reads a cleanly closed
-    process as ended and a killed one as lost, and keeps the two instances
-    of an in-place restart apart.
-  - Stalls past the third in one window are folded into one entry, which is
-    written on close.
-- **Replacement trace.** Split at delivered slice 5 from
-  SEED-413#github-request-lifetime-and-evidence-via-vitest
-  ([plan 890](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/slice-plans/890-prove-github-request-lifetime-and-evidence-on-vitest/PLAN.md)).
-
-**Plan.** [Prove bounded GitHub failure evidence in Node Vitest](../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md)
-
 <a id="shared-github-reads-and-revision-stream-via-vitest"></a>
 
 ### Prove shared GitHub reads and the revision stream in Node Vitest
@@ -309,7 +256,7 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
   them. Preserve the Dashboard's behavior and the separate end-to-end
   journeys. The stream work carries forward the remaining
   [published refresh lifecycle proof](https://github.com/terryyin/open-dough/blob/1c16742096a870ab1cb988b9757c1b3b64c3fad9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#published-refresh-lifecycle-via-vitest).
-  [Bounded diagnostic evidence](#github-failure-evidence-via-vitest),
+  [Bounded diagnostic evidence](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest),
   [routed origins](#routed-origin-ci-and-start-origins-via-vitest), and
   [runner retirement](#retire-legacy-dashboard-backend-runner) each have
   their own story.
@@ -441,7 +388,7 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 - **Prerequisite.** The product stories in the coverage map and the repeat
   correction supply the product-proof disposition before the legacy runner
   is removed. Three remain: the
-  [GitHub failure evidence](#github-failure-evidence-via-vitest),
+  [GitHub failure evidence](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest),
   [shared GitHub reads and the revision stream](#shared-github-reads-and-revision-stream-via-vitest)
   and [routed-origin CI and start origins](#routed-origin-ci-and-start-origins-via-vitest).
 - **Effort hypothesis.** M, medium confidence, assuming the suppliers land
@@ -508,7 +455,7 @@ or removed once its behavior or duplicate is accounted for.
 | Eleven backend Intent paths in the [repeat proof selection](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/slice-plans/607-close-landed-ci-repeat-check-gaps/proof-selection.txt) | [Automatic repeat correction](https://github.com/terryyin/open-dough/blob/cab1462759ae5824958396f60da8b2b33570181b/.planning/seeds/SEED-324-landed-ci-repeat-checks-under-high-load.md#close-landed-ci-repeat-check-gaps) owns 47 Node Vitest cases and the accepted load proof. [Runner cutover](#retire-legacy-dashboard-backend-runner) owns the remaining `landed-ci-server-lifetime` fixture case. The six browser specs retain their E2E owners. |
 | 12 observation Playwright paths | [Published read admission in Node Vitest](https://github.com/terryyin/open-dough/blob/ebdf4ebac57a7d7cd41172def1b8089a2d4fd455/.planning/slice-plans/860-prove-published-read-admission-on-vitest/PLAN.md#final-family-measurement) |
 | 15 observation Playwright paths | [Prove published refresh lifecycle in Node Vitest](https://github.com/terryyin/open-dough/blob/1c16742096a870ab1cb988b9757c1b3b64c3fad9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#published-refresh-lifecycle-via-vitest), completed on Node Vitest for retained answers and cross-revision reuse; the surviving revision check and stream specs moved to [shared GitHub reads and the revision stream](#shared-github-reads-and-revision-stream-via-vitest) |
-| 23 observation Playwright paths | [Authenticated GitHub observation in Node Vitest](https://github.com/terryyin/open-dough/blob/71cc76188db2356fd0f4cd2f064cfd27be95c037/.planning/slice-plans/862-prove-authenticated-github-observation-on-vitest/PLAN.md#local-gate-and-delivery) for ten paths and the delivered cases of two shared paths; [Prove GitHub request lifetime and shared ownership in Node Vitest](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-request-lifetime-and-evidence-via-vitest) for the delivered lifetime, owner, and admission proofs; [Prove bounded GitHub failure evidence in Node Vitest](#github-failure-evidence-via-vitest) for the remaining diagnostic and incident paths of that 13 |
+| 23 observation Playwright paths | [Authenticated GitHub observation in Node Vitest](https://github.com/terryyin/open-dough/blob/71cc76188db2356fd0f4cd2f064cfd27be95c037/.planning/slice-plans/862-prove-authenticated-github-observation-on-vitest/PLAN.md#local-gate-and-delivery) for ten paths and the delivered cases of two shared paths; [Prove GitHub request lifetime and shared ownership in Node Vitest](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-request-lifetime-and-evidence-via-vitest) for the delivered lifetime, owner, and admission proofs; [Prove bounded GitHub failure evidence in Node Vitest](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest) for the remaining diagnostic and incident paths of that 13 |
 | 12 observation Playwright paths still on the legacy runner at the 1 December 2026 recount, listed in that story | [Shared GitHub reads and the revision stream](#shared-github-reads-and-revision-stream-via-vitest) |
 | 21 review Playwright paths | [Published Review comparisons in Node Vitest](https://github.com/terryyin/open-dough/blob/cc7802ace20bd4475751c5e75713d983290607e5/.planning/slice-plans/863-prove-published-review-comparisons-on-vitest/PLAN.md#proof-and-local-gate), completed on Node Vitest with three Review journeys retained in E2E |
 | 10 review Playwright paths | [Prove retained landing capture in Node Vitest](https://github.com/terryyin/open-dough/blob/079e46bf6b7d47136c435480541b9b8decd2cc29/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#landing-capture-evidence-via-vitest) |
