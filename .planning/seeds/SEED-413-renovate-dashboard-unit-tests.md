@@ -344,24 +344,48 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 
 **Identity:** SEED-413#routed-origin-ci-and-start-origins-via-vitest
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/937-prove-routed-origin-ci-reads-and-session-start-origins-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"5055d46b8fe178930dfad78cff300cefc30242b9d2ca6004c23d3a77fd92650c","plan":"f61b9dd07e38d6d78ab5231b4677801a22e6219fa85d21d1864e8157fbbf220d"}}
 ```
 
-- **Goal.** Developers changing Intent's routed-origin CI reads or a session
-  start's origin get fast, typed Node Vitest feedback instead of Chromium
-  backend cases.
-- **Scope.** The 11 specs still on the legacy runner at the 1 December 2026
-  recount (about 18 cases): the five mounted routed-origin Intent specs
+- **Goal.** Give Dashboard maintainers fast, typed Node Vitest feedback for
+  Intent's routed-origin CI reads, native Start handoffs, and the installed
+  private Git origins that make those starts testable. Clear this portion of
+  the legacy backend runner's product and fixture coverage for the cutover.
+- **Scope.** Migrate the 11 specs selected on fetched trunk on 1 December 2026
+  (19 legacy cases). The five Intent specs are
   `intent-ci-status-{shared-refresh,story-branch}`,
-  `ci-comparison-mounted-{review,taken-branch}` and
-  `ci-history-mounted-review`, following the Vitest pattern of
-  `review/shared-origin-trunk-required-branch.spec.ts`, with
-  `followUpAdmission.ts`'s `ProjectRefresh` argument made required; the two
-  blank Start handoff specs `agent-launch-start-session-{handoff-cursor,landing-policy}`;
-  and the four `start-origin-{default,demand,isolation,private}` specs,
-  preserving the private installed fixture behavior (fixture source, object
-  isolation, failure cleanup and copy ownership) wherever it remains in use.
-  Recount from fetched trunk at refinement.
+  `ci-comparison-mounted-{review,taken-branch}`, and `ci-history-mounted-review`.
+  Use the verified-origin proof in
+  `review/shared-origin-trunk-required-branch.spec.ts` as the reference for
+  real Git coverage and make `followUpContextInput` require its owner's
+  `ProjectRefresh`. The native handoff specs are
+  `agent-launch-start-session-{handoff-cursor,landing-policy}`. The installed
+  origin specs are `start-origin-{default,demand,isolation,private}`.
+  Preserve fixture source, object isolation, failure cleanup, and copy
+  ownership wherever the fixture serves existing cases. Runner retirement,
+  other backend families, and released-installation provenance each have
+  their own stories.
+- **Key examples.**
+  - While a Board open holds a verified trunk transfer, a cold CI status
+    joins it and answers from the verified history. Kept and malformed reads
+    start no new origin work. An off-watch branch is judged at its covered
+    head, follows a later push, and distinguishes deletion from an outage.
+  - With the execution checkout absent, a Done comparison and selected
+    range use exact Git and Actions evidence from Review. An off-watch Taken
+    comparison obtains the recorded branch and its claim parent from one
+    answering snapshot. A claim that changes during verification cannot be
+    paired with the old branch. A named retained history uses Review's Git
+    order with origin offline, even when all build times tie.
+  - A blank auto-land Start gives only its bound Codex thread or Cursor
+    Shell hook the handoff. Review mode and a non-blank Start give no ready
+    handoff. An isolated Start lands through the installed delivery command,
+    retains the accepted comparison and reports to its bound session.
+  - A default origin starts from the installed skills and an empty valid
+    backlog. Described, kept, and run-wide origins retain their named
+    revisions in private copies. Editing, publishing, or removing one copy
+    leaves its peers usable. Fresh preparation reads current working-tree
+    skills. A failed preparation or initialization cleans its own state
+    while a completed peer remains usable, with the original error visible.
 - **Split.** Terry split this out of the runner cutover on 1 December 2026.
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
