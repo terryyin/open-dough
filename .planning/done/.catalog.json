@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_github-failure-evidence-via-vitest.json",
+      "identity": "SEED-413#github-failure-evidence-via-vitest",
+      "completedAt": "2026-12-01T14:14:35.806Z",
+      "blob": "1f9676adf79bed54f7829835f66b7348be0cdc26"
+    },
+    {
       "fileName": "SEED-435_hold-automatic-start-on-unverified-git.json",
       "identity": "SEED-435#hold-automatic-start-on-unverified-git",
       "completedAt": "2026-12-01T10:45:15.313Z",
