@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "3bd26da5-1214-4676-b167-4ec0a2957577",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T11:19:06.281Z",
+  "story": "SEED-452#observe-frontend-tester-startup-timeouts",
+  "ranges": [
+    {
+      "base": "392a61a349b5b9072e7af629b8addf24af7436c7",
+      "candidate": "7937b838436c7570683a3a9d927d79ae20fc90e0"
+    },
+    {
+      "base": "7937b838436c7570683a3a9d927d79ae20fc90e0",
+      "candidate": "b359979089bad88a772fd42c4b19a9f775455720"
+    },
+    {
+      "base": "b359979089bad88a772fd42c4b19a9f775455720",
+      "candidate": "f3d447e14805800289101d01251d69ab5f1bc81f"
+    },
+    {
+      "base": "f3d447e14805800289101d01251d69ab5f1bc81f",
+      "candidate": "b8dc3904f0d6b036516582819b34ef6e82c3b6f4"
+    },
+    {
+      "base": "b8dc3904f0d6b036516582819b34ef6e82c3b6f4",
+      "candidate": "3b29a7e6a48618a6994c408d5400e913e92589af"
+    },
+    {
+      "base": "3b29a7e6a48618a6994c408d5400e913e92589af",
+      "candidate": "c5c8700a6c1be910318c5ba2964509f2ec9e9607"
+    },
+    {
+      "base": "57ac9f4b14e82b41d0b98e1f10843f45808cfb07",
+      "candidate": "d8320e170d69b30397439b9a57a0877c17eeee81"
+    }
+  ]
+}
