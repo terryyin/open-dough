@@ -17,7 +17,7 @@ import {
   titlesOfA,
   routeFailingRevisionStreams,
 } from "../../dashboard/test-support/revisionStreamJourney.ts";
-import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSchedule.ts";
+import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSilence.ts";
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { serveDoughnut } from "../../dashboard/test-support/doughnutJourney.ts";

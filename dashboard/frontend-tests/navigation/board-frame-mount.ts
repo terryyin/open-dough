@@ -1,8 +1,6 @@
 import { createElement, Fragment, useState } from "react";
 import { expect, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import type { AcceptanceAnswer } from "../../src/agentLaunchClient.ts";
 import {
   DashboardApplication,
   type DashboardSettingsSources,
@@ -11,7 +9,6 @@ import { ConfiguredDashboard } from "../../src/ConfiguredDashboard.tsx";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
 import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
-import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { PageReads } from "../../src/pageReads.tsx";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
@@ -28,20 +25,15 @@ import { withPagePreferences } from "../../test-support/component-mount/framePre
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import {
+  type BoardFrameMachine,
+  boardFrameMachineSessions,
+} from "./board-frame-machine-sessions.ts";
+import {
   boardFrameObservationSupplying,
-  emptyMachineAnswer,
   forceRevisionStreamDelivery,
 } from "./board-frame-observation-supply.ts";
 
-export type BoardFrameMachine = {
-  readonly answer?: MachineAnswer & { readonly revision?: string };
-  readonly read?: MachineReadSource["readSessionsSince"];
-  readonly accept?: (
-    ...args: Parameters<MachineReadSource["requestAcceptance"]>
-  ) => Promise<AcceptanceAnswer>;
-  // Answers when a running attempt changed, which asks for a prompt read.
-  readonly waitForChange?: MachineReadSource["waitForAttemptChange"];
-};
+export type { BoardFrameMachine };
 
 function DashboardWithSettings({
   projects: initialProjects,
@@ -134,20 +126,15 @@ export async function mountBoardFrame(
     ...(detailFile === undefined ? {} : { detailFile }),
     ...(readProfiles === undefined ? {} : { readProfiles }),
     ...(revisionCheck === undefined ? {} : { checkRevision: revisionCheck }),
-    machineAnswer: machine.answer ?? emptyMachineAnswer(),
-    ...(machine.read === undefined ? {} : { machineRead: machine.read }),
-    ...(machine.accept === undefined ? {} : { accept: machine.accept }),
     ...(doneCatalog === undefined ? {} : { doneCatalog }),
     ...(listPublishedSessions === undefined ? {} : { listPublishedSessions }),
+    ...(reviewStates === undefined ? {} : { reviewStates }),
   });
   const projects = snapshots.map(({ source }) => source);
   const reads = pageReadsSupplying({
     sessions,
     observation: supply.observation,
-    machine:
-      machine.waitForChange === undefined
-        ? supply.machine
-        : { ...supply.machine, waitForAttemptChange: machine.waitForChange },
+    machine: boardFrameMachineSessions(machine),
     ...(intentReads === undefined ? {} : { intent: intentReads }),
     ...(done === undefined ? {} : { done }),
     ...(ci === undefined ? {} : { ci }),
@@ -218,5 +205,8 @@ export async function mountBoardFrame(
     snapshotAsks: supply.snapshotAsks,
     detailPaths: supply.detailPaths,
     subscriptionCount: supply.subscriptionCount,
+    reviewStatesStreamed: supply.reviewStatesStreamed,
+    revisionStreamLost: supply.revisionStreamLost,
+    revisionUnchanged: supply.revisionUnchanged,
   };
 }

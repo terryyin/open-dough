@@ -1,7 +1,7 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { boardReading as board } from "./board-reading-page.ts";
-import { emptyMachineAnswer } from "./board-frame-observation-supply.ts";
+import { emptyMachineAnswer } from "./board-frame-machine-sessions.ts";
 import {
   answerTerminal,
   backlogCard,

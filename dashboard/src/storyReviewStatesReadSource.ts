@@ -6,7 +6,21 @@ import {
   storyReviewStatesAnswerSchema,
   type StoryReviewMark,
   type StoryReviewStateChange,
+  type StoryReviewStatesAnswer,
 } from "./storyReviewState.ts";
+
+// A project's marks as the dashboard server answered them, with the serving
+// server instance and the sequence of its last saved change, so a page can
+// keep the newest answer from one instance.
+export class OrderedStoryReviewMarks extends Map<string, StoryReviewMark> {
+  readonly serverInstance: string;
+  readonly sequence: number;
+  constructor({ stories, serverInstance, sequence }: StoryReviewStatesAnswer) {
+    super(Object.entries(stories));
+    this.serverInstance = serverInstance;
+    this.sequence = sequence;
+  }
+}
 
 const notRead = "The review state could not be read.";
 
@@ -24,14 +38,12 @@ export type StoryReviewStatesReadSource = (
 
 export const authenticatedStoryReviewStatesReads: StoryReviewStatesReadSource =
   async (project, change) =>
-    new Map(
-      Object.entries(
-        storyReviewStatesAnswerSchema.parse(
-          await localSettingRequest(
-            `${storyReviewStateEndpoint}?id=${encodeURIComponent(project)}`,
-            change,
-            change === undefined ? notRead : reviewStateNotSaved,
-          ),
-        ).stories,
+    new OrderedStoryReviewMarks(
+      storyReviewStatesAnswerSchema.parse(
+        await localSettingRequest(
+          `${storyReviewStateEndpoint}?id=${encodeURIComponent(project)}`,
+          change,
+          change === undefined ? notRead : reviewStateNotSaved,
+        ),
       ),
     );

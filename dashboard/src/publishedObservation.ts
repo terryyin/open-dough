@@ -38,11 +38,13 @@ import {
   unlistedNotice,
   type FocusedStoryCard,
 } from "./storyCardFocus.ts";
+import type { ReviewStateDelivery } from "./reviewStateStream.ts";
 
 const noBranchHeads: StoryBranchHeads = new Map();
 export function usePublishedObservation(
   initialSource: PublishedSource | undefined,
   reads: PublishedObservationReadSource,
+  reviewDelivery: ReviewStateDelivery,
 ) {
   const schedule = useTransientRecoverySchedule();
   // The project this dashboard is currently observing. Selecting another
@@ -175,6 +177,7 @@ export function usePublishedObservation(
   const connection = useObservedRevisionDelivery({
     checkRevision: reads.checkRevision,
     subscribeRevision: reads.subscribeRevision,
+    reviewDelivery,
     source,
     shownRevision: work?.revision,
     shownRefAskedAt: work?.refAskedAt,

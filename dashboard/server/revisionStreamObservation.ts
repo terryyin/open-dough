@@ -11,7 +11,9 @@
 // ends them; the last stream closing stops the observation. No daemon,
 // database, or cross-process scheduler. A pending open's controller is
 // tracked from admission so a page departure or boundary close during
-// request-owner scope resolution releases that open before it joins.
+// request-owner scope resolution releases that open before it joins. A
+// stream that asks for review states gets them first
+// (`./reviewStatesStream.ts`).
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -19,6 +21,8 @@ import { requestOwnerScope } from "./ghRead.ts";
 import type { RevisionStreamAsk } from "./requestedRevisionStream.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
 import { endRevisionStream } from "./revisionStreamEvents.ts";
+import type { ReviewStateChanges } from "./reviewStateChanges.ts";
+import { openReviewStates } from "./reviewStatesStream.ts";
 import {
   SourceRevisionStream,
   type RevisionStreamReaders,
@@ -40,7 +44,10 @@ export class RevisionStreamObservation {
   private unscoped = 0;
   private registryClosed = false;
 
-  constructor(private readonly readers: RevisionStreamReaders) {}
+  constructor(
+    private readonly readers: RevisionStreamReaders,
+    private readonly reviewChanges: ReviewStateChanges,
+  ) {}
 
   async open(
     source: PublishedSource,
@@ -57,11 +64,20 @@ export class RevisionStreamObservation {
     req.on("close", depart);
     res.on("close", depart);
     const scope = await requestOwnerScope();
-    if (admission.signal.aborted || this.registryClosed) {
-      this.readers.tracked.delete(admission);
-      endRevisionStream(res);
-      return;
-    }
+    if (this.departed(admission, res)) return;
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-store",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+    // Flush before any wait so a preview compression layer cannot hold the
+    // first event for a full buffer.
+    if (typeof res.flushHeaders === "function") res.flushHeaders();
+    traceRevisionObservation(`stream opened at ${ask.at}`);
+    if (ask.reviews)
+      await openReviewStates(res, this.reviewChanges).catch(() => undefined);
+    if (this.departed(admission, res)) return;
     // An undefined scope shares nothing: each stream observes alone.
     const key =
       scope === undefined
@@ -74,17 +90,15 @@ export class RevisionStreamObservation {
       });
       this.byKey.set(key, observation);
     }
-    res.writeHead(200, {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-store",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no",
-    });
-    // Flush before any wait so a preview compression layer cannot hold the
-    // first event for a full buffer.
-    if (typeof res.flushHeaders === "function") res.flushHeaders();
-    traceRevisionObservation(`stream opened at ${ask.at}`);
     observation.open(ask, req, res, admission);
+  }
+
+  // Releases an open its page left, or the boundary closed, before it joined.
+  private departed(admission: AbortController, res: ServerResponse): boolean {
+    if (!admission.signal.aborted && !this.registryClosed) return false;
+    this.readers.tracked.delete(admission);
+    endRevisionStream(res);
+    return true;
   }
 
   close(): void {

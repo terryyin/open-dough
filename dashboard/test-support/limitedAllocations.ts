@@ -4,11 +4,18 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderSlicePlan } from "../../Distribution/tests/support/published-plan.mjs";
 import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
 import { materializeRepository } from "../../Distribution/tests/support/repository-fixture.mjs";
-import type { RepositoryBuilder } from "../../Distribution/tests/support/repositoryTestData.mjs";
+import type {
+  RepositoryBuilder,
+  RevisionFacts,
+} from "../../Distribution/tests/support/repositoryTestData.mjs";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { expect } from "./dashboardTest.ts";
+import { serveCommitted } from "./committedFiles.ts";
 import { publishMain } from "./committedOriginRepo.ts";
 import { describedRevisions } from "./describedRevisions.ts";
+import { holdAuthenticatedReadsWhere } from "./holdAuthenticatedReads.ts";
+import { limiting, waitSeconds } from "./limitedReadingJourney.ts";
+import { repository } from "./limitedReadingRecords.ts";
 import { publishes } from "./support/fakeGitHub.ts";
 import {
   addingCommit,
@@ -59,9 +66,18 @@ export const unavailableStory = story(
 export const takenAt = new Date("2026-10-07T08:55:00.000Z");
 const plannedAt = new Date("2026-10-07T08:50:00.000Z");
 
+// The published revision also holds `doneRecords`, when given.
 export async function publishedLimitedAllocations(
   afterGitHubStops: (cleanup: () => Promise<void>) => void,
-  { besideUnavailable = false, withLaterPublication = false } = {},
+  {
+    besideUnavailable = false,
+    withLaterPublication = false,
+    doneRecords = [],
+  }: {
+    besideUnavailable?: boolean;
+    withLaterPublication?: boolean;
+    doneRecords?: RevisionFacts["doneRecords"];
+  } = {},
 ) {
   const stories = [
     keptStory,
@@ -123,7 +139,7 @@ export async function publishedLimitedAllocations(
         }),
       planned,
     )
-    .withRevision("published");
+    .withRevision("published", { doneRecords });
   const history = (
     withLaterPublication
       ? publishedHistory.withRevision("later")
@@ -162,6 +178,42 @@ export async function publishedLimitedAllocations(
     takeOf,
   };
 }
+
+// Serves `allocations` to the page while `open` opens it, with GitHub
+// refusing the first withheld Take, directing a wait of `directed` seconds,
+// once the kept Take has reached GitHub. Both withheld Takes are held until
+// the plan clocks are answered; the other is let through only once the
+// refusal has reached the page.
+export async function openedWhileLimited(
+  page: Page,
+  { published, kept, withheld, planPaths }: LimitedAllocations,
+  open: () => Promise<unknown>,
+  directed = waitSeconds,
+) {
+  const [refused, beside] = withheld;
+  const answers = limiting(page, published, directed);
+  serveCommitted(page, repository, published, answers.answer);
+  answers.limit(refused.matches, kept.matches);
+  const hold = (which: (query: URLSearchParams) => boolean) =>
+    holdAuthenticatedReadsWhere(page, which, []);
+  const firstTake = await hold(refused.readsTake);
+  const laterTake = await hold(beside.readsTake);
+  const clocks = planClocksAnswered(page, published.revision, planPaths);
+  const refusal = observedRead(page, refused.readsTake);
+  try {
+    await open();
+    await clocks;
+    firstTake.release();
+    expect((await refusal).status()).toBe(502);
+  } finally {
+    firstTake.release();
+    laterTake.release();
+  }
+}
+
+type LimitedAllocations = Awaited<
+  ReturnType<typeof publishedLimitedAllocations>
+>;
 
 // The limit concerns allocation enrichment. Let the independent plan clocks
 // settle through their HTTP boundary first, however the server reads them.

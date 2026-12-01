@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useVisibleProjects } from "./projectList.tsx";
 import { DashboardBanner } from "./DashboardBanner.tsx";
 import { usePublishedObservation } from "./publishedObservation.ts";
@@ -17,6 +17,7 @@ import type { PublishedSource } from "./publishedSource.ts";
 import { ConfiguredDashboardContent } from "./configuredDashboardContent.tsx";
 import { ConfiguredDashboardFrame } from "./configuredDashboardFrame.tsx";
 import { PageReadsOnPage, type PageReads } from "./pageReads.tsx";
+import { reviewStateStream } from "./reviewStateStream.ts";
 import { TransientRecoveryOnPage } from "./transientRecovery.ts";
 
 export type DashboardSelection = {
@@ -50,6 +51,8 @@ function ConfiguredDashboardBody({
 }) {
   useBoardScrolling(settingsOpen);
   const projects = useVisibleProjects();
+  // Story review states arrive on the page's revision stream.
+  const [reviewStream] = useState(reviewStateStream);
   const initialSource = useRef(
     parseRoute(window.location, projects).route.source,
   );
@@ -67,7 +70,11 @@ function ConfiguredDashboardBody({
     reading,
     readAfresh,
     selectSource,
-  } = usePublishedObservation(initialSource.current, reads.observation);
+  } = usePublishedObservation(
+    initialSource.current,
+    reads.observation,
+    reviewStream,
+  );
   const readFailure = attempt.status === "failed" ? attempt.problem : undefined;
   const launches = useAgentLaunches(
     {
@@ -133,7 +140,7 @@ function ConfiguredDashboardBody({
   );
 
   return (
-    <PageReadsOnPage reads={reads}>
+    <PageReadsOnPage reads={reads} reviewStream={reviewStream}>
       <LaunchesOnPage value={launches}>
         <StoryLaunchHandoffOnPage>
           <FollowUpNavigationOnPage value={openFollowUp}>
