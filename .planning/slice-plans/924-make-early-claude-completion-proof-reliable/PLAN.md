@@ -172,3 +172,16 @@ run and keep the adjacent early deletion control in the final selection:
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u NO_COLOR -u FORCE_COLOR \
   npm run test:dashboard:backend -- 'sessions/agent-completion-(binding|early-recovery)\.spec\.ts$' --workers=1 --reporter=verbose
 ```
+
+## Execution complete
+
+Product advice: no change to queued priorities. All six original observations
+survive at about 55% of their timed cost (held-case sum 5.30 s to 2.89 s at
+load about 5). The plan's "shorter in aggregate" aim gave way to the 250-line
+check: the spec files hold 119 lines and the shared fixture 214. That fixture
+and `agent-completion-early-recovery.spec.ts` now hold two copies of the same
+held Claude launch setup, and the control still runs the installed Take with a
+30 s wait. Moving that control onto `heldClaudeCompletion()` and
+`makeMe.aStartCommand` is the natural next candidate under SEED-341, once it no
+longer needs to stay unchanged. High-load headroom rests on the pending backend
+CI verdict for this branch.
