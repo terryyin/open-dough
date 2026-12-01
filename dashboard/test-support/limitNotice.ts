@@ -9,8 +9,7 @@ import { expect } from "./dashboardTest.ts";
 import { parts } from "./dashboardPage.ts";
 
 // What the page says in the notice while the limit stands, before its time.
-export const limitSaid =
-  "GitHub limited the rate of the local GitHub CLI's requests, so this page asks GitHub nothing until";
+export const limitSaid = "GitHub requests are paused until";
 
 // The page time named by the problem's one paragraph that says `said`.
 export async function timeSaid(

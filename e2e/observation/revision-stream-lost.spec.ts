@@ -63,13 +63,13 @@ ownerClockTest(
     const refusal =
       await test.step("When that lookup starts a two-minute GitHub wait", () =>
         requestRateLimitedProfile(
-          page,
+          dashboard,
           allocation,
           rateLimitedAnswer(429, { "Retry-After": String(retryAfterSeconds) }),
         ));
     const before = githubFor(page).calls.length;
     await test.step("Then the GitHub owner holds lookups and the existing stream still confirms the Board", async () => {
-      expect(await refusal.json()).toMatchObject({ retryAfterSeconds });
+      expect(JSON.parse(refusal.body)).toMatchObject({ retryAfterSeconds });
       const confirmedAt = await boardConfirmedAt(page);
       await expect.poll(() => boardConfirmedAt(page)).not.toBe(confirmedAt);
     });

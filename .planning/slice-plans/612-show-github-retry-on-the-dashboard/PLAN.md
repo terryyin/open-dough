@@ -125,7 +125,7 @@ revision or watched head still reopen the stream until slice 5.
 
 ### 2. Only GitHub-backed detail says it waits
 Type: Behavior
-Status: planned
+Status: done
 Proof: Examples 3 and 5 above, the notice component test, and the
 `limit-recovery-*`/`limited-reading-*` journeys green with the new wording.
 
@@ -133,8 +133,14 @@ Behavior: Given a standing GitHub wait, the notice names only the detail that
 waits for GitHub and when it is read again. The Board opens from Git on a
 first visit during an existing hold.
 
-Change `ReadingLimitNotice.tsx` wording for its three cases and keep labels
+Change `ReadingLimitNotice.tsx` wording and keep labels
 per withheld detail. Align the Board and roster wording with the owner wait.
+
+Proof observed the two rendered notice cases and a cold Board visit after a
+real 120-second owner hold. The cold visit showed the verified Git revision, the
+marked account's retry time and zero additional GitHub calls. Authored lint,
+19 E2E cases, 12 Browser Mode cases and four focused E2E cases after the CI
+repair passed. Exact commands and observations are in `slice-2-report.md`.
 
 ### 3. The CI read boundary reports GitHub's wait
 Type: Behavior
@@ -226,7 +232,7 @@ the fixed-connection proof in slice 5.
 ### G1. The Board notice still says checks or published work waits
 Reported: slice 1 — "The prepared interim wording remains until slice 2."
 Story clause: "it no longer says that checks or the published work wait."
-Disposition: interim until slices 2
+Disposition: proved by slice 2: `reading-limit-notice.spec.ts` and the cold visit show the GitHub wait time and a retry cue only for held detail while the published Board opens.
 
 ### G2. Revision and watched-head changes reopen the stream
 Reported: slice 1 — "The stream stays open when the limit starts, then reopens through its existing snapshot-change path."

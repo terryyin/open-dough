@@ -143,12 +143,12 @@ test("Intent shows local locations after a Git-backed Board check during a GitHu
   const board = await openDoughnut(page, revision);
   const allocation = await admittedRateLimitProfile(dashboard);
   const limited = await requestRateLimitedProfile(
-    page,
+    dashboard,
     allocation,
     rateLimitedAnswer(429, { "Retry-After": "900" }),
   );
-  expect(limited.status()).toBe(502);
-  expect(await limited.json()).toMatchObject({ retryAfterSeconds: 900 });
+  expect(limited.status).toBe(502);
+  expect(JSON.parse(limited.body)).toMatchObject({ retryAfterSeconds: 900 });
 
   const github = githubFor(page);
   const before = github.calls.length;

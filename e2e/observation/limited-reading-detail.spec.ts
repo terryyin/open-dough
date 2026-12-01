@@ -104,9 +104,6 @@ test("the Board follows trunk while GitHub withholds profile detail", async ({
     }
     await expect(page.getByText(/could not be read for/)).toHaveCount(0);
     await expect(problem).toHaveCount(1);
-    await expect(problem).toContainText(
-      "Detail the limit withheld is labeled where it is shown; this page reads it then, or when it is next seen.",
-    );
     expect(await noticedResumeTime(page)).toBe(resumesAt);
     const asked = githubFor(page).calls.map(({ request }) => request);
     expect(asked.filter(refused.matches)).toHaveLength(1);

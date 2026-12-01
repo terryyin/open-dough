@@ -64,13 +64,9 @@ export function PublishedReadStatus({
         <div role="alert" className="read-problem">
           <h2>
             <Icon icon={Hourglass} />
-            Reading waits for GitHub's rate limit
+            GitHub rate limit
           </h2>
-          <ReadingLimitNotice
-            until={limitedUntil}
-            work={work}
-            withheld={withheld}
-          />
+          <ReadingLimitNotice until={limitedUntil} withheld={withheld} />
         </div>
       ) : (
         recoversAt &&

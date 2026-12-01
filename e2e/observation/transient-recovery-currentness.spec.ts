@@ -31,6 +31,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { selectSettledDoughnut } from "../../dashboard/test-support/doughnutJourney.ts";
+import { limitSaid } from "../../dashboard/test-support/limitNotice.ts";
 import {
   filesBesideUnreachable,
   opened as limitedOpened,
@@ -194,7 +195,7 @@ test("a rate limit during transient recovery postpones recovery demand until the
     { persistent: true },
   );
   await page.clock.runFor(15_250);
-  await expect(parts(page).problem).toContainText("GitHub limited the rate");
+  await expect(parts(page).problem).toContainText(limitSaid);
   const afterLimit = reads.length;
   await setPageVisibility(page, "hidden");
   await setPageVisibility(page, "visible");
