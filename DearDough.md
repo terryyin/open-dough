@@ -15,6 +15,7 @@ Former local code: DD-259.
 
 ### Occurrences
 
+- Execution: SEED-336#stream-session-status (plan 925, first implementation `dba6ab1d1`). At 2026-12-01T09:35:31.756Z in Codex (gpt-6.2-sol, modified guidance at `d1500fde5`, base 0.3.117), the slice 3 trace treated the mounted refused-admission retry as reused proof without exercising its newer attempt counter. [Hosted frontend CI](https://github.com/terryyin/open-dough/actions/runs/46617498758/job/142538300365) observed only the initial wait. The exact failure replayed locally. Repair `73c4da7f1` makes a new counter supersede only the failed wait's scheduled retry and proves both arrival orders.
 - Execution: SEED-430#follow-published-progress-from-local-git (plan 823, first implementation `f20d569a4`)
 - Execution: SEED-430#refresh-published-board-in-place (plan 853, first implementation `0610901238`)
 - Execution: SEED-413#restore-session-workspace-vitest-proof (plan 854, first implementation `d78f43412`)

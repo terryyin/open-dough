@@ -390,8 +390,13 @@ used a single native sampling cadence. No supported code or proof correction
 remains on the reviewed branch. The branch's applicable CI remained pending
 at review.
 
-Process review is selected and deferred until wrap-up receives and disposes
-the Intent Coverage check.
+Story-branch completion at `5f32ad4d1f38405881e4670489c1c5b72d190ff7`
+reused the successful applicable CI at `a7ee19dc4edc96b35eaf9ffc27f2c7fa27afba97`
+and confirmed observer shutdown. Intent Coverage caught a deliberately
+unconditioned empty-catalog Settings fallback on the maintained held-header
+assertion. The same case passed before and after restoration. No proof
+follow-up is needed. Deferred process review recorded the verified startup
+consumer omission under ODF-150 in `DearDough.md`.
 
 ## Execution complete
 
