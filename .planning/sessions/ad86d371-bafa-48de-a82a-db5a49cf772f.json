@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "ad86d371-bafa-48de-a82a-db5a49cf772f",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T05:56:30.608Z",
+  "story": "SEED-335#keep-review-cues-current-with-sse",
+  "ranges": [
+    {
+      "base": "2f2be8b8b198117ffe832a178686f3fa9a4ee56a",
+      "candidate": "300ffc1da8273fe1939366cbbca264c7b7bba9a6"
+    }
+  ]
+}
