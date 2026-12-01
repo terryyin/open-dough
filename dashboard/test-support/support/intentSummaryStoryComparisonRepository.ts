@@ -26,7 +26,7 @@ import {
   summaryComparisonTrunkRevision,
 } from "./intentSummaryStoryComparisonShared.ts";
 import type { StartOrigin } from "./startOrigin.ts";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { lines } from "./storyReviewWorktree.ts";
 
 const claimant = agentIdentity("Yui");

@@ -33,10 +33,6 @@ import {
   type ReleasedInstallation,
 } from "./taggedInstallation.ts";
 
-export {
-  dashboardDeveloper,
-  installedStartSkills,
-} from "./startOriginInstallation.ts";
 export type { StartOriginLayout, StartRepository };
 
 const exec = promisify(execFile);

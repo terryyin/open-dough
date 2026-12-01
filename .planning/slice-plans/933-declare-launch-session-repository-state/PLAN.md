@@ -103,11 +103,11 @@ The checkout's Git evidence directory holds `s1-return.md` and its run records.
 ### 2. Start-origin importers name the installation module
 
 Type: Structure
-Status: planned
+Status: done
 
-Change: the nine importers of `dashboardDeveloper` through
-`startOriginPreparation.ts` import it from `startOriginInstallation.ts`, and
-the `export { dashboardDeveloper, installedStartSkills }` re-export goes.
+Change: the thirteen importers of `dashboardDeveloper` and the one importer
+of `installedStartSkills` through `startOriginPreparation.ts` import those
+values from `startOriginInstallation.ts`. Remove both value re-exports.
 Behavior preserved: every start origin and story history is built as before.
 It enables slice 3's backend start cases to read their support without the
 shim.
@@ -115,6 +115,13 @@ shim.
 Proof: lint and `npm run typecheck:dashboard` pass; the backend
 `launches/agent-launch-start.spec.ts` and one spec served by each of
 `completedStoryHistory.ts` and `storyCiComparisonTakenFixture.ts` pass.
+
+Accepted proof against `5a835ff16b082ce7f084860b54d40ba02fddf4f1`:
+full lint and typecheck; 15 Vitest cases for start and completed history;
+the existing private origin isolation spec with only its import moved; and
+one strict E2E CI comparison with a Taken story branch.
+The old value import scan was empty. The checkout's Git evidence directory
+holds `s2-return.md` and its run records.
 
 ### 3. Backend starts begin from named revisions
 

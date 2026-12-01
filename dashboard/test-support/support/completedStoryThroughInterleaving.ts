@@ -11,7 +11,7 @@ import {
   takeRevision,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { lines } from "./storyReviewWorktree.ts";
 
 export const claimantName = "Yui";

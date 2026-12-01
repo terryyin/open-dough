@@ -26,9 +26,9 @@ import {
   objectPack as pack,
   publishPrivateOriginFiles,
 } from "../../test-support/support/startOriginObservation.ts";
+import { installedStartSkills } from "../../test-support/support/startOriginInstallation.ts";
 import {
   createStartOriginPreparationDirectory,
-  installedStartSkills,
   prepareStartOrigin,
   startOriginArtifactKey,
   startOriginPreparationVariable,
