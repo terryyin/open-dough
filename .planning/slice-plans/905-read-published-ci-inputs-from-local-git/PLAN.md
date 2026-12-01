@@ -384,3 +384,26 @@ or GitHub calls; it fails without Review in the dispatch),
 `ci-prior-build-revision-order.spec.ts` including a Review lacking the future
 object, `landed-ci-history-read-window.spec.ts`, backend `intent/`, E2E
 `intent` and the Distribution history tests.
+
+## Execution complete
+
+Product advice:
+
+- Correction [SEED-435#tighten-published-ci-input-proof-and-seams](../924-tighten-published-ci-input-proof-and-seams/PLAN.md)
+  proves the launch recheck's fresh judgment, gives Review and comparison one
+  Taken snapshot rule, reads comparison endpoints once by phase, requires the
+  shared refresh below the launch owner, and drops two redundant cases.
+- Fold the five new Playwright backend specs from this story into
+  SEED-413#retire-legacy-dashboard-backend-runner, and name the Vitest mounted
+  pattern (`shared-origin-trunk-required-branch.spec.ts`) for future Dashboard
+  Git-read plans. `followUpAdmission.ts`'s private `ProjectRefresh` default
+  carries the same silent-sharing risk.
+- Before retiring the North Star topic "Share one refresh for published
+  Dashboard Git reads", decide on the checkout-bound readers this story kept:
+  `completedCiFollowUps` and the Landed collection's `origin/<ref>` ceiling
+  (`landedCiResolution.ts`). Recommendation: one small story to resolve both
+  at the verified trunk.
+- Decision for the developer: an automatic start still proceeds on an unread
+  base judgment, including when origin cannot be verified. Recommendation:
+  hold the automatic start on Git-verification unread; record a no-change if
+  the current rule is intended.
