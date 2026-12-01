@@ -105,6 +105,7 @@ async function post(endpoint: string, body: object) {
     { nudge: vi.fn() },
     new ReviewInitialSync(),
     new ProjectRefresh(),
+    { nudge: vi.fn() },
   );
   response.emit("close");
   return result;

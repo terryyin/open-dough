@@ -85,6 +85,7 @@ export async function startSessionAttachmentBoundary() {
       { nudge: vi.fn() },
       new ReviewInitialSync(),
       new ProjectRefresh(),
+      { nudge: vi.fn() },
     ).then((outcome) => respondToLaunch(req, res, outcome));
   });
   await new Promise<void>((resolve) => {

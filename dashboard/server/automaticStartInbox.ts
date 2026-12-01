@@ -8,7 +8,9 @@
 // message, and only that, is then offered once to Open Dough's notification
 // sender (`./terminalNotifier.ts`), titled with its project's label, with the
 // serving dashboard's story URL; a refused or unreachable sender leaves the
-// saved message as it is. Closing aborts the loop and any pending send.
+// saved message as it is. A completed report's automatic start nudges an
+// observation once it settles (`./completionReporting.ts`). Closing aborts the
+// loop and any pending send.
 import type { AutomaticStartMessage } from "../src/automaticStartMessage.ts";
 import { dashboardDestinationUrl } from "../src/dashboardDestination.ts";
 import {
@@ -70,6 +72,8 @@ export async function observeAndNotify(
 
 export class AutomaticStartInbox {
   private readonly stopped = new AbortController();
+  private readonly observe: () => Promise<void>;
+  private running: Promise<void> = Promise.resolve();
 
   constructor(
     file: string,
@@ -78,17 +82,32 @@ export class AutomaticStartInbox {
     send: TerminalNotificationSender = sendTerminalNotification,
   ) {
     const { signal } = this.stopped;
+    this.observe = () => observeAndNotify(file, origin, label, send, signal);
     void repeatUntilStopped(
       signal,
       () => observeMs,
       async () => {
-        await observeAndNotify(file, origin, label, send, signal);
+        await this.observed();
         return undefined;
       },
     );
   }
 
+  // Observes now, once the observation under way ends, so a start just held
+  // is offered at once rather than at the next repeat.
+  nudge(): Promise<void> | undefined {
+    if (this.stopped.signal.aborted) return;
+    return this.observed().catch(() => undefined);
+  }
+
   close(): void {
     this.stopped.abort();
+  }
+
+  // Observations never overlap, so each newly saved message is offered once.
+  private observed(): Promise<void> {
+    const next = this.running.then(this.observe, this.observe);
+    this.running = next;
+    return next;
   }
 }

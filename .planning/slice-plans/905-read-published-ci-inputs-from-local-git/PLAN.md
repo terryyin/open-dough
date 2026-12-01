@@ -268,7 +268,10 @@ and the pathless commit-list answers are gone; `trunkCi(runs)` takes runs
 only. Journeys that hold later Git transfers install the hold after
 acceptance, since the launch's own fresh check is one. Proof: the recheck,
 merged-side, completed-history and board-confirmation cases, and the full
-backend and E2E (794) groups.
+backend and E2E (794) groups. CI repair: the fresh check could delay a
+kept hold past the automatic-start inbox's first 5-second observation, so
+the alert waited a whole repeat; `submitCompletion` now nudges the inbox
+once the start's answer settles (`automatic-start-notification.spec.ts`).
 
 ### 5. Separate comparison Git history from provider settings
 

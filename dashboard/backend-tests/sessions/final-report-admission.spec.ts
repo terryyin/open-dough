@@ -105,6 +105,7 @@ async function finalReportBoundary() {
         { nudge: vi.fn() },
         initialSync,
         new ProjectRefresh(),
+        { nudge: vi.fn() },
       );
     } finally {
       socket.destroy();
