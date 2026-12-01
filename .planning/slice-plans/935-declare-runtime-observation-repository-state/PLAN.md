@@ -278,6 +278,18 @@ clock. The remaining test-support and E2E `rev-parse`/`push`/`update-ref`
 sites are landing, launch, review and Intent flows; they go to the Intent and
 review sibling or SEED-413.
 
+## Execution complete
+
+Product advice: the runtime, publication, Git-file identity and private-copy
+cases now read their starting repository from one description, with
+`publishCommittedFileHistory` as the one file publisher; the ADR 0010
+comparison is an improvement at neutral runtime. When the Intent and review
+sibling is refined, fold in the `recentlyDoneRecords.publishedFiles(facts)`
+round trip (export the backlog and declare the facts directly in about six
+specs and `recentlyDoneProgressive`) and the landing, launch and review
+`rev-parse`/`push`/`update-ref` residue. `authenticated-read-verified-branches`
+gains `withBranch` heads with SEED-413's shared GitHub reads story.
+
 ## Concern review
 
 Refinement was not needed. Each slice owns one family and one proof loop.
