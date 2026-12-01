@@ -20,9 +20,22 @@ export const storyReviewMarkSchema = z.object({
 });
 export type StoryReviewMark = z.infer<typeof storyReviewMarkSchema>;
 
-export const storyReviewStatesAnswerSchema = z.object({
+// A project's saved story review states by story identity.
+export const savedStoryReviewStatesSchema = z.object({
   stories: z.record(z.string(), storyReviewMarkSchema),
 });
+export type SavedStoryReviewStates = z.infer<
+  typeof savedStoryReviewStatesSchema
+>;
+
+// Every answer names the dashboard server instance serving it and the
+// sequence of the last change that instance saved, so a page can order
+// answers from one instance.
+export const storyReviewStatesAnswerSchema =
+  savedStoryReviewStatesSchema.extend({
+    serverInstance: z.string().min(1),
+    sequence: z.number().int().nonnegative(),
+  });
 export type StoryReviewStatesAnswer = z.infer<
   typeof storyReviewStatesAnswerSchema
 >;
@@ -37,4 +50,15 @@ export const storyReviewStateChangeSchema = z.strictObject({
 });
 export type StoryReviewStateChange = z.infer<
   typeof storyReviewStateChangeSchema
+>;
+
+// A revision stream asked for review states (`reviews=1`) carries them as
+// this named event: every configured project's answer at open, then the
+// changed project's answer after each saved change.
+export const storyReviewStatesEvent = "review-states";
+export const storyReviewStatesEventSchema = z.object({
+  projects: z.record(z.string(), storyReviewStatesAnswerSchema),
+});
+export type StoryReviewStatesEvent = z.infer<
+  typeof storyReviewStatesEventSchema
 >;

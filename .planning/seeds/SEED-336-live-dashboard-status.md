@@ -100,7 +100,7 @@ dashboard through server-sent events (SSE), without waiting for a poll.
 Not undertaken: a review change written outside this dashboard process (another
 dashboard server or a direct file edit) reaches a streaming page only when its
 stream reopens or the page reloads; a second stream or per-project stream;
-session, CI follow-up and host streaming (their own stories). The HTTP/1.1
+session and CI follow-up streaming (their own stories). The HTTP/1.1
 stream budget, review-state meanings and save rules are unchanged.
 
 #### Key examples

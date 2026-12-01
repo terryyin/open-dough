@@ -15,7 +15,7 @@ examples define the promised journey.
 
 Excluded (story scope limits): review changes written outside this dashboard
 process reaching a streaming page before its stream reopens; a second or
-per-project stream; session, CI follow-up and host streaming; changes to the
+per-project stream; session and CI follow-up streaming; changes to the
 HTTP/1.1 stream budget, review-state meanings or save rules. Story notes keep
 their own recurring read. This plan authorizes no implementation by itself.
 
@@ -56,7 +56,7 @@ PFE at `4bf3e2366`:
 | Browser stream adapter | `src/revisionCheckRead.ts` (`subscribePublishedRevision`, 232 lines). Add the `reviews` parameter and a `review-states` listener decoding the shared schema into an `onReviewStates` handler. |
 | Stream lifecycle | `src/revisionStreamSchedule.ts` (242 lines) keeps one subscription for the visible project across revision and head changes. Pass the handler through and report held/released to the review store; no other change. |
 | Page review state | `src/storyReviewStates.ts` over `src/localSettingState.ts` (recurring read at `checkIntervalMs`, 15 s). Review states gain streamed delivery: while the page holds a stream the recurring read stops; at release it resumes after one interval (no read at release), and a reopen's snapshot replaces it. `storyNotes.ts` keeps the unchanged recurring behavior. |
-| Answer order | `localSettingState` orders only its own requests. Every review answer and event carries the serving process's identity and change sequence; the page keeps the newest from the current process and accepts any from a new process. |
+| Answer order | `localSettingState` orders only its own requests. Every review answer and event carries the serving dashboard server instance (`serverInstance`, one per mounted server) and change sequence; the page keeps the newest from the current instance and accepts any from a new instance. |
 | Shown links | `src/recentlyDoneShownLinks.ts` (`useShownDoneLinks`, 140 lines) returns `undefined` whenever its context changes and re-reads every 15 s. Keep confirmed links per row key until a new answer replaces them; re-read a project's catalog only while one of its listed rows lacks a confirmed link, or when the context changes. |
 
 File sizes: every expected edit stays at or under 250 lines except
@@ -127,15 +127,31 @@ and `review-states`.
 
 ### 1. A stream that asks receives review states and their changes
 Type: Behavior
-Status: planned
+Status: done
 Proof: slice 1 row above; Command A and `story-review-state-admission.spec.ts` green.
+Accepted proof (2026-12-01, uncommitted over `d95f1ae4b`):
+`dashboard/backend-tests/review/story-review-state-changes.spec.ts` (a save
+announces its project's states and sequence; a failed save announces nothing),
+`story-review-state-admission.spec.ts` (every answer names `serverInstance`
+and sequence), and the Playwright
+`observation/authenticated-read-revision-stream-reviews.spec.ts` (two
+`reviews=1` streams get the snapshot first, a refused POST sends nothing, a
+saved POST follows on both; an unasked stream's first data frame is the
+revision answer). Command A 16/16 and e2e
+`recently-done-review-state-{persistence,failed-save,refresh}` green.
+Learnings for slices 3–4: the contract is `savedStoryReviewStatesSchema`
+(stories) extended by `serverInstance` and `sequence` as
+`storyReviewStatesAnswerSchema`; the event is `storyReviewStatesEvent`
+(`review-states`) with `storyReviewStatesEventSchema` `{ projects }`.
+`test:dashboard:backend` given mixed Vitest and Playwright files runs only the
+Vitest ones; run Playwright backend specs in their own command.
 
 Behavior: Given two pages' streams that ask for review states, when one
 request saves a review, every such stream receives that project's states after
 its opening snapshot, in order; a refused save sends nothing, and a stream
 without the ask sees no review frame.
 
-Add the typed event and the process identity and sequence to the shared
+Add the typed event and the server instance and sequence to the shared
 contract and the GET/POST answers; add `ReviewStateChanges`, created in
 `localBoundaries()`; parse `reviews` in `RevisionStreamAsk`; write and end the
 review frames with the stream's response.
@@ -205,8 +221,9 @@ snapshot frame per stream open and one small frame per save.
 
 - Review frames go only to streams that ask (`reviews=1`): every unasked stream
   stays byte-identical, which the four raw-stream consumers require (observed).
-- Ordering: process identity plus change sequence on every answer and event;
-  newest wins, and a new process's answer is always accepted.
+- Ordering: server instance (`serverInstance`) plus change sequence on every
+  answer and event; newest wins, and a new instance's answer is always
+  accepted.
 - At stream release the recurring read resumes after one interval, not at
   once, so frequent reopens at revision changes add no reads.
 - No human checkpoint or trunk-only step; Story Branch or Trunk Mode is the
@@ -218,3 +235,11 @@ snapshot frame per stream open and one small frame per save.
   store and the reworked mount cases. If it overruns, split the e2e journey
   (examples 2–3) from the gap and fallback cases (example 4) under the sizing
   rules.
+
+## Story obligations
+
+### G1. A failed opening review snapshot leaves the stream without review states
+Reported: slice 1 — "If the snapshot read fails, the stream carries on with revisions only."
+Story clause: "A page without a stream slot (the HTTP/1.1 budget) or with a dropped stream
+  keeps its recurring check and reads review states at that check, as today."
+Disposition: receiving slice 3
