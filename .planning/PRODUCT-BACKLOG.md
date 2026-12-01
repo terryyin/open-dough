@@ -32,12 +32,12 @@ intent introduced or affected by a newly developed story.
 - [Resume cold Review from the shared initial sync](seeds/SEED-430-read-published-project-data-from-local-git.md#run-cold-initial-sync-on-shared-check) — SEED-430#run-cold-initial-sync-on-shared-check ([plan](slice-plans/916-resume-cold-review-from-shared-initial-sync/PLAN.md))
 - [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git ([plan](slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md))
 - [Admit file follow-ups under load without rereading the published completion](seeds/SEED-413-renovate-dashboard-unit-tests.md#reuse-published-completion-across-follow-up-admissions) — SEED-413#reuse-published-completion-across-follow-up-admissions ([plan](slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md))
+- [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 
 ## Backlog list
 
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
-- [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Retire Cursor exit-file proof wait](seeds/SEED-441-retire-cursor-exit-file-proof-wait.md#retire-cursor-exit-file-proof-wait) — SEED-441#retire-cursor-exit-file-proof-wait
 - [Wait for required conditions before load-sensitive proof](seeds/SEED-367-bounded-slice-active-time.md#wait-for-a-quiet-machine-before-load-sensitive-proof) — SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof
