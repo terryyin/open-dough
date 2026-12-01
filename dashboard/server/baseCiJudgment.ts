@@ -19,6 +19,7 @@ import {
   readWaitLimitMs,
 } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { readCiGitHubActions } from "./ciGitHubWait.ts";
 import {
   adapterDiscoveryUnread,
   discoverAdapterAttempts,
@@ -71,6 +72,7 @@ async function judgeGitHubActions(
   const github = createGitHubActions({
     repo: source.repository,
     workflow,
+    gh: readCiGitHubActions,
   });
   const listed = async (listedBranch: string) =>
     fromBranch(

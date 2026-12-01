@@ -43,10 +43,6 @@ PFE at `30af4b096`:
 | CI retry in the page | `intentReadRecovery.tsx` already recovers a visible reader when the typed limit ends. Reuse it while preserving the CI target, kept results and Check again. |
 | Stable revision stream | `SourceRevisionStream` shares a Git observation per source. `verifiedBoardBranches.ts` derives the current Taken branch watches and their confirmed heads. Reuse that evidence for updates on a project stream. The HTTP check retains pinned watch validation. |
 
-Every edited file is under 250 lines (`revisionStreamSchedule.ts` 238,
-`publishedObservation.ts` 245); this change removes code from both. Recheck
-each edit under the installed refactor skill's file-size rule.
-
 ## Decisive premises and preparation observations
 
 Preparation at `30af4b096` showed that removing the server gates alone
@@ -144,7 +140,7 @@ repair passed. Exact commands and observations are in `slice-2-report.md`.
 
 ### 3. The CI read boundary reports GitHub's wait
 Type: Behavior
-Status: planned
+Status: done
 Proof: Held Actions status, proof and Done comparison report the typed
 remaining wait at the authenticated boundary with zero provider requests.
 Retain successful, cached and other failed results.
@@ -153,6 +149,11 @@ Behavior: When the request owner holds a GitHub Actions acquisition, the CI
 reader reports its wait using the existing authenticated read contract.
 Carry that evidence through status, proof and comparison projections.
 Kept evidence and the adapter remain available under their existing rules.
+
+The authenticated route returned typed waits after a real 429 and on held
+status, proof and Done comparison, with zero further GitHub calls. The kept
+status still answered. Authored lint, 361 backend cases and 12 E2E cases
+passed. See `slice-3-report.md` for the trace, commands and results.
 
 ### 4. The open CI view reads its withheld detail again at T
 Type: Behavior
@@ -191,12 +192,13 @@ Follow the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 as written for every local and CI failure.
 
-ADR 0010 comparison: with the same fixture (one held profile addition, 120 s
-wait, trunk advancing once), before/after record boundary requests, GitHub
-requests and time from push to the Board showing B. Worth keeping: B shown
-before T with zero GitHub requests before T. Bounded cost: Git-backed checks
-continue at their ordinary pace during the wait. Capture the paired run with
-the fixed-connection proof in slice 5.
+ADR 0010 comparison used the same fallback fixture, a 120-second GitHub hold,
+one trunk advance and a controlled page clock. Through 119.75 seconds after
+the push, `90f364b15` showed A with zero boundary or GitHub requests.
+`51014a000` showed B at 15 seconds and made 20 local boundary requests,
+including seven checks, with zero GitHub requests. Git-backed checks stayed
+at their ordinary pace. The scratch probe and both terminal records are in
+the checkout's Git evidence directory as `backoff-comparison-*`.
 
 ## Current decisions and readiness review
 

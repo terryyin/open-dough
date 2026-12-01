@@ -6,6 +6,7 @@
 
 import { notAskedOfGitHub } from "../src/authenticatedReadRules.ts";
 import { ownerFailureText } from "../../Distribution/src/skills/dough-execute-plan/scripts/github-request-owner-failure.mjs";
+import { GitHubAcquisitionHeld } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {
   GhFailure,
@@ -60,6 +61,14 @@ export function reportedFailure(
   reading: string,
   readTarget?: "backlog",
 ): ReportedFailure {
+  if (error instanceof GitHubAcquisitionHeld) {
+    const waitSeconds = Number(error.waitSeconds);
+    return {
+      message: `GitHub directed a wait while reading ${reading}. Reading resumes in ${String(waitSeconds)} seconds.`,
+      retryAfterSeconds: waitSeconds,
+      recovery: undefined,
+    };
+  }
   if (error instanceof PinnedRecordFailure) {
     return {
       message: {

@@ -4,9 +4,9 @@
 import {
   createGitHubActions,
   observedRun,
-  readGitHubActions,
 } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
 import type { PublishedSource } from "../src/publishedSource.ts";
+import { readCiGitHubActions } from "./ciGitHubWait.ts";
 import {
   timeWithoutRunnerWaits,
   type ReportedAttemptJob,
@@ -59,7 +59,7 @@ export function githubRevisionLookup(
   workflow: string,
   call: GitCall,
   signal: AbortSignal,
-  gh = readGitHubActions,
+  gh = readCiGitHubActions,
 ): RevisionCiLookup {
   const github = createGitHubActions({
     repo: source.repository,

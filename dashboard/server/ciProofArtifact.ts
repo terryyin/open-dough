@@ -23,9 +23,8 @@ import { summaryArtifactName } from "../../Distribution/src/skills/dough-test-op
 import {
   GitHubAcquisitionFailed,
   GitHubAcquisitionHeld,
-  readGitHubActions,
-  askGitHubArchive,
 } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import { readCiGitHubActions, readCiGitHubArchive } from "./ciGitHubWait.ts";
 import {
   ciProofTooLarge,
   type CiProof,
@@ -64,14 +63,10 @@ export function isUnansweredProof(proof: CiProof): boolean {
 // GitHub refused or could not answer, a directed wait is GitHub's too, or
 // the local GitHub request owner could not pass the archive on.
 export function unreadableBy(error: unknown): CiProof {
-  if (error instanceof GitHubAcquisitionHeld)
-    return unansweredAs(
-      unavailable(
-        "unreadable",
-        `GitHub directed a wait of ${String(error.waitSeconds)} s before the next request`,
-      ),
-    );
-  if (error instanceof GitHubAcquisitionFailed)
+  if (
+    error instanceof GitHubAcquisitionHeld ||
+    error instanceof GitHubAcquisitionFailed
+  )
     return unansweredAs(unavailable("unreadable", error.message));
   throw error;
 }
@@ -116,7 +111,7 @@ function proofOf(read: GitHubActionsSummaryRead, run: CiProofRun): CiProof {
 }
 
 type ArtifactReads = {
-  readonly listing: typeof readGitHubActions;
+  readonly listing: typeof readCiGitHubActions;
   readonly archive: (args: string[], signal: AbortSignal) => Promise<Buffer>;
 };
 
@@ -127,8 +122,8 @@ const rememberedKey = (repository: string, run: CiProofRun) =>
 // show.
 export function ciProofArtifactReader(
   reads: ArtifactReads = {
-    listing: readGitHubActions,
-    archive: askGitHubArchive,
+    listing: readCiGitHubActions,
+    archive: readCiGitHubArchive,
   },
 ) {
   const remembered = rememberedByKey<Record<string, unknown>>();
