@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "39b3b87e-b99b-4a2f-aeba-dba13025768b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T08:18:04.345Z",
+  "story": "SEED-336#stream-host-status",
+  "ranges": [
+    {
+      "base": "eead2bf41b6e7ecbd06043141b3f1096bfc265de",
+      "candidate": "44f02fc98c4c2315525fb5a7b36cdfe3514dc9bc"
+    }
+  ]
+}
