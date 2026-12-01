@@ -249,7 +249,7 @@ Independent refactor found no change needed. See checkout evidence
 ### 5. Fold excess stalls at close on Node Vitest, and close the family
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: after three individual stalls in a window, later stalls fold into
@@ -263,6 +263,19 @@ with its own 30 s timeout. Scratch-break the folding in `eventLoopWatch.ts`
 Print `groupFiles(backendGroup)` and record that none of the seven paths
 remains, or each is marked Vitest. Run the consumer trace with the seven
 legacy paths, `diagnosticAllocationCase` and `pageTest` as terms.
+
+Accepted proof: the restored Node stall-folding case passed with no retry.
+It observes three individual entries before close and a fourth persisted
+entry with the folded count, delay and time afterward. Raising the
+individual-stall limit to 100 exposed five visible entries and failed the
+before-close assertion. The backend roster has both retired diagnostics
+paths absent and all five retained incident paths on Vitest. The consumer
+trace covered the seven former legacy paths, the allocation fixture and
+`pageTest`; the previous observations still apply to the other paths.
+The sole subject change updates the test runner and individual timeout,
+with no refactor candidate. See checkout evidence `slice5-return.md`.
+Slice 4 was accepted on the execution branch at
+`608b5939666cb549d405de84c0793cb6432f6381`.
 
 ## Proof ownership
 
