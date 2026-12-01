@@ -32,8 +32,9 @@ export type BaseCiJudgment = (
       readonly reason?: string;
       readonly runUrl?: string;
       readonly runBranch?: string;
-      // GitHub has no published story branch of the judged name (its
-      // history listing answered `404`); never the configured ref.
+      // No story branch of the judged name is published: origin confirmed
+      // its absence, or GitHub's history listing answered `404`; never the
+      // configured ref.
       readonly unpublished?: true;
     } & RunIdentity)
 ) & {
@@ -41,6 +42,10 @@ export type BaseCiJudgment = (
   readonly startedAt?: string;
   readonly completedAt?: string;
 };
+
+// The judgment window: at most this many revisions of a branch's history,
+// newest first, are searched for a judged result.
+export const judgedRevisions = 30;
 
 export type ListedCommit = {
   readonly sha?: unknown;

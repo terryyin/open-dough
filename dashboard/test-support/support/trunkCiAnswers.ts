@@ -7,35 +7,28 @@ import type { OriginAnswer } from "../originAnswers.ts";
 import {
   actionsRunsAnswer,
   actionsWorkflowAnswer,
-  headCommitListAnswer,
   type CiAnswerer,
   type CiRunAnswer,
 } from "./baseCiActions.ts";
 import type { GhCall } from "./fakeGitHub.ts";
+import { ancestorRevisions, type TrunkAncestry } from "./publishedOrigin.ts";
 
-export const judged = `a1b2c3d${"0".repeat(33)}`;
-const docsCommit = `d0c5${"1".repeat(36)}`;
+// The judged trunk's published history below its head, oldest first; a
+// trunk published with it (../committedFiles.ts) holds these commits.
+export const trunkCiAncestry: TrunkAncestry = {
+  ancestors: ["Add login\n\nBody text", "Update docs"],
+  headMessage: "Plan the next story",
+};
+const ancestorShas = ancestorRevisions(trunkCiAncestry);
+export const judged: string = ancestorShas[0] ?? "";
 export const runUrl = "https://ci.invalid/runs/41";
 
-// The trunk's history the judgment lists: the published head, a docs
-// commit, then the judged "Add login" commit, newest first.
-function trunkHistory(head: string) {
-  return headCommitListAnswer([
-    { sha: head, message: "Plan the next story", parents: [docsCommit] },
-    { sha: docsCommit, message: "Update docs", parents: [judged] },
-    { sha: judged, message: "Add login\n\nBody text", parents: [] },
-  ]);
-}
-
-// CI answers for a published trunk: its history by name, the workflow, and
-// the runs `runs()` lists now (or the answer it gives instead).
+// CI answers for a published trunk: the workflow and the runs `runs()` lists
+// now (or the answer it gives instead).
 export function trunkCi(
-  head: string,
   runs: () => readonly CiRunAnswer[] | OriginAnswer,
 ): CiAnswerer {
   return ({ request }) => {
-    if (request.kind === "commit-list" && request.revision === "main")
-      return trunkHistory(head);
     if (request.kind === "actions-workflow") return actionsWorkflowAnswer();
     if (request.kind === "actions-runs") {
       const listed = runs();

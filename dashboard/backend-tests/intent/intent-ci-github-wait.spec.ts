@@ -11,7 +11,12 @@ import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/co
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { queuedIdentity } from "../../test-support/support/queuedStories.ts";
-import { judged, trunkCi } from "../../test-support/support/trunkCiAnswers.ts";
+import {
+  keepingOrigin,
+  publishes,
+} from "../../test-support/support/publishedRepository.ts";
+import { git } from "../../test-support/support/storyReviewWorktree.ts";
+import { trunkCi } from "../../test-support/support/trunkCiAnswers.ts";
 
 test("Actions CI reports the owner's wait and still serves kept status", async () => {
   const checkout = await materializeRepository(
@@ -40,6 +45,17 @@ test("Actions CI reports the owner's wait and still serves kept status", async (
         };
       };
 
+      // The completed history's trunk is published at its origin; CI judges
+      // the trunk's first parent.
+      const published = publishes(
+        {},
+        { origin: checkout.origin, revision: checkout.trunkSha },
+      );
+      const judged = git(
+        checkout.integration,
+        "rev-parse",
+        `${checkout.trunkSha}^`,
+      );
       const runId = 41;
       const attempt = 1;
       const run = makeMe.aCiRun
@@ -53,11 +69,17 @@ test("Actions CI reports the owner's wait and still serves kept status", async (
       const proof = `intent=ci-proof&run=${runId}&attempt=${attempt}&revision=${judged}`;
       const status = "intent=ci-status";
       const comparison = `intent=ci-comparison&identity=${encodeURIComponent(queuedIdentity)}`;
-      const ci = trunkCi(checkout.trunkSha, () => [run]);
+      const ci = trunkCi(() => [run]);
       boundary.github.serve(
         project.repository,
-        async (call) =>
-          (await ci(call)) ?? httpErrorAnswer(403, "Artifact access refused"),
+        keepingOrigin(
+          async (call) =>
+            (await ci(call)) ??
+            (call.request.kind.startsWith("actions-")
+              ? httpErrorAnswer(403, "Artifact access refused")
+              : published(call)),
+          published,
+        ),
       );
       expect(await read(status)).toMatchObject({
         status: 200,

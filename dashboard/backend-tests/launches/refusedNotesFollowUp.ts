@@ -1,5 +1,6 @@
 // A refused story follow-up that kept its notes, for the acceptance cases
 // that resume it. The cases themselves state what the retry sends.
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -164,6 +165,9 @@ export async function arrangeRefusedFollowUp(instruction: string) {
       request,
       run,
       (id) => continueKeptAttempt(owner, project, id, progress, run),
+      new ProjectRefresh(),
+      undefined,
+      undefined,
       followUpInput,
     );
     await owner.drain();

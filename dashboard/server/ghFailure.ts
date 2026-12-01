@@ -51,12 +51,3 @@ export function parsedJson(text: string): unknown {
     throw new GhFailure({ kind: "failed" });
   }
 }
-
-// Whether a `gh` call failed only because GitHub has no such thing (`404`).
-export function isNotFound(error: unknown): boolean {
-  return (
-    error instanceof GhFailure &&
-    error.reason.kind === "http" &&
-    error.reason.status === 404
-  );
-}

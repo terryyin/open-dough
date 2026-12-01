@@ -162,6 +162,7 @@ export function installAgentLaunchMiddleware(
       landedCi,
       reviewInitialSync,
       refresh,
+      heldStarts,
     ).then((outcome) => respondToLaunch(req, res, outcome), next);
   });
   return {

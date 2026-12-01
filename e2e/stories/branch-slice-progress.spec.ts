@@ -131,9 +131,6 @@ test("Taken cards show progress from where each story is published, or the gap t
 
   await test.step("only recorded, unambiguous branches are confirmed, and on them only the plan is read", async () => {
     const calls = githubFor(page).calls;
-    expect(calls.filter(({ request }) => request.kind === "branch")).toEqual(
-      [],
-    );
     const record = await boardConfirmation(
       homeReviewRepository(dashboard.home),
       "main",

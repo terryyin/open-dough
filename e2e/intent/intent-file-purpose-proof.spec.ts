@@ -49,6 +49,7 @@ import {
 } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import {
   browsedAt,
+  headSubject,
   openIntentAtABeforeB,
 } from "../../dashboard/test-support/intentProjectSourceFixtures.ts";
 import {
@@ -125,10 +126,10 @@ test("a selected file offers Purpose source and Proof CI results, keeping the ch
   });
 });
 
-// Trunk's CI answer running at REVISION, and the evidence of the measured
-// build it keeps judging.
-const runningAt = (revision: string) =>
-  `Running at ${shortSha(revision)} (Plan the next story)`;
+// Trunk's CI answer running at its head AT, named by that head's published
+// commit, and the evidence of the measured build it keeps judging.
+const runningAt = (at: "A" | "B", revision: string) =>
+  `Running at ${shortSha(revision)} (${headSubject[at]})`;
 const overviewEvidence = [
   "Run 41 · attempt 1",
   `Revision ${shortSha(judged)}`,
@@ -160,7 +161,7 @@ test("from Project Intent CI, source reads at the shown revision A while B is av
       return { ...opened, revisions: opened.project.revisions };
     });
   await test.step("And its CI answer runs at A", () =>
-    expectCiAnswer(home, runningAt(revisions.A)));
+    expectCiAnswer(home, runningAt("A", revisions.A)));
   await test.step("Given trunk's move to B has been checked", () =>
     passTimeUntilChecked(page));
   await test.step("Then the browser stays at A with the newer revision noticed", async () => {
@@ -172,7 +173,7 @@ test("from Project Intent CI, source reads at the shown revision A while B is av
     );
   });
   await test.step("Then the CI overview judges B over the same measured build", async () => {
-    await expectCiAnswer(home, runningAt(revisions.B));
+    await expectCiAnswer(home, runningAt("B", revisions.B));
     await expectEvidenceLabels(evidenceLabels(home), overviewEvidence);
   });
 
@@ -219,7 +220,7 @@ test("from Project Intent CI, source reads at the shown revision A while B is av
       return activateIntentHome(intent);
     });
   await test.step("Then the same CI overview returns", async () => {
-    await expectCiAnswer(back, runningAt(revisions.B));
+    await expectCiAnswer(back, runningAt("B", revisions.B));
     await expectEvidenceLabels(evidenceLabels(back), overviewEvidence);
   });
   await test.step("And Intent only stays on", () =>

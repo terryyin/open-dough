@@ -1,6 +1,8 @@
 // After a confirmed base-CI failure, a later pass skips the question; a new
-// failure at another revision asks again.
+// failure at another revision asks again. A reused pass cannot start work
+// while fresh published Git cannot be verified.
 
+import { renameSync } from "node:fs";
 import { keptStarts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   expect,
@@ -15,6 +17,7 @@ import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActio
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const baseCiFailedHeading = "Base CI failed";
+const baseCiUnreadHeading = "Base CI could not be read";
 
 test("confirmed failure then pass starts without asking again", async ({
   page,
@@ -116,4 +119,59 @@ test("confirmed failure then a new failure at another revision asks again", asyn
   await expect(dialog).toContainText("https://ci.invalid/y");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
+});
+
+test.describe("with a reused origin check", () => {
+  test.use({ revisionCheckReuseMs: 60_000 });
+
+  test("a warm pass with origin unavailable asks unread, then the confirmation recheck judges fresh Git", async ({
+    page,
+    dashboard,
+    origin,
+  }) => {
+    const { ancestor, published } = await publishLaterHead(
+      origin,
+      page,
+      "planning before origin leaves",
+    );
+    published.serveActions(
+      actionsForRuns([
+        makeMe.aCiRun
+          .with({
+            headSha: ancestor,
+            conclusion: "success",
+            url: "https://ci.invalid/pass",
+          })
+          .please(),
+      ]),
+    );
+    await openUntilRead(page);
+    const away = `${origin.origin}-away`;
+    renameSync(origin.origin, away);
+    const card = parts(page).backlog.getByRole("article", { name: "Story A" });
+    await pressStoryStart(card, "execution");
+    const dialog = page.getByRole("dialog", {
+      name: "Start execution in Claude Code",
+    });
+    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    await expect(
+      dialog.getByRole("heading", { name: baseCiUnreadHeading }),
+    ).toBeFocused();
+    await expect(dialog).toContainText(
+      "The published head of main could not be verified",
+    );
+    expect(dashboard.claudeLaunchCalls()).toEqual([]);
+    expect(await keptStarts(dashboard)).toEqual([]);
+
+    renameSync(away, origin.origin);
+    expect(await origin.takenProfiles()).toEqual([]);
+    dashboard.claudeScenario("launched");
+    await dialog
+      .getByRole("button", { name: "Continue without CI result" })
+      .click();
+    await expect(dialog).toBeHidden();
+    await expect
+      .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
+      .toHaveLength(1);
+  });
 });

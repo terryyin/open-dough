@@ -84,6 +84,17 @@ test("a newly saved hold is offered once, naming its project and opening its sto
   expect(await saved()).toMatchObject({ messages: [{ read: false }] });
 });
 
+test("a nudge offers a hold kept after the last observation at once", async () => {
+  const sender = recording();
+  const inbox = observing(sender.send);
+  await inbox.nudge();
+
+  await evaluated();
+  await inbox.nudge();
+
+  expect(sender.sent).toMatchObject([{ destination }]);
+});
+
 test("a hold found before the dashboard serves is saved and offered once it serves", async () => {
   await evaluated();
   const sender = recording();

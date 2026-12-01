@@ -82,6 +82,12 @@ export function completePublishedHistory(origin: FixtureOrigin): void {
     "origin",
     "main",
   );
+  completeReviewHistory(origin);
+}
+
+// Only the Review repository regains that history; the execution checkout
+// stays one commit deep.
+export function completeReviewHistory(origin: FixtureOrigin): void {
   reviewGit(
     origin.machine,
     "fetch",
@@ -117,6 +123,18 @@ export function renameExecutionCheckout(origin: FixtureOrigin) {
   return {
     restore: () => {
       renameSync(renamed, origin.project);
+    },
+  };
+}
+
+// The origin repository moves away, so no Git can reach it; `restore` moves
+// it back.
+export function takeOriginOffline(origin: { readonly origin: string }) {
+  const offline = `${origin.origin}-offline`;
+  renameSync(origin.origin, offline);
+  return {
+    restore: () => {
+      renameSync(offline, origin.origin);
     },
   };
 }

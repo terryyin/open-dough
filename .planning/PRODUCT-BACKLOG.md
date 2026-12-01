@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git ([plan](slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md))
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
 - [Keep review cues current with SSE](seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse) — SEED-335#keep-review-cues-current-with-sse ([plan](slice-plans/925-keep-review-cues-current-with-sse/PLAN.md))
 - [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
@@ -37,6 +36,9 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Tighten published CI input proof and seams](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#tighten-published-ci-input-proof-and-seams) — SEED-435#tighten-published-ci-input-proof-and-seams
+- [Hold an automatic start when the published head cannot be verified](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#hold-automatic-start-on-unverified-git) — SEED-435#hold-automatic-start-on-unverified-git
+- [Resolve CI follow-ups and Landed collection at the verified trunk](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk) — SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

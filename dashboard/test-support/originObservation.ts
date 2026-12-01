@@ -20,7 +20,7 @@ export function isHeadsCheck({ request }: GhCall): boolean {
 }
 
 // What GitHub was asked besides the checks, as `<kind> <path>@<revision>`,
-// `branch <name>`, or `commit <sha>`.
+// `ref <name>`, or `commit <sha>`.
 export function readsBesideChecks(calls: readonly GhCall[]): string[] {
   return calls
     .filter((call) => !isHeadsCheck(call))
@@ -31,8 +31,6 @@ export function readsBesideChecks(calls: readonly GhCall[]): string[] {
         case "tree":
         case "commit-list":
           return `${request.kind} ${request.path}@${request.revision}`;
-        case "branch":
-          return `branch ${request.branch}`;
         case "ref":
           return `ref ${request.ref}`;
         case "commit":

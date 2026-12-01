@@ -7,9 +7,9 @@
 // status read keeps the last keepable answer per target in this process
 // only (`./intentCiStatusAnswers.ts`), never as project state. GitHub
 // Actions and command-adapter (ciAdapter discover) projects share one
-// judgment rule (`./baseCiNearest.ts`) and history read
-// (`./baseCiGitHubReads.ts`); each judged result names the branch its run
-// was on.
+// judgment rule (`./baseCiNearest.ts`) along the first parents a shared
+// check of published Git verified (`./verifiedBranchHistory.ts`); each
+// judged result names the branch its run was on.
 // Only a branch name the safe-branch rule accepts reaches `gh api` or the
 // adapter.
 import { createGitHubActions } from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
@@ -24,10 +24,7 @@ import {
   adapterDiscoveryUnread,
   discoverAdapterAttempts,
 } from "./baseCiAdapterAttempts.ts";
-import {
-  githubAcquisitionUnread,
-  readBranchHistory,
-} from "./baseCiGitHubReads.ts";
+import { githubAcquisitionUnread } from "./baseCiGitHubReads.ts";
 import {
   type BaseCiJudgment,
   judgeNearest,
@@ -112,16 +109,23 @@ export async function judgeCommandAdapter(
   }
 }
 
-// Judges `branch` of `source` from the execution checkout's CI settings, at the
-// head its own commit listing resolves, read once for either CI. Bound by the authenticated read wait,
-// and ended early by `signal` when given. A nonempty `ciAdapter` uses
-// discover attempts from the execution checkout; otherwise GitHub Actions. A name
-// the safe-branch rule refuses is never asked about.
+// The judged revisions of a branch, newest first, or the judgment that ends
+// the read when they cannot be listed.
+export type BranchHistory = (
+  signal: AbortSignal,
+) => Promise<ListedCommit[] | BaseCiJudgment>;
+
+// Judges `branch` of `source` from the execution checkout's CI settings, along
+// the revisions `history` lists, read once for either CI. Bound by the authenticated read wait, and
+// ended early by `signal` when given. A nonempty `ciAdapter` uses discover
+// attempts from the execution checkout; otherwise GitHub Actions. A name the
+// safe-branch rule refuses is never asked about.
 export async function judgeBranchCi(
   source: PublishedSource,
   folder: LocalFolder,
   branch: string,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined,
+  history: BranchHistory,
 ): Promise<BaseCiJudgment> {
   if (!isSafeBranchName(branch))
     return unread(`${branch} is not a branch name this dashboard reads`);
@@ -130,7 +134,7 @@ export async function judgeBranchCi(
     signal === undefined ? bound : AbortSignal.any([bound, signal]);
   try {
     const { adapter, workflow } = ciConfiguration(folder.path);
-    const commits = await readBranchHistory(source, branch, controller);
+    const commits = await history(controller);
     if (!Array.isArray(commits)) return commits;
     if (adapter !== undefined)
       return {

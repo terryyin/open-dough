@@ -15,7 +15,9 @@ import { installedExports } from "./startLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { deliverCompletion } from "./completionDelivery.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
+import type { AutomaticStartInbox } from "./automaticStartInbox.ts";
 import { startAfterReport } from "./automaticStartAfterReport.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { ReportedDone } from "./doneMarks.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
 import { admitCompletionRequest } from "./completionAdmission.ts";
@@ -120,11 +122,15 @@ export async function reportingContext(
   };
 }
 
-// The next story a completed report names starts once its receipt is answered.
+// The next story a completed report names starts once its receipt is answered;
+// the held-start inbox then observes at once, so a start just held is offered
+// without waiting for its next repeat.
 export async function submitCompletion(
   req: IncomingMessage,
   doneMarks: ReportedDone,
   accept: AgentLaunches["accept"],
+  refresh: ProjectRefresh,
+  heldStarts: Pick<AutomaticStartInbox, "nudge">,
 ) {
   verifyLoopbackSocket(req);
   const report = await admitCompletionRequest({
@@ -136,6 +142,8 @@ export async function submitCompletion(
   });
   const origin = `http://${req.headers.host}`;
   const receipt = await deliverCompletion(report, origin, doneMarks);
-  void startAfterReport(report, origin, accept);
+  void startAfterReport(report, origin, accept, refresh).then(() =>
+    heldStarts.nudge(),
+  );
   return receipt;
 }

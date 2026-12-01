@@ -1,21 +1,13 @@
-// Taken-story CI comparison endpoints from the published claim and live
-// agent profile: story-start from the claim parent (same bound as done
-// stories), mode and branch from the live profile, and the live tip to look
-// up as a provisional result. No completion or landing — Landed stays
-// not-landed until wrap-up.
+// Taken-story comparison endpoints from the published claim and live agent
+// profile: story-start from the claim parent (same bound as done stories),
+// mode and branch from the live profile, and the live tip to look up as a
+// provisional result (`./storyComparisonEndpoints.ts`). No completion or
+// landing — Landed stays not-landed until wrap-up.
 import { publishedStoryHistory } from "./publishedStoryHistory.ts";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { isSafeBranchName } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
-import { ciConfiguration } from "./baseCiJudgment.ts";
-import { resolveBranchHeadViaGh } from "./ghRevision.ts";
-import { runGit, gitProblem, type GitCall } from "./gitRunner.ts";
-import {
-  fetchAdvertisedCommit,
-  fetchGitTarget,
-  remoteBranchHead,
-} from "./gitTargetFetch.ts";
-import { executionCheckout } from "./executionCheckout.ts";
+import { runGit, type GitCall } from "./gitRunner.ts";
 import { agentProfileDirectoryOf } from "./recordsBesideBacklog.ts";
 import type { StoryExecutionMode } from "./storyPublishedEndpointDerived.ts";
 import {
@@ -49,6 +41,19 @@ type TakenClaim = Omit<TakenStoryEndpointFacts, "liveTip"> & {
   readonly trunk: string;
 };
 
+export type TakenClaimRead =
+  { readonly kind: "claim"; readonly facts: TakenClaim } | TakenClaimGap;
+
+// The story branch a claim records, when usable: the branch a check must
+// cover before its head is the claim's tip. Undefined in Trunk Mode, for a
+// gap, or for a missing or unusable name.
+export function claimedStoryBranch(taken: TakenClaimRead): string | undefined {
+  if (taken.kind !== "claim" || taken.facts.mode !== "story-branch")
+    return undefined;
+  const { branch } = taken.facts;
+  return branch !== undefined && isSafeBranchName(branch) ? branch : undefined;
+}
+
 async function storyStartOf(
   claim: string,
   call: GitCall,
@@ -60,71 +65,15 @@ async function storyStartOf(
   }
 }
 
-async function publishedBranchHead(
-  branch: string,
-  call: GitCall,
-): Promise<string | undefined> {
-  if (!isSafeBranchName(branch))
-    throw new Error("The recorded branch name is not usable.");
-  return remoteBranchHead("origin", `refs/heads/${branch}`, call);
-}
-
-async function liveTipOf(
-  source: PublishedSource,
-  mode: StoryExecutionMode,
-  trunk: string,
-  branch: string | undefined,
-  call: GitCall,
-  signal: AbortSignal,
-  directory: string,
-): Promise<string | { explanation: string }> {
-  if (mode === "trunk") return trunk;
-  if (branch === undefined || branch === "") {
-    return {
-      explanation:
-        "The Taken story's live agent profile records Story Branch Mode without a branch name.",
-    };
-  }
-  try {
-    const fetch = { ...call, env: { GIT_TERMINAL_PROMPT: "0" } };
-    const adapter = ciConfiguration(directory).adapter !== undefined;
-    const head = adapter
-      ? await publishedBranchHead(branch, fetch)
-      : await resolveBranchHeadViaGh(source.repository, branch, signal);
-    if (head === undefined) {
-      return {
-        explanation: `The recorded story branch ${branch} is no longer published on ${adapter ? "origin" : "GitHub"}.`,
-      };
-    }
-    await fetchAdvertisedCommit("origin", head, fetch);
-    return head;
-  } catch (error) {
-    return {
-      explanation: `The Taken story's live branch tip could not be read: ${gitProblem(error)}`,
-    };
-  }
-}
-
-// Both Review and CI recover the claim and its story-start bound from the
-// configured target: Review at the trunk it confirmed, CI as last fetched
-// into the repository `call` reads. The caller owns fetching it and
-// resolving the story branch's tip.
+// Both Review and CI comparison recover the claim and its story-start bound
+// from the configured target at the trunk their check confirmed, read in the
+// repository `call` names. The caller owns resolving the story branch's tip.
 export async function takenStoryClaim(
   source: PublishedSource,
   identity: string,
   call: GitCall & { readonly signal: AbortSignal },
-  confirmedTrunk?: string,
-): Promise<
-  { readonly kind: "claim"; readonly facts: TakenClaim } | TakenClaimGap
-> {
-  const trunk =
-    confirmedTrunk ??
-    (
-      await runGit(
-        ["rev-parse", "--verify", `origin/${source.ref}^{commit}`],
-        call,
-      )
-    ).stdout.trim();
+  trunk: string,
+): Promise<TakenClaimRead> {
   const story: ReviewedStory = {
     identity,
     profileDirectory: agentProfileDirectoryOf(source),
@@ -185,56 +134,6 @@ export async function takenStoryClaim(
         : {}),
     },
   };
-}
-
-export async function takenStoryEndpoints(
-  source: PublishedSource,
-  identity: string,
-  signal: AbortSignal,
-): Promise<TakenStoryEndpoints> {
-  try {
-    const directory = executionCheckout(source).path;
-    const call = { cwd: directory, signal, maxBuffer: 64 * 1024 * 1024 };
-    await fetchGitTarget("origin", source.ref, call);
-    const taken = await takenStoryClaim(source, identity, call);
-    if (taken.kind !== "claim") return taken;
-    const {
-      identity: claimed,
-      mode,
-      trunk,
-      branch,
-      storyStart,
-      agent,
-    } = taken.facts;
-    const tip = await liveTipOf(
-      source,
-      mode,
-      trunk,
-      branch,
-      call,
-      signal,
-      directory,
-    );
-    if (typeof tip !== "string")
-      return { kind: "unavailable", explanation: tip.explanation };
-    return {
-      kind: "facts",
-      facts: {
-        identity: claimed,
-        mode,
-        storyStart,
-        agent,
-        liveTip: tip,
-        ...(branch === undefined ? {} : { branch }),
-      },
-    };
-  } catch (error) {
-    if (signal.aborted) throw error;
-    return {
-      kind: "unavailable",
-      explanation: `Taken story comparison endpoints could not be read: ${gitProblem(error)}`,
-    };
-  }
 }
 
 export { notLandedYet } from "./intentCiComparisonSlots.ts";

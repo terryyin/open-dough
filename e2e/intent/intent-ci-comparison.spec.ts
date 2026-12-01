@@ -1,5 +1,6 @@
 import { comparisonReading } from "../../dashboard/test-support/intentCiComparisonPage.ts";
-// Real GitHub acquisition reaches the named, historical comparison and entry rows.
+// Real GitHub acquisition reaches the named, historical comparison and entry
+// rows from Review with the execution checkout gone.
 // Fast presentation rules live in ../../dashboard/frontend-tests/intent/intent-ci-comparison-*.spec.ts.
 
 import {
@@ -26,6 +27,7 @@ import {
   expectExactSourceCue,
   expectNoRunOrAttemptIds,
 } from "../../dashboard/test-support/support/expectCiComparisonSourceCue.ts";
+import { renameExecutionCheckout } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 
 for (const variant of [undefined] as readonly (
@@ -54,6 +56,9 @@ for (const variant of [undefined] as readonly (
       setup,
       landedJobsUnavailable ? "jobs-unavailable" : "rerun",
     );
+    // The comparison reads Review at the verified trunk: the execution
+    // checkout can be gone, leaving the default Actions settings.
+    const moved = renameExecutionCheckout(origin);
     const { panel } = await selectDoneStoryForCiComparison(page);
 
     await expect(panel.getByRole("heading")).toHaveText([
@@ -135,5 +140,6 @@ for (const variant of [undefined] as readonly (
     );
     await expectCiComparisonEntryRows(panel, comparedStoryEntryRows);
     await expectEntryRowCues(panel, comparedStoryEntryCues);
+    moved.restore();
   });
 }

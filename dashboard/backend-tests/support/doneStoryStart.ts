@@ -2,6 +2,7 @@
 // follow-up inputs and a host collaborator that records each received input.
 // Start reads the Review repository the board's refresh has already synced;
 // the case also publishes and reads that history (doneStoryPublishedHistory.ts).
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import path from "node:path";
 import { expect, onTestFinished } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
@@ -103,6 +104,9 @@ export async function aDoneStoryStart(
       ),
       run,
       continueAttempt,
+      new ProjectRefresh(),
+      undefined,
+      undefined,
       {
         ...followUpReads,
         notesFile: path.join(home, "story-notes.json"),

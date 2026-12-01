@@ -7,7 +7,6 @@ import type { FakeGitHub } from "./support/fakeGitHub.ts";
 import { githubFor } from "./dashboardTest.ts";
 import {
   asHeadsListing,
-  branchRefAnswer,
   commitAnswer,
   noConnection,
   notFoundAnswer,
@@ -27,10 +26,7 @@ import {
   showAt,
 } from "./committedOriginRepo.ts";
 import { answerCommittedCommits } from "./committedOriginCommits.ts";
-import {
-  passingActionsAnswer,
-  targetHistoryAnswer,
-} from "./support/baseCiActions.ts";
+import { passingActionsAnswer } from "./support/baseCiActions.ts";
 import {
   disconnectOriginThroughServedHomes,
   routeOriginThroughServedHomes,
@@ -143,15 +139,6 @@ export function publishCommittedOrigin(
         headsOf(repoDir, branch, published()),
       );
     }
-    // A story branch head: published when the repository has that ref, else
-    // GitHub's 404 (established absence). A lost connection here would start
-    // project-local transient recovery and block revision checks.
-    if (request.kind === "branch") {
-      const head = commitOf(repoDir, `refs/heads/${request.branch}`);
-      return head === undefined
-        ? notFoundAnswer()
-        : branchRefAnswer(request.branch, head);
-    }
     if (request.kind === "listing" && readable(request.revision)) {
       const overridden = instead.get(request.path);
       if (overridden !== undefined) return overridden;
@@ -174,7 +161,6 @@ export function publishCommittedOrigin(
         readable,
         realHistory: options.realHistory === true,
         history,
-        targetHistoryAnswer,
       });
       if (answered !== undefined) return answered;
     }

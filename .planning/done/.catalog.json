@@ -26,6 +26,12 @@
       "blob": "7644c2dc5b409bc955c0da0c5c89dd8a13e15239"
     },
     {
+      "fileName": "SEED-435_read-published-ci-inputs-from-local-git.json",
+      "identity": "SEED-435#read-published-ci-inputs-from-local-git",
+      "completedAt": "2026-12-01T05:32:47.903Z",
+      "blob": "3c11c7e2ef2125cbed9bd658e95e5e655914cd5b"
+    },
+    {
       "fileName": "SEED-416_correct-the-board-return-focus-request-and-proof.json",
       "identity": "SEED-416#correct-the-board-return-focus-request-and-proof",
       "completedAt": "2026-12-01T03:54:35.999Z",

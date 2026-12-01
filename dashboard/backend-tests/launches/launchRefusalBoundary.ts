@@ -97,6 +97,7 @@ export function launchBoundary() {
         { nudge: vi.fn() },
         initialSync,
         new ProjectRefresh(),
+        { nudge: vi.fn() },
       );
     } finally {
       socket.destroy();

@@ -1,6 +1,7 @@
 // A private HOME and the real attempt owner. The host is the run callback.
 // While it is refusing, that call fails as the legacy refused scenario settled
 // (the start stays kept). A later call for the same attempt launches.
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -133,6 +134,9 @@ export async function withFollowUpAttempts<T>(
               (kept) => preContinuationAnswer(project, id, kept, progress),
               run,
             ),
+          new ProjectRefresh(),
+          undefined,
+          undefined,
           input,
         );
         await owner.drain();

@@ -1,5 +1,5 @@
 // Shared comparison-slot helpers for Intent's CI comparison read
-// (`./intentCiComparisonRead.ts`): project-folder lookup context, revision-
+// (`./intentCiComparisonRead.ts`): provider lookup context, revision-
 // build mapping, and Trunk Mode's not-applicable branch slot.
 import {
   notLandedYetExplanation,
@@ -16,10 +16,6 @@ import type { RevisionCiLookup } from "./baseCiRevisionNearest.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
 import type { GitCall } from "./gitRunner.ts";
 import { executionCheckout } from "./executionCheckout.ts";
-
-export function workflowOf(call: GitCall): string {
-  return ciConfiguration(call.cwd ?? "").workflow;
-}
 
 export const notLandedYet: {
   readonly kind: "not-landed";
@@ -105,37 +101,47 @@ export function gapFromUnread(judgment: BaseCiJudgment): {
   return { kind: "unavailable", explanation: reason };
 }
 
+// The run lookup for one comparison. `settings` names the directory whose CI
+// configuration selects the provider and in which adapter commands run
+// (absent, the execution checkout); `git` reads revision ancestry and
+// subjects (absent, the settings directory).
 export async function lookupContext(
   source: PublishedSource,
   signal: AbortSignal,
   storyBranch: string | undefined,
-  options: { checkout?: string; providers?: RevisionCiProviders } = {},
+  options: {
+    settings?: string;
+    git?: GitCall;
+    providers?: RevisionCiProviders;
+  } = {},
 ): Promise<
   | {
       readonly call: GitCall;
+      readonly workflow: string;
       readonly lookupOrGap: RevisionCiLookup | BaseCiJudgment;
     }
   | { readonly unavailable: string }
 > {
-  let checkout: string;
+  let settings: string;
   try {
-    checkout = options.checkout ?? executionCheckout(source).path;
+    settings = options.settings ?? executionCheckout(source).path;
   } catch (error) {
     return {
       unavailable:
         error instanceof Error ? error.message : "No execution checkout",
     };
   }
-  const call: GitCall = {
-    cwd: checkout,
+  const call: GitCall = options.git ?? {
+    cwd: settings,
     signal,
     maxBuffer: 64 * 1024 * 1024,
   };
   return {
     call,
+    workflow: ciConfiguration(settings).workflow,
     lookupOrGap: await revisionLookupOrGap(
       source,
-      checkout,
+      settings,
       call,
       signal,
       storyBranch,

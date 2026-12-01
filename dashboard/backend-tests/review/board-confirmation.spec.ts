@@ -3,9 +3,12 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { confirmOriginTrunk } from "../../server/originTrunkConfirmation.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { judgeLaunchBase } from "../../server/baseCiStartGate.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { backlogPath, git, opened } from "./verifiedOriginTrunkCase.ts";
 import { bareReview } from "../support/heldUploadPack.ts";
+import { unread } from "../../server/baseCiNearest.ts";
 
 // Each upload-pack the Review repository's Git reaches origin with: one per
 // probe and one per fetch.
@@ -41,6 +44,19 @@ async function confirmedAcrossRestarts() {
   );
   // A started server: nothing in memory, only the same machine records.
   const restarted = () => confirmOriginTrunk(source, signal);
+  // A new launch's base judgment through a started server's refresh.
+  const launchBase = async () => {
+    const refresh = new ProjectRefresh();
+    try {
+      return await judgeLaunchBase(
+        source,
+        { path: repository.fixture, shown: "fixture" },
+        refresh,
+      );
+    } finally {
+      await refresh.close();
+    }
+  };
   const blockedRecordWrite = path.join(
     review,
     "open-dough-board-confirmation.json.tmp",
@@ -52,6 +68,7 @@ async function confirmedAcrossRestarts() {
       git(repository.origin, "update-ref", "refs/heads/main", revision),
     uploadPacks,
     restarted,
+    launchBase,
     failRecordWrites: () => {
       mkdirSync(path.join(blockedRecordWrite, "held"), { recursive: true });
     },
@@ -84,6 +101,16 @@ test("a failed confirmation record answers the former confirmation after a resta
   const observedB = await board.restarted();
   expect(observedB).toMatchObject({ kind: "verified", ...board.b });
   expect(observedB).not.toHaveProperty("unrecorded");
+});
+
+test("an unrecorded confirmation cannot pass a new launch's base", async () => {
+  const board = await confirmedAcrossRestarts();
+  await board.restarted();
+  board.moveOriginTo(board.b.revision);
+  board.failRecordWrites();
+  await expect(board.launchBase()).resolves.toEqual(
+    unread("The published head of main could not be verified"),
+  );
 });
 
 test("an open whose record matches origin confirms a later time without fetching, after a restart", async () => {

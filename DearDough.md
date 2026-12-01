@@ -4,7 +4,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 667. Removed numbers are never reused.
+- Highest allocated local number: 668. Removed numbers are never reused.
 - Recovery: `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
@@ -66,6 +66,7 @@ Former local code: DD-259.
   - Tool: Codex. Model: gpt-6.2-sol. Open Dough release: 0.3.117 (checkout at Take).
   - Evidence: Slice 1 passed scoped Dashboard backend, frontend and E2E proof, omitting the native Distribution client-history test. Its stale expectation that the browser withholds live CI failed in [Distribution Tests (2/3)](https://github.com/terryyin/open-dough/actions/runs/46589526274/job/142443631989).
   - Observed effect: Slice 2 paused. Local reproduction matched the missing rejection, and `01fd246a0` verified the boundary's typed wait and both local history reads before slice 2 resumed.
+- Execution: SEED-435#read-published-ci-inputs-from-local-git (plan 905, first implementation `514e91cc6`); 2026-12-01T00:53Z (failed CI run start), Claude Code, claude-opus-5-5, release 0.3.117. Slice 2 `90d9092a8` traced by request names (`commit-list`, `judgmentCalls`); CI run 46548778887 failed `e2e/intent/intent-file-purpose-proof.spec.ts`, which asserted the retired listing's subject in rendered status text (repaired `88923299c`). The 36 Distribution tests importing `dashboard/server` entered no slice trace until the coordinator found them at slice 7 from an unrelated CI log; they passed. After the miss, whole `e2e/intent`/`e2e/launches` group runs per slice found no further consumer failures.
 
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 

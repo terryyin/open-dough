@@ -1,5 +1,6 @@
 // A follow-up still running on one server is answered by a second server
 // after its source record is gone. The second server starts nothing.
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,13 +49,14 @@ function serverOn(machine: LaunchMachine, project: PublishedSource) {
           run,
           machine,
         ),
+      new ProjectRefresh(),
+      undefined,
+      machine,
       {
         ...sessionContextInput(project.id, [], storyIdentity),
         keptSession: (sourceId, session) =>
           keptSession(sourceId, session, machine.attempts),
       },
-      undefined,
-      machine,
     );
   onTestFinished(async () => {
     owner.close();

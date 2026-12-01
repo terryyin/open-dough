@@ -61,8 +61,6 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await pausePageClock(page);
   expectServedHomesReach(dashboard.github, defaultRepository, before);
   const { published, story, takenStory } = await openStory(page, origin);
-  const transfer = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
-
   await pressStoryStart(story, "execution");
   const acceptance = nextAcceptedAttemptId(page);
   await page
@@ -70,6 +68,9 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
     .getByRole("button", { name: "Start", exact: true })
     .click();
   const attemptId = await acceptance;
+  // The start's own fresh check of published Git has answered; later checks
+  // wait at Git while the Take's push is held.
+  const transfer = holdLaterTrunkTransfers(dashboard.home, defaultRepository);
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
 
   // A check asked before the Take is published answers after it settles,
