@@ -88,6 +88,12 @@ baseline; within each run the case now costs about one binding case instead
 of about 2.2. The fixture is 239 lines and the spec 40. Consumers: the
 binding and Recheck specs, both in the proof.
 
+## Execution complete
+
+Product advice: no change. The case now runs on the shared held Claude
+fixture with all four examples kept; the remaining SEED-341 stories proceed
+in their queued order.
+
 ## Verification
 
 Apply [AGENTS.md test automation](../../../AGENTS.md#test-automation):
