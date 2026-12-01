@@ -35,6 +35,9 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Prove bounded GitHub failure evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest) — SEED-413#github-failure-evidence-via-vitest
+- [Prove shared GitHub reads and the revision stream in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest) — SEED-413#shared-github-reads-and-revision-stream-via-vitest
+- [Prove routed-origin CI reads and session start origins in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#routed-origin-ci-and-start-origins-via-vitest) — SEED-413#routed-origin-ci-and-start-origins-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite

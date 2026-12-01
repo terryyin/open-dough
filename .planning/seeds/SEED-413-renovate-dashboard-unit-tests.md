@@ -262,7 +262,6 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 
 **Plan.** [Prove bounded GitHub failure evidence in Node Vitest](../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md)
 This plan is awaiting story refinement and is not ready for execution.
-It is not queued.
 
 <a id="shared-github-reads-and-revision-stream-via-vitest"></a>
 
