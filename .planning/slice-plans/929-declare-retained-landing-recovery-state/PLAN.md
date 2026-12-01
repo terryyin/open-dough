@@ -21,7 +21,8 @@
   `a95b28559a0028dc074a39d4f7f3cb689cbd222f`, and slice 2 at
   `b5069b26cf353c83860a4ecc192c30059ee52bc5`. Slice 3 was accepted at
   `9911d799e2b9799de49d461ef395008a9fa589fc`, and slice 4 at
-  `be5854450fc27fd46ea399bd21af729fea30b1bb`.
+  `be5854450fc27fd46ea399bd21af729fea30b1bb`. Slice 5 was accepted at
+  `283367157ccb6824194892c52362735e2f8376cc`.
 
 ## Goal and scope
 
@@ -237,8 +238,19 @@ increment and the real authored Review completion. The backend launch group
 and admitted shared-checkout spec covered 499 Vitest and 30 Chromium cases.
 Every former caller uses declared work and the legacy names have zero code
 references. The nine repository suites, native evidence identity, authored
-lint and dashboard typecheck passed. Guarded delivery runs full lint after
-selective formatting.
+lint and dashboard typecheck passed. Full lint passed after selective
+formatting in guarded delivery.
+
+## Execution complete
+
+Product advice: no change. The test fixtures now declare launch authority,
+checkout work and named comparisons through the existing builders. Unit
+checks still observe typed refusal, binding, expiry and pins. The E2E checks
+exercise the real Start, Git and receiver paths for publication, recovery and
+retirement. The two focal measurements are descriptive, with the original
+planning priorities still applicable. The project product review found no
+correction to queue. Process review remains due in wrap-up after the Intent
+Coverage result.
 
 ## ADR 0010 comparison
 
