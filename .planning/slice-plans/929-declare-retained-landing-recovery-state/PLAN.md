@@ -18,7 +18,8 @@
   PID `88111`, command session `15583`, yielded cell `g275:7`.
 - No explicit replan override was supplied.
 - Slice 1 was accepted on the execution branch at
-  `a95b28559a0028dc074a39d4f7f3cb689cbd222f`.
+  `a95b28559a0028dc074a39d4f7f3cb689cbd222f`, and slice 2 at
+  `b5069b26cf353c83860a4ecc192c30059ee52bc5`.
 
 ## Goal and scope
 
@@ -150,7 +151,7 @@ named pair pending native identity. The real Start handoff still passes.
 ### 3. One-shot captures declare their results and the competing writer
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a real one-shot launch whose worktree results and another writer's
 trunk commit are declared work → retained capture through retirement and GC,
@@ -163,6 +164,13 @@ answer as today.
   happens; its fetch and reset stay visible.
 
 Proof: those three E2E specs pass through the E2E command.
+
+Accepted proof: authored lint and all four Chromium tests passed on the
+first attempt across the three E2E specs. The real launches retained their
+accepted comparison through retirement and Git GC. Both installed CLIs used
+the launch's reporting context. The recovery case kept the project checkout's
+fetch/reset visible and recovered the exact original pair after lost push,
+write and acknowledgement.
 
 ### 4. Story Branch Mode landings declare story and trunk work
 
