@@ -74,7 +74,6 @@ export function boardFrameObservationSupplying(
     readProfiles?: PublishedObservationReadSource["readProfiles"];
     checkRevision?: PublishedObservationReadSource["checkRevision"];
     machineAnswer?: MachineAnswer & { readonly revision?: string };
-    // A case-owned reader it can change, hold pending or fail.
     machineRead?: MachineReadSource["readSessionsSince"];
     accept?: MachineReadSource["requestAcceptance"];
     // A case-owned done catalog read, in place of each snapshot's catalog.
@@ -89,7 +88,7 @@ export function boardFrameObservationSupplying(
   const snapshotAsks: BoardFrameObservation["snapshotAsks"] = [];
   const detailPaths: string[] = [];
   const streamHandlers: RevisionStreamHandlers[] = [];
-  const unread = pageReadsSupplying({}).observation;
+  const unread = pageReadsSupplying({});
   const heldStream = () => {
     const handlers = streamHandlers.at(-1);
     if (handlers === undefined)
@@ -134,7 +133,7 @@ export function boardFrameObservationSupplying(
   };
 
   const observation: PublishedObservationReadSource = {
-    ...unread,
+    ...unread.observation,
     readSnapshot: (...[source, signal, knownRevision]) =>
       resolveSnapshot(source.id, signal, knownRevision),
     readDetailFile: (...args) => {
@@ -208,8 +207,9 @@ export function boardFrameObservationSupplying(
   };
 
   const machine: MachineReadSource = {
-    ...pageReadsSupplying({}).machine,
+    ...unread.machine,
     readHistorySince: () => Promise.resolve(undefined),
+    readRetainedAttempt: () => Promise.resolve(undefined),
     waitForAttemptChange: () => Promise.resolve(undefined),
     readSessionsSince:
       machineRead ??

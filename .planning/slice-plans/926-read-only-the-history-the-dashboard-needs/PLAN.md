@@ -143,13 +143,21 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/
 ### 2. A page follows its settled launch by attempt ID
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: After a newer overview omits the accepted attempt, the page reads
 that attempt separately and reconciles its session or problem. A delayed
 response cannot replace newer observations or start a second session.
 Proof: Typed handler answers only the asked attempt. Mounted launch acceptance
 with a held response proves selection, settlement and appropriate retry pacing.
 The existing two-page ad hoc E2E proves the real local round trip.
+
+The typed read reuses the machine observation and returns one exact ID, a
+missing result or an unreadable result. The mounted Start cases cover paced
+retry, one presentation, a recorded problem and a newer overview cancelling
+a held reply. The two-page Chromium journey saw one exact attempt GET, zero
+bulk reads, and terminal focus. Backend and mounted suites and typecheck
+passed. See `slice2-implementation.md` in the worktree Git evidence directory
+for literal commands, setup, assertions and terminal run records.
 
 ### 3. A session inspection reads the selected retained record
 

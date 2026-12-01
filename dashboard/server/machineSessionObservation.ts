@@ -38,6 +38,7 @@ import {
 } from "../src/agentLaunch.ts";
 import type { FeedbackMaintenanceState } from "../src/feedbackMaintenanceState.ts";
 import type { LocalWorkspace } from "../src/localWorkspace.ts";
+import type { RetainedAttemptRead } from "../src/machineSessionsRevision.ts";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
 import { type SharedAnswer, SharedGzip } from "./agentLaunchResponse.ts";
@@ -53,7 +54,7 @@ import {
   SessionsAnswerFragments,
 } from "./machineSessionsFragments.ts";
 import { configuredProjects } from "./projectConfiguration.ts";
-import type { AdmittedSessions } from "./sessionsAdmission.ts";
+import type { SessionsAsk } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
 
 const unanswered = `The machine's sessions were not observed within ${readWaitLimitMs / 1000} seconds. Ask again.`;
@@ -90,10 +91,11 @@ type ObservedAnswer = {
 };
 
 // The regular answer, with the observation's records and its history.
-export type ObservedMachineSessions = ObservedAnswer & {
-  readonly records: readonly LaunchWithState[];
-  readonly history: ObservedAnswer;
-};
+export type ObservedMachineSessions = ObservedAnswer &
+  Pick<MachineSessionsRest, "attempts" | "attemptsReadable"> & {
+    readonly records: readonly LaunchWithState[];
+    readonly history: ObservedAnswer;
+  };
 
 const observedAnswer = ({
   revision,
@@ -155,11 +157,6 @@ export async function readMachineSessions(
   };
 }
 
-// Who asks for the machine's sessions: the audience, the revision of its
-// answer the viewer holds, and whether an observation begun after the ask
-// must answer it.
-export type SessionsAsk = Omit<AdmittedSessions, "kind">;
-
 export class MachineSessionObservation {
   private readonly shared: SharedObservation<ObservedMachineSessions>;
   // Each audience's latest full answer gzip-encoded, shared by its viewers.
@@ -185,6 +182,8 @@ export class MachineSessionObservation {
         return {
           ...observedAnswer(overview),
           records: reading.records,
+          attempts: reading.attempts,
+          attemptsReadable: reading.attemptsReadable,
           history: observedAnswer(history),
         };
       },
@@ -216,10 +215,19 @@ export class MachineSessionObservation {
   // by every viewer of that revision. When `fresh`, the answer comes from an
   // observation begun after this ask.
   async answerFor(
-    { audience, held, fresh }: SessionsAsk,
+    ask: SessionsAsk,
     signal: AbortSignal,
   ): Promise<SharedAnswer> {
-    const observed = await this.observed(signal, fresh);
+    const observed = await this.observed(signal, ask.fresh);
+    const { audience, held } = ask;
+    if (audience === "attempt") {
+      const attempt = observed.attempts.find(({ id }) => id === ask.attemptId);
+      const answer: RetainedAttemptRead =
+        attempt === undefined
+          ? { kind: observed.attemptsReadable ? "missing" : "unreadable" }
+          : { kind: "found", attempt };
+      return { serialized: JSON.stringify(answer) };
+    }
     const asked = audience === "history" ? observed.history : observed;
     if (asked.revision === held) return { serialized: asked.unchanged };
     return {

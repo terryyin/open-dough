@@ -113,8 +113,7 @@ export function useAgentLaunches(
       waitForChange: machine.waitForAttemptChange,
     },
     observed,
-    resolved: retained.attempts,
-    readHistory: retained.readHistory,
+    readRetainedAttempt: machine.readRetainedAttempt,
     keptStarts,
     hostOperations: sessions.hostOperations,
     attemptEvidence: !readAnswered

@@ -8,12 +8,16 @@ import type { z } from "zod";
 import { agentLaunchEndpoint, type MachineAnswer } from "./agentLaunch.ts";
 import {
   machineSessionsReadSchema,
+  retainedAttemptReadSchema,
+  sessionsAttemptAudience,
+  sessionsAttemptParameter,
   sessionsAudienceParameter,
   sessionsFreshHeader,
   sessionsHistoryAudience,
   sessionsHistoryReadSchema,
   sessionsRevisionHeader,
   type MachineSessionsRead,
+  type RetainedAttemptRead,
   type SessionsHistoryRead,
 } from "./machineSessionsRevision.ts";
 
@@ -70,6 +74,26 @@ export async function readSessionsHistorySince(
     signal,
     false,
   );
+}
+
+export async function readRetainedAttempt(
+  attemptId: string,
+  signal: AbortSignal,
+): Promise<RetainedAttemptRead | undefined> {
+  const query = new URLSearchParams({
+    [sessionsAudienceParameter]: sessionsAttemptAudience,
+    [sessionsAttemptParameter]: attemptId,
+  });
+  const answer = await readSince(
+    `${agentLaunchEndpoint}?${query.toString()}`,
+    retainedAttemptReadSchema,
+    undefined,
+    signal,
+    false,
+  );
+  if (answer?.kind === "found" && answer.attempt.id !== attemptId)
+    return undefined;
+  return answer;
 }
 
 async function readSince<Answer>(

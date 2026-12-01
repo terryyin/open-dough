@@ -19,17 +19,13 @@ import {
 } from "../../src/machineSessionsRevision.ts";
 import { launchResponse } from "../../server/agentLaunchResponse.ts";
 import { RefusedRequest, verifySameOrigin } from "../../server/localOrigin.ts";
-import {
-  MachineSessionObservation,
-  type SessionsAsk,
-} from "../../server/machineSessionObservation.ts";
+import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 import { sessionsRequest } from "../../server/sessionsAdmission.ts";
-
-type Audience = SessionsAsk["audience"];
 
 const now = "2026-11-25T09:00:00.000Z";
 const staying = new AbortController().signal;
 const audiences = ["overview", "history"] as const;
+type Audience = (typeof audiences)[number];
 
 function observed(sessionId: string): LaunchWithState {
   const record = makeMe.aLaunchRecord

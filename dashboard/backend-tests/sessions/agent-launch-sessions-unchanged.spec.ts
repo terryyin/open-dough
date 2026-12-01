@@ -9,12 +9,10 @@ import {
   machineSessionsReadSchema,
   sessionsHistoryReadSchema,
 } from "../../src/machineSessionsRevision.ts";
-import {
-  MachineSessionObservation,
-  type SessionsAsk,
-} from "../../server/machineSessionObservation.ts";
+import { MachineSessionObservation } from "../../server/machineSessionObservation.ts";
 
-type SessionsAudience = SessionsAsk["audience"];
+const audiences = ["overview", "history"] as const;
+type SessionsAudience = (typeof audiences)[number];
 
 const now = "2026-11-25T09:00:00.000Z";
 const staying = new AbortController().signal;
@@ -62,7 +60,6 @@ function machine(...initial: LaunchWithState[]) {
 
 const done: LaunchWithState = { ...observed("done"), doneAt: now };
 const open = observed("open");
-const audiences = ["overview", "history"] as const;
 
 async function revisionOf(
   sessions: ReturnType<typeof machine>,

@@ -88,6 +88,7 @@ const unreadMachine: MachineReadSource = {
   readSessionsSince: unread("machine sessions"),
   requestAcceptance: unread("agent acceptance"),
   readHistorySince: unread("session history"),
+  readRetainedAttempt: unread("retained attempt"),
   waitForAttemptChange: unread("launch attempt change"),
   deleteRecord: unread("session record deletion"),
   markDone: unread("session mark done"),

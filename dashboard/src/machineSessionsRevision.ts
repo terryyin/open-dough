@@ -17,12 +17,18 @@
 
 import { z } from "zod";
 import { launchRecordsSchema, launchWithStateSchema } from "./agentLaunch.ts";
-import { attemptObservationSchema } from "./launchOutcome.ts";
+import {
+  attemptObservationSchema,
+  launchAttemptSchema,
+} from "./launchOutcome.ts";
 
 export const sessionsRevisionHeader = "x-open-dough-sessions-revision";
 export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
+export const sessionsAttemptAudience = "attempt";
+export const sessionsAttemptParameter = "attempt";
+export const sessionsAttemptIdSchema = launchAttemptSchema.shape.id;
 
 const unchangedSchema = z.object({
   unchanged: z.literal(true),
@@ -55,3 +61,13 @@ export const sessionsHistoryReadSchema = z.union([
 ]);
 
 export type SessionsHistoryRead = z.infer<typeof sessionsHistoryReadSchema>;
+
+// A page following its own accepted launch can ask for that attempt after it
+// leaves the overview. An unreadable store cannot establish absence.
+export const retainedAttemptReadSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("found"), attempt: attemptObservationSchema }),
+  z.object({ kind: z.literal("missing") }),
+  z.object({ kind: z.literal("unreadable") }),
+]);
+
+export type RetainedAttemptRead = z.infer<typeof retainedAttemptReadSchema>;
