@@ -1,7 +1,7 @@
 // The authenticated revision stream uses real Git for trunk, while its
 // watched branches still use the REST listing. A controlled pace separates
 // successive origin checks from the requests that share one.
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { describe, expect, test } from "vitest";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
@@ -21,13 +21,11 @@ import {
 const confirmed = (revision: string, changed: boolean) => ({
   revision,
   changed,
-  askedAt: expect.any(String),
-  confirmedAt: expect.any(String),
+  askedAt: expect.any(String) as unknown,
+  confirmedAt: expect.any(String) as unknown,
 });
 
-test.describe.configure({ mode: "serial" });
-
-test.describe("authenticated read boundary revision stream (development environment)", () => {
+describe("authenticated read boundary revision stream (development environment)", () => {
   test("the stream answers text/event-stream, uncacheable, with its first answer at open", async () => {
     await withStreamOrigin(await streamServer(), async (origin, server) => {
       const revision = origin.repository.trunkSha;
@@ -151,7 +149,7 @@ test.describe("authenticated read boundary revision stream (development environm
         await server.waitForPace();
         server.advance(controlledPaceMs);
         expect(await stream.nextEvent()).toMatchObject({
-          error: expect.stringContaining("could not be saved"),
+          error: expect.stringContaining("could not be saved") as unknown,
         });
         expect(await boardConfirmation(origin.review, "main")).toEqual(former);
         stream.close();
@@ -173,13 +171,15 @@ test.describe("authenticated read boundary revision stream (development environm
         await server.waitForPace();
         server.advance(controlledPaceMs);
         expect(await stream.nextEvent()).toMatchObject({
-          error: expect.stringContaining("published trunk is unavailable"),
+          error: expect.stringContaining(
+            "published trunk is unavailable",
+          ) as unknown,
         });
         origin.failOriginProbe("credentials");
         await server.waitForPace();
         server.advance(controlledPaceMs);
         expect(await stream.nextEvent()).toMatchObject({
-          error: expect.stringContaining("HTTP 401"),
+          error: expect.stringContaining("HTTP 401") as unknown,
         });
         stream.close();
       },

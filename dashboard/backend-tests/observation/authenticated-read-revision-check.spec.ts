@@ -3,6 +3,7 @@
 
 import { describe, expect, test } from "vitest";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
+import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
 import { controlledStreamServer } from "./controlledRevisionStream.ts";
@@ -117,20 +118,31 @@ describe("authenticated read boundary revision check (development environment)",
     });
   });
 
+  test.each([
+    { refusal: "a since that is not a commit", ask: { since: "main" } },
+    {
+      refusal: "a since mixed with a pinned revision",
+      ask: { since: revisionA, revision: revisionA },
+    },
+    {
+      refusal: "a since mixed with a path",
+      ask: { since: revisionA, path: ".planning/PRODUCT-BACKLOG.md" },
+    },
+  ])("refuses $refusal as a revision check", ({ ask }) => {
+    expect(parseRequestedRead(new URLSearchParams(ask))).toMatchObject({
+      kind: "refused",
+      status: 400,
+    });
+  });
+
   test("refuses invalid revision checks without contacting the origin", async () => {
     await withStreamOrigin(await streamServer(), async (origin, server) => {
       const callsBefore = server.ghCalls().length;
-      for (const query of [
-        `source=open-dough&since=main`,
-        `source=open-dough&since=${revisionA}&revision=${revisionA}`,
-        `source=open-dough&since=${revisionA}&path=${encodeURIComponent(".planning/PRODUCT-BACKLOG.md")}`,
-      ]) {
-        const response = await rawRequest({
-          url: `${server.baseURL}/__authenticated-read?${query}`,
-          headers: { Origin: server.origin },
-        });
-        expect(response.status, query).toBe(400);
-      }
+      const malformed = await rawRequest({
+        url: `${server.baseURL}/__authenticated-read?source=open-dough&since=main`,
+        headers: { Origin: server.origin },
+      });
+      expect(malformed.status).toBe(400);
       const unknown = await rawRequest({
         url: `${server.baseURL}/__authenticated-read?source=not-a-real-project&since=${revisionA}`,
         headers: { Origin: server.origin },

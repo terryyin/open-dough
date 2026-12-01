@@ -228,7 +228,7 @@ subject spec changed.
 ### 5. Stream admission and first frame work over the wire
 
 Type: Behavior
-Status: planned
+Status: done
 
 An admitted open gets an uncacheable SSE response and first event promptly
 in development and Vite preview with gzip accepted. An invalid revision
@@ -239,6 +239,16 @@ other cases for slice 6. Exercise malformed and mixed `since` asks with the
 production parser and keep the HTTP refusal status and no-upstream checks
 in `revision-check` where admission crosses the adapter. Run both specs,
 including the real preview. Observe the first frame as well as the response headers.
+
+Accepted: `revision-stream` runs on Node with all seven cases. The open case
+checks `no-store` and the first frame. The preview case requires headers and
+first frame within 2 s, and failed with a 2.5 s delayed frame. Disabling the
+origin check failed the cross-site case. `revision-check` calls
+`parseRequestedRead` for malformed and mixed `since` asks, and its HTTP case
+keeps one malformed ask, the unknown project and the foreign origin with no
+upstream work. Removing `flushHeaders` left the preview case passing, so
+that flush is not shown to be load-bearing. Refactor pass skipped: only
+subject specs changed.
 
 ### 6. Established streams share cadence and publish observed failures
 
