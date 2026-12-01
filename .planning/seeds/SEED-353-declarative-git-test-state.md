@@ -368,7 +368,10 @@ specs, and support such as `storyReviewTrunkCommits` (`commitAllAs`, 26
 importers), `intentStoryWorktree` (14), `completedStoryPublication`,
 `completedStoryVisibleActions`, `storyDependencyFixture`, `storyReadinessCli`
 and `projectScopeHistoryFixture`. Incidental `randomUUID()` ids in review
-session cases that are not session behavior belong here too.
+session cases that are not session behavior belong here too. The runtime and
+observation story left `recentlyDoneRecords.publishedFiles(facts)`, whose file
+map about six done-catalog specs and `recentlyDoneProgressive` wrap back into
+a `withRevision`; declaring the facts directly removes that round trip.
 **Evaluation.** Declared history preserves each case's topology, authorship,
 merges and observed reads; actions after observation stay visible.
 **Safe stopping point.** Each migrated family keeps its assertions. Refine
