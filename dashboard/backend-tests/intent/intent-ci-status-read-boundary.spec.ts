@@ -8,17 +8,17 @@
 // Git cannot verify answers unread without replacing the kept verdict
 // (SEED-435#read-published-ci-inputs-from-local-git slice 2).
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import {
-  developmentBoundary,
-  startDashboardServer,
-} from "../../test-support/support/dashboardServer.ts";
+import { beforeEach, expect, test } from "vitest";
+import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
+import { clearCiStatusAnswers } from "../../server/intentCiStatusAnswers.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import {
   everyRepository,
   publishes,
   type FakeGitHub,
 } from "../../test-support/support/fakeGitHub.ts";
 import { disconnectOriginThroughServedHomes } from "../../test-support/support/fixtureOriginRoute.ts";
+import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { keepingOrigin } from "../../test-support/support/publishedRepository.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import type { CiRunAnswer } from "../../test-support/support/baseCiActions.ts";
@@ -32,6 +32,8 @@ import {
 import { defaultRepository } from "../../test-support/publishedOriginBasics.ts";
 import { authenticatedReadEndpoint } from "../../src/authenticatedReadRules.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+
+beforeEach(clearCiStatusAnswers);
 
 // Open Dough's trunk, published over `trunkCiAncestry` with the runs
 // `runs` lists, and the status reads and judgment calls observed from now.
@@ -47,7 +49,6 @@ type ServedTrunk = {
 function servedTrunk(
   server: {
     readonly github: FakeGitHub;
-    readonly baseURL: string;
     readonly origin: string;
   },
   runs: readonly CiRunAnswer[],
@@ -74,7 +75,7 @@ function servedTrunk(
     },
     ask: async (query: string) => {
       const response = await rawRequest({
-        url: `${server.baseURL}${authenticatedReadEndpoint}?source=open-dough&${query}`,
+        url: `${server.origin}${authenticatedReadEndpoint}?source=open-dough&${query}`,
         headers: { Origin: server.origin },
       });
       return {
@@ -100,7 +101,7 @@ const earlierRun = (): CiRunAnswer =>
     .please();
 
 test("the CI status read refuses an unsafe branch name and a pinned revision before asking GitHub", async () => {
-  const server = await startDashboardServer(developmentBoundary);
+  const server = await startInProcessAuthenticatedRead();
   try {
     // No CI runs listed.
     const { revision, asked, ask } = servedTrunk(server, []);
@@ -141,7 +142,9 @@ test("the CI status read refuses an unsafe branch name and a pinned revision bef
 });
 
 test("trunk CI status names the earlier first parent's run at the verified head, and unverified Git keeps that verdict", async () => {
-  const server = await startDashboardServer(developmentBoundary);
+  const server = await startInProcessAuthenticatedRead({
+    extraEnv: () => ({ DOUGH_REVISION_CHECK_REUSE_MS: "0" }),
+  });
   try {
     const { asked, ask, disconnect } = servedTrunk(server, [earlierRun()]);
     const fresh = await ask("intent=ci-status");
@@ -166,9 +169,21 @@ test("trunk CI status names the earlier first parent's run at the verified head,
 });
 
 test("a repeated trunk CI status uses the eligible verified pin and still asks CI", async () => {
-  const server = await startDashboardServer({
-    ...developmentBoundary,
-    revisionCheckReuseMs: 60_000,
+  const server = await startInProcessAuthenticatedRead({
+    install: (middlewares) => {
+      const refresh = new ProjectRefresh({ reuseMs: () => 60_000 });
+      const closeRead = installAuthenticatedReadMiddleware(
+        middlewares,
+        refresh,
+      );
+      return async () => {
+        try {
+          await closeRead();
+        } finally {
+          await refresh.close();
+        }
+      };
+    },
   });
   try {
     const { asked, ask, disconnect } = servedTrunk(server, [earlierRun()]);

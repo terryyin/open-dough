@@ -135,10 +135,13 @@ artifact request and four live Cursor stand-in cases passed. The existing
 runner-cutover story owns removing the now-redundant `liveServer` annotations
 across the remaining fixtures.
 
+Published to the execution branch at
+`ca69dfd07407664cb06970fd1ef1081e04ad6491` and registered on the Codex observer.
+
 ### 2. Prove CI status admission, verified-head judgment and kept answers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Given the configured branch at a verified published head, the CI status
 read answers fresh with the right judgment and keeps it. It refuses unsafe
@@ -151,6 +154,13 @@ boundary with `publishes({ ancestry: trunkCiAncestry })`, `trunkCi`, and
 repeat case, install a `ProjectRefresh` with a 60 s `reuseMs`. Assert the
 same answers and the exact `judgmentCalls` trace as the baseline row.
 `--list` on the path shows only `[node]` cases.
+
+Accepted proof. Three Node cases passed with the original answers and exact
+provider-call trace. The disconnected-origin case keeps the former zero reuse
+window and the in-process worker starts every case with clear kept-answer
+memory. The repeat uses its own 60-second `ProjectRefresh`. The three cases
+listed individually on Node. The change only touches the subject spec and
+reuses the existing fixture and data builders.
 
 ## Proof and local gate
 
@@ -173,6 +183,32 @@ Run long checks on an awake macOS machine on AC power under
 `caffeinate -s -i`, as [AGENTS.md](../../../AGENTS.md) requires. Use default
 timeouts and apply the shared
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Final family measurement
+
+On 2026-12-01, Node 24.21.0, one worker, AC power, default timeouts and
+one-minute load 5.04 at start and 4.81 at finish, the six paths passed all
+26 cases on Node on their first attempt. The backend proof record reports
+13.743 s elapsed and 11.041 s summed case time. Vitest reports 13.45 s.
+The 13 migrated cases sum to 3.539 s, down 21% from the same cases' 4.490 s
+legacy baseline. The baseline's 7.80 s runner time covers only the 13
+Chromium cases. One of the final 26 cases took 100 ms or less. Rounded case
+times are in order within each spec.
+
+| Spec | Node case times (ms) | Legacy case times (ms) |
+| --- | --- | --- |
+| `authenticated-read-intent-java` | 357, 324, 388 | 294, 280, 251 |
+| `authenticated-read-intent-selection` | 230, 222, 146 | 234, 209, 133 |
+| `authenticated-read-intent-locations` | 201, 138, 193, 167 | 122, 101, 170, 121 |
+| `intent-ci-status-read-boundary` | 439, 374, 361 | 713, 956, 906 |
+| `authenticated-read-intent-candidates` | 817, 573, 525, 696, 817, 63 | Already Node |
+| `authenticated-read-intent-locations-problems` | 627, 544, 665, 502, 516, 572, 586 | Already Node |
+
+The backend group's static `--list` prints 25 Node rows with the absent and
+malformed settings `test.each` represented by one row. Native `vitest list
+--no-staticParse` under the backend config collects all 26, and the proof
+record confirms both settings variants ran and passed. This accounts for all
+13 previously migrated cases and all 13 newly migrated cases.
 
 ## Plan review
 
