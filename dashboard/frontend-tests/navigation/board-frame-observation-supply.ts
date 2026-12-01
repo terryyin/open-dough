@@ -208,7 +208,7 @@ export function boardFrameObservationSupplying(
 
   const machine: MachineReadSource = {
     ...unread.machine,
-    readHistorySince: () => Promise.resolve(undefined),
+    readRetainedSession: () => Promise.resolve(undefined),
     readRetainedAttempt: () => Promise.resolve(undefined),
     waitForAttemptChange: () => Promise.resolve(undefined),
     readSessionsSince:

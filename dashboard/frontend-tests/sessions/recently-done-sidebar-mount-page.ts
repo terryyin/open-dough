@@ -119,7 +119,7 @@ export async function mountSessions(
     done = {},
     doneCatalog,
     doneBodies,
-    readHistorySince,
+    readRetainedSession,
     view = "stories",
     sessions,
     reviewStates,
@@ -131,7 +131,7 @@ export async function mountSessions(
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // The done record bodies a Board's Recently done cards read.
     doneBodies?: DoneRecordReadSource;
-    readHistorySince?: MachineReadSource["readHistorySince"];
+    readRetainedSession?: MachineReadSource["readRetainedSession"];
     // The first project's Development view: its stories or agent roster.
     view?: "stories" | "roster";
     // The shown session's final report, host status and terminal.
@@ -148,7 +148,7 @@ export async function mountSessions(
     view,
     {
       ...("read" in answer ? { read: answer.read } : { answer }),
-      readHistorySince,
+      readRetainedSession,
     },
     {
       otherWork,

@@ -162,7 +162,7 @@ for literal commands, setup, assertions and terminal run records.
 ### 3. A session inspection reads the selected retained record
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: Opening a report or inspecting retained details or follow-up needs
 only the selected session's evidence. Review and completed-story navigation
 continue from listing and published facts. The view keeps current information
@@ -171,6 +171,11 @@ detail for that session when it is still current.
 Proof: Typed handler and mounted session/follow-up cases in the trace. Compare
 the session expand, reveal and single-inspection journeys against slice 1's
 baseline, including compressed wire counts and browser latency.
+
+The exact session handler and mounted inspector and follow-up passed scope,
+absence, retry and stale-detail cases. The wire journey passed cold, warm
+and changed-revision checks. See `slice3-implementation.md` in Git evidence
+and the [paired browser measurements](browser-measurement.md).
 
 ### 4. Project CI status draws before Builds and evidence is opened
 

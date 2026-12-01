@@ -16,7 +16,7 @@ import { launchOffers, type LaunchOffers } from "./launchOffers.ts";
 import { usePageVisibility } from "./pageVisibility.ts";
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 import type { ReadSessions } from "./readSessions.ts";
-import { useRetainedHistory } from "./retainedHistory.ts";
+import { useRetainedSessions } from "./retainedHistory.ts";
 import { storyStarts } from "./storyStarts.ts";
 
 export type MachineSessions = ReadSessions &
@@ -105,8 +105,12 @@ export function useAgentLaunches(
   const reread = useCallback(() => {
     setRequested((value) => value + 1);
   }, []);
-  const { readHistorySince } = machine;
-  const retained = useRetainedHistory(known, historyRevision, readHistorySince);
+  const { readRetainedSession } = machine;
+  const retained = useRetainedSessions(
+    known,
+    historyRevision,
+    readRetainedSession,
+  );
   const attempts = useLaunchAttempts({
     source: {
       accept: machine.requestAcceptance,
@@ -222,7 +226,7 @@ export function useAgentLaunches(
     rereadSessions: reread,
     observations: readsSettled,
     records: readAnswered ? configuredKnown : undefined,
-    readHistory: retained.readHistory,
+    readRetainedSession: retained.readRetainedSession,
     workspaces: sessions.workspaces,
     sessionsSettled: settledFor === projects,
     creations,

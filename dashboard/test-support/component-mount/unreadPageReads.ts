@@ -87,7 +87,7 @@ const unreadObservation: PublishedObservationReadSource = {
 const unreadMachine: MachineReadSource = {
   readSessionsSince: unread("machine sessions"),
   requestAcceptance: unread("agent acceptance"),
-  readHistorySince: unread("session history"),
+  readRetainedSession: unread("retained session"),
   readRetainedAttempt: unread("retained attempt"),
   waitForAttemptChange: unread("launch attempt change"),
   deleteRecord: unread("session record deletion"),

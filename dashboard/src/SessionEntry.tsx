@@ -7,8 +7,7 @@ import {
 } from "./sessionCapabilities.ts";
 // One kept session on its story card.
 // Its native observations and supported controls stay distinct from story facts.
-// A retained (done) session shows its listing facts; any of its controls asks
-// the page's history read for its full entry (`./retainedHistory.ts`).
+// Retained entries show their listing facts. Opening details asks for that session.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Ellipsis } from "lucide-react";
@@ -35,7 +34,7 @@ import { SessionDetails } from "./SessionDetails.tsx";
 import type { AgentAssignment } from "./agentAssignments.ts";
 import { assignedAgent } from "./launchRecord.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
-import { useReadRetainedHistory } from "./retainedHistory.ts";
+import { useReadRetainedSession } from "./retainedHistory.ts";
 import "./agent-launch.css";
 
 export function SessionEntry({
@@ -89,7 +88,7 @@ export function SessionEntry({
   const detailsId = useId();
   const actionsId = useId();
   const described = useFrameDescription();
-  const readHistory = useReadRetainedHistory();
+  const readRetainedSession = useReadRetainedSession();
   const hasActions =
     offersStopSession(record, hostOperations) ||
     offersMarkDone(hostOperations, record) ||
@@ -110,7 +109,6 @@ export function SessionEntry({
       }
       tabIndex={-1}
       {...showsSession(key)}
-      {...(markedDone ? { onClickCapture: readHistory } : {})}
     >
       {!onStoryCard && (
         <>
@@ -176,6 +174,7 @@ export function SessionEntry({
           aria-controls={detailsId}
           aria-describedby={described}
           onClick={() => {
+            if (!detailsOpen) readRetainedSession(record);
             setDetailsOpen(!detailsOpen);
           }}
         >

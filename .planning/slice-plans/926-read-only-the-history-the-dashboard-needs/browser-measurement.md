@@ -30,3 +30,36 @@ The session comparison includes the overview and any bulk or scoped history
 reads. Automatic-start-message GETs remain visible in the raw samples. The
 browser fixture uses the replay catalog and records without C's 44 synthetic
 worktrees. These timings cover the measured local interactions.
+
+## Sessions after slice 3
+
+The matched bracket reran the published Take `b94adba5d` in a disposable
+detached checkout, then the accepted slice 3 code in the story checkout.
+Both used the locked install, the identical fixture and a single Chromium
+worker on AC power. The machine's one-minute load was 4.80 before baseline
+and 4.95 before the scoped run. The scratch checkout was retired after proof.
+The raw samples and terminal records stayed in the worktree's Git evidence
+directory as `sessions-bracket-{before,after}.jsonl` and
+`browser-sessions-bracket-{before,after}.{log,exit}`.
+
+```sh
+DOUGH_HISTORY_SAMPLE_OUTPUT=/tmp/dough-history-337-892dde6d/sessions-bracket-before.jsonl caffeinate -s -i npm run test:e2e -- e2e/intent/dashboard-history-measurement.spec.ts --grep 'continued session visibility' --workers=1 --repeat-each=3
+DOUGH_HISTORY_SAMPLE_PHASE=scoped DOUGH_HISTORY_SAMPLE_OUTPUT=/tmp/dough-history-337-892dde6d/sessions-bracket-after.jsonl caffeinate -s -i npm run test:e2e -- e2e/intent/dashboard-history-measurement.spec.ts --grep 'continued session visibility' --workers=1 --repeat-each=3
+```
+
+| Session action | Baseline | Scoped |
+| --- | --- | --- |
+| Overview and history transfer | 2 GETs, 1,509,581–1,509,586 B transferred, 11,832,667 B decoded | 1 overview GET, 320,220–320,221 B transferred, 2,090,182 B decoded |
+| First 20 rows from navigation | 677–1,233 ms | 668–746 ms |
+| First 20 rows from opening | 456–991 ms | 456–490 ms |
+| Reveal 20 more | 0 GETs, 30–35 ms | 0 GETs, 28–32 ms |
+| Open one final report | 1 exact GET, 853 B transferred, 639 B decoded, 185–272 ms | 1 exact GET, 853 B transferred, 639 B decoded, 195–278 ms |
+| Reopen reached range | 0 GETs, 264–327 ms | 0 GETs, 169–432 ms |
+
+The scoped opening transfers 79% fewer overview and history bytes. The
+overview gained about 5.5 kB compressed for the compact landing identity
+used by review. The first post-change sample under a one-minute load of
+9.18 transferred the same bytes and took 1,041–1,416 ms from navigation.
+The matched bracket supports the transfer result, with variable timing.
+The separate retained-history E2E saw one scoped GET to inspect details,
+zero on warm reopen, and one after a new history revision on next inspection.

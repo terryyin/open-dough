@@ -11,6 +11,7 @@ import {
   followUpSessionName,
   type FollowUpSession,
 } from "./followUpSessions.ts";
+import { useReadRetainedSession } from "./retainedHistory.ts";
 import { LaunchDisclosure } from "./LaunchDisclosure.tsx";
 import "./follow-up.css";
 
@@ -37,6 +38,7 @@ export function FollowUpSubject({
   readonly attachNotes: boolean;
   readonly onNotes: (attach: boolean) => void;
 }) {
+  const readRetainedSession = useReadRetainedSession();
   return (
     <div className="follow-up-subject">
       <p className="follow-up-source">
@@ -78,6 +80,9 @@ export function FollowUpSubject({
                   {name}
                 </label>
                 <LaunchDisclosure
+                  onOpen={() => {
+                    readRetainedSession(session.retained);
+                  }}
                   summary={
                     <>
                       Details

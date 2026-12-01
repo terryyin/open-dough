@@ -48,7 +48,7 @@ export function ConfiguredDashboardFrame({
     | "recoverSession"
     | "stopSession"
     | "readSession"
-    | "readHistory"
+    | "readRetainedSession"
   >;
   readonly stories: FrameStories;
   readonly showIntent?: () => void;

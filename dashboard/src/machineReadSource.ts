@@ -13,7 +13,7 @@ import type { AgentLaunchRequest } from "./agentLaunch.ts";
 import {
   readMachineSessionsSince,
   readRetainedAttempt,
-  readSessionsHistorySince,
+  readRetainedSession,
   type MachineSessionsReadOptions,
 } from "./machineSessionsReads.ts";
 import type { MachineSessionsRead } from "./machineSessionsRevision.ts";
@@ -33,7 +33,7 @@ export type MachineReadSource = {
     request: AgentLaunchRequest,
     attachTerminal?: boolean,
   ) => Promise<AcceptanceAnswer>;
-  readonly readHistorySince: typeof readSessionsHistorySince;
+  readonly readRetainedSession: typeof readRetainedSession;
   readonly readRetainedAttempt: typeof readRetainedAttempt;
   readonly waitForAttemptChange: typeof awaitAttemptChange;
   readonly deleteRecord: typeof requestDeleteRecord;
@@ -44,7 +44,7 @@ export type MachineReadSource = {
 export const authenticatedMachineReads: MachineReadSource = {
   readSessionsSince: readMachineSessionsSince,
   requestAcceptance: requestAgentAcceptance,
-  readHistorySince: readSessionsHistorySince,
+  readRetainedSession,
   readRetainedAttempt,
   waitForAttemptChange: awaitAttemptChange,
   deleteRecord: requestDeleteRecord,

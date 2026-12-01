@@ -140,12 +140,12 @@ test("Recently done reveals 20, 40 and 45 newest first from the overview, keeps 
     makeMe.aMachineAnswer.observingUnavailable(...records).please(),
   );
   const releaseFirst = machine.hold();
-  const readHistorySince = vi.fn<MachineReadSource["readHistorySince"]>(
+  const readRetainedSession = vi.fn<MachineReadSource["readRetainedSession"]>(
     () => new Promise(() => {}),
   );
   const shown = await mountSessions(machine, {
     awaitSessionsRead: false,
-    readHistorySince,
+    readRetainedSession,
     done: {
       doughnut: makeMe.aDoneCatalog.holding([selectStory]).please().done,
     },
@@ -223,7 +223,7 @@ test("Recently done reveals 20, 40 and 45 newest first from the overview, keeps 
   expect(shown.region.element().textContent).not.toContain(
     "No sessions marked done",
   );
-  expect(readHistorySince).not.toHaveBeenCalled();
+  expect(readRetainedSession).not.toHaveBeenCalled();
 });
 
 test("the reached range of 45 survives a project change", async () => {

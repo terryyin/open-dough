@@ -38,7 +38,6 @@ import {
 } from "../src/agentLaunch.ts";
 import type { FeedbackMaintenanceState } from "../src/feedbackMaintenanceState.ts";
 import type { LocalWorkspace } from "../src/localWorkspace.ts";
-import type { RetainedAttemptRead } from "../src/machineSessionsRevision.ts";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
 import { type SharedAnswer, SharedGzip } from "./agentLaunchResponse.ts";
@@ -56,6 +55,7 @@ import {
 import { configuredProjects } from "./projectConfiguration.ts";
 import type { SessionsAsk } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
+import { scopedSessionsAnswer } from "./scopedSessionsAnswer.ts";
 
 const unanswered = `The machine's sessions were not observed within ${readWaitLimitMs / 1000} seconds. Ask again.`;
 
@@ -92,8 +92,10 @@ type ObservedAnswer = {
 
 // The regular answer, with the observation's records and its history.
 export type ObservedMachineSessions = ObservedAnswer &
-  Pick<MachineSessionsRest, "attempts" | "attemptsReadable"> & {
-    readonly records: readonly LaunchWithState[];
+  Pick<
+    MachineSessionsReading,
+    "attempts" | "attemptsReadable" | "records" | "recordsReadable"
+  > & {
     readonly history: ObservedAnswer;
   };
 
@@ -109,6 +111,8 @@ const observedAnswer = ({
 // What one observation reads: the records, then the answer after them.
 export type MachineSessionsReading = {
   readonly records: readonly LaunchWithState[];
+  // Internal evidence for scoped reads, outside the overview wire.
+  readonly recordsReadable?: boolean;
 } & MachineSessionsRest;
 
 // The inputs an observation stands for: the project catalog and the
@@ -119,14 +123,14 @@ export async function machineSessionInputs(): Promise<readonly unknown[]> {
 
 // Observe the story sessions the machine shows.
 export async function observedMachineRecords(
-  kept: ReadonlyMap<string, readonly LaunchRecord[]>,
+  kept: ReadonlyMap<string, readonly LaunchRecord[]> | undefined,
 ) {
-  const stored = configuredProjects().flatMap(({ id }) => kept.get(id) ?? []);
+  const stored = configuredProjects().flatMap(({ id }) => kept?.get(id) ?? []);
   const visible = stored.filter(
     ({ request }) => storyOf(request) !== undefined,
   );
   const records = await withStates(machineFolder(), visible, "recurring");
-  return { records };
+  return { records, recordsReadable: kept !== undefined };
 }
 
 // The machine's sessions as `launches` and the server's state read them now.
@@ -136,10 +140,11 @@ export async function readMachineSessions(
   maintenance: Pick<FeedbackMaintenanceCheck, "state">,
 ): Promise<MachineSessionsReading> {
   const { attempts, readable } = await launches.attempts();
-  const { records } = await launches.machineObservation();
+  const { records, recordsReadable } = await launches.machineObservation();
   const feedbackMaintenance = maintenance.state(records, attempts);
   return {
     records,
+    recordsReadable,
     ...(feedbackMaintenance !== undefined && { feedbackMaintenance }),
     attempts,
     attemptsReadable: readable,
@@ -177,11 +182,12 @@ export class MachineSessionObservation {
     const fragments = new SessionsAnswerFragments();
     this.shared = new SharedObservation(
       async () => {
-        const reading = await read();
+        const { recordsReadable = true, ...reading } = await read();
         const { overview, history } = fragments.answers(reading);
         return {
           ...observedAnswer(overview),
           records: reading.records,
+          recordsReadable,
           attempts: reading.attempts,
           attemptsReadable: reading.attemptsReadable,
           history: observedAnswer(history),
@@ -220,14 +226,10 @@ export class MachineSessionObservation {
   ): Promise<SharedAnswer> {
     const observed = await this.observed(signal, ask.fresh);
     const { audience, held } = ask;
-    if (audience === "attempt") {
-      const attempt = observed.attempts.find(({ id }) => id === ask.attemptId);
-      const answer: RetainedAttemptRead =
-        attempt === undefined
-          ? { kind: observed.attemptsReadable ? "missing" : "unreadable" }
-          : { kind: "found", attempt };
-      return { serialized: JSON.stringify(answer) };
-    }
+    if (audience === "attempt" || audience === "session")
+      return {
+        serialized: JSON.stringify(scopedSessionsAnswer(ask, observed)),
+      };
     const asked = audience === "history" ? observed.history : observed;
     if (asked.revision === held) return { serialized: asked.unchanged };
     return {

@@ -17,6 +17,7 @@
 
 import { z } from "zod";
 import { launchRecordsSchema, launchWithStateSchema } from "./agentLaunch.ts";
+import { sessionHostSchema } from "./sessionReference.ts";
 import {
   attemptObservationSchema,
   launchAttemptSchema,
@@ -26,6 +27,15 @@ export const sessionsRevisionHeader = "x-open-dough-sessions-revision";
 export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
+export const retainedSessionScope = {
+  audience: "session",
+  host: "host",
+  session: "session",
+} as const;
+export const retainedSessionScopeSchema = z.object({
+  host: sessionHostSchema,
+  sessionId: z.string().min(1),
+});
 export const sessionsAttemptAudience = "attempt";
 export const sessionsAttemptParameter = "attempt";
 export const sessionsAttemptIdSchema = launchAttemptSchema.shape.id;
@@ -71,3 +81,16 @@ export const retainedAttemptReadSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type RetainedAttemptRead = z.infer<typeof retainedAttemptReadSchema>;
+
+// One retained session as it stood at a particular history observation.
+export const retainedSessionReadSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("found"),
+    revision: z.string().min(1),
+    record: launchWithStateSchema,
+  }),
+  z.object({ kind: z.literal("missing") }),
+  z.object({ kind: z.literal("unreadable") }),
+]);
+
+export type RetainedSessionRead = z.infer<typeof retainedSessionReadSchema>;

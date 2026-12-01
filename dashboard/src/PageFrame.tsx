@@ -32,7 +32,7 @@ import {
 } from "./pageStorySelection.tsx";
 import { StoryReviewOpeningProvider } from "./pageStoryReviewOpening.tsx";
 import { StoryInspectionProvider } from "./pageStoryInspection.tsx";
-import { RetainedHistoryOnPage } from "./retainedHistory.ts";
+import { RetainedSessionsOnPage } from "./retainedHistory.ts";
 import { useSessionNavigation } from "./sessionNavigation.ts";
 import {
   useRecentlyDoneSelection,
@@ -58,7 +58,7 @@ export function PageFrame({
     recoverSession,
     stopSession,
     readSession,
-    readHistory,
+    readRetainedSession,
   },
   stories,
   showIntent,
@@ -75,7 +75,7 @@ export function PageFrame({
     | "recoverSession"
     | "stopSession"
     | "readSession"
-    | "readHistory"
+    | "readRetainedSession"
   >;
   readonly stories: RecentlyDoneProjects & {
     // The project whose stories the page shows, once they are read.
@@ -136,7 +136,6 @@ export function PageFrame({
     recentlyDone.supersede();
     const source = projects.find(({ id }) => id === record.request.source);
     if (source !== undefined) stories.show(source);
-    if (record.doneAt !== undefined) readHistory();
     const returnTo = sidebar.closeOverPage() ?? control;
     sidePanel.openSession({ record, control: returnTo });
     revealSession(record);
@@ -147,7 +146,7 @@ export function PageFrame({
       value={{ projects, selected: stories.selected, work: stories.work }}
     >
       <SessionsOnPage value={sidePanel.sessions}>
-        <RetainedHistoryOnPage value={readHistory}>
+        <RetainedSessionsOnPage value={readRetainedSession}>
           <StorySelectionProvider selection={selection}>
             <StoryReviewOpeningProvider
               showIntent={showIntent}
@@ -218,7 +217,7 @@ export function PageFrame({
               </StoryInspectionProvider>
             </StoryReviewOpeningProvider>
           </StorySelectionProvider>
-        </RetainedHistoryOnPage>
+        </RetainedSessionsOnPage>
       </SessionsOnPage>
     </RecentlyDoneLinkSources>
   );

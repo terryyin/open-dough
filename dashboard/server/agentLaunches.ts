@@ -1,8 +1,5 @@
-// Common launch lifetime: accept a launch with its exact request kept before
-// any side effect (`./launchAttemptOwner.ts`), establish the workflow start,
-// delegate to its host, and keep durable evidence and the attempt's outcome,
-// whatever happens to the caller. Origin alone decides every story fact.
-
+// Owns acceptance before launch side effects, native start and kept outcomes.
+// Origin supplies published story facts.
 import {
   type Acceptance,
   type AgentLaunchRequest,
@@ -21,7 +18,10 @@ import { withStates } from "./launchStates.ts";
 import type { SessionReference } from "../src/sessionReference.ts";
 import { LaunchAttemptOwner } from "./launchAttemptOwner.ts";
 import { changedAttempt } from "./launchAttemptChanges.ts";
-import { keptCreations, keptRecordsByProject } from "./launchRecordStore.ts";
+import {
+  keptCreations,
+  readableRecordsByProject,
+} from "./launchRecordStore.ts";
 import {
   lookupRecordedSession,
   type Recorded,
@@ -79,7 +79,7 @@ export class AgentLaunches {
 
   async machineObservation() {
     await this.savedSessionServices.refresh();
-    return observedMachineRecords(await keptRecordsByProject());
+    return observedMachineRecords(await readableRecordsByProject());
   }
 
   async creations() {

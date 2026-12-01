@@ -2,6 +2,8 @@
 // whether the ask must be answered by an observation begun after it arrived.
 import type { IncomingHttpHeaders } from "node:http";
 import {
+  retainedSessionScope,
+  retainedSessionScopeSchema,
   sessionsAttemptAudience,
   sessionsAttemptIdSchema,
   sessionsAttemptParameter,
@@ -10,12 +12,14 @@ import {
   sessionsHistoryAudience,
   sessionsRevisionHeader,
 } from "../src/machineSessionsRevision.ts";
+import type { SessionReference } from "../src/sessionReference.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
 
 type SessionsAudience =
   | { readonly audience: "overview" | "history" }
-  | { readonly audience: "attempt"; readonly attemptId: string };
+  | { readonly audience: "attempt"; readonly attemptId: string }
+  | { readonly audience: "session"; readonly session: SessionReference };
 
 export type SessionsAsk = SessionsAudience & {
   // The revision of the asked answer the viewer holds, if any.
@@ -39,7 +43,23 @@ function audienceOf(url: URL): SessionsAudience {
     );
     if (attempt.success)
       return { audience: "attempt", attemptId: attempt.data };
-  } else if (!url.searchParams.has(sessionsAttemptParameter)) {
+  } else if (asked.length === 1 && asked[0] === retainedSessionScope.audience) {
+    const { host, session } = retainedSessionScope;
+    requireExactQuery(
+      url,
+      [sessionsAudienceParameter, host, session],
+      "sessions",
+    );
+    const scope = retainedSessionScopeSchema.safeParse({
+      host: url.searchParams.get(host),
+      sessionId: url.searchParams.get(session),
+    });
+    if (scope.success) return { audience: "session", session: scope.data };
+  } else if (
+    !url.searchParams.has(sessionsAttemptParameter) &&
+    !url.searchParams.has(retainedSessionScope.host) &&
+    !url.searchParams.has(retainedSessionScope.session)
+  ) {
     if (asked.length === 0) return { audience: "overview" };
     if (asked.length === 1 && asked[0] === sessionsHistoryAudience)
       return { audience: "history" };

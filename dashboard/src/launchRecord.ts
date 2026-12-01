@@ -244,6 +244,7 @@ export const launchWithStateSchema = launchRecordSchema.extend({
   sessionState: sessionStateSchema,
   // A Done listing's reporting reference; the history keeps its handoff.
   reportingReference: z.uuid().optional(),
+  landingListing: launchLandingSchema.pick({ identity: true }).optional(),
 });
 
 export type LaunchWithState = z.infer<typeof launchWithStateSchema>;
