@@ -158,7 +158,7 @@ was clean afterwards.
 ### 1. Back to Board's focus request ends when the read settles without work
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: review is open at a `perspective=intent` address, and the initial
@@ -189,6 +189,14 @@ npm run typecheck:dashboard
 
 Record the consumer trace for `useBackToBoard`, `reviewChangesTakesFocus`
 and `onReviewChangesFocused`, and run any further reader it lists.
+
+Delivered: `useBackToBoard(showsBoard, settledWithoutWork, showBoard)`, with
+`ConfiguredDashboardContent` supplying `work === undefined && !reading`. The
+new case ran red before the fix (Review changes took focus from Start session)
+and green after. The focused command passed 6 files and 21 tests. The consumer
+trace's further readers passed: 19 mounted files with 59 tests, and the four
+e2e journeys that use `backToBoard`. Learning: the red case fails only after
+`expect.element`'s default wait of about 15 s. Green, it takes about 0.1 s.
 
 ### 2. The shared CommittedOrigin fake no longer knows the Done precondition
 

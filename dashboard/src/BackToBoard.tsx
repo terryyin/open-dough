@@ -17,18 +17,25 @@ export const BackToBoardOnPage = createContext<(() => void) | undefined>(
 );
 
 // The page's return and its request for the keyboard on Review changes,
-// which shows once published work is read. The request stands until Review
-// changes reports it has the keyboard; leaving the Board first withdraws it.
-export function useBackToBoard(showsBoard: boolean, showBoard: () => void) {
+// which shows once published work is read. The request stands while that
+// read is in flight and until Review changes reports it has the keyboard.
+// A read settled without published work, as a failed or withheld read
+// awaiting recovery, ends it and raises none, so a later recovery leaves the
+// keyboard where it is. Leaving the Board first withdraws it too.
+export function useBackToBoard(
+  showsBoard: boolean,
+  settledWithoutWork: boolean,
+  showBoard: () => void,
+) {
   const [returning, setReturning] = useState(false);
-  if (returning && !showsBoard) setReturning(false);
+  if (returning && (!showsBoard || settledWithoutWork)) setReturning(false);
   const reviewChangesFocused = useCallback(() => {
     setReturning(false);
   }, []);
   return {
     returnToBoard: () => {
       showBoard();
-      setReturning(true);
+      if (!settledWithoutWork) setReturning(true);
     },
     reviewChangesTakesFocus: returning,
     reviewChangesFocused,

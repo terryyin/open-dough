@@ -106,9 +106,13 @@ function ConfiguredDashboardBody({
   projection,
 }: ContentProps & { readonly projection: BoardProjection | undefined }) {
   const { presentTerminal } = usePageSessions();
-  const backToBoard = useBackToBoard(showsBoard, () => {
-    showStories(source);
-  });
+  const backToBoard = useBackToBoard(
+    showsBoard,
+    work === undefined && !reading,
+    () => {
+      showStories(source);
+    },
+  );
   return (
     <>
       <DashboardActions

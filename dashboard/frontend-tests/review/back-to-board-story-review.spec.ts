@@ -2,11 +2,15 @@
 // changes, returns to the Board with that story still selected: from the
 // no-comparison explanation by keyboard, and at 390px by a tap. Pressed on a
 // review address before published work is read, it hands the keyboard to
-// Review changes once that shows.
+// Review changes once that shows. Pressed after that read failed, a later
+// recovery shows Review changes and leaves the keyboard where it is.
 
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { ReadProblem } from "../../src/readProblem.ts";
 import { inertCiReads } from "../intent/intent-ci-status-fixtures.ts";
+import { onRecoveryClock } from "../intent/intent-read-recovery-page.tsx";
+import { startSession } from "../launches/ad-hoc-launch-page.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { holdPublishedSnapshot } from "../navigation/board-frame-observation-supply.ts";
 import { storyCard } from "../navigation/board-reading-page.ts";
@@ -81,4 +85,31 @@ test("Back to Board pressed on a review address before published work is read fo
   held.release();
   await expectBoardWith(undefined);
   await expect.element(storyCard(backlog.title)).toBeVisible();
+});
+
+test("Back to Board pressed after the published read failed leaves the keyboard on the chosen control when recovery shows Review changes", async () => {
+  onRecoveryClock();
+  const work = boardWork([backlog]);
+  reviewAddress(work.source.id);
+  await mountBoardFrame(
+    work,
+    wide,
+    "stories",
+    {},
+    {
+      initialSnapshot: new ReadProblem(
+        "did not answer",
+        undefined,
+        "transient",
+      ),
+      ci: inertCiReads(),
+    },
+  );
+  await returnToBoard("keyboard");
+  const chosen = startSession(work.source.label);
+  (chosen.element() as HTMLElement).focus();
+
+  await vi.advanceTimersByTimeAsync(16_000);
+  await expect.element(reviewChanges).toBeVisible();
+  await expect.element(chosen).toHaveFocus();
 });
