@@ -33,10 +33,10 @@ intent introduced or affected by a newly developed story.
 - [Keep review cues current with SSE](seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse) — SEED-335#keep-review-cues-current-with-sse ([plan](slice-plans/925-keep-review-cues-current-with-sse/PLAN.md))
 - [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
+- [Run early deletion proof on the held Claude fixture](seeds/SEED-341-simplify-session-tests.md#move-early-recovery-onto-held-claude-fixture) — SEED-341#move-early-recovery-onto-held-claude-fixture ([plan](slice-plans/928-run-early-deletion-proof-on-the-held-claude-fixture/PLAN.md))
 
 ## Backlog list
 
-- [Run early deletion proof on the held Claude fixture](seeds/SEED-341-simplify-session-tests.md#move-early-recovery-onto-held-claude-fixture) — SEED-341#move-early-recovery-onto-held-claude-fixture
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

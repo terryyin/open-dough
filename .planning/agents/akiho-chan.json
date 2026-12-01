@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Akiho-chan",
+  "email": "akiho-chan@example.org",
+  "identity": "SEED-341#move-early-recovery-onto-held-claude-fixture",
+  "mode": "story-branch",
+  "branch": "claude/run-early-deletion-proof-on-the-held-claude-fixt",
+  "host": "claude"
+}
