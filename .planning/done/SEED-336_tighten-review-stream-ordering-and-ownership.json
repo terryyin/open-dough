@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-336#tighten-review-stream-ordering-and-ownership",
+  "title": "Tighten review stream ordering and ownership",
+  "completedAt": "2026-12-01T13:15:15.510Z",
+  "developer": "Terry Yin",
+  "agent": "Tsukasa-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
