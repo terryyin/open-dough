@@ -1,6 +1,7 @@
 // Another page of the same server holding the revision stream shows each
-// saved review change without reading review states again, and a project
-// refresh keeps the review state. Card mark/unreview UI:
+// saved review change without reading review states again, a project
+// refresh keeps the review state, and during the project's GitHub wait the
+// page keeps its notice and still follows trunk. Card mark/unreview UI:
 // ../../dashboard/frontend-tests/stories/recently-done-review-state-mount.spec.ts.
 // Reload/restart persistence:
 // ./recently-done-review-state-persistence.spec.ts.
@@ -15,6 +16,7 @@ import {
   expectSelected,
 } from "../../dashboard/test-support/storyCardSelection.ts";
 import {
+  boardReviewDoneRecords,
   doneStories,
   publishDoneStories,
   storyA,
@@ -23,10 +25,15 @@ import type { StartOrigin } from "../../dashboard/test-support/support/startOrig
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { githubFor } from "../../dashboard/test-support/dashboardTest.ts";
 import {
-  admittedRateLimitProfile,
-  requestRateLimitedProfile,
-} from "../observation/rateLimitAllocation.ts";
-import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
+  expectPublishedRevision,
+  expectSettledPage,
+} from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  openedWhileLimited,
+  publishedLimitedAllocations,
+} from "../../dashboard/test-support/limitedAllocations.ts";
+import { noticedResumeTime } from "../../dashboard/test-support/limitNotice.ts";
+import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
 import { streamServerEnv } from "../../dashboard/test-support/revisionStreamJourney.ts";
 import {
   expect,
@@ -62,12 +69,12 @@ async function selectDoneStory(page: Page, title: string) {
   return card;
 }
 
-// Opens Recently done on the page and on another page of the same server,
-// where story A is selected and shown not reviewed; that page's review-state
-// reads count from then on.
-async function otherPageShowingStoryA(page: Page) {
+// Opens Recently done on another page of the same server, and first on the
+// page unless `openHere` is false; on the other page story A is selected and
+// shown not reviewed, and its review-state reads count from then on.
+async function otherPageShowingStoryA(page: Page, openHere = true) {
   const other = await page.context().newPage();
-  await doneStoryReview(page).open();
+  if (openHere) await doneStoryReview(page).open();
   await doneStoryReview(other).open();
   const card = await selectDoneStory(other, storyA.title);
   await card.expectReviewed(false);
@@ -146,47 +153,56 @@ test("another page of the same server shows each saved review change from its st
   });
 });
 
-test("during a GitHub wait another page still shows each saved review change, asking neither GitHub nor review states", async ({
+test("during the project's GitHub wait another streaming page keeps the Board and the notice, shows a saved review asking neither GitHub nor review states, and follows a publication", async ({
   page,
-  origin,
-  dashboard,
+  afterGitHubStops,
 }) => {
-  const other =
-    await test.step("Given story A, published, shows not reviewed on two streaming pages", async () => {
-      await publishDoneStories(page, origin);
-      return otherPageShowingStoryA(page);
-    });
-
-  const githubCalls =
-    await test.step("Given a GitHub wait has started", async () => {
-      const refusal = await requestRateLimitedProfile(
-        dashboard,
-        await admittedRateLimitProfile(dashboard),
-        rateLimitedAnswer(429, { "Retry-After": "120" }),
-      );
-      expect(JSON.parse(refusal.body)).toMatchObject({
-        retryAfterSeconds: 120,
+  const limited =
+    await test.step("Given GitHub limits the project's reads while story A, published, shows not reviewed here", async () => {
+      const allocations = await publishedLimitedAllocations(afterGitHubStops, {
+        withLaterPublication: true,
+        doneRecords: boardReviewDoneRecords(),
       });
-      return githubFor(page).calls.length;
+      await openedWhileLimited(page, allocations, async () => {
+        await doneStoryReview(page).open();
+        await selectDoneStory(page, storyA.title);
+      });
+      return allocations;
     });
 
-  const reviewed =
-    await test.step("Select story A here and mark it as reviewed", async () => {
-      const card = await selectDoneStory(page, storyA.title);
-      await card.markAsReviewed.click();
-      return card;
+  const other =
+    await test.step("And another streaming page shows the Board, story A not reviewed, and the notice", async () => {
+      const shown = await otherPageShowingStoryA(page, false);
+      await expectSettledPage(shown.page, limited.titles);
+      return {
+        ...shown,
+        resumesAt: await noticedResumeTime(shown.page),
+        githubCalls: githubFor(page).calls.length,
+      };
     });
-  await test.step("Then the other page shows it reviewed", async () => {
+
+  await test.step("Mark story A as reviewed here: the other page shows it reviewed beside the same notice", async () => {
+    await doneStoryReview(page).card(storyA.title).markAsReviewed.click();
     await other.card.expectReviewed(true);
+    expect(await noticedResumeTime(other.page)).toBe(other.resumesAt);
   });
 
-  await test.step("Unreview it here: the other page shows it not reviewed", async () => {
-    await reviewed.unreview("Unreview this story?", "mouse");
-    await other.card.expectReviewed(false);
+  const laterRevision =
+    await test.step("When trunk advances during the wait", () => {
+      if (limited.laterRevision === undefined)
+        throw new Error("No later publication.");
+      publishMain(limited.published.origin, limited.laterRevision);
+      return limited.laterRevision;
+    });
+
+  await test.step("Then the other page follows it with the Board and the notice", async () => {
+    await expectPublishedRevision(other.page, laterRevision);
+    await expectSettledPage(other.page, limited.titles);
+    expect(await noticedResumeTime(other.page)).toBe(other.resumesAt);
   });
 
-  await test.step("Then the other page read no review states, and GitHub was not asked", () => {
+  await test.step("And the other page read no review states, and GitHub was not asked", () => {
     expect(other.reads()).toBe(0);
-    expect(githubFor(page).calls.length).toBe(githubCalls);
+    expect(githubFor(page).calls.length).toBe(other.githubCalls);
   });
 });

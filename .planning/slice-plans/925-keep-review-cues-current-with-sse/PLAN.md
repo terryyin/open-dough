@@ -259,7 +259,7 @@ project's review states it shows no cue.
 
 ### 5. A GitHub wait keeps its notice while review changes stream
 Type: Behavior
-Status: planned
+Status: done
 Proof: example 3's notice and continued publications; the limited-reading
 journeys and the review-state refresh e2e green.
 
@@ -274,6 +274,20 @@ spec's unselected-project wait test with this journey, reusing
 `withLaterPublication`, `publishMain` and `expectPublishedRevision`. A probe of
 `e2e/observation/limited-reading-detail.spec.ts` with
 `preholdRevisionStreamSlots: false` showed the notice on a streaming page.
+
+Accepted proof (2026-12-01): the refresh spec's second test, "during the
+project's GitHub wait another streaming page keeps the Board and the notice,
+shows a saved review asking neither GitHub nor review states, and follows a
+publication" — the selected project's reads refused (502) through
+`publishedLimitedAllocations` (now also publishing `doneRecords`); the other
+streaming page keeps the settled Board and one notice with the same resume
+time across the save and a publication during the wait, with 0 review GETs
+and no GitHub call. Red with the page's review-state delivery emptied; green
+with the three limited-reading/limit-recovery journeys and
+`revision-stream-lost`. No product change was needed. The other page opens
+after the wait starts while the first page streams through it; the saving
+page's continued stream through a GitHub hold is the supplier's
+`revision-stream-lost.spec.ts`.
 
 ## Verification
 
@@ -326,4 +340,9 @@ Disposition: proved by slice 3: `frontend-tests/sessions/recently-done-review-cu
 Reported: slice 3 — "Example 3: notice and continued publication are not proven"
 Story clause: "the Board and rate-limit notice stay, a saved review reaches the other page with zero review or
   GitHub GETs during the wait, and published updates continue."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `e2e/stories/recently-done-review-state-refresh.spec.ts` second test (notice and resume time unchanged across the save and a publication during the wait; 0 review GETs; GitHub calls unchanged)
+
+### G3. The receiving page opens after the GitHub wait starts (first reported in slice 5)
+Reported: slice 5 — "The other page opens after the wait has started. A wait that starts while both pages are already open is not covered separately."
+Story clause: "GitHub limits reads while two pages stream"
+Disposition: proved by slice 5: `e2e/stories/recently-done-review-state-refresh.spec.ts` second test (the saving page streams before and through the wait's start; the receiving page streams through the save and a publication) with the supplier's `e2e/observation/revision-stream-lost.spec.ts` (a page streaming when GitHub holds keeps its stream and follows publications)
