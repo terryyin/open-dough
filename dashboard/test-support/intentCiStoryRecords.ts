@@ -161,7 +161,7 @@ export async function toggleOnBoardAndGoBack(
 // Toggles `title` on the Board and goes back to Intent, where CI status shows:
 // a newly selected story's CI comparison, or with none Project Intent's
 // homepage.
-export async function toggleOnBoard(
+export async function reviewCiStatusAfterToggling(
   page: Page,
   title: string,
 ): Promise<Locator> {

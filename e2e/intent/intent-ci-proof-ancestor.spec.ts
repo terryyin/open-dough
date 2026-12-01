@@ -48,7 +48,7 @@ import {
   mainRun,
   publishStoryCi,
   repository,
-  toggleOnBoard,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
@@ -130,7 +130,7 @@ test("a running story branch shows its completed ancestor's run's proof, and sho
   await expectAttemptAt(trunkProof, "Run 11 · attempt 1", shortSha(login));
   await expect(ciProofReading(trunkProof).unavailable).toBeVisible();
   const before = proofCalls(calls).length;
-  const panel = await toggleOnBoard(page, running.title);
+  const panel = await reviewCiStatusAfterToggling(page, running.title);
   const proof = proofOf(panel);
 
   await test.step("Proof names the ancestor's revision and run, not the running commit", async () => {

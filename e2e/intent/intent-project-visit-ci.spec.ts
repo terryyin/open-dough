@@ -27,7 +27,7 @@ import {
   mainRun,
   publishStoryCi,
   repository,
-  toggleOnBoard,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import {
   openUntilRead,
@@ -131,7 +131,7 @@ test("the bookmark reads trunk and story judgments independently while observati
   await test.step("And the file browser names the published revision", () =>
     expect(browserRevision(intent)).toContainText(shortRevision(revision)));
   await test.step("When I select the story on the Board and go Back to Intent", async () => {
-    const story = await toggleOnBoard(page, failing.title);
+    const story = await reviewCiStatusAfterToggling(page, failing.title);
     await expectCiScope(story, failing.branch);
     await expectChecked(story);
   });

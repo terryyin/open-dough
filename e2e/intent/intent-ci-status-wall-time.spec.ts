@@ -45,7 +45,7 @@ import { running } from "../../dashboard/test-support/intentCiStoryBoard.ts";
 import {
   mainRun,
   publishStoryCi,
-  toggleOnBoard,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -127,7 +127,7 @@ test("a running result shows its completed ancestor's CI wall time", async ({
   ];
   await openUntilRead(page, "/?project=open-dough&perspective=intent");
   await chooseCiStatus(parts(page).intent);
-  const panel = await toggleOnBoard(page, running.title);
+  const panel = await reviewCiStatusAfterToggling(page, running.title);
   const proof = proofOf(panel);
   await expectCiAnswer(
     panel,

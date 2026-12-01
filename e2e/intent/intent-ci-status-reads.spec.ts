@@ -45,7 +45,7 @@ import {
   failedRun,
   mainRun,
   publishStoryCi,
-  toggleOnBoard,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { httpErrorAnswer } from "../../dashboard/test-support/originAnswers.ts";
@@ -196,7 +196,7 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
 
   await test.step("a story branch with no result of its own: Passed at the shared commit, run on main; main's head is not in its history", async () => {
     const before = calls.length;
-    const panel = await toggleOnBoard(page, planningOnly.title);
+    const panel = await reviewCiStatusAfterToggling(page, planningOnly.title);
     await expectCiScope(panel, planningOnly.branch);
     await expectCiAnswer(
       panel,
@@ -212,7 +212,7 @@ process.stdout.write(JSON.stringify({ attempts: attempts.map((each) => ({ ...eac
   });
 
   await test.step("a failed result of the story branch's own nearer the head reads Failed", async () => {
-    const panel = await toggleOnBoard(page, failing.title);
+    const panel = await reviewCiStatusAfterToggling(page, failing.title);
     await expectCiScope(panel, failing.branch);
     await expectCiAnswer(
       panel,

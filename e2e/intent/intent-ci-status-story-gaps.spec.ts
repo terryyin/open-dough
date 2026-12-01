@@ -38,7 +38,7 @@ import {
 import {
   branchJudgmentCalls,
   publishStoryCi,
-  toggleOnBoard,
+  reviewCiStatusAfterToggling,
   toggleOnBoardAndGoBack,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -118,7 +118,7 @@ test("a selected story without a published story branch is named and explained, 
     ],
   ] as const) {
     await test.step(title, async () => {
-      const panel = await toggleOnBoard(page, title);
+      const panel = await reviewCiStatusAfterToggling(page, title);
       await expect(panel.getByRole("heading")).toHaveText(
         `CI status of ${title}`,
       );
@@ -131,7 +131,7 @@ test("a selected story without a published story branch is named and explained, 
   expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
 
   await test.step("a recorded branch no longer published is said so by name", async () => {
-    const panel = await toggleOnBoard(page, removed.title);
+    const panel = await reviewCiStatusAfterToggling(page, removed.title);
     await expectCiScope(panel, removed.branch);
     await expect(ciStatusReading(panel).gap).toHaveText(
       `The recorded branch ${removed.branch} of ${removed.title} is no longer published, so it has no CI status.`,
@@ -144,7 +144,7 @@ test("a selected story without a published story branch is named and explained, 
   });
 
   await test.step("clearing the selection shows main again", async () => {
-    const panel = await toggleOnBoard(page, removed.title);
+    const panel = await reviewCiStatusAfterToggling(page, removed.title);
     await expectCiScope(panel, "main");
     await expectCiAnswer(panel, `Passed at ${shortSha(login)} (Add login)`);
   });
@@ -170,7 +170,7 @@ test("a selected story whose agent profiles cannot be read has an unknown branch
   const { intent } = parts(page);
   await chooseCiStatus(intent);
   const taken = "Doughnut's own taken story";
-  const panel = await toggleOnBoard(page, taken);
+  const panel = await reviewCiStatusAfterToggling(page, taken);
   await expect(panel.getByRole("heading")).toHaveText(`CI status of ${taken}`);
   await expect(ciStatusReading(panel).gap).toContainText(
     `The story branch of ${taken} is unknown: the agent profiles could not be read`,

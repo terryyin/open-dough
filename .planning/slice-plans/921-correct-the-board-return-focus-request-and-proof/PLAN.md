@@ -265,7 +265,7 @@ removed it passed, 3 of 3.
 ### 4. The CI status round-trip helper names the round trip
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 7 active minutes
 
 Weakness removed: `toggleOnBoard` reads as a Board-only action at its eight
@@ -283,6 +283,11 @@ proves every call form. Run one renamed caller as a smoke check:
 npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u FORCE_COLOR -u NO_COLOR \
   npm run test:e2e -- e2e/intent/intent-ci-status-reads.spec.ts
 ```
+
+Delivered: renamed to `reviewCiStatusAfterToggling` in the support file and
+all eight callers. That is 27 one-for-one lines, and the comment is kept.
+Formatting changes no caller, and the two largest stay at 245 and 246 lines.
+The e2e type check and the smoke run pass.
 
 ## Proof ownership
 
