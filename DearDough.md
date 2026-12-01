@@ -852,6 +852,7 @@ Other — Concurrent writers allocate plan numbers from their own view of trunk,
 Former local code: DD-655.
 
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
+- Execution: SEED-335#keep-review-cues-current-with-sse (plan 925, first implementation `5073e31e0`; Claude Code, claude-opus-5-5, 0.3.117) — a correction-planning brief's "Do NOT implement product or test code" named no restored-scratch route, so its premise went unobserved and plan 932 stayed not-ready
 
 [Account and evidence at ODF-571](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-571.md#evidence-2026-11-30-open-dough-dd-655).
 
