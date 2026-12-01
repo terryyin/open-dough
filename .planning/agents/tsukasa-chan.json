@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-416#correct-the-board-return-focus-request-and-proof",
+  "mode": "story-branch",
+  "branch": "claude/correct-the-board-return-focus-request-and-proof",
+  "host": "claude"
+}
