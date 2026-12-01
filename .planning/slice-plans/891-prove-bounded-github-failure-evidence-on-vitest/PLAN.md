@@ -162,7 +162,7 @@ needed. See checkout evidence `slice1-return.md`.
 ### 2. Keep only the newest safe diagnostic entries
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: the history keeps the newest 100 failures of the requested source.
@@ -175,6 +175,16 @@ the other source empty, and no secret, raw text, oversized request id or
 rate-limit object from the bad optional fields. Scratch-break `historyLimit`
 (101) and then `safeText`'s length bound: each fails its case. Retire
 `authenticated-read-diagnostics-bounds.spec.ts`.
+
+Accepted proof: both in-process cases passed. The first observes exactly
+`wave-1` through `wave-100` after 101 refusals and no Pygardon history.
+The second reads typed CLI and 429 failures without malformed, oversized,
+or arbitrary secret-like metadata. The separate scratch changes each failed
+at their intended history-length or request-ID assertion. Both files were
+restored and both cases passed. The legacy bounds spec is absent from backend
+discovery. Independent refactor found no change needed. See checkout evidence
+`slice2-return.md`. Slice 1 was accepted on the execution branch at
+`4986ad785ab50804b2189382de750bdee22ade04`.
 
 ### 3. Leave an incident-history record for an oversized answer
 
