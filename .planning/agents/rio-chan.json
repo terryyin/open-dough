@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-367#wait-for-a-quiet-machine-before-load-sensitive-proof",
+  "mode": "story-branch",
+  "branch": "claude/wait-for-required-conditions-before-load-sensiti",
+  "host": "claude"
+}
