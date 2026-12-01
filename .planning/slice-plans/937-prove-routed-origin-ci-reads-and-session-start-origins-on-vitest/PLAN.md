@@ -171,7 +171,7 @@ The split adds three setups that the final timing comparison must count.
 
 ### 4. Read named retained CI history from Review while offline
 Type: Behavior
-Status: planned
+Status: done
 
 A named landing has identical build timestamps and its checkout and origin
 are unavailable. The mounted history read still includes the earlier
@@ -183,6 +183,10 @@ Proof: Convert `ci-history-mounted-review`. Keep `keptTiedHistory` and
 and origin. Assert exact selection and ordering with unchanged operation
 counts. Keep `ci-prior-build-revision-order` as the complementary fallback
 witness for retained Git elsewhere.
+
+Accepted: the Vitest case keeps the Board warm-up, parks the checkout and
+origin, and asserts the exact reference with unchanged upload-pack and GitHub
+counts. The fallback witness passed unchanged.
 
 ### 5. Bind a blank Start handoff to its native conversation
 Type: Behavior
