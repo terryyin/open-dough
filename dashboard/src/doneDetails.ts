@@ -1,16 +1,18 @@
 // The details of the done records Recently done shows, and of the one a
 // story selected in Intent needs (`./useIntentStoryLens.ts`): each record its
-// shown entries need (`./recentlyDoneView.ts`) is read once, by the file
+// shown entries or toolbar need (`./recentlyDoneView.ts`) is read once, by the file
 // name and Git blob its catalog names (`./doneStories.ts`), at the revision
 // that catalog was read at, through the page's done record read
 // (`./pageReads.tsx`). Records nobody asked for are never
 // read, and needed records wait, still reading, until the caller says they
 // may be read (`readable`).
 //
-// What a record says stays known for as long as the project is shown: a
-// record's text is the blob it is kept by, so a later revision listing the
-// same blob shows it without another read. A newer revision or another
-// project abandons the reads still under way for the last one; their answers
+// What a record says stays known while that project stays shown: a record's
+// text is the blob it is kept by, so a later revision listing the same blob
+// shows it without another read. Showing another project forgets those
+// settled records at once, so a return asks again instead of keeping them
+// until the other project's read settles. A newer revision or another project
+// also abandons the reads still under way for the last one; their answers
 // change nothing shown. Each newly asked group of records is one read under
 // the shared wait bound (`./readWaitBound.ts`), so a failed or stalled read
 // leaves those records a gap, said once with the reason, while every record
@@ -79,6 +81,9 @@ export function useDoneDetails(
   revision: string,
   needed: readonly NamedDoneRecord[],
   readable: boolean,
+  // Read the selected story for the toolbar without counting it among the
+  // Board's visible record reads.
+  alsoRead?: NamedDoneRecord,
 ) {
   const { readBodies } = useDoneRecordReads();
   const pageRead = useDoneStoriesRead(source.id);
@@ -87,6 +92,12 @@ export function useDoneDetails(
     revision,
     details: new Map(),
   });
+  // Forget the previous project's settled records on this render. A later
+  // read must not be what drops them: returning first would show the old
+  // bodies and ask for nothing.
+  if (known.sourceId !== source.id) {
+    setKnown({ sourceId: source.id, revision, details: new Map() });
+  }
   const details = detailsAt(known, source.id, revision);
   // The records being read now, kept as they change so a read is never asked
   // twice.
@@ -103,20 +114,21 @@ export function useDoneDetails(
   }, [source.id, revision]);
 
   const neededKey = needed.map(keyOf).join("\n");
+  const alsoReadKey = alsoRead === undefined ? undefined : keyOf(alsoRead);
   useEffect(() => {
     if (!readable) return;
     const asking = new Set([...batches.current].flatMap(({ keys }) => keys));
-    const unread = needed.filter((record) => {
+    const needsRead = (record: NamedDoneRecord) => {
       const key = keyOf(record);
       return !details.has(key) && !asking.has(key);
-    });
-    for (let first = 0; first < unread.length; first += doneRecordsPerRead) {
-      const records = unread.slice(first, first + doneRecordsPerRead);
+    };
+    const readBatch = (records: readonly NamedDoneRecord[]) => {
       const batch: Batch = {
         keys: records.map(keyOf),
         abandon: new AbortController(),
       };
       batches.current.add(batch);
+      for (const key of batch.keys) asking.add(key);
       const settle = (each: (record: NamedDoneRecord) => Settled) => {
         const settled = records.map(
           (record) => [keyOf(record), each(record)] as const,
@@ -155,8 +167,23 @@ export function useDoneDetails(
           batches.current.delete(batch);
         }
       });
+    };
+    const unread = needed.filter(needsRead);
+    for (let first = 0; first < unread.length; first += doneRecordsPerRead) {
+      readBatch(unread.slice(first, first + doneRecordsPerRead));
     }
-  }, [source.id, revision, neededKey, known, readable, readBodies, pageRead]);
+    // A held or failed toolbar read must let the visible records settle.
+    if (alsoRead !== undefined && needsRead(alsoRead)) readBatch([alsoRead]);
+  }, [
+    source.id,
+    revision,
+    neededKey,
+    alsoReadKey,
+    known,
+    readable,
+    readBodies,
+    pageRead,
+  ]);
 
   const detailOf = (record: NamedDoneRecord): DoneDetail => {
     const key = keyOf(record);

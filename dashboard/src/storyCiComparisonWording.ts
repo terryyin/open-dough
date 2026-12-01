@@ -6,7 +6,8 @@
 // comparison's overall timings (without runner waits, and wall time) with
 // its relative change (`./storyCiRelativeChange.ts`), and the
 // active comparison name, framed as observations between single builds,
-// never attributed to the story.
+// never attributed to the story, and why sessions chosen together measure
+// nothing until one of their ranges is chosen.
 // Overall counts live in `./storyCiComparisonCountsWords.ts`.
 
 import { wallTimeMs, wholeSecondWords } from "./ciProofTimeWords.ts";
@@ -134,6 +135,11 @@ const observedNotAttributed =
 
 // The same framing as a sentence of its own.
 export const observedNotAttributedInFull = `${observedNotAttributed.charAt(0).toUpperCase()}${observedNotAttributed.slice(1)}`;
+
+// Why sessions chosen together measure nothing until one of their ranges is
+// chosen.
+export const combinedChangesUnbuilt =
+  "The combined changes have no build of their own; choose one of their ranges to see its CI comparison.";
 
 export type ActiveComparedEndpoint = "Landed" | "Branch" | "Provisional";
 

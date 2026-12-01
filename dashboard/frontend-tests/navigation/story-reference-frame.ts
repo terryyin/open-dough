@@ -19,11 +19,13 @@ export async function mountReferences(
     otherWork = [],
     detailFile,
     machine = {},
+    revisionCheck,
   }: {
     viewport?: { width: number; height: number };
     otherWork?: readonly PublishedWork[];
     detailFile: PublishedObservationReadSource["readDetailFile"];
     machine?: BoardFrameMachine;
+    revisionCheck?: PublishedObservationReadSource["checkRevision"];
   },
 ) {
   const { sessions } = pageReadsSupplying({});
@@ -40,7 +42,12 @@ export async function mountReferences(
     viewport,
     "stories",
     { ...machine, accept },
-    { otherWork, detailFile, sessions: { ...sessions, openTerminal: attach } },
+    {
+      otherWork,
+      detailFile,
+      sessions: { ...sessions, openTerminal: attach },
+      ...(revisionCheck === undefined ? {} : { revisionCheck }),
+    },
   );
   return {
     ...frame,

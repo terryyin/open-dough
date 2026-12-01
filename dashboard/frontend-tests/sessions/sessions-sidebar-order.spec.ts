@@ -19,7 +19,7 @@ function titles() {
 
 function attentionBadge() {
   return document.querySelector<HTMLElement>(
-    ".sessions-toggle-group .sessions-toggle-attention",
+    ".sessions-toggle-group .control-count-problem",
   );
 }
 

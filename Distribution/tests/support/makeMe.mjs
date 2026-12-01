@@ -24,6 +24,7 @@ import { usageMakeMeProperties } from "./usageMakeMe.mjs";
 import { HostHookSettingsBuilder } from "./hostHookSettingsTestData.mjs";
 import { feedbackMakeMeProperties } from "./feedbackTestData.mjs";
 import { storyNoteMakeMeProperties } from "./storyNoteTestData.mjs";
+import { automaticStartMessageMakeMeProperties } from "./automaticStartMessageTestData.mjs";
 import { publishedReadingMakeMeProperties } from "./publishedReadingMakeMe.mjs";
 import { sessionRecordMakeMeProperties } from "./sessionRecordTestData.mjs";
 import { reporterRunMakeMeProperties } from "./reporterRunMakeMe.mjs";
@@ -78,9 +79,9 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
  * @property {StoryResultTreeBuilder} aStoryResultTree
  */
 
-/** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */
+/** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */
 export const makeMe = Object.defineProperties(
-  /** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */ ({}),
+  /** @type {CoreMakeMe & OptionsDefinitionMakeMe & ProjectCiSettingsMakeMe & TerminalThemeSettingMakeMe & import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & CiMakeMe & LaunchMakeMe & UsageMakeMe & FeedbackMakeMe & StoryNoteMakeMe & import("./automaticStartMessageTestData.mjs").AutomaticStartMessageMakeMe & import("./projectRevisionTestData.mjs").ProjectRevisionMakeMe & import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe & import("./sessionRecordTestData.mjs").SessionRecordMakeMe & import("./reporterRunMakeMe.mjs").ReporterRunMakeMe} */ ({}),
   {
     theWorkspace: {
       enumerable: true,
@@ -227,6 +228,7 @@ export const makeMe = Object.defineProperties(
     ...usageMakeMeProperties(),
     ...feedbackMakeMeProperties(),
     ...storyNoteMakeMeProperties(),
+    ...automaticStartMessageMakeMeProperties(),
     ...projectRevisionMakeMeProperties(),
     ...publishedReadingMakeMeProperties(),
     ...sessionRecordMakeMeProperties(),

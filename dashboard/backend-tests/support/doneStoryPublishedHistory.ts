@@ -5,7 +5,10 @@ import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { publishedSessionReview } from "../../server/publishedSessionReview.ts";
-import { publishedSessionSourceAt } from "../../server/publishedSessionSource.ts";
+import {
+  admissionBounds,
+  publishedSessionSourceAt,
+} from "../../server/publishedSessionSource.ts";
 import { syncedReviewRepository } from "../../server/reviewRepository.ts";
 import { lastConfirmedTrunk } from "../../server/storyReviewConfirmedTrunk.ts";
 import { requirePublishedCompletion } from "../../server/storyReviewPublishedAdmission.ts";
@@ -66,7 +69,10 @@ export function doneStoryPublishedHistory({
     const signal = new AbortController().signal;
     await synced();
     return publishedSessionReview(
-      await publishedSessionSourceAt(source, lastConfirmedTrunk, signal),
+      await publishedSessionSourceAt(
+        source,
+        admissionBounds(lastConfirmedTrunk, signal),
+      ),
       queuedIdentity,
       session,
       run,

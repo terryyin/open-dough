@@ -107,6 +107,7 @@ export class FollowUpBuilder {
       ...(file.completion !== undefined ? { completion: file.completion } : {}),
       ...(file.reference === undefined ? {} : { reference: file.reference }),
       ...(file.published === undefined ? {} : { published: file.published }),
+      ...(file.together === undefined ? {} : { together: file.together }),
       ...(file.line === undefined || file.side === undefined
         ? {}
         : { line: file.line, side: file.side }),

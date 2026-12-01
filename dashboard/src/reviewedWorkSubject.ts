@@ -8,8 +8,13 @@ export const reviewedStorySubjectSchema = z.object({
 });
 export type ReviewedStorySubject = z.infer<typeof reviewedStorySubjectSchema>;
 
+// Sessions chosen together with `published` are reviewed as one combined
+// comparison (`../server/publishedSessionsCombined.ts`).
 export const reviewedPublishedSessionSubjectSchema =
-  reviewedStorySubjectSchema.extend({ published: z.uuid() });
+  reviewedStorySubjectSchema.extend({
+    published: z.uuid(),
+    together: z.array(z.uuid()).min(1).optional(),
+  });
 export type ReviewedPublishedSessionSubject = z.infer<
   typeof reviewedPublishedSessionSubjectSchema
 >;
@@ -27,7 +32,12 @@ export function reviewedWorkQuery(subject: ReviewedWorkSubject) {
     source,
     identity,
     ...(isReviewedPublishedSessionSubject(subject)
-      ? { published: subject.published }
+      ? {
+          published: subject.published,
+          ...(subject.together === undefined
+            ? {}
+            : { together: subject.together.join(",") }),
+        }
       : {}),
   };
 }

@@ -28,18 +28,13 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Hold the duplicate-start gate with a start stand-in](seeds/SEED-413-renovate-dashboard-unit-tests.md#hold-duplicate-start-gate) — SEED-413#hold-duplicate-start-gate ([plan](slice-plans/910-hold-the-duplicate-start-gate/PLAN.md))
-- [Act on the selected completed story from the toolbar](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#act-on-the-selected-completed-story-from-the-toolbar) — SEED-416#act-on-the-selected-completed-story-from-the-toolbar ([plan](slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md))
-- [Resume cold Review from the shared check](seeds/SEED-430-read-published-project-data-from-local-git.md#resume-cold-review-from-shared-check) — SEED-430#resume-cold-review-from-shared-check ([plan](slice-plans/911-resume-cold-review-from-shared-check/PLAN.md))
-- [Continue a ready split story automatically after wrap-up](seeds/SEED-366-continue-split-stories-automatically.md#continue-a-ready-split-story-automatically) — SEED-366#continue-a-ready-split-story-automatically ([plan](slice-plans/893-continue-a-ready-split-story-automatically/PLAN.md))
+- [Keep combined session comparisons faithful to history](seeds/SEED-418-review-published-session-changes.md#order-combined-sessions-by-history) — SEED-418#order-combined-sessions-by-history ([plan](slice-plans/917-order-combined-sessions-by-history/PLAN.md))
+- [Resume cold Review from the shared initial sync](seeds/SEED-430-read-published-project-data-from-local-git.md#run-cold-initial-sync-on-shared-check) — SEED-430#run-cold-initial-sync-on-shared-check ([plan](slice-plans/916-resume-cold-review-from-shared-initial-sync/PLAN.md))
+- [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git ([plan](slice-plans/905-read-published-ci-inputs-from-local-git/PLAN.md))
 
 ## Backlog list
 
 - [Correct the Board return focus request and proof](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#correct-the-board-return-focus-request-and-proof) — SEED-416#correct-the-board-return-focus-request-and-proof
-- [Read published Git inputs to CI from local Git](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#read-published-ci-inputs-from-local-git) — SEED-435#read-published-ci-inputs-from-local-git
-- [Tell the developer why an automatic start was held](seeds/SEED-366-continue-split-stories-automatically.md#tell-the-developer-why-an-automatic-start-was-held) — SEED-366#tell-the-developer-why-an-automatic-start-was-held
-- [Rely on automatic Dashboard refresh](seeds/SEED-416-put-story-actions-in-the-comment-toolbar.md#rely-on-automatic-dashboard-refresh) — SEED-416#rely-on-automatic-dashboard-refresh
-- [Review the combined changes of selected sessions](seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together) — SEED-418#review-selected-sessions-together
 - [Admit file follow-ups under load without rereading the published completion](seeds/SEED-413-renovate-dashboard-unit-tests.md#reuse-published-completion-across-follow-up-admissions) — SEED-413#reuse-published-completion-across-follow-up-admissions
 - [Prove published Intent evidence in Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#published-intent-evidence-via-vitest) — SEED-413#published-intent-evidence-via-vitest
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner

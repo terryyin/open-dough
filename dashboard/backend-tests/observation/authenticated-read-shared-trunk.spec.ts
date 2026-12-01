@@ -2,7 +2,7 @@
 // (../../server/performedRefRead.ts): opens of one project while its verified
 // Git trunk check is held join that check, answer its backlog and the time it
 // was asked, and ask GitHub nothing. The transfer is held at the origin's
-// upload-pack (../review/verifiedOriginTrunkCase.ts); the marker the boundary
+// upload-pack (../support/heldUploadPack.ts); the marker the boundary
 // refuses confirms both opens arrived before it is released. Simultaneous
 // GitHub reads: ./authenticated-read-shared-requests.spec.ts.
 
@@ -10,12 +10,12 @@ import { readFileSync, rmSync } from "node:fs";
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { backlogPath } from "../review/verifiedOriginTrunkCase.ts";
 import {
-  backlogPath,
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "../review/verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 import {
   developmentBoundary,
   startDashboardServer,

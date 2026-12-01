@@ -3,7 +3,7 @@
 // stream is open for a catalog source and request-owner scope, this process
 // settles one verified trunk check per pace (`../src/revisionCheckSchedule.ts`,
 // lowered in tests through `./configuredLimit.ts`) through
-// `./sharedVerifiedOriginTrunk.ts`, shared with the Board open and Refresh,
+// `./sharedVerifiedOriginTrunk.ts`, shared with the Board open and fresh read,
 // and answers each stream through
 // `./performedRevisionCheck.ts` in today's revision-check shape. One source
 // and scope is `./sourceRevisionStream.ts`. Timers and observation waits are

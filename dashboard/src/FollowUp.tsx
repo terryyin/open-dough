@@ -53,11 +53,15 @@ export function StoryFollowUpSession({
   autoOpen = false,
   showTrigger = true,
   onClosed,
+  inDashboardActions = false,
 }: StoryLaunch & {
   readonly target?: FollowUpTarget;
   readonly autoOpen?: boolean;
   readonly showTrigger?: boolean;
   readonly onClosed?: () => void;
+  // The selected story's toolbar names the action Follow up. A card session
+  // and an anchored diff keep the entry's own name.
+  readonly inDashboardActions?: boolean;
 }) {
   const readHistory = useReadRetainedHistory();
   const { presentTerminal } = usePageSessions();
@@ -88,6 +92,7 @@ export function StoryFollowUpSession({
       onOpen={readHistory}
       autoOpen={autoOpen}
       showTrigger={showTrigger}
+      inDashboardActions={inDashboardActions}
       {...(onClosed === undefined ? {} : { onClosed })}
       followUp={{
         source,
@@ -129,13 +134,14 @@ export function SessionFollowUp({
   );
 }
 
-// A done story's Follow up, once its record at `revision` is read. Its
-// sessions' listings lack what only the sessions history carries, such as
-// the revision their work landed at, so opening it asks for that history.
+// The selected done story's Follow up in Selected story actions, once its
+// record at `revision` is read. Its sessions' listings lack what only the
+// sessions history carries, so opening it asks for that history. A story
+// whose session still opens a terminal offers none.
 export function StoryFollowUp(props: StoryLaunch) {
   const { hostOperations } = usePageSessions();
   if (!offersFollowUp(props.sessions, hostOperations)) return null;
-  return <StoryFollowUpSession {...props} />;
+  return <StoryFollowUpSession {...props} inDashboardActions />;
 }
 
 // The selected Taken story's Follow up in the Dashboard actions

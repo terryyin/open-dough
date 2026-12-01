@@ -312,91 +312,60 @@ recount and the supplier boundaries are recorded in the plan.
 
 **Plan.** [Prove published Intent evidence in Node Vitest](../slice-plans/865-prove-published-intent-evidence-on-vitest/PLAN.md)
 
-<a id="hold-duplicate-start-gate"></a>
-
-### Hold the duplicate-start gate with a start stand-in
-
-**Identity:** SEED-413#hold-duplicate-start-gate
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"0797741833de9d5926e4c9b0cdce85fbb63f0787da553d4f32d6b7197f068e8a","plan":"b0d92ecbce4a4f5c0c9f303a84d541adddcd5c96971c0cae85744f6206393196"}}
-```
-
-- **Goal.** Developers changing the duplicate-start gate get cases that
-  pass under load with the default timeout, because the start they wait on
-  is a held stand-in rather than the real `execution-start.mjs` pipeline.
-- **Scope.**
-  - `agent-launch-duplicate` and `agent-launch-codex-duplicate` hold the
-    start at the attempt run's start service and compose machine state with
-    `makeMe.aLaunchMachine`. The service is a replaceable `started` on the
-    attempt run, defaulting to `launchStart.started`. This story adds it if
-    [settlement and drain](https://github.com/terryyin/open-dough/blob/74b744bedd7579bda92c296fa69c01f044630824/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#settle-and-drain-from-composed-state) has not
-    yet landed. The existing `command` field stays the script call inside
-    that pipeline. The native fake still counts native launches.
-  - A held start must reach the gate's kept-start read,
-    `unconfirmedStart(…, machine.keptStart)`. `launchRun.ts` still writes
-    starts through `startStore(…, homedir())`, while the machine reads and
-    removes them. Either compose `keptStart` with the held start, or move
-    that write onto the machine or the start service.
-  - Remove the 30 s waits and 60 s per-test timeouts added at `02762fffb`.
-    The Codex spec's 3 s poll becomes a wait for the start to arrive.
-  - The start-less case removes `preparation-assignment.mjs`, so the real
-    start is its subject, and it keeps the real start.
-  - Out of scope: the other start-pipeline specs (landed sibling) and
-    runner removal.
-- **Key examples.**
-  - A Claude or Codex story start is held at its start call. A second
-    identical start, or one with changed choices, answers the duplicate
-    `uncertain`/`unconfirmed` result, and the native fake records no second
-    launch. Releasing the held start yields one `launched` outcome and one
-    launch record. The held start does not write `preparation`; the real
-    start does, and the start-less case keeps that start.
-  - Both duplicate specs pass at a local load average near 20 with the
-    default timeout.
-- **Baseline.** At `4fea3768e` on 30 November 2026, load average about 21,
-  the two specs ran 13 cases and all passed in 47.9 s at one worker. The
-  Claude gate case took 5.2 s, past the 5 s default, on its 60 s timeout.
-  The start-less cases took 0.6 s and 0.3 s. A session start naming a
-  published story, in place of `started`, brought the slow Claude cases
-  under 0.7 s and wrote no `preparation`.
-
-**Plan.** [Hold the duplicate-start gate with a start stand-in](../slice-plans/910-hold-the-duplicate-start-gate/PLAN.md)
-
 <a id="reuse-published-completion-across-follow-up-admissions"></a>
 
 ### Admit file follow-ups under load without rereading the published completion
 
 **Identity:** SEED-413#reuse-published-completion-across-follow-up-admissions
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"08864aa497c0f3d83afe4e7ce637106e5e9a9501ad4e157aa5d65b2999dccde7","plan":"a88c5f84c9f083ae024d05ed41bb1d1cf41c8b0b561cd9952558158bab340c92"}}
 ```
 
-- **For / why.** Developers on a loaded machine get a different result from
-  CI on `launches/agent-launch-follow-up-file-admission.spec.ts`: its
-  refusal case ("a file, line or side outside the published completion is
-  refused before acceptance") failed 3 of 3 on the 5 s default timeout at a
-  natural load of about 21, both at `65b14c321` and after the start command
-  stand-in. That case never runs the installed start.
-- **Baseline.** Timed phases at load 11–15: about 58% of the case
-  (≈2.3 s) is reading the same published completion five times — once in
-  `publishedFileAt` and once in each of four Start requests
-  (`followUpAdmission.ts` → `admitHistoricalReviewedFile` →
-  `requirePublishedCompletion`, once per request). Fixture setup is ≈29%
-  and is shared by every spec using `backend-tests/support/doneStoryStart.ts`,
-  and a redundant `synced()` before each launch is ≈11%. Under synthetic
-  load ≈33 the case passed at 3.6–3.7 s.
-- **Evaluation.** Successive Start admissions on one synced origin revision
-  reuse that revision's published completion review instead of rereading
-  it, while a moved origin is still read afresh. The refusal case passes
-  3 of 3 at a recorded load of 20 or more with the default timeout, the
-  consumers of the review read (`storyReviewResultRead`,
-  `storyReviewAdmission`, follow-up admission) keep their specs passing,
-  and a scratch change accepting a line outside the comparison still fails
-  the case.
-- **Provenance.** Split from
-  [launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
-  by the developer on 29 November 2026; measurements in its
-  [diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md).
+**Goal.** Give Dashboard maintainers on a loaded machine the same result
+CI gives for `launches/agent-launch-follow-up-file-admission.spec.ts`: Start
+admits successive file follow-ups on one synced published completion without
+deriving its comparison again for each request.
 
+**Scope.** The server already keeps a derived published completion
+(`storyReviewCompletionMemo.ts`) at its Review repository, published commit,
+completion, story and source. A named read before any Board confirmation
+answers from the last Review sync, whose target is the ref
+`origin/<ref>` rather than a commit, so the memo is bypassed and every Start
+admission derives the comparison again. That last-sync target names the
+synced commit instead, so successive admissions at one synced revision reuse
+the kept comparison and a sync that moves origin derives afresh. Consumers of
+the published review read (`storyReviewResultRead`, `storyReviewAdmission`,
+follow-up file admission) keep their behavior and specs. The refusal case
+passes 3 of 3 at a recorded 1-minute load of 20 or more with the default
+timeout, and a scratch change accepting a line outside the comparison still
+fails it. The fixture cost shared through `backend-tests/support/doneStoryStart.ts`
+and its per-launch `synced()` are not promised; if reuse alone misses the load
+target, that is an execution learning, not added scope.
+
+**Key examples.**
+
+- A Done story's completion is synced and no Board confirmation exists. Start
+  admits a file follow-up, then refuses three requests naming a file, line or
+  side outside it, then accepts the valid file. The comparison is derived once;
+  the later admissions answer from the kept one with the same refusals and
+  acceptance.
+- Origin advances and the Review repository syncs again. The next admission
+  derives the comparison at the new commit instead of answering from the one
+  kept at the old commit.
+- With a recorded Board confirmation, named reads keep answering at the
+  confirmed commit as they do now.
+
+**Provenance.** Split from
+[launch outcomes without the real start pipeline](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/PLAN.md)
+by the developer on 29 November 2026. Its
+[diagnosis](https://github.com/terryyin/open-dough/blob/5e1bf06771f1f812f047309dcfa2cd74bbf02caa/.planning/slice-plans/897-prove-launch-outcomes-without-the-start-pipeline/diagnosis-follow-up-file-admission-33.md)
+measured, at load 11–15, about 58% of the case (≈2.3 s) in five derivations
+of the same completion, ≈29% in fixture setup and ≈11% in the per-launch
+`synced()`; at natural load ≈21 the case failed 3 of 3 on the 5 s timeout.
+The completion memo landed afterwards (`fc5d1a888`) but keys only full
+commit IDs, which the fixture's last-sync path does not supply.
+
+**Plan.** [Admit file follow-ups under load without rereading the published completion](../slice-plans/919-reuse-published-completion-across-follow-up-admissions/PLAN.md)
 
 <a id="retire-legacy-dashboard-backend-runner"></a>
 

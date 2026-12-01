@@ -4,7 +4,10 @@ import type { SelectedComparisonEndpointProofs } from "./ciComparisonProofs.ts";
 import type { ScopeHistoryEndpoint } from "./ciScopeHistory.ts";
 import type { CiTarget } from "./intentCiTarget.ts";
 import type { PublishedSource } from "./publishedSource.ts";
-import type { SelectedCiComparisonAnswer } from "./selectedCiComparison.ts";
+import type {
+  CiComparisonRange,
+  SelectedCiComparisonAnswer,
+} from "./selectedCiComparison.ts";
 import { branchResultOf } from "./storyCiComparison.ts";
 import type { ComparisonReading } from "./useIntentCiComparison.ts";
 import type { ComparisonEndpointProofs } from "./useIntentCiComparisonEntries.ts";
@@ -12,15 +15,34 @@ import type { JudgedReading } from "./useIntentCiJudgment.ts";
 import type { HistoryReading } from "./useIntentCiHistory.ts";
 import type { ShownProof } from "./useIntentCiShownProof.ts";
 
+// One chosen session's recorded range, as Proof of sessions chosen together
+// offers it.
+export type ChosenSessionRange = {
+  // The session as its review scope names it.
+  readonly session: string;
+  // The range's place among the session's recorded ranges, from 1.
+  readonly position: number;
+  readonly of: number;
+  readonly range: CiComparisonRange;
+};
+
 // The chosen comparison's CI measurement, or why the choice has no range to
-// measure.
-export type SelectedComparisonEvidence =
+// measure. Sessions chosen together offer each chosen range, by its index in
+// `ranges`, and measure the one chosen.
+export type SelectedComparisonEvidence = (
   | {
       readonly kind: "measured";
       readonly comparison: ComparisonReading<SelectedCiComparisonAnswer>;
       readonly endpointProofs: SelectedComparisonEndpointProofs | undefined;
     }
-  | { readonly kind: "unmeasured"; readonly explanation: string };
+  | { readonly kind: "unmeasured"; readonly explanation: string }
+) & {
+  readonly combined?: {
+    readonly ranges: readonly ChosenSessionRange[];
+    readonly chosen: number | undefined;
+    readonly onChoose: (index: number) => void;
+  };
+};
 
 export type CiEvidence =
   | { readonly kind: "inactive" }

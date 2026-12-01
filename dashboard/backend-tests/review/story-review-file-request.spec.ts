@@ -1,6 +1,7 @@
 // Review, file diff and file text URLs the parser refuses: each answers its
-// status before any repository is named, and nothing is written. Admission
-// of well-formed reads is ./story-review-file-admission.spec.ts.
+// status before any repository is named, and nothing is written; sessions
+// chosen together reach the read. Admission of well-formed reads is
+// ./story-review-file-admission.spec.ts.
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { IncomingMessage } from "node:http";
@@ -115,6 +116,23 @@ test("malformed requests are refused at the parser before Git runs", () => {
     );
   }
   expect(existsSync(written)).toBe(false);
+});
+
+test("reads of published sessions chosen together name every chosen session", () => {
+  const [published, ...together] = [randomUUID(), randomUUID(), randomUUID()];
+  const chosen = { ...story, published, together: together.join(",") };
+  const { baseline, tree, path: filePath } = file;
+  const subject = { ...story, published, together };
+  expect(
+    storyReviewRequest(url(storyReviewEndpoint, chosen)).read,
+  ).toMatchObject({ subject });
+  for (const [parse, endpoint] of [
+    [fileDiffRequest, storyReviewFileEndpoint],
+    [fileTextRequest, storyReviewFileTextEndpoint],
+  ] as const)
+    expect(
+      parse(url(endpoint, { ...chosen, baseline, tree, path: filePath })).read,
+    ).toMatchObject({ subject, baseline, tree, path: filePath });
 });
 
 // The launch boundary's admission of a loopback request stream, as served.

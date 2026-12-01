@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Kirara-chan",
+  "email": "kirara-chan@example.org",
+  "identity": "SEED-430#run-cold-initial-sync-on-shared-check",
+  "mode": "story-branch",
+  "branch": "codex/resume-cold-review-from-the-shared-initial-sync",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

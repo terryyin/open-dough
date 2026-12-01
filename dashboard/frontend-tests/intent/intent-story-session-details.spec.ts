@@ -65,10 +65,18 @@ const openStory = async () => {
   });
   await reviewSessionChanges(publishedEntry()).click();
   await expectIntentAt(publishedName, "1 changed file");
-  return intentStoryCompare();
+  // The opened session leaves the choice, so each case chooses its own.
+  const story = intentStoryCompare();
+  await story.chooseScope(publishedName);
+  await expectIntentAt(
+    "Whole story",
+    "2 changed files",
+    "Published completion",
+  );
+  return story;
 };
 
-test("a chosen ad hoc session's title, workflow, UUID and multiline request lead its CI evidence, another choice replaces them, and the old ones leave", async () => {
+test("a chosen ad hoc session's title, workflow, UUID and multiline request lead its CI evidence, choosing another alone replaces them, and the old ones leave", async () => {
   const story = await openStory();
   await expect.element(selectedSession()).not.toBeInTheDocument();
 
@@ -94,6 +102,7 @@ test("a chosen ad hoc session's title, workflow, UUID and multiline request lead
   await expect.element(selectedSession()).toBeVisible();
   expectSessionDetailsFirst();
 
+  await story.chooseScope(adHocOption("Tidy the scope picker"));
   await story.chooseScope(adHocOption("Rename the review summary"));
   await expectIntentAt("Rename the review summary", "1 changed file");
   await expect.poll(selectedSessionText).toContain(renameRecord.sessionId);
@@ -120,6 +129,7 @@ test("an ad hoc session published without a retained launch, or retained with a 
   `);
   expectSessionDetailsFirst();
 
+  await story.chooseScope(adHocOption(untitledName));
   await story.chooseScope(adHocOption("Session with a blank request"));
   await expectIntentAt("Session with a blank request", "1 changed file");
   await expect
@@ -149,10 +159,12 @@ test("Whole story and another workflow show the usual Home without session detai
   await story.chooseScope(adHocOption("Tidy the scope picker"));
   await expect.element(selectedSession()).toBeVisible();
 
+  await story.chooseScope(adHocOption("Tidy the scope picker"));
   await story.chooseScope(publishedName);
   await expectIntentAt(publishedName, "1 changed file");
   await expect.element(selectedSession()).not.toBeInTheDocument();
 
+  await story.chooseScope(publishedName);
   await story.chooseScope(adHocOption("Tidy the scope picker"));
   await expect.element(selectedSession()).toBeVisible();
   await story.chooseScope("Whole story");

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "12dba97b-06ad-4d5f-82d9-68aa98d8e44a",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T17:33:19.570Z",
+  "story": "SEED-366#tell-the-developer-why-an-automatic-start-was-held",
+  "ranges": [
+    {
+      "base": "5c1e136368210e0d9ea46b25953ed30b94029c05",
+      "candidate": "d54769a25eaea94e0f1b467248790349938a9cad"
+    },
+    {
+      "base": "d54769a25eaea94e0f1b467248790349938a9cad",
+      "candidate": "7fca5f73be0f2122c9cf52f624e31e9b71f75bec"
+    },
+    {
+      "base": "7fca5f73be0f2122c9cf52f624e31e9b71f75bec",
+      "candidate": "bce0e18cbacf77d04699e3775319e516c2f810e5"
+    },
+    {
+      "base": "bce0e18cbacf77d04699e3775319e516c2f810e5",
+      "candidate": "12ab03ed08bd43dd4ef54b873fa3f7158a015b39"
+    },
+    {
+      "base": "12ab03ed08bd43dd4ef54b873fa3f7158a015b39",
+      "candidate": "81995893ead18807f1eefbf98e7fe80c1e7331b4"
+    },
+    {
+      "base": "81995893ead18807f1eefbf98e7fe80c1e7331b4",
+      "candidate": "6ec66f563d56537b44aca71ef4111b999c045754"
+    },
+    {
+      "base": "6ec66f563d56537b44aca71ef4111b999c045754",
+      "candidate": "bcb6c743c19a3b157073cf0dd1283aa60f7f74d6"
+    },
+    {
+      "base": "bcb6c743c19a3b157073cf0dd1283aa60f7f74d6",
+      "candidate": "cd9dd089ea259094517ecedc7be6c45413cd4fed"
+    },
+    {
+      "base": "cd9dd089ea259094517ecedc7be6c45413cd4fed",
+      "candidate": "fd89fedab946308a70694ab39c94203a5fb4f615"
+    }
+  ]
+}

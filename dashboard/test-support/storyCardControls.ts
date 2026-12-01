@@ -82,6 +82,27 @@ export async function selectedTakenAction(
 export const selectedTakenFollowUp = (card: Locator): Promise<Locator> =>
   selectedTakenAction(card, "Follow up");
 
+// The whole-story Follow up that used to live in the card's Story actions.
+export const cardStoryFollowUp = (card: Locator, storyName: string): Locator =>
+  card.getByRole("group", { name: "Story actions" }).getByRole("button", {
+    name: `Follow up ${storyName}`,
+    exact: true,
+  });
+
+// Selects the done card, unless it already is, and opens its toolbar Follow up.
+export async function openSelectedDoneFollowUp(card: Locator): Promise<void> {
+  await selectStory(card);
+  await selectedStoryAction(card.page(), "Follow up").click();
+}
+
+// The done list does not offer Follow up for this selected card.
+export async function expectNoCompletedStoryFollowUp(
+  card: Locator,
+): Promise<void> {
+  await selectStory(card);
+  await expect(selectedStoryAction(card.page(), "Follow up")).toHaveCount(0);
+}
+
 // A story's Start for `workflow` in the row, reached by selecting the story:
 // a Backlog story's Starts, or a Taken story's kept Start execution.
 export const storyStart = (card: Locator, workflow: StoryWorkflow) =>

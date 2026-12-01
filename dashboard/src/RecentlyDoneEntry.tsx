@@ -1,12 +1,11 @@
 import type { CataloguedDoneRecord } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-catalog.mjs";
-import { isOpen } from "./agentLaunch.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { CiFollowUpCard } from "./CiFollowUpViews.tsx";
 import type { CiFollowUpAnswer } from "./ciFollowUp.ts";
 import { readingDoneStory, type DoneDetail } from "./doneDetails.ts";
 import { unreadableDoneRecord } from "./doneRecord.ts";
 import { DoneStoryCard } from "./DoneStoryCard.tsx";
-import { SessionFollowUp, StoryFollowUp } from "./FollowUp.tsx";
+import { SessionFollowUp } from "./FollowUp.tsx";
 import {
   PublishedSessionEntry,
   PublishedSessionReviewAction,
@@ -19,7 +18,7 @@ import {
 } from "./recentlyDoneListing.ts";
 import type { Listed } from "./recentlyDoneView.ts";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
-import { StoryReviewStateAction } from "./StoryReviewStateAction.tsx";
+import { StoryReviewPartial } from "./StoryReviewStateAction.tsx";
 import type { StoryReviewStates } from "./storyReviewStates.ts";
 
 // What an entry's story card says until its record is read.
@@ -42,7 +41,6 @@ function unreadWords(
 export function ListedEntry({
   each,
   detailOf,
-  revision,
   sourceId,
   project,
   launches,
@@ -55,8 +53,6 @@ export function ListedEntry({
   readonly reviewStates: StoryReviewStates;
   readonly each: Listed;
   readonly detailOf: (record: CataloguedDoneRecord) => DoneDetail;
-  // The revision the shown done records are read at.
-  readonly revision: string;
   readonly sourceId: string;
   readonly project: string;
   readonly launches: MachineSessions;
@@ -126,23 +122,11 @@ export function ListedEntry({
         />
       }
       reviewState={
-        <StoryReviewStateAction
+        <StoryReviewPartial
           identity={record.identity}
           sessions={reviewableSessions(each)}
           states={reviewStates}
         />
-      }
-      followUp={
-        detail.status === "read" && (
-          <StoryFollowUp
-            story={detail.story}
-            revision={revision}
-            sessions={sessions.filter((session) => !isOpen(session))}
-            project={project}
-            sourceId={sourceId}
-            launches={launches}
-          />
-        )
       }
     />
   );

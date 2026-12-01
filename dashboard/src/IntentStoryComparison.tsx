@@ -12,6 +12,7 @@ import {
 } from "./intentCiEvidenceModel.ts";
 import type { ShownStoryComparison } from "./storyComparisonShown.ts";
 import type { StoryCompare } from "./IntentStoryCompare.tsx";
+import type { SessionScope } from "./storySessions.ts";
 import type { StoryReview } from "./storyReviewContract.ts";
 import type { ReviewInitialSyncFeedback } from "./useReviewRead.ts";
 import { IntentReviewInitialSync } from "./IntentReviewInitialSync.tsx";
@@ -40,6 +41,7 @@ export type LensComparison =
       readonly state: "unavailable";
       readonly explanation?: string;
       readonly unavailableLanding?: true;
+      readonly offered?: readonly SessionScope[];
       readonly compare?: StoryCompare | undefined;
     }
   | {

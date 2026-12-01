@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "3da25e4a-dbfa-4b33-b8ff-f1af97ae5ab4",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-11-30T23:08:23.157Z",
+  "story": "SEED-452#observe-frontend-tester-startup-timeouts",
+  "ranges": [
+    {
+      "base": "bad813a8e863fd97c86d8a8a1603c4ca0b4c5b31",
+      "candidate": "6262e0f5e6a6648527368e1b499d904be113c2bf"
+    }
+  ]
+}

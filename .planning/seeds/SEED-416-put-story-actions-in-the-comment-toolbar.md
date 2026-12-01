@@ -44,9 +44,8 @@ then validates the shared entry point while users can still use the old
 selectors. Backlog, Taken, and Recently done yield independently useful
 selected-story operations in workflow order. Story finding and the Board
 return complete the navigation change.
-Removing manual Refresh can come last. If scope must shrink, discuss deferring
-Refresh first, then the selected-completed-story action move. Retain working
-review access at each stopping point.
+If scope must shrink, discuss deferring the selected-completed-story action
+move. Retain working review access at each stopping point.
 
 ## Shared design evidence
 
@@ -63,68 +62,6 @@ planning references. Git retains its history.
 
 ## Story decomposition
 
-
-<a id="act-on-the-selected-completed-story-from-the-toolbar"></a>
-
-### Act on the selected completed story from the toolbar
-
-**Identity:** SEED-416#act-on-the-selected-completed-story-from-the-toolbar
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/909-act-on-the-selected-completed-story-from-the-toolbar/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d4e4d0cb450ef659efe088455986a06bee22fb6d5d1ef6cfb4965c3b32129499","plan":"afb7d36067f65d3a73b04e049416305424283771ec9fd155785d6837635716f2"}}
-```
-
-**Goal.** A developer can select a completed story and follow up on it or
-record its review from the Dashboard action row. Each session entry still
-lets the developer act on that session.
-
-**Scope.**
-
-- The row's **Selected story actions** group shows the selected Recently done
-  story's eligible **Follow up** and **Mark as reviewed** or **Reviewed**
-  beside **Notes** when the Backlog sibling's Notes move is present. Move
-  these two whole-story controls from the card. The group follows the
-  project's current selection, even when paging hides its card. Clearing the
-  selection or selecting another stage removes the completed-story controls.
-  At narrow widths their icons keep accessible names and tooltips.
-- Follow up continues to need readable story context. It is offered under the
-  existing session-access rule, so a conversation that can still be opened
-  remains available on its session entry. Follow up opens the existing dialog
-  with the selected story's context, eligible session choices and waiting
-  notes, and Start uses that story as the source.
-- The whole-story review control uses the published story identity even while
-  the story body is unread, once the project's local review state is known.
-  Marking the story covers its current reviewable sessions. Reviewing one
-  session changes that session's mark and updates the aggregate story state.
-  **Partially reviewed** stays readable as a story fact. **Reviewed** asks
-  before unreviewing the story and its sessions. Preserve save feedback and
-  keyboard return when the same story remains selected. A question or pending
-  save for one story cannot act on another selection.
-- Session-specific Read final report, Mark as reviewed or Reviewed, Review
-  session changes, Follow up, and Session details stay on their entries under
-  their existing rules. The sibling stories own Notes, whole-story Review
-  changes, the story finder, and changes to Board and Intent navigation.
-
-**Key examples.**
-
-1. A completed story with a readable record and no reopenable conversation
-   is selected. Follow up opens its whole-story dialog. Starting with a
-   chosen session and waiting note uses that story and the chosen attachments.
-   A story with a reopenable conversation offers its session entry's access
-   instead. The session entry's own Follow up, when eligible, names the session.
-2. A selected story has two completed sessions and one is reviewed. The
-   card shows Partially reviewed and the toolbar offers Mark as reviewed.
-   Marking the story updates both entries. Reviewed asks before unreviewing
-   them. Cancel or Escape keeps the saved state. A failed save leaves the
-   last saved state and reports the failure. Selecting another story brings
-   that story's control and state.
-3. A story is selected by its catalog identity while its body is still being
-   read. Mark as reviewed is available once review state arrives. Follow up
-   becomes available when readable context arrives, if eligible. An older
-   story selected before the developer collapses Recently done keeps its
-   actions. Clearing the selection removes them.
-4. At phone width the named toolbar icons open the same review confirmation
-   and Follow up dialog. The card has no duplicate whole-story controls and
-   its session actions keep their session-specific destinations.
 
 <a id="correct-the-board-return-focus-request-and-proof"></a>
 
@@ -151,50 +88,3 @@ CI status round-trip helper. Every promise of that story and every expected
 read count stay as they are.
 
 **Plan:** [921 Correct the Board return's focus request and proof](../slice-plans/921-correct-the-board-return-focus-request-and-proof/PLAN.md)
-
-<a id="rely-on-automatic-dashboard-refresh"></a>
-
-### Rely on automatic Dashboard refresh
-
-**Identity:** SEED-416#rely-on-automatic-dashboard-refresh
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/912-rely-on-automatic-dashboard-refresh/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"1726143460972ccac7aa013529be798d46f38195927c1d990cc7943a9f336f3c","plan":"3584856fb22d3afec7dafa74436d1e5924476058911df53e63ac881282e069e8"}}
-```
-
-**Goal.** A developer relies on the Dashboard's automatic checks to show
-newly published work and reads when the project was last checked, without a
-manual Refresh to press or wonder about. The project row loses a control that
-duplicates what the page already does on its own.
-
-**Scope.**
-
-- The project row keeps the Near-future direction and its **Checked** time
-  where they are, as the approved mockup shows, and no longer offers
-  **Refresh**. The Checked time still moves forward when an automatic check
-  confirms the shown revision, and a newly published revision still appears
-  through the automatic check or revision stream.
-- A failed automatic check keeps the shown snapshot, its Checked time and the
-  read failure alert until a later automatic check recovers, as today.
-- Remove the manual-only path: the button, its pending state, the Refresh
-  bypass of a pending transient recovery wait, and the proof, page-object
-  helpers and comments whose only subject is pressing Refresh. Fresh reads
-  that other callers ask for, such as launch reconciliation and the story
-  reference's retry, keep working, so a server path is removed only when its
-  consumer check shows nothing else uses it. A guard that still protects an
-  automatic or other fresh read keeps its proof through a remaining trigger.
-- Out of scope: the Review comparison's Refresh and System settings Usage's
-  Refresh, which refresh other things; moving the Checked time into the
-  toolbar; any new pending indicator.
-
-**Key examples.**
-
-1. A Board shows revision A checked at 10:02. A later automatic check finds
-   `main` still at A. The row shows a later Checked time and no Refresh
-   button; keyboard focus passes from the direction to the next control.
-2. Origin moves to B. The next automatic check or the revision stream
-   publishes B with a later Checked time, without any manual action.
-3. An automatic check fails while origin is unreachable. A and its Checked
-   time stay beside the read failure alert; once origin answers again, a
-   later check publishes B.
-4. The Review comparison and System settings Usage still offer their own
-   Refresh.

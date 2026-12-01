@@ -2,7 +2,8 @@
    icon-only controls share one size, one quiet look, and the icon drawn in
    the control's text colour. The button of a `tooltip-control` group, icon
    or labelled, shows the group's tooltip below it while it is hovered or
-   holds keyboard focus. */
+   holds keyboard focus. An icon control's corner counts (Sessions,
+   Messages) are one pill of coloured counts. */
 
 .icon {
   flex: none;
@@ -100,4 +101,48 @@
 /* The page-wide focus outline keeps the control's own rounded corners. */
 .icon-button:focus-visible {
   border-radius: var(--radius-md);
+}
+
+.control-counts {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1));
+  display: flex;
+  box-sizing: border-box;
+  border: 2px solid var(--raised-surface);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
+.control-count {
+  box-sizing: border-box;
+  min-width: 1.125rem;
+  padding: 0 0.3rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 0.875rem;
+  text-align: center;
+}
+
+.control-count-ready {
+  color: var(--on-ready);
+  background: var(--ready);
+}
+
+.control-count-problem {
+  color: var(--on-problem);
+  background: var(--problem);
+}
+
+/* Outer corners follow the pill; no overflow:hidden (layout reads it). */
+.control-count:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.control-count:last-child {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.control-count:only-child {
+  border-radius: var(--radius-pill);
 }

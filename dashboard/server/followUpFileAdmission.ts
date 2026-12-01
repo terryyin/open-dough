@@ -1,13 +1,16 @@
-// Admit a story follow-up file using the historical or published-session
-// comparison file read, then check that a named line exists
+// Admit a story follow-up file using the historical, published-session or
+// combined published-sessions comparison file read, then check that a named line exists
 // on its side in that comparison's file text. A published session's record
 // is read at the trunk `trunk` answers for this launch.
 import { textLines } from "../src/diffContextExpansion.ts";
 import type { FollowUpFile } from "../src/followUpRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { RefusedRequest } from "./localOrigin.ts";
-import { admitPublishedSessionFile } from "./publishedSessionReview.ts";
-import { publishedSessionSourceAt } from "./publishedSessionSource.ts";
+import { admitChosenSessionsFile } from "./publishedSessionsCombined.ts";
+import {
+  admissionBounds,
+  publishedSessionSourceAt,
+} from "./publishedSessionSource.ts";
 import type { ReviewTrunkReader } from "./storyReviewConfirmedTrunk.ts";
 import {
   admissionBound,
@@ -62,12 +65,11 @@ export async function admitFollowUpFile(
   if (published !== undefined) {
     const project = await publishedSessionSourceAt(
       source,
-      trunk,
-      admissionBound(),
+      admissionBounds(trunk),
     );
-    const admitted = await admitPublishedSessionFile(
+    const admitted = await admitChosenSessionsFile(
       project,
-      published,
+      { published, together: file.together },
       fields,
       new Date(),
       admissionBound(),

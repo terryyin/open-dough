@@ -35,6 +35,10 @@ export function showsChosenProject(label: string) {
       compact.selectedOptions[0]?.label === label)
   );
 }
+export const messages = banner.getByRole("button", {
+  name: "Messages",
+  exact: true,
+});
 export const settings = banner.getByRole("button", {
   name: "System settings",
   exact: true,
@@ -56,6 +60,7 @@ export async function expectBannerRow(project: Locator) {
   const controls = [
     ["Sessions", sessions],
     ["Project", project],
+    ["Messages", messages],
     ["System settings", settings],
   ] as const;
   const first = sessions.element().getBoundingClientRect();

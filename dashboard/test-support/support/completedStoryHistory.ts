@@ -9,12 +9,15 @@ import {
   storyA,
   storyB,
   storyPlanPath,
+  takeRevision,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { dashboardDeveloper } from "./startOriginPreparation.ts";
 import { lines } from "./storyReviewWorktree.ts";
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import {
   author,
   claimant,
+  claimantName,
   developer,
   freshYuiCompletion,
   integrated,
@@ -127,6 +130,23 @@ function storyBranchLanding<Name extends string>(
 
 export function ordinaryTrunkModeCompletedHistory() {
   return ordinaryTrunkModeCompletedBuilder(queuedReadyRepository()).please();
+}
+
+// That completion, then Story B Taken on `branch`, which the Board watches
+// once origin publishes it.
+export function completedThenTakenOnBranch(branch: string) {
+  return ordinaryTrunkModeCompletedBuilder(queuedReadyRepository())
+    .withRevision(
+      "next take",
+      takeRevision({
+        story: storyB,
+        queued: [],
+        agent: claimantName,
+        committer: dashboardDeveloper,
+        branch,
+      }),
+    )
+    .please();
 }
 
 export function ordinaryStoryBranchCompletionOntoTip(

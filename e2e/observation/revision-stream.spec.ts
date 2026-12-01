@@ -13,10 +13,10 @@ import {
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   isCheck,
-  untilPageReadsAnswered,
+  untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
-import { boardConfirmedAt } from "../../dashboard/test-support/boardRefreshPage.ts";
+import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import {
   isRevisionStream,
   openSecondStreamingAtA,
@@ -56,8 +56,15 @@ test("a streaming Board sends no fallback check over a quiet minute", async ({
       await mark.shows("connected");
       return mark;
     });
-  await test.step("When a quiet minute passes", async () => {
-    await passPageMs(page, 60_000);
+  await test.step("When a quiet minute passes with a stream confirmation halfway through", async () => {
+    await passPageMs(page, 30_000);
+    const checkedAt = Date.parse(await boardConfirmedAt(page));
+    // The browser clock advances faster than the server's wall clock. Let an
+    // actual stream answer reach the Board before advancing the second half.
+    await expect
+      .poll(async () => Date.parse(await boardConfirmedAt(page)))
+      .toBeGreaterThan(checkedAt);
+    await passPageMs(page, 30_000);
   });
   await test.step("Then the stream still supplies updates without any fallback request", async () => {
     await connection.shows("connected");
@@ -151,9 +158,11 @@ test("seven pages of one context: two stream and five check; hiding a holder let
 
   // Checking pages ask `since` at the check pace (page time); under seven
   // pages the first ask can land a step or two late, so observe that they
-  // check rather than the exact step bound.
+  // check rather than the exact step bound. The pace runs from a settled
+  // check, and page time passed for one checker also starts the others'
+  // checks, so each is measured once its own check is answered.
   for (const checker of checkers.slice(0, 2)) {
-    await untilPageReadsAnswered(checker);
+    await untilPageRequestsAnswered(checker);
     const passed = await passTimeUntilAsked(checker);
     expect(passed).toBeGreaterThanOrEqual(15_000);
     expect(passed).toBeLessThanOrEqual(20_000);

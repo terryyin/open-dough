@@ -42,7 +42,10 @@ import { useIntentCiHistory } from "./useIntentCiHistory.ts";
 import { useIntentCiShownProof } from "./useIntentCiShownProof.ts";
 
 export type { CiEvidence } from "./intentCiEvidenceModel.ts";
-import type { CiEvidence } from "./intentCiEvidenceModel.ts";
+import type {
+  ChosenSessionRange,
+  CiEvidence,
+} from "./intentCiEvidenceModel.ts";
 
 // Snapshot retrieval can happen on time alone. Only a different published head
 // changes this endpoint and the observation time attached to its local history.
@@ -87,6 +90,7 @@ export function IntentCiEvidenceProvider({
   doneEndpointReason,
   selectedRange,
   selectedRangeGap,
+  combinedRanges,
   children,
 }: {
   readonly source: PublishedSource;
@@ -100,6 +104,8 @@ export function IntentCiEvidenceProvider({
   readonly selectedRange?: CiComparisonRange;
   // Why a selection has no range to measure; nothing is measured instead.
   readonly selectedRangeGap?: string;
+  // Sessions chosen together: each chosen range, measured once chosen.
+  readonly combinedRanges?: readonly ChosenSessionRange[];
   readonly children: ReactNode;
 }) {
   const target = ciTargetOf(source, work, selectedIdentity);
@@ -148,6 +154,7 @@ export function IntentCiEvidenceProvider({
     comparisonIdentity,
     selectedRange,
     selectedRangeGap,
+    combinedRanges,
   );
   const selectedEvidence =
     selectedComparison === undefined ? {} : { selectedComparison };

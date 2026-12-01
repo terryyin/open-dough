@@ -78,12 +78,13 @@ export function storySessions(
 // reference and carrying its published record's UUID when one is listed. An
 // ad hoc session is named by its retained launch's title, otherwise as
 // "Title unavailable" with its close time; other sessions by their workflow
-// and time.
+// and time. A listed record also carries its recorded pairs.
 export type SessionScope = {
   readonly key: string;
   readonly label: string;
   readonly adHoc: boolean;
   readonly published?: string;
+  readonly ranges?: PublishedSessionRecord["ranges"];
   // An ad hoc session's details for Home: its retained title and original
   // request when this machine kept its launch, and its identifier.
   readonly details?: AdHocSessionDetails;
@@ -143,7 +144,14 @@ export function storySessionScopes(
       const scope: SessionScope =
         record === undefined
           ? { key, label, adHoc, ...details }
-          : { key, label, adHoc, published: record.sessionId, ...details };
+          : {
+              key,
+              label,
+              adHoc,
+              published: record.sessionId,
+              ranges: record.ranges,
+              ...details,
+            };
       return { time, scope };
     })
     .toSorted((a, b) => a.time.localeCompare(b.time))

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-366#tell-the-developer-why-an-automatic-start-was-held",
+  "title": "Tell the developer why an automatic start was held",
+  "completedAt": "2026-11-30T17:17:55.101Z",
+  "developer": "Terry Yin",
+  "agent": "Yui-chan",
+  "host": "claude",
+  "intentCoverage": {
+    "report": "## Intent Coverage report\n\nVerdict: Caught. Story SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916), revision cd9dd089ea259094517ecedc7be6c45413cd4fed.\n\nPromise: when a published read fails and no snapshot exists, the dashboard shows the read problem and no snapshot-dependent control; Sessions, System settings and Messages stay.\n\nFault: in `dashboard/src/DashboardActions.tsx`, `{work !== undefined && <ReviewChanges />}` became `<ReviewChanges />`, so Review changes rendered without published work. No fixture or assertion changed. The suggested banner fault was revised because the project and perspective selects already render whenever a project is selected.\n\nCommand: `npm run --silent test:e2e -- e2e/observation/read-failure.spec.ts e2e/stories/agent-roster.spec.ts` (strict reporter, scratch worktree). Baseline 9/9 passed; faulted 8/9 failed at `expect(snapshotDependentControls(page)).toHaveCount(0)` (`dashboard/test-support/dashboardPage.ts:198`), each error context showing \"Published work could not be read\" with `button \"Review changes\"` beside `button \"Messages\"`; restored 9/9 passed, scratch clean and removed.\n\nLimit: a snapshot-dependent control labelled exactly \"Messages\" would be skipped by design; not a plausible fault at this revision.\n\nNext proof action: none. Elapsed 138,833 ms from 2026-11-30T17:12:26Z.\n\n## Wrap-up disposition\n\ncd9dd089ea259094517ecedc7be6c45413cd4fed — Caught — no follow-up.\n"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sessionId": "0e5f8ea8-3d2b-4648-9e1c-8c28bf45b211",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-11-30T14:42:11.621Z",
+  "story": "SEED-430#resume-cold-review-from-shared-check",
+  "ranges": [
+    {
+      "base": "fe708f05708253d3b7c78ed07736da79e388fe40",
+      "candidate": "6a705151b3ea7366c4e7a8eff88e8443486b69c6"
+    },
+    {
+      "base": "6a705151b3ea7366c4e7a8eff88e8443486b69c6",
+      "candidate": "f855583f336dfd380017bd36d7e0c9cac8306f5b"
+    },
+    {
+      "base": "f855583f336dfd380017bd36d7e0c9cac8306f5b",
+      "candidate": "b288681222af0f8f0078ca9494a4497a23e44d93"
+    },
+    {
+      "base": "b288681222af0f8f0078ca9494a4497a23e44d93",
+      "candidate": "2dbb52d440a4769b7c6b9055572a09197a2fcb1e"
+    },
+    {
+      "base": "2dbb52d440a4769b7c6b9055572a09197a2fcb1e",
+      "candidate": "26023cfd5672b5a0e68d43b1f485086e31348f66"
+    },
+    {
+      "base": "26023cfd5672b5a0e68d43b1f485086e31348f66",
+      "candidate": "c78d9b19ef9665a25588669030bb8ed9fc201f48"
+    },
+    {
+      "base": "c78d9b19ef9665a25588669030bb8ed9fc201f48",
+      "candidate": "2051a9bce4849fcb06a7aec4b86e5f9796520bfc"
+    },
+    {
+      "base": "2051a9bce4849fcb06a7aec4b86e5f9796520bfc",
+      "candidate": "10f8c3a0c0bd32f7501fdb7fe1b1c145e707868f"
+    },
+    {
+      "base": "10f8c3a0c0bd32f7501fdb7fe1b1c145e707868f",
+      "candidate": "c70e1bd16f29feb683b93ab5f34fae80479e992a"
+    },
+    {
+      "base": "c70e1bd16f29feb683b93ab5f34fae80479e992a",
+      "candidate": "9a936976355edf78e5e09a81fa93fee6d6ed5426"
+    },
+    {
+      "base": "9a936976355edf78e5e09a81fa93fee6d6ed5426",
+      "candidate": "49f74bb637034c56bd0778d2210e1ae7e542310e"
+    },
+    {
+      "base": "4635da0a1e96cf203c942c0d1227ff99555510ba",
+      "candidate": "f9d76ce1d89091b7b56d03be5b08eca39710a61d"
+    },
+    {
+      "base": "2d2d5612b15c56cc2a177e9c41741921e705adbc",
+      "candidate": "4435626dd01a7caacbf92fa1db8309edf1b59c7f"
+    }
+  ]
+}

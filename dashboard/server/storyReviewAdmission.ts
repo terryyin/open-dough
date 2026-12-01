@@ -7,7 +7,7 @@ import {
   type AdmittedReviewedFile,
 } from "./storyReviewHistoricalFileAdmission.ts";
 import type { ReviewedFileInput } from "./storyReviewInput.ts";
-import { admitPublishedSessionFile } from "./publishedSessionReview.ts";
+import { admitChosenSessionsFile } from "./publishedSessionsCombined.ts";
 import { reviewRepositoryPath } from "./reviewRepository.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { requirePublishedHead } from "./storyReviewPublishedAdmission.ts";
@@ -20,9 +20,9 @@ export async function admitReviewedFile(
 ): Promise<AdmittedReviewedFile> {
   if ("published" in input) {
     const { subject, ...file } = input.read;
-    return admitPublishedSessionFile(
+    return admitChosenSessionsFile(
       input.published,
-      subject.published,
+      subject,
       file,
       input.now,
       signal,

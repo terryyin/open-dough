@@ -89,6 +89,10 @@ test("on a phone width long ad hoc titles read in full and a tapped one announce
   await expect.element(option).toBeInViewport({ ratio: 1 });
   expect(fitsWithin(story.scopeList.element(), portrait.width)).toBe(true);
   await tapWhereShown(option.element());
+  // The opened session then leaves the choice.
+  await tapWhereShown(story.scope.element());
+  await expect.element(story.scopeOption(publishedName)).toBeVisible();
+  await tapWhereShown(story.scopeOption(publishedName).element());
 
   await expectIntentAt(second, "1 changed file");
   await expect.element(story.scope).toMatchAriaInlineSnapshot(`
@@ -108,6 +112,7 @@ test("an ad hoc session with no retained launch shows Title unavailable and its 
   const story = intentStoryCompare();
   await expectIntentAt(publishedName, "1 changed file");
 
+  await story.chooseScope(publishedName);
   await story.chooseScope(adHocOption(untitledName));
 
   await expectIntentAt(untitledName, "1 changed file");

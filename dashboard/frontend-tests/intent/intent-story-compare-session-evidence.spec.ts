@@ -1,13 +1,15 @@
 // A chosen session's CI comparison measures its chosen recorded range as the
 // selected range; while that range is read, or without a published record,
 // it measures nothing and says so; Whole story restores the story's own
-// comparison and its chosen run. The case's review answers, keyed by
-// `published` and `run`, own the recorded pairs.
+// comparison and its chosen run. Sessions chosen together have no build of
+// their own: they measure only the chosen one of their ranges. The case's
+// review answers, keyed by `published`, `together` and `run`, own the
+// recorded pairs.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import type { IntentCiReadSource } from "../../src/intentCiReadSource.ts";
 import type { CiComparisonRange } from "../../src/selectedCiComparison.ts";
-import { heldReply } from "./intent-ci-evidence-page.tsx";
+import { combinedChangesUnbuilt } from "../../src/storyCiComparisonWording.ts";
+import { heldReply, measuringSelections } from "./intent-ci-evidence-page.tsx";
 import {
   activateComparisonControl,
   comparisonRead,
@@ -32,37 +34,12 @@ const second: CiComparisonRange = {
   start: "5".repeat(40),
   end: "8".repeat(40),
 };
-const builds = makeMe.aComparedStory
-  .withBaseline({ revision: "3".repeat(40), runId: 81, runAttempt: 1 })
-  .withLanded({ revision: "4".repeat(40), runId: 82, runAttempt: 1 })
-  .please().answer;
 const range = (position: number, { start, end }: CiComparisonRange) =>
   makeMe.aStoryReview
     .publishedSession({ range: { position, of: 2 } })
     .between(start, end)
     .adding(`range-${String(position)}.txt`)
     .please();
-
-const measuring = (asked: CiComparisonRange[]) => ({
-  readSelectedComparison: (
-    ...[source, identity, selected]: Parameters<
-      NonNullable<IntentCiReadSource["readSelectedComparison"]>
-    >
-  ) => {
-    asked.push(selected);
-    return Promise.resolve(
-      makeMe.aSelectedCiComparison
-        .with({
-          source: source.id,
-          identity,
-          range: selected,
-          baseline: builds.baseline,
-          selection: builds.landed,
-        })
-        .please(),
-    );
-  },
-});
 
 test("a chosen session's CI comparison measures its chosen range and Whole story restores the story's", async () => {
   const asked: CiComparisonRange[] = [];
@@ -76,7 +53,7 @@ test("a chosen session's CI comparison measures its chosen range and Whole story
             ? range(2, second)
             : range(1, first),
       ),
-    ci: measuring(asked),
+    ci: measuringSelections(asked),
   });
   const story = intentStoryCompare();
   await story.chooseTab("CI comparison");
@@ -105,7 +82,7 @@ test("a chosen session's held read measures nothing until its range arrives", as
       query.published === undefined
         ? Promise.resolve(publishedCompletion())
         : held.promise,
-    ci: measuring(asked),
+    ci: measuringSelections(asked),
   });
   const story = intentStoryCompare();
   await story.chooseTab("CI comparison");
@@ -141,7 +118,7 @@ test("a session without a published record measures nothing and says so; Whole s
   await openDoneStoryComparison({
     machine: makeMe.aMachineAnswer.observingDone(launched).please(),
     review: () => Promise.resolve(publishedCompletion()),
-    ci: measuring(asked),
+    ci: measuringSelections(asked),
   });
   const story = intentStoryCompare();
   await story.chooseTab("CI comparison");
@@ -188,7 +165,7 @@ test("Whole story keeps the story's chosen landed run after a session visit", as
                   .please()
               : published,
       ),
-    ci: measuring(asked),
+    ci: measuringSelections(asked),
   });
   const story = intentStoryCompare();
   await story.chooseTab("CI comparison");
@@ -203,4 +180,54 @@ test("Whole story keeps the story's chosen landed run after a session visit", as
   await story.chooseScope("Whole story");
   await expect.element(story.runChoice(run.key)).toBeChecked();
   await expect.poll(() => asked.at(-1)).toEqual(runRange);
+});
+
+test("sessions chosen together measure no combined build, only the range chosen among theirs", async () => {
+  const executed = makeMe.aSessionRecord
+    .forExecutionOf(doneIdentity)
+    .closedAt(new Date(Date.now() - 3_600_000).toISOString())
+    .closing({ base: first.start, candidate: first.end })
+    .please();
+  const fix = makeMe.aSessionRecord
+    .forStory(doneIdentity)
+    .closedAt(new Date(Date.now() - 1_800_000).toISOString())
+    .closing({ base: second.start, candidate: second.end })
+    .please();
+  const fixName = `Title unavailable — ${new Date(fix.closedAt).toLocaleString()}`;
+  const asked: CiComparisonRange[] = [];
+  await openDoneStoryComparison({
+    publishedSessions: [fix, executed],
+    review: (query) =>
+      Promise.resolve(
+        query.together !== undefined
+          ? makeMe.aStoryReview
+              .publishedSession()
+              .between(first.start, "9".repeat(40))
+              .adding("combined.txt")
+              .please()
+          : query.published === undefined
+            ? publishedCompletion()
+            : range(1, first),
+      ),
+    ci: measuringSelections(asked),
+  });
+  const story = intentStoryCompare();
+  await story.chooseTab("CI comparison");
+  await comparisonRead(story.landedEndpoint).not.toBe("");
+  await story.chooseScope(executionName(executed));
+  await expect.poll(() => asked.at(-1)).toEqual(first);
+
+  await story.chooseScope(`Ad hoc ${fixName}`);
+  await expect.poll(story.treeText).toContain("combined.txt");
+  expect(story.viewText("CI comparison")).toContain(combinedChangesUnbuilt);
+  const fixRange = `${fixName} 5555555 → 8888888`;
+  expect(story.ciRanges()).toEqual([
+    `${executionName(executed)} 3333333 → 4444444`,
+    fixRange,
+  ]);
+  expect(asked).toEqual([first]);
+
+  await story.chooseCiRange(fixRange);
+  await expect.poll(() => asked.at(-1)).toEqual(second);
+  expect(asked).toEqual([first, second]);
 });

@@ -15,9 +15,9 @@ import {
   type SelectedStory,
 } from "./pageStorySelection.tsx";
 
-// The story and, from a session's card, that session's scope key.
+// The story and, from a session's card, the chosen sessions' scope keys.
 type OpeningRequest = SelectedStory & {
-  readonly session?: string | undefined;
+  readonly sessions?: readonly string[] | undefined;
 };
 type Opening = OpeningRequest & {
   readonly sequence: number;

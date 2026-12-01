@@ -10,6 +10,9 @@ import type { UnreadComparison } from "./StoryReviewFeedback.tsx";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { useStoryReviewSelection } from "./useStoryReviewSelection.ts";
 
+// The whole story chooses no session.
+const wholeStory: readonly string[] = [];
+
 const unpublished: UnreadComparison = {
   failed: false,
   explanation: "This session published no comparison.",
@@ -32,23 +35,40 @@ export function useStorySessionScope({
   readonly enabled: boolean;
   // A changed key returns to the whole story.
   readonly keyedBy: string;
-  // The session a card's opening chose, otherwise the whole story.
-  readonly opened?: string | undefined;
+  // The sessions a card's opening chose, otherwise the whole story.
+  readonly opened?: readonly string[] | undefined;
 }) {
-  // The chosen scope, a session's key or the whole story.
-  const { value: session, set: onSession } = useStateKeyedBy<
-    string | undefined
-  >(opened, keyedBy);
+  // The chosen scope: the chosen sessions' keys, none for the whole story.
+  const { value: chosen, set: choose } = useStateKeyedBy(
+    opened ?? wholeStory,
+    keyedBy,
+  );
+  // The one chosen session, while the scope holds exactly one.
+  const session = chosen.length === 1 ? chosen[0] : undefined;
   const sessions = storySessionScopes(
     records,
     useCurrentPublishedSessions(source),
     source,
     identity,
   );
-  const published = sessions.find(({ key }) => key === session)?.published;
+  // The chosen sessions' published UUIDs, oldest first, while each has one;
+  // several are read together as one combined comparison.
+  const listed = sessions.filter(({ key }) => chosen.includes(key));
+  const uuids = listed.flatMap(({ published }) =>
+    published === undefined ? [] : [published],
+  );
+  const [published, ...together] =
+    chosen.length > 0 && uuids.length === chosen.length ? uuids : [];
   const subject: ReviewedWorkSubject | undefined =
-    published === undefined ? undefined : { source, identity, published };
-  const scopeKey = JSON.stringify([keyedBy, session]);
+    published === undefined
+      ? undefined
+      : {
+          source,
+          identity,
+          published,
+          ...(together.length === 0 ? {} : { together }),
+        };
+  const scopeKey = JSON.stringify([keyedBy, chosen]);
   const selection = useStoryReviewSelection({
     subject: subject ?? { source, identity },
     round,
@@ -58,19 +78,19 @@ export function useStorySessionScope({
   const answer = selection.defaultReview;
   return {
     sessions,
+    chosen,
     session,
-    onSession,
-    // The choice's own key, which changes with the chosen session.
+    // Chooses the sessions to review together, none for the whole story.
+    onChosen: choose,
+    // The choice's own key, which changes with the chosen sessions.
     scopeKey,
-    // The published session read, when one is chosen and listed.
+    // The chosen sessions' read, when each is listed with a published record.
     subject,
-    // The chosen session's selection; the whole story has none.
-    selection: session === undefined ? undefined : selection,
+    // The chosen sessions' selection; the whole story has none.
+    selection: chosen.length === 0 ? undefined : selection,
     unreadable:
-      session !== undefined && published === undefined
-        ? unpublished
-        : undefined,
-    // The chosen session's recorded runs, from its default answer.
+      chosen.length > 0 && published === undefined ? unpublished : undefined,
+    // One chosen session's recorded runs, from its default answer.
     ranges:
       session !== undefined && answer?.kind === "published-session"
         ? answer.ranges

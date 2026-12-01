@@ -84,8 +84,17 @@ export function advanceOriginTrunk(
 
 // The pair trunk publishes as it moves on with `file` added.
 export function publishedPairAdding(origin: StartOrigin, file: string) {
+  return publishedPairWriting(origin, file, "trunk moved on\n");
+}
+
+// The pair trunk publishes as it moves on with `file` written as `text`.
+export function publishedPairWriting(
+  origin: StartOrigin,
+  file: string,
+  text: string,
+) {
   const base = git(originatingClone(origin), "rev-parse", "origin/main");
-  return { base, candidate: trunkAdvancedWith(origin, file) };
+  return { base, candidate: trunkAdvancedWith(origin, file, text) };
 }
 
 // The originating machine's Dashboard launch of `sessionId`, receiving its

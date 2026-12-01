@@ -126,17 +126,27 @@ export class ReviewComparison {
     return this;
   }
 
-  // The scope at `position` in Review scope is the chosen one; without a
-  // position, some session rather than Whole story is.
-  async expectSessionChosen(position?: number) {
-    if (position === undefined) {
+  // The scopes at `positions` in Review scope are the chosen ones, and the
+  // closed control names each of them in order; without a position, some
+  // session rather than Whole story is.
+  async expectSessionChosen(...positions: readonly number[]) {
+    if (positions.length === 0) {
       await expect(this.#scope()).not.toHaveText("Whole story");
       return this;
     }
     await this.#openScopes();
-    const option = this.#scopeOptions().nth(position);
-    await expect(option).toHaveAttribute("aria-selected", "true");
-    await expect(this.#scope()).toHaveText((await option.textContent()) ?? "");
+    await expect(
+      this.#scopeOptions().and(
+        this.#scopeList().locator('[aria-selected="true"]'),
+      ),
+    ).toHaveCount(positions.length);
+    const names: string[] = [];
+    for (const position of positions) {
+      const option = this.#scopeOptions().nth(position);
+      await expect(option).toHaveAttribute("aria-selected", "true");
+      names.push(((await option.textContent()) ?? "").trim());
+    }
+    await expect(this.#scope()).toHaveText(names.join(", "));
     await this.#scopeList().press("Escape");
     return this;
   }

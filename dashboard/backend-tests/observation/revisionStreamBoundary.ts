@@ -3,16 +3,13 @@
 // or preview server, stream URLs, EventSource-shaped opens, settling within a
 // bound, and a counted Git origin.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
-import {
-  heldUploadPack,
-  signalFifo,
-} from "../review/verifiedOriginTrunkCase.ts";
+import { heldUploadPack, signalFifo } from "../support/heldUploadPack.ts";
 import {
   sharedDashboardBuild,
   developmentBoundary,
@@ -95,10 +92,7 @@ export async function streamOrigin(
     review,
     repository,
     pack,
-    operations: () =>
-      readFileSync(pack.log, "utf8")
-        .split("\n")
-        .filter((line) => line === "call").length,
+    operations: pack.calls,
     blockConfirmationWrite() {
       mkdirSync(path.join(review, "open-dough-board-confirmation.json.tmp"));
     },

@@ -38,7 +38,12 @@ export function fileFollowUpTarget(
 ): FollowUpFile | undefined {
   const { subject } = reviewed;
   const comparison = isReviewedPublishedSessionSubject(subject)
-    ? { published: subject.published }
+    ? {
+        published: subject.published,
+        ...(subject.together === undefined
+          ? {}
+          : { together: subject.together }),
+      }
     : namedStoryComparison(reviewed);
   if (comparison === undefined) return undefined;
   return { ...reviewedFilePaths(file), baseline, tree, ...comparison, ...line };

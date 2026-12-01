@@ -14,6 +14,8 @@ import { landingStoryOfAttempt } from "./launchLandingRecord.ts";
 import { installedExports } from "./startLaunch.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { deliverCompletion } from "./completionDelivery.ts";
+import type { AgentLaunches } from "./agentLaunches.ts";
+import { startAfterReport } from "./automaticStartAfterReport.ts";
 import type { ReportedDone } from "./doneMarks.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
 import { admitCompletionRequest } from "./completionAdmission.ts";
@@ -118,9 +120,11 @@ export async function reportingContext(
   };
 }
 
+// The next story a completed report names starts once its receipt is answered.
 export async function submitCompletion(
   req: IncomingMessage,
   doneMarks: ReportedDone,
+  accept: AgentLaunches["accept"],
 ) {
   verifyLoopbackSocket(req);
   const report = await admitCompletionRequest({
@@ -130,5 +134,8 @@ export async function submitCompletion(
     fetchSite: req.headers["sec-fetch-site"],
     body: () => jsonBody(req, undefined, 128 * 1024),
   });
-  return deliverCompletion(report, `http://${req.headers.host}`, doneMarks);
+  const origin = `http://${req.headers.host}`;
+  const receipt = await deliverCompletion(report, origin, doneMarks);
+  void startAfterReport(report, origin, accept);
+  return receipt;
 }

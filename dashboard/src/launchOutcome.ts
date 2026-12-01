@@ -12,6 +12,7 @@ import {
   launchLandingSchema,
 } from "./launchLanding.ts";
 import { completionReceiptSchema } from "./completionReport.ts";
+import { automaticStartSchema } from "./automaticStart.ts";
 import { completionSchema, launchWithStateSchema } from "./launchRecord.ts";
 import { sessionHostSchema } from "./sessionReference.ts";
 import { baseCiFoundSchema } from "./baseCiConfirmation.ts";
@@ -139,6 +140,7 @@ export const launchAttemptSchema = z.object({
     .optional(),
   reporting: reportingContextSchema.optional(),
   completion: completionSchema.optional(),
+  automaticStart: automaticStartSchema.optional(),
   landingRepository: landingRepositorySchema.optional(),
   landingPreparations: z.array(launchLandingSchema).optional(),
   landing: launchLandingSchema.optional(),

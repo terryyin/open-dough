@@ -8,8 +8,10 @@
 // that could not be saved leaves the state last saved, with the keyboard on
 // the action still shown, and says so until the action is used again and
 // saved. It never selects the story or opens the Side panel.
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { InPlaceQuestion, useAskInPlace } from "./AskInPlace.tsx";
+import { FrameTooltip, Icon } from "./Icon.tsx";
 import { reviewStateNotSaved } from "./storyReviewStatesReadSource.ts";
 import "./story-review-state.css";
 
@@ -17,14 +19,15 @@ export function ReviewStateControl({
   reviewed,
   question,
   change,
-  badge,
+  icon,
 }: {
   // Undefined until the project's states are first read.
   readonly reviewed: boolean | undefined;
   readonly question: string;
   // Saves the opposite state; rejects when it could not be saved.
   readonly change: (reviewed: boolean) => Promise<void>;
-  readonly badge?: ReactNode;
+  // A named toolbar icon. Session controls keep the text button.
+  readonly icon?: LucideIcon;
 }) {
   const [said, setSaid] = useState("");
   const [failed, setFailed] = useState(false);
@@ -48,7 +51,8 @@ export function ReviewStateControl({
       // card or part of the page while the save was pending.
       const focused = document.activeElement;
       const card = holder.current?.closest("article");
-      if (focused !== document.body && !card?.contains(focused))
+      const scope = card ?? holder.current;
+      if (focused !== document.body && !scope?.contains(focused))
         return "withdrawn";
       if (reviewed) return "returned";
       pressed.focus();
@@ -56,23 +60,34 @@ export function ReviewStateControl({
     },
   );
   if (reviewed === undefined) return null;
+  const label = reviewed ? "Reviewed" : "Mark as reviewed";
+  const named = icon !== undefined;
+  const press = (
+    <button
+      ref={asking.control}
+      type="button"
+      aria-label={named ? label : undefined}
+      className={`start-launch-button ${reviewed ? "story-review-state-reviewed" : "story-review-state-needed"}`}
+      aria-disabled={busy}
+      onClick={(event) => {
+        if (!busy) asking.press(event.currentTarget);
+      }}
+    >
+      {icon !== undefined && <Icon icon={icon} />}
+      {named ? <span className="dashboard-action-label">{label}</span> : label}
+    </button>
+  );
   return (
     <div ref={holder} className="story-review-state">
-      {badge}
       {asking.shown ? (
         <InPlaceQuestion asking={asking} confirm="Unreview" keep="Cancel" />
+      ) : named ? (
+        <span className="tooltip-control tooltip-end">
+          {press}
+          <FrameTooltip>{label}</FrameTooltip>
+        </span>
       ) : (
-        <button
-          ref={asking.control}
-          type="button"
-          className={`start-launch-button ${reviewed ? "story-review-state-reviewed" : "story-review-state-needed"}`}
-          aria-disabled={busy}
-          onClick={(event) => {
-            if (!busy) asking.press(event.currentTarget);
-          }}
-        >
-          {reviewed ? "Reviewed" : "Mark as reviewed"}
-        </button>
+        press
       )}
       {/* The status stays rendered while silent, so assistive technology
           speaks the change of its text; silent, it takes no room. What it

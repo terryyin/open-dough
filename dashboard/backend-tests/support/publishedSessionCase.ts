@@ -3,7 +3,8 @@
 // history, for the published-session review specs
 // (../review/published-session-review.spec.ts,
 // ../review/published-session-ranges.spec.ts,
-// ../review/published-session-review-request.spec.ts).
+// ../review/published-session-review-request.spec.ts,
+// ../review/published-session-combined.spec.ts).
 import { renameSync } from "node:fs";
 import { onTestFinished, vi } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
@@ -75,20 +76,32 @@ export async function aPublishedSession(range?: Pair) {
 
 type PublishedSession = ReturnType<typeof publishedAt>;
 
+// The review subject of `published` and the sessions chosen `together`.
+type Chosen = { identity?: string; together?: string[] };
+const subjectOf = (
+  published: string,
+  { identity = publishedIdentity, together }: Chosen,
+) => ({
+  source: "open-dough",
+  identity,
+  published,
+  ...(together === undefined ? {} : { together }),
+});
+
 // The review of the published session, or of another UUID, at the selected
-// range unless the first.
+// range unless the first; combined with the sessions chosen `together`.
 export const read = (
   published: PublishedSession,
   {
     session = published.sessionId,
-    identity = publishedIdentity,
     run,
-  }: { session?: string; run?: string; identity?: string } = {},
+    ...chosen
+  }: Chosen & { session?: string; run?: string } = {},
 ) =>
   storyReview(
     {
       read: {
-        subject: { source: "open-dough", identity, published: session },
+        subject: subjectOf(session, chosen),
         ...(run === undefined ? {} : { run }),
       },
       published: published.source,
@@ -98,26 +111,23 @@ export const read = (
     { refresh: new ProjectRefresh() },
   );
 
-// A file read of the published session, on its first recorded pair unless
-// named.
+// A file read of the published session's first recorded pair unless named.
 export const readFile = (
   published: PublishedSession,
   {
-    identity = publishedIdentity,
-    ...file
-  }: { identity?: string; baseline?: string; tree?: string; path: string },
+    baseline = published.base,
+    tree = published.candidate,
+    path,
+    ...chosen
+  }: Chosen & { baseline?: string; tree?: string; path: string },
 ) =>
   reviewedFileDiff(
     {
       read: {
-        subject: {
-          source: "open-dough",
-          identity,
-          published: published.sessionId,
-        },
-        baseline: published.base,
-        tree: published.candidate,
-        ...file,
+        subject: subjectOf(published.sessionId, chosen),
+        baseline,
+        tree,
+        path,
       },
       published: published.source,
       now: new Date(),

@@ -17,38 +17,64 @@ the review destination and the Recent stories regression.
 owns story association at startup. This seed owns session attribution and session
 scope in Intent.
 
-<a id="review-selected-sessions-together"></a>
+<a id="order-combined-sessions-by-history"></a>
 
-### Review the combined changes of selected sessions
+### Keep combined session comparisons faithful to history
 
-**Identity:** SEED-418#review-selected-sessions-together
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-418#review-selected-sessions-together","dependencies":[{"supplier":{"identity":"SEED-418#select-a-story-session-for-review","href":"seeds/SEED-418-review-published-session-changes.md#select-a-story-session-for-review"},"implementation":"Individual session selection in story review","rationale":"A reviewer needs to identify the available story sessions and their individual comparisons before choosing a subset.","condition":"The story review offers individually identifiable sessions with their recorded comparisons.","state":"satisfied","resolution":{"revision":"d60293a1adee86582e595aa450738616b4954f38","path":".planning/seeds/SEED-418-review-published-session-changes.md#select-a-story-session-for-review","summary":"Satisfied. Intent's Sessions choice lists each completed session of the story once, named by workflow and launch or close time, and each chosen session reads its own recorded comparison and ranges by published UUID (or says it published none). Proof: intent-story-compare-sessions.spec.ts, intent-story-compare-session-runs.spec.ts, e2e/intent/intent-session-scope.spec.ts, e2e/sessions/recently-done-published-sessions.spec.ts. Known limit: two sessions of one workflow closed in the same second share a label.\nCondition satisfied: The story review offers individually identifiable sessions with their recorded comparisons.\nAccepted integration: 01894a4f377ddc94c51a171b6c23cd652eac0e9d on origin/refs/heads/main."}}]}
-```
+**Identity:** SEED-418#order-combined-sessions-by-history
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/917-order-combined-sessions-by-history/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"46e53aa073ef4539dcd84e7a20f75f6e3c8f19a8889bf52e77a33ecb7e51199e","plan":"52a35494990808c5ce648380d1f155b1cbc9fcb3b30593ec47fc06e185effdb9"}}
 ```
 
-A developer can select several sessions in the story review and see their net effect. For example, selecting execution and a subsequent fix shows the final version of the corrected line once. Preserve each session’s identity so the reviewer can inspect its contribution.
+**Goal**
 
-A skipped session or an unrelated trunk change can fall between two selections. Exclude that work from the combined result. Where a selected edit depends on an excluded change and the net result cannot be separated faithfully, explain the gap and offer the selected comparisons individually.
+A reviewer choosing several sessions in Intent sees the net changes of their
+published ranges even when the sessions closed in a different order. When a
+session has no published comparison or its range needs work outside the
+selection, the reviewer learns which chosen session is responsible.
 
-Use the same Sessions picker for one or several sessions and their runs.
-Switching between All changes and Landed runs preserves the chosen sessions.
-Proof names the measured revisions for that selection and offers per-range
-evidence when the combined changes have no corresponding build.
+**Scope**
 
-Known limit to weigh when refining: the Recently done sessions sidebar reads
-published records only for the project whose work is shown, so a row from
-another project judges its review status from the local `doneAt` rather than
-the published `closedAt` until that project is shown.
+Correct the combined comparison from
+`e8178b25d146bd858464579537adaa5d59edb72d:.planning/seeds/SEED-418-review-published-session-changes.md#review-selected-sessions-together`.
+Apply the selected ranges in Git ancestry order from the earliest selected
+range's base. Use their recorded pairs, including branch commits reachable
+through merges. Keep changes between selected ranges out of the comparison
+and use the same pair for file admission. A genuine conflict names the
+session owning the conflicting range and offers the chosen sessions on
+their own.
 
-Also weigh when refining, from the retrospective of
-SEED-418#keep-session-review-proof-after-retirement:
-- Intent's `StorySummary` carries both `sessionChosen` and `session` from one
-  chosen-session key. Choosing several sessions should make that one value.
-- The Review scope dropdown is disabled while a read is pending, and choosing
-  several sessions may mean several reads.
+When a chosen session is known in Review scope without a published record,
+use its scope label in the explanation. Unavailable combined Git reads
+speak of the chosen sessions. A combined read selects all ranges of those
+sessions, so the adapter refuses a request that also selects one range.
+Individual-session review and its range choice keep their existing behavior.
+Recovering expired records and changing how ranges are published or attributed
+are outside this correction. See [plan 917](../slice-plans/917-order-combined-sessions-by-history/PLAN.md).
+
+**Key examples**
+
+- Execution lands before a fix and closes after it. Choosing both shows
+  both sessions' surviving changes from the execution's base, including in
+  file diffs. This also applies when the fix follows a Story Branch merge.
+- A's first range lands, B adds a file, then A's second range edits it.
+  Choosing A and B shows the file with A's final edit. In a choice that
+  leaves out a dependency, the explanation names the session whose range
+  needs that work and offers each chosen session on its own.
+- A reviewer chooses a published execution and a locally known refinement
+  without a published record. The explanation names the refinement as
+  Review scope names it. Choosing the execution alone shows its comparison.
+- A combined request carrying `run` is refused. When a valid combined
+  request cannot read a retained commit, its explanation refers to the
+  chosen sessions. One session can still select a recorded range by `run`.
+
+**Architecture**
+
+The Review repository's pinned Git history and the published session pairs
+provide the ordering and contents. Close times still describe the sessions.
+Review and file admission derive the same combined pair locally from those
+sources, including on a machine without launch history.
+[ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
 
 <a id="recover-expired-session-reviews"></a>
 

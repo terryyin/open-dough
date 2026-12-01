@@ -7,6 +7,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { launch, recordsOf } from "../agentLaunchBoundary.ts";
 import { installedSkillPath } from "../../server/launchHosts.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
+import type { StoryLaunchRequest } from "../../src/launchRequest.ts";
 import { quote, reportingChild } from "./completionRecovery.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { commit, git } from "./launchLanding.ts";
@@ -26,12 +27,15 @@ export async function claimedRecord(
 }
 
 type Host = "claude" | "codex";
+// The model and effort a launch chooses.
+type Choices = Pick<StoryLaunchRequest, "model" | "effort">;
 
 // Launches the queued story's execution in Story Branch Mode and answers its
 // kept record, claimed start and reporting with the landing context.
 export async function claimedStoryBranchLaunch(
   server: DashboardServer,
   host: Host = "claude",
+  choices: Choices = {},
 ) {
   if (host === "claude") server.claudeScenario("launched");
   const response = await launch(server, {
@@ -40,6 +44,7 @@ export async function claimedStoryBranchLaunch(
       workspace: "isolated",
       landing: "review",
     }),
+    ...choices,
     host,
   });
   expect(
@@ -96,6 +101,7 @@ export async function claimedLaunchWithStoryCommit(
   trunkAdvanced = true,
   journey: {
     readonly host?: Host;
+    readonly choices?: Choices;
     readonly storyWork?: (workspace: string) => void;
     readonly trunkWork?: (writer: string) => void;
     readonly localWork?: (workspace: string) => void;
@@ -104,7 +110,7 @@ export async function claimedLaunchWithStoryCommit(
 ) {
   const host = journey.host ?? "claude";
   const { record, start, reporting, landingContext } =
-    await claimedStoryBranchLaunch(server, host);
+    await claimedStoryBranchLaunch(server, host, journey.choices);
   const { workspace, branch, identity } = start;
   commit(workspace, "story.txt");
   journey.storyWork?.(workspace);

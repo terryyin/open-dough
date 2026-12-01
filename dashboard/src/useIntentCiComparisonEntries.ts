@@ -16,7 +16,10 @@ import {
   createCiComparisonProofs,
   createSelectedCiComparisonProofs,
 } from "./ciComparisonProofs.ts";
-import type { SelectedComparisonEvidence } from "./intentCiEvidenceModel.ts";
+import type {
+  ChosenSessionRange,
+  SelectedComparisonEvidence,
+} from "./intentCiEvidenceModel.ts";
 import { useIntentCiReads } from "./pageReads.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { CiComparisonRange } from "./selectedCiComparison.ts";
@@ -30,8 +33,12 @@ import {
   type ComparisonEndpointProofs,
   type ComparisonEntries,
 } from "./storyCiComparisonEntries.ts";
-import { activeComparisonOf } from "./storyCiComparisonWording.ts";
+import {
+  activeComparisonOf,
+  combinedChangesUnbuilt,
+} from "./storyCiComparisonWording.ts";
 import { useSelectedIntentCiComparison } from "./useIntentCiComparison.ts";
+import { useStateKeyedBy } from "./stateKeyedBy.ts";
 
 export type { ComparisonEndpointProofs };
 
@@ -52,10 +59,25 @@ export function useIntentCiComparisonEndpointProofs(
 export function useSelectedComparisonEvidence(
   source: PublishedSource,
   identity: string | undefined,
-  range: CiComparisonRange | undefined,
+  selected: CiComparisonRange | undefined,
   // Why the selection has no range; it measures nothing and reads nothing.
-  gap?: string,
+  selectedGap?: string,
+  // The ranges of sessions chosen together, which measure only the range
+  // chosen among them.
+  combinedRanges?: readonly ChosenSessionRange[],
 ): SelectedComparisonEvidence | undefined {
+  const { value: chosen, set: choose } = useStateKeyedBy<number | undefined>(
+    undefined,
+    JSON.stringify(combinedRanges ?? null),
+  );
+  const range =
+    combinedRanges === undefined
+      ? selected
+      : chosen === undefined
+        ? undefined
+        : combinedRanges[chosen]?.range;
+  const gap =
+    combinedRanges === undefined ? selectedGap : combinedChangesUnbuilt;
   const comparison = useSelectedIntentCiComparison(source, identity, range);
   const endpointProofs = useEndpointProofs(
     createSelectedCiComparisonProofs,
@@ -64,11 +86,15 @@ export function useSelectedComparisonEvidence(
     comparison.checkedAgain,
   );
   if (identity === undefined) return undefined;
+  const combined =
+    combinedRanges === undefined
+      ? {}
+      : { combined: { ranges: combinedRanges, chosen, onChoose: choose } };
   if (range !== undefined)
-    return { kind: "measured", comparison, endpointProofs };
+    return { kind: "measured", comparison, endpointProofs, ...combined };
   return gap === undefined
     ? undefined
-    : { kind: "unmeasured", explanation: gap };
+    : { kind: "unmeasured", explanation: gap, ...combined };
 }
 
 function useEndpointProofs<Answer, Proofs>(

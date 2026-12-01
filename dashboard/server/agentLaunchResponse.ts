@@ -6,6 +6,7 @@
 // refusing gzip with `q=0` among them, receives the same JSON unencoded.
 // Either varies by `Accept-Encoding`. Every other answer, an unchanged one
 // among them, is sent as JSON unencoded, and none is stored by the browser.
+import type { AutomaticStartMessagesAnswer } from "../src/automaticStartMessage.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
@@ -52,6 +53,7 @@ export type AgentLaunchAnswer =
   | { readonly status: number; readonly body: ReviewedFileText }
   | { readonly status: number; readonly body: StoryReviewResult }
   | { readonly status: number; readonly body: RunningCursorSessions }
+  | { readonly status: number; readonly body: AutomaticStartMessagesAnswer }
   | { readonly status: number; readonly body: Acceptance }
   | { readonly status: number; readonly body: ChangedAnswer }
   | { readonly status: number; readonly body: ReconciledAnswer }

@@ -1,5 +1,5 @@
 // An ordinary server exit cannot strand a lock while acquiring or releasing it.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -13,7 +13,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { expect, test } from "vitest";
-import { fsPromisesHook } from "../../test-support/support/serverFsHook.ts";
+import {
+  fsPromisesHook,
+  fsSyncHook,
+} from "../../test-support/support/serverFsHook.ts";
 import { startStore } from "../../server/startStore.ts";
 
 test("a writer ending at the first turn after lock creation leaves its start update retryable", async () => {
@@ -116,7 +119,8 @@ for (const abandoned of [false, true]) {
         path.join(home, "exit-during-removal.mjs"),
         "rm",
         `(() => {
-   const isLock = (file) => String(file).endsWith("/execution-starts.json.lock");
+   // The lock itself, or the copy its removal renamed aside.
+   const isLock = (file) => String(file).includes("/execution-starts.json.lock");
    const record = () => fs.writeFileSync(${JSON.stringify(reached)}, "release");
    const sync = fs.rmSync;
    fs.rmSync = (file, ...args) => {
@@ -154,3 +158,54 @@ for (const abandoned of [false, true]) {
     }
   });
 }
+
+// A test runner ends its workers by SIGTERM, which can land inside a
+// synchronous removal after the owner record is unlinked.
+test("a writer killed while removing its lock leaves no lock, so the next write proceeds", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "dough-store-killed-lock-"));
+  const starts = startStore("execution", home);
+  try {
+    const written = makeMe.aStartRecord
+      .with({
+        host: "claude",
+        identity: "SEED-LOCK#killed",
+        publisherId: "store-lock-proof",
+        workspace: path.join(home, "checkout"),
+        branch: "codex/store-killed",
+        startedAt: "2026-11-10T00:00:00.000Z",
+      })
+      .please();
+    await starts.keep("open-dough", written);
+    const file = path.join(home, ".open-dough/dashboard/execution-starts.json");
+    const writer = path.join(home, "writer.mjs");
+    writeFileSync(
+      writer,
+      `import { startStore } from ${JSON.stringify(fileURLToPath(new URL("../../server/startStore.ts", import.meta.url)))};
+await startStore("execution").update("open-dough", ${JSON.stringify(written.identity)}, { candidateSha: "committed" });`,
+    );
+    const killedDuringRemoval = fsSyncHook(
+      path.join(home, "killed-during-removal.mjs"),
+      "rmSync",
+      `(file, ...args) => {
+ if (!String(file).includes("/execution-starts.json.lock")) return original(file, ...args);
+ fs.unlinkSync(String(file) + "/owner");
+ process.kill(process.pid, "SIGTERM");
+}`,
+    );
+    const killed = spawnSync(process.execPath, [writer], {
+      env: { ...process.env, HOME: home, ...killedDuringRemoval },
+    });
+    expect(killed.signal).toBe("SIGTERM");
+
+    await starts.update("open-dough", written.identity, {
+      candidateSha: "resumed",
+    });
+    expect(existsSync(`${file}.lock`)).toBe(false);
+    expect(await starts.kept("open-dough", written.identity)).toEqual({
+      ...written,
+      candidateSha: "resumed",
+    });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

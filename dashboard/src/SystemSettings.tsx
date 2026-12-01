@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AutomaticStartSettings } from "./AutomaticStartSettings.tsx";
 import { FeedbackMaintenanceSettings } from "./FeedbackMaintenanceSettings.tsx";
 import { Icon } from "./Icon.tsx";
 import type { OpenAIConfigurationSource } from "./openAIConfigurationSource.ts";
@@ -78,6 +79,7 @@ export function SystemSettings({
           <OpenAISettings source={openAISettings} />
           <TerminalThemeSettings />
           <FeedbackMaintenanceSettings />
+          <AutomaticStartSettings />
         </>
       ) : (
         <SystemSettingsUsage source={pageUsageSource} />

@@ -1,8 +1,10 @@
 // The selected story in a mounted Intent view
 // (./intent-story-compare-stories.ts) as a reader meets its comparison: the
-// header's comparison summary, the details its eye reveals (the revisions
-// and Refresh), its Compare group (the comparison choice, the story's commits,
-// the uncommitted check and the range read), Story Home's evidence tabs,
+// header's comparison summary, the details its eye reveals (the revisions,
+// Refresh, and each chosen session offered on its own), its Compare group
+// (the Review scope dropdown (./intent-review-scope-page.ts), the comparison
+// choice, the story's commits, the uncommitted check and the range read),
+// Story Home's tabs and evidence (./intent-story-evidence-page.ts),
 // the story's file browser (./intent-story-files-page.ts) and the diff.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
@@ -12,6 +14,8 @@ import {
   scrollReadingHalfway,
 } from "./intent-browser-page.ts";
 import { fileLayout } from "./intent-file-layout-page.ts";
+import { intentReviewScope } from "./intent-review-scope-page.ts";
+import { intentStoryEvidence } from "./intent-story-evidence-page.ts";
 import { intentStoryFiles } from "./intent-story-files-page.ts";
 import { activateButton, pressButton } from "../page-objects/activateButton.ts";
 
@@ -40,19 +44,6 @@ export function intentStoryCompare() {
     exact: true,
   });
   const compare = header.getByRole("group", { name: "Compare" });
-  // The review scope dropdown: its closed combobox announces the chosen
-  // scope, and its open list offers Whole story and each session.
-  const scope = compare.getByRole("combobox", {
-    name: "Review scope",
-    exact: true,
-  });
-  const scopeList = compare.getByRole("listbox", { name: "Review scope" });
-  const scopeOption = (name: string) =>
-    scopeList.getByRole("option", { name, exact: true });
-  const openScope = async () => {
-    if (scopeList.query() === null) await activateComparisonControl(scope);
-    await expect.element(scopeList).toBeVisible();
-  };
   const purpose = intent.getByRole("region", { name: "Purpose", exact: true });
   // The landed runs' choices, apart from the Review scope dropdown beside them.
   const landingChoices = compare
@@ -77,16 +68,6 @@ export function intentStoryCompare() {
     const id = viewTab(name).query()?.getAttribute("aria-controls");
     return id === undefined || id === null ? null : document.getElementById(id);
   };
-  const proof = intent.getByRole("region", { name: "Proof", exact: true });
-  const fileTabs = intent.getByRole("tablist", {
-    name: "Purpose and Proof",
-    exact: true,
-  });
-  type CiView = "CI comparison" | "Intent coverage" | "Proof";
-  const ciView = (name: CiView) =>
-    name === "Proof"
-      ? intent.query()?.querySelector(".intent-proof")
-      : view(name);
   const alert = header.getByRole("alert");
   const retryControl = alert.getByRole("button", { name: "Retry" });
   const summary = header.getByRole("group", { name: "Comparison summary" });
@@ -121,41 +102,7 @@ export function intentStoryCompare() {
     chooseRun: (key: string) => activateComparisonControl(runChoice(key)),
     chooseLatestLanding: () =>
       activateComparisonControl(landingChoices.first()),
-    // A CI view's text, Proof that of the selected file's Proof tab.
-    viewText: (name: CiView) => textOf(ciView(name)),
-    // What a CI view says while another comparison than the default is
-    // chosen: the whole-story note, and the build its `code` names.
-    noteIn: (name: CiView) =>
-      ciView(name)?.querySelector('[role="note"]')?.textContent ?? null,
-    noteBuild: (name: CiView) =>
-      ciView(name)?.querySelector('[role="note"] code')?.textContent ?? null,
-    // Chooses the selected file's Proof tab.
-    chooseProof: () =>
-      activateComparisonControl(
-        fileTabs.getByRole("tab", { name: "Proof", exact: true }),
-      ),
-    choosePurpose: () =>
-      activateComparisonControl(
-        fileTabs.getByRole("tab", { name: "Purpose", exact: true }),
-      ),
-    // The CI comparison identity labels Proof reads for `identity`.
-    proofLabels: (identity: string) =>
-      [
-        ...proof
-          .getByRole("list", {
-            name: `CI timing comparison of ${identity}`,
-            exact: true,
-          })
-          .element()
-          .querySelectorAll("li"),
-      ].map(textOf),
-    // The CI comparison's landed endpoint, its third measured build.
-    landedEndpoint: () =>
-      textOf(
-        view("CI comparison")?.querySelectorAll(
-          ".intent-ci-comparison-identity",
-        )[2],
-      ),
+    ...intentStoryEvidence(intent, view, activateComparisonControl),
     // How many of Intent's controls are pressed, as a selected file is.
     pressedControlCount: () =>
       intent.element().querySelectorAll('[aria-pressed="true"]').length,
@@ -167,22 +114,7 @@ export function intentStoryCompare() {
     }),
     revisions: () =>
       textOf(header.element().querySelector(".intent-story-revisions")),
-    scope,
-    scopeList,
-    scopeOption,
-    // The scope dropdown's options by name, opening it first.
-    scopeNames: async () => {
-      await openScope();
-      return [...scopeList.element().querySelectorAll('[role="option"]')].map(
-        (option) => textOf(option).trim(),
-      );
-    },
-    // Chooses the scope named `name` from the opened dropdown.
-    chooseScope: async (name: string) => {
-      await openScope();
-      await expect.element(scopeOption(name)).toBeVisible();
-      (scopeOption(name).element() as HTMLElement).click();
-    },
+    ...intentReviewScope(compare, activateComparisonControl),
     choice: (name: string) => compare.getByRole("radio", { name }),
     choose: (name: string) =>
       activateComparisonControl(compare.getByRole("radio", { name })),
@@ -212,6 +144,16 @@ export function intentStoryCompare() {
     summaryPortraitBeside: () => {
       const portrait = summary.query()?.querySelector(".agent-portrait");
       return portrait ? textOf(portrait.parentElement).trim() : undefined;
+    },
+    // Narrows sessions chosen together that cannot be combined to the one
+    // named `name`, offered in the opened details.
+    chooseOnItsOwn: async (name: string) => {
+      await openDetails();
+      await activateButton(
+        details
+          .getByRole("group", { name: "Each chosen session on its own" })
+          .getByRole("button", { name, exact: true }),
+      );
     },
     refreshButton,
     refresh: async () => {
@@ -249,6 +191,4 @@ export function intentStoryCompare() {
   };
 }
 
-// An execution session's Review scope option is named by its close time.
-export const executionName = ({ closedAt }: { readonly closedAt: string }) =>
-  `Execution — ${new Date(closedAt).toLocaleString()}`;
+export { executionName } from "./intent-review-scope-page.ts";

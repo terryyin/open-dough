@@ -137,7 +137,6 @@ export function RecentlyDone({
                 ciFollowUps={ciFollowUps}
                 reviewStates={reviewStates}
                 detailOf={details.detailOf}
-                revision={view.revision}
                 sourceId={sourceId}
                 project={project}
                 launches={launches}

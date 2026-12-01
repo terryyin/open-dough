@@ -206,7 +206,10 @@ test("one start refusal names a waiting dependency and a not-ready assessment", 
   assert.equal(result.code, 1, JSON.stringify(result));
   assert.equal(result.receipt.status, "source-refused");
   assert.match(result.receipt.error, /execution is blocked by SEED-B#b/);
-  assert.match(result.receipt.error, /published preparation is not-ready/);
+  assert.match(
+    result.receipt.error,
+    /published preparation is not-ready: Scope unresolved$/,
+  );
   assert.equal(existsSync(result.workspace), false);
   assert.equal(
     await lsRemoteSha(trunk.origin, "refs/heads/main"),

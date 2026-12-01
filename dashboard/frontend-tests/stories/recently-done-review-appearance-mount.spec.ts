@@ -1,5 +1,6 @@
-// A developer scanning Recently done can distinguish the outstanding review
-// action from a reviewed story in either appearance, before selecting a card.
+// The selected story's toolbar review action is a readable red Mark as
+// reviewed or a quiet Reviewed, in either appearance. The card keeps the
+// Partially reviewed fact.
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -69,15 +70,18 @@ for (const appearance of [
     await reviewBoard().mount();
     const a = reviewCard(storyA.title);
     const b = reviewCard(storyB.title);
+    await b.select();
     await expect.element(b.markAsReviewed).toBeVisible();
-    // The pointer rests off the cards wherever an earlier case left it.
+    // The pointer rests off the control wherever an earlier case left it.
     await userEvent.unhover(b.markAsReviewed);
     b.markAsReviewed.element().focus();
     await userEvent.keyboard("{Enter}");
     await expectQuietReviewed(b, appearance.quiet);
-    await expectWarning(a, appearance);
+    expect(b.selected()).toBe(true);
 
-    await expect.element(b.reviewedButton).toHaveFocus();
+    await a.select();
+    await userEvent.unhover(a.markAsReviewed);
+    await expectWarning(a, appearance);
     a.markAsReviewed.element().focus();
     await expect.element(a.markAsReviewed).toHaveFocus();
     const ring = getComputedStyle(a.markAsReviewed.element());
@@ -87,13 +91,16 @@ for (const appearance of [
     ).toBeGreaterThanOrEqual(3);
     await userEvent.keyboard("{Enter}");
     await expectQuietReviewed(a, appearance.quiet);
+    expect(a.selected()).toBe(true);
     await expect.element(a.reviewedButton).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(a.confirm).toBeVisible();
     a.confirm.element().focus();
     await userEvent.keyboard("{Enter}");
     await expectWarning(a, appearance);
+    expect(a.selected()).toBe(true);
     await expect.element(a.markAsReviewed).toHaveFocus();
+    await b.select();
     await expectQuietReviewed(b, appearance.quiet);
   });
 
@@ -110,6 +117,7 @@ for (const appearance of [
     }).mount();
     const a = reviewCard(storyA.title);
     await expect.element(a.partiallyReviewed).toBeVisible();
+    await a.select();
     await userEvent.unhover(a.markAsReviewed);
     await expectWarning(a, appearance);
     expect(textContrast(a.partiallyReviewed.element())).toBeGreaterThanOrEqual(

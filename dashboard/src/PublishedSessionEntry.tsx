@@ -52,7 +52,7 @@ export function PublishedSessionReviewAction({
         openStoryChanges?.({
           project: sourceId,
           identity: story,
-          session: followUpSessionKey({ published: record.sessionId }),
+          sessions: [followUpSessionKey({ published: record.sessionId })],
         });
       }}
     />

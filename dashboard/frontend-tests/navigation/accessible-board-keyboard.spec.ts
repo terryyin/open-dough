@@ -3,6 +3,7 @@ import type { WorkDependencies } from "../../src/storyDependencies.ts";
 import { page, userEvent } from "vitest/browser";
 import {
   expectTabOrder,
+  focusStops,
   focusedAndVisible,
   tabTo,
 } from "./board-accessibility.ts";
@@ -59,11 +60,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   if (!(direction instanceof HTMLElement))
     throw new Error("Direction has no disclosure.");
   const start = button("Start session in Open Dough").element();
-  const stops = [
-    direction,
-    button("Preparation badge legend").element(),
-    button("Refresh").element(),
-  ];
+  const stops = [direction, button("Preparation badge legend").element()];
   for (const name of ["Backlog", "Taken"] as const) {
     for (const entry of board.column(name).getByRole("article").elements()) {
       const title = entry.getAttribute("aria-label");
@@ -81,7 +78,11 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
     document.querySelectorAll(".board[tabindex='-1'], .board [tabindex='-1']"),
   ).toHaveLength(8);
   expect(document.querySelectorAll(".board [tabindex='0']")).toHaveLength(0);
-  await userEvent.tab();
+  // After the badge legend the keyboard leaves the project row for the Board.
+  const after = await focusStops("{Tab}");
+  expect(
+    after.filter(({ element }) => element.closest(".project-actions")),
+  ).toEqual([]);
   expect(stops).not.toContain(document.activeElement);
   await expectTabOrder([...stops.toReversed(), start], { shift: true });
 

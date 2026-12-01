@@ -24,11 +24,11 @@ export type StoryCompare = {
   readonly onIncludeMergedChanges: (include: boolean) => void;
   readonly onRefresh: () => void;
   readonly reading: boolean;
-  // The story's sessions, oldest first, and the chosen one's key; none
+  // The story's sessions, oldest first, and the chosen ones' keys; none
   // chosen is the whole story.
   readonly sessions?: readonly SessionScope[];
-  readonly session?: string | undefined;
-  readonly onSession?: (session: string | undefined) => void;
+  readonly chosen?: readonly string[];
+  readonly onChosen?: (chosen: readonly string[]) => void;
   // A chosen session's recorded runs, and the chosen one's position key.
   readonly ranges?: number;
   readonly runKey?: string | undefined;
@@ -65,11 +65,11 @@ export function IntentStoryCompare({
     <div className="intent-story-compare" aria-label="Compare" role="group">
       {compare.sessions !== undefined &&
         compare.sessions.length > 0 &&
-        compare.onSession !== undefined && (
+        compare.onChosen !== undefined && (
           <IntentScopeSelect
             sessions={compare.sessions}
-            session={compare.session}
-            onSession={compare.onSession}
+            chosen={compare.chosen ?? []}
+            onChosen={compare.onChosen}
           />
         )}
       {compare.ranges !== undefined && (

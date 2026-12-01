@@ -32,8 +32,12 @@ import { ciTimingHeading } from "./IntentCiComparisonFrameView.tsx";
 import { useCiComparisonPreference } from "./IntentCiComparisonPreference.tsx";
 import { IntentCiComparisonContent } from "./IntentCiComparisonContent.tsx";
 import { SelectedComparisonEndpointsTable } from "./IntentCiComparisonEndpoints.tsx";
+import { IntentCiChosenRanges } from "./IntentCiChosenRanges.tsx";
 import type { SelectedComparisonEvidence } from "./intentCiEvidenceModel.ts";
-import { observedNotAttributedInFull } from "./storyCiComparisonWording.ts";
+import {
+  combinedChangesUnbuilt,
+  observedNotAttributedInFull,
+} from "./storyCiComparisonWording.ts";
 import type { ComparisonReading } from "./useIntentCiComparison.ts";
 import type { ComparisonEndpointProofs } from "./storyCiComparisonEntries.ts";
 import "./intent-ci-cues.css";
@@ -144,6 +148,8 @@ export function IntentCiComparison(props: IntentCiComparisonProps) {
   );
 }
 
+// A chosen comparison's measurement, or why it measures nothing; sessions
+// chosen together, which have no build of their own, offer their ranges.
 export function SelectedCiComparison({
   selected,
 }: {
@@ -152,9 +158,17 @@ export function SelectedCiComparison({
   return (
     <section className="intent-ci-status" aria-label="CI timing comparison">
       <h3>{ciTimingHeading}</h3>
-      {selected.kind === "unmeasured" ? (
-        <p className="intent-ci-gap">{selected.explanation}</p>
-      ) : (
+      {(selected.kind === "unmeasured" || selected.combined !== undefined) && (
+        <p className="intent-ci-gap">
+          {selected.kind === "unmeasured"
+            ? selected.explanation
+            : combinedChangesUnbuilt}
+        </p>
+      )}
+      {selected.combined !== undefined && (
+        <IntentCiChosenRanges combined={selected.combined} />
+      )}
+      {selected.kind === "measured" && (
         <SelectedCiReading reading={selected.comparison} />
       )}
     </section>

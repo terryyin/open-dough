@@ -4,7 +4,7 @@
 // Taken Review see one advertisement, the changed branch's transfer and the
 // same head. A later file read uses that head's local objects.
 import { once } from "node:events";
-import { readFileSync, renameSync } from "node:fs";
+import { renameSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, onTestFinished, test } from "vitest";
@@ -32,7 +32,7 @@ import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
-} from "./verifiedOriginTrunkCase.ts";
+} from "../support/heldUploadPack.ts";
 
 async function mountedServer() {
   const middlewares = boundaryMiddlewareChain();
@@ -82,10 +82,6 @@ async function watchedTakenStory(heldFrom = 5) {
   const pack = heldUploadPack(story.fixture, review, story.origin, {
     heldFrom,
   });
-  const calls = () =>
-    readFileSync(pack.log, "utf8")
-      .split("\n")
-      .filter((line) => line === "call").length;
   const server = await mountedServer();
   const board = (fresh: boolean) =>
     server.get("/__authenticated-read", {
@@ -102,13 +98,12 @@ async function watchedTakenStory(heldFrom = 5) {
   };
   const confirmed = () => boardConfirmation(review, source.ref);
   expect((await board(true)).status).toBe(200);
-  expect(calls()).toBe(4);
+  expect(pack.calls()).toBe(4);
   return {
     story,
     path,
     first,
     pack,
-    calls,
     server,
     board,
     openTaken,
@@ -117,7 +112,7 @@ async function watchedTakenStory(heldFrom = 5) {
 }
 
 test("two Board readers and a Taken Review share one check of the advancing branch, and a file read stays local", async () => {
-  const { story, path, pack, calls, server, board, openTaken, confirmed } =
+  const { story, path, pack, server, board, openTaken, confirmed } =
     await watchedTakenStory();
   const later = commitStoryFile(story.writer, path, "later\n");
   publishBranch(story.writer);
@@ -137,7 +132,7 @@ test("two Board readers and a Taken Review share one check of the advancing bran
     branches: expect.arrayContaining([{ branch, head: later }]) as unknown,
   });
   // One advertisement and the changed branch's transfer.
-  expect(calls()).toBe(6);
+  expect(pack.calls()).toBe(6);
 
   const recording = stubRemoteRequestRecording(story.home);
   renameSync(story.origin, `${story.origin}-moved`);
@@ -153,7 +148,7 @@ test("two Board readers and a Taken Review share one check of the advancing bran
   expect(recording.requests()).toEqual([]);
 });
 
-test("a branch that moves during the shared transfer leaves the Taken Review on its former head and confirmation time, with the shared notice", async () => {
+test("a branch that moves during the shared transfer leaves the Taken Review on its former head and confirmation time, with a notice naming that branch", async () => {
   const { story, path, first, pack, board, openTaken, confirmed } =
     await watchedTakenStory();
   const former = await confirmed();
@@ -173,7 +168,7 @@ test("a branch that moves during the shared transfer leaves the Taken Review on 
     kind: "published-taken",
     head: first,
     syncFailure: {
-      problem: "origin's main could not be verified",
+      problem: `origin's ${branch} could not be verified`,
       lastSyncedAt: former?.confirmedAt,
     },
   });

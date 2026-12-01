@@ -1,9 +1,11 @@
 // A Done story's published sessions are Intent's review scopes in its
 // Review scope dropdown, after Whole story: each once, oldest first, ad hoc follow-ups
-// included. A chosen session reads its review by UUID; the case's review
-// answers, keyed by `published`, own the Git judgment.
+// included. A chosen session reads its review by UUID; sessions chosen
+// together read one combined review naming every UUID. The case's review
+// answers, keyed by `published` and `together`, own the Git judgment.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { inseparableExplanation } from "../../src/storyReviewContract.ts";
 import {
   executionName,
   intentStoryCompare,
@@ -36,31 +38,49 @@ const followUp = makeMe.aSessionRecord
 const recorded = [followUp, secondRefinement, execution, firstRefinement];
 const closed = ({ closedAt }: { readonly closedAt: string }) =>
   new Date(closedAt).toLocaleString();
+const followUpName = `Title unavailable — ${closed(followUp)}`;
+const executionScope = executionName(execution);
 const sessionReviews = new Map(
   recorded.map((record) => [
     record.sessionId,
     makeMe.aStoryReview
-      .publishedSession()
+      .publishedSession(
+        record === followUp ? { range: { position: 1, of: 2 } } : {},
+      )
       .adding(`${record.sessionId}.txt`)
       .please(),
   ]),
 );
+const combinedReview = makeMe.aStoryReview
+  .publishedSession()
+  .adding("combined.txt")
+  .please();
 
-const openWithSessions = (
-  machine?: Parameters<typeof openDoneStoryComparison>[0]["machine"],
-) => {
+// Opens the story; a combined request answers `combined`.
+const openWithSessions = ({
+  machine,
+  combined = combinedReview,
+}: {
+  machine?: Parameters<typeof openDoneStoryComparison>[0]["machine"];
+  combined?: typeof combinedReview;
+} = {}) => {
   const published: string[] = [];
+  const together: string[] = [];
   const opened = openDoneStoryComparison({
     publishedSessions: recorded,
     ...(machine === undefined ? {} : { machine }),
     review: (query) => {
       if (query.published !== undefined) published.push(query.published);
+      if (query.together !== undefined) {
+        together.push(`${query.published ?? ""},${query.together}`);
+        return Promise.resolve(combined);
+      }
       return Promise.resolve(
         sessionReviews.get(query.published ?? "") ?? publishedCompletion(),
       );
     },
   });
-  return { opened, published };
+  return { opened, published, together };
 };
 
 test("a Done story lists its published sessions once each, oldest first", async () => {
@@ -97,6 +117,75 @@ test("a chosen session reviews its own changes by its UUID", async () => {
   expect(story.treeText()).not.toContain(`${firstRefinement.sessionId}.txt`);
   expect(published).toEqual([secondRefinement.sessionId]);
 });
+
+test("sessions chosen together show their combined comparison until one is left", async () => {
+  const { opened, together } = openWithSessions();
+  await opened;
+  const story = intentStoryCompare();
+  await story.chooseScope(executionName(execution));
+  await expect.poll(story.treeText).toContain(`${execution.sessionId}.txt`);
+
+  await story.chooseScope(`Ad hoc ${followUpName}`);
+  const both = `${executionName(execution)}, ${followUpName}`;
+  await expect.element(story.scope).toHaveTextContent(both);
+  await expect.poll(story.treeText).toContain("combined.txt");
+  expect(together).toEqual([`${execution.sessionId},${followUp.sessionId}`]);
+
+  await story.refresh();
+  await expect.poll(() => together.length).toBe(2);
+  await expect.poll(story.treeText).toContain("combined.txt");
+  await expect.element(story.scope).toHaveTextContent(both);
+
+  await story.chooseScope(executionName(execution));
+  await expect.poll(story.treeText).toContain(`${followUp.sessionId}.txt`);
+  await expect.element(story.choice("Published range 1 of 2")).toBeChecked();
+  await expect.element(story.scope).toHaveTextContent(followUpName);
+
+  await story.chooseScope(executionName(execution));
+  await expect.poll(story.treeText).toContain("combined.txt");
+  await story.chooseScope("Whole story");
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  await expect.poll(story.treeText).toContain("a.spec.ts");
+});
+
+// Chooses execution and follow-up together; the follow-up needs left-out work.
+const chooseInseparableSessions = async () => {
+  const combined = makeMe.aStoryReview
+    .inseparableSessions(followUp.sessionId, [
+      execution.sessionId,
+      followUp.sessionId,
+    ])
+    .please();
+  await openWithSessions({ combined }).opened;
+  const story = intentStoryCompare();
+  await story.chooseScope(executionScope);
+  await story.chooseScope(`Ad hoc ${followUpName}`);
+  return story;
+};
+
+test("sessions that cannot be combined name the one needing left-out work as the scope names it", async () => {
+  const story = await chooseInseparableSessions();
+
+  await story.openDetails();
+  await expect
+    .poll(story.detailsText)
+    .toContain(inseparableExplanation(followUpName));
+  expect(story.detailsText()).not.toContain(followUp.sessionId);
+});
+
+test.each([
+  { session: "the follow-up", name: followUpName, record: followUp },
+  { session: "the execution", name: executionScope, record: execution },
+])(
+  "sessions that cannot be combined offer $session on its own",
+  async ({ name, record }) => {
+    const story = await chooseInseparableSessions();
+
+    await story.chooseOnItsOwn(name);
+    await expect.element(story.scope).toHaveTextContent(name);
+    await expect.poll(story.treeText).toContain(`${record.sessionId}.txt`);
+  },
+);
 
 test("Whole story returns from a session to the story comparison", async () => {
   const { opened } = openWithSessions();
@@ -135,9 +224,9 @@ test("a session also known from a launch here is listed once", async () => {
     .launchedAt(hoursAgo(1.5))
     .markedDoneAt(hoursAgo(1))
     .please();
-  const { opened } = openWithSessions(
-    makeMe.aMachineAnswer.observingDone(kept).please(),
-  );
+  const { opened } = openWithSessions({
+    machine: makeMe.aMachineAnswer.observingDone(kept).please(),
+  });
   await opened;
 
   const names = await intentStoryCompare().scopeNames();

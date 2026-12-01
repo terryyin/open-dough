@@ -114,9 +114,10 @@ export function useStoryComparison({
     round,
     enabled,
     keyedBy,
-    opened: explicit?.session,
+    opened: explicit?.sessions,
   });
-  const { sessions, session, onSession, scopeKey, ranges } = sessionScope;
+  const { sessions, chosen, session, onChosen, scopeKey, ranges } =
+    sessionScope;
   // The chosen ad hoc session's details, whatever its comparison's state.
   const sessionDetails = sessions.find(({ key }) => key === session)?.details;
   // The reviewed scope: the chosen session, otherwise the whole story.
@@ -188,7 +189,7 @@ export function useStoryComparison({
     published !== undefined ||
     (completed && defaultReview?.kind === "unavailable");
   return {
-    sessionChosen: session !== undefined,
+    sessionChosen: chosen.length > 0,
     review: reviewKept,
     defaultReview: carry ? defaultReview : undefined,
     reading: readingNow,
@@ -219,8 +220,8 @@ export function useStoryComparison({
           onRefresh,
           reading: readingNow,
           sessions,
-          session,
-          onSession,
+          chosen,
+          onChosen,
           ...(ranges === undefined ? {} : { ranges, runKey }),
         },
   };

@@ -10,6 +10,10 @@ import path from "node:path";
 import { storyReviewStateEndpoint } from "../../dashboard/src/storyReviewState.ts";
 import { doneStoryReview } from "../../dashboard/test-support/doneStoryReviewPage.ts";
 import {
+  emptyArea,
+  expectSelected,
+} from "../../dashboard/test-support/storyCardSelection.ts";
+import {
   boardReviewRecords,
   keptReviewStates,
   reviewStatesFile,
@@ -29,6 +33,8 @@ test("a change that could not be saved keeps the state last saved and says so un
   await boardReviewRecords.publish(page, origin);
   const review = await doneStoryReview(page).open();
   const a = review.card(boardReviewRecords.storyA.title);
+  await emptyArea(a.article).click();
+  await expectSelected(a.article, true);
   await a.expectReviewed(false);
   // The directory holding this machine's local records, made read-only so no
   // record in it can be written.
@@ -46,6 +52,7 @@ test("a change that could not be saved keeps the state last saved and says so un
     }
     await a.expectReviewed(false);
     await expect(a.markAsReviewed).toBeFocused();
+    await expectSelected(a.article, true);
     expect(keptReviewStates(dashboard)).toBeUndefined();
   });
 
@@ -54,6 +61,7 @@ test("a change that could not be saved keeps the state last saved and says so un
     await a.expectReviewed(true);
     await expect(a.saveFailure(notSaved)).toHaveCount(0);
     await expect(a.reviewedButton).toBeFocused();
+    await expectSelected(a.article, true);
     expect(
       Object.keys(keptReviewStates(dashboard)?.["open-dough"] ?? {}),
     ).toEqual([boardReviewRecords.storyA.identity]);
@@ -68,6 +76,7 @@ test("a change that could not be saved keeps the state last saved and says so un
     await expect(a.saveFailure(notSaved)).toBeVisible();
     await a.expectReviewed(true);
     await expect(a.reviewedButton).toBeFocused();
+    await expectSelected(a.article, true);
     await page.unroute(endpoint);
   });
 
@@ -76,6 +85,7 @@ test("a change that could not be saved keeps the state last saved and says so un
     await a.expectReviewed(false);
     await expect(a.saveFailure(notSaved)).toHaveCount(0);
     await expect(a.markAsReviewed).toBeFocused();
+    await expectSelected(a.article, true);
     expect(keptReviewStates(dashboard)?.["open-dough"]).toEqual({});
   });
 });

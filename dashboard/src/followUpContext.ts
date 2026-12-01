@@ -88,7 +88,9 @@ export function followUpTargetItems(
   const comparison =
     published === undefined
       ? fileComparisonName(completion === undefined ? "landed" : "published")
-      : `Published session ${published}`;
+      : file?.together === undefined
+        ? `Published session ${published}`
+        : `Published sessions ${[published, ...file.together].join(", ")} together`;
   return [
     ...(file === undefined ? [] : [{ label: "Path", value: file.path }]),
     ...(file?.oldPath === undefined

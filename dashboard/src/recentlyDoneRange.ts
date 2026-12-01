@@ -57,6 +57,9 @@ type Range = {
   readonly held?: HeldEntry | undefined;
   // One catalogued Done identity an explicit older-source reveal included.
   readonly includeIdentity?: string | undefined;
+  // Present after Show latest 10 collapses this page. A fresh window,
+  // including a project return, leaves it unset.
+  readonly collapsed?: boolean;
 };
 
 // Where a demanded destination stands: still being read, its entry shown,
@@ -137,10 +140,15 @@ export function useRecentlyDoneRange(shownSource: string | undefined) {
       );
     },
     // Asks for the latest ten entries again, superseding any destination
-    // and discarding an older-source inclusion.
+    // and discarding an older-source inclusion. Marks that collapse so a
+    // selected record left outside those ten can stay in that read.
     collapse: (sourceId: string) => {
-      setRange(latestOf(sourceId));
+      setRange({ ...latestOf(sourceId), collapsed: true });
     },
+    // Whether Show latest 10 collapsed `sourceId`'s page. A fresh window,
+    // including a project return, answers no.
+    collapsedToLatest: (sourceId: string) =>
+      range.sourceId === sourceId && range.collapsed === true,
     // Carries one catalogued identity beyond the default recent window for
     // an explicit follow-up source reveal, until Show latest 10 or a reload.
     includeOlderStory: (sourceId: string, identity: string) => {

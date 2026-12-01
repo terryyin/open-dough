@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-366#correct-held-automatic-start-alerts-and-titles",
+  "title": "Correct held automatic start alerts and titles",
+  "completedAt": "2026-11-30T22:37:07.063Z",
+  "developer": "Terry Yin",
+  "agent": "Akiho-chan",
+  "host": "claude"
+}

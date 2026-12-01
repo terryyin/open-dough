@@ -1,6 +1,7 @@
 // The page's reads of Intent, its CI, the story review, done records, story
-// notes, CI follow-up, story review states, the published observation, and the
-// machine's sessions and agent acceptance; its calls for a shown session and
+// notes, CI follow-up, story review states, the published observation, the
+// machine's held automatic start messages, and the
+// machine's sessions and agent acceptance; its read marks of those messages; its calls for a shown session and
 // instruction transcription; and
 // its source highlighter. The app (`./App.tsx`) gives
 // `./ConfiguredDashboard.tsx` the authenticated implementations. The dashboard
@@ -12,6 +13,12 @@
 // reaches them through this one entry and fails outside it.
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import {
+  authenticatedAutomaticStartMessageReadMarks,
+  authenticatedAutomaticStartMessagesReads,
+  type AutomaticStartMessageReadMarks,
+  type AutomaticStartMessagesReadSource,
+} from "./automaticStartMessagesReadSource.ts";
 import {
   authenticatedDoneRecordReads,
   type DoneRecordReadSource,
@@ -76,6 +83,8 @@ export type PageReads = {
   readonly reviewStates: StoryReviewStatesReadSource;
   readonly observation: PublishedObservationReadSource;
   readonly machine: MachineReadSource;
+  readonly messages: AutomaticStartMessagesReadSource;
+  readonly messageReadMarks: AutomaticStartMessageReadMarks;
   readonly highlight: SourceHighlighter;
 };
 
@@ -92,6 +101,8 @@ export const authenticatedPageReads: PageReads = {
   reviewStates: authenticatedStoryReviewStatesReads,
   observation: authenticatedPublishedObservationReads,
   machine: authenticatedMachineReads,
+  messages: authenticatedAutomaticStartMessagesReads,
+  messageReadMarks: authenticatedAutomaticStartMessageReadMarks,
   highlight: highlightSourceLines,
 };
 
@@ -179,5 +190,9 @@ export const useSessionAssignmentReads = (): Pick<
 > => usePageReads().observation;
 export const useCiFollowUpReads = (): CiFollowUpReadSource =>
   usePageReads().ciFollowUp;
+export const useAutomaticStartMessagesReads =
+  (): AutomaticStartMessagesReadSource => usePageReads().messages;
+export const useAutomaticStartMessageReadMarks =
+  (): AutomaticStartMessageReadMarks => usePageReads().messageReadMarks;
 export const useSourceHighlighter = (): SourceHighlighter =>
   usePageReads().highlight;

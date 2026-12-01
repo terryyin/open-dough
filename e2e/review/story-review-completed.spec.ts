@@ -11,6 +11,10 @@ import {
   expectReviewed,
   openDoneStoryCard,
 } from "../../dashboard/test-support/doneStoryReviewPage.ts";
+import {
+  emptyArea,
+  expectSelected,
+} from "../../dashboard/test-support/storyCardSelection.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import path from "node:path";
 import {
@@ -42,6 +46,8 @@ test("a CLI-completed story without a local launch opens fixed published changes
   await test.step("Then the unreviewed story has Review changes without a local launch", async () => {
     await expectNoStorySessions(card);
     await expectReviewChangesOffered(card);
+    await emptyArea(card).click();
+    await expectSelected(card, true);
     await expectReviewed(card, false);
   });
 
@@ -86,8 +92,10 @@ test("a CLI-completed story without a local launch opens fixed published changes
     expect(refreshed.answer).toEqual(published);
   });
   await test.step("When I go Back to Board", () => refreshed.backToBoard());
-  await test.step("Then opening the comparison has left Story A unreviewed", () =>
-    expectReviewed(card, false));
+  await test.step("Then opening the comparison has left Story A unreviewed", async () => {
+    await expectSelected(card, true);
+    await expectReviewed(card, false);
+  });
   const reopened = await test.step("When I reopen Review changes", () =>
     openIntentReviewChanges(page, card));
   await test.step("Then the original published completion reopens", async () => {

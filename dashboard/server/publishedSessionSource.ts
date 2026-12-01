@@ -13,6 +13,7 @@ import {
   type PublishedSessionSource,
 } from "./publishedSessionReview.ts";
 import { ReviewSyncFailed, reviewRepositoryPath } from "./reviewRepository.ts";
+import { admissionBound } from "./storyReviewAdmissionBound.ts";
 import {
   lastConfirmedTrunk,
   type ReviewTrunk,
@@ -26,6 +27,19 @@ type PublishedSessionSourceBounds = {
   readonly request: AbortSignal;
   readonly trunk: ReviewTrunkReader;
 };
+
+// Bounds under an optional `request`: `trunk` answers under the request
+// alone, so a launch's shared check ends only at its own sync deadline and
+// falls back to the last confirmation; each read after it takes a fresh
+// admission bound.
+export const admissionBounds = (
+  trunk: ReviewTrunkReader,
+  request?: AbortSignal,
+): PublishedSessionSourceBounds => ({
+  trunk,
+  request: request ?? new AbortController().signal,
+  admission: () => admissionBound(request),
+});
 
 async function commitOf(
   published: string,
@@ -100,13 +114,13 @@ const sourceAt = (
 // origin still publishes the record.
 export async function publishedSessionSourceAt(
   source: PublishedSource,
-  trunk: ReviewTrunkReader,
-  admission: AbortSignal,
+  bounds: PublishedSessionSourceBounds,
 ): Promise<PublishedSessionSource> {
-  const { published } = await trunk(source, admission);
+  const { published } = await bounds.trunk(source, bounds.request);
+  // Give the answered trunk its read budget after the check settles.
   return sourceAt(
     source,
-    await commitOf(published, admissionCall(source, admission)),
+    await commitOf(published, admissionCall(source, bounds.admission())),
   );
 }
 

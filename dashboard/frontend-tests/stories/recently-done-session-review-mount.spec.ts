@@ -21,7 +21,6 @@ import {
 } from "../sessions/recently-done-review-cue-mount-page.ts";
 import { mountSessions } from "../sessions/recently-done-sidebar-mount-page.ts";
 import {
-  isSelected,
   reviewCard,
   reviewStateStore,
 } from "./recently-done-review-state-mount-page.ts";
@@ -101,7 +100,11 @@ test("marking and unreviewing one session moves the story between partial and fu
     await expect.element(two.markAsReviewed).toBeVisible();
     await expect.element(card.partiallyReviewed).toBeVisible();
     await two.markAsReviewed.click();
+    await card.select();
     await expect.element(card.reviewedButton).toBeVisible();
+    await expect.element(card.cardReviewControl).not.toBeInTheDocument();
+    await card.emptyArea.click();
+    await expect.poll(() => card.selected()).toBe(false);
     await two.reviewedButton.click();
     await expect.element(two.question).toBeVisible();
     await two.cancel.click();
@@ -111,7 +114,7 @@ test("marking and unreviewing one session moves the story between partial and fu
     await expect.element(two.markAsReviewed).toHaveFocus();
     await expect.element(card.partiallyReviewed).toBeVisible();
     await expect.element(one.reviewedButton).toBeVisible();
-    expect(isSelected(card.article)).toBe(false);
+    expect(card.selected()).toBe(false);
   });
 });
 
@@ -132,8 +135,10 @@ test("an explicit unreview of a session the story's mark covers stays, and the s
     await expect.element(one.markAsReviewed).toBeVisible();
     await expect.element(two.reviewedButton).toBeVisible();
     await expect.element(card.partiallyReviewed).toBeVisible();
+    await card.select();
     await card.markAsReviewed.click();
     await expect.element(card.reviewedButton).toBeVisible();
+    expect(card.selected()).toBe(true);
     await expect.element(one.reviewedButton).toBeVisible();
     await expect.element(two.reviewedButton).toBeVisible();
   });

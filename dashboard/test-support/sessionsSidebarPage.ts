@@ -30,7 +30,7 @@ export function sessionsSidebarParts(page: Page) {
       name: /^\d+ sessions? working$/,
     }),
     // The one badge holding working and/or attention counts on the toggle.
-    countsBadge: toggle.locator(".sessions-toggle-counts"),
+    countsBadge: toggle.locator(".control-counts"),
     // The open session list's entries, apart from optional section rows.
     entries,
     // Their story titles, in the order the list shows them.
