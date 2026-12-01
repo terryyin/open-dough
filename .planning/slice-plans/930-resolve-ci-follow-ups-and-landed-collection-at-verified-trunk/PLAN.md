@@ -81,7 +81,7 @@ env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES caffeinate -s
 ### 1. Prepare the repeat evidence fixture for the shared Git inputs
 
 Type: Structure
-Status: planned
+Status: done
 Proof: adapter repeat specs keep their exact original, reference samples,
 repeat identity and outcomes, including missing proof and wrong-attempt
 rejections.
@@ -93,6 +93,12 @@ colocated MakeMe-backed data module. Keep provider operations, setup and
 collection in the fixture and keep the three adapter-repeat specs'
 observations intact. Bring both files within the size limit. This gives slice
 2 a bounded fixture edit and leaves slice 4 the same shared owner to update.
+
+Delivered: data moved to `landedCiAdapterRepeatData.ts` (128 lines) using the
+existing `aCiAdapterAttempt`, `aCiProofSummary`, `aLaunchLanding`,
+`aKeptBuild` and `aLandedCiHistory` builders; the fixture is 233 lines and
+re-exports `RepeatChanges`. Proof: the three adapter-repeat specs (31 tests)
+and the `landed-ci` backend family (41 files, 90 tests) passed unchanged.
 
 ### 2. Read the exact completed follow-up when the checkout is gone
 

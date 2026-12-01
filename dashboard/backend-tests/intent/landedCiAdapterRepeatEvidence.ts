@@ -19,7 +19,14 @@ import { collectProjectLandedCi } from "../../server/landedCiCollection.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
 import type { CiProofEntry } from "../../src/ciProof.ts";
-import { buildKeyOf } from "../../src/landedCiBuildKey.ts";
+import {
+  adapterPredecessors,
+  adapterProofSummary,
+  type Attempt,
+  originalAdapterAttempt,
+  type RepeatChanges,
+  repeatAdapterAttempt,
+} from "./landedCiAdapterRepeatData.ts";
 import { recordRepeatReceipt } from "./landedCiRepeatReceipt.ts";
 import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 
@@ -33,86 +40,9 @@ vi.mock(
   }),
 );
 
-type Attempt = ReturnType<
-  ReturnType<typeof makeMe.aCiAdapterAttempt.with>["please"]
->;
-export type RepeatChanges = Partial<Attempt> & {
-  without?: readonly ("startedAt" | "completedAt")[];
-};
+export type { RepeatChanges } from "./landedCiAdapterRepeatData.ts";
 type Rebuild = AdapterRepeatOperations["rebuild"];
 type AttemptSubject = Parameters<Rebuild>[2];
-
-function adapterProofSummary(
-  attempt: Pick<Attempt, "attemptId" | "sha">,
-  entries: readonly CiProofEntry[] = [
-    makeMe.aCiProofEntry
-      .at("tests")
-      .holding(
-        makeMe.aCiProofEvidence
-          .inUnit("case")
-          .counting(1000, 0, 3)
-          .inParts(1)
-          .please(),
-      )
-      .please(),
-  ],
-) {
-  return makeMe.aCiProofSummary
-    .inRepository(source.repository)
-    .ofAdapterAttempt({
-      attemptId: String(attempt.attemptId),
-      revision: attempt.sha,
-    })
-    .withEntries(...entries)
-    .please();
-}
-
-function adapterPredecessors(
-  landing: Awaited<ReturnType<typeof recordRepeatReceipt>>["landing"],
-) {
-  const history = makeMe.aLandedCiHistory;
-  const attempts = [0, 1, 2, 3, 4].map((index) => {
-    const sha = (index + 1).toString(16).padStart(40, "0");
-    const attempt = makeMe.aCiAdapterAttempt
-      .passed({
-        runId: `pipeline/prior-${index}`,
-        attemptId: `attempt:prior-${index}`,
-        sha,
-        branch: source.ref,
-        check: "all-checks",
-        context: "push",
-        startedAt: `2026-11-10T0${index}:00:00Z`,
-        completedAt: `2026-11-10T0${index}:01:40Z`,
-      })
-      .please();
-    const prior = makeMe.aLaunchLanding
-      .comparing({ base: landing.base, revision: sha })
-      .deliveredAs({
-        delivery: landing.delivery,
-        receipt: `bbbbbbbb-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
-      })
-      .receivedAt(attempt.completedAt)
-      .please();
-    const build = makeMe.aKeptBuild
-      .with({
-        revision: sha,
-        state: "pass",
-        startedAt: attempt.startedAt,
-        completedAt: attempt.completedAt,
-        adapterAttempt: { runId: attempt.runId, attemptId: attempt.attemptId },
-        proof: { kind: "summary", summary: adapterProofSummary(attempt) },
-      })
-      .please();
-    history.recording(prior, buildKeyOf(build), build);
-    return attempt;
-  });
-  return {
-    attempts,
-    history: history
-      .inTrunkOrder([...attempts.map(({ sha }) => sha), landing.revision])
-      .please(),
-  };
-}
 
 export async function adapterRepeatEvidence({
   originalAttemptId = "attempt:original",
@@ -146,19 +76,7 @@ export async function adapterRepeatEvidence({
     );
   };
   configure(rebuild);
-  const original = makeMe.aCiAdapterAttempt
-    .passed({
-      runId: "pipeline/original",
-      attemptId: originalAttemptId,
-      sha: landing.revision,
-      branch: source.ref,
-      check: "all-checks",
-      context: "push",
-      startedAt: "2026-11-10T06:00:00Z",
-      completedAt: "2026-11-10T06:01:45Z",
-      url: "https://ci.invalid/original",
-    })
-    .please();
+  const original = originalAdapterAttempt(landing, originalAttemptId);
   const accepted = { ...repeatIdentity, sha: original.sha };
   const priors = adapterPredecessors(landing);
   await updateProjectHistory(source.id, () => priors.history, home);
@@ -267,30 +185,8 @@ export async function adapterRepeatEvidence({
     restartReader() {
       adapter = ciAdapterProofReader(proof);
     },
-    setRepeat(
-      seconds?: number,
-      { without = [], ...changes }: RepeatChanges = {},
-    ) {
-      const facts: Attempt = {
-        ...accepted,
-        branch: source.ref,
-        check: "all-checks",
-        context: "push",
-        outcome: seconds === undefined ? "pending" : "success",
-        url: "https://ci.invalid/repeat",
-        ...(seconds === undefined
-          ? {}
-          : {
-              startedAt: "2026-11-10T07:00:00Z",
-              completedAt: new Date(
-                Date.parse("2026-11-10T07:00:00Z") + seconds * 1000,
-              ).toISOString(),
-            }),
-        ...changes,
-      };
-      if (without.includes("startedAt")) delete facts.startedAt;
-      if (without.includes("completedAt")) delete facts.completedAt;
-      repeat = makeMe.aCiAdapterAttempt.with(facts).please();
+    setRepeat(seconds?: number, changes?: RepeatChanges) {
+      repeat = repeatAdapterAttempt(accepted, seconds, changes);
     },
     collect(signal = new AbortController().signal) {
       const settings = ciConfiguration(repository);
