@@ -188,6 +188,6 @@ test("a deleted branch is a confirmed absence: the Taken Review shows its gap wi
   const opened = await openTaken();
   expect(opened).toEqual({
     kind: "unavailable",
-    explanation: `The recorded story branch ${branch} is not published on origin.`,
+    explanation: `The recorded story branch ${branch} is no longer published on origin.`,
   });
 });

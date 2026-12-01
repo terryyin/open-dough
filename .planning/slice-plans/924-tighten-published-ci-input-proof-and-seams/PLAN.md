@@ -231,7 +231,7 @@ belongs to the browser harness, and the plan adds no test-support wrapper.
 ### 2. Resolve a Taken claim and its tip by one rule in Review and comparison
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: an off-watch Taken story branch is open in Review. The claim is
@@ -268,6 +268,20 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u GIT_ALTERNATE_OBJ
 Run the consumer trace with `--term 'is not published on origin'` and the
 resolver's old symbols. Run every reader it lists, including E2E review
 journeys that assert the Taken unavailable explanation.
+
+Delivered: the new renamed-claim case in
+`story-review-taken-unwatched-branch.spec.ts` failed before the shared
+resolver with "…is not published on origin." and passes after. The focused
+command, the frontend `intent-story-changes-no-locations.spec.ts` stub
+wording and the dashboard typecheck pass. `takenClaimAndTip` and
+`uncoveredTipExplanation` in `takenStoryEndpoints.ts` (217 lines) are the
+one rule and wording both surfaces use. The resolver keeps two internal
+casts: TypeScript 6.0.3 infers the wrong types at the Review call site
+without them. The CI-history unread reason (`verifiedBranchHistory.ts:42`)
+and the Board's branch wording keep their own wording because they are other
+surfaces. `ci-comparison-mounted-taken-branch.spec.ts` still finds the agent
+profile by a `/yui/i` file-name scan. That is optional test tidying that
+needs the fixture to expose its agent.
 
 ### 3. Read comparison endpoints once, tagged by phase
 

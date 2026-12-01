@@ -7,7 +7,7 @@
 // of the same refresh with the branch required, within what remains of the
 // read's wait. When that check answers at another trunk, Done evidence and
 // the claim are read again there, so a claim parent never pairs with a
-// branch head from another snapshot.
+// branch head from another snapshot (`./takenStoryEndpoints.ts`).
 import { isSafeBranchName } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { gitProblem } from "./gitRunner.ts";
@@ -15,15 +15,13 @@ import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
 import {
-  claimedStoryBranch,
+  takenClaimAndTip,
   takenStoryClaim,
   type TakenClaimRead,
   type TakenStoryEndpoints,
+  uncoveredTipExplanation,
 } from "./takenStoryEndpoints.ts";
-import {
-  verifiedSnapshot,
-  type VerifiedSnapshot,
-} from "./verifiedBranchHistory.ts";
+import { verifiedSnapshot } from "./verifiedBranchHistory.ts";
 
 type ReviewCall = ReturnType<typeof localRecordGitCall>;
 type PublishedEndpoints = Awaited<ReturnType<typeof publishedStoryEndpoints>>;
@@ -46,7 +44,7 @@ export async function comparisonEndpoints(
   deadline: number,
 ): Promise<ComparisonEndpoints> {
   const { signal } = review;
-  let snapshot = await verifiedSnapshot(source, refresh, signal);
+  const snapshot = await verifiedSnapshot(source, refresh, signal);
   if (snapshot === undefined)
     return {
       phase: "done",
@@ -54,30 +52,20 @@ export async function comparisonEndpoints(
         `The published head of ${source.ref} could not be verified.`,
       ),
     };
-  let read = await endpointsAt(source, identity, review, snapshot.trunk);
-  if (read.phase === "done") return read;
-  const branch = claimedStoryBranch(read.claim);
-  if (branch !== undefined && snapshot.head(branch) === undefined) {
-    const answering = await verifiedSnapshot(source, refresh, signal, {
-      required: [branch],
-      waitMs: Math.max(0, deadline - Date.now()),
-    });
-    if (answering === undefined)
-      return {
-        phase: "taken",
-        trunk: snapshot.trunk,
-        endpoints: unverifiedBranch(branch),
-      };
-    if (answering.trunk !== snapshot.trunk) {
-      read = await endpointsAt(source, identity, review, answering.trunk);
-      if (read.phase === "done") return read;
-    }
-    snapshot = answering;
-  }
+  const answer = await takenClaimAndTip(
+    snapshot,
+    (trunk) => endpointsAt(source, identity, review, trunk),
+    (branch) =>
+      verifiedSnapshot(source, refresh, signal, {
+        required: [branch],
+        waitMs: Math.max(0, deadline - Date.now()),
+      }),
+  );
+  if ("phase" in answer) return answer;
   return {
     phase: "taken",
-    trunk: snapshot.trunk,
-    endpoints: tipAt(read.claim, snapshot),
+    trunk: answer.pin.trunk,
+    endpoints: takenEndpoints(answer.claim, answer.tip, source.ref),
   };
 }
 
@@ -87,10 +75,7 @@ async function endpointsAt(
   identity: string,
   review: ReviewCall,
   trunk: string,
-): Promise<
-  | Extract<ComparisonEndpoints, { phase: "done" }>
-  | { readonly phase: "taken"; readonly claim: TakenClaimRead }
-> {
+): Promise<Extract<ComparisonEndpoints, { phase: "done" }> | TakenClaimRead> {
   const done = await publishedStoryEndpoints(
     source,
     { repository: review.cwd, published: trunk },
@@ -99,45 +84,39 @@ async function endpointsAt(
   );
   if (done.kind !== "absent") return { phase: "done", trunk, endpoints: done };
   try {
-    const claim = await takenStoryClaim(source, identity, review, trunk);
-    return { phase: "taken", claim };
+    return await takenStoryClaim(source, identity, review, trunk);
   } catch (error) {
     if (review.signal.aborted) throw error;
-    return {
-      phase: "taken",
-      claim: unavailable(
-        `Taken story comparison endpoints could not be read: ${gitProblem(error)}`,
-      ),
-    };
+    return unavailable(
+      `Taken story comparison endpoints could not be read: ${gitProblem(error)}`,
+    );
   }
 }
 
-const unverifiedBranch = (branch: string) =>
-  unavailable(
-    `The published head of the recorded story branch ${branch} could not be verified.`,
-  );
-
-// The claim's provisional tip in the snapshot that answered it.
-function tipAt(
+// The claim's endpoints with the provisional tip of the snapshot that
+// answered it.
+function takenEndpoints(
   claim: TakenClaimRead,
-  snapshot: VerifiedSnapshot,
+  tip: string | null | undefined,
+  ref: string,
 ): TakenStoryEndpoints {
   if (claim.kind !== "claim") return claim;
   const { identity, mode, storyStart, agent, branch } = claim.facts;
   const facts = { identity, mode, storyStart, agent };
-  if (mode === "trunk")
-    return { kind: "facts", facts: { ...facts, liveTip: snapshot.trunk } };
-  if (branch === undefined || branch === "")
+  if (mode === "story-branch" && (branch === undefined || branch === ""))
     return unavailable(
       "The Taken story's live agent profile records Story Branch Mode without a branch name.",
     );
-  if (!isSafeBranchName(branch))
+  if (branch !== undefined && !isSafeBranchName(branch))
     return unavailable("The recorded branch name is not usable.");
-  const head = snapshot.head(branch);
-  if (head === null)
-    return unavailable(
-      `The recorded story branch ${branch} is no longer published on origin.`,
-    );
-  if (head === undefined) return unverifiedBranch(branch);
-  return { kind: "facts", facts: { ...facts, liveTip: head, branch } };
+  if (tip === null || tip === undefined)
+    return unavailable(uncoveredTipExplanation(branch ?? ref, tip));
+  return {
+    kind: "facts",
+    facts: {
+      ...facts,
+      liveTip: tip,
+      ...(branch === undefined ? {} : { branch }),
+    },
+  };
 }

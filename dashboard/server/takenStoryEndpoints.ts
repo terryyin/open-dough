@@ -47,7 +47,7 @@ export type TakenClaimRead =
 // The story branch a claim records, when usable: the branch a check must
 // cover before its head is the claim's tip. Undefined in Trunk Mode, for a
 // gap, or for a missing or unusable name.
-export function claimedStoryBranch(taken: TakenClaimRead): string | undefined {
+function claimedStoryBranch(taken: TakenClaimRead): string | undefined {
   if (taken.kind !== "claim" || taken.facts.mode !== "story-branch")
     return undefined;
   const { branch } = taken.facts;
@@ -136,4 +136,82 @@ export async function takenStoryClaim(
   };
 }
 
-export { notLandedYet } from "./intentCiComparisonSlots.ts";
+// A snapshot of the shared origin check: its trunk and a branch's head, a
+// SHA, `null` for a confirmed absence, or undefined when it did not cover
+// the branch.
+type TakenSnapshot = {
+  readonly trunk: string;
+  readonly head: (
+    branch: string,
+  ) => string | null | undefined | Promise<string | null | undefined>;
+};
+
+// The claim read at the answering snapshot and that snapshot's live tip:
+// the trunk in Trunk Mode, otherwise the claimed branch's head there.
+type TakenClaimAndTip<Pin extends TakenSnapshot> = {
+  readonly claim: TakenClaimRead;
+  readonly pin: Pin;
+  readonly tip: string | null | undefined;
+};
+
+// Both Review and CI comparison resolve a Taken claim and its tip at one
+// answering snapshot. The claim is read at the first pin; a claimed branch
+// that pin did not cover is asked of the same refresh with the branch
+// required (`requireBranch`, absent when no check may be asked), and the
+// claim is read again when that check answers at another trunk, so a claim
+// never pairs with a branch head from another snapshot. `claimAt` may
+// settle first with an answer of its own, such as Done evidence. A check
+// that does not answer leaves the branch unverified at the first pin.
+export async function takenClaimAndTip<
+  Pin extends TakenSnapshot,
+  Read extends TakenClaimRead | { readonly phase: "done" },
+  Answer extends Pin | { readonly kind: "unavailable" } | undefined,
+>(
+  first: Pin,
+  claimAt: (trunk: string) => Promise<Read>,
+  requireBranch?: (branch: string) => Promise<Answer>,
+): Promise<
+  | TakenClaimAndTip<Pin>
+  | Exclude<Read, TakenClaimRead>
+  | Exclude<Answer, Pin | undefined>
+> {
+  // TypeScript cannot narrow the generic reads by `in`; these name what
+  // their constraints already guarantee.
+  type Settled = Exclude<Read, TakenClaimRead>;
+  type Refusal = Exclude<Answer, Pin | undefined>;
+  const readAt = (trunk: string) =>
+    claimAt(trunk) as Promise<TakenClaimRead | Settled>;
+  const claim = await readAt(first.trunk);
+  if ("phase" in claim) return claim;
+  const tip = await tipAt(claim, first);
+  const branch = claimedStoryBranch(claim);
+  if (tip !== undefined || branch === undefined || requireBranch === undefined)
+    return { claim, pin: first, tip };
+  const answering = (await requireBranch(branch)) as Pin | Refusal | undefined;
+  if (answering === undefined) return { claim, pin: first, tip };
+  if ("kind" in answering) return answering;
+  if (answering.trunk === first.trunk)
+    return { claim, pin: answering, tip: await tipAt(claim, answering) };
+  const reread = await readAt(answering.trunk);
+  if ("phase" in reread) return reread;
+  return { claim: reread, pin: answering, tip: await tipAt(reread, answering) };
+}
+
+async function tipAt(
+  claim: TakenClaimRead,
+  pin: TakenSnapshot,
+): Promise<string | null | undefined> {
+  if (claim.kind === "claim" && claim.facts.mode === "trunk") return pin.trunk;
+  const branch = claimedStoryBranch(claim);
+  return branch === undefined ? undefined : pin.head(branch);
+}
+
+// Why a claimed branch's tip cannot serve: confirmed absent from origin
+// (`null`) or not verified by the answering check.
+export const uncoveredTipExplanation = (
+  target: string,
+  tip: null | undefined,
+) =>
+  tip === null
+    ? `The recorded story branch ${target} is no longer published on origin.`
+    : `The published head of the recorded story branch ${target} could not be verified.`;

@@ -94,7 +94,7 @@ async function showsUnavailableChanges(explanation: string) {
 
 test("a Taken story keeps its published branch gap visible in Changes without a local worktree", async () => {
   const explanation =
-    "The recorded story branch claude/story-a is not published on origin.";
+    "The recorded story branch claude/story-a is no longer published on origin.";
   await openStoryChanges({
     machine: makeMe.aMachineAnswer.please(),
     review: () =>
