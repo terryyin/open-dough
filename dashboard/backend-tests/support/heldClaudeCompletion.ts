@@ -43,6 +43,8 @@ export interface HeldLaunch {
   readonly settled: Promise<void>;
   readonly instruction: string;
   readonly kept: () => Promise<LaunchAttemptRecord | undefined>;
+  // Lets a launch held with `holdSettlement` settle after its binding.
+  readonly releaseSettlement: () => void;
 }
 
 const unobserved: DoneLaunches = {
@@ -58,6 +60,7 @@ export function heldClaudeCompletion() {
   let unmount: () => void;
   let marks: NativeDoneMarks;
   let settling: Promise<unknown> | undefined;
+  let releaseSettlement = () => {};
 
   beforeAll(async () => {
     const initial = await startOrigin(repository);
@@ -93,6 +96,7 @@ export function heldClaudeCompletion() {
 
   afterEach(async () => {
     claude.releaseHeldClaude();
+    releaseSettlement();
     await settling;
     settling = undefined;
     unmount();
@@ -100,7 +104,10 @@ export function heldClaudeCompletion() {
     origin.cleanup();
   });
 
-  async function heldLaunch(): Promise<HeldLaunch> {
+  // `holdSettlement` keeps the attempt unsettled after `attemptRun` binds it.
+  async function heldLaunch({
+    holdSettlement = false,
+  } = {}): Promise<HeldLaunch> {
     const attempt = makeMe.anAcceptedAttempt
       .executing({ identity: queuedIdentity, title: queuedTitle })
       .withId(randomUUID())
@@ -109,18 +116,26 @@ export function heldClaudeCompletion() {
       .please();
     await keepAttempt(attempt);
     claude.claudeScenario("held");
+    const settlementHeld = holdSettlement
+      ? new Promise<void>((resolve) => {
+          releaseSettlement = resolve;
+        })
+      : undefined;
     const owned = new OwnedAttempts();
     const settled = settleAttempt(
       owned,
       owned.own(attempt.request, attempt),
-      (own, notes) =>
-        attemptRun(source, own, {
+      async (own, notes) => {
+        const result = await attemptRun(source, own, {
           progress: new StartProgress(),
           doneMarks: { reported: vi.fn() },
           native: launchHost,
           command: makeMe.aStartCommand.please(),
           notes,
-        }),
+        });
+        await settlementHeld;
+        return result;
+      },
     );
     settling = settled;
     // The private workspace runs real Git before `claude`; only the case's
@@ -134,6 +149,9 @@ export function heldClaudeCompletion() {
       instruction: claude.claudeLaunches()[0]?.instruction ?? "",
       kept: async () =>
         (await keptAttempts())?.find((entry) => entry.id === attempt.id),
+      releaseSettlement: () => {
+        releaseSettlement();
+      },
     };
   }
 
@@ -143,9 +161,9 @@ export function heldClaudeCompletion() {
     return launch.kept();
   }
 
-  // The installed script at the launch's reporting command reports early.
-  // With no message it is a quiet completion; a message makes it unfinished.
-  async function reportEarly(launch: HeldLaunch, message?: string) {
+  // The installed script at the launch's reporting command reports. With no
+  // message it is a quiet completion; a message makes it unfinished.
+  function report(launch: HeldLaunch, message?: string) {
     const command = /^- reporting command: (.+)$/m.exec(
       launch.instruction,
     )?.[1];
@@ -157,10 +175,15 @@ export function heldClaudeCompletion() {
       message === undefined
         ? ["--outcome", "completed"]
         : ["--outcome", "unfinished", "--message-file", file];
+    return reportInstalled(script, [...argv, ...outcome], {
+      reported: vi.fn(),
+    });
+  }
+
+  // The report arrives before the native session is bound.
+  async function reportEarly(launch: HeldLaunch, message?: string) {
     const receipt = completionReceiptSchema.parse(
-      await reportInstalled(script, [...argv, ...outcome], {
-        reported: vi.fn(),
-      }),
+      await report(launch, message),
     );
     expect(receipt.state).toBe("pending-native-session");
     expect(receipt).not.toHaveProperty("session");
@@ -209,6 +232,7 @@ export function heldClaudeCompletion() {
     marks: () => marks,
     heldLaunch,
     settle,
+    report,
     reportEarly,
     expectBoundReceiptSurvives,
   };

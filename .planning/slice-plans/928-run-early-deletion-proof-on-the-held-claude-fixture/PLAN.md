@@ -64,7 +64,7 @@ observe the installed script's refusal itself.
 
 ### 1. The early deletion case runs on the held Claude fixture
 Type: Structure
-Status: planned
+Status: done
 Proof: the table above; command A green including the binding and Recheck
 specs, and the case time recorded beside the baseline.
 
@@ -80,6 +80,13 @@ rebind, release settlement, refused report.
 Owned correction: removes the duplicated held-launch setup and the 30 s
 installed-Take wait from the case (SEED-341 parent scope). Behavior is
 preserved at the same production boundaries.
+
+Accepted proof (2026-12-01, load average 8–10): command A green, 7/7, twice
+in implementation and once after the refactor pass; dashboard typecheck green.
+Case time 599 ms and 692 ms (refactor rerun 689 ms) against the 1159/1245 ms
+baseline; within each run the case now costs about one binding case instead
+of about 2.2. The fixture is 239 lines and the spec 40. Consumers: the
+binding and Recheck specs, both in the proof.
 
 ## Verification
 
