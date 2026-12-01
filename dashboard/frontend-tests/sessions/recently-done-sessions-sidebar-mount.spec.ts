@@ -5,6 +5,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
+import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import { fortyFiveDoneSessions } from "../../test-support/retainedDoneSessions.ts";
 import {
   ageShown,
@@ -117,7 +118,7 @@ test("an expanded Recently done with no retained sessions says none are listed",
   expect(empty.titles()).toEqual([]);
 });
 
-test("Recently done reads, reveals 20, 40 and 45 newest first, keeps that range through collapse, hiding, a cross-project Select and refresh, and moves focus off a removed row", async () => {
+test("Recently done reveals 20, 40 and 45 newest first from the overview, keeps that range through collapse, hiding, a cross-project Select and refresh, and moves focus off a removed row", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   onTestFinished(() => {
     vi.useRealTimers();
@@ -139,8 +140,12 @@ test("Recently done reads, reveals 20, 40 and 45 newest first, keeps that range 
     makeMe.aMachineAnswer.observingUnavailable(...records).please(),
   );
   const releaseFirst = machine.hold();
+  const readHistorySince = vi.fn<MachineReadSource["readHistorySince"]>(
+    () => new Promise(() => {}),
+  );
   const shown = await mountSessions(machine, {
     awaitSessionsRead: false,
+    readHistorySince,
     done: {
       doughnut: makeMe.aDoneCatalog.holding([selectStory]).please().done,
     },
@@ -218,6 +223,7 @@ test("Recently done reads, reveals 20, 40 and 45 newest first, keeps that range 
   expect(shown.region.element().textContent).not.toContain(
     "No sessions marked done",
   );
+  expect(readHistorySince).not.toHaveBeenCalled();
 });
 
 test("the reached range of 45 survives a project change", async () => {

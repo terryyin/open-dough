@@ -3,7 +3,7 @@
 // whose listing facts alone the overview carries (`./sessionListing.ts`),
 // and the attempts that no longer need attention, which the overview leaves
 // out (`./launchAttemptSelection.ts`). Nothing reads it until a developer
-// opens or acts on a retained session or expands Recently done sessions, or
+// opens or acts on a retained session, or
 // the page follows a launch it asked for whose attempt the overview no longer
 // carries (`./askedLaunches.ts`); each such need reads it once, and only when
 // the overview names a history revision the page does not hold. Until a read

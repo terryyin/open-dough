@@ -1,11 +1,11 @@
 // The machine's sessions overview lists a retained Done session by its
 // listing facts (`../server/machineSessionsFragments.ts`). Reporting handoff,
 // landing evidence, first input text and resolved follow-up context come with
-// the history when a developer opens or acts on a retained session or expands
-// Recently done sessions (`./retainedHistory.ts`); the listing keeps only the
-// handoff's reference, which names the session's published record. Open sessions are listed in
-// full except that a follow-up lists its source without the resolved context
-// or the copy in its first input text.
+// the history when a developer opens or acts on a retained session
+// (`./retainedHistory.ts`). The listing keeps the handoff's reference,
+// which names the session's published record. Open sessions are listed in full
+// except that a follow-up lists its source without the resolved context or the
+// copy in its first input text.
 
 import type { FollowUp } from "./followUpRequest.ts";
 import type { FirstInput, LaunchWithState } from "./launchRecord.ts";

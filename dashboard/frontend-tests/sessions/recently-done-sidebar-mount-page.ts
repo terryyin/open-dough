@@ -7,6 +7,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { DoneRecordReadSource } from "../../src/doneRecordReadSource.ts";
 import type { DoneStories } from "../../src/doneStories.ts";
+import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
@@ -118,6 +119,7 @@ export async function mountSessions(
     done = {},
     doneCatalog,
     doneBodies,
+    readHistorySince,
     view = "stories",
     sessions,
     reviewStates,
@@ -129,6 +131,7 @@ export async function mountSessions(
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // The done record bodies a Board's Recently done cards read.
     doneBodies?: DoneRecordReadSource;
+    readHistorySince?: MachineReadSource["readHistorySince"];
     // The first project's Development view: its stories or agent roster.
     view?: "stories" | "roster";
     // The shown session's final report, host status and terminal.
@@ -143,7 +146,10 @@ export async function mountSessions(
     first,
     { width: 1280, height: 800 },
     view,
-    "read" in answer ? { read: answer.read } : { answer },
+    {
+      ...("read" in answer ? { read: answer.read } : { answer }),
+      readHistorySince,
+    },
     {
       otherWork,
       awaitSessionsRead,

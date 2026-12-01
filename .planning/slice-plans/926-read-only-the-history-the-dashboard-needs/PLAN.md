@@ -102,10 +102,16 @@ old eager read.
 
 ## Ordered slices
 
+Execution continues the published Take `b94adba5d` for Rina-chan on
+`codex/read-only-the-history-the-dashboard-needs` in Story Branch Mode,
+with `origin/main` as the integration target. Start revision `7236ce2e5`.
+Publisher `dashboard-territory.local-open-dough`. The worktree is
+`.worktrees/read-only-the-history-the-dashboard-needs`.
+
 ### 1. Recently done sessions opens and reveals rows from the overview
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: With a compact overview holding more than a screenful of retained
 sessions, expanding or scrolling the section shows the same rows, links and
 review cues with zero retained-history reads. A refresh keeps the reached range
@@ -114,6 +120,25 @@ Proof: Sidebar mount and retained-history transport journey per the trace.
 Capture the same-data browser baseline for both views before any product edit
 using the measurement procedure below. The existing detail-read paths carry
 inspection until slice 3.
+
+Observed in mounted Chromium. A held overview supplies 45 retained listings.
+The range test reveals 20, 40 and 45 in order, preserves the reached range
+and cross-project selection, and moves focus from a removed row after
+refresh. Its held history reader records zero calls. The reached link and
+review-cue tests resolve older rows from their published sources, and a
+separate held inspection read preserves the visible review cue on receipt.
+All 19 mounted cases passed. The local dashboard E2E observed zero history
+reads on expansion, gzip history on explicit Board inspection, revision
+reuse, the linked completed story, and the retained final report. Both E2E
+specs passed. Inspection keeps its existing reader through this slice.
+The retained-history E2E alone passed again after the independent review
+made warm reopen wait for the browser to consume the first response.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:frontend -- frontend-tests/sessions/recently-done-sessions-sidebar-mount.spec.ts frontend-tests/sessions/recently-done-sessions-select-check-mount.spec.ts frontend-tests/sessions/recently-done-review-cue-mount.spec.ts frontend-tests/sessions/agent-launch-retained-history.spec.ts --workers=1
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/sessions/agent-launch-retained-history.spec.ts e2e/sessions/recently-done-sessions-sidebar-navigation.spec.ts --workers=1
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/sessions/agent-launch-retained-history.spec.ts --workers=1
+```
 
 ### 2. A page follows its settled launch by attempt ID
 
@@ -187,6 +212,10 @@ session comparison. Run quiet and sequentially so overlapping work does not
 inflate the comparison. Require smaller initial transfer on both paths and
 request counts independent of the number of visible rows. Include inspection
 costs and timing variation in the result.
+
+The [paired browser measurements](browser-measurement.md) hold the baseline
+procedure and three repeats for each view. The same browser probe and fixture
+will supply the scoped comparisons in slices 3 and 5.
 
 ## Verification and readiness review
 

@@ -1,9 +1,7 @@
-// A page reads the machine's sessions history only when a developer opens or
-// acts on a retained session or expands Recently done sessions: once per such
-// opening, and again only once the overview names a newer history revision.
-// Polls while nothing retained is opened never ask it. The browser's own
-// fetch accepts and decodes the gzip-encoded history. A history read that
-// fails is
+// Recently done sessions lists the machine overview without asking for
+// history. An inspection reads gzip-encoded history, and another inspection
+// reads again only after the overview names a newer history revision. A
+// history read that fails is
 // ../../dashboard/frontend-tests/sessions/agent-launch-retained-history.spec.ts.
 
 import type { Page, Request } from "@playwright/test";
@@ -19,16 +17,16 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
-import { sessionDetailsControl } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
+import {
+  closeSessionDetails,
+  sessionDetails,
+} from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { storyA } from "../../Distribution/tests/support/queued-repository.mjs";
 import { doneStoryFiles } from "../../dashboard/test-support/support/followUpStories.ts";
-import {
-  recentlyDoneParts,
-  showRecentlyDone,
-} from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
+import { showRecentlyDone } from "../../dashboard/test-support/recentlyDoneSessionsSidebarPage.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import { showPage } from "../../dashboard/test-support/runningCursorSessionsPage.ts";
 import { watchRecordReads } from "../../dashboard/test-support/sessionStatePace.ts";
@@ -103,7 +101,7 @@ async function showRetained(
     ),
   });
   await pausePageClockAt(page, opened);
-  const { passOnePace } = await watchRecordReads(page);
+  const { passOnePace, untilAnswered } = await watchRecordReads(page);
   keepLaunchStore(dashboard, { "open-dough": records });
   const { asked, codings } = historyReads(page);
   await showPage(page, origin);
@@ -113,61 +111,84 @@ async function showRetained(
     ).filter({
       hasText: title,
     });
-  return { passOnePace, asked, codings, onBoard };
+  return { passOnePace, untilAnswered, asked, codings, onBoard };
 }
 
-test("one history read per opening, none while nothing retained is opened, and again only once its revision moves", async ({
+test("Recently done lists sessions without history, and details read gzip history again only after its revision moves", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const now = openedAt;
-  const first = retained(dashboard, now, "First retained session");
-  const { passOnePace, asked, codings, onBoard } = await showRetained(
-    page,
-    dashboard,
-    origin,
-    [first],
-  );
-  const entry = onBoard("First retained session");
-  const details = sessionDetailsControl(entry);
-  const sidebar = recentlyDoneParts(page);
+  const { first, passOnePace, untilAnswered, asked, codings, onBoard } =
+    await test.step("Given a retained session on the Board", async () => {
+      const first = retained(dashboard, openedAt, "First retained session");
+      const shown = await showRetained(page, dashboard, origin, [first]);
+      return { first, ...shown };
+    });
 
-  await test.step("polls while nothing retained is opened ask no history", async () => {
-    await expect(entry).toBeVisible();
+  await test.step("When the page polls the machine overview", async () => {
+    await expect(onBoard(first.request.title)).toBeVisible();
     await passOnePace();
+    await givePageItsTurns(page);
+  });
+
+  await test.step("Then no history has been requested", () => {
+    expect(asked).toEqual([]);
+  });
+
+  const sidebar = await test.step("When I expand Recently done sessions", () =>
+    showRecentlyDone(page));
+
+  await test.step("Then the retained row appears without a history request", async () => {
+    await expect(sidebar.entries).toHaveCount(1);
     await givePageItsTurns(page);
     expect(asked).toEqual([]);
   });
 
-  await test.step("expanding Recently done sessions reads it once, gzip-encoded", async () => {
-    await showRecentlyDone(page);
-    await expect(sidebar.entries).toHaveCount(1);
+  await test.step("When I close the Sessions sidebar", () =>
+    sidebar.button.click());
+
+  await test.step("And I inspect the session on the Board", () =>
+    sessionDetails(onBoard(first.request.title)));
+
+  await test.step("Then the first inspection reads gzip-encoded history", async () => {
     await expect.poll(() => asked).toEqual([undefined]);
     await expect.poll(() => codings).toEqual(["gzip"]);
   });
 
-  await test.step("opening again while its revision stands reads nothing", async () => {
-    await sidebar.header.click();
-    await sidebar.header.click();
-    await expect(sidebar.entries).toHaveCount(1);
-    await sidebar.button.click();
-    await details.click();
-    await expect(details).toHaveAttribute("aria-expanded", "true");
+  await test.step("When I close and reopen the same session details", async () => {
+    await untilAnswered();
+    await closeSessionDetails(onBoard(first.request.title));
+    await sessionDetails(onBoard(first.request.title));
+  });
+
+  await test.step("Then the reopened details use the held history", async () => {
     await givePageItsTurns(page);
     expect(asked).toHaveLength(1);
   });
 
-  await test.step("a moved history is read again only at the next opening", async () => {
-    const second = retained(dashboard, now, "Second retained session");
-    keepLaunchStore(dashboard, {
-      "open-dough": [first, second],
-    });
+  await test.step("When I close the session details", () =>
+    closeSessionDetails(onBoard(first.request.title)));
+
+  await test.step("Given a second session completed before the next poll", () => {
+    const second = retained(dashboard, openedAt, "Second retained session");
+    keepLaunchStore(dashboard, { "open-dough": [first, second] });
+  });
+
+  await test.step("When the next overview advertises the second session", async () => {
     await passOnePace();
     await expect(onBoard("Second retained session")).toBeVisible();
+  });
+
+  await test.step("Then the overview change has not read retained history", async () => {
     await givePageItsTurns(page);
     expect(asked).toHaveLength(1);
-    await details.click();
+  });
+
+  await test.step("When I inspect the first session again", () =>
+    sessionDetails(onBoard(first.request.title)));
+
+  await test.step("Then the request names the prior history revision", async () => {
     await expect.poll(() => asked).toHaveLength(2);
     expect(asked[1]).toEqual(expect.any(String));
   });

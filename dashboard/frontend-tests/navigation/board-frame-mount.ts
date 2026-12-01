@@ -36,6 +36,7 @@ import {
 export type BoardFrameMachine = {
   readonly answer?: MachineAnswer & { readonly revision?: string };
   readonly read?: MachineReadSource["readSessionsSince"];
+  readonly readHistorySince?: MachineReadSource["readHistorySince"] | undefined;
   readonly accept?: (
     ...args: Parameters<MachineReadSource["requestAcceptance"]>
   ) => Promise<AcceptanceAnswer>;
@@ -144,10 +145,13 @@ export async function mountBoardFrame(
   const reads = pageReadsSupplying({
     sessions,
     observation: supply.observation,
-    machine:
-      machine.waitForChange === undefined
-        ? supply.machine
-        : { ...supply.machine, waitForAttemptChange: machine.waitForChange },
+    machine: {
+      ...supply.machine,
+      readHistorySince:
+        machine.readHistorySince ?? supply.machine.readHistorySince,
+      waitForAttemptChange:
+        machine.waitForChange ?? supply.machine.waitForAttemptChange,
+    },
     ...(intentReads === undefined ? {} : { intent: intentReads }),
     ...(done === undefined ? {} : { done }),
     ...(ci === undefined ? {} : { ci }),

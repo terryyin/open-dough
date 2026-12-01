@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
@@ -96,7 +96,7 @@ test("a failed history read leaves retained sessions as shown and the next openi
 
 test("a history answer adding a retained session's detail keeps its Needs review cue shown", async () => {
   const title = "Retained with its reporting";
-  const { session, observed, published, done, reading } =
+  const { owner, session, observed, published, done, reading } =
     retainedSession(title);
   const full = observed(
     session
@@ -130,6 +130,13 @@ test("a history answer adding a retained session's detail keeps its Needs review
     await header.click();
   const cue = region.getByText("Needs review", { exact: true });
   await expect.element(cue).toBeVisible();
+  expect(readHistorySince).not.toHaveBeenCalled();
+  const details = doneCard(owner.title)
+    .getByRole("article", { name: `Ad hoc session for ${title}` })
+    .getByRole("button", { name: "Session details" });
+  details.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(details).toHaveAttribute("aria-expanded", "true");
   await expect.poll(() => readHistorySince.mock.calls).toEqual([[undefined]]);
   let dropped = false;
   const watching = new MutationObserver(() => {
