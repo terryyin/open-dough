@@ -190,7 +190,7 @@ counts. The fallback witness passed unchanged.
 
 ### 5. Bind a blank Start handoff to its native conversation
 Type: Behavior
-Status: planned
+Status: done
 
 Blank auto-land Start yields a handoff through the Codex thread or Cursor
 Shell hook that owns it. Codex sends no first turn, survives a parked launch
@@ -205,6 +205,12 @@ and revocation. Move cases out of the policy source file so its managed
 delivery case and this policy proof stay within 250 lines. Keep each case's
 resources explicit. Use the Vitest setup lifecycle for private origin and
 server materialization, and close them on failure.
+
+Accepted: the three Codex policy cases moved with their titles to
+`agent-launch-start-session-handoff-codex`, and the Cursor spec now runs on
+Vitest. Both use the server's boundary mode with its fake Codex or
+`installFakeCursor`. All 31 original assertions remain. Only the managed
+delivery case still runs on Chromium. Add `handoff-codex` to the final roster.
 
 ### 6. Deliver a blank isolated Start's landing and report its outcome
 Type: Behavior

@@ -1,13 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { completionReceiptSchema } from "../../src/completionReport.ts";
-import { markDoneAnswerSchema } from "../../src/doneMark.ts";
 import {
   deleteRecord,
   launch,
-  markDone,
 } from "../../test-support/agentLaunchBoundary.ts";
 import { expect, stored, test } from "../../test-support/support/codexStart.ts";
 import {
@@ -29,56 +27,6 @@ import {
 import { launchStoryIdentity } from "../../test-support/support/unattachedLaunchAssertions.ts";
 
 test.use({ serverMode: "boundary" });
-
-test("a blank Start hands Automatically land to its native conversation alone", async ({
-  dashboard,
-  codexProtocol,
-}) => {
-  if (!codexProtocol) throw new Error("No native fixture");
-  await launch(dashboard, {
-    ...makeMe.aLaunchRequest.adHoc({ host: "codex" }).please(),
-    policy: { workspace: "default-checkout", landing: "auto-land" },
-  });
-  const record = stored(dashboard.home)[0];
-  if (!record) throw new Error("No bound launch");
-  const { session, file, reporting } = landingHandoff(record);
-  expect(
-    codexProtocol.calls.some(({ method }) => method === "turn/start"),
-  ).toBe(false);
-  const handoff = (id?: string, ...args: string[]) =>
-    readHandoff(dashboard.home, session.workspace, id, ...args);
-  const bound = handoff(codexProtocol.threadId);
-  expect(bound).toContain("- landing: auto-land");
-  expect(bound).toContain(`Taken story: ${launchStoryIdentity(record)}`);
-  expect(bound).toContain(`Landing context: ${file}`);
-  expect(bound).toContain(
-    `Dashboard reporting context:\n- project: ${record.request.source}\n- host: codex\n- launch reference: ${reporting.reference}\n- reporting command: ${reporting.command}`,
-  );
-  expect(handoff("other-conversation")).toBe("");
-  expect(handoff()).toBe("");
-  expect(handoff("other-conversation", codexProtocol.threadId)).toBe("");
-
-  const launches = join(
-    dashboard.home,
-    ".open-dough/dashboard/agent-launches.json",
-  );
-  const parked = `${launches}.parked`;
-  renameSync(launches, parked);
-  try {
-    expect(handoff(codexProtocol.threadId)).toBe(bound);
-  } finally {
-    renameSync(parked, launches);
-  }
-  const done = await markDone(dashboard, {
-    source: record.request.source,
-    host: "codex",
-    session: codexProtocol.threadId,
-  });
-  expect(
-    markDoneAnswerSchema.parse(JSON.parse(done.body)).record.doneAt,
-  ).toBeDefined();
-  expect(handoff(codexProtocol.threadId)).toBe("");
-});
 
 const childPublication = test.extend({
   liveServer: "synchronous delivery child blocks the mounted receiver",
@@ -213,31 +161,3 @@ childPublication(
     expect(probeHandoff()).toBe("");
   },
 );
-
-for (const [landing, instruction] of [
-  ["auto-land", "Summarize the project"],
-  ["review", undefined],
-] as const) {
-  test(`a ${instruction ? "non-blank" : "blank"} ${landing} Start keeps no ready handoff`, async ({
-    dashboard,
-  }) => {
-    await launch(dashboard, {
-      ...makeMe.aLaunchRequest
-        .adHoc({
-          host: "codex",
-          ...(instruction === undefined ? {} : { instruction }),
-        })
-        .please(),
-      policy: { workspace: "isolated", landing },
-    });
-    const { session, establishedSession } = stored(dashboard.home)[0] ?? {};
-    if (!session || !establishedSession) throw new Error("No settled Start");
-    expect(
-      readHandoff(
-        dashboard.home,
-        establishedSession.workspace,
-        session.sessionId,
-      ),
-    ).toBe("");
-  });
-}
