@@ -14,6 +14,7 @@ import { messages } from "../../dashboard/test-support/dashboardPage.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { reportedNamingNext } from "../../dashboard/test-support/support/automaticStartReport.ts";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
+import { heldStartObserveMs } from "../../dashboard/server/automaticStartInbox.ts";
 import {
   expect,
   test,
@@ -62,7 +63,13 @@ test("a hold on the failed trunk build alerts once, opens the held story, and it
   });
   const destination =
     await test.step("Then the sender is offered the hold once, with the held story's URL", async () => {
-      await expect.poll(() => dashboard.notifierCalls().length).toBe(1);
+      // The hold is saved and offered at the inbox's next observation, which
+      // may start a whole period after the report and then take its own time.
+      await expect
+        .poll(() => dashboard.notifierCalls().length, {
+          timeout: 2 * heldStartObserveMs,
+        })
+        .toBe(1);
       const [url] = notificationUrls(dashboard);
       expect(url).toBe(
         `${dashboard.origin}/?project=open-dough&story=SEED-B%23b`,
