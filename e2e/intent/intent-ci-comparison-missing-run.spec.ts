@@ -49,7 +49,11 @@ for (const control of ["Check again", "reselection"] as const) {
       realHistory: true,
     });
     let runs: readonly CiRunAnswer[] = setup.runs;
-    committed.serveActions((argv) => trunkActions(runs, setup.proofs)(argv));
+    let requests = 0;
+    committed.serveActions((argv) => {
+      requests += 1;
+      return trunkActions(runs, setup.proofs)(argv);
+    });
     const reads = watchComparisonReads(page);
     let { panel } = await selectDoneStoryForCiComparison(page);
     await expect(comparisonReading(panel).activeComparison).toHaveText(
@@ -88,12 +92,12 @@ for (const control of ["Check again", "reselection"] as const) {
     await expectExactSourceCue(source);
     await expect(comparisonReading(panel).wallTimes.nth(2)).toHaveText("4 min");
     await expect.poll(() => reads.finished.proof).toBe(7);
-    const finalRequests = committed.actionsAsked();
+    const finalRequests = requests;
     await refresh();
     await expect(comparisonReading(panel).activeComparison).toHaveText(
       "Baseline compared with Landed",
     );
     await expect.poll(() => reads.finished.proof).toBe(10);
-    expect(committed.actionsAsked()).toBe(finalRequests);
+    expect(requests).toBe(finalRequests);
   });
 }

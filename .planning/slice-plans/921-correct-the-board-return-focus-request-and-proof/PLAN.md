@@ -201,7 +201,7 @@ e2e journeys that use `backToBoard`. Learning: the red case fails only after
 ### 2. The shared CommittedOrigin fake no longer knows the Done precondition
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 Weakness removed: the general `CommittedOrigin` fake imports a single
@@ -225,6 +225,12 @@ npx tsc --noEmit -p e2e && npm run typecheck:dashboard
 ```
 
 Search confirms that `actionsAsked` and `isDoneStoryPreconditionOpen` are gone.
+
+Delivered: the two specs' hunks of `2ccf0e80` were reversed exactly, and
+both specs pass with unchanged expected values. The type checks passed, and
+so did the 29 Done specs the trace reached through `doneStoryPrecondition.ts`.
+Other `CommittedOrigin` consumers are proven by the type checks only. They
+lose one member that none of them read.
 
 ### 3. The phone-width review check sees review below the banner and readable
 
