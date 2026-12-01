@@ -189,18 +189,56 @@ timer.
 ### See CI follow-up status change live
 
 **Identity:** SEED-336#stream-ci-follow-up-status
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-336#stream-ci-follow-up-status","dependencies":[{"supplier":{"identity":"SEED-335#keep-review-cues-current-with-sse","href":"seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse"},"implementation":"A typed machine-local event ask on the single revision stream, delivered from an in-process change announcement, with the page's stream hold and release suspending and resuming a recurring local read","rationale":"CI follow-up cards ride the same revision stream, change notification and page hold/release seam that the Taken review-cue story is building in requestedRevisionStream.ts, revisionCheckRead.ts and revisionStreamSchedule.ts. Starting first would make this story design that seam itself in parallel, duplicating the supplier's work and forcing two competing stream contracts.","condition":"On the integrated trunk, a streaming page receives story review states on its one revision stream connection at open and on each saved change, makes no recurring review GET while it holds the stream, and resumes its recurring read when the stream is released.","state":"waiting"}]}
+```
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/927-see-ci-follow-up-status-change-live/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"53fabfa60a171cdfc70401a5d97cc80db0a341b7b5020984576d68886ed0f69e","plan":"cdb0f97a90d1019ee827237f5360690da2967aabd649d529cd33952a3a4826d1"}}
 ```
 
 #### Goal
 
-A developer watching a completed story sees an automatic CI follow-up start
-and then settle when the dashboard records the result.
+A developer watching **Recently done** sees a done card's automatic CI
+follow-up change from a repeat in progress to its settled outcome as soon as
+the dashboard records it, without the page re-reading CI follow-up status on a
+timer.
 
-#### Scope and evaluation
+#### Scope
 
-Use the shared stream for changes to the existing CI follow-up status. A
-visible done card updates from rerun in progress to the settled outcome, with
-its existing explanation and evidence links, without recurring CI follow-up
-GETs on a streaming page. A page catching up reads the current recorded state.
+- A page that holds the revision stream also receives the CI follow-up cards
+  of the project its Board shows on that one connection: the current cards
+  when the stream opens or reopens, then each recorded change. It makes no
+  recurring CI follow-up GET and opens no extra connection. Done cards keep
+  their existing kinds, explanation, timings and review link.
+- A recorded change is any accepted write to the machine's CI follow-up
+  ledger by this dashboard process (admission of a landing, a repeat request,
+  an observed outcome). A new published revision that makes a story with a
+  retained follow-up Done also brings its card current without a periodic
+  read.
+- A page without a stream slot (the HTTP/1.1 budget) or with a dropped stream
+  keeps its recurring check and reads the cards at that check, as today. A
+  failed or unreadable read keeps the last confirmed cards.
+- Opening the retained follow-up review still reads its evidence on demand.
+
+#### Scope limits
+
+Not undertaken: a ledger change written by another dashboard process reaches
+a streaming page only when its stream reopens or the page reloads; a second
+or per-project stream; changes to CI collection cadence, follow-up rules,
+card meanings or the HTTP/1.1 stream budget.
+
+#### Key examples
+
+1. A visible streaming page shows a done card whose repeat is in progress →
+   collection records the repeat as recovered → the card shows the settled
+   explanation, repeat time and review link without a reload, and a quiet
+   minute afterwards makes zero CI follow-up GETs on one SSE connection,
+   measured against the current 15-second polling (requests, bytes and the
+   server's published-completion reads per answer).
+2. Trunk publishes a story as Done whose landing already has a retained
+   follow-up → its card shows the follow-up on that revision update.
+3. One page streams and another has no stream slot → a settled outcome
+   reaches the streaming page at once and the other at its next check; a
+   dropped stream's first reopen reconciles with the current recorded cards.
+4. The ledger becomes unreadable → shown cards keep their last confirmed
+   state and no change is announced.
