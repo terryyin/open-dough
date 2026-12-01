@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-441#retire-cursor-exit-file-proof-wait",
+  "mode": "story-branch",
+  "branch": "claude/retire-cursor-exit-file-proof-wait",
+  "host": "claude"
+}

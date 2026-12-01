@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Ai-chan",
-  "email": "ai-chan@example.org",
-  "identity": "SEED-418#order-combined-sessions-by-history",
-  "mode": "story-branch",
-  "branch": "claude/keep-combined-session-comparisons-faithful-to-hi",
-  "host": "claude"
-}

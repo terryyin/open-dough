@@ -1,15 +1,16 @@
 // Several published sessions of a story reviewed together: every recorded
-// range of each chosen session, in close order and recorded order, applied
-// from the first range's base. Each later range is restated onto the tree so
-// far with its own base as the merge base, so work between chosen ranges,
-// such as another writer's revision or a skipped session, is left out. A
-// file read is admitted only on the recomputed combination.
+// range of the chosen sessions, in Git ancestry order of their candidates,
+// applied from the first range's base. Each later range is restated onto the
+// tree so far with its own base as the merge base, so work between chosen
+// ranges, such as another writer's revision or a skipped session, is left
+// out. A file read is admitted only on the recomputed combination.
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import {
   inseparableExplanation,
   type StoryReview,
 } from "../src/storyReviewContract.ts";
 import { sharedCheckoutUncertainty } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
+import { checkAncestry, type GitCall } from "./gitRunner.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import {
   admitPublishedSessionFile,
@@ -32,7 +33,7 @@ import {
 
 type Combination =
   | { readonly baseline: string; readonly tree: string }
-  | { readonly conflicted: string }
+  | { readonly conflicted: string; readonly sessions: string[] }
   | { readonly missing: "repository" | "objects" };
 
 // The chosen sessions' records, in close order, each of the story.
@@ -52,6 +53,34 @@ async function chosenRecords(
   return records.sort((a, b) => a.closedAt.localeCompare(b.closedAt));
 }
 
+type OwnedRange = {
+  readonly sessionId: string;
+  readonly range: PublishedSessionRecord["ranges"][number];
+};
+
+// The chosen ranges ordered by their candidates' full ancestry, or undefined
+// when history cannot establish that order.
+async function inHistoryOrder(
+  ranges: readonly OwnedRange[],
+  call: GitCall,
+): Promise<OwnedRange[] | undefined> {
+  const ordered: OwnedRange[] = [];
+  for (const owned of ranges) {
+    const { candidate } = owned.range;
+    let at = ordered.length;
+    for (const [index, earlier] of ordered.entries()) {
+      if (await checkAncestry(candidate, earlier.range.candidate, call)) {
+        at = index;
+        break;
+      }
+      if (!(await checkAncestry(earlier.range.candidate, candidate, call)))
+        return undefined;
+    }
+    ordered.splice(at, 0, owned);
+  }
+  return ordered;
+}
+
 async function combination(
   source: PublishedSessionSource,
   records: readonly PublishedSessionRecord[],
@@ -60,10 +89,21 @@ async function combination(
   if (directoryState(source.repository).kind !== "available")
     return { missing: "repository" };
   const call = retainedObjectsCall(source.repository, signal);
-  const [first, ...later] = records.flatMap(({ sessionId, ranges }) =>
-    ranges.map((range) => ({ sessionId, range })),
-  );
-  if (first === undefined) return { missing: "objects" };
+  let ordered;
+  try {
+    ordered = await inHistoryOrder(
+      records.flatMap(({ sessionId, ranges }) =>
+        ranges.map((range) => ({ sessionId, range })),
+      ),
+      call,
+    );
+  } catch {
+    signal.throwIfAborted();
+    return { missing: "objects" };
+  }
+  const [first, ...later] = ordered ?? [];
+  if (ordered === undefined || first === undefined)
+    return { missing: "objects" };
   let tree = first.range.candidate;
   for (const { sessionId, range } of later) {
     const step = await restatedPoint(
@@ -72,7 +112,11 @@ async function combination(
       call,
     );
     if (step === undefined) return { missing: "objects" };
-    if (step.inseparable.size > 0) return { conflicted: sessionId };
+    if (step.inseparable.size > 0)
+      return {
+        conflicted: sessionId,
+        sessions: [...new Set(ordered.map((owned) => owned.sessionId))],
+      };
     tree = step.tree;
   }
   return { baseline: first.range.base, tree };
@@ -95,7 +139,8 @@ export async function combinedSessionsReview(
 ): Promise<StoryReview> {
   const records = await chosenRecords(source, identity, sessions, now, signal);
   const combined = await combination(source, records, signal);
-  if ("missing" in combined) return unreadPublishedChanges(combined.missing);
+  if ("missing" in combined)
+    return unreadPublishedChanges(combined.missing, "chosen sessions");
   if ("conflicted" in combined)
     return {
       kind: "landing-unavailable",
@@ -103,7 +148,7 @@ export async function combinedSessionsReview(
       explanation: inseparableExplanation("A chosen session"),
       inseparable: {
         session: combined.conflicted,
-        sessions: records.map(({ sessionId }) => sessionId),
+        sessions: combined.sessions,
       },
     };
   let files;
@@ -111,7 +156,7 @@ export async function combinedSessionsReview(
     files = await filesOf(source, combined, signal);
   } catch {
     signal.throwIfAborted();
-    return unreadPublishedChanges("changes");
+    return unreadPublishedChanges("changes", "chosen sessions");
   }
   const last = records[records.length - 1];
   const shared = records.some(({ ranges }) =>
