@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AutomaticStartSettings } from "./AutomaticStartSettings.tsx";
-import { FeedbackMaintenanceSettings } from "./FeedbackMaintenanceSettings.tsx";
+import {
+  FeedbackMaintenanceSettings,
+  type FeedbackMaintenanceOverview,
+} from "./FeedbackMaintenanceSettings.tsx";
 import { Icon } from "./Icon.tsx";
 import type { OpenAIConfigurationSource } from "./openAIConfigurationSource.ts";
 import { OpenAISettings } from "./OpenAISettings.tsx";
@@ -26,12 +29,14 @@ type SettingsView = (typeof views)[number][0];
 export function SystemSettings({
   projectSettings,
   openAISettings,
+  overview,
   selectedId,
   onSelect,
   onBack,
 }: {
   readonly projectSettings: ProjectSettingsSource;
   readonly openAISettings: OpenAIConfigurationSource;
+  readonly overview: FeedbackMaintenanceOverview;
   readonly selectedId: string | undefined;
   readonly onSelect: (source: PublishedSource | undefined) => void;
   readonly onBack: () => void;
@@ -78,7 +83,7 @@ export function SystemSettings({
           />
           <OpenAISettings source={openAISettings} />
           <TerminalThemeSettings />
-          <FeedbackMaintenanceSettings />
+          <FeedbackMaintenanceSettings {...overview} />
           <AutomaticStartSettings />
         </>
       ) : (

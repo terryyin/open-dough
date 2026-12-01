@@ -143,46 +143,53 @@ export function DashboardApplication({
             openSettings();
           }}
         >
-          <div hidden={settings} ref={dashboardView}>
-            {projects.length === 0 ? (
+          <ConfiguredDashboard
+            reads={reads}
+            settingsOpen={settings}
+            onOpenSettings={openSettings}
+            onDashboardReady={(value) => {
+              if (dashboard.current?.source?.id !== value.source?.id)
+                setSelected(value.source?.id);
+              dashboard.current = value;
+            }}
+          >
+            {(board, overview) => (
               <>
-                <header className="banner">
-                  <ProductMark />
-                  <SettingsGear onOpen={openSettings} />
-                </header>
-                <main className="frame-state">
-                  <h1>No projects configured</h1>
-                  <p>
-                    Open System settings → Projects to add a project and see its
-                    published work and start sessions.
-                  </p>
-                </main>
+                <div hidden={settings} ref={dashboardView}>
+                  {projects.length === 0 ? (
+                    <>
+                      <header className="banner">
+                        <ProductMark />
+                        <SettingsGear onOpen={openSettings} />
+                      </header>
+                      <main className="frame-state">
+                        <h1>No projects configured</h1>
+                        <p>
+                          Open System settings → Projects to add a project and
+                          see its published work and start sessions.
+                        </p>
+                      </main>
+                    </>
+                  ) : (
+                    board
+                  )}
+                </div>
+                {settings && (
+                  <SystemSettings
+                    projectSettings={settingsSources.projects}
+                    openAISettings={settingsSources.openAI}
+                    overview={overview}
+                    selectedId={selected ?? dashboard.current?.source?.id}
+                    onSelect={(source) => {
+                      dashboard.current?.select(source);
+                      setSelected(source?.id);
+                    }}
+                    onBack={back}
+                  />
+                )}
               </>
-            ) : (
-              <ConfiguredDashboard
-                reads={reads}
-                settingsOpen={settings}
-                onOpenSettings={openSettings}
-                onDashboardReady={(value) => {
-                  if (dashboard.current?.source?.id !== value.source?.id)
-                    setSelected(value.source?.id);
-                  dashboard.current = value;
-                }}
-              />
             )}
-          </div>
-          {settings && (
-            <SystemSettings
-              projectSettings={settingsSources.projects}
-              openAISettings={settingsSources.openAI}
-              selectedId={selected ?? dashboard.current?.source?.id}
-              onSelect={(source) => {
-                dashboard.current?.select(source);
-                setSelected(source?.id);
-              }}
-              onBack={back}
-            />
-          )}
+          </ConfiguredDashboard>
         </SettingsNavigation.Provider>
       </ProjectsOnPage>
     </SavedTerminalThemeProvider>

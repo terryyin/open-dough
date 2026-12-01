@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useVisibleProjects } from "./projectList.tsx";
 import { DashboardBanner } from "./DashboardBanner.tsx";
 import { usePublishedObservation } from "./publishedObservation.ts";
 import { useBoardScrolling } from "./boardScroll.ts";
 import { useAgentLaunches } from "./agentLaunches.ts";
+import type { FeedbackMaintenanceOverview } from "./FeedbackMaintenanceSettings.tsx";
 import { PageFrame } from "./PageFrame.tsx";
 import {
   FollowUpNavigationOnPage,
@@ -25,12 +26,18 @@ export type DashboardSelection = {
   readonly select: (source: PublishedSource | undefined) => void;
 };
 
-export function ConfiguredDashboard(props: {
+type ConfiguredDashboardProps = {
   readonly reads: PageReads;
   readonly settingsOpen: boolean;
   readonly onOpenSettings: () => void;
   readonly onDashboardReady: (value: DashboardSelection) => void;
-}) {
+  readonly children?: (
+    dashboard: ReactNode,
+    overview: FeedbackMaintenanceOverview,
+  ) => ReactNode;
+};
+
+export function ConfiguredDashboard(props: ConfiguredDashboardProps) {
   return (
     <TransientRecoveryOnPage>
       <ConfiguredDashboardBody {...props} />
@@ -43,12 +50,8 @@ function ConfiguredDashboardBody({
   settingsOpen,
   onOpenSettings,
   onDashboardReady,
-}: {
-  readonly reads: PageReads;
-  readonly settingsOpen: boolean;
-  readonly onOpenSettings: () => void;
-  readonly onDashboardReady: (value: DashboardSelection) => void;
-}) {
+  children,
+}: ConfiguredDashboardProps) {
   useBoardScrolling(settingsOpen);
   const projects = useVisibleProjects();
   const [sessionsNotice, noteSessions] = useState<MachineSessionsNotice>();
@@ -139,7 +142,7 @@ function ConfiguredDashboardBody({
     />
   );
 
-  return (
+  const dashboard = (
     <PageReadsOnPage reads={reads}>
       <LaunchesOnPage value={launches}>
         <StoryLaunchHandoffOnPage>
@@ -215,4 +218,10 @@ function ConfiguredDashboardBody({
       </LaunchesOnPage>
     </PageReadsOnPage>
   );
+  return children === undefined
+    ? dashboard
+    : children(dashboard, {
+        feedbackMaintenance: launches.feedbackMaintenance,
+        rereadSessions: launches.rereadSessions,
+      });
 }

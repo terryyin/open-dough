@@ -130,8 +130,12 @@ cases passed. See [diagnosis](diagnosis-attempt-wait-retry.md) and
 `ci-attempt-wait-repair-return.md` in checkout evidence.
 Independent review separated the two timing cases. The four-case mounted
 spec passed again. See `ci-attempt-wait-refactor-return.md`.
+The repair was accepted on the story branch at
+`73c4da7f14b8c7f07009aa18dfbb816beff09527` and registered with the same
+observer. The installed stash receipt confirmed restoration of the paused
+slice 4 files before work resumed.
 
-### Matched traffic baseline
+### Matched traffic comparison
 
 At `d1500fde5a75d81380651939bfd2046a17805e55` on the Mac on AC, run one
 Chromium worker with two visible pages sharing a server and an admitted
@@ -157,6 +161,30 @@ run `DOUGH_SESSION_TRAFFIC_PRELOAD=<evidence>/session-traffic-preload.mjs
 caffeinate -s -i npm run --silent test:e2e --
 e2e/sessions/machine-session-stream-traffic.spec.ts --workers=1
 --reporter=line`. Keep the scratch inputs with the execution evidence.
+
+The slice 4 candidate passed on the same Mac with the same fixture,
+4-second alert cadence, one worker and two visible pages. The candidate
+was based on `73c4da7f14b8c7f07009aa18dfbb816beff09527` plus the slice 4
+source. Both pages kept their original SSE connection.
+
+| Observation | Before | Candidate |
+| --- | ---: | ---: |
+| Overview GETs during the 60-second idle interval | 12 | 0 |
+| HTTP overview bytes and added session SSE frame bytes | 9,112 | 720 |
+| Overview body bytes and added session SSE frame bytes | 1,152 | 720 |
+| Native thread reads / settled machine samples | 27 / 27 | 15 / 15 |
+| Changed sample to first observed matching cue | 9,085 ms | 384 ms |
+
+The 15 samples match the one 4-second cadence across the two viewers.
+The bytes cover overview HTTP headers and encoded bodies plus exact
+session SSE frames, with the body-only comparison also shown. Existing Git
+frames, transport framing, and inbox traffic were outside this accounting.
+Cue latency covers one isolated transition per run and includes assertion
+overhead. The measured difference clears the planned idle and latency
+criteria. Candidate wall-check load was 9.47 on the 16-CPU Mac at launch.
+The logs and candidate terminal record are `session-traffic-baseline.log`,
+`session-traffic-candidate.log` and `session-traffic-candidate.log.run.json`.
+
 
 ## Ordered slices
 
@@ -259,11 +287,14 @@ See `slice3-return.md`, `slice3-verified.log.run.json` and
 `slice3-consumer-trace-with-dispositions.md` in checkout evidence.
 Independent review separated the browser recovery steps and reran the
 focused E2E and authored lint. See `slice3-refactor-return.md`.
+Accepted on `origin/codex/see-session-status-change-live` at
+`ccb406aeacf133502de18b9421bc2dacaecbd099` and attached to the existing
+branch observer. Publication receipt is in `slice3-delivery.log`.
 
 ### 4. Feedback maintenance uses the page's observed overview
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Example 4, settings save/remove and no-stream fallback, and the matched
 comparison below.
 
@@ -284,6 +315,20 @@ cue. Keep the comparison if idle requests and bytes fall, two viewers share the
 same native sampling, and the changed cue arrives without waiting for another
 browser polling turn. Record the fixture and remaining limits with the result.
 
+Accepted proof at the slice 4 boundary: authored lint and Dashboard types
+passed. The owning Settings view showed its typed maintenance fact and
+requested one reread after each confirmed Save or Remove. Seven mounted
+cases and 27 retained E2Es passed on the same production source. The final
+two new E2E cases separately passed after fixture corrections. They show
+Settings receiving Done through the Board's existing stream with no
+second poller, and one conditional HTTP overview when opened directly
+with an empty production catalog. Settings-to-Board focus was preserved.
+See `slice4-return.md`, `slice4-cases.log.run.json` and
+`slice4-consumer-trace-with-dispositions.md`. The matched 60-second result
+above independently verifies the planned traffic and latency improvement.
+Independent review separated the Settings browser steps and reran both
+cases with authored lint. See `slice4-refactor-return.md`.
+
 ## Story obligations
 
 ### G1. Browser overview cadence during server delivery rollout
@@ -299,7 +344,7 @@ Disposition: proved by slice 3: mounted held Done and deletion replies with pres
 ### G3. Settings has a separate overview reader during rollout
 Reported: slice 2 — "Settings retains its separate reads until slice 4."
 Story clause: "Keep one overview per page for the Board, sidebar and Feedback maintenance."
-Disposition: receiving slice 4
+Disposition: proved by slice 4: typed maintenance view, live Settings and empty-catalog E2Es, and matched traffic comparison
 
 ## Verification and readiness review
 
