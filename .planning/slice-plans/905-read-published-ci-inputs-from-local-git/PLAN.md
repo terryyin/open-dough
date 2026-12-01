@@ -191,7 +191,11 @@ window is `judgedRevisions` in `baseCiNearest.ts`. Proof:
 `intent-ci-status-read-boundary.spec.ts`, the new
 `intent-ci-status-shared-refresh.spec.ts` (one held check for status and
 Board; kept and malformed forms add no origin or GitHub calls) and every
-trace-selected suite passed.
+trace-selected suite passed. CI repair: the trace missed
+`intent-file-purpose-proof.spec.ts`, which expected the retired GitHub
+listing's subject; it now expects each head's own subject (`headSubject`),
+and the whole `e2e/intent` group passed. Trace subject consumers by the
+rendered status text, not only by request names.
 
 ### 3. Judge a published story branch at the shared verified head
 

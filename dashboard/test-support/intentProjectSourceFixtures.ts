@@ -25,6 +25,9 @@ export const browsedAt = (at: "A" | "B") => ({
   "dashboard/tests/folder/a.spec.ts": spec(`a at ${at}`),
 });
 
+// Each published trunk head's commit subject, as CI status names it.
+export const headSubject = { A: "Publish login", B: "Rewrite login" };
+
 // Intent opened on CI status at A, its trunk then moved to B.
 export async function openIntentAtABeforeB(
   page: Page,
@@ -46,7 +49,7 @@ export async function openIntentAtABeforeB(
     })
     .withRevision("A", {
       parents: ["docs"],
-      message: "Publish login",
+      message: headSubject.A,
       files: {
         ...openDough.files,
         ".planning/open-dough.json": intentSettingsText(openDoughSettings),
@@ -55,7 +58,7 @@ export async function openIntentAtABeforeB(
       },
     })
     .withRevision("B", {
-      message: "Rewrite login",
+      message: headSubject.B,
       parents: ["A"],
       files: browsedAt("B"),
     })
