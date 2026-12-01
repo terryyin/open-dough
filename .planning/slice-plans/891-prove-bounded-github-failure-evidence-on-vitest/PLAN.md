@@ -312,3 +312,18 @@ for every local and CI failure. Hosted CI runs the full groups.
 Reported: slice 1 — "The incident-history record check was not carried over: source, category `content`, cause `output-bound`, no status or rate limit, and no secret in the history."
 Story clause: "authenticated GitHub reads leave bounded, safe evidence of their failures"
 Disposition: proved by slice 3: `dashboard/backend-tests/observation/authenticated-read-output-bound-incident-node.spec.ts` observes the admitted allocation incident through `record.failures` and independently polls its written entry before inspecting the private files.
+
+## Execution complete
+
+Product advice: no change. The delivered test migration keeps in-process
+diagnostic proofs fast and retains real dashboard processes where process
+lifecycle supplies the observation. All seven scoped legacy paths are
+removed or discovered as Node Vitest. The separate runner cutover remains
+the consumer of that result.
+
+Product and proof review covered implementation through
+`5f56d2803057fa10911b2c055ef8755e34ee4f49`. The migration follows
+[ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
+and the test North Star. Process review is deferred into wrap-up because
+the retirement of the legacy admission assertions warrants the selected
+Intent Coverage check. Branch CI is pending at the review boundary.
