@@ -189,7 +189,7 @@ discovery. Independent refactor found no change needed. See checkout evidence
 ### 3. Leave an incident-history record for an oversized answer
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: an admitted read whose answer exceeds the output bound leaves an
@@ -201,6 +201,18 @@ Proof: the route in Decisive premises, asserting `record.failures` and the
 private record files on disk carry no marker. Give the case 30 s inside the
 case. Scratch-break `failureCategoryOf` so `output-bound` falls to the
 default: the case fails. Revert and it passes.
+
+Accepted proof: the 33 MiB admitted allocation lookup returns 502 and the
+diagnostics endpoint returns its `output-bound` incident with source, pin,
+`addition` category and `local` classification. Upstream status, rate-limit
+metadata and the synthetic marker are absent. The same failed-read entry
+appears in the private on-disk record and its files omit the marker. The
+classification scratch change produced `unknown` and failed the intended
+assertion. The restored Node case passed. The sole subject spec reuses the
+existing middleware, MakeMe fixture and diagnostic readers, and the scope
+review found no refactor candidate. See checkout evidence `slice3-return.md`.
+Slice 2 was accepted on the execution branch at
+`d718b169ef524778ee47223b1e471fb4ef4595e1`.
 
 ### 4. Read bounded incident evidence across processes on Node Vitest
 
@@ -275,4 +287,4 @@ for every local and CI failure. Hosted CI runs the full groups.
 ### G1. Oversized-output incident record (first reported in slice 1 of plan 862)
 Reported: slice 1 — "The incident-history record check was not carried over: source, category `content`, cause `output-bound`, no status or rate limit, and no secret in the history."
 Story clause: "authenticated GitHub reads leave bounded, safe evidence of their failures"
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `dashboard/backend-tests/observation/authenticated-read-output-bound-incident-node.spec.ts` observes the admitted allocation incident through `record.failures` and independently polls its written entry before inspecting the private files.
