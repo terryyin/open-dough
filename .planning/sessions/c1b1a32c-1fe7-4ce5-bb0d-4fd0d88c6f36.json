@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "c1b1a32c-1fe7-4ce5-bb0d-4fd0d88c6f36",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T01:06:55.533Z",
+  "story": "SEED-441#retire-cursor-exit-file-proof-wait",
+  "ranges": [
+    {
+      "base": "a92f55c9f7a26657b0b60855e932d877f770594c",
+      "candidate": "64f91f4fac93789df8e925e22dabfc7a4c8b46a5"
+    },
+    {
+      "base": "64f91f4fac93789df8e925e22dabfc7a4c8b46a5",
+      "candidate": "8b45e04a61c70c8c1a0b4af026d1e929da5a0174"
+    },
+    {
+      "base": "8b45e04a61c70c8c1a0b4af026d1e929da5a0174",
+      "candidate": "dc258cab3833365c074464ca907b022c744d4249"
+    },
+    {
+      "base": "dc258cab3833365c074464ca907b022c744d4249",
+      "candidate": "0cf8df3239eb03334cfd8bc7d0486e9556b3f405"
+    }
+  ]
+}
