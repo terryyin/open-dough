@@ -214,6 +214,7 @@ shell session `38954`. The trunk Take was outside this observer's coverage.
 Replanning permission follows the existing scope.
 
 Slice 1 was accepted on the story branch at `ce18020abef6db7f08609959e13be13f7bc11699`.
+Slice 2 was accepted on the story branch at `8bab6fa6848f0f268a97b19d3b67221ce4bca9f5`.
 
 ## Ordered slices
 
@@ -314,7 +315,7 @@ refactor was read-only. Pinned trunk `f08a8e945` had no sibling frontend change.
 ### 3. Keep one proof each of review announcement and stream delivery
 
 Type: Structure (retrospective correction: redundant proof)
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 Structure: the survivors' discrimination is settled (see premises).
@@ -343,6 +344,17 @@ npm run --silent lint -- --authored && \
 
 The Playwright backend spec runs in its own command, as plan 925 found.
 Record the refresh spec's first-test duration before and after the change.
+
+Accepted proof over `8bab6fa68`: authored lint, six backend Vitest cases, the
+dedicated review-stream browser spec, and both refresh E2E cases passed. The
+preparation discriminators still cover the removed announcement proof. The
+first refresh case measured 5,890 ms before and 3,317 ms after in matched
+single runs. The unchanged second case also ran faster, so the pair does not
+isolate the saving. The refresh still checks Story A's positive Reviewed state
+after publication, and both tabs then show Unreviewed with zero receiving-tab
+review GETs. The test-only change touches the two subject specs. Inspection and
+a product search found no further refactor candidate. Commands, proof records
+and trace are indexed by `slice-3-return.md` in the checkout's Git evidence.
 
 ## Proof ownership
 
