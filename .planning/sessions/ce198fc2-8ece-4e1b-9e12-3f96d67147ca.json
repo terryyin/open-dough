@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "ce198fc2-8ece-4e1b-9e12-3f96d67147ca",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T13:04:24.410Z",
+  "story": "SEED-353#declare-runtime-observation-repository-state",
+  "ranges": [
+    {
+      "base": "9de45d5a2a3f84f308eb4a0a8775bc501a089bfe",
+      "candidate": "e80bd948f734eb7e091c3a0d754a5d3171d35240"
+    }
+  ]
+}
