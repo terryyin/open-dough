@@ -162,6 +162,15 @@ memory. The repeat uses its own 60-second `ProjectRefresh`. The three cases
 listed individually on Node. The change only touches the subject spec and
 reuses the existing fixture and data builders.
 
+Slice 2 was published at `207e07885dfd88ee0573bd0903804142746e4e77`
+and registered on the execution-branch observer. Dashboard typecheck passed.
+
+## Execution complete
+
+Product advice: no change. The runtime record accounts for the complete
+published Intent family. The runner-cutover story can consume this proof
+disposition, and the browser journeys continue to own visible behavior.
+
 ## Proof and local gate
 
 The focused proof command for each slice is
