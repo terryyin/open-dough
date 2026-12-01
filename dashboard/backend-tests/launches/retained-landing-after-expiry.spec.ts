@@ -1,14 +1,15 @@
 // Landing capture follows a launch into its retained record after startup
 // expiry. The installed publisher's retry is in ./declared-blank-launch-publication.spec.ts.
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
-import { LandingAuthorityBuilder } from "../../../Distribution/tests/support/launchLandingEvidenceTestData.mjs";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { launchRetentionDays } from "../../src/launchRecord.ts";
-import { settleAttempt } from "../../server/launchAttemptSettlement.ts";
+import { expect, test, vi } from "vitest";
 import {
+  git,
+  revParse,
+} from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { launchRetentionDays } from "../../src/launchRecord.ts";
+import {
+  keepAttempt,
   keptAttempts,
   replaceAttempts,
 } from "../../server/launchAttemptStore.ts";
@@ -17,112 +18,68 @@ import {
   handleLanding,
   machineLandingStores,
 } from "../../server/launchLandingReporting.ts";
-import { replaceRecords } from "../../server/launchRecordDocument.ts";
+import { bindRecord } from "../../server/launchRecordBinding.ts";
 import { deleteRecord, keptSession } from "../../server/launchRecordStore.ts";
-import { attemptRun } from "../../server/launchRun.ts";
 import { machineDashboardPath } from "../../server/machineHome.ts";
-import { OwnedAttempts } from "../../server/ownedAttempts.ts";
-import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
-import { StartProgress } from "../../server/startProgress.ts";
+import { source } from "../support/doneCaptureCase.ts";
+import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
 import {
-  commit,
-  commonGitDir,
-  git,
-} from "../../test-support/support/launchLanding.ts";
-import { startOrigin } from "../../test-support/support/startOrigin.ts";
-import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
-import { dashboardOrigin } from "../support/publisherDashboardOrigin.ts";
+  dashboardOrigin,
+  dashboardReporting,
+} from "../support/publisherDashboardOrigin.ts";
 
-const source = makeMe.aPublishedSource.openDough.please();
-const repository = makeMe.aRepository.please();
 const day = 86_400_000;
 const expired = (launchRetentionDays + 1) * day;
-const originMain = (workspace: string) =>
-  git(workspace, "ls-remote", "origin", "refs/heads/main").slice(0, 40);
-
-beforeAll(async () => {
-  const initial = await startOrigin(repository);
-  try {
-    keepStartedOrigin("claude", repository, initial);
-  } finally {
-    initial.cleanup();
-  }
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-});
 
 test("a bound launch's retained record records and replays the comparison prepared before its attempt expired", async () => {
-  const origin = await startOrigin(repository);
-  onTestFinished(() => {
-    origin.cleanup();
-  });
-  vi.stubEnv("HOME", path.join(origin.machine, "home"));
-  const unmount = mountProjectConfiguration("production");
-  const acceptedAttempt = makeMe.anAcceptedAttempt
-    .adHocStart(
-      { workspace: "isolated", landing: "auto-land" },
-      { instruction: "Session" },
+  const branch = "claude/retained-landing";
+  const identity = "SEED-413#retained-landing";
+  const {
+    checkout,
+    worktrees,
+    records: { "retained-session": launch },
+    work: { retained: revision },
+  } = await aDoneCaptureCase()
+    .withOrigin()
+    .withWorkspace(branch)
+    .withIsolatedLaunch("retained-session", { launched: 0 }, branch, (record) =>
+      record
+        .adHoc({ title: "Retained launch", storyIdentity: identity })
+        .reportingThrough(dashboardReporting),
     )
-    .reportingTo(dashboardOrigin)
+    .withWork(
+      (at) => makeMe.aCheckoutWork.committing("retained", { at: at(0) }),
+      { in: branch },
+    )
+    .kept()
     .please();
-  const host = makeMe.aHostSession
-    .claude({ sessionId: "retained-session" })
-    .named("Session")
+  const { base, gitDirectory: repository } = checkout;
+  const workspace = worktrees[branch];
+  const authority = makeMe.aLandingAuthority
+    .ofRepository(repository)
+    .inWorktree({ workspace, branch })
+    .forStory(identity)
     .please();
-  const owned = new OwnedAttempts();
-  const own = owned.own(acceptedAttempt.request, acceptedAttempt);
-  try {
-    await settleAttempt(owned, own, (current, notes) =>
-      attemptRun(source, current, {
-        notes,
-        progress: new StartProgress(),
-        doneMarks: { reported: () => undefined },
-        native: () => ({
-          launch: () =>
-            Promise.resolve({
-              kind: "launched",
-              session: host,
-              sessionState: makeMe.aSessionState.loaded("working").please(),
-            }),
-        }),
-      }),
-    );
-  } finally {
-    unmount();
-  }
-  const { attempt } = own;
-  if (
-    attempt.outcome?.kind !== "launched" ||
-    attempt.settledAt === undefined ||
-    attempt.publication.kind !== "published" ||
-    attempt.publication.identity === undefined ||
-    attempt.landingRepository === undefined
-  )
-    throw new Error(
-      `Expected a settled reporting launch: ${JSON.stringify(own.attempt)}`,
-    );
-  const { workspace } = attempt.landingRepository;
-  const base = originMain(workspace);
-  const revision = commit(workspace, "retained.txt");
+  const settledAt = launch.launchedAt;
+  const attempt = makeMe.anAcceptedAttempt
+    .reportingFor(launch)
+    .landingIn(authority)
+    .published(base, identity)
+    .settledAt(settledAt)
+    .please();
+  await keepAttempt(attempt);
+  await bindRecord(source, launch);
   const landing = makeMe.aLandingSubmission
-    .forLaunch({
-      reference: attempt.id,
-      identity: attempt.publication.identity,
-    })
+    .forLaunch({ reference: attempt.id, identity })
     .comparing({ base, revision })
     .please();
-  const settled = new Date(attempt.settledAt);
-  const kept = () => keptSession(source.id, host);
-  const reporting = (await kept())?.landingReporting;
-  const authority = reporting?.authority;
-  expect(reporting).toMatchObject({
-    authority: attempt.landingRepository,
-    settledAt: settled.toISOString(),
+  const kept = () => keptSession(source, launch.session);
+  expect((await kept())?.landingReporting).toMatchObject({
+    authority,
+    settledAt,
   });
 
+  const settled = new Date(settledAt);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(settled.getTime() + day);
   const prepared = await handleLanding(landing, dashboardOrigin, "prepare");
@@ -132,7 +89,7 @@ test("a bound launch's retained record records and replays the comparison prepar
     { ref: `${pinned}/base`, objectId: base },
     { ref: `${pinned}/revision`, objectId: revision },
   ];
-  expect(await heldLandingPins(authority?.repository ?? "")).toEqual(pins);
+  expect(await heldLandingPins(repository)).toEqual(pins);
 
   vi.setSystemTime(settled.getTime() + expired);
   await replaceAttempts((stored) => stored);
@@ -140,7 +97,7 @@ test("a bound launch's retained record records and replays the comparison prepar
   const attemptsFile = machineDashboardPath("launch-attempts.json");
   const attemptsBefore = readFileSync(attemptsFile, "utf8");
 
-  git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+  await git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
   const recorded = await handleLanding(landing, dashboardOrigin, "record");
   expect(recorded).toEqual({ ...prepared, state: "recorded" });
   const accepted = (await kept())?.landing;
@@ -160,57 +117,63 @@ test("a bound launch's retained record records and replays the comparison prepar
   expect(await handleLanding(landing, dashboardOrigin, "record")).toEqual(
     recorded,
   );
-  expect(originMain(workspace)).toBe(revision);
-  expect(await heldLandingPins(authority?.repository ?? "")).toEqual(pins);
+  if (!("origin" in checkout)) throw new Error("Missing the declared origin.");
+  expect(await revParse(checkout.origin, "refs/heads/main")).toBe(revision);
+  expect(await heldLandingPins(repository)).toEqual(pins);
   expect(readFileSync(attemptsFile, "utf8")).toBe(attemptsBefore);
 });
 
 test("a retained record refuses another story, a changed workspace or branch, and its deletion, without recreating the record", async () => {
   const branch = "claude/session";
   const identity = "SEED-A#a";
-  const began = new Date();
-  const checkout = await materializeRepository(
-    makeMe.aRepository
-      .withRevision("base")
-      .withWorkspace(branch, { from: "base" })
-      .please(),
-  );
-  onTestFinished(checkout.cleanup);
-  vi.stubEnv("HOME", path.join(checkout.fixture, "home"));
-  const { execution: workspace } = checkout;
-  if (workspace === undefined)
-    throw new Error("Missing the retained worktree.");
-  const base = checkout.revisions.base;
-  const revision = commit(workspace, "retained.txt");
+  const settledAt = new Date().toISOString();
+  const {
+    checkout: { base },
+    worktrees,
+    records: { "retained-session": retainedLaunch },
+    work: { retained: revision },
+  } = await aDoneCaptureCase()
+    .withOrigin()
+    .withWorkspace(branch)
+    .withIsolatedLaunch(
+      "retained-session",
+      { launched: 0 },
+      branch,
+      (launch, { checkout, worktrees }) => {
+        const workspace = worktrees[branch];
+        if (workspace === undefined)
+          throw new Error("Missing the retained worktree.");
+        return launch
+          .adHoc({ title: "Session", storyIdentity: identity })
+          .reportingThrough(dashboardReporting)
+          .withLandingReporting({
+            origin: dashboardOrigin,
+            authority: makeMe.aLandingAuthority
+              .ofRepository(checkout.gitDirectory)
+              .inWorktree({ workspace, branch })
+              .forStory(identity)
+              .please(),
+            preparations: [],
+            settledAt,
+          })
+          .launchedAt(settledAt);
+      },
+    )
+    .withWork(
+      (at) => makeMe.aCheckoutWork.committing("retained", { at: at(0) }),
+      { in: branch },
+    )
+    .kept()
+    .please();
+  const workspace = worktrees[branch];
   const landing = makeMe.aLandingSubmission
-    .forLaunch({ identity })
+    .forLaunch({ reference: dashboardReporting.reference, identity })
     .comparing({ base, revision })
     .please();
-  const retainedLaunch = makeMe.aLaunchRecord
-    .adHoc({ title: "Session", storyIdentity: identity })
-    .inIsolatedWorkspace({ workspace, branch, startingRevision: base })
-    .reportingThrough({
-      origin: dashboardOrigin,
-      command: "report",
-      reference: landing.reference,
-    })
-    .withLandingReporting({
-      origin: dashboardOrigin,
-      authority: new LandingAuthorityBuilder()
-        .ofRepository(commonGitDir(workspace))
-        .inWorktree({ workspace, branch })
-        .forStory(identity)
-        .please(),
-      preparations: [],
-      settledAt: began.toISOString(),
-    })
-    .launchedAt(began.toISOString())
-    .please();
-  await replaceRecords(() => ({ [source.id]: [retainedLaunch] }));
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(began.getTime() + expired);
+  vi.setSystemTime(Date.parse(settledAt) + expired);
   const host = retainedLaunch.session;
-  const record = await keptSession(source.id, host);
+  const record = await keptSession(source, host);
   if (record?.establishedSession === undefined)
     throw new Error("Expected the retained record.");
   const unauthorized =
@@ -225,7 +188,7 @@ test("a retained record refuses another story, a changed workspace or branch, an
   const moved = (change: Partial<typeof established>) =>
     changed({ establishedSession: { ...established, ...change } });
   const withdrawn = changed({
-    landingReporting: { ...retained, deletedAt: began.toISOString() },
+    landingReporting: { ...retained, deletedAt: settledAt },
   });
   for (const [report, stores, message] of [
     [{ ...landing, identity: "SEED-1#a" }, machineLandingStores, unauthorized],
@@ -236,15 +199,15 @@ test("a retained record refuses another story, a changed workspace or branch, an
     await expect(
       handleLanding(report, dashboardOrigin, "prepare", stores),
     ).rejects.toMatchObject({ status: 409, message });
-  expect(await keptSession(source.id, host)).toEqual(record);
+  expect(await keptSession(source, host)).toEqual(record);
   expect(await heldLandingPins(retained.authority.repository)).toEqual([]);
 
-  expect(await deleteRecord(source.id, host)).toBe(true);
+  expect(await deleteRecord(source, host)).toBe(true);
   await expect(
     handleLanding(landing, dashboardOrigin, "prepare"),
   ).rejects.toMatchObject({
     status: 404,
     message: "This dashboard accepted no such reporting launch.",
   });
-  expect(await keptSession(source.id, host)).toBeUndefined();
+  expect(await keptSession(source, host)).toBeUndefined();
 });

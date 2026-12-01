@@ -10,9 +10,11 @@
 // and ./declared-blank-launch-publication.spec.ts.
 import path from "node:path";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
-import { LandingAuthorityBuilder } from "../../../Distribution/tests/support/launchLandingEvidenceTestData.mjs";
+import {
+  git,
+  revParse,
+} from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { settleAttempt } from "../../server/launchAttemptSettlement.ts";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import { heldLandingPins } from "../../server/launchLandingGit.ts";
@@ -22,15 +24,15 @@ import { OwnedAttempts } from "../../server/ownedAttempts.ts";
 import { mountProjectConfiguration } from "../../server/projectConfiguration.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import { unattachedInput } from "../../server/unattachedInput.ts";
-import {
-  commit,
-  commonGitDir,
-  git,
-} from "../../test-support/support/launchLanding.ts";
+import { commonGitDir } from "../../test-support/support/launchLanding.ts";
 import { startOrigin } from "../../test-support/support/startOrigin.ts";
 import { worktree } from "../../test-support/support/startSessionLanding.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
-import { dashboardOrigin } from "../support/publisherDashboardOrigin.ts";
+import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
+import {
+  dashboardOrigin,
+  dashboardReporting,
+} from "../support/publisherDashboardOrigin.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
 const repository = makeMe.aRepository.please();
@@ -128,52 +130,43 @@ test("a Wait for review Start hands its session a landing context bound to its s
 test("the landing owner refuses another story, host, dashboard or target, then prepares and records the story's own comparison", async () => {
   const identity = "SEED-A#a";
   const branch = "claude/tidy-the-readme-wording";
-  const checkout = await materializeRepository(
-    makeMe.aRepository
-      .withRevision("base")
-      .withWorkspace(branch, { from: "base" })
-      .please(),
-  );
-  onTestFinished(async () => {
-    vi.unstubAllEnvs();
-    await checkout.cleanup();
-  });
-  vi.stubEnv("HOME", path.join(checkout.fixture, "home"));
-  const { execution: workspace } = checkout;
-  if (workspace === undefined) throw new Error("Missing the launch worktree.");
-  const landingRepository = commonGitDir(workspace);
-  const originMain = () =>
-    git(workspace, "ls-remote", "origin", "refs/heads/main").slice(0, 40);
-  const base = originMain();
-  const revision = commit(workspace, "later.txt");
-  const landing = makeMe.aLandingSubmission
-    .forLaunch({ identity })
-    .comparing({ base, revision })
+  const {
+    checkout,
+    worktrees,
+    work: { later: revision },
+  } = await aDoneCaptureCase()
+    .withOrigin()
+    .withWorkspace(branch)
+    .withWork((at) => makeMe.aCheckoutWork.committing("later", { at: at(0) }), {
+      in: branch,
+    })
+    .kept()
+    .please();
+  const { base, gitDirectory: landingRepository } = checkout;
+  const workspace = worktrees[branch];
+  const authority = makeMe.aLandingAuthority
+    .ofRepository(landingRepository)
+    .inWorktree({ workspace, branch })
+    .forStory(identity)
     .please();
   const pending = makeMe.anAcceptedAttempt
-    .withId(landing.reference)
+    .withId(dashboardReporting.reference)
     .adHocStart(
       { workspace: "isolated", landing: "review" },
       { instruction: text },
     )
     .reportingTo(dashboardOrigin)
     .capturingLanding({
-      reporting: {
-        origin: dashboardOrigin,
-        reference: landing.reference,
-        command: "report",
-      },
-      landingRepository: new LandingAuthorityBuilder()
-        .ofRepository(landingRepository)
-        .inWorktree({ workspace, branch })
-        .forStory(identity)
-        .please(),
+      reporting: dashboardReporting,
+      landingRepository: authority,
     })
+    .published(base, identity)
     .please();
-  await keepAttempt({
-    ...pending,
-    publication: { kind: "published", identity, revision: base },
-  });
+  await keepAttempt(pending);
+  const landing = makeMe.aLandingSubmission
+    .forLaunch({ reference: pending.id, identity })
+    .comparing({ base, revision })
+    .please();
   const kept = async () =>
     (await keptAttempts())?.find((entry) => entry.id === pending.id);
 
@@ -200,7 +193,8 @@ test("the landing owner refuses another story, host, dashboard or target, then p
     ).rejects.toMatchObject({ status, message });
   expect(await kept()).not.toHaveProperty("landingPreparations");
   expect(await heldLandingPins(landingRepository)).toEqual([]);
-  expect(originMain()).toBe(base);
+  if (!("origin" in checkout)) throw new Error("Missing the declared origin.");
+  expect(await revParse(checkout.origin, "refs/heads/main")).toBe(base);
 
   const preparedReceipt = await handleLanding(
     landing,
@@ -224,7 +218,7 @@ test("the landing owner refuses another story, host, dashboard or target, then p
 
   // Accepted on the origin before its native session's record exists: the
   // attempt keeps the accepted comparison until that record takes it.
-  git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+  await git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
   expect(await handleLanding(landing, dashboardOrigin, "record")).toEqual({
     ...preparedReceipt,
     state: "pending-native-session",

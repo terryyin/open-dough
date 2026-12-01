@@ -17,6 +17,8 @@
   Observer coordinator `nao-0d703bfa`, mailbox `/tmp/dough-ci-501/watch-VCKTof`,
   PID `88111`, command session `15583`, yielded cell `g275:7`.
 - No explicit replan override was supplied.
+- Slice 1 was accepted on the execution branch at
+  `a95b28559a0028dc074a39d4f7f3cb689cbd222f`.
 
 ## Goal and scope
 
@@ -122,7 +124,7 @@ forms. Dashboard typecheck passed.
 ### 2. Retained, pending and story-bound captures compare named revisions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a retained record after expiry, a landing accepted before native
 binding, or the landing owner's refusal table starts from a declared launch
@@ -136,6 +138,14 @@ or workspace with a named base and result → the recorded, replayed,
 - Remove `launchLanding.ts`'s `commit` and `git` from these imports.
 
 Proof: those three specs pass.
+
+Accepted proof: authored lint and all three backend specs passed (5 tests).
+The retained record imports its declared attempt authority and settlement
+through real binding, then records and replays with the same pins after
+expiry. Pending capture and completion remain independent before and after
+native binding. The landing owner rejects the unchanged authority variants,
+keeps trunk at the declared base until the visible push, and then records the
+named pair pending native identity. The real Start handoff still passes.
 
 ### 3. One-shot captures declare their results and the competing writer
 
