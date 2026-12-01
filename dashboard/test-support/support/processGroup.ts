@@ -99,6 +99,16 @@ export function readPid(pidPath: string): number | undefined {
   return Number.isInteger(pid) && pid > 0 ? pid : undefined;
 }
 
+// The signal that ended a fake process, which it records beside its pid file
+// on the way out; undefined while it runs or when it ended on its own.
+export function readExitSignal(pidPath: string): string | undefined {
+  try {
+    return readFileSync(`${pidPath}.exited`, "utf8").trim();
+  } catch {
+    return undefined;
+  }
+}
+
 export function processAlive(pid: number | undefined): boolean {
   if (pid === undefined) {
     return false;

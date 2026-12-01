@@ -2,15 +2,14 @@
 // (../../server/authenticatedRead.ts, ../../server/ghRead.ts) stays for the
 // waiter that remains and ends when the last waiter leaves. In process over
 // Node HTTP with the real CLI `gh`: the in-process transport does not create
-// that child. Disconnect of one request,
-// the read's own bound, and boundary close stay with their predecessor specs.
+// that child. The read's own bound: ./authenticated-read-owned-bound.spec.ts.
 
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, onTestFinished, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
   processAlive,
+  readExitSignal,
   readPid,
 } from "../../test-support/support/processGroup.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
@@ -58,13 +57,7 @@ const leaving = (query: string) =>
 
 const childPid = () => readPid(boundary.gh.pidPath);
 
-function childExitedBy(): string | undefined {
-  try {
-    return readFileSync(`${boundary.gh.pidPath}.exited`, "utf8").trim();
-  } catch {
-    return undefined;
-  }
-}
+const childExitedBy = () => readExitSignal(boundary.gh.pidPath);
 
 test(
   "one departing waiter leaves the shared pinned read alive and its peer is answered",
@@ -137,7 +130,9 @@ test(
         shared.asked,
       ]);
       holding.release();
-      expect((await readAt(server, ofSource(shared.query))).status).toBe(200);
+      const retried = await readAt(server, ofSource(shared.query));
+      expect(retried.status).toBe(200);
+      expect(JSON.parse(retried.body)).toEqual(shared.answer);
       expect(allocationRequestsSince(server, holding.before)).toEqual([
         shared.asked,
         shared.asked,

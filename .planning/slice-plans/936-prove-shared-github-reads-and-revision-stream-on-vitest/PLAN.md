@@ -117,7 +117,7 @@ names below are relative to `dashboard/backend-tests/observation/` and use the
 ### 1. Shared pinned reads end when their waiters or bound end
 
 Type: Behavior
-Status: planned
+Status: done
 
 Two readers join one held CLI lookup. One departure leaves its peer's
 answer and the child live. Last departure or the work's own deadline ends
@@ -132,6 +132,15 @@ retry assertions distinguish their respective outcomes before retiring
 `shared-failures`, the first two `shared-waiters` cases and the disconnect
 and timeout cases in `subprocess-lifecycle` (five legacy cases). Keep the
 shutdown cases until slice 2.
+
+Accepted: `owned-lifetime` observes one departure (peer answer, live child)
+and last departure (SIGTERM, retry body). `owned-bound` observes the own
+deadline (exact timeout body) and the late joiner. Breaking the waiter count
+failed the departure cases. Tripling the shared read's own timer in
+`OutstandingReads.#started` failed the late joiner's own-bound assertion.
+Changing the constructor bound alone did not, because the request owner names
+its bound per read. `ghExitedBy` left `dashboardServer.ts` with its last
+callers.
 
 ### 2. Dashboard shutdown releases pinned children and queued reads
 

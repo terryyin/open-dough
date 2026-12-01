@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -237,7 +237,7 @@ test("a departed allocation reader ends its child and a later request gets its a
   expect(processGroup.processAlive(pid)).toBe(true);
   leaving.cutAfter(0);
   await expect.poll(() => processGroup.processAlive(pid)).toBe(false);
-  expect(readFileSync(`${pidPath}.exited`, "utf8").trim()).toBe("SIGTERM");
+  expect(processGroup.readExitSignal(pidPath)).toBe("SIGTERM");
   held.release();
   const response = await http.rawRequest(options);
   expect(response.status).toBe(200);

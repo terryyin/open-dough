@@ -1,6 +1,8 @@
 // The authenticated read boundary owns pinned REST subprocesses. This proves
-// they end on disconnect, their own wait bound, and server shutdown. Shared
-// branch listing ownership is covered in the dedicated listing boundary specs.
+// they end on server shutdown. Disconnect and the read's own bound:
+// ./authenticated-read-owned-lifetime.spec.ts and
+// ./authenticated-read-owned-bound.spec.ts. Shared branch listing ownership is
+// covered in the dedicated listing boundary specs.
 
 import { expect, test } from "../../test-support/support/pageTest.ts";
 import {
@@ -12,95 +14,9 @@ import { readUrl } from "../../test-support/support/sharedReads.ts";
 import {
   developmentBoundary,
   startDashboardServer,
-  type DashboardServer,
 } from "../../test-support/support/dashboardServer.ts";
 import { waitUntil } from "../../test-support/support/waitUntil.ts";
-import {
-  abandonedRequest,
-  rawRequest,
-} from "../../test-support/support/rawHttp.ts";
-
-test.describe.configure({ mode: "serial" });
-
-test.describe("authenticated read boundary: last-waiter disconnect ends pinned-read subprocesses (development environment)", () => {
-  let server: DashboardServer;
-
-  test.beforeAll(async () => {
-    server = await startDashboardServer({
-      ...developmentBoundary,
-      ghTransport: "cli",
-    });
-  });
-
-  test.afterAll(async () => {
-    await server.close();
-  });
-
-  test("terminates a held pinned read when the request is abandoned (client disconnect)", async () => {
-    const { query, release } = await stalledAllocation(server);
-    try {
-      const abandoned = abandonedRequest({
-        url: readUrl(server.baseURL, query),
-        headers: { Origin: server.origin },
-      });
-      const becameAlive = await waitUntil(() => processAlive(server.ghPid()), {
-        timeoutMs: 5_000,
-      });
-      expect(becameAlive).toBe(true);
-      abandoned.cutAfter(0);
-      const died = await waitUntil(() => !processAlive(server.ghPid()), {
-        timeoutMs: 5_000,
-      });
-      expect(died).toBe(true);
-      expect(server.ghExitedBy()).toBe("SIGTERM");
-    } finally {
-      await release();
-    }
-  });
-});
-
-test.describe("authenticated read boundary: bounded timeout without changing the production bound", () => {
-  let server: DashboardServer;
-  // A short deadline for this isolated server only, via the same environment
-  // seam `../../server/ghRead.ts`'s `readTimeoutMs` reads; the 30-second
-  // production default is untouched (see that module and
-  // `../../src/authenticatedReadRules.ts`'s `readWaitLimitMs`). The board
-  // must be verified within the same request bound during setup.
-  const shortTimeoutMs = 2_000;
-
-  test.beforeAll(async () => {
-    server = await startDashboardServer({
-      ...developmentBoundary,
-      ghTransport: "cli",
-      readTimeoutMs: shortTimeoutMs,
-      liveServer: "the server reads the GitHub request bound once per process",
-    });
-  });
-
-  test.afterAll(async () => {
-    await server.close();
-  });
-
-  test("ends a stalled pinned read at the read's own bound", async () => {
-    const { query, release } = await stalledAllocation(server);
-    try {
-      const response = await rawRequest({
-        url: readUrl(server.baseURL, query),
-        headers: { Origin: server.origin },
-      });
-      expect(response.status).toBe(502);
-      expect(response.body).toContain(
-        "The local GitHub CLI did not answer within 2 seconds while reading the commit that added",
-      );
-      const died = await waitUntil(() => !processAlive(server.ghPid()), {
-        timeoutMs: 5_000,
-      });
-      expect(died).toBe(true);
-    } finally {
-      await release();
-    }
-  });
-});
+import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 
 test.describe("authenticated read boundary: subprocess ownership across server shutdown", () => {
   // Left outstanding on purpose: each test's client never disconnects it.
