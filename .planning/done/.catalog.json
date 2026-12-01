@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-336_stream-session-status.json",
+      "identity": "SEED-336#stream-session-status",
+      "completedAt": "2026-12-01T10:38:39.770Z",
+      "blob": "0a5f5694cd75d8899ee5b582f88316b05d7ca45c"
+    },
+    {
       "fileName": "SEED-335_keep-review-cues-current-with-sse.json",
       "identity": "SEED-335#keep-review-cues-current-with-sse",
       "completedAt": "2026-12-01T10:25:25.919Z",

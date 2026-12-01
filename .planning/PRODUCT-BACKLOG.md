@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Observe frontend tester startup timeouts](seeds/SEED-452-observe-frontend-tester-startup-timeouts.md#observe-frontend-tester-startup-timeouts) — SEED-452#observe-frontend-tester-startup-timeouts ([plan](slice-plans/920-observe-frontend-tester-startup-timeouts/PLAN.md))
-- [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
 - [Resolve CI follow-ups and Landed collection at the verified trunk](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk) — SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk ([plan](slice-plans/930-resolve-ci-follow-ups-and-landed-collection-at-verified-trunk/PLAN.md))
 - [Hold an automatic start when the published head cannot be verified](seeds/SEED-435-read-published-ci-inputs-from-local-git.md#hold-automatic-start-on-unverified-git) — SEED-435#hold-automatic-start-on-unverified-git ([plan](slice-plans/931-hold-automatic-start-on-unverified-git/PLAN.md))
