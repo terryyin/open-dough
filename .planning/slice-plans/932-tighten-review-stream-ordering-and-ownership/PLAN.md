@@ -4,9 +4,9 @@
 
 **Source:** [Tighten review stream ordering and ownership](../../seeds/SEED-336-live-dashboard-status.md#tighten-review-stream-ordering-and-ownership),
 a bounded retrospective correction of
-[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/a1ae4f93044fdbc5e8c281432704141bce32e8c3/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
+[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/89ab111313b10ffd2b320f9e9eb5c33de76decfd/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
 (SEED-335#keep-review-cues-current-with-sse). That story ran under plan 925
-(`a1ae4f930:.planning/slice-plans/925-keep-review-cues-current-with-sse/PLAN.md`,
+(`89ab11131:.planning/slice-plans/925-keep-review-cues-current-with-sse/PLAN.md` (before-cleanup commit),
 slices 1–5). The reviewed commits are `5073e31e0`, `c723ce167`, `3748cd9bb`,
 `1520542ff` and `a1ae4f930`. Its execution retrospective found the issues
 below, and they were rechecked against `a1ae4f930`.
@@ -80,7 +80,7 @@ because the prop goes away when reviews own their context.
 ## Preserved promises and constraints
 
 - Every scope line and all six key examples of
-  [SEED-335#keep-review-cues-current-with-sse](https://github.com/terryyin/open-dough/blob/a1ae4f93044fdbc5e8c281432704141bce32e8c3/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
+  [SEED-335#keep-review-cues-current-with-sse](https://github.com/terryyin/open-dough/blob/89ab111313b10ffd2b320f9e9eb5c33de76decfd/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
   hold, as does plan 925's proof map. In particular:
   - A streaming page makes no recurring review GET once its stream answers
     review states.

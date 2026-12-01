@@ -51,77 +51,6 @@ have their own story.
 
 ## Story decomposition
 
-<a id="keep-review-cues-current-with-sse"></a>
-
-### Keep review cues current with SSE
-
-**Identity:** SEED-335#keep-review-cues-current-with-sse
-```json dough-story-dependencies
-{"schemaVersion":1,"identity":"SEED-335#keep-review-cues-current-with-sse","dependencies":[{"supplier":{"identity":"SEED-336#show-github-retry-on-the-dashboard","href":"seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard"},"implementation":"Git-backed observation and an open revision stream through GitHub backoff","rationale":"Review events ride the revision stream, and key example 3 needs that stream to stay open during a GitHub wait. Starting first would make this story keep the stream open through backoff itself, duplicating the Taken supplier's work in the same stream schedule.","condition":"During GitHub backoff a visible streaming page keeps its revision stream connection open and Git-backed Board reads continue.","state":"satisfied","resolution":{"revision":"bd614b273613baad1643384f3361b6491fd2f123","path":".planning/seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard","summary":"The integrated Board follows a new trunk revision and a later watched branch movement on one open stream during a 120-second owner hold, with zero GitHub calls (e2e/observation/revision-stream-lost.spec.ts). The request owner and Git-backed Board reads remain independent, so the revision stream is available for the consumer's review events.\nCondition satisfied: During GitHub backoff a visible streaming page keeps its revision stream connection open and Git-backed Board reads continue.\nAccepted integration: 7c5b29c81b9f6fa2db03fc916a2a11d340e44c46 on origin/refs/heads/main."}}]}
-```
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/925-keep-review-cues-current-with-sse/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"69b3b8d5b54eb0b51c53b2ea3a89df913660cba685a7c156f3c82e1c651e9cde","plan":"feb5553ec04ce5228bbc87e628edf85cebc5fa63045a3fefa9f5fa4da94b32d7"}}
-```
-
-#### Goal
-
-A developer scanning **Recently done sessions** sees its **Needs review**
-labels stay steady. Saving a review updates the Board and linked sidebar rows
-on the same page at once and reaches other connected pages of the same
-dashboard through server-sent events (SSE), without waiting for a poll.
-
-#### Scope
-
-- A page that holds the revision stream also receives story review states for
-  every project it shows on that one connection: the current states when the
-  stream opens or reopens, then each saved change. It makes no recurring review
-  GET and opens no extra connection. Review cues on the Board's done cards, the
-  selected story's actions and the sidebar rows all read these states.
-- A page without a stream slot (the HTTP/1.1 budget) or with a dropped stream
-  keeps its recurring check and reads review states at that check, as today.
-- A failed save keeps the last confirmed state and announces no change.
-- Each shown sidebar row keeps its confirmed completed-story link until a new
-  answer replaces it. Links are resolved again when their evidence changes (the
-  selected project's revision, the shown rows, the configured projects). A
-  confirmed link is not read again while its evidence is unchanged; a row
-  without one, such as an unreadable catalog or a story not yet Done, keeps its
-  recurring read until it links. Revealing older rows or a new publication
-  never removes a settled row's label while reads are pending.
-- Published done-story and Ad hoc association rules are unchanged: an
-  unverified link supplies no warning.
-- Review events stay live through GitHub backoff on the revision stream
-  established by
-  [Keep the Board current through GitHub backoff](https://github.com/terryyin/open-dough/blob/bd614b273613baad1643384f3361b6491fd2f123/.planning/seeds/SEED-336-live-dashboard-status.md#show-github-retry-on-the-dashboard).
-  The local review file stays distinct from published completion under
-  [ADR 0008](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state).
-
-#### Scope limits
-
-Not undertaken: a review change written outside this dashboard process (another
-dashboard server or a direct file edit) reaches a streaming page only when its
-stream reopens or the page reloads; a second stream or per-project stream;
-session and CI follow-up streaming (their own stories). The HTTP/1.1
-stream budget, review-state meanings and save rules are unchanged.
-
-#### Key examples
-
-1. A quiet visible streaming page shows linked rows from two projects for a
-   controlled minute → zero disappearing labels, zero recurring review or
-   unchanged-link GETs, and one SSE connection, measured against the current
-   behavior.
-2. Two pages show linked rows for one story → **Mark as reviewed**, then
-   **Unreview**, on one page updates both pages without a periodic read; the
-   other project's cues stay as they were.
-3. GitHub limits reads while two pages stream → the Board and rate-limit
-   notice stay, a saved review reaches the other page with zero review or
-   GitHub GETs during the wait, and published updates continue.
-4. The stream drops while another page saves → this page's cues stay visible
-   during the gap, and the first stream reopen or check reconciles them.
-5. A save fails → the card keeps its confirmed state and says it could not be
-   saved; no other page changes.
-6. Revealing older rows or a new publication on the selected project → settled
-   rows keep their labels while their links are resolved again.
-
 <a id="tighten-review-stream-ordering-and-ownership"></a>
 
 ### Tighten review stream ordering and ownership
@@ -138,7 +67,7 @@ shared reads and polled settings free of review streaming. Developers keep
 the same review cues.
 
 **Scope.** Bounded retrospective correction of
-[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/a1ae4f93044fdbc5e8c281432704141bce32e8c3/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
+[Keep review cues current with SSE](https://github.com/terryyin/open-dough/blob/89ab111313b10ffd2b320f9e9eb5c33de76decfd/.planning/seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse)
 (SEED-335#keep-review-cues-current-with-sse, commits `5073e31e0..a1ae4f930`).
 Every review read answers ordered marks, and the escape that let an unordered
 answer replace the shown one is removed. A mount case proves the ordering.
