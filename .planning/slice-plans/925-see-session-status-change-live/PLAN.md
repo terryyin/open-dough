@@ -361,3 +361,41 @@ post-change refactor and ordinary execution delivery and review gates.
 No slice-plan refinement pass needed. The limits and recovery are explicit,
 the slices share one observed overview, and each has its own observable
 completion. No remaining slice-specific planning concern identified.
+
+## Execution review
+
+Reviewed the prepared story and plan at `63a3d5c05`, the established claim at
+`d1500fde5a75d81380651939bfd2046a17805e55`, and the attributable branch
+increments below. The post-readiness GitHub backoff change was inherited by
+the claim. Later preparation and implementation from sibling branches were
+outside this review.
+
+| Revision | Attributable change |
+| --- | --- |
+| `dba6ab1d108cb577319406dd60db4a06e8cc9118` | Shared server sampling and admitted named event |
+| `6976c3cddfcab4d69276070e116620e0d96a16d2` | Conditional browser reconciliation and live two-project cues |
+| `ccb406aeacf133502de18b9421bc2dacaecbd099` | Session health, HTTP recovery, action guards and independent inbox/attempt cadence |
+| `73c4da7f14b8c7f07009aa18dfbb816beff09527` | Observed retry repair with the original failing assertion and two timing variants |
+| `a7ee19dc4edc96b35eaf9ffc27f2c7fa27afba97` | Shared Settings overview and matched traffic proof |
+
+The representative E2Es fixed the required outside-in behaviors before
+implementation and verified actual admission, delivery and projection. The
+new journeys were run after the initial production changes. Mounted tests
+own timing, held answers, freshness and individual action guards. Node
+tests own machine sampling and same-response framing. The changed Settings
+journey retains an explicit conditional fallback check on an empty catalog;
+Intent Coverage will challenge that rewritten protection. The actual
+before-and-after observer retained one stream per page and the candidate
+used a single native sampling cadence. No supported code or proof correction
+remains on the reviewed branch. The branch's applicable CI remained pending
+at review.
+
+Process review is selected and deferred until wrap-up receives and disposes
+the Intent Coverage check.
+
+## Execution complete
+
+Product advice: Keep the existing priority order. The matched two-page
+fixture proves the intended session traffic gain in isolation. Keep the
+existing deployed dashboard traffic observation as the owner of whole-page
+traffic validation after the other named suppliers integrate.
