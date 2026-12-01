@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "identity": "SEED-452#observe-frontend-tester-startup-timeouts",
+  "mode": "story-branch",
+  "branch": "claude/observe-frontend-tester-startup-timeouts",
+  "host": "claude"
+}

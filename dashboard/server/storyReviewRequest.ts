@@ -88,7 +88,11 @@ function identityReviewRead(
 
 export function storyReviewRequest(url: URL): AdmittedStoryReview {
   if (url.searchParams.has("published")) {
-    const run = url.searchParams.get("run");
+    // Only a single published session chooses one of its ranges; sessions
+    // chosen together always read every selected range.
+    const run = url.searchParams.has("together")
+      ? null
+      : url.searchParams.get("run");
     requireExactQuery(
       url,
       [...queriedSubjectKeys(url), ...(run === null ? [] : ["run"])],

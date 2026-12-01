@@ -1,10 +1,12 @@
 // A chosen session shows what its record holds: each recorded run under the
 // session, the shared-checkout warning in the comparison details, or, for a
-// session known only from a launch here, that it published no comparison.
+// session known only from a launch here, that it published no comparison,
+// named by its scope when chosen with the execution.
 // The case's review answers, keyed by `published` and `run`, own the Git
 // judgment.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { unpublishedAmongExplanation } from "../../src/storyReviewContract.ts";
 import {
   activateComparisonControl,
   intentStoryCompare,
@@ -96,7 +98,7 @@ test("a range that shared its checkout warns in the comparison details", async (
     .toContain("Another session was open in the same checkout");
 });
 
-test("a session known only from a launch here stays chosen and published no comparison", async () => {
+test("a session known only from a launch here stays chosen, published no comparison, and is named when combined", async () => {
   const launched = makeMe.aLaunchRecord
     .refining({ identity: doneIdentity, title: "Done", source: doneSource.id })
     .reportingThrough({
@@ -124,4 +126,15 @@ test("a session known only from a launch here stays chosen and published no comp
   await expect.element(story.scope).toHaveTextContent(launchedName);
   expect(story.summaryText()).not.toContain("Published completion");
   expect(reads).toEqual([]);
+
+  await story.chooseScope(executionScope);
+  await expect
+    .poll(story.detailsText)
+    .toContain(unpublishedAmongExplanation(launchedName));
+  expect(reads).toEqual([]);
+
+  await story.chooseScope(launchedName);
+  await expect.poll(story.treeText).toContain("range-1.txt");
+  await expect.element(story.scope).toHaveTextContent(executionScope);
+  expect(reads).toEqual([execution.sessionId]);
 });

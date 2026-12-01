@@ -1,11 +1,13 @@
 // A story's sessions as Intent's review scopes and the chosen session's own
 // review: a session with a published record reads that record and offers its
-// recorded runs; one without reads nothing and says so.
+// recorded runs; one without reads nothing and says so, by its scope label
+// when chosen with others.
 
-import { storySessionScopes } from "./storySessions.ts";
+import { storySessionScopes, type SessionScope } from "./storySessions.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
 import type { ReviewedWorkSubject } from "./reviewedWorkSubject.ts";
+import { unpublishedAmongExplanation } from "./storyReviewContract.ts";
 import type { UnreadComparison } from "./StoryReviewFeedback.tsx";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { useStoryReviewSelection } from "./useStoryReviewSelection.ts";
@@ -89,11 +91,25 @@ export function useStorySessionScope({
     // The chosen sessions' selection; the whole story has none.
     selection: chosen.length === 0 ? undefined : selection,
     unreadable:
-      chosen.length > 0 && published === undefined ? unpublished : undefined,
+      chosen.length === 0 || published !== undefined
+        ? undefined
+        : unreadableChoice(chosen, listed),
     // One chosen session's recorded runs, from its default answer.
     ranges:
       session !== undefined && answer?.kind === "published-session"
         ? answer.ranges
         : undefined,
   };
+}
+
+// Why the chosen sessions read nothing: several name their first member
+// without a published record; one, or an unlisted member, says so plainly.
+function unreadableChoice(
+  chosen: readonly string[],
+  listed: readonly SessionScope[],
+): UnreadComparison {
+  const missing = listed.find(({ published }) => published === undefined);
+  return chosen.length > 1 && missing !== undefined
+    ? { failed: false, explanation: unpublishedAmongExplanation(missing.label) }
+    : unpublished;
 }
