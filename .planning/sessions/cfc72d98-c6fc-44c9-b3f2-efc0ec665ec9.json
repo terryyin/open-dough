@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "cfc72d98-c6fc-44c9-b3f2-efc0ec665ec9",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T08:37:03.029Z",
+  "story": "SEED-353#declare-retained-landing-recovery-state",
+  "ranges": [
+    {
+      "base": "fdbf4206897f3694abf2b2b0e6069b8f1802949c",
+      "candidate": "4ef4031a6fd1c817a89d450bd7a04b930b26ac9a"
+    }
+  ]
+}
