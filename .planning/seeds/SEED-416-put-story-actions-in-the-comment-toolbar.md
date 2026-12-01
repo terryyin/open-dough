@@ -94,6 +94,9 @@ read count stay as they are.
 ### Prove the Board return ends its focus request when the read fails
 
 **Identity:** SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/922-prove-the-board-return-ends-its-focus-request-when-the-read-fails/PLAN.md"}
+```
 
 **Goal.** Maintainers of the Board return can trust that a regression is caught
 when a developer presses **Back to Board** while the first published read is
