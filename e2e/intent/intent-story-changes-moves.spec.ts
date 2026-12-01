@@ -11,10 +11,10 @@ import {
   repositoryTree,
   changesOnly,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   intentReviewFiles,
   pressToolbarReviewChanges,
+  returnToBoard,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { selectTakenStoryInIntent } from "../../dashboard/test-support/support/selectTakenStoryInIntent.ts";
 import {
@@ -161,20 +161,18 @@ test("folder proof opens a former path at its destination and Board re-entry kee
   page,
   origin,
 }) => {
-  const { card, intent, development, files, story } =
+  const { card, intent, files, story } =
     await test.step("Given a Taken story with a rename out of its location is selected", async () => {
       const { card, intent } = await selectTakenStoryInIntent(page, origin);
-      const { development } = parts(page);
       return {
         card,
         intent,
-        development,
         files: intentReviewFiles(intent),
         story: intentStory(intent),
       };
     });
   await test.step("When I open Review changes", async () => {
-    await development.click();
+    await returnToBoard(page);
     await pressToolbarReviewChanges(page, card);
   });
   await test.step("Then the first changed file is selected", () =>
@@ -195,7 +193,7 @@ test("folder proof opens a former path at its destination and Board re-entry kee
     await expect(story.diffReading.name).toHaveText(changed.outOf);
   });
   await test.step("When I return to the Board and open Review changes", async () => {
-    await development.click();
+    await returnToBoard(page);
     await pressToolbarReviewChanges(page, card);
   });
   await test.step("Then the destination row stays selected", () =>

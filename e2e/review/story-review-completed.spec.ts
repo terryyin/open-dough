@@ -91,8 +91,7 @@ test("a CLI-completed story without a local launch opens fixed published changes
   await test.step("Then the comparison is unchanged", () => {
     expect(refreshed.answer).toEqual(published);
   });
-  await test.step("When I return to Development", () =>
-    refreshed.returnToDevelopment());
+  await test.step("When I go Back to Board", () => refreshed.backToBoard());
   await test.step("Then opening the comparison has left Story A unreviewed", async () => {
     await expectSelected(card, true);
     await expectReviewed(card, false);

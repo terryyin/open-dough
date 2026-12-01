@@ -23,7 +23,7 @@ import {
   mainRun,
   publishStoryCi,
   repository,
-  toggleOnDevelopment,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { runArtifactsAnswer } from "../../dashboard/test-support/support/ciProofArtifacts.ts";
@@ -106,7 +106,7 @@ test("a published CI summary for a sources location shows its group and file res
   });
   await openUntilRead(page, "/?project=open-dough&perspective=intent");
   await chooseCiStatus(parts(page).intent);
-  await toggleOnDevelopment(page, running.title);
+  await reviewCiStatusAfterToggling(page, running.title);
   const intent = parts(page).intent;
 
   await test.step("the location's Summary counts both files, each under its folder", async () => {

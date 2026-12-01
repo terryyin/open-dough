@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import {
   ciStatusReading,
@@ -44,7 +45,7 @@ import { running } from "../../dashboard/test-support/intentCiStoryBoard.ts";
 import {
   mainRun,
   publishStoryCi,
-  toggleOnDevelopment,
+  reviewCiStatusAfterToggling,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -72,8 +73,8 @@ test("a listed run from 10:00 to 10:03 shows CI wall time 3 min with the attempt
     ]),
   );
   await openUntilRead(page);
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   const panel = await chooseCiStatus(intent);
   const proof = proofOf(panel);
   await expectCiAnswer(panel, "Passed at a1b2c3d (Add login)");
@@ -126,7 +127,7 @@ test("a running result shows its completed ancestor's CI wall time", async ({
   ];
   await openUntilRead(page, "/?project=open-dough&perspective=intent");
   await chooseCiStatus(parts(page).intent);
-  const panel = await toggleOnDevelopment(page, running.title);
+  const panel = await reviewCiStatusAfterToggling(page, running.title);
   const proof = proofOf(panel);
   await expectCiAnswer(
     panel,

@@ -1,6 +1,7 @@
 // Intent's locations as the project follows them (`./ProjectIntentReading.tsx`):
 // read at Intent's reading revision, behind whose notice a newer observed
-// revision waits until **Show latest** (`./IntentRevisionNotice.tsx`). Once
+// revision waits until **Show latest** (`./IntentRevisionNotice.tsx`), and
+// only while the project's work is followed. Once
 // they settle (work read, answer shown), the configured locations to browse,
 // or the explanation shown in their place (`./IntentLocationsUnavailable.tsx`),
 // as it is while work is unknown or the locations are still read.
@@ -61,7 +62,11 @@ export function useShownIntentLocations(
   work: PublishedWork | undefined,
 ): ShownIntentLocations {
   const observed = work?.revision;
-  const { reading, showLatest } = useIntentReadingRevision(observed);
+  const { reading: kept, showLatest } = useIntentReadingRevision(observed);
+  // Nothing is read while the project's work is not followed, as under a
+  // selected Done story that reads its own revisions; the kept reading
+  // revision waits for the project's next visit.
+  const reading = observed === undefined ? undefined : kept;
   const { intent, shownRevision, updating, failedUpdate, retryLocations } =
     useIntentLocations(source, reading);
   const noticeFor = (shown: ShownReading) => (

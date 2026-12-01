@@ -15,16 +15,16 @@ import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSideb
 
 test.use({ projectFolders: ["open-dough", "doughnut", "pygardon"] });
 
-test("Open on a linked Recently done row goes to Development, attaches its terminal, and Close returns focus to its Board entry", async ({
+test("Open on a linked Recently done row goes to the Board, attaches its terminal, and Close returns focus to its Board entry", async ({
   page,
   dashboard,
 }) => {
   const { shown } = await openSelectionPage(page, dashboard);
-  const { development, intent } = parts(page);
+  const { board, intent } = parts(page);
   await shown.open(linked.title).click();
   const terminal = terminalPanel(page);
   await expect(terminal.getByRole("heading")).toHaveText(linked.title);
-  await expect(development).toBeChecked();
+  await expect(board).toBeVisible();
   await expect(intent).toHaveCount(0);
   await expect.poll(() => dashboard.claudeAttaches()).toHaveLength(1);
   const reopened = sessionsSidebarParts(page).entry(linked.title);

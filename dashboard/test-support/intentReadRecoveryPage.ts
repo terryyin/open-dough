@@ -1,5 +1,6 @@
 // Shared inputs and page actions for Intent read recovery journeys.
 
+import { reviewCurrentScope } from "./reviewChangesPage.ts";
 import { expect, type Locator } from "@playwright/test";
 import {
   expectPublishedRevision,
@@ -51,10 +52,10 @@ export async function openDoughnut(page: Page, revision: string) {
   });
   await untilPageRequestsAnswered(page);
   await expectPublishedRevision(page, revision);
-  const { intent, intentChoice } = parts(page);
+  const { intent } = parts(page);
   return {
     async openIntent() {
-      await intentChoice.click();
+      await reviewCurrentScope(page);
       return intent;
     },
   };
@@ -87,10 +88,10 @@ export async function openCandidatesProject(page: Page, revision: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openUntilRead(page, "/?project=open-dough");
   await expectPublishedRevision(page, revision);
-  const { intent, intentChoice } = parts(page);
+  const { intent } = parts(page);
   return {
     async openCandidates() {
-      await intentChoice.click();
+      await reviewCurrentScope(page);
       await expect(
         intentLocationName(intent, "dashboard/tests"),
       ).toBeAttached();

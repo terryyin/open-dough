@@ -1,4 +1,5 @@
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { backToBoard } from "../review/back-to-board-page.ts";
 import { expect } from "vitest";
 import { page } from "vitest/browser";
 import type { IntentReadSource } from "../../src/intentReadSource.ts";
@@ -58,13 +59,6 @@ export function mountPerspectiveFrame(
   });
 }
 
-export const perspective = page.getByRole("radiogroup", {
-  name: "Perspective",
-});
-export const development = perspective.getByRole("radio", {
-  name: "Development",
-});
-export const intentChoice = perspective.getByRole("radio", { name: "Intent" });
 export const intent = page.getByRole("main", { name: "Intent", exact: true });
 export const project = (label: string) =>
   page.getByRole("radio", { name: label, exact: true });
@@ -79,8 +73,7 @@ export function currentHistoryIndex() {
 }
 
 export async function showsUnconfiguredIntent(label: string) {
-  await expect.element(intentChoice).toBeChecked();
-  await expect.element(development).not.toBeChecked();
+  await expect.element(backToBoard).toBeVisible();
   const explanation = intent.getByText(
     `No Intent locations are configured for ${label}. Add an intent.locations setting to .planning/open-dough.json to publish test-source folders for Intent to read.`,
     { exact: true },
@@ -104,7 +97,6 @@ export async function showsUnconfiguredIntent(label: string) {
 
 export async function showsProjectBoard(work: "Open Dough" | "Doughnut") {
   const snapshot = work === "Open Dough" ? openDough : doughnut;
-  await expect.element(development).toBeChecked();
   await expect.element(intent).not.toBeInTheDocument();
   for (const [column, entries] of [
     ["Backlog", snapshot.backlog],

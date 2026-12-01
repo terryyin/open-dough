@@ -75,7 +75,7 @@ async function finalReportBoundary() {
     () => Promise.resolve([]),
     { waitMs: 1, reuseMs: 0 },
   );
-  const initialSync = new ReviewInitialSync();
+  const initialSync = new ReviewInitialSync(new ProjectRefresh());
   onTestFinished(async () => {
     launches.close();
     await launches.drain();

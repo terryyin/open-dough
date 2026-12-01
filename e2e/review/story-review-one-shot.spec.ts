@@ -105,7 +105,7 @@ test("a retired one-shot's common file browser reads only its captured pair afte
   expect((await review.refreshAndAnswer()).answer).toEqual(answer);
   await diffs.expectShows("Modified text.txt", "+extra");
   expect(repositoryObservation(origin.project)).toEqual(afterTrunk);
-  await review.returnToDevelopment();
+  await review.backToBoard();
   const port = Number(new URL(dashboard.baseURL).port);
   await dashboard.close();
   const restarted = await startDashboardServer({

@@ -133,7 +133,7 @@ export async function openedPublishedSessionSource(
 ): Promise<PublishedSessionSource> {
   const last = await recordAt(
     source,
-    await lastConfirmedTrunk(source),
+    await lastConfirmedTrunk(source, bounds.request),
     sessionId,
     bounds.admission(),
   );

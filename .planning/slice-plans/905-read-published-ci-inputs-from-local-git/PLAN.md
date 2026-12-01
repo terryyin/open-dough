@@ -31,8 +31,8 @@ CI collection and capture remain outside the migration.
   unread refresh and preserve the explicit override after a fresh recheck.
 - A named branch needs exact verified coverage, including when outside the
   Board's watch set. Consume the required-ref demand from
-  [SEED-430](../../seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
-  with the remaining proof in [plan 911 slice 3](../911-resume-cold-review-from-shared-check/PLAN.md#3-keep-the-boards-confirmation-when-a-required-branch-fails-and-name-a-moved-branch).
+  [SEED-430](https://github.com/terryyin/open-dough/blob/fd4cb4398f0d2d6b0bd8567fbb15a244088abc1d/.planning/seeds/SEED-430-read-published-project-data-from-local-git.md#move-remaining-review-opens-onto-shared-refresh)
+  with the remaining proof in [plan 911 slice 3](https://github.com/terryyin/open-dough/blob/2d2d5612b15c56cc2a177e9c41741921e705adbc/.planning/slice-plans/911-resume-cold-review-from-shared-check/PLAN.md#3-keep-the-boards-confirmation-when-a-required-branch-fails-and-name-a-moved-branch).
   Use `coveredHead` for the verified SHA, confirmed `null` or uncovered result.
   Only confirmed absence gives unpublished status. In comparisons, ask the
   same coordinator for the exact branch when the first snapshot has no

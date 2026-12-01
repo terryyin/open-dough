@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "agent": "Kaoru-chan",
+  "email": "kaoru-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-416#prove-the-board-return-ends-its-focus-request-when-the-read-fails",
+  "host": "claude"
+}

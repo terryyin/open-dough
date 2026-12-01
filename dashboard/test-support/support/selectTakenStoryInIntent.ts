@@ -4,7 +4,8 @@
 // chooses Changes, which the journeys read. The baseline is the claim tree.
 // What those journeys then read of Intent: ./intentStoryPage.ts.
 
-import { expect, type Page } from "@playwright/test";
+import { openSelectedStoryHome } from "../recentStoriesPage.ts";
+import type { Page } from "@playwright/test";
 import {
   storyA,
   storyB,
@@ -43,12 +44,11 @@ export async function selectTakenStoryInIntent(
       .please();
   git(workspace, "push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
   await openBacklog(page, origin);
-  const { taken, intentChoice, intent } = parts(page);
+  const { taken } = parts(page);
   const card = taken.getByRole("article", { name: story.title });
   await card.getByRole("heading", { level: 3 }).click();
   await expectSelected(card, true);
-  await intentChoice.click();
-  await expect(intent).toBeVisible();
+  const intent = await openSelectedStoryHome(page);
   await expectStoryTab(intent, "CI comparison");
   await browseStoryFiles(intent);
   await expectStoryComparisonRead(intent);

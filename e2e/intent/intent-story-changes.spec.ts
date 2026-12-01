@@ -1,3 +1,4 @@
+import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   filesColumn,
   intentModeViews,
@@ -14,10 +15,7 @@ import {
 // Selected-only, gaps, long titles and keyboard return: related Frontend
 // intent-story-*.spec.ts. Moves and deletions: ./intent-story-changes-moves.spec.ts.
 
-import {
-  parts,
-  shortRevision,
-} from "../../dashboard/test-support/dashboardPage.ts";
+import { shortRevision } from "../../dashboard/test-support/dashboardPage.ts";
 import { ciPanel } from "../../dashboard/test-support/intentCiStatusPage.ts";
 import {
   emptyArea,
@@ -181,12 +179,11 @@ test("Intent highlights a selected Taken story's test changes over the published
   });
 
   await test.step("deselecting its card removes the header", async () => {
-    const { development, intentChoice } = parts(page);
-    await development.click();
+    await returnToBoard(page);
     await expectSelected(card, true);
     await emptyArea(card).click();
     await expectSelected(card, false);
-    await intentChoice.click();
+    await page.goBack();
     await expect(intent).not.toHaveAttribute("data-selected-story");
     await expect(header.region).toHaveCount(0);
     await expect(story.tree).toBeVisible();

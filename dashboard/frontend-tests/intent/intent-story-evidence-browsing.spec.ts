@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
+import { reviewChanges } from "../review/back-to-board-page.ts";
 import { boardWork, story as workStory } from "../navigation/board-work.ts";
 import { intentCiProof } from "./intent-attempt-proof-page.ts";
 import { scopeName } from "./intent-browser-page.ts";
@@ -133,7 +134,7 @@ test("reading keys move from the document to the visible Story Home or path read
     .getByRole("article", { name: selected.title })
     .getByRole("heading", { name: selected.title })
     .click();
-  await page.getByRole("radio", { name: "Intent", exact: true }).click();
+  await reviewChanges.click();
   await expect.element(story.viewTab("CI comparison")).toBeVisible();
   (document.activeElement as HTMLElement | null)?.blur();
   await userEvent.keyboard("{PageDown}");

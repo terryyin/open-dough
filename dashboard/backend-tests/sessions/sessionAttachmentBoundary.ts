@@ -83,7 +83,7 @@ export async function startSessionAttachmentBoundary() {
       doneMarks,
       sessions,
       { nudge: vi.fn() },
-      new ReviewInitialSync(),
+      new ReviewInitialSync(new ProjectRefresh()),
       new ProjectRefresh(),
     ).then((outcome) => respondToLaunch(req, res, outcome));
   });

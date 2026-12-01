@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import {
   readFailure,
   readRetry,
@@ -44,8 +45,8 @@ test("Intent names empty, missing, and unsupported locations while others browse
   });
 
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await expect(
     intent.getByRole("heading", { name: "No story selected", exact: true }),
   ).toBeVisible();

@@ -9,6 +9,8 @@
 import type { Locator, Page, Request } from "@playwright/test";
 import { authenticatedReadEndpoint } from "../src/authenticatedReadRules.ts";
 import { parts } from "./dashboardPage.ts";
+import { expect } from "./dashboardTest.ts";
+import { returnToBoard } from "./reviewChangesPage.ts";
 import {
   chooseCiStatus,
   expectCiScope,
@@ -141,18 +143,29 @@ export function card(page: Page, title: string): Locator {
   return parts(page).board.getByRole("article", { name: title, exact: true });
 }
 
-// Toggles the selection of `title`'s card on Development by its empty area,
-// then returns to Intent, where CI status shows: a newly selected story's CI
-// comparison, or with none Project Intent's empty-selection homepage.
-export async function toggleOnDevelopment(
+// Toggles the selection of `title`'s card on the Board by its empty area,
+// then goes back in browser history to the review in Intent, which reads the
+// new selection.
+export async function toggleOnBoardAndGoBack(
   page: Page,
   title: string,
 ): Promise<Locator> {
-  const { development, intentChoice, intent } = parts(page);
-  await development.click();
+  const { intent } = parts(page);
+  await returnToBoard(page);
   await card(page, title).locator("h3").first().click();
-  await intentChoice.click();
-  return chooseCiStatus(intent);
+  await page.goBack();
+  await expect(intent).toBeVisible();
+  return intent;
+}
+
+// Toggles `title` on the Board and goes back to Intent, where CI status shows:
+// a newly selected story's CI comparison, or with none Project Intent's
+// homepage.
+export async function reviewCiStatusAfterToggling(
+  page: Page,
+  title: string,
+): Promise<Locator> {
+  return chooseCiStatus(await toggleOnBoardAndGoBack(page, title));
 }
 
 export async function expectKeptStoryCi(

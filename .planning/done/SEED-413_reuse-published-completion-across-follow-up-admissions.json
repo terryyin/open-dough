@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-413#reuse-published-completion-across-follow-up-admissions",
+  "title": "Admit file follow-ups under load without rereading the published completion",
+  "completedAt": "2026-12-01T00:39:28.198Z",
+  "developer": "Terry Yin",
+  "agent": "Yumi-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

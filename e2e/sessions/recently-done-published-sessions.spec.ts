@@ -159,7 +159,7 @@ test("Recently done reads the same published ranges with and without this machin
     );
   });
   await test.step("The same published session appears once with its local launch and native actions", async () => {
-    await review.returnToDevelopment();
+    await review.backToBoard();
     const nativeSession = listed(dashboard, Date.now(), title, 60 * 60_000);
     keepLaunchStore(dashboard, {
       "open-dough": [doneLaunch(nativeSession, dashboard.origin, session)],
@@ -234,7 +234,7 @@ test("Recently done warns that another machine's published session may include a
       publishedSessionOnDoneStory(recent, storyTitle, sharedSession),
     );
     await review.context.expectSharedCheckoutWarning(true);
-    await review.returnToDevelopment();
+    await review.backToBoard();
   });
   await test.step("And the other session's review carries no warning", async () => {
     const review = await openPublishedSessionReviewChanges(

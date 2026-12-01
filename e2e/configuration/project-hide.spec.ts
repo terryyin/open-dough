@@ -1,6 +1,10 @@
 // Hiding a project through the real visibility endpoint: the hidden flag is
 // saved per mode and survives restart. Selection around hidden projects is
 // ../../dashboard/frontend-tests/configuration/project-hide-selection.spec.ts.
+import {
+  returnToBoard,
+  reviewCurrentScope,
+} from "../../dashboard/test-support/reviewChangesPage.ts";
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { projectAddMachine } from "../../dashboard/test-support/support/projectAddMachine.ts";
@@ -134,11 +138,9 @@ test("hiding a project removes it from the banner while keeping its settings row
   await expect(
     page.getByRole("region", { name: "Taken", exact: true }),
   ).toBeVisible();
-  await page.getByRole("radio", { name: "Intent", exact: true }).check();
-  await expect(
-    page.getByRole("radio", { name: "Intent", exact: true }),
-  ).toBeChecked();
-  await page.getByRole("radio", { name: "Development", exact: true }).check();
+  await reviewCurrentScope(page);
+  await expectProjectChoice(page, "Doughnut");
+  await returnToBoard(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await expectCompactProjectSelect(page, "Doughnut");
 });

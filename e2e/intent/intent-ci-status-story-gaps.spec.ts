@@ -1,3 +1,4 @@
+import { reviewCurrentScope } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { comparisonReading } from "../../dashboard/test-support/intentCiComparisonPage.ts";
 import {
@@ -36,9 +37,9 @@ import {
 } from "../../dashboard/test-support/intentCiStoryBoard.ts";
 import {
   branchJudgmentCalls,
-  card,
   publishStoryCi,
-  toggleOnDevelopment,
+  reviewCiStatusAfterToggling,
+  toggleOnBoardAndGoBack,
 } from "../../dashboard/test-support/intentCiStoryRecords.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 
@@ -64,10 +65,7 @@ test("a selected story without a published story branch is named and explained, 
   const before = calls.length;
 
   await test.step("a selected done story shows its CI timing comparison, not a no-branch gap", async () => {
-    const { development, intentChoice } = parts(page);
-    await development.click();
-    await card(page, done.title).locator("h3").first().click();
-    await intentChoice.click();
+    await toggleOnBoardAndGoBack(page, done.title);
     const panel = intent.getByRole("region", {
       name: "CI timing comparison",
       exact: true,
@@ -85,10 +83,7 @@ test("a selected story without a published story branch is named and explained, 
   });
 
   await test.step("a Taken Trunk Mode story shows its provisional CI timing comparison, not a no-branch gap", async () => {
-    const { development, intentChoice } = parts(page);
-    await development.click();
-    await card(page, onTrunk.title).locator("h3").first().click();
-    await intentChoice.click();
+    await toggleOnBoardAndGoBack(page, onTrunk.title);
     const panel = intent.getByRole("region", {
       name: "CI timing comparison",
       exact: true,
@@ -123,7 +118,7 @@ test("a selected story without a published story branch is named and explained, 
     ],
   ] as const) {
     await test.step(title, async () => {
-      const panel = await toggleOnDevelopment(page, title);
+      const panel = await reviewCiStatusAfterToggling(page, title);
       await expect(panel.getByRole("heading")).toHaveText(
         `CI status of ${title}`,
       );
@@ -136,7 +131,7 @@ test("a selected story without a published story branch is named and explained, 
   expect(branchJudgmentCalls(calls.slice(before))).toEqual([]);
 
   await test.step("a recorded branch no longer published is said so by name", async () => {
-    const panel = await toggleOnDevelopment(page, removed.title);
+    const panel = await reviewCiStatusAfterToggling(page, removed.title);
     await expectCiScope(panel, removed.branch);
     await expect(ciStatusReading(panel).gap).toHaveText(
       `The recorded branch ${removed.branch} of ${removed.title} is no longer published, so it has no CI status.`,
@@ -149,7 +144,7 @@ test("a selected story without a published story branch is named and explained, 
   });
 
   await test.step("clearing the selection shows main again", async () => {
-    const panel = await toggleOnDevelopment(page, removed.title);
+    const panel = await reviewCiStatusAfterToggling(page, removed.title);
     await expectCiScope(panel, "main");
     await expectCiAnswer(panel, `Passed at ${shortSha(login)} (Add login)`);
   });
@@ -171,11 +166,11 @@ test("a selected story whose agent profiles cannot be read has an unknown branch
     { persistent: true },
   );
   await openUntilRead(page, "/?project=doughnut");
-  const { intent, intentChoice } = parts(page);
-  await intentChoice.click();
+  await reviewCurrentScope(page);
+  const { intent } = parts(page);
   await chooseCiStatus(intent);
   const taken = "Doughnut's own taken story";
-  const panel = await toggleOnDevelopment(page, taken);
+  const panel = await reviewCiStatusAfterToggling(page, taken);
   await expect(panel.getByRole("heading")).toHaveText(`CI status of ${taken}`);
   await expect(ciStatusReading(panel).gap).toContainText(
     `The story branch of ${taken} is unknown: the agent profiles could not be read`,
