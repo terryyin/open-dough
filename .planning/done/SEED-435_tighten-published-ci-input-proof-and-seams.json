@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-435#tighten-published-ci-input-proof-and-seams",
+  "title": "Tighten published CI input proof and seams",
+  "completedAt": "2026-12-01T10:14:06.663Z",
+  "developer": "Terry Yin",
+  "agent": "Yuma-chan",
+  "host": "claude"
+}
