@@ -420,6 +420,7 @@ or removed once its behavior or duplicate is accounted for.
 | Five observation harness specs | [Runner cutover](#retire-legacy-dashboard-backend-runner) |
 | 13 configuration specs and nine product-facing runtime specs listed below | [Configuration and serving](https://github.com/terryyin/open-dough/blob/13d7e049249851833514e2eb598eacb022d34fba/.planning/slice-plans/868-prove-dashboard-configuration-and-serving-on-vitest/PLAN.md), completed on Node Vitest |
 | Other 30 runtime specs, which prove test infrastructure, and the speed of all runtime specs | [Prove Dashboard runtime behavior in fast unit cases](https://github.com/terryyin/open-dough/blob/7fdf8e265edfb72ded348f3845080a186f5a39f1/.planning/slice-plans/879-prove-runtime-in-fast-unit-cases/PLAN.md), completed on Node Vitest |
+| Five mounted routed-origin Intent specs SEED-435 added on Playwright: `intent-ci-status-shared-refresh`, `intent-ci-status-story-branch`, `ci-comparison-mounted-review`, `ci-comparison-mounted-taken-branch` and `ci-history-mounted-review`, following the Vitest pattern of `review/shared-origin-trunk-required-branch.spec.ts`. Also make `followUpAdmission.ts`'s `ProjectRefresh` argument required so a production caller cannot silently lose the shared refresh | [Runner cutover](#retire-legacy-dashboard-backend-runner) |
 
 The nine product-facing runtime specs are `boundary-server`,
 `dev-server-cache-ownership`, `production-deployment`,
