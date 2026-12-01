@@ -37,10 +37,9 @@ test("closing a working Cursor terminal and reopening it shows the same turn", a
   origin,
   cursor,
 }) => {
-  const original = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

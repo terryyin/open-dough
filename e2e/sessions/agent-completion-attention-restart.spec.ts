@@ -50,7 +50,8 @@ test("Installed attention survives restart", async ({
   origin,
 }) => {
   const native = dashboard.codex;
-  const queuedRevision = await originMain(origin);
+  const trunkBefore = await originMain(origin);
+  const queuedRevision = origin.revision("base");
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
     revision: queuedRevision,
@@ -141,7 +142,7 @@ test("Installed attention survives restart", async ({
   await passOnePace();
   await expect(queuedReport.heading).toHaveAccessibleName("Unfinished work");
   const revision = await originMain(origin);
-  expect(revision).not.toBe(queuedRevision);
+  expect(revision).not.toBe(trunkBefore);
   published.advanceTo(revision);
   expectServedHomesReach(dashboard.github, defaultRepository, revision);
   await reloadUntilRead(page);

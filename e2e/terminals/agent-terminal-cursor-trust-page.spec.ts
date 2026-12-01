@@ -37,7 +37,7 @@ test("a fitted terminal restores the held trust rendition and hidden cursor on j
   await page.setViewportSize({ width: 780, height: 700 });
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

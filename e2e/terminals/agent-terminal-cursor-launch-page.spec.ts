@@ -48,10 +48,9 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   origin,
   cursor,
 }) => {
-  const original = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });
@@ -110,7 +109,7 @@ test("a Cursor start with nothing typed and an attached image presents the termi
 }, testInfo) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });
@@ -183,7 +182,7 @@ test("a session started with nothing typed before the page first read the machin
 }) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

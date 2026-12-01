@@ -258,7 +258,7 @@ reader and preserve their actions and assertions.
 ### 7. E2E sessions and terminals begin from declared state
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a session or terminal case states its launch revision as the
 named revision and its published fixture backlog in its origin description →
@@ -280,6 +280,20 @@ today.
 
 Proof: those E2E specs pass with strict status; lint and the dashboard
 typecheck pass.
+
+The scrollable Board declares its backlog in the installed origin fixture.
+The launch still observes an interior scroll position and holds it after
+terminal attach and keyboard input. The adjacent close and reopen cases
+use their original catalog fixture. The candidate audit also migrated the
+initial attention-restart publication and the expired-attempt pruning
+repository. Two borrowed-checkout cases keep their live reads after
+`recordStarts` publishes its per-machine installation revision.
+
+The corrected E2E gate passed 16 cases in eleven files with strict status.
+The pruning gate passed both cases. Full lint and dashboard typecheck
+passed after a layout-only correction. The checkout's Git evidence
+directory holds `s7-return.md`, the initial failure evidence, and the
+terminal records.
 
 ## Execution context
 
@@ -339,6 +353,17 @@ Terminal runner time moved from 4.350 s to 1.400 s at respective loads of
 8.55 / 8.48 / 8.07 and 5.24 / 6.67 / 7.36. The one-run samples show the
 case-local materialization cost and give mixed timing evidence. The
 maintainer can read the Git relationship directly from the test.
+
+The scrollable backlog moved from 25 to 16 nonblank construction lines.
+The origin fixture now writes the Ready-story backlog, seeds and plans
+from the same queued entries that supply the expected titles. Its
+materializer owns commit and origin setup. The test no longer contains
+the mutable-workspace construction or push. The focused terminal case
+passed in 7.485 s before and 3.768 s after. Total runner times were
+17.216 s and 5.820 s at respective loads of 8.82 / 8.90 / 8.53 and
+9.46 / 9.43 / 8.86. This one pair is exploratory. The shorter declaration
+and unchanged scroll, launch, and terminal assertions establish the
+maintainability gain.
 
 ## Concern review
 
