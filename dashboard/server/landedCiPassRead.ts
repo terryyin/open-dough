@@ -8,7 +8,7 @@ import {
   comparisonBuildSource,
   type ComparisonBuildSource,
 } from "./comparisonBuildSource.ts";
-import { lookupContext, workflowOf } from "./intentCiComparisonSlots.ts";
+import { lookupContext } from "./intentCiComparisonSlots.ts";
 
 // One project's CI as a pass reads it: the Landed rule's lookup over the
 // project's own CI read, with each revision's runs listed once in the pass,
@@ -57,24 +57,19 @@ export function passRead(
   const make = async (): Promise<PassRead> => {
     const signal = landedCiReadSignal(stopped);
     const evidence = await lookupContext(source, signal, undefined, {
-      checkout,
+      settings: checkout,
       ...(providers === undefined ? {} : { providers }),
     });
     if ("unavailable" in evidence) return { kind: "unread" };
-    const { call, lookupOrGap } = evidence;
+    const { call, workflow, lookupOrGap } = evidence;
     if ("state" in lookupOrGap) return { kind: "unread" };
     return {
       kind: "read",
-      builds: comparisonBuildSource(
-        listingOnce(lookupOrGap),
-        call,
-        workflowOf(call),
-        {
-          repository: source.repository,
-          signal,
-          ...(readArtifact === undefined ? {} : { read: readArtifact }),
-        },
-      ),
+      builds: comparisonBuildSource(listingOnce(lookupOrGap), call, workflow, {
+        repository: source.repository,
+        signal,
+        ...(readArtifact === undefined ? {} : { read: readArtifact }),
+      }),
     };
   };
   return () => {

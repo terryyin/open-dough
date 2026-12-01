@@ -9,7 +9,7 @@ import {
 } from "./comparisonBuildSource.ts";
 import { runGit } from "./gitRunner.ts";
 import { executionCheckout } from "./executionCheckout.ts";
-import { lookupContext, workflowOf } from "./intentCiComparisonSlots.ts";
+import { lookupContext } from "./intentCiComparisonSlots.ts";
 import { readableRecordsByProject } from "./launchRecordStore.ts";
 import { readStoredLandedCiHistory } from "./landedCiHistoryStore.ts";
 import type { LandingReceiptFacts } from "./landedCiReceipt.ts";
@@ -61,10 +61,10 @@ export function storyCiComparisonSource(
     async buildsFor(branch) {
       const context = await lookupContext(source, signal, branch);
       if ("unavailable" in context) return context;
-      const { call, lookupOrGap } = context;
+      const { call, workflow, lookupOrGap } = context;
       if ("state" in lookupOrGap) return { judgment: lookupOrGap };
       return {
-        builds: comparisonBuildSource(lookupOrGap, call, workflowOf(call), {
+        builds: comparisonBuildSource(lookupOrGap, call, workflow, {
           repository: source.repository,
           signal,
         }),

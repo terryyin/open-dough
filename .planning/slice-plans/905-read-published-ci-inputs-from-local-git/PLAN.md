@@ -261,7 +261,7 @@ backend and E2E (794) groups.
 ### 5. Separate comparison Git history from provider settings
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure. Make the existing comparison and exact-revision lookup take its
 Git call for ancestry/subjects separately from the directory supplying CI
@@ -274,6 +274,12 @@ Proof. At the mounted comparison boundary preserve GitHub and adapter attempt
 identity, exact workflow/run lookup and the same adapter working directory
 using the existing Taken and exact-landing cases. Reuse direct typed
 `GitCall` and CI provider seams already used by the comparison backend tests.
+
+Delivered. `lookupContext` (`intentCiComparisonSlots.ts`) takes `settings`
+(CI configuration and adapter directory, default the execution checkout)
+and `git` (history reads, default a call in `settings`) and returns the
+`workflow`; `workflowOf` is gone. Callers keep their directories. Proof: the
+backend `intent/` group and the whole `e2e/intent` group passed.
 
 ### 6. Compare Done and Taken Trunk CI at verified trunk
 
