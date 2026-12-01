@@ -10,7 +10,7 @@ Dashboard Backend Test runs on one Node Vitest path, locally and in CI, with
 the same selection, sharding, timing, failure and proof-record contracts.
 No legacy runner remains for new backend specs to land on.
 
-The story waits on three suppliers recorded in its seed:
+The story records its three product suppliers in the seed:
 [GitHub failure evidence](https://github.com/terryyin/open-dough/blob/943f149245c3d1a7e79c7f96ae5f249a25e78ab1/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-failure-evidence-via-vitest),
 [shared GitHub reads and the revision stream](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#shared-github-reads-and-revision-stream-via-vitest)
 and [routed-origin CI and start origins](../../seeds/SEED-413-renovate-dashboard-unit-tests.md#routed-origin-ci-and-start-origins-via-vitest).
