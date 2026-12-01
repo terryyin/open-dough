@@ -171,7 +171,7 @@ and `shared-waiters` are retired, and the `arrived` helper left with them.
 ### 3. Board and fallback readers share verified trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Two Board demands on one held origin return the same backlog, revision and
 ask time. A later demand with no reuse probes again. Streams and the ordinary
@@ -188,6 +188,16 @@ mixed HTTP/SSE and server shutdown cases through the mounted production
 entries. Assert counted probe/fetch, distinct later ask time, read and
 confirmation equality, and Git exit before the fixture releases its gate.
 Slice 5 owns the invalid-request cases in `revision-check`.
+
+Accepted: `shared-trunk` is a typed Board read through
+`performVerifiedTrunkRead` with a real `ProjectRefresh` at zero reuse. It
+asserts equal reads, the counted upload-pack log, `boardConfirmation` and a
+new ask time on the later probe. `revision-check` (all three cases, including
+slice 5's refusal) and `shutdown` now run on Node unchanged. Disabling
+joining, ignoring the reuse window, or a `close()` that neither aborts nor
+waits each failed its case. The Board/Done `review/story-review-shared-board-trunk`
+case covers a different pairing, so both stay. Refactor pass skipped: only
+subject specs changed and no existing accessor matches the new `askedAt`.
 
 ### 4. Watched branch confirmations follow verified Git
 

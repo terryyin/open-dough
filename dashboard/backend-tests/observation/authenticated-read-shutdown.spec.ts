@@ -5,7 +5,7 @@
 // origin's upload-pack (../support/heldUploadPack.ts).
 
 import { rmSync } from "node:fs";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { backlogPath } from "../review/verifiedOriginTrunkCase.ts";

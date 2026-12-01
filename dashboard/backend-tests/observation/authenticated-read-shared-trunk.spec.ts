@@ -1,84 +1,88 @@
-// Simultaneous Board opens at the local authenticated read boundary
-// (../../server/performedRefRead.ts): opens of one project while its verified
-// Git trunk check is held join that check, answer its backlog and the time it
-// was asked, and ask GitHub nothing. The transfer is held at the origin's
-// upload-pack (../support/heldUploadPack.ts); the marker the boundary
-// refuses confirms both opens arrived before it is released. Simultaneous
-// GitHub reads: ./authenticated-read-shared-requests.spec.ts.
+// Simultaneous Board reads of one project (../../server/performedRefRead.ts):
+// reads while their verified Git trunk check is held join that check, answer
+// its backlog and the time it was asked, and ask GitHub nothing. The transfer
+// is held at the origin's upload-pack (../support/heldUploadPack.ts) until
+// both demands have reached the shared check. Simultaneous GitHub reads:
+// ./authenticated-read-shared-requests.spec.ts.
 
-import { readFileSync, rmSync } from "node:fs";
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { backlogPath } from "../review/verifiedOriginTrunkCase.ts";
+import { readFileSync } from "node:fs";
+import { expect, test, vi } from "vitest";
+import { boardConfirmation } from "../../server/boardConfirmation.ts";
+import { runGh } from "../../server/ghRead.ts";
+import { performVerifiedTrunkRead } from "../../server/performedRefRead.ts";
+import type { Outcome } from "../../server/readOutcome.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import {
+  demandsJoined,
+  opened,
+  published,
+} from "../review/verifiedOriginTrunkCase.ts";
 import {
   heldUploadPack,
   readUntilClosed,
+  releaseWhenFinished,
   signalFifo,
 } from "../support/heldUploadPack.ts";
-import {
-  developmentBoundary,
-  startDashboardServer,
-  type DashboardServer,
-} from "../../test-support/support/dashboardServer.ts";
-import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
-import {
-  askedSince,
-  readAt,
-  refusedMarker,
-} from "../../test-support/support/sharedReads.ts";
 
-type Opened = { revision: string; backlog: string; askedAt: string };
+// When the Board read was asked, if it answered a backlog.
+const askedAt = (read: Outcome | undefined) =>
+  read?.kind === "answered" && "askedAt" in read.answer
+    ? read.answer.askedAt
+    : undefined;
 
-let server: DashboardServer;
+vi.mock(import("../../server/ghRead.ts"), async (original) => ({
+  ...(await original()),
+  runGh: vi.fn(),
+}));
 
-test.beforeAll(async () => {
-  server = await startDashboardServer({
-    ...developmentBoundary,
-    revisionCheckReuseMs: 0,
-  });
-});
-
-test.afterAll(async () => {
-  await server.close();
-});
-
-test("two opens share one held trunk check and answer the same asked time; a later open checks again", async () => {
+test("two reads share one held trunk check and answer the same asked time; a later read checks again", async () => {
   const backlog = "Published membership.\n";
-  const repository = await materializeRepository(
-    makeMe.aRepository
-      .withRevision("published", { files: { [backlogPath]: backlog } })
-      .please(),
-  );
-  const review = homeReviewRepository(server.home);
+  const { repository, source } = await opened(published(backlog));
+  const review = reviewRepositoryPath(source);
   const pack = heldUploadPack(repository.fixture, review, repository.origin);
+  // Reuse is zero, so every settled check leaves the next read to ask again.
+  const refresh = new ProjectRefresh({ reuseMs: () => 0 });
+  const { trunks, pinned } = refresh;
+  const board = () =>
+    performVerifiedTrunkRead(
+      trunks,
+      pinned,
+      source,
+      new AbortController().signal,
+      {},
+    );
   const held = readUntilClosed(pack.heldFifo);
-  const before = server.github.calls.length;
-  try {
-    const opens = [readAt(server, ""), readAt(server, "")];
-    await refusedMarker(server);
-    await expect(held).resolves.toBe("held\n");
-    expect(readFileSync(pack.log, "utf8")).toBe("call\ncall\nheld\n");
-    await signalFifo(pack.releaseFifo, true);
-    const answers = await Promise.all(opens);
-    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
-    const [one, two] = answers.map(({ body }) => JSON.parse(body) as Opened);
-    expect(one).toMatchObject({ revision: repository.trunkSha, backlog });
-    expect(one?.askedAt).toEqual(expect.any(String));
-    expect(two).toEqual(one);
-    expect(askedSince(server, before)).toEqual([]);
+  const joined = demandsJoined(refresh, 2);
+  const reads = [board(), board()];
+  releaseWhenFinished(pack.releaseFifo, reads);
+  await expect(held).resolves.toBe("held\n");
+  await joined;
+  await signalFifo(pack.releaseFifo, true);
 
-    // Reuse is zero, so this open starts another trunk check; origin still
-    // advertises the confirmed revision, so it probes without fetching.
-    const later = await readAt(server, "");
-    expect(later.status).toBe(200);
-    const again = JSON.parse(later.body) as Opened;
-    expect(again.revision).toBe(repository.trunkSha);
-    expect(again.askedAt).not.toBe(one?.askedAt);
-    expect(readFileSync(pack.log, "utf8")).toBe("call\ncall\nheld\ncall\n");
-  } finally {
-    await signalFifo(pack.releaseFifo, false);
-    rmSync(review, { recursive: true, force: true });
-    await repository.cleanup();
-  }
+  const [one, two] = await Promise.all(reads);
+  expect(one).toMatchObject({
+    kind: "answered",
+    answer: { revision: repository.trunkSha, backlog },
+  });
+  expect(two).toEqual(one);
+  expect(readFileSync(pack.log, "utf8")).toBe("call\ncall\nheld\n");
+  const recorded = await boardConfirmation(review, source.ref);
+  expect(recorded?.revision).toBe(repository.trunkSha);
+  expect(one).toMatchObject({
+    answer: { confirmedAt: recorded?.confirmedAt },
+  });
+
+  // Origin still advertises the confirmed revision, so it probes without
+  // fetching.
+  const later = await board();
+  expect(later).toMatchObject({
+    kind: "answered",
+    answer: { revision: repository.trunkSha, backlog },
+  });
+  expect(askedAt(one)).toEqual(expect.any(String));
+  expect(askedAt(later)).not.toBe(askedAt(one));
+  expect(readFileSync(pack.log, "utf8")).toBe("call\ncall\nheld\ncall\n");
+  expect(runGh).not.toHaveBeenCalled();
+  await refresh.close();
 });
