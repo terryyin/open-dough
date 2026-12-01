@@ -29,7 +29,10 @@ to mount the smallest rendered component or view that owns the interaction.
 Supply narrow typed inputs or shared contracts and keep controls beside the
 specs. Test support holds only MakeMe data builders and `e2e/` page
 objects — add zero wrappers and only remove session `test-support` wrappers as
-production seams become directly testable. A few end-to-end journeys remain in
+production seams become directly testable. One recorded exception, accepted by
+Terry on 2026-12-01: `dashboard/backend-tests/support/heldClaudeCompletion.ts`
+owns the held Claude launch shared by the early completion specs, because one
+spec holding both confirmations exceeded the 250-line file check. A few end-to-end journeys remain in
 `e2e/` (`@playwright/test`) for what only the integrated page shows: pace,
 placement, persistence across restarts and reloads, and no unintended reads.
 
@@ -95,6 +98,24 @@ session-family simplification have their own candidates below.
   preserves the receipt.
 - An older unbound quiet receipt with no launch reference attaches to its
   record while the session stays open.
+
+<a id="move-early-recovery-onto-held-claude-fixture"></a>
+
+### Run early deletion proof on the held Claude fixture
+
+**Identity:** SEED-341#move-early-recovery-onto-held-claude-fixture
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+**Outcome.** A Dashboard maintainer reads one held Claude launch setup for
+early completion proof, and the deletion control stops running the installed
+Take. `agent-completion-early-recovery.spec.ts` still repeats the setup
+that `heldClaudeCompletion()` owns. It waits up to 30 s for the installed
+Take where the binding specs use `makeMe.aStartCommand`, and took about 1.4 s
+at load 5 on December 1. Move it onto that fixture with its settlement held
+after native binding, keeping its refusal of rebinding and later reporting.
+Compare per-case timings under the same runner and worker count.
 
 <a id="simplify-recently-done-selection-and-paging"></a>
 
