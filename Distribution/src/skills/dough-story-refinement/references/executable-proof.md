@@ -145,6 +145,16 @@ missing, stale, or inaccessible observations.
 Local measurements cover the local host. Evidence gathered after failure
 informs the next attempt.
 
+When refinement or slice planning finds a known proof condition that affects
+when or where the story can run, such as a specific host, AC power, an
+exclusive machine, or a load band, flag it in the story's scope. In the
+affected slice's proof recipe, name the check, its required condition, and
+how to tell whether the condition holds. The developer reads them there
+before launch, chooses the timing and host, and owns changes to the proof
+requirement. The condition is separate from preparation readiness, so a story
+can be ready to take while the needed host is unavailable. Proof without such
+a condition needs no note.
+
 Apply the project's proof policy, including any thresholds or approval
 requirements. Within existing authority, choose to run, reduce concurrency
 while preserving coverage, sequence owned heavy work, or defer while
@@ -156,7 +166,11 @@ Leave unrelated processes with their owners.
 Record the host, workload, evidence and unknowns, decision, command and proof
 owner, and reconsideration condition in the existing plan, handoff, or
 conversation. Apply the [artifact survival check](../../dough-execute-plan/references/proof-evidence.md#preserve-decisive-artifacts).
-For a deferral, name the outstanding observation, owner, and next condition.
+For a deferral, name the outstanding observation, owner, next condition,
+and next eligible action in the plan. When a recorded condition does not
+hold at the check, defer that proof, keep any failure evidence and repair
+obligation, and continue independent work. When only that check remains,
+hand it back to the developer with the next eligible action.
 The command owner follows a run through its terminal result.
 
 Before repeating, reassess if failure, contention, workload changes, or stale
@@ -165,8 +179,10 @@ changed conditions or a supported basis. Use a bounded diagnostic retry to
 test a stated explanation.
 
 Keep required verdicts and accepted unchanged proof. A focused pass covers its
-own boundary and leaves a failed required broad verdict open. Diagnose
-independent fixture and behavior defects under the
+own boundary and leaves a failed required broad verdict open. A run outside
+the required condition is retained for diagnosis and leaves the verdict
+pending. Handle a failure or timeout within the condition, and independent
+fixture and behavior defects, under the
 [failure policy](../../dough-execute-plan/references/failure-policy.md).
 A headroom decision leaves timeouts, coverage, scope, and authority with
 their existing human owners. Report missing proof and keep the affected

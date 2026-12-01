@@ -18,8 +18,8 @@ queued, and [DD-649](#dd-649) remains unrepaired. Reviewed 2026-11-23 against
 load-sensitive proof. [DD-476](#dd-476) includes Settings and evaluation cases
 outside the completed SEED-287 response. [DD-473](#dd-473) and [DD-479](#dd-479)
 lack comparable post-response runs. [DD-617](#dd-617) records concurrent
-suite pressure. SEED-367's [queued load-sensitive proof story](.planning/seeds/SEED-367-bounded-slice-active-time.md#wait-for-a-quiet-machine-before-load-sensitive-proof)
-covers admission to the required load window.
+suite pressure. The shared [expensive-proof guidance](Distribution/src/skills/dough-story-refinement/references/executable-proof.md#choose-expensive-proof-before-launch)
+now surfaces a required load window before launch and defers proof outside it.
 
 [DD-216/DD-243](#dd-216) has opt-in selection evidence from 24 passing checks
 in 21.999 seconds. [DD-278](#dd-278) retains the open click-settling risk after
