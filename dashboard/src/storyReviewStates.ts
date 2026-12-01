@@ -9,18 +9,17 @@
 // the later change sequence is kept.
 import { useSyncExternalStore } from "react";
 import { localSettingState } from "./localSettingState.ts";
+import type { OrderedStoryReviewMarks } from "./orderedStoryReviewMarks.ts";
 import { heldOnPagePerKey } from "./pageReads.tsx";
 import type {
   StoryReviewMark,
   StoryReviewStateChange,
 } from "./storyReviewState.ts";
-import { OrderedStoryReviewMarks } from "./storyReviewStatesReadSource.ts";
 
-type Marks = ReadonlyMap<string, StoryReviewMark>;
-
-const replaces = (candidate: Marks, shown: Marks) =>
-  !(candidate instanceof OrderedStoryReviewMarks) ||
-  !(shown instanceof OrderedStoryReviewMarks) ||
+const replaces = (
+  candidate: OrderedStoryReviewMarks,
+  shown: OrderedStoryReviewMarks,
+) =>
   candidate.serverInstance !== shown.serverInstance ||
   candidate.sequence >= shown.sequence;
 
@@ -33,10 +32,10 @@ export type StoryReviewStates = {
 
 const useProjectReviewStates = heldOnPagePerKey(
   (reads, project, reviewStream) => {
-    const state = localSettingState<Marks, StoryReviewStateChange>(
-      (change) => reads.reviewStates(project, change),
-      replaces,
-    );
+    const state = localSettingState<
+      OrderedStoryReviewMarks,
+      StoryReviewStateChange
+    >((change) => reads.reviewStates(project, change), replaces);
     reviewStream.watch(project, {
       answered: state.offer,
       released: state.resume,

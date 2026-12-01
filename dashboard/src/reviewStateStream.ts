@@ -3,8 +3,8 @@
 // project's answers from the stream reach its review state
 // (`./storyReviewStates.ts`), which then stops its recurring read; when the
 // stream is released, the project's recurring read resumes.
+import { OrderedStoryReviewMarks } from "./orderedStoryReviewMarks.ts";
 import type { StoryReviewStatesEvent } from "./storyReviewState.ts";
-import { OrderedStoryReviewMarks } from "./storyReviewStatesReadSource.ts";
 
 // What the stream schedule reports.
 export type ReviewStateDelivery = {

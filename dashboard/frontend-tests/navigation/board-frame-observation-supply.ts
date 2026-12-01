@@ -87,7 +87,6 @@ export function boardFrameObservationSupplying(
   const snapshotAsks: BoardFrameObservation["snapshotAsks"] = [];
   const detailPaths: string[] = [];
   const streamHandlers: RevisionStreamHandlers[] = [];
-  let streamSequence = 0;
   const openedRevision = new WeakMap<RevisionStreamHandlers, string>();
   const unread = pageReadsSupplying({}).observation;
   const heldStream = () => {
@@ -226,10 +225,10 @@ export function boardFrameObservationSupplying(
       const read = reviewStates ?? pageReadsSupplying({}).reviewStates;
       const answers = await Promise.all(
         projects.map(async (project) => {
-          const stories = Object.fromEntries(await read(project));
-          streamSequence += 1;
-          const answer = { stories, serverInstance: "frame" };
-          return [project, { ...answer, sequence: streamSequence }] as const;
+          const marks = await read(project);
+          const { serverInstance, sequence } = marks;
+          const stories = Object.fromEntries(marks);
+          return [project, { stories, serverInstance, sequence }] as const;
         }),
       );
       heldStream().onReviewStates({ projects: Object.fromEntries(answers) });

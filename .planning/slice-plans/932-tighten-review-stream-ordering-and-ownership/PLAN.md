@@ -195,12 +195,30 @@ ran under `caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJE
 
 No paid, credentialed or developer-operated probe is needed.
 
+## Execution context
+
+The published Take is `e0cb2bd100bc8063293d3d5b27ac427083675935`.
+Story Branch Mode uses the owned worktree
+`/Users/terryyin/git/open-dough/.worktrees/tighten-review-stream-ordering-and-ownership`
+on `codex/tighten-review-stream-ordering-and-ownership`, starting at
+`80d7d881916ec2d69d9cf9c6083bee333f927559`, with default checkout
+`/Users/terryyin/git/open-dough`. The authorized remote is `origin`, with
+ordinary delivery to the story branch and integration into `refs/heads/main`.
+The creation ref names this story. Local locked npm setup, Chromium validation
+and dashboard typecheck passed on Node 24.21.0.
+
+GitHub Actions `ci.yml` (CI) observes the story branch via coordinator
+`19ddb17c-c36d-4b57-b0bd-c65e0288b4a9`, mailbox
+`/tmp/dough-ci-501/watch-JhB3xW`, PID `96223`, Codex cell `g273:14`,
+shell session `38954`. The trunk Take was outside this observer's coverage.
+Replanning permission follows the existing scope.
+
 ## Ordered slices
 
 ### 1. Order every review answer by its server stamp
 
 Type: Structure (retrospective correction: proof gap and type escape)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: add `src/orderedStoryReviewMarks.ts`, with its importers
@@ -236,6 +254,14 @@ Before running, do the consumer trace from the installed
 `dough-story-refinement/references/executable-proof.md` with the terms
 `OrderedStoryReviewMarks`, `StoryReviewStatesReadSource`, `reviewStateStore`
 and `reviewStatesStreamed`, and run every reader it adds.
+
+Accepted proof over `e0cb2bd10`: the held read restored the stale cue when
+`replaces` always accepted, then the same mount case passed with comparison
+restored. Authored lint, dashboard typecheck, 94 tests in ten mount specs
+(including appearance and toolbar readers from the trace), and seven
+reached end-to-end specs passed. The read-only independent refactor found no
+change to make. Literal commands, observations and trace dispositions are in
+`slice-1-return.md` and its run records in the checkout's Git evidence directory.
 
 ### 2. Review states own their streamed page state
 
