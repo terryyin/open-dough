@@ -33,7 +33,6 @@ intent introduced or affected by a newly developed story.
 - [Keep review cues current with SSE](seeds/SEED-336-live-dashboard-status.md#keep-review-cues-current-with-sse) — SEED-335#keep-review-cues-current-with-sse ([plan](slice-plans/925-keep-review-cues-current-with-sse/PLAN.md))
 - [See session status change live](seeds/SEED-336-live-dashboard-status.md#stream-session-status) — SEED-336#stream-session-status ([plan](slice-plans/925-see-session-status-change-live/PLAN.md))
 - [Read only the history the dashboard needs](seeds/SEED-337-dashboard-history-reads.md#read-only-the-history-the-dashboard-needs) — SEED-337#read-only-the-history-the-dashboard-needs ([plan](slice-plans/926-read-only-the-history-the-dashboard-needs/PLAN.md))
-- [Run early deletion proof on the held Claude fixture](seeds/SEED-341-simplify-session-tests.md#move-early-recovery-onto-held-claude-fixture) — SEED-341#move-early-recovery-onto-held-claude-fixture ([plan](slice-plans/928-run-early-deletion-proof-on-the-held-claude-fixture/PLAN.md))
 
 ## Backlog list
 

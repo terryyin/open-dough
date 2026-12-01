@@ -61,53 +61,6 @@ The candidates are listed by expected maintainer value. Each has an
 independent stopping point and stays in this seed for individual selection and
 refinement.
 
-<a id="move-early-recovery-onto-held-claude-fixture"></a>
-
-### Run early deletion proof on the held Claude fixture
-
-**Identity:** SEED-341#move-early-recovery-onto-held-claude-fixture
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/928-run-early-deletion-proof-on-the-held-claude-fixture/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"1ec4fb5aecc52efaa775a5ddde8cb08fad90e284b75fa1e75a79b595b6be4ed8","plan":"2e67017fcba1efec5bf237abd76bf950b48391bfd3a0f6ef2d0a70929cad0d55"}}
-```
-
-**Goal.** A Dashboard maintainer reads one held Claude launch setup for all
-early completion proof, and the deletion case stops paying for the installed
-Take. `agent-completion-early-recovery.spec.ts` still repeats the setup that
-`heldClaudeCompletion()` owns, and waits up to 30 s for the installed Take
-where the binding specs use `makeMe.aStartCommand`. It took about 1.4 s at
-load 5 on December 1.
-
-**Scope.**
-
-- Run the deletion case on `heldClaudeCompletion()`: its held launch, its
-  early report, and its cleanup. The spec keeps only the facts of its case.
-- The fixture gains a way to hold one launch's settlement after the native
-  binding is kept, because only this case deletes the binding before the
-  attempt settles. Other fixture users keep their current behavior.
-- Keep every check the case makes today: the early receipt is pending a
-  native session, the binding carries it before settlement, deletion refuses
-  a late native bind, the attempt keeps that its reporting was deleted with no
-  outcome yet, and a report after settlement is refused with no record left.
-- Compare the case's time before and after under the same runner and worker
-  count; record both in the plan.
-- Scope limits: no dashboard behavior change; no change to other completion
-  specs beyond what the shared fixture needs. The fixture stays within the
-  250-line file check, and the recorded fixture exception covers no further
-  support file.
-
-**Key examples.**
-
-1. A held queued Claude launch reports early with no message → the receipt is
-   `pending-native-session` and no session record exists yet.
-2. `claude` is released but settlement stays held → the attempt has no
-   outcome, and the kept binding carries the early receipt.
-3. The binding is deleted, then a late native bind of the same session
-   arrives → it is refused with "The reporting session was deleted"; no
-   record remains, and the attempt has `reportingDeletedAt` and still no
-   outcome.
-4. Settlement is released → the attempt settles, a further report through
-   the same reporting command is refused, and no record remains.
-
 <a id="simplify-recently-done-selection-and-paging"></a>
 
 ### Make Recently done selection and paging proof read like the UI
