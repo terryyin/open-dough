@@ -32,6 +32,7 @@ import { shownSnapshotOf } from "./startupReconciliation.ts";
 import { shownAtRevision } from "./publishedWork.ts";
 import { useObservationAttempt } from "./observationAttempt.ts";
 import { useObservedRevisionDelivery } from "./observedRevisionDelivery.ts";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import {
   focusedStoryCard,
   restoreSnapshotFocus,
@@ -43,6 +44,7 @@ const noBranchHeads: StoryBranchHeads = new Map();
 export function usePublishedObservation(
   initialSource: PublishedSource | undefined,
   reads: PublishedObservationReadSource,
+  onSessionsNotice?: (notice: MachineSessionsNotice) => void,
 ) {
   const schedule = useTransientRecoverySchedule();
   // The project this dashboard is currently observing. Selecting another
@@ -175,6 +177,7 @@ export function usePublishedObservation(
   const connection = useObservedRevisionDelivery({
     checkRevision: reads.checkRevision,
     subscribeRevision: reads.subscribeRevision,
+    onSessionsNotice,
     source,
     shownRevision: work?.revision,
     shownRefAskedAt: work?.refAskedAt,

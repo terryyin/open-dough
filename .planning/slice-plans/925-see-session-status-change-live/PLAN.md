@@ -178,12 +178,15 @@ dispositions are in checkout evidence `slice1-return.md`,
 Independent review simplified the ordinary wire test reader. All 11 wire
 cases passed again, while production and the Node proof stayed applicable.
 See `slice1-refactor-return.md` in checkout evidence.
+Accepted on `origin/codex/see-session-status-change-live` at
+`dba6ab1d108cb577319406dd60db4a06e8cc9118` and attached to the existing
+branch observer. Publication receipt is in `slice1-delivery.log`.
 
 
 ### 2. The Board and sidebar update on observed session changes
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Example 1 UI and its two-page journey, plus reached mounted readers in C.
 
 When a viewer receives a different overview token, the page's current owner
@@ -193,6 +196,19 @@ ended stream and coalesce bursts by the latest observed token. The Board and
 sidebar show the same facts via their existing projections. Interim delivery
 keeps the existing timer as recovery until slice 3 distinguishes healthy
 session delivery from opening, loss and slotless modes.
+
+Accepted proof at the slice 2 boundary: authored lint and Dashboard types
+passed. Mounted Chromium passed 16 cases in 7 specs, including conditional
+reads, burst coalescing, a repeated digest after a real change, departed
+stream delivery, failed reads, deletion and attempt timing. Playwright passed
+41 cases with one worker. The new journey held browser time and proved one
+real stream per project page, real start and report delivery, and Done. The
+expanded run covered reached ordinary streams, project removal, Recently done
+progressive reads, post-action revision, Host switch freshness and retained
+detail. See `slice2-return.md`, `slice2-final.log.run.json` and
+`slice2-consumer-trace-with-dispositions.md` in checkout evidence.
+Independent review clarified the journey's steps and reran that E2E with
+authored lint. See `slice2-refactor-return.md`.
 
 ### 3. Quiet streams replace recurring overview reads
 
@@ -240,6 +256,16 @@ browser polling turn. Record the fixture and remaining limits with the result.
 Reported: slice 1 — "The browser still uses its existing overview schedule."
 Story clause: "A connected page reconciles its overview on a changed observation and skips steady overview GETs."
 Disposition: interim until slices 2, 3
+
+### G2. A pre-action overview can replace confirmed session state
+Reported: slice 2 — "Inspection of setRecords and replaced found that a full overview already in flight can replace a newer confirmed record with an older state for the same session. The deletion timestamp only filters deleted records."
+Story clause: "Delayed reads must respect a newer confirmed action, including deletion."
+Disposition: receiving slice 3
+
+### G3. Settings has a separate overview reader during rollout
+Reported: slice 2 — "Settings retains its separate reads until slice 4."
+Story clause: "Keep one overview per page for the Board, sidebar and Feedback maintenance."
+Disposition: receiving slice 4
 
 ## Verification and readiness review
 

@@ -11,6 +11,7 @@ import type { LaunchRecord } from "../../src/launchRecord.ts";
 import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
+import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
 import type { MarkDoneResult } from "../../src/sessionRecordRequests.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
@@ -19,7 +20,10 @@ import { mountComponent } from "../../test-support/component-mount/mountComponen
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import type { InstructionTranscriptionSource } from "../../src/instructionTranscriptionSource.ts";
 import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
-import { boardFrameObservationSupplying } from "../navigation/board-frame-observation-supply.ts";
+import {
+  boardFrameObservationSupplying,
+  forceRevisionStreamDelivery,
+} from "../navigation/board-frame-observation-supply.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 
 const readyStoryFile = "seeds/SEED-1.md";
@@ -113,6 +117,7 @@ export async function mountSessionCards({
   markDone,
   markRead,
   machineReads = {},
+  subscribeRevision,
   readRunningCursorSessions,
   readFinalReport,
   reviewStates,
@@ -132,6 +137,7 @@ export async function mountSessionCards({
     >
   >;
   readRunningCursorSessions?: SessionServices["readRunningCursorSessions"];
+  subscribeRevision?: PublishedObservationReadSource["subscribeRevision"];
   deleteRecord?: MachineReadSource["deleteRecord"];
   markDone?: MachineReadSource["markDone"];
   markRead?: MachineReadSource["markRead"];
@@ -145,6 +151,7 @@ export async function mountSessionCards({
   otherProjects?: readonly PublishedWork[];
 }) {
   withPagePreferences();
+  if (subscribeRevision !== undefined) forceRevisionStreamDelivery();
   const projects = [published, ...otherProjects];
   const supply = boardFrameObservationSupplying(projects);
   const defaults = pageReadsSupplying({});
@@ -158,6 +165,7 @@ export async function mountSessionCards({
     ...(reviewStates === undefined ? {} : { reviewStates }),
     observation: {
       ...supply.observation,
+      ...(subscribeRevision === undefined ? {} : { subscribeRevision }),
       readDetailFile: (...args) =>
         args[1].endsWith(readyStoryFile)
           ? Promise.resolve(readySeed)

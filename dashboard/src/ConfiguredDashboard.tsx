@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useVisibleProjects } from "./projectList.tsx";
 import { DashboardBanner } from "./DashboardBanner.tsx";
 import { usePublishedObservation } from "./publishedObservation.ts";
@@ -13,6 +13,7 @@ import { parseRoute } from "./dashboardRouteUrl.ts";
 import { useDashboardNavigation } from "./dashboardNavigation.ts";
 import { LaunchesOnPage } from "./pageLaunches.ts";
 import { StoryLaunchHandoffOnPage } from "./storyLaunchHandoff.tsx";
+import type { MachineSessionsNotice } from "./machineSessionsRevision.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ConfiguredDashboardContent } from "./configuredDashboardContent.tsx";
 import { ConfiguredDashboardFrame } from "./configuredDashboardFrame.tsx";
@@ -50,6 +51,7 @@ function ConfiguredDashboardBody({
 }) {
   useBoardScrolling(settingsOpen);
   const projects = useVisibleProjects();
+  const [sessionsNotice, noteSessions] = useState<MachineSessionsNotice>();
   const initialSource = useRef(
     parseRoute(window.location, projects).route.source,
   );
@@ -67,7 +69,11 @@ function ConfiguredDashboardBody({
     reading,
     readAfresh,
     selectSource,
-  } = usePublishedObservation(initialSource.current, reads.observation);
+  } = usePublishedObservation(
+    initialSource.current,
+    reads.observation,
+    noteSessions,
+  );
   const readFailure = attempt.status === "failed" ? attempt.problem : undefined;
   const launches = useAgentLaunches(
     {
@@ -77,6 +83,7 @@ function ConfiguredDashboardBody({
       readAfresh,
     },
     reads.machine,
+    sessionsNotice,
   );
 
   const {
