@@ -75,7 +75,7 @@ Budget for every slice: 15 active minutes, excluding commands.
 ### 1. Branch heads are declared
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an origin declared with `main` at `trunk` and story branches at
 named revisions → board branch claims, branch read boundaries, pin retention
@@ -96,6 +96,20 @@ Proof: the changed backend specs and every spec importing
 `PATH=/opt/homebrew/bin:$PATH bash scripts/test.sh Distribution/tests/support/repository-*.test.mjs`
 and `Distribution/evaluation/tests/native-harness/native-evidence-identity.sh`
 pass.
+
+Result: `RepositoryBuilder.withBranch(branch, at)` states heads; the
+materializer pushes each from the integration checkout (`push --force`), because
+an `update-ref` in the origin lacks objects for a head off the trunk's history
+(pin-retention's `rewritten`). Declared branches need an origin, so
+`materializeLocalCheckout` refuses them; slice 2 extends it if it needs local
+heads. The `runtime/committed-origin-*` specs had no ref sites (they mock
+`commitOf`). Moves after observation, rewrites, deletions and
+`moveTrunk`/`moveBranch` stayed visible. Proof passed at 118e42a3b plus the
+slice's changes: lint, `typecheck:dashboard`, the six backend specs, the
+repository support tests, `native-evidence-identity.sh`, and the 51 E2E specs
+that reach `publishCommittedFileHistory` (strict, first attempt). Other builder
+users are unaffected: without `branches` the description and materialization
+are unchanged.
 
 ### 2. The Git-file identity checkout is declared
 

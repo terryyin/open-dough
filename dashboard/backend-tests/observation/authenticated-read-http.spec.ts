@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { publishMain } from "../../test-support/committedOriginRepo.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { boundaryMiddlewareChain } from "../../server/localBoundary.ts";
@@ -150,10 +149,12 @@ test("refuses a foreign avatar Origin before asking GitHub or the avatar host", 
 });
 
 test("serves the matched avatar bytes with bounded image headers", async () => {
-  const avatar = await materializeRepository(avatarPublication.avatarHistory);
+  const avatar = await materializeRepository({
+    ...avatarPublication.avatarHistory,
+    branches: { main: "earlier" },
+  });
   onTestFinished(avatar.cleanup);
   const { earlier } = avatar.revisions;
-  publishMain(avatar.origin, earlier);
   routeOriginThroughServedHomes(github, avatar.origin, openDough.repository);
   github.serve(
     openDough.repository,

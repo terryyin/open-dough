@@ -59,17 +59,16 @@ export async function publishCommittedFileHistory<Name extends string>(
   }: HistoryOptions<Name>,
 ) {
   const ref = description.trunkBranch ?? "main";
-  const { origin, revisions, cleanup } =
-    await materializeRepository(description);
+  const { origin, revisions, cleanup } = await materializeRepository({
+    ...description,
+    branches: { ...description.branches, [ref]: trunk, ...branches },
+  });
   afterGitHubStops(cleanup);
   const published = describedRevisions(description, revisions);
   const detailByName = details?.(revisions);
   for (const { name } of description.revisions)
     published[name] = { ...published[name], ...detailByName?.[name] };
   const at = (name: Name): PublishedRevision => published[name];
-  publishBranch(origin, ref, revisions[trunk]);
-  for (const [branch, name] of Object.entries(branches))
-    publishBranch(origin, branch, revisions[name]);
   const moving = publishMovingFiles(
     page,
     {
