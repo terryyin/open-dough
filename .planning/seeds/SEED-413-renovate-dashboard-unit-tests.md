@@ -239,29 +239,52 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
 
 **Identity:** SEED-413#github-failure-evidence-via-vitest
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md","assessment":"not-ready","reasons":["Awaiting story refinement. The provisional slices are not executable."],"basis":{"document":"af63afa76783449a2605c062b95f08ba1c3e69d1400c4042b1fe210e5dfe5944","plan":"b23fb48cf2c5cc390dbb2edda855bca73760a403354fba3c33c7b63a4d7b77eb"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"41562c1f13d227f18c6bf54b4d7b63cfa5a82e3ee69bf53468ad89e4306bb676","plan":"ae9bf0b9a47996772520f5fac05aa83d9540960d25844dadafa952be936e130a"}}
 ```
 
-- **Goal.** Give Dashboard and CI maintainers fast Node Vitest feedback that
-  authenticated GitHub reads leave bounded, safe evidence of failures.
-- **Scope.** Cover the diagnostic failure record, its bounds, the oversized
-  incident record, evidence after shutdown and restart, and folded stalls.
-  These were plan 890's former slices 6–10. Keep real processes, HTTP, and
-  durable files where their behavior supplies the observation. The 13-path
-  recount and the remaining Chromium retirement for that family belong here.
-  Lifetime, shared ownership, and diagnostic admission were delivered by
-  [GitHub request lifetime and shared ownership](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-request-lifetime-and-evidence-via-vitest).
-- **Key examples.** A failed shared invocation leaves one safe diagnostic
-  per observing Dashboard. An oversized answer leaves an incident record
-  with its source and cause and no secret. After a restart, the same
-  machine retains bounded evidence with the original attribution and
-  distinguishes a clean close from a lost process.
+- **Goal.** Dashboard and CI maintainers get fast Node Vitest feedback that
+  authenticated GitHub reads leave bounded, safe evidence of their failures.
+  This removes the family's last Chromium backend cases and so supplies the
+  [runner cutover](#retire-legacy-dashboard-backend-runner).
+- **Scope.** The seven `dashboard/backend-tests/observation/` specs still on
+  the legacy runner at the 1 December 2026 recount (`c20edc5a5`, 15 cases):
+  `authenticated-read-diagnostics{,-bounds}` and
+  `authenticated-read-incident-record{,-bounds,-lifecycle,-restart,-stalls}`.
+  - Prove the failure diagnostic, its newest-100 and safe-metadata bounds,
+    attribution to the admitted pin, and the oversized-answer incident record
+    in process over Node HTTP. Start no dashboard server for these cases.
+  - Keep real dashboard processes where the observation is about processes:
+    the record across a replaced server, the record's bounds across writers,
+    clean close and a killed process, the in-place restart, and stalls.
+  - Retire the three diagnostics cases that the delivered
+    `authenticated-read-diagnostics-admission-node` spec already proves:
+    the empty history, the refusals, and the production mount.
+  - Lifetime, shared ownership and diagnostic admission were delivered by
+    [GitHub request lifetime and shared ownership](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/seeds/SEED-413-renovate-dashboard-unit-tests.md#github-request-lifetime-and-evidence-via-vitest).
+- **Exclusions.** The other observation specs, which belong to
+  [shared GitHub reads and the revision stream](#shared-github-reads-and-revision-stream-via-vitest),
+  and the runner removal.
+- **Key examples.**
+  - Two readers wait on one admitted shared read and GitHub refuses it. The
+    diagnostic read lists one entry with its cause, status and admitted pin.
+    A reader that leaves early adds no entry.
+  - After 101 failures, the history keeps the newest 100 of that source.
+    Another source's list stays empty. Malformed, oversized or secret-like
+    request metadata never appears.
+  - GitHub answers an admitted read with more than the output bound. The
+    incident history records the source, the cause `output-bound` and a
+    local failure, with no status, no rate limit and no secret.
+  - A replacement dashboard on the same machine lists the earlier process's
+    failures, newest first, with their attribution. It reads a cleanly closed
+    process as ended and a killed one as lost, and keeps the two instances
+    of an in-place restart apart.
+  - Stalls past the third in one window are folded into one entry, which is
+    written on close.
 - **Replacement trace.** Split at delivered slice 5 from
   SEED-413#github-request-lifetime-and-evidence-via-vitest
   ([plan 890](https://github.com/terryyin/open-dough/blob/489d36d1a027b1203366ac5eca2574a6e13bbdf9/.planning/slice-plans/890-prove-github-request-lifetime-and-evidence-on-vitest/PLAN.md)).
 
 **Plan.** [Prove bounded GitHub failure evidence in Node Vitest](../slice-plans/891-prove-bounded-github-failure-evidence-on-vitest/PLAN.md)
-This plan is awaiting story refinement and is not ready for execution.
 
 <a id="shared-github-reads-and-revision-stream-via-vitest"></a>
 
