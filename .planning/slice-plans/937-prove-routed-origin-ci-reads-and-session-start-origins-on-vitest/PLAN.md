@@ -214,7 +214,7 @@ delivery case still runs on Chromium. Add `handoff-codex` to the final roster.
 
 ### 6. Deliver a blank isolated Start's landing and report its outcome
 Type: Behavior
-Status: planned
+Status: done
 
 The isolated blank Start's own checkout lands through the installed command.
 A replacement Git directory with the same visible path and branch gets no
@@ -228,6 +228,11 @@ Check the published SHA, suffix base and capture, then run the reporting
 child and check its bound receipt and post-deletion refusal. Use a private
 mailbox and fake Codex transport. Keep this case independent of the native
 policy assertions proved in slice 5.
+
+Accepted: the managed delivery case runs on Vitest through the boundary
+server's separate process. It keeps the published SHA, suffix base, capture,
+replacement refusal, bound receipt and revocation. `codexStart.ts` keeps only
+its E2E callers.
 
 ### 7. Start from installed skills and private copies with named revisions
 Type: Behavior
