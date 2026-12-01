@@ -51,6 +51,7 @@ import { withReadTiming } from "./readTiming.ts";
 import { parseRequestedRead } from "./requestedRead.ts";
 import { parseRequestedRevisionStream } from "./requestedRevisionStream.ts";
 import { RevisionStreamObservation } from "./revisionStreamObservation.ts";
+import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { configuredProject } from "./projectConfiguration.ts";
 import { disconnectGh } from "./ghRead.ts";
@@ -174,6 +175,7 @@ function respond(
 export function installAuthenticatedReadMiddleware(
   middlewares: BoundaryMiddlewares,
   refresh: ProjectRefresh,
+  subscribeSessions?: SubscribeMachineSessionRevision,
 ): BoundaryCleanup {
   const tracked = new Set<AbortController>();
   const boundary: Boundary = {
@@ -183,7 +185,7 @@ export function installAuthenticatedReadMiddleware(
     branches: new BranchHeads(),
     avatars: new AvatarImages(),
   };
-  const streams = new RevisionStreamObservation(boundary);
+  const streams = new RevisionStreamObservation(boundary, subscribeSessions);
   let closed = false;
   const handler: Connect.NextHandleFunction = (req, res, next) => {
     const url = new URL(req.url ?? "", "http://placeholder");

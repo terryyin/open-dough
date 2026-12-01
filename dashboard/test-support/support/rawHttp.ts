@@ -68,7 +68,7 @@ type EventStreamEnd = {
   readonly eventCount: number;
 };
 
-// Opens a GET that stays open and yields each `data:` line of a
+// Opens a GET that stays open and yields unnamed messages of a
 // `text/event-stream` as its JSON payload, for revision-stream boundary
 // specs. Closing ends the request the way a page closes its EventSource.
 export function openEventStream(options: RawRequestOptions): {
@@ -130,10 +130,8 @@ export function openEventStream(options: RawRequestOptions): {
         while ((split = buffer.indexOf("\n\n")) !== -1) {
           const frame = buffer.slice(0, split);
           buffer = buffer.slice(split + 2);
-          const dataLine = frame
-            .split("\n")
-            .find((line) => line.startsWith("data:"));
-          if (dataLine === undefined) continue;
+          const [dataLine] = frame.split("\n", 1);
+          if (!dataLine?.startsWith("data:")) continue;
           const payload: unknown = JSON.parse(
             dataLine.slice("data:".length).trim(),
           );

@@ -22,6 +22,7 @@ import { installIncidentLifecycle } from "./incidentLifecycle.ts";
 import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts";
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
+import type { MachineSessionObservation } from "./machineSessionObservation.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
@@ -30,6 +31,7 @@ import { installUsageMiddleware } from "./usageBoundary.ts";
 
 export function localBoundaries(): readonly LocalBoundary[] {
   const refresh = new ProjectRefresh();
+  let sessions: MachineSessionObservation | undefined;
   return [
     {
       name: "dough-project-configuration",
@@ -61,12 +63,25 @@ export function localBoundaries(): readonly LocalBoundary[] {
     {
       name: "dough-authenticated-read",
       install: (middlewares) =>
-        installAuthenticatedReadMiddleware(middlewares, refresh),
+        installAuthenticatedReadMiddleware(
+          middlewares,
+          refresh,
+          (signal, send) => {
+            sessions?.subscribeRevision(signal, send);
+          },
+        ),
     },
     {
       name: "dough-agent-launch",
-      install: (middlewares, httpServer) =>
-        installAgentLaunchMiddleware(middlewares, httpServer, refresh),
+      install: (middlewares, httpServer) => {
+        const launch = installAgentLaunchMiddleware(
+          middlewares,
+          httpServer,
+          refresh,
+        );
+        sessions = launch.sessions;
+        return launch;
+      },
     },
     { name: "dough-project-refresh", install: () => () => refresh.close() },
     { name: "dough-incident-record", install: installIncidentLifecycle },

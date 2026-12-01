@@ -6,6 +6,7 @@ import { readingRefOf } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { checkIntervalMs } from "../src/revisionCheckSchedule.ts";
 import type { BranchHeads } from "./branchHeads.ts";
+import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
 import { configuredLimit } from "./configuredLimit.ts";
 import type { PinnedTexts } from "./pinnedTexts.ts";
 import { reportedFailure } from "./readFailureMessage.ts";
@@ -58,6 +59,7 @@ export class SourceRevisionStream {
     res: ServerResponse,
     // Admission-tracked controller; refuse if departure/registry close raced join.
     admission: AbortController,
+    subscribeSessions: SubscribeMachineSessionRevision | undefined,
   ): void {
     if (this.closed || admission.signal.aborted) {
       this.readers.tracked.delete(admission);
@@ -75,6 +77,9 @@ export class SourceRevisionStream {
       },
     );
     this.subscribers.add(subscriber);
+    subscribeSessions?.(subscriber.signal, (revision) => {
+      subscriber.writeSessionRevision(revision);
+    });
     // Shared demand first; schedule pace only after it settles so a lowered
     // test pace cannot start a second origin check before open answers are observed.
     void this.answer([subscriber], subscriber.signal, false).finally(() => {

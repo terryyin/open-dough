@@ -97,7 +97,7 @@ export function installAgentLaunchMiddleware(
   middlewares: BoundaryMiddlewares,
   httpServer: HttpServer | null,
   refresh: ProjectRefresh,
-): { close: () => Promise<void>; ready: Promise<boolean> } {
+) {
   // Records this boundary's writes drop past retention retire their
   // host-local state through the same dispatch as an explicit deletion.
   installRecordRemovalDispatch();
@@ -165,10 +165,12 @@ export function installAgentLaunchMiddleware(
     ).then((outcome) => respondToLaunch(req, res, outcome), next);
   });
   return {
+    sessions,
     // The runner outlives this server. `ready` settles before Vite listens,
     // after this middleware and close are already in place.
     ready: ensureCursorRunner(),
     close: async () => {
+      sessions.closeRevisionDelivery();
       void releaseCursorHandoffs();
       alerts.close();
       heldStarts.close();

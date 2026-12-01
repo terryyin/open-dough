@@ -3,6 +3,7 @@
 
 import type { ServerResponse } from "node:http";
 import { readWaitLimitMs } from "../src/authenticatedReadRules.ts";
+import { machineSessionsRevisionEvent } from "../src/machineSessionsRevision.ts";
 import type { Outcome } from "./readOutcome.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
 
@@ -29,6 +30,16 @@ export function endRevisionStream(res: ServerResponse): void {
     traceRevisionObservation("stream ended");
     res.end();
   }
+}
+
+export function writeMachineSessionRevision(
+  res: ServerResponse,
+  revision: string,
+): void {
+  if (res.writableEnded || res.destroyed) return;
+  res.write(
+    `event: ${machineSessionsRevisionEvent}\ndata: ${JSON.stringify({ revision })}\n\n`,
+  );
 }
 
 export function unansweredRevisionObservation(reading: string): Outcome {

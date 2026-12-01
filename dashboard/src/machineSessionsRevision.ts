@@ -24,6 +24,12 @@ export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
 
+export const machineSessionsRevisionEvent = "machine-sessions-revision";
+export const machineSessionsConfirmationMs = 15_000;
+export const machineSessionsRevisionEventSchema = z.object({
+  revision: z.string().min(1),
+});
+
 const unchangedSchema = z.object({
   unchanged: z.literal(true),
   revision: z.string().min(1),

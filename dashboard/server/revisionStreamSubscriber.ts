@@ -10,6 +10,7 @@ import type { RevisionStreamAsk } from "./requestedRevisionStream.ts";
 import type { AskedOriginTrunk } from "./sharedVerifiedOriginTrunk.ts";
 import {
   endRevisionStream,
+  writeMachineSessionRevision,
   writeRevisionStreamEvent,
 } from "./revisionStreamEvents.ts";
 
@@ -48,6 +49,10 @@ export class RevisionStreamSubscriber {
 
   write(outcome: Outcome): void {
     writeRevisionStreamEvent(this.res, outcome);
+  }
+
+  writeSessionRevision(revision: string): void {
+    writeMachineSessionRevision(this.res, revision);
   }
 
   async answer(

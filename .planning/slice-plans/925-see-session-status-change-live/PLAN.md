@@ -97,12 +97,59 @@ Endpoint-name matches for unchanged mutation wire contracts and historical
 evaluation overlays do not exercise delivery. Keep the consumers that assert
 their consequences in the overview or count its GETs.
 
+## Execution context
+
+- Story Branch Mode in `see-session-status-change-live` on
+  `codex/see-session-status-change-live`, publisher
+  `dashboard-territory.local-open-dough`, agent Maki-chan. The established
+  start is `d95f1ae4b9692f711d3156c4dd8c82ab2454085f`; the accepted Take and
+  initial candidate are `d1500fde5a75d81380651939bfd2046a17805e55` on
+  `origin/codex/see-session-status-change-live`. Integration target is
+  `origin/main`.
+- Changed since readiness review. The selected plan is identical to its
+  preparation commit. GitHub backoff changed the ordinary revision stream,
+  and the selected behavior still uses its admitted connection and the
+  existing conditional overview. The source and plan match trunk at
+  `fa486172ab3dda052950c6209b9c8afbbb5aad55`.
+- Checkout setup used Node 24.21.0, the committed npm lockfile and a passing
+  Dashboard typecheck. Codex observes GitHub Actions `ci.yml` (CI, workflow
+  351271804) for `terryyin/open-dough` on the published execution branch.
+  Observer `codex-3bdcaefe` owns `/tmp/dough-ci-501/watch-4RwUhB`,
+  PID 97932, command session 50085 and cell `g235:16`.
+
+### Matched traffic baseline
+
+At `d1500fde5a75d81380651939bfd2046a17805e55` on the Mac on AC, run one
+Chromium worker with two visible pages sharing a server and an admitted
+stream each. Leave the second page in Settings. Use a fake Codex thread and
+the real machine observation, with the alert cadence set to 4 seconds in
+both runs. The first scheduled observation of the changed native status
+timestamps server settlement. The visible cue assertion timestamps the
+end, so the latency is an upper bound with browser assertion overhead.
+
+The baseline passed. In 60 seconds it made 12 overview GETs, transferred
+1,152 overview response-body bytes (9,112 HTTP bytes including GET headers)
+and had no session SSE frames. The fake host recorded 27 native thread reads
+and the observer settled 27 machine samples. The cue was observed 9,085 ms
+after the first changed sample settled. Count added SSE bytes as the exact
+UTF-8 session frames on the existing connection, excluding transfer framing.
+Keep the same HTTP accounting on the candidate.
+
+The checkout-bound execution evidence holds `session-traffic-baseline.log`,
+`session-traffic-baseline-input.spec.ts`, and `session-traffic-preload.mjs`.
+Reinstall that scratch fixture at
+`e2e/sessions/machine-session-stream-traffic.spec.ts` for the candidate and
+run `DOUGH_SESSION_TRAFFIC_PRELOAD=<evidence>/session-traffic-preload.mjs
+caffeinate -s -i npm run --silent test:e2e --
+e2e/sessions/machine-session-stream-traffic.spec.ts --workers=1
+--reporter=line`. Keep the scratch inputs with the execution evidence.
+
 ## Ordered slices
 
 ### 1. An admitted stream carries the machine's observed overview revision
 
 Type: Behavior
-Status: planned
+Status: done
 Proof: Example 1 server fanout, lifecycle and framing, plus A and B.
 
 Two admitted viewers share a settled machine observation. A first observation
@@ -116,6 +163,22 @@ when the alert observer is keeping pace. Prove one viewer leaving does not
 interrupt a peer or another waiter and that departure of the last viewer
 or server close releases owned subscription demand. The browser starts using
 the event in slice 2.
+
+Accepted proof at the slice 1 boundary: authored lint and Dashboard types
+passed. Node Vitest passed 63 cases in 19 files. The new delivery cases
+observe one shared machine read, initial and changed tokens, paced equal
+confirmations and independent subscriber and HTTP cancellation. The new wire
+case observes the named frame and ordinary Git frame on one admitted response
+and no machine read from a refused origin. Both retained revision-stream
+Playwright suites passed all 11 cases, including the original framing,
+departure, shutdown and held-admission cases. Command B, shared-observation
+and alert consumers ran. The full command, run record and per-consumer
+dispositions are in checkout evidence `slice1-return.md`,
+`slice1-final.log.run.json` and `slice1-consumer-trace-with-dispositions.md`.
+Independent review simplified the ordinary wire test reader. All 11 wire
+cases passed again, while production and the Node proof stayed applicable.
+See `slice1-refactor-return.md` in checkout evidence.
+
 
 ### 2. The Board and sidebar update on observed session changes
 
@@ -170,6 +233,13 @@ and elapsed time from the settled machine observation to the first matching
 cue. Keep the comparison if idle requests and bytes fall, two viewers share the
 same native sampling, and the changed cue arrives without waiting for another
 browser polling turn. Record the fixture and remaining limits with the result.
+
+## Story obligations
+
+### G1. Browser overview cadence during server delivery rollout
+Reported: slice 1 — "The browser still uses its existing overview schedule."
+Story clause: "A connected page reconciles its overview on a changed observation and skips steady overview GETs."
+Disposition: interim until slices 2, 3
 
 ## Verification and readiness review
 

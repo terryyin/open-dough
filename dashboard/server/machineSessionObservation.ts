@@ -6,18 +6,11 @@
 // alerts availability, and workspaces; and, for a viewer asking for the
 // history instead, its retained done sessions and the attempts that no longer
 // need attention (`../src/launchAttemptSelection.ts`,
-// `../src/machineSessionsRevision.ts`). Each answer's revision, which it
-// carries, is the digest of that answer's fragments
-// (`./machineSessionsFragments.ts`): an observation serializes only the
-// session entries that moved since the last, and puts a whole answer
-// together only for a viewer needing it. The checkouts' workspaces are read
-// again only when their Git files changed (`./localWorkspaces.ts`). A viewer
-// naming the revision it holds is answered only that it is unchanged while it
-// still stands. A demand within a second of a settled observation, or while one runs, is answered by it, so the
-// saved-session services refresh and each host's native listing run once for
-// all of them. A fresh demand is answered only by an observation begun after
-// it arrived: it skips that settled reuse and waits out a running observation
-// begun earlier, then shares one suitable observation with other fresh demand.
+// `../src/machineSessionsRevision.ts`). Each answer's revision is the digest
+// of its fragments (`./machineSessionsFragments.ts`). Assemble a whole
+// answer only when a viewer holds a different revision. Viewers share
+// running observations and reuse a recent one for a second. A fresh demand
+// waits for an observation begun after it arrived.
 // An observation stands only for the project catalog and the
 // machine-document revision (`./machineJsonStore.ts`) it began under: a
 // catalog change, or any process changing a machine document, makes the next
@@ -55,6 +48,7 @@ import {
 import { configuredProjects } from "./projectConfiguration.ts";
 import type { AdmittedSessions } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
+import { MachineSessionRevisionDelivery } from "./machineSessionRevisionDelivery.ts";
 
 const unanswered = `The machine's sessions were not observed within ${readWaitLimitMs / 1000} seconds. Ask again.`;
 
@@ -162,6 +156,7 @@ export type SessionsAsk = Omit<AdmittedSessions, "kind">;
 
 export class MachineSessionObservation {
   private readonly shared: SharedObservation<ObservedMachineSessions>;
+  private readonly revisions: MachineSessionRevisionDelivery;
   // Each audience's latest full answer gzip-encoded, shared by its viewers.
   private readonly encoded = {
     overview: new SharedGzip(),
@@ -178,6 +173,10 @@ export class MachineSessionObservation {
     },
   ) {
     const fragments = new SessionsAnswerFragments();
+    this.revisions = new MachineSessionRevisionDelivery(
+      (signal) => this.observed(signal),
+      limits.reuseMs,
+    );
     this.shared = new SharedObservation(
       async () => {
         const reading = await read();
@@ -189,7 +188,18 @@ export class MachineSessionObservation {
         };
       },
       () => limits.reuseMs,
+      ({ revision }) => {
+        this.revisions.settled(revision);
+      },
     );
+  }
+
+  get subscribeRevision() {
+    return this.revisions.subscribe;
+  }
+
+  closeRevisionDelivery(): void {
+    this.revisions.close();
   }
 
   // The shared observation, or a retryable refusal past the read wait. A
@@ -200,8 +210,10 @@ export class MachineSessionObservation {
     signal: AbortSignal,
     fresh = false,
   ): Promise<ObservedMachineSessions> {
+    const inputs = await this.inputs();
+    if (signal.aborted) throw new RefusedRequest(503, unanswered);
     const demanded = await this.shared.demand(
-      await this.inputs(),
+      inputs,
       this.limits.waitMs,
       signal,
       fresh,

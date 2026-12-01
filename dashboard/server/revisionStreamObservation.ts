@@ -16,6 +16,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { requestOwnerScope } from "./ghRead.ts";
+import type { SubscribeMachineSessionRevision } from "./machineSessionRevisionDelivery.ts";
 import type { RevisionStreamAsk } from "./requestedRevisionStream.ts";
 import { traceRevisionObservation } from "./revisionObservationTrace.ts";
 import { endRevisionStream } from "./revisionStreamEvents.ts";
@@ -40,7 +41,10 @@ export class RevisionStreamObservation {
   private unscoped = 0;
   private registryClosed = false;
 
-  constructor(private readonly readers: RevisionStreamReaders) {}
+  constructor(
+    private readonly readers: RevisionStreamReaders,
+    private readonly subscribeSessions?: SubscribeMachineSessionRevision,
+  ) {}
 
   async open(
     source: PublishedSource,
@@ -84,7 +88,7 @@ export class RevisionStreamObservation {
     // first event for a full buffer.
     if (typeof res.flushHeaders === "function") res.flushHeaders();
     traceRevisionObservation(`stream opened at ${ask.at}`);
-    observation.open(ask, req, res, admission);
+    observation.open(ask, req, res, admission, this.subscribeSessions);
   }
 
   close(): void {
