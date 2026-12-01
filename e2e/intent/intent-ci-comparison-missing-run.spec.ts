@@ -37,7 +37,7 @@ for (const control of ["Check again", "reselection"] as const) {
     keepLaunchRecords(dashboard.home, [
       makeMe.aLaunchRecord
         .executing({ identity: setup.identity, title: "Story A" })
-        .withCapturedLanding(landing)
+        .withLanding(landing)
         .please(),
     ]);
     const published = git(origin.origin, "rev-parse", "main");

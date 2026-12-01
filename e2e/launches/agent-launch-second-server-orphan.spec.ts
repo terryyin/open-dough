@@ -60,7 +60,7 @@ test("a server killed before the warning leaves a live script running; its exit 
   await pausePageClockAt(page, new Date());
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

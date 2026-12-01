@@ -56,7 +56,7 @@ const keepingRun =
       runs: [{ base: checkout.base, revision }],
     });
     return landed
-      ? kept.withCapturedLanding(
+      ? kept.withLanding(
           makeMe.aLaunchLanding
             .capturedFrom({ repository })
             .forLaunch(randomUUID())

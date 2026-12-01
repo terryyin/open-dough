@@ -21,8 +21,8 @@ import {
 import { intentTrunkRevision } from "./intentStoryWorktree.ts";
 import { declaredSummaryComparisonHistory } from "./intentSummaryStoryComparisonRepository.ts";
 import { startOrigin, type StartOrigin } from "./startOrigin.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import {
-  dashboardDeveloper,
   keepStartedOrigin,
   type StartRepository,
 } from "./startOriginPreparation.ts";

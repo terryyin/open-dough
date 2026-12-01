@@ -31,10 +31,9 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
   origin,
   cursor,
 }, testInfo) => {
-  const original = (await origin.originGit("rev-parse", "main")).trim();
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: original,
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

@@ -37,10 +37,9 @@ test.describe("Recover keep-wait expiry", () => {
     origin,
     cursor,
   }) => {
-    const revision = (await origin.originGit("rev-parse", "main")).trim();
     await publishCommittedOrigin(page, {
       repoDir: origin.origin,
-      revision,
+      revision: origin.revision("base"),
       repository: "terryyin/open-dough",
       follows: true,
     });

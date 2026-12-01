@@ -48,7 +48,7 @@ for (const workflow of ["execution", "refinement"] as const) {
   }) => {
     await publishCommittedOrigin(page, {
       repoDir: origin.origin,
-      revision: (await origin.originGit("rev-parse", "main")).trim(),
+      revision: origin.revision("base"),
       repository: "terryyin/open-dough",
       follows: true,
     });

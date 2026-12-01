@@ -42,7 +42,7 @@ async function keptLaunch(
   const accepted = makeMe.anAcceptedAttempt
     .adHoc({ host: "codex", instruction })
     .reportingTo(origin)
-    .withId(randomUUID())
+    .withId()
     .please();
   const { record, script, argv } = await keptReportingLaunch(
     workspace,

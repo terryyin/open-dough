@@ -38,7 +38,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
 }) => {
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });
@@ -142,7 +142,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   cursor.listModels(undefined);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

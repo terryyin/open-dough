@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { expect, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { settleAttempt } from "../../server/launchAttemptSettlement.ts";
@@ -20,7 +19,7 @@ export async function admitCodexLaunch(
 ) {
   const attempt = makeMe.anAcceptedAttempt
     .adHoc({ host: "codex", instruction })
-    .withId(randomUUID())
+    .withId()
     .acceptedAt(new Date().toISOString())
     .reportingTo(dashboardOrigin)
     .please();

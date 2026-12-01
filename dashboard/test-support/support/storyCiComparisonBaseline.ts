@@ -10,7 +10,7 @@ import {
   declaredParents,
 } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import type { StartOrigin } from "./startOrigin.ts";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { push } from "./storyReviewTrunkCommits.ts";
 import {
   comparisonCiWorkflow,

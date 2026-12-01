@@ -125,7 +125,7 @@ function recordAt(
       delivery: uuidOf(`completion-delivery:${String(index)}`),
       receivedAt: at(45 * minute),
     })
-    .withCapturedLanding(landing)
+    .withLanding(landing)
     .withLandingReporting({
       origin,
       authority,

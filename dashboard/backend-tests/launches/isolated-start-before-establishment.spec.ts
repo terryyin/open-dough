@@ -135,7 +135,7 @@ test("a start that stops before any workspace existed keeps nothing, and a later
     origin.project,
     "session-2",
     "review",
-    git(origin.project, "rev-parse", "HEAD"),
+    origin.revision("base"),
   );
   expect(later).toMatchObject({
     kind: "launched",

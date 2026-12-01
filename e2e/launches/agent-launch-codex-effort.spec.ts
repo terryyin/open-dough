@@ -38,8 +38,7 @@ test("effort-only story startup validates the actual established workspace rathe
     [origin.project]: "native-sol",
     [workspace]: "native-luna",
   };
-  const initial = await originMain(origin);
-  expectServedHomesReach(github, defaultRepository, initial);
+  expectServedHomesReach(github, defaultRepository, origin.revision("base"));
   const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
   await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog");
@@ -73,7 +72,7 @@ test("effort-only ad hoc dialog uses the configured model while omitting model o
   const native = fixture;
   const published = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
   });
   expectServedHomesReach(
@@ -134,7 +133,7 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   expectServedHomesReach(
     dashboard.github,
     defaultRepository,
-    await originMain(origin),
+    origin.revision("base"),
   );
   const card = await openBacklog(page, origin);
   appendFileSync(`${origin.project}/.gitignore`, "tmp/\n");

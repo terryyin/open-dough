@@ -11,7 +11,7 @@ import {
 } from "../../Distribution/tests/skills/dough-execute-plan/dashboard-landing-test-fixtures.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import type { StartOrigin } from "./support/startOrigin.ts";
-import { dashboardDeveloper } from "./support/startOriginPreparation.ts";
+import { dashboardDeveloper } from "./support/startOriginInstallation.ts";
 import { git } from "./support/storyReviewWorktree.ts";
 
 const workspaceOf = (origin: StartOrigin) =>

@@ -44,7 +44,6 @@ async function afterOldReceipt() {
   const accepted = makeMe.anAcceptedAttempt
     .executing({ identity, title, host: "codex" })
     .reportingTo(origin)
-    .withId(randomUUID())
     .please();
   const { record, script, argv } = await keptReportingLaunch(
     workspace,
@@ -52,7 +51,7 @@ async function afterOldReceipt() {
     (reporting) => ({
       ...makeMe.aLaunchRecord
         .executing({ identity, title })
-        .inCodexSession({ sessionId: "tracked-native-session" })
+        .inCodexSession()
         .onStoryBranch({ workspace, branch: "codex/tracked" })
         .reportingThrough(reporting)
         .withFirstInput({ state: "awaiting" })

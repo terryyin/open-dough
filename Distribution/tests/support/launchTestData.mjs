@@ -136,9 +136,9 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
    * A Codex thread and where it continues: the saved workspace and the
    * app-server endpoint, with the resume arguments and a notice as
    * `./hostSessionTestData.mjs` states them; a predecessor thread kept none.
-   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts} session
+   * @param {import("./hostSessionTestData.mjs").CodexFacts | import("./hostSessionTestData.mjs").PredecessorCodexFacts} [session]
    */
-  inCodexSession(session) {
+  inCodexSession(session = { sessionId: "codex-session" }) {
     this.#session = codexSession(session);
     return this;
   }
@@ -147,10 +147,10 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
    * A Cursor chat and where it continues: the saved workspace, with the
    * resume arguments and configuration scope as `./hostSessionTestData.mjs`
    * states them.
-   * @param {import("./hostSessionTestData.mjs").CursorFacts} session
+   * @param {Omit<import("./hostSessionTestData.mjs").CursorFacts, "sessionId"> & {sessionId?: string}} session
    */
-  inCursorSession(session) {
-    this.#session = cursorSession(session);
+  inCursorSession({ sessionId = globalThis.crypto.randomUUID(), ...session }) {
+    this.#session = cursorSession({ sessionId, ...session });
     return this;
   }
 
@@ -221,13 +221,13 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
       this.#session ??
       claudeSession({ sessionId: `${slug}-session`, shortId: slug })
     )(requested.title);
+    const reporting = this.reportingFacts();
     const launchFacts = {
       launchedAt: this.#launchedAt,
       ...(this.#firstInput && { firstInput: this.#firstInput }),
       ...(this.#defaultStart && { defaultStart: this.#defaultStart }),
-      ...this.outcomeFacts(this.#launchedAt),
+      ...this.outcomeFacts(this.#launchedAt, reporting?.reference),
     };
-    const { reporting, landing } = this.reportingFacts();
     const requestField = requestFacts(requested, {
       host: session.host,
       model: this.#model,
@@ -243,7 +243,6 @@ export class LaunchRecordBuilder extends LaunchReportingBuilder {
         ? establishedSessionFacts(adHocWorkspace)
         : storyBranchFacts(requested, storyBranch)),
       ...launchFacts,
-      ...(landing && { landing }),
     };
   }
 }

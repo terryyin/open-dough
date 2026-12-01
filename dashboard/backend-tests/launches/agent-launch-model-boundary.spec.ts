@@ -60,7 +60,7 @@ beforeEach(async () => {
   for (const [key, value] of Object.entries(native.env)) vi.stubEnv(key, value);
   vi.spyOn(baseCi, "judgeBranchCi").mockResolvedValue({
     state: "pass",
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     subject: "Fixture base",
     laterWithoutResult: 0,
   });

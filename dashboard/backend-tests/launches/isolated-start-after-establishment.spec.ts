@@ -11,17 +11,10 @@
 // ./execution-checkout-start-held.spec.ts. The page's recovery:
 // ../../../e2e/launches/agent-launch-start-session-failed.spec.ts and
 // ../../../e2e/launches/agent-launch-start-session-recovery.spec.ts.
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  test,
-  vi,
-  type Mock,
-} from "vitest";
+import { afterEach, beforeAll, expect, test, vi, type Mock } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { installedSkillPath } from "../../server/launchHosts.ts";
@@ -42,15 +35,22 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
+import type { StartRepository } from "../../test-support/support/startOriginInstallation.ts";
 import {
   answeredStarts,
-  git,
   isolatedSession,
   worktrees,
 } from "../../test-support/support/startSessionLanding.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
-const repository = queuedReadyRepository().please();
+const repository = queuedReadyRepository();
+const formatterPath = installedSkillPath(
+  "claude",
+  { path: "", shown: "" },
+  "dough-execute-plan",
+  "scripts",
+  "established-session.mjs",
+);
 
 type Dispatched = {
   readonly request: RecordedLaunchRequest;
@@ -84,38 +84,30 @@ const native: NativeDispatch = () => ({
 });
 
 beforeAll(async () => {
-  const initial = await startOrigin(repository);
+  const description = repository.please();
+  const initial = await startOrigin(description);
   try {
-    keepStartedOrigin("claude", repository, initial);
+    keepStartedOrigin("claude", description, initial);
   } finally {
     initial.cleanup();
   }
 });
 
-beforeEach(async () => {
+async function prepareRun(description: StartRepository) {
   dispatched = [];
   refusals = 0;
   command = vi.fn(makeMe.aStartCommand.please());
-  origin = await startOrigin(repository);
+  origin = await startOrigin(description);
   // Kept attempts, starts and records live in this test's own machine.
   vi.stubEnv("HOME", path.join(origin.machine, "home"));
   unmount = mountProjectConfiguration("production");
-});
+}
 
 afterEach(() => {
   unmount();
   vi.unstubAllEnvs();
   origin.cleanup();
 });
-
-const formatterPath = () =>
-  installedSkillPath(
-    "claude",
-    { path: origin.project, shown: origin.project },
-    "dough-execute-plan",
-    "scripts",
-    "established-session.mjs",
-  );
 
 const isolatedAttempt = (landing: "review" | "auto-land") =>
   makeMe.anAcceptedAttempt
@@ -134,6 +126,7 @@ const run = (
 };
 
 test("a native stop keeps the established start, and Continue resumes its workspace, branch, landing and input", async () => {
+  await prepareRun(repository.please());
   refusals = 1;
   const attempt = isolatedAttempt("auto-land");
 
@@ -145,7 +138,7 @@ test("a native stop keeps the established start, and Continue resumes its worksp
       "The established start was kept in workspace ~/git/open-dough/.worktrees/session on branch claude/session",
     ) as unknown,
   });
-  const revision = git(origin.project, "rev-parse", "HEAD");
+  const revision = origin.revision("base");
   const session = isolatedSession(
     origin.project,
     "session",
@@ -179,11 +172,13 @@ test("a native stop keeps the established start, and Continue resumes its worksp
 });
 
 test("a formatter stop keeps the established workspace, and once repaired Continue launches without a second start", async () => {
-  const formatter = readFileSync(formatterPath(), "utf8");
-  // Published, so the execution checkout stays clean and level with origin.
-  writeFileSync(formatterPath(), "export {\n");
-  git(origin.project, "commit", "-qam", "install a broken formatter");
-  git(origin.project, "push", "-q", "origin", "main");
+  await prepareRun(
+    repository
+      .withRevision("broken-formatter", {
+        files: { [formatterPath]: "export {\n" },
+      })
+      .please(),
+  );
   const attempt = isolatedAttempt("review");
 
   expect(await run(attempt)).toMatchObject({
@@ -194,7 +189,7 @@ test("a formatter stop keeps the established workspace, and once repaired Contin
       "The session's place was established, but the installed skill's formatter could not be read, so no session was started. The Taken story was published.",
     ) as unknown,
   });
-  const revision = git(origin.project, "rev-parse", "HEAD");
+  const revision = origin.revision("broken-formatter");
   const session = isolatedSession(
     origin.project,
     "session",
@@ -205,7 +200,12 @@ test("a formatter stop keeps the established workspace, and once repaired Contin
   expect(dispatched).toEqual([]);
 
   // Repaired in place: an isolated Continue asks nothing of execution checkout.
-  writeFileSync(formatterPath(), formatter);
+  const formatter = execFileSync(
+    "git",
+    ["show", `${origin.revision("base")}:${formatterPath}`],
+    { cwd: origin.project },
+  );
+  writeFileSync(path.join(origin.project, formatterPath), formatter);
   expect(await run(attempt)).toMatchObject({
     kind: "launched",
     record: { establishedSession: session },

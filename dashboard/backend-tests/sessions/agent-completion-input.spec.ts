@@ -3,7 +3,6 @@
 // Code launch runs through production `attemptRun` and the real Claude Code
 // host over the synthetic `claude`; its kept record keeps the reporting
 // context its admitted claim needs.
-import { randomUUID } from "node:crypto";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { requestFacts } from "../../../Distribution/tests/support/launchRequestTestData.mjs";
@@ -101,7 +100,6 @@ test("shared reporting instruction preserves host input grammar and truly blank 
 test("Claude native blank launch gains no first input while its admitted claim keeps reporting context", async () => {
   const attempt = makeMe.anAcceptedAttempt
     .adHoc({ host: "claude", instruction: "   " })
-    .withId(randomUUID())
     .acceptedAt(new Date().toISOString())
     .reportingTo("http://127.0.0.1:4173")
     .please();

@@ -32,8 +32,8 @@ import {
   type DeclaredTakenStart,
   type TakenStart,
 } from "./startOriginTakes.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import {
-  dashboardDeveloper,
   type StartRepository,
   type StartRevisions,
 } from "./startOriginPreparation.ts";

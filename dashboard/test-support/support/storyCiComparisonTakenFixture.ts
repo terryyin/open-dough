@@ -16,7 +16,7 @@ import { publishCommittedOrigin } from "../committedOrigin.ts";
 import type { CiRunAnswer } from "./baseCiActions.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { queuedIdentity } from "./startOrigin.ts";
-import { dashboardDeveloper } from "./startOriginPreparation.ts";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { pull, push } from "./storyReviewTrunkCommits.ts";
 import { git } from "./storyReviewWorktree.ts";
 import { observedFirstAttempts } from "./storyCiObservedJobs.ts";

@@ -2,12 +2,13 @@
 // pure function of the execution checkout, the story's title, and the slugs
 // already in use.
 
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { expect, onTestFinished, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
+import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { takenSlugs } from "../../server/startGit.ts";
-import { expect, test } from "vitest";
 import { launchWorkspace, slugOf } from "../../server/launchWorkspace.ts";
 
 const project = { path: "/home/dev/git/open-dough", shown: "~/git/open-dough" };
@@ -66,35 +67,30 @@ test("makes a plain, bounded slug from any title", () => {
 });
 
 test("Codex shares collisions across host branches and workspace folders", async () => {
-  const directory = mkdtempSync(path.join(tmpdir(), "dough-workspace-choice-"));
-  try {
-    execFileSync("git", ["init", "-b", "main", directory]);
-    execFileSync("git", [
-      "-C",
-      directory,
-      "-c",
-      "user.name=T",
-      "-c",
-      "user.email=t@example.test",
-      "commit",
-      "--allow-empty",
-      "-m",
-      "baseline",
-    ]);
-    for (const branch of ["codex/fix-it", "claude/fix-it-2", "cursor/fix-it-3"])
-      execFileSync("git", ["-C", directory, "branch", branch]);
-    mkdirSync(path.join(directory, ".worktrees/fix-it-4"), { recursive: true });
-    const folder = { path: directory, shown: "~/git/open-dough" };
-    expect(
-      launchWorkspace(folder, "Fix it!", await takenSlugs(folder), "codex"),
-    ).toEqual({
-      workspace: {
-        path: path.join(directory, ".worktrees/fix-it-5"),
-        shown: "~/git/open-dough/.worktrees/fix-it-5",
-      },
-      branch: "codex/fix-it-5",
-    });
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+  const checkout = await materializeLocalCheckout(
+    undefined,
+    makeMe.aRepository.withRevision("base", { backlog: null }).please(),
+  );
+  onTestFinished(checkout.cleanup);
+  const branchTip = { at: "2026-01-01T00:00:00Z", files: {} };
+  await performCheckoutWork(
+    checkout,
+    makeMe.aCheckoutWork
+      .committingOnBranch("codex/fix-it", branchTip)
+      .committingOnBranch("claude/fix-it-2", branchTip)
+      .committingOnBranch("cursor/fix-it-3", branchTip)
+      .please(),
+  );
+  const directory = checkout.integration;
+  mkdirSync(path.join(directory, ".worktrees/fix-it-4"), { recursive: true });
+  const folder = { path: directory, shown: "~/git/open-dough" };
+  expect(
+    launchWorkspace(folder, "Fix it!", await takenSlugs(folder), "codex"),
+  ).toEqual({
+    workspace: {
+      path: path.join(directory, ".worktrees/fix-it-5"),
+      shown: "~/git/open-dough/.worktrees/fix-it-5",
+    },
+    branch: "codex/fix-it-5",
+  });
 });

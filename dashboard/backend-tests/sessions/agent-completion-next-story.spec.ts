@@ -3,7 +3,6 @@
 // the named story. The reporting script under Distribution/src runs in process
 // in place of the installed copy; its one request reaches production
 // completion admission and delivery over a private machine home.
-import { randomUUID } from "node:crypto";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +33,6 @@ async function keptLaunch() {
   const accepted = makeMe.anAcceptedAttempt
     .adHoc({ host: "codex", instruction })
     .reportingTo(origin)
-    .withId(randomUUID())
     .please();
   const { record, script, argv } = await keptReportingLaunch(
     workspace,
@@ -42,7 +40,7 @@ async function keptLaunch() {
     (reporting) =>
       makeMe.aLaunchRecord
         .adHoc({ instruction, title: instruction })
-        .inCodexSession({ sessionId: "next-story-session" })
+        .inCodexSession()
         .reportingThrough(reporting)
         .please(),
   );
@@ -123,11 +121,10 @@ test("the reporting script refuses a next story on an unfinished report", async 
 test("the dashboard refuses an unfinished submission naming a next story", () => {
   expect(
     submissionSchema.safeParse({
-      source: "open-dough",
-      host: "codex",
-      reference: randomUUID(),
-      outcome: "unfinished",
-      message: "Work unfinished: a decision is needed.",
+      ...makeMe.aCompletionSubmission
+        .withOutcome("unfinished")
+        .saying("Work unfinished: a decision is needed.")
+        .please(),
       nextStory,
     }).success,
   ).toBe(false);

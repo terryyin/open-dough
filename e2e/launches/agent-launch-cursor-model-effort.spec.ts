@@ -37,7 +37,7 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
   cursor.listModels(effortListing);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: (await origin.originGit("rev-parse", "main")).trim(),
+    revision: origin.revision("base"),
     repository: "terryyin/open-dough",
     follows: true,
   });

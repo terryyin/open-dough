@@ -60,7 +60,7 @@ export function recordScopeHistoryLandings(
         .launchedAt(at)
         .completedWith({ message: "", receivedAt: at })
         .markedDoneAt(at)
-        .withCapturedLanding(landing)
+        .withLanding(landing)
         .please();
     }),
   );
