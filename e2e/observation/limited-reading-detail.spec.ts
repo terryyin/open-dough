@@ -11,16 +11,12 @@ import {
 } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   shortRevision,
+  expectPublishedRevision,
   expectSettledPage,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
-import {
-  limiting,
-  openedBeside,
-  waitSeconds,
-  whileTheLimitStands,
-} from "../../dashboard/test-support/limitedReadingJourney.ts";
+import { limiting } from "../../dashboard/test-support/limitedReadingJourney.ts";
 import {
   expectSameResumeTime,
   limitedUntil,
@@ -37,17 +33,28 @@ import {
   publishedLimitedAllocations,
 } from "../../dashboard/test-support/limitedAllocations.ts";
 import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
+import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
+import {
+  expectSteadyPace,
+  passTimeUntilChecked,
+} from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { holdAuthenticatedReadsWhere } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
 
-test("limiting a detail read keeps the snapshot, labels what the limit withheld, says once when reading resumes, and asks nothing until then", async ({
+test("the Board follows trunk while GitHub withholds profile detail", async ({
   page,
   afterGitHubStops,
 }) => {
-  const { published, titles, kept, withheld, planPaths } =
-    await publishedLimitedAllocations(afterGitHubStops);
+  const { published, laterRevision, titles, kept, withheld, planPaths } =
+    await publishedLimitedAllocations(afterGitHubStops, {
+      withLaterPublication: true,
+    });
+  if (laterRevision === undefined) throw new Error("No later publication.");
   const [refused, skipped] = withheld;
   const { revision } = published;
-  const { answers, other } = await openedBeside(page, opened, published);
+  await pausePageClockAt(page, opened);
+  const retryAfterSeconds = 120;
+  const answers = limiting(page, published, retryAfterSeconds);
+  serveCommitted(page, repository, published, answers.answer);
   answers.limit(refused.matches, kept.matches);
   const firstTake = await holdAuthenticatedReadsWhere(
     page,
@@ -71,7 +78,7 @@ test("limiting a detail read keeps the snapshot, labels what the limit withheld,
     laterTake.release();
   }
   await expectSettledPage(page, titles);
-  const resumesAt = opened.getTime() + waitSeconds * 1_000;
+  const resumesAt = opened.getTime() + retryAfterSeconds * 1_000;
   const until = await limitedUntil(page, resumesAt);
   const { taken, problem, status, readRevision } = parts(page);
 
@@ -106,7 +113,20 @@ test("limiting a detail read keeps the snapshot, labels what the limit withheld,
     expect(asked.some(skipped.matches)).toBe(false);
   });
 
-  await whileTheLimitStands(page, other, resumesAt, answers.refusedAt());
+  const providerCalls = githubFor(page).calls.length;
+  await test.step("When trunk advances during the wait", () => {
+    publishMain(published.origin, laterRevision);
+  });
+  await test.step("Then a fallback check at its ordinary pace advances the Board", async () => {
+    expectSteadyPace(await passTimeUntilChecked(page));
+    await expectPublishedRevision(page, laterRevision);
+    await expectSettledPage(page, titles);
+  });
+  await test.step("And the wait still withholds its profile lookup without a GitHub request", async () => {
+    await expect(storyCard(taken, refused.title)).toContainText(until);
+    expect(await noticedResumeTime(page)).toBe(resumesAt);
+    expect(githubFor(page).calls.slice(providerCalls)).toEqual([]);
+  });
 });
 
 test("a limit naming a time already passed waits as one naming none: the page says reading resumes a minute later and asks GitHub for the withheld detail once", async ({

@@ -39,6 +39,9 @@ PFE at `30af4b096`:
 | Page-wide limit | `dashboard/src/readingLimit.ts` and `authenticatedGet.ts`, which today withhold every non-`local` read. Withhold proactively only reads that always ask GitHub, declared by the reader through a typed option in the shared read contract (`authenticatedReadRules.ts`), not by inspecting query text. CI reads reach the boundary, where GitHub Actions reads get the owner's limited answer. |
 | Observation gating | `limitRecovery.ts` (`checksMayRun`, `freshReadBlocked`) and `revisionStreamSchedule.ts` (`limitedUntil` effect dependency and close-on-limited). A standing limit or limit-withheld detail stops neither checks nor the stream; recovery at T still re-reads withheld detail through the existing memoized `readAfresh`. |
 | Feedback | `ReadingLimitNotice.tsx` / `PublishedReadStatus.tsx` and the per-detail withheld labels. Change wording only; no new layout or component. |
+| CI provider wait | `GitHubAcquisitionHeld` carries the owner's wait, and the authenticated boundary has a typed limited answer. GitHub CI status, proof and comparison catches currently project the wait as unavailable evidence. Keep the typed reason for the authenticated reader. |
+| CI retry in the page | `intentReadRecovery.tsx` already recovers a visible reader when the typed limit ends. Reuse it while preserving the CI target, kept results and Check again. |
+| Stable revision stream | `SourceRevisionStream` shares a Git observation per source. `verifiedBoardBranches.ts` derives the current Taken branch watches and their confirmed heads. Reuse that evidence for updates on a project stream. The HTTP check retains pinned watch validation. |
 
 Every edited file is under 250 lines (`revisionStreamSchedule.ts` 238,
 `publishedObservation.ts` 245); this change removes code from both. Recheck
@@ -46,45 +49,32 @@ each edit under the installed refactor skill's file-size rule.
 
 ## Decisive premises and preparation observations
 
-Observed 2026-12-01 in this owned workspace at `30af4b096`, after `npm ci`
-(exit 0), on AC power with load average about 4–5. Every scratch edit was
-reverted; `git status` showed only planning files afterwards.
+Preparation at `30af4b096` showed that removing the server gates alone
+makes the watched stream and checks answer with HTTP 200 and zero GitHub
+calls. Seven then-current journeys and one Browser Mode test distinguished
+the previous behavior. The original tables and commands are recoverable from
+the published Take at `90f364b15`.
 
-| Premise and consuming operation | Result-bearing observation | Unverified remainder |
-| --- | --- | --- |
-| Git-backed stream answers during a held wait with zero GitHub calls once the gate goes (slice 1). | Command A, with the scratch gate removed from `revisionStreamSubscriber.ts` and the watched expectation changed to `{revision: published, changed: true}`: exit 0, and its existing `server.github.calls.slice(before)` equals `[]` assertion passed for the watched and plain streams. | Unchanged revision with a moved watched branch reads heads from the same Git advertisement (`performRevisionCheck`); slice 1's journey proves it. |
-| Backend consumers of the three gates (slice 1). | Command B with all three gates removed: one failure, `a watched stream reports a standing core wait without a REST branch listing`; 37 Vitest files (216 tests) and the remaining Playwright backend cases passed. | None. |
-| Browser and journey consumers (slice 1). | Command C (26 limit, auto-refresh, stream and Intent journeys) with the gates removed plus a scratch browser change (withhold only `committed=added` and `intent=ci-` queries, ignore the limit in the stream effect and `checksMayRun`/`freshReadBlocked`): 7 failures. Command D (frontend `observation` and `intent`): 1 failure of 390, `a standing rate limit pauses opening the subscription until it ends`. Command C with only the server gates removed: the same 7 fail. | All four `limit-recovery-*` journeys and `limited-reading-*` recovery behavior passed under the scratch, so recovery at T is unchanged. |
-| Discriminating proof (slices 1–2). | Under the server scratch, six journeys failed on `Expected: 502, Received: 200` for a check or stream answered during the wait, and `revision-stream-lost` lost its resume notice. The journeys therefore discriminate gate presence. A plain Node unit test of `performRevisionCheck` cannot: the gate sits in its callers' `observe` closures, and the module-level `GitHubRequests` client would contact a real owner. | None; proof stays at the real boundary for the gate and in Vitest for browser gating and wording. |
-
-The seven journey consumers: `e2e/intent/intent-read-boundary-recovery.spec.ts:132`,
-`e2e/observation/auto-refresh-rate-limit.spec.ts:84`,
-`limit-recovery-check.spec.ts:39`, `limited-reading-check.spec.ts:40`,
-`limited-reading-detail.spec.ts:42`, `limited-reading-profile-history.spec.ts:41`,
-`revision-stream-lost.spec.ts:54`.
-
-```sh
-# A: watched stream during a held wait (real boundary, fake gh)
-npm run --silent test:dashboard:backend -- dashboard/backend-tests/observation/authenticated-read-verified-branches.spec.ts --grep 'standing core wait'
-# B: backend observation consumers
-caffeinate -s -i npm run --silent test:dashboard:backend -- dashboard/backend-tests/observation
-# C: limit, auto-refresh, stream and Intent journeys
-caffeinate -s -i npm run --silent test:e2e -- e2e/observation/limit*.spec.ts e2e/observation/limited*.spec.ts e2e/observation/auto-refresh*.spec.ts e2e/observation/revision-stream*.spec.ts e2e/intent/intent-read-boundary-recovery.spec.ts
-# D: frontend observation and Intent
-caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/observation dashboard/frontend-tests/intent
-```
-
-All runs used `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES`.
-No paid, credentialed or developer-operated probe is needed.
+Slice 1 ran authored lint with the observation backend group (278 cases),
+the entire E2E observation group (118 cases) plus Intent's boundary recovery,
+and observation, navigation and Intent Browser Mode proof (392 cases). The
+frontend selection used fresh batches of at most 40 specs after two larger
+runs lost the Vite browser connection. Terminal records, assertion locations
+and the consumer trace are in the checkout's Git evidence directory, starting
+with `slice-1-report.md`. The fallback observed B at the ordinary 15-second
+page-clock check within a 120-second hold, with zero further GitHub calls.
+The independent refactor limited the extra fixture revision to the advancing
+case and rechecked all four fixture consumers. Dashboard typecheck, build
+and the fresh-read navigation spec passed after typing the timer cleanup.
 
 ## Outside-in proof
 
 | Promise | Slice | Observable proof |
 | --- | --- | --- |
-| Example 1: streaming page with a watched branch shows B and the moved head during the wait, same connection, zero GitHub requests | 1 | Rewrite `revision-stream-lost.spec.ts:54` as the representative streaming journey: limit learned from a held profile addition; trunk and the watched branch move; the page shows B and the head before T with no new stream open and no GitHub call. Frontend Vitest: invert `revision-stream-delivery.spec.ts:85` so a standing limit leaves the subscription open. |
-| Example 2: HTTP fallback checks and Board reads answer from Git during the wait | 1 | Flip the check assertions in `limited-reading-detail` and `limited-reading-profile-history` from 502 to answered. Frontend Vitest for `useLimitRecovery`: a standing limit and limit-withheld detail leave `checksMayRun` true and `freshReadBlocked` false. |
+| Example 1: streaming page with a watched branch shows B and the moved head during the wait, same connection, zero GitHub requests | 1, 5 | `revision-stream-lost.spec.ts` exercises updates during a held profile addition and checks the limit itself keeps the stream open. Slice 5 keeps that original connection while applying both updates. Frontend Vitest covers the open subscription and departure. |
+| Example 2: HTTP fallback checks and Board reads answer from Git during the wait | 1 | `limited-reading-detail` moves trunk after the page learns the wait and observes B from scheduled checks and Board reads with zero further provider calls. `limited-reading-profile-history` observes the successful check. |
 | Example 3: a withheld profile account waits until T, read once at T, later directed wait moves T | 1–2 | Retained: `limit-recovery-credit-*`, `limit-recovery-detail`, `limit-recovery-tabs` and `limited-reading-profile-history` (passed under the Command C scratch); rerun in slice 2 with the new wording. |
-| Example 4: GitHub Actions CI comparison waits and reads once at T | 2 | Frontend Vitest in `dashboard/frontend-tests/intent/`: a limited CI comparison answer shows its wait until T and is read once at T. Owner holding a GitHub read without asking is retained in `authenticated-read-admission.spec.ts` (Node Vitest). |
+| Example 4: GitHub Actions CI comparison waits and reads once at T | 3–4 | The authenticated boundary returns the typed retry time on held Actions status, proof and comparison reads with zero provider requests before T. Browser Vitest observes each open result waiting until T and retrying once at T. |
 | Example 5: first visit during a wait opens the Board from Git; only GitHub-backed detail reports its wait | 2 | `limited-reading-detail` (limit met during the first open) asserts the opened Board and the new wording. Vitest Browser Mode component test renders the notice from its typed inputs (`until`, `work`, `withheld`) without a stream or GitHub. |
 
 Before each slice, apply the installed
@@ -97,20 +87,21 @@ then.`, `reads the published work then` and `asks GitHub nothing`.
 
 ### 1. Board observation answers from Git during a GitHub wait
 Type: Behavior
-Status: planned
-Proof: Examples 1–2 above, then Commands B–D (C limited to the seven
-consumers plus `revision-stream*.spec.ts`) green.
+Status: done
+Proof: Git-backed updates and zero GitHub requests in examples 1–2, and the
+affected local groups recorded above.
 
 Behavior: Given a GitHub wait learned from a held profile addition, when the
 streaming or HTTP fallback page observes trunk and watched branches, it shows B
-and moved heads before T on the same connection, with zero GitHub requests,
-while the addition stays withheld.
+and moved heads before T with zero GitHub requests while the addition stays
+withheld. Starting the wait leaves the open stream in place.
 
 Remove the three server gates and the then-unused `requireCoreReadsAllowed`.
 Give `authenticatedGet` a typed `asksGitHub` declaration, set only by the
 profile addition reader, replacing the default withholding and the `local`
 option collected history used to escape it. Drop `limitedUntil` from
-the stream effect and its close-on-limited branch. A standing limit and
+the stream effect and its close-on-limited branch, and remove the fallback
+check timer's limit gate. A standing limit and
 limit-withheld detail no longer stop checks or fresh reads. Consumers:
 rewrite `revision-stream-lost.spec.ts:54`; delete
 `limited-reading-check.spec.ts`, `auto-refresh-rate-limit.spec.ts` and
@@ -120,24 +111,57 @@ flip the check steps in `limited-reading-detail`, `limited-reading-profile-histo
 and `intent-read-boundary-recovery`; invert frontend `revision-stream-delivery.spec.ts:85`;
 delete the backend `standing core wait` case.
 
-Interim: the notice may still say "Automatic checks resume then." or "reads the
-published work then"; slice 2 replaces that wording.
+Interim: slice 2 replaces the old notice wording. Changes to the shown
+revision or watched head still reopen the stream until slice 5.
 
 ### 2. Only GitHub-backed detail says it waits
 Type: Behavior
 Status: planned
-Proof: Examples 3–5 above, the notice component test, and the
+Proof: Examples 3 and 5 above, the notice component test, and the
 `limit-recovery-*`/`limited-reading-*` journeys green with the new wording.
 
 Behavior: Given a standing GitHub wait, the notice names only the detail that
-waits for GitHub and when it is read again, never checks or the published work;
-a first visit opens the Board from Git; GitHub Actions CI reads show their own
-wait and read once at T.
+waits for GitHub and when it is read again. The Board opens from Git on a
+first visit during an existing hold.
 
-Change `ReadingLimitNotice.tsx` wording for its three cases; keep labels per
-withheld detail. The CI readers send their reads to the boundary and show its
-limited answer with T; CI adapter projects are outside this story's promise. Align wording across the Board, roster and
-Intent views.
+Change `ReadingLimitNotice.tsx` wording for its three cases and keep labels
+per withheld detail. Align the Board and roster wording with the owner wait.
+
+### 3. The CI read boundary reports GitHub's wait
+Type: Behavior
+Status: planned
+Proof: Held Actions status, proof and Done comparison report the typed
+remaining wait at the authenticated boundary with zero provider requests.
+Retain successful, cached and other failed results.
+
+Behavior: When the request owner holds a GitHub Actions acquisition, the CI
+reader reports its wait using the existing authenticated read contract.
+Carry that evidence through status, proof and comparison projections.
+Kept evidence and the adapter remain available under their existing rules.
+
+### 4. The open CI view reads its withheld detail again at T
+Type: Behavior
+Status: planned
+Proof: Browser Vitest renders a Done comparison, status and proof during a
+typed wait. Each still-selected read occurs once at T. A later directed
+wait moves the retry time.
+
+Behavior: Given a limited CI answer, the same reader shows the GitHub retry
+time and asks once when the shared wait ends and the page is visible. Reuse
+the Intent recovery owner and preserve selection and other read triggers.
+
+### 5. One open stream carries Board changes through the wait
+Type: Behavior
+Status: planned
+Proof: Example 1's journey shows B and a later watched-branch head during
+the controlled wait with one stream open and zero provider requests.
+Frontend Vitest observes a changed pin being read once on that subscription
+and retains transport loss and departure proof.
+
+Behavior: A visible streaming Board keeps the original connection when it
+reads an updated snapshot or branch head during backoff. Bind delivery to
+the visible project and report current confirmed heads from the shared Git
+observation. Preserve visibility, slot and transport recovery behavior.
 
 ## Verification
 
@@ -156,7 +180,8 @@ ADR 0010 comparison: with the same fixture (one held profile addition, 120 s
 wait, trunk advancing once), before/after record boundary requests, GitHub
 requests and time from push to the Board showing B. Worth keeping: B shown
 before T with zero GitHub requests before T. Bounded cost: Git-backed checks
-continue at their ordinary pace during the wait.
+continue at their ordinary pace during the wait. Capture the paired run with
+the fixed-connection proof in slice 5.
 
 ## Current decisions and readiness review
 
@@ -166,10 +191,40 @@ continue at their ordinary pace during the wait.
   verification promise here (story scope limits).
 - No human checkpoint or trunk-only step; Story Branch or Trunk Mode is the
   executor's ordinary choice.
-- Slice-plan refinement was not needed: the server and browser gates share
-  the same seven journey consumers (observed), so splitting them would rewrite
-  those journeys twice. Wording is a separate proof loop with an interim named
-  above.
-- No remaining slice-specific concern was identified within these boundaries.
-  Slice 1 is mostly deletions; if it overruns, split the three journey
-  deletions into their own Behavior-preserving step under the sizing rules.
+- Execution found two gaps in the original breakdown. The stream closes
+  on changed snapshots and watched heads, and its fixed `at` cursor yields
+  no branch heads after trunk changes. CI catches turn the typed provider
+  wait into unavailable evidence. The additional slices give each existing
+  promise its own proof loop.
+
+## Execution context
+
+- Story Branch Mode in the established `keep-the-board-current-through-github-backoff`
+  worktree on `codex/keep-the-board-current-through-github-backoff`, starting
+  revision `aa4063299ee38e32d4a1f18568cd6a5724e1a930`. The Dashboard start
+  supplied the worktree. The integration checkout is `/Users/terryyin/git/open-dough`
+  and the integration target is `origin/main`.
+- Published claim and starting branch candidate `90f364b1503f78bd3762ab37f25dd61b903c91cc`.
+  Publisher `dashboard-territory.local-open-dough`, agent Shunka-chan.
+- GitHub Actions `ci.yml` on `origin/codex/keep-the-board-current-through-github-backoff`.
+  Codex coordinator `codex-seed336-e5a1fa49`, observer
+  `/tmp/dough-ci-501/watch-DX90zG`, PID `59469`, stream session `63572`.
+- Locked setup `npm ci` and `npm run --silent lint -- --authored` succeeded
+  in this checkout.
+
+## Story obligations
+
+### G1. The Board notice still says checks or published work waits
+Reported: slice 1 — "The prepared interim wording remains until slice 2."
+Story clause: "it no longer says that checks or the published work wait."
+Disposition: interim until slices 2
+
+### G2. Revision and watched-head changes reopen the stream
+Reported: slice 1 — "The stream stays open when the limit starts, then reopens through its existing snapshot-change path."
+Story clause: "A visible streaming page keeps its connection through the wait."
+Disposition: receiving slice 5
+
+### G3. The CI provider wait is projected as unavailable evidence
+Reported: slice 1 — "CI readers reduce the GitHub acquisition wait to unavailable evidence and lack a timed retry."
+Story clause: "Each reports its own wait where it is shown, and the page reads it once on its own when the wait ends."
+Disposition: receiving slice 4

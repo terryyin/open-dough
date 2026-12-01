@@ -104,6 +104,7 @@ export async function readProfileAdditionAt(
     `source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(revision)}&path=${encodeURIComponent(profilePath)}&committed=added`,
     reading,
     signal,
+    { asksGitHub: true },
   );
   const parsed = okAddition.safeParse(body);
   if (

@@ -43,9 +43,7 @@ export async function readIntentCiHistory(
     "gap-reasons": "timing-basis",
     [historyMeasure.name]: historyMeasure.value,
   });
-  const body = await authenticatedGet(query.toString(), reading, signal, {
-    local: true,
-  });
+  const body = await authenticatedGet(query.toString(), reading, signal);
   const parsed = landedCiHistorySchema.safeParse(body);
   const history = parsed.success ? measuredHistoryOf(parsed.data) : undefined;
   if (history === undefined) throw unexpectedAnswer(reading);
@@ -72,7 +70,7 @@ export async function readIntentCiScopeHistory(
     [historyGlance.name]: historyGlance.value,
   });
   const parsed = scopeHistoryGlanceSchema.safeParse(
-    await authenticatedGet(query.toString(), reading, signal, { local: true }),
+    await authenticatedGet(query.toString(), reading, signal),
   );
   if (
     !parsed.success ||
@@ -102,7 +100,7 @@ export async function readIntentCiDoneWallTimeHistory(
     [historyGlance.name]: historyGlance.value,
   });
   const parsed = doneWallTimeGlanceSchema.safeParse(
-    await authenticatedGet(query.toString(), reading, signal, { local: true }),
+    await authenticatedGet(query.toString(), reading, signal),
   );
   const measured = parsed.success
     ? measuredHistoryOf({ entries: parsed.data.entries })

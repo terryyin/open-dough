@@ -1,5 +1,5 @@
-// Endpoint failures reach both a browser's existing notice and the local
-// diagnostic history. The fixture supplies actual directory/socket faults.
+// The affected GitHub detail and diagnostic history report owner failures.
+// A fallback Board check still answers from Git.
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -152,7 +152,9 @@ for (const [fault, ownerCause, message] of [
       await expect(card).toContainText("Current slice time unavailable:");
 
       const seen = await inspect(server);
-      await expect(await detailHuman(card)).toContainText(message);
+      const attribution = await detailHuman(card);
+      await expect(attribution).toContainText(message);
+      await expect(attribution).toContainText(endpointAdvice);
 
       const additionFailures = seen.failures.filter(
         ({ category }) => category === "addition",
@@ -167,16 +169,14 @@ for (const [fault, ownerCause, message] of [
         dispatched: false,
       });
       expect(additionFailures[0]?.status).toBeUndefined();
-      // This notice belongs to the current fallback check, independently
-      // of the pinned allocation gap.
-      await passTimeUntilChecked(page, 502);
-      await expect(problem).toContainText(message);
-      await expect(problem).toContainText(endpointAdvice);
+      await passTimeUntilChecked(page);
+      await expectPublishedRevision(page, published.revision);
+      await expect(attribution).toContainText(message);
+      await expect(problem).toHaveCount(0);
       for (const secret of [root, ownerSecret, "gh auth", "gh failed"]) {
         expect(body).not.toContain(secret);
         expect(seen.body).not.toContain(secret);
         await expect(card).not.toContainText(secret);
-        await expect(problem).not.toContainText(secret);
       }
       expect(server.ghCalls()).toEqual([]);
     } finally {

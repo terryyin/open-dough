@@ -7,7 +7,7 @@
 // resolved that branch to it (`./branchHeads.ts`).
 
 import type { BranchHeads } from "./branchHeads.ts";
-import { GhFailure, requireCoreReadsAllowed } from "./ghRead.ts";
+import { GhFailure } from "./ghRead.ts";
 import {
   isMissingPinnedRecord,
   recordLastCommitAt,
@@ -50,7 +50,6 @@ export async function performBranchHeadRead(
   if (!recorded) {
     return unrecordedBranch;
   }
-  await requireCoreReadsAllowed(signal);
   const observation = await demandVerifiedTrunk(
     trunks,
     pinned,

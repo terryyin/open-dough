@@ -1,22 +1,16 @@
 // The page's one record of GitHub's rate limit on the local `gh` login: the
-// page-clock time before which this page withholds reads that acquire upstream
-// evidence. `./authenticatedGet.ts` sets it where the boundary answers a read
-// as limited (`retryAfterSeconds`), and while it stands answers each upstream
-// read as limited itself, without asking; Intent reading
+// page-clock time before which this page withholds reads that always ask
+// GitHub. `./authenticatedGet.ts` sets it where the boundary answers a read
+// as limited (`retryAfterSeconds`), and Intent reading
 // (`./intentReadRecovery.tsx`) also sets it from a limited answer it receives
-// (`resumesAt`). Collected history reads remain local and
-// are not withheld by this upstream limit. A further limited answer only moves it
-// later; nothing but its time ends it, and it outlives the observed project,
-// since the limit is the login's, not a project's. The revision check
-// schedule (`./revisionCheckSchedule.ts`), the page's notice
-// (`./PublishedReadStatus.tsx`), and the recovery that reads what the limit
-// withheld once it ends (`./limitRecovery.ts`) read it.
+// (`resumesAt`). A further limited answer only moves it later. It outlives
+// the observed project because the limit belongs to the login. The page's
+// notice (`./PublishedReadStatus.tsx`) and recovery that reads what the limit
+// withheld (`./limitRecovery.ts`) use this time.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-// The page-clock time the limit ends; zero until a limit is met. Kept after
-// it passes, so a check scheduled for that time is not rescheduled when it
-// does.
+// The page-clock time the limit ends; zero until a limit is met.
 let limitedUntil = 0;
 // How many limited answers and refusals this page has met: a read can tell
 // whether the limit withheld any of its detail.
@@ -44,9 +38,7 @@ export function noteLimitUntil(resumesAt: Date): void {
   standUntil(resumesAt.getTime());
 }
 
-// When the standing limit ends, or undefined when none stands. A read asked
-// now for upstream evidence is answered as limited without asking (and counted
-// as withheld).
+// When the standing limit ends, or undefined when none stands.
 export function standingLimit(): Date | undefined {
   return Date.now() < limitedUntil ? new Date(limitedUntil) : undefined;
 }
@@ -67,16 +59,10 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-// The page-clock time the latest limit ends, kept once it has passed; zero
-// when none was met.
-export function useLimitedUntil(): number {
-  return useSyncExternalStore(subscribe, () => limitedUntil);
-}
-
 // When the standing limit ends, re-rendered when it does; undefined when none
 // stands.
 export function useStandingLimit(): Date | undefined {
-  const until = useLimitedUntil();
+  const until = useSyncExternalStore(subscribe, () => limitedUntil);
   const [, setEnded] = useState(0);
   useEffect(() => {
     const left = until - Date.now();

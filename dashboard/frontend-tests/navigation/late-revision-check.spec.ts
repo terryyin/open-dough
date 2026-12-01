@@ -4,6 +4,7 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
+import { noteLimit } from "../../src/readingLimit.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { storyCard } from "./board-reading-page.ts";
 import {
@@ -83,4 +84,31 @@ test("a check that named B before Retry story reference published C leaves C and
   await expect.element(storyCard(later.title)).toBeVisible();
   expect(frame.snapshotAsks).toHaveLength(asked);
   expect(checkedTime()).toBe(atC.confirmedAt);
+});
+
+test("Retry story reference reads new published work during a GitHub wait", async () => {
+  vi.useFakeTimers({ now: new Date("2026-01-01T00:00:00Z"), toFake: ["Date"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const work = referenceWork();
+  const next = { ...work, revision: "b2".repeat(20) };
+  const updated = makeMe.aPublishedWork
+    .with({
+      ...next,
+      backlog: [...work.backlog, pinnedStoryEntry(later, next)],
+    })
+    .please();
+  const frame = await mountReferences(work, {
+    detailFile: filesAt(canonicalTexts()),
+  });
+  await openDependencies();
+  await followReference(later.identity);
+  await expect.element(retryReference).toBeVisible();
+
+  noteLimit(120);
+  frame.queueSnapshot(updated);
+  await retryReference.click();
+
+  await expect.element(storyCard(later.title)).toBeVisible();
 });

@@ -1,6 +1,5 @@
 // Revision delivery enters through a typed subscription beside checkRevision.
-// The production stream scheduler owns watch, silence, reopen, rate-limit
-// pause and close.
+// The production stream scheduler owns watch, silence, reopen, and close.
 import { expect, test, vi } from "vitest";
 import { ReadProblem } from "../../src/readProblem.ts";
 import { revisionStreamSilenceMs } from "../../src/revisionStreamSchedule.ts";
@@ -82,17 +81,19 @@ test("departure closes the held subscription", async () => {
     .toBe(1);
 });
 
-test("a standing rate limit pauses opening the subscription until it ends", async () => {
+test("a GitHub wait leaves the revision subscription open", async () => {
   onDeliveryClock();
   imposeStandingLimitSeconds(30);
   const control = controlledRevisionDelivery();
-  await mountRevisionDelivery({
+  const mounted = await mountRevisionDelivery({
     ...control,
     delivery: "stream",
   });
-  expect(control.subscriptions.length).toBe(0);
-  await vi.advanceTimersByTimeAsync(29_999);
-  expect(control.subscriptions.length).toBe(0);
-  await vi.advanceTimersByTimeAsync(1);
   await expect.poll(() => control.subscriptions.length).toBe(1);
+  imposeStandingLimitSeconds(60);
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  control.deliverCheck(0, { changed: false, heads: new Map() });
+  expect(mounted.unchanged).toBe(1);
+  expect(control.subscriptions[0]?.close).not.toHaveBeenCalled();
+  expect(control.subscriptions.length).toBe(1);
 });

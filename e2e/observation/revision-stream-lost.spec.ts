@@ -1,49 +1,29 @@
-// A streaming Board that waits out a rate-limited answer and whose every
-// reopen then fails shows lost freshness with its snapshot kept once the
-// silence bound has passed from reopen after the wait, and catches up on the
-// first answer. Slots stay free; the server pace is lowered. GitHub's wait is
-// kept by the request owner's clock alone, so the case asks through an owner
-// of its own whose time it advances
-// (../../dashboard/test-support/support/ownerClockTest.ts): its directed wait
-// passes when the case moves owner and page time to it. The silence bound
-// from observation start and pace reopens of unanswered attempts:
-// ../../dashboard/frontend-tests/observation/revision-stream-delivery.spec.ts.
-
 import {
   expect,
   githubFor,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
-import {
-  expectMembership,
-  expectPublishedRevision,
-  expectSettledPage,
-  parts,
-} from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  checksAskedWhilePassing,
-  pageTimeStepMs,
-  passPageMs,
-} from "../../dashboard/test-support/autoRefreshJourney.ts";
+import { expectPublishedRevision } from "../../dashboard/test-support/dashboardPage.ts";
+import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import {
   isRevisionStream,
-  routeFailingRevisionStreams,
   streamServerEnv,
   untilStreamingAt,
 } from "../../dashboard/test-support/revisionStreamJourney.ts";
-import { openedSettled } from "../../dashboard/test-support/branchRefreshJourney.ts";
-import { stories } from "../../dashboard/test-support/branchProgressRecords.ts";
-import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
-import { revisionStreamSilenceMs } from "../../dashboard/src/revisionStreamSchedule.ts";
+import {
+  branchPlanChange,
+  openedSettled,
+  sevenDoneOnBranch,
+} from "../../dashboard/test-support/branchRefreshJourney.ts";
+import { sliceBar } from "../../dashboard/test-support/storyCardFacts.ts";
+import { opened } from "../../dashboard/test-support/branchProgressRecords.ts";
 import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { test as ownerClockTest } from "../../dashboard/test-support/support/ownerClockTest.ts";
-import { expectEarlierSnapshotKept } from "../../dashboard/test-support/transientRecoveryPage.ts";
 import {
   admittedRateLimitProfile,
   requestRateLimitedProfile,
 } from "./rateLimitAllocation.ts";
 
-// Added to the environment the case's own `test` gives its dashboard server.
 test.use({
   preholdRevisionStreamSlots: false,
   extraEnv: async ({ extraEnv }, use) => {
@@ -52,100 +32,69 @@ test.use({
 });
 
 ownerClockTest(
-  "a rate-limited stream answer shows today's notice, closes the stream, waits until T, then reopens",
+  "the Board follows its trunk and watched branch during a GitHub wait",
   async ({ page, dashboard, afterGitHubStops, owner }) => {
-    // Retry-After long enough that an observation-start arm would leave the
-    // post-wait bound short of a full silence: such an arm reports lost
-    // freshness 45 seconds of page time after the limited answer, before the
-    // 40 seconds checked below from crossing T (about 7 seconds after it);
-    // E3.2 needs a full bound from reopen. The owner holds reads for this span
-    // of its own time.
-    const retryAfterSeconds = 6;
-    const { origin } = await openedSettled(page, afterGitHubStops, {
-      advances: [
-        {
-          name: "later",
-          parent: "trunk",
-          facts: { files: { "publication.txt": "Later trunk publication.\n" } },
-        },
-      ],
-      whenOpening: (revision) => untilStreamingAt(page, revision),
+    const branch = "story/example";
+    const retryAfterSeconds = 120;
+    const { origin, progress, streams } =
+      await test.step("Given the Board is streaming a published revision with a watched story branch", async () => {
+        const streams: string[] = [];
+        page.on("request", (request) => {
+          if (isRevisionStream(request.url())) streams.push(request.url());
+        });
+        return {
+          ...(await openedSettled(page, afterGitHubStops, {
+            advances: [
+              {
+                name: "moved",
+                parent: branch,
+                facts: branchPlanChange(sevenDoneOnBranch, opened),
+              },
+              { name: "later", parent: "trunk" },
+            ],
+            whenOpening: (revision) => untilStreamingAt(page, revision),
+          })),
+          streams,
+        };
+      });
+    const allocation =
+      await test.step("And an account lookup can reach GitHub through the shared owner", () =>
+        admittedRateLimitProfile(dashboard));
+    const refusal =
+      await test.step("When that lookup starts a two-minute GitHub wait", () =>
+        requestRateLimitedProfile(
+          page,
+          allocation,
+          rateLimitedAnswer(429, { "Retry-After": String(retryAfterSeconds) }),
+        ));
+    const before = githubFor(page).calls.length;
+    await test.step("Then the GitHub owner holds lookups and the existing stream still confirms the Board", async () => {
+      expect(await refusal.json()).toMatchObject({ retryAfterSeconds });
+      const confirmedAt = await boardConfirmedAt(page);
+      await expect.poll(() => boardConfirmedAt(page)).not.toBe(confirmedAt);
     });
-    const revisionA = origin.at("trunk").revision;
-    const later = origin.at("later");
-    const membership = {
-      taken: stories.map(({ title }) => title),
-      backlog: [],
-    };
-    const { problem, retrievedAt } = parts(page);
-    const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-    const github = githubFor(page);
-    const limited = rateLimitedAnswer(429, {
-      "Retry-After": String(retryAfterSeconds),
+    await test.step("And the wait started without reopening the stream", () => {
+      expect(streams).toHaveLength(1);
     });
-    // Another REST read first puts the core budget on hold. The next
-    // watched stream tick learns that wait without asking REST for heads.
-    const allocation = await admittedRateLimitProfile(dashboard);
-    const refused = await requestRateLimitedProfile(page, allocation, limited);
-    expect(refused.status()).toBe(502);
-    expect(await refused.json()).toMatchObject({ retryAfterSeconds });
-    await expect(problem).toContainText("Reading resumes in 6 seconds.");
-    await expect(problem).toContainText(
-      "GitHub limited the rate of the local GitHub CLI's requests, so this page asks GitHub nothing until",
-    );
-    await expect(problem).toContainText("Automatic checks resume then.");
-    await expectEarlierSnapshotKept(page, retrievedA);
-    await expectMembership(page, membership);
-
-    const quietFrom = github.calls.length;
-    const streamOpens: string[] = [];
-    page.on("request", (request) => {
-      if (isRevisionStream(request.url())) {
-        streamOpens.push(request.url());
-      }
+    const { repinned } =
+      await test.step("When only the watched branch advances", () => {
+        const repinned = untilStreamingAt(page, origin.at("trunk").revision);
+        origin.moveBranch(branch, origin.at("moved"));
+        return { repinned };
+      });
+    await test.step("Then the Board shows the moved head's progress", async () => {
+      await expect(
+        sliceBar(progress, "7 of 8 slices recorded complete"),
+      ).toBeVisible();
+      await repinned;
     });
-    // Page time still before T: no check, no stream reopen, no REST request,
-    // and no lost-freshness while the directed notice stands (G3 / E3.2).
-    expect(await checksAskedWhilePassing(page, 1_000)).toBe(0);
-    expect(streamOpens).toEqual([]);
-    await passPageMs(page, retryAfterSeconds * 1000 - 2_000);
-    await expect(problem).toContainText(
-      "GitHub limited the rate of the local GitHub CLI's requests, so this page asks GitHub nothing until",
-    );
-    await expect(problem).not.toContainText("freshness was lost");
-
-    // Fail every reopen so the bound that starts when the wait ends is visible.
-    const stopFailing = await routeFailingRevisionStreams(page);
-    // Page time passed up to two seconds before T with the stream still
-    // closed and no further provider request.
-    expect(streamOpens).toEqual([]);
-    expect(github.calls.slice(quietFrom)).toEqual([]);
-    // Owner time reaches T, and the page clock crosses it; silence arms
-    // immediately before this open. The open reaches the test after the
-    // clock step that fires it returns, so the case waits for it; by then
-    // any earlier open would have reached the test too, and there was none.
-    owner.advanceOwnerClock(retryAfterSeconds * 1000);
-    const reopened = untilStreamingAt(page, revisionA);
-    await passPageMs(page, 2_000 + pageTimeStepMs);
-    expect(streamOpens).toEqual([(await reopened).url()]);
-
-    await test.step("E3.2: after the wait a full silence bound starts from reopen", async () => {
-      await passPageMs(page, revisionStreamSilenceMs - 5_000);
-      await expect(problem).not.toContainText("freshness was lost");
-      await passPageMs(page, 5_000 + pageTimeStepMs);
-      await expect(problem).toContainText("freshness was lost");
-      await expectEarlierSnapshotKept(page, retrievedA);
+    await test.step("When trunk advances", () => {
+      origin.moveTrunk(origin.at("later"));
     });
-
-    await stopFailing();
-    origin.moveTrunk(later);
-    const resumed = untilStreamingAt(page, later.revision);
-    await passPageMs(page, checkIntervalMs);
-    await expectPublishedRevision(page, later.revision);
-    await expectSettledPage(page, membership);
-    await expect(problem).toHaveCount(0);
-    await resumed;
-    // The wait was kept by the owner this case started and advanced.
-    expect(owner.standingOwnerPid()).toBe(owner.ownerPid);
+    await test.step("Then the Board advances during the same GitHub wait", async () => {
+      await expectPublishedRevision(page, origin.at("later").revision);
+      expect(githubFor(page).calls.slice(before)).toEqual([]);
+      expect(owner.standingOwnerPid()).toBe(owner.ownerPid);
+    });
   },
 );

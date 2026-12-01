@@ -12,7 +12,6 @@ import type {
   SharedVerifiedOriginTrunk,
 } from "./sharedVerifiedOriginTrunk.ts";
 import { demandVerifiedTrunk, verifiedTrunk } from "./performedRefRead.ts";
-import { requireCoreReadsAllowed } from "./ghRead.ts";
 import { readingRefOf } from "../src/authenticatedReadRules.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 
@@ -29,12 +28,11 @@ export function performHttpRevisionCheck(
   read: RevisionCheckRead,
   signal: AbortSignal,
 ): Promise<Outcome> {
-  return performRevisionCheck(readers, source, read, signal, async () => {
-    await requireCoreReadsAllowed(signal);
-    return demandVerifiedTrunk(readers.trunks, readers.pinned, source, signal, {
+  return performRevisionCheck(readers, source, read, signal, () =>
+    demandVerifiedTrunk(readers.trunks, readers.pinned, source, signal, {
       fresh: read.fresh,
-    });
-  });
+    }),
+  );
 }
 
 export async function performRevisionCheck(

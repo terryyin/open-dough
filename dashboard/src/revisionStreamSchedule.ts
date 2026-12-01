@@ -4,11 +4,11 @@
 // one typed subscription from the observation reads (`./revisionCheckRead.ts`).
 // Each check is reacted to the same way as a polling answer
 // (`./revisionAnswer.ts`). Closing the page, hiding it, starting a read,
-// losing the slot, waiting out a rate limit, or changing the shown revision
-// or watched branches ends the subscription; a later settle at a new revision
-// opens again there. Silence longer than the pace plus the read wait bound,
+// losing the slot, or changing the shown revision or watched branches ends
+// the subscription. It reopens after the new revision settles. Silence longer
+// than the pace plus the read wait bound,
 // counted from the last successful answer or from when this observation began,
-// is reported as a failed check is today — including when every open fails
+// is reported as a failed check, including when every open fails
 // before answering. The page closes any held subscription itself (so the
 // browser does not retry sooner than the pace) and reopens no more often than
 // the pace. The first answer after a reopen clears the problem. Wire decoding
@@ -16,7 +16,6 @@
 
 import { useEffect } from "react";
 import { readingRefOf, readWaitLimitMs } from "./authenticatedReadRules.ts";
-import { useLimitedUntil } from "./readingLimit.ts";
 import { ReadProblem } from "./readProblem.ts";
 import type { RevisionStreamSubscription } from "./revisionCheckRead.ts";
 import {
@@ -28,10 +27,9 @@ import {
   type RevisionDeliveryAnswers,
 } from "./revisionCheckSchedule.ts";
 
-// Silence longer than one pace plus the shared read wait bound is lost
-// freshness: the stream should have answered within one observation that may
-// itself wait that long for GitHub. The bound counts from the last successful
-// answer, or from when the observation began, across failed or hung opens.
+// Allow one check interval plus the shared read wait bound for a Git answer.
+// Count from the last successful answer or the start of observation, across
+// failed or hung opens.
 export const revisionStreamSilenceMs = checkIntervalMs + readWaitLimitMs;
 
 export function useRevisionStreamSchedule({
@@ -49,7 +47,6 @@ export function useRevisionStreamSchedule({
   onBranchesMoved,
   onFailed,
 }: RevisionDeliveryAnswers): void {
-  const limitedUntil = useLimitedUntil();
   const watchKey = JSON.stringify([...watchedHeads]);
   useEffect(() => {
     if (
@@ -118,12 +115,8 @@ export function useRevisionStreamSchedule({
       }, revisionStreamSilenceMs);
     };
 
-    // Pace reopens leave the silence deadline alone; a rate-limit wait ending
-    // arms a fresh bound immediately before the first open after T.
-    const scheduleOpenAfter = (
-      waitMs: number,
-      afterWait: "open" | "arm-and-open" = "open",
-    ) => {
+    // Pace reopens leave the silence deadline alone.
+    const scheduleReopen = () => {
       if (closed || reopenTimer !== undefined) {
         return;
       }
@@ -132,11 +125,8 @@ export function useRevisionStreamSchedule({
         if (closed) {
           return;
         }
-        if (afterWait === "arm-and-open") {
-          armSilence();
-        }
         open();
-      }, waitMs);
+      }, checkIntervalMs);
     };
 
     const loseStream = (report: boolean) => {
@@ -148,7 +138,7 @@ export function useRevisionStreamSchedule({
       if (report) {
         reactToRevisionCheckFailure(lostStreamProblem(), handlers);
       }
-      scheduleOpenAfter(checkIntervalMs);
+      scheduleReopen();
     };
 
     const open = () => {
@@ -181,19 +171,11 @@ export function useRevisionStreamSchedule({
           if (error instanceof Error && error.name === "AbortError") {
             return;
           }
-          // A limited or failed answer over the stream: same reaction as a
-          // check, and the page closes the subscription itself. A standing
-          // rate limit re-runs this effect to open at T; any other failure
-          // reopens at the pace.
+          // Report a failed answer as a check failure and reopen at the pace.
           answered = true;
           reactToRevisionCheckFailure(error, handlers);
           stopHolding();
-          if (error instanceof ReadProblem && error.limited !== undefined) {
-            clearReopen();
-            clearSilence();
-            return;
-          }
-          scheduleOpenAfter(checkIntervalMs);
+          scheduleReopen();
         },
         onLost: () => {
           if (closed || subscription !== next) {
@@ -208,17 +190,8 @@ export function useRevisionStreamSchedule({
       subscription = next;
     };
 
-    // While a rate limit stands, wait until T then arm and open (same wait
-    // the check delivery embeds in its timer). The silence bound starts when
-    // that wait ends — not while the directed notice stands — so a long
-    // Retry-After cannot spend or trip the bound during the wait.
-    const waitForLimit = Math.max(0, limitedUntil - Date.now());
-    if (waitForLimit > 0) {
-      scheduleOpenAfter(waitForLimit, "arm-and-open");
-    } else {
-      armSilence();
-      open();
-    }
+    armSilence();
+    open();
     return () => {
       closed = true;
       clearReopen();
@@ -227,7 +200,6 @@ export function useRevisionStreamSchedule({
     };
   }, [
     delivery,
-    limitedUntil,
     readSettled,
     shownRevision,
     source,

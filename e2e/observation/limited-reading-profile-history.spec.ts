@@ -6,6 +6,7 @@
 import {
   expect,
   githubFor,
+  pausePageClockAt,
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
 import {
@@ -13,15 +14,20 @@ import {
   parts,
   rosterParts,
 } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  expectSteadyPace,
+  passTimeUntilChecked,
+} from "../../dashboard/test-support/autoRefreshJourney.ts";
+import { serveCommitted } from "../../dashboard/test-support/committedFiles.ts";
+import { repository } from "../../dashboard/test-support/limitedReadingRecords.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   credit,
   detailHuman,
 } from "../../dashboard/test-support/agentCredit.ts";
 import {
-  openedBeside,
+  limiting,
   waitSeconds,
-  whileTheLimitStands,
 } from "../../dashboard/test-support/limitedReadingJourney.ts";
 import {
   limitedUntil,
@@ -48,7 +54,9 @@ test("limiting a profile's addition leaves its human unknown in the scan view, n
     false,
   );
   const { revision: clockRevision } = published;
-  const { answers, other } = await openedBeside(page, clockOpened, published);
+  await pausePageClockAt(page, clockOpened);
+  const answers = limiting(page, published);
+  serveCommitted(page, repository, published, answers.answer);
   const akihoAddition = isCommit(additionOf("Akiho"));
   // Yuma's account is read from GitHub before Akiho's is refused.
   answers.limit(akihoAddition, isCommit(additionOf("Yuma")));
@@ -97,5 +105,9 @@ test("limiting a profile's addition leaves its human unknown in the scan view, n
     await expect(akihoCard).toBeVisible();
   });
 
-  await whileTheLimitStands(page, other, resumesAt, answers.refusedAt());
+  await test.step("And a scheduled check answers without a GitHub request", async () => {
+    const before = githubFor(page).calls.length;
+    expectSteadyPace(await passTimeUntilChecked(page));
+    expect(githubFor(page).calls.slice(before)).toEqual([]);
+  });
 });

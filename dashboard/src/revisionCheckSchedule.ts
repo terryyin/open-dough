@@ -6,10 +6,8 @@
 // This module is the recurring-check delivery: while a snapshot is shown, the
 // page is visible, and no read is under way, ask at a steady pace whether the
 // selected project's ref still names its revision; a page seen again asks once
-// at once. A failed check or read keeps that pace rather than retrying at once,
-// and while the page's record of GitHub's rate limit stands (`./readingLimit.ts`)
-// no check is asked before its time, hidden, seen again, or not. Reaction to
-// each answer — changed, unchanged, moved branches, failure, or limit — lives
+// at once. A failed check or read keeps that pace rather than retrying at once.
+// Reaction to each answer — changed, unchanged, moved branches, or failure — lives
 // in `./revisionAnswer.ts`, shared with stream delivery
 // (`./revisionStreamSchedule.ts`). Any new read,
 // a project switch, or hiding the page cancels a pending or outstanding check,
@@ -20,7 +18,6 @@ import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
 import type { Visibility } from "./pageVisibility.ts";
 import type { PublishedObservationReadSource } from "./publishedObservationReadSource.ts";
 import type { PublishedSource } from "./publishedSource.ts";
-import { useLimitedUntil } from "./readingLimit.ts";
 import {
   reactToRevisionCheck,
   reactToRevisionCheckFailure,
@@ -75,13 +72,6 @@ export function useRevisionCheckSchedule({
   onBranchesMoved,
   onFailed,
 }: RevisionDeliveryAnswers): void {
-  // The page-clock time before which no check may be asked. While a check is
-  // outstanding the schedule keeps the time it was asked under, so the limit
-  // that check's own answer sets never cancels it; once it settles, the next
-  // check obeys the latest time.
-  const limitedUntil = useLimitedUntil();
-  const [askedUnder, setAskedUnder] = useState<number | undefined>();
-  const checksResumeAt = askedUnder ?? limitedUntil;
   // The watched branches and heads as one value, so an unchanged watch keeps
   // the schedule as it is.
   const watchKey = JSON.stringify([...watchedHeads]);
@@ -101,7 +91,6 @@ export function useRevisionCheckSchedule({
     const handlers = { onChanged, onUnchanged, onBranchesMoved, onFailed };
     const waiting = setTimeout(
       () => {
-        setAskedUnder(checksResumeAt);
         checkRevision(
           source,
           shownRevision,
@@ -130,18 +119,13 @@ export function useRevisionCheckSchedule({
           },
         );
       },
-      Math.max(
-        visibility === "revealed" ? 0 : checkIntervalMs,
-        checksResumeAt - Date.now(),
-      ),
+      visibility === "revealed" ? 0 : checkIntervalMs,
     );
     return () => {
       clearTimeout(waiting);
       checking.abort();
-      setAskedUnder(undefined);
     };
   }, [
-    checksResumeAt,
     checksSettled,
     delivery,
     readSettled,
