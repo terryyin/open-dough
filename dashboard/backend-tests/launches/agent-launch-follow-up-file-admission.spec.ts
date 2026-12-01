@@ -1,10 +1,13 @@
 // Start admits a file follow-up on a Done story's landed run, published
 // completion or published sessions reviewed together only when the file, and
 // any named line on its side, belongs to that comparison's Git text, before
-// acceptance reaches the host. Page composed context: agent-launch-follow-up-forged-context.spec.ts.
-import { expect, test } from "vitest";
+// acceptance reaches the host. Named admissions reuse the comparison at the
+// same synced trunk. Page composed context: agent-launch-follow-up-forged-context.spec.ts.
+import path from "node:path";
+import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { aDoneStoryStart, storyA } from "../support/doneStoryStart.ts";
+import { gitTrace2Starts } from "../support/gitTrace2Starts.ts";
 
 const literalPath = "[literal]*.txt";
 
@@ -60,6 +63,29 @@ test("a file, line or side outside the published completion is refused before ac
 
   expect((await startAt(valid)).kind).toBe("accepted");
   expect(received).toHaveLength(1);
+});
+
+test("file follow-ups reuse the published completion until origin advances and syncs", async () => {
+  const { home, publishedFileAt, publishLanding, startAt } =
+    await aDoneStoryStart();
+  const trace = path.join(home, "completion-git-trace.json");
+  vi.stubEnv("GIT_TRACE2_EVENT", trace);
+  // Each derivation of the comparison reads the completion's done record once.
+  const doneRecordReads = async () =>
+    (await gitTrace2Starts(trace)).filter(
+      ([command, object]) =>
+        command === "show" && object?.includes(":.planning/done/") === true,
+    ).length;
+  const { file } = await publishedFileAt(literalPath);
+
+  expect((await startAt(file)).kind).toBe("accepted");
+  expect(await doneRecordReads()).toBe(1);
+  expect((await startAt(file)).kind).toBe("accepted");
+  expect(await doneRecordReads()).toBe(1);
+
+  await publishLanding();
+  expect((await startAt(file)).kind).toBe("accepted");
+  expect(await doneRecordReads()).toBe(2);
 });
 
 test("a file follow-up on sessions reviewed together admits only their combined pair and names them together", async () => {

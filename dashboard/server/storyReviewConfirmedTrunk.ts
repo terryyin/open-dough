@@ -21,7 +21,7 @@ import type { ConfirmedOriginTrunk } from "./originTrunkConfirmation.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { OriginTrunkDemand } from "./sharedVerifiedOriginTrunk.ts";
 import {
-  fetchedTarget,
+  lastSyncedTarget,
   type PublishedTarget,
 } from "./storyPublishedEndpoints.ts";
 import {
@@ -43,6 +43,7 @@ export type ReviewTrunk = PublishedTarget & {
 const trunkIn = (
   source: PublishedSource,
   repository: string,
+  signal: AbortSignal,
 ): TrunkChoice<ReviewTrunk> => ({
   verified: (trunk) => ({ repository, published: trunk.revision }),
   recorded: (recorded, syncFailure) => ({
@@ -50,13 +51,13 @@ const trunkIn = (
     published: recorded.revision,
     ...withSyncFailure(syncFailure),
   }),
-  lastSync: (syncFailure) => {
+  lastSync: async (syncFailure) => {
     if (syncFailure !== undefined && syncFailure.lastSyncedAt === undefined)
-      return Promise.reject(new ReviewSyncFailed(syncFailure));
-    return Promise.resolve({
-      ...fetchedTarget(source, repository),
+      throw new ReviewSyncFailed(syncFailure);
+    return {
+      ...(await lastSyncedTarget(source, repository, signal)),
       ...withSyncFailure(syncFailure),
-    });
+    };
   },
 });
 
@@ -67,12 +68,10 @@ const trunkIn = (
 // Before any recorded confirmation, the last Review sync admits it.
 export async function lastConfirmedTrunk(
   source: PublishedSource,
+  signal: AbortSignal,
 ): Promise<ReviewTrunk> {
-  return chosenTrunk(
-    source,
-    undefined,
-    trunkIn(source, reviewRepositoryPath(source)),
-  );
+  const repository = reviewRepositoryPath(source);
+  return chosenTrunk(source, undefined, trunkIn(source, repository, signal));
 }
 
 // A failed check words its notice as the Review sync does: Git's own
@@ -227,7 +226,7 @@ export async function openedConfirmedTrunk(
   return chosenTrunk(
     source,
     { signal, refresh, syncDeadline, demand },
-    trunkIn(source, reviewRepositoryPath(source)),
+    trunkIn(source, reviewRepositoryPath(source), signal),
   );
 }
 
