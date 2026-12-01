@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-341#simplify-remaining-session-tests",
+  "title": "Make early Claude completion proof fast and reliable",
+  "completedAt": "2026-12-01T08:10:47.449Z",
+  "developer": "Terry Yin",
+  "agent": "Airi-chan",
+  "host": "claude",
+  "intentCoverage": {
+    "report": "Dough Intent Coverage — SEED-341#simplify-remaining-session-tests at 8c9345bc39dccb6bddee56746f68bf63a1f0cfb7\nVerdict: Caught. Fault: launchRecordBinding.ts bindRecord bound branch `(existing.completion ?? record.completion)` -> `record.completion`.\nCaught by heldClaudeCompletion.ts:190 (expectBoundReceiptSurvives stale-writer loop) in both Recheck and both normal-settlement cases; first-input and legacy passed. Restored clean, 6/6 pass.\nNext proof action: none for the bindRecord leg; updateRecord leg not faulted.\nCost: test runtime 15.7 s measured (7.25/4.29/4.14); human effort unavailable; agent effort unavailable (12 tool calls); elapsed 85988 ms measured.\nWrap-up disposition (pending closure): 8c9345bc3, Caught, no follow-up.\n"
+  }
+}

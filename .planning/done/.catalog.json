@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-341_simplify-remaining-session-tests.json",
+      "identity": "SEED-341#simplify-remaining-session-tests",
+      "completedAt": "2026-12-01T08:10:47.449Z",
+      "blob": "dd66a8087be92a46d3adb124a451cc2cc6a3abf5"
+    },
+    {
       "fileName": "SEED-336_show-github-retry-on-the-dashboard.json",
       "identity": "SEED-336#show-github-retry-on-the-dashboard",
       "completedAt": "2026-12-01T07:35:47.013Z",

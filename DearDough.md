@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 667. Removed numbers are never reused.
-- Recovery: `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
+- Recovery: `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -196,6 +196,13 @@ Former local code: DD-566.
   - Open Dough release: 0.3.117 (installed `.claude/skills` at update `5b3e649ff`, unchanged through the execution)
   - Evidence: the slice 1 `dough-post-change-refactor` pass, whose checks require `wc -l` on every changed file and a split above 250 lines, returned "already clean" while the new `dashboard/backend-tests/launches/automatic-start-messages.spec.ts` was 294 lines in `d54769a25`.
   - Observed effect: slice 2's implementer stopped before editing and the coordinator settled a split. Later refactor briefs named an explicit `wc -l` step, and subsequent passes ran it.
+- Execution: SEED-341#simplify-remaining-session-tests (plan 924, first implementation `5cd5a8522`)
+  - Timestamp: unknown (2026-12-01; slice 1 and 2 publications)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: slices 1 and 2 recorded the refactor-skip disposition for a change to the slice's subject spec only. That skip also skipped the `wc -l` size check, and `agent-completion-binding.spec.ts` was published at 254 lines (`5cd5a8522`) and then 262 lines (`fba6f89a7`).
+  - Observed effect: slice 3 reached 272 lines. Only then did the coordinator look up the 250-line rule and split the spec.
 
 [Account and evidence at ODF-443](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-443.md#evidence-2026-11-23-open-dough-odf-443).
 
@@ -329,6 +336,10 @@ Former local code: DD-591.
 - Execution: SEED-413#split-branch-entry-proposal-from-store (plan 735, `bdfe9b08d`..`f6cfe454a`)
 - Execution: SEED-413#split-done-mark-decision-from-store (plan 734, `f5e3a956d`..`0d1560004`)
 - Execution: SEED-413#prove-terminal-attach-and-cursor-turns-on-vitest (plan 871, `8165ef19`..`d28ee46f`)
+- Execution: SEED-341#simplify-remaining-session-tests (plan 924, `5cd5a8522`..`8c9345bc3`)
+  - Tool: Claude Code; Model: claude-opus-5-5; Open Dough release: 0.3.117
+  - Evidence: the coordinator's slice 3 send-back told the implementer to move the shared fixture into a backend-tests support module, although the plan said "Add no support wrapper" and SEED-341 said "add zero wrappers". The refactor pass accepted it by pointing to `sessionHostStatus.ts`, and the retrospective did not catch it. Wrap-up found it by reading the seed's parent scope.
+  - Observed effect: closure held for a developer decision. Terry accepted the fixture as a recorded exception and queued a follow-up.
 
 [Account and evidence at ODF-587](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-587.md#evidence-2026-11-30-open-dough-dd-591).
 
@@ -863,18 +874,6 @@ Former local code: DD-656.
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
 
 [Account and evidence at ODF-572](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-572.md#evidence-2026-11-30-open-dough-dd-656).
-
-## ODF-190 — Planned observation route is unavailable <a id="odf-190"></a>
-
-Other — Plan 891 slice 3 promised a headless Playwright observation of "this checkout's dashboard Project Intent" for an uncommitted `.planning/open-dough.json` include change, but the dashboard reads Intent locations and files from the published GitHub repository (`dashboard/server/authenticatedRead.ts`). [Account at ODF-190](docs/maintainer/findings/ODF-190.md); matched by the planned route being unable to see the state under proof.
-
-- Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`). [Account and evidence at ODF-190](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-190.md#evidence-2026-11-30-open-dough-odf-190). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
-
-## ODF-187 — Planned observations cannot detect regressions <a id="odf-187"></a>
-
-Concrete defect — Plan 891 decided tagged and working-tree prepared origins "never share a cache identity", but its slice 1 proof was the forward break only (empty override fails ENOENT) plus "existing working-tree preparation specs still pass", which pass with either origin. [Account at ODF-187](docs/maintainer/findings/ODF-187.md).
-
-- Execution: SEED-334#observe-tagged-install-and-read-e2e-proof (plan 891, first implementation `2a64fe65a`). [Account and evidence at ODF-187](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-187.md#evidence-2026-11-30-open-dough-odf-187). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 
 ## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
 
