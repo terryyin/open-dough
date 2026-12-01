@@ -7,6 +7,7 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { LaunchAttemptOwner } from "../../server/launchAttemptOwner.ts";
 import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import { continueKeptAttempt } from "../../server/agentLaunchAccept.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -39,10 +40,12 @@ async function composedAttempt() {
     .attachingIn(checkout)
     .please();
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   onTestFinished(async () => {
     owner.close();
     try {
       await owner.drain();
+      await refresh.close();
     } finally {
       rmSync(checkout, { recursive: true, force: true });
     }
@@ -52,7 +55,7 @@ async function composedAttempt() {
     owner,
     machine,
     continueAttempt: (id: string, run: AttemptRun) =>
-      continueKeptAttempt(owner, source, id, progress, run, machine),
+      continueKeptAttempt(owner, source, id, progress, run, refresh, machine),
   };
 }
 

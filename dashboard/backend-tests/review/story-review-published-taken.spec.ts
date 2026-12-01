@@ -62,7 +62,7 @@ test("a Taken story's unpublished branch leaves a review gap", async () => {
     }),
   ).resolves.toMatchObject({
     kind: "unavailable",
-    explanation: `The recorded story branch ${branch} is not published on origin.`,
+    explanation: `The recorded story branch ${branch} is no longer published on origin.`,
   });
 });
 

@@ -203,8 +203,8 @@ export class AgentLaunches {
       id,
       this.progress,
       this.runAttempt(source),
-      this.machine,
       this.refresh,
+      this.machine,
     );
   }
 

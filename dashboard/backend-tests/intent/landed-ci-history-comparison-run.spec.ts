@@ -53,7 +53,7 @@ test("history and comparison wait for no run and a queued run, then agree on the
     trunk: [landing],
     records: () => [record, record],
     project: comparisonProject,
-    trunkHead: evidence.source.trunkHead,
+    trunkHead: evidence.trunk,
     now,
   });
   const readers = async () => {

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-435_tighten-published-ci-input-proof-and-seams.json",
+      "identity": "SEED-435#tighten-published-ci-input-proof-and-seams",
+      "completedAt": "2026-12-01T10:14:06.663Z",
+      "blob": "7ae09770097c852bcf1f2ebb807aff8f858b74ce"
+    },
+    {
       "fileName": "SEED-413_published-intent-evidence-via-vitest.json",
       "identity": "SEED-413#published-intent-evidence-via-vitest",
       "completedAt": "2026-12-01T09:56:06.354Z",

@@ -31,7 +31,7 @@ test("later malformed listing past the walk and the landing hour waits for proof
       }),
     archive: () => Promise.resolve(archiveOf(proof.summary)),
   });
-  const { builds, source } = storyCiComparisonEvidence({
+  const { builds, trunk } = storyCiComparisonEvidence({
     ...facts,
     proofReader: artifacts.proofReader,
   });
@@ -43,10 +43,10 @@ test("later malformed listing past the walk and the landing hour waits for proof
         landing,
         builds,
         "No completed CI build was found at the landed revision.",
-        storyBranchLandedExactLookup(true, source.trunkHead),
+        storyBranchLandedExactLookup(true, trunk),
       ),
       { revision: landing, receivedAt },
-      source.trunkHead,
+      trunk,
       builds,
       () => Date.parse(receivedAt) + 3 * 3_600_000,
     );

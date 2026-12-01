@@ -9,6 +9,7 @@ import {
   preContinuationAnswer,
   type LaunchMachine,
 } from "../../server/launchPreAcceptance.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type {
   AgentLaunchRequest,
@@ -26,13 +27,15 @@ const request = makeMe.aLaunchRequest.refining(story).please();
 
 function continued(machine: LaunchMachine) {
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
   });
   const progress = new StartProgress();
   const before = vi.fn((id: string, request: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, request, progress, machine),
+    preContinuationAnswer(source, id, request, progress, refresh, machine),
   );
   const run = vi.fn<AttemptRun>(() => {
     throw new Error("Unexpected launch dispatch.");

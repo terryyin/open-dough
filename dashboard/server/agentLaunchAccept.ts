@@ -32,7 +32,7 @@ import {
   type LaunchMachine,
 } from "./launchPreAcceptance.ts";
 import type { AttemptRun } from "./launchAttemptSettlement.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { StartProgress } from "./startProgress.ts";
 
 // Continues the kept attempt `id` through the same pre-launch checks and run.
@@ -42,14 +42,14 @@ export function continueKeptAttempt(
   id: string,
   progress: StartProgress,
   run: AttemptRun,
+  refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
-  refresh = new ProjectRefresh(),
 ): Promise<Acceptance> {
   return owner.continueAttempt(
     source.id,
     id,
     (request) =>
-      preContinuationAnswer(source, id, request, progress, machine, refresh),
+      preContinuationAnswer(source, id, request, progress, refresh, machine),
     run,
     machine,
   );
@@ -107,7 +107,7 @@ export async function acceptLaunchRequest(
   const blocked = await replacementWriterBlock(source, resolved, machine);
   if (blocked !== undefined)
     return answerWithoutAttachmentClaims(claims, () => blocked);
-  const answer = await preAcceptanceAnswer(source, resolved, machine, refresh);
+  const answer = await preAcceptanceAnswer(source, resolved, refresh, machine);
   if (answer !== undefined)
     return answerWithoutAttachmentClaims(claims, () => answer);
   return owner.accept(resolved, run, reportingOrigin, machine);

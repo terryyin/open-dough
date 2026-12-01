@@ -15,15 +15,16 @@ import {
   notLandedYet,
 } from "./intentCiComparisonSlots.ts";
 import type { StoryCiComparisonSource } from "./storyCiComparisonSource.ts";
+import type { TakenStoryEndpoints } from "./takenStoryEndpoints.ts";
 
 const [noPublishedCompletionRecord] = suppressedBesideJudgmentFragments;
 
 export async function performTakenComparison(
   source: StoryCiComparisonSource,
+  endpoints: TakenStoryEndpoints,
   identity: string,
   checkedAt: string,
 ): Promise<StoryCiComparisonAnswer> {
-  const endpoints = await source.takenEndpoints(identity);
   if (endpoints.kind === "absent") {
     return {
       kind: "unavailable",

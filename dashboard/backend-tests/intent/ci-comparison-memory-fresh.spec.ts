@@ -57,13 +57,11 @@ test("Taken reads the live head afresh even after a completed result", async ({
     provisional: { kind: "build", revision: later },
   });
   expect(observed.reads.endpoints).toBe(2);
-  expect(observed.reads.taken).toBe(2);
   expect(observed.reads.runs).toBeGreaterThan(first.runs);
   expect(after.reads.proofs.map((run) => run.runId)).toEqual([3]);
   const second = { ...observed.reads };
   await comparisonRead(observed.source);
   expect(observed.reads.endpoints).toBe(3);
-  expect(observed.reads.taken).toBe(3);
   expect(observed.reads.runs).toBeGreaterThan(second.runs);
 });
 
@@ -116,7 +114,6 @@ test("a running Done endpoint is reacquired when it finishes, then the completed
   expect(final).toMatchObject({ landed: { kind: "build", revision: branch } });
   expect(observed.reads).toEqual({
     endpoints: 2,
-    taken: 0,
     context: 2,
     verify: 2,
     runs: 4,

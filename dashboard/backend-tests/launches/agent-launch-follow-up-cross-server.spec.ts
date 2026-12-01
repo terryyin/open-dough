@@ -35,6 +35,7 @@ function serverOn(machine: LaunchMachine, project: PublishedSource) {
   const owner = new LaunchAttemptOwner();
   const run = vi.fn<AttemptRun>(runUntilOwnerCloses);
   const progress = new StartProgress();
+  const refresh = new ProjectRefresh();
   const accept = (request: AgentLaunchRequest) =>
     acceptLaunchRequest(
       owner,
@@ -45,11 +46,19 @@ function serverOn(machine: LaunchMachine, project: PublishedSource) {
         owner.continueAttempt(
           project.id,
           id,
-          (kept) => preContinuationAnswer(project, id, kept, progress, machine),
+          (kept) =>
+            preContinuationAnswer(
+              project,
+              id,
+              kept,
+              progress,
+              refresh,
+              machine,
+            ),
           run,
           machine,
         ),
-      new ProjectRefresh(),
+      refresh,
       undefined,
       machine,
       {
@@ -61,6 +70,7 @@ function serverOn(machine: LaunchMachine, project: PublishedSource) {
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
   });
   return { accept, effects: () => run.mock.calls.length };
 }

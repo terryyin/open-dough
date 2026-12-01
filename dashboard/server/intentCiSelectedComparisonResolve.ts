@@ -25,12 +25,7 @@ export async function performSelectedComparison(
   checkedAt: string,
 ): Promise<SelectedCiComparisonAnswer> {
   const reading = { source: projectId, identity, range, checkedAt };
-  const published = await source.publishedEndpoints(identity);
-  const phase = published.kind === "absent" ? "taken" : "done";
-  const endpoints =
-    published.kind === "absent"
-      ? await source.takenEndpoints(identity)
-      : published;
+  const { phase, endpoints } = await source.endpoints(identity);
   if (endpoints.kind !== "facts")
     return {
       ...reading,
