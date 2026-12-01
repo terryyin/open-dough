@@ -66,6 +66,11 @@ page-clock check within a 120-second hold, with zero further GitHub calls.
 The independent refactor limited the extra fixture revision to the advancing
 case and rechecked all four fixture consumers. Dashboard typecheck, build
 and the fresh-read navigation spec passed after typing the timer cleanup.
+Slice 1 was accepted on the story branch at `c874255239291fa5e1999b72481749c81c040727`.
+CI attempt `46589526274/1` exposed an obsolete Distribution expectation that
+the browser intercepts live CI. The test now observes the boundary's typed
+wait and both local histories. The reproduced failure and four passing cases
+are retained in `ci-46589526274-repair-report.md`.
 
 ## Outside-in proof
 
