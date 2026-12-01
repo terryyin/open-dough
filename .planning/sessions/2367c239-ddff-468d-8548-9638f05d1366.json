@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "2367c239-ddff-468d-8548-9638f05d1366",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-01T08:57:59.078Z",
+  "story": "SEED-435#resolve-ci-follow-ups-and-landed-collection-at-verified-trunk",
+  "ranges": [
+    {
+      "base": "26fb9e79988e2d1ba28450dd75d005d72a9cceee",
+      "candidate": "e766818f33c4ad18679e28908a258c9b1dd2441c"
+    }
+  ]
+}
