@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "2f6c1c8b-349e-4611-bd35-5347229a3cc8",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-01T08:30:40.069Z",
+  "story": "SEED-341#simplify-remaining-session-tests",
+  "ranges": [
+    {
+      "base": "aa4063299ee38e32d4a1f18568cd6a5724e1a930",
+      "candidate": "5cd5a852289e31b9dae9222407b22e60691576ef"
+    },
+    {
+      "base": "5cd5a852289e31b9dae9222407b22e60691576ef",
+      "candidate": "fba6f89a72d188b0954d0aa3cf36fc6f6727f0cb"
+    },
+    {
+      "base": "fba6f89a72d188b0954d0aa3cf36fc6f6727f0cb",
+      "candidate": "8c9345bc39dccb6bddee56746f68bf63a1f0cfb7"
+    },
+    {
+      "base": "8c9345bc39dccb6bddee56746f68bf63a1f0cfb7",
+      "candidate": "72cc238d3f10dc28c70c48b091c7ab790c8f1dfd"
+    },
+    {
+      "base": "72cc238d3f10dc28c70c48b091c7ab790c8f1dfd",
+      "candidate": "f9377670f0cac1a42d6a5a34b70c15e6edfb32fe"
+    }
+  ]
+}
