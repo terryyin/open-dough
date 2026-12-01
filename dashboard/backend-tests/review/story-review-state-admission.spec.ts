@@ -6,7 +6,8 @@
 // keeps no review state on this machine. An unreadable document reads as
 // nothing reviewed, and the next save moves it aside. A session's explicit
 // mark is kept beside the story's `reviewedAt`, and the story's next change
-// clears it.
+// clears it. Every answer names this server instance and its last saved
+// change.
 // Marking itself is in ../../frontend-tests/stories/recently-done-review-state-mount.spec.ts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -30,6 +31,9 @@ import {
 
 const isoTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const identity = "SEED-331#explain-the-ci-pause";
+// An answer with these saved states, whichever change it follows.
+const answering = (stories: object) =>
+  expect.objectContaining({ stories }) as unknown;
 
 let machine: PrivateSettingsMachine;
 let server: InProcessBoundaryHttp;
@@ -151,7 +155,7 @@ test("a review state request for an unconfigured project, a malformed change, an
   expect(await send("?id=open-dough", { method: "GET" })).toEqual({
     status: 200,
     cache: "no-store",
-    answer: { stories: {} },
+    answer: answering({}),
   });
 });
 
@@ -172,7 +176,7 @@ test.each([
     expect(await send("?id=open-dough", { method: "GET" })).toEqual({
       status: 200,
       cache: "no-store",
-      answer: { stories: {} },
+      answer: answering({}),
     });
     expect(readFileSync(statesFile(), "utf8")).toBe(text);
 
@@ -189,12 +193,12 @@ test.each([
     expect(saved).toEqual({
       status: 200,
       cache: "no-store",
-      answer: marked,
+      answer: answering(marked.stories),
     });
     expect(keptStates()?.["open-dough"]).toEqual(marked.stories);
     expect(readFileSync(`${statesFile()}.unreadable`, "utf8")).toBe(text);
     expect((await send("?id=open-dough", { method: "GET" })).answer).toEqual(
-      saved.answer,
+      answering(storyReviewStatesAnswerSchema.parse(saved.answer).stories),
     );
   },
 );
@@ -204,15 +208,29 @@ test("a session's explicit unreview survives the story's covering mark until the
   const reviewedAt = covered.stories[identity]?.reviewedAt;
   const session = "claude:first-session";
   const unreviewed = {
-    stories: { [identity]: { reviewedAt, sessions: { [session]: false } } },
+    [identity]: { reviewedAt, sessions: { [session]: false } },
   };
-  expect(await post({ identity, session, reviewed: false })).toEqual(
+  expect((await post({ identity, session, reviewed: false })).stories).toEqual(
     unreviewed,
   );
   expect((await send("?id=open-dough", { method: "GET" })).answer).toEqual(
-    unreviewed,
+    answering(unreviewed),
   );
 
-  expect(await post({ identity, reviewed: false })).toEqual({ stories: {} });
+  expect((await post({ identity, reviewed: false })).stories).toEqual({});
   expect(keptStates()?.["open-dough"]).toEqual({});
+});
+
+test("every review state answer names this server instance and the sequence of its last saved change", async () => {
+  const read = async () =>
+    storyReviewStatesAnswerSchema.parse(
+      (await send("?id=open-dough", { method: "GET" })).answer,
+    );
+  const before = await read();
+  const saved = await post({ identity, reviewed: true });
+  const after = await read();
+
+  expect(saved.sequence).toBeGreaterThan(before.sequence);
+  expect(before.serverInstance).toBe(saved.serverInstance);
+  expect(after).toEqual(saved);
 });

@@ -4,39 +4,41 @@
 // contents. Listing uses the same selection rule, for a location declared by
 // a kind with include patterns or by source entries.
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import {
-  developmentBoundary,
-  startDashboardServer,
-  type DashboardServer,
-} from "../../test-support/support/dashboardServer.ts";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import * as gitTreeFiles from "../../server/gitTreeFiles.ts";
+import type { IntentLocationsAnswer } from "../../server/intentLocationsRead.ts";
+import { describedBacklog } from "../../test-support/describedRevisions.ts";
 import {
   everyRepository,
   publishes,
 } from "../../test-support/support/fakeGitHub.ts";
-import { rawRequest } from "../../test-support/support/rawHttp.ts";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { describedBacklog } from "../../test-support/describedRevisions.ts";
+import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { intentSettingsText } from "../../test-support/support/intentSettingsFile.ts";
-import type { IntentLocationsAnswer } from "../../server/intentLocationsRead.ts";
-
-test.describe.configure({ mode: "serial" });
+import { readAt } from "../../test-support/support/sharedReads.ts";
 
 const knownSourceId = "open-dough";
 // An empty project's backlog.
 const backlog = describedBacklog(makeMe.aRepository.please());
 const settingsPath = ".planning/open-dough.json";
 
-test.describe("authenticated Intent location selection (development environment)", () => {
-  let server: DashboardServer;
+test.describe("authenticated Intent location selection", () => {
+  let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
 
-  test.beforeAll(async () => {
-    server = await startDashboardServer(developmentBoundary);
+  beforeEach(async () => {
+    boundary = await startInProcessAuthenticatedRead();
   });
 
-  test.afterAll(async () => {
-    await server.close();
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await boundary.close();
   });
+
+  const read = (revision: string, query: string) =>
+    readAt(
+      { baseURL: boundary.origin, origin: boundary.origin },
+      { source: knownSourceId, query: `&revision=${revision}&${query}` },
+    );
 
   test("admits file-at for a selected path and refuses an unmatched file inside a pattern location", async () => {
     const matchedPath = "frontend/src/pages/AspyPage.devices.spec.tsx";
@@ -68,13 +70,14 @@ test.describe("authenticated Intent location selection (development environment)
       },
     });
     const { revision } = published;
-    server.github.serve(everyRepository, published);
-    const callsBefore = server.ghCalls().length;
+    boundary.github.serve(everyRepository, published);
+    const callsBefore = boundary.github.calls.length;
+    const fileReads = vi.spyOn(gitTreeFiles, "textAtTree");
 
-    const matched = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(matchedPath)}`,
-      headers: { Origin: server.origin },
-    });
+    const matched = await read(
+      revision,
+      `path=${encodeURIComponent(matchedPath)}`,
+    );
     expect(matched.status).toBe(200);
     expect(JSON.parse(matched.body)).toMatchObject({
       revision,
@@ -82,23 +85,21 @@ test.describe("authenticated Intent location selection (development environment)
       text: matchedText,
     });
 
-    const unmatched = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(unmatchedPath)}`,
-      headers: { Origin: server.origin },
-    });
+    const unmatched = await read(
+      revision,
+      `path=${encodeURIComponent(unmatchedPath)}`,
+    );
     expect(unmatched.status).toBe(404);
     expect(JSON.parse(unmatched.body)).toMatchObject({
       error: "That path is not reachable from this source revision.",
     });
-    expect(server.ghCalls().slice(callsBefore)).toEqual([]);
+    expect(boundary.github.calls.slice(callsBefore)).toEqual([]);
+    const pathsRead = fileReads.mock.calls.map(([, , path]) => path);
+    expect(pathsRead).toContain(matchedPath);
+    expect(pathsRead).not.toContain(unmatchedPath);
 
-    // Discrimination: folder-only admission would accept the unmatched path.
-    // Re-check listing so the shared selection rule (not folder containment)
-    // is what refused it.
-    const listed = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
+    // The listing and file-at agree on which neighbor the pattern selects.
+    const listed = await read(revision, "intent=locations");
     expect(listed.status).toBe(200);
     expect(JSON.parse(listed.body)).toEqual({
       revision,
@@ -134,12 +135,10 @@ test.describe("authenticated Intent location selection (development environment)
       },
     });
     const { revision } = published;
-    server.github.serve(everyRepository, published);
+    boundary.github.serve(everyRepository, published);
+    const fileReads = vi.spyOn(gitTreeFiles, "textAtTree");
 
-    const listed = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
+    const listed = await read(revision, "intent=locations");
     expect(listed.status).toBe(200);
     expect(JSON.parse(listed.body)).toEqual({
       revision,
@@ -152,10 +151,10 @@ test.describe("authenticated Intent location selection (development environment)
       ],
     });
 
-    const matched = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(matchedPath)}`,
-      headers: { Origin: server.origin },
-    });
+    const matched = await read(
+      revision,
+      `path=${encodeURIComponent(matchedPath)}`,
+    );
     expect(matched.status).toBe(200);
     expect(JSON.parse(matched.body)).toMatchObject({
       revision,
@@ -163,11 +162,14 @@ test.describe("authenticated Intent location selection (development environment)
       text: matchedText,
     });
 
-    const neighbor = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&path=${encodeURIComponent(neighborPath)}`,
-      headers: { Origin: server.origin },
-    });
+    const neighbor = await read(
+      revision,
+      `path=${encodeURIComponent(neighborPath)}`,
+    );
     expect(neighbor.status).toBe(404);
+    const pathsRead = fileReads.mock.calls.map(([, , path]) => path);
+    expect(pathsRead).toContain(matchedPath);
+    expect(pathsRead).not.toContain(neighborPath);
   });
 
   test("sources alone select when present, and a malformed sources list drops its location", async () => {
@@ -210,11 +212,8 @@ test.describe("authenticated Intent location selection (development environment)
       },
     });
     const { revision } = published;
-    server.github.serve(everyRepository, published);
-    const listed = await rawRequest({
-      url: `${server.baseURL}/__authenticated-read?source=${knownSourceId}&revision=${revision}&intent=locations`,
-      headers: { Origin: server.origin },
-    });
+    boundary.github.serve(everyRepository, published);
+    const listed = await read(revision, "intent=locations");
     expect(listed.status).toBe(200);
     const answer = JSON.parse(listed.body) as IntentLocationsAnswer;
     expect({

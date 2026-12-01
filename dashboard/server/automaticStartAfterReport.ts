@@ -15,13 +15,13 @@ import {
 import { publishedBacklog } from "./completionClosure.ts";
 import { executionCheckout } from "./executionCheckout.ts";
 import { configuredProject } from "./projectConfiguration.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 
 export async function startAfterReport(
   report: CompletionSubmission,
   origin: string,
   accept: AgentLaunches["accept"],
-  refresh = new ProjectRefresh(),
+  refresh: ProjectRefresh,
 ): Promise<void> {
   const source = configuredProject(report.source);
   if (source === undefined) return;

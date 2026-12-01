@@ -15,7 +15,7 @@ import type { BaseCiFound } from "../src/baseCiConfirmation.ts";
 import type { StopUnconfirmedFound } from "../src/sessionStop.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { existingChanges } from "./executionCheckoutChanges.ts";
-import { ProjectRefresh } from "./projectRefresh.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { baseCiStartAnswer } from "./baseCiStartGate.ts";
 import { recordedRequest } from "./hostLaunch.ts";
 import {
@@ -158,8 +158,8 @@ export async function unconfirmedStart(
   source: PublishedSource,
   request: AgentLaunchRequest,
   folder: LocalFolder,
+  refresh: ProjectRefresh,
   readKeptStart: typeof keptStart = keptStart,
-  refresh = new ProjectRefresh(),
 ): Promise<ExistingChangesFound | BaseCiFound | undefined> {
   if (
     (await startWorkspace(source, request, readKeptStart)) ===
@@ -175,8 +175,8 @@ export async function unconfirmedStart(
 export async function preAcceptanceAnswer(
   source: PublishedSource,
   request: AgentLaunchRequest,
+  refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
-  refresh = new ProjectRefresh(),
 ): Promise<Unaccepted | undefined> {
   const folder = machine.checkout(source);
   if (!(await folderExists(folder))) {
@@ -202,7 +202,7 @@ export async function preAcceptanceAnswer(
   const records =
     (await machine.readableRecordsByProject())?.get(source.id) ?? [];
   return pendingInputRecord(records, request) === undefined
-    ? unconfirmedStart(source, request, folder, machine.keptStart, refresh)
+    ? unconfirmedStart(source, request, folder, refresh, machine.keptStart)
     : undefined;
 }
 
@@ -212,8 +212,8 @@ export function preContinuationAnswer(
   id: string,
   request: AgentLaunchRequest,
   progress: StartProgress,
+  refresh: ProjectRefresh,
   machine: LaunchMachine = machineLaunch,
-  refresh = new ProjectRefresh(),
 ): Promise<Unaccepted | undefined> {
   const session = request.workflow === "ad-hoc";
   const running = session
@@ -221,5 +221,5 @@ export function preContinuationAnswer(
     : progress.for(request.workflow).running(source.id, request.identity);
   return running
     ? Promise.resolve(startStillRunning(session ? "session" : "story"))
-    : preAcceptanceAnswer(source, request, machine, refresh);
+    : preAcceptanceAnswer(source, request, refresh, machine);
 }

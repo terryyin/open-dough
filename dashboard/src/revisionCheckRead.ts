@@ -8,18 +8,22 @@ import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
 import {
   authenticatedGet,
   commitSha,
-  transientReadRecovery,
   unexpectedAnswer,
 } from "./authenticatedGet.ts";
 import {
   authenticatedReadEndpoint,
-  longestDirectedWaitSeconds,
   readingRefOf,
   revisionStreamAtParameter,
+  revisionStreamReviewsParameter,
 } from "./authenticatedReadRules.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
-import { noteLimit, standingLimit } from "./readingLimit.ts";
+import { throwStreamFailure } from "./revisionStreamFailure.ts";
+import {
+  storyReviewStatesEvent,
+  storyReviewStatesFromFrame,
+  type StoryReviewStatesEvent,
+} from "./storyReviewState.ts";
 
 const branchHeads = z.array(
   z.object({ branch: z.string().min(1), head: commitSha.nullable() }),
@@ -34,17 +38,6 @@ const okCheck = z.object({
 });
 
 const okSample = okCheck.extend({ observedBranches: branchHeads.optional() });
-
-const streamErrorAnswer = z.object({
-  error: z.string().min(1),
-  retryAfterSeconds: z
-    .number()
-    .int()
-    .min(0)
-    .max(longestDirectedWaitSeconds)
-    .optional(),
-  recovery: transientReadRecovery,
-});
 
 // Whether the source's ref still names the revision shown, or which commit it
 // names now. While it does, the check also says which head each watched story
@@ -140,20 +133,7 @@ function revisionSampleFromStreamData(
   } catch {
     throw unexpectedAnswer(reading);
   }
-  const failed = streamErrorAnswer.safeParse(body);
-  if (failed.success) {
-    const { error, retryAfterSeconds, recovery } = failed.data;
-    if (retryAfterSeconds !== undefined) {
-      noteLimit(retryAfterSeconds);
-    }
-    const resumesAt =
-      retryAfterSeconds === undefined ? undefined : standingLimit();
-    throw new ReadProblem(
-      error,
-      resumesAt === undefined ? undefined : { reading, resumesAt },
-      recovery,
-    );
-  }
+  throwStreamFailure(body, reading);
   const parsed = okSample.safeParse(body);
   if (!parsed.success) throw unexpectedAnswer(reading);
   const metadata = confirmationAtPin(parsed.data, openedAt);
@@ -162,15 +142,18 @@ function revisionSampleFromStreamData(
   return { revision, heads: headsOf(observedBranches), ...metadata };
 }
 
-// The EventSource URL for one source, opened with the current Board pin.
+// The EventSource URL for one source, opened with the current Board pin and
+// asking for story review states too.
 function revisionStreamUrl(source: PublishedSource, shown: string): string {
-  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(source.id)}&${revisionStreamAtParameter}=${encodeURIComponent(shown)}`;
+  return `${authenticatedReadEndpoint}?source=${encodeURIComponent(source.id)}&${revisionStreamAtParameter}=${encodeURIComponent(shown)}&${revisionStreamReviewsParameter}=1`;
 }
 
-// Typed handlers for one revision-stream subscription: decoded checks and
-// stream-shaped failures, or transport loss while the EventSource is held.
+// Typed handlers for one revision-stream subscription: decoded checks, the
+// stream's story review states and stream-shaped failures, or transport loss
+// while the EventSource is held.
 export type RevisionStreamHandlers = {
   readonly onSample: (sample: RevisionSample) => void;
+  readonly onReviewStates: (event: StoryReviewStatesEvent) => void;
   readonly onFailure: (error: unknown) => void;
   readonly onLost: () => void;
 };
@@ -190,6 +173,12 @@ export function subscribePublishedRevision(
 ): RevisionStreamSubscription {
   const reading = readingRefOf(source);
   const stream = new EventSource(revisionStreamUrl(source, shown));
+  // An undecodable review frame is left out; revisions carry on.
+  const reviewStates = (event: MessageEvent<unknown>) => {
+    const decoded = storyReviewStatesFromFrame(event.data);
+    if (decoded !== undefined) handlers.onReviewStates(decoded);
+  };
+  stream.addEventListener(storyReviewStatesEvent, reviewStates);
   stream.onmessage = (event) => {
     const data: unknown = event.data;
     if (typeof data !== "string") {
@@ -208,6 +197,7 @@ export function subscribePublishedRevision(
     close: () => {
       stream.onmessage = null;
       stream.onerror = null;
+      stream.removeEventListener(storyReviewStatesEvent, reviewStates);
       stream.close();
     },
   };

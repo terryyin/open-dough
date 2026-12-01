@@ -2,7 +2,7 @@
 // The production stream scheduler owns watch, silence, reopen, and close.
 import { expect, test, vi } from "vitest";
 import { ReadProblem } from "../../src/readProblem.ts";
-import { revisionStreamSilenceMs } from "../../src/revisionStreamSchedule.ts";
+import { revisionStreamSilenceMs } from "../../src/revisionStreamSilence.ts";
 import {
   checkIntervalMs,
   controlledRevisionDelivery,

@@ -14,6 +14,7 @@ import {
   trunkBranchNotApplicable,
 } from "./intentCiComparisonSlots.ts";
 import type { StoryCiComparisonSource } from "./storyCiComparisonSource.ts";
+import type { DoneComparisonEndpoints } from "./storyComparisonEndpoints.ts";
 import { landedSlotResolution } from "./landedCiResolution.ts";
 import { landedReceiptTime } from "./landedCiReceipt.ts";
 
@@ -26,11 +27,10 @@ type DoneComparisonResult = {
 
 export async function performDoneComparison(
   source: StoryCiComparisonSource,
+  endpoints: DoneComparisonEndpoints,
   identity: string,
   checkedAt: string,
-): Promise<DoneComparisonResult | undefined> {
-  const endpoints = await source.publishedEndpoints(identity);
-  if (endpoints.kind === "absent") return undefined;
+): Promise<DoneComparisonResult> {
   if (endpoints.kind === "unavailable") {
     return {
       landedPending: true,
@@ -42,7 +42,7 @@ export async function performDoneComparison(
       },
     };
   }
-  const { facts } = endpoints;
+  const { facts, trunk } = endpoints;
   const context = await source.buildsFor(facts.branch);
   if ("unavailable" in context) {
     return {
@@ -120,7 +120,7 @@ export async function performDoneComparison(
             fastForward
               ? "No completed CI build was found at the landed story revision."
               : "No completed CI build was found at the landing merge.",
-            storyBranchLandedExactLookup(fastForward, source.trunkHead),
+            storyBranchLandedExactLookup(fastForward, trunk),
           );
   const landedRevision =
     facts.mode === "trunk" ? facts.completion : facts.landing?.merge;
@@ -142,7 +142,7 @@ export async function performDoneComparison(
           revision: landedRevision,
           ...(receivedAt === undefined ? {} : { receivedAt }),
         },
-        source.trunkHead,
+        trunk,
         builds,
         source.observationNow,
       )

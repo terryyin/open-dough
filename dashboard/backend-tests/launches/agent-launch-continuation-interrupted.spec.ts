@@ -9,6 +9,7 @@ import type { AttemptRun } from "../../server/launchAttemptSettlement.ts";
 import type { LaunchHost } from "../../server/launchHosts.ts";
 import { preContinuationAnswer } from "../../server/launchPreAcceptance.ts";
 import { attemptRun } from "../../server/launchRun.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { AgentLaunchRequest } from "../../src/agentLaunch.ts";
 
@@ -114,8 +115,10 @@ test("only the interrupted attempt recovers its original conversation, once, wit
       machine,
     }),
   );
+  const refresh = new ProjectRefresh();
+  onTestFinished(() => refresh.close());
   const before = vi.fn((id: string, kept: AgentLaunchRequest) =>
-    preContinuationAnswer(source, id, kept, progress, machine),
+    preContinuationAnswer(source, id, kept, progress, refresh, machine),
   );
   const continuation = (project: string, id: string) =>
     owner.continueAttempt(

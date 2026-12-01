@@ -17,6 +17,7 @@ import {
   type RevisionDeliveryAnswers,
 } from "../../src/revisionCheckSchedule.ts";
 import { useRevisionStreamSchedule } from "../../src/revisionStreamSchedule.ts";
+import { reviewStateStream } from "../../src/reviewStateStream.ts";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 
 export const shownRevision = "a1".repeat(20);
@@ -122,6 +123,7 @@ export async function mountRevisionDelivery(
     readSettled: true,
     visibility: "visible",
     delivery: options.delivery,
+    reviewDelivery: reviewStateStream(),
     onReceived: () => {
       received += 1;
     },

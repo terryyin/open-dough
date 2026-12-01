@@ -11,7 +11,9 @@
 // on a plain HTTP server for boundary tests (`./boundaryServer.ts`), so both
 // serve the same boundaries by construction. Each mount asks for its own list,
 // so one server owns one project refresh (`./projectRefresh.ts`) for its
-// lifetime, shared by its authenticated read and launch boundaries.
+// lifetime, shared by its authenticated read and launch boundaries, and one
+// record of review state changes (`./reviewStateChanges.ts`), saved by its
+// project configuration and streamed by its authenticated read boundary.
 
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
@@ -23,6 +25,7 @@ import { installLaunchAttachmentMiddleware } from "./launchAttachmentBoundary.ts
 import { installAgentLaunchMiddleware } from "./launchBoundary.ts";
 import type { LocalBoundary } from "./localBoundary.ts";
 import { ProjectRefresh } from "./projectRefresh.ts";
+import { ReviewStateChanges } from "./reviewStateChanges.ts";
 import { installOpenAIConfigurationMiddleware } from "./openAIConfigurationBoundary.ts";
 import { installProjectConfigurationMiddleware } from "./projectConfigurationBoundary.ts";
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
@@ -30,10 +33,16 @@ import { installUsageMiddleware } from "./usageBoundary.ts";
 
 export function localBoundaries(): readonly LocalBoundary[] {
   const refresh = new ProjectRefresh();
+  const reviewChanges = new ReviewStateChanges();
   return [
     {
       name: "dough-project-configuration",
-      install: installProjectConfigurationMiddleware(refresh),
+      install: (middlewares, httpServer) =>
+        installProjectConfigurationMiddleware(refresh)(
+          middlewares,
+          httpServer,
+          reviewChanges,
+        ),
     },
     {
       name: "dough-openai-configuration",
@@ -61,7 +70,7 @@ export function localBoundaries(): readonly LocalBoundary[] {
     {
       name: "dough-authenticated-read",
       install: (middlewares) =>
-        installAuthenticatedReadMiddleware(middlewares, refresh),
+        installAuthenticatedReadMiddleware(middlewares, refresh, reviewChanges),
     },
     {
       name: "dough-agent-launch",

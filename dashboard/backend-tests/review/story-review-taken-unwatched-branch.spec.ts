@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, expect, test } from "vitest";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
@@ -17,19 +17,20 @@ import {
 
 beforeAll(() => prepareRepository(takenBranchContributionHistory()));
 
-// Origin's trunk no longer lists the story as Taken, so the Board does not
-// watch its branch, while the story's live profile still claims it.
-function unlistTakenStory(fixture: string, origin: string, backlog: string) {
-  const clone = path.join(fixture, "unlisting");
+// Publishes one edit of `file` on origin's trunk as the story agent.
+function publishTrunkEdit(
+  fixture: string,
+  origin: string,
+  file: string,
+  edit: (text: string) => string,
+) {
+  const clone = mkdtempSync(path.join(fixture, "trunk-edit-"));
   git(fixture, "clone", "--quiet", origin, clone);
-  const text = readFileSync(path.join(clone, backlog), "utf8");
-  const [before = "", rest = ""] = text.split("## Taken\n\n");
-  const after = rest.slice(rest.indexOf("## Backlog list"));
   makeMe
     .theWorkspace(clone)
-    .writeAt(backlog, `${before}## Taken\n\n${after}`)
+    .writeAt(file, edit(readFileSync(path.join(clone, file), "utf8")))
     .please();
-  git(clone, "add", "--", backlog);
+  git(clone, "add", "--", file);
   git(
     clone,
     "-c",
@@ -39,9 +40,34 @@ function unlistTakenStory(fixture: string, origin: string, backlog: string) {
     "commit",
     "--quiet",
     "-m",
-    "Unlist the Taken story",
+    `Edit ${file}`,
   );
   git(clone, "push", "--quiet", "origin", "HEAD:main");
+}
+
+// Origin's trunk no longer lists the story as Taken, so the Board does not
+// watch its branch, while the story's live profile still claims it.
+function unlistTakenStory(fixture: string, origin: string, backlog: string) {
+  publishTrunkEdit(fixture, origin, backlog, (text) => {
+    const [before = "", rest = ""] = text.split("## Taken\n\n");
+    return `${before}## Taken\n\n${rest.slice(rest.indexOf("## Backlog list"))}`;
+  });
+}
+
+// The story agent's live profile, beside `backlog`, names `to` as its story
+// branch instead of `from`.
+function renameClaimedBranch(
+  fixture: string,
+  origin: string,
+  backlog: string,
+  { from, to }: { readonly from: string; readonly to: string },
+) {
+  publishTrunkEdit(
+    fixture,
+    origin,
+    path.join(path.dirname(backlog), yui.path),
+    (text) => text.replaceAll(from, to),
+  );
 }
 
 test("a Taken branch the Board does not watch opens at its required head and reads a file with no remote request", async () => {
@@ -100,5 +126,33 @@ test("a required branch that moves during the shared transfer keeps the Taken Re
   await expect(story.readFile(opened)).resolves.toMatchObject({
     kind: "diff",
     printed: expect.stringContaining("+first") as unknown,
+  });
+});
+
+test("a claim renamed while the required-branch check is held reads its uncovered branch as unverified, not as unpublished", async () => {
+  const story = await publishedStory();
+  const source = knownSource(story.subject.source);
+  unlistTakenStory(story.fixture, story.origin, source.backlogPath);
+  // Holds the required-branch check: after the shared check's
+  // advertisement and transfer.
+  const pack = heldUploadPack(
+    story.fixture,
+    story.reviewRepository(),
+    story.origin,
+    { heldFrom: 2 },
+  );
+  const held = readUntilClosed(pack.heldFifo);
+  const opening = story.open();
+  await expect(held).resolves.toBe("held\n");
+  renameClaimedBranch(story.fixture, story.origin, source.backlogPath, {
+    from: branch,
+    to: "codex/renamed-story",
+  });
+  await signalFifo(pack.releaseFifo, true);
+
+  await expect(opening).resolves.toEqual({
+    kind: "unavailable",
+    explanation:
+      "The published head of the recorded story branch codex/renamed-story could not be verified.",
   });
 });

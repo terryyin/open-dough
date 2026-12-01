@@ -117,13 +117,26 @@ export function ciComparisonReader(
     const checkedAt = new Date().toISOString();
     const reading = evidence();
     const { answer, landedPending } = await withCiGitHubWait(async () => {
-      const done = await performDoneComparison(reading, identity, checkedAt);
-      return (
-        done ?? {
-          answer: await performTakenComparison(reading, identity, checkedAt),
-          landedPending: false,
-        }
-      );
+      const endpoints = await reading.endpoints(identity);
+      switch (endpoints.phase) {
+        case "done":
+          return performDoneComparison(
+            reading,
+            endpoints.endpoints,
+            identity,
+            checkedAt,
+          );
+        case "taken":
+          return {
+            answer: await performTakenComparison(
+              reading,
+              endpoints.endpoints,
+              identity,
+              checkedAt,
+            ),
+            landedPending: false,
+          };
+      }
     });
     signal.throwIfAborted();
     if (!landedPending) answers.set(key, answer);

@@ -14,12 +14,18 @@ import {
   storyReviewStateChangeSchema,
   type StoryReviewMark,
   type StoryReviewStateChange,
+  type SavedStoryReviewStates,
   type StoryReviewStatesAnswer,
+  type StoryReviewStatesEvent,
 } from "../src/storyReviewState.ts";
-import { configuredProject } from "./projectConfiguration.ts";
+import {
+  configuredProject,
+  configuredProjects,
+} from "./projectConfiguration.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import type { ReviewStateChanges } from "./reviewStateChanges.ts";
 import {
   readMachineJson,
   replaceMachineJson,
@@ -39,14 +45,32 @@ const stateStore = (): MachineJsonStore<StoredStates> => ({
   empty: {},
 });
 
-const answerOf = (
+const statesOf = (
   stored: StoredStates,
   project: string,
-): StoryReviewStatesAnswer => ({ stories: stored[project] ?? {} });
+): SavedStoryReviewStates => ({ stories: stored[project] ?? {} });
 
-async function reviewStates(project: string): Promise<StoryReviewStatesAnswer> {
+// The saved states as read now, each project's answer stamped with the last
+// change saved before the read began.
+async function stampedStates(
+  changes: ReviewStateChanges,
+): Promise<(project: string) => StoryReviewStatesAnswer> {
+  const stamp = changes.stamp();
   const read = await readMachineJson(stateStore());
-  return answerOf(read.kind === "document" ? read.document : {}, project);
+  const stored = read.kind === "document" ? read.document : {};
+  return (project) => stamp(statesOf(stored, project));
+}
+
+// Every configured project's answer, as a review stream's opening event.
+export async function configuredReviewStates(
+  changes: ReviewStateChanges,
+): Promise<StoryReviewStatesEvent> {
+  const answerOf = await stampedStates(changes);
+  return {
+    projects: Object.fromEntries(
+      configuredProjects().map(({ id }) => [id, answerOf(id)]),
+    ),
+  };
 }
 
 // A story's change sets `reviewedAt` to now, or clears it, and clears its
@@ -63,11 +87,14 @@ function changedMark(
   };
 }
 
-async function changeReviewState(
+// A saved change is announced through `changes`; a failed save announces
+// nothing.
+export async function changeReviewState(
   project: string,
   change: StoryReviewStateChange,
+  changes: ReviewStateChanges,
 ): Promise<StoryReviewStatesAnswer> {
-  let answer: StoryReviewStatesAnswer = { stories: {} };
+  let states: SavedStoryReviewStates = { stories: {} };
   await replaceMachineJson(stateStore(), (stored) => {
     const stories = stored[project] ?? {};
     const others = Object.fromEntries(
@@ -79,10 +106,10 @@ async function changeReviewState(
       [project]:
         mark === undefined ? others : { ...others, [change.identity]: mark },
     };
-    answer = answerOf(next, project);
+    states = statesOf(next, project);
     return next;
   });
-  return answer;
+  return changes.saved(project, states);
 }
 
 // One request naming a configured project: GET answers its saved marks,
@@ -90,6 +117,7 @@ async function changeReviewState(
 export async function answerStoryReviewStates(
   req: IncomingMessage,
   signal: AbortSignal,
+  changes: ReviewStateChanges,
 ): Promise<StoryReviewStatesAnswer> {
   if (req.method !== "GET" && req.method !== "POST")
     throw new RefusedRequest(405, "Only GET and POST are accepted.");
@@ -101,12 +129,12 @@ export async function answerStoryReviewStates(
     );
   if (configuredProject(project) === undefined)
     throw new RefusedRequest(404, "The project is not configured.");
-  if (req.method === "GET") return reviewStates(project);
+  if (req.method === "GET") return (await stampedStates(changes))(project);
   const change = storyReviewStateChangeSchema.safeParse(
     await jsonBody(req, signal),
   );
   if (!change.success)
     throw new RefusedRequest(400, "The review state request is malformed.");
   signal.throwIfAborted();
-  return changeReviewState(project, change.data);
+  return changeReviewState(project, change.data, changes);
 }

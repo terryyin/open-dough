@@ -139,7 +139,7 @@ export async function mountSessions(
 ) {
   const [first, ...otherWork] = projectsWith(done);
   if (first === undefined) throw new Error("No project.");
-  await mountBoardFrame(
+  const frame = await mountBoardFrame(
     first,
     { width: 1280, height: 800 },
     view,
@@ -177,6 +177,7 @@ export async function mountSessions(
     }
   };
   return {
+    frame,
     sidebar: page.getByRole("complementary", { name: /Sessions/ }),
     region,
     header: region.getByRole("button", { name: "Recently done sessions" }),

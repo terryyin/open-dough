@@ -100,11 +100,15 @@ export function useAgentLaunches(
   const [requested, setRequested] = useState(0);
   const lastRequested = useRef(0);
   // The next asked read must observe evidence begun after it; only
-  // `rereadOffers` (Host switch) sets this. Regular polls stay unmarked.
+  // `rereadFresh` sets this. Regular polls and `reread` stay unmarked.
   const freshAsk = useRef(false);
   const reread = useCallback(() => {
     setRequested((value) => value + 1);
   }, []);
+  const rereadFresh = useCallback(() => {
+    freshAsk.current = true;
+    reread();
+  }, [reread]);
   const { readHistorySince } = machine;
   const retained = useRetainedHistory(known, historyRevision, readHistorySince);
   const attempts = useLaunchAttempts({
@@ -217,10 +221,9 @@ export function useAgentLaunches(
   return {
     rereadOffers: () => {
       setOffersReading(true);
-      freshAsk.current = true;
-      reread();
+      rereadFresh();
     },
-    rereadSessions: reread,
+    rereadSessions: rereadFresh,
     observations: readsSettled,
     records: readAnswered ? configuredKnown : undefined,
     readHistory: retained.readHistory,

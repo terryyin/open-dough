@@ -4,8 +4,8 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 668. Removed numbers are never reused.
-- Recovery: `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row (also in ODF-521's account) and plan 907 occurrence detail removed on 2026-12-01; `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
+- Highest allocated local number: 670. Removed numbers are never reused.
+- Recovery: `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row (also in ODF-521's account) and plan 907 occurrence detail removed on 2026-12-01; `a53306bcd4ee7446b2881a668a484626ffe38161:DearDough.md` holds the ODF-570, ODF-571 and ODF-572 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -839,17 +839,7 @@ Other — A same-ref cancelled CI run reaches the coordinator as an unexplained 
 
 - Execution: SEED-413#fast-runtime-unit-case-cleanup (plan 884, first implementation `a7e3119ee`). [Account and evidence at ODF-455](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-455.md#evidence-2026-11-30-open-dough-odf-455). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-413#prove-admit-drain-and-duplicate-gate (plan 901, first implementation `ce6285280`)
-
-## ODF-570 — The CI diagnostic does not recognize Vitest's failed-test lines <a id="dd-653"></a>
-
-<a id="dd-653--the-ci-diagnostic-does-not-recognize-vitests-failed-test-lines"></a>
-Former local code: DD-653.
-
-- Execution: SEED-416#put-story-actions-in-the-comment-toolbar (plan 900, first implementation `604884bc0`)
-- Execution: SEED-413#published-read-admission-via-vitest (plan 860, first implementation `30f122bd1`)
-- Execution: SEED-418#keep-session-review-proof-after-retirement (plan 883, first implementation `767b1bd76`)
-
-[Account and evidence at ODF-570](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-570.md#evidence-2026-11-30-open-dough-dd-653).
+- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`). At 2026-12-01T18:01:55+08:00 in Claude Code with claude-opus-5-5 on 0.3.117, `CI_INCOMPLETE` arrived for `164352dc5` and `10650c8e6` with only `conclusion: cancelled`. The coordinator read `ci.yml` concurrency and listed branch runs to establish cancel-in-progress supersession by later slice pushes.
 
 ## ODF-106 — Colliding plan numbers <a id="odf-106"></a>
 
@@ -857,24 +847,6 @@ Other — Concurrent writers allocate plan numbers from their own view of trunk,
 
 ### Occurrences
 - Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`). [Account and evidence at ODF-106](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-106.md#evidence-2026-11-30-open-dough-odf-106). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
-
-## ODF-571 — Brief stop rules stated without their allowed route left legacy cases in Chromium and cost two send-backs <a id="dd-655"></a>
-
-<a id="dd-655--brief-stop-rules-stated-without-their-allowed-route-left-legacy-cases-in-chromium-and-cost-two-send-backs"></a>
-Former local code: DD-655.
-
-- Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
-
-[Account and evidence at ODF-571](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-571.md#evidence-2026-11-30-open-dough-dd-655).
-
-## ODF-572 — Restarting a paused diagnosis clock opens the next round <a id="dd-656"></a>
-
-<a id="dd-656--restarting-a-paused-diagnosis-clock-opens-the-next-round"></a>
-Former local code: DD-656.
-
-- Execution: SEED-413#authenticated-github-observation-via-vitest (plan 862, first implementation `d06381eb3`)
-
-[Account and evidence at ODF-572](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-572.md#evidence-2026-11-30-open-dough-dd-656).
 
 ## DD-657 — Authored lint can hide fixable findings behind a TypeScript error
 
@@ -890,6 +862,7 @@ Concrete defect — The authored lint preview should return a usable diagnostic 
   - Evidence: Slice 3's `s3-focused` failed in the ESLint autofix preview at `normalizeSlashes`, pointing to the otherwise valid queued repository binding. The single-file read-only ESLint run exposed an unbound store method passed to a mock and a shorthand void callback.
   - Observed effect: Repairing the mock callbacks let the exact authored gate and all seven Claude cases pass. The preview crash had hidden both findings.
 - Execution: SEED-341#move-early-recovery-onto-held-claude-fixture (plan 928, first implementation `02bff7489`). At 2026-12-01T08:33:42.337Z in Claude Code 2.1.333 with claude-opus-5-5 on 0.3.117, authored lint in `s1-focused-a` crashed at `normalizeSlashes` under `no-unsafe-assignment` on an unchanged fixture line. Single-file ESLint exposed a `no-confusing-void-expression` in the changed fixture; fixing it cleared the gate.
+- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`). At 2026-12-01T08:50:43.793Z in Claude Code with claude-opus-5-5 on 0.3.117, slice 1's `s1-focused-1` crashed in `no-floating-promises` at `normalizeSlashes` on an inline MakeMe `please()` passed to `writeFileSync`. Binding it to a `const` cleared the crash and exposed two real findings.
 
 ## DD-658 — Fresh agents choosing proof with the CI verdict withheld exposed rule wording gaps its author could not judge <a id="dd-658"></a>
 
@@ -998,3 +971,29 @@ Other — a header control placed in a second grid column narrowed a story title
   - Evidence: CI run 46424321185, `dashboard-frontend`: `intent-home-activation-scope.spec.ts:134,152` failed with `expected 121.0625 to be less than 121`. The local `s1-full-mounted` run passed 1007 of 1007. Repair `f6ff7e47` and `ci1-report.md` (Verdana reproduction).
   - Observed effect: one CI repair cycle with a stash and restore of the next slice's work.
   - Inference: local layout proof cannot settle text-width geometry that CI fonts change. A wide-font probe caught it locally.
+
+## DD-669 — Focused proof omitted the typecheck the commit hook enforces, so a passing slice was refused at delivery <a id="dd-669"></a>
+
+Other — The check-only pre-commit hook runs `typecheck:dashboard` for staged scripts, but plan 924 slice 1's focused command ran only authored lint and the tests, which the type error did not stop.
+
+### Occurrences
+- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`)
+  - Timestamp: 2026-12-01T08:51:43Z to 2026-12-01T08:57:30Z (between `s1-focused-2` end and `s1-focused-3` start)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: guarded fresh delivery returned `commit-failed` with TS2345 in `launch-base-fresh-git.spec.ts` (the incoming request union lacked `baseCi`); repair added the `confirmingBaseCi` builder step and reran `s1-focused-3`.
+  - Observed effect: one refused delivery, a support-module edit and a proof rerun after acceptance. Later slice briefs added the typecheck to focused proof and no refusal recurred.
+
+## DD-670 — A refactor brief without the run-record contract returned proof the coordinator had to rerun <a id="dd-670"></a>
+
+Other — Delivery step 1 lists what a refactor brief supplies, but not the proof-evidence run records an implementation brief carries, so a rerun after refactor edits can return without terminal records.
+
+### Occurrences
+- Execution: SEED-435#tighten-published-ci-input-proof-and-seams (plan 924, first implementation `51265ef7b`)
+  - Timestamp: 2026-12-01T17:39:08+08:00 (slice 3 refactor report written)
+  - Tool: Claude Code
+  - Model: claude-opus-5-5
+  - Open Dough release: 0.3.117
+  - Evidence: `s3-refactor-backend.log` and `s3-refactor-e2e.log` have no `.exit` or run record; the coordinator reran typecheck, backend `intent/` and E2E `intent/` as `s3-coord-recheck` (exit 0). The slice 4 refactor brief asked for `.exit` files and returned them.
+  - Observed effect: one extra ~5 minute E2E `intent/` group run before slice 3 delivery.

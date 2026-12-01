@@ -65,9 +65,11 @@ export async function aDoneStoryStart(
   const baseline = revision(base);
   const tree = revision("completion");
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   onTestFinished(async () => {
     owner.close();
     await owner.drain();
+    await refresh.close();
   });
   const { run, received, refuseNext } = receivingHost(project.id);
   // A matching kept attempt continues through the production checks and run.
@@ -78,6 +80,7 @@ export async function aDoneStoryStart(
       id,
       new StartProgress(),
       run,
+      refresh,
     );
     await owner.drain();
     return continued;
@@ -104,7 +107,7 @@ export async function aDoneStoryStart(
       ),
       run,
       continueAttempt,
-      new ProjectRefresh(),
+      refresh,
       undefined,
       undefined,
       {

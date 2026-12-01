@@ -75,6 +75,7 @@ export async function withFollowUpAttempts<T>(
     .please();
   let unmount = (): void => undefined;
   const owner = new LaunchAttemptOwner();
+  const refresh = new ProjectRefresh();
   try {
     unmount = mountProjectConfiguration("development");
     appendConfiguredProject(project);
@@ -131,10 +132,11 @@ export async function withFollowUpAttempts<T>(
             owner.continueAttempt(
               project.id,
               id,
-              (kept) => preContinuationAnswer(project, id, kept, progress),
+              (kept) =>
+                preContinuationAnswer(project, id, kept, progress, refresh),
               run,
             ),
-          new ProjectRefresh(),
+          refresh,
           undefined,
           undefined,
           input,
@@ -147,6 +149,7 @@ export async function withFollowUpAttempts<T>(
   } finally {
     owner.close();
     await owner.drain();
+    await refresh.close();
     removeConfiguredProject(project.id);
     unmount();
     vi.unstubAllEnvs();

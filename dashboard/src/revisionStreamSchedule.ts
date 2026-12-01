@@ -3,11 +3,15 @@
 // visible and holds a stream slot, keep one subscription for the project.
 // Settled snapshots consume samples relative to their current pin. Silence
 // or transport loss closes the subscription and limits reopens to the pace.
+// The stream also carries story review states to `reviewDelivery`, released
+// whenever the page stops holding it.
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { readingRefOf, readWaitLimitMs } from "./authenticatedReadRules.ts";
+import { readingRefOf } from "./authenticatedReadRules.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import { ReadProblem } from "./readProblem.ts";
+import { streamSilenceWatch } from "./revisionStreamSilence.ts";
+import type { StoryReviewStatesEvent } from "./storyReviewState.ts";
 import type {
   RevisionSample,
   RevisionStreamSubscription,
@@ -20,11 +24,6 @@ import {
   checkIntervalMs,
   type RevisionDeliveryAnswers,
 } from "./revisionCheckSchedule.ts";
-
-// Allow one check interval plus the shared read wait bound for a Git answer.
-// Count from the last successful answer or the start of observation, across
-// failed or hung opens.
-export const revisionStreamSilenceMs = checkIntervalMs + readWaitLimitMs;
 
 export function useRevisionStreamSchedule({
   subscribeRevision,
@@ -41,7 +40,14 @@ export function useRevisionStreamSchedule({
   onUnchanged,
   onBranchesMoved,
   onFailed,
+  reviewDelivery,
 }: RevisionDeliveryAnswers): void {
+  const deliverReviews = useEffectEvent((event: StoryReviewStatesEvent) => {
+    reviewDelivery.deliver(event);
+  });
+  const releaseReviews = useEffectEvent(() => {
+    reviewDelivery.release();
+  });
   const [settledSource, setSettledSource] = useState<PublishedSource>();
   if (settledSource !== source) {
     if (readSettled && shownRevision !== undefined) setSettledSource(source);
@@ -108,20 +114,12 @@ export function useRevisionStreamSchedule({
     const reading = readingRefOf(source);
     let closed = false;
     let subscription: RevisionStreamSubscription | undefined;
-    let silenceTimer: ReturnType<typeof setTimeout> | undefined;
     let reopenTimer: ReturnType<typeof setTimeout> | undefined;
     // An attempt that never answered: transport errors reopen at the pace
     // without saying freshness was lost; the silence deadline from the
     // observation start (or last answer) covers that report. An answered
     // stream that then errors reports at once.
     let answered = false;
-
-    const clearSilence = () => {
-      if (silenceTimer !== undefined) {
-        clearTimeout(silenceTimer);
-        silenceTimer = undefined;
-      }
-    };
 
     const clearReopen = () => {
       if (reopenTimer !== undefined) {
@@ -137,6 +135,7 @@ export function useRevisionStreamSchedule({
         const closing = subscription;
         subscription = undefined;
         closing.close();
+        releaseReviews();
       }
     };
 
@@ -148,17 +147,13 @@ export function useRevisionStreamSchedule({
     // Arm once per observation; re-arm only on a successful answer or after
     // the deadline fires (so a later hung-but-connected attempt is still
     // closed). open() and ordinary pace reopens must not re-arm.
-    const armSilence = () => {
-      clearSilence();
-      silenceTimer = setTimeout(() => {
-        silenceTimer = undefined;
-        if (closed) {
-          return;
-        }
-        loseStream(true);
-        armSilence();
-      }, revisionStreamSilenceMs);
-    };
+    const silence = streamSilenceWatch(() => {
+      if (closed) {
+        return;
+      }
+      loseStream(true);
+      silence.arm();
+    });
 
     // Pace reopens leave the silence deadline alone.
     const scheduleReopen = () => {
@@ -200,7 +195,7 @@ export function useRevisionStreamSchedule({
           }
           onReceived();
           answered = true;
-          armSilence();
+          silence.arm();
           actOn(source, sample);
         },
         onFailure: (error: unknown) => {
@@ -226,16 +221,19 @@ export function useRevisionStreamSchedule({
           // leave reporting to the silence deadline.
           loseStream(answered);
         },
+        onReviewStates: (event: StoryReviewStatesEvent) => {
+          if (!closed && subscription === next) deliverReviews(event);
+        },
       });
       subscription = next;
     };
 
-    armSilence();
+    silence.arm();
     open();
     return () => {
       closed = true;
       clearReopen();
-      clearSilence();
+      silence.clear();
       stopHolding();
     };
   }, [delivery, ready, source, subscribeRevision, visible]);

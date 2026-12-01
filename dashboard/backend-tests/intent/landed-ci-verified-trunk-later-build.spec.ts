@@ -156,7 +156,23 @@ test("a stale checkout ref leaves the later build at the verified trunk, and an 
   expect(
     await answer({
       ...evidence,
-      source: { ...evidence.source, trunkHead: verified?.trunk ?? "" },
+      source: {
+        ...evidence.source,
+        // The Done facts answer at the refresh's verified trunk.
+        endpoints: async (identity) => {
+          const answered = await evidence.source.endpoints(identity);
+          return answered.phase === "done" &&
+            answered.endpoints.kind === "facts"
+            ? {
+                ...answered,
+                endpoints: {
+                  ...answered.endpoints,
+                  trunk: verified?.trunk ?? "",
+                },
+              }
+            : answered;
+        },
+      },
     }),
   ).toMatchObject({
     landed: {

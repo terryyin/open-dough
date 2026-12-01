@@ -27,8 +27,6 @@ import { readableRecordsByProject } from "./launchRecordStore.ts";
 import { readStoredLandedCiHistory } from "./landedCiHistoryStore.ts";
 import type { LandingReceiptFacts } from "./landedCiReceipt.ts";
 import { observationNow } from "./observationClock.ts";
-import type { PublishedStoryEndpointFacts } from "./storyPublishedEndpoints.ts";
-import type { TakenStoryEndpoints } from "./takenStoryEndpoints.ts";
 
 // The mounted refresh whose verified trunk admits a comparison's Git.
 export type ComparisonRefresh = Pick<ProjectRefresh, "pinned" | "trunks">;
@@ -39,19 +37,12 @@ export type ComparisonBuildContext =
   | { readonly unavailable: string };
 
 export type StoryCiComparisonSource = {
-  readonly publishedEndpoints: (
-    identity: string,
-  ) => Promise<
-    | { readonly kind: "facts"; readonly facts: PublishedStoryEndpointFacts }
-    | { readonly kind: "unavailable"; readonly explanation: string }
-    | { readonly kind: "absent" }
-  >;
-  readonly takenEndpoints: (identity: string) => Promise<TakenStoryEndpoints>;
+  // The phase whose endpoints answer, read once at one verified trunk.
+  readonly endpoints: (identity: string) => Promise<ComparisonEndpoints>;
   readonly buildsFor: (
     branch: string | undefined,
   ) => Promise<ComparisonBuildContext>;
   readonly verifyRevision: (revision: string) => Promise<void>;
-  readonly trunkHead: string;
   readonly project: Pick<PublishedSource, "id" | "ref">;
   readonly landingReceipts: () => Promise<LandingReceiptFacts>;
   readonly observationNow: () => number;
@@ -68,35 +59,9 @@ export function storyCiComparisonSource(
   const review = localRecordGitCall(source, signal);
   // The read's one wait budget, shared by a required-branch recheck.
   const deadline = Date.now() + readWaitLimitMs;
-  let resolved: Promise<ComparisonEndpoints> | undefined;
-  let trunkHead = "";
-  const endpoints = async (identity: string) => {
-    resolved ??= comparisonEndpoints(
-      source,
-      identity,
-      refresh,
-      review,
-      deadline,
-    );
-    const answer = await resolved;
-    trunkHead = answer.trunk ?? "";
-    return answer;
-  };
   return {
-    async publishedEndpoints(identity) {
-      const answer = await endpoints(identity);
-      return answer.phase === "done" ? answer.endpoints : { kind: "absent" };
-    },
-    async takenEndpoints(identity) {
-      const answer = await endpoints(identity);
-      if (answer.phase === "taken") return answer.endpoints;
-      return answer.endpoints.kind === "unavailable"
-        ? answer.endpoints
-        : {
-            kind: "unavailable",
-            explanation: `${identity} has published completion evidence.`,
-          };
-    },
+    endpoints: (identity) =>
+      comparisonEndpoints(source, identity, refresh, review, deadline),
     async buildsFor(branch) {
       const rootProblem = await adapterRootProblem(source, signal);
       if (rootProblem !== undefined) return { unavailable: rootProblem };
@@ -115,10 +80,6 @@ export function storyCiComparisonSource(
     },
     async verifyRevision(revision) {
       await runGit(["rev-parse", "--verify", `${revision}^{commit}`], review);
-    },
-    // The literal verified trunk, the ceiling for later trunk builds.
-    get trunkHead() {
-      return trunkHead;
     },
     project: source,
     landingReceipts: () => comparisonLandingReceipts(home),

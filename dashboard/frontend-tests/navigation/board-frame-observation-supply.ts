@@ -1,7 +1,5 @@
-// Typed observation and machine replies for Board frame ConfiguredDashboard mounts.
+// Typed observation replies for Board frame ConfiguredDashboard mounts.
 import { onTestFinished } from "vitest";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
-import type { MachineReadSource } from "../../src/machineReadSource.ts";
 import type { PublishedSnapshot } from "../../src/authenticatedRead.ts";
 import type { PublishedObservationReadSource } from "../../src/publishedObservationReadSource.ts";
 import type { PublishedWork } from "../../src/publishedWork.ts";
@@ -10,17 +8,16 @@ import type {
   RevisionStreamHandlers,
   RevisionStreamSubscription,
 } from "../../src/revisionCheckRead.ts";
+import type { StoryReviewStatesReadSource } from "../../src/storyReviewStatesReadSource.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import {
   backlogMarkdownOf,
-  emptyMachineAnswer,
   readBoardFixtureFile,
   rosterProfileTexts,
 } from "./board-frame-fixture-text.ts";
 
 export {
   backlogMarkdownOf,
-  emptyMachineAnswer,
   forceRevisionStreamDelivery,
 } from "./board-frame-fixture-text.ts";
 
@@ -44,7 +41,6 @@ export function holdPublishedSnapshot(work: PublishedWork) {
 
 export type BoardFrameObservation = {
   readonly observation: PublishedObservationReadSource;
-  readonly machine: MachineReadSource;
   readonly snapshotAsks: {
     readonly sourceId: string;
     readonly revision: string | undefined;
@@ -54,6 +50,13 @@ export type BoardFrameObservation = {
   readonly revisionChanged: (revision: string) => void;
   readonly revisionCheckFailed: (error: Error) => void;
   readonly subscriptionCount: () => number;
+  // The held stream's review states of these projects, read from the frame's
+  // review source, as the stream's snapshot at open or after a change.
+  readonly reviewStatesStreamed: (projects: readonly string[]) => Promise<void>;
+  // The held stream's next sample: the revision it opened at, unchanged.
+  readonly revisionUnchanged: () => void;
+  // The held stream's transport is lost.
+  readonly revisionStreamLost: () => void;
 };
 
 export function boardFrameObservationSupplying(
@@ -63,24 +66,19 @@ export function boardFrameObservationSupplying(
     detailFile,
     readProfiles,
     checkRevision,
-    machineAnswer = emptyMachineAnswer(),
-    machineRead,
-    accept,
     doneCatalog,
     listPublishedSessions,
+    reviewStates,
   }: {
     initialSnapshot?: Error | Promise<PublishedWork>;
     detailFile?: PublishedObservationReadSource["readDetailFile"];
     readProfiles?: PublishedObservationReadSource["readProfiles"];
     checkRevision?: PublishedObservationReadSource["checkRevision"];
-    machineAnswer?: MachineAnswer & { readonly revision?: string };
-    // A case-owned reader it can change, hold pending or fail.
-    machineRead?: MachineReadSource["readSessionsSince"];
-    accept?: MachineReadSource["requestAcceptance"];
     // A case-owned done catalog read, in place of each snapshot's catalog.
     doneCatalog?: PublishedObservationReadSource["readDoneCatalog"];
     // A case-owned published sessions list, in place of each snapshot's list.
     listPublishedSessions?: PublishedObservationReadSource["listPublishedSessions"];
+    reviewStates?: StoryReviewStatesReadSource;
   } = {},
 ): BoardFrameObservation {
   const bySource = new Map(snapshots.map((work) => [work.source.id, work]));
@@ -89,6 +87,8 @@ export function boardFrameObservationSupplying(
   const snapshotAsks: BoardFrameObservation["snapshotAsks"] = [];
   const detailPaths: string[] = [];
   const streamHandlers: RevisionStreamHandlers[] = [];
+  let streamSequence = 0;
+  const openedRevision = new WeakMap<RevisionStreamHandlers, string>();
   const unread = pageReadsSupplying({}).observation;
   const heldStream = () => {
     const handlers = streamHandlers.at(-1);
@@ -196,8 +196,9 @@ export function boardFrameObservationSupplying(
           changed: false,
           heads: new Map(),
         } satisfies RevisionCheck)),
-    subscribeRevision: (...[, , handlers]) => {
+    subscribeRevision: (...[, shown, handlers]) => {
       streamHandlers.push(handlers);
+      openedRevision.set(handlers, shown);
       return {
         close: () => {
           const at = streamHandlers.indexOf(handlers);
@@ -207,33 +208,8 @@ export function boardFrameObservationSupplying(
     },
   };
 
-  const machine: MachineReadSource = {
-    ...pageReadsSupplying({}).machine,
-    readHistorySince: () => Promise.resolve(undefined),
-    waitForAttemptChange: () => Promise.resolve(undefined),
-    readSessionsSince:
-      machineRead ??
-      ((...args) => {
-        const [held, , options] = args;
-        const revision = machineAnswer.revision ?? "m".repeat(40);
-        return Promise.resolve(
-          options?.fresh !== true && held === revision
-            ? { unchanged: true, revision }
-            : { ...machineAnswer, revision },
-        );
-      }),
-    requestAcceptance:
-      accept ??
-      (() =>
-        Promise.resolve({
-          kind: "failed",
-          explanation: "This Board frame supplies no acceptance.",
-        })),
-  };
-
   return {
     observation,
-    machine,
     snapshotAsks,
     detailPaths,
     queueSnapshot: (work) => {
@@ -246,5 +222,25 @@ export function boardFrameObservationSupplying(
       heldStream().onFailure(error);
     },
     subscriptionCount: () => streamHandlers.length,
+    reviewStatesStreamed: async (projects) => {
+      const read = reviewStates ?? pageReadsSupplying({}).reviewStates;
+      const answers = await Promise.all(
+        projects.map(async (project) => {
+          const stories = Object.fromEntries(await read(project));
+          streamSequence += 1;
+          const answer = { stories, serverInstance: "frame" };
+          return [project, { ...answer, sequence: streamSequence }] as const;
+        }),
+      );
+      heldStream().onReviewStates({ projects: Object.fromEntries(answers) });
+    },
+    revisionUnchanged: () => {
+      const handlers = heldStream();
+      const revision = openedRevision.get(handlers) ?? "";
+      handlers.onSample({ revision, heads: new Map() });
+    },
+    revisionStreamLost: () => {
+      heldStream().onLost();
+    },
   };
 }
