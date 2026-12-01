@@ -123,12 +123,15 @@ test("a failed published read after settlement is said beside the project's acti
 }) => {
   await pausePageClockAt(page, new Date());
   const { published, story, takenStory } = await openStories(page, origin);
-  // The settling's fresh read waits at Git, then origin hangs up.
+  // The start's own fresh check of published Git answers; with its Take held,
+  // the settling's fresh read then waits at Git, and origin hangs up.
+  const push = origin.holdPushes();
+  await startExecution(page, story);
   const transfer = holdLaterTrunkTransfers(
     dashboard.home,
     published.repository,
   );
-  await startExecution(page, story);
+  push.release();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 30_000,

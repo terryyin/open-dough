@@ -121,7 +121,7 @@ export async function chooseProjectCiStatus(page: Page) {
 export async function openJudgedCiStatus(page: Page) {
   const project = publishProject(page, openDough);
   project.serveCi(
-    trunkCi(project.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({
           headSha: judged,

@@ -158,7 +158,7 @@ export async function openPublishedIntent<
     const { request } = call;
     if (request.kind === "actions-run-artifacts") return artifacts();
     if (request.kind === "actions-artifact-zip") return zip();
-    return trunkCi(head(), () => ancestorRuns(head()))(call);
+    return trunkCi(() => ancestorRuns(head()))(call);
   };
   project.serveCi(ci);
   // Source body reads of Intent's locations: every authenticated read naming

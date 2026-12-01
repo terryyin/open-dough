@@ -57,7 +57,7 @@ test("CI status whose runs could not be read names main and the reason; Check ag
   await page.setViewportSize({ width: 1280, height: 800 });
   let runsMissing = true;
   const published = publishProject(page, openDough);
-  const ci = trunkCi(published.revision, () =>
+  const ci = trunkCi(() =>
     runsMissing
       ? httpErrorAnswer(404, "Not Found")
       : [

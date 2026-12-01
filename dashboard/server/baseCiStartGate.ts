@@ -3,7 +3,9 @@
 // (`./launchPreAcceptance.ts`). A pass starts without asking; every other
 // state is answered for the developer to confirm, unless the request already
 // confirms that same revision and state. Kept starts and other workflows are
-// not asked about the base.
+// not asked about the base. The base is judged at the head a fresh shared
+// check of published Git verified (`./verifiedBranchHistory.ts`), so a
+// reused, failed or unrecorded check answers unread, never a pass.
 
 import type { AgentLaunchRequest } from "../src/agentLaunch.ts";
 import type { AutomaticStartOutcome } from "../src/automaticStart.ts";
@@ -14,7 +16,24 @@ import type {
 import type { PublishedSource } from "../src/publishedSource.ts";
 import { type BaseCiJudgment, judgeBranchCi } from "./baseCiJudgment.ts";
 import type { LocalFolder } from "./localFolder.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { keptStart } from "./startStore.ts";
+import { verifiedBranchHistory } from "./verifiedBranchHistory.ts";
+
+// The launch's judgment of its origin target, at a freshly verified head.
+export function judgeLaunchBase(
+  source: PublishedSource,
+  folder: LocalFolder,
+  { pinned, trunks }: Pick<ProjectRefresh, "pinned" | "trunks">,
+): Promise<BaseCiJudgment> {
+  return judgeBranchCi(
+    source,
+    folder,
+    source.ref,
+    undefined,
+    verifiedBranchHistory(source, source.ref, pinned, trunks, true),
+  );
+}
 
 // The pre-acceptance answer for a non-pass judgment.
 function baseCiFound(
@@ -41,6 +60,7 @@ export async function baseCiStartAnswer(
   request: AgentLaunchRequest,
   folder: LocalFolder,
   readKeptStart: typeof keptStart,
+  refresh: Pick<ProjectRefresh, "pinned" | "trunks">,
 ): Promise<BaseCiFound | undefined> {
   if (request.workflow !== "execution") return undefined;
   if (
@@ -48,7 +68,7 @@ export async function baseCiStartAnswer(
     undefined
   )
     return undefined;
-  const judgment = await judgeBranchCi(source, folder, source.ref);
+  const judgment = await judgeLaunchBase(source, folder, refresh);
   if (judgment.state === "pass") return undefined;
   const confirmed = request.baseCi;
   if (

@@ -228,7 +228,7 @@ backend `intent/` and the whole `e2e/intent` and `e2e/launches` groups.
 ### 4. Require fresh published Git for a new launch's base judgment
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior. New execution acceptance, including a recheck after confirmation,
 uses a successful fresh shared check within the existing bound. A cached
@@ -245,6 +245,18 @@ confirmation-write failure case in `board-confirmation.spec.ts` and assert
 that its unrecorded result cannot supply a base pass. Remove `readBranchHistory` and its legacy
 pathless fixture answers once callers are gone. Preserve path-limited fixture
 history still used by other stories and Actions error translation.
+
+Delivered. `judgeLaunchBase` (`baseCiStartGate.ts`) reads
+`verifiedBranchHistory` with fresh demand for acceptance, continuation and
+the automatic start after a report; the server's `ProjectRefresh` reaches it
+through `acceptLaunchRequest`. A merged-side-only pass, a reused pass when
+origin is offline and an unrecorded confirmation all give unread, which keeps
+the existing developer confirmation rather than starting. `readBranchHistory`
+and the pathless commit-list answers are gone; `trunkCi(runs)` takes runs
+only. Journeys that hold later Git transfers install the hold after
+acceptance, since the launch's own fresh check is one. Proof: the recheck,
+merged-side, completed-history and board-confirmation cases, and the full
+backend and E2E (794) groups.
 
 ### 5. Separate comparison Git history from provider settings
 

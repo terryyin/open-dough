@@ -58,7 +58,7 @@ export async function openFailedRun(
     ".planning/open-dough.json": intentSettingsText(openDoughSettings),
     "dashboard/tests/browse.spec.ts": browseSpec,
   });
-  const judgment = trunkCi(published.revision, runs);
+  const judgment = trunkCi(runs);
   const ci: CiAnswerer = (call) => {
     const { request } = call;
     if (request.kind === "actions-run-artifacts") return artifacts();

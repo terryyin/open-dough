@@ -16,6 +16,7 @@ import type { LocalFolder } from "./localFolder.ts";
 import { deliverCompletion } from "./completionDelivery.ts";
 import type { AgentLaunches } from "./agentLaunches.ts";
 import { startAfterReport } from "./automaticStartAfterReport.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import type { ReportedDone } from "./doneMarks.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
 import { admitCompletionRequest } from "./completionAdmission.ts";
@@ -125,6 +126,7 @@ export async function submitCompletion(
   req: IncomingMessage,
   doneMarks: ReportedDone,
   accept: AgentLaunches["accept"],
+  refresh: ProjectRefresh,
 ) {
   verifyLoopbackSocket(req);
   const report = await admitCompletionRequest({
@@ -136,6 +138,6 @@ export async function submitCompletion(
   });
   const origin = `http://${req.headers.host}`;
   const receipt = await deliverCompletion(report, origin, doneMarks);
-  void startAfterReport(report, origin, accept);
+  void startAfterReport(report, origin, accept, refresh);
   return receipt;
 }

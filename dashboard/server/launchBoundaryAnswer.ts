@@ -101,8 +101,11 @@ export async function answer(
     if (url.pathname === completionEndpoint)
       return {
         status: 200,
-        body: await submitCompletion(req, doneMarks, (...args) =>
-          launches.accept(...args),
+        body: await submitCompletion(
+          req,
+          doneMarks,
+          (...args) => launches.accept(...args),
+          refresh,
         ),
       };
     if (url.pathname === sessionBranchEntryEndpoint)

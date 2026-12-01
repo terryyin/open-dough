@@ -13,6 +13,28 @@ async function git(cwd: string, ...args: string[]) {
   return (await exec("git", args, { cwd })).stdout.trim();
 }
 
+// A commit in the origin with its first parent's tree and `parents`, on no
+// branch: one parent gives a side commit, two a merge.
+export async function originCommit(
+  origin: { originGit(...args: string[]): Promise<string> },
+  subject: string,
+  parents: readonly [string, ...string[]],
+): Promise<string> {
+  return (
+    await origin.originGit(
+      "-c",
+      "user.name=Dashboard Developer",
+      "-c",
+      "user.email=developer@example.test",
+      "commit-tree",
+      `${parents[0]}^{tree}`,
+      ...parents.flatMap((parent) => ["-p", parent]),
+      "-m",
+      subject,
+    )
+  ).trim();
+}
+
 export async function publishLaterHead(
   origin: {
     readonly origin: string;

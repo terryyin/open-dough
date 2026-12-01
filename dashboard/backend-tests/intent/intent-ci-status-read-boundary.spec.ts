@@ -53,7 +53,7 @@ function servedTrunk(
   runs: readonly CiRunAnswer[],
 ): ServedTrunk {
   const published = publishes({ ancestry: trunkCiAncestry });
-  const ci = trunkCi(published.revision, () => runs);
+  const ci = trunkCi(() => runs);
   server.github.serve(
     everyRepository,
     keepingOrigin(

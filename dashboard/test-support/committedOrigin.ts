@@ -27,10 +27,7 @@ import {
   showAt,
 } from "./committedOriginRepo.ts";
 import { answerCommittedCommits } from "./committedOriginCommits.ts";
-import {
-  passingActionsAnswer,
-  targetHistoryAnswer,
-} from "./support/baseCiActions.ts";
+import { passingActionsAnswer } from "./support/baseCiActions.ts";
 import {
   disconnectOriginThroughServedHomes,
   routeOriginThroughServedHomes,
@@ -174,7 +171,6 @@ export function publishCommittedOrigin(
         readable,
         realHistory: options.realHistory === true,
         history,
-        targetHistoryAnswer,
       });
       if (answered !== undefined) return answered;
     }

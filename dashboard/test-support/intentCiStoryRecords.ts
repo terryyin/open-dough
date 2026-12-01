@@ -20,14 +20,11 @@ import {
   running,
   storyCiHistory,
 } from "./intentCiStoryBoard.ts";
-import { notFoundAnswer } from "./originAnswers.ts";
-import { commitOf } from "./committedOriginRepo.ts";
 import { publishCommittedFileHistory } from "./committedFiles.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   actionsRunsAnswer,
   actionsWorkflowAnswer,
-  targetHistoryAnswer,
   type CiAnswerer,
   type CiRunAnswer,
 } from "./support/baseCiActions.ts";
@@ -58,7 +55,7 @@ export async function publishStoryCi(
       afterGitHubStops,
     },
   );
-  const { revisions, repoDir } = published;
+  const { revisions } = published;
   const { broken, login, signup, started } = revisions;
   const ciRun = (facts: Parameters<(typeof makeMe.aCiRun)["with"]>[0]) =>
     makeMe.aCiRun.with(facts).please();
@@ -80,23 +77,13 @@ export async function publishStoryCi(
     await held.get(branch);
     return answer();
   };
-  const historyOf = (branch: string, perPage?: number) => {
-    const tip = commitOf(repoDir, `refs/heads/${branch}`);
-    return tip === undefined
-      ? notFoundAnswer()
-      : targetHistoryAnswer(repoDir, tip, perPage);
-  };
   const answer: CiAnswerer = ({ request }) => {
     if (request.kind === "actions-workflow") return actionsWorkflowAnswer();
     if (request.kind === "actions-runs")
       return released(request.branch, () =>
         actionsRunsAnswer(runs[request.branch] ?? [], request.branch),
       );
-    return request.kind === "commit-list"
-      ? released(request.revision, () =>
-          historyOf(request.revision, request.perPage),
-        )
-      : undefined;
+    return undefined;
   };
   published.serveCi(answer);
   return {

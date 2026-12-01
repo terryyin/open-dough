@@ -58,7 +58,7 @@ test("a listed run from 10:00 to 10:03 shows CI wall time 3 min with the attempt
   await page.setViewportSize({ width: 1280, height: 800 });
   const published = publishProject(page, openDough);
   published.serveCi(
-    trunkCi(published.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({
           headSha: judged,

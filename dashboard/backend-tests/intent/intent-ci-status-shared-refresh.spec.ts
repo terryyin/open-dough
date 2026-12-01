@@ -47,7 +47,7 @@ test("a cold trunk CI status joins the Board's held check, and kept and malforme
   const server = await startDashboardServer(developmentBoundary);
   const fixture = mkdtempSync(path.join(tmpdir(), "ci-status-shared-"));
   const published = publishes({ ancestry: trunkCiAncestry });
-  const ci = trunkCi(published.revision, () => [earlierRun()]);
+  const ci = trunkCi(() => [earlierRun()]);
   server.github.serve(
     everyRepository,
     keepingOrigin(

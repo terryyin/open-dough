@@ -53,7 +53,7 @@ test("CI status names main, its nearest Passed result, later commits without a r
     "dashboard/tests/browse.spec.ts": browseSpec,
   });
   published.serveCi(
-    trunkCi(published.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({ headSha: judged, conclusion: "success", url: runUrl })
         .please(),
@@ -116,7 +116,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
   await page.setViewportSize({ width: 1280, height: 800 });
   const doughnutCi = publishProject(page, doughnut);
   doughnutCi.serveCi(
-    trunkCi(doughnutCi.revision, () => [
+    trunkCi(() => [
       makeMe.aCiRun
         .with({ headSha: judged, conclusion: "cancelled", url: runUrl })
         .please(),
@@ -125,7 +125,7 @@ test("CI status is shown without Intent locations and with unreadable Intent set
   const pygardonCi = publishProject(page, pygardon, {
     ".planning/open-dough.json": "{ not json\n",
   });
-  pygardonCi.serveCi(trunkCi(pygardonCi.revision, () => []));
+  pygardonCi.serveCi(trunkCi(() => []));
   await openUntilRead(page, "/?project=doughnut");
   const { intent, intentChoice } = parts(page);
   await intentChoice.click();
