@@ -28,7 +28,7 @@ unreadable note takes the same path; the checks prove only the waiting note.
 ### 1. A phone row Notes shows its note beneath it only where nothing hovers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A selected story has a waiting note, and the page is 375 px wide.
 Without hover, the row's Notes is its icon, and its note ("N notes waiting")
@@ -75,6 +75,27 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 ```
 
 Add any spec files the consumer trace reaches to the same command.
+
+Accepted proof (2026-12-02, on `5636968f2` plus the slice's change): the
+focused command passed (2 files, 10 tests), and the same command with the
+consumer-trace specs `story-notes-control`, `frame-board-look`,
+`frame-sessions-look`, `accessible-board-touch`, `board-reading-keys`,
+`review-changes-current-scope`, `intent-story-notes`,
+`story-card-launch-offers` and `story-card-startup` passed (11 files, 41
+tests). Renaming the moved selectors in `dashboard-actions.css` failed the new
+no-hover case at `toBeInViewport` and the existing wide case, then the file
+was restored. The moved rules keep their specificity and still win over
+`.tooltip-control { display: inline-flex }`, so the wide-page cascade remainder
+is settled.
+
+Learnings:
+
+- The touch `chromium` instance applies the no-hover rules at every width, so
+  the existing wide row Notes case also depends on the moved rules.
+- Refactor follow-up for wrap-up: about seven frontend test sources type the
+  Notes read response (`{ kind: "notes", notes: … }`) inline. A MakeMe builder
+  beside `aStoredStoryNotesDocument` in
+  `Distribution/tests/support/storyNoteTestData.mjs` would serve them all.
 
 ## Decisive premises
 

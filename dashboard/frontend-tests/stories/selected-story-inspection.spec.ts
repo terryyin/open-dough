@@ -18,6 +18,8 @@ import {
   selectedStoryStart,
 } from "../page-objects/storyActions.ts";
 import { launchDialog } from "../launches/ad-hoc-launch-page.ts";
+import { box } from "../launches/launch-layout-page.ts";
+import { emulateMedia } from "../review/browser-session.ts";
 import {
   canonicalTexts,
   filesAt,
@@ -186,6 +188,19 @@ test("on a narrow page the row's Notes is an icon with its accessible name and t
   await expect
     .element(inspection(taken.title).getByText("Detail", { exact: true }))
     .toBeVisible();
+});
+
+test("on a phone without hover the row's Notes shows its waiting note beneath it, wholly in view, describing it", async () => {
+  await emulateMedia([{ name: "hover", value: "none" }]);
+  await boardWithStages({ width: 375, height: 700 });
+  await selectCard(taken.title);
+  const control = selectedStoryNotes();
+  const waiting = storyNotesWaitingDescription(notes.length);
+  const note = selectedStoryActions().getByText(waiting, { exact: true });
+  await expect.element(note).toBeInViewport({ ratio: 1 });
+  expect(control.element().querySelector("svg")).not.toBeNull();
+  expect(box(note).top).toBeGreaterThanOrEqual(box(control).bottom);
+  await expect.element(control).toHaveAccessibleDescription(waiting);
 });
 
 test("while the selected Backlog story starts, its card's Detail and the row's Notes are disabled and described by its card's startup status", async () => {

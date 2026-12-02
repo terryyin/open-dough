@@ -171,40 +171,9 @@
   }
 }
 
-/* Without hover, read the note of a noted action in the Dashboard action
-   row (Notes' state) beside its action. The tooltip remains that action's
-   single accessible description; no second disclosure is needed to discover
-   the note. */
+/* Without hover, a Story card's open and launch-evidence reasons show as
+   quiet text beneath their controls. */
 @media (hover: none) {
-  .dashboard-action-noted {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-    min-width: 0;
-  }
-
-  .dashboard-action-noted .frame-tooltip {
-    display: block;
-    position: static;
-    width: auto;
-    height: auto;
-    contain: none;
-  }
-
-  .dashboard-action-noted .frame-tooltip > span {
-    position: static;
-    display: block;
-    width: auto;
-    transform: none;
-    padding: 0;
-    white-space: normal;
-    font-size: var(--text-sm);
-    color: var(--quiet);
-    background: none;
-    box-shadow: none;
-  }
-
   .visually-hidden.story-card-session-open-reason,
   .visually-hidden.story-card-launch-evidence-reason {
     position: static;
