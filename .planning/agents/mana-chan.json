@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Mana-chan",
+  "email": "mana-chan@example.org",
+  "identity": "SEED-456#unify-review-scope-selection",
+  "mode": "story-branch",
+  "branch": "codex/choose-review-scope-in-one-dropdown",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
