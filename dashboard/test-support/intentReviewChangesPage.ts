@@ -188,7 +188,11 @@ export class IntentReviewChanges {
 // details the summary's eye reveals.
 export function intentReviewComparison(intent: Locator) {
   const header = storySummary(intent);
-  return new ReviewComparison(header, () => showComparisonDetails(header));
+  return new ReviewComparison(
+    header,
+    () => showComparisonDetails(header),
+    intent,
+  );
 }
 
 export const expectIntentReviewOpened = (intent: Locator) =>

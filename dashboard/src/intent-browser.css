@@ -37,6 +37,14 @@
   min-height: 0;
 }
 
+/* The current comparison's changed-file count, above both Home tabs. */
+.intent-story-home-count {
+  flex: none;
+  margin: var(--space-1) var(--space-3) 0;
+  color: var(--quiet);
+  font-size: var(--text-sm);
+}
+
 .intent-story-home > .intent-tabs {
   flex: none;
   margin-inline: var(--space-3);

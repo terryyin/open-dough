@@ -65,13 +65,13 @@ export class Intent extends PageObject {
     );
   }
 
-  // A session, not Whole story, is chosen in Review scope, and the comparison
-  // summary counts `files` changed, as "1 changed file".
+  // A session, not Whole story, is chosen in Review scope, and Story Home
+  // counts `files` changed, as "1 changed file".
   expectSessionChosen(files: string) {
     return this.cueHere(`Intent: a session is chosen, ${files}`, async () => {
       const comparison = intentReviewComparison(this.#intent);
       await comparison.expectSessionChosen();
-      await comparison.expectSummaryCounts(files);
+      await comparison.expectHomeCounts(files);
     });
   }
 

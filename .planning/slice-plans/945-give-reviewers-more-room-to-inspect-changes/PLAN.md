@@ -137,6 +137,12 @@ Proof: header case above; update `intentStoryPage.ts` `crumb` and
 `intent-story-crumb`, `StoryComparisonFollowUp`, `inDashboardActions`, and the
 title-line Notes names in `storyNotesNames.ts`.
 
+Accepted proof: the header case in `intent-story-comparison-bar.spec.ts`
+failed before the change; Notes specs now open the toolbar's Notes, which
+still carries the unreadable-notes warning (`story-notes-control.spec.ts`).
+`StoryNotesControl` lost its title-side form. Slice 6 owns the comparison
+Follow up plumbing this leaves unreached.
+
 CI repair (run 46850578190): removing the title line left the comparison row
 flush against the title; `intent-page.css` restores the gap, proved by
 `intent-home-activation-scope.spec.ts`.
@@ -144,7 +150,7 @@ flush against the title; `intent-page.css` restores the gap, proved by
 ### 4. Comparison state joins the status row; Story Home counts changed files
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: For a selected story with a compared comparison, the status row reads
 status, identifier, agent, then the details eye; while reading or failed, the
@@ -163,6 +169,12 @@ summary group. Run the e2e specs that use `expectSessionChosen` or
 `intentReviewComparison` (consumer trace lists them). Consumer trace terms
 `Comparison summary`, `changed file`, `comparisonSummaryName`,
 `intent-comparison-bar-name`, `expectSummaryCounts`.
+
+Accepted proof: the status-row case in `intent-story-comparison-bar.spec.ts`
+places the `Comparison summary` group, which also renders the reading and
+failed states, on the identifier's row; `expectIntentAt` and e2e
+`expectHomeCounts` (renamed from `expectSummaryCounts`) read Story Home's
+count, following a session choice. Focused runs: 79 frontend and 42 e2e specs.
 
 ### 5. Sidebar Home row aligns with the Purpose and Proof tabs
 

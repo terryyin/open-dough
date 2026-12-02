@@ -129,11 +129,7 @@ test("a story selected again after Review session changes starts at Whole story"
   await recent.selects(other.identity);
   await recent.chooseRow(source.identity);
 
-  await expectIntentAt(
-    "Whole story",
-    "2 changed files",
-    "Published completion",
-  );
+  await expectIntentAt("Whole story", "2 changed files");
 });
 
 test("Escape keeps the opened session and its comparison; choosing Whole story switches both", async () => {
@@ -151,11 +147,7 @@ test("Escape keeps the opened session and its comparison; choosing Whole story s
   await expectIntentAt(publishedName, "1 changed file");
 
   await userEvent.keyboard("{ArrowDown}{Home}{Enter}");
-  await expectIntentAt(
-    "Whole story",
-    "2 changed files",
-    "Published completion",
-  );
+  await expectIntentAt("Whole story", "2 changed files");
   await expect.element(story.scope).toHaveFocus();
 });
 

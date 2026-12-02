@@ -5,6 +5,7 @@ import { IntentCiStatus } from "./IntentCiStatus.tsx";
 import { IntentSessionDetails } from "./IntentSessionDetails.tsx";
 import { IntentStoryCoverage } from "./IntentStoryCoverage.tsx";
 import { WholeStoryNote } from "./IntentStoryComparison.tsx";
+import { changedFiles } from "./StoryReviewFileRow.tsx";
 import { wholeStoryOf, type StorySummary } from "./IntentStorySummary.tsx";
 import { IntentTabs, intentTabPanelAttributes } from "./IntentTabs.tsx";
 import { storyTabs, type IntentStoryTab } from "./intentStoryTabs.tsx";
@@ -31,6 +32,14 @@ export function StoryHomeButton({ onHome }: { readonly onHome: () => void }) {
   );
 }
 
+// How many files the story's current comparison changes, such as
+// "1 changed file"; none while it is unread or reading.
+function changedFilesCount({ comparison }: StorySummary) {
+  if (comparison.state !== "compared" || comparison.reading === true)
+    return undefined;
+  return changedFiles(comparison.shown.comparison.files.length);
+}
+
 export function IntentStoryEvidence({
   story,
   idPrefix,
@@ -47,10 +56,14 @@ export function IntentStoryEvidence({
   readonly explanation: ReactNode;
 }) {
   const wholeStory = wholeStoryOf(story);
+  const count = changedFilesCount(story);
   const panel = (name: "ci" | "coverage") =>
     intentTabPanelAttributes(idPrefix, name, tab);
   return (
     <div className="intent-story-home" hidden={hidden} {...intentHomeMarks}>
+      {count !== undefined && (
+        <p className="intent-story-home-count">{count}</p>
+      )}
       <IntentTabs
         options={storyTabs}
         selected={tab}
