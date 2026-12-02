@@ -1,0 +1,197 @@
+# Restore live dashboard updates after a redeploy
+
+**Identity:** SEED-457#restore-live-dashboard-updates-after-a-redeploy
+
+**Source:** [Restore live dashboard updates after a redeploy](../../seeds/SEED-457-dashboard-traffic-follow-ups.md#restore-live-dashboard-updates-after-a-redeploy)
+
+## Goal and scope
+
+A developer can leave a visible Dashboard open through a redeploy. The last
+readable view survives the gap, the reopened stream catches up and delivers
+later published and machine-session changes, and the recovered readers leave
+periodic HTTP fallback. Requests for real changes, explicit refreshes and
+failed reconciliation remain valid. The sibling owns Sessions payload size
+and its traffic comparison. This story owns the decision on any remaining
+CI follow-up defect and the shared evidence cleanup at wrap-up.
+
+## Outside-in proof
+
+| Promise | Owner | Observation |
+| --- | --- | --- |
+| Explain the slow reopen | 1 | Correlate the first missing valid frame and browser abort with the preview stage or read that was still pending. Reproduce the same failure before selecting a remedy. |
+| The same visible document recovers and follows later changes | 2, 3 | Replace the preview behind the same origin. Observe an actual revision answer, a current Board, machine-session confirmation and a later changed rendered session row. |
+| Periodic fallback covers the outage and stops after recovery | 2, 3 | Count fallback by reader and endpoint before and after the first relevant valid frame and successful reconciliation. Keep the recovered stream quiet for at least two check intervals with current confirmations, then induce or observe a session change that still triggers its read. |
+| The CI follow-up candidate has an evidence-based disposition | 4 | Classify the response body or record the capture limit, inspect the visible follow-up surface and carry the remaining defect and proof into a queued story if justified. |
+| Shared evidence is recoverable through the sibling comparison and retired after both uses end | 4 and wrap-up | Check the sibling's comparison and disposition, verify the retained Git source, then inspect the cleanup diff for the temporary materials and the surviving regression proof. |
+
+## Slices
+
+### 1. Explain why the reopened stream misses its first answer
+
+Type: Behavior
+Status: planned
+Estimate: 10–15 active minutes, plus bounded observation waits
+
+Behavior: An already-open Dashboard loses its stream when the preview is
+replaced. For a slow reopen, identify where delivery waited and whether the
+browser closed the attempt before a usable answer. Retain a minimal failing
+replay as the input to slice 2.
+
+Use the [deployed interval](../../../docs/maintainer/dashboard-traffic-baseline.md#interval-2-project-intent-ci-status-with-chart-and-proof)
+and [observer method](../../../docs/maintainer/dashboard-traffic-baseline.md#how-it-was-measured).
+Start with the existing preview replacement fixture and the actual page query
+with review states, CI follow-up and session delivery enabled. Reuse an
+isolated production-mode preview, fixture Git origin and machine data. Keep
+the same browser document and origin across replacement. Use the existing
+`DOUGH_REVISION_OBSERVATION_TRACE=1` path and local timing markers only where
+existing output leaves a gap. Correlate restart and headers, `review-states`,
+CI follow-up opening read, admission to `SourceRevisionStream`, session notice,
+shared verified trunk and branch checks, revision answer and browser abort.
+Separate time waiting for origin or confirmation persistence from time
+waiting to start it. If the existing host evidence is insufficient, observe a
+normal watcher activation when available. Keep fault injection and scratch
+instrumentation on the isolated preview. Capture any redacted 503 body and
+visible cue without changing the retained follow-up document.
+
+Proof: Retain the exact revision, preview and browser settings, event and
+request timelines, delayed operation and controlled reproduction. Compare a
+normal reopen with one that holds the evidence-supported dependency. The
+browser must show the outage and the trace must distinguish delay before
+subscriber admission from delay in the revision answer or browser scheduling.
+If the available evidence cannot distinguish or reproduce the failing path,
+stop the dependent repair and revise this plan from the observed gap. A test
+that reproduces only a healthy replacement does not establish the incident.
+
+### 2. Recover the open page and return to live reads
+
+Type: Behavior
+Status: planned
+Estimate: 10–15 active minutes once the failing dependency is isolated
+
+Behavior: Given the demonstrated restart delay, a visible Dashboard holds its
+last readable view during the outage. The same document receives a usable
+revision answer, reconciles the current Board and Sessions, and then shows a
+later live change. Periodic Sessions fallback ends when the live notice and
+held overview agree after any needed read.
+
+Fix the demonstrated wait at its owner. The first optional follow-up snapshot
+currently runs before source-stream admission when requested. If the probe
+isolates that wait, let revision and session delivery proceed independently
+while preserving the follow-up snapshot-before-update rule and admission
+cancellation. If the probe instead isolates shared Git, confirmation or the
+browser deadline, use that owner and retain its freshness and cancellation
+proof. Retain source and credential scope, stream slot and check pacing, and
+the distinction between review frames, Git answers and session notices. An
+open stream or unrelated named frame is insufficient evidence of recovery.
+
+Proof: At the reached server boundary, use a typed `PublishedSource`, the
+real `ProjectRefresh` and an isolated fixture origin, with a controllable
+wait at the identified dependency. Assert the wanted frame reaches the
+admitted response, and check departure cleanup and remaining optional-channel
+ordering if their lifecycle changes. At the browser owner, use a controlled
+`RevisionStreamHandlers` subscription and `MachineReadSource` answers to
+observe failed reopen, reader-specific fallback, recovery and a later changed
+notice in the rendered state. Drive the real EventSource in the representative
+`revision-stream-stopped.spec.ts` preview-replacement journey, including both
+relevant frame types, request sequence and the later changed row. Use focused
+backend and browser proof where each behavior is owned. Confirm the regression
+fails on the pre-fix boundary and passes with the fix.
+
+### 3. Observe recovery through a normal watcher activation
+
+Type: Behavior
+Status: planned
+Estimate: 5–10 active minutes, plus the deployed observation window
+
+Behavior: A visible page open on the preceding deployment receives live
+updates on the normal watcher replacement serving the accepted fix. The
+snapshot survives the gap, the first usable Git and session frames are
+observed, and the quiet post-recovery window ends without periodic Sessions
+overview reads. A later session revision reaches the page.
+
+Proof: Start the passive observer before the qualifying trunk delivery in
+slice 2 so the same document spans activation. Record the listening preview's
+served SHA before and after, ancestry of the accepted fix, document identity,
+visibility, frames, fallback requests and the next published or session cue
+with timestamps. Use the [traffic observer method](../../../docs/maintainer/dashboard-traffic-baseline.md#how-it-was-measured).
+Separate a missed or superseded activation from a recovered one. Use an
+observable session change from ordinary work. If another recovery transition
+is needed, coordinate a normal activation with the watcher owner. Preserve
+any 503 evidence for slice 4.
+
+### 4. Decide the remaining CI follow-up candidate
+
+Type: Behavior
+Status: planned
+Estimate: 5–10 active minutes
+
+Behavior: After stream recovery, the developer has a concrete disposition for
+the observed `ci-follow-up` failure. A remaining actionable defect has a
+focused backlog story. A closed candidate has a reason and a reopening cue.
+
+Proof: Inspect the sibling's retained capture and slices 1 and 3. Match the
+redacted 503 body and request variant to `answerCiFollowUp` and
+`localJsonEndpoints`, distinguishing the unreadable retained document from
+verification, read-timeout or other failures. Compare the retained or missing
+follow-up card and any detail error through the affected view. Preserve any
+retained bytes and the read-only CI evidence boundary. If the failure persists
+with actionable evidence, record the request, cause, visible consequence and
+reproduction in the focused queued story. Otherwise state the observation
+limit and the body and visible effect that would warrant reopening. Include
+that disposition in the story's closure summary. During wrap-up verify the
+sibling comparison is settled before removing the shared baseline and
+remaining temporary evidence. Keep shared evidence available if the sibling
+still needs it and coordinate the cleanup at its completion.
+
+## Current decisions
+
+- Use Trunk Mode (`--trunk`) so the [production watcher](../../../scripts/watch-dashboard.mjs)
+  can activate the accepted fix. Open the observation page before the fix is
+  published. Verify the actual serving revision. A tagged release is outside
+  this story's scope.
+- Preserve the [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
+  SSE boundary, authoritative remote revision and machine-local session
+  evidence. Use the existing revision scheduler and overview fallback. The
+  Board's `since` schedule belongs to pages without a slot. Measure HTTP for
+  the actual readers during a stream-owning page's gap.
+- Follow [Share one refresh for published Dashboard Git reads](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads)
+  by keeping one `ProjectRefresh` for Board and follow-up verification.
+  Follow [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support),
+  [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows),
+  and [Plain Vitest for unit tests; Playwright only for E2E](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e).
+  Use typed production boundaries and the existing preview replacement and
+  page surfaces. Keep `machineOverview.ts` at the current 250-line cap if the
+  probe reaches it. Its notice/read scheduling and action reconciliation
+  are existing seams to separate if needed, with the held-revision,
+  fresh-read and late-action proof in slice 2.
+
+## Decisive premises
+
+| Consuming operation | Observation at preparation | Result and remainder |
+| --- | --- | --- |
+| Admitted SSE delivers Git, review and session frames and preserves opted-in follow-up order | At `0853088fe`, `npm run --silent test:dashboard:backend -- authenticated-read-revision-stream.spec.ts authenticated-read-revision-stream-ci-follow-ups.spec.ts authenticated-read-revision-stream-reviews.spec.ts machine-session-revision-wire.spec.ts` | 11 passed. The wire and scope fixtures observe each reached frame, preview gzip promptness, departure and follow-up snapshot-before-update. Combined cold opt-in reopen with a delayed dependency remains slice 1's probe. |
+| Browser tracks paced reopen and each reader's independent evidence | At `0853088fe`, `npm run --silent test:dashboard:frontend -- revision-stream-delivery.spec.ts machine-session-stream-fallback.spec.ts` | Nine passed. The real schedulers report silence and recover on a valid sample. A session confirmation pauses overview fallback, another Git frame cannot conceal session silence, and failed reconciliation still retries. The same-document combined journey is owned by slice 2. |
+| An isolated preview can be replaced under the same browser origin | At `0853088fe`, `caffeinate -s -i npm run --silent test:e2e -- revision-stream-stopped.spec.ts --reporter=line --workers=1` | Two passed. A stopped preview preserves the rendered Board, the page retries at the existing pace, and the replacement shows the newer pin and listings. The companion refusal leaves a watched branch visible. The current test does not exercise a slow optional opening read or fallback cessation. |
+| Deployed replacement and current incident cause | [Baseline](../../../docs/maintainer/dashboard-traffic-baseline.md#notable-observations), 2 December 2026, CI status interval | Six reopens emitted only `review-states` before client abort, followed by a held stream on the same deployment. Slice 1 owns server-side attribution and faithful reproduction. Slice 3 requires actual watcher activation to observe the corrected result. |
+| Live verification is directed at the serving deployment | `lsof -nP -iTCP:4173 -sTCP:LISTEN -Fpct` and the listener's `lsof -a -p 29937 -d cwd -Fn` on 3 December 2026 | The local preview was listening from the pinned `0dfa587f11b9` deployment. Slice 3 rechecks both serving SHAs and their relationship to the accepted fix. |
+| CI follow-up failure classification | [Baseline](../../../docs/maintainer/dashboard-traffic-baseline.md#notable-observations), 2 December 2026, and current HTTP failure mapping | The observer retained status and size. The response body and current impact remain unverified. Slices 1 and 3 capture the diagnostic when available and slice 4 owns the disposition. |
+
+## Local verification
+
+Apply MakeMe and page-object selection before editing tests. Run
+`npm run --silent lint -- --authored` before focused proof, the backend and
+frontend runners above for the reached owners, and `npm run --silent test:e2e -- revision-stream-stopped.spec.ts`
+for the full replacement journey. Run Dashboard typechecking if shared
+TypeScript contracts change. Trace changed contracts with the
+[consumer-trace procedure](../../../Distribution/src/skills/dough-story-refinement/references/executable-proof.md#record-the-consumer-trace).
+Keep default test timeouts. Run long local proofs and observation windows on
+an awake Mac on AC power under `caffeinate -s -i`. Follow the
+[failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Concern evidence
+
+Slice-plan refinement was unnecessary. Diagnosis, recovery, deployed
+observation and candidate disposition each have a distinct result and proof.
+The first slice bounds the unobserved deployed delay before dependent work.
+The remaining sequence uses the same stream and reader model. The review
+found no other slice-specific concerns.

@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Rina-chan",
-  "email": "rina-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
-  "host": "codex",
-  "model": "gpt-6.2-sol"
-}
