@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "d11555a3-4b07-45eb-a7ca-90df84bdfd86",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T22:14:05.777Z",
+  "story": "SEED-423#ask-github-without-a-shared-request-owner",
+  "ranges": [
+    {
+      "base": "e6a67a562591041edc5dc083049ed8e5ff3e09bd",
+      "candidate": "1c0d28987158742ad26f56c104380f0e26aa12bd"
+    },
+    {
+      "base": "1c0d28987158742ad26f56c104380f0e26aa12bd",
+      "candidate": "cd1823961bdbc9558c1f24e7f31124a073b8ec7f"
+    },
+    {
+      "base": "cd1823961bdbc9558c1f24e7f31124a073b8ec7f",
+      "candidate": "2116ca070c1c08597dbd2a65fcffeaef1bd01089"
+    },
+    {
+      "base": "2116ca070c1c08597dbd2a65fcffeaef1bd01089",
+      "candidate": "6d062e46ad760129dd65f858d9dfd3aff4d80585"
+    },
+    {
+      "base": "6d062e46ad760129dd65f858d9dfd3aff4d80585",
+      "candidate": "34aa451ae8e69ff6c84e9017f8c9e406da605eed"
+    },
+    {
+      "base": "09e7814685d92f37ddebc7fe9fa94a2e1dce3629",
+      "candidate": "5fdbf80593b47bbfedf9c553642849be825239d4"
+    }
+  ]
+}
