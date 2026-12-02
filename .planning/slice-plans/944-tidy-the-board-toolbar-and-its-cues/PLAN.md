@@ -211,6 +211,17 @@ action without hover; the refactor named moving them to
 overlay `Distribution/evaluation/cases/guidance-checks/launch-command-tests/overlay/dashboard/AGENT-LAUNCH.md`
 is a case fixture of another project's guidance and stays.
 
+## Execution complete
+
+Product advice: no correction. The Board's row and card carry the story's
+promises with no leftover legend, Checked time, row Inspect or Start note.
+Follow-up for wrap-up's disposition: the selected story's actions are now
+left-justified but their tooltips still open leftward (`tooltip-end`), so
+Notes' kept tooltip note may clip at the left edge where the actions wrap at
+375 px, as the Start's did in CI run 46826024711; unobserved. It joins
+slice 6's named follow-up on the noted form's no-hover CSS and its missing
+Notes no-hover test. Process review deferred to wrap-up with Intent Coverage.
+
 ## Story obligations
 
 ### G1. No frontend case shows Not ready beside the captionless Start
