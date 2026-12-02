@@ -22,13 +22,13 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
+import { startWorkspacePath } from "../../dashboard/test-support/support/startOriginWorkspace.ts";
 import { selectTakenStoryForCiComparison } from "../../dashboard/test-support/support/selectTakenStoryForCiComparison.ts";
 import {
   serveTakenComparedBranch,
   serveTakenComparedTrunk,
   takenComparedBranchOrigin,
   takenComparedTrunkOrigin,
-  takenComparisonWorkspace,
 } from "../../dashboard/test-support/support/storyCiComparisonTakenFixture.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 
@@ -47,7 +47,9 @@ for (const mode of ["story-branch", "trunk"] as const) {
       const branch = "branch" in setup ? setup.branch : "main";
       const completed = "branchTip" in setup ? setup.branchTip : setup.trunkTip;
       const workspace =
-        mode === "trunk" ? origin.project : takenComparisonWorkspace(origin);
+        mode === "trunk"
+          ? origin.project
+          : startWorkspacePath(origin.project, branch);
       makeMe
         .theWorkspace(workspace)
         .writeAt("src/pending.ts", "published while CI is running\n")

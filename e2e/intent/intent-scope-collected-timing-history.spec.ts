@@ -27,7 +27,11 @@ import {
   collectingLandedCi,
   resultToLand,
 } from "../../dashboard/test-support/support/landedCiHistory.ts";
-import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonCapturesIn,
+  declaredSummaryComparisonHistory,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import {
   expect,
   test,
@@ -42,7 +46,6 @@ import {
   retainedProofs,
   recordScopeHistoryLandings,
   serveCollectedScopeRuns,
-  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { observeRetainedScopeOrder } from "../../dashboard/test-support/support/scopeHistoryCollectedOrder.ts";
 import { openCollectedHistoryStory } from "../../dashboard/test-support/support/scopeHistoryCollectedPage.ts";
@@ -63,8 +66,9 @@ test("a Done entry shows collector-acquired test timing through its middle landi
   origin,
   github,
 }) => {
-  const { setup, baseline, completion, latest } =
-    await serveCollectedScopeStory(page, origin, {});
+  const { endpoints, baseline, completion, latest } =
+    declaredSummaryComparisonCapturesIn(origin);
+  const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});
   const newest = await resultToLand(dashboard, "later-unrelated-history.txt");
   const recorded = [
     // Receipt dates deliberately disagree with trunk ancestry: a delayed

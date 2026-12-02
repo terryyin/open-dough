@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Use Intent CI fixtures directly](seeds/SEED-353-declarative-git-test-state.md#use-intent-ci-fixtures-directly) — SEED-353#use-intent-ci-fixtures-directly ([plan](slice-plans/949-use-intent-ci-fixtures-directly/PLAN.md))
 - [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner ([plan](slice-plans/948-decide-whether-github-requests-need-a-shared-owner/PLAN.md))
 
 ## Backlog list

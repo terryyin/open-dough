@@ -14,7 +14,11 @@ import {
 import { childName } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import { collectedScopeFileSummary } from "../../dashboard/test-support/support/scopeHistoryProofs.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonCapturesIn,
+  declaredSummaryComparisonHistory,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import {
   collectingLandedCi,
   resultToLand,
@@ -29,7 +33,6 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeProofs,
-  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { openSummaryComparison } from "../../dashboard/test-support/support/selectDoneStoryForSummaryComparison.ts";
 import { land } from "../../dashboard/test-support/support/startSessionLandingContext.ts";
@@ -50,8 +53,9 @@ test("a collected file explains breakdown and partial gaps and keeps earlier fil
   origin,
   github,
 }) => {
-  const { setup, baseline, completion, latest } =
-    await serveCollectedScopeStory(page, origin, {});
+  const { endpoints, baseline, completion, latest } =
+    declaredSummaryComparisonCapturesIn(origin);
+  const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});
   const earlier = completion.base;
   expect(git(origin.project, "rev-parse", `${setup.completion}^`)).toBe(
     earlier,

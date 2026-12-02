@@ -20,7 +20,6 @@ import { observedRerunJobs } from "../../dashboard/test-support/support/storyCiO
 import {
   serveTakenComparedBranch,
   takenComparedBranchOrigin,
-  takenComparisonWorkspace,
 } from "../../dashboard/test-support/support/storyCiComparisonTakenFixture.ts";
 import { selectTakenStoryForCiComparison } from "../../dashboard/test-support/support/selectTakenStoryForCiComparison.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
@@ -28,6 +27,7 @@ import {
   githubFor,
   pausePageClockAt,
 } from "../../dashboard/test-support/dashboardTest.ts";
+import { startWorkspacePath } from "../../dashboard/test-support/support/startOriginWorkspace.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
@@ -99,7 +99,7 @@ test("a Taken Story Branch story keeps live CI status and shows a provisional co
   ]);
 
   await test.step("a new branch head reads only the newly shown attempt's jobs", async () => {
-    const workspace = takenComparisonWorkspace(origin);
+    const workspace = startWorkspacePath(origin.project, setup.branch);
     makeMe
       .theWorkspace(workspace)
       .writeAt("src/story.ts", "taken story work\nnext tip\n")

@@ -28,7 +28,11 @@ import {
   chooseIntentFile,
   expectNoIntentFile,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonCapturesIn,
+  declaredSummaryComparisonHistory,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import {
   recheckingLandedCi,
   restartAsLandedCiReader,
@@ -37,7 +41,6 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeFileRuns,
-  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import {
   collectedScopeHistory,
@@ -63,8 +66,9 @@ test("Project Intent reads dated entry, nested folder and file history through i
   origin,
   github,
 }) => {
-  const { setup, baseline, completion, latest } =
-    await serveCollectedScopeStory(page, origin);
+  const { endpoints, baseline, completion, latest } =
+    declaredSummaryComparisonCapturesIn(origin);
+  const setup = await serveSummaryComparisonStory(page, origin, endpoints);
   const trunkBuilds = [baseline, completion, latest];
   recordScopeHistoryLandings(
     dashboard,
