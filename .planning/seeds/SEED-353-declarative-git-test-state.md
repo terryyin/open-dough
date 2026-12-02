@@ -202,3 +202,22 @@ the maintained results this family owns. The checks that observe those results
 remain independently evaluable even if the other fixture stories wait.
 
 [Mapped slices](../slice-plans/943-declare-recently-done-repository-state/PLAN.md) await refinement.
+
+<a id="use-intent-ci-fixtures-directly"></a>
+
+### Use Intent CI fixtures directly
+
+**Identity:** SEED-353#use-intent-ci-fixtures-directly
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/949-use-intent-ci-fixtures-directly/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"5fb3192b464a58fe892bd4c9a882587daef4a2bbd6ff3992c74c601fa66fb4a0","plan":"77230bc8520a20e23588458a17568e0c6576c80b63a4520e7f3630cc88b8ff52"}}
+```
+
+**Goal.** Developers reading the collected-scope and Taken comparisons can
+follow named revisions and the workspace directly to their existing fixture
+entry points.
+
+**Scope.** Remove the scoped serving and Taken workspace pass-through helpers.
+Preserve the declared histories, collection and publication actions, and the
+independent service and browser observations.
+
+[Slice plan](../slice-plans/949-use-intent-ci-fixtures-directly/PLAN.md).
