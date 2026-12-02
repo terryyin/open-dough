@@ -43,15 +43,13 @@ Under [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md), co
 | Order | Receiving story | Original promises and scenario ownership |
 | --- | --- | --- |
 | 10 | [Declare Intent CI repository histories through MakeMe](#declare-intent-ci-repository-histories) | Intent CI endpoints, runs and scope timing. |
-| 11 | [Declare active Review repository histories through MakeMe](#declare-active-review-repository-histories) | Local and published active Review, including shared refresh. |
 | 12 | [Declare completed Review repository histories through MakeMe](#declare-completed-review-repository-histories) | Completed, kept and recorded Review histories and their session links. |
 | 13 | [Declare Board readiness repository state through MakeMe](#declare-board-readiness-repository-state) | Board story readiness, plan navigation and supplier agreements. |
 | 14 | [Declare Recently done repository state through MakeMe](#declare-recently-done-repository-state) | Recently done records, catalog and progressive Board reads. |
 
 The remaining stories carry the December 1 residue from the runtime and
 observation story. Intent CI covers the proof side of Intent's published
-source and changes journey. Active Review precedes completed Review to learn
-from branch and worktree histories before more complex merge attribution.
+source and changes journey.
 Board readiness and Recently done retain independent proof and can wait.
 Shared materializers and fixture imports do not create a start dependency.
 
@@ -126,54 +124,6 @@ observations intact. Compare representative setup before and after under ADR
 0010 before accepting the change.
 
 [Slice plan](../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md).
-
-<a id="declare-active-review-repository-histories"></a>
-
-### Declare active Review repository histories through MakeMe
-
-**Identity:** SEED-353#declare-active-review-repository-histories
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/940-declare-active-review-repository-histories/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e0b0945f37f3a2775cfa8047a6331d88538c69a88e014b6ca6dc5289982b0142","plan":"4c208014c776dd2c6a58a227bc1b40c765efa65392d7235638d6032a18cb6b4e"}}
-```
-
-**Goal.** Developers maintaining open or Taken Review tests can tell which
-changes a review should show by reading the fixture's commits, authors,
-branch heads, worktree state and comparison points. They can change a case's
-starting history without reconstructing the sequence of Git operations.
-
-**Scope.** Audit direct and indirect Git arrangement for open and Taken
-Review, its file and result reads, pending and offline reads, shared Board
-and Review refresh, and sessions reviewed without a story completion. Use
-MakeMe for starting facts and keep the independent assertions and the events
-they observe, including first publication, concurrent writers and origin
-failure or recovery. Keep local and published state distinct. The migration
-can stand on its own while the sibling stories wait. Completed Review owns
-Done and kept comparisons, including file follow-up from Done. Intent CI and
-Board-only readiness and Recently done fixtures have their own stories.
-
-**Key examples**
-
-- A declared Trunk claim and a worktree-only first commit open to an empty
-  published review. Pushing that commit and refreshing reveals its file. In
-  an interleaved published history, Review attributes the agent's changes
-  and identifies lines another writer rewrote.
-- A selected open story's comparison has a declared base and candidate.
-  Opening Review shows the renamed path and exact file text. Changing cards
-  while an answer is held still opens the selected story's comparison.
-- A published Taken branch has a declared head, and Board and Review refresh
-  together. When the branch moves mid-transfer, Review keeps the former
-  readable comparison with its sync notice. A file read at a verified pair
-  stays pinned even when origin advances or becomes unreachable.
-- A cold Taken Review requests initial sync. After a successful sync, an
-  offline reopen shows the last readable comparison and confirmation time.
-  A fresh check after reconnection can advance the comparison and clear the
-  notice.
-- A published session record on the confirmed trunk names a comparison
-  independently of current trunk. Review opens that recorded range. A file
-  read for a session published after the confirmation refuses without a
-  remote read.
-
-[Slice plan](../slice-plans/940-declare-active-review-repository-histories/PLAN.md).
 
 <a id="declare-completed-review-repository-histories"></a>
 
