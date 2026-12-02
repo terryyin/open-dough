@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Declare active Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-active-review-repository-histories) — SEED-353#declare-active-review-repository-histories ([plan](slice-plans/940-declare-active-review-repository-histories/PLAN.md))
 - [Declare completed Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-completed-review-repository-histories) — SEED-353#declare-completed-review-repository-histories ([plan](slice-plans/941-declare-completed-review-repository-histories/PLAN.md))
 - [Declare Board readiness repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-board-readiness-repository-state) — SEED-353#declare-board-readiness-repository-state ([plan](slice-plans/942-declare-board-readiness-repository-state/PLAN.md))
-- [Declare Recently done repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-recently-done-repository-state) — SEED-353#declare-recently-done-repository-state ([plan](slice-plans/943-declare-recently-done-repository-state/PLAN.md))
 - [Observe dashboard traffic after optimization](seeds/SEED-338-observe-dashboard-traffic.md#observe-dashboard-traffic-after-optimization) — SEED-338#observe-dashboard-traffic-after-optimization ([plan](slice-plans/947-observe-dashboard-traffic-after-optimization/PLAN.md))
 
 ## Backlog list

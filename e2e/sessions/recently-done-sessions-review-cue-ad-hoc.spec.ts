@@ -7,7 +7,6 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { retainAdHocCompletedStory } from "../../dashboard/test-support/support/adHocCompletedStory.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   doneCard,
@@ -77,7 +76,7 @@ test("confirmed Ad hoc and repeated story sessions share review changes while un
   keepLaunchRecords(dashboard, [linked.record, second, unread]);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: git(origin.origin, "rev-parse", "main"),
+    revision: linked.trunk,
     repository: "terryyin/open-dough",
     follows: true,
   });
