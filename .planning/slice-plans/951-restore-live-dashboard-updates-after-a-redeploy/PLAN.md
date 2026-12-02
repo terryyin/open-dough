@@ -193,7 +193,7 @@ visible. The page's `ci-follow-up?id` read still answered 503 after about
 ### 4. Decide the remaining CI follow-up candidate
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Behavior: After stream recovery, the developer has a concrete disposition for
@@ -213,6 +213,20 @@ that disposition in the story's closure summary. During wrap-up verify the
 sibling comparison is settled before removing the shared baseline and
 remaining temporary evidence. Keep shared evidence available if the sibling
 still needs it and coordinate the cleanup at its completion.
+
+Result (3 December 2026): the candidate is an actionable defect that remains
+after recovery. It is queued as
+[Answer CI follow-up cards within the read limit](../../seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit),
+which carries the request, cause, visible consequence and reproduction.
+The 503 body `{"error":"The operation was aborted"}` matches the
+`readWaitLimitMs` abort in `answerCiFollowUp`'s cards read. It does not match
+the unreadable-document branch or a verification refusal. The read failed in
+slices 1 and 3 on every deployment observed. `ciFollowUpPage.tsx` ignores the
+failed read, so Recently done shows neither cards nor an error cue. This
+slice left the retained ledger and the read-only CI boundary untouched. The
+sibling `SEED-457#shrink-the-sessions-overview-response` is still Taken. Its
+comparison has not settled, so wrap-up keeps the shared baseline until the
+sibling finishes with it.
 
 ## Story obligations
 

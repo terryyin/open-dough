@@ -133,3 +133,50 @@ temporary interruption does not leave it repeatedly fetching unchanged data.
   surface and check whether the defect remains after recovery. When evidence
   is insufficient to establish a remaining actionable defect, record what was
   checked and which observation would justify reopening the candidate.
+
+<a id="answer-ci-follow-up-cards-within-the-read-limit"></a>
+
+### Answer CI follow-up cards within the read limit
+
+**Identity:** SEED-457#answer-ci-follow-up-cards-within-the-read-limit
+
+#### Goal
+
+A developer looking at Recently done for a project with a long follow-up
+history sees its automatic CI follow-up cards. The cards read answers within
+the read limit, and a read that still fails is visible as a failure instead
+of an empty card list.
+
+#### Scope
+
+- Starting evidence, from
+  [Restore live dashboard updates after a redeploy](#restore-live-dashboard-updates-after-a-redeploy)
+  slice 1 and slice 4 on 3 December 2026:
+  - Request: `GET /__project-configuration/ci-follow-up?id=open-dough`, the
+    Recently done cards read. Every observed read answered
+    `503 {"error":"The operation was aborted"}` after 29.5–30.1 s. This is
+    the `readWaitLimitMs` abort, not the unreadable-document branch. The
+    deployments were `0dfa587f11b9`, `90d0dfc3a5` and `b193588e5e`.
+  - Likely cause, not yet timed per step: `completedFollowUps`
+    (`dashboard/server/completedCiFollowUps.ts`) verifies trunk once. It then
+    runs `publishedStoryEndpoints` one at a time for every candidate identity.
+    The machine ledger `~/.open-dough/dashboard/ci-follow-up.json` is 128 MB.
+    It holds 2,024 landings, 155 of which are open-dough candidates with
+    distinct identities, and every read parses the whole ledger.
+  - Visible consequence: `ciFollowUpPage.tsx` ignores a failed cards read,
+    so Recently done shows no follow-up cards and no error cue. The page
+    repeats the read, and each repeat costs about 30 s of server Git work.
+  - Reproduction: with that ledger, run the request above with a same-origin
+    `Origin` header against the serving preview.
+- Time the ledger read and each Git step on the deployed data before choosing
+  a remedy. Keep the read-only CI evidence boundary: browsing never acquires
+  CI, and retained ledger bytes stay unchanged.
+- The stream's follow-up snapshot no longer holds revision answers. This
+  story owns only the cards read and its visible failure.
+
+#### Key examples
+
+- Recently done for `open-dough`, with the current ledger, shows its
+  follow-up cards within the read limit.
+- A cards read that still fails shows a failure cue on Recently done.
+- A project with no follow-up candidates answers at once, as today.
