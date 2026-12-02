@@ -1,10 +1,16 @@
-import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { renderStorySection } from "../../Distribution/tests/support/published-seed.mjs";
+import {
+  queuedReadyRepository,
+  queuedSeedWithDependencies,
+  reviewedStorySeed,
+  storyB,
+} from "../../Distribution/tests/support/queued-repository.mjs";
 import {
   passTimeUntilChecked,
   pausePageClock,
 } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
   collectAuthenticatedReads,
   readsAtRevision,
@@ -15,16 +21,18 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { expectDependencyAccessibly } from "../../dashboard/test-support/storyDependencyAccessible.ts";
 import {
+  agreement,
   consumer,
   supplierB,
   supplierC,
-  test,
   twoDependencies,
   recordDependency,
   publishDependencies,
-  secondInSeedB,
-  suppliersInOneSeed,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
+import {
+  publishOrigin,
+  test,
+} from "../../dashboard/test-support/support/startOriginTest.ts";
 import {
   openUntilRead,
   untilPageRequestsAnswered,
@@ -72,13 +80,7 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   origin,
   dashboard,
 }) => {
-  const revision = (await origin.originGit("rev-parse", "main")).trim();
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision,
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
+  const revision = await publishOrigin(page, origin);
   await pausePageClock(page);
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
@@ -200,33 +202,46 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   expect(await origin.takenProfiles()).toEqual([]);
 });
 
-test("two suppliers sharing one seed display their titles and open their own stories", async ({
-  page,
-  origin,
-}) => {
-  await origin.publishRevision(suppliersInOneSeed());
-  recordDependency(origin, { supplier: secondInSeedB, state: "waiting" });
-  const revision = await publishDependencies(origin);
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision,
-    repository: "terryyin/open-dough",
+// Story A waits on two separately identified suppliers in Story B's seed.
+const secondInSeedB = makeMe.aBacklogEntry
+  .with({
+    identity: "SEED-B#second",
+    href: "seeds/B.md#second",
+    title: "Second story in seed B",
+  })
+  .please();
+
+test.describe(() => {
+  test.use({
+    originRepository: queuedReadyRepository({
+      queued: [consumer, storyB, secondInSeedB],
+      files: {
+        ".planning/seeds/B.md": `${reviewedStorySeed(storyB)}\n${renderStorySection(secondInSeedB)}`,
+        ".planning/seeds/A.md": queuedSeedWithDependencies(consumer, [
+          agreement({ supplier: supplierB, state: "waiting" }),
+          agreement({ supplier: secondInSeedB, state: "waiting" }),
+        ]),
+      },
+    }).please(),
   });
-  await openUntilRead(page);
-  const card = storyCard(parts(page).backlog, "Story A");
-  await openDependencies(card);
-  await expect(storyReference(card, "Story B")).toHaveAttribute(
-    "href",
-    `https://github.com/terryyin/open-dough/blob/${revision}/.planning/seeds/B.md#b`,
-  );
-  await expect(storyReference(card, "Second story in seed B")).toHaveAttribute(
-    "href",
-    `https://github.com/terryyin/open-dough/blob/${revision}/.planning/seeds/B.md#second`,
-  );
-  await followReference(card, "Story B");
-  await expect(storyCard(parts(page).backlog, "Story B")).toBeFocused();
-  await followReference(card, "Second story in seed B");
-  await expect(
-    storyCard(parts(page).backlog, "Second story in seed B"),
-  ).toBeFocused();
+
+  test("two suppliers sharing one seed display their titles and open their own stories", async ({
+    page,
+    origin,
+  }) => {
+    const revision = await publishOrigin(page, origin);
+    await openUntilRead(page);
+    const card = storyCard(parts(page).backlog, "Story A");
+    await openDependencies(card);
+    const suppliers = { "Story B": "b", "Second story in seed B": "second" };
+    for (const [title, anchor] of Object.entries(suppliers))
+      await expect(storyReference(card, title)).toHaveAttribute(
+        "href",
+        `https://github.com/terryyin/open-dough/blob/${revision}/.planning/seeds/B.md#${anchor}`,
+      );
+    for (const title of Object.keys(suppliers)) {
+      await followReference(card, title);
+      await expect(storyCard(parts(page).backlog, title)).toBeFocused();
+    }
+  });
 });

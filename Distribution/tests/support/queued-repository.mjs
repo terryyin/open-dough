@@ -161,6 +161,26 @@ export function queuedRepositoryWithRoughStory(roughStory) {
 }
 
 /**
+ * The backlog once `story` is Taken with its plan, `queued` left.
+ * @param {BacklogEntry} story
+ * @param {readonly BacklogEntry[]} queued
+ */
+export function takenBacklog(story, queued) {
+  return {
+    direction,
+    taken: [
+      makeMe.aBacklogEntry
+        .with({
+          ...story,
+          plan: { label: "plan", target: storyPlanPath(story) },
+        })
+        .please(),
+    ],
+    queued,
+  };
+}
+
+/**
  * An agent's Take of `story`: Taken with its plan, `queued` left, and the
  * agent's profile. Trunk Mode unless `branch` is named.
  * @param {{ story: BacklogEntry, queued: readonly BacklogEntry[], agent: string, committer: import("./repositoryTestData.mjs").GitPerson, branch?: string, host?: string, publisher?: string }} facts
@@ -186,18 +206,7 @@ export function takeRevision({
         });
   return {
     message: `${claimCommitMessage(story.identity, publisher)}Co-authored-by: ${committer.name} <${committer.email}>`,
-    backlog: {
-      direction,
-      taken: [
-        makeMe.aBacklogEntry
-          .with({
-            ...story,
-            plan: { label: "plan", target: storyPlanPath(story) },
-          })
-          .please(),
-      ],
-      queued,
-    },
+    backlog: takenBacklog(story, queued),
     agentProfiles: [profile.please()],
     author: { name: author, email },
     committer,

@@ -2,20 +2,18 @@ import { queuedReadyRepository } from "../../Distribution/tests/support/queued-r
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  consumer,
-  test,
-  twoDependencies,
-} from "../../dashboard/test-support/storyDependencyFixture.ts";
+import { test } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   expectNoSidewaysScrollAndWholeText,
   tapWhereShown,
 } from "../../dashboard/test-support/pageLayout.ts";
 import {
+  consumer,
   reason,
   condition,
   decision,
+  twoDependencies,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
 import {
   dependencyList,

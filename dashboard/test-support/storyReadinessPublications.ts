@@ -1,6 +1,6 @@
-// Publication steps that advance an existing readiness repo: plan progress,
-// assessed-content change, plan-association conflict, and backlog membership
-// drop/restore. Builders stay in storyReadinessFixture.ts.
+// Publication steps that advance an existing readiness repo at the observed
+// step: declared backlog membership, assessed-content change and a fresh
+// CLI review. Builders stay in storyReadinessFixture.ts.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,42 +14,42 @@ import {
   openDoughProductBacklog,
   planBlockedPath,
   planReadyPath,
-  planReadyTwoDoneBody,
   plannedReady,
   plannedBlocked,
   type ReadinessRepo,
   seedRelative,
 } from "./storyReadinessFixture.ts";
 
-function publishOpenDoughMembership(
+// Published Open Dough membership a step declares, committed alone so the
+// seed's other changes stay unpublished.
+type OpenDoughMembership = Parameters<typeof openDoughProductBacklog>;
+
+// The Taken story's backlog plan link that agrees with its story-state, and
+// membership carrying it with all three stories or without the unrefined one.
+export const agreeingTakenPlan = {
+  label: "plan",
+  target: planReadyPath,
+} as const;
+export const agreeingMembership: OpenDoughMembership = [agreeingTakenPlan];
+export const agreeingMembershipWithoutUnrefined: OpenDoughMembership = [
+  agreeingTakenPlan,
+  { includeUnrefined: false },
+];
+
+export function publishOpenDoughMembership(
   repo: ReadinessRepo,
-  takenPlanPath: string,
+  membership: OpenDoughMembership,
   message: string,
-  options?: { includeUnrefined?: boolean },
 ): string {
   writePlanning(
     repo.directory,
     "PRODUCT-BACKLOG.md",
-    openDoughProductBacklog({ label: "plan", target: takenPlanPath }, options),
+    openDoughProductBacklog(...membership),
   );
   const next = commitPaths(
     repo.directory,
     [".planning/PRODUCT-BACKLOG.md"],
     message,
-  );
-  repo.advanceTo(next);
-  return next;
-}
-
-// Second publication: records two of five slices done with accepted proof in
-// the plan text the shared reader interprets. Does not hand-build display state.
-// Only the plan path is committed so the unpushed seed edit stays unpublished.
-export function publishTwoSlicesDone(repo: ReadinessRepo): string {
-  writePlanning(repo.directory, planReadyPath, planReadyTwoDoneBody);
-  const next = commitPaths(
-    repo.directory,
-    [`.planning/${planReadyPath}`],
-    "Record two of five slices done with accepted proof",
   );
   repo.advanceTo(next);
   return next;
@@ -78,36 +78,6 @@ export function publishAssessedContentChange(repo: ReadinessRepo): string {
   );
   repo.advanceTo(next);
   return next;
-}
-
-// Points the Taken backlog plan at the blocked plan while story-state still
-// associates the ready plan — a conflict the shared readers must report.
-export function publishConflictingPlanAssociation(repo: ReadinessRepo): string {
-  return publishOpenDoughMembership(
-    repo,
-    planBlockedPath,
-    "Introduce conflicting backlog plan association",
-  );
-}
-
-// Drops the unrefined backlog entry from membership so a refresh can announce
-// removal while another story's identity focus is preserved.
-export function publishDropUnrefined(repo: ReadinessRepo): string {
-  return publishOpenDoughMembership(
-    repo,
-    planReadyPath,
-    "Drop unrefined story from published backlog membership",
-    { includeUnrefined: false },
-  );
-}
-
-// Restores the three-story Open Dough backlog membership after a drop.
-export function publishRestoreUnrefined(repo: ReadinessRepo): string {
-  return publishOpenDoughMembership(
-    repo,
-    planReadyPath,
-    "Restore unrefined story to published backlog membership",
-  );
 }
 
 // A real preparation review records the current digests through the CLI.

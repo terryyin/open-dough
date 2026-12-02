@@ -11,7 +11,10 @@ import type { renderEntry } from "../../Distribution/src/skills/dough-product-ba
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { renderPublishedBacklog } from "../../Distribution/tests/support/published-backlog.mjs";
 import { materializeRepository } from "../../Distribution/tests/support/repository-fixture.mjs";
-import type { StoryState } from "../../Distribution/tests/support/repositoryTestData.mjs";
+import type {
+  RepositoryDescription,
+  StoryState,
+} from "../../Distribution/tests/support/repositoryTestData.mjs";
 import {
   planBlockedBody,
   planBlockedPath,
@@ -36,11 +39,7 @@ import {
   unrefined,
 } from "./storyReadinessRecords.ts";
 
-export {
-  planBlockedPath,
-  planReadyPath,
-  planReadyTwoDoneBody,
-} from "./storyReadinessPlans.ts";
+export { planBlockedPath, planReadyPath } from "./storyReadinessPlans.ts";
 export {
   externalPlan,
   legacy,
@@ -108,46 +107,39 @@ export function openDoughProductBacklog(
 
 // Three stories in one seed: one unrefined, one planned with a blocking
 // concern and one planned and Ready, Taken with its plan's ordered slices.
-// With `canonicalOnlyQueued`, the blocked story's backlog entry links no plan.
-const openDoughReadiness = (canonicalOnlyQueued: boolean) =>
-  makeMe.aRepository
-    .withRevision("Publish readiness fixture", {
-      backlog: openDoughBacklog(
-        { label: "plan", target: `${planReadyPath}#ordered-slices` },
-        canonicalOnlyQueued
-          ? {}
-          : { queuedPlan: { label: "plan", target: planBlockedPath } },
-      ),
-      files: {
-        [`.planning/${seedRelative}`]: threeStorySeed,
-        [`.planning/${planBlockedPath}`]: planBlockedBody,
-        [`.planning/${planReadyPath}`]: planReadyBody,
-      },
-      storyStates: [
-        preparedAs(unrefined, {
-          refinement: "not-refined",
-          approach: "unselected",
-        }),
-        preparedAs(plannedBlocked, {
-          refinement: "refined",
-          approach: "planned",
-          plan: planBlockedRelative,
-          assessment: "not-ready",
-          reasons: ["A blocking decision remains in the plan."],
-        }),
-        preparedAs(plannedReady, {
-          refinement: "refined",
-          approach: "planned",
-          plan: planReadyRelative,
-          assessment: "ready",
-        }),
-      ],
-    })
-    .please();
-const openDoughRepositories = {
-  canonicalOnlyQueued: openDoughReadiness(true),
-  withQueuedPlan: openDoughReadiness(false),
-};
+// The blocked story's plan is associated only in its canonical record.
+export const openDoughReadinessRepository = makeMe.aRepository
+  .withRevision("Publish readiness fixture", {
+    backlog: openDoughBacklog({
+      label: "plan",
+      target: `${planReadyPath}#ordered-slices`,
+    }),
+    files: {
+      [`.planning/${seedRelative}`]: threeStorySeed,
+      [`.planning/${planBlockedPath}`]: planBlockedBody,
+      [`.planning/${planReadyPath}`]: planReadyBody,
+    },
+    storyStates: [
+      preparedAs(unrefined, {
+        refinement: "not-refined",
+        approach: "unselected",
+      }),
+      preparedAs(plannedBlocked, {
+        refinement: "refined",
+        approach: "planned",
+        plan: planBlockedRelative,
+        assessment: "not-ready",
+        reasons: ["A blocking decision remains in the plan."],
+      }),
+      preparedAs(plannedReady, {
+        refinement: "refined",
+        approach: "planned",
+        plan: planReadyRelative,
+        assessment: "ready",
+      }),
+    ],
+  })
+  .please();
 
 // Doughnut's planless Ready story, a legacy one without structured state, one
 // whose state block is not valid JSON, and one whose backlog plan is external.
@@ -182,9 +174,9 @@ const doughnutRepository = makeMe.aRepository
 
 // The integration checkout of a materialized description at its published
 // revision, removed after the journey.
-async function readinessRepo(
+export async function readinessRepo(
   after: Removals,
-  description: Parameters<typeof materializeRepository>[0],
+  description: RepositoryDescription,
 ): Promise<ReadinessRepo> {
   const built = await materializeRepository(description);
   after(built.cleanup);
@@ -202,23 +194,21 @@ async function readinessRepo(
 
 export async function buildOpenDoughReadinessRepo(
   after: Removals,
-  { canonicalOnlyQueued = false }: { canonicalOnlyQueued?: boolean } = {},
 ): Promise<ReadinessRepo> {
-  const repo = await readinessRepo(
-    after,
-    canonicalOnlyQueued
-      ? openDoughRepositories.canonicalOnlyQueued
-      : openDoughRepositories.withQueuedPlan,
-  );
-  // Unpushed local edit: must remain invisible when the journey serves the
-  // committed revision at the GitHub HTTP boundary.
-  const seedPath = join(repo.directory, ".planning", seedRelative);
+  const repo = await readinessRepo(after, openDoughReadinessRepository);
+  editSeedWithoutPublishing(repo.directory);
+  return repo;
+}
+
+// Unpushed local edit: must remain invisible when the journey serves the
+// committed revision at the GitHub HTTP boundary.
+export function editSeedWithoutPublishing(directory: string): void {
+  const seedPath = join(directory, ".planning", seedRelative);
   writeFileSync(
     seedPath,
     `${readFileSync(seedPath, "utf8")}\n\nUnpushed local edit that must stay invisible.\n`,
     "utf8",
   );
-  return repo;
 }
 
 export function buildDoughnutReadinessRepo(

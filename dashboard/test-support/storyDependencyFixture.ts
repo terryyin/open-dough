@@ -7,24 +7,15 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   queuedSeedWithDependencies,
   readyStoryState,
-  reviewedStorySeed,
-  storyB,
   roughStoryC,
   storyA,
   storySeed,
 } from "../../Distribution/tests/support/queued-repository.mjs";
-import { direction } from "../../Distribution/tests/support/product-backlog-fixture.mjs";
 import type {
   RevisionFacts,
   StoryState,
 } from "../../Distribution/tests/support/repositoryTestData.mjs";
-import { test as base } from "./dashboardTest.ts";
-import {
-  queuedOriginRepository,
-  startOrigin,
-  type StartOrigin,
-  type StartOriginFixtures,
-} from "./support/startOrigin.ts";
+import type { StartOrigin } from "./support/startOrigin.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
 
 export const consumer = storyA;
@@ -40,18 +31,6 @@ const cli = path.join(
   repoRoot,
   "Distribution/src/skills/dough-product-backlog/scripts/product-backlog.mjs",
 );
-
-export const test = base.extend<StartOriginFixtures>({
-  originRepository: queuedOriginRepository,
-  origin: async ({ originRepository }, use) => {
-    const origin = await startOrigin(originRepository);
-    await use(origin);
-    origin.cleanup();
-  },
-  machine: async ({ origin }, use) => {
-    await use(origin.machine);
-  },
-});
 
 function call(origin: StartOrigin, ...args: string[]) {
   return execFileSync(process.execPath, [cli, ...args], {
@@ -97,17 +76,6 @@ export function recordDependency(origin: StartOrigin, facts: AgreementFacts) {
     current.basis,
   );
 }
-// Takes the consumer from the Backlog list into Taken with its plan.
-export function takeConsumer(origin: StartOrigin) {
-  call(
-    origin,
-    "take",
-    "--identity",
-    consumer.identity,
-    "--plan",
-    "slice-plans/A/PLAN.md",
-  );
-}
 
 export async function publishDependencies(origin: StartOrigin) {
   execFileSync("git", ["add", ".planning"], {
@@ -149,23 +117,5 @@ export function twoDependencies(
     // The review judges Story A with its agreements in place.
     storyStates:
       review === undefined ? [] : [{ ...readyStoryState(consumer), ...review }],
-  };
-}
-
-// Two separately identified suppliers share Story B's canonical seed.
-export const secondInSeedB = makeMe.aBacklogEntry
-  .with({
-    identity: "SEED-B#second",
-    href: "seeds/B.md#second",
-    title: "Second story in seed B",
-  })
-  .please();
-
-export function suppliersInOneSeed(): RevisionFacts {
-  return {
-    backlog: { direction, queued: [storyA, storyB, secondInSeedB] },
-    files: {
-      ".planning/seeds/B.md": `${reviewedStorySeed(storyB)}\n<a id="second"></a>\n\n### Second story in seed B\n\n**Identity:** SEED-B#second\n\nAnother outcome.\n`,
-    },
   };
 }

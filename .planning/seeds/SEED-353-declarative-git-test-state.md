@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-14
 planted_during: Terry reviewed Git setup in the file-diff follow-up admission test
 trigger_when: selected from the product backlog
-scope: fourteen stories (five remaining)
+scope: fourteen stories (two remaining)
 ---
 
 # SEED-353 — Declarative Git test state
@@ -44,13 +44,11 @@ Under [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md), co
 | --- | --- | --- |
 | 10 | [Declare Intent CI repository histories through MakeMe](#declare-intent-ci-repository-histories) | Intent CI endpoints, runs and scope timing. |
 | 11 | [Declare active Review repository histories through MakeMe](#declare-active-review-repository-histories) | Local and published active Review, including shared refresh. |
-| 13 | [Declare Board readiness repository state through MakeMe](#declare-board-readiness-repository-state) | Board story readiness, plan navigation and supplier agreements. |
 
 The remaining stories carry the December 1 residue from the runtime and
 observation story. Intent CI covers the proof side of Intent's published
 source and changes journey. Active Review precedes completed Review to learn
 from branch and worktree histories before more complex merge attribution.
-Board readiness retains independent proof and can wait.
 Shared materializers and fixture imports do not create a start dependency.
 
 The December 1 scan at `f08a8e945` identified about 75 candidate files across
@@ -172,55 +170,3 @@ Board-only readiness and Recently done fixtures have their own stories.
   remote read.
 
 [Slice plan](../slice-plans/940-declare-active-review-repository-histories/PLAN.md).
-
-<a id="declare-board-readiness-repository-state"></a>
-
-### Declare Board readiness repository state through MakeMe
-
-**Identity:** SEED-353#declare-board-readiness-repository-state
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/942-declare-board-readiness-repository-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"3d97a3f6f4a2e92280d37f5d6b75aec4e7d741b8f009a3931d2822d9cef455dd","plan":"707594bf9c76bc5c7f669e3cac75d5838caef1db8962019426bb5dbcae9f9178"}}
-```
-
-**Goal**
-
-A developer maintaining a Board or Start test can read its published backlog,
-canonical seed and plan, assessment and supplier agreements directly in the
-fixture. The named revisions explain the result that the Board or Start observes
-without reconstructing routine file writes, Git commands or setup-only CLI calls.
-
-**Scope**
-
-- Cover Board backlog inspection, readiness and plan progress, queued plan
-  navigation, and supplier agreements through Board detail and Start eligibility.
-  Keep the assertions on rendered, fetched and startup results independent of
-  fixture construction.
-- Declare starting membership, files, assessments, agreements and revision
-  relationships through existing MakeMe repository data. Preserve exact malformed
-  and legacy bytes and the difference between unpublished and published content.
-  Keep post-observation publications, real writer behavior under proof and
-  independent observations visible at their original boundaries.
-- Include the starting supplier data used by story-reference catalog retry.
-  The Recently done catalog, runtime transport and Review histories have their
-  own stories. This migration carries the existing product behavior and runner
-  boundaries.
-
-**Key examples**
-
-1. A published seed and plan hold a Ready assessment and zero recorded complete
-   slices. The Board shows that judgment from the pinned revision. Publishing a
-   plan with two completed slices updates progress, while changing assessed seed
-   content without a fresh review retains the recorded judgment and shows the
-   change. A later review clears that indication.
-2. A queued story's canonical plan supplies a revision-pinned detail link. A
-   subsequent consistent association moves that link, while a conflicting or
-   invalid association exposes only supported evidence. Planless, malformed and
-   legacy records retain their own outcomes. Keyboard focus follows the supported
-   link or returns to the card when the association disappears.
-3. A Ready consumer with a waiting supplier cannot Start execution from its
-   Backlog card. A published resolution with evidence restores eligibility while
-   leaving the recorded assessment intact. A decision-needed agreement remains
-   visible with its rationale. If a blocker is published after the card rendered,
-   real startup reads the new revision and refuses before claim or native launch.
-
-[Slice plan](../slice-plans/942-declare-board-readiness-repository-state/PLAN.md)

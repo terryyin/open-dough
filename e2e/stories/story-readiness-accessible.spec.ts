@@ -25,13 +25,16 @@ import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { expectBadges } from "../../dashboard/test-support/storyCardFacts.ts";
 import {
   buildOpenDoughReadinessRepo,
+  openDoughReadinessRepository,
   plannedBlocked,
   plannedReady,
+  readinessRepo,
   unrefined,
 } from "../../dashboard/test-support/storyReadinessFixture.ts";
 import {
+  agreeingMembership,
   publishAssessedContentChange,
-  publishRestoreUnrefined,
+  publishOpenDoughMembership,
 } from "../../dashboard/test-support/storyReadinessPublications.ts";
 
 const openDoughRepository = "terryyin/open-dough";
@@ -40,9 +43,7 @@ test("story readiness reads preparation and progress accessibly", async ({
   page,
   afterGitHubStops,
 }) => {
-  const openDough = await buildOpenDoughReadinessRepo(afterGitHubStops, {
-    canonicalOnlyQueued: true,
-  });
+  const openDough = await buildOpenDoughReadinessRepo(afterGitHubStops);
   const openDoughOrigin = await publishCommittedOrigin(page, {
     repoDir: openDough.directory,
     revision: openDough.revision,
@@ -77,7 +78,11 @@ test("story readiness reads preparation and progress accessibly", async ({
   });
 
   await test.step("the next newly read snapshot withdraws the removal announcement", async () => {
-    publishRestoreUnrefined(openDough);
+    publishOpenDoughMembership(
+      openDough,
+      agreeingMembership,
+      "Restore unrefined story to published backlog membership",
+    );
     const restored = publishAssessedContentChange(openDough);
     openDoughOrigin.advanceTo(restored);
     await passTimeUntilChecked(page);
@@ -114,9 +119,10 @@ test("a focused queued plan link keeps focus while a new revision is read, and a
   page,
   afterGitHubStops,
 }) => {
-  const repo = await buildOpenDoughReadinessRepo(afterGitHubStops, {
-    canonicalOnlyQueued: true,
-  });
+  const repo = await readinessRepo(
+    afterGitHubStops,
+    openDoughReadinessRepository,
+  );
   const origin = await publishCommittedOrigin(page, {
     repoDir: repo.directory,
     revision: repo.revision,

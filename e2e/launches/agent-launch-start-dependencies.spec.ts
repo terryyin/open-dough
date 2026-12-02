@@ -1,7 +1,10 @@
 // Stale-card race crosses the UI and actual source-installed start command.
 // Synthetic Claude observes native launch; it supplies no start refusal.
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
+import {
+  publishOrigin,
+  test,
+} from "../../dashboard/test-support/support/startOriginTest.ts";
 import {
   expectSettledPage,
   parts,
@@ -11,7 +14,6 @@ import {
   consumer,
   reason,
   condition,
-  test,
   twoDependencies,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
 import {
@@ -31,12 +33,7 @@ test("a blocker published after the card rendered refuses real startup before cl
   origin,
   dashboard,
 }) => {
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision: origin.revision("base"),
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
+  await publishOrigin(page, origin);
   await openUntilRead(page);
   await expectSettledPage(page);
   const card = storyCard(parts(page).backlog, consumer.title);

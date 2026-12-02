@@ -4,6 +4,7 @@ import { catalogFile } from "../../Distribution/tests/support/revision-done-cata
 import {
   queuedReadyRepository,
   queuedSeedWithDependencies,
+  storyA,
   storySeed,
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import {
@@ -15,10 +16,6 @@ import {
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOrigin.ts";
-import {
-  agreement,
-  consumer,
-} from "../../dashboard/test-support/storyDependencyFixture.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   followReference,
@@ -54,11 +51,13 @@ function publishedReference(now: Date) {
       })
       .please(),
   ];
-  return queuedReadyRepository({ queued: [consumer] })
+  return queuedReadyRepository({ queued: [storyA] })
     .withRevision("failed", {
       files: {
-        ".planning/seeds/A.md": queuedSeedWithDependencies(consumer, [
-          agreement({ supplier, state: "waiting" }),
+        ".planning/seeds/A.md": queuedSeedWithDependencies(storyA, [
+          makeMe.aSupplierAgreement
+            .with({ supplier, state: "waiting" })
+            .please(),
         ]),
         ".planning/seeds/endpoint.md": storySeed(
           supplier,
@@ -75,7 +74,7 @@ function publishedReference(now: Date) {
 async function openReferenceBoard(page: Page) {
   await page.goto("/");
   const { backlog, recentlyDone } = parts(page);
-  const dependent = storyCard(backlog, consumer.title);
+  const dependent = storyCard(backlog, storyA.title);
   return {
     async follow(identity: string) {
       await openDependencies(dependent);
