@@ -228,3 +228,9 @@ e2e groups.
 Refinement not needed: four independent Behavior slices, each with mapped
 proof and observed premises. This review identified no remaining
 slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The unified scope serves the selected story and keeps
+session-specific opens and the existing published sources consistent with ADR
+0008. The planned header work retains its own outcome.
