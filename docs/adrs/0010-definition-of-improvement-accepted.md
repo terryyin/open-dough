@@ -79,7 +79,7 @@ assessable, not success. Small samples cannot establish sustained target
 attainment, but an observed miss still matters. These are Terry's initial
 targets for continued evaluation, not established benchmarks or permission to
 skip required human decisions. Detailed assessment belongs with
-[the research measures](../maintainer/empirical-process-control-research.md#assess-human-intervention-quality).
+[the research measures](https://github.com/terryyin/open-dough/blob/1a1e22a0bc4f4e5231c9ad558f3fbd2b4fa16ac4/docs/maintainer/empirical-process-control-research.md#assess-human-intervention-quality).
 
 ## Consequences
 
@@ -98,6 +98,6 @@ observation and revise the policy when evidence warrants it.
 
 ## Related
 
-- [Research and candidate evidence](../maintainer/empirical-process-control-research.md#a-useful-definition-of-improvement)
-- [First trial on one feedback cycle](../maintainer/empirical-process-control-research.md#feedback-cycle-evaluation-follow-up)
+- [Research and candidate evidence](https://github.com/terryyin/open-dough/blob/1a1e22a0bc4f4e5231c9ad558f3fbd2b4fa16ac4/docs/maintainer/empirical-process-control-research.md#a-useful-definition-of-improvement)
+- [First trial on one feedback cycle](https://github.com/terryyin/open-dough/blob/1a1e22a0bc4f4e5231c9ad558f3fbd2b4fa16ac4/docs/maintainer/empirical-process-control-research.md#feedback-cycle-evaluation-follow-up)
 - [Human advice and acceptance process](./README.md#advice-process)

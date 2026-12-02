@@ -13,12 +13,14 @@ scope: large
 
 Developers and maintainers use retrospectives and feedback maintenance to
 connect observed problems to bounded responses and evaluate their effect after
-release. The [research report](../../docs/maintainer/empirical-process-control-research.md)
-retains the findings and evaluations, including the completed assessment of
-Doughnut's note-details disclosure. The
-[maintenance runbook](../../docs/maintainer/retrospective-findings-runbook.md)
-and [response watch list](../../docs/maintainer/near-term-watch-list.md) track
-the current workflow and outstanding observations.
+release. The [archived research report](https://github.com/terryyin/open-dough/blob/1a1e22a0bc4f4e5231c9ad558f3fbd2b4fa16ac4/docs/maintainer/empirical-process-control-research.md)
+includes the completed assessment of Doughnut's note-details disclosure.
+Use [Maintain Feedback Cycle](../../.agents/skills/maintain-feedback-cycle/SKILL.md)
+for combined project and shared maintenance or
+[Collect Client Feedback](../../.agents/skills/collect-client-feedback/SKILL.md)
+for shared maintenance alone. The
+[response watch list](../../docs/maintainer/near-term-watch-list.md) tracks
+outstanding observations.
 
 The [execution retrospective](../../Distribution/src/skills/dough-execution-retrospective/SKILL.md)
 and [project findings maintenance](../../Distribution/src/skills/dough-triage-project-findings/SKILL.md)
