@@ -212,6 +212,13 @@ phone alignment case lives in `recently-done-review-toolbar-phone.spec.ts`
 to keep the state-mount spec under 250 lines; both phone cases open through
 `selectedOnPhone` in `recently-done-review-phone-page.ts`.
 
+## Execution complete
+
+Product advice: no change. The correction delivered its three promises with
+fail-first proof and needs no follow-up correction. Recent stories keeps its
+own toolbar form, because its popover and story-naming name do not fit
+`DashboardAction`; that is a reasoned difference, not drift.
+
 ## Decisive premises
 
 | Premise | Consuming operation | Observation (form and profile) | When | Result |
