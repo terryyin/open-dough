@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "c64d4832-78b5-4b8a-902c-a62d6057496c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T10:30:30.866Z",
+  "story": "SEED-413#retire-legacy-dashboard-backend-runner",
+  "ranges": [
+    {
+      "base": "dc9c5d4d905ff7b4b3cbc37b97b6937af71de244",
+      "candidate": "cbc436e45a25b493af5d54cda0f0268824563795"
+    },
+    {
+      "base": "cbc436e45a25b493af5d54cda0f0268824563795",
+      "candidate": "6dafdad0d76b85cc24bdc409ef54cb89a6a6d868"
+    },
+    {
+      "base": "6dafdad0d76b85cc24bdc409ef54cb89a6a6d868",
+      "candidate": "26bb09be9d6a440b3b2fac165deca1f8e0fd86a4"
+    },
+    {
+      "base": "26bb09be9d6a440b3b2fac165deca1f8e0fd86a4",
+      "candidate": "b8823f309ac6eb1a3de9b5dc34dc1e829fb4de5b"
+    },
+    {
+      "base": "b8823f309ac6eb1a3de9b5dc34dc1e829fb4de5b",
+      "candidate": "631217f175620231514d5a0314179cb32260a799"
+    },
+    {
+      "base": "631217f175620231514d5a0314179cb32260a799",
+      "candidate": "8e15efe6e65ed1dcd91c25617e18e4280fafb0ad"
+    },
+    {
+      "base": "8e15efe6e65ed1dcd91c25617e18e4280fafb0ad",
+      "candidate": "e5e433f4e78bd015261ef26d863a609ac67e482b"
+    },
+    {
+      "base": "e5e433f4e78bd015261ef26d863a609ac67e482b",
+      "candidate": "0dced27474ea7817fedd4a7efafa42bbe266236c"
+    },
+    {
+      "base": "0dced27474ea7817fedd4a7efafa42bbe266236c",
+      "candidate": "d87d8f0238dba43e166ec7827570a2715c728523"
+    },
+    {
+      "base": "d87d8f0238dba43e166ec7827570a2715c728523",
+      "candidate": "9ca300a9acc76e36a5a34ea9e90c8048f8f8c34c"
+    }
+  ]
+}
