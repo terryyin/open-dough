@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-457_restore-live-dashboard-updates-after-a-redeploy.json",
+      "identity": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
+      "completedAt": "2026-12-02T23:33:23.415Z",
+      "blob": "72989be5b1e72f01af39c6266860fd497e08e60f"
+    },
+    {
       "fileName": "SEED-423_ask-github-without-a-shared-request-owner.json",
       "identity": "SEED-423#ask-github-without-a-shared-request-owner",
       "completedAt": "2026-12-02T22:12:22.265Z",

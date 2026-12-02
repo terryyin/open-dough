@@ -77,67 +77,6 @@ overview requests per revision. Each announced change reaches the page
 within the existing refresh cadence. This comparison follows
 [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md).
 
-<a id="restore-live-dashboard-updates-after-a-redeploy"></a>
-
-### Restore live dashboard updates after a redeploy
-
-**Identity:** SEED-457#restore-live-dashboard-updates-after-a-redeploy
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/951-restore-live-dashboard-updates-after-a-redeploy/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"cbb23a2495cc138757e78dffa943b2fa9fbc3eefb7bc4b6872ebb10f04e7b900","plan":"777306d11f9c9604fc7dd15e8ae56cedb5bdb45e2ce6f3e126bc3d6ae562c158"}}
-```
-
-#### Goal
-
-A developer who leaves the dashboard open through a redeploy sees live
-updates resume without reloading. The page returns to stream-led reads, so a
-temporary interruption does not leave it repeatedly fetching unchanged data.
-
-#### Scope
-
-- Reproduce the slow reopen and locate the delay from browser and server
-  evidence. The [deployed interval](../../docs/maintainer/dashboard-traffic-baseline.md#interval-2-project-intent-ci-status-with-chart-and-proof)
-  had six reopens with `review-states` and no revision `message`. The browser
-  aborted each about 30 seconds after opening. The interval recorded 19
-  Sessions overview requests and 4.35 MB on the wire. A stream held on the
-  same deployment in the next interval. The server-side delay is still open.
-- Keep the last readable view and the existing recovery checks while live
-  evidence is absent. A healthy reopened stream must confirm the current
-  published revision and machine sessions, and subsequent updates must reach
-  the same page. End periodic fallback for each reader when it has the live
-  evidence it needs. Changes, explicit reads and failed reconciliations can
-  still require HTTP.
-- Before closure, classify any `ci-follow-up` 503 evidence from the sibling
-  comparison or the reconnect diagnosis and check the developer-visible
-  effect. Queue a focused follow-up if an actionable defect remains after
-  recovery. Otherwise record why the candidate closes and what would reopen
-  it. Include the disposition in the closure summary and carry the evidence
-  a queued follow-up needs into its own record. Payload optimization belongs
-  to the sibling story. Independent CI follow-up repairs belong to the
-  candidate disposition.
-- During wrap-up, after the sibling comparison and the 503 decision, remove
-  the shared traffic baseline and the remaining temporary reports, scratch
-  observers, captures and research notes for the observation and both
-  follow-ups. Recover tracked evidence through Git. Keep regression tests
-  and ordinary completion records.
-
-#### Key examples
-
-- A visible dashboard with a current snapshot loses its stream during a
-  redeploy. The existing view stays readable and recovery checks cover the
-  gap. The same document reconnects and shows the current published view.
-  A later session state change reaches the visible session row through a
-  machine-session revision notice and the existing overview refresh.
-- A reopen emits `review-states` while the published revision or session
-  confirmation is still pending. The corresponding fallback still has work
-  to do. Once valid live evidence returns, the connection recovers and a quiet
-  window spanning multiple check intervals has no periodic fallback reads for
-  the recovered readers. A later real change can still cause its usual read.
-- A retained 503 response identifies an unreadable follow-up document or a
-  different server failure. Pair that diagnostic with the affected visible
-  surface and check whether the defect remains after recovery. When evidence
-  is insufficient to establish a remaining actionable defect, record what was
-  checked and which observation would justify reopening the candidate.
-
 <a id="answer-ci-follow-up-cards-within-the-read-limit"></a>
 
 ### Answer CI follow-up cards within the read limit
@@ -154,8 +93,8 @@ of an empty card list.
 #### Scope
 
 - Starting evidence, from
-  [Restore live dashboard updates after a redeploy](#restore-live-dashboard-updates-after-a-redeploy)
-  slice 1 and slice 4 on 3 December 2026:
+  SEED-457#restore-live-dashboard-updates-after-a-redeploy slices 1 and 4
+  (plan 951, recoverable at `2e246888d:.planning/slice-plans/951-restore-live-dashboard-updates-after-a-redeploy/PLAN.md`) on 3 December 2026:
   - Request: `GET /__project-configuration/ci-follow-up?id=open-dough`, the
     Recently done cards read. Every observed read answered
     `503 {"error":"The operation was aborted"}` after 29.5–30.1 s. This is
