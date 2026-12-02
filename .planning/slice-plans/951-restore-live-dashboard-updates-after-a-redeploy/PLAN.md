@@ -228,6 +228,21 @@ sibling `SEED-457#shrink-the-sessions-overview-response` is still Taken. Its
 comparison has not settled, so wrap-up keeps the shared baseline until the
 sibling finishes with it.
 
+## Execution complete
+
+Product advice:
+- Run the queued `SEED-457#answer-ci-follow-up-cards-within-the-read-limit`.
+  Open-dough's Recently done has no CI follow-up cards and no failure cue,
+  because every cards read aborts at 30 s. While waiting, each page repeats
+  about 30 s of server Git work.
+- Wrap-up decides the outside-story follow-up recorded under slice 2:
+  `signalProcessGroup` rethrows EPERM from an abort listener on macOS.
+- `~/.open-dough/dashboard` keeps about 100 MB of leftover `ci-follow-up.json.*.tmp`
+  and `landed-ci-history.json.*.tmp` files from interrupted atomic writes.
+  Consider them in the cards-read story.
+- The process review is deferred into wrap-up, alongside the intent-coverage
+  check.
+
 ## Story obligations
 
 ### G1. Browser reopen outage not replayed (first reported in slice 1)
