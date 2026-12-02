@@ -214,3 +214,26 @@ export function reviewCard(name: string) {
 
 const isSelected = (card: Locator) =>
   card.element().classList.contains("story-card-selected");
+
+// The toolbar review action is as tall as Notes beside it, top-aligned.
+export async function expectSitsLikeNotes(
+  card: ReturnType<typeof reviewCard>,
+  action: Locator,
+) {
+  await expect.element(action).toBeVisible();
+  const notes = card.row.getByRole("button", { name: "Notes", exact: true });
+  const box = action.element().getBoundingClientRect();
+  const like = notes.element().getBoundingClientRect();
+  expect([box.height, box.top]).toEqual([like.height, like.top]);
+}
+
+// A toolbar action whose label shows reads its icon above its label.
+export function expectIconAboveLabel(action: Locator) {
+  const button = action.element();
+  const icon = button.querySelector(".icon")?.getBoundingClientRect();
+  const label = button
+    .querySelector(".dashboard-action-label")
+    ?.getBoundingClientRect();
+  expect(label?.height).toBeGreaterThan(0);
+  expect(icon?.bottom).toBeLessThanOrEqual(label?.top ?? 0);
+}

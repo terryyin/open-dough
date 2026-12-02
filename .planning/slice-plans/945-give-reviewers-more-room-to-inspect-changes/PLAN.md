@@ -93,7 +93,7 @@ Focused runs: 39 frontend specs and 58 e2e specs from the consumer trace passed.
 ### 2. Toolbar Mark as reviewed sits like the other toolbar buttons
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A selected Done story's toolbar Mark as reviewed is red, as tall as
 Notes, with its icon above its label and its top aligned with Notes; after
@@ -108,6 +108,13 @@ keeping `story-review-state-needed` and `-reviewed` colours. The holder's
 Proof: bounding-box case above, in the touch and default widths the spec
 already uses. Consumer trace terms `story-review-state`, `Mark as reviewed`,
 `start-launch-button`.
+
+Accepted proof: the default frontend instance has a coarse pointer, where the
+old button was already 44 px tall, so the desktop case lives in the
+fine-pointer `recently-done-review-toolbar-desktop.spec.ts` (listed in
+`desktopSpecs`); it failed on the old code at 31.6 px against Notes' 50 px.
+The phone touch case in `recently-done-review-state-mount.spec.ts` checks the
+same alignment, where the old button wrapped to a second row.
 
 ### 3. A story's review header drops the label and title-side actions
 

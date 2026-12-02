@@ -1,7 +1,8 @@
 /* A review state control (./ReviewStateControl.tsx): the red
    Mark as reviewed action, quiet Reviewed action, and what it
-   says when a change could not be saved; its touch height follows
-   `.start-launch-button`'s. */
+   says when a change could not be saved. The toolbar's action is a
+   `.frame-button` like Notes beside it; a session's follows
+   `.start-launch-button`'s touch height. */
 
 .story-review-state {
   /* Holds its spoken status, so a hidden Recently done clips it with the
@@ -15,7 +16,8 @@
 
 /* An outstanding review is conspicuous while the action's words distinguish
    it from a failure. Existing adaptive warning colours keep it readable. */
-.story-review-state .story-review-state-needed {
+.story-review-state .story-review-state-needed,
+.story-review-state .story-review-state-needed:hover:not(:disabled) {
   color: var(--on-problem);
   background: var(--problem);
   border-color: var(--problem);
@@ -32,8 +34,8 @@
 }
 
 /* The text colour contrasts with the row behind the focus ring. */
-.selected-story-actions .start-launch-button:focus,
-.selected-story-actions .start-launch-button:focus-visible {
+.selected-story-actions .story-review-state .frame-button:focus,
+.selected-story-actions .story-review-state .frame-button:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }

@@ -15,6 +15,7 @@ const defaultViewport = { width: 390, height: 844 };
 const desktopSpecs = [
   "dashboard/frontend-tests/launches/story-card-launch-offers.spec.ts",
   "dashboard/frontend-tests/launches/story-card-startup.spec.ts",
+  "dashboard/frontend-tests/stories/recently-done-review-toolbar-desktop.spec.ts",
   "dashboard/frontend-tests/terminals/agent-terminal-touch-select-desktop.spec.ts",
 ];
 
