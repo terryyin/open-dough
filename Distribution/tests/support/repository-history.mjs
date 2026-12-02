@@ -133,6 +133,32 @@ export async function placeDeclaredBranches(
 }
 
 /**
+ * The declared revision a checkout last fetched when a later one states
+ * `fetched: false`: the revision before the first unfetched one.
+ * @param {readonly RepositoryRevision[]} revisions
+ */
+export function lastFetchedRevision(revisions) {
+  const unfetched = revisions.findIndex(({ fetched }) => fetched === false);
+  return unfetched > 0 ? revisions[unfetched - 1]?.name : undefined;
+}
+
+/**
+ * Hold a checkout and its tracked trunk at `commit`, behind its origin.
+ * @param {string} checkout
+ * @param {string} commit
+ * @param {string} trunkBranch
+ */
+export async function keepCheckoutAt(checkout, commit, trunkBranch) {
+  await git(checkout, "reset", "--quiet", "--hard", commit);
+  await git(
+    checkout,
+    "update-ref",
+    `refs/remotes/origin/${trunkBranch}`,
+    commit,
+  );
+}
+
+/**
  * Commit every described revision, with its tags, into a new integration
  * checkout, pushed to the bare origin when the layout has one, and its
  * execution worktree when the description has a workspace. An existing
@@ -191,6 +217,15 @@ export async function buildRepository(
       "origin",
       trunkBranch,
       ...graphTags,
+    );
+  // An unfetched revision reaches the origin only; workspaces and local
+  // state are placed on the checkout it kept.
+  const lastFetched = lastFetchedRevision(revisions);
+  if (origin && lastFetched !== undefined)
+    await keepCheckoutAt(
+      integration,
+      /** @type {string} */ (commits.get(lastFetched)),
+      trunkBranch,
     );
   const candidateSha = await materializeDescribedWorkspaces(
     paths,

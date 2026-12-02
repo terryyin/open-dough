@@ -41,8 +41,13 @@ export async function doneReviewCase(history: RepositoryDescription<string>) {
     origin: repository.origin,
     project: repository.integration,
   };
-  const { completion } = repository.revisions;
-  if (completion === undefined) throw new Error("No completion revision");
+  const revision = (name: string) => {
+    const commit = repository.revisions[name];
+    if (commit === undefined)
+      throw new Error(`This history names no revision ${name}`);
+    return commit;
+  };
+  const completion = revision("completion");
   const readFile = (
     { baseline, tree }: PublishedDoneReview,
     path = "[literal]*.txt",
@@ -71,6 +76,7 @@ export async function doneReviewCase(history: RepositoryDescription<string>) {
   };
   return {
     origin,
+    revision,
     completion,
     open: () => openDoneReview(signal),
     published: () => publishedDoneReview(signal),

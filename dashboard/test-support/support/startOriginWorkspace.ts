@@ -12,6 +12,10 @@ import {
   declaredParents,
 } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import {
+  keepCheckoutAt,
+  lastFetchedRevision,
+} from "../../../Distribution/tests/support/repository-history.mjs";
+import {
   type WorkspaceWithLocalState,
   writeLocalState,
 } from "../../../Distribution/tests/support/repository-local-state.mjs";
@@ -22,21 +26,17 @@ const exec = promisify(execFile);
 const git = (cwd: string, ...args: string[]) =>
   exec("git", ["-C", cwd, ...args]);
 
-// Match the copied origin's declared main after building its suffix. A
-// revision stating `fetched: false` keeps both local refs at the previous one.
+// Match the copied origin's declared main after building its suffix, or the
+// last fetched revision when a later one states `fetched: false`.
 export async function materializeStartTrunk(
   project: string,
   revisions: StartRepository["revisions"],
   commits: ReadonlyMap<string, string>,
   declaredTrunk?: string,
 ) {
-  const unfetched = revisions.findIndex(({ fetched }) => fetched === false);
-  const fetched =
-    unfetched > 0 ? revisions[unfetched - 1]?.name : declaredTrunk;
+  const fetched = lastFetchedRevision(revisions) ?? declaredTrunk;
   if (fetched === undefined) return;
-  const head = commits.get(fetched) as string;
-  await git(project, "reset", "--quiet", "--hard", head);
-  await git(project, "update-ref", "refs/remotes/origin/main", head);
+  await keepCheckoutAt(project, commits.get(fetched) as string, "main");
 }
 
 // The workspace's branch from its named trunk revision, checked out at

@@ -133,7 +133,7 @@ declared parents; the resolution is now stated rather than replayed.
 ### 2. Backend Done review selects declared retained and published sources
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare the published completion, retained capture, missing checkout and
@@ -147,6 +147,18 @@ agent recovery, file reuse, last sync, shared fetch and
 [Done kept session commits](../../../dashboard/backend-tests/review/done-kept-session-commits.spec.ts).
 Key example 2's backend reading. Trace `completedStoryVisibleActions`
 callers, including active follow-up E2E, and run each reached caller.
+
+Learning: the tracked-trunk case now declares the later trunk as a
+`fetched: false` revision, which `buildRepository` applies before workspaces
+and local state. The start-origin path shares the same rule
+(`lastFetchedRevision`, `keepCheckoutAt`). `trunkAdvancedPastCheckout` and the
+dead `admissionRepository` are retired, and snapshots refuse unfetched
+revisions. The later-developer case reads the declared landing revision
+instead of `rev-parse`. Agent recovery, file reuse, last sync, shared fetch
+and Done kept session commits already declared their history; the
+post-open trunk advance and competing claims stay as actions. The full backend
+suite (2299), seven E2E consumers and 15 fixture node tests passed. ADR 0010:
+four procedural Git steps in a helper became one declared revision.
 
 ### 3. Browser landed review reads the declared story branch
 
