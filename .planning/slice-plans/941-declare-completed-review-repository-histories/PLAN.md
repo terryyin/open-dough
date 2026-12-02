@@ -274,3 +274,14 @@ revised during construction, separating story-branch from one-shot landed
 Review and moving session references into their own family. Each slice has an
 independently observed result over shared repository facts. The review found
 no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to the story's direction. All three key examples
+now read from declared history; no correction is needed. Separately,
+consider auditing the 19 frontend specs that combine fake timers with
+`expect.poll` or `expect.element`. Each retried check advances the fake
+clock, which caused this execution's CI flake. Whether a given spec sets its
+clock just before a deadline is unverified. Process review is deferred into
+wrap-up behind the Intent Coverage check, because the work rewrote existing
+assertions.
