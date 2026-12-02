@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "e695eac0-243c-4c16-b321-ade42154498b",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T14:14:24.957Z",
+  "story": "SEED-338#observe-dashboard-traffic-after-optimization",
+  "ranges": [
+    {
+      "base": "9085e1acfdec837f0c4fa9343432c7b96067a0f1",
+      "candidate": "fc5cb4005616982af9cf31271ba334f1dfed3084"
+    },
+    {
+      "base": "fc5cb4005616982af9cf31271ba334f1dfed3084",
+      "candidate": "289c9636a958fbfa48ba9a3dcd70833177fc8c1c"
+    },
+    {
+      "base": "289c9636a958fbfa48ba9a3dcd70833177fc8c1c",
+      "candidate": "07f26377752b263f4d13e0cec7ac4a64a667bd1b"
+    },
+    {
+      "base": "07f26377752b263f4d13e0cec7ac4a64a667bd1b",
+      "candidate": "c3417fd1271c4038948c0f8dc69d8167b83beddd"
+    }
+  ]
+}
