@@ -146,7 +146,7 @@ no other consumer; `ci.yml`'s E2E `e2e/observation/**` shard now selects them.
 ### 2. Prove the private stand-in and run teardown on Node Vitest
 
 Type: Structure (enables slice 5)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: convert `observation/private-http-stand-in-runner.spec.ts` (4
@@ -168,6 +168,11 @@ npm run --silent lint -- --authored && \
 ```
 
 Expect 9 Node Vitest cases passed and no Playwright selection.
+
+Result: 9 passed on `backend.vitest.config.mts` in 41.8 s; the sweep break
+failed both teardown cases. The backend command refuses `-t`; a break proof
+that removes the sweep leaves real `dough-run-processes-orphan` processes to
+end by hand.
 
 ### 3. Keep the runner examples on the Vitest specimen
 

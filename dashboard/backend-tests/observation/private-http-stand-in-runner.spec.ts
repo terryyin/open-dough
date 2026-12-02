@@ -4,10 +4,11 @@
 // authenticated-read refusal complete spec exercises the same opt-in for its
 // refusals and accepted read; this file owns absence of a real runner,
 // unexpected protocol diagnostics after cleanup, overlapping fixtures and
-// runs, and retirement of owned resources after success or failure.
+// runs, and retirement of owned resources after success or failure, as plain
+// Node Vitest cases.
 
 import { existsSync } from "node:fs";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { expect, test } from "vitest";
 import {
   developmentBoundary,
   startDashboardServer,
