@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "cd5fda0d-91ec-448e-a6d6-deb3e984c16c",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T09:24:58.310Z",
+  "story": "SEED-455#prove-notes-phone-note",
+  "ranges": [
+    {
+      "base": "5636968f2c5f513ca9707c748ec43cd9aa3f3cc3",
+      "candidate": "cbc2420862015a350c97838ecda491fc36c8f3a8"
+    },
+    {
+      "base": "cbc2420862015a350c97838ecda491fc36c8f3a8",
+      "candidate": "d21aa89b4259867f3c3f273114b1062f7e042d8d"
+    },
+    {
+      "base": "d21aa89b4259867f3c3f273114b1062f7e042d8d",
+      "candidate": "eb1a4245d8c3c3eb685b5f0637c1912fe788cc1e"
+    },
+    {
+      "base": "4336725bafb52e1367cedc71a8bf5d5050734c3d",
+      "candidate": "126bee8801df5466269d609094ac85bb799e3cf4"
+    }
+  ]
+}
