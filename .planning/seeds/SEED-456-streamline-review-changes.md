@@ -55,7 +55,7 @@ Scope limits: the Board keeps its toolbar arrangement and Recent stories
 wording; only Mark as reviewed's size and alignment, which is the same
 toolbar control there, follow. The whole-project review keeps its “Whole
 project” wording and heading. Scope and comparison choices stay as they are;
-[Choose review scope in one dropdown](#unify-review-scope-selection) owns them.
+[Choose review scope in one dropdown](https://github.com/terryyin/open-dough/blob/6b669abe5ef6a5aeb56eb5be046b8d01d1c289e1/.planning/seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) owns them.
 
 **Key examples:**
 
@@ -75,61 +75,3 @@ project” wording and heading. Scope and comparison choices stay as they are;
   its label; after marking, Reviewed sits the same way.
 - The file sidebar's Home row and the Purpose/Proof tab row end at the same
   height on the page.
-
-<a id="unify-review-scope-selection"></a>
-
-### Choose review scope in one dropdown
-
-**Identity:** SEED-456#unify-review-scope-selection
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/946-choose-review-scope-in-one-dropdown/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"9452d57632c259596b9bdf8fd08d74d8017bf17b32d1fd49cbcd7aca582553ea","plan":"adfb436154290c656708d8be190ce49f3c66b16abee7ae08070c60375aa6f6d2"}}
-```
-
-**Goal:** Developers reviewing a story choose what to review from one Review
-scope dropdown instead of reading a dropdown, radio groups, and a checkbox
-that overlap, so the review header stays compact and the current choice is
-clear at a glance.
-
-**Scope:**
-
-- The Review scope dropdown becomes the only scope and comparison control on
-  Review changes. It offers, where each applies:
-  - **Whole story** — the story's default comparison, which is its published
-    completion when one exists. No separate Published completion entry.
-  - The story's **landed runs**, each a single comparison.
-  - The story's **sessions**, which the reviewer may select together.
-  - With exactly one session selected, that session's **runs or published
-    ranges** (“Published range N of M”), each a single comparison.
-  - **Include merged changes**, a setting toggled in place, offered only when
-    the shown comparison supports it, as today.
-- Choosing Whole story, a landed run, or a session's run or range is a single
-  choice that replaces the current scope; sessions toggle individually as
-  today.
-- The closed dropdown names the single selected scope or comparison, and
-  reads “Multiple selected” when several sessions are selected. Include
-  merged changes is a setting, not a scope, and does not change that name.
-  The open dropdown marks every selected entry and the setting's state.
-- Remove the Comparison and Published ranges radio groups and the separate
-  Include merged changes checkbox from Review changes.
-- The shown changes, opening behavior (for example a session card opening its
-  session), Refresh, and read-in-progress handling stay as they are.
-- **Scope limits:** other radio groups on the dashboard, such as CI chosen
-  ranges and launch options, are outside this story.
-
-**Key examples:**
-
-- A Done story with a published completion and two landed runs opens with the
-  closed dropdown reading “Whole story” and its published completion shown.
-  Opening the dropdown lists Whole story, both landed runs, the sessions, and
-  Include merged changes; no radio buttons or checkbox appear beside it.
-- Choosing a landed run shows that run's changes and the closed dropdown names
-  the run. Choosing Whole story again returns to the published completion.
-- Selecting two sessions shows their combined changes and the closed dropdown
-  reads “Multiple selected”; reopening shows both checked, and unchecking one
-  names the remaining session.
-- With one session selected whose published close record names two ranges,
-  the dropdown offers “Published range 1 of 2” and “Published range 2 of 2”;
-  choosing one shows that range's changes.
-- On a published comparison that can include merged changes, toggling Include
-  merged changes in the dropdown updates the comparison and keeps the closed
-  name unchanged. On a comparison that cannot, the entry is absent.
