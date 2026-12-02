@@ -1,6 +1,6 @@
-// The Dashboard action row's Inspect story and Notes for the selected story:
-// Inspect story for a Backlog or Taken story, Notes for any published story,
-// retargeted or removed with the selection.
+// Inspect and Notes for the selected story: a selected Backlog or Taken
+// card's own Detail disclosure, and the Dashboard action row's Notes for any
+// published story, retargeted or removed with the selection.
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -12,8 +12,8 @@ import { storyCard } from "../navigation/board-reading-page.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { activate, selectCard } from "../navigation/recent-stories-frame.ts";
 import {
+  cardDetail,
   selectedStoryActions,
-  selectedStoryInspection,
   selectedStoryNotes,
   selectedStoryStart,
 } from "../page-objects/storyActions.ts";
@@ -66,33 +66,35 @@ async function boardWithStages(viewport = wide) {
   );
 }
 
-// Presses a row control from the keyboard, which stays on it.
-async function press(control: ReturnType<typeof selectedStoryInspection>) {
+// A card's own Detail disclosure, its Inspect.
+const inspection = (title: string) => cardDetail(storyCard(title));
+
+// Presses a control from the keyboard, which stays on it.
+async function press(control: ReturnType<typeof inspection>) {
   await expect.element(control).toBeVisible();
   control.element().focus();
   await userEvent.keyboard("{Enter}");
 }
 
-test("the selected Backlog story's row Inspect story opens its card's detail in view, is named Hide detail, and closes it again", async () => {
+test("the selected Backlog card's Detail opens its detail in view, expands, and closes it again, keeping the selection", async () => {
   await boardWithStages();
   await selectCard(backlog.title);
-  const inspection = selectedStoryInspection();
-  await expect.element(inspection).toHaveAccessibleName("Inspect story");
-  await press(inspection);
+  const toggle = inspection(backlog.title);
+  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+  await press(toggle);
   const detail = storyCard(backlog.title).getByRole("region", {
     name: /^Detail for /,
   });
   await expect.element(detail).toBeInViewport();
-  await expect.element(inspection).toHaveAccessibleName("Hide detail");
-  await expect.element(inspection).toHaveAttribute("aria-expanded", "true");
+  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
   await expect
-    .element(inspection)
+    .element(toggle)
     .toHaveAttribute("aria-controls", storyReasonIds(backlog.identity).detail);
-  await expect.element(inspection).toHaveFocus();
-  await press(inspection);
+  await expect.element(toggle).toHaveFocus();
+  await press(toggle);
   await expect.element(detail).not.toBeInTheDocument();
-  await expect.element(inspection).toHaveAccessibleName("Inspect story");
-  await expect.element(inspection).toHaveFocus();
+  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect.element(toggle).toHaveFocus();
   await expect
     .element(storyCard(backlog.title))
     .toHaveClass("story-card-selected");
@@ -101,7 +103,6 @@ test("the selected Backlog story's row Inspect story opens its card's detail in 
 test("the selected Taken story's row Notes is named with its count and opens its notes dialog", async () => {
   await boardWithStages();
   await selectCard(taken.title);
-  await expect.element(selectedStoryInspection()).toBeVisible();
   const control = selectedStoryNotes();
   await expect.element(control).toHaveAccessibleName("Notes (2)");
   await activate(control);
@@ -124,61 +125,70 @@ test("the selected Taken story's row Notes shows how many of its notes wait and 
     .toBeVisible();
 });
 
-test("the selected Recently done story's row offers Notes and no Inspect story", async () => {
+test("the selected Recently done story's row offers Notes and its card offers no Detail", async () => {
   await boardWithStages();
   await selectCard(completed.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes");
-  expect(selectedStoryInspection().elements()).toEqual([]);
+  expect(inspection(completed.title).elements()).toEqual([]);
   await activate(selectedStoryNotes());
   const dialog = page.getByRole("dialog", { name: storyNotesNames.dialog });
   await expect.element(dialog.getByText(completed.title)).toBeVisible();
 });
 
-test("Backlog, Taken and Recently done cards leave Inspect story and Notes to the row", async () => {
+test("only the selected card offers Detail, the row offers no Inspect story, and Notes stays in the row", async () => {
   await boardWithStages();
   await selectCard(taken.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
+  await expect.element(inspection(taken.title)).toBeVisible();
+  expect(inspection(backlog.title).elements()).toEqual([]);
+  expect(
+    selectedStoryActions()
+      .getByRole("button", { name: /^(?:Inspect story|Hide detail|Detail)$/ })
+      .elements(),
+  ).toEqual([]);
   const done = storyCard(completed.title);
   await expect.element(done).toBeVisible();
-  for (const card of [storyCard(backlog.title), storyCard(taken.title), done]) {
-    for (const name of [/^Inspect story$/, /^Hide detail$/, /^Notes\b/])
-      expect(card.getByRole("button", { name }).elements()).toEqual([]);
-  }
+  for (const card of [storyCard(backlog.title), storyCard(taken.title), done])
+    expect(card.getByRole("button", { name: /^Notes\b/ }).elements()).toEqual(
+      [],
+    );
 });
 
-test("the row's Inspect story and Notes retarget with the selection and leave when it clears", async () => {
+test("Detail follows the selection to the next card and leaves with it, as the row's Notes does", async () => {
   await boardWithStages();
   await selectCard(backlog.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes");
   await expect
-    .element(selectedStoryInspection())
+    .element(inspection(backlog.title))
     .toHaveAttribute("aria-controls", storyReasonIds(backlog.identity).detail);
   await selectCard(taken.title);
   await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
+  expect(inspection(backlog.title).elements()).toEqual([]);
   await expect
-    .element(selectedStoryInspection())
+    .element(inspection(taken.title))
     .toHaveAttribute("aria-controls", storyReasonIds(taken.identity).detail);
   await selectCard(taken.title, false);
   await expect.element(selectedStoryActions()).not.toBeInTheDocument();
+  expect(inspection(taken.title).elements()).toEqual([]);
 });
 
-test("on a narrow page the row's Inspect story and Notes are icons with their accessible names", async () => {
+test("on a narrow page the row's Notes is an icon with its accessible name and the card's Detail reads its name", async () => {
   await boardWithStages(phone);
   await selectCard(taken.title);
-  for (const control of [selectedStoryInspection(), selectedStoryNotes()]) {
-    await expect.element(control).toBeVisible();
-    const button = control.element();
-    expect(button.querySelector("svg")).not.toBeNull();
-    const label = button.querySelector(".dashboard-action-label");
-    expect(label && getComputedStyle(label).display).toBe("none");
-  }
+  const control = selectedStoryNotes();
+  await expect.element(control).toBeVisible();
+  const button = control.element();
+  expect(button.querySelector("svg")).not.toBeNull();
+  const label = button.querySelector(".dashboard-action-label");
+  expect(label && getComputedStyle(label).display).toBe("none");
+  await expect.element(control).toHaveAccessibleName("Notes (2)");
+  await expect.element(inspection(taken.title)).toBeVisible();
   await expect
-    .element(selectedStoryInspection())
-    .toHaveAccessibleName("Inspect story");
-  await expect.element(selectedStoryNotes()).toHaveAccessibleName("Notes (2)");
+    .element(inspection(taken.title).getByText("Detail", { exact: true }))
+    .toBeVisible();
 });
 
-test("while the selected Backlog story starts, the row's Inspect story and Notes are disabled and described by its card's startup status", async () => {
+test("while the selected Backlog story starts, its card's Detail and the row's Notes are disabled and described by its card's startup status", async () => {
   await mountBoardFrame(
     referenceWork({ supplierTaken: false }),
     wide,
@@ -191,7 +201,7 @@ test("while the selected Backlog story starts, the row's Inspect story and Notes
   const form = launchDialog("Start execution in Claude Code");
   await expect.element(form.start).toBeEnabled();
   await activate(form.start);
-  for (const control of [selectedStoryInspection(), selectedStoryNotes()]) {
+  for (const control of [inspection(supplier.title), selectedStoryNotes()]) {
     await expect.element(control).toBeDisabled();
     await expect
       .element(control)

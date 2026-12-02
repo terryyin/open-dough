@@ -155,7 +155,7 @@ reading order and Tab order follow the visual order.
 
 ### 5. The selected story card offers Inspect
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Example 3: a selected Backlog or Taken card shows an inspect
 toggle like its Done disclosure; it opens and closes the inline detail,
@@ -167,6 +167,10 @@ the row's Inspect story; update `test-support/storyCardControls.ts`,
 `storyActionNames.ts` and other Inspect readers found by the consumer trace
 (term `Inspect story`, `Hide detail`, `SelectedStoryInspect`). Delete
 `SelectedStoryInspect.tsx`.
+
+Learning: the card's toggle is a "Detail" disclosure (`aria-expanded`) like
+the Done history; `StoryCardInspect.tsx` replaces `SelectedStoryInspect.tsx`,
+and `cardDetail` in `page-objects/storyActions.ts` locates it.
 
 ### 6. Starts show no caption; the card says a kept Start
 Type: Behavior
@@ -182,6 +186,13 @@ shows Not ready and Preparing) and `launches/selected-story-starts.spec.ts`
 (lines 86, 88, 160, 210); a kept-start case asserts the card text. Consumer
 trace terms: `Not assessed as ready`, `Being prepared`, `Started here, no
 session yet`, `dashboard-action-noted`, `keptStartNote`.
+
+CI repair carried here: CI run 46826024711 on slice 4's `258d33b8e` failed
+`story-card-launch-offers.spec.ts:156` (chromium-desktop): the noted Start's
+tooltip note sat 0.445 in the viewport once the selected story's actions
+moved left. Slice 4's reader selection missed this spec. This slice retires
+that note and rewrites the case; its proof runs the spec in every frontend
+project (`chromium` and `chromium-desktop`).
 
 ## Proof ownership
 

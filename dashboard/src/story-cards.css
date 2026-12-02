@@ -203,6 +203,27 @@
   color: var(--accent);
 }
 
+/* The selected card's Detail toggle, quiet like its Done history. */
+.story-card-inspect {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-size);
+  padding-inline: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.story-card-inspect:hover {
+  background: var(--hover);
+}
+
 .link-role {
   font-weight: 600;
 }

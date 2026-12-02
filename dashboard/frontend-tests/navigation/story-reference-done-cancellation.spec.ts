@@ -57,7 +57,7 @@ test("a developer's later move or latest-ten choice supersedes a pending Done re
   await expect.element(referenceNotice).toBeEmptyDOMElement();
   await expect.element(ownDetail).toBeVisible();
   expect(document.activeElement).toBe(keptFocus);
-  // Only the consumer's own Inspect story cued its card.
+  // Only the consumer's own Detail cued its card.
   expect(destinationCues()).toEqual([consumerCard.element()]);
   expect(fixture.requestedBodies()).toEqual(fixture.pathsThrough(27, true));
 });
@@ -70,7 +70,7 @@ test("pointer down stops a pending Done jump while its data arrives and the poin
     await expect.element(farDestination).toHaveAccessibleName(farDone.title);
     await expect.element(farDestination).not.toHaveFocus();
     await expect.element(ownAction).toHaveFocus();
-    await expect.element(ownAction).toHaveAccessibleName("Inspect story");
+    await expect.element(ownAction).toHaveAttribute("aria-expanded", "false");
     await expect.element(ownDetail).not.toBeInTheDocument();
     await expect.element(farReferencePending).toBeVisible();
     expect(destinationCues()).toHaveLength(0);

@@ -1,18 +1,22 @@
 // Every button a shown snapshot offers, and nothing else: the banner's
 // Sessions, Messages and System settings, Dashboard actions' Recent stories,
-// Start session and Review changes, and the Selected story actions for a
-// selected story. Review changes needs a shown snapshot. No card offers an
-// action of its own: a story's Starts, Inspect story, Notes, Open terminal,
-// Follow up and whole-story Review changes are the row's.
+// Start session and Review changes, the Selected story actions for a
+// selected story, and a selected Backlog or Taken card's Detail. Review
+// changes needs a shown snapshot. No card offers another action of its own: a
+// story's Starts, Notes, Open terminal, Follow up and whole-story Review
+// changes are the row's.
 import { expect, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
 import { toolbarReviewChanges } from "./reviewChangesPage.ts";
+import { storyActionNames as names } from "./storyActionNames.ts";
 
 export async function expectSnapshotButtons(
   page: Page,
   shown: {
     // The buttons the action row offers for the selected story, if any.
     readonly selectedActions?: number;
+    // Whether the selected story's card offers its Detail.
+    readonly selectedCardDetail?: boolean;
   } = {},
 ) {
   const button = (name: string) =>
@@ -29,9 +33,11 @@ export async function expectSnapshotButtons(
     await expect(control).toHaveCount(1);
   }
   const selectedActions = shown.selectedActions ?? 0;
+  const cardDetail = shown.selectedCardDetail === true ? 1 : 0;
+  await expect(button(names.inspect)).toHaveCount(cardDetail);
   await expect(
     page
-      .getByRole("group", { name: "Selected story actions" })
+      .getByRole("group", { name: names.selectedStoryActions })
       .getByRole("button"),
   ).toHaveCount(selectedActions);
   const taken = parts(page).taken;
@@ -39,6 +45,6 @@ export async function expectSnapshotButtons(
     taken.getByRole("button", { name: "Review changes", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(
-    pageButtons.length + toolbarButtons.length + selectedActions,
+    pageButtons.length + toolbarButtons.length + selectedActions + cardDetail,
   );
 }

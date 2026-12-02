@@ -88,7 +88,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   const card = board
     .column("Backlog")
     .getByRole("article", { name: first.title, exact: true });
-  // The selected story's Inspect story in the row opens the card's detail,
+  // The selected story card's Detail opens the card's detail,
   // whose Canonical record the keyboard reaches next in reading order.
   const inspect = await storyInspect(card);
   inspect.element().focus();

@@ -1,18 +1,20 @@
-// The Dashboard action row's Inspect story for the selected story: it opens
-// or closes the story card's inline detail (`./pageStoryInspection.tsx`) and
-// is named Hide detail while the detail is open. Opening brings the card into
-// view, so the detail is, until the keyboard enters that detail; the keyboard
-// stays on this control. Inspection leaves the selection as it is. The
-// story's startup frame (`./StartupFrame.tsx`) protects it.
-import { List } from "lucide-react";
+// The selected Story card's Inspect: a Detail disclosure, shaped like the
+// card's Done history (`./StoryCardDoneSessions.tsx`), that opens or closes
+// the card's inline detail (`./pageStoryInspection.tsx`). Opening brings the
+// card into view, so the detail is, until the keyboard enters that detail;
+// the keyboard stays on this control. Inspection leaves the selection as it
+// is. The card's startup frame (`./StartupFrame.tsx`) protects it and
+// describes it.
+import { ChevronRight } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
-import { DashboardActionButton } from "./DashboardAction.tsx";
+import { Icon } from "./Icon.tsx";
 import { bringStoryIntoView } from "./pageEntries.ts";
+import { useFrameDescription } from "./protectedFrame.ts";
 import { useStoryInspection } from "./pageStoryInspection.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 
 // Mounted per identity, so a reveal belongs to the story it opened.
-export function SelectedStoryInspect({
+export function StoryCardInspect({
   sourceId,
   identity,
 }: {
@@ -22,6 +24,7 @@ export function SelectedStoryInspect({
   const { inspected, toggle } = useStoryInspection(sourceId);
   const open = inspected.includes(identity);
   const [revealed, reveal] = useState(0);
+  const described = useFrameDescription();
   useLayoutEffect(() => {
     if (revealed === 0) return;
     const stop = bringStoryIntoView(identity);
@@ -41,17 +44,20 @@ export function SelectedStoryInspect({
       stop?.();
     };
   }, [revealed, identity]);
-  const name = open ? "Hide detail" : "Inspect story";
   return (
-    <DashboardActionButton
-      name={name}
-      icon={List}
+    <button
+      type="button"
+      className="story-card-inspect frame-disclosure-button"
       aria-expanded={open}
       aria-controls={storyReasonIds(identity).detail}
+      aria-describedby={described}
       onClick={() => {
         toggle(identity);
         if (!open) reveal((count) => count + 1);
       }}
-    />
+    >
+      <Icon icon={ChevronRight} />
+      Detail
+    </button>
   );
 }

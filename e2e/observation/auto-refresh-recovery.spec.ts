@@ -93,7 +93,7 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
   expect(await routedTrunk()).toBe(revisionA);
   const { board, problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-  // The action row's Inspect story opens the selected story's detail.
+  // The selected story card's Detail opens its detail.
   const dashboardCard = storyCard(board, dashboardStory);
   await (await storyInspect(dashboardCard)).click();
   const canonicalOfDashboardStory = canonicalRecord(dashboardCard);
@@ -110,7 +110,8 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
     await expectEarlierSnapshotKept(page, retrievedA);
     await expect(canonicalOfDashboardStory).toBeFocused();
     await expectSnapshotButtons(page, {
-      selectedActions: 4,
+      selectedActions: 3,
+      selectedCardDetail: true,
     });
     await expect(parts(page).reading).toHaveCount(0);
   });
@@ -150,9 +151,11 @@ test("auto refresh recovery: a newly published backlog listing the same work twi
       `https://github.com/terryyin/open-dough/blob/${repairedRevision}/.planning/slice-plans/061-published-story-dashboard/PLAN.md`,
     );
     await expect(problem).toHaveCount(0);
-    // The Taken story offers Hide detail, Notes and its whole-story Follow up.
+    // The Taken story's card offers its Detail; the row its Notes and
+    // whole-story Follow up.
     await expectSnapshotButtons(page, {
-      selectedActions: 3,
+      selectedActions: 2,
+      selectedCardDetail: true,
     });
   });
 });

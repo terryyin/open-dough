@@ -1,10 +1,10 @@
-// Where a story's controls are: every one is in the Dashboard action row's
-// Selected story actions, reached by selecting the story's card. A Backlog
-// story's Starts, a Taken story's kept Start, Open terminal and Follow up,
-// and any story's Inspect story and Notes. Inspect story opens the card's
-// detail from the snapshot already read and is named Hide detail while that
-// detail is open. Each card's detail opens on its own, and several can be
-// open at once.
+// Where a story's controls are: once its card is selected, its Detail
+// disclosure (Inspect) is on the card and every other one is in the
+// Dashboard action row's Selected story actions: a Backlog story's Starts, a
+// Taken story's kept Start, Open terminal and Follow up, and any story's
+// Notes. Detail opens the card's detail from the snapshot already read and is
+// expanded while that detail is open. Each card's detail opens on its own,
+// and several can be open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";
@@ -113,16 +113,23 @@ export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
   await (await storyStart(card, workflow)).click();
 }
 
-// A story's Inspect story, and its Hide detail while the detail is open, in
-// the action row once the story is selected.
-export const storyInspect = (card: Locator) => rowActionOf(card, names.inspect);
-export const storyHideDetail = (card: Locator) =>
-  rowActionOf(card, names.hideDetail);
+// The selected card's Detail disclosure, collapsed or expanded as asked, or
+// in either state.
+async function cardDetailToggle(card: Locator, expanded?: boolean) {
+  await selectStory(card);
+  return card.getByRole("button", {
+    name: names.inspect,
+    exact: true,
+    ...(expanded === undefined ? {} : { expanded }),
+  });
+}
 
-// A story's Inspect story, by either name it holds.
-export const detailToggle = names.inspection;
-export const inspectionToggle = (card: Locator) =>
-  rowActionOf(card, detailToggle);
+// A story's Detail while its detail is closed, and while it is open.
+export const storyInspect = (card: Locator) => cardDetailToggle(card, false);
+export const storyHideDetail = (card: Locator) => cardDetailToggle(card, true);
+
+// A story's Detail, in either state.
+export const inspectionToggle = (card: Locator) => cardDetailToggle(card);
 export const storyNotesControl = (card: Locator) =>
   rowActionOf(card, storyNotesNames.control);
 
@@ -141,8 +148,8 @@ export async function inspectedDetail(card: Locator): Promise<Locator> {
   return detail;
 }
 
-// Closes a card's open detail with the action row's Hide detail; the keyboard
-// stays on that control, which offers Inspect story again.
+// Closes a card's open detail with its Detail; the keyboard stays on that
+// control, collapsed again.
 export async function hideDetail(card: Locator) {
   await (await storyHideDetail(card)).click();
   await expect(await storyInspect(card)).toBeFocused();

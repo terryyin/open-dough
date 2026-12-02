@@ -91,7 +91,7 @@ test("short and cancelled gestures leave the view alone, and the next swipe work
   await atTaken();
 });
 
-test("swiping from a card does not select or inspect it; tapping it and then the row's Inspect story still work", async () => {
+test("swiping from a card does not select or inspect it; tapping it and then its Detail still work", async () => {
   await reducedBoardMotion();
   await mountPhoneBoard(work);
   await atBacklog();

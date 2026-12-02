@@ -151,8 +151,8 @@ export async function expectSubmitted(page: Page, dialog: Locator) {
 }
 
 // The card shows its story starting, any action it keeps is disabled, the
-// action row's Inspect story and Notes for the story, once it is selected,
-// are disabled, and source links stay readable.
+// card's Detail and the action row's Notes for the story, once it is
+// selected, are disabled, and source links stay readable.
 export async function expectProtected(card: Locator) {
   await expect(card).toHaveClass(/\bstory-card-starting\b/);
   for (const action of await card.getByRole("button").all()) {
@@ -161,7 +161,7 @@ export async function expectProtected(card: Locator) {
   await expect(await inspectionToggle(card)).toBeDisabled();
   await expect(await storyNotesControl(card)).toBeDisabled();
   // Source links, secondary detail otherwise, stay readable on the protected
-  // card rather than behind its unavailable Inspect story.
+  // card rather than behind its unavailable Detail.
   const link = canonicalRecord(
     card.getByRole("list", { name: "Source links" }),
   );

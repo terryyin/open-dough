@@ -125,16 +125,16 @@ export class StoryCard extends PageObject {
     );
   }
 
-  // The action row's Inspect story and Hide detail, reached by selecting the
-  // card's story.
+  // The card's Detail, opening and closing its detail, reached by selecting
+  // the card's story.
   inspect() {
-    return this.cueHere(`${this.#named}: Inspect story`, async () => {
+    return this.cueHere(`${this.#named}: open Detail`, async () => {
       await (await storyInspect(this.#card)).click();
     });
   }
 
   hideDetail() {
-    return this.cueHere(`${this.#named}: Hide detail`, async () => {
+    return this.cueHere(`${this.#named}: close Detail`, async () => {
       await (await storyHideDetail(this.#card)).click();
     });
   }

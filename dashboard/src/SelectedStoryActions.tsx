@@ -1,7 +1,6 @@
 // The Dashboard actions for the page's selected story (ADR 0008), in one
 // group: a Backlog story's Starts (`./SelectedBacklogStarts.tsx`) or a Taken
 // story's kept Start (`./SelectedKeptStart.tsx`) and current terminal, then
-// Inspect story for a Backlog or Taken story (`./SelectedStoryInspect.tsx`),
 // Notes for any story the published work names, including a Recently done
 // one, a Taken story's whole-story Follow up, and a completed story's
 // whole-story Follow up and review. A selection no published entry names
@@ -23,7 +22,6 @@ import { reviewableSessions, type Listed } from "./recentlyDoneListing.ts";
 import { SelectedBacklogStarts } from "./SelectedBacklogStarts.tsx";
 import { SelectedKeptStart } from "./SelectedKeptStart.tsx";
 import { selectedEntryOf } from "./selectedEntry.ts";
-import { SelectedStoryInspect } from "./SelectedStoryInspect.tsx";
 import { currentTerminalOf, offersFollowUp } from "./sessionAccess.ts";
 import { sessionKey } from "./sessionReference.ts";
 import {
@@ -195,11 +193,6 @@ export function SelectedStoryActions({
             }}
           />
         )}
-        <SelectedStoryInspect
-          key={`inspect ${entry.identity}`}
-          sourceId={sourceId}
-          identity={entry.identity}
-        />
         <StoryNotes
           sourceId={sourceId}
           identity={entry.identity}

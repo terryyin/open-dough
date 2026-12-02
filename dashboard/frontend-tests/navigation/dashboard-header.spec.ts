@@ -97,7 +97,7 @@ test("the selected project banner stays pinned and reachable across wide, mid an
   ]) {
     await page.viewport(viewport.width, viewport.height);
     header.style.fontFamily = font;
-    last.element().scrollIntoView({ block: "nearest" });
+    last.element().scrollIntoView({ block: "center" });
     await expect.element(last).toBeInViewport({ ratio: 1 });
     expect(innerWidth).toBe(viewport.width);
     const showsCompact = compact ?? !projectTabsFit();

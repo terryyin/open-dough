@@ -52,7 +52,7 @@ test("a cold story URL waits for the named project's read, then reveals and focu
     .element(page.getByText("Reading preparation…"))
     .not.toBeInTheDocument();
 
-  // Nothing reveals the card again after its arrival; the row's Inspect story
+  // Nothing reveals the card again after its arrival; the card's Detail
   // then brings the opened detail into view.
   const inspect = await storyInspect(card);
   expect(reveals()).toHaveLength(beforeInspect);

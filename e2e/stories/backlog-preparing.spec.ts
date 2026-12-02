@@ -102,7 +102,7 @@ test("a queued card shows Preparing and its developer from published assignments
     await expect(portrait).toBeVisible();
     await expect(portrait).toHaveAttribute("aria-hidden", "true");
     // The scan view reads the credited human, tool, and model after
-    // Preparing, without opening Inspect story; the detail repeats them.
+    // Preparing, without opening Detail; the detail repeats them.
     await expect(preparingC.preparing).toHaveText(
       `Preparing${preparers.refining} · Integration Checkout · Claude Code · claude-opus-5-5`,
     );

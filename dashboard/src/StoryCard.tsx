@@ -5,9 +5,9 @@
 // the story's start eligibility (`./startEligibility.ts`), dependencies, then
 // launches (`./StoryCardLaunches.tsx`) and Done history follow; the current
 // session and its primary action carry the strongest emphasis. Its detail
-// (`./StoryDetail.tsx`) opens from the Dashboard actions' Inspect story
-// (`./SelectedStoryInspect.tsx`, `./pageStoryInspection.tsx`), where its
-// Starts, Notes and the rest of its actions are, once it is selected. Clicking
+// (`./StoryDetail.tsx`) opens from the selected card's own Detail toggle
+// (`./StoryCardInspect.tsx`, `./pageStoryInspection.tsx`); its Starts, Notes
+// and the rest of its actions are the Dashboard actions' once it is selected. Clicking
 // an empty area of the card toggles the page's selected story
 // (`./pageStorySelection.tsx`).
 // While its story starts on this machine (`./storyStartup.ts`), the card's
@@ -33,6 +33,7 @@ import { storyCardMarks } from "./storyCardFocus.ts";
 import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
+import { StoryCardInspect } from "./StoryCardInspect.tsx";
 import { SessionFollowUp } from "./FollowUp.tsx";
 import {
   dependencyStartReason,
@@ -70,7 +71,7 @@ export function StoryCard({
   // Whether this card is the page's selected story, which highlights it.
   selected: boolean;
   onSelect: (identity: string) => void;
-  // Whether this card's detail is open, by the action row's Inspect story.
+  // Whether this card's detail is open, by its Detail toggle or navigation.
   inspected: boolean;
   onOpenRoster: OpenRoster;
 }) {
@@ -149,6 +150,13 @@ export function StoryCard({
             />
           )}
         />
+        {selected && (
+          <StoryCardInspect
+            key={entry.identity}
+            sourceId={sourceId}
+            identity={entry.identity}
+          />
+        )}
       </StartupFrame>
       <StartupFrame reason={reason}>
         {inspected && <StoryDetail entry={entry} detailId={detailId} />}

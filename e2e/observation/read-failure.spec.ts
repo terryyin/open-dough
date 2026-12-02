@@ -203,7 +203,8 @@ test("read failure and retry publishes the first snapshot and withdraws the fail
   await expect(problem).toHaveCount(0);
   await expect(parts(page).reading).toHaveCount(0);
   await expectSnapshotButtons(page, {
-    selectedActions: 4,
+    selectedActions: 3,
+    selectedCardDetail: true,
   });
   expect(restMembershipAsked(origin.requests)).toEqual([]);
 });

@@ -5,11 +5,9 @@ export type StoryWorkflow = "execution" | "refinement";
 
 export const storyActionNames = {
   start: (workflow: StoryWorkflow) => `Start ${workflow}`,
-  // Inspect story is named Hide detail while the story's detail is open.
-  inspect: "Inspect story",
-  hideDetail: "Hide detail",
-  // Inspect story, by either name it holds.
-  inspection: /^(?:Inspect story|Hide detail)$/,
+  // The selected Story card's Inspect, a disclosure expanded while the
+  // card's detail is open.
+  inspect: "Detail",
   // The Dashboard action row's group for the page's selected story.
   selectedStoryActions: "Selected story actions",
 };

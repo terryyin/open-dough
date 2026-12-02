@@ -1,6 +1,6 @@
 // Shared assertions for a story card's two separate states: the selected
 // story's highlight (the class, its inset accent ring and pale fill), and
-// inspection (its open detail and Inspect story's expanded state).
+// inspection (its open detail and its Detail's expanded state).
 
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";

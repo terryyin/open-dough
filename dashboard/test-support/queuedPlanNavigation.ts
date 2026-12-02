@@ -35,7 +35,7 @@ export async function expectQueuedPlanStoryCardAndDetail(
 ) {
   const card = storyCard(backlog, plannedBlocked.title);
   await expectBadges(card, { shown: ["Not ready"] });
-  // The scan view offers no link; Inspect story reveals them without a read.
+  // The scan view offers no link; the card's Detail reveals them without a read.
   await expect(card.getByRole("link")).toHaveCount(0);
   const reads = readCount();
   const detail = await inspectedDetail(card);

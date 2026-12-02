@@ -3,10 +3,7 @@ import { page, userEvent, type Locator } from "vitest/browser";
 import { browserSession } from "../review/browser-session.ts";
 import { boardReading, center, pointInBrowser } from "./board-reading-page.ts";
 import { tapWhereShown } from "./board-touch-page.ts";
-import {
-  selectStory,
-  selectedStoryInspection,
-} from "../page-objects/storyActions.ts";
+import { cardDetail, selectStory } from "../page-objects/storyActions.ts";
 import { consumer, farDone } from "./story-reference-done-fixture.ts";
 
 export const recent = boardReading.column("Recently done");
@@ -45,9 +42,9 @@ export const latestDone = recent.getByRole("button", {
   name: "Show latest 10",
   exact: true,
 });
-// The developer's own action: the consumer's Inspect story in the action row,
-// once `selectConsumer` selects it.
-export const ownAction = selectedStoryInspection();
+// The developer's own action: the consumer's Detail on its card, once
+// `selectConsumer` selects it.
+export const ownAction = cardDetail(consumerCard);
 export const selectConsumer = () => selectStory(consumerCard);
 export const ownDetail = consumerCard.getByRole("region", {
   name: `Detail for ${consumer.title}`,

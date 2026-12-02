@@ -1,4 +1,4 @@
-// Inspection belongs to each card: Inspect story opens and closes only its
+// Inspection belongs to each card: its Detail opens and closes only its
 // card's detail, several details stay open together, and neither inspecting
 // nor following a dependency's story reference (which reveals the supplier
 // with its detail open) changes the selected story. The dependency disclosure
@@ -49,7 +49,7 @@ test.use({
     .please(),
 });
 
-test("Inspect story and a dependency reference open details beside each other without changing the selected story", async ({
+test("Detail and a dependency reference open details beside each other without changing the selected story", async ({
   page,
   origin,
 }) => {
@@ -69,7 +69,7 @@ test("Inspect story and a dependency reference open details beside each other wi
     storyCard(backlog, "Story C"),
   ];
 
-  await test.step("the row's Inspect story opens and closes the selected story's detail, and several details stay open", async () => {
+  await test.step("the selected card's Detail opens and closes the selected story's detail, and several details stay open", async () => {
     await (await inspectionToggle(a)).click();
     await expectInspected(a, true);
     await expectSelected(a, true);

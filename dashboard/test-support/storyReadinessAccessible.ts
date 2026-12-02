@@ -50,7 +50,7 @@ export async function expectKeyboardOpensAndClosesDetail(
   taken: Locator,
 ) {
   const readyCard = storyCard(taken, plannedReady.title);
-  // The row's Inspect story keeps the keyboard as it opens and hides detail.
+  // The card's Detail keeps the keyboard as it opens and hides detail.
   const toggle = await inspectionToggle(readyCard);
   await reachByKeyboard(toggle);
   await expectFocusedAndIndicated(page, toggle);
@@ -154,7 +154,7 @@ export async function expectNarrowZoomKeepsLabelsEvidenceAndFailure(
   await expect(canonicalRecord(detail)).toBeVisible();
 
   // The blocked story's detail opens beside the ready story's, which stays
-  // open; its links follow Hide detail in reading order.
+  // open; its links follow its expanded Detail in reading order.
   const blockedCard = storyCard(backlog, plannedBlocked.title);
   await expectBadges(blockedCard, { shown: ["Not ready"] });
   await showColumn(page, "Backlog");

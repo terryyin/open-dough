@@ -1,7 +1,7 @@
-// Where a mounted story's actions live: in the Dashboard action row's
-// Selected story actions once the story is selected, such as its Starts,
-// Inspect story (named Hide detail while its detail is open), Notes, Open
-// terminal and Follow up.
+// Where a mounted story's actions live once the story is selected: its
+// Detail disclosure (Inspect, expanded while its detail is open) on its card,
+// and the rest in the Dashboard action row's Selected story actions, such as
+// its Starts, Notes, Open terminal and Follow up.
 import { expect } from "vitest";
 import { page, type Locator } from "vitest/browser";
 import {
@@ -55,15 +55,27 @@ async function cardStoryAction(card: Locator, name: string | RegExp) {
   return selectedStoryActions().getByRole("button", { name });
 }
 
-export const storyInspect = (card: Locator) =>
-  cardStoryAction(card, names.inspect);
+// The card's Detail disclosure, collapsed or expanded as asked, or in either
+// state; only the selected card offers it.
+export const cardDetail = (card: Locator, expanded?: boolean) =>
+  card.getByRole("button", {
+    name: names.inspect,
+    exact: true,
+    ...(expanded === undefined ? {} : { expanded }),
+  });
 
-export const storyHideDetail = (card: Locator) =>
-  cardStoryAction(card, names.hideDetail);
+// Selects the card's story unless it is selected, and returns its Detail.
+async function cardDetailToggle(card: Locator, expanded?: boolean) {
+  await selectStory(card);
+  return cardDetail(card, expanded);
+}
 
-// Inspect story, by either name it holds.
-export const inspectionToggle = (card: Locator) =>
-  cardStoryAction(card, names.inspection);
+export const storyInspect = (card: Locator) => cardDetailToggle(card, false);
+
+export const storyHideDetail = (card: Locator) => cardDetailToggle(card, true);
+
+// Detail, in either state.
+export const inspectionToggle = (card: Locator) => cardDetailToggle(card);
 
 export const storyNotes = (card: Locator) =>
   cardStoryAction(card, storyNotesNames.control);
@@ -86,10 +98,6 @@ export const selectedStoryAction = (name: string) =>
 
 export const selectedStoryStart = (workflow: StoryWorkflow) =>
   startIn(selectedStoryActions(), workflow);
-
-// The row's Inspect story for the selected story, by either name it holds.
-export const selectedStoryInspection = () =>
-  selectedStoryActions().getByRole("button", { name: names.inspection });
 
 export const selectedStoryNotes = () =>
   selectedStoryActions().getByRole("button", {

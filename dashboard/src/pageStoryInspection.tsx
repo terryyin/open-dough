@@ -1,6 +1,6 @@
 // Which story cards are inspected: disposable UI state (ADR 0008), not part
-// of the URL. The action row's Inspect story opens and closes the selected
-// story's inline detail (`./SelectedStoryInspect.tsx`), several can be open
+// of the URL. The selected card's Detail toggle opens and closes its inline
+// detail (`./StoryCardInspect.tsx`), several can be open
 // at once, and story navigation's reveal in `./Columns.tsx` opens a target's
 // detail from outside its card. Inspection never changes the page's selected
 // story (`./pageStorySelection.tsx`).
