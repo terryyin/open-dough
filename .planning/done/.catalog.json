@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-454_ad-hoc-work.json",
+      "identity": "SEED-454#ad-hoc-work",
+      "completedAt": "2026-12-02T02:51:40.210Z",
+      "blob": "164f43b113b21908516fde15a789ff979dc6cc99"
+    },
+    {
       "fileName": "SEED-413_routed-origin-ci-and-start-origins-via-vitest.json",
       "identity": "SEED-413#routed-origin-ci-and-start-origins-via-vitest",
       "completedAt": "2026-12-01T14:53:44.750Z",
@@ -3612,30 +3618,6 @@
       "identity": "SEED-216#optimization-candidates-tab",
       "completedAt": "2026-11-02T03:33:05.564Z",
       "blob": "bf59f7fe2f5e11183a2e530acf39bf99b72eb05b"
-    },
-    {
-      "fileName": "SEED-192_review-test-optimization-candidates.json",
-      "identity": "SEED-192#review-test-optimization-candidates",
-      "completedAt": "2026-11-01T23:25:56.555Z",
-      "blob": "7808fe342695412e9390d0412adb6ce313b0be54"
-    },
-    {
-      "fileName": "SEED-192_proof-file-version-after-upgrade.json",
-      "identity": "SEED-192#proof-file-version-after-upgrade",
-      "completedAt": "2026-11-01T23:18:56.610Z",
-      "blob": "b4806f1fbeb9a578bf789328be2e6cc1e1badb67"
-    },
-    {
-      "fileName": "SEED-192_read-observed-test-proof.json",
-      "identity": "SEED-192#read-observed-test-proof",
-      "completedAt": "2026-11-01T18:16:21.945Z",
-      "blob": "e8c2e9094a698c07b3a64a5c1ab842738518338d"
-    },
-    {
-      "fileName": "SEED-215_visible-selected-story.json",
-      "identity": "SEED-215#visible-selected-story",
-      "completedAt": "2026-11-01T15:26:05.233Z",
-      "blob": "cc42708af889bca1be2396281a3793ecb9aeafde"
     }
   ],
   "unreadable": []

@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Add a UI UX improvement story at the top…](seeds/SEED-454-ad-hoc-work.md#ad-hoc-work) — SEED-454#ad-hoc-work
-
 ## Backlog list
 
 - [Tidy the Board toolbar and its cues](seeds/SEED-455-tidy-the-board-toolbar.md#tidy-the-board-toolbar) — SEED-455#tidy-the-board-toolbar
