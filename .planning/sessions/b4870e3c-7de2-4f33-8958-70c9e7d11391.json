@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "b4870e3c-7de2-4f33-8958-70c9e7d11391",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T23:28:01.782Z",
+  "story": "SEED-423#read-test-leads-from-a-smaller-reader",
+  "ranges": [
+    {
+      "base": "eb3c2f364f68c6deab9ba02e643c3849be4b0b07",
+      "candidate": "289c1c02f9d97c65dfaeb9549fbe81c925f643a9"
+    },
+    {
+      "base": "289c1c02f9d97c65dfaeb9549fbe81c925f643a9",
+      "candidate": "84f421282f4eeb2f8ec4c748a856768c905f64e4"
+    },
+    {
+      "base": "84f421282f4eeb2f8ec4c748a856768c905f64e4",
+      "candidate": "40e39dafa4b9a109456d6792a1060643914774d6"
+    },
+    {
+      "base": "40e39dafa4b9a109456d6792a1060643914774d6",
+      "candidate": "29e96068265ef5a85d96c2e079d0e056c970dd77"
+    },
+    {
+      "base": "29e96068265ef5a85d96c2e079d0e056c970dd77",
+      "candidate": "c605f18032a83b2f1977f548f6488eb5fdf497e7"
+    },
+    {
+      "base": "c605f18032a83b2f1977f548f6488eb5fdf497e7",
+      "candidate": "4c17545e3758252aab65d47736ab2533b19097a6"
+    },
+    {
+      "base": "4c17545e3758252aab65d47736ab2533b19097a6",
+      "candidate": "fa9ed6deb2d9eb77a95722a25a89ad3a8ab3219c"
+    },
+    {
+      "base": "fa9ed6deb2d9eb77a95722a25a89ad3a8ab3219c",
+      "candidate": "db15777cb6bb9c61e0d0bb3e5f4443c2be0e2bbf"
+    },
+    {
+      "base": "db15777cb6bb9c61e0d0bb3e5f4443c2be0e2bbf",
+      "candidate": "23d0b581ed60210d276e1a9205be0d38f33eb7b7"
+    }
+  ]
+}
