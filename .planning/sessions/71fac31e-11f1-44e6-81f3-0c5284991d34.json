@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "71fac31e-11f1-44e6-81f3-0c5284991d34",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T13:28:58.730Z",
+  "story": "SEED-456#align-review-toolbar-and-panel-rows",
+  "ranges": [
+    {
+      "base": "18efe107fe175a2c596240fd9548de125a064961",
+      "candidate": "feabead8c0eb7ee5201cd36d2da80c1069a618d2"
+    },
+    {
+      "base": "feabead8c0eb7ee5201cd36d2da80c1069a618d2",
+      "candidate": "e49ddd54146d67ecd5f4a1b31e094e5df71d3da5"
+    },
+    {
+      "base": "e49ddd54146d67ecd5f4a1b31e094e5df71d3da5",
+      "candidate": "d4871bbfab213dced812d8ca8146908f2a996962"
+    },
+    {
+      "base": "d4871bbfab213dced812d8ca8146908f2a996962",
+      "candidate": "d1ee611ff11d1be160788b601c1cb369d47fbc4b"
+    },
+    {
+      "base": "d1ee611ff11d1be160788b601c1cb369d47fbc4b",
+      "candidate": "1ddd8cb42f4206fa3bd4014fbbf9689aa54afdb3"
+    }
+  ]
+}
