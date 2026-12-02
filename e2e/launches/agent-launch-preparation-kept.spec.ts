@@ -25,7 +25,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
@@ -93,7 +93,7 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   // After a reload the card offers the resume; another card does not.
   await reloadUntilRead(page);
   await expectSettledPage(page);
-  await expectStartNote(card, "refinement", "Started here, no session yet");
+  await expectKeptStartOnCard(card);
   await expect(otherCard).not.toContainText("Started here");
   await dialogOf(card);
   await expect(dialog).toContainText(

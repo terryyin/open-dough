@@ -14,7 +14,7 @@ import { storyReasonIds } from "./storyReasons.ts";
 export function storyStartGate(
   launches: Pick<
     MachineSessions,
-    "storyStartupOf" | "attemptEvidence" | "attemptOf"
+    "storyStartupOf" | "attemptEvidence" | "attemptOf" | "keptStartOf"
   >,
   sourceId: string,
   identity: string,
@@ -35,6 +35,11 @@ export function storyStartGate(
       : unread
         ? ids.evidence
         : undefined,
+    // Whether this machine keeps the workflow's start with no session from it
+    // yet (`keptStartNote`), which is said only while no startup is underway.
+    keeps: (workflow: LaunchWorkflow) =>
+      startup === undefined &&
+      launches.keptStartOf(sourceId, identity, workflow) !== undefined,
     // A startup whose publication recording stopped keeps its failed answer
     // beside its Start; another startup in need of reconciliation is
     // answered under Startup recovery.

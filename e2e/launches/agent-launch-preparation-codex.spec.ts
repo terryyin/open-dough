@@ -13,7 +13,7 @@ import { expectCodexRetryProgress } from "../../dashboard/test-support/support/c
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -143,7 +143,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     await expect(
       card.getByText("Ready for execution", { exact: true }),
     ).toBeVisible();
-    await expectStartNote(card, "refinement", "Started here, no session yet");
+    await expectKeptStartOnCard(card);
     const wrongHost = await launch(restarted, {
       ...launchRequest,
       workflow: "refinement",

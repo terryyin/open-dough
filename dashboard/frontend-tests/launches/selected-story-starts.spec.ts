@@ -77,21 +77,19 @@ test("a blocked story's row Start execution is disabled and described by its car
   await expect.element(selectedStoryStart("refinement")).toBeEnabled();
 });
 
-test("a story not assessed as ready keeps the row's Start execution offered with its note", async () => {
+test("a story not assessed as ready keeps the row's Start execution offered without a caption", async () => {
   await selectOnBoard(offered);
   const execution = selectedStoryStart("execution");
   await expect.element(execution).toBeEnabled();
-  await expect
-    .element(execution)
-    .toHaveAccessibleDescription("Not assessed as ready");
-  // On this wide page the note shows as the card's Start shows it today.
-  const note = selectedStoryActions().getByText("Not assessed as ready", {
-    exact: true,
-  });
+  await expect.element(execution).toHaveAccessibleDescription("");
   execution.element().focus();
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
   await expect.element(execution).toHaveFocus();
-  await expect.element(note).toBeVisible();
+  expect(
+    selectedStoryActions()
+      .getByText("Not assessed as ready", { exact: true })
+      .elements(),
+  ).toEqual([]);
 });
 
 test("while the selected story starts, the row's Starts are disabled and described by its card's startup status", async () => {
@@ -154,10 +152,10 @@ test("a failed row launch's answer shows once, on the story's card", async () =>
     .element(storyCard(offered.title).getByText(answer))
     .toBeVisible();
   expect(page.getByText(answer).elements()).toHaveLength(1);
-  // The row Start is described by its note and by the card's answer.
+  // The row Start is described by the card's answer.
   await expect
     .element(selectedStoryStart("execution"))
-    .toHaveAccessibleDescription(`Not assessed as ready ${answer}`);
+    .toHaveAccessibleDescription(answer);
 });
 
 test("a Taken selection offers no Starts in the action row", async () => {
@@ -204,16 +202,15 @@ test("at phone width each row Start is its icon with its accessible name", async
   }
 });
 
-test("without hover, a phone row Start keeps its icon form and shows only its note beneath it", async () => {
+test("without hover, a phone row Start keeps its icon form and shows no caption", async () => {
   await emulateMedia([{ name: "hover", value: "none" }]);
   await selectOnBoard(offered, phone);
-  const note = selectedStoryActions().getByText("Not assessed as ready", {
-    exact: true,
-  });
-  await expect.element(note).toBeVisible();
-  expect(box(note).top).toBeGreaterThanOrEqual(
-    box(selectedStoryStart("execution")).bottom,
-  );
+  await expect.element(selectedStoryStart("execution")).toBeVisible();
+  expect(
+    selectedStoryActions()
+      .getByText("Not assessed as ready", { exact: true })
+      .elements(),
+  ).toEqual([]);
   const shownNames = selectedStoryActions()
     .getByText(/^Start (execution|refinement)$/)
     .elements()

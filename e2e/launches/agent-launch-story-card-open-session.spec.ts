@@ -41,7 +41,7 @@ import {
   openInstalledStoryBoard,
 } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
@@ -177,11 +177,7 @@ test.describe("a story's card while its session is open", () => {
       const takenStoryCard = taken.getByRole("article", { name: readyStory });
       const keptStart = await storyStart(takenStoryCard, "execution");
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
-      await expectStartNote(
-        takenStoryCard,
-        "execution",
-        "Started here, no session yet",
-      );
+      await expectKeptStartOnCard(takenStoryCard);
       await expect(keptStart).toBeDisabled();
       await expect(keptStart).toHaveAccessibleDescription(
         describedBy(openSessionNote),

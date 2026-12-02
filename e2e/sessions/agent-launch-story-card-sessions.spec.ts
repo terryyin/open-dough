@@ -118,9 +118,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
       await expectStartsBlocked(action, queued, openSessionNote);
       await expect(
         await action(readyStory, "Refinement"),
-      ).toHaveAccessibleDescription(
-        new RegExp(`Being prepared.*${describedBy(openSessionNote).source}`),
-      );
+      ).toHaveAccessibleDescription(describedBy(openSessionNote));
       await expectSessionEntryInCardText(storyCardSessions(card(readyStory)));
 
       await page.reload();

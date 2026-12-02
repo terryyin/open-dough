@@ -12,10 +12,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  expectStartNote,
-  pressStoryStart,
-} from "../../dashboard/test-support/storyCardControls.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   expect,
@@ -217,7 +214,6 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     parts(page).taken.getByRole("article", { name: "Story A", exact: true }),
   ).toHaveCount(0);
   await expect(credit(prepared).activity).toHaveText("Preparing");
-  await expectStartNote(prepared, "refinement", "Being prepared");
   await expect(
     prepared.getByRole("article", { name: "Refinement session" }),
   ).toContainText(cursor.sessionId);

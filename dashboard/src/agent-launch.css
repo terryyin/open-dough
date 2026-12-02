@@ -27,10 +27,6 @@
   height: var(--label-icon-size);
 }
 
-.start-launch-noted {
-  border-style: dashed;
-}
-
 .start-launch-button:disabled,
 .launch-open button:not(.frame-button):disabled {
   color: var(--quiet);
@@ -176,9 +172,9 @@
 }
 
 /* Without hover, read the note of a noted action in the Dashboard action
-   row (a Start's limitation, or Notes' state) beside its action. The tooltip
-   remains that action's single accessible description; no launch or second
-   disclosure is needed to discover the note. */
+   row (Notes' state) beside its action. The tooltip remains that action's
+   single accessible description; no second disclosure is needed to discover
+   the note. */
 @media (hover: none) {
   .dashboard-action-noted {
     display: flex;

@@ -3,10 +3,9 @@
 // on the story, with an optional instruction of their own. Every word comes
 // from the workflow (`launchWorkflows`). A story the workflow notes
 // (execution: not assessed as ready; refinement: being prepared) is offered
-// the same Start, described by that note, which its trigger shows and the
-// dialog repeats; the session is asked anyway, and the instruction can say
-// what to do first. Its control is a Dashboard action
-// (`./StartLaunchTrigger.tsx`): the selected story's Starts
+// the same Start, whose dialog states the note; the session is asked anyway,
+// and the instruction can say what to do first. Its control is a Dashboard
+// action (`./StartLaunchTrigger.tsx`): the selected story's Starts
 // (`./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`). A failed or
 // uncertain answer shows on the story's card (`./StoryCardLaunches.tsx`),
 // which the Start names among what describes it; while the story starts, its
@@ -22,7 +21,7 @@
 import { hostName } from "./sessionCapabilities.ts";
 import { skillInvocation } from "./hostDescription.ts";
 import type { AgentLaunchRequest } from "./agentLaunch.ts";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   defaultSessionPolicy,
   launchArguments,
@@ -91,7 +90,7 @@ export function StartLaunch({
   // The kept claim's host/model and shown workspace when this Start resumes
   // a start whose claim or announcement is already published.
   readonly resumes?: KeptStart;
-  // The workflow's note on this story, if any.
+  // The workflow's note on this story, if any, which the dialog states.
   readonly note: string | undefined;
   // The story's launch attempt for this workflow; the story's card shows its
   // answer.
@@ -120,7 +119,6 @@ export function StartLaunch({
       ? establishesForHost(host)
       : establishesForHost;
   const named = name.toLowerCase();
-  const id = useId();
   const starting = attempt?.kind === "starting";
   // At handoff the keyboard goes to the story's card, which its startup
   // status describes. Open-session unavailability is held separately so
@@ -139,9 +137,7 @@ export function StartLaunch({
   const policy = resumes === undefined ? chosenPolicy : policyOf(resumes);
   const words = { workflow, policy, establishesStart, resumes };
   const refused = useRef(false);
-  const noteId = `${id}-note`;
   const described = useFrameDescription(
-    note !== undefined ? noteId : undefined,
     unavailableReason,
     attempt !== undefined && !starting
       ? storyReasonIds(work.identity).answer(workflow)
@@ -154,8 +150,6 @@ export function StartLaunch({
         workflow={workflow}
         label={`Start ${named}`}
         launcher={launcher}
-        note={note}
-        noteId={noteId}
         described={described}
         unavailable={unavailable}
         openDialog={openDialog}

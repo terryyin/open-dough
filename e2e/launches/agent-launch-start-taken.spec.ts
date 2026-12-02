@@ -2,8 +2,8 @@
 // story among the Dashboard actions (../../dashboard/server/agentLaunches.ts,
 // ../../dashboard/src/SelectedKeptStart.tsx), reached through a refused first
 // launch (../../dashboard/test-support/keptStartJourney.ts). That story offers
-// Start execution described by "Started here, no session yet", its card
-// offers none, and no other selected Taken story does. Start there opens the session in the same workspace, never a second
+// Start execution, its card says "Started here, no session yet" and offers
+// none, and no other selected Taken story does. Start there opens the session in the same workspace, never a second
 // claim, and the offer goes. The refused launch's answer and kept start at
 // the boundary: ../../dashboard/backend-tests/launches/agent-launch-start-taken-refused.spec.ts.
 
@@ -26,10 +26,11 @@ import {
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { expectSettledPage } from "../../dashboard/test-support/dashboardPage.ts";
+import { expectKeptStartOnCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 
-test("the selected Taken story's row offers Start, described by the card's words, while this machine keeps a start with no session, and Start opens the session in the same workspace", async ({
+test("the selected Taken story's row offers Start and its card says the kept start, while this machine keeps a start with no session, and Start opens the session in the same workspace", async ({
   page,
   dashboard,
   origin,
@@ -45,9 +46,7 @@ test("the selected Taken story's row offers Start, described by the card's words
   await expect(otherTakenCard).not.toContainText("Started here");
   const keptStart = await selectKeptStart(takenStoryCard);
   await expect(keptStart).toBeVisible();
-  await expect(keptStart).toHaveAccessibleDescription(
-    /Started here, no session yet/,
-  );
+  await expectKeptStartOnCard(takenStoryCard);
 
   // Start there opens the session in the same workspace, with no second claim.
   dashboard.claudeScenario("launched");

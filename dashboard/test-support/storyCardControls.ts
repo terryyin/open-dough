@@ -181,14 +181,7 @@ export async function pointerDownOn(action: Locator) {
   await action.page().mouse.down();
 }
 
-// A Start's note: part of the Start's accessible description, shown in the
-// Start's tooltip.
-export async function expectStartNote(
-  card: Locator,
-  workflow: StoryWorkflow,
-  note: string,
-) {
-  await expect(await storyStart(card, workflow)).toHaveAccessibleDescription(
-    new RegExp(note),
-  );
+// A story started here with no session yet: its card's launch facts say so.
+export async function expectKeptStartOnCard(card: Locator) {
+  await expect(card).toContainText("Started here, no session yet");
 }

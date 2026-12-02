@@ -19,7 +19,7 @@ function expectDesktopHover() {
   expect(matchMedia("(hover: hover) and (pointer: fine)").matches).toBe(true);
 }
 
-test("Backlog offers execution then refinement with an assessment note when needed, and Taken offers neither", async () => {
+test("Backlog offers execution then refinement without a caption, and Taken offers neither", async () => {
   expectDesktopHover();
   const ready = makeMe.aWorkEntry
     .with({
@@ -39,10 +39,10 @@ test("Backlog offers execution then refinement with an assessment note when need
   const { group, execution, refinement, show } =
     await mountStoryLaunches(ready);
 
-  const offered = async (description: string) => {
+  const offered = async () => {
     await expect.element(execution).toBeEnabled();
     await expect.element(refinement).toBeEnabled();
-    await expect.element(execution).toHaveAccessibleDescription(description);
+    await expect.element(execution).toHaveAccessibleDescription("");
     await expect.element(refinement).toHaveAccessibleDescription("");
     expect(
       [...group.element().querySelectorAll("button")].map(
@@ -50,22 +50,14 @@ test("Backlog offers execution then refinement with an assessment note when need
       ),
     ).toEqual(["Start execution", "Start refinement"]);
   };
-  await offered("");
+  await offered();
   expectGlyph(execution, "play");
   expectGlyph(refinement, "pencil-line");
   expect(box(execution).top).toBeCloseTo(box(refinement).top, 0);
-  await userEvent.hover(execution);
-  // An un-noted Start's tooltip holds only its name.
-  expect(
-    group.element().querySelector(".dashboard-action-tooltip-note"),
-  ).toBeNull();
-  await userEvent.unhover(execution);
 
   show(unassessed);
-  await offered(notReady);
-  await expect
-    .element(group.getByText(notReady, { exact: true }))
-    .not.toBeVisible();
+  await offered();
+  expect(group.getByText(notReady, { exact: true }).elements()).toEqual([]);
 });
 
 function expectGlyph(action: Locator, glyph: string) {
@@ -103,9 +95,7 @@ test("story Starts keep their reading order and visible keyboard focus at narrow
     const first = box(execution);
     const second = box(refinement);
     expect(second.top >= first.bottom || second.left >= first.right).toBe(true);
-    await expect
-      .element(group.getByText(notReady, { exact: true }))
-      .not.toBeVisible();
+    expect(group.getByText(notReady, { exact: true }).elements()).toEqual([]);
     execution.element().focus();
     await userEvent.tab();
     await expect.element(refinement).toHaveFocus();
@@ -153,7 +143,7 @@ const preparingStory = makeMe.aWorkEntry
   })
   .please();
 
-test("noted Starts explain their offers on hover, focus and in the launch dialog", async () => {
+test("Starts the workflow notes show no caption on hover or focus, and their launch dialog states the note", async () => {
   expectDesktopHover();
   const { group, execution, refinement } =
     await mountStoryLaunches(preparingStory);
@@ -171,24 +161,20 @@ test("noted Starts explain their offers on hover, focus and in the launch dialog
       sentence: "This story is being prepared.",
     },
   ];
+  const captions = (note: string) =>
+    group.getByText(note, { exact: true }).elements();
   for (const { action, name, note, sentence } of noted) {
     await expect.element(action).toBeEnabled();
     await expect.element(action).toHaveAccessibleName(name);
-    await expect.element(action).toHaveAccessibleDescription(note);
-    const text = group.getByText(note, { exact: true });
-    await expect.element(text).not.toBeVisible();
+    await expect.element(action).toHaveAccessibleDescription("");
+    expect(captions(note)).toEqual([]);
     await userEvent.hover(action);
-    await expect.element(text).toBeVisible();
-    await expect.element(text).toBeInViewport({ ratio: 1 });
-    const tooltip = text.element().closest(".frame-tooltip");
-    expect(tooltip).not.toBeNull();
-    expect(tooltip?.getAttribute("aria-hidden")).toBe("true");
+    expect(captions(note)).toEqual([]);
     await userEvent.unhover(action);
-    await expect.element(text).not.toBeVisible();
     action.element().focus();
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
     await expect.element(action).toHaveFocus();
-    await expect.element(text).toBeVisible();
+    expect(captions(note)).toEqual([]);
 
     await userEvent.keyboard("{Enter}");
     const { dialog } = launchDialog(`${name} in Claude Code`);
@@ -198,11 +184,10 @@ test("noted Starts explain their offers on hover, focus and in the launch dialog
     await userEvent.keyboard("{Escape}");
     await expect.element(dialog).not.toBeInTheDocument();
     action.element().blur();
-    await expect.element(text).not.toBeVisible();
   }
 });
 
-test("noted Starts remain visually distinct from unavailable Starts in both schemes", async () => {
+test("offered Starts remain visually distinct from unavailable Starts in both schemes", async () => {
   expectDesktopHover();
   const { execution, refinement, show, readingLaunches } =
     await mountStoryLaunches(preparingStory);

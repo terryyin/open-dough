@@ -15,7 +15,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   storyInspect,
   pressStoryStart,
   storyStart,
@@ -205,11 +205,7 @@ test("a Take whose session is refused reconciles with that Take: its Taken card 
     "Launch failed: Claude Code refused",
   );
   await expectSettledPage(page);
-  await expectStartNote(
-    takenStory,
-    "execution",
-    "Started here, no session yet",
-  );
+  await expectKeptStartOnCard(takenStory);
   await expect(takenStory.getByRole("button", { disabled: true })).toHaveCount(
     0,
   );

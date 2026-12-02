@@ -174,7 +174,7 @@ and `cardDetail` in `page-objects/storyActions.ts` locates it.
 
 ### 6. Starts show no caption; the card says a kept Start
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Examples 4 and 5: no Start shows a note under it, in its tooltip,
 or in its accessible description; the dialog keeps its state sentence; a kept
@@ -193,6 +193,22 @@ tooltip note sat 0.445 in the viewport once the selected story's actions
 moved left. Slice 4's reader selection missed this spec. This slice retires
 that note and rewrites the case; its proof runs the spec in every frontend
 project (`chromium` and `chromium-desktop`).
+
+Learning: Notes (`StoryNotesControl.tsx`) still uses the noted
+`DashboardAction` form, so it stays; only the Start's use retires. Its
+no-hover rules still sit in `agent-launch.css` and no test covers a noted
+action without hover; the refactor named moving them to
+`dashboard-actions.css` with a Notes no-hover case as a follow-up.
+`storyStartGate.keeps` now owns when a kept Start is said. The evaluation
+overlay `Distribution/evaluation/cases/guidance-checks/launch-command-tests/overlay/dashboard/AGENT-LAUNCH.md`
+is a case fixture of another project's guidance and stays.
+
+## Story obligations
+
+### G1. No frontend case shows Not ready beside the captionless Start
+Reported: slice 6 — "no frontend spec asserts card shows Not ready and Preparing"
+Story clause: "A not-ready story's Start execution shows no caption below it; the card still shows Not ready."
+Disposition: proved by slice 6: `e2e/stories/story-dependencies.spec.ts:167-172` (the same card's Start execution lacks the "Not assessed as ready" description while its badges show Not ready; run `s6-e2e-2`)
 
 ## Proof ownership
 

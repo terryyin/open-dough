@@ -59,10 +59,9 @@ export function SelectedBacklogStarts({
     const dependencyNamed = workflow === "execution" && dependencyBlocks;
     return {
       resumes,
-      note:
-        resumes !== undefined && gate.startup === undefined
-          ? keptStartNote
-          : launchWorkflows[workflow].note(entry),
+      note: gate.keeps(workflow)
+        ? keptStartNote
+        : launchWorkflows[workflow].note(entry),
       attempt: gate.attemptOf(workflow),
       unavailable: gate.blocked || dependencyNamed,
       unavailableReason:

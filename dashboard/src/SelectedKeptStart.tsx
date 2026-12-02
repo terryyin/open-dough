@@ -26,12 +26,12 @@ export function SelectedKeptStart({
   readonly hasOpenSession: boolean;
   readonly launches: Pick<
     MachineSessions,
-    "start" | "storyStartupOf" | "attemptEvidence" | "attemptOf"
+    "start" | "storyStartupOf" | "attemptEvidence" | "attemptOf" | "keptStartOf"
   >;
 }) {
   // The card's session list consumes the handoff, so this lists none.
   const { onStart } = useStoryLaunchHandoff(launches, sourceId, entry, []);
-  const { startup, blocked, reason, attemptOf } = storyStartGate(
+  const { keeps, blocked, reason, attemptOf } = storyStartGate(
     launches,
     sourceId,
     entry.identity,
@@ -45,7 +45,7 @@ export function SelectedKeptStart({
       establishesStart
       options={undefined}
       resumes={kept}
-      note={startup === undefined ? keptStartNote : undefined}
+      note={keeps("execution") ? keptStartNote : undefined}
       attempt={attemptOf("execution")}
       unavailable={blocked}
       // The row's startup frame adds the story's startup status.

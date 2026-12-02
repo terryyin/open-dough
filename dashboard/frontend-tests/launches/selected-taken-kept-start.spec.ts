@@ -66,6 +66,19 @@ test("the selected Taken story's row resumes its kept start in the kept dialog, 
   await expect.element(startExecution).toHaveFocus();
 });
 
+test("the selected Taken story's card says its start is kept, and its row Start is described by nothing else", async () => {
+  await mountKeptStart();
+  await boardReading.selectStory(kept.title);
+  await expect
+    .element(
+      storyCard(kept.title).getByText("Started here, no session yet", {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  await expect.element(startExecution).toHaveAccessibleDescription("");
+});
+
 test("the row's kept Start is unavailable while the story has an open session, described by the card's reason", async () => {
   await mountKeptStart(
     makeMe.aMachineAnswer

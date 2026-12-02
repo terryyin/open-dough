@@ -64,8 +64,7 @@ export function StoryNotesControl({
   return (
     <>
       {inDashboardActions ? (
-        // The row says the state as its Starts say theirs, in the control's
-        // note.
+        // The row says the state in the control's note.
         <DashboardActionButton
           name={name}
           icon={NotebookPen}

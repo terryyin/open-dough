@@ -6,7 +6,6 @@ import { keptStarts, runningStarts } from "../agentLaunchBoundary.ts";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import { installedStoryBoard } from "../installedStoryCardPage.ts";
 import {
-  expectStartNote,
   storyHideDetail,
   storyInspect,
   pressStoryStart,
@@ -69,9 +68,6 @@ export async function expectStartProgress(
     await expect(
       backlogCard.getByText("Changed since readiness review", { exact: true }),
     ).toBeVisible();
-    await expect(await storyStart(backlogCard, "execution")).not.toHaveClass(
-      /start-launch-noted/,
-    );
     await (await storyInspect(backlogCard)).click();
     await expect(
       backlogCard.getByRole("region", { name: "Detail for Story A" }),
@@ -161,11 +157,6 @@ export async function expectStartProgress(
       await expect(
         viewed.getByRole("article", { name: "Story A", exact: true }),
       ).toContainText(words);
-      await expectStartNote(
-        viewed.getByRole("article", { name: "Story A", exact: true }),
-        "refinement",
-        "Being prepared",
-      );
       await expect(
         parts(viewed).taken.getByRole("article", {
           name: "Story A",

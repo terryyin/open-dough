@@ -13,7 +13,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -76,7 +76,7 @@ test("Start execution closes at acceptance while its Take is held, and continuin
     { timeout: 30_000 },
   );
   await expect(claimed).not.toContainText("Local startup in progress");
-  await expectStartNote(claimed, "execution", "Started here, no session yet");
+  await expectKeptStartOnCard(claimed);
   await expect(claimed.getByRole("button", { disabled: true })).toHaveCount(0);
   expect(await keptStarts(dashboard)).toHaveLength(1);
 

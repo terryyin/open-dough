@@ -11,7 +11,7 @@ import {
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
@@ -78,7 +78,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   const reloaded = parts(page).backlog.getByRole("article", {
     name: "Story A",
   });
-  await expectStartNote(reloaded, "refinement", "Started here, no session yet");
+  await expectKeptStartOnCard(reloaded);
   await pressStoryStart(reloaded, "refinement");
   await expect(dialog.getByRole("group", { name: "Session" })).toContainText(
     "Isolated workspace · One-shot · Wait for review, as this kept start was started.",

@@ -60,12 +60,12 @@ test("touch inspection reads dependency, readiness and Start limitations without
   const card = storyCard(parts(page).backlog, consumer.title);
   const execution = await storyStart(card, "execution");
   await expect(execution).toBeDisabled();
-  // The selected story's row Start reads its note without hovering.
+  // The selected story's row Start shows no caption without hovering.
   await expect(
     parts(page).dashboardActions.getByText("Not assessed as ready", {
       exact: true,
     }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(card.locator(".dependency-start-reason")).toContainText(
     "2 blocking dependencies",
   );

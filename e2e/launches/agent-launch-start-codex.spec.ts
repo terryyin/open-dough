@@ -7,7 +7,7 @@ import { keptStarts } from "../../dashboard/test-support/agentLaunchBoundary.ts"
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
-  expectStartNote,
+  expectKeptStartOnCard,
   storyHideDetail,
   storyInspect,
   pressStoryStart,
@@ -84,9 +84,6 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await expect(
     queued.getByText("Changed since readiness review", { exact: true }),
   ).toBeVisible();
-  await expect(await storyStart(queued, "execution")).not.toHaveClass(
-    /start-launch-noted/,
-  );
   await (await storyInspect(queued)).click();
   await expect(
     queued.getByRole("region", { name: "Detail for Story A" }),
@@ -164,7 +161,7 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await untilPageRequestsAnswered(page);
   await expectSettledPage(page);
   await expect(readRevision).toContainText(shortRevision(revision));
-  await expectStartNote(claimed, "execution", "Started here, no session yet");
+  await expectKeptStartOnCard(claimed);
   await pressStoryStart(claimed, "execution");
   await expect(dialog).toHaveAccessibleName("Start execution in Codex");
   await expect(dialog).toContainText("Start publishes no second Take");

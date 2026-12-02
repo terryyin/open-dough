@@ -157,8 +157,8 @@ export const runningStartSchema = z.object({
 
 export type RunningStart = z.infer<typeof runningStartSchema>;
 
-// What a card says beside its Start while this machine keeps the start that
-// took or prepared the story and no session was started from it.
+// What a story's card and its Start's dialog say while this machine keeps the
+// start that took or prepared the story and no session was started from it.
 export const keptStartNote = "Started here, no session yet";
 
 // Why every Start on a story's card is unavailable while that story still has

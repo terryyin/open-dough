@@ -90,8 +90,6 @@ const test = base.extend<{
   },
 });
 
-const notReadyNote = "Not assessed as ready";
-
 test.describe("a card's sessions whatever Claude Code lists", () => {
   let columnsJourney: StoryColumnsJourney;
   test.beforeAll(async () => {
@@ -132,9 +130,7 @@ test.describe("a card's sessions whatever Claude Code lists", () => {
       await expectStartsBlocked(action, backlog, openSessionNote);
       await expect(
         await action(notRefinedStory, "Execution"),
-      ).toHaveAccessibleDescription(
-        new RegExp(`${notReadyNote}.*${describedBy(openSessionNote).source}`),
-      );
+      ).toHaveAccessibleDescription(describedBy(openSessionNote));
     };
 
     dashboard.claudeListingFails(true);

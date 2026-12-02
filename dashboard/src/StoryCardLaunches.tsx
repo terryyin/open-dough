@@ -1,12 +1,14 @@
-// A story card's launch facts: its startup status, the reasons the story's
-// Starts in the Dashboard actions are described by (`./storyReasons.ts`,
-// `./SelectedBacklogStarts.tsx`, `./SelectedKeptStart.tsx`), the answers of
-// those Starts, creation entries and Session entries. Open sessions and
+// A story card's launch facts: its startup status, whether this machine keeps
+// a start of the story, the reasons the story's Starts in the Dashboard
+// actions are described by (`./storyReasons.ts`, `./SelectedBacklogStarts.tsx`,
+// `./SelectedKeptStart.tsx`), the answers of those Starts, creation entries
+// and Session entries. Open sessions and
 // startup evidence gate every Start (`./storyStartGate.ts`), and a launch
 // focuses its entry (`./storyLaunchHandoff.tsx`).
 
 import type { WorkEntry } from "./publishedWork.ts";
 import {
+  keptStartNote,
   storyCardSessionsOf,
   launchWorkflowNames,
   openSessionStartReason,
@@ -90,6 +92,7 @@ export function StoryCardLaunches({
           />
         </div>
       )}
+      {launchWorkflowNames.some(gate.keeps) && <p>{keptStartNote}</p>}
       {gate.unread && (
         <p
           id={ids.evidence}
