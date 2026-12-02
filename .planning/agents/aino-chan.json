@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "identity": "SEED-353#declare-active-review-repository-histories",
+  "mode": "story-branch",
+  "branch": "codex/declare-active-review-repository-histories-throu",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
