@@ -29,7 +29,7 @@ current overview. The sibling owns stream recovery after redeploy, the
 ### 1. Capture a comparable Development baseline
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: With the current deployed Development page settled and Recently done
@@ -66,6 +66,35 @@ movement, absent changes or unobservable freshness cannot establish the
 baseline. Retry under matching conditions if available. If the expected
 savings path is contradicted or no valid baseline is obtainable, pause the
 dependent slices and record the evidence.
+
+Execution evidence (2026-12-02 22:16:50–22:21:52 UTC, accepted as the
+baseline):
+
+- Observer: `node .overview-observer.mjs <outDir> 300` (scratch, worktree
+  root, `env -u NO_COLOR -u FORCE_COLOR caffeinate -s -i`), headless
+  Chromium 1400×900, `/?project=open-dough`, Sessions sidebar open and Recently
+  done sessions expanded (20 rows, 6–7 open), prior settle rule, then 300 s.
+  CDP `Network.*` plus a MutationObserver on the sidebar rows. Raw capture
+  and bodies: `~/.claude/jobs/6e6f6bc3/tmp/before1/` (job-scoped).
+- Conditions: page `visible` at both ends; listener pid 29937 on deployment
+  `0dfa587f11b9` throughout; one stream held all 300 s. **Origin trunk moved**
+  `0cc4c9bf` → `2281e356` → `8cc12199` → `cb7f741f` → `7bedd0ee`
+  (stream `message` `changed: true` from 19.7 s). Trunk then took a commit
+  every 0.5–2 minutes, so no quiet 300 s window was available.
+- Overview: 23 GETs (22 full, 1 unchanged), 15,970,000 B encoded total
+  (full answers 725,601–726,710 B encoded, 3.65 MB decoded); 34
+  `machine-sessions-revision` events, 31 distinct new revisions; 0 failed
+  overview reads. Most reads followed a notice within 1 s.
+- Changed parts between consecutive full answers: 0–2 of 1,636 records
+  (2 additions, 0 removals, order never changed) plus some of `attempts`,
+  `starts`, `keptStarts`, `workspaces`, `historyRevision`. Changed records
+  and changed other fields alone gzip to 449–4,403 B per reply (>99% less),
+  so the savings path holds.
+- Freshness gap on the before deployment: revision `e08dc3ff` was announced
+  at 213 s and repeated every ~15 s to the end, yet no overview GET followed
+  the 198 s read, so it never reached the page (≥87 s). Cause not diagnosed.
+- `ci-follow-up`: 4 × 503 alternating with 4 × 200; each 503 body was
+  `{"error":"The operation was aborted"}`.
 
 ### 2. Serve a smaller overview to a viewer with a usable revision
 
@@ -150,10 +179,17 @@ why and reassess based on the captured observations.
 
 ## Current decisions
 
-- Execute in Trunk Mode (`--trunk`) so the normal
-  [Dashboard watcher](../../../scripts/watch-dashboard.mjs) can deploy the
-  accepted implementation before slice 4. Confirm the actual serving revision
-  after delivery. This comparison does not require a tagged release.
+- Execute in Story Branch Mode (the established start). Run slices 2–3 on
+  the story branch, land through Dough Land, then run slice 4 once the normal
+  [Dashboard watcher](../../../scripts/watch-dashboard.mjs) serves the landed
+  revision, before wrap-up. Confirm the actual serving revision. This
+  comparison does not require a tagged release.
+- Comparable windows (Terry, 2026-12-03): both windows require a stable
+  deployment and a held stream. Trunk movement is tolerated because overview
+  reads follow only `machine-sessions-revision` notices.
+- Freshness (Terry, 2026-12-03): slice 3 diagnoses the before deployment's
+  unread announced revision and fixes it if in scope. Slice 4 judges each
+  announced change against the 15 s refresh cadence.
 - One representation, with full and compact views of the same observation.
   [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
   keeps the local session evidence and SSE boundary in place.
