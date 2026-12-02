@@ -150,6 +150,25 @@ transition and that no CI status transition was observed. Its recommendations:
 Learning: the report sits at the 250-line file-size limit after slice 1's
 tables were merged, so any further addition needs a split.
 
+## Execution complete
+
+Product advice: The baseline answers the story's question within its limits.
+Each refinement it recommends keeps ADR 0002 §5's pinned published reads, and
+no correction is needed. Three follow-ups are worth the maintainer's choice:
+
+- Rerun the Development interval while trunk and deployment are quiet, before
+  any Sessions overview change. That gives the next optimization its missing
+  quiet 5-minute "before" measurement, as ADR 0010 asks.
+- Investigate the reopened revision streams after a redeploy. In interval 2
+  they got no `message` and the client aborted each one, so the page fell back
+  to HTTP for the rest of the interval, costing 19 overview reads (4.35 MB).
+- Investigate the `ci-follow-up` answer of 503 in every interval.
+
+This traffic work sits outside the current near-future direction (intent
+review). It was queued as the consumer of the delivered SSE and history
+stories, so it is no digression. The process findings are recorded as DD-672
+(recurrence) and DD-677 in `DearDough.md`.
+
 ## Decisive premises
 
 | Premise | Consuming operation | Observation (form and profile) | When | Result |
