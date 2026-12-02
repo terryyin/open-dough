@@ -179,7 +179,7 @@ its popover root, story-naming name and separate visible label do not fit
 ### 3. Each review-layout case proves one promise
 
 Type: Structure
-Status: planned
+Status: done
 
 Correction: removes finding 3's test-suite weakness, where one failure
 cannot name the broken promise and a literal colour can drift from the
@@ -203,6 +203,14 @@ promised agreement. Product behavior is unchanged.
 Proof: each new case fails when its own promise is broken in a scratch edit
 (revert before commit) and the split files pass. Run the three specs on their
 instances.
+
+Accepted proof: two scratch product breaks each failed only the cases whose
+promise they broke, and the split specs and the state page's other importers
+pass. The desktop Done-story mount shows a session block, so Mark as
+reviewed's red is compared with the session block's, not `--problem`. The
+phone alignment case lives in `recently-done-review-toolbar-phone.spec.ts`
+to keep the state-mount spec under 250 lines; both phone cases open through
+`selectedOnPhone` in `recently-done-review-phone-page.ts`.
 
 ## Decisive premises
 

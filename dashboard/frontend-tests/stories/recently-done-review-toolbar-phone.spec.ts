@@ -1,0 +1,19 @@
+// On a phone's touch screen, the selected Done story's toolbar review action
+// sits like Notes: as tall and top-aligned, before and after the mark.
+// The desktop's form: ./recently-done-review-toolbar-desktop.spec.ts.
+import { test } from "vitest";
+import {
+  selectedOnPhone,
+  tapOnceShown,
+} from "./recently-done-review-phone-page.ts";
+import {
+  expectSitsLikeNotes,
+  storyA,
+} from "./recently-done-review-state-mount-page.ts";
+
+test("on a phone's touch screen the review action sits like Notes in the toolbar", async () => {
+  const card = await selectedOnPhone(storyA);
+  await expectSitsLikeNotes(card, card.markAsReviewed);
+  await tapOnceShown(card.markAsReviewed);
+  await expectSitsLikeNotes(card, card.reviewedButton);
+});
