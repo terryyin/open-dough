@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner ([plan](slice-plans/934-run-the-entire-dashboard-backend-unit-suite-on-vitest/PLAN.md))
-
 ## Backlog list
 
 - [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes

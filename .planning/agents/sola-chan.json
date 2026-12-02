@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Sola-chan",
-  "email": "sola-chan@example.org",
-  "identity": "SEED-413#retire-legacy-dashboard-backend-runner",
-  "mode": "story-branch",
-  "branch": "claude/run-the-entire-dashboard-backend-unit-suite-on-n",
-  "host": "claude"
-}
