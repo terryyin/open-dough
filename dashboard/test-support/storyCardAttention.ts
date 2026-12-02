@@ -21,7 +21,8 @@ export const attentionCountsOn =
     );
   };
 
-// Published story facts exclude local session UI and the conditional Ready scan;
+// Published story facts exclude local session UI, the selected card's Detail
+// disclosure and the conditional Ready scan;
 // ../frontend-tests/sessions/compact-session-entry.spec.ts observes its canonical assessment and visibility.
 export const publishedFactsOf = async (card: Locator) => {
   let facts: string | null = null;
@@ -38,7 +39,7 @@ export const publishedFactsOf = async (card: Locator) => {
           return null;
         const copy = element.cloneNode(true) as HTMLElement;
         const localPresentation = copy.querySelectorAll(
-          `.story-card-sessions, .story-card-attention, .story-card-session-open-reason, .story-card-preparation .badge-ready, .story-card-done`,
+          `.story-card-sessions, .story-card-attention, .story-card-session-open-reason, .story-card-preparation .badge-ready, .story-card-done, .story-card-inspect`,
         );
         for (const part of localPresentation) part.remove();
         return copy.textContent;

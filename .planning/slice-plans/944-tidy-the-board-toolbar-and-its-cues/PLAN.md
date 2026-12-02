@@ -172,6 +172,14 @@ Learning: the card's toggle is a "Detail" disclosure (`aria-expanded`) like
 the Done history; `StoryCardInspect.tsx` replaces `SelectedStoryInspect.tsx`,
 and `cardDetail` in `page-objects/storyActions.ts` locates it.
 
+CI repair: run 46828051126 on `556fb60a4` failed
+`e2e/sessions/agent-launch-attention-taken.spec.ts:109` (published facts read
+the selected card's Detail; `storyCardAttention.ts` now drops
+`.story-card-inspect` with the other local parts) and
+`navigation/dashboard-header.spec.ts:43` (Detail 0.848 in view at 320×256:
+the Start caption's wrapped row squeezed the Board; slice 6 removed it, run
+46830194873's dashboard-frontend job passed).
+
 ### 6. Starts show no caption; the card says a kept Start
 Type: Behavior
 Status: done
