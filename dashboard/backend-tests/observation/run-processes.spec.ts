@@ -127,49 +127,45 @@ test(
   nestedRunTimeoutMs,
 );
 
-// Each group runner's setup shares this sweep.
-for (const [runner, globalSetup] of [
-  ["Dashboard Backend Test: ", "backendGlobalSetup.ts"],
-  ["E2E Test: ", "e2eGlobalSetup.ts"],
-] as const)
-  test(
-    `${runner}a run's own teardown ends a process its workers could not reach and fails naming it`,
-    async () => {
-      // The inner run uses the suite's global setup to take its own run identity
-      // and sweep at its end.
-      const workDir = mkdtempSync(path.join(tmpdir(), "run-processes-"));
-      const record = path.join(workDir, "orphan.json");
-      try {
-        const run = await runInnerPlaywright(
-          workDir,
-          {
-            ...innerConfig(workDir, "orphan-held-teardown.proof.ts"),
-            timeout: 3_000,
-            reporter: [[quietReporter]],
-            globalSetup: path.join(support, globalSetup),
-          },
-          { OPEN_DOUGH_ORPHAN_RECORD: record },
-        );
-        const output = `${run.stdout}${run.stderr}`;
-        const orphan = JSON.parse(readFileSync(record, "utf8")) as {
-          pid: number;
-          runId: string;
-        };
-        expect(run.status, output).not.toBe(0);
-        expect(output).toContain(
-          'Test timeout of 3000ms exceeded while running "afterEach" hook.',
-        );
-        expect(output).toContain("ERROR outside a test:");
-        expect(output).toContain(
-          "The run left 1 of its processes running after its workers exited, now ended.",
-        );
-        expect(output).toContain(`pid ${String(orphan.pid)} (up `);
-        expect(output).toContain("dough-run-processes-orphan");
-        expect(processAlive(orphan.pid)).toBe(false);
-        expect(processesOfRun(orphan.runId)).toEqual([]);
-      } finally {
-        rmSync(workDir, { recursive: true, force: true });
-      }
-    },
-    nestedRunTimeoutMs,
-  );
+// E2E Test's setup takes this sweep.
+test(
+  "E2E Test: a run's own teardown ends a process its workers could not reach and fails naming it",
+  async () => {
+    // The inner run uses the suite's global setup to take its own run identity
+    // and sweep at its end.
+    const workDir = mkdtempSync(path.join(tmpdir(), "run-processes-"));
+    const record = path.join(workDir, "orphan.json");
+    try {
+      const run = await runInnerPlaywright(
+        workDir,
+        {
+          ...innerConfig(workDir, "orphan-held-teardown.proof.ts"),
+          timeout: 3_000,
+          reporter: [[quietReporter]],
+          globalSetup: path.join(support, "e2eGlobalSetup.ts"),
+        },
+        { OPEN_DOUGH_ORPHAN_RECORD: record },
+      );
+      const output = `${run.stdout}${run.stderr}`;
+      const orphan = JSON.parse(readFileSync(record, "utf8")) as {
+        pid: number;
+        runId: string;
+      };
+      expect(run.status, output).not.toBe(0);
+      expect(output).toContain(
+        'Test timeout of 3000ms exceeded while running "afterEach" hook.',
+      );
+      expect(output).toContain("ERROR outside a test:");
+      expect(output).toContain(
+        "The run left 1 of its processes running after its workers exited, now ended.",
+      );
+      expect(output).toContain(`pid ${String(orphan.pid)} (up `);
+      expect(output).toContain("dough-run-processes-orphan");
+      expect(processAlive(orphan.pid)).toBe(false);
+      expect(processesOfRun(orphan.runId)).toEqual([]);
+    } finally {
+      rmSync(workDir, { recursive: true, force: true });
+    }
+  },
+  nestedRunTimeoutMs,
+);

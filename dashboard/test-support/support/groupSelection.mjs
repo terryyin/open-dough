@@ -7,9 +7,8 @@ import { selectedFiles } from "./testFiles.mjs";
 const dashboard = fileURLToPath(new URL("../../", import.meta.url));
 
 // While a dashboard group holds both engines, a spec that imports Vitest runs
-// on Vitest and every other spec on Playwright. The group command, the
-// group's Playwright config and the backend Vitest config share this one
-// predicate. `file` is absolute or relative to `dashboard/`.
+// on Vitest and every other spec on Playwright, by this one predicate of the
+// group command's. `file` is absolute or relative to `dashboard/`.
 const vitestImport = /^import\s[^;]*?\sfrom\s+["']vitest["'];?$/m;
 
 /** @param {string} file */

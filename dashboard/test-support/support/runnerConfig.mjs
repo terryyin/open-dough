@@ -1,11 +1,9 @@
-// What every test group's Playwright configuration does for its own run
-// before Playwright starts it, and the run options they share. Each
-// configuration (../../backend.playwright.config.ts,
-// ../../../e2e/playwright.config.ts)
+// What a group's Playwright configuration (../../../e2e/playwright.config.ts)
+// does for its own run before Playwright starts it, and its run options. It
 // runs its own group (./browserTestGroups.mjs) with its own settings prefix,
-// root, CI job and output directory and keeps its own global setup, so no
-// run reads another runner's split, times, proof record, deadline or output
-// directory, and each selects only its own root's specs (prepareFocusedRun).
+// root, CI job and output directory and keeps its own global setup, so it
+// reads no other runner's split, times, proof record, deadline or output
+// directory, and selects only its own root's specs (prepareFocusedRun).
 import { availableParallelism, homedir, tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";

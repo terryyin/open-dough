@@ -70,9 +70,6 @@ export function suiteRunnerLayer() {
       files: {
         ...runner.files,
         ...helpers.files,
-        "dashboard/backend.playwright.config.mts": withFramework(
-          "dashboard/backend.playwright.config.ts",
-        ),
         "e2e/playwright.config.mts": withFramework("e2e/playwright.config.ts"),
       },
       executables: [...runner.executables, ...helpers.executables],
@@ -120,19 +117,11 @@ exit "\${PROBE_EXIT:-0}"
         ].join(""),
         "nested/pass.sh":
           '#!/usr/bin/env bash\nmkdir -p "$OBSERVE"\ntouch "$OBSERVE/start"\n',
-        ...Object.fromEntries(
-          [
-            ["backend", "./backend.playwright.config.mts"],
-            ["e2e", "../e2e/playwright.config.mts"],
-          ].map(([runner, config]) => [
-            `dashboard/controlled-${runner}.config.mts`,
-            `
-import config from '${config}';
+        "dashboard/controlled-e2e.config.mts": `
+import config from '../e2e/playwright.config.mts';
 export default { ...config, projects: [{name:'controlled'}], testMatch: /probe[.]spec[.]mts$/,
   timeout: 120_000, reporter: 'line', use: {}, globalSetup: './controlled-setup.mjs' };
 `,
-          ]),
-        ),
         "dashboard/controlled-setup.mjs": `
 import {writeFileSync} from 'node:fs';
 import {releaseLocalSuites} from '../scripts/local-test-suite.mjs';

@@ -48,7 +48,6 @@ export const backendGroup = {
   prefix: "OPEN_DOUGH_DASHBOARD_BACKEND",
   directory: dashboard,
   root: "backend-tests",
-  config: "backend.playwright.config.ts",
 };
 
 export const browserTestGroups = [e2eGroup, frontendGroup, backendGroup];

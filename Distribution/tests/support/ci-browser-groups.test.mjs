@@ -33,7 +33,7 @@ test("each sharded browser group's job names its own command, settings, root and
     if (group.config)
       assert.match(group.configText, /\n {2}testDir: "\.",\n/, group.config);
     // Job settings agree with the configuration's prefix.
-    assert.equal(inputs.settings, prefix, group.config);
+    assert.equal(inputs.settings, prefix, group.job);
     // Its root, holding its outputs and naming its proof entry, is its
     // configuration's root, an Intent location of its own.
     assert.equal(inputs.root, posix.join(directory, root));

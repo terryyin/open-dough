@@ -1,5 +1,5 @@
-// The Dashboard Backend Test run's setup, shared by both of its engines
-// (../../backend.playwright.config.ts, ../../backend.vitest.config.mts).
+// The Dashboard Backend Test run's Vitest global setup
+// (../../backend.vitest.config.mts).
 // Its workers start dashboard servers, real Git origins and synthetic hosts,
 // prepared as for any such run (./serviceRunSetup.ts), and may request only
 // what backend specs serve from: the server bundle, the app build a preview
@@ -9,7 +9,6 @@
 // (./runArtifacts.ts). Its run identity and teardown are the shared run
 // lifecycle's (./runLifecycle.ts).
 
-import type { FullConfig } from "@playwright/test";
 import type { TestProject } from "vitest/node";
 import { storyColumnsPrefixArtifact } from "../launchJourney.ts";
 import { dashboardAppArtifact } from "./dashboardBuild.ts";
@@ -19,8 +18,8 @@ import { ownServiceRun } from "./serviceRunSetup.ts";
 import { startOriginArtifacts } from "./startOriginPreparation.ts";
 
 export default async function backendGlobalSetup(
-  runner: FullConfig | TestProject,
-): Promise<(() => Promise<void>) | undefined> {
+  project: TestProject,
+): Promise<void> {
   const teardown = await ownServiceRun(
     new Map([
       serverBundleArtifact(),
@@ -31,10 +30,6 @@ export default async function backendGlobalSetup(
       storyColumnsPrefixArtifact(),
     ]),
   );
-  if ("vitest" in runner) {
-    // Vitest's worker pool still owns its fork watchdog during global teardown.
-    runner.vitest.onClose(teardown);
-    return;
-  }
-  return teardown;
+  // Vitest's worker pool still owns its fork watchdog during global teardown.
+  project.vitest.onClose(teardown);
 }

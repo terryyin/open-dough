@@ -1,5 +1,5 @@
-// Dashboard Backend Test: the backend group's `.unit` Vitest specs in Node
-// beside its Playwright specs (./dashboard-group-run.mjs).
+// Dashboard Backend Test: the backend group's Vitest specs in Node
+// (./dashboard-group-run.mjs).
 import { runDashboardGroup } from "./dashboard-group-run.mjs";
 import { backendGroup } from "../dashboard/test-support/support/browserTestGroups.mjs";
 

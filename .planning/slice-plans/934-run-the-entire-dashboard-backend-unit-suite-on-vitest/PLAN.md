@@ -239,7 +239,7 @@ separate `landedCiHistoryTestData.mjs`, and typecheck passes. The
 ### 5. Run Dashboard Backend Test on Node Vitest alone
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: the backend group has no Playwright config. The unfiltered or
@@ -269,7 +269,7 @@ is removed. Then:
 npm run --silent lint -- --authored && npx tsc --build dashboard/tsconfig.json && \
   caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
   npm run --silent test:dashboard:backend -- --list && \
-  caffeinate -s -i scripts/test.sh Distribution/tests/support/ci-browser-groups.test.mjs \
+  caffeinate -s -i bash scripts/test.sh Distribution/tests/support/ci-browser-groups.test.mjs \
   Distribution/tests/support/local-test-suite.test.mjs \
   Distribution/tests/support/local-test-suite-focused-runners.test.mjs \
   Distribution/tests/support/browser-group-shards.test.mjs \
@@ -280,6 +280,14 @@ npm run --silent lint -- --authored && npx tsc --build dashboard/tsconfig.json &
 The listing shows every backend spec under the Node project and none under
 `chromium`. Then run the whole backend group once, as the local gate
 describes.
+
+Result: the scratch Playwright spec was refused by name. The listing put all
+641 specs under `[node]`, and the Distribution selection passed. The whole
+group selected 2300 cases on `node`: 2299 passed and the opt-in
+`sessions-replay` case skipped, with strict status passed, in 503 s at load
+7–10. `backend.vitest.config.mts` now includes every backend spec, so a
+Playwright-fixture spec fails the run. `scripts/test.sh` is not executable,
+so it runs through `bash`.
 
 ### 6. Keep the backend full-suite admission proof on the group runner
 
@@ -310,7 +318,7 @@ Proof: scratch-remove `acquireLocalSuite` from
 passes once the call is restored.
 
 ```sh
-caffeinate -s -i scripts/test.sh Distribution/tests/support/local-test-suite-focused-runners.test.mjs
+caffeinate -s -i bash scripts/test.sh Distribution/tests/support/local-test-suite-focused-runners.test.mjs
 ```
 
 ### 7. Remove the backend dual-runner glue and unused support

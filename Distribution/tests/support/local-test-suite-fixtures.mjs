@@ -139,14 +139,14 @@ export function repository(t, project, observation, env = {}, args = []) {
 }
 
 // `config` is a group runner's controlled `controlled-<runner>.config.mts`,
-// Dashboard Backend Test's unless named.
+// E2E Test's unless named.
 export function dashboard(
   t,
   project,
   observation,
   args = [],
   env = {},
-  config = "controlled-backend.config.mts",
+  config = "controlled-e2e.config.mts",
 ) {
   return launch(
     t,
