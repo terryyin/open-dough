@@ -283,6 +283,15 @@ helpers that remain are in-journey writers for later revisions. Their callers
 are the dependency, eligibility and readiness journeys, and the queued-plan
 helpers.
 
+## Execution complete
+
+Product advice: no product change. Remaining SEED-353 plans (939–941) should
+apply slice 1's learning before relying on named later revisions. A journey
+that serves its integration checkout, or the Start fixture, cannot declare a
+later trunk revision ahead, so post-observation publications stay
+path-scoped commits at their step. Add a builder fact for a checkout that
+stays behind trunk only if those executions repeatedly need it.
+
 ## Proof selection and consumer trace
 
 Run the installed consumer trace on the candidate before editing a shared
