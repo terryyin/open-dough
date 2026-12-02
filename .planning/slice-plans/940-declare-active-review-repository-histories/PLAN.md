@@ -57,12 +57,27 @@ Other sibling scopes remain as recorded in the seed.
   Compare the cost of any added builder logic to the setup removed. Runtime
   is evidence only if measured under the same profile.
 
+## Execution context
+
+- Story Branch Mode in `.worktrees/declare-active-review-repository-histories-throu`
+  within the Open Dough integration checkout. The branch is
+  `codex/declare-active-review-repository-histories-throu` and the integration
+  target is `origin/main`.
+- Established publisher `dashboard-territory.local-open-dough`, assigned agent
+  `Aino-chan`, starting revision `18efe107fe175a2c596240fd9548de125a064961`.
+  The accepted claim and initial branch base are
+  `983927cb92935113865844aedaf7225a5a42cff0`.
+- GitHub Actions `ci.yml` on the story branch, coordinator
+  `codex-9f356252-76e8-4b6a-a25c-452e15c80096`, mailbox
+  `/tmp/dough-ci-501/watch-dABvTW`, PID `28349`, Codex cell `g33:8` and
+  command session `62754`.
+
 ## Slices
 
 ### 1. A Trunk review reveals its first change after publication
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A published Trunk claim and worktree-only first commit are fixture
 facts. Opening Review shows an empty published comparison. The test pushes
@@ -76,6 +91,17 @@ before the push where needed to validate fixture placement. The existing
 declared interleaved history. Preserve its own/foreign/rewritten lines and
 old-Git notice if a shared fact or owner changes. The push in
 `story-review-trunk-own-changes` advances an already observed comparison.
+
+Accepted proof checks the real origin and worktree refs before the browser
+opens Review. The empty comparison, first push, refresh and exact added
+line remain visible in `story-review-trunk-worktree`. The installed Story
+Branch start consumers also passed their focused browser and backend cases.
+
+ADR 0010 comparison. The case previously ran a terminal start and wrote,
+staged and committed its first change during setup. The fixture now names
+the published Take and unpublished first slice together, including their
+author and worktree branch. The test body's only Git write is the observed
+push. The comparison used the existing builder and materializer.
 
 ### 2. An open story compares its declared file tree
 
