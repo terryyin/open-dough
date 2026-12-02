@@ -1,10 +1,10 @@
 // Exercise every-control observations with real browser scrolling and clipping.
 import type { Locator } from "@playwright/test";
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import {
   expectEveryControlReachable,
   tapWhereShown,
-} from "../../test-support/pageLayout.ts";
+} from "../../dashboard/test-support/pageLayout.ts";
 
 test.use({ hasTouch: true });
 

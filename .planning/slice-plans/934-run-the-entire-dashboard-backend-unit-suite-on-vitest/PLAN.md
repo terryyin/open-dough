@@ -111,7 +111,7 @@ Exclusions:
 ### 1. Prove the Playwright page helpers in E2E
 
 Type: Structure (enables slice 5)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: move `control-reachability-observation.spec.ts`,
@@ -137,6 +137,11 @@ npm run --silent lint -- --authored && \
 ```
 
 Expect 11 passed. Run the consumer trace with the three moved paths as terms.
+
+Result: 11 passed (proof record `runnerStatus` and `strictStatus` passed); the
+scratch break failed the touch case. The E2E strict reporter prints nothing on
+success; `OPEN_DOUGH_E2E_PROOF_RECORD` gives the count. The consumer trace found
+no other consumer; `ci.yml`'s E2E `e2e/observation/**` shard now selects them.
 
 ### 2. Prove the private stand-in and run teardown on Node Vitest
 
