@@ -149,14 +149,6 @@ test("system appearance changes frame chrome and Intent source without losing th
   await userEvent.keyboard("{Escape}");
   await expect.element(dialog).not.toBeInTheDocument();
 
-  await page.getByRole("button", { name: "Preparation badge legend" }).click();
-  await expect
-    .element(dialog.getByRole("heading", { name: "Preparation badges" }))
-    .toBeVisible();
-  for (const label of ["Not refined", "Ready for execution", "Slice planned"]) {
-    textContrast(dialog.getByText(label, { exact: true }).element());
-  }
-  await userEvent.keyboard("{Escape}");
   await openSystemSettings();
   textContrast(settingsHeading.element());
   expectNoAppearanceSwitch();

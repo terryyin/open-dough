@@ -87,6 +87,9 @@ export function storyNotesPage(page: Page) {
     cancel: async () => {
       await dialog.getByRole("button", { name: n.cancel, exact: true }).click();
     },
+    expectOpen: async () => {
+      await expect(dialog).toBeVisible();
+    },
     close: async () => {
       await dialog.getByRole("button", { name: n.close, exact: true }).click();
       await expect(dialog).toHaveCount(0);

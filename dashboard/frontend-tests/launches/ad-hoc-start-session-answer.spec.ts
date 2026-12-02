@@ -39,7 +39,6 @@ const directionHeading = page.getByRole("heading", {
 });
 const directionToggle = () =>
   projectActionPart(".project-actions .direction summary");
-const help = page.getByRole("button", { name: "Preparation badge legend" });
 
 function projectView(project: PublishedSource) {
   const launches = adHocLaunches();
@@ -159,8 +158,6 @@ async function wordsKeepTheirRoom(
   expect(label.height).toBeGreaterThanOrEqual(44);
   expect(label.width).toBeGreaterThanOrEqual(before.label.width - 0.5);
   expect(label.right).toBeLessThanOrEqual(box(end()).left + 0.5);
-  expect(box(help).width).toBeGreaterThanOrEqual(44);
-  expect(box(help).height).toBeGreaterThanOrEqual(44);
   expect(box(row()).height).toBeCloseTo(before.height, 0);
   textFitsViewport(answer);
   noSidewaysScroll(row());

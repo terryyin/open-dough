@@ -35,12 +35,9 @@ export function parts(page: Page) {
     directionText: direction.locator("p"),
     dashboardActions,
     dashboardLaunchProblem: dashboardActions.locator(".launch-problem"),
-    // The row holding the direction, the help, and the Board's confirmation
-    // time (./boardConfirmationPage.ts).
+    // The row holding the direction and the Board's confirmation time
+    // (./boardConfirmationPage.ts).
     projectActions: page.locator(".project-actions"),
-    preparationHelp: page.getByRole("button", {
-      name: "Preparation badge legend",
-    }),
     // The selected project's sessions launched from this dashboard.
     recentlyDone: page.getByRole("region", {
       name: "Recently done",

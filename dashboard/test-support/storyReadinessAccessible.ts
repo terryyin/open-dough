@@ -166,11 +166,6 @@ export async function expectNarrowZoomKeepsLabelsEvidenceAndFailure(
   await page.keyboard.press("Tab");
   await expect(queuedPlan).toBeInViewport({ ratio: 1 });
   await expectFocusedAndIndicated(page, queuedPlan);
-  await parts(page).preparationHelp.click();
-  const legend = page.getByRole("dialog", { name: "Preparation badges" });
-  await expect(legend).toBeVisible();
-  await expectNoSidewaysScrollAndWholeText(page, compactProjectSelectCut);
-  await legend.getByRole("button", { name: "Close" }).click();
 
   const restore = origin.disconnectGit();
   await passTimeUntilChecked(page, 502);
@@ -204,13 +199,6 @@ export async function expectBadgeTextContrastAndReducedMotion(
   for (const label of readyLabels)
     await expectReadableContrast(badge(readyCard, label));
   await expectReadableContrast(badge(blockedCard, "Not ready"));
-  await parts(page).preparationHelp.click();
-  const legend = page.getByRole("dialog", { name: "Preparation badges" });
-  await expectReadableContrast(
-    legend.getByText("Not refined", { exact: true }),
-  );
-  await expectImmediateMotion(legend);
-  await legend.getByRole("button", { name: "Close" }).click();
 
   await expectImmediateMotion(readyCard);
   const detail = await inspectedDetail(readyCard);

@@ -115,17 +115,6 @@
   font-weight: 600;
 }
 
-.badge-legend ul {
-  list-style: none;
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-}
-
-.badge-legend .quiet {
-  margin-top: 0.5rem;
-}
-
 .badge-row {
   display: flex;
   flex-wrap: wrap;

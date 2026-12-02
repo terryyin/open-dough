@@ -1,6 +1,6 @@
 /* The project actions row beneath the banner: the near-future direction's
-   disclosure (./NearFutureDirection.tsx) opposite the feedback maintenance,
-   badge legend, and confirmation time (./ProjectActions.tsx). */
+   disclosure (./NearFutureDirection.tsx) opposite the feedback maintenance
+   and confirmation time (./ProjectActions.tsx). */
 
 /* While the agent roster is shown, the stories and their direction stay in
    place behind it, keeping what was open. */
@@ -49,13 +49,13 @@
   white-space: nowrap;
 }
 
-/* On narrow pages, project status text reads beneath the controls. */
+/* On narrow pages, project status text reads across the row's end. */
 @container page (width < 48rem) {
   .project-actions-end {
     display: grid;
-    grid-template-columns: max-content max-content;
-    justify-content: end;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 0;
+    text-align: end;
   }
 
   .project-actions-end > p {

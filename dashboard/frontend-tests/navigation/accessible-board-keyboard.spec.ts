@@ -60,7 +60,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
   if (!(direction instanceof HTMLElement))
     throw new Error("Direction has no disclosure.");
   const start = button("Start session in Open Dough").element();
-  const stops = [direction, button("Preparation badge legend").element()];
+  const stops = [direction];
   for (const name of ["Backlog", "Taken"] as const) {
     for (const entry of board.column(name).getByRole("article").elements()) {
       const title = entry.getAttribute("aria-label");
@@ -78,7 +78,7 @@ test("accessible Board is read by keyboard in reading order, with visible focus,
     document.querySelectorAll(".board[tabindex='-1'], .board [tabindex='-1']"),
   ).toHaveLength(8);
   expect(document.querySelectorAll(".board [tabindex='0']")).toHaveLength(0);
-  // After the badge legend the keyboard leaves the project row for the Board.
+  // After the direction the keyboard leaves the project row for the Board.
   const after = await focusStops("{Tab}");
   expect(
     after.filter(({ element }) => element.closest(".project-actions")),

@@ -86,7 +86,7 @@ the story's state.
 
 ### 1. The Board offers no preparation badge help
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Board with prepared stories → the project row renders → no
 question mark control, and no “Preparation badges” dialog anywhere.
@@ -100,6 +100,11 @@ entries finds no help control. Consumer trace terms: `PreparationLegend`,
 `storyReadinessAccessible.ts:170,208`, `e2e/stories/story-readiness.spec.ts:124`
 and `e2e/sessions/sessions-sidebar-keyboard.spec.ts:145` per Current decisions,
 then run them.
+
+Learning: with the help button gone, the narrow project row's end took no
+width and the Checked text failed `story-readiness-accessible.spec.ts:39`;
+`project-actions.css`'s narrow rule now spans `minmax(0, 1fr)` with
+`text-align: end`. Slice 2 revisits that rule when the Checked text leaves.
 
 ### 2. The Board names no Checked time
 Type: Behavior

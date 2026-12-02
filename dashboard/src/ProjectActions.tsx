@@ -1,7 +1,6 @@
 import { CheckedAt } from "./CheckedAt.tsx";
 import type { MachineSessions } from "./agentLaunches.ts";
 import { NearFutureDirection } from "./NearFutureDirection.tsx";
-import { PreparationLegend } from "./PreparationLegend.tsx";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import { maintenanceRowText } from "./feedbackMaintenanceState.ts";
@@ -21,11 +20,6 @@ export function ProjectActions({
   readonly feedbackMaintenance: MachineSessions["feedbackMaintenance"];
   readonly hidden: boolean;
 }) {
-  const showsPreparation =
-    work &&
-    [...work.taken, ...work.backlog].some(
-      (entry) => entry.preparation !== undefined,
-    );
   const maintenanceRow =
     feedbackMaintenance?.source === source.id
       ? feedbackMaintenance.row
@@ -41,7 +35,6 @@ export function ProjectActions({
             {maintenanceRowText(maintenanceRow)}
           </p>
         )}
-        {showsPreparation && <PreparationLegend />}
         {work?.confirmedAt !== undefined && (
           <p className="quiet board-checked-at">
             <CheckedAt at={work.confirmedAt} />

@@ -120,10 +120,6 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
 
     await expect(readRevision).toContainText(shortRevision(openDough.revision));
     await expectOwnersNotRecorded(page);
-    await parts(page).preparationHelp.click();
-    const legend = page.getByRole("dialog", { name: "Preparation badges" });
-    await expect(legend).toBeVisible();
-    await legend.getByRole("button", { name: "Close" }).click();
     await expect(
       page.getByText("Unpushed local edit that must stay invisible"),
     ).toHaveCount(0);

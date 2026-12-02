@@ -5,11 +5,24 @@ import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import { boardWork, longBacklog } from "./board-work.ts";
-import { storyInspect } from "../page-objects/storyActions.ts";
+import { storyInspect, storyNotes } from "../page-objects/storyActions.ts";
+import { storyNotesNames } from "../../test-support/storyNotesNames.ts";
 
 const region = () => page.getByRole("region", { name: "Board", exact: true });
-const legend = () =>
-  page.getByRole("button", { name: "Preparation badge legend" });
+
+// Opens the first Backlog story's Story notes, a Board dialog, and returns
+// its control and the dialog's focused element.
+async function openNotes() {
+  const control = await storyNotes(
+    board.column("Backlog").getByRole("article").first(),
+  );
+  await control.click();
+  const dialog = page.getByRole("dialog", { name: storyNotesNames.dialog });
+  await expect.element(dialog).toBeVisible();
+  const focused = document.activeElement;
+  expect(dialog.element().contains(focused)).toBe(true);
+  return { control, focused };
+}
 
 async function longBoard() {
   await reducedBoardMotion();
@@ -23,7 +36,7 @@ async function longBoard() {
   await board.shows(["Backlog", "Taken", "Recently done"], []);
 }
 
-test("body reading keys use native Board scrolling while focused controls and modal help keep their keys", async () => {
+test("body reading keys use native Board scrolling while focused controls and modal dialogs keep their keys", async () => {
   await longBoard();
   expect(document.activeElement).toBe(document.body);
   await userEvent.keyboard("{End}");
@@ -49,18 +62,14 @@ test("body reading keys use native Board scrolling while focused controls and mo
   await userEvent.keyboard("{PageDown}");
   await expect.element(control).toHaveFocus();
   await board.wheelTo(40);
-  await legend().click();
-  const close = page
-    .getByRole("dialog", { name: "Preparation badges" })
-    .getByRole("button", { name: "Close", exact: true });
-  await expect.element(close).toHaveFocus();
+  const notes = await openNotes();
   const before = board.position();
   expect(before).toBeGreaterThan(0);
   await userEvent.keyboard("{End}");
-  await expect.element(close).toHaveFocus();
+  expect(document.activeElement).toBe(notes.focused);
   expect(board.position()).toBe(before);
   await userEvent.keyboard("{Escape}");
-  await expect.element(legend()).toHaveFocus();
+  await expect.element(notes.control).toHaveFocus();
   expect(board.position()).toBe(before);
   expectDocumentStill();
 });
@@ -101,14 +110,10 @@ test("native modified reading keys move an unfocused Board and preserve modal an
   await expect.poll(board.position).toBe(0);
   expectDocumentStill();
 
-  await legend().click();
-  const close = page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Close", exact: true });
-  await expect.element(close).toHaveFocus();
+  const { focused } = await openNotes();
   const before = board.position();
   await userEvent.keyboard(down);
-  await expect.element(close).toHaveFocus();
+  expect(document.activeElement).toBe(focused);
   expect(board.position()).toBe(before);
   await userEvent.keyboard("{Escape}");
   const sidebar = page.getByRole("complementary", { name: "Sessions sidebar" });

@@ -2,9 +2,6 @@ import { useEffect } from "react";
 
 // The Board's scrolling viewport, below the banner. The agent roster and the
 // Intent perspective use the same available room when they replace the Board.
-export const boardScrollRegion = () =>
-  document.querySelector<HTMLElement>(".board-scroll");
-
 export const readingRegionOf = (element: Element) =>
   element.closest<HTMLElement>(".board-scroll, .roster-scroll, .intent-scroll");
 

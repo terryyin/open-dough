@@ -1,7 +1,7 @@
 // Command+B toggles the Sessions sidebar page-wide, from the page and from
 // inside the terminal, leaving the keyboard where it was, and takes the key
 // from the browser; Ctrl+B in the terminal still reaches the session. An open
-// dialog, as the launch dialog or the badge legend, keeps Command+B. The
+// dialog, as the launch dialog or Story notes, keeps Command+B. The
 // page's own dashboard server attaches the synthetic `claude`
 // (./fixtures/fake-claude), which records each line entered in its terminal;
 // the real one is never reached.
@@ -16,7 +16,6 @@ import {
 import {
   storyCardSessionOf,
   expectMembership,
-  parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   notRefinedStory,
@@ -30,6 +29,7 @@ import {
   expectSessionsSidebar,
   sessionsSidebarParts,
 } from "../../dashboard/test-support/sessionsSidebarPage.ts";
+import { storyNotesPage } from "../../dashboard/test-support/support/storyNotesPage.ts";
 import { openStoryColumnsJourney } from "../../dashboard/test-support/storyColumnsPage.ts";
 import {
   expectKeyboardAtMark,
@@ -112,15 +112,15 @@ test.describe("Command+B and the Sessions sidebar", () => {
     });
   });
 
-  test("an open launch dialog or badge legend keeps Command+B, and the sidebar stays as it was", async ({
+  test("an open launch dialog or Story notes keeps Command+B, and the sidebar stays as it was", async ({
     page,
   }) => {
-    const { settled, action } = await openStoryColumnsJourney(
+    const { settled, action, card } = await openStoryColumnsJourney(
       page,
       columnsJourney,
     );
     const { button } = sessionsSidebarParts(page);
-    const { preparationHelp } = parts(page);
+    const notes = storyNotesPage(page);
     await expectMembership(page, queued);
     await settled();
     const commandB = await watchCommandShortcut(page, "Meta+b");
@@ -139,17 +139,14 @@ test.describe("Command+B and the Sessions sidebar", () => {
       await expect(dialog).toBeHidden();
     });
 
-    await test.step("the badge legend, with the sidebar open", async () => {
+    await test.step("Story notes, with the sidebar open", async () => {
       await button.click();
       await expectSessionsSidebar(page, "open");
-      const legend = page.getByRole("dialog", { name: "Preparation badges" });
-      await preparationHelp.click();
-      await expect(legend).toBeVisible();
+      await notes.open(card(readyStory));
       await page.keyboard.press("Meta+b");
-      await expect(legend).toBeVisible();
+      await notes.expectOpen();
       await expectSessionsSidebar(page, "open");
-      await legend.getByRole("button", { name: "Close", exact: true }).click();
-      await expect(legend).toBeHidden();
+      await notes.close();
     });
 
     // Neither dialog's Command+B was taken from it.
