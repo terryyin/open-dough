@@ -23,7 +23,7 @@ import { sameFollowUpSource, type FollowUpSource } from "./followUpRequest.ts";
 import { StartSessionDialog } from "./StartSessionDialog.tsx";
 import { DashboardAction } from "./DashboardAction.tsx";
 import { useFrameDescription, useFrameReason } from "./protectedFrame.ts";
-import { Icon, IconButton } from "./Icon.tsx";
+import { Icon } from "./Icon.tsx";
 import "./agent-launch.css";
 import "./frame-controls.css";
 
@@ -70,10 +70,6 @@ export function StartSession({
     admitting: boolean;
   }>();
   const subject = followUp?.source;
-  const followsComparison =
-    subject !== undefined &&
-    "story" in subject &&
-    subject.story.comparison !== undefined;
   const refusedOpening = useRef<number>(undefined);
   const attempt = launches.adHocAttemptOf(
     sourceId,
@@ -171,14 +167,7 @@ export function StartSession({
   );
   return (
     <>
-      {showTrigger && followsComparison ? (
-        <IconButton
-          {...trigger}
-          label="Follow up on comparison"
-          icon={MessageSquarePlus}
-          align="end"
-        />
-      ) : showTrigger && inDashboardActions ? (
+      {showTrigger && inDashboardActions ? (
         <DashboardAction name={launcherName}>{launcherButton}</DashboardAction>
       ) : (
         launcherButton

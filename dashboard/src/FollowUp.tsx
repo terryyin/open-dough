@@ -16,7 +16,7 @@ import {
   storyName,
   takenStoryContext,
 } from "./followUpContext.ts";
-import type { FollowUpSource, FollowUpTarget } from "./followUpRequest.ts";
+import type { FollowUpFile, FollowUpSource } from "./followUpRequest.ts";
 import { storyFollowUpSessions } from "./followUpSessions.ts";
 import { usePageSessions } from "./pageSessions.ts";
 import { useCurrentPublishedSessions } from "./recentlyDoneShownLinks.ts";
@@ -42,20 +42,20 @@ type StoryLaunch = Launching & {
   readonly sessions: readonly LaunchWithState[];
 };
 
-// The Start session dialog for a done story, with an optional reviewed target.
+// The Start session dialog for a done story, with an optional reviewed file.
 export function StoryFollowUpSession({
   story,
   revision,
   project,
   sourceId,
   launches,
-  target,
+  file,
   autoOpen = false,
   showTrigger = true,
   onClosed,
   inDashboardActions = false,
 }: StoryLaunch & {
-  readonly target?: FollowUpTarget;
+  readonly file?: FollowUpFile;
   readonly autoOpen?: boolean;
   readonly showTrigger?: boolean;
   readonly onClosed?: () => void;
@@ -75,11 +75,7 @@ export function StoryFollowUpSession({
     story: {
       identity: story.identity,
       revision,
-      ...(target === undefined
-        ? {}
-        : "path" in target
-          ? { file: target }
-          : { comparison: target }),
+      ...(file === undefined ? {} : { file }),
     },
   };
   return (
@@ -98,7 +94,7 @@ export function StoryFollowUpSession({
         context: storyContext(
           story,
           [],
-          target,
+          file,
           candidates.some(({ retained }) => retained !== undefined),
         ),
         sessions: candidates,

@@ -203,7 +203,7 @@ above the tab row at 1280 and 390 px; `--intent-tab-row-end` in
 ### 6. Retire the unreached story-comparison follow-up path
 
 Type: Structure
-Status: planned
+Status: done
 
 Slice 3 removes `StoryComparisonFollowUp`, the only sender of a story
 Follow up's `source.story.comparison` (found at slice 3's start). Remove what
@@ -217,6 +217,11 @@ Follow ups keep their comparison.
 Proof: consumer trace with terms `source.story.comparison`,
 `admitStoryComparison`, `Comparison:`; the remaining story, file and line
 Follow up specs pass (frontend and backend).
+
+Accepted proof: no sender of `source.story.comparison` remained outside the
+deleted spec's test data; follow-up targets are now files throughout
+(`reviewedFollowUpFile`). Typecheck, 19 backend, 8 frontend and 4 e2e
+follow-up specs passed.
 
 ## Decisive premises
 

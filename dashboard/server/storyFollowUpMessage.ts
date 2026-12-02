@@ -1,5 +1,5 @@
 import {
-  followUpTargetItems,
+  followUpFileItems,
   itemText,
   noRequestGiven,
   type FollowUpSection,
@@ -37,17 +37,17 @@ function contextSection(
 }
 
 export function storyFollowUpMessage(
-  { story, target, sessions, notes }: StoryFollowUpContext,
+  { story, file, sessions, notes }: StoryFollowUpContext,
   instruction: string | undefined,
 ): string {
-  const comparison =
-    target === undefined ? [] : followUpTargetItems(target).map(itemText);
+  const anchor =
+    file === undefined ? [] : followUpFileItems(file).map(itemText);
   const request = instruction?.trim()
     ? ["Request:", instruction]
     : [`Request: ${noRequestGiven}`];
   return [
     contextSection("story", story),
-    section("request", [...comparison, ...request]),
+    section("request", [...anchor, ...request]),
     ...sessions.map((session) => contextSection("session", session)),
     ...(notes === undefined ? [] : [contextSection("notes", notes)]),
   ].join("\n\n");

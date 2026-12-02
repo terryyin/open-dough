@@ -1,10 +1,10 @@
 // A Done story's file and line actions use the same Follow up dialog and
-// carry the target from the review it opened on.
+// carry the file from the review it opened on.
 
 import { useDoneStoryFollowUp } from "./doneStoryFollowUp.ts";
 import type { DiffLineSide } from "./DiffLineNumber.tsx";
 import type { DoneStory } from "./doneRecord.ts";
-import type { FollowUpFile, FollowUpTarget } from "./followUpRequest.ts";
+import type { FollowUpFile } from "./followUpRequest.ts";
 import { StoryFollowUpSession } from "./FollowUp.tsx";
 import { usePageLaunches } from "./pageLaunches.ts";
 import type { ReviewedFile } from "./storyReviewFiles.ts";
@@ -27,7 +27,7 @@ function namedStoryComparison({ completion, reference }: ReviewedWork) {
 }
 
 // A file names its literal path and the exact pair shown by its review.
-export function fileFollowUpTarget(
+export function reviewedFollowUpFile(
   reviewed: ReviewedWork,
   baseline: string,
   tree: string,
@@ -49,14 +49,14 @@ export function fileFollowUpTarget(
 
 function DoneStoryAnchoredFollowUp({
   reviewed,
-  target,
+  file,
   shownStory,
   autoOpen = false,
   showTrigger = true,
   onClosed,
 }: {
   readonly reviewed: ReviewedWork;
-  readonly target: FollowUpTarget | undefined;
+  readonly file: FollowUpFile | undefined;
   readonly shownStory?: DoneStory;
   readonly autoOpen?: boolean;
   readonly showTrigger?: boolean;
@@ -64,12 +64,12 @@ function DoneStoryAnchoredFollowUp({
 }) {
   const launches = usePageLaunches();
   const story = useReviewedStoryFollowUp(reviewed, shownStory);
-  if (story === undefined || target === undefined) return null;
+  if (story === undefined || file === undefined) return null;
   return (
     <StoryFollowUpSession
       {...story}
       launches={launches}
-      target={target}
+      file={file}
       autoOpen={autoOpen}
       showTrigger={showTrigger}
       {...(onClosed === undefined ? {} : { onClosed })}
@@ -92,7 +92,7 @@ export function StoryFileFollowUp({
   return (
     <DoneStoryAnchoredFollowUp
       reviewed={reviewed}
-      target={fileFollowUpTarget(reviewed, from, tree, file)}
+      file={reviewedFollowUpFile(reviewed, from, tree, file)}
     />
   );
 }
@@ -119,7 +119,7 @@ export function StoryLineFollowUp({
   return (
     <DoneStoryAnchoredFollowUp
       reviewed={reviewed}
-      target={fileFollowUpTarget(reviewed, from, tree, file, { line, side })}
+      file={reviewedFollowUpFile(reviewed, from, tree, file, { line, side })}
       autoOpen
       showTrigger={false}
       onClosed={onClosed}

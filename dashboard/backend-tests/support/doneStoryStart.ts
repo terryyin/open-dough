@@ -19,11 +19,7 @@ import { knownSource } from "../../server/sessionAdmission.ts";
 import { StartProgress } from "../../server/startProgress.ts";
 import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import type { DoneStory } from "../../src/doneRecord.ts";
-import type {
-  FollowUp,
-  FollowUpComparison,
-  FollowUpFile,
-} from "../../src/followUpRequest.ts";
+import type { FollowUp, FollowUpFile } from "../../src/followUpRequest.ts";
 import { ordinaryJourneyCompletedHistory } from "../../test-support/support/completedFollowUpHistory.ts";
 import { keepLaunchRecords } from "../../test-support/support/launchStore.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
@@ -124,11 +120,6 @@ export async function aDoneStoryStart(
     await owner.drain();
     return accepted;
   };
-  const start = (comparison: FollowUpComparison) =>
-    launch(
-      makeMe.aFollowUp.ofStory(storyA, tree).onComparison(comparison).please(),
-      storyA,
-    );
   // A file follow-up of `story`, which the published catalog reads as done,
   // requesting `instruction`.
   const startAt = (file: FollowUpFile, story = storyA, instruction?: string) =>
@@ -186,7 +177,6 @@ export async function aDoneStoryStart(
     refuseNext,
     launch,
     continueAttempt,
-    start,
     startAt,
     refusal,
     retainedLanding,

@@ -1,6 +1,6 @@
 // Follow up from a Done story's Intent → Changes: old line 85's menu starts a
 // blank follow-up whose terminal opens and whose first input names that line;
-// the whole comparison and a file's header each send their reviewed target.
+// a file's header sends its reviewed file.
 // Composer choices: ../../dashboard/frontend-tests/launches/follow-up-session-choices.spec.ts
 // and follow-up-note-handoff.spec.ts. First-input framing and refusals:
 // ../../dashboard/backend-tests/launches/agent-launch-follow-up-*.spec.ts.
