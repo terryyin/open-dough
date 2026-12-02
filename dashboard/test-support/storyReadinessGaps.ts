@@ -16,16 +16,18 @@ import {
   storyCard,
 } from "./storyCardControls.ts";
 import { expectBadges } from "./storyCardFacts.ts";
-import { commitPaths, writePlanning } from "./storyReadinessCli.ts";
 import {
-  openDoughProductBacklog,
   plannedBlocked,
   plannedReady,
   planBlockedPath,
-  planReadyPath,
   type ReadinessRepo,
   unrefined,
 } from "./storyReadinessFixture.ts";
+import {
+  agreeingMembership,
+  publishAssessedContentChange,
+  publishOpenDoughMembership,
+} from "./storyReadinessPublications.ts";
 
 export async function expectChangedReviewAfterContentChange(
   page: Page,
@@ -33,7 +35,6 @@ export async function expectChangedReviewAfterContentChange(
   backlog: Locator,
   openDough: ReadinessRepo,
   origin: CommittedOrigin,
-  publishAssessedContentChange: (repo: ReadinessRepo) => string,
 ) {
   const priorRevision = openDough.revision;
   const nextRevision = publishAssessedContentChange(openDough);
@@ -88,9 +89,14 @@ export async function expectPlanAssociationConflict(
   taken: Locator,
   openDough: ReadinessRepo,
   origin: CommittedOrigin,
-  publishConflictingPlanAssociation: (repo: ReadinessRepo) => string,
 ) {
-  const nextRevision = publishConflictingPlanAssociation(openDough);
+  // The Taken backlog entry links the blocked plan while story-state still
+  // associates the ready plan.
+  const nextRevision = publishOpenDoughMembership(
+    openDough,
+    [{ label: "plan", target: planBlockedPath }],
+    "Introduce conflicting backlog plan association",
+  );
   origin.advanceTo(nextRevision);
   origin.requests.splice(0, origin.requests.length);
 
@@ -131,17 +137,11 @@ export async function expectFailedPlanKeepsSupportedFacts(
 ) {
   // A next revision for the page to check while the blocked story's plan
   // cannot be retrieved; the Taken story's plan association still agrees.
-  writePlanning(
-    openDough.directory,
-    "PRODUCT-BACKLOG.md",
-    openDoughProductBacklog({ label: "plan", target: planReadyPath }),
-  );
-  const next = commitPaths(
-    openDough.directory,
-    [".planning/PRODUCT-BACKLOG.md"],
+  const next = publishOpenDoughMembership(
+    openDough,
+    agreeingMembership,
     "Publish an agreeing plan association before plan failure",
   );
-  openDough.advanceTo(next);
   origin.advanceTo(next);
 
   const plan = await holdAuthenticatedReadsWhere(

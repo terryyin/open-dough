@@ -30,8 +30,9 @@ import {
   unrefined,
 } from "../../dashboard/test-support/storyReadinessFixture.ts";
 import {
+  agreeingMembership,
   publishAssessedContentChange,
-  publishRestoreUnrefined,
+  publishOpenDoughMembership,
 } from "../../dashboard/test-support/storyReadinessPublications.ts";
 
 const openDoughRepository = "terryyin/open-dough";
@@ -77,7 +78,11 @@ test("story readiness reads preparation and progress accessibly", async ({
   });
 
   await test.step("the next newly read snapshot withdraws the removal announcement", async () => {
-    publishRestoreUnrefined(openDough);
+    publishOpenDoughMembership(
+      openDough,
+      agreeingMembership,
+      "Restore unrefined story to published backlog membership",
+    );
     const restored = publishAssessedContentChange(openDough);
     openDoughOrigin.advanceTo(restored);
     await passTimeUntilChecked(page);

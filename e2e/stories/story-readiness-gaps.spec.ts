@@ -22,11 +22,7 @@ import {
   plannedReady,
   unrefined,
 } from "../../dashboard/test-support/storyReadinessFixture.ts";
-import {
-  publishAssessedContentChange,
-  publishFreshAssessment,
-  publishConflictingPlanAssociation,
-} from "../../dashboard/test-support/storyReadinessPublications.ts";
+import { publishFreshAssessment } from "../../dashboard/test-support/storyReadinessPublications.ts";
 import {
   expectFailedPlanKeepsSupportedFacts,
   expectChangedReviewAfterContentChange,
@@ -109,7 +105,6 @@ test("story readiness keeps changed and conflicting evidence truthful", async ({
       backlog,
       openDough,
       openDoughOrigin,
-      publishAssessedContentChange,
     );
   });
 
@@ -141,7 +136,6 @@ test("story readiness keeps changed and conflicting evidence truthful", async ({
       taken,
       openDough,
       openDoughOrigin,
-      publishConflictingPlanAssociation,
     );
   });
 });

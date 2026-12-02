@@ -97,7 +97,7 @@ revision.
 ### 2. Board refresh reads changed assessments and gaps
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: After a pinned Ready or Not ready record is displayed, publishing
 changed shared seed context leaves its judgment and adds the changed indication.
@@ -120,6 +120,14 @@ judgments, plan and seed read gaps and refresh recovery. The first journey in
 announcements after removal and restore, and keeps its keyboard, narrow zoom
 and surface assertions.
 
+Delivered proof: the `'stories/story-readiness'` selector passed with
+authored lint, and the dashboard typecheck passed. Conflicting and agreeing
+memberships are now declared data that `publishOpenDoughMembership` commits
+alone. The three membership wrappers and the gap helpers' publication
+callbacks are gone. The changed seed stays a path-scoped commit at its step
+because its committed bytes include rendered state blocks. The CLI review
+replay stays real.
+
 ### 3. Queued plan navigation reads declared associations
 
 Type: Behavior
@@ -138,6 +146,9 @@ canonical association through that writer. Preserve the corrupted path as
 persisted bytes, which the writer will not create. Retire scoped setup from
 `queuedPlanGaps`, `queuedPlanFocus` and the CLI wrapper when their remaining
 callers have migrated. Keep link and focus controls in the existing page objects.
+`queuedPlanGaps` still writes the agreeing membership inline; reuse
+`agreeingMembership` and `publishOpenDoughMembership` from
+`storyReadinessPublications`.
 
 Proof: The queued association journey in `stories/story-readiness-gaps.spec.ts`,
 the focus journey in `stories/story-readiness-accessible.spec.ts`, and the

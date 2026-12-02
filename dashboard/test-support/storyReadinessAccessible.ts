@@ -41,8 +41,9 @@ import {
   unrefined,
 } from "./storyReadinessFixture.ts";
 import {
-  publishDropUnrefined,
-  publishRestoreUnrefined,
+  agreeingMembership,
+  agreeingMembershipWithoutUnrefined,
+  publishOpenDoughMembership,
 } from "./storyReadinessPublications.ts";
 
 export async function expectKeyboardOpensAndClosesDetail(
@@ -88,7 +89,11 @@ export async function expectNewSnapshotPreservesOrAnnouncesIdentity(
   // Finish the opening snapshot's detail asks before the paused clock advances
   // into a check; otherwise a wait-bound interruption arms recovery.
   await untilPageRequestsAnswered(page);
-  const keptRevision = publishDropUnrefined(openDough);
+  const keptRevision = publishOpenDoughMembership(
+    openDough,
+    agreeingMembershipWithoutUnrefined,
+    "Drop unrefined story from published backlog membership",
+  );
   origin.advanceTo(keptRevision);
   // Focus stays on the plan while the next snapshot is read, and its identity
   // focus is restored once that snapshot replaces the shown one.
@@ -110,7 +115,11 @@ export async function expectNewSnapshotPreservesOrAnnouncesIdentity(
   // this snapshot before publishing the next one.
   await untilPageRequestsAnswered(page);
 
-  const restored = publishRestoreUnrefined(openDough);
+  const restored = publishOpenDoughMembership(
+    openDough,
+    agreeingMembership,
+    "Restore unrefined story to published backlog membership",
+  );
   origin.advanceTo(restored);
   await passTimeUntilChecked(page);
   await expectMembership(page, {
@@ -120,7 +129,11 @@ export async function expectNewSnapshotPreservesOrAnnouncesIdentity(
   await untilPageRequestsAnswered(page);
 
   const unrefinedCard = storyCard(backlog, unrefined.title);
-  const removedRevision = publishDropUnrefined(openDough);
+  const removedRevision = publishOpenDoughMembership(
+    openDough,
+    agreeingMembershipWithoutUnrefined,
+    "Drop unrefined story from published backlog membership",
+  );
   origin.advanceTo(removedRevision);
   await unrefinedCard.focus();
   await expect(notice).toBeEmpty();
