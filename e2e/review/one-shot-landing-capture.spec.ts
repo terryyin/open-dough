@@ -55,7 +55,8 @@ for (const workflow of ["refinement", "execution"] as const) {
     const record = stored(dashboard.home)[0];
     if (record === undefined) throw new Error("No launch record");
     const { established, reporting } = context(record);
-    const base = established.startingRevision;
+    const base = origin.revision("base");
+    expect(established.startingRevision).toBe(base);
     const { [workflow]: revision } = await performCheckoutWork(
       { integration: established.workspace, fixture: origin.machine },
       makeMe.aCheckoutWork
@@ -176,8 +177,8 @@ for (const workflow of ["refinement", "execution"] as const) {
     git(repository, "reflog", "expire", "--expire=now", "--all");
     git(repository, "gc", "--prune=now");
     for (const object of [base, revision])
-      expect(git(repository, "cat-file", "-t", object ?? "")).toBe("commit");
-    expect(git(repository, "diff", "--name-only", base ?? "", revision)).toBe(
+      expect(git(repository, "cat-file", "-t", object)).toBe("commit");
+    expect(git(repository, "diff", "--name-only", base, revision)).toBe(
       `${workflow}.txt`,
     );
     expect(stored(dashboard.home)[0]?.completion).toBeUndefined();

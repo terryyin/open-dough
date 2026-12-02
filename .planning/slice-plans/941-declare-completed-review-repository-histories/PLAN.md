@@ -188,7 +188,7 @@ declared chain.
 ### 4. Browser one-shot landing review reads its declared start
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare the starting trunk and one-shot work that the landing capture and
@@ -198,6 +198,14 @@ the real landing, capture CLI, retirement and GC as actions under proof.
 Proof: E2E [one-shot landing capture](../../../e2e/review/one-shot-landing-capture.spec.ts),
 one-shot landing recovery and capture CLI. Trace `admittedSessionCompletion`
 callers into Recently done session journeys and run reached ones.
+
+Learning: capture and capture CLI now compare against the declared `base`
+and check that the launch recorded it. Recovery declares its later trunk
+through `fastForwardingToTrunkWork`; a trunk step needs `origin` on the
+checkout. `admittedSessionCompletion` holds only launch, landing and wrap-up
+actions, so it stays. The shared-checkout mismatch case reads the declared
+`base` instead of `rev-parse`. Five E2E and five backend cases passed.
+ADR 0010: four recovery steps became one declared step.
 
 ### 5. Completion session review relates references by construction
 

@@ -212,12 +212,10 @@ test("ordinary wrap-up holds the claim when the retained landing is mismatched",
     string,
     unknown
   >;
-  const beforeClaim = git(
-    origin.project,
-    "rev-parse",
-    `${admitted.claim.publishedSha}^`,
+  writeFileSync(
+    pending,
+    JSON.stringify({ ...report, base: origin.revision("base") }),
   );
-  writeFileSync(pending, JSON.stringify({ ...report, base: beforeClaim }));
   await expectClaimHeld(admitted, landed);
   // An admission, a landing and a closure each run real Git children.
 }, 20_000);

@@ -59,6 +59,7 @@ test("a lost reconciled push result and record write recover the exact original 
   const projectCheckout = {
     integration: origin.project,
     fixture: origin.machine,
+    origin: origin.origin,
   };
   const { published: anotherWriter } = await performCheckoutWork(
     projectCheckout,
@@ -93,14 +94,12 @@ test("a lost reconciled push result and record write recover the exact original 
   ).toEqual(["own-1.txt", "own-2.txt"]);
   expect(stored(dashboard.home)[0]?.landing).toBeUndefined();
   expect(gitFault.pushes()).toBe(1);
-  git(origin.project, "fetch", "origin");
-  git(origin.project, "reset", "--hard", "origin/main");
-  const advancedAt = new Date().toISOString();
-  const { published: newerTrunk } = await performCheckoutWork(
+  const { "newer-trunk": newerTrunk } = await performCheckoutWork(
     projectCheckout,
     makeMe.aCheckoutWork
-      .committing("newer-trunk", { at: advancedAt })
-      .pushingToTrunk("published", { at: advancedAt })
+      .fastForwardingToTrunkWork("newer-trunk", {
+        at: new Date().toISOString(),
+      })
       .please(),
   );
   await dashboard.close();
