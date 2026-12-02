@@ -15,13 +15,7 @@ import type {
   RevisionFacts,
   StoryState,
 } from "../../Distribution/tests/support/repositoryTestData.mjs";
-import { test as base } from "./dashboardTest.ts";
-import {
-  queuedOriginRepository,
-  startOrigin,
-  type StartOrigin,
-  type StartOriginFixtures,
-} from "./support/startOrigin.ts";
+import type { StartOrigin } from "./support/startOrigin.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
 
 export const consumer = storyA;
@@ -37,18 +31,6 @@ const cli = path.join(
   repoRoot,
   "Distribution/src/skills/dough-product-backlog/scripts/product-backlog.mjs",
 );
-
-export const test = base.extend<StartOriginFixtures>({
-  originRepository: queuedOriginRepository,
-  origin: async ({ originRepository }, use) => {
-    const origin = await startOrigin(originRepository);
-    await use(origin);
-    origin.cleanup();
-  },
-  machine: async ({ origin }, use) => {
-    await use(origin.machine);
-  },
-});
 
 function call(origin: StartOrigin, ...args: string[]) {
   return execFileSync(process.execPath, [cli, ...args], {

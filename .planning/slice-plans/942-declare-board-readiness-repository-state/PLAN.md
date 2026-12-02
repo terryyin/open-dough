@@ -259,7 +259,7 @@ membership through `takenBacklog`, now shared with `takeRevision`.
 ### 7. Installed Start reads the blocker published after render
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: After the Board shows a Ready card with Start enabled, a supplier
 blocker is published and the card is deliberately left at its earlier
@@ -274,6 +274,14 @@ setup-only CLI helpers or re-export shims once the consumer trace is clear.
 Proof: `launches/agent-launch-start-dependencies.spec.ts` checks the reason,
 condition, no agent profile, no native launch call and no reporting record.
 Re-run each relocated consumer if the last cleanup changes its imports.
+
+Delivered proof: the plan's combined selector passed with authored lint and a
+strict proof record (15 tests), and the dashboard typecheck passed. The
+journey takes the Start fixture and publishes through `publishOrigin`. The
+retired `storyDependencyFixture` test entry is removed. The CLI and publication
+helpers that remain are in-journey writers for later revisions. Their callers
+are the dependency, eligibility and readiness journeys, and the queued-plan
+helpers.
 
 ## Proof selection and consumer trace
 
