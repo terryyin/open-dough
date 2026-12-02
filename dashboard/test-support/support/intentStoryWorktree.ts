@@ -1,18 +1,16 @@
-// A story's worktree whose changes Intent overlays on its published tests
-// (../../../e2e/intent/intent-story-changes.spec.ts): trunk publishes Intent locations for
-// `dashboard/tests` (TypeScript specs) and `tests` (shell scripts) with test
-// files in nested folders, and the story modifies one spec, adds another as
-// an untracked file, deletes one, renames one between the two locations, one
-// into a location from outside, and one out of a location, and changes a
-// product file and renames a document, neither in any location. Each test
-// rename adds one line, little enough that Git detects it as a rename.
-// Another story changes only the product file.
+// The published Intent locations and Story A's changes across them.
 
-import { mkdirSync, rmSync } from "node:fs";
-import path from "node:path";
+import { agentIdentity } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import {
+  queuedReadyRepository,
+  storyA,
+  storyB,
+  takeRevision,
+} from "../../../Distribution/tests/support/queued-repository.mjs";
 import { writeRevisionFiles } from "../../../Distribution/tests/support/repository-revision-files.mjs";
 import type { RevisionFacts } from "../../../Distribution/tests/support/repositoryTestData.mjs";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { git, lines } from "./storyReviewWorktree.ts";
 import { intentSettingsText } from "./intentSettingsFile.ts";
 
@@ -63,62 +61,51 @@ export function publishIntentTrunk(project: string) {
   git(project, "push", "--quiet", "origin", "main");
 }
 
-// The story's changes in its worktree: committed, plus one untracked spec.
-export function changeIntentTests(workspace: string) {
-  // A rename with a small edit, so its diff shows a line and Git still
-  // detects the rename.
-  const move = (from: string, to: string, word?: string) => {
-    mkdirSync(path.dirname(path.join(workspace, to)), { recursive: true });
-    git(workspace, "mv", from, to);
-    if (word !== undefined)
-      makeMe
-        .theWorkspace(workspace)
-        .writeAt(to, `${lines(word)}renamed\n`)
-        .please();
-  };
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("dashboard/tests/a.spec.ts", `${lines("a")}more\n`)
-    .please();
-  rmSync(path.join(workspace, "dashboard/tests/gone.spec.ts"));
-  move("dashboard/tests/between/moved.spec.ts", "tests/moved.sh", "between");
-  move(
-    "scripts/arriving.spec.ts",
-    "dashboard/tests/arriving/arriving.spec.ts",
-    "arriving",
-  );
-  move(
-    "dashboard/tests/out/leaving.spec.ts",
-    "scripts/leaving.spec.ts",
-    "leaving",
-  );
-  move("docs/notes.md", "docs/renamed-notes.md");
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("dashboard/src/App.tsx", `${lines("app")}more\n`)
-    .commitAll("change the tests")
-    .writeAt("dashboard/tests/boundary/b.spec.ts", "added\n")
-    .please();
-}
+export const takenIntentBranch = "claude/another-agent";
 
-// A long spec the story adds two folders deep (`boundary/deep`), as Review
-// changes names its control.
-export const deepSpec = "Added dashboard/tests/boundary/deep/long.spec.ts";
-
-// The story's changes, and that long added spec.
-export function changeWithDeepSpec(workspace: string) {
-  changeIntentTests(workspace);
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("dashboard/tests/boundary/deep/long.spec.ts", lines("long", 120))
-    .please();
-}
-
-// A story's worktree changing only a product file, outside every location.
-export function changeProductOnly(workspace: string) {
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("dashboard/src/App.tsx", `${lines("app")}more\n`)
-    .commitAll("change the product")
+export function takenIntentChangesRepository() {
+  const claimant = "Yui";
+  const { agent: name, email } = agentIdentity(claimant);
+  const author = { name, email };
+  return queuedReadyRepository()
+    .withRevision("intent trunk", intentTrunkRevision)
+    .withRevision(
+      "claim",
+      takeRevision({
+        story: storyA,
+        queued: [storyB],
+        agent: claimant,
+        branch: takenIntentBranch,
+        committer: dashboardDeveloper,
+        host: "claude",
+        publisher: "another-publisher",
+      }),
+    )
+    .withRevision("change tests", {
+      message: "change the tests",
+      author,
+      remove: [
+        "dashboard/tests/gone.spec.ts",
+        "dashboard/tests/between/moved.spec.ts",
+        "scripts/arriving.spec.ts",
+        "dashboard/tests/out/leaving.spec.ts",
+        "docs/notes.md",
+      ],
+      files: {
+        "dashboard/tests/a.spec.ts": `${lines("a")}more\n`,
+        "tests/moved.sh": `${lines("between")}renamed\n`,
+        "dashboard/tests/arriving/arriving.spec.ts": `${lines("arriving")}renamed\n`,
+        "scripts/leaving.spec.ts": `${lines("leaving")}renamed\n`,
+        "docs/renamed-notes.md": lines("notes"),
+        "dashboard/src/App.tsx": `${lines("app")}more\n`,
+      },
+    })
+    .withRevision("add remaining test", {
+      message: "add the remaining story files",
+      author,
+      files: { "dashboard/tests/boundary/b.spec.ts": "added\n" },
+    })
+    .withBranch("main", "claim")
+    .withBranch(takenIntentBranch, "add remaining test")
     .please();
 }

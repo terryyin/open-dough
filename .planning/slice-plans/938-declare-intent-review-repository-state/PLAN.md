@@ -143,7 +143,7 @@ shared and private paths. Dashboard typecheck passed again.
 ### 3. Taken story changes come from a declared claim and branch
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an installed origin starts with the authored claim and story
 branch head, including the case's exact changes and rename pairs → Intent's
@@ -161,6 +161,14 @@ Proof: both Taken browser specs in the scratch command above, plus
 `intent-taken-branch-contributions.spec.ts` where the changed starting
 origin reaches it. Compare arrangement and browser results for the
 representative cross-location rename case at a matched selection.
+
+Execution proof: all 5 matched Chromium cases passed before and after with
+the same two-worker selection. The cross-location rename retained one row at
+its destination and the same added diff line. The older setup prepared the
+claim, worktree, changes and push at runtime. The new description names the
+authored revisions, file bytes and published refs together. The header test
+still reads comparison endpoints directly from bare Git. The contribution
+case uses its own history and refresh action. Dashboard typecheck passed.
 
 ### 4. Done story files read the declared completion and current trunk
 
