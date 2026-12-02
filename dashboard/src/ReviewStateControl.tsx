@@ -11,7 +11,8 @@
 import { useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { InPlaceQuestion, useAskInPlace } from "./AskInPlace.tsx";
-import { FrameTooltip, Icon } from "./Icon.tsx";
+import { DashboardAction } from "./DashboardAction.tsx";
+import { Icon } from "./Icon.tsx";
 import { reviewStateNotSaved } from "./storyReviewStatesReadSource.ts";
 import "./story-review-state.css";
 
@@ -67,7 +68,7 @@ export function ReviewStateControl({
       ref={asking.control}
       type="button"
       aria-label={named ? label : undefined}
-      className={`start-launch-button ${reviewed ? "story-review-state-reviewed" : "story-review-state-needed"}`}
+      className={`${named ? "frame-button" : "start-launch-button"} ${reviewed ? "story-review-state-reviewed" : "story-review-state-needed"}`}
       aria-disabled={busy}
       onClick={(event) => {
         if (!busy) asking.press(event.currentTarget);
@@ -82,10 +83,7 @@ export function ReviewStateControl({
       {asking.shown ? (
         <InPlaceQuestion asking={asking} confirm="Unreview" keep="Cancel" />
       ) : named ? (
-        <span className="tooltip-control tooltip-end">
-          {press}
-          <FrameTooltip>{label}</FrameTooltip>
-        </span>
+        <DashboardAction name={label}>{press}</DashboardAction>
       ) : (
         press
       )}

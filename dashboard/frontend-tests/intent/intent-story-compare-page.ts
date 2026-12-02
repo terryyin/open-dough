@@ -109,6 +109,11 @@ export function intentStoryCompare() {
     details,
     detailsText: () => textOf(details.query()),
     summary,
+    // The status row's identifier, which the summary follows.
+    identity: header.getByCSS(".record-identity"),
+    // The changed-file count Story Home states, such as "1 changed file".
+    homeCountText: () =>
+      textOf(intent.element().querySelector(".intent-story-home-count")),
     // The summary's words, without its eye's tooltip.
     summaryText: () =>
       [

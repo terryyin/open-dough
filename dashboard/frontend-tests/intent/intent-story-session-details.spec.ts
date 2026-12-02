@@ -68,11 +68,7 @@ const openStory = async () => {
   // The opened session leaves the choice, so each case chooses its own.
   const story = intentStoryCompare();
   await story.chooseScope(publishedName);
-  await expectIntentAt(
-    "Whole story",
-    "2 changed files",
-    "Published completion",
-  );
+  await expectIntentAt("Whole story", "2 changed files");
   return story;
 };
 

@@ -17,6 +17,7 @@ import {
 } from "../sessions/recently-done-column-page.ts";
 import {
   doneSessionOf,
+  expectSitsLikeNotes,
   reviewBoard,
   reviewCard,
   storyA,
@@ -225,8 +226,10 @@ test("on a phone's touch screen Review actions and both confirmation choices off
     ).toBeGreaterThanOrEqual(44);
     await tapOnceShown(control);
   };
+  await expectSitsLikeNotes(card, card.markAsReviewed);
   await tapAtTouchSize(card.markAsReviewed);
   expect(card.selected()).toBe(true);
+  await expectSitsLikeNotes(card, card.reviewedButton);
   await tapAtTouchSize(card.reviewedButton);
   await expect.element(card.question).toBeVisible();
   expect(

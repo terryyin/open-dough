@@ -2,7 +2,7 @@
 
 import { completionLabel } from "./completionReport.ts";
 import type { DoneStory } from "./doneRecord.ts";
-import type { FollowUpTarget } from "./followUpRequest.ts";
+import type { FollowUpFile } from "./followUpRequest.ts";
 import type { LaunchRecord } from "./launchRecord.ts";
 import { launchSubject } from "./launchWorkflow.ts";
 
@@ -26,7 +26,7 @@ export type FollowUpSection = {
 // (`./followUpStoryNotes.ts`).
 export type FollowUpContext = {
   readonly story?: FollowUpSection | undefined;
-  readonly target?: FollowUpTarget | undefined;
+  readonly file?: FollowUpFile | undefined;
   readonly sessions: readonly FollowUpSection[];
   readonly notes?: FollowUpSection | undefined;
 };
@@ -79,28 +79,26 @@ const completionTime = new Intl.DateTimeFormat("en-GB", {
 export const fileComparisonName = (kind: "published" | "landed") =>
   kind === "published" ? "Published completion" : "Landed run";
 
-export function followUpTargetItems(
-  target: FollowUpTarget,
-): readonly FollowUpItem[] {
-  const file = "path" in target ? target : undefined;
-  const published = file?.published;
-  const completion = "completion" in target ? target.completion : undefined;
+export function followUpFileItems(file: FollowUpFile): readonly FollowUpItem[] {
+  const { published } = file;
   const comparison =
     published === undefined
-      ? fileComparisonName(completion === undefined ? "landed" : "published")
-      : file?.together === undefined
+      ? fileComparisonName(
+          file.completion === undefined ? "landed" : "published",
+        )
+      : file.together === undefined
         ? `Published session ${published}`
         : `Published sessions ${[published, ...file.together].join(", ")} together`;
   return [
-    ...(file === undefined ? [] : [{ label: "Path", value: file.path }]),
-    ...(file?.oldPath === undefined
+    { label: "Path", value: file.path },
+    ...(file.oldPath === undefined
       ? []
       : [{ label: "Old path", value: file.oldPath }]),
     {
       label: "Comparison",
-      value: `${comparison} ${target.baseline} → ${target.tree}`,
+      value: `${comparison} ${file.baseline} → ${file.tree}`,
     },
-    ...(file?.line === undefined || file.side === undefined
+    ...(file.line === undefined || file.side === undefined
       ? []
       : [
           { label: "Line", value: String(file.line) },
@@ -109,11 +107,11 @@ export function followUpTargetItems(
   ];
 }
 
-// The context a done story supplies, with its reviewed comparison or file when present.
+// The context a done story supplies, with its reviewed file when present.
 export function storyContext(
   story: FollowUpStoryFacts,
   sessions: readonly FollowUpSection[],
-  target?: FollowUpTarget,
+  file?: FollowUpFile,
   hasRetainedSessions = sessions.length > 0,
 ): StoryFollowUpContext {
   const completed = [
@@ -135,7 +133,7 @@ export function storyContext(
           : [{ label: "Sessions", value: noSessionRetained }]),
       ],
     },
-    target,
+    file,
     sessions,
   };
 }
@@ -187,13 +185,13 @@ export function itemText({ label, value }: FollowUpItem): string {
 // session's, then attached notes.
 export function followUpItems({
   story,
-  target,
+  file,
   sessions,
   notes,
 }: FollowUpContext): readonly FollowUpItem[] {
   return [
     ...(story?.items ?? []),
-    ...(target === undefined ? [] : followUpTargetItems(target)),
+    ...(file === undefined ? [] : followUpFileItems(file)),
     ...sessions.flatMap((section) => section.items),
     ...(notes?.items ?? []),
   ];

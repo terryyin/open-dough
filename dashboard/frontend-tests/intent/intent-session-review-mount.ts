@@ -169,23 +169,17 @@ export async function mountDoneStory({
 export const reviewSessionChanges = (entry: ReturnType<typeof doneCard>) =>
   entry.getByRole("button", { name: "Review session changes", exact: true });
 
-// Intent shows the story with `chosen` named by Review scope and its
-// comparison, named `compared` and counting `files`: a session's one file,
-// the whole story's two.
-export async function expectIntentAt(
-  chosen: string,
-  files?: string,
-  compared = chosen,
-) {
+// Intent shows the story with `chosen` named by Review scope and Story Home
+// counting its comparison's `files`: a session's one file, the whole story's
+// two.
+export async function expectIntentAt(chosen: string, files?: string) {
   const intent = page.getByRole("main", { name: "Intent", exact: true });
   await expect
     .element(intent)
     .toHaveAttribute("data-selected-story", source.identity);
   const story = intentStoryCompare();
   await expect.element(story.scope).toHaveTextContent(chosen);
-  await expect.poll(story.summaryText).toContain(compared);
-  if (files !== undefined)
-    await expect.poll(story.summaryText).toContain(` — ${files}`);
+  if (files !== undefined) await expect.poll(story.homeCountText).toBe(files);
 }
 
 export const publishedEntry = () =>

@@ -1,7 +1,6 @@
 // Start admits a file follow-up on a published session only for the exact
 // recorded range, literal path and owning story of the session record on the
-// synced trunk, before acceptance reaches the host. Whole-comparison
-// refusals: agent-launch-follow-up-landed-comparison-admission.spec.ts.
+// synced trunk, before acceptance reaches the host.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { otherStory } from "../../test-support/support/followUpStories.ts";

@@ -1,5 +1,6 @@
 // Review changes in the Dashboard action row keeps Project Intent when no
-// story is selected. Back to Board returns to the Board with nothing selected,
+// story is selected, where the toolbar leads with Back to Board and Recent
+// stories prints Whole project. Back to Board returns to the Board with nothing selected,
 // and browser history moves between the two.
 
 import { expect, test } from "vitest";
@@ -16,6 +17,7 @@ import {
   backToBoard,
   expectBoard,
   expectBoardWith,
+  expectReviewToolbar,
   returnToBoard,
   reviewChanges,
 } from "./back-to-board-page.ts";
@@ -89,6 +91,14 @@ test("with nothing selected Review changes keeps the Project Intent file and vie
     .element(page.getByRole("tab", { name: "Proof", exact: true }))
     .toHaveAttribute("aria-selected", "true");
   expect(intent.element().getAttribute("data-selected-story")).toBeNull();
+});
+
+test("Project Intent's toolbar leads with Back to Board and Recent stories prints Whole project", async () => {
+  await mountProjectBoard();
+  await reviewChanges.click();
+  await expect.element(noStorySelected).toBeVisible();
+
+  await expectReviewToolbar("Whole project");
 });
 
 test("Back to Board from Project Intent returns to the Board with nothing selected, and Back and Forward move between them", async () => {

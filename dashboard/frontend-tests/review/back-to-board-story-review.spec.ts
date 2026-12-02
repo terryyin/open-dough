@@ -1,3 +1,5 @@
+// A selected story's review leads the toolbar with Back to Board, shows no
+// Review changes, and names the story only in Recent stories' accessible name.
 // Back to Board from a selected story's review, opened through Review
 // changes, returns to the Board with that story still selected: from the
 // no-comparison explanation by keyboard, and at 390px by a tap. Pressed on a
@@ -17,9 +19,11 @@ import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { holdPublishedSnapshot } from "../navigation/board-frame-observation-supply.ts";
 import { storyCard } from "../navigation/board-reading-page.ts";
 import { boardWork } from "../navigation/board-work.ts";
+import { recentStories } from "../navigation/dashboard-header-reading.ts";
 import {
   backToBoard,
   expectBoardWith,
+  expectReviewToolbar,
   returnToBoard,
   reviewChanges,
 } from "./back-to-board-page.ts";
@@ -34,6 +38,15 @@ import {
   taken,
   wide,
 } from "./selected-story-review-mount.ts";
+
+test("a selected story's review toolbar leads with Back to Board and names the story only in Recent stories' accessible name", async () => {
+  await openBacklogReview();
+
+  await expectReviewToolbar();
+  await expect
+    .element(recentStories)
+    .toHaveAccessibleName(`Recent stories, ${backlog.title}`);
+});
 
 test("Back to Board from the no-comparison explanation returns to the Board with the story selected", async () => {
   await openBacklogReview();

@@ -1,7 +1,7 @@
 // What a Start session request names when it follows up an entry in Recently
 // done (`./followUpContext.ts` composes the context): the source it follows
 // up, a retained session or a done story at the revision the page showed it,
-// optionally a reviewed comparison or its file and line, and, once the server
+// optionally a reviewed file and line, and, once the server
 // resolved it at admission, the context text it sends
 // (`../server/followUpAdmission.ts`). A page names only the source; one
 // carrying context text or attached note versions is refused. The source,
@@ -33,20 +33,12 @@ export const followUpSessionKey = (choice: FollowUpSessionChoice) =>
 // Optional file anchor on a done story: the comparison the diff shows and,
 // when given, one line and its side. Exactly one identifier names the
 // comparison. Baseline and tree are the file's own endpoints.
-const pairFields = {
-  baseline: objectIdSchema,
-  tree: objectIdSchema,
-};
-
-const followUpComparisonSchema = z.union([
-  z.strictObject({ ...pairFields, completion: objectIdSchema }),
-  z.strictObject({ ...pairFields, reference: z.uuid() }),
-]);
 const followUpFileSchema = z
   .strictObject({
     path: reviewedPathSchema,
     oldPath: reviewedPathSchema.optional(),
-    ...pairFields,
+    baseline: objectIdSchema,
+    tree: objectIdSchema,
     completion: objectIdSchema.optional(),
     reference: z.uuid().optional(),
     published: publishedSessionIdSchema.optional(),
@@ -80,25 +72,17 @@ const followUpFileSchema = z
       });
   });
 
-const followUpStorySchema = z
-  .strictObject({
-    identity: z.string().min(1).max(200),
-    // The published revision whose story the page showed.
-    revision: z.string().regex(commitShaPattern),
-    status: z.literal("taken").optional(),
-    file: followUpFileSchema.optional(),
-    comparison: followUpComparisonSchema.optional(),
-    // Optional sessions, resolved against the story at admission.
-    sessions: z.array(followUpSessionChoiceSchema).optional(),
-    // Attach waiting notes from the machine store at admission.
-    notes: z.literal(true).optional(),
-  })
-  .refine(
-    ({ file, comparison }) => file === undefined || comparison === undefined,
-    {
-      message: "A follow-up names the whole comparison or one of its files.",
-    },
-  );
+const followUpStorySchema = z.strictObject({
+  identity: z.string().min(1).max(200),
+  // The published revision whose story the page showed.
+  revision: z.string().regex(commitShaPattern),
+  status: z.literal("taken").optional(),
+  file: followUpFileSchema.optional(),
+  // Optional sessions, resolved against the story at admission.
+  sessions: z.array(followUpSessionChoiceSchema).optional(),
+  // Attach waiting notes from the machine store at admission.
+  notes: z.literal(true).optional(),
+});
 
 // A story follow-up keeps the framed message, including its current request.
 // A string is context that precedes the separately assembled instruction.
@@ -144,8 +128,6 @@ export type FollowUp = z.infer<typeof followUpSchema>;
 export type FollowUpFile = NonNullable<
   z.infer<typeof followUpStorySchema>["file"]
 >;
-export type FollowUpComparison = z.infer<typeof followUpComparisonSchema>;
-export type FollowUpTarget = FollowUpFile | FollowUpComparison;
 export type AttachedStoryNote = NonNullable<
   Extract<FollowUp, { story: unknown }>["notes"]
 >[number];
@@ -159,7 +141,7 @@ export type FollowUpSource =
 // has the same identity in any order or with duplicate references.
 export function followUpSourceKey(followUp: FollowUpSource): string {
   if ("session" in followUp) return `session ${sessionKey(followUp.session)}`;
-  const { identity, file, comparison, notes, sessions } = followUp.story;
+  const { identity, file, notes, sessions } = followUp.story;
   const anchor = file && [
     file.path,
     file.oldPath,
@@ -175,14 +157,7 @@ export function followUpSourceKey(followUp: FollowUpSource): string {
   return JSON.stringify([
     "story",
     identity,
-    anchor ??
-      (comparison && [
-        "completion" in comparison
-          ? comparison.completion
-          : comparison.reference,
-        comparison.baseline,
-        comparison.tree,
-      ]),
+    anchor,
     notes === true,
     [...new Set(sessions?.map(followUpSessionKey))].sort(),
   ]);

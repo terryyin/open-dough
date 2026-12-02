@@ -184,7 +184,9 @@ test("Whole story returns to the published completion after a session visit", as
 
   await story.chooseScope("Whole story");
   await expect.element(story.scope).toHaveTextContent("Whole story");
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await story.openDetails();
+  await expect.poll(story.detailsText).toContain("Completion");
+  expect(story.detailsText()).not.toContain(`From ${runRange.start}`);
 });
 
 test("sessions chosen together measure no combined build, only the range chosen among theirs", async () => {

@@ -142,7 +142,7 @@ test("a session known only from a launch here stays chosen, published no compari
   );
   await opened;
   const story = intentStoryCompare();
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await expect.poll(story.homeCountText).toMatch(/changed files?$/);
 
   await story.chooseScope(launchedName);
   await story.openDetails();
@@ -150,7 +150,7 @@ test("a session known only from a launch here stays chosen, published no compari
     .poll(story.detailsText)
     .toContain("This session published no comparison.");
   await expect.element(story.scope).toHaveTextContent(launchedName);
-  expect(story.summaryText()).not.toContain("Published completion");
+  expect(story.homeCountText()).toBe("");
   expect(reads).toEqual([]);
 
   await story.chooseScope(executionScope);

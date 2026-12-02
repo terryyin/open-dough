@@ -20,7 +20,6 @@ import { ReviewLandedRun } from "./reviewChangesLandedRun.ts";
 import { ReviewDiffs } from "./reviewChangesDiffs.ts";
 import {
   intentDiffReading,
-  intentStory,
   showComparisonDetails,
   storyHeaderReading,
   storyTitle,
@@ -63,10 +62,6 @@ export class IntentReviewChanges {
   async expectRead() {
     await expect(this.#refresh).toBeEnabled({ timeout: storyReviewWaitMs });
     return this;
-  }
-
-  followUpComparison() {
-    return intentStory(this.#intent).followUpComparison();
   }
 
   async expectText(text: string | RegExp) {
@@ -191,7 +186,7 @@ export class IntentReviewChanges {
 
 // The comparison Intent's story summary shows and its Review scope choices.
 export function intentReviewComparison(intent: Locator) {
-  return new ReviewComparison(storySummary(intent));
+  return new ReviewComparison(storySummary(intent), intent);
 }
 
 export const expectIntentReviewOpened = (intent: Locator) =>
@@ -208,10 +203,11 @@ export const expectIntentReviewFocused = (
 export const returnToIntentReviewHome = (intent: Locator) =>
   goToStoryHome(intent, "keyboard");
 
-// The review's Back to Board, pressed from the keyboard, leaves review for
-// the project's Board.
+// Back to Board, leading Dashboard actions in review, pressed from the
+// keyboard, leaves review for the project's Board.
 export async function returnToBoard(page: Page) {
   await page
+    .getByRole("navigation", { name: "Dashboard actions" })
     .getByRole("button", { name: "Back to Board", exact: true })
     .press("Enter");
   await expect(parts(page).board).toBeVisible();

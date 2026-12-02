@@ -41,7 +41,6 @@ import { confirmedTrunkRead } from "./storyReviewConfirmedTrunk.ts";
 import { keptSession, pendingInputOf } from "./launchRecordStore.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { storyFollowUpMessage } from "./storyFollowUpMessage.ts";
-import { admitStoryComparison } from "./storyReviewHistoricalFileAdmission.ts";
 import { machineStoryNotesFile, waitingStoryNotes } from "./storyNotes.ts";
 
 export interface FollowUpContextInput {
@@ -122,11 +121,9 @@ async function resolveStoryFollowUp(
   notes?: AttachedStoryNote[];
 }> {
   const story = await input.publishedCardStory(source, followUp);
-  const { file, comparison } = followUp;
+  const { file } = followUp;
   if (file !== undefined)
     await input.admitFile(source, followUp.identity, file);
-  if (comparison !== undefined)
-    await admitStoryComparison(source, followUp.identity, comparison);
   const sessions = await input.followUpStorySessions(
     source,
     followUp.identity,
@@ -141,7 +138,7 @@ async function resolveStoryFollowUp(
       ? storyContext(
           story,
           attached,
-          file ?? comparison,
+          file,
           sessions.some(({ retained }) => retained !== undefined),
         )
       : takenStoryContext(story, attached);

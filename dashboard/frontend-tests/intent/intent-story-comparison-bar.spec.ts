@@ -1,12 +1,11 @@
-// A Done story's comparison bar and title row: the files toggle, the
-// Review scope and the one-line summary share a
-// row above the files; the summary's eye opens the details, which follow the
-// chosen comparison; the follow-up icon beside Notes opens the composer on the
-// comparison shown, and only a readable comparison offers it.
+// A Done story's header and comparison bar: the gray status and identifier
+// with the comparison summary, then the title alone; the files toggle and the
+// Review scope share a row above the files; Story Home counts the changed
+// files; the summary's eye opens the details, which follow the chosen
+// comparison.
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { launchDialog } from "../launches/ad-hoc-launch-page.ts";
 import {
   controlsFit,
   expectOneRow,
@@ -15,7 +14,6 @@ import {
 import { intentStoryCompare } from "./intent-story-compare-page.ts";
 import {
   doneCompletion,
-  doneIdentity,
   openDoneStoryComparison,
 } from "./intent-story-compare-stories.ts";
 
@@ -58,24 +56,28 @@ const openWithLandedRun = ({ agent = "claude", readRun = () => {} } = {}) =>
     },
   });
 
-const followUp = page.getByRole("button", {
-  name: "Follow up on comparison",
-  exact: true,
-});
-const notes = page.getByRole("button", { name: "Notes", exact: true });
+const header = page.getByRole("region", { name: "Selected story" });
 
-test("the comparison controls and summary share one row above the files, and Notes and the follow-up icon sit on the title row", async () => {
+test("the status row carries the summary above the title, the comparison controls share one row above the files, and Story Home counts the changed files", async () => {
   await openWithLandedRun({ agent: "Kaoru-chan" });
   await page.viewport(1280, 800);
   const story = intentStoryCompare();
   const files = fileLayout();
   await expect.poll(story.summaryPortraitBeside).toBe("Kaoru-chan");
-  const row = [files.toggle, story.scope, story.summary];
-  const boxes = expectOneRow(...row);
   const heading = story.header.element().querySelector("h2");
+  const status = expectOneRow(story.identity, story.summary);
+  for (const box of status)
+    expect(box.bottom).toBeLessThanOrEqual(
+      heading?.getBoundingClientRect().top ?? -Infinity,
+    );
+  const row = [files.toggle, story.scope];
+  const boxes = expectOneRow(...row);
   expect(boxes[0]?.top).toBeGreaterThanOrEqual(
     heading?.getBoundingClientRect().bottom ?? Infinity,
   );
+  await expect.poll(story.homeCountText).toBe("1 changed file");
+  expect(story.headerText()).not.toContain("changed file");
+  expect(story.headerText()).not.toContain("Published completion —");
   const barBottom = Math.max(...boxes.map((box) => box.bottom));
   expect(
     story.viewTab("CI comparison").element().getBoundingClientRect().top,
@@ -83,19 +85,17 @@ test("the comparison controls and summary share one row above the files, and Not
   expect(files.browser().top).toBeGreaterThanOrEqual(barBottom);
   expect(files.browser().top - barBottom).toBeLessThanOrEqual(32);
 
-  await expect.element(followUp).toHaveTextContent("");
-  expect(followUp.elements()).toHaveLength(1);
-  const titleLine = heading?.parentElement;
-  expect(notes.element().closest(".intent-story-title-line")).toBe(titleLine);
-  expect(followUp.element().closest(".intent-story-title-line")).toBe(
-    titleLine,
-  );
+  await expect.element(header).toBeVisible();
+  expect(header.element().textContent).not.toContain("Selected story");
+  expect(
+    header.getByRole("button", { name: /^(Notes|Follow up)/ }).elements(),
+  ).toHaveLength(0);
 
   await page.viewport(375, 800);
-  await controlsFit(...row, notes, followUp);
+  await controlsFit(...row, story.summary);
 });
 
-test("the details follow the chosen comparison, and the follow-up icon opens the shown pair by keyboard and regains focus on Cancel", async () => {
+test("the details follow the chosen comparison", async () => {
   let runReads = 0;
   await openWithLandedRun({
     readRun: () => {
@@ -122,7 +122,7 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
     .element(story.header.getByRole("checkbox", { name: includeMergedChanges }))
     .not.toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await expect.poll(story.homeCountText).toBe("1 changed file");
   expect(story.summaryPortraitBeside()).toBeUndefined();
   expect(story.details.query()).toBeNull();
   await story.openDetails();
@@ -143,31 +143,9 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
   ).toEqual(["Whole story", includeMergedChanges]);
   await userEvent.keyboard("{Escape}");
   await expect.poll(story.revisions).toContain(`Baseline ${oid("8")}.`);
-  notes.element().focus();
-  await userEvent.keyboard("{Tab}");
-  await expect.element(followUp).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  const form = launchDialog();
-  await expect
-    .element(
-      form.dialog.getByText(new RegExp(`^Follows up ${doneIdentity} — `)),
-    )
-    .toBeVisible();
-  await expect
-    .element(
-      form.dialog.getByText(
-        new RegExp(`^Comparison: Published completion ${oid("8")} → `),
-      ),
-    )
-    .toBeVisible();
-  form.cancel.element().focus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(form.dialog).not.toBeInTheDocument();
-  await expect.element(followUp).toHaveFocus();
 
   await story.chooseScope(runName);
   await expect.element(story.scope).toHaveTextContent(runName);
-  await expect.poll(story.summaryText).toContain(launched);
   await expect
     .poll(story.detailsText)
     .toContain(`From ${oid("1")} to ${oid("2")}.`);
@@ -179,10 +157,9 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
   await expect.poll(() => runReads).toBe(2);
   await story.chooseScope("Whole story");
   await expect.element(story.scope).toHaveTextContent("Whole story");
-  await expect.poll(story.summaryText).toContain("Published completion");
 });
 
-test("an unreadable comparison is summarized, explained in the details, and offers no follow-up", async () => {
+test("an unreadable comparison is summarized and explained in the details", async () => {
   const explanation = "Published objects are unavailable.";
   await openDoneStoryComparison({
     review: () =>
@@ -192,5 +169,4 @@ test("an unreadable comparison is summarized, explained in the details, and offe
   await expect.poll(story.summaryText).toContain("No comparison is available.");
   await story.openDetails();
   await expect.poll(story.detailsText).toContain(explanation);
-  await expect.element(followUp).not.toBeInTheDocument();
 });

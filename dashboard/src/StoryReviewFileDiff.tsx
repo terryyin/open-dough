@@ -7,7 +7,7 @@ import { useDiffStoryNote } from "./StoryDiffNote.tsx";
 import { useState, type RefObject } from "react";
 import type { DiffLineSide } from "./DiffLineNumber.tsx";
 import {
-  fileFollowUpTarget,
+  reviewedFollowUpFile,
   useReviewedStoryFollowUp,
   StoryLineFollowUp,
 } from "./StoryAnchoredFollowUp.tsx";
@@ -70,7 +70,7 @@ export function FileDiff({
   const done = useReviewedStoryFollowUp(reviewed);
   const canLineFollow =
     done !== undefined &&
-    fileFollowUpTarget(reviewed, from, tree, file) !== undefined;
+    reviewedFollowUpFile(reviewed, from, tree, file) !== undefined;
   const textEnabled = answer?.kind === "diff";
   const textRead = useReviewRead("fileText", query, {
     round: textRound,

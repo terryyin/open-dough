@@ -119,7 +119,7 @@ test.describe("published file Follow up", () => {
 test.describe("retained Done workspace", () => {
   test.use({ originRepository: ordinaryJourneyCompletedHistory() });
 
-  test("a Done story follows up its selected landed comparison and still offers file follow-up", async ({
+  test("a Done story shows its selected landed comparison and offers file follow-up", async ({
     page,
     dashboard,
     origin,
@@ -210,19 +210,6 @@ test.describe("retained Done workspace", () => {
       );
       await dialog.getByRole("button", { name: "Cancel" }).click();
       await expect(dialog).toBeHidden();
-    });
-
-    await test.step("The title action sends the same landed pair to Claude", async () => {
-      const composer = await review.followUpComparison();
-      await composer.expectContext(storyName, [
-        `Comparison: ${landedComparison}`,
-      ]);
-      const instruction = "Review the accepted landing";
-      await composer.start(instruction);
-      await expect.poll(() => dashboard.claudeLaunches()).toHaveLength(1);
-      const firstInput = dashboard.claudeLaunches()[0]?.instruction;
-      expect(firstInput).toContain(`- Comparison: ${landedComparison}`);
-      expect(firstInput).toContain(instruction);
     });
   });
 });

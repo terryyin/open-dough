@@ -2,7 +2,6 @@
 // completion, or the retained pair and literal file list of a landed run.
 // URL adapters and follow-up admission share this check; callers name source,
 // story identity and a completion or a reference — never a repository path.
-import type { FollowUpComparison } from "../src/followUpRequest.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { ReviewedPairFile } from "../src/reviewedFileRead.ts";
 import type { ReviewedStorySubject } from "../src/reviewedWorkSubject.ts";
@@ -89,32 +88,6 @@ export function belongsOnRetainedPair(
   fields: HistoricalReviewedFileFields,
 ): boolean {
   return files.some((file) => matchesHistoricalPath(file, fields));
-}
-
-export async function admitStoryComparison(
-  source: PublishedSource,
-  identity: string,
-  comparison: FollowUpComparison,
-): Promise<void> {
-  if ("reference" in comparison) {
-    const review = await readNamedLandedReview(
-      source,
-      identity,
-      comparison.reference,
-    );
-    requireLandedPair(review, comparison);
-    return;
-  }
-  const { completion, baseline, tree } = comparison;
-  const review = await requirePublishedCompletion(source, identity, completion);
-  if (
-    tree !== review.tree ||
-    (baseline !== review.baseline && baseline !== review.withMerged?.from)
-  )
-    throw new RefusedRequest(
-      409,
-      "The comparison does not belong to this published completion.",
-    );
 }
 
 async function admitPublishedCompletion(

@@ -2,8 +2,9 @@
 // Purpose reading whose controls start a note, the composer naming where the
 // note comes from, saving it, and a saved note in the story's Notes.
 import { expect } from "vitest";
-import { page, userEvent, type Locator } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { storyNotesNames as names } from "../../test-support/storyNotesNames.ts";
+import { selectedStoryNotes } from "../page-objects/storyActions.ts";
 
 export const notesDialog = page.getByRole("dialog", {
   name: names.dialog,
@@ -34,10 +35,10 @@ export async function saveNote(text: string) {
   await expect.element(notesDialog).not.toBeInTheDocument();
 }
 
-// Opens the story's Notes from its header and returns the saved note holding
-// `text` once it shows.
-export async function savedNote(header: Locator, text: string) {
-  await header.getByRole("button", { name: names.control }).click();
+// Opens the selected story's Notes from Dashboard actions and returns the
+// saved note holding `text` once it shows.
+export async function savedNote(text: string) {
+  await selectedStoryNotes().click();
   const entry = notesDialog
     .getByRole("list", { name: names.savedNotes })
     .getByRole("listitem")

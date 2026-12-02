@@ -64,7 +64,6 @@ export function storyHeaderReading(intent: Locator) {
   const revisions = region.locator(".intent-story-revisions");
   return {
     region,
-    crumb: region.locator(".intent-story-crumb"),
     identity: region.locator(".record-identity"),
     revisions,
     publishedBaseline: revisions.getByText(/^Baseline /).locator("code"),
@@ -158,16 +157,6 @@ export function intentStory(intent: Locator) {
       storyTabPanel(intent, name),
     filesReading: storyFilesReading(intent),
     expectComparisonRead: () => expectStoryComparisonRead(intent),
-    followUpComparison: () =>
-      followUpFrom(
-        intent,
-        storySummary(intent)
-          .locator(".intent-story-title-line")
-          .getByRole("button", {
-            name: "Follow up on comparison",
-            exact: true,
-          }),
-      ),
     // The Follow up beside the selected diff's file path.
     followUpFile: (storyName: string) =>
       followUpFrom(intent, fileFollowUp(intent, storyName)),

@@ -103,12 +103,12 @@ test("a chosen session reviews its own changes by its UUID", async () => {
   const { opened, published } = openWithSessions();
   await opened;
   const story = intentStoryCompare();
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await expect.poll(story.homeCountText).toMatch(/changed files?$/);
 
   await story.chooseScope(`Refinement — ${closed(secondRefinement)}`);
   await expect
-    .poll(story.summaryText)
-    .toContain(`Refinement — ${closed(secondRefinement)}`);
+    .element(story.scope)
+    .toHaveTextContent(`Refinement — ${closed(secondRefinement)}`);
   await expect
     .poll(story.treeText)
     .toContain(`${secondRefinement.sessionId}.txt`);
@@ -198,7 +198,7 @@ test("Whole story returns from a session to the story comparison", async () => {
 
   await story.chooseScope("Whole story");
   await expect.element(story.scope).toHaveTextContent("Whole story");
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await expect.poll(story.homeCountText).toMatch(/changed files?$/);
   await expect.poll(story.treeText).toContain("a.spec.ts");
   expect(story.treeText()).not.toContain(`${secondRefinement.sessionId}.txt`);
 });
@@ -245,5 +245,5 @@ test("a newly selected story starts at Whole story", async () => {
   await mounted.selectStory(undefined);
   await mounted.selectStory(doneIdentity);
   await expect.element(story.scope).toHaveTextContent("Whole story");
-  await expect.poll(story.summaryText).toContain("Published completion");
+  await expect.poll(story.homeCountText).toMatch(/changed files?$/);
 });

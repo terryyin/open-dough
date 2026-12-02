@@ -78,6 +78,7 @@ function projectView(project: PublishedSource) {
             work: hasWork ? work : undefined,
             launches,
             presentTerminal,
+            returnToBoard: () => undefined,
           }),
         }),
         createElement(ProjectActions, {

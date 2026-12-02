@@ -91,13 +91,13 @@ test("a landed run's file note keeps the renamed paths and exact endpoints witho
   const path = "dashboard/src/new-name.ts";
   const rename = `${oldPath} → ${path}`;
   const comparison = `Landed run ${ids.baseline} → ${ids.tree}`;
-  const { changes, story } = await saveFileNote(
+  const { changes } = await saveFileNote(
     makeMe.aStoryReview.landed().renaming(oldPath, path).please(),
     path,
     `Renamed ${rename}`,
     ["Intent → Changes", rename, comparison],
   );
-  const entry = await savedNote(story.header, "File observation");
+  const entry = await savedNote("File observation");
   expect(entry).toContain(rename);
   expect(entry).toContain(comparison);
   expect(entry).not.toMatch(/Line [0-9]+/);

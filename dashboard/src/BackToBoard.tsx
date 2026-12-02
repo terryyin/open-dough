@@ -1,20 +1,14 @@
-// Review's return to the current project's Board, in the review header
-// (./IntentHeader.tsx). The page supplies the return once for the ordinary
-// and the retained follow-up review (./boardOrIntent.tsx): an ordinary history
-// entry (`showStories`, ./dashboardRoute.ts) to the Board, which keeps the
-// page's story selection, with the keyboard moved to the toolbar's Review
-// changes (./DashboardActions.tsx). Without a page, as in a review mounted on
-// its own, the header offers no return. On a narrow page it is an icon with
-// its name in the tooltip, as the toolbar's actions are.
+// Review's return to the current project's Board, leading the toolbar
+// (./DashboardActions.tsx) for the ordinary and the retained follow-up
+// review: an ordinary history entry (`showStories`, ./dashboardRoute.ts) to
+// the Board, which keeps the page's story selection, with the keyboard moved
+// to the toolbar's Review changes. On a narrow page it is an icon with its
+// name in the tooltip, as the toolbar's actions are.
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { FrameTooltip, Icon } from "./Icon.tsx";
 import "./back-to-board.css";
-
-export const BackToBoardOnPage = createContext<(() => void) | undefined>(
-  undefined,
-);
 
 // The page's return and its request for the keyboard on Review changes,
 // which shows once published work is read. The request stands while that
@@ -42,11 +36,9 @@ export function useBackToBoard(
   };
 }
 
-export function BackToBoard() {
-  const onReturn = useContext(BackToBoardOnPage);
-  if (onReturn === undefined) return null;
+export function BackToBoard({ onReturn }: { readonly onReturn: () => void }) {
   return (
-    <span className="tooltip-control tooltip-end review-return">
+    <span className="tooltip-control tooltip-start review-return">
       <button
         type="button"
         className="frame-button"

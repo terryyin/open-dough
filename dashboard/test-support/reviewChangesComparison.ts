@@ -19,9 +19,12 @@ const mergedChangesName = "Include merged changes";
 
 export class ReviewComparison {
   readonly #review: Locator;
+  // Where Story Home states the comparison's changed-file count.
+  readonly #home: Locator;
 
-  constructor(review: Locator) {
+  constructor(review: Locator, home: Locator) {
     this.#review = review;
+    this.#home = home;
   }
 
   #choice(name: string) {
@@ -143,12 +146,12 @@ export class ReviewComparison {
     return this;
   }
 
-  // The comparison summary counts its changed files as `files`, such as
-  // "1 changed file".
-  async expectSummaryCounts(files: string) {
-    await expect(
-      this.#review.getByRole("group", { name: "Comparison summary" }),
-    ).toContainText(` — ${files}`);
+  // Story Home counts the current comparison's changed files as `files`,
+  // such as "1 changed file".
+  async expectHomeCounts(files: string) {
+    await expect(this.#home.getByText(/^\d+ changed files?$/)).toHaveText(
+      files,
+    );
     return this;
   }
 

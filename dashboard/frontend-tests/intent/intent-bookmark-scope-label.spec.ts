@@ -7,10 +7,6 @@ import {
   useTouchScreen,
 } from "../navigation/board-touch-page.ts";
 import {
-  expectBannerRow,
-  projectChoices,
-} from "../navigation/dashboard-header-reading.ts";
-import {
   recent as recentButton,
   recentChoice,
 } from "../navigation/recent-stories-frame.ts";
@@ -53,18 +49,15 @@ async function mountStoryScope(viewport = { width: 1280, height: 800 }) {
   });
 }
 
-test("the desktop toolbar bounds the active story title while the banner keeps its row", async () => {
+test("the desktop toolbar prints Whole project for the whole-project scope and no scope for a chosen story", async () => {
   await mountStoryScope();
   await showsIntentRecentStories();
   await expect.element(visibleScope("Whole project")).toBeVisible();
 
   await recent.chooseRow(longStory.identity);
   await showsIntentRecentStories(longStory.title);
-  await expect.element(visibleScope(longStory.title)).toBeVisible();
-  const scope = visibleScope(longStory.title).element();
-  expect(scope.scrollWidth).toBeGreaterThan(scope.clientWidth);
-  expect(getComputedStyle(scope).textOverflow).toBe("ellipsis");
-  await expectBannerRow(projectChoices);
+  expect(visibleScope(longStory.title).query()).toBeNull();
+  expect(visibleScope("Whole project").query()).toBeNull();
 
   await chooseWholeProject();
   await expect.element(visibleScope("Whole project")).toBeVisible();
@@ -81,7 +74,6 @@ test("on a narrow coarse-pointer toolbar Recent stories keeps an accessible scop
   await tapWhereShown(row.element());
 
   await showsIntentRecentStories(longStory.title);
-  await expect.element(visibleScope(longStory.title)).not.toBeVisible();
   expect(recentButton.element().querySelector("svg")?.checkVisibility()).toBe(
     true,
   );
@@ -129,12 +121,10 @@ test("Recent stories replaces a Done identity with the title from the already-re
   await recent.chooseRow(completed.identity);
   await expect.poll(response.asked).toBe(true);
   await showsIntentRecentStories(completed.identity);
-  await expect.element(visibleScope(completed.identity)).toBeVisible();
   const request = reads[1];
   if (request === undefined) throw new Error("Expected the Done record read.");
   response.resolve(await doneReads.readBodies(...request));
 
   await showsIntentRecentStories(completed.title);
-  await expect.element(visibleScope(completed.title)).toBeVisible();
   expect(reads).toHaveLength(2);
 });
