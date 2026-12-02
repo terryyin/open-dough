@@ -94,17 +94,6 @@ export function recordDependency(origin: StartOrigin, facts: AgreementFacts) {
     current.basis,
   );
 }
-// Takes the consumer from the Backlog list into Taken with its plan.
-export function takeConsumer(origin: StartOrigin) {
-  call(
-    origin,
-    "take",
-    "--identity",
-    consumer.identity,
-    "--plan",
-    "slice-plans/A/PLAN.md",
-  );
-}
 
 export async function publishDependencies(origin: StartOrigin) {
   execFileSync("git", ["add", ".planning"], {

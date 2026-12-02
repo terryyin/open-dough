@@ -224,7 +224,7 @@ moved off the dependency fixture entry. `secondInSeedB` and
 ### 6. Backlog and Taken Start eligibility read reviewed agreements
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Ready consumer with one waiting supplier is visibly blocked.
 Publishing satisfaction restores the Ready badge and Backlog Start eligibility.
@@ -239,6 +239,22 @@ compare the stored assessment before and after independently of the input.
 
 Proof: Both journeys in `launches/start-eligibility.spec.ts` retain the
 badge and eligibility assertions and the Backlog record/read comparison.
+
+Delivered proof: the plan's combined selector passed with authored lint and a
+strict proof record (15 tests), and the dashboard typecheck passed. After the
+refactor, both launches specs passed again (3 tests), and so did a Distribution
+`takeRevision` consumer. Waiting-to-satisfied reading: before, the journey
+recorded the waiting agreement through three CLI steps and the Ready review
+through three more. It committed and pushed, read the checkout seed and
+published a checkout origin. That was about nine setup-only steps through
+three harness layers, and the assessment's inputs were visible only in CLI
+argument builders. After, the journey declares `waitingOnB`, and the overlay
+records Ready over the agreement's bytes. The journey makes one `publishOrigin`
+call before observing. Satisfaction stays a real `update-dependency` write
+with the initial SHA as evidence. The assessment comparison reads the
+published origin bytes at both revisions. The Taken variant declares its
+membership through `takenBacklog`, now shared with `takeRevision`.
+`takeConsumer` is retired.
 
 ### 7. Installed Start reads the blocker published after render
 
