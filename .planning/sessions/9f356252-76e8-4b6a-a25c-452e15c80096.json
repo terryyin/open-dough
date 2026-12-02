@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sessionId": "9f356252-76e8-4b6a-a25c-452e15c80096",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T14:14:27.771Z",
+  "story": "SEED-353#declare-active-review-repository-histories",
+  "ranges": [
+    {
+      "base": "983927cb92935113865844aedaf7225a5a42cff0",
+      "candidate": "dcb9bfda588df9f3b075f64d699e3e9424c0b3a0"
+    },
+    {
+      "base": "dcb9bfda588df9f3b075f64d699e3e9424c0b3a0",
+      "candidate": "fec82445707236bf943c3ebb875f8be4ac5669f4"
+    },
+    {
+      "base": "fec82445707236bf943c3ebb875f8be4ac5669f4",
+      "candidate": "c506477b2480566c2dae02721e78f551e8e4281d"
+    },
+    {
+      "base": "c506477b2480566c2dae02721e78f551e8e4281d",
+      "candidate": "10bf043ba26c2e882ed5042da13f76db6ce254f3"
+    },
+    {
+      "base": "10bf043ba26c2e882ed5042da13f76db6ce254f3",
+      "candidate": "272466204bd039748224520ef8e70909f6a48bda"
+    },
+    {
+      "base": "272466204bd039748224520ef8e70909f6a48bda",
+      "candidate": "de28c3c1fce91946c061d2a53376a21d7f4f1cbd"
+    },
+    {
+      "base": "de28c3c1fce91946c061d2a53376a21d7f4f1cbd",
+      "candidate": "79395d04906cf9cf7b0baa4ab864ab4b5ec1491c"
+    },
+    {
+      "base": "79395d04906cf9cf7b0baa4ab864ab4b5ec1491c",
+      "candidate": "104ef87e6bb92f0099d3324d63b94c0b42b0f1c1"
+    },
+    {
+      "base": "104ef87e6bb92f0099d3324d63b94c0b42b0f1c1",
+      "candidate": "090887eba5116eea30c7beaddf70d83d41adcb9a"
+    },
+    {
+      "base": "090887eba5116eea30c7beaddf70d83d41adcb9a",
+      "candidate": "e3f82f6dd28dab39141eb904d017785ab2ff9216"
+    },
+    {
+      "base": "e3f82f6dd28dab39141eb904d017785ab2ff9216",
+      "candidate": "4994d5d08162212ebe776f01c9400594a4d76d9c"
+    }
+  ]
+}
