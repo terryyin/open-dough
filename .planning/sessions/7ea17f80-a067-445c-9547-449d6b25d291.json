@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "7ea17f80-a067-445c-9547-449d6b25d291",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T23:58:27.387Z",
+  "story": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
+  "ranges": [
+    {
+      "base": "cdf839b0590fe3e0d3a446c5fd45b38301d2777e",
+      "candidate": "2ac5ccf92ced076791f6c0c4346a00713631ae8c"
+    }
+  ]
+}
