@@ -99,7 +99,7 @@ owns (worked elsewhere).
 ### 1. The Files row ends with the tab row on coarse pointers
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With a file selected and files shown on a touch device (coarse
 pointer), at 390 and 1280 px → the Files sidebar's Home / Intent only /
@@ -124,6 +124,13 @@ it and the desktop spec pass. Consumer trace terms: `--intent-tab-height`,
 `--intent-tab-row-end`, `intent-reading-bar`, `.intent-tab`, plus the Intent
 tab and reading specs the trace reaches (Story Home's tabs use the same
 `.intent-tab`).
+
+Accepted proof: the new default-instance spec failed first by 3 px at both
+widths, then passed with the desktop spec, the Files and reading specs and
+the Story Home tab specs (15 files). The tab row's inset is
+`--intent-tab-row-inset`. Learning: the frontend group runner refuses a spec
+file without its own Vitest import, so instance-specific specs share
+expectations and setup helpers, not whole cases.
 
 ### 2. Back to Board stands like the toolbar's other buttons
 
