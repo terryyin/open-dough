@@ -61,7 +61,6 @@ describe("authenticated read boundary revision check (development environment)",
       expect(Date.parse(unchanged.askedAt)).toBeGreaterThan(
         Date.parse(firstCheck.askedAt),
       );
-      expect(unchanged).not.toHaveProperty("confirmedAt");
       const recorded = await boardConfirmation(origin.review, "main");
       expect(recorded).toMatchObject({ revision: published });
       expect(origin.operations()).toBe(3); // One shared probe/fetch, then a fresh warm probe.

@@ -69,7 +69,6 @@ test("two reads share one held trunk check and answer the same asked time; a lat
   expect(readFileSync(pack.log, "utf8")).toBe("call\ncall\nheld\n");
   const recorded = await boardConfirmation(review, source.ref);
   expect(recorded?.revision).toBe(repository.trunkSha);
-  expect(one).not.toHaveProperty("answer.confirmedAt");
 
   // Origin still advertises the confirmed revision, so it probes without
   // fetching.

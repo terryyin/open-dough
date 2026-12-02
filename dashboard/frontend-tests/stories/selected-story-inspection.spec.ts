@@ -174,13 +174,12 @@ test("Detail follows the selection to the next card and leaves with it, as the r
   expect(inspection(taken.title).elements()).toEqual([]);
 });
 
-test("on a narrow page the row's Notes is an icon with its accessible name and the card's Detail reads its name", async () => {
+test("on a narrow page Notes has an accessible name with its label hidden and the card shows Detail", async () => {
   await boardWithStages(phone);
   await selectCard(taken.title);
   const control = selectedStoryNotes();
   await expect.element(control).toBeVisible();
   const button = control.element();
-  expect(button.querySelector("svg")).not.toBeNull();
   const label = button.querySelector(".dashboard-action-label");
   expect(label && getComputedStyle(label).display).toBe("none");
   await expect.element(control).toHaveAccessibleName("Notes (2)");

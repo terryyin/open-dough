@@ -75,7 +75,7 @@ test.each([
   },
 );
 
-test("with no story selected Dashboard actions show no separator", async () => {
+test("Dashboard actions offer Start session before a story is selected", async () => {
   await mountBoardFrame(boardWork([backlogStory]), {
     width: 1000,
     height: 700,
@@ -84,7 +84,6 @@ test("with no story selected Dashboard actions show no separator", async () => {
   await expect
     .element(dashboardActions().getByRole("button", { name: startName }))
     .toBeVisible();
-  await expect.element(separator()).not.toBeInTheDocument();
 });
 
 test("the unreview question spans Dashboard actions without the separator", async () => {

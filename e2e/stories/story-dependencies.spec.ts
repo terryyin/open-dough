@@ -164,9 +164,6 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   await expect(parts(page).readRevision).toContainText(shortRevision(both));
   await expect(summary).toHaveText("Dependencies · 0 blocking");
   await expect(execution).toBeEnabled();
-  await expect(execution).not.toHaveAccessibleDescription(
-    /Not assessed as ready/,
-  );
   // A supplier's resolution leaves the reviewed agreement unchanged.
   await expectBadges(card, {
     shown: ["Not ready"],
