@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsubomi-chan",
+  "email": "tsubomi-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
