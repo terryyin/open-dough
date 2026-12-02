@@ -11,7 +11,6 @@ import { publishCommittedOrigin } from "../committedOrigin.ts";
 import type { FakeGitHub } from "./fakeGitHub.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { dashboardDeveloper } from "./startOriginInstallation.ts";
-import { startWorkspacePath } from "./startOriginWorkspace.ts";
 import {
   finalPlanningRevision,
   withComparisonBaseline,
@@ -55,10 +54,6 @@ export function takenComparedBranch() {
 export const takenComparedBranchOrigin = takenComparedBranch()
   .withWorkspace(storyBranch, { from: "branch tip", agent: claimant.agent })
   .please();
-
-export function takenComparisonWorkspace(origin: StartOrigin) {
-  return startWorkspacePath(origin.project, storyBranch);
-}
 
 export const takenComparedTrunkOrigin = comparedTake()
   .withRevision("trunk tip", {

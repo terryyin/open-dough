@@ -73,7 +73,7 @@ search finds no `serveCollectedScopeStory`.
 ### 2. Use the named Taken workspace path
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Have the Actions and adapter Taken cases use the existing materializer's
@@ -84,6 +84,12 @@ revision and the provider requests as independent observations.
 Proof: Run `intent-ci-comparison-taken.spec.ts` and
 `intent-ci-comparison-adapter-taken.spec.ts` on the ordinary E2E runner. Check
 the shared path call and disappearance of the wrapper with a source search.
+
+Accepted proof: both cases call `startWorkspacePath(origin.project,
+setup.branch)`; the three Taken cases passed strictly on Chromium, the
+dashboard typecheck and the mounted Taken-branch backend spec passed, and the
+source search finds no `takenComparisonWorkspace`. Refactor pass skipped: the
+change only removes the pass-through and calls the existing path owner.
 
 ## Local verification
 
