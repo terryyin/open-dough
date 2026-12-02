@@ -15,27 +15,22 @@ import { storyNotesPage } from "../../dashboard/test-support/support/storyNotesP
 import {
   branch,
   git,
-  storyWorktree,
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { takenBranchContributionHistory } from "../../dashboard/test-support/support/takenBranchContributionHistory.ts";
+import { publishedTakenBranchHistory } from "../../dashboard/test-support/support/takenBranchContributionHistory.ts";
 
-test.use({ originRepository: takenBranchContributionHistory() });
+test.use({ originRepository: publishedTakenBranchHistory().please() });
 
 test("Review changes reads a Taken story's published branch and keeps the selected file on refresh", async ({
   page,
   origin,
 }) => {
   let review: IntentReviewChanges;
-  let writer: string;
   let nextHead: string;
   const incoming = "Added guides/incoming.txt";
   const merge = "Added guides/merge.txt";
   const mixed = "Modified guides/mixed.txt, includes trunk's changes";
 
-  await test.step("Given the story published its branch to origin from another checkout", () => {
-    writer = publishBranchForReader(origin);
-  });
   await test.step("When I open the Taken story's Review changes", async () => {
     review = await openIntentReviewChanges(page, await openTaken(page, origin));
   });
@@ -76,7 +71,7 @@ test("Review changes reads a Taken story's published branch and keeps the select
     await storyNotesPage(page).cancel();
   });
   await test.step("When I refresh after a further publication", async () => {
-    nextHead = publishBranchChange(writer);
+    nextHead = publishBranchChange(origin);
     review = await review.refreshAndAnswer();
   });
   await test.step("Then the incoming selection and wider comparison remain at the new head", async () => {
@@ -90,11 +85,8 @@ test("Review changes reads a Taken story's published branch and keeps the select
   });
 });
 
-function publishBranchForReader(origin: StartOrigin) {
+function publishBranchChange(origin: StartOrigin) {
   const writer = path.join(origin.machine, "writer");
-  const workspace = storyWorktree(origin).workspace;
-  git(workspace, "push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
-  git(origin.project, "worktree", "remove", "--force", workspace);
   git(
     origin.machine,
     "clone",
@@ -105,10 +97,6 @@ function publishBranchForReader(origin: StartOrigin) {
     origin.origin,
     writer,
   );
-  return writer;
-}
-
-function publishBranchChange(writer: string) {
   makeMe
     .theWorkspace(writer)
     .writeAt("guides/refresh.txt", "new branch change\n")

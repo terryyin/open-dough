@@ -6,7 +6,6 @@
 // origin from it.
 
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
-import type { RepositoryRevision } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { withLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
 import { test as base } from "./preparationPage.ts";
 import type { StartRepository } from "./startOriginPreparation.ts";
@@ -21,7 +20,7 @@ const anotherDeveloper = {
   email: "another@example.test",
 };
 
-const storyAHistory = queuedReadyRepository()
+const trunkThroughMerged = queuedReadyRepository()
   .withRevision("trunk files", {
     files: {
       "old.txt": lines("old"),
@@ -36,26 +35,33 @@ const storyAHistory = queuedReadyRepository()
     author: anotherDeveloper,
     committer: anotherDeveloper,
     files: { "other.txt": "other story\n" },
-  })
-  .withRevision("later", {
-    message: "later trunk",
-    fetched: false,
-    author: anotherDeveloper,
-    committer: anotherDeveloper,
-    files: { "other2.txt": "later trunk\n" },
-  })
+  });
+
+const laterTrunk = {
+  message: "later trunk",
+  author: anotherDeveloper,
+  committer: anotherDeveloper,
+  files: { "other2.txt": "later trunk\n" },
+};
+
+const renamed = {
+  message: "rename with a small edit",
+  remove: ["old.txt"],
+  files: { "new.txt": `${lines("old")}renamed\n` },
+};
+const storyFile = { files: { "story.txt": "story\n" } };
+const redrawn = {
+  message: "delete a file and redraw the image",
+  remove: ["gone.txt"],
+  files: { "image.png": image(2) },
+};
+
+const storyAHistory = trunkThroughMerged
+  .withRevision("later", { ...laterTrunk, fetched: false })
   .withWorkspace(branch, { from: "trunk files" })
-  .withUnpublishedRevision("renamed", {
-    message: "rename with a small edit",
-    remove: ["old.txt"],
-    files: { "new.txt": `${lines("old")}renamed\n` },
-  })
-  .withUnpublishedRevision("story file", { files: { "story.txt": "story\n" } })
-  .withUnpublishedRevision("redrawn", {
-    message: "delete a file and redraw the image",
-    remove: ["gone.txt"],
-    files: { "image.png": image(2) },
-  })
+  .withUnpublishedRevision("renamed", renamed)
+  .withUnpublishedRevision("story file", storyFile)
+  .withUnpublishedRevision("redrawn", redrawn)
   .withUnpublishedRevision("merge trunk", {
     parents: ["redrawn", "merged"],
     files: { "other.txt": "other story\n" },
@@ -72,20 +78,29 @@ const uncommitted = {
   ignored: { "ignored.log": "ignored\n" },
 };
 
+// The line-count review compares published trunk after the later revision
+// with the delivered files, including the mode-only change to other.txt.
+export const publishedLineCountRepository = trunkThroughMerged
+  .withRevision("later", laterTrunk)
+  .withRevision("published file changes", {
+    remove: [...renamed.remove, ...redrawn.remove],
+    files: {
+      ...renamed.files,
+      ...storyFile.files,
+      ...redrawn.files,
+      ...uncommitted.staged,
+      ...uncommitted.unstaged,
+      ...uncommitted.untracked,
+    },
+    executables: ["other.txt"],
+  })
+  .withWorkspace(branch, { from: "published file changes" })
+  .please();
+
 export const storyARepository: StartRepository = withLocalState(
   storyAHistory.please(),
   uncommitted,
 );
-
-// Story A with a `newest` plain story commit after its trunk merge, committed
-// before the same uncommitted state.
-export const storyAWithNewestRepository = (
-  newest: RepositoryRevision,
-): StartRepository =>
-  withLocalState(
-    storyAHistory.withUnpublishedRevision(newest.name, newest).please(),
-    uncommitted,
-  );
 
 export { expect } from "./preparationPage.ts";
 export const test = base.extend({

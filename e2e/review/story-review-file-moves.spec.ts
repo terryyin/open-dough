@@ -1,15 +1,16 @@
 // The Intent Changes reader moves through changed rows while keeping the
 // keyboard on its file controls and revealing the destination in the tree.
+import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
+  largeReviewFiles,
   longA,
   longB,
 } from "../../dashboard/test-support/support/largeReviewFiles.ts";
 import {
-  largeReviewRepository,
   scrollPane,
   scrollTopOf,
   shownInPane,
@@ -20,10 +21,12 @@ import {
 } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
 import {
+  branch,
   nestedRepository,
-  storyWorktree,
+  wideLine,
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { keepPublishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
 // The nested worktree's files in the browser's order.
 const nestedOrder = [
@@ -44,7 +47,7 @@ async function expectSelected(review: IntentReviewChanges, name: string) {
 
 test.describe("from nested changes", () => {
   test.use({
-    originRepository: nestedRepository,
+    originRepository: nestedRepository(),
     viewport: { width: 1280, height: 900 },
   });
   test("Previous file and Next file move through the browser's order", async ({
@@ -52,8 +55,11 @@ test.describe("from nested changes", () => {
     dashboard,
     origin,
   }) => {
-    const { workspace } = storyWorktree(origin);
-    keepPublishedStoryReview(dashboard, origin, workspace);
+    const record = storyLaunchWithPublishedReview(origin, {
+      base: origin.revision("trunk files"),
+      revision: origin.revision("nested changes"),
+    });
+    keepLaunchRecords(dashboard, [record]);
     const card = await openBacklog(page, origin);
     const review = await openIntentReviewChanges(page, card);
     const { files } = review;
@@ -123,14 +129,29 @@ test.describe("from nested changes", () => {
 });
 
 test.describe("from a large comparison", () => {
-  test.use({ originRepository: largeReviewRepository });
+  test.use({
+    originRepository: queuedReadyRepository()
+      .withRevision("large changes", {
+        files: largeReviewFiles({
+          filesPerFolder: { many: 30, more: 30 },
+          wideName: `a-file-named-${"at-length-".repeat(6)}.txt`,
+          longLines: 200,
+          wideLine,
+        }),
+      })
+      .withWorkspace(branch, { from: "large changes" })
+      .please(),
+  });
   test("Next file to a file below the browser's fold scrolls the browser to it", async ({
     page,
     dashboard,
     origin,
   }) => {
-    const { workspace } = storyWorktree(origin);
-    keepPublishedStoryReview(dashboard, origin, workspace);
+    const record = storyLaunchWithPublishedReview(origin, {
+      base: origin.revision("base"),
+      revision: origin.revision("large changes"),
+    });
+    keepLaunchRecords(dashboard, [record]);
     const review = await openIntentReviewChanges(
       page,
       await openBacklog(page, origin),

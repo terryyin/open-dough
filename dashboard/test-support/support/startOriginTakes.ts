@@ -1,6 +1,5 @@
-// Another agent's Take on a start origin: the real start where a spec proves
-// it, or a declared Take revision where a spec only needs the claim. Either
-// leaves the claim checked out where a start leaves it:
+// Another agent's Take on a start origin: a real Story Branch start or a
+// declared Take revision. The claim is checked out where a start leaves it:
 // `another-agent-workspace` on `claude/another-agent` for Story Branch Mode,
 // `.worktrees/<slug>` of the project on `exec/<slug>` for Trunk Mode.
 
@@ -34,14 +33,12 @@ export type DeclaredTake = {
   readonly publisher?: string;
 } & Placement;
 
-export type TakenStart = {
+export type DeclaredTakenStart = {
   readonly agent: string;
   readonly workspace: string;
   readonly branch: string;
+  readonly claim: string;
 };
-
-// A declared Take also names the claim commit it published.
-export type DeclaredTakenStart = TakenStart & { readonly claim: string };
 
 async function git(cwd: string, ...args: string[]): Promise<string> {
   return (await exec("git", args, { cwd })).stdout;
@@ -70,9 +67,8 @@ export function anotherAgentTakes({
           workspace: path.join(machine, "another-agent-workspace"),
           branch: "claude/another-agent",
         };
-  // Runs the real start for another publisher and returns the claimed agent.
-  const realStart = async (identity: string, placement: Placement) => {
-    const { workspace, branch } = placed(placement);
+  async function takenByAnotherAgent(identity = queuedIdentity) {
+    const { workspace, branch } = placed({ mode: "story-branch" });
     const scripts = installedSkillPath(
       host,
       { path: project, shown: project },
@@ -95,7 +91,7 @@ export function anotherAgentTakes({
         "--publisher-id",
         "another-publisher",
         "--mode",
-        placement.mode,
+        "story-branch",
         "--remote",
         "origin",
         "--target",
@@ -110,15 +106,10 @@ export function anotherAgentTakes({
     const taken = (await takenProfiles()).find(
       (profile) => profile["identity"] === identity,
     );
-    return { agent: String(taken?.["agent"]), workspace, branch };
-  };
+    return String(taken?.["agent"]);
+  }
   return {
-    async takenByAnotherAgent(identity = queuedIdentity) {
-      return (await realStart(identity, { mode: "story-branch" })).agent;
-    },
-    async takenInTrunkMode(slug: string, identity = queuedIdentity) {
-      return realStart(identity, { mode: "trunk", slug });
-    },
+    takenByAnotherAgent,
     async publishTake({
       agent,
       story,

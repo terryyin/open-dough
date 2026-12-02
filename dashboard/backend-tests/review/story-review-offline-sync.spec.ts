@@ -13,11 +13,13 @@ import {
   timedOutSync,
 } from "../support/hangingOrigin.ts";
 import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
-import { publishedStory } from "./takenStoryReviewCase.ts";
+import {
+  publishedStory,
+  publishedStoryHistory,
+} from "./takenStoryReviewCase.ts";
 
-beforeAll(() => prepareRepository(takenBranchContributionHistory()));
+beforeAll(() => prepareRepository(publishedStoryHistory().please()));
 
 test("a synced Taken review reopens offline from its last sync with a notice naming the problem and the sync time", async () => {
   const story = await publishedStory();

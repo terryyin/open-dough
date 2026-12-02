@@ -3,19 +3,19 @@
 // reads answer as for a session the project did not publish, even while the
 // record's file is still at the fetched revision.
 import { expect, test } from "vitest";
-import {
-  commitDeclaredRevision,
-  integrationDeveloper,
-} from "../../../Distribution/tests/support/repository-revision-commit.mjs";
+import { integrationDeveloper } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { backlogPath } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
 
-import { publishedIdentity } from "../support/publishedSessionCase.ts";
+import {
+  publishedIdentity,
+  recordPublished,
+  sessionEdit,
+} from "../support/publishedSessionCase.ts";
 
 const day = 24 * 60 * 60 * 1000;
 const closedAt = "2026-10-01T10:00:00.000Z";
@@ -25,28 +25,25 @@ const pastWindow = new Date(atWindowEnd.getTime() + 1);
 // A trunk that published a session closed at `closedAt`, its record committed
 // 10 days after that close.
 async function aSessionRecordedLaterThanItsClose() {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const candidate = await commitDeclaredRevision(repository, {
-    files: { "notes.md": "edited\n" },
-  });
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory(sessionEdit)
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const { base, "session edit": candidate } = revisions;
   const record = makeMe.aSessionRecord
-    .closing({ base: checkout.base, candidate })
+    .closing({ base, candidate })
     .closedAt(closedAt)
     .forStory(publishedIdentity)
     .please();
   const recordedLater = new Date(Date.parse(closedAt) + 10 * day).toISOString();
-  const revision = await commitDeclaredRevision(repository, {
-    files: {
-      [sessionRecordPathBeside(backlogPath, record.sessionId)]:
-        `${JSON.stringify(record)}\n`,
-    },
-    committer: { ...integrationDeveloper, date: recordedLater },
+  const revision = await recordPublished(repository, record, {
+    ...integrationDeveloper,
+    date: recordedLater,
   });
   return {
     source: { repository, revision, backlogPath },
     session: record.sessionId,
-    baseline: checkout.base,
+    baseline: base,
     tree: candidate,
   };
 }

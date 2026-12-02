@@ -2,7 +2,6 @@
 // order, whatever order they closed in: from the earliest range's base, each
 // later range restated onto the tree so far, leaving out work between them.
 import { expect, test } from "vitest";
-import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { daysAgo } from "../../test-support/machineLaunchRecords.ts";
 import {
@@ -22,35 +21,28 @@ import {
 // with another writer's `t.txt` on trunk before the merge. The trunk session
 // closes first.
 async function aMergedBranchAndALaterTrunkSession() {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const start = await commitDeclaredRevision(repository, {
-    files: { "start.txt": "start\n" },
-  });
-  const side = await commitDeclaredRevision(
-    repository,
-    { files: { "side.txt": "side\n" } },
-    undefined,
-    [start],
-  );
-  const trunk = await commitDeclaredRevision(
-    repository,
-    { files: { "t.txt": "trunk\n" } },
-    undefined,
-    [start],
-  );
-  const merge = await commitDeclaredRevision(
-    repository,
-    { files: { "side.txt": "side\n" } },
-    undefined,
-    [trunk, side],
-  );
-  const laterRange = {
-    base: merge,
-    candidate: await commitDeclaredRevision(repository, {
-      files: { "later.txt": "later\n" },
-    }),
-  };
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) =>
+      history
+        .withRevision("start", { files: { "start.txt": "start\n" } })
+        .withRevision("side", {
+          parents: ["start"],
+          files: { "side.txt": "side\n" },
+        })
+        .withRevision("trunk", {
+          parents: ["start"],
+          files: { "t.txt": "trunk\n" },
+        })
+        .withRevision("merge", {
+          parents: ["trunk", "side"],
+          files: { "side.txt": "side\n" },
+        })
+        .withRevision("later", { files: { "later.txt": "later\n" } }),
+    )
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const { start, side, merge } = revisions;
+  const laterRange = { base: merge, candidate: revisions.later };
   const branch = makeMe.aSessionRecord
     .closing({ base: start, candidate: side })
     .forStory(publishedIdentity)
@@ -74,18 +66,21 @@ async function aMergedBranchAndALaterTrunkSession() {
 // `b.txt`, around session B's range B2 adding `b.txt`, with an unchosen
 // `x.txt` revision between B2 and A3. A closes first.
 async function interleavedSessions() {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const committed = (file: string, text: string) =>
-    commitDeclaredRevision(repository, { files: { [file]: text } });
-  const start = await committed("start.txt", "start\n");
-  const a1 = { base: start, candidate: await committed("a.txt", "a\n") };
-  const b2 = {
-    base: a1.candidate,
-    candidate: await committed("b.txt", "b from B\n"),
-  };
-  const skipped = await committed("x.txt", "skipped\n");
-  const a3 = { base: skipped, candidate: await committed("b.txt", "b by A\n") };
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) =>
+      history
+        .withRevision("start", { files: { "start.txt": "start\n" } })
+        .withRevision("A1", { files: { "a.txt": "a\n" } })
+        .withRevision("B2", { files: { "b.txt": "b from B\n" } })
+        .withRevision("skipped", { files: { "x.txt": "skipped\n" } })
+        .withRevision("A3", { files: { "b.txt": "b by A\n" } }),
+    )
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const start = revisions.start;
+  const a1 = { base: start, candidate: revisions.A1 };
+  const b2 = { base: revisions.A1, candidate: revisions.B2 };
+  const a3 = { base: revisions.skipped, candidate: revisions.A3 };
   const a = makeMe.aSessionRecord
     .closing(a1)
     .andClosing(a3)

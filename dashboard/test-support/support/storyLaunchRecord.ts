@@ -6,7 +6,7 @@ import type { LaunchRecord } from "../../src/agentLaunch.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { keepLaunchRecords } from "./launchStore.ts";
 import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
-import { branch, git } from "./storyReviewWorktree.ts";
+import { branch, storyWorktree } from "./storyReviewWorktree.ts";
 
 // Story A's execution in the session given, as one the synthetic `claude`
 // lists; callers state what its start established.
@@ -33,36 +33,31 @@ export const keepLaunchRecord = (
   keepLaunchRecords(dashboard, [storyALaunchRecord(workspace)]);
 };
 
-// Make the fixture changes an accepted origin pair before offering their review.
-export function keepPublishedStoryReview(
-  dashboard: DashboardServer,
+// A launch whose comparison was captured when the named pair reached origin.
+export function storyLaunchWithPublishedReview(
   origin: StartOrigin,
-  workspace: string,
-  story = { identity: queuedIdentity, title: "Story A" },
-) {
+  {
+    base,
+    revision,
+    story = { identity: queuedIdentity, title: "Story A" },
+    worktree = { workspace: storyWorktree(origin).workspace, branch },
+  }: {
+    base: string;
+    revision: string;
+    story?: { identity: string; title: string };
+    worktree?: { workspace: string; branch: string };
+  },
+): LaunchRecord {
   const onStoryA = story.identity === queuedIdentity;
   const reference = onStoryA
     ? "88888888-8888-4888-8888-888888888888"
     : "99999999-9999-4999-8999-999999999999";
-  if (git(workspace, "status", "--porcelain") !== "")
-    makeMe
-      .theWorkspace(workspace)
-      .commitAll("Publish the review files")
-      .please();
-  git(workspace, "fetch", "--quiet", "origin", "main");
-  const base = git(workspace, "rev-parse", "origin/main");
-  git(workspace, "merge", "--quiet", "--no-edit", base);
-  const revision = git(workspace, "rev-parse", "HEAD");
-  git(workspace, "push", "--quiet", "origin", "HEAD:refs/heads/main");
-  const record = makeMe.aLaunchRecord
+  return makeMe.aLaunchRecord
     .executing(story)
     .inClaudeSession({
       sessionId: onStoryA ? "story-a-session" : "story-b-session",
     })
-    .onStoryBranch({
-      workspace,
-      branch: git(workspace, "branch", "--show-current"),
-    })
+    .onStoryBranch(worktree)
     .reportingThrough({
       reference,
       origin: "http://127.0.0.1:1",
@@ -71,11 +66,7 @@ export function keepPublishedStoryReview(
     .withLanding(
       makeMe.aLaunchLanding
         .capturedFrom({ repository: origin.origin, identity: story.identity })
-        .forLaunch(reference)
-        .comparing({ base, revision })
-        .please(),
+        .comparing({ base, revision }),
     )
     .please();
-  keepLaunchRecords(dashboard, [record]);
-  return { base, revision, reference, record };
 }

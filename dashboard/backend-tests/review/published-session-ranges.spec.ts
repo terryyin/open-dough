@@ -3,7 +3,6 @@
 // publisher marked shared-checkout carries the shared Done warning while its
 // unmarked sibling does not.
 import { expect, test } from "vitest";
-import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { aDoneCaptureCase } from "../support/doneCaptureCaseBuilder.ts";
 import {
@@ -18,13 +17,24 @@ import {
 // writer's revision between them, and the session's close record; the second
 // pair marked shared-checkout when `secondSharesCheckout`.
 async function aTwoRangeSession({ secondSharesCheckout = false } = {}) {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const added = (file: string) =>
-    commitDeclaredRevision(repository, { files: { [file]: `${file}\n` } });
-  const first = { base: checkout.base, candidate: await added("notes.md") };
-  const between = await added("other.md");
-  const second = { base: between, candidate: await added("second.md") };
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) =>
+      history
+        .withRevision("first range", { files: { "notes.md": "notes.md\n" } })
+        .withRevision("intervening edit", {
+          files: { "other.md": "other.md\n" },
+        })
+        .withRevision("second range", {
+          files: { "second.md": "second.md\n" },
+        }),
+    )
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const first = { base: revisions.base, candidate: revisions["first range"] };
+  const second = {
+    base: revisions["intervening edit"],
+    candidate: revisions["second range"],
+  };
   const closing = makeMe.aSessionRecord
     .closing(first)
     .andClosing(second)

@@ -13,21 +13,22 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeRows.ts";
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
-import {
-  nestedRepository,
-  storyWorktree,
-} from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { keepPublishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
-test.use({ originRepository: nestedRepository });
+test.use({ originRepository: nestedRepository() });
 
 test("a story's review folders collapse and expand", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const { workspace } = storyWorktree(origin);
-  keepPublishedStoryReview(dashboard, origin, workspace);
+  const record = storyLaunchWithPublishedReview(origin, {
+    base: origin.revision("trunk files"),
+    revision: origin.revision("nested changes"),
+  });
+  keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
   const review = await openIntentReviewChanges(page, card);
   const { files, diffs } = review;

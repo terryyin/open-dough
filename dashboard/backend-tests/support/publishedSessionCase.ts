@@ -1,15 +1,15 @@
-// A checkout whose trunk published a story-linked session's close record, and
-// the typed review and file reads of that session on a machine with no launch
-// history, for the published-session review specs
-// (../review/published-session-review.spec.ts,
-// ../review/published-session-ranges.spec.ts,
-// ../review/published-session-review-request.spec.ts,
-// ../review/published-session-combined.spec.ts).
+// Published session cases and their typed Review reads without launch history.
 import { renameSync } from "node:fs";
 import { onTestFinished, vi } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
-import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
-import { backlogPath } from "../../../Distribution/tests/support/repositoryTestData.mjs";
+import {
+  commitDeclaredRevision,
+  integrationDeveloper,
+} from "../../../Distribution/tests/support/repository-revision-commit.mjs";
+import {
+  backlogPath,
+  type RepositoryBuilder,
+} from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import {
@@ -29,20 +29,19 @@ export const publishedIdentity = "SEED-021#review-published-session";
 
 export type Pair = { readonly base: string; readonly candidate: string };
 
-// Trunk publishes `record` at its path; answers that revision.
 export const recordPublished = (
   repository: string,
   record: { readonly sessionId: string },
+  committer = integrationDeveloper,
 ) =>
   commitDeclaredRevision(repository, {
+    committer,
     files: {
       [sessionRecordPathBeside(backlogPath, record.sessionId)]:
         `${JSON.stringify(record)}\n`,
     },
   });
 
-// The published source a review of `sessionId` reads at `revision`, with the
-// session's first recorded pair.
 export const publishedAt = (
   repository: string,
   revision: string,
@@ -54,21 +53,26 @@ export const publishedAt = (
   ...first,
 });
 
-// A checkout whose trunk published a session's edit, its close record, and a
-// later unrelated revision.
+export const sessionEdit = (history: RepositoryBuilder<"base">) =>
+  history.withRevision("session edit", { files: { "notes.md": "edited\n" } });
+
+// The session record is followed by one unrelated trunk revision.
 export async function aPublishedSession(range?: Pair) {
-  const { checkout } = await aDoneCaptureCase().please();
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory(sessionEdit)
+    .please();
   const repository = checkout.integration;
-  const candidate = await commitDeclaredRevision(repository, {
-    files: { "notes.md": "edited\n" },
-  });
-  const recorded = range ?? { base: checkout.base, candidate };
+  const recorded = range ?? {
+    base: checkout.base,
+    candidate: checkout.revisions["session edit"],
+  };
   const record = makeMe.aSessionRecord
     .closing(recorded)
     .forStory(publishedIdentity)
     .please();
   await recordPublished(repository, record);
   const revision = await commitDeclaredRevision(repository, {
+    name: "later trunk",
     files: { "later.md": "later\n" },
   });
   return publishedAt(repository, revision, record.sessionId, recorded);
@@ -76,7 +80,6 @@ export async function aPublishedSession(range?: Pair) {
 
 type PublishedSession = ReturnType<typeof publishedAt>;
 
-// The review subject of `published` and the sessions chosen `together`.
 type Chosen = { identity?: string; together?: string[] };
 const subjectOf = (
   published: string,
@@ -135,28 +138,27 @@ export const readFile = (
     new AbortController().signal,
   );
 
-// A configured project, mounted for the test, whose origin trunk published a
-// session record, before its Review repository first syncs.
+// The origin holds the session before this machine's first Review sync.
 async function aConfiguredPublishedSession() {
-  const { checkout } = await aDoneCaptureCase().withOrigin().please();
-  const integration = checkout.integration;
-  const origin = (
-    await git(integration, "remote", "get-url", "origin")
-  ).stdout.trim();
-  stubFixtureHome(checkout.fixture, origin);
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) =>
+      sessionEdit(history).withRevision("published backlog", {
+        files: { [backlogPath]: "# Product Backlog\n" },
+      }),
+    )
+    .withOrigin()
+    .please();
+  const { integration, fixture, base, revisions } = checkout;
+  const origin = "origin" in checkout ? checkout.origin : undefined;
+  if (typeof origin !== "string")
+    throw new Error("Missing the declared origin.");
+  stubFixtureHome(fixture, origin);
   const unmount = mountProjectConfiguration("development");
   onTestFinished(() => {
     unmount();
     vi.unstubAllEnvs();
   });
-  const candidate = await commitDeclaredRevision(integration, {
-    files: { "notes.md": "edited\n" },
-  });
-  const recorded = { base: checkout.base, candidate };
-  // The trunk the shared origin check confirms publishes a backlog.
-  await commitDeclaredRevision(integration, {
-    files: { [backlogPath]: "# Product Backlog\n" },
-  });
+  const recorded = { base, candidate: revisions["session edit"] };
   const record = makeMe.aSessionRecord
     .closing(recorded)
     .forStory(publishedIdentity)
@@ -175,7 +177,7 @@ async function aConfiguredPublishedSession() {
       .please(),
   );
   return {
-    fixture: checkout.fixture,
+    fixture,
     integration,
     origin,
     recordedAt,
@@ -225,8 +227,6 @@ export async function aSyncedPublishedSession() {
   };
 }
 
-// A file read of a configured project's published session as the file route
-// admits it, on the session's first recorded pair.
 export const readAdmittedFile = async (
   session: string,
   pair: Pair,

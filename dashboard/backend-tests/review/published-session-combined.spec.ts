@@ -4,7 +4,6 @@
 // the chosen ranges, whatever order they closed in. A file read is admitted
 // only on that combination.
 import { expect, test } from "vitest";
-import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { storyReviewSchema } from "../../src/storyReviewContract.ts";
 import { daysAgo } from "../../test-support/machineLaunchRecords.ts";
@@ -19,7 +18,6 @@ import {
   read,
   readFile,
   recordPublished,
-  type Pair,
 } from "../support/publishedSessionCase.ts";
 
 const lines = (second: string) => `A\n${second}\nC\n`;
@@ -37,40 +35,61 @@ async function anExecutionAndItsFix({
   fixOnSkippedFollowUp = false,
   fixClosesFirst = false,
 } = {}) {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const committed = (file: string, text: string) =>
-    commitDeclaredRevision(repository, { files: { [file]: text } });
-  const start = await committed("f.txt", lines("B"));
-  let base = start;
-  const executionRanges: Pair[] = [];
-  if (executionRangesApart) {
-    executionRanges.push({
-      base,
-      candidate: await committed("notes.md", "notes\n"),
-    });
-    base = await committed("other.md", "other\n");
-  }
-  const edited = await committed("f.txt", lines("B-exec"));
-  executionRanges.push({ base, candidate: edited });
-  const fixBase = fixOnSkippedFollowUp
-    ? await committed("f.txt", `${lines("B-exec")}D\n`)
-    : fixAfterOtherWork
-      ? await committed("t.txt", "trunk\n")
-      : edited;
-  const fixRange = {
-    base: fixBase,
-    candidate: await committed(
-      "f.txt",
-      fixOnSkippedFollowUp ? `${lines("B-exec")}D-fixed\n` : lines("B-fixed"),
-    ),
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) => {
+      const start = history.withRevision("start", {
+        files: { "f.txt": lines("B") },
+      });
+      const executionBase = executionRangesApart
+        ? start
+            .withRevision("execution notes", {
+              files: { "notes.md": "notes\n" },
+            })
+            .withRevision("between execution ranges", {
+              files: { "other.md": "other\n" },
+            })
+        : start;
+      const execution = executionBase.withRevision("execution edit", {
+        files: { "f.txt": lines("B-exec") },
+      });
+      const fixBase = fixOnSkippedFollowUp
+        ? execution.withRevision("skipped follow-up", {
+            files: { "f.txt": `${lines("B-exec")}D\n` },
+          })
+        : fixAfterOtherWork
+          ? execution.withRevision("unrelated trunk edit", {
+              files: { "t.txt": "trunk\n" },
+            })
+          : execution;
+      return fixBase.withRevision("fix", {
+        files: {
+          "f.txt": fixOnSkippedFollowUp
+            ? `${lines("B-exec")}D-fixed\n`
+            : lines("B-fixed"),
+        },
+      });
+    })
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const start = revisions.start;
+  const executionEdit = {
+    base: executionRangesApart ? revisions["between execution ranges"] : start,
+    candidate: revisions["execution edit"],
   };
-  const [firstRange, ...laterRanges] = executionRanges as [Pair, ...Pair[]];
-  const execution = laterRanges
-    .reduce(
-      (record, range) => record.andClosing(range),
-      makeMe.aSessionRecord.closing(firstRange),
-    )
+  const executionClosing = executionRangesApart
+    ? makeMe.aSessionRecord
+        .closing({ base: start, candidate: revisions["execution notes"] })
+        .andClosing(executionEdit)
+    : makeMe.aSessionRecord.closing(executionEdit);
+  const fixRange = {
+    base: fixOnSkippedFollowUp
+      ? revisions["skipped follow-up"]
+      : fixAfterOtherWork
+        ? revisions["unrelated trunk edit"]
+        : revisions["execution edit"],
+    candidate: revisions.fix,
+  };
+  const execution = executionClosing
     .forStory(publishedIdentity)
     .closedAt(daysAgo(fixClosesFirst ? 1 : 2))
     .please();
@@ -151,22 +170,21 @@ test("Given a fix that edits only a skipped follow-up's line and closed first, w
 });
 
 test("Given a chosen session whose candidate the Review repository lacks, when it is reviewed together with another, then the review explains the chosen sessions' commits are unavailable", async () => {
-  const { checkout } = await aDoneCaptureCase().please();
-  const repository = checkout.integration;
-  const base = await commitDeclaredRevision(repository, {
-    files: { "f.txt": lines("B") },
-  });
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory((history) =>
+      history
+        .withRevision("start", { files: { "f.txt": lines("B") } })
+        .withRevision("fix", { files: { "f.txt": lines("B-fixed") } }),
+    )
+    .please();
+  const { integration: repository, revisions } = checkout;
+  const base = revisions.start;
   const absent = "0123456789abcdef0123456789abcdef01234567";
   const unreadable = makeMe.aSessionRecord
     .closing({ base, candidate: absent })
     .forStory(publishedIdentity)
     .please();
-  const range = {
-    base,
-    candidate: await commitDeclaredRevision(repository, {
-      files: { "f.txt": lines("B-fixed") },
-    }),
-  };
+  const range = { base, candidate: revisions.fix };
   const fix = makeMe.aSessionRecord
     .closing(range)
     .forStory(publishedIdentity)

@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Declare active Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-active-review-repository-histories) — SEED-353#declare-active-review-repository-histories ([plan](slice-plans/940-declare-active-review-repository-histories/PLAN.md))
-
 ## Backlog list
 
 - [Use Intent CI fixtures directly](seeds/SEED-353-declarative-git-test-state.md#use-intent-ci-fixtures-directly) — SEED-353#use-intent-ci-fixtures-directly

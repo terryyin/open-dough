@@ -30,113 +30,134 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import { keepPublishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
-import {
-  branch,
-  storyWorktree,
-} from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { branch } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 
 const storyBBranch = "claude/story-b";
+const storyAFiles = {
+  "a-first.txt": "first from Story A\n",
+  "a-kept.txt": "kept from Story A\n",
+  "tests/changed.spec.ts": 'test("changed source", async () => {});\n',
+};
+const storyBFiles = { "b-first.txt": "first from Story B\n" };
+const throughStoryA = queuedReadyRepository()
+  .withRevision("intent location", {
+    files: {
+      ".planning/open-dough.json": intentSettingsText(
+        makeMe.intentSettings
+          .withLocations(
+            makeMe.anIntentLocation
+              .at("tests")
+              .ofKind("typescript", ["*.spec.ts"])
+              .please(),
+          )
+          .please(),
+      ),
+      "tests/kept.spec.ts": 'test("kept source", async () => {});\n',
+    },
+  })
+  .withRevision("story A changes", { files: storyAFiles })
+  .withWorkspace(branch, { from: "story A changes" });
+
 test.use({
-  originRepository: queuedReadyRepository()
-    .withRevision("intent location", {
-      files: {
-        ".planning/open-dough.json": intentSettingsText(
-          makeMe.intentSettings
-            .withLocations(
-              makeMe.anIntentLocation
-                .at("tests")
-                .ofKind("typescript", ["*.spec.ts"])
-                .please(),
-            )
-            .please(),
-        ),
-        "tests/kept.spec.ts": 'test("kept source", async () => {});\n',
-      },
-    })
-    .withWorkspace(branch, { from: "intent location" })
-    .withUnpublishedRevision("story A changes", {
-      files: {
-        "a-first.txt": "first from Story A\n",
-        "a-kept.txt": "kept from Story A\n",
-        "tests/changed.spec.ts": 'test("changed source", async () => {});\n',
-      },
-    })
+  originRepository: throughStoryA
     .withWorkspace(storyBBranch, { from: "intent location" })
-    .withUnpublishedRevision("story B changes", {
-      files: { "b-first.txt": "first from Story B\n" },
-    })
+    .withUnpublishedRevision("story B changes", { files: storyBFiles })
     .please(),
 });
 
-test("selecting story B and pressing Review changes while story A is opening still lands on B", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  const firstPair = keepPublishedStoryReview(
-    dashboard,
-    origin,
-    storyWorktree(origin).workspace,
-  );
-  const secondPair = keepPublishedStoryReview(
-    dashboard,
-    origin,
-    path.join(origin.project, ".worktrees", "story-b"),
-    storyB,
-  );
-  keepLaunchRecords(dashboard, [firstPair.record, secondPair.record]);
-  const a = await openBacklog(page, origin);
-  const { backlog, intent } = parts(page);
-  const b = backlog.getByRole("article", { name: storyB.title, exact: true });
-  const firstReview = await openIntentReviewChanges(page, a);
-  await firstReview.files.choose("Added a-kept.txt");
-  await firstReview.diffs.expectLines("added", ["+kept from Story A"]);
-  await returnToBoard(page);
+test.describe("with both stories published", () => {
+  test.use({
+    originRepository: throughStoryA
+      .withRevision("story B changes", {
+        parents: ["intent location"],
+        files: storyBFiles,
+      })
+      .withRevision("story B merges story A", {
+        parents: ["story B changes", "story A changes"],
+        files: storyAFiles,
+      })
+      .withWorkspace(storyBBranch, { from: "story B merges story A" })
+      .please(),
+  });
 
-  const first = await holdStoryReviewOf(page, dashboard.origin, queuedIdentity);
-  const second = await holdStoryReviewOf(
+  test("selecting story B and pressing Review changes while story A is opening still lands on B", async ({
     page,
-    dashboard.origin,
-    storyB.identity,
-  );
-  try {
-    await pressToolbarReviewChanges(page, a);
-    await expectIntentReviewOpened(intent);
-    await expectIntentReviewFocused(intent, "feedback");
-    const answer = storyReviewSchema.parse(await (await first.reached).json());
-    expect(answer.kind).toBe("landed");
-    if (answer.kind === "landed")
-      expect(answer.files.map(({ path }) => path)).toEqual([
-        "a-first.txt",
-        "a-kept.txt",
-        "tests/changed.spec.ts",
-      ]);
-    await firstReview.diffs.expectAbsent();
-    await test.step("When I clear the delayed review through Whole project", async () => {
-      await chooseWholeProject(page);
-      await expect(intent).not.toHaveAttribute("data-selected-story");
-      await returnToBoard(page);
+    dashboard,
+    origin,
+  }) => {
+    const storyALaunch = storyLaunchWithPublishedReview(origin, {
+      base: origin.revision("intent location"),
+      revision: origin.revision("story A changes"),
     });
+    const storyBLaunch = storyLaunchWithPublishedReview(origin, {
+      base: origin.revision("story A changes"),
+      revision: origin.revision("story B merges story A"),
+      story: storyB,
+      worktree: {
+        workspace: path.join(origin.project, ".worktrees", "story-b"),
+        branch: storyBBranch,
+      },
+    });
+    keepLaunchRecords(dashboard, [storyALaunch, storyBLaunch]);
+    const a = await openBacklog(page, origin);
+    const { backlog, intent } = parts(page);
+    const b = backlog.getByRole("article", { name: storyB.title, exact: true });
+    const firstReview = await openIntentReviewChanges(page, a);
+    await firstReview.files.choose("Added a-kept.txt");
+    await firstReview.diffs.expectLines("added", ["+kept from Story A"]);
+    await returnToBoard(page);
 
-    await test.step("When I select story B and press Review changes while story A is opening", () =>
-      pressToolbarReviewChanges(page, b));
+    const first = await holdStoryReviewOf(
+      page,
+      dashboard.origin,
+      queuedIdentity,
+    );
+    const second = await holdStoryReviewOf(
+      page,
+      dashboard.origin,
+      storyB.identity,
+    );
+    try {
+      await pressToolbarReviewChanges(page, a);
+      await expectIntentReviewOpened(intent);
+      await expectIntentReviewFocused(intent, "feedback");
+      const answer = storyReviewSchema.parse(
+        await (await first.reached).json(),
+      );
+      expect(answer.kind).toBe("landed");
+      if (answer.kind === "landed")
+        expect(answer.files.map(({ path }) => path)).toEqual([
+          "a-first.txt",
+          "a-kept.txt",
+          "tests/changed.spec.ts",
+        ]);
+      await firstReview.diffs.expectAbsent();
+      await test.step("When I clear the delayed review through Whole project", async () => {
+        await chooseWholeProject(page);
+        await expect(intent).not.toHaveAttribute("data-selected-story");
+        await returnToBoard(page);
+      });
+
+      await test.step("When I select story B and press Review changes while story A is opening", () =>
+        pressToolbarReviewChanges(page, b));
+      await firstReview.expectStory(storyB.title);
+      await expectIntentReviewOpened(intent);
+      await second.reached;
+      await first.releaseAndDrain();
+      await firstReview.expectFeedback("Reading the story's changes…");
+      await firstReview.files.expectNoSelection();
+      await firstReview.diffs.expectAbsent();
+      await expectIntentReviewFocused(intent, "feedback");
+    } finally {
+      await first.releaseAndDrain();
+      await second.releaseAndDrain();
+    }
     await firstReview.expectStory(storyB.title);
-    await expectIntentReviewOpened(intent);
-    await second.reached;
-    await first.releaseAndDrain();
-    await firstReview.expectFeedback("Reading the story's changes…");
-    await firstReview.files.expectNoSelection();
-    await firstReview.diffs.expectAbsent();
-    await expectIntentReviewFocused(intent, "feedback");
-  } finally {
-    await first.releaseAndDrain();
-    await second.releaseAndDrain();
-  }
-  await firstReview.expectStory(storyB.title);
-  await firstReview.files.expectSelected("Added b-first.txt");
-  await firstReview.diffs.expectLines("added", ["+first from Story B"]);
-  await expectIntentReviewFocused(intent);
+    await firstReview.files.expectSelected("Added b-first.txt");
+    await firstReview.diffs.expectLines("added", ["+first from Story B"]);
+    await expectIntentReviewFocused(intent);
+  });
 });
 
 test("choosing a file while the card's comparison is reading keeps that file", async ({
@@ -144,7 +165,11 @@ test("choosing a file while the card's comparison is reading keeps that file", a
   dashboard,
   origin,
 }) => {
-  keepPublishedStoryReview(dashboard, origin, storyWorktree(origin).workspace);
+  const record = storyLaunchWithPublishedReview(origin, {
+    base: origin.revision("intent location"),
+    revision: origin.revision("story A changes"),
+  });
+  keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
   const { intent } = parts(page);
   const files = intentReviewFiles(intent);
@@ -169,7 +194,11 @@ test("returning Home while review is pending keeps the late comparison from open
   dashboard,
   origin,
 }) => {
-  keepPublishedStoryReview(dashboard, origin, storyWorktree(origin).workspace);
+  const record = storyLaunchWithPublishedReview(origin, {
+    base: origin.revision("intent location"),
+    revision: origin.revision("story A changes"),
+  });
+  keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
   const { intent } = parts(page);
   const files = intentReviewFiles(intent);

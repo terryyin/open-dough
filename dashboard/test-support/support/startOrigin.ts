@@ -30,7 +30,6 @@ import {
   anotherAgentTakes,
   type DeclaredTake,
   type DeclaredTakenStart,
-  type TakenStart,
 } from "./startOriginTakes.ts";
 import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import {
@@ -46,7 +45,6 @@ import {
 const exec = promisify(execFile);
 
 export { otherQueuedIdentity, queuedIdentity, queuedTitle };
-export type { TakenStart };
 
 export type StartOrigin = {
   readonly machine: string;
@@ -60,10 +58,6 @@ export type StartOrigin = {
   takenProfiles(): Promise<Record<string, unknown>[]>;
   // Runs the real start for another publisher and returns the claimed agent.
   takenByAnotherAgent(identity?: string): Promise<string>;
-  // Runs the real Trunk Mode start as a terminal `--trunk` start leaves it:
-  // a linked worktree `.worktrees/<slug>` of the project on `exec/<slug>`,
-  // with the agent's author config and the claim at its head.
-  takenInTrunkMode(slug: string, identity?: string): Promise<TakenStart>;
   // Publishes another agent's declared Take onto trunk from the project
   // checkout, as that agent's start publishes it (`takeRevision`: authored
   // by the agent, committed by the developer), then checks the claim out in

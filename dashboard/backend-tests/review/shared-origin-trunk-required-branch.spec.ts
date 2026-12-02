@@ -1,16 +1,17 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import { takenPin } from "../../server/storyReviewTakenPin.ts";
 import { keptHead } from "../../server/verifiedBoardBranches.ts";
 import {
+  backlogPath,
   freshPin,
   git,
   observedTrunk,
   opened,
-  published,
 } from "./verifiedOriginTrunkCase.ts";
 import {
   heldUploadPack,
@@ -20,6 +21,11 @@ import {
 } from "../support/heldUploadPack.ts";
 
 const branch = "story/feature";
+const backlog = "Published membership.\n";
+const history = makeMe.aRepository
+  .withRevision("published", { files: { [backlogPath]: backlog } })
+  .withBranch(branch, "published")
+  .please();
 
 // The shared check's answer that also covered `branch` at `head`.
 const coveredTrunk = (revision: string, backlog: string, head: string) => {
@@ -34,9 +40,7 @@ const coveredTrunk = (revision: string, backlog: string, head: string) => {
 };
 
 test("a demand for a branch the held check lacks is answered by the next check, without widening the Board watch", async () => {
-  const backlog = "Published membership.\n";
-  const { repository, source, pinned } = await opened(published(backlog));
-  git(repository.integration, "push", "--quiet", "origin", `HEAD:${branch}`);
+  const { repository, source, pinned } = await opened(history);
   const review = reviewRepositoryPath(source);
   const { heldFifo, releaseFifo, log } = heldUploadPack(
     repository.fixture,
@@ -103,9 +107,7 @@ const advanced = (integration: string) => {
 };
 
 test("a required branch that moves during the shared transfer fails only its demand: the Board and its confirmation advance", async () => {
-  const backlog = "Published membership.\n";
-  const { repository, source, pinned } = await opened(published(backlog));
-  git(repository.integration, "push", "--quiet", "origin", `HEAD:${branch}`);
+  const { repository, source, pinned } = await opened(history);
   const review = reviewRepositoryPath(source);
   // The first check's probe, trunk fetch and branch transfer pass; the next
   // check's probe passes and its branch transfer is held.
@@ -154,11 +156,7 @@ test("a required branch that moves during the shared transfer fails only its dem
 });
 
 test("a required branch deleted on origin is a confirmed absence, and a Taken read no longer answers its kept head", async () => {
-  const backlog = "Published membership.\n";
-  const { repository, source, pinned, signal } = await opened(
-    published(backlog),
-  );
-  git(repository.integration, "push", "--quiet", "origin", `HEAD:${branch}`);
+  const { repository, source, pinned, signal } = await opened(history);
   const checks = new SharedVerifiedOriginTrunk();
   const required = () =>
     checks.demand(source, pinned, signal, { required: [branch], fresh: true });

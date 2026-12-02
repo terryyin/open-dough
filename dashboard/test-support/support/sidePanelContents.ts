@@ -1,13 +1,11 @@
 // Story B beside Story A (./storyReviewWorktree.ts) for the page's one side
 // panel (../../../e2e/navigation/side-panel-content-switching.spec.ts, ../../../e2e/navigation/side-panel-content-replacement.spec.ts):
-// Story B's real worktree with one committed file of its own, and its kept
-// launch record, a kept session without an attention message, or a Codex
+// Story B's kept launch record without an attention message, or a Codex
 // session whose saved workspace is gone, so that its final report is Codex's
 // native final report alone. Also what the page and the machine store say of
 // the panel's items, the review reads, and a kept session.
 
 import path from "node:path";
-import { writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { LaunchRecord } from "../../src/agentLaunch.ts";
@@ -16,21 +14,10 @@ import { recordsOf } from "../agentLaunchBoundary.ts";
 import type { FakeCodex } from "./fakeCodexTypes.ts";
 import { keepFinalReport } from "./retainedReport.ts";
 import { otherQueuedIdentity } from "./startOrigin.ts";
-import { git } from "./storyReviewWorktree.ts";
 
 export const storyBBranch = "claude/story-b";
 // Story B's Codex native final report, kept in the native fixture's history.
 export const storyBReport = "Story B's final report: one file of its own.";
-
-// Story B's worktree off trunk, with one committed file of its own.
-export function storyBWorktree(project: string) {
-  const workspace = path.join(project, ".worktrees", "story-b");
-  git(project, "worktree", "add", "--quiet", "-b", storyBBranch, workspace);
-  writeFileSync(path.join(workspace, "story-b.txt"), "story b\n");
-  git(workspace, "add", "story-b.txt");
-  git(workspace, "commit", "--quiet", "-m", "story b file");
-  return workspace;
-}
 
 // Story B's kept launch record: a kept session holding no attention message.
 export const storyBLaunchRecord = (workspace: string): LaunchRecord =>

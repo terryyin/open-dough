@@ -4,7 +4,6 @@
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import type { RepositoryRevision } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { withLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
 import type { StartOrigin } from "./startOrigin.ts";
@@ -50,13 +49,6 @@ export function storyWorktree(origin: StartOrigin) {
 export const storyFromBase = () =>
   queuedReadyRepository().withWorkspace(branch, { from: "base" });
 
-// Story A's worktree declared off the queued trunk, which first gains
-// `files` as revision `trunk files`; consumers add the story's revisions.
-const offTrunk = (files: Record<string, string>) =>
-  queuedReadyRepository()
-    .withRevision("trunk files", { files })
-    .withWorkspace(branch, { from: "trunk files" });
-
 // Story A's worktree straight off trunk, with nothing the story changed.
 export const unchangedRepository: StartRepository = storyFromBase().please();
 
@@ -74,30 +66,31 @@ export const landedRepository: StartRepository = withLocalState(
   { unstaged: { "edited.txt": `${lines("edited")}more\n` } },
 );
 
-// Nested changes include a cross-folder rename leaving a sibling unchanged.
-export const nestedRepository: StartRepository = offTrunk({
-  "dashboard/src/b.ts": lines("b"),
-  "dashboard/server/c.ts": lines("c"),
-  "README.md": lines("readme"),
-  "old/a.ts": lines("a"),
-  "old/kept.ts": lines("kept"),
-})
-  .withUnpublishedRevision("nested changes", {
-    remove: ["dashboard/server/c.ts", "old/a.ts"],
-    files: {
-      "dashboard/src/a.tsx": "added\n",
-      "dashboard/src/b.ts": `${lines("b")}more\n`,
-      "README.md": `${lines("readme")}more\n`,
-      "docs/adrs/drafts/0009-tree.md": "tree\n",
-      "new/a.ts": lines("a"),
-    },
-  })
-  .please();
-
-// Story A's worktree with one commit of the comparison a consumer describes
-// (./largeReviewFiles.ts).
-export const largeRepository = (revision: RepositoryRevision) =>
-  storyFromBase().withUnpublishedRevision(revision.name, revision).please();
+// Published nested changes include a cross-folder rename leaving a sibling
+// unchanged. The tree's syntax case supplies its added source.
+export const nestedRepository = (addedSource = "added\n") =>
+  queuedReadyRepository()
+    .withRevision("trunk files", {
+      files: {
+        "dashboard/src/b.ts": lines("b"),
+        "dashboard/server/c.ts": lines("c"),
+        "README.md": lines("readme"),
+        "old/a.ts": lines("a"),
+        "old/kept.ts": lines("kept"),
+      },
+    })
+    .withRevision("nested changes", {
+      remove: ["dashboard/server/c.ts", "old/a.ts"],
+      files: {
+        "dashboard/src/a.tsx": addedSource,
+        "dashboard/src/b.ts": `${lines("b")}more\n`,
+        "README.md": `${lines("readme")}more\n`,
+        "docs/adrs/drafts/0009-tree.md": "tree\n",
+        "new/a.ts": lines("a"),
+      },
+    })
+    .withWorkspace(branch, { from: "nested changes" })
+    .please();
 
 // What Git says of the worktree's own index and files.
 export const observed = (workspace: string) => ({
@@ -115,14 +108,16 @@ export function expandContextLines(word: string, count: number) {
 }
 
 // One modified file has separated hunks and omitted trailing context.
-export const expandContextRepository: StartRepository = offTrunk({
-  [expandContextFile]: expandContextLines("line", 160),
-})
-  .withUnpublishedRevision("two distant edits", {
+export const expandContextRepository = queuedReadyRepository()
+  .withRevision("trunk files", {
+    files: { [expandContextFile]: expandContextLines("line", 160) },
+  })
+  .withRevision("two distant edits", {
     files: {
       [expandContextFile]: expandContextLines("line", 160)
         .replace("line 54\n", "changed fifty-four\n")
         .replace("line 127\n", "changed one-twenty-seven\n"),
     },
   })
+  .withWorkspace(branch, { from: "two distant edits" })
   .please();
