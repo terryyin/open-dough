@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-14
 planted_during: Terry reviewed Git setup in the file-diff follow-up admission test
 trigger_when: selected from the product backlog
-scope: fourteen stories (five remaining)
+scope: fourteen original stories and an Intent CI correction
 ---
 
 # SEED-353 — Declarative Git test state
@@ -42,15 +42,13 @@ Under [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md), co
 
 | Order | Receiving story | Original promises and scenario ownership |
 | --- | --- | --- |
-| 10 | [Declare Intent CI repository histories through MakeMe](#declare-intent-ci-repository-histories) | Intent CI endpoints, runs and scope timing. |
 | 11 | [Declare active Review repository histories through MakeMe](#declare-active-review-repository-histories) | Local and published active Review, including shared refresh. |
 | 12 | [Declare completed Review repository histories through MakeMe](#declare-completed-review-repository-histories) | Completed, kept and recorded Review histories and their session links. |
 | 13 | [Declare Board readiness repository state through MakeMe](#declare-board-readiness-repository-state) | Board story readiness, plan navigation and supplier agreements. |
 | 14 | [Declare Recently done repository state through MakeMe](#declare-recently-done-repository-state) | Recently done records, catalog and progressive Board reads. |
 
 The remaining stories carry the December 1 residue from the runtime and
-observation story. Intent CI covers the proof side of Intent's published
-source and changes journey. Active Review precedes completed Review to learn
+observation story. Active Review precedes completed Review to learn
 from branch and worktree histories before more complex merge attribution.
 Board readiness and Recently done retain independent proof and can wait.
 Shared materializers and fixture imports do not create a start dependency.
@@ -69,63 +67,6 @@ a story whose discovered residue exceeds its slice budget.
 Extend the [repository builder](../../Distribution/tests/support/repositoryTestData.mjs) and its [materializer](../../Distribution/tests/support/repository-fixture.mjs) directly as MakeMe data builders rather than adding or expanding wrappers in `dashboard/test-support/`. Another framework, renamed imperative helpers or doing nothing retains the duplication.
 
 The 2026-11-15 scan at `d25751dd51970273d7e5622b21cb66209a14e083` found 104 candidate specs (50 backend, 44 E2E, 10 integrated), matching `git`, `commitAll`, `commitAllAs`, `writeAt` calls or `randomUUID`. Actions/observations are included; differently named indirect setup is omitted. Eight repository checks passed. Neither establishes a full migration or speedup.
-
-<a id="declare-intent-ci-repository-histories"></a>
-
-### Declare Intent CI repository histories through MakeMe
-
-**Identity:** SEED-353#declare-intent-ci-repository-histories
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4c7ed13d935a4298e695594cb14457fe89488820d6557f017717edf47878ee16","plan":"3ee10e2ee82f53d4d3411faf95f97439572ca35fa0ee456cab47276851dc97d4"}}
-```
-
-**Goal.** A developer reading an Intent CI test can identify the published
-revision, claim, comparison range or build the case reads. Named starting
-revisions make the requested answer and its proof provenance traceable from
-the setup and assertions.
-
-**Scope.**
-
-- Declare starting state for Intent CI status and comparison, build and
-  attempt provenance, retained landings and prior executions, and project,
-  folder and file timing history. Relate provider results and kept proof to
-  named revisions where Git-backed order, ancestry or selected refs explain
-  the answer.
-- Migrate setup by the purpose of the observer across backend, browser,
-  affected frontend and shared support. Retain existing declarative evidence
-  and response-only tests at their current boundaries. Keep authenticated
-  reads, request counts, independent Git observations and proof assertions.
-- Keep starts, build collection, reruns, origin loss, interleaved publication
-  and post-read ref changes visible when the case evaluates them. Preserve
-  the dashboard's distinction between published refs, local activity and
-  collected or pending results.
-- Intent source and story-file changes, Review-specific histories, Board
-  readiness and Recently done have separate stories. Backend runner cleanup
-  and changes to CI selection, collection or display behavior are outside
-  this increment.
-
-**Key examples.**
-
-1. A Taken claim names a branch outside the Board's watch. The authenticated
-   comparison and selected range use the claim parent and branch head from the
-   answering check. The existing move, deletion and rename-during-check cases
-   still distinguish their different branch and verification results.
-2. A Done comparison has a named completion and a different verified trunk
-   head. Status, comparison and retained-history reads identify the correct
-   revision, run and attempt, including when the execution checkout is gone.
-   Prior-build selection keeps revision order when timestamps tie, and a
-   later arrival or rerun retains its distinct provenance.
-3. Project timing starts with collected builds for named trunk revisions.
-   Opening a scope shows the applicable project, folder or file history.
-   When a later trunk head is published and observed without a collected
-   result, it shows as unmeasured while the earlier measurements remain.
-
-**Safe stopping point.** The status, endpoint, provenance and scope timing
-cases show the revisions that explain their results, with their existing
-observations intact. Compare representative setup before and after under ADR
-0010 before accepting the change.
-
-[Slice plan](../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md).
 
 <a id="declare-active-review-repository-histories"></a>
 
