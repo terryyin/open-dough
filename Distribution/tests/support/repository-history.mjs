@@ -102,6 +102,37 @@ async function startHistory(
 }
 
 /**
+ * Point each declared branch at its named commit. With a remote, push from the
+ * checkout so the head arrives with its objects. Without a remote, put the
+ * refs in the disposable checkout that will be packed into a bare origin.
+ * @param {string} checkout
+ * @param {Readonly<Record<string, string>>} revisions
+ * @param {Readonly<Record<string, string>>} [branches]
+ * @param {string} [remote]
+ */
+export async function placeDeclaredBranches(
+  checkout,
+  revisions,
+  branches = {},
+  remote,
+) {
+  for (const [branch, name] of Object.entries(branches)) {
+    const ref = `refs/heads/${branch}`;
+    const commit = revisions[name];
+    if (remote)
+      await git(
+        checkout,
+        "push",
+        "--quiet",
+        "--force",
+        remote,
+        `${commit}:${ref}`,
+      );
+    else await git(checkout, "update-ref", ref, commit);
+  }
+}
+
+/**
  * Commit every described revision, with its tags, into a new integration
  * checkout, pushed to the bare origin when the layout has one, and its
  * execution worktree when the description has a workspace. An existing
@@ -167,12 +198,10 @@ export async function buildRepository(
     commits,
     checkoutIdentity,
   );
-  for (const [branch, name] of Object.entries(branches)) {
-    if (!origin) throw new Error(`Branch ${branch} needs an origin`);
-    // Pushed from the checkout, so a head off the trunk's history arrives
-    // with its objects; the trunk may move back to an earlier revision.
-    const head = `${commits.get(name)}:refs/heads/${branch}`;
-    await git(integration, "push", "--quiet", "--force", "origin", head);
-  }
-  return { revisions: Object.fromEntries(commits), trunkSha, candidateSha };
+  const branch = Object.keys(branches)[0];
+  if (!origin && branch !== undefined)
+    throw new Error(`Branch ${branch} needs an origin`);
+  const namedRevisions = Object.fromEntries(commits);
+  await placeDeclaredBranches(integration, namedRevisions, branches, "origin");
+  return { revisions: namedRevisions, trunkSha, candidateSha };
 }

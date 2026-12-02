@@ -34,7 +34,11 @@ import {
   kindStyles,
   nameStyle,
 } from "../../dashboard/test-support/support/changeKindStyle.ts";
-import { changed } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
+import {
+  changed,
+  takenIntentBranch,
+  takenIntentChangesRepository,
+} from "../../dashboard/test-support/support/intentStoryWorktree.ts";
 import {
   expandIntentGroup,
   intentGroupToggle,
@@ -43,17 +47,33 @@ import {
   revealIntentLocation,
 } from "../../dashboard/test-support/intentPerspectivePage.ts";
 
+test.use({ originRepository: takenIntentChangesRepository() });
+
 test("Intent highlights a selected Taken story's test changes over the published tree, each changed file with Review changes' own diff", async ({
   page,
   origin,
 }) => {
-  const { card, intent, baseline, head } = await selectTakenStoryInIntent(
-    page,
-    origin,
-  );
-  const story = intentStory(intent);
-  const header = story.header;
-  const column = filesColumn(intent);
+  const { card, intent, story, header, column } =
+    await test.step("When I select the Taken story and open Changes", async () => {
+      const { card, intent } = await selectTakenStoryInIntent(page, origin);
+      const story = intentStory(intent);
+      return {
+        card,
+        intent,
+        story,
+        header: story.header,
+        column: filesColumn(intent),
+      };
+    });
+  const { baseline, head } =
+    await test.step("And I read the comparison endpoints from the published origin", async () => ({
+      baseline: (
+        await origin.originGit("rev-parse", "refs/heads/main^{tree}")
+      ).trim(),
+      head: (
+        await origin.originGit("rev-parse", `refs/heads/${takenIntentBranch}`)
+      ).trim(),
+    }));
 
   await test.step("the selected story's persistent header sits above its views", async () => {
     await expect(intent).toHaveAttribute("data-selected-story", "SEED-A#a");

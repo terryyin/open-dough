@@ -17,6 +17,10 @@ import {
   selectCompletedStoryInIntent,
 } from "../../dashboard/test-support/support/intentCompletedStory.ts";
 import {
+  intentLocationsRepository,
+  intentTrunkCompletionOntoTip,
+} from "../../dashboard/test-support/support/intentCompletedHistory.ts";
+import {
   browseStoryFiles,
   intentFile,
   intentDiffReading,
@@ -33,8 +37,6 @@ import {
   git,
   lines,
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import {
   terminalPanel,
   terminalScreenParts,
@@ -49,68 +51,90 @@ const assertion = "await intent.expectLatestTests();";
 const trunkSpec = `${lines("a", 84)}${assertion}\n${lines("tail", 5)}`;
 const storySpec = `${lines("a", 84)}${lines("tail", 5)}`;
 
-test("Intent Changes old line 85 Follow up starts blank and opens the terminal with that line in the first input", async ({
-  page,
-  dashboard,
-  origin,
-}) => {
-  dashboard.claudeScenario("launched");
-  const { intent } = await selectCompletedStoryInIntent(page, origin, {
-    beforeStory: (project) => {
-      makeMe
-        .theWorkspace(project)
-        .writeAt("dashboard/tests/a.spec.ts", trunkSpec)
-        .commitAll("assertion at old line 85")
-        .please();
-      push(project);
-    },
+const comparisonHistory = intentTrunkCompletionOntoTip(
+  {
+    completedTests: true,
+    advance: true,
     implementation: {
-      message: "remove the assertion at line 85",
-      files: {
-        "dashboard/tests/a.spec.ts": storySpec,
+      message: "add the landing code",
+      files: { "dashboard/src/landing.ts": "export const landing = 1;\n" },
+    },
+  },
+  intentLocationsRepository(),
+).please();
+test.use({ originRepository: comparisonHistory });
+
+test.describe(() => {
+  const lineHistory = intentTrunkCompletionOntoTip(
+    {
+      completedTests: true,
+      advance: true,
+      implementation: {
+        message: "remove the assertion at line 85",
+        files: { "dashboard/tests/a.spec.ts": storySpec },
       },
     },
-  });
-  await browseStoryFiles(intent);
-  await expandIntentGroup(intent, "dashboard/tests");
-  await intentFile(intent, changed.modified).click();
-  const reading = intentDiffReading(intent);
-  await expect(reading.name).toHaveText(changed.modified);
-  await expect(
-    reading.container.getByRole("button", {
-      name: "Old line 85",
-      exact: true,
+    intentLocationsRepository().withRevision("assertion at old line 85", {
+      files: { "dashboard/tests/a.spec.ts": trunkSpec },
     }),
-  ).toBeVisible();
+  ).please();
+  test.use({ originRepository: lineHistory });
 
-  const dialog = await followUpFromLine(
+  test("Intent Changes old line 85 Follow up starts blank and opens the terminal with that line in the first input", async ({
     page,
-    reading.container,
-    "old",
-    85,
-    storyName,
-    [
-      "Path: dashboard/tests/a.spec.ts",
-      /Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}/,
-      "Line: 85",
-      "Side: old",
-    ],
-  );
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await followUpComposer(dialog).start();
-  await expect(dialog).toBeHidden();
-  // The context is not typed text: the terminal opens with the keyboard.
-  await expect(terminalScreenParts(terminalPanel(page)).input).toBeFocused({
-    timeout: launchWaitMs,
+    dashboard,
+    origin,
+  }) => {
+    dashboard.claudeScenario("launched");
+    const { intent } =
+      await test.step("Given Story A drops the assertion at old line 85", async () => {
+        return selectCompletedStoryInIntent(
+          page,
+          origin,
+          origin.revision("advance after completion"),
+        );
+      });
+    await browseStoryFiles(intent);
+    await expandIntentGroup(intent, "dashboard/tests");
+    await intentFile(intent, changed.modified).click();
+    const reading = intentDiffReading(intent);
+    await expect(reading.name).toHaveText(changed.modified);
+    await expect(
+      reading.container.getByRole("button", {
+        name: "Old line 85",
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    const dialog = await followUpFromLine(
+      page,
+      reading.container,
+      "old",
+      85,
+      storyName,
+      [
+        "Path: dashboard/tests/a.spec.ts",
+        /Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}/,
+        "Line: 85",
+        "Side: old",
+      ],
+    );
+    await expect(startSessionField(dialog)).toHaveValue("");
+    await followUpComposer(dialog).start();
+    await expect(dialog).toBeHidden();
+    // The context is not typed text: the terminal opens with the keyboard.
+    await expect(terminalScreenParts(terminalPanel(page)).input).toBeFocused({
+      timeout: launchWaitMs,
+    });
+    await expect(sidePanelContents(page)).toHaveAccessibleName("Terminal");
+    const [started, ...others] = dashboard.claudeLaunches();
+    expect(others).toEqual([]);
+    const firstInput = started?.instruction ?? "";
+    expect(firstInput).toContain(`<story>\n${storyName}\n`);
+    expect(firstInput).toMatch(
+      /<\/story>\n\n<follow-up>\n- Path: dashboard\/tests\/a\.spec\.ts\n- Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}\n- Line: 85\n- Side: old\nRequest: No request text was given\.\n<\/follow-up>/,
+    );
   });
-  await expect(sidePanelContents(page)).toHaveAccessibleName("Terminal");
-  const [started, ...others] = dashboard.claudeLaunches();
-  expect(others).toEqual([]);
-  const firstInput = started?.instruction ?? "";
-  expect(firstInput).toContain(`<story>\n${storyName}\n`);
-  expect(firstInput).toMatch(
-    /<\/story>\n\n<follow-up>\n- Path: dashboard\/tests\/a\.spec\.ts\n- Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}\n- Line: 85\n- Side: old\nRequest: No request text was given\.\n<\/follow-up>/,
-  );
 });
 
 test("Intent Follow up sends the reviewed whole comparison or one file as its required target", async ({
@@ -121,17 +145,11 @@ test("Intent Follow up sends the reviewed whole comparison or one file as its re
   const { review, completion } =
     await test.step("Given a completed story in Intent", async () => {
       dashboard.claudeScenario("launched");
-      const { intent, completion } = await selectCompletedStoryInIntent(
+      const completion = origin.revision("completion");
+      const { intent } = await selectCompletedStoryInIntent(
         page,
         origin,
-        {
-          implementation: {
-            message: "add the landing code",
-            files: {
-              "dashboard/src/landing.ts": "export const landing = 1;\n",
-            },
-          },
-        },
+        origin.revision("advance after completion"),
       );
       return { review: intentStory(intent), completion };
     });
@@ -174,8 +192,13 @@ Review the whole comparison
   });
   await test.step("Then Claude receives a file follow-up naming that path in the same comparison", async () => {
     await expect.poll(() => dashboard.claudeLaunches()).toHaveLength(2);
-    expect(dashboard.claudeLaunches()[1]?.instruction).toMatch(
-      /<\/story>\n\n<follow-up>\n- Path: dashboard\/src\/landing\.ts\n- Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}\nRequest:\nReview the new export\n<\/follow-up>/,
-    );
+    expect(dashboard.claudeLaunches()[1]?.instruction).toContain(`</story>
+
+<follow-up>
+- Path: dashboard/src/landing.ts
+- Comparison: Published completion ${baseline} → ${tree}
+Request:
+Review the new export
+</follow-up>`);
   });
 });

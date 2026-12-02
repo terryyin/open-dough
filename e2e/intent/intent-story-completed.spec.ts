@@ -1,5 +1,4 @@
-// Example 5: a story completed through the real CLI and published
-// (../../dashboard/test-support/support/intentCompletedStory.ts) is selected by its Recently done
+// Example 5: a published completion is selected by its Recently done
 // card's empty area. Intent's story header names it by its done record's
 // title, its identity and the revisions of its published history comparison,
 // which differ from the published revision Intent describes
@@ -28,6 +27,10 @@ import {
   completedChanges as changed,
   selectCompletedStoryInIntent,
 } from "../../dashboard/test-support/support/intentCompletedStory.ts";
+import {
+  intentLocationsRepository,
+  intentTrunkCompletionOntoTip,
+} from "../../dashboard/test-support/support/intentCompletedHistory.ts";
 import { intentStory } from "../../dashboard/test-support/support/intentStoryPage.ts";
 import {
   kindStyles,
@@ -41,22 +44,34 @@ import {
 
 const gone = "dashboard/tests/gone.spec.ts";
 
+const report =
+  "Outcome: Caught\nPromise: Keep the removed file in the story lens.\n" +
+  'Fault: Treat a literal <img src="proof"> as source markup.\n' +
+  "Evidence: The maintained assertion failed after the edit and passed after restoration.\n\n" +
+  "Test runtime: 2.1 s (measured by the runner)\n" +
+  "Human effort: unavailable (no human intervention observed)\n" +
+  "Agent effort: 1 min (estimated from the work log)\n" +
+  "Invocation-to-report elapsed: 74 s (measured by the host clock)\n";
+
+const originRepository = intentTrunkCompletionOntoTip(
+  { completedTests: true, advance: true, intentCoverage: { report } },
+  intentLocationsRepository(),
+).please();
+
+test.use({ originRepository });
+
 test("Intent overlays a completed story's published history comparison, naming it and its revisions apart from the published revision", async ({
   page,
   origin,
 }) => {
-  const report =
-    "Outcome: Caught\nPromise: Keep the removed file in the story lens.\n" +
-    'Fault: Treat a literal <img src="proof"> as source markup.\n' +
-    "Evidence: The maintained assertion failed after the edit and passed after restoration.\n\n" +
-    "Test runtime: 2.1 s (measured by the runner)\n" +
-    "Human effort: unavailable (no human intervention observed)\n" +
-    "Agent effort: 1 min (estimated from the work log)\n" +
-    "Invocation-to-report elapsed: 74 s (measured by the host clock)\n";
-  const { card, intent, completion, published } =
-    await selectCompletedStoryInIntent(page, origin, {
-      intentCoverage: { report },
-    });
+  const { completion, published } =
+    await test.step("Given trunk advanced past Story A's completion", () => ({
+      completion: origin.revision("completion"),
+      published: origin.revision("advance after completion"),
+    }));
+  const { card, intent } =
+    await test.step("When I open Story A in Intent", () =>
+      selectCompletedStoryInIntent(page, origin, published));
   const story = intentStory(intent);
   const scoped = story.summary;
 

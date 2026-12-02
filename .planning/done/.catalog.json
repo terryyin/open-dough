@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-353_declare-intent-review-repository-state.json",
+      "identity": "SEED-353#declare-intent-review-repository-state",
+      "completedAt": "2026-12-02T10:03:31.026Z",
+      "blob": "db6cf9b8fbcb1a803d7e7aeb3a241d43a814e43d"
+    },
+    {
       "fileName": "SEED-413_retire-legacy-dashboard-backend-runner.json",
       "identity": "SEED-413#retire-legacy-dashboard-backend-runner",
       "completedAt": "2026-12-02T09:55:18.267Z",
@@ -3588,12 +3594,6 @@
       "identity": "SEED-222#intent-purpose-proof-layout",
       "completedAt": "2026-11-02T10:23:11.806Z",
       "blob": "d29746c4662ddaa52459e408bfcf2263d0b1f071"
-    },
-    {
-      "fileName": "SEED-223_deliberate-intent-proof.json",
-      "identity": "SEED-223#deliberate-intent-proof",
-      "completedAt": "2026-11-02T09:57:37.061Z",
-      "blob": "ac275b5d8ada40d511391595002ac78a79d5d245"
     }
   ],
   "unreadable": []

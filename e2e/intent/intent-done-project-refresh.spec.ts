@@ -19,6 +19,10 @@ import {
 } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import { selectCompletedStoryInIntent } from "../../dashboard/test-support/support/intentCompletedStory.ts";
 import {
+  intentLocationsRepository,
+  intentTrunkCompletionOntoTip,
+} from "../../dashboard/test-support/support/intentCompletedHistory.ts";
+import {
   advanceDoneProject,
   recordIntentLocations,
 } from "../../dashboard/test-support/support/intentDoneProjectRefresh.ts";
@@ -33,29 +37,32 @@ import {
   storyHeaderReading,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
 
+const report = "Outcome: Caught\nEvidence: The saved historical assessment.\n";
+
+const originRepository = intentTrunkCompletionOntoTip(
+  { completedTests: true, advance: true, intentCoverage: { report } },
+  intentLocationsRepository(),
+).please();
+
+test.use({ originRepository });
+
 test("all Done tabs ignore project freshness while Whole project notices the later revision", async ({
   page,
   origin,
 }) => {
-  const report =
-    await test.step("Given a Done story with a saved assessment", async () => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await pausePageClock(page);
-      return "Outcome: Caught\nEvidence: The saved historical assessment.\n";
-    });
-  const intentCoverage =
-    await test.step("And the published record keeps that assessment", () => {
-      const { intentCoverage } = makeMe.aDoneRecord
-        .withIntentCoverage({ report })
-        .please();
-      if (intentCoverage === undefined)
-        throw new Error("The Done fixture needs its saved assessment.");
-      return intentCoverage;
-    });
-  const { locations, firstRequested, intent, completion, published } =
+  await test.step("Given the Dashboard is open with its clock paused", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await pausePageClock(page);
+  });
+  const { completion, published } =
+    await test.step("Given the story completed before the current trunk revision", () => ({
+      completion: origin.revision("completion"),
+      published: origin.revision("advance after completion"),
+    }));
+  const { locations, firstRequested, intent } =
     await test.step("When I select the completed story and open Intent", async () => ({
       ...recordIntentLocations(page),
-      ...(await selectCompletedStoryInIntent(page, origin, { intentCoverage })),
+      ...(await selectCompletedStoryInIntent(page, origin, published)),
     }));
   await test.step("Then Changes reads the published Done revision", async () => {
     await firstRequested;

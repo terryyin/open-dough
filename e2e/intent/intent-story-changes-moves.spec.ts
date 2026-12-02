@@ -21,7 +21,10 @@ import {
   kindStyles,
   nameStyle,
 } from "../../dashboard/test-support/support/changeKindStyle.ts";
-import { changed } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
+import {
+  changed,
+  takenIntentChangesRepository,
+} from "../../dashboard/test-support/support/intentStoryWorktree.ts";
 import {
   expandIntentGroup,
   intentFolderName,
@@ -31,6 +34,8 @@ import {
   expectChildNames,
   summaryRegion,
 } from "../../dashboard/test-support/intentScopeProofPage.ts";
+
+test.use({ originRepository: takenIntentChangesRepository() });
 
 type KindStyles = Awaited<ReturnType<typeof kindStyles>>;
 

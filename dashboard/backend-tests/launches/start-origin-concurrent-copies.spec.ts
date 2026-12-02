@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { requestRunArtifact } from "../../test-support/support/runArtifacts.ts";
 import {
@@ -24,6 +24,18 @@ import {
   publishPrivateOriginFiles,
 } from "../../test-support/support/startOriginObservation.ts";
 import { startOriginArtifactKey } from "../../test-support/support/startOriginPreparation.ts";
+
+let prepared: string;
+let before: ReturnType<typeof snapshot>;
+
+beforeAll(async () => {
+  const directory = await requestRunArtifact(
+    startOriginArtifactKey("codex", "queued"),
+  );
+  assert(directory);
+  prepared = directory;
+  before = snapshot(prepared);
+});
 
 test("concurrent installed starts edit, publish and clean private repositories without changing peers or later instances", async () => {
   const origins: StartOrigin[] = [];
@@ -41,11 +53,6 @@ test("concurrent installed starts edit, publish and clean private repositories w
       }),
     ]);
     origins.push(first, second);
-    const prepared = await requestRunArtifact(
-      startOriginArtifactKey("codex", "queued"),
-    );
-    assert(prepared);
-    const before = snapshot(prepared);
     for (const origin of origins) {
       await expect(
         git(origin.project, "config", "--get", "branch.main.remote"),

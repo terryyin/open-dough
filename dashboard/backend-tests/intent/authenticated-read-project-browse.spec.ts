@@ -1,74 +1,82 @@
-// Project Intent browsing through the authenticated read boundary: a
+// Project Intent browsing at the authenticated reader's typed entry: a
 // published revision's tracked paths and literal file texts, read from the
 // project's Review repository after one shared target sync.
-import { realpathSync, renameSync } from "node:fs";
-import { beforeAll, expect, test } from "vitest";
+import { mkdirSync, realpathSync, renameSync } from "node:fs";
+import path from "node:path";
+import { expect, onTestFinished, test, vi } from "vitest";
 import {
-  commitStoryFile,
-  takenStoryReader,
-} from "../support/takenStoryReader.ts";
-import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
+  stubFixtureHome,
+  stubRemoteRequestRecording,
+} from "../support/fixtureHome.ts";
 import { performProjectBrowseRead } from "../../server/projectBrowseRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
-import { knownSource } from "../../server/sessionAdmission.ts";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
-import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
-import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 
+const source = makeMe.aPublishedSource.openDough.please();
 const spaced = "docs/read me.md";
 const removed = "notes/removed.txt";
 const binary = "assets/logo.bin";
 
-// The history's one-time template build happens here, outside any case.
-beforeAll(() => prepareRepository(takenBranchContributionHistory()));
-
-// First publishes `first`, with a literal spaced path, a file `second`
-// removes, and a nontext blob; `second` is committed but not yet published.
-async function publishedProject() {
-  const reader = await takenStoryReader();
-  const { writer, home, subject, signal } = reader;
-  const source = knownSource(subject.source);
-  git(writer, "fetch", "--quiet", "origin", source.ref);
-  git(writer, "checkout", "--quiet", "-B", "browse", "FETCH_HEAD");
-  makeMe
-    .theWorkspace(writer)
-    .writeAt(removed, "removed later\n")
-    .writeAt(binary, "\0binary")
-    .please();
-  git(writer, "add", "--", removed, binary);
-  const first = commitStoryFile(writer, spaced, "first text\n");
-  git(writer, "rm", "--quiet", "--", removed);
-  const second = commitStoryFile(writer, spaced, "second text\n");
-  const publish = (revision: string) =>
-    git(
-      writer,
-      "push",
-      "--quiet",
-      "origin",
-      `${revision}:refs/heads/${source.ref}`,
-    );
-  publish(first);
+async function publishedProject(target: "first" | "second" = "first") {
+  const initial = makeMe.aRepository.withRevision("first", {
+    files: {
+      [spaced]: "first text\n",
+      [removed]: "removed later\n",
+      [binary]: Buffer.from("\0binary"),
+    },
+  });
+  const next = { files: { [spaced]: "second text\n" }, remove: [removed] };
+  const history = await materializeRepository(
+    (target === "second"
+      ? initial.withRevision("second", next)
+      : initial
+          .withWorkspace("browse", { from: "first" })
+          .withUnpublishedRevision("second", next)
+    ).please(),
+  );
+  onTestFinished(async () => {
+    vi.unstubAllEnvs();
+    await history.cleanup();
+  });
+  const { first, second } = history.revisions;
+  const { integration: writer, origin } = history;
+  const home = path.join(history.fixture, "home");
+  mkdirSync(home);
+  stubFixtureHome(home, origin);
   const recording = stubRemoteRequestRecording(home);
-  const browse = async (params: Record<string, string>) => {
-    const read = parseRequestedRead(
-      new URLSearchParams({ source: subject.source, ...params }),
-    );
-    if (read.kind !== "project-tree-at" && read.kind !== "project-file-at")
-      throw new Error(`Not a project browse: ${read.kind}`);
-    return performProjectBrowseRead(source, read, signal);
-  };
+  const signal = new AbortController().signal;
+  const reviewRepository = reviewRepositoryPath(source);
   const tree = (revision: string) =>
-    browse({ intent: "project-tree", revision });
+    performProjectBrowseRead(
+      source,
+      { kind: "project-tree-at", revision },
+      signal,
+    );
   const file = (revision: string, path: string) =>
-    browse({ intent: "project-file", revision, path });
-  const fetches = () =>
-    recording.fetchesIn(realpathSync(reader.reviewRepository()));
+    performProjectBrowseRead(
+      source,
+      { kind: "project-file-at", revision, path },
+      signal,
+    );
+  const fetches = () => recording.fetchesIn(realpathSync(reviewRepository));
   const pathsAt = (revision: string) =>
     git(writer, "ls-tree", "-r", "-z", "--name-only", revision)
       .split("\0")
       .filter(Boolean);
-  return { ...reader, first, second, publish, tree, file, fetches, pathsAt };
+  return {
+    first,
+    second,
+    origin,
+    writer,
+    reviewRepository,
+    tree,
+    file,
+    fetches,
+    pathsAt,
+  };
 }
 
 test("concurrent cold tree reads share one target sync and list every tracked path", async () => {
@@ -98,10 +106,16 @@ test("concurrent cold tree reads share one target sync and list every tracked pa
 });
 
 test("a newer published target is synced once, then each revision reads its own texts without fetching", async () => {
-  const { first, second, publish, tree, file, fetches, pathsAt } =
+  const { first, second, writer, tree, file, fetches, pathsAt } =
     await publishedProject();
   await tree(first);
-  publish(second);
+  git(
+    writer,
+    "push",
+    "--quiet",
+    "origin",
+    `${second}:refs/heads/${source.ref}`,
+  );
 
   await expect(tree(second)).resolves.toEqual({
     kind: "answered",
@@ -119,8 +133,7 @@ test("a newer published target is synced once, then each revision reads its own 
 });
 
 test("an absent path and a nontext blob get their distinct file outcomes", async () => {
-  const { second, publish, file } = await publishedProject();
-  publish(second);
+  const { second, file } = await publishedProject("second");
 
   await expect(file(second, removed)).resolves.toEqual({
     kind: "answered",
@@ -159,7 +172,7 @@ test("a locally present unpublished commit is refused for its tree and files", a
     await publishedProject();
   await tree(first);
   git(
-    reviewRepository(),
+    reviewRepository,
     "fetch",
     "--quiet",
     "--no-write-fetch-head",

@@ -1,13 +1,14 @@
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { writeRevisionFiles } from "../../Distribution/tests/support/repository-revision-files.mjs";
 import { sourceRevision } from "../../dashboard/test-support/intentCodeBrowsePage.ts";
 import { purposeRegion } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import {
   completedChanges,
   selectCompletedStoryInIntent,
 } from "../../dashboard/test-support/support/intentCompletedStory.ts";
+import {
+  intentLocationsRepository,
+  intentTrunkCompletionOntoTip,
+} from "../../dashboard/test-support/support/intentCompletedHistory.ts";
 import { intentStory } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import {
   expect,
   test,
@@ -15,34 +16,30 @@ import {
 
 const guide = "docs/notes.md";
 
-// Trunk drops its Intent locations before the story is claimed.
-function publishWithoutLocations(project: string) {
-  writeRevisionFiles(
-    project,
-    makeMe.aRepository
-      .withRevision("without-locations", {
-        backlog: null,
-        remove: [".planning/open-dough.json"],
-      })
-      .please().revisions[0],
-  );
-  makeMe
-    .theWorkspace(project)
-    .commitAll("publish without Intent locations")
-    .please();
-  push(project);
-}
+const originRepository = intentTrunkCompletionOntoTip(
+  { completedTests: true, advance: true },
+  intentLocationsRepository().withRevision("without Intent locations", {
+    remove: [".planning/open-dough.json"],
+  }),
+).please();
+
+test.use({ originRepository });
 
 test("a published story without Intent locations can browse unchanged source and its changed diff", async ({
   page,
   origin,
 }) => {
-  const { intent, completion, story } =
-    await test.step("Given a Done story published without Intent locations", async () => {
-      const selected = await selectCompletedStoryInIntent(page, origin, {
-        beforeStory: publishWithoutLocations,
-      });
-      return { ...selected, story: intentStory(selected.intent) };
+  const completion =
+    await test.step("Given Story A completed without Intent locations", () =>
+      origin.revision("completion"));
+  const { intent, story } =
+    await test.step("When I open the completed story in Intent", async () => {
+      const { intent } = await selectCompletedStoryInIntent(
+        page,
+        origin,
+        origin.revision("advance after completion"),
+      );
+      return { intent, story: intentStory(intent) };
     });
   await test.step("When I browse the story's files", () => story.browseFiles());
   await test.step("Then the inventory says no Intent locations are configured", () =>

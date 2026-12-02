@@ -1,8 +1,5 @@
-// One packed, path-free origin per installation layout, installation and
-// repository description, materialized through the shared repository harness
-// with this run's working-tree skills or one released installation installed.
-// Only copies reach a test: Git never hardlinks objects or reads alternates,
-// and each checkout names its own bare origin.
+// Pack each installed repository description once. Tests copy the path-free
+// bare origin and use independent Git objects and refs.
 
 import { execFile } from "node:child_process";
 import {
@@ -18,6 +15,7 @@ import { promisify } from "node:util";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { placeDeclaredBranches } from "../../../Distribution/tests/support/repository-history.mjs";
 import { repoRoot } from "./repositoryRoot.ts";
 import { requestRunArtifact } from "./runArtifacts.ts";
 import {
@@ -133,10 +131,15 @@ export async function prepareStartOrigin(
     const built = await materializeLocalCheckout(
       undefined,
       joinInstallation(repository, installed),
-      { at: mkdtempSync(path.join(directory, "source-")), gitTemplates: true },
+      { at: mkdtempSync(path.join(directory, "source-")) },
     );
     try {
       const origin = path.join(directory, layout);
+      await placeDeclaredBranches(
+        built.integration,
+        built.revisions,
+        repository.branches,
+      );
       // The transport produces one pack instead of copying loose objects.
       await exec("git", [
         "clone",
@@ -157,9 +160,7 @@ export async function prepareStartOrigin(
   }
 }
 
-// The origins this process holds, by layout and description: each description
-// the run does not prepare, prepared once on top of the same installation, and
-// each a worker keeps whole. All are removed when the process ends.
+// Privately prepared and kept origins live until the process exits.
 const privatelyPrepared = new Map<string, Promise<string>>();
 const privateDirectories: string[] = [];
 process.once("exit", () => {
