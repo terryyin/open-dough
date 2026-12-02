@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Sola-chan",
+  "email": "sola-chan@example.org",
+  "identity": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
+  "mode": "story-branch",
+  "branch": "claude/restore-live-dashboard-updates-after-a-redeploy",
+  "host": "claude"
+}
