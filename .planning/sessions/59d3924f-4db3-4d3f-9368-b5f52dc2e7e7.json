@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "59d3924f-4db3-4d3f-9368-b5f52dc2e7e7",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T14:14:24.211Z",
+  "story": "SEED-353#declare-board-readiness-repository-state",
+  "ranges": [
+    {
+      "base": "8299e1057219a20d5929184cab22d14123f02201",
+      "candidate": "4685172e8f7a881bd4ef6537189ccd89cc141289"
+    },
+    {
+      "base": "4685172e8f7a881bd4ef6537189ccd89cc141289",
+      "candidate": "59b019449c23c2db4d2a03dc4ba82d84c6ea6fae"
+    },
+    {
+      "base": "59b019449c23c2db4d2a03dc4ba82d84c6ea6fae",
+      "candidate": "59f3bef38262cd1d595d50e8ae59ca14f2ffe371"
+    },
+    {
+      "base": "59f3bef38262cd1d595d50e8ae59ca14f2ffe371",
+      "candidate": "7c0f742441c6ac8bf7c2f8f726d9ff3f09fb1fc9"
+    },
+    {
+      "base": "7c0f742441c6ac8bf7c2f8f726d9ff3f09fb1fc9",
+      "candidate": "1fcd441595ebe528c119ee9de7c71ef936dbf48d"
+    },
+    {
+      "base": "1fcd441595ebe528c119ee9de7c71ef936dbf48d",
+      "candidate": "57993fc259ae334e12f8b5f7fa7d0364d260d4e5"
+    },
+    {
+      "base": "57993fc259ae334e12f8b5f7fa7d0364d260d4e5",
+      "candidate": "cacca87149e1f144da7322d913085dcd6e190cb2"
+    },
+    {
+      "base": "cacca87149e1f144da7322d913085dcd6e190cb2",
+      "candidate": "18e3f4606174abd2391dbca015a428d2bc5e4daa"
+    },
+    {
+      "base": "18e3f4606174abd2391dbca015a428d2bc5e4daa",
+      "candidate": "ae14a77d35820cf8f38ed28b1c0d91a72276f074"
+    }
+  ]
+}
