@@ -60,3 +60,11 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE
 Slice 4 was accepted at `383f27fe680ea0594c0a82ef10e0f6061bb158bb`. The independent pass confirmed the same setting name, availability, selection, and callback after consolidating the representation and removing the unused test-support control. No browser proof changed.
 
 The retrospective reviewed the four feature increments and the separately verified Board test repair. Mounted proof holds the user's menu choices and disabled transitions at the UI boundary. E2E covers Git history, retained sessions, exact comparisons, and file or line follow-up sources. Implementation follows ADR 0008's selected-story and session-opening concepts. The process review remains selected for wrap-up after its one Intent Coverage check on disabled activation.
+
+### Disabled activation proof renewal
+
+The wrap-up probe at `383f27fe680ea0594c0a82ef10e0f6061bb158bb` found that the keyboard step could reopen the menu after an incorrect mouse action dismissed it. The fixed-comparison spec now observes expansion and selected state after each input. Its four tests passed, and a fresh isolated replay failed only at the new mouse assertion when the disabled guard was removed. With the guard restored all four cases passed again. Only the subject test changed, and its two separate assertions follow the existing control and held-read fixture without a new support concept. The retrospective's product and source conclusions remain applicable.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-fixed.spec.ts
+```

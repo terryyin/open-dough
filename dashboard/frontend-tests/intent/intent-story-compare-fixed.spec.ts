@@ -184,8 +184,11 @@ test("a late branch comparison cannot replace another story's explanation or fil
   await expect.element(merged).toHaveAttribute("aria-disabled", "true");
   // A native DOM click reaches the handler even though the option is disabled.
   (merged.element() as HTMLElement).click();
+  await expect.element(story.scope).toHaveAttribute("aria-expanded", "true");
+  await expect.element(merged).toHaveAttribute("aria-selected", "true");
+
   await userEvent.keyboard("{End}{Enter}");
-  await expect.element(story.scopeList).toBeVisible();
+  await expect.element(story.scope).toHaveAttribute("aria-expanded", "true");
   await expect.element(merged).toHaveAttribute("aria-selected", "true");
   await expect.element(story.file(`Added ${incomingPath}`)).toBeVisible();
   await userEvent.keyboard("{Escape}");
