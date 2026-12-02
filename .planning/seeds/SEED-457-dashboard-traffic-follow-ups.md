@@ -22,29 +22,56 @@ recoverable at Git revision `289c9636a` after cleanup.
 
 **Identity:** SEED-457#shrink-the-sessions-overview-response
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/950-shrink-the-sessions-overview-response/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f92e5cc22240bf42a4bc6c748297b6263dc8a415a3c28ffde1f7163a6c047c14","plan":"bdc87554ac0ad0e1ce0a6d35429b43de7f64ba653bbf69de94c354c99271ad99"}}
 ```
 
 #### Goal
 
-A developer who leaves Development open gets current session status and
-Recently done sessions with less data transferred on session changes.
+A developer who leaves Development open sees current session status and
+Recently done sessions while session changes transfer less overview data.
 
-#### Scope to refine
+#### Scope
 
 - Start with a five-minute measurement of the deployed Development view with
   Recently done sessions expanded, the revision stream held, and trunk and
-  deployment unchanged. The original quiet portion lasted 244 seconds and
-  included two full responses of about 725 kB encoded and 3.6 MB decoded each.
-- Set the worthwhile reduction and freshness criteria before evaluating the
-  change. Compare matched five-minute windows using request count and encoded
-  bytes per distinct `machine-sessions-revision`. A usable comparison includes
-  session changes and verifies that every new revision reaches the page.
-- Preserve the small unchanged response and cover recovery when a viewer has
-  no usable prior revision. Consider sending changed fragments as one option.
-- Capture the `ci-follow-up` response body if a `503` recurs during the
-  measurement. Keep the before-and-after evidence and any `503` finding
-  available to the second story for its decision and cleanup.
+  deployment stable throughout the window. Use the same view and comparable
+  session changes in a second five-minute window on the deployed candidate.
+  The prior quiet window lasted 244 seconds and had two full responses of
+  about 725 kB encoded and 3.6 MB decoded each.
+- Count overview requests and encoded bytes per distinct newly announced
+  `machine-sessions-revision`. Record the totals, revision counts, and when
+  each change reached the page. Count all overview requests in the window,
+  including retries, and distinguish repeated confirmations of a held revision
+  from new revisions. A window without session changes or with an interrupted
+  stream cannot establish the comparison.
+- Keep the small unchanged response and recover the current overview when a
+  page has no usable prior revision. Reusing the existing answer fragments
+  is a candidate for reducing transfer.
+- If a `ci-follow-up` request returns `503` during either window, retain its
+  response body with the comparison evidence for the sibling story. That
+  story owns redeploy recovery, the `503` decision, and shared evidence cleanup.
+
+#### Key examples
+
+- A visible page has loaded its Sessions overview with Recently done sessions
+  expanded. An open session changes status, or a session moves to Recently
+  done. The stream announces a new revision and the page shows the change
+  through the existing refresh path.
+- A viewer asks with the current revision. The overview returns the small
+  unchanged answer. A newly opened page, or a page whose held revision is
+  unusable, gets a complete current view and can follow later revisions.
+- Two comparable five-minute windows contain session changes. Every distinct
+  newly announced revision in the comparison is reflected by the page.
+  Overview requests and encoded bytes per new revision are available for
+  judging the candidate against the prior deployment.
+
+#### Acceptance
+
+Across the matched windows, the candidate transfers at least 50% fewer
+encoded overview bytes per distinct new revision, with no increase in
+overview requests per revision. Each announced change reaches the page
+within the existing refresh cadence. This comparison follows
+[ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md).
 
 <a id="restore-live-dashboard-updates-after-a-redeploy"></a>
 
