@@ -42,12 +42,11 @@ Reverify their callers if a shared fixture change reaches them.
   boundary. Cross-story callers of the Done/summary fixtures, such as published
   range/source, story-becomes-Done and Recently done sessions, each retain their
   existing observation if reached by a change.
-- Keep backend work on the migrated Vitest entries. The remaining legacy
-  `landed-ci-server-lifetime` entry and its associated helper are owned by
-  [SEED-413's runner cutover](https://github.com/terryyin/open-dough/blob/93a2d74663239161cc991a6be2b9c5b5874892b8/.planning/slice-plans/934-run-the-entire-dashboard-backend-unit-suite-on-vitest/PLAN.md#4-account-for-every-remaining-legacy-backend-spec).
-  The current entries and the cutover's residue list were checked at
-  `93a2d7466`. Scope follows that separation and can use the already migrated
-  entries without a dependency on removing the legacy runner.
+- Keep backend proof on Vitest. At the published Take, `631217f17` had
+  completed the backend runner cutover and `b8823f309` had retired the legacy
+  landed CI lifetime entry. The Intent source sibling had already declared
+  several shared histories. Use the surviving consumers on the current
+  checkout for proof selection.
 - [North Star: Share one refresh for published Dashboard Git reads](../../NORTH-STAR.md#share-one-refresh-for-published-dashboard-git-reads)
   keeps the authenticated routed comparison and status cases on the shared
   published boundary. [North Star: Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
@@ -106,12 +105,28 @@ Run changed consumers and their still-independent observations during execution.
   parents, profile bytes and ancestry. The fixture checks also confirmed
   that copied workspaces keep their own operational identities.
 
+## Execution context
+
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`, agent
+  Tsukasa-chan. The owned worktree is
+  `/Users/terryyin/git/open-dough/.worktrees/declare-intent-ci-repository-histories-through-m`.
+  Its creation record names this story at `67393c3d96e63ad5dac2b7887155d4ac3f6def75`.
+  The local integration checkout is `/Users/terryyin/git/open-dough`.
+- The Take `53e5e9909e29760124dee18ed4d9dd24fd6bb95f` was confirmed on both
+  `origin/main` and `origin/codex/declare-intent-ci-repository-histories-through-m`.
+  Increments go to the execution branch. Closure integrates `origin/main`.
+  The recorded readiness basis showed changes since review. The selected
+  Goal, Scope and key examples still align with the plan.
+- Codex coordinator `tsukasa-8dfe5da6` watches `terryyin/open-dough`'s
+  execution branch with Actions workflow `ci.yml`. Stream directory
+  `/tmp/dough-ci-501/watch-gvVuLa`, cell `g27:9`, session `28912`, PID `88867`.
+
 ## Ordered slices
 
 ### 1. Read status at the declared published revision
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Declare the routed status case's starting trunk, story branch or recorded
@@ -126,6 +141,15 @@ is reached. Compare the exact answered revision and the independent
 advertisement, transfer and provider request assertions. Trace through
 `intent-ci-status*` browser and mounted callers and run the ones consuming a
 changed input. Response-only mount data stays local to the view.
+
+Accepted proof: five cases passed across the three authenticated backend
+specs. `trunkCiHistory` names the login build, docs revision and published
+head in the same fixture. The status and Board assertions still check their
+respective revisions and exact transport and provider counts. The off-watch
+case retains the real fix push, deletion and offline origin. Browser and
+mounted frontend consumers saw the same inputs. Independent refactor review
+kept the proof unchanged. The literal command and observations are retained
+in the worktree evidence under `status-1-return.md` and `status-1.log.run.json`.
 
 ### 2. Compare the claim and branch from the answering check
 

@@ -8,7 +8,8 @@
 // Git cannot verify answers unread without replacing the kept verdict
 // (SEED-435#read-published-ci-inputs-from-local-git slice 2).
 
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
 import { clearCiStatusAnswers } from "../../server/intentCiStatusAnswers.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
@@ -19,15 +20,15 @@ import {
 } from "../../test-support/support/fakeGitHub.ts";
 import { disconnectOriginThroughServedHomes } from "../../test-support/support/fixtureOriginRoute.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
+import type { PublishedOrigin } from "../../test-support/support/publishedOrigin.ts";
 import { keepingOrigin } from "../../test-support/support/publishedRepository.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import type { CiRunAnswer } from "../../test-support/support/baseCiActions.ts";
 import {
-  judged,
   judgmentCalls,
   runUrl,
   trunkCi,
-  trunkCiAncestry,
+  trunkCiHistory,
 } from "../../test-support/support/trunkCiAnswers.ts";
 import { defaultRepository } from "../../test-support/publishedOriginBasics.ts";
 import { authenticatedReadEndpoint } from "../../src/authenticatedReadRules.ts";
@@ -35,10 +36,8 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 
 beforeEach(clearCiStatusAnswers);
 
-// Open Dough's trunk, published over `trunkCiAncestry` with the runs
-// `runs` lists, and the status reads and judgment calls observed from now.
+// Status reads and judgment calls after serving the published trunk and runs.
 type ServedTrunk = {
-  readonly revision: string;
   readonly asked: () => string[];
   readonly disconnect: () => void;
   readonly ask: (
@@ -51,9 +50,10 @@ function servedTrunk(
     readonly github: FakeGitHub;
     readonly origin: string;
   },
+  publication: PublishedOrigin,
   runs: readonly CiRunAnswer[],
 ): ServedTrunk {
-  const published = publishes({ ancestry: trunkCiAncestry });
+  const published = publishes({}, publication);
   const ci = trunkCi(() => runs);
   server.github.serve(
     everyRepository,
@@ -64,7 +64,6 @@ function servedTrunk(
   );
   const before = server.github.calls.length;
   return {
-    revision: published.revision,
     asked: () => judgmentCalls(server.github.calls.slice(before)),
     disconnect: () => {
       disconnectOriginThroughServedHomes(
@@ -86,32 +85,43 @@ function servedTrunk(
   };
 }
 
-const passedAtJudged = {
+async function publishedTrunk() {
+  const history = await materializeRepository(trunkCiHistory().please());
+  onTestFinished(history.cleanup);
+  return {
+    origin: history.origin,
+    revision: history.revisions.published,
+    login: history.revisions.login,
+  };
+}
+
+const passedAtLogin = (login: string) => ({
   branch: "main",
   state: "pass",
-  revision: judged,
+  revision: login,
   subject: "Add login",
   laterWithoutResult: 2,
   runUrl,
-};
+});
 
-const earlierRun = (): CiRunAnswer =>
+const loginRun = (login: string): CiRunAnswer =>
   makeMe.aCiRun
-    .with({ headSha: judged, conclusion: "success", url: runUrl })
+    .with({ headSha: login, conclusion: "success", url: runUrl })
     .please();
 
 test("the CI status read refuses an unsafe branch name and a pinned revision before asking GitHub", async () => {
   const server = await startInProcessAuthenticatedRead();
   try {
     // No CI runs listed.
-    const { revision, asked, ask } = servedTrunk(server, []);
+    const trunk = await publishedTrunk();
+    const { asked, ask } = servedTrunk(server, trunk, []);
     for (const query of [
       "intent=ci-status&judged=main..other",
       "intent=ci-status&judged=has%20space",
       "intent=ci-status&judged=main&judged=other",
       // The shared `branch` parameter names only a branch read.
       "intent=ci-status&branch=main",
-      `intent=ci-status&revision=${revision}`,
+      `intent=ci-status&revision=${trunk.revision}`,
     ]) {
       const answer = await ask(query);
       expect(answer.status, query).toBe(400);
@@ -146,9 +156,13 @@ test("trunk CI status names the earlier first parent's run at the verified head,
     extraEnv: () => ({ DOUGH_REVISION_CHECK_REUSE_MS: "0" }),
   });
   try {
-    const { asked, ask, disconnect } = servedTrunk(server, [earlierRun()]);
+    const trunk = await publishedTrunk();
+    const { asked, ask, disconnect } = servedTrunk(server, trunk, [
+      loginRun(trunk.login),
+    ]);
+    const passed = passedAtLogin(trunk.login);
     const fresh = await ask("intent=ci-status");
-    expect(fresh.body).toMatchObject({ ...passedAtJudged, freshness: "fresh" });
+    expect(fresh.body).toMatchObject({ ...passed, freshness: "fresh" });
     expect(asked()).toEqual(["actions-runs", "actions-workflow"]);
 
     disconnect();
@@ -161,7 +175,7 @@ test("trunk CI status names the earlier first parent's run at the verified head,
     });
     expect(asked()).toEqual(["actions-runs", "actions-workflow"]);
     const kept = await ask("intent=ci-status&kept=1");
-    expect(kept.body).toMatchObject({ ...passedAtJudged, freshness: "kept" });
+    expect(kept.body).toMatchObject({ ...passed, freshness: "kept" });
     expect(asked()).toEqual(["actions-runs", "actions-workflow"]);
   } finally {
     await server.close();
@@ -186,13 +200,17 @@ test("a repeated trunk CI status uses the eligible verified pin and still asks C
     },
   });
   try {
-    const { asked, ask, disconnect } = servedTrunk(server, [earlierRun()]);
+    const trunk = await publishedTrunk();
+    const { asked, ask, disconnect } = servedTrunk(server, trunk, [
+      loginRun(trunk.login),
+    ]);
+    const passed = passedAtLogin(trunk.login);
     const first = await ask("intent=ci-status");
-    expect(first.body).toMatchObject({ ...passedAtJudged, freshness: "fresh" });
+    expect(first.body).toMatchObject({ ...passed, freshness: "fresh" });
     disconnect();
     const repeat = await ask("intent=ci-status");
     expect(repeat.body).toMatchObject({
-      ...passedAtJudged,
+      ...passed,
       freshness: "fresh",
     });
     expect(asked()).toEqual([
