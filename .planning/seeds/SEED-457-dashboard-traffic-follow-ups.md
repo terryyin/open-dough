@@ -129,6 +129,9 @@ of an empty card list.
 ### Prove follow-up order when a change overlaps the opening read
 
 **Identity:** SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md"}
+```
 
 #### Goal
 
