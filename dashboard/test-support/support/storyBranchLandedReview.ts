@@ -51,37 +51,21 @@ async function storyBranchExecutionAfterRefinement(
   const claimed = await claimedStoryBranchLaunch(dashboard, "codex");
   const { workspace, branch } = claimed.start;
   const checkout = { ...project, integration: workspace };
+  const earlierLines = [...sharedLines];
+  earlierLines[4] = "trunk's earlier line";
+  // The branch pulls trunk's earlier publication into a merge whose second
+  // parent is that trunk commit.
   await performCheckoutWork(
     checkout,
     makeMe.aCheckoutWork
       .committing("story", { at, files: { "story.txt": "story.txt\n" } })
-      .please(),
-  );
-  const earlierLines = [...sharedLines];
-  earlierLines[4] = "trunk's earlier line";
-  const { earlierTrunk } = await performCheckoutWork(
-    project,
-    makeMe.aCheckoutWork
-      .publishingTrunkWork("earlierTrunk", {
+      .mergingTrunkWork("merged", {
         at,
         files: {
           "merged-trunk-only.txt": "merged-trunk-only.txt\n",
           "shared.txt": `${earlierLines.join("\n")}\n`,
         },
       })
-      .please(),
-  );
-  git(workspace, "fetch", "--quiet", "origin");
-  const { merged } = await performCheckoutWork(
-    checkout,
-    makeMe.aCheckoutWork
-      .mergingTipByHand("merged", { at, tip: earlierTrunk })
-      .please(),
-  );
-  expect(git(workspace, "rev-parse", `${merged}^2`)).toBe(earlierTrunk);
-  await performCheckoutWork(
-    checkout,
-    makeMe.aCheckoutWork
       .pushingToStoryBranch("publishedMerge", { at, branch })
       .please(),
   );

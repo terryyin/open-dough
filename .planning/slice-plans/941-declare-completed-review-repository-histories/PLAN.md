@@ -163,7 +163,7 @@ four procedural Git steps in a helper became one declared revision.
 ### 3. Browser landed review reads the declared story branch
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare the trunk tip, story tip and reviewed tip in the story-branch landed
@@ -176,6 +176,14 @@ Proof: E2E [story-branch landed review](../../../e2e/review/story-review-story-b
 completed Review and the `story-branch-landing-*` capture, context, later
 publication and recovery journeys that consume changed setup. Key example 2's
 browser reading.
+
+Learning: `claimedLaunchWithStoryCommit` already declared the retained landing
+and `story-branch-landing-*` tips. One procedural merge remained in
+`storyBranchLandedReview`: publish trunk, fetch, merge the raw SHA and check
+`^2`. It is now the declared `mergingTrunkWork` step. The dashboard claim,
+backlog completion and trunk integration stay as actions. Twelve E2E cases,
+including recorded landing, passed. ADR 0010: four operations became one
+declared chain.
 
 ### 4. Browser one-shot landing review reads its declared start
 
