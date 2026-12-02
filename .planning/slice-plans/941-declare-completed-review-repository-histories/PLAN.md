@@ -210,7 +210,7 @@ ADR 0010: four recovery steps became one declared step.
 ### 5. Completion session review relates references by construction
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Relate session, launch and review references in ad-hoc and kept completion
@@ -223,6 +223,15 @@ manual landing precedence and observation, prepared landing Done, ad-hoc
 session branch entry, handoff, comparisons and quiet Done receipts, and
 [kept commits release](../../../dashboard/backend-tests/review/kept-commits-release.spec.ts).
 Key example 3. Trace `adHocCompletedStory` callers.
+
+Learning: a kept landing now takes its reference from the record's own
+reporting, not from a random UUID. `adHocCompletedStory` publishes its trunk
+file, reads the claim from `publishTake` and declares the story commit; its
+fetch and merge were no-ops. The comparisons case declares its delivered
+rename as one step. The manual landings and fixed or foreign IDs remain.
+`performCheckoutWork` needs `fixture` on its checkout. 34 backend and 2 E2E
+cases passed. ADR 0010: 13 operations became declared steps and a link that
+the builder makes itself.
 
 ## CI repairs
 

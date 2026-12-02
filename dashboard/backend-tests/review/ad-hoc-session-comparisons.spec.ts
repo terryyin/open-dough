@@ -1,11 +1,12 @@
 // After the installed publisher delivers a Done isolated session and its
 // branch is retired, its published rename still holds the delivered file contents.
-import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
 import { keepAttempt, keptAttempts } from "../../server/launchAttemptStore.ts";
 import {
   keptSession,
@@ -67,10 +68,18 @@ test("a Done session keeps the accepted rename after retirement", async () => {
   const write = (text: string) => {
     writeFileSync(path.join(workspace, renamed.path), text);
   };
-  unlinkSync(path.join(workspace, renamed.oldPath));
-  write(committed);
-  await git(workspace, "add", "-A", "--", renamed.oldPath, renamed.path);
-  await git(workspace, "commit", "--quiet", "-m", "Rename the draft");
+  // The session delivered the rename and left a further edit for review.
+  await performCheckoutWork(
+    { ...checkout, integration: workspace },
+    makeMe.aCheckoutWork
+      .committing("rename", {
+        at: at(30),
+        message: "Rename the draft",
+        files: { [renamed.path]: committed },
+        remove: [renamed.oldPath],
+      })
+      .please(),
+  );
   write(working);
   await setRecordDoneAt(source, record.session, at(10));
 
