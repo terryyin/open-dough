@@ -145,3 +145,10 @@ default timeouts and never use `test.slow()`. Run long macOS checks from a
 fully awake machine on AC power under `caffeinate -s -i`. Delegated focused
 proofs start with `npm run --silent lint -- --authored &&` before their
 runner.
+
+## Execution complete
+
+Product advice: no change. Both journeys still exercise the interaction between
+real Git publication and Dashboard selection. The changed arrangements and the
+unused helper removal require no follow-up. Completed Review retains ownership
+of the shared fixture's history construction.
