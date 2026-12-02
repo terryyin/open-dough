@@ -1,7 +1,8 @@
 // A published session and two Story cards for Side panel replacement and
 // perspective changes. Story B's report is recovered from native history.
+import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { addedOnBranch, publishedPairAdding } from "../originatingMachine.ts";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { sidePanelPages } from "../sidePanelPages.ts";
 import { keepLaunchRecords } from "./launchStore.ts";
 import { test as base } from "./preparationPage.ts";
@@ -11,11 +12,25 @@ import {
   retiredCodexSession,
   storyBBranch,
   storyBReport,
-  storyBWorktree,
   storyReviewReads,
 } from "./sidePanelContents.ts";
 import { otherQueuedIdentity } from "./startOrigin.ts";
-import { keepPublishedStoryReview } from "./storyLaunchRecord.ts";
+import { storyLaunchWithPublishedReview } from "./storyLaunchRecord.ts";
+
+const storyABranch = "codex/intent-review-story-a";
+const sidePanelRepository = queuedReadyRepository()
+  .withRevision("session changes", {
+    files: { "story-b.txt": "trunk moved on\n" },
+  })
+  .withRevision("story A changes", {
+    files: { "intent-story-a.txt": "published by another machine\n" },
+  })
+  .withWorkspace(storyABranch, { from: "story A changes" })
+  .withWorkspace(storyBBranch, { from: "base" })
+  .withUnpublishedRevision("story B changes", {
+    files: { "story-b.txt": "story b\n" },
+  })
+  .please();
 
 export const test = base.extend<{
   storiesAAndB: {
@@ -25,24 +40,23 @@ export const test = base.extend<{
     session: string;
   };
 }>({
+  originRepository: sidePanelRepository,
   storiesAAndB: async ({ page, dashboard, origin, codexProtocol }, use) => {
     if (codexProtocol === undefined) throw new Error("Missing native fixture");
-    const session = publishReviewSession(
-      origin,
-      publishedPairAdding(origin, "story-b.txt"),
-    );
-    const branchA = "codex/intent-review-story-a";
-    const { workspace: workspaceA } = addedOnBranch(
-      origin,
-      branchA,
-      "intent-story-a.txt",
-    );
-    const { record: storyAReview } = keepPublishedStoryReview(
-      dashboard,
-      origin,
-      workspaceA,
-    );
-    const workspaceB = storyBWorktree(origin.project);
+    const session = publishReviewSession(origin, {
+      base: origin.revision("base"),
+      candidate: origin.revision("session changes"),
+    });
+    const worktrees = path.join(origin.project, ".worktrees");
+    const storyAReview = storyLaunchWithPublishedReview(origin, {
+      base: origin.revision("session changes"),
+      revision: origin.revision("story A changes"),
+      worktree: {
+        workspace: path.join(worktrees, path.basename(storyABranch)),
+        branch: storyABranch,
+      },
+    });
+    const workspaceB = path.join(worktrees, path.basename(storyBBranch));
     keepLaunchRecords(dashboard, [
       storyAReview,
       makeMe.aLaunchRecord

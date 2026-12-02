@@ -73,6 +73,8 @@ Other sibling scopes remain as recorded in the seed.
   command session `62754`.
 - Slice 1 accepted on the story branch at
   `dcb9bfda588df9f3b075f64d699e3e9424c0b3a0`.
+- Slice 2 accepted on the story branch at
+  `fec82445707236bf943c3ebb875f8be4ac5669f4`.
 
 ## Slices
 
@@ -134,7 +136,7 @@ Arrival-race and side-panel replacement still use the Git publication helper.
 ### 3. Selecting another story shows its own comparison
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Cards and their terminals open over declared claim, branch and
 file history. Selecting a different card during an in-flight comparison
@@ -146,6 +148,14 @@ claim and files using named revisions and a declared workspace.
 Proof: E2E `story-card-review-{intent,arrival-race}`. Keep repository-order
 selection, terminal attachment, Back, remembered file, removal of selection,
 and the held-response sequence including return to project Home.
+
+Eight Chromium cases passed for the two card specs and the side-panel
+replacement consumer. The two-story race keeps the B-then-A merge order
+and adjacent published comparisons. The other cases publish only A's
+comparison and keep B's local workspace. Side-panel replacement declares
+the two distinct file ranges and B's worktree. The SHA-dependent session
+record follows the declared changes and both visible range deltas are
+preserved. The former Git setup helpers have no remaining callers.
 
 ### 4. A Taken branch admits files at its published comparison
 

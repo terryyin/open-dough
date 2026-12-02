@@ -1,8 +1,11 @@
+import path from "node:path";
 import { openSelectedStoryHome } from "../../dashboard/test-support/recentStoriesPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
+  queuedReadyRepository,
   storyA,
   storyB,
+  takeRevision,
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import type { Page } from "@playwright/test";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
@@ -44,7 +47,7 @@ import {
   queuedIdentity,
   type StartOrigin,
 } from "../../dashboard/test-support/support/startOrigin.ts";
-import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
+import { dashboardDeveloper } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
@@ -56,38 +59,63 @@ const changedFiles = [
   storyFile,
 ];
 
+const branch = "exec/trunk-review";
+const claim = takeRevision({
+  agent: "Eimi",
+  story: storyA,
+  queued: [storyB],
+  committer: dashboardDeveloper,
+  host: "claude",
+  publisher: "another-publisher",
+});
+test.use({
+  originRepository: queuedReadyRepository()
+    .withRevision("Intent locations", {
+      files: {
+        ".planning/open-dough.json": intentSettingsText(
+          makeMe.intentSettings
+            .withLocations(
+              makeMe.anIntentLocation
+                .at("z-tests")
+                .ofKind("typescript", ["**/*.spec.ts"])
+                .please(),
+              makeMe.anIntentLocation
+                .at("a-tests")
+                .ofKind("typescript", ["**/*.spec.ts"])
+                .please(),
+            )
+            .please(),
+        ),
+        "z-tests/kept.spec.ts": "kept first location\n",
+        "a-tests/kept.spec.ts": "kept second location\n",
+      },
+    })
+    .withRevision("take Story A", claim)
+    .withRevision("publish the story files", {
+      author: claim.author,
+      files: {
+        "story.txt": "story\n",
+        "z-tests/nested/first.spec.ts": "first configured location\n",
+        "a-tests/second-folder/second.spec.ts": "first by repository order\n",
+      },
+    })
+    .withWorkspace(branch, {
+      from: "publish the story files",
+      agent: claim.author.name,
+    })
+    .please(),
+});
+
 async function openTakenStory(
   page: Page,
   dashboard: DashboardServer,
   origin: StartOrigin,
 ) {
-  await origin.publishRevision({
-    files: {
-      ".planning/open-dough.json": intentSettingsText(
-        makeMe.intentSettings
-          .withLocations(
-            makeMe.anIntentLocation
-              .at("z-tests")
-              .ofKind("typescript", ["**/*.spec.ts"])
-              .please(),
-            makeMe.anIntentLocation
-              .at("a-tests")
-              .ofKind("typescript", ["**/*.spec.ts"])
-              .please(),
-          )
-          .please(),
-      ),
-      "z-tests/kept.spec.ts": "kept first location\n",
-      "a-tests/kept.spec.ts": "kept second location\n",
-    },
-  });
-  const { workspace, branch } = await origin.publishTake({
-    agent: "Eimi",
-    story: storyA,
-    queued: [storyB],
-    mode: "trunk",
-    slug: "trunk-review",
-  });
+  const workspace = path.join(
+    origin.project,
+    ".worktrees",
+    path.basename(branch),
+  );
   const session = dashboard.claudeListsSession({
     name: "Story A",
     cwd: workspace,
@@ -100,17 +128,6 @@ async function openTakenStory(
       .inClaudeSession(listed(session))
       .please(),
   ]);
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("story.txt", "story\n")
-    .writeAt("z-tests/nested/first.spec.ts", "first configured location\n")
-    .writeAt(
-      "a-tests/second-folder/second.spec.ts",
-      "first by repository order\n",
-    )
-    .commitAll("Publish the story files")
-    .please();
-  push(workspace);
   await page.setViewportSize({ width: 1920, height: 900 });
   await openBacklog(page, origin);
   await showColumn(page, "Taken");

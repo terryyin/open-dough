@@ -26,7 +26,7 @@ import {
   wideLine,
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
 // The nested worktree's files in the browser's order.
 const nestedOrder = [
@@ -55,7 +55,7 @@ test.describe("from nested changes", () => {
     dashboard,
     origin,
   }) => {
-    const { record } = publishedStoryReview(origin, {
+    const record = storyLaunchWithPublishedReview(origin, {
       base: origin.revision("trunk files"),
       revision: origin.revision("nested changes"),
     });
@@ -147,7 +147,7 @@ test.describe("from a large comparison", () => {
     dashboard,
     origin,
   }) => {
-    const { record } = publishedStoryReview(origin, {
+    const record = storyLaunchWithPublishedReview(origin, {
       base: origin.revision("base"),
       revision: origin.revision("large changes"),
     });

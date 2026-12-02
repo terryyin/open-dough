@@ -25,7 +25,7 @@ import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeR
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
 test.use({ originRepository: nestedRepository("added\nconst example = 1;\n") });
 
@@ -34,7 +34,7 @@ test("a story's changed files show by name under their folders", async ({
   dashboard,
   origin,
 }) => {
-  const { record } = publishedStoryReview(origin, {
+  const record = storyLaunchWithPublishedReview(origin, {
     base: origin.revision("trunk files"),
     revision: origin.revision("nested changes"),
   });

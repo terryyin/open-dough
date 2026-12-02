@@ -15,7 +15,7 @@ import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeR
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
 test.use({ originRepository: nestedRepository() });
 
@@ -24,7 +24,7 @@ test("a story's review folders collapse and expand", async ({
   dashboard,
   origin,
 }) => {
-  const { record } = publishedStoryReview(origin, {
+  const record = storyLaunchWithPublishedReview(origin, {
     base: origin.revision("trunk files"),
     revision: origin.revision("nested changes"),
   });

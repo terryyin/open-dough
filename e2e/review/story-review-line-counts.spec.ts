@@ -14,7 +14,7 @@ import { openIntentReviewChanges } from "../../dashboard/test-support/reviewChan
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { publishedLineCountRepository } from "../../dashboard/test-support/support/storyAReviewRepository.ts";
-import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
 test.use({ originRepository: publishedLineCountRepository });
 
@@ -23,7 +23,7 @@ test("each file's row shows the lines its diff adds and removes, in words to ass
   dashboard,
   origin,
 }) => {
-  const { record } = publishedStoryReview(origin, {
+  const record = storyLaunchWithPublishedReview(origin, {
     base: origin.revision("later"),
     revision: origin.revision("published file changes"),
   });
