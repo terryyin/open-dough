@@ -8,6 +8,7 @@ import {
   sessionsAttemptIdSchema,
   sessionsAttemptParameter,
   sessionsAudienceParameter,
+  sessionsChangesHeader,
   sessionsFreshHeader,
   sessionsHistoryAudience,
   sessionsRevisionHeader,
@@ -26,6 +27,8 @@ export type SessionsAsk = SessionsAudience & {
   readonly held: string | undefined;
   // The read must be answered by an observation begun after it arrived.
   readonly fresh: boolean;
+  // The viewer can read the overview's changes since its held revision.
+  readonly changes?: boolean;
 };
 
 export type AdmittedSessions = SessionsAsk & { readonly kind: "sessions" };
@@ -79,5 +82,6 @@ export function sessionsRequest(
     ...audienceOf(url),
     held: typeof held === "string" ? held : undefined,
     fresh: typeof fresh === "string",
+    changes: typeof headers[sessionsChangesHeader] === "string",
   };
 }

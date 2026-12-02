@@ -99,7 +99,7 @@ baseline):
 ### 2. Serve a smaller overview to a viewer with a usable revision
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes after the baseline confirms the benefit
 
 Behavior: A capable overview caller holds a supported base revision. A changed
@@ -128,6 +128,21 @@ and facts with the same revision's full answer, covering replacement and
 membership/order changes. Measure the encoded response size from the writer
 and exercise unchanged, absent and unknown bases and a legacy request with a
 known base. Preserve existing gzip and fresh observation coverage.
+
+Execution evidence: a capable read sends `x-open-dough-sessions-changes`
+(`dashboard/src/machineSessionsRevision.ts`). The changes answer is
+`{revision, base, records, order, fields, dropped}`
+(`dashboard/src/machineSessionsChanges.ts`, shared `reconstructedOverview`,
+`undefined` on any mismatch). `order` uses runs of base positions plus keys
+the base lacks. The response decision lives in
+`dashboard/server/machineSessionsAnswer.ts`. The changes answer is sent
+without gzip. History and scoped readers stay full-only. Proof:
+`agent-launch-sessions-changes.spec.ts` covers replace, add, remove and
+reorder against a simultaneous full read, at under a fifth of the gzip size
+with 201 records. It also covers unchanged, absent and unknown bases, a
+legacy reader and repeated confirmations. The focused run (lint, Dashboard
+typecheck and 5 specs, 32 tests) and the whole `backend-tests/sessions`
+folder (316 tests) passed.
 
 ### 3. Apply smaller answers in the open Development page
 

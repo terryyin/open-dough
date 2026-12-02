@@ -37,7 +37,7 @@ import { configuredProjects } from "./projectConfiguration.ts";
 import type { SessionsAsk } from "./sessionsAdmission.ts";
 import { SharedObservation } from "./sharedObservation.ts";
 import { MachineSessionRevisionDelivery } from "./machineSessionRevisionDelivery.ts";
-import { scopedSessionsAnswer } from "./scopedSessionsAnswer.ts";
+import { sessionsAnswer } from "./machineSessionsAnswer.ts";
 
 const unanswered = `The machine's sessions were not observed within ${readWaitLimitMs / 1000} seconds. Ask again.`;
 
@@ -79,6 +79,9 @@ export type ObservedMachineSessions = ObservedAnswer &
     "attempts" | "attemptsReadable" | "records" | "recordsReadable"
   > & {
     readonly history: ObservedAnswer;
+    // The overview's fragments, and those of its preceding distinct revision.
+    readonly fragments: AnswerFragments;
+    readonly preceding?: AnswerFragments | undefined;
   };
 
 const observedAnswer = ({
@@ -163,6 +166,8 @@ export class MachineSessionObservation {
     },
   ) {
     const fragments = new SessionsAnswerFragments();
+    let current: AnswerFragments | undefined;
+    let preceding: AnswerFragments | undefined;
     this.revisions = new MachineSessionRevisionDelivery(
       (signal) => this.observed(signal),
       limits.reuseMs,
@@ -171,7 +176,13 @@ export class MachineSessionObservation {
       async () => {
         const { recordsReadable = true, ...reading } = await read();
         const { overview, history } = fragments.answers(reading);
+        if (overview.revision !== current?.revision) {
+          preceding = current;
+          current = overview;
+        }
         return {
+          fragments: overview,
+          preceding,
           ...observedAnswer(overview),
           records: reading.records,
           recordsReadable,
@@ -215,27 +226,15 @@ export class MachineSessionObservation {
     throw new RefusedRequest(503, unanswered);
   }
 
-  // The serialized answer the viewer's audience asks for, whose wait ends
-  // with `signal`: only that it is unchanged when the viewer holds that
-  // answer's revision, and otherwise in full with its gzip encoding, shared
-  // by every viewer of that revision. When `fresh`, the answer comes from an
-  // observation begun after this ask.
+  // The serialized answer the viewer's audience asks for
+  // (`./machineSessionsAnswer.ts`), whose wait ends with `signal`. When
+  // `fresh`, the answer comes from an observation begun after this ask.
   async answerFor(
     ask: SessionsAsk,
     signal: AbortSignal,
   ): Promise<SharedAnswer> {
     const observed = await this.observed(signal, ask.fresh);
-    const { audience, held } = ask;
-    if (audience === "attempt" || audience === "session")
-      return {
-        serialized: JSON.stringify(scopedSessionsAnswer(ask, observed)),
-      };
-    const asked = audience === "history" ? observed.history : observed;
-    if (asked.revision === held) return { serialized: asked.unchanged };
-    return {
-      serialized: asked.serialized(),
-      gzipped: this.encoded[audience].of(asked.revision, asked.serialized),
-    };
+    return sessionsAnswer(ask, observed, this.encoded);
   }
 
   // The observation's records, for the notification observer.

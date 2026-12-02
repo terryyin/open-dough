@@ -50,6 +50,7 @@ const serialized = (value: unknown): Serialized => {
 // An entry in full, as the history gives it, and as the regular answer lists
 // it.
 type HeldEntry = {
+  readonly key: string;
   readonly entry: LaunchWithState;
   readonly facts: string;
   readonly full: Serialized;
@@ -72,15 +73,26 @@ function sameKept(a: LaunchWithState, b: LaunchWithState): boolean {
   });
 }
 
-function serializedEntry(entry: LaunchWithState, facts: string): HeldEntry {
+function serializedEntry(
+  key: string,
+  entry: LaunchWithState,
+  facts: string,
+): HeldEntry {
   const full = serialized(entry);
   const listing = sessionListing(entry);
   const listed = listing === entry ? full : serialized(listing);
-  return { entry, facts, full, listed };
+  return { key, entry, facts, full, listed };
 }
+
+// An answer's records by session key and listing, and its other fields.
+export type AnswerParts = {
+  readonly entries: readonly { readonly key: string; readonly json: string }[];
+  readonly fields: Readonly<Record<string, unknown>>;
+};
 
 export type AnswerFragments = {
   readonly revision: string;
+  readonly parts: AnswerParts;
   // The whole answer, led by its revision, put together on first need.
   readonly serialized: () => string;
 };
@@ -100,7 +112,7 @@ type Rest = Readonly<Record<string, unknown>> & {
 // serialize with its records first, whose attempts are `attempts`, in place
 // of any attempts `fields` name.
 function assembled(
-  entries: readonly Serialized[],
+  entries: readonly (Serialized & { readonly key: string })[],
   attempts: readonly HeldAttempt[],
   fields: Readonly<Record<string, unknown>>,
 ): AnswerFragments {
@@ -115,6 +127,7 @@ function assembled(
   let whole: string | undefined;
   return {
     revision,
+    parts: { entries, fields: rest },
     serialized: () => {
       whole ??= `{"revision":${JSON.stringify(revision)},"records":[${entries.map(({ json }) => json).join(",")}],${JSON.stringify(rest).slice(1)}`;
       return whole;
@@ -151,7 +164,7 @@ export class SessionsAnswerFragments {
         before.facts === facts &&
         sameKept(before.entry, entry)
           ? before
-          : serializedEntry(entry, facts);
+          : serializedEntry(key, entry, facts);
       entries.set(key, kept);
       return kept;
     });
@@ -170,13 +183,13 @@ export class SessionsAnswerFragments {
     const history = assembled(
       held
         .filter(({ entry }) => entry.doneAt !== undefined)
-        .map(({ full }) => full),
+        .map(({ full, key }) => ({ ...full, key })),
       historyAttempts,
       {},
     );
     return {
       overview: assembled(
-        held.map(({ listed }) => listed),
+        held.map(({ listed, key }) => ({ ...listed, key })),
         overviewAttempts,
         { ...rest, historyRevision: history.revision },
       ),

@@ -204,7 +204,7 @@ test("a read naming the fresh header and a held revision is admitted as a fresh 
       [sessionsFreshHeader]: "1",
       [sessionsRevisionHeader]: "held-revision",
     }),
-  ).toEqual({
+  ).toMatchObject({
     kind: "sessions",
     audience: "history",
     held: "held-revision",
@@ -213,7 +213,7 @@ test("a read naming the fresh header and a held revision is admitted as a fresh 
 });
 
 test("a read without the fresh header is admitted as an ordinary ask", () => {
-  expect(sessionsRequest(url(), {})).toEqual({
+  expect(sessionsRequest(url(), {})).toMatchObject({
     kind: "sessions",
     audience: "overview",
     held: undefined,
