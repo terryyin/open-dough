@@ -14,36 +14,54 @@ scope: one Dashboard UI/UX story
 ### Tidy the Board toolbar and its cues
 
 **Identity:** SEED-455#tidy-the-board-toolbar
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/944-tidy-the-board-toolbar-and-its-cues/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"10594f5e1aedeb112007e523316d48b7a709891106365243e3c2c6b0a1601b88","plan":"109e71ab80c9fa2340f66bd221573dda8be9199d4a30602b3ecbe67be5a4e505"}}
+```
 
-#### Purpose
+#### Goal
 
-A developer using the Dashboard Board, often on a phone, reads and operates the
-selected story without redundant chrome: fewer buttons in the toolbar, actions
-grouped by kind, and every status shown once in the place it belongs.
+A developer using the Dashboard Board, often on a phone, reads and operates
+the selected story without redundant chrome: fewer buttons in the toolbar,
+actions grouped by kind, and every status shown once, in the place it
+belongs. This story delivers the tidied Board header, toolbar and selected
+story card; it does not redesign other Dashboard views.
 
-#### Requested changes
+#### Scope
 
-1. **Remove the preparation help and the checked time.** Remove the question
-   mark button (`PreparationLegend`, the preparation badge legend dialog) and
-   the dialog itself entirely, with its styles and tests. Remove the
-   “Checked <time>” display beside it (`ProjectActions` rendering
-   `CheckedAt` from published work `confirmedAt`). Where no frontend consumer
-   remains, remove the information from the API too; if it is served by an
-   independent endpoint, remove that endpoint. `confirmedAt` also feeds
-   revision-check reads (`revisionCheckRead.ts`), so judge removal against
-   every remaining consumer. System settings Usage keeps its own checked time.
-2. **Regroup the toolbar.** Start session is the only button on the right.
-   Every other button is left-justified. A visual separator divides
-   navigation (Recent stories, Review changes) from the selected story's
-   actions (Start execution, Start refinement, Notes, …).
-3. **Move Inspect story into the story card.** Remove Inspect story from the
-   toolbar. The selected story card offers it as an expand/collapse toggle,
-   like its Done disclosure.
-4. **Remove redundant cues under toolbar buttons.** “Not assessed as ready”
-   under Start execution repeats the card's Not ready badge and the disabled
-   button; remove it. Evaluate every other message shown below toolbar buttons
-   the same way: remove it if the card or button state already says it;
-   otherwise move it somewhere else that fits, not under the button.
+- **Remove the preparation help and the checked time.** The Board header
+  loses the question mark button (`PreparationLegend`) and its legend dialog,
+  with their styles and tests, and the “Checked <time>” line
+  (`ProjectActions` rendering `CheckedAt` from published work's
+  `confirmedAt`). `confirmedAt` is not served by an independent endpoint: it
+  rides on the authenticated read and the revision-check answer. Drop it from
+  those answers and the frontend snapshot wherever no remaining frontend
+  consumer needs it; `refAskedAt` keeps feeding the revision check. The
+  server's own board confirmation record stays, since Review changes' sync
+  failure reports its `lastSyncedAt`. System settings Usage keeps its own
+  checked time.
+- **Regroup the toolbar.** Start session is the only button on the right.
+  Every other button is left-justified, with a visual separator between
+  navigation (Recent stories, Review changes) and the selected story's actions
+  (Starts, terminal, Notes, Follow up, review state). With no selected story
+  actions, no separator shows.
+- **Move Inspect story into the story card.** The toolbar has no Inspect story
+  button. The selected Backlog or Taken story's card offers an inspect
+  expand/collapse toggle, as its Done disclosure does, opening and closing the
+  same inline detail the toolbar button did.
+- **Remove captions under toolbar buttons.** Each Start's note no longer shows
+  under the button or in its tooltip:
+  - “Not assessed as ready” under Start execution — the card's readiness badge
+    already says it; removed.
+  - “Being prepared” under Start refinement — the card's Preparing fact
+    already says it; removed.
+  - “Started here, no session yet” under a kept Start — the card says nothing
+    equivalent, so the card's launch facts say it instead, in the same words.
+  The Start dialog keeps its sentence about the story's state (for example
+  “This story is not assessed as ready.”), since the dialog is where the
+  developer decides. Start keeps its current availability: a not-ready story's
+  Start execution stays offered.
+- Keep the Dashboard's wording consistent across views when moving the kept
+  Start message.
 
 #### Key examples
 
@@ -52,10 +70,9 @@ grouped by kind, and every status shown once in the place it belongs.
 - With a backlog story selected, the toolbar reads, left to right: Recent
   stories, Review changes, separator, the story's actions; Start session alone
   sits at the right edge.
-- The toolbar has no Inspect story button; the selected card's Inspect toggle
+- The toolbar has no Inspect story button; the selected card's inspect toggle
   expands and collapses the same inspection content.
-- A not-ready story's Start execution button is disabled with no caption below
-  it; the card still shows Not ready.
-
-Keep the Dashboard's wording consistent across views when moving any retained
-message.
+- A not-ready story's Start execution shows no caption below it; the card
+  still shows Not ready.
+- A story started here whose session has not appeared yet: its Start shows no
+  caption, and its card says “Started here, no session yet”.
