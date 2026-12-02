@@ -1,6 +1,5 @@
 // Intent's review scope: Whole story, a landed run, or sessions together.
 // Each entry keeps its own identity, even when runs and sessions share a key.
-import { Fragment } from "react";
 import { CompactSelect, type CompactSelectOption } from "./CompactSelect.tsx";
 import type { SessionScope } from "./storySessions.ts";
 import "./intent-scope-select.css";
@@ -63,14 +62,9 @@ export function IntentScopeSelect({
       value={named[0]?.id ?? wholeStory.id}
       chosen={named.length === 0 ? [wholeStory.id] : named.map(({ id }) => id)}
       current={
-        named.length === 0
-          ? wholeStory.label
-          : named.map(({ id, label }, index) => (
-              <Fragment key={id}>
-                {index > 0 && ", "}
-                {label}
-              </Fragment>
-            ))
+        named.length > 1
+          ? "Multiple selected"
+          : (named[0]?.label ?? wholeStory.label)
       }
       onCommit={({ id }) => {
         if (id === wholeStory.id) {

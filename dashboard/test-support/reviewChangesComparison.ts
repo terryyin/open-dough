@@ -14,6 +14,8 @@ import {
 
 export type Using = "mouse" | "keyboard" | "touch";
 
+const sessionOptionSelector = '[id*="-session:"]';
+
 export class ReviewComparison {
   readonly #review: Locator;
   readonly #reach: () => Promise<unknown>;
@@ -120,28 +122,30 @@ export class ReviewComparison {
     return this;
   }
 
-  // The scopes at `positions` in Review scope are the chosen ones, and the
-  // closed control names each of them in order; without a position, some
-  // session rather than Whole story is.
+  // Review scope marks the sessions at `positions` as selected and names their
+  // selection when closed. With no positions, at least one session is selected.
   async expectSessionChosen(...positions: readonly number[]) {
+    const list = await openReviewScope(this.#review);
+    const selected = this.#sessionOptions().and(
+      list.getByRole("option", { selected: true }),
+    );
     if (positions.length === 0) {
-      await expect(reviewScope(this.#review)).not.toHaveText("Whole story");
-      return this;
+      await expect(
+        selected.and(list.locator(sessionOptionSelector)).first(),
+      ).toBeVisible();
+    } else {
+      await expect(selected).toHaveCount(positions.length);
+      for (const position of positions) {
+        await expect(this.#sessionOptions().nth(position)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+      }
+      const name =
+        positions.length > 1 ? "Multiple selected" : await selected.innerText();
+      await expect(reviewScope(this.#review)).toHaveText(name);
     }
-    await openReviewScope(this.#review);
-    await expect(
-      this.#sessionOptions().and(
-        reviewScopeList(this.#review).locator('[aria-selected="true"]'),
-      ),
-    ).toHaveCount(positions.length);
-    const names: string[] = [];
-    for (const position of positions) {
-      const option = this.#sessionOptions().nth(position);
-      await expect(option).toHaveAttribute("aria-selected", "true");
-      names.push(((await option.textContent()) ?? "").trim());
-    }
-    await expect(reviewScope(this.#review)).toHaveText(names.join(", "));
-    await reviewScopeList(this.#review).press("Escape");
+    await list.press("Escape");
     return this;
   }
 
@@ -156,7 +160,7 @@ export class ReviewComparison {
 
   #sessionOptions() {
     return reviewScopeOptions(this.#review).and(
-      this.#review.locator('[id$="-whole-story"], [id*="-session:"]'),
+      this.#review.locator(`[id$="-whole-story"], ${sessionOptionSelector}`),
     );
   }
 

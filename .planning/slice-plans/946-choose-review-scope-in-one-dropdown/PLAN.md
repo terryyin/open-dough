@@ -113,7 +113,7 @@ Published slice 1 at `7fb744ab658ac3cb4adda534b6f961f9d046c42b`. The [Board CI r
 ### 2. Several selected sessions read “Multiple selected”
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A story has several sessions. The reviewer selects two. The changes
 are their combined comparison, as today, and the closed dropdown reads
@@ -126,6 +126,14 @@ closed name under that rule.
 
 Proof: row 4, with consumer-trace terms `expectSessionChosen`, `Review scope`,
 `, ` (the old joined name), and `intent-scope-select`.
+
+Accepted proof uses `intent-story-compare-sessions.spec.ts` and its published session fixtures to observe the exact two marked options, both UUIDs, the combined file and the remaining session name and file. The broad mounted cohort had 50 passes before the trimmed-name assertion was corrected. The subject spec then passed 9/9, and the four reached E2E specs passed 8/8 on the final candidate.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-sessions.spec.ts frontend-tests/intent/intent-story-compare-session-evidence.spec.ts frontend-tests/intent/intent-story-compare-session-runs.spec.ts frontend-tests/intent/intent-session-scope-titles.spec.ts frontend-tests/intent/intent-session-review-opening.spec.ts frontend-tests/intent/intent-story-session-details.spec.ts frontend-tests/intent/intent-story-session-details-kept.spec.ts frontend-tests/intent/intent-story-comparison-bar.spec.ts frontend-tests/intent/intent-story-compare-done.spec.ts frontend-tests/intent/intent-story-compare-evidence.spec.ts frontend-tests/intent/intent-story-compare-gaps.spec.ts frontend-tests/intent/intent-story-compare-selected-counts.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-sessions.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES OPEN_DOUGH_E2E_PROOF_RECORD=/Users/terryyin/git/open-dough/.git/worktrees/choose-review-scope-in-one-dropdown/open-dough/evidence/slice-2-e2e-proof.json npm run --silent test:e2e -- --workers=2 e2e/intent/intent-session-scope.spec.ts e2e/navigation/side-panel-content-replacement.spec.ts e2e/navigation/side-panel-content-switching.spec.ts e2e/sessions/recently-done-published-sessions.spec.ts
+```
 
 ### 3. A chosen session's published ranges are chosen from Review scope
 
