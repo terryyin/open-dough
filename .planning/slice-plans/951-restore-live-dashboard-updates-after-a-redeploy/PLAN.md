@@ -149,7 +149,7 @@ from an abort listener. That was an uncaught error when a separate
 ### 3. Observe recovery through a normal watcher activation
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes, plus the deployed observation window
 
 Behavior: A visible page open on the preceding deployment receives live
@@ -167,6 +167,28 @@ Separate a missed or superseded activation from a recovered one. Use an
 observable session change from ordinary work. If another recovery transition
 is needed, coordinate a normal activation with the watcher owner. Preserve
 any 503 evidence for slice 4.
+
+Result (3 December 2026): one headless Chromium document stayed `visible`
+from 23:06:55 to 23:25 UTC on `/?project=open-dough`. Its document marker and
+navigation stayed unchanged. The page opened on deployment `0dfa587f11b9`.
+Slice 2 landed on trunk as `363849a`. The watcher then activated `90d0dfc3a5`
+at +800 s and `b193588e5e` at +1080 s, and both contain `363849a`. Each
+replacement ended the held stream (`ERR_INCOMPLETE_CHUNKED_ENCODING`). The
+reopen came 15 s later, at +812.5 s and +1091.4 s, with `ciFollowUps=1`.
+Within 0.3 s it delivered `review-states`, `message` and
+`machine-sessions-revision`. Before the fix, the opted-in first answer took
+31.5 s. The Sessions overview (`/__agent-launch`) was read at +797 s and
++812 s during the gap, and the +812 s read answered unchanged (290 B). No
+overview read followed from +812 s to +889 s across five unchanged notices.
+From +889 s each changed `machine-sessions-revision` brought a full overview
+read (about 728 kB). The new trunk revision `b193588e5e` arrived as a
+`changed: true` message at +893.6 s. The Board then read in one burst. The
+final screenshot shows session rows that changed after the page opened.
+Rendering an overview read into a row is the existing
+`machine-session-stream-fallback.spec.ts` path. No `ci-follow-up` 503 cue was
+visible. The page's `ci-follow-up?id` read still answered 503 after about
+30 s, at +842.6 s and +923.9 s. Evidence: `open-dough/evidence/slice3/`
+(`observer.log`, `final.png`).
 
 ### 4. Decide the remaining CI follow-up candidate
 
@@ -202,7 +224,7 @@ Disposition: proved by slice 2: browser evidence of the delay is slice 1's produ
 ### G2. No e2e journey combines a follow-up stream, session rows and fallback count (first reported in slice 2)
 Reported: slice 2 — "No e2e spec observes `machine-sessions-revision` or seeds machine session rows for a preview journey."
 Story clause: "A later session state change reaches the visible session row through a machine-session revision notice and the existing overview refresh."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: deployed `observer.log` shows recovery with `ciFollowUps=1`, a quiet overview window and changed-notice overview reads in the same document; row rendering from an overview read is `machine-session-stream-fallback.spec.ts`, accepted in slice 2
 
 ## Current decisions
 
