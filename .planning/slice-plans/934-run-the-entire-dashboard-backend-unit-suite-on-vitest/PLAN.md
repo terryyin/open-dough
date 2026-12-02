@@ -104,7 +104,7 @@ Exclusions:
 | Slice 1: the three helper specs pass under the E2E runner from `e2e/observation/`. | Scratch at `2f290065d`: copied `control-reachability-observation`, `observation-measurements` and `touch-reading-observation` to `e2e/observation/zz-scratch-*.spec.ts`, rewrote `../../test-support/` to `../../dashboard/test-support/`, and ran `OPEN_DOUGH_E2E_PROOF_RECORD=<file> npm run --silent test:e2e -- e2e/observation/zz-scratch-*.spec.ts --workers=2`. Exit 0. The proof record showed `selectedCount` 11, all passed, `runnerStatus` and `strictStatus` passed. Removed. | None. |
 | Slice 3: the options specimen runs on Node Vitest, and runner-ownership passes with it. | Scratch at `2f290065d`: swapped its import to `vitest`. In one backend command it passed 17/17, and `runtime/runner-ownership.spec.ts` passed 4/4. Reverted. | None. |
 | Slice 3: `proof-record-entry.spec.ts` keeps its promise with the E2E quick case as its nested target. | First scratch, with the backend specimen on Vitest: both entries failed, the npm entry on non-empty stdout (Vitest's listing) and the direct entry on exit 1. Second scratch, retargeted to `runtime/browser-identity.spec.ts` with E2E's split, record variable and config: every assertion before the title check passed for both entries (exit 0, empty stdout and stderr, completed record, E2E config, `chromium` project, target location). The title check failed only because the scratch named a substring, not the case's full title. Reverted. | The full-title assertion. The case title is `the dashboard's tab, bookmark and touch icons are Open Dough's supplied exports`. |
-| Slice 6: a controlled Distribution fixture can run the backend group runner (`runDashboardGroup` with a controlled Vitest config) and observe its admission while focused and listing runs stay independent. | Not observed. The controlled fixture copies only `scripts/test*.sh`, `local-test-suite.mjs`, `local-test-processes.mjs` and the bash helpers (`Distribution/tests/helpers/copy-runner.bash:14-18`), plus named dashboard selection modules. It resolves only `@playwright/test` from this repository (`local-test-suite-checkout.mjs:17-19`). Nothing currently observes the group runner's `acquireLocalSuite` call (`scripts/dashboard-group-run.mjs:108`). The frontend retirement removed its controlled entry without a replacement (`1883db7cd`). | Unreached: a controlled run of `runDashboardGroup` in the fixture repository, including Vitest module resolution there. |
+| Slice 6: a controlled Distribution fixture can run the backend group runner (`runDashboardGroup` with a controlled Vitest config) and observe its admission while focused and listing runs stay independent. | Scratch at `b37e9b947`, outside the checkout under the job directory: a Git repository holding the import closure of `scripts/test-backend.mjs` (`test-share-{matrix,declaration}.mjs`, `dashboard-group-run.mjs`, `retained-playwright.mjs`, `local-test-suite.mjs`, `local-test-processes.mjs`, `spec-times-format.mjs`, and `browserTestGroups`, `testFiles`, `suiteDeadline`, `fullSuiteSelection`, `runnerSettings`, `groupSelection`, `groupOutputs`, `groupProof`, `proofRecordTypes.ts`, `groupVitest` from `dashboard/test-support/support/`), with `config` removed from `backendGroup`, a one-share `dashboard-backend` job in `ci.yml`, a controlled `dashboard/backend.vitest.config.mts` (`include: ["dashboard/backend-tests/**/*.spec.ts"]`, `includeTaskLocation`, Node environment) and a `needle` probe spec that waits for `$OBSERVE/release`. Vitest resolves through a `node_modules` symlink to the installed packages; one link in the directory that holds both the main checkout and its linked worktree serves both. `node scripts/test-backend.mjs` from the linked worktree passed 1/1 and wrote its proof record. While an unfiltered run waited on its probe, `refs/dough/local-test-suite` named its pid; `-g needle` (exit 0) and `--list` (exit 0, `[node] › backend-tests/probe.spec.ts:4:1 › needle`) completed beside it; the unfiltered run exited 0 and the ref was gone. `-t` is refused as unsupported, so the focused case uses `-g`. Removed. | None. |
 
 ## Ordered slices
 
@@ -205,7 +205,9 @@ backend specs without a Vitest import:
 cd dashboard/backend-tests && grep -rL "from ['\"]vitest['\"]" --include='*.spec.ts' . | sort
 ```
 
-Expect only `intent/landed-ci-server-lifetime.spec.ts`. Retire it with
+Expect only `intent/landed-ci-server-lifetime.spec.ts`. The
+2 December 2026 recount at `b37e9b947`, after all three suppliers were
+satisfied, still listed exactly the seven specs this plan owns. Retire it with
 `test-support/support/landedCiHistoryTest.ts` when no other consumer
 remains, and fix the comment in `runtime/test-preparation-boundary.spec.ts`.
 Convert any later arrival in place when the conversion fits this slice.
@@ -273,11 +275,17 @@ runs stay independent, and only its own split makes it focused. This is
 the contract the removed controlled Playwright entry proved, now through
 `runDashboardGroup`.
 
-Change: give the controlled Distribution fixture a backend group run
-through `runDashboardGroup` with a controlled Vitest config and a probe
-spec. Restore the backend entry of
-`local-test-suite-focused-runners.test.mjs` on it. Settle the open premise
-first.
+Change: give `local-test-suite-checkout.mjs` the backend group run in
+place of the controlled config slice 5 dropped, as the premise row
+observed. The runner layer copies the import closure of
+`scripts/test-backend.mjs`; the controlled suites add a controlled
+`dashboard/backend.vitest.config.mts` and a Vitest probe spec under
+`dashboard/backend-tests/`. `fixture()` links `node_modules` once in the
+directory holding both checkouts. Restore the backend entry of
+`local-test-suite-focused-runners.test.mjs` on `node scripts/test-backend.mjs`:
+the owner runs unfiltered, the focused run uses `-g needle`, and the listing
+run's independence is its completion while admission is held, since the
+Vitest run has no global setup to write `workers`.
 
 Proof: scratch-remove `acquireLocalSuite` from
 `scripts/dashboard-group-run.mjs`. The restored unfiltered case fails, then
@@ -333,10 +341,7 @@ Also rerun the slice 5 Distribution selection.
 ## Plan concerns
 
 Refinement was not needed: the slices each hold one proof loop and follow
-the frontend retirement's shape. One concern remains. Slice 6's fixture
-route is unobserved (premise row above), so its approach and sizing are
-uncertain until a controlled `runDashboardGroup` run is observed in the
-fixture repository.
+the frontend retirement's shape. No concern remains.
 
 ## Local gate
 
