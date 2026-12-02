@@ -13,7 +13,6 @@ import { renderPublishedBacklog } from "../../Distribution/tests/support/publish
 import { materializeRepository } from "../../Distribution/tests/support/repository-fixture.mjs";
 import type {
   RepositoryDescription,
-  RevisionFacts,
   StoryState,
 } from "../../Distribution/tests/support/repositoryTestData.mjs";
 import {
@@ -108,15 +107,13 @@ export function openDoughProductBacklog(
 
 // Three stories in one seed: one unrefined, one planned with a blocking
 // concern and one planned and Ready, Taken with its plan's ordered slices.
-// With `canonicalOnlyQueued`, the blocked story's backlog entry links no plan.
-export const openDoughReadinessPublished = (canonicalOnlyQueued: boolean) =>
-  ({
-    backlog: openDoughBacklog(
-      { label: "plan", target: `${planReadyPath}#ordered-slices` },
-      canonicalOnlyQueued
-        ? {}
-        : { queuedPlan: { label: "plan", target: planBlockedPath } },
-    ),
+// The blocked story's plan is associated only in its canonical record.
+export const openDoughReadinessRepository = makeMe.aRepository
+  .withRevision("Publish readiness fixture", {
+    backlog: openDoughBacklog({
+      label: "plan",
+      target: `${planReadyPath}#ordered-slices`,
+    }),
     files: {
       [`.planning/${seedRelative}`]: threeStorySeed,
       [`.planning/${planBlockedPath}`]: planBlockedBody,
@@ -141,18 +138,8 @@ export const openDoughReadinessPublished = (canonicalOnlyQueued: boolean) =>
         assessment: "ready",
       }),
     ],
-  }) satisfies RevisionFacts;
-const openDoughReadiness = (canonicalOnlyQueued: boolean) =>
-  makeMe.aRepository
-    .withRevision(
-      "Publish readiness fixture",
-      openDoughReadinessPublished(canonicalOnlyQueued),
-    )
-    .please();
-const openDoughRepositories = {
-  canonicalOnlyQueued: openDoughReadiness(true),
-  withQueuedPlan: openDoughReadiness(false),
-};
+  })
+  .please();
 
 // Doughnut's planless Ready story, a legacy one without structured state, one
 // whose state block is not valid JSON, and one whose backlog plan is external.
@@ -207,14 +194,8 @@ export async function readinessRepo(
 
 export async function buildOpenDoughReadinessRepo(
   after: Removals,
-  { canonicalOnlyQueued = false }: { canonicalOnlyQueued?: boolean } = {},
 ): Promise<ReadinessRepo> {
-  const repo = await readinessRepo(
-    after,
-    canonicalOnlyQueued
-      ? openDoughRepositories.canonicalOnlyQueued
-      : openDoughRepositories.withQueuedPlan,
-  );
+  const repo = await readinessRepo(after, openDoughReadinessRepository);
   editSeedWithoutPublishing(repo.directory);
   return repo;
 }

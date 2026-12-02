@@ -24,9 +24,12 @@ import {
 // seed's other changes stay unpublished.
 type OpenDoughMembership = Parameters<typeof openDoughProductBacklog>;
 
-// Membership whose Taken plan link agrees with story-state, with all three
-// stories or without the unrefined one.
-const agreeingTakenPlan = { label: "plan", target: planReadyPath } as const;
+// The Taken story's backlog plan link that agrees with its story-state, and
+// membership carrying it with all three stories or without the unrefined one.
+export const agreeingTakenPlan = {
+  label: "plan",
+  target: planReadyPath,
+} as const;
 export const agreeingMembership: OpenDoughMembership = [agreeingTakenPlan];
 export const agreeingMembershipWithoutUnrefined: OpenDoughMembership = [
   agreeingTakenPlan,

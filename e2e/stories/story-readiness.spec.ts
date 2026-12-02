@@ -31,7 +31,6 @@ import {
   expectReadyDetailTwoCompleteAfterPublish,
   expectReadyDetailZeroComplete,
 } from "../../dashboard/test-support/storyReadinessDetail.ts";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   commitPaths,
   writePlanning,
@@ -48,7 +47,7 @@ import {
   malformed,
   plannedBlocked,
   plannedReady,
-  openDoughReadinessPublished,
+  openDoughReadinessRepository,
   planless,
   readinessRepo,
   unrefined,
@@ -70,12 +69,7 @@ test("story readiness shows labeled preparation on backlog cards from committed 
 }) => {
   const openDough = await readinessRepo(
     afterGitHubStops,
-    makeMe.aRepository
-      .withRevision(
-        "Publish readiness fixture",
-        openDoughReadinessPublished(true),
-      )
-      .please(),
+    openDoughReadinessRepository,
   );
   editSeedWithoutPublishing(openDough.directory);
   const doughnut = await buildDoughnutReadinessRepo(afterGitHubStops);

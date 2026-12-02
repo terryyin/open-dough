@@ -131,7 +131,7 @@ replay stays real.
 ### 3. Queued plan navigation reads declared associations
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A queued story's plan link follows the current pinned canonical plan.
 Unsupported layout, a path escaping the repository, and planless/backlog
@@ -149,6 +149,16 @@ callers have migrated. Keep link and focus controls in the existing page objects
 `queuedPlanGaps` still writes the agreeing membership inline; reuse
 `agreeingMembership` and `publishOpenDoughMembership` from
 `storyReadinessPublications`.
+
+Delivered proof: the `'stories/story-readiness'` selector passed with
+authored lint after the refactor, and the dashboard typecheck passed. Every
+readiness journey now materializes the one canonical-only description,
+`openDoughReadinessRepository`. The main journey still names its unpublished
+seed edit. The flag-selected builder variant and the queued disagreement's
+duplicated Taken link are gone. In-journey association, layout and
+disagreement changes stay path-scoped commits at their step. The real
+`recordState` writer still adds and removes canonical associations.
+`queuedPlanFocus` and `storyReadinessCli` keep their callers.
 
 Proof: The queued association journey in `stories/story-readiness-gaps.spec.ts`,
 the focus journey in `stories/story-readiness-accessible.spec.ts`, and the

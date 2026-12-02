@@ -27,6 +27,11 @@ import {
   type ReadinessRepo,
 } from "./storyReadinessFixture.ts";
 import {
+  agreeingMembership,
+  agreeingTakenPlan,
+  publishOpenDoughMembership,
+} from "./storyReadinessPublications.ts";
+import {
   inspectedDetail,
   slicePlanLink,
   storyCard,
@@ -41,13 +46,16 @@ export async function expectChangedQueuedAssociations(
   const { backlog, readRevision } = parts(page);
   const card = storyCard(backlog, plannedBlocked.title);
   const plan = slicePlanLink(card);
-  const publish = async (paths: string[], message: string) => {
+  const publish = (paths: string[], message: string) => {
     const revision = commitPaths(
       repo.directory,
       paths.map((path) => `.planning/${path}`),
       message,
     );
     repo.advanceTo(revision);
+    return observe(revision);
+  };
+  const observe = async (revision: string) => {
     origin.advanceTo(revision);
     await passTimeUntilChecked(page);
     await expect(readRevision).toContainText(shortRevision(revision));
@@ -132,10 +140,9 @@ export async function expectChangedQueuedAssociations(
   writePlanning(
     repo.directory,
     "PRODUCT-BACKLOG.md",
-    openDoughProductBacklog(
-      { label: "plan", target: planReadyPath },
-      { queuedPlan: { label: "plan", target: planBlockedPath } },
-    ),
+    openDoughProductBacklog(agreeingTakenPlan, {
+      queuedPlan: { label: "plan", target: planBlockedPath },
+    }),
   );
   revision = await publish(
     [seedRelative, "PRODUCT-BACKLOG.md"],
@@ -156,14 +163,12 @@ export async function expectChangedQueuedAssociations(
     0,
   );
 
-  writePlanning(
-    repo.directory,
-    "PRODUCT-BACKLOG.md",
-    openDoughProductBacklog({ label: "plan", target: planReadyPath }),
-  );
-  await publish(
-    ["PRODUCT-BACKLOG.md"],
-    "Remove legacy backlog association from planless story",
+  await observe(
+    publishOpenDoughMembership(
+      repo,
+      agreeingMembership,
+      "Remove legacy backlog association from planless story",
+    ),
   );
   await expectBadges(card, { shown: ["Planless"] });
   await expect(plan).toHaveCount(0);

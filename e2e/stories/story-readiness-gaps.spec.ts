@@ -18,8 +18,10 @@ import {
 import {
   buildDoughnutReadinessRepo,
   buildOpenDoughReadinessRepo,
+  openDoughReadinessRepository,
   plannedBlocked,
   plannedReady,
+  readinessRepo,
   unrefined,
 } from "../../dashboard/test-support/storyReadinessFixture.ts";
 import { publishFreshAssessment } from "../../dashboard/test-support/storyReadinessPublications.ts";
@@ -54,9 +56,7 @@ async function openReadiness(
   page: Page,
   afterGitHubStops: (cleanup: () => void) => void,
 ) {
-  const openDough = await buildOpenDoughReadinessRepo(afterGitHubStops, {
-    canonicalOnlyQueued: true,
-  });
+  const openDough = await buildOpenDoughReadinessRepo(afterGitHubStops);
   const doughnut = await buildDoughnutReadinessRepo(afterGitHubStops);
 
   const openDoughOrigin = await publishCommittedOrigin(page, {
@@ -195,9 +195,10 @@ test("queued plan navigation follows changed associations and qualifies unsuppor
   page,
   afterGitHubStops,
 }) => {
-  const repo = await buildOpenDoughReadinessRepo(afterGitHubStops, {
-    canonicalOnlyQueued: true,
-  });
+  const repo = await readinessRepo(
+    afterGitHubStops,
+    openDoughReadinessRepository,
+  );
   const origin = await publishCommittedOrigin(page, {
     repoDir: repo.directory,
     revision: repo.revision,
