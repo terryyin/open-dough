@@ -195,6 +195,9 @@ instances.
 | Back to Board has no consumer of its own classes outside its component and page object | Slice 2 | `grep -rln 'review-return\|BackToBoard'` over `dashboard/src`, `dashboard/frontend-tests`, `dashboard/test-support`, `e2e` | `a740097d3` | Only `BackToBoard.tsx`, `back-to-board.css`, `DashboardActions.tsx`, `configuredDashboardContent.tsx` and `back-to-board-page.ts` (ignoring `e2e/test-results` traces) |
 | The review's mount is wide enough for labels | Slice 2 | Read `selected-story-review-mount.ts`: `openBacklogReview` mounts at `wide` (1000 px) | `a740097d3` | Confirmed; the scratch run showed the label |
 
+At `67393c3d9` the files these rows read are unchanged since `a740097d3`,
+and the consumer search returns the same files.
+
 Unverified remainder: whether the desktop Done-story mount can show a session
 block's Mark as reviewed (slice 3 names its fallback). Discrimination of the
 split cases in slice 3 is observed when they are written.

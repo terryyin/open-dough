@@ -14,6 +14,9 @@ scope: Review changes layout and scope selection
 ### Line up Back to Board and the Files row on every pointer
 
 **Identity:** SEED-456#align-review-toolbar-and-panel-rows
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/948-align-review-toolbar-and-panel-rows/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"7456a866266a55121ae28182831f84282aea9fe687abadd54f879941b9f301ee","plan":"aefcebb890b17ed408fd64b45b25edd875f67dc0865511ecab0431fd8afb9f85"}}
+```
 
 **Goal:** Developers reviewing a story on Review changes see the layout
 Give reviewers more room to inspect changes (SEED-456#streamline-review-changes,
