@@ -33,6 +33,7 @@ intent introduced or affected by a newly developed story.
 - [Declare active Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-active-review-repository-histories) — SEED-353#declare-active-review-repository-histories ([plan](slice-plans/940-declare-active-review-repository-histories/PLAN.md))
 - [Declare completed Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-completed-review-repository-histories) — SEED-353#declare-completed-review-repository-histories ([plan](slice-plans/941-declare-completed-review-repository-histories/PLAN.md))
 - [Declare Board readiness repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-board-readiness-repository-state) — SEED-353#declare-board-readiness-repository-state ([plan](slice-plans/942-declare-board-readiness-repository-state/PLAN.md))
+- [Declare Recently done repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-recently-done-repository-state) — SEED-353#declare-recently-done-repository-state ([plan](slice-plans/943-declare-recently-done-repository-state/PLAN.md))
 
 ## Backlog list
 
@@ -45,7 +46,6 @@ intent introduced or affected by a newly developed story.
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage
 - [Catch imports missing from the shipped skills](seeds/SEED-423-shrink-the-installed-distribution.md#check-shipped-script-imports) — SEED-423#check-shipped-script-imports
 - [Match touch review titles to what each viewport runs](seeds/SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage) — SEED-321#match-touch-review-titles-to-viewport-coverage
-- [Declare Recently done repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-recently-done-repository-state) — SEED-353#declare-recently-done-repository-state
 - [Keep one browser test group roster and current placement guidance](seeds/SEED-334-product-wide-end-to-end-tests.md#keep-one-browser-test-group-roster) — SEED-334#keep-one-browser-test-group-roster
 - [Hold landed CI follow-up observations under load](seeds/SEED-319-landed-ci-follow-up-observations-under-load.md#hold-landed-ci-follow-up-observations-under-load) — SEED-319#hold-landed-ci-follow-up-observations-under-load
 - [Express launch dialog and startup test intent through page objects](seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects) — SEED-300#express-launch-test-intent-through-page-objects
