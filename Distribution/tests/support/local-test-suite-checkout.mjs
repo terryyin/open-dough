@@ -20,9 +20,10 @@ const framework = pathToFileURL(
 
 // The runner tooling a controlled suite runs, copied from this repository:
 // what `copy_runner` copies, the wait and reporter helpers, the dashboard
-// suite selection and run preparation, and the Dashboard Frontend Test,
-// Dashboard Backend Test and E2E Test Playwright
-// configurations importing this repository's framework. Read once per process.
+// suite selection and run preparation, the Dashboard Backend Test group run
+// (the import closure of scripts/test-backend.mjs), and the E2E Test
+// Playwright configuration importing this repository's framework. Read once
+// per process.
 let runnerLayer;
 export function suiteRunnerLayer() {
   if (runnerLayer) return runnerLayer;
@@ -52,12 +53,20 @@ export function suiteRunnerLayer() {
       "Distribution/tests/support/node-test-failures-reporter.mjs",
       "Distribution/tests/support/node-test-case-outcomes-reporter.mjs",
       "Distribution/tests/support/check-stop-report.bash",
+      "scripts/test-backend.mjs",
+      "scripts/dashboard-group-run.mjs",
+      "scripts/retained-playwright.mjs",
+      "scripts/spec-times-format.mjs",
       "dashboard/test-support/support/testFiles.mjs",
       "dashboard/test-support/support/suiteDeadline.mjs",
       "dashboard/test-support/support/browserArgs.ts",
       "dashboard/test-support/support/browserTestGroups.mjs",
       "dashboard/test-support/support/fullSuiteSelection.mjs",
       "dashboard/test-support/support/groupSelection.mjs",
+      "dashboard/test-support/support/groupOutputs.mjs",
+      "dashboard/test-support/support/groupProof.mjs",
+      "dashboard/test-support/support/groupVitest.mjs",
+      "dashboard/test-support/support/proofRecordTypes.ts",
       "dashboard/test-support/support/runnerConfig.mjs",
       "dashboard/test-support/support/runnerSettings.mjs",
     ]);
@@ -80,11 +89,23 @@ export function suiteRunnerLayer() {
   }
 }
 
+// A `needle` spec, its `test` from `testModule`, that records its start and
+// waits for release.
+const needleSpec = (testModule) => `
+import {test} from ${JSON.stringify(testModule)};
+import {existsSync, writeFileSync} from 'node:fs';
+import {setTimeout as delay} from 'node:timers/promises';
+test('needle', async () => {
+  writeFileSync(process.env.OBSERVE + '/start', '');
+  while (!existsSync(process.env.OBSERVE + '/release')) await delay(20);
+});
+`;
+
 // The controlled suites a case runs: `count` probe checks that record their
 // start and wait for release, a nested check, a workflow declaring one share
 // for a split run and one shard for each browser group's job (its
-// configuration reads that job), and a dashboard probe spec with its
-// configuration.
+// configuration reads that job), an E2E probe spec with its configuration, and
+// a Dashboard Backend Test probe spec with its Vitest configuration.
 export function controlledSuites(count) {
   const files = {};
   for (let index = 0; index < count; index++)
@@ -130,15 +151,12 @@ export default async (resolved) => {
     return releaseLocalSuites;
 };
 `,
-        "dashboard/tests/probe.spec.mts": `
-import {test} from ${JSON.stringify(framework)};
-import {existsSync, writeFileSync} from 'node:fs';
-import {setTimeout as delay} from 'node:timers/promises';
-test('needle', async () => {
-  writeFileSync(process.env.OBSERVE + '/start', '');
-  while (!existsSync(process.env.OBSERVE + '/release')) await delay(20);
-});
+        "dashboard/tests/probe.spec.mts": needleSpec(framework),
+        "dashboard/backend.vitest.config.mts": `
+export default { test: { include: ['dashboard/backend-tests/**/*.spec.ts'],
+  includeTaskLocation: true, environment: 'node', testTimeout: 120_000 } };
 `,
+        "dashboard/backend-tests/probe.spec.ts": needleSpec("vitest"),
       },
     })
     .please();

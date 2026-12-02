@@ -13,7 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fullDashboardSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
 import {
-  dashboard,
+  e2e,
   fixture,
   gateRef,
   git,
@@ -124,7 +124,7 @@ test("native Playwright config shares repository admission and preserves focus, 
   const { project, linked, observe } = await fixture(t);
   const first = observe("dashboard"),
     second = observe("repository");
-  const owner = dashboard(t, linked, first);
+  const owner = e2e(t, linked, first);
   await until(
     "dashboard started",
     () =>
@@ -139,7 +139,7 @@ test("native Playwright config shares repository admission and preserves focus, 
   ]) {
     const observation = observe(name);
     writeFileSync(path.join(observation, "release"), "");
-    await succeeded(dashboard(t, project, observation, args, env));
+    await succeeded(e2e(t, project, observation, args, env));
     if (expectedWorkers !== undefined)
       assert.equal(
         Number(readFileSync(path.join(observation, "workers"), "utf8")),
@@ -148,7 +148,7 @@ test("native Playwright config shares repository admission and preserves focus, 
     assert.ok(!existsSync(path.join(second, "start-0")));
   }
   const listing = observe("list");
-  await succeeded(dashboard(t, project, listing, ["--list"]));
+  await succeeded(e2e(t, project, listing, ["--list"]));
   assert.ok(!existsSync(path.join(listing, "workers")));
   writeFileSync(path.join(first, "release"), "");
   await succeeded(owner);

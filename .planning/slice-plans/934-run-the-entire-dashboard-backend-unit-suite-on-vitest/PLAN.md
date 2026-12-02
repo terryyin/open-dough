@@ -292,7 +292,7 @@ so it runs through `bash`.
 ### 6. Keep the backend full-suite admission proof on the group runner
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Behavior: an unfiltered Dashboard Backend Test run, started beside another
@@ -320,6 +320,14 @@ passes once the call is restored.
 ```sh
 caffeinate -s -i bash scripts/test.sh Distribution/tests/support/local-test-suite-focused-runners.test.mjs
 ```
+
+Result: removing the call failed the backend unfiltered case. The focused
+runners, `local-test-suite` and the other fixture consumers pass. The runner
+layer copies `scripts/local-test-processes.mjs` (the premise's
+`local-test-suite-processes.mjs`) and `retained-playwright.mjs`, which slice 7
+drops from that list. The fixture helper `dashboard()` became `e2e()` beside
+`backend()`. The focused-runners E2E case repeats much of
+`local-test-suite.test.mjs`'s native Playwright case, which predates this story.
 
 ### 7. Remove the backend dual-runner glue and unused support
 

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync } from "node:fs";
+import {
+  closeSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -102,11 +109,16 @@ export function launch(t, cwd, args, extra = {}, command = process.execPath) {
 }
 
 // A checkout under a directory whose name has a space, committed with the
-// controlled suites and the runner tooling, and a linked worktree of it.
+// controlled suites and the runner tooling, and a linked worktree of it, both
+// resolving this repository's packages from the directory holding them.
 export async function fixture(t, count = 1) {
   const root = mkdtempSync(path.join(tmpdir(), "dough-local-suite-"));
   const teardown = teardownOf(t);
   teardown.defer(() => rmSync(root, { recursive: true, force: true }));
+  symlinkSync(
+    path.join(source, "node_modules"),
+    path.join(root, "node_modules"),
+  );
   const parent = path.join(root, "main project");
   mkdirSync(parent);
   const { integration: project } = await materializeLocalCheckout(
@@ -138,22 +150,21 @@ export function repository(t, project, observation, env = {}, args = []) {
   );
 }
 
-// `config` is a group runner's controlled `controlled-<runner>.config.mts`,
-// E2E Test's unless named.
-export function dashboard(
-  t,
-  project,
-  observation,
-  args = [],
-  env = {},
-  config = "controlled-e2e.config.mts",
-) {
+// E2E Test through its controlled Playwright configuration.
+export function e2e(t, project, observation, args = [], env = {}) {
   return launch(
     t,
     project,
-    [cli, "test", "--config", `dashboard/${config}`, ...args],
+    [cli, "test", "--config", "dashboard/controlled-e2e.config.mts", ...args],
     { OBSERVE: observation, ...env },
   );
+}
+
+// Dashboard Backend Test through its group run.
+export function backend(t, project, observation, args = []) {
+  return launch(t, project, ["scripts/test-backend.mjs", ...args], {
+    OBSERVE: observation,
+  });
 }
 
 export async function succeeded(run) {
