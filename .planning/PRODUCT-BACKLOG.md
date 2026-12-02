@@ -34,13 +34,13 @@ intent introduced or affected by a newly developed story.
 - [Declare completed Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-completed-review-repository-histories) — SEED-353#declare-completed-review-repository-histories ([plan](slice-plans/941-declare-completed-review-repository-histories/PLAN.md))
 - [Declare Board readiness repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-board-readiness-repository-state) — SEED-353#declare-board-readiness-repository-state ([plan](slice-plans/942-declare-board-readiness-repository-state/PLAN.md))
 - [Declare Recently done repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-recently-done-repository-state) — SEED-353#declare-recently-done-repository-state ([plan](slice-plans/943-declare-recently-done-repository-state/PLAN.md))
+- [Observe dashboard traffic after optimization](seeds/SEED-338-observe-dashboard-traffic.md#observe-dashboard-traffic-after-optimization) — SEED-338#observe-dashboard-traffic-after-optimization ([plan](slice-plans/947-observe-dashboard-traffic-after-optimization/PLAN.md))
 
 ## Backlog list
 
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
-- [Observe dashboard traffic after optimization](seeds/SEED-338-observe-dashboard-traffic.md#observe-dashboard-traffic-after-optimization) — SEED-338#observe-dashboard-traffic-after-optimization
 - [Read test optimization leads from a smaller reader](seeds/SEED-423-shrink-the-installed-distribution.md#read-test-leads-from-a-smaller-reader) — SEED-423#read-test-leads-from-a-smaller-reader
 - [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage

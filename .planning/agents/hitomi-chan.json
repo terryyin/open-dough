@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Hitomi-chan",
+  "email": "hitomi-chan@example.org",
+  "identity": "SEED-338#observe-dashboard-traffic-after-optimization",
+  "mode": "story-branch",
+  "branch": "claude/observe-dashboard-traffic-after-optimization",
+  "host": "claude"
+}
