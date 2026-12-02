@@ -1,6 +1,10 @@
-// Intent's review scope: Whole story, a landed run, or sessions together.
+// Intent's review scope: Whole story, sessions, landed runs and published ranges.
 // Each entry keeps its own identity, even when runs and sessions share a key.
 import { CompactSelect, type CompactSelectOption } from "./CompactSelect.tsx";
+import {
+  publishedRangeKeys,
+  publishedRangeWords,
+} from "./publishedSessionRanges.ts";
 import type { SessionScope } from "./storySessions.ts";
 import "./intent-scope-select.css";
 
@@ -21,7 +25,8 @@ function adHocLabel(title: string) {
 export function IntentScopeSelect({
   sessions,
   runs,
-  selectedRun,
+  ranges,
+  chosenRun,
   chosen,
   onChosen,
   onWholeStory,
@@ -29,7 +34,8 @@ export function IntentScopeSelect({
 }: {
   readonly sessions: readonly SessionScope[];
   readonly runs: readonly { readonly key: string; readonly label: string }[];
-  readonly selectedRun: string | undefined;
+  readonly ranges: number;
+  readonly chosenRun: string | undefined;
   readonly chosen: readonly string[];
   readonly onChosen: ((chosen: readonly string[]) => void) | undefined;
   readonly onWholeStory: () => void;
@@ -45,16 +51,24 @@ export function IntentScopeSelect({
     label: adHoc ? adHocLabel(label) : label,
     key,
   }));
+  const rangeOptions = publishedRangeKeys(ranges).map((key, index) => ({
+    id: `range:${key}`,
+    label: publishedRangeWords(index + 1, ranges),
+    key,
+  }));
   const options: readonly CompactSelectOption[] = [
     wholeStory,
     ...runOptions,
     ...sessionOptions,
+    ...rangeOptions,
   ];
-  const run = runOptions.find(({ key }) => key === selectedRun);
+  const comparisons = [...runOptions, ...rangeOptions];
+  const comparison = comparisons.find(({ key }) => key === chosenRun);
+  const chosenSessions = comparison === undefined ? chosen : [];
   const named =
-    run === undefined
-      ? sessionOptions.filter(({ key }) => chosen.includes(key))
-      : [run];
+    comparison === undefined
+      ? sessionOptions.filter(({ key }) => chosenSessions.includes(key))
+      : [comparison];
   return (
     <CompactSelect
       name="Review scope"
@@ -71,17 +85,17 @@ export function IntentScopeSelect({
           onWholeStory();
           return;
         }
-        const run = runOptions.find((option) => option.id === id);
-        if (run !== undefined) {
-          onRun(run.key);
+        const pickedComparison = comparisons.find((option) => option.id === id);
+        if (pickedComparison !== undefined) {
+          onRun(pickedComparison.key);
           return;
         }
         const session = sessionOptions.find((option) => option.id === id);
         if (session !== undefined) {
           onChosen?.(
-            chosen.includes(session.key)
-              ? chosen.filter((key) => key !== session.key)
-              : [...chosen, session.key],
+            chosenSessions.includes(session.key)
+              ? chosenSessions.filter((key) => key !== session.key)
+              : [...chosenSessions, session.key],
           );
         }
       }}

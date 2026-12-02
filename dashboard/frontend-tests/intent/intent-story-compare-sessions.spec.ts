@@ -131,14 +131,14 @@ test("sessions chosen together show their combined comparison until one is left"
   await expect.poll(() => together.length).toBe(2);
   await expect.poll(story.treeText).toContain("combined.txt");
   await expect.poll(scopeName).toBe("Multiple selected");
-  await story.scope.click();
+  expect(await story.scopeNames()).not.toContain("Published range 1 of 2");
   const selected = story.scopeList.getByRole("option", { selected: true });
   expect(
     selected.elements().map((option) => option.textContent.trim()),
   ).toEqual([executionScope, followUpName]);
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain(`${followUp.sessionId}.txt`);
-  await expect.element(story.choice("Published range 1 of 2")).toBeChecked();
+  expect(await story.scopeNames()).toContain("Published range 1 of 2");
   await expect.poll(scopeName).toBe(followUpName);
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain("combined.txt");

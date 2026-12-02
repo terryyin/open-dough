@@ -3,7 +3,7 @@ import { type StoryReview } from "./storyReviewContract.ts";
 import { useReviewRead } from "./useReviewRead.ts";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { preferredReviewRun } from "./storyReviewLandedRun.ts";
-import { publishedRangeKeys } from "./StoryReviewSessionRuns.tsx";
+import { publishedRangeKeys } from "./publishedSessionRanges.ts";
 import type { ReviewedWorkSubject } from "./reviewedWorkSubject.ts";
 import { storyReviewQuery } from "./storyReviewRead.ts";
 import { unreadReview } from "./StoryReviewFeedback.tsx";
@@ -138,7 +138,6 @@ export function useStoryReviewSelection({
     runs,
     selectedRun,
     chosenRun: selection.explicit ? selection.run : undefined,
-    runKey: selection.run,
     published: answer?.kind === "published" ? answer : undefined,
     reading: defaultRead.reading || runRead.reading,
     initialSync: readsSelectedRun

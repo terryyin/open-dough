@@ -92,13 +92,8 @@ export class ReviewComparison {
     return this;
   }
 
-  async choosePublishedRange(label: string) {
-    await this.#reach();
-    await this.#review
-      .getByRole("radiogroup", { name: "Published ranges" })
-      .getByRole("radio", { name: label, exact: true })
-      .check();
-    return this;
+  choosePublishedRange(label: string) {
+    return this.choose(label);
   }
 
   // The review scopes Review scope offers, in order, by name: Whole story,

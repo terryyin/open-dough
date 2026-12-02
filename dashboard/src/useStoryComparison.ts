@@ -131,7 +131,6 @@ export function useStoryComparison({
     runs,
     selectedRun,
     chosenRun,
-    runKey,
     runUnread,
     published,
     initialSync,
@@ -225,7 +224,7 @@ export function useStoryComparison({
           sessions,
           chosen,
           onChosen,
-          ...(ranges === undefined ? {} : { ranges, runKey }),
+          ...(ranges === undefined ? {} : { ranges }),
         },
   };
 }

@@ -2,8 +2,8 @@
 // (./intent-story-compare-stories.ts) as a reader meets its comparison: the
 // header's comparison summary, the details its eye reveals (the revisions,
 // Refresh, and each chosen session offered on its own), its Compare group
-// (the Review scope dropdown (./intent-review-scope-page.ts), the comparison
-// choice, the story's commits, the uncommitted check and the range read),
+// (the Review scope dropdown (./intent-review-scope-page.ts), the story's
+// commits, and the uncommitted check),
 // Story Home's tabs and evidence (./intent-story-evidence-page.ts),
 // the story's file browser (./intent-story-files-page.ts) and the diff.
 import { expect } from "vitest";
@@ -103,7 +103,6 @@ export function intentStoryCompare() {
     revisions: () =>
       textOf(header.element().querySelector(".intent-story-revisions")),
     ...intentReviewScope(compare, activateComparisonControl),
-    choice: (name: string) => compare.getByRole("radio", { name }),
     includeMerged: compare.getByRole("checkbox", {
       name: "Include merged changes",
     }),

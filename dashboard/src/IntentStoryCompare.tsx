@@ -5,7 +5,6 @@ import {
   type ComparisonChoice,
 } from "./StoryReviewComparison.tsx";
 import { launchKindName } from "./launchWorkflow.ts";
-import { PublishedRangeSwitch } from "./StoryReviewSessionRuns.tsx";
 import type { ReviewRunChoice } from "./storyReviewLandedRun.ts";
 import type { SessionScope } from "./storySessions.ts";
 import { IntentScopeSelect } from "./IntentScopeSelect.tsx";
@@ -27,9 +26,8 @@ export type StoryCompare = {
   readonly sessions?: readonly SessionScope[];
   readonly chosen?: readonly string[];
   readonly onChosen?: (chosen: readonly string[]) => void;
-  // A chosen session's recorded runs, and the chosen one's position key.
+  // The number of ranges in a chosen session's published comparison.
   readonly ranges?: number;
-  readonly runKey?: string | undefined;
 };
 
 // A landed run's name: its launch kind and, when known, when it launched.
@@ -61,18 +59,12 @@ export function IntentStoryCompare({
         <IntentScopeSelect
           sessions={sessions}
           runs={runs}
-          selectedRun={compare.chosenRun}
+          ranges={compare.ranges ?? 0}
+          chosenRun={compare.chosenRun}
           chosen={compare.chosen ?? []}
           onChosen={compare.onChosen}
           onWholeStory={compare.onWholeStory}
           onRun={compare.onRun}
-        />
-      )}
-      {compare.ranges !== undefined && (
-        <PublishedRangeSwitch
-          ranges={compare.ranges}
-          selected={compare.runKey}
-          onSelect={compare.onRun}
         />
       )}
       {compare.selectedRun?.comparison === undefined &&

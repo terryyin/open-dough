@@ -11,7 +11,6 @@ import type { CiComparisonRange } from "../../src/selectedCiComparison.ts";
 import { combinedChangesUnbuilt } from "../../src/storyCiComparisonWording.ts";
 import { heldReply, measuringSelections } from "./intent-ci-evidence-page.tsx";
 import {
-  activateComparisonControl,
   comparisonRead,
   intentStoryCompare,
   executionName,
@@ -64,7 +63,7 @@ test("a chosen session's CI comparison measures its chosen range and Whole story
   await story.chooseScope(executionScope);
   await expect.poll(() => asked.at(-1)).toEqual(first);
 
-  await activateComparisonControl(story.choice("Published range 2 of 2"));
+  await story.chooseScope("Published range 2 of 2");
   await expect.poll(() => asked.at(-1)).toEqual(second);
   expect(story.noteIn("CI comparison")).toBeNull();
 
@@ -176,7 +175,12 @@ test("Whole story returns to the published completion after a session visit", as
 
   await story.chooseScope(executionScope);
   await expect.poll(() => asked.at(-1)).toEqual(first);
-  expect(await story.scopeNames()).toEqual(["Whole story", executionScope]);
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    executionScope,
+    "Published range 1 of 2",
+    "Published range 2 of 2",
+  ]);
 
   await story.chooseScope("Whole story");
   await expect.element(story.scope).toHaveTextContent("Whole story");
