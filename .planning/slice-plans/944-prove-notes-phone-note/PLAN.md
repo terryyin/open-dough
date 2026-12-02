@@ -97,6 +97,13 @@ Learnings:
   beside `aStoredStoryNotesDocument` in
   `Distribution/tests/support/storyNoteTestData.mjs` would serve them all.
 
+## Execution complete
+
+Product advice: no change. The phone and hover Notes behavior is now held by
+maintained checks, and nothing learned shifts the queued Board toolbar work.
+For wrap-up: a MakeMe builder for the Notes read response would replace the
+inline copies in about seven frontend test sources (see Learnings).
+
 ## Decisive premises
 
 | Premise | Consuming operation | Observation (form and profile) | When | Result |
