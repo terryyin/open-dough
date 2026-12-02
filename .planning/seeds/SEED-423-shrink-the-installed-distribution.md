@@ -124,22 +124,52 @@ excluding the leads: counting lead items would put `e2e/sessions`
 **Identity:** SEED-423#report-a-missing-exact-run-without-inferring-coverage
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/953-report-a-missing-exact-run-without-inferring-coverage/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e3940ec265618f69d496d521f1f021e3fc52fb790bd52f8da0935dc791f28c0a","plan":"e1082d23b3575855a72ac5d2d6f74cfee6c7c1b90396a67166bfdbfa09f1744f"}}
 ```
 
-- **For / why.** A developer whose revision has no CI run of its own gets a
-  plain report in place of an inference built from workflow path rules.
-- **Evaluation.** `ci-path-applicability`, the hand-written workflow path
-  parser in `ci-workflow-path-policy`,
-  `ci-revision-applicability-classification`, `ci-integrated-state*`,
-  `ci-mailbox-queue-progress` and most of `ci-mailbox-revision-coverage`,
-  about 1,100 lines, shrink to the rule this repository relies on. A
-  documentation-only or superseded commit still completes.
-- **Effort hypothesis.** L, low confidence; 500 to 800 lines. This
-  repository sets `integratedStateCompletion` and the Dashboard imports the
-  path policy.
-- **Depends on.** None.
-- **Safe stopping point.** Keeping only the integrated-state rule.
+**Goal.** A developer checking a published revision can tell when CI has no
+run for that revision, and can see which later snapshot actually validated the
+integrated work. Projects install less code for deciding CI completion.
+
+**Scope**
+
+- An available CI read with no exact run reports the missing run for the
+  requested revision. Workflow filters, changed paths, and an earlier
+  ancestor's result provide no verdict or inferred skip for that revision.
+  Provider-reported attempts and unavailable reads keep their own statuses.
+- Exact evidence can complete the revision. With `integratedStateCompletion`
+  declared, a verified current success at a later same-target descendant can
+  complete the accepted work, naming the accepted and validated revisions
+  separately. Until qualifying evidence arrives, a missing run remains
+  unresolved under the existing wait bounds. Explicit failure evidence and
+  authoritative queue progress retain their respective effects on repair and
+  waiting.
+- Dashboard comparison and wall-time history report absence without
+  attributing an ancestor's timing or proof to an inferred skip. Proof from
+  another revision keeps its own identity where existing comparison rules
+  independently select it.
+- Retire the installed path-based inference and its consumers. The audit's
+  500 to 800 line estimate is a sizing hypothesis for that simplification.
+  Production Dashboard build qualification still uses the published workflow
+  filter to decide whether to rebuild. CI triggers, provider contracts, and
+  deployment policy are outside this story.
+
+**Key examples**
+
+- A documentation-only revision B has no run and its ancestor A succeeded.
+  A lookup reports no exact run for B. Once the declared check succeeds at
+  a verified later snapshot C containing B, completion reports B as accepted
+  and C as validated. With no qualifying C, the observer reports the
+  unresolved state at the applicable bound.
+- A later snapshot supersedes B while B's own attempt is cancelled. The
+  verified current success at C can complete integration under the
+  declaration, with B's cancellation still visible. Without the declaration,
+  or with a failed or unrelated C, that evidence supplies no completion
+  verdict for B. An actionable exact failure still requires repair.
+- Dashboard Review reads a landing with no exact run and an older measured
+  build. The landing shows a missing run and no inferred equivalent timing.
+  A later exact run can supply the landing's own result on refresh. An exact
+  run explicitly marked skipped by the provider still shows Skipped.
 
 <a id="check-shipped-script-imports"></a>
 
