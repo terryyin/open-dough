@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Nana-chan",
-  "email": "nana-chan@example.org",
-  "identity": "SEED-423#ask-github-without-a-shared-request-owner",
-  "mode": "story-branch",
-  "branch": "claude/decide-whether-github-requests-need-a-shared-own",
-  "host": "claude"
-}

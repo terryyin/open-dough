@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-423#ask-github-without-a-shared-request-owner",
+  "title": "Decide whether GitHub requests need a shared owner process",
+  "completedAt": "2026-12-02T22:12:22.265Z",
+  "developer": "Terry Yin",
+  "agent": "Nana-chan",
+  "host": "claude"
+}
