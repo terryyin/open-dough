@@ -34,6 +34,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Line up Back to Board and the Files row on every pointer](seeds/SEED-456-streamline-review-changes.md#align-review-toolbar-and-panel-rows) — SEED-456#align-review-toolbar-and-panel-rows
 - [Choose review scope in one dropdown](seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) — SEED-456#unify-review-scope-selection
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
