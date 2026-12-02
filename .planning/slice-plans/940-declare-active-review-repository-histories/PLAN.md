@@ -81,6 +81,15 @@ Other sibling scopes remain as recorded in the seed.
   `10bf043ba26c2e882ed5042da13f76db6ce254f3`.
 - Slice 5 accepted on the story branch at
   `272466204bd039748224520ef8e70909f6a48bda`.
+- Slice 6 accepted on the story branch at
+  `de28c3c1fce91946c061d2a53376a21d7f4f1cbd`.
+- CI repair `79395d04906cf9cf7b0baa4ab864ab4b5ec1491c` removed two earlier
+  runtime guards after slice 5 made named revisions part of the reader's
+  type. Run `46890264153` reported the obsolete guards in full lint.
+  Full lint and all seven admission cases passed after the repair. The
+  interrupted slice 7 changes were restored with the same working paths.
+  The repair push run `46891880395` superseded the old run, whose final
+  inventory listed only the repaired lint failure.
 - Slice 3's CI run `46886835797` was superseded when slice 4's push run
   `46889080534` entered the same workflow concurrency group. Slice 5's push
   run `46890264153` then superseded `46889080534`. The cancelled runs supply
@@ -255,7 +264,7 @@ journey passed.
 ### 7. A published session opens its recorded range at the confirmed trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Declare each initial session's commit history. Build the session
 record from its materialized named revisions and the existing record builder
@@ -271,6 +280,12 @@ and no remote read for admitted or too-new files. Trace
 The already declared open `branch-entry-proposal` cases serve as a regression
 check if shared checkout/launch inputs change. Keep the real proposal and
 foreign/wrong-worktree refusals.
+
+Fifty backend cases passed across the session and reached consumers, and
+dashboard typecheck passed. The single-session, disjoint range and expiry
+fixtures resolve their IDs from named history. The dated record and the
+post-confirmation record and trunk writes retain their order. Existing
+branch-entry and launch data contracts were preserved.
 
 ### 8. Combined sessions compare their declared ranges in history order
 
