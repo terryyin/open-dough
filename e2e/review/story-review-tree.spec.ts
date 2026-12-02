@@ -23,26 +23,22 @@ import {
 } from "../../dashboard/test-support/support/changeKindStyle.ts";
 import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeRows.ts";
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
-import {
-  nestedRepository,
-  storyWorktree,
-} from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { keepPublishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
-test.use({ originRepository: nestedRepository });
+test.use({ originRepository: nestedRepository("added\nconst example = 1;\n") });
 
 test("a story's changed files show by name under their folders", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const { workspace } = storyWorktree(origin);
-  makeMe
-    .theWorkspace(workspace)
-    .writeAt("dashboard/src/a.tsx", "added\nconst example = 1;\n")
-    .please();
-  keepPublishedStoryReview(dashboard, origin, workspace);
+  const { record } = publishedStoryReview(origin, {
+    base: origin.revision("trunk files"),
+    revision: origin.revision("nested changes"),
+  });
+  keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
   const { files, diffs } = await openIntentReviewChanges(page, card);
   await files.showOnlyChanged();

@@ -1,37 +1,33 @@
 // A story review's file browser shows how many lines each file's diff adds
-// and removes, of Story A's worktree (../../dashboard/test-support/support/storyReviewWorktree.ts) with
-// the merged trunk file's mode changed alone. Each counted file's row shows
-// its counts beside its name, and its control, still named by its kind and
-// path, is described by them in words. A file with no textual diff, the
+// and removes, including a published change to just one file's mode.
+// Each counted file's row shows its counts beside its name, and its control,
+// still named by its kind and path, is described by them in words. A file with no textual diff, the
 // image or the mode-only change, shows none, and a collapsed folder still
 // tells how many changed files it holds.
 
-import { withLocalState } from "../../Distribution/tests/support/repository-local-state.mjs";
 import {
   expect,
-  storyARepository,
   test,
-} from "../../dashboard/test-support/support/storyAReviewRepository.ts";
+} from "../../dashboard/test-support/support/preparationPage.ts";
 import { fileLineCounts } from "../../dashboard/test-support/support/reviewTreeRows.ts";
 import { openIntentReviewChanges } from "../../dashboard/test-support/reviewChangesPage.ts";
 import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
-import { storyWorktree } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { keepPublishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
+import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
+import { publishedLineCountRepository } from "../../dashboard/test-support/support/storyAReviewRepository.ts";
+import { publishedStoryReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 
-// The merged trunk file's mode changes alone against the baseline.
-test.use({
-  originRepository: withLocalState(storyARepository, {
-    modes: { "other.txt": 0o755 },
-  }),
-});
+test.use({ originRepository: publishedLineCountRepository });
 
 test("each file's row shows the lines its diff adds and removes, in words to assistive technology", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const { workspace } = storyWorktree(origin);
-  keepPublishedStoryReview(dashboard, origin, workspace);
+  const { record } = publishedStoryReview(origin, {
+    base: origin.revision("later"),
+    revision: origin.revision("published file changes"),
+  });
+  keepLaunchRecords(dashboard, [record]);
   const card = await openBacklog(page, origin);
   const { files } = await openIntentReviewChanges(page, card);
   await files.expectChangedFileCount(8);

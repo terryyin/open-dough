@@ -71,6 +71,8 @@ Other sibling scopes remain as recorded in the seed.
   `codex-9f356252-76e8-4b6a-a25c-452e15c80096`, mailbox
   `/tmp/dough-ci-501/watch-dABvTW`, PID `28349`, Codex cell `g33:8` and
   command session `62754`.
+- Slice 1 accepted on the story branch at
+  `dcb9bfda588df9f3b075f64d699e3e9424c0b3a0`.
 
 ## Slices
 
@@ -106,7 +108,7 @@ push. The comparison used the existing builder and materializer.
 ### 2. An open story compares its declared file tree
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Before opening Review a published pair declares the base, candidate,
 renames and exact bytes. The opened tree and selected diff show those facts.
@@ -121,6 +123,13 @@ Proof: E2E `story-review-{tree,tree-collapse,file-moves,line-counts}` and
 direction, counts, collapse and keyboard navigation at the existing
 assertions. Trace `storyLaunchRecord` and `sidePanelReplacement` including
 the selection cases below before removing a shared path.
+
+Six Chromium cases passed on the declared comparisons, and eight arrival-race
+and side-panel consumer cases passed. The line-count baseline and candidate
+have the same Git tree IDs as the previous fixture, including the binary
+blobs, rename and executable-only change. The tree fixture supplies its second
+TSX line explicitly and shares the one-line default with collapse and moves.
+Arrival-race and side-panel replacement still use the Git publication helper.
 
 ### 3. Selecting another story shows its own comparison
 
