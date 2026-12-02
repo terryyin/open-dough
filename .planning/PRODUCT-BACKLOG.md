@@ -32,6 +32,7 @@ intent introduced or affected by a newly developed story.
 - [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note ([plan](slice-plans/944-prove-notes-phone-note/PLAN.md))
 - [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes ([plan](slice-plans/945-give-reviewers-more-room-to-inspect-changes/PLAN.md))
 - [Choose review scope in one dropdown](seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) — SEED-456#unify-review-scope-selection ([plan](slice-plans/946-choose-review-scope-in-one-dropdown/PLAN.md))
+- [Declare Intent source and story-change histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-review-repository-state) — SEED-353#declare-intent-review-repository-state ([plan](slice-plans/938-declare-intent-review-repository-state/PLAN.md))
 
 ## Backlog list
 
@@ -44,7 +45,6 @@ intent introduced or affected by a newly developed story.
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage
 - [Catch imports missing from the shipped skills](seeds/SEED-423-shrink-the-installed-distribution.md#check-shipped-script-imports) — SEED-423#check-shipped-script-imports
 - [Match touch review titles to what each viewport runs](seeds/SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage) — SEED-321#match-touch-review-titles-to-viewport-coverage
-- [Declare Intent source and story-change histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-review-repository-state) — SEED-353#declare-intent-review-repository-state
 - [Declare Intent CI repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-ci-repository-histories) — SEED-353#declare-intent-ci-repository-histories
 - [Declare active Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-active-review-repository-histories) — SEED-353#declare-active-review-repository-histories
 - [Declare completed Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-completed-review-repository-histories) — SEED-353#declare-completed-review-repository-histories

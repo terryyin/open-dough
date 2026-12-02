@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsubomi-chan",
+  "email": "tsubomi-chan@example.org",
+  "identity": "SEED-353#declare-intent-review-repository-state",
+  "mode": "story-branch",
+  "branch": "codex/declare-intent-source-and-story-change-histories",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
