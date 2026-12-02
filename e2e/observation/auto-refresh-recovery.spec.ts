@@ -1,7 +1,6 @@
 // A visible Board keeps its confirmed snapshot beside failed origin checks.
 // Its existing check schedule can recover once origin reaches it again.
 
-import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import { remoteBranchHead } from "../../dashboard/server/gitTargetFetch.ts";
 import { gitHubRepositoryUrl } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
@@ -32,7 +31,7 @@ import {
   titlesOfA,
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
-test("auto refresh recovery: a failed origin check keeps A and its confirmation until the next check finds B", async ({
+test("auto refresh recovery: a failed origin check keeps A until the next check finds B", async ({
   page,
   afterGitHubStops,
 }) => {
@@ -40,7 +39,6 @@ test("auto refresh recovery: a failed origin check keeps A and its confirmation 
   const { A: revisionA, B: revisionB } = origin.revisions;
   const { problem, retrievedAt } = parts(page);
   const retrievedA = (await retrievedAt.getAttribute("datetime")) ?? "";
-  const confirmationA = await boardConfirmedAt(page);
   await inspectDashboardStory(page);
   origin.advanceTo("B");
   const reconnect = origin.disconnectGit();
@@ -49,7 +47,6 @@ test("auto refresh recovery: a failed origin check keeps A and its confirmation 
     await expect(problem).toContainText("Published work could not be read");
     await expect(problem).toContainText("The published trunk is unavailable");
     await expectEarlierSnapshotKept(page, retrievedA);
-    expect(await boardConfirmedAt(page)).toBe(confirmationA);
     await expect(problem).toContainText(
       "Automatic checks continue every 15 seconds while this page is visible.",
     );
@@ -69,9 +66,6 @@ test("auto refresh recovery: a failed origin check keeps A and its confirmation 
     revisionA,
   ]);
   await expect(retrievedAt).not.toHaveAttribute("datetime", retrievedA);
-  expect(Date.parse(await boardConfirmedAt(page))).toBeGreaterThan(
-    Date.parse(confirmationA),
-  );
   await expect(problem).toHaveCount(0);
 });
 

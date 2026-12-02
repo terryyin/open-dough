@@ -16,7 +16,6 @@ import {
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
-import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import {
   isRevisionStream,
   openSecondStreamingAtA,
@@ -29,7 +28,25 @@ import {
   titlesOfA,
   titlesOfB,
 } from "../../dashboard/test-support/refreshJourney.ts";
+import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
+import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { ConnectionMark } from "./connectionMark.ts";
+
+// Holds the stream's next answer, returns focus to each page so its mark
+// awaits, then releases it: each mark turns connected only on a new answer.
+async function untilNewStreamAnswer(home: string, marks: ConnectionMark[]) {
+  const held = holdLaterTrunkTransfers(home, defaultRepository);
+  try {
+    await held.untilHeld();
+    for (const mark of marks) {
+      await mark.returnFocus();
+      await mark.shows("awaiting");
+    }
+  } finally {
+    held.release();
+  }
+  for (const mark of marks) await mark.shows("connected");
+}
 
 test.use({
   preholdRevisionStreamSlots: false,
@@ -38,6 +55,7 @@ test.use({
 
 test("a streaming Board sends no fallback check over a quiet minute", async ({
   page,
+  dashboard,
   afterGitHubStops,
 }) => {
   const checks =
@@ -57,12 +75,9 @@ test("a streaming Board sends no fallback check over a quiet minute", async ({
     });
   await test.step("When a quiet minute passes with a stream confirmation halfway through", async () => {
     await passPageMs(page, 30_000);
-    const checkedAt = Date.parse(await boardConfirmedAt(page));
     // The browser clock advances faster than the server's wall clock. Let an
     // actual stream answer reach the Board before advancing the second half.
-    await expect
-      .poll(async () => Date.parse(await boardConfirmedAt(page)))
-      .toBeGreaterThan(checkedAt);
+    await untilNewStreamAnswer(dashboard.home, [connection]);
     await passPageMs(page, 30_000);
   });
   await test.step("Then the stream still supplies updates without any fallback request", async () => {
@@ -74,6 +89,7 @@ test("a streaming Board sends no fallback check over a quiet minute", async ({
 
 test("two streaming tabs show the next published Board without Refresh", async ({
   page,
+  dashboard,
   afterGitHubStops,
 }) => {
   const { origin, other } =
@@ -103,16 +119,25 @@ test("two streaming tabs show the next published Board without Refresh", async (
       expectPublishedRevision(other, origin.revisions.B),
     ]);
   });
-  await test.step("And the same revision gets a later confirmation without a REST backlog read", async () => {
-    for (const tab of [page, other]) {
-      const { retrievedAt } = parts(tab);
-      const retrieved = await retrievedAt.getAttribute("datetime");
-      const observedAt = await boardConfirmedAt(tab);
-      await passPageMs(tab, 1_000);
-      await expect
-        .poll(async () => Date.parse(await boardConfirmedAt(tab)))
-        .toBeGreaterThan(Date.parse(observedAt));
-      await expect(retrievedAt).toHaveAttribute("datetime", retrieved ?? "");
+  const retrieved =
+    await test.step("When both tabs receive a later unchanged stream answer", async () => {
+      const retrieved = await Promise.all(
+        [page, other].map((tab) =>
+          parts(tab).retrievedAt.getAttribute("datetime"),
+        ),
+      );
+      await untilNewStreamAnswer(dashboard.home, [
+        new ConnectionMark(page),
+        new ConnectionMark(other),
+      ]);
+      return retrieved;
+    });
+  await test.step("Then both tabs keep B and its retrieval time without a REST backlog read", async () => {
+    for (const [index, tab] of [page, other].entries()) {
+      await expect(parts(tab).retrievedAt).toHaveAttribute(
+        "datetime",
+        retrieved[index] ?? "",
+      );
       await expectPublishedRevision(tab, origin.revisions.B);
     }
     expect(restMembershipAsked(origin.requests)).toEqual([]);

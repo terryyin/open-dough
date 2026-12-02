@@ -1,8 +1,7 @@
 // A revision check asked before a fresh read cannot replace what that read
 // published: Retry story reference reads C while a check that will name B is
-// held, and B's late answer leaves C and C's Checked time.
+// held, and B's late answer leaves C.
 import { expect, onTestFinished, test, vi } from "vitest";
-import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { noteLimit } from "../../src/readingLimit.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
@@ -26,13 +25,7 @@ import {
   referenceWork,
 } from "./story-reference-publication.ts";
 
-const checkedTime = () =>
-  page
-    .getByText(/^Checked /)
-    .element()
-    .querySelector("time")?.dateTime;
-
-test("a check that named B before Retry story reference published C leaves C and its Checked time", async () => {
+test("a check that named B before Retry story reference published C leaves C", async () => {
   await occupyRevisionStreamSlots();
   vi.useFakeTimers({
     toFake: ["setTimeout", "clearTimeout"],
@@ -46,7 +39,6 @@ test("a check that named B before Retry story reference published C leaves C and
     .with({
       ...work,
       revision: "b2".repeat(20),
-      confirmedAt: "2026-02-02T00:00:00.000Z",
     })
     .please();
   const nextAtC = { ...work, revision: "c3".repeat(20) };
@@ -54,7 +46,6 @@ test("a check that named B before Retry story reference published C leaves C and
     .with({
       ...nextAtC,
       backlog: [...work.backlog, pinnedStoryEntry(later, nextAtC)],
-      confirmedAt: "2026-03-03T00:00:00.000Z",
     })
     .please();
   const checks = holdRevisionChecks({ changed: true, revision: atB.revision });
@@ -74,7 +65,6 @@ test("a check that named B before Retry story reference published C leaves C and
   await retryReference.click();
   await expect.element(storyCard(later.title)).toBeVisible();
   await expect.element(referenceNotice).toBeEmptyDOMElement();
-  await expect.poll(checkedTime).toBe(atC.confirmedAt);
   const asked = frame.snapshotAsks.length;
 
   checks.answer(0);
@@ -83,7 +73,6 @@ test("a check that named B before Retry story reference published C leaves C and
     await new Promise((painted) => requestAnimationFrame(painted));
   await expect.element(storyCard(later.title)).toBeVisible();
   expect(frame.snapshotAsks).toHaveLength(asked);
-  expect(checkedTime()).toBe(atC.confirmedAt);
 });
 
 test("Retry story reference reads new published work during a GitHub wait", async () => {

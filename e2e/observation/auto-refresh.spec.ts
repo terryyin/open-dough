@@ -3,7 +3,6 @@
 // shown revision, and reads a new snapshot only when it names another. The
 // Board reads a routed Git origin. A paused page clock makes its pace visible.
 
-import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import {
   expect,
@@ -84,7 +83,6 @@ test("auto refresh: quiet main is only checked, and newly published main appears
   await queueControl.focus();
   const beforeB = records.mark();
   const beforeProvider = githubFor(page).calls.length;
-  const confirmationA = await boardConfirmedAt(page);
   origin.advanceTo("B");
 
   await test.step("B is found by the next check, within 30 seconds, and read at exactly B", async () => {
@@ -136,16 +134,9 @@ test("auto refresh: quiet main is only checked, and newly published main appears
     );
   });
 
-  await test.step("an unchanged B advances only its confirmation", async () => {
-    const confirmationB = await boardConfirmedAt(page);
-    expect(Date.parse(confirmationB)).toBeGreaterThan(
-      Date.parse(confirmationA),
-    );
+  await test.step("an unchanged B keeps its revision and retrieval time", async () => {
     const retrievedB = await retrievedAt.getAttribute("datetime");
     expectSteadyPace(await passTimeUntilChecked(page));
-    await expect
-      .poll(async () => Date.parse(await boardConfirmedAt(page)))
-      .toBeGreaterThan(Date.parse(confirmationB));
     await expect(readRevision).toContainText(shortRevision(revisionB));
     await expect(retrievedAt).toHaveAttribute("datetime", retrievedB ?? "");
     expect(restMembershipAsked(origin.requests)).toEqual([]);

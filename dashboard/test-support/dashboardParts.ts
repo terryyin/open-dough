@@ -35,8 +35,7 @@ export function parts(page: Page) {
     directionText: direction.locator("p"),
     dashboardActions,
     dashboardLaunchProblem: dashboardActions.locator(".launch-problem"),
-    // The row holding the direction and the Board's confirmation time
-    // (./boardConfirmationPage.ts).
+    // The row holding the direction and the project's maintenance status.
     projectActions: page.locator(".project-actions"),
     // The selected project's sessions launched from this dashboard.
     recentlyDone: page.getByRole("region", {

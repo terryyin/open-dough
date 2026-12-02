@@ -108,7 +108,7 @@ width and the Checked text failed `story-readiness-accessible.spec.ts:39`;
 
 ### 2. The Board names no Checked time
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Board whose revision origin confirmed → the project row renders →
 no “Checked …” time; an unchanged check changes nothing visible.

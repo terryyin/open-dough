@@ -107,7 +107,7 @@ test("Start session opens the project dialog with a Taken story selected", async
     .toBeVisible();
 });
 
-test("the project row keeps its direction and Checked time without Refresh or a Start session button", async () => {
+test("the project row keeps its direction without a Checked time, Refresh or a Start session button", async () => {
   await mountBoardFrame(
     boardWork([], {
       direction: "Keep publication easy to follow.",
@@ -116,14 +116,12 @@ test("the project row keeps its direction and Checked time without Refresh or a 
     wide,
   );
 
-  const controls = [
-    page.getByRole("heading", { name: "Near-future direction" }),
-    page.getByText(/^Checked /),
-  ];
-  for (const control of controls) {
-    await expect.element(control).toBeVisible();
-    expect(control.element().closest(".project-actions")).not.toBeNull();
-  }
+  const direction = page.getByRole("heading", {
+    name: "Near-future direction",
+  });
+  await expect.element(direction).toBeVisible();
+  expect(direction.element().closest(".project-actions")).not.toBeNull();
+  await expect.element(page.getByText(/^Checked /)).not.toBeInTheDocument();
   await expect
     .element(page.getByRole("button", { name: "Refresh" }))
     .not.toBeInTheDocument();

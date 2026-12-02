@@ -4,7 +4,6 @@ import {
   test,
 } from "../../dashboard/test-support/dashboardTest.ts";
 import { expectPublishedRevision } from "../../dashboard/test-support/dashboardPage.ts";
-import { boardConfirmedAt } from "../../dashboard/test-support/boardConfirmationPage.ts";
 import {
   isRevisionStream,
   streamServerEnv,
@@ -68,10 +67,8 @@ ownerClockTest(
           rateLimitedAnswer(429, { "Retry-After": String(retryAfterSeconds) }),
         ));
     const before = githubFor(page).calls.length;
-    await test.step("Then the GitHub owner holds lookups and the existing stream still confirms the Board", async () => {
+    await test.step("Then the GitHub owner holds lookups", () => {
       expect(JSON.parse(refusal.body)).toMatchObject({ retryAfterSeconds });
-      const confirmedAt = await boardConfirmedAt(page);
-      await expect.poll(() => boardConfirmedAt(page)).not.toBe(confirmedAt);
     });
     await test.step("And the wait started without reopening the stream", () => {
       expect(streams).toHaveLength(1);
