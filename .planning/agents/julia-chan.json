@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-456#align-review-toolbar-and-panel-rows",
+  "host": "claude"
+}
