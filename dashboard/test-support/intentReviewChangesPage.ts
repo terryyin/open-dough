@@ -189,11 +189,9 @@ export class IntentReviewChanges {
   }
 }
 
-// The comparison Intent's story summary shows; its choices sit in the
-// details the summary's eye reveals.
+// The comparison Intent's story summary shows and its Review scope choices.
 export function intentReviewComparison(intent: Locator) {
-  const header = storySummary(intent);
-  return new ReviewComparison(header, () => showComparisonDetails(header));
+  return new ReviewComparison(storySummary(intent));
 }
 
 export const expectIntentReviewOpened = (intent: Locator) =>

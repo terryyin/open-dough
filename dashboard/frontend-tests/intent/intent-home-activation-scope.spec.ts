@@ -206,8 +206,9 @@ test("Whole project opens trunk CI from a story diff and a recent starts its def
     }
   };
   await expectNoReadingScopeButtons();
-  await userEvent.click(story.includeMerged);
-  await expect.element(story.includeMerged).toBeChecked();
+  await story.openScope();
+  await userEvent.click(story.scopeOption("Include merged changes"));
+  await story.expectMergedIncluded(true);
   await expect.element(fileControl()).toHaveAttribute("aria-pressed", "true");
 
   await chooseWholeProject();
@@ -222,7 +223,7 @@ test("Whole project opens trunk CI from a story diff and a recent starts its def
   await expect
     .element(story.viewTab("CI comparison"))
     .toHaveAttribute("aria-selected", "true");
-  await expect.element(story.includeMerged).not.toBeChecked();
+  await story.expectMergedIncluded(false);
   await expectNoReadingScopeButtons();
   expect(reviews).toContainEqual(
     expect.objectContaining({

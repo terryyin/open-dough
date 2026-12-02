@@ -1,5 +1,5 @@
 /* The comparison bar (./IntentComparisonBar.tsx): the files toggle, the
-   comparison choice and Include merged changes, then the summary or its
+   Review scope, then the summary or its
    state and the eye, on one row that wraps on a narrow window. The summary
    takes the row's remaining width and wraps below only when less than its
    minimum remains. */
@@ -15,11 +15,6 @@
 .intent-comparison-row > .start-launch-button {
   flex: none;
   font-size: var(--text-sm);
-}
-
-.intent-comparison-row .story-review-inclusion {
-  padding: 0;
-  border: 0;
 }
 
 .intent-comparison-row > .intent-story-compare > p {

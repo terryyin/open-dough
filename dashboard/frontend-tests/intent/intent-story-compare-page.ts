@@ -103,9 +103,6 @@ export function intentStoryCompare() {
     revisions: () =>
       textOf(header.element().querySelector(".intent-story-revisions")),
     ...intentReviewScope(compare, activateComparisonControl),
-    includeMerged: compare.getByRole("checkbox", {
-      name: "Include merged changes",
-    }),
     // The summary's eye and the details it reveals; opening shows the
     // details, holding Refresh.
     openDetails,

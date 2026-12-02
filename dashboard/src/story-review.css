@@ -4,15 +4,6 @@
    (./story-review-diff.css). The card's action shares the launch actions'
    look (./agent-launch.css). */
 
-.story-review-inclusion {
-  padding: 0.4rem 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.story-review-inclusion label {
-  cursor: pointer;
-}
-
 .story-review-details p {
   margin: 0;
 }

@@ -1,5 +1,5 @@
 // The comparison Review changes (./reviewChangesPage.ts) shows, as the reader
-// chooses it from Review scope or from the remaining session run controls.
+// chooses it from Review scope.
 // Scenarios name the comparison they choose. Choosing waits for no read.
 
 import { expect, type Locator } from "@playwright/test";
@@ -15,14 +15,13 @@ import {
 export type Using = "mouse" | "keyboard" | "touch";
 
 const sessionOptionSelector = '[id*="-session:"]';
+const mergedChangesName = "Include merged changes";
 
 export class ReviewComparison {
   readonly #review: Locator;
-  readonly #reach: () => Promise<unknown>;
 
-  constructor(review: Locator, reach: () => Promise<unknown>) {
+  constructor(review: Locator) {
     this.#review = review;
-    this.#reach = reach;
   }
 
   #choice(name: string) {
@@ -77,18 +76,18 @@ export class ReviewComparison {
     return this;
   }
 
-  async expectNoSwitch() {
-    await expect(reviewScope(this.#review)).toHaveCount(0);
-    return this;
-  }
-
-  // Chooses one of an execution checkout session's runs.
-  async chooseExecutionCheckoutRun(label: string) {
-    await this.#reach();
-    await this.#review
-      .getByRole("radiogroup", { name: "Execution checkout runs" })
-      .getByRole("radio", { name: label, exact: true })
-      .check();
+  async expectNoAlternativeScope() {
+    if ((await reviewScope(this.#review).count()) === 0) {
+      return this;
+    }
+    const list = await openReviewScope(this.#review);
+    await expect(
+      reviewScopeOptions(this.#review).filter({
+        hasNotText: new RegExp(`^${mergedChangesName}$`),
+      }),
+    ).toHaveText(["Whole story"]);
+    await list.press("Escape");
+    await this.expectChosen("Whole story");
     return this;
   }
 
@@ -159,24 +158,30 @@ export class ReviewComparison {
     );
   }
 
-  #mergedCheck() {
-    return this.#review.getByRole("checkbox", {
-      name: "Include merged changes",
-      exact: true,
-    });
-  }
-
   async includeMerged(include: boolean) {
-    await this.#reach();
-    await this.#mergedCheck().setChecked(include);
+    const list = await openReviewScope(this.#review);
+    const option = this.#choice(mergedChangesName);
+    if ((await option.getAttribute("aria-selected")) === String(include)) {
+      await list.press("Escape");
+    } else {
+      await option.click();
+    }
     return this;
   }
 
   async expectMergedIncluded(included: boolean | "not offered") {
-    await this.#reach();
+    if (
+      included === "not offered" &&
+      (await reviewScope(this.#review).count()) === 0
+    ) {
+      return this;
+    }
+    const list = await openReviewScope(this.#review);
+    const option = this.#choice(mergedChangesName);
     await (included === "not offered"
-      ? expect(this.#mergedCheck()).toHaveCount(0)
-      : expect(this.#mergedCheck()).toBeChecked({ checked: included }));
+      ? expect(option).toHaveCount(0)
+      : expect(option).toHaveAttribute("aria-selected", String(included)));
+    await list.press("Escape");
     return this;
   }
 }

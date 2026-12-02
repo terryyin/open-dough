@@ -44,3 +44,15 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE
 ```
 
 The independent pass moved the identical helper bytes to `publishedSessionRanges.ts`. All three named imports resolved and authored lint passed, preserving the accepted browser proof.
+
+Slice 3 was accepted at `05688f92501dda619345b0797cdb95b47398ef07`.
+
+## Slice 4
+
+The published completion and captured run in the comparison-bar fixture prove option order, both selected marks, checkbox absence, stable label, widening of the pair, and omission on the landed run. The fixed comparison fixture holds Refresh to verify both mouse and keyboard activation leave the disabled setting unchanged. The row fits at 1280 and 375 px. Frontend passed 58/58 plus the 3/3 mark renewal. The six reached E2E files passed 8/8, including exact real Git comparisons before and after toggling.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-comparison-bar.spec.ts frontend-tests/intent/intent-story-compare-fixed.spec.ts frontend-tests/intent/intent-home-activation-scope.spec.ts frontend-tests/intent/intent-story-compare-reading.spec.ts frontend-tests/intent/intent-story-compare-done.spec.ts frontend-tests/intent/intent-story-compare-sessions.spec.ts frontend-tests/intent/intent-story-compare-session-runs.spec.ts frontend-tests/intent/intent-story-compare-session-evidence.spec.ts frontend-tests/intent/intent-session-review-opening.spec.ts frontend-tests/intent/intent-session-scope-titles.spec.ts frontend-tests/intent/intent-story-session-details.spec.ts frontend-tests/intent/intent-story-session-details-kept.spec.ts frontend-tests/intent/intent-story-views-narrow.spec.ts frontend-tests/intent/intent-files-drawer.spec.ts frontend-tests/intent/intent-summary-story-comparison-sort.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-comparison-bar.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES OPEN_DOUGH_E2E_PROOF_RECORD=/Users/terryyin/git/open-dough/.git/worktrees/choose-review-scope-in-one-dropdown/open-dough/evidence/slice-4-e2e-proof.json npm run --silent test:e2e -- --workers=1 e2e/intent/intent-done-branch-contributions.spec.ts e2e/intent/intent-taken-branch-contributions.spec.ts e2e/intent/intent-done-retained-workspace.spec.ts e2e/review/story-review-completed.spec.ts e2e/review/story-review-completed-merge-edits.spec.ts e2e/intent/intent-session-scope.spec.ts
+```

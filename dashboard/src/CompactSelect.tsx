@@ -13,6 +13,7 @@ import "./compact-select.css";
 export type CompactSelectOption = {
   readonly id: string;
   readonly label: ReactNode;
+  readonly disabled?: boolean;
 };
 
 // A button showing the committed choice that opens a listbox. It is a
@@ -25,7 +26,7 @@ export type CompactSelectOption = {
 // the owner supplies the options, its own styling classes and what committing
 // an option means. Given `chosen`, the list is multiselectable: every chosen
 // option reads as selected and committing any option, chosen or not, lets
-// the owner toggle it.
+// the owner toggle it. Disabled choices stay readable and cannot commit.
 export function CompactSelect<Option extends CompactSelectOption>({
   name,
   options,
@@ -97,8 +98,11 @@ export function CompactSelect<Option extends CompactSelectOption>({
   }, [open]);
 
   const choose = (id: string) => {
-    dismiss();
     const next = options.find((option) => option.id === id);
+    if (next?.disabled) {
+      return;
+    }
+    dismiss();
     if (next !== undefined && (chosen !== undefined || next.id !== value))
       onCommit(next);
   };
@@ -184,6 +188,7 @@ export function CompactSelect<Option extends CompactSelectOption>({
               key={option.id}
               id={`${listId}-${option.id}`}
               role="option"
+              aria-disabled={option.disabled || undefined}
               aria-selected={
                 chosen === undefined
                   ? option.id === value

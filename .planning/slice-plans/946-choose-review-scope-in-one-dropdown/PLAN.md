@@ -136,7 +136,7 @@ See [accepted slice 3 proof](ACCEPTED-PROOF.md#slice-3).
 ### 4. Include merged changes is toggled in Review scope
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: On a published comparison that can include merged changes, the
 dropdown's last entry is Include merged changes, marked selected when included.
@@ -154,6 +154,8 @@ state.
 Proof: row 6, with consumer-trace terms `Include merged changes`,
 `ComparisonInclusion`, `includeMerged`, `expectMergedIncluded`,
 `story-review-inclusion`.
+
+See [accepted slice 4 proof](ACCEPTED-PROOF.md#slice-4).
 
 ## Decisive premises
 

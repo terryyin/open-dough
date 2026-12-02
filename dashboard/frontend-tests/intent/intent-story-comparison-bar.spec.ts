@@ -1,5 +1,5 @@
 // A Done story's comparison bar and title row: the files toggle, the
-// comparison choice, Include merged changes and the one-line summary share a
+// Review scope and the one-line summary share a
 // row above the files; the summary's eye opens the details, which follow the
 // chosen comparison; the follow-up icon beside Notes opens the composer on the
 // comparison shown, and only a readable comparison offers it.
@@ -26,6 +26,7 @@ const landedRun = makeMe.aReviewRun
   .comparing(oid("1"), oid("2"))
   .please();
 const launched = new Date(landedRun.launchedAt ?? "").toLocaleString();
+const includeMergedChanges = "Include merged changes";
 
 // The Done story's published completion, recorded by `agent` and able to
 // include merged changes from oid("8"), offered beside a captured landed run.
@@ -69,7 +70,7 @@ test("the comparison controls and summary share one row above the files, and Not
   const story = intentStoryCompare();
   const files = fileLayout();
   await expect.poll(story.summaryPortraitBeside).toBe("Kaoru-chan");
-  const row = [files.toggle, story.scope, story.includeMerged, story.summary];
+  const row = [files.toggle, story.scope, story.summary];
   const boxes = expectOneRow(...row);
   const heading = story.header.element().querySelector("h2");
   expect(boxes[0]?.top).toBeGreaterThanOrEqual(
@@ -109,7 +110,17 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
       story.header.getByRole("radiogroup", { name: "Comparison", exact: true }),
     )
     .not.toBeInTheDocument();
-  expect(await story.scopeNames()).toEqual(["Whole story", runName]);
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    runName,
+    includeMergedChanges,
+  ]);
+  await expect
+    .element(story.scopeOption(includeMergedChanges))
+    .toHaveAttribute("aria-selected", "false");
+  await expect
+    .element(story.header.getByRole("checkbox", { name: includeMergedChanges }))
+    .not.toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
   await expect.poll(story.summaryText).toContain("Published completion");
   expect(story.summaryPortraitBeside()).toBeUndefined();
@@ -119,8 +130,19 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
     await expect.poll(story.detailsText).toContain(text);
   await expect.element(story.refreshButton).toBeVisible();
 
-  await story.includeMerged.click();
-  await expect.element(story.includeMerged).toBeChecked();
+  await story.includeMerged();
+  await expect
+    .poll(() => story.scope.element().textContent)
+    .toBe("Whole story");
+  await story.openScope();
+  expect(
+    story.scopeList
+      .getByRole("option", { selected: true })
+      .elements()
+      .map((option) => option.textContent),
+  ).toEqual(["Whole story", includeMergedChanges]);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(story.revisions).toContain(`Baseline ${oid("8")}.`);
   notes.element().focus();
   await userEvent.keyboard("{Tab}");
   await expect.element(followUp).toHaveFocus();
@@ -150,7 +172,7 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
     .poll(story.detailsText)
     .toContain(`From ${oid("1")} to ${oid("2")}.`);
   await expect.element(story.details).toBeVisible();
-  await expect.element(story.includeMerged).not.toBeInTheDocument();
+  await story.expectMergedIncluded("not offered");
   expect(story.summaryPortraitBeside()).toBeUndefined();
 
   await story.chooseScope(runName);

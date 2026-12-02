@@ -78,7 +78,7 @@ test("a CLI-completed story without a local launch opens fixed published changes
       added: ["+story first"],
     }));
   await test.step("And no other comparison is offered", () =>
-    review.comparison.expectNoSwitch());
+    review.comparison.expectNoAlternativeScope());
   await test.step("When I hide the files", () => review.hideFiles());
   await test.step("And show the files again", () => review.setFilesShown(true));
 

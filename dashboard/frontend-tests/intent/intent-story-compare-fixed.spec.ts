@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { ReviewSource } from "../../src/reviewSource.ts";
 import type { StoryReview } from "../../src/storyReviewContract.ts";
@@ -66,7 +67,7 @@ test("including merged changes leaves CI comparison and file Proof at the measur
   const story = intentStoryCompare();
   const measured = measuredLanded.slice(0, 7);
 
-  await activateComparisonControl(story.includeMerged);
+  await story.includeMerged();
   await activateComparisonControl(story.file(`Added ${incomingPath}`));
   await story.chooseProof();
 
@@ -99,7 +100,7 @@ test("a captured landed run reads its own diff pair after a branch comparison in
   });
   const story = intentStoryCompare();
 
-  await activateComparisonControl(story.includeMerged);
+  await story.includeMerged();
   await comparisonRead(story.revisions).toContain(`Baseline ${widenedFrom}.`);
   await story.chooseLatestLanding();
   await activateComparisonControl(story.file(`Added ${capturePath}`));
@@ -110,7 +111,7 @@ test("a captured landed run reads its own diff pair after a branch comparison in
     tree: captureTree,
   });
   expect(story.revisions()).toContain(`From ${captureFrom} to ${captureTree}.`);
-  expect(story.includeMerged.query()).toBeNull();
+  await story.expectMergedIncluded("not offered");
   expect(story.file(`Added ${incomingPath}`).query()).toBeNull();
 });
 
@@ -134,7 +135,7 @@ test("changing stories clears the widened choice and gives Trunk Mode its own fi
   });
   const story = intentStoryCompare();
 
-  await activateComparisonControl(story.includeMerged);
+  await story.includeMerged();
   await comparisonRead(story.revisions).toContain(`Baseline ${widenedFrom}.`);
   await mounted.selectStory(trunkStory.identity);
   await activateComparisonControl(story.file(`Added ${trunkPath}`));
@@ -144,16 +145,14 @@ test("changing stories clears the widened choice and gives Trunk Mode its own fi
     baseline: trunk.baseline,
     tree: trunk.tree,
   });
-  expect(story.includeMerged.query()).toBeNull();
+  await story.expectMergedIncluded("not offered");
   expect(story.revisions()).toContain(`Completion ${trunkCompletion}.`);
   expect(story.file(`Added ${incomingPath}`).query()).toBeNull();
 
   await mounted.selectDoneStory();
   await expect.element(story.file(`Added ${branchPath}`)).toBeVisible();
   expect(story.file(`Added ${incomingPath}`).query()).toBeNull();
-  expect((story.includeMerged.element() as HTMLInputElement).checked).toBe(
-    false,
-  );
+  await story.expectMergedIncluded(false);
 });
 
 test("a late branch comparison cannot replace another story's explanation or files", async () => {
@@ -174,16 +173,26 @@ test("a late branch comparison cannot replace another story's explanation or fil
     },
   });
   const story = intentStoryCompare();
-  await activateComparisonControl(story.includeMerged);
+  await story.includeMerged();
   await expect.element(story.file(`Added ${incomingPath}`)).toBeVisible();
   holdBranchRead = true;
   await story.openDetails();
   await activateComparisonControl(story.refreshButton);
   await comparisonRead(held.asked).toBe(true);
+  await story.openScope();
+  const merged = story.scopeOption("Include merged changes");
+  await expect.element(merged).toHaveAttribute("aria-disabled", "true");
+  // A native DOM click reaches the handler even though the option is disabled.
+  (merged.element() as HTMLElement).click();
+  await userEvent.keyboard("{End}{Enter}");
+  await expect.element(story.scopeList).toBeVisible();
+  await expect.element(merged).toHaveAttribute("aria-selected", "true");
+  await expect.element(story.file(`Added ${incomingPath}`)).toBeVisible();
+  await userEvent.keyboard("{Escape}");
 
   await mounted.selectStory(trunkStory.identity);
   await comparisonRead(story.headerText).toContain(gap);
-  await expect.element(story.includeMerged).not.toBeInTheDocument();
+  await story.expectMergedIncluded("not offered");
   expect(branchSignal?.aborted).toBe(true);
 
   const latePath = "dashboard/src/late.ts";

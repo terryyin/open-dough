@@ -12,6 +12,10 @@ const wholeStory = {
   id: "whole-story",
   label: "Whole story",
 };
+const includeMergedOption = {
+  id: "include-merged",
+  label: "Include merged changes",
+};
 
 function adHocLabel(title: string) {
   return (
@@ -31,6 +35,7 @@ export function IntentScopeSelect({
   onChosen,
   onWholeStory,
   onRun,
+  mergedChanges,
 }: {
   readonly sessions: readonly SessionScope[];
   readonly runs: readonly { readonly key: string; readonly label: string }[];
@@ -40,6 +45,13 @@ export function IntentScopeSelect({
   readonly onChosen: ((chosen: readonly string[]) => void) | undefined;
   readonly onWholeStory: () => void;
   readonly onRun: (run: string) => void;
+  readonly mergedChanges:
+    | {
+        readonly included: boolean;
+        readonly disabled: boolean;
+        readonly onInclude: (included: boolean) => void;
+      }
+    | undefined;
 }) {
   const runOptions = runs.map(({ key, label }) => ({
     id: `run:${encodeURIComponent(key)}`,
@@ -61,6 +73,9 @@ export function IntentScopeSelect({
     ...runOptions,
     ...sessionOptions,
     ...rangeOptions,
+    ...(mergedChanges === undefined
+      ? []
+      : [{ ...includeMergedOption, disabled: mergedChanges.disabled }]),
   ];
   const comparisons = [...runOptions, ...rangeOptions];
   const comparison = comparisons.find(({ key }) => key === chosenRun);
@@ -74,7 +89,10 @@ export function IntentScopeSelect({
       name="Review scope"
       options={options}
       value={named[0]?.id ?? wholeStory.id}
-      chosen={named.length === 0 ? [wholeStory.id] : named.map(({ id }) => id)}
+      chosen={[
+        ...(named.length === 0 ? [wholeStory.id] : named.map(({ id }) => id)),
+        ...(mergedChanges?.included ? [includeMergedOption.id] : []),
+      ]}
       current={
         named.length > 1
           ? "Multiple selected"
@@ -83,6 +101,10 @@ export function IntentScopeSelect({
       onCommit={({ id }) => {
         if (id === wholeStory.id) {
           onWholeStory();
+          return;
+        }
+        if (id === includeMergedOption.id && mergedChanges !== undefined) {
+          mergedChanges.onInclude(!mergedChanges.included);
           return;
         }
         const pickedComparison = comparisons.find((option) => option.id === id);

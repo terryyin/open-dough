@@ -1,9 +1,6 @@
 // A story opens its published comparison with available landing choices;
 // Refresh sits in the comparison details (`./IntentComparisonBar.tsx`).
-import {
-  ComparisonInclusion,
-  type ComparisonChoice,
-} from "./StoryReviewComparison.tsx";
+import type { ComparisonChoice } from "./StoryReviewComparison.tsx";
 import { launchKindName } from "./launchWorkflow.ts";
 import type { ReviewRunChoice } from "./storyReviewLandedRun.ts";
 import type { SessionScope } from "./storySessions.ts";
@@ -53,9 +50,20 @@ export function IntentStoryCompare({
       run.comparison?.revision.slice(0, 8) ?? "No published comparison",
     ].join(" — "),
   }));
+  const { includeMergedChanges } = compare;
+  const mergedChanges =
+    includeMergedChanges === undefined
+      ? undefined
+      : {
+          included: includeMergedChanges,
+          disabled: compare.reading,
+          onInclude: compare.onIncludeMergedChanges,
+        };
   return (
     <div className="intent-story-compare" aria-label="Compare" role="group">
-      {(sessions.length > 0 || runs.length > 0) && (
+      {(sessions.length > 0 ||
+        runs.length > 0 ||
+        mergedChanges !== undefined) && (
         <IntentScopeSelect
           sessions={sessions}
           runs={runs}
@@ -65,6 +73,7 @@ export function IntentStoryCompare({
           onChosen={compare.onChosen}
           onWholeStory={compare.onWholeStory}
           onRun={compare.onRun}
+          mergedChanges={mergedChanges}
         />
       )}
       {compare.selectedRun?.comparison === undefined &&
@@ -77,14 +86,6 @@ export function IntentStoryCompare({
             .
           </p>
         )}
-      {compare.includeMergedChanges !== undefined && (
-        <ComparisonInclusion
-          label="Include merged changes"
-          included={compare.includeMergedChanges}
-          disabled={compare.reading}
-          onInclude={compare.onIncludeMergedChanges}
-        />
-      )}
     </div>
   );
 }

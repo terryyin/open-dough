@@ -1,4 +1,4 @@
-// Accessible range choices and the merged-change inclusion setting.
+// Accessible range choices and names for story comparisons.
 
 import { useId, type ReactNode } from "react";
 
@@ -42,34 +42,6 @@ export function ComparisonChoices<Key extends string>({
           {label}
         </label>
       ))}
-    </div>
-  );
-}
-
-export function ComparisonInclusion({
-  label,
-  included,
-  disabled,
-  onInclude,
-}: {
-  readonly label: string;
-  readonly included: boolean;
-  readonly disabled?: boolean;
-  readonly onInclude: (include: boolean) => void;
-}) {
-  return (
-    <div className="story-review-inclusion">
-      <label>
-        <input
-          type="checkbox"
-          checked={included}
-          disabled={disabled}
-          onChange={(event) => {
-            onInclude(event.target.checked);
-          }}
-        />{" "}
-        {label}
-      </label>
     </div>
   );
 }

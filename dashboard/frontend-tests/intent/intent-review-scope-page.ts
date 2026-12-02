@@ -1,6 +1,6 @@
 // The selected story's Review scope dropdown in its Compare group
 // (./intent-story-compare-page.ts): its closed combobox announces the chosen
-// scope, and its open list offers Whole story, landed runs and sessions.
+// scope, and its open list offers comparisons, sessions and settings.
 import { expect } from "vitest";
 import type { Locator } from "vitest/browser";
 
@@ -18,6 +18,7 @@ export function intentReviewScope(
   const scopeList = compare.getByRole("listbox", { name: "Review scope" });
   const scopeOption = (name: string) =>
     scopeList.getByRole("option", { name, exact: true });
+  const mergedChanges = scopeOption("Include merged changes");
   const options = scopeList.getByRole("option");
   const landingChoices = options.and(compare.getByCSS('[id*="-run:"]'));
   const runChoice = (key: string) =>
@@ -36,6 +37,22 @@ export function intentReviewScope(
     scope,
     scopeList,
     scopeOption,
+    openScope,
+    includeMerged: () => choose(mergedChanges),
+    expectMergedIncluded: async (included: boolean | "not offered") => {
+      if (included === "not offered" && scope.query() === null) {
+        return;
+      }
+      await openScope();
+      if (included === "not offered") {
+        await expect.element(mergedChanges).not.toBeInTheDocument();
+      } else {
+        await expect
+          .element(mergedChanges)
+          .toHaveAttribute("aria-selected", String(included));
+      }
+      await activate(scope);
+    },
     chooseRun: (key: string) => choose(runChoice(key)),
     chooseLatestLanding: () => choose(landingChoices.first()),
     expectRunChosen: async (key: string) => {
