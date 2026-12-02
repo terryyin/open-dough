@@ -29,7 +29,7 @@ CI follow-up defect and the shared evidence cleanup at wrap-up.
 ### 1. Explain why the reopened stream misses its first answer
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes, plus bounded observation waits
 
 Behavior: An already-open Dashboard loses its stream when the preview is
@@ -62,10 +62,33 @@ If the available evidence cannot distinguish or reproduce the failing path,
 stop the dependent repair and revise this plan from the observed gap. A test
 that reproduces only a healthy replacement does not establish the incident.
 
+Result (3 December 2026, serving deployment `0dfa587f11b9`, trunk
+`a9c8f84c6`): the wait is the opted-in stream's first CI follow-up read.
+`RevisionStreamObservation.open()` awaits `CiFollowUpChanges.subscribe`
+before admitting the subscriber to `SourceRevisionStream`. On the live
+preview, without restarting it, a `reviews=1&ciFollowUps=1` stream sent
+`review-states` at once and its first `machine-sessions-revision` and
+`message` 31.5 s later. The same stream without `ciFollowUps=1` answered
+within 20 ms. The project's `ci-follow-up` read took 30.1 s and answered
+`503 {"error":"The operation was aborted"}`. That is the 30 s
+`readWaitLimitMs` abort, not the unreadable-document branch. A headless page
+on production got its first frame 30.5 s after opening the stream. That
+first stream survived only because the page's earlier HTTP answers started
+its 45 s silence budget. A reopen has about 30 s (15 s pacing), which is
+shorter than the hold, so it fails every time. In a backend harness with the
+real `ProjectRefresh`, holding only the follow-up's trunk read for 2.5 s
+delayed the opted-in answer to +2671 ms and left the plain stream at
++204 ms. The shared check had finished 2.3 s before admission. The delay
+therefore comes before admission. It is not in the revision answer or in
+browser scheduling. The browser reopen replay is G1. Evidence:
+`open-dough/evidence/slice1/` under this worktree's Git directory
+(`REPORT.md`, `prod-stream-followups-{0,1}.txt`, `prod-reopen-probe.log`,
+`prod-ci-follow-up-503.json`, scratch backend harnesses).
+
 ### 2. Recover the open page and return to live reads
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes once the failing dependency is isolated
 
 Behavior: Given the demonstrated restart delay, a visible Dashboard holds its
@@ -74,13 +97,12 @@ revision answer, reconciles the current Board and Sessions, and then shows a
 later live change. Periodic Sessions fallback ends when the live notice and
 held overview agree after any needed read.
 
-Fix the demonstrated wait at its owner. The first optional follow-up snapshot
-currently runs before source-stream admission when requested. If the probe
-isolates that wait, let revision and session delivery proceed independently
-while preserving the follow-up snapshot-before-update rule and admission
-cancellation. If the probe instead isolates shared Git, confirmation or the
-browser deadline, use that owner and retain its freshness and cancellation
-proof. Retain source and credential scope, stream slot and check pacing, and
+Fix the demonstrated wait at its owner. Slice 1 isolated the first optional
+follow-up snapshot, which runs before source-stream admission. Let revision
+and session delivery proceed independently of it, while preserving the
+follow-up snapshot-before-update rule and admission cancellation. The
+pre-fix e2e failure also settles G1. In that journey, a replaced preview
+holds the follow-up read past the reopened stream's budget. Retain source and credential scope, stream slot and check pacing, and
 the distinction between review frames, Git answers and session notices. An
 open stream or unrelated named frame is insufficient evidence of recovery.
 
@@ -92,10 +114,37 @@ ordering if their lifecycle changes. At the browser owner, use a controlled
 `RevisionStreamHandlers` subscription and `MachineReadSource` answers to
 observe failed reopen, reader-specific fallback, recovery and a later changed
 notice in the rendered state. Drive the real EventSource in the representative
-`revision-stream-stopped.spec.ts` preview-replacement journey, including both
-relevant frame types, request sequence and the later changed row. Use focused
-backend and browser proof where each behavior is owned. Confirm the regression
-fails on the pre-fix boundary and passes with the fix.
+`revision-stream-stopped.spec.ts` preview-replacement journey, with a seeded
+Recently Done follow-up so the page opens the stream with `ciFollowUps=1`.
+That journey must show both relevant frame types, the request sequence and the
+later changed row. Use focused backend and browser proof where each behavior
+is owned. Confirm the backend regression fails on the pre-fix boundary and
+passes with the fix. The developer chose on 3 December 2026 to take the
+browser outage from deployed evidence. A healthy e2e replacement does not
+fail before the fix. Holding only the Git-only follow-up read in a separate
+preview would need a new production seam or test-support Git hold. Slice 3
+observes browser recovery.
+
+Result (3 December 2026): `RevisionStreamObservation.open()` now starts the
+follow-up subscription on the admission signal without awaiting it. It admits
+the stream at once. `CiFollowUpChanges` still frames the snapshot before its
+updates. In `authenticated-read-revision-stream-ci-follow-ups.spec.ts`, two new
+cases hold only the follow-up read's trunk demand on the real
+`ProjectRefresh`. The first case receives the revision answer and the session
+notice during the hold, and the snapshot after release. The second case
+departs during the hold and leaves no follow-up viewer. Both time out on the
+4837254 version of the product file. The four-spec backend command passed 13
+tests. The frontend command passed 9 tests: the paced failed reopen, the
+session fallback and its stop, the held-revision retry and the
+notice-reconciled row. `revision-stream-stopped.spec.ts` passed 2 tests with
+the fix. Joining the preview-replacement fixture with a kept follow-up landing
+and machine session rows would need new e2e support. Slice 3 owns that
+combined journey on the deployment as G2. Evidence: `open-dough/evidence/slice2/`.
+Named follow-up for wrap-up, outside this story: the refactor pass saw
+`signalProcessGroup` (`dashboard/server/productionProcess.mjs`) rethrow EPERM
+from an abort listener. That was an uncaught error when a separate
+`ProjectRefresh` closed during its running trunk check on macOS
+(`refactor-backend-1.log`). The delivered specs do not trigger it.
 
 ### 3. Observe recovery through a normal watcher activation
 
@@ -143,11 +192,24 @@ sibling comparison is settled before removing the shared baseline and
 remaining temporary evidence. Keep shared evidence available if the sibling
 still needs it and coordinate the cleanup at its completion.
 
+## Story obligations
+
+### G1. Browser reopen outage not replayed (first reported in slice 1)
+Reported: slice 1 — "I did not show the outage in a browser."
+Story clause: "Reproduce the slow reopen and locate the delay from browser and server evidence."
+Disposition: proved by slice 2: browser evidence of the delay is slice 1's production headless capture (`prod-reopen-probe.log`, first frame 30.5 s after stream open) with the baseline's six ~30 s aborts (Interval 2); server evidence is `prod-stream-followups-{0,1}.txt` and the backend regression in `authenticated-read-revision-stream-ci-follow-ups.spec.ts`, per the developer's 3 December 2026 choice of deployed evidence
+
+### G2. No e2e journey combines a follow-up stream, session rows and fallback count (first reported in slice 2)
+Reported: slice 2 — "No e2e spec observes `machine-sessions-revision` or seeds machine session rows for a preview journey."
+Story clause: "A later session state change reaches the visible session row through a machine-session revision notice and the existing overview refresh."
+Disposition: receiving slice 3
+
 ## Current decisions
 
-- Use Trunk Mode (`--trunk`) so the [production watcher](../../../scripts/watch-dashboard.mjs)
-  can activate the accepted fix. Open the observation page before the fix is
-  published. Verify the actual serving revision. A tagged release is outside
+- This launch runs in Story Branch Mode. The developer chose on 3 December
+  2026 to land slice 2 with Dough Land `--keep-worktree` before slice 3, so the
+  [production watcher](../../../scripts/watch-dashboard.mjs) can activate the
+  accepted fix. Open the observation page before that landing. Verify the actual serving revision. A tagged release is outside
   this story's scope.
 - Preserve the [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
   SSE boundary, authoritative remote revision and machine-local session

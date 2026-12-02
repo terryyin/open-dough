@@ -13,7 +13,8 @@
 // tracked from admission so a page departure or boundary close during
 // request-owner scope resolution releases that open before it joins. A
 // stream that asks for review states gets them first
-// (`./reviewStatesStream.ts`).
+// (`./reviewStatesStream.ts`); one that asks for CI follow-ups is admitted
+// without waiting for their snapshot.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -85,14 +86,14 @@ export class RevisionStreamObservation {
     traceRevisionObservation(`stream opened at ${ask.at}`);
     if (ask.reviews)
       await openReviewStates(res, this.reviewChanges).catch(() => undefined);
+    // The follow-up snapshot settles on its own; revision answers and
+    // session notices do not wait for it, and its updates still follow it.
     if (ask.ciFollowUps) {
-      await this.ciFollowUpChanges.subscribe(
-        source,
-        admission.signal,
-        (cards) => {
+      void this.ciFollowUpChanges
+        .subscribe(source, admission.signal, (cards) => {
           writeCiFollowUpsEvent(res, cards);
-        },
-      );
+        })
+        .catch(() => undefined);
     }
     if (this.departed(admission, res)) return;
     // An undefined scope shares nothing: each stream observes alone.
