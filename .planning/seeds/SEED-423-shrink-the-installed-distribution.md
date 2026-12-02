@@ -24,6 +24,11 @@ invokes it. The first pass removed the unambiguous cases and left 412 files
 and 280 scripts. The findings below are what remains. Line counts are
 estimates from that reading at `8a9643c0f`.
 
+These estimates run high. The lead reader was estimated to lose 49% to 66%
+of its lines and lost 34% while keeping its observed behavior. Before a story
+here sets a line target, settle a premise that measures which code no
+observed behavior reads.
+
 ## Alternatives and decision
 
 Remove code by purpose, not by file count: merging files to pass a count
