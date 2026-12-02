@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "421b7dc4-0a5d-4855-aa45-86181d43e9b4",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T08:48:53.624Z",
+  "story": "SEED-353#declare-intent-ci-repository-histories",
+  "ranges": [
+    {
+      "base": "93a2d74663239161cc991a6be2b9c5b5874892b8",
+      "candidate": "a957722b43d3e44fe9cc534afef334adb6c6fc7f"
+    }
+  ]
+}
