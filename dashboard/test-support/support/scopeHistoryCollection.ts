@@ -1,19 +1,51 @@
 // Canonical landing inputs and actual collected-summary producer answers for
 // scoped history journeys. The case supplies dates, identities and measurements.
+import type { Page } from "@playwright/test";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { CiProof } from "../../src/ciProof.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { StartOrigin } from "./startOrigin.ts";
-import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
+import type {
+  ComparisonProofServe,
+  StoryCiComparisonSetup,
+} from "./storyCiComparisonFixture.ts";
 import { retainedHistory } from "./collectedScopeHistory.ts";
 import { keepMoreLaunchRecords } from "./launchStore.ts";
 import { commonGitDir } from "./launchLanding.ts";
-import { git } from "./storyReviewWorktree.ts";
+import { declaredSummaryComparisonEndpointsIn } from "./intentSummaryStoryComparisonRepository.ts";
+import { serveSummaryComparisonStory } from "./intentSummaryStoryComparisonServing.ts";
 import { summaryTextZipAnswer } from "./ciProofCollected.ts";
 import {
   collectedScopeFileSummary,
   type ScopeFileTiming,
 } from "./scopeHistoryProofs.ts";
+
+export async function serveCollectedScopeStory(
+  page: Page,
+  origin: StartOrigin,
+  proofs?: Record<number, ComparisonProofServe>,
+) {
+  const endpoints = declaredSummaryComparisonEndpointsIn(origin);
+  const latest = origin.revision("later trunk");
+  const setup = await serveSummaryComparisonStory(
+    page,
+    origin,
+    { ...endpoints, verifiedTrunk: latest },
+    proofs,
+  );
+  return {
+    setup,
+    baseline: {
+      base: origin.revision("locations"),
+      revision: endpoints.baseline,
+    },
+    completion: {
+      base: origin.revision("trunk before landing"),
+      revision: endpoints.completion,
+    },
+    latest: { base: origin.revision("later test"), revision: latest },
+  };
+}
 
 export function retainedProofs(
   home: string,
@@ -31,6 +63,7 @@ export function recordScopeHistoryLandings(
   origin: StartOrigin,
   identity: string,
   recorded: readonly {
+    base: string;
     revision: string;
     at: string;
     workflow: "execution" | "refinement";
@@ -40,7 +73,7 @@ export function recordScopeHistoryLandings(
 ) {
   keepMoreLaunchRecords(
     dashboard,
-    recorded.map(({ revision, at, workflow, receipt, title }) => {
+    recorded.map(({ base, revision, at, workflow, receipt, title }) => {
       const landing = makeMe.aLaunchLanding
         .capturedFrom({
           repository: commonGitDir(origin.project),
@@ -48,10 +81,7 @@ export function recordScopeHistoryLandings(
         })
         .forLaunch(receipt)
         .deliveredAs({ delivery: receipt, receipt })
-        .comparing({
-          base: git(origin.project, "rev-parse", `${revision}^`),
-          revision,
-        })
+        .comparing({ base, revision })
         .receivedAt(at)
         .please();
       return makeMe.aLaunchRecord

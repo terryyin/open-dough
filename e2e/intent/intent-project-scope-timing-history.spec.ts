@@ -28,7 +28,7 @@ import {
   chooseIntentFile,
   expectNoIntentFile,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { publishSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonFixture.ts";
+import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
 import {
   recheckingLandedCi,
   restartAsLandedCiReader,
@@ -37,6 +37,7 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeFileRuns,
+  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import {
   collectedScopeHistory,
@@ -50,7 +51,11 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 
-test.use({ serverMode: "boundary", extraEnv: recheckingLandedCi });
+test.use({
+  originRepository: declaredSummaryComparisonHistory(),
+  serverMode: "boundary",
+  extraEnv: recheckingLandedCi,
+});
 
 test("Project Intent reads dated entry, nested folder and file history through its observed uncollected trunk head", async ({
   page,
@@ -58,16 +63,15 @@ test("Project Intent reads dated entry, nested folder and file history through i
   origin,
   github,
 }) => {
-  const setup = await publishSummaryComparisonStory(page, origin);
-  // The shared publisher already leaves an actual later trunk commit.
-  const newest = { revision: await originMain(origin) };
-  const revisions = [setup.baseline, setup.completion, newest.revision];
+  const { setup, baseline, completion, latest } =
+    await serveCollectedScopeStory(page, origin);
+  const trunkBuilds = [baseline, completion, latest];
   recordScopeHistoryLandings(
     dashboard,
     origin,
     setup.identity,
-    revisions.map((revision, index) => ({
-      revision,
+    trunkBuilds.map((range, index) => ({
+      ...range,
       at: `2026-11-0${String(index + 5)}T10:10:00.000Z`,
       workflow: "execution" as const,
       receipt: `31000000-0000-4000-8000-00000000000${String(index + 1)}`,
@@ -76,8 +80,8 @@ test("Project Intent reads dated entry, nested folder and file history through i
   );
   serveCollectedScopeFileRuns(
     setup,
-    revisions.map(
-      (revision, index) =>
+    trunkBuilds.map(
+      ({ revision }, index) =>
         [
           revision,
           101 + index,

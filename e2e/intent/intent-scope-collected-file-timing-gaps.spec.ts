@@ -14,7 +14,7 @@ import {
 import { childName } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import { collectedScopeFileSummary } from "../../dashboard/test-support/support/scopeHistoryProofs.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-import { publishSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonFixture.ts";
+import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
 import {
   collectingLandedCi,
   resultToLand,
@@ -29,12 +29,16 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeProofs,
+  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { openSummaryComparison } from "../../dashboard/test-support/support/selectDoneStoryForSummaryComparison.ts";
 import { land } from "../../dashboard/test-support/support/startSessionLandingContext.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 
-test.use({ extraEnv: collectingLandedCi });
+test.use({
+  originRepository: declaredSummaryComparisonHistory(),
+  extraEnv: collectingLandedCi,
+});
 const readers: DashboardServer[] = [];
 test.afterEach(async () => {
   await Promise.all(readers.splice(0).map((reader) => reader.close()));
@@ -46,28 +50,30 @@ test("a collected file explains breakdown and partial gaps and keeps earlier fil
   origin,
   github,
 }) => {
-  const setup = await publishSummaryComparisonStory(page, origin, {
-    proofs: {},
-  });
-  const earlier = git(origin.project, "rev-parse", `${setup.completion}^`);
+  const { setup, baseline, completion, latest } =
+    await serveCollectedScopeStory(page, origin, {});
+  const earlier = completion.base;
+  expect(git(origin.project, "rev-parse", `${setup.completion}^`)).toBe(
+    earlier,
+  );
   expect(earlier).not.toBe(setup.baseline);
   expect(earlier).not.toBe(setup.branchSide);
   expect(git(origin.project, "merge-base", setup.baseline, earlier)).toBe(
     setup.baseline,
   );
   const newest = await resultToLand(dashboard, "later-file-gap-history.txt");
-  const revisions = [
-    setup.baseline,
-    earlier,
-    setup.completion,
-    newest.revision,
+  const landings = [
+    baseline,
+    { base: origin.revision("trunk writer"), revision: earlier },
+    completion,
+    { base: latest.revision, revision: newest.revision },
   ];
   recordScopeHistoryLandings(
     dashboard,
     origin,
     setup.identity,
-    revisions.map((revision, at) => ({
-      revision,
+    landings.map((range, at) => ({
+      ...range,
       at: `2026-11-0${String(at + 4)}T10:10:00.000Z`,
       workflow: at < 2 ? ("refinement" as const) : ("execution" as const),
       receipt: `30000000-0000-4000-8000-00000000000${String(at + 1)}`,
@@ -109,7 +115,7 @@ test("a collected file explains breakdown and partial gaps and keeps earlier fil
       path: "dashboard/tests/folder/a.spec.ts",
       revision: setup.completion,
       at: "2026-11-06T10:10:00.000Z",
-      order: revisions,
+      order: landings.map(({ revision }) => revision),
     },
     readers,
   );

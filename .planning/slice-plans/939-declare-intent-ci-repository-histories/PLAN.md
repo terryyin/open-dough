@@ -302,7 +302,7 @@ worktree evidence holds the command and observations in `project-6-return.md`.
 ### 7. Read collected timing for project, folder and file scopes
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Use the declared tracked files and built revision sequence for scoped timing
@@ -320,6 +320,15 @@ Retain the observed collection status, root/folder/file marks, measured
 and pending or missing results, recovery and independent artifact request
 counts that each case owns. Trace `scopeHistoryCollection` and any changed
 reader or support helpers to their remaining observers.
+
+Five Chromium cases passed, including the Done prior-build caller. The
+private origins start with named tracked paths, built revisions and captured
+ranges. The collector still acquires the summaries from the provider. The
+project's unmeasured advance and the later same-story publications remain
+live actions. The case and file scopes keep separate units, selected zero and
+missing measurements, corruption recovery, and independent artifact counts.
+The worktree evidence retains the commands and observations in
+`scoped-7-return.md` and `scoped-7-e2e.log.run.json`.
 
 ## Proof ownership and sizing
 

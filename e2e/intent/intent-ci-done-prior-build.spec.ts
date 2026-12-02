@@ -89,6 +89,7 @@ test("Done wall time reads the collected execution publication through restart, 
   setup.serveProofs(defaultMixedProofs(setup));
   recordScopeHistoryLandings(dashboard, origin, setup.identity, [
     {
+      base: origin.revision("trunk before landing"),
       revision: setup.completion,
       at: "2026-11-07T10:10:00Z",
       workflow: "execution",

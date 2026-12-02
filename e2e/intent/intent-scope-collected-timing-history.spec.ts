@@ -15,7 +15,7 @@ import {
 } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import { expectNoSidewaysScrollIn } from "../../dashboard/test-support/pageLayout.ts";
 import { expectStackedInOrder } from "../../dashboard/test-support/partArrangement.ts";
-// A real collector-to-Summary journey. Published CLI history supplies the Done
+// A real collector-to-Summary journey. Published Git history supplies the Done
 // endpoint. Historical landing/Done inputs are arranged through MakeMe; an
 // additional real landing submission nudges collection with Intent closed.
 // No history answer or retained proof payload is injected into the product.
@@ -27,7 +27,7 @@ import {
   collectingLandedCi,
   resultToLand,
 } from "../../dashboard/test-support/support/landedCiHistory.ts";
-import { publishSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonFixture.ts";
+import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
 import {
   expect,
   test,
@@ -42,11 +42,15 @@ import {
   retainedProofs,
   recordScopeHistoryLandings,
   serveCollectedScopeRuns,
+  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { observeRetainedScopeOrder } from "../../dashboard/test-support/support/scopeHistoryCollectedOrder.ts";
 import { openCollectedHistoryStory } from "../../dashboard/test-support/support/scopeHistoryCollectedPage.ts";
 
-test.use({ extraEnv: collectingLandedCi });
+test.use({
+  originRepository: declaredSummaryComparisonHistory(),
+  extraEnv: collectingLandedCi,
+});
 
 const readers: DashboardServer[] = [];
 test.afterEach(async () => {
@@ -59,23 +63,21 @@ test("a Done entry shows collector-acquired test timing through its middle landi
   origin,
   github,
 }) => {
-  // Publish the actual CLI completion, owning merge and historical Intent tree.
-  const setup = await publishSummaryComparisonStory(page, origin, {
-    proofs: {},
-  });
+  const { setup, baseline, completion, latest } =
+    await serveCollectedScopeStory(page, origin, {});
   const newest = await resultToLand(dashboard, "later-unrelated-history.txt");
   const recorded = [
     // Receipt dates deliberately disagree with trunk ancestry: a delayed
     // preparation receipt arrives after E, while R's clock appears before E.
     {
-      revision: setup.baseline,
+      ...baseline,
       at: "2026-11-08T10:10:00.000Z",
       workflow: "refinement" as const,
       receipt: "10000000-0000-4000-8000-000000000001",
       title: "Story A preparation",
     },
     {
-      revision: setup.completion,
+      ...completion,
       at: "2026-11-06T10:10:00.000Z",
       workflow: "execution" as const,
       receipt: "10000000-0000-4000-8000-000000000002",
@@ -84,6 +86,7 @@ test("a Done entry shows collector-acquired test timing through its middle landi
     // A later publication R shares the story identity. It must not become
     // the endpoint in place of the published Done result E.
     {
+      base: latest.revision,
       revision: newest.revision,
       at: "2026-11-04T10:10:00.000Z",
       workflow: "execution" as const,
