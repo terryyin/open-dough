@@ -114,7 +114,7 @@ Learnings:
 ### 2. Maintainers get an evidence-backed architecture recommendation and next optimization
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Slice 1's baseline exists → the maintainer reads the report's
 conclusions → it recommends what to retain or refine in the browser-to-backend
@@ -132,6 +132,23 @@ any ADR change only as a recommendation for the maintainer.
 Proof: each conclusion cites the slice-1 rows it rests on. The report names
 whether the intervals included a status transition and limits its claims to
 what was observed.
+
+Accepted proof (2026-12-02): the report's `## Conclusions` section cites a
+slice-1 row for every claim. It states that every interval contained a
+transition and that no CI status transition was observed. Its recommendations:
+
+- Retain the SSE stream, the host-status poll and the Sessions overview's
+  revision header.
+- Refine stream recovery after a redeploy, Taken-branch re-reads on unmoved
+  heads, whole-Board re-reads per trunk change, and the unchanged 15 s
+  story-notes and inbox polls.
+- The next optimization is shrinking the full Sessions overview answer. It
+  needs a quiet 5-minute "before" interval.
+- Candidate follow-ups for the maintainer: streams aborted after the redeploy,
+  and `ci-follow-up` answering 503.
+
+Learning: the report sits at the 250-line file-size limit after slice 1's
+tables were merged, so any further addition needs a split.
 
 ## Decisive premises
 
