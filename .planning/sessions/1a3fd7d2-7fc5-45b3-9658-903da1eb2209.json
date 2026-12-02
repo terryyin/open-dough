@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "1a3fd7d2-7fc5-45b3-9658-903da1eb2209",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T22:27:58.786Z",
+  "story": "SEED-423#report-a-missing-exact-run-without-inferring-coverage",
+  "ranges": [
+    {
+      "base": "7bedd0eebd10b29331187e7f03622021d6ebdd98",
+      "candidate": "3fcfcf98dd518852e83c94c84722a0f2d5d52887"
+    }
+  ]
+}
