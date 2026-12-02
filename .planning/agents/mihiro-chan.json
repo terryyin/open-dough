@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Mihiro-chan",
+  "email": "mihiro-chan@example.org",
+  "identity": "SEED-456#align-review-toolbar-and-panel-rows",
+  "mode": "story-branch",
+  "branch": "claude/line-up-back-to-board-and-the-files-row-on-every",
+  "host": "claude"
+}
