@@ -58,41 +58,58 @@ const openWithLandedRun = ({ agent = "claude", readRun = () => {} } = {}) =>
 
 const header = page.getByRole("region", { name: "Selected story" });
 
-test("the status row carries the summary above the title, the comparison controls share one row above the files, and Story Home counts the changed files", async () => {
+const titleBox = (story: ReturnType<typeof intentStoryCompare>) =>
+  story.header.element().querySelector("h2")?.getBoundingClientRect();
+
+test("the status row carries the identifier and comparison summary above the title", async () => {
   await openWithLandedRun({ agent: "Kaoru-chan" });
   await page.viewport(1280, 800);
   const story = intentStoryCompare();
-  const files = fileLayout();
   await expect.poll(story.summaryPortraitBeside).toBe("Kaoru-chan");
-  const heading = story.header.element().querySelector("h2");
-  const status = expectOneRow(story.identity, story.summary);
-  for (const box of status)
-    expect(box.bottom).toBeLessThanOrEqual(
-      heading?.getBoundingClientRect().top ?? -Infinity,
-    );
-  const row = [files.toggle, story.scope];
-  const boxes = expectOneRow(...row);
+  for (const box of expectOneRow(story.identity, story.summary))
+    expect(box.bottom).toBeLessThanOrEqual(titleBox(story)?.top ?? -Infinity);
+});
+
+test("the files toggle and the Review scope share one row between the title and the files", async () => {
+  await openWithLandedRun();
+  await page.viewport(1280, 800);
+  const story = intentStoryCompare();
+  const files = fileLayout();
+  await expect.element(story.scope).toBeVisible();
+  const boxes = expectOneRow(files.toggle, story.scope);
   expect(boxes[0]?.top).toBeGreaterThanOrEqual(
-    heading?.getBoundingClientRect().bottom ?? Infinity,
+    titleBox(story)?.bottom ?? Infinity,
   );
-  await expect.poll(story.homeCountText).toBe("1 changed file");
-  expect(story.headerText()).not.toContain("changed file");
-  expect(story.headerText()).not.toContain("Published completion —");
   const barBottom = Math.max(...boxes.map((box) => box.bottom));
   expect(
     story.viewTab("CI comparison").element().getBoundingClientRect().top,
   ).toBeGreaterThanOrEqual(barBottom);
   expect(files.browser().top).toBeGreaterThanOrEqual(barBottom);
   expect(files.browser().top - barBottom).toBeLessThanOrEqual(32);
+});
 
+test("Story Home counts the changed files while the header names neither the count nor the comparison", async () => {
+  await openWithLandedRun();
+  const story = intentStoryCompare();
+  await expect.poll(story.homeCountText).toBe("1 changed file");
+  expect(story.headerText()).not.toContain("changed file");
+  expect(story.headerText()).not.toContain("Published completion —");
+});
+
+test("the header shows no label of its own and no actions beside the title", async () => {
+  await openWithLandedRun();
   await expect.element(header).toBeVisible();
   expect(header.element().textContent).not.toContain("Selected story");
   expect(
     header.getByRole("button", { name: /^(Notes|Follow up)/ }).elements(),
   ).toHaveLength(0);
+});
 
+test("the comparison controls and the summary fit a 375px page", async () => {
+  await openWithLandedRun();
   await page.viewport(375, 800);
-  await controlsFit(...row, story.summary);
+  const story = intentStoryCompare();
+  await controlsFit(fileLayout().toggle, story.scope, story.summary);
 });
 
 test("the details follow the chosen comparison", async () => {

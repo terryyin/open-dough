@@ -178,4 +178,23 @@ export function intentStoryCompare() {
   };
 }
 
+const bottom = (element: Element) => element.getBoundingClientRect().bottom;
+
+// The Files sidebar's first row (Home, Intent only, Changes only) and the
+// selected file's Purpose and Proof tab row end at the same height.
+export async function expectRowsEndTogether() {
+  const filesRow = intentStoryCompare().sidebar.getByRole("group", {
+    name: "Files actions",
+  });
+  const tabs = page.getByRole("tablist", {
+    name: "Purpose and Proof",
+    exact: true,
+  });
+  await expect.element(filesRow).toBeVisible();
+  await expect.element(tabs).toBeVisible();
+  await expect
+    .poll(() => Math.abs(bottom(filesRow.element()) - bottom(tabs.element())))
+    .toBeLessThanOrEqual(1);
+}
+
 export { executionName } from "./intent-review-scope-page.ts";
