@@ -24,7 +24,7 @@ const reportOf = (facts) => ({
   ...facts,
 });
 
-test("the table names the attempt, how it relates to the requested revision, the recorded selection with each unit an entry holds, and gaps, then every unit's totals and each unit's own leads and folders", () => {
+test("the table names the attempt, how it relates to the requested revision, and gaps, then every unit's totals and each unit's own leads and folders", () => {
   const summary = makeMe.aCiProofSummary
     .withEntries(
       makeMe.aCiProofEntry
@@ -53,19 +53,6 @@ test("the table names the attempt, how it relates to the requested revision, the
         text: "earlier: the attempt's revision is an ancestor of the requested one, 2 commits before it; 1 in-scope path changed since",
         changed: [{ status: "M", path: "tests/proof.sh" }],
       },
-      selection: {
-        text: "test-selection command not recorded in the summary; read it from .github/workflows/ci.yml",
-        entries: [
-          {
-            path: "tests",
-            declared: "shell *.sh",
-            units: [
-              { unit: "case", parts: "2 of 2 parts present" },
-              { unit: "file", parts: "1 of 3 parts present, 2 missing" },
-            ],
-          },
-        ],
-      },
       gaps: ["tests: 1 test file failed in this attempt"],
       ranking: rankingOf(summary),
     }),
@@ -79,10 +66,6 @@ Source         GitHub Actions workflow ci.yml
 Attempt        run 41 attempt 1 (success) at ${revision}
 Compatibility  earlier: the attempt's revision is an ancestor of the requested one, 2 commits before it; 1 in-scope path changed since
   M  tests/proof.sh
-Selection      test-selection command not recorded in the summary; read it from .github/workflows/ci.yml
-  entry  declared    unit        parts
-  tests  shell *.sh  test cases  2 of 2 parts present
-                     test files  1 of 3 parts present, 2 missing
 Gaps           1
   - tests: 1 test file failed in this attempt
 Scope totals   per unit; results, time, shares and means never cross units
@@ -138,17 +121,6 @@ test("whatever a summary holds, the table stays within its byte limit, every lis
         path: long(index),
       })),
     },
-    selection: {
-      text: `test-selection command not recorded ${"x".repeat(5000)}`,
-      entries: entries.map((entry) => ({
-        path: entry.path,
-        declared: "x".repeat(500),
-        units: entry.evidence.map(({ unit }) => ({
-          unit,
-          parts: "1 of 1 parts present",
-        })),
-      })),
-    },
     gaps: Array.from(
       { length: 200 },
       (...[, index]) => `gap ${index} ${"x".repeat(2000)}`,
@@ -162,11 +134,7 @@ test("whatever a summary holds, the table stays within its byte limit, every lis
     `${Buffer.byteLength(text)} bytes`,
   );
   assert.doesNotMatch(text, /output cut/);
-  for (const more of [
-    "490 more changed paths",
-    "30 more selection rows",
-    "188 more gaps",
-  ])
+  for (const more of ["490 more changed paths", "188 more gaps"])
     assert.match(text, new RegExp(more));
   assert.equal(
     text
@@ -185,13 +153,6 @@ test("whatever a summary holds, the table stays within its byte limit, every lis
       changed: Array.from({ length: 20 }, (...[, index]) => ({
         status: "M",
         path: wideText(index),
-      })),
-    },
-    selection: {
-      text: wideText(0),
-      entries: report.selection.entries.map((entry) => ({
-        ...entry,
-        path: wideText(entry.path),
       })),
     },
     gaps: Array.from({ length: 40 }, (...[, index]) => wideText(index)),

@@ -1,8 +1,7 @@
 // The bounded text a lead reading prints (./ci-proof-leads.mjs), never the
 // raw summary: the requested revision, the attempt read and how it relates
-// to that revision, the recorded selection, gaps, per-unit totals, the
-// ranked leads and the folders beyond them
-// (./ci-proof-ranking-table.mjs). Every list is capped and every path or
+// to that revision, gaps, per-unit totals, the ranked leads and the folders
+// beyond them (./ci-proof-ranking-table.mjs). Every list is capped and every path or
 // reason shortened (./ci-proof-table-text.mjs), so the text stays within its
 // byte limit whatever the summary holds.
 import { rankingLines } from "./ci-proof-ranking-table.mjs";
@@ -10,16 +9,13 @@ import {
   bounded,
   capped,
   clip,
-  columns,
   count,
   elide,
   label,
-  unitText,
 } from "./ci-proof-table-text.mjs";
 
 const REASON_CHARACTERS = 220;
 const GAP_LINES = 12;
-const SELECTION_LINES = 10;
 const CHANGED_LINES = 10;
 
 /** @typedef {import("./ci-proof-ranking.mjs").Ranking} Ranking */
@@ -27,9 +23,7 @@ const CHANGED_LINES = 10;
 /**
  * What one lead reading found. `attempt` names the attempt read, its
  * revision and how it ended; `compatibility` relates it to the requested
- * revision; `selection` is what the summary records of the test selection,
- * each entry with each unit it holds;
- * each gap is one line;
+ * revision; each gap is one line;
  * `ranking` is absent, with `verdict` saying why, when nothing ranked.
  * @typedef {{
  *   readonly repository: string;
@@ -43,16 +37,6 @@ const CHANGED_LINES = 10;
  *   readonly compatibility?: {
  *     readonly text: string;
  *     readonly changed: readonly { status: string; path: string }[];
- *   };
- *   readonly selection?: {
- *     readonly text: string;
- *     readonly entries: readonly {
- *       path: string;
- *       declared: string;
- *       units: readonly (import("./ci-proof-scope.mjs").ScopeUnit & {
- *         parts: string;
- *       })[];
- *     }[];
  *   };
  *   readonly gaps: readonly string[];
  *   readonly ranking?: Ranking;
@@ -79,27 +63,6 @@ function attemptLines({ attempt, compatibility }) {
   ];
 }
 
-function selectionLines({ selection }) {
-  if (!selection) return [];
-  // One row for each unit an entry holds, the entry named on its first.
-  const rows = selection.entries.flatMap((entry) =>
-    entry.units.map((unit, index) => [
-      index === 0 ? elide(entry.path) : "",
-      index === 0 ? clip(entry.declared, 40) : "",
-      unitText(unit),
-      unit.parts,
-    ]),
-  );
-  return [
-    label("Selection", clip(selection.text, REASON_CHARACTERS)),
-    ...capped(
-      columns(["entry", "declared", "unit", "parts"], rows, []),
-      SELECTION_LINES + 1,
-      "selection rows",
-    ),
-  ];
-}
-
 /**
  * REPORT as the bounded text a lead reading prints.
  * @param {LeadsReport} report
@@ -115,7 +78,6 @@ export function leadsTable(report) {
     label("Requested", `${clip(requested.spec, 60)} = ${requested.revision}`),
     label("Source", clip(report.source, REASON_CHARACTERS)),
     ...attemptLines(report),
-    ...selectionLines(report),
     label("Gaps", gaps.length > 0 ? count(gaps.length) : "none"),
     ...gapLines,
     ...(gaps.length > GAP_LINES

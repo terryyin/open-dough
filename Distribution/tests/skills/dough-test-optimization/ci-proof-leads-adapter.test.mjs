@@ -107,10 +107,6 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
     lineOf(totals.text, "Leads"),
     "Leads          test cases: all 1 timed items, ranked by summed CI time",
   );
-  assert.match(
-    rowsOf(totals.text),
-    /\n tests python \*\*\/test_\*\.py test cases 1 of 1 parts present\n/,
-  );
   assert.deepEqual(
     adapter
       .requests()
@@ -160,10 +156,6 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
   assert.match(
     rowsOf(full.text),
     /\n 1 60\.5 98\.1% 2 30\.25 tests\/data_source\/test_jobs_live_commands_sharadar\.py\n/,
-  );
-  assert.equal(
-    lineOf(full.text, "Selection"),
-    "Selection      test-selection command not recorded in the summary; read it from the CI configuration behind this project's ciAdapter",
   );
   assert.deepEqual(
     adapter

@@ -15,7 +15,7 @@ import {
 import * as attempts from "./ci-proof-attempts.mjs";
 import * as evidenceGaps from "./ci-proof-gaps.mjs";
 import { leadsTable } from "./ci-proof-leads-table.mjs";
-import { projectOf, selectionOf } from "./ci-proof-project.mjs";
+import { projectOf } from "./ci-proof-project.mjs";
 import { LEAD_LIMIT, rankedLeads } from "./ci-proof-ranking.mjs";
 import { ancestryOf } from "./ci-proof-revisions.mjs";
 import { scopeOf } from "./ci-proof-scope.mjs";
@@ -24,10 +24,10 @@ const USAGE = `Usage: node <this skill>/scripts/ci-proof-leads.mjs [--revision <
 
 Run from this project's checkout. Prints a bounded table of test optimization
 leads from the CI proof this project retains: the attempt read and how its
-revision relates to the requested one (default HEAD), the recorded test
-selection and its gaps. Test cases and test files each have their
-own totals, leads ranked by summed CI time (up to ${LEAD_LIMIT} leads in all),
-and the folders holding most of the rest.
+revision relates to the requested one (default HEAD), and its gaps.
+Test cases and test files each have their own totals, leads ranked by summed
+CI time (up to ${LEAD_LIMIT} leads in all), and the folders holding most of
+the rest.
 The scope defaults to this project's Intent locations
 (.planning/open-dough.json). --summary reads a summary this project retains
 elsewhere instead of asking CI for it; when CI names the attempt for the
@@ -107,10 +107,7 @@ export async function leadsReport(
     signal = new AbortController().signal,
   } = {},
 ) {
-  const { root, requested, ci, locations, scope } = await projectOf(
-    request,
-    gitHub,
-  );
+  const { root, requested, ci, scope } = await projectOf(request, gitHub);
   const gaps = [];
   const ancestry = ancestryOf(root, requested.revision);
   const chosen = await choiceOf(ci, requested.revision, ancestry, signal, gaps);
@@ -154,10 +151,9 @@ export async function leadsReport(
     ancestry,
     scope ?? held.entries.map((entry) => entry.path),
   );
-  const selection = selectionOf(ci, held.entries, locations);
   const ranking = rankedLeads(held.items);
   return {
-    text: leadsTable({ ...report, compatibility, selection, ranking }),
+    text: leadsTable({ ...report, compatibility, ranking }),
     ranked: true,
   };
 }

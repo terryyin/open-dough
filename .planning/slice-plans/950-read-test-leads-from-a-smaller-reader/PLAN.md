@@ -89,7 +89,7 @@ still returns `passedOver` and `unknown`, now unread; slice 6 removes them.
 ### 3. Drop the Selection block
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Behavior: any reading → the table has no Selection block; an entry with
@@ -99,6 +99,10 @@ revision. Remove `selectionOf` and the Intent-location declaration text.
 
 Proof: `ci-proof-leads.test.mjs` and `ci-proof-scope-units.test.mjs`
 assert the missing-part gap and no Selection line.
+
+Accepted: the 11 reader test files pass; on origin/main only the Selection
+block disappears. `ScopeEntry.units[].present` is now unread; slice 5 removes
+it with the scope-item simplification.
 
 ### 4. One table renderer
 
