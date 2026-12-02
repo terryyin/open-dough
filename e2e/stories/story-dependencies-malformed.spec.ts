@@ -1,5 +1,4 @@
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
   shortRevision,
   parts,
@@ -11,9 +10,12 @@ import {
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   consumer,
-  test,
   twoDependencies,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
+import {
+  publishOrigin,
+  test,
+} from "../../dashboard/test-support/support/startOriginTest.ts";
 import {
   storyCard,
   storyInspect,
@@ -29,7 +31,7 @@ test("malformed and unreadable dependency facts block execution without blocking
   // block is not valid JSON.
   const dependencies = twoDependencies();
   const seed = ".planning/seeds/A.md";
-  const revision = await origin.publishRevision({
+  await origin.publishRevision({
     message: "Publish malformed dependency facts",
     files: {
       ...dependencies.files,
@@ -39,12 +41,7 @@ test("malformed and unreadable dependency facts block execution without blocking
       ),
     },
   });
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision,
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
+  const revision = await publishOrigin(page, origin);
   const canonical = await holdAuthenticatedReadsWhere(
     page,
     (query) => query.get("path") === seed && query.get("revision") === revision,

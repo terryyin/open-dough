@@ -168,7 +168,7 @@ initial canonical/agreeing association and keyboard observations in
 ### 4. Supplier disclosures read declared agreements
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The consumer discloses waiting and decision-needed agreements.
 Resolution publishes an evidence link and reduces the blocker count while
@@ -184,6 +184,14 @@ Not ready refusal at the installed Start.
 Proof: The disclosure/resolution case in `stories/story-dependencies.spec.ts`,
 plus `stories/story-dependencies-touch.spec.ts` and
 `stories/story-dependencies-malformed.spec.ts`.
+
+Delivered proof: the dependency, card-inspection and catalog-retry selector
+passed with authored lint and a strict proof record (6 tests). The three
+dependency specs take `test` from the Start fixture. Disclosure and malformed
+cases publish through `publishOrigin`. The touch case keeps its non-following
+origin. Story B and C resolutions keep the real `update-dependency` writer,
+which preserves the stored assessment bytes. The Start fixture pushes every
+named revision before the test, so it has slice 1's later-revision limit.
 
 ### 5. Supplier references reach the declared story
 

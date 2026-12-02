@@ -18,13 +18,16 @@ import {
   consumer,
   supplierB,
   supplierC,
-  test,
   twoDependencies,
   recordDependency,
   publishDependencies,
   secondInSeedB,
   suppliersInOneSeed,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
+import {
+  publishOrigin,
+  test,
+} from "../../dashboard/test-support/support/startOriginTest.ts";
 import {
   openUntilRead,
   untilPageRequestsAnswered,
@@ -72,13 +75,7 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   origin,
   dashboard,
 }) => {
-  const revision = (await origin.originGit("rev-parse", "main")).trim();
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision,
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
+  const revision = await publishOrigin(page, origin);
   await pausePageClock(page);
   const reads = collectAuthenticatedReads(page);
   await openUntilRead(page);
