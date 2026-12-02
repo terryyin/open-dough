@@ -6,13 +6,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
 import { leadsTable } from "../../../src/skills/dough-test-optimization/scripts/ci-proof-leads-table.mjs";
-import { selectionOf } from "../../../src/skills/dough-test-optimization/scripts/ci-proof-project.mjs";
 import { rankedLeads } from "../../../src/skills/dough-test-optimization/scripts/ci-proof-ranking.mjs";
 import { scopeOf } from "../../../src/skills/dough-test-optimization/scripts/ci-proof-scope.mjs";
 
 const repository = "owner/repo";
 const revision = "a1b2c3d".padEnd(40, "0");
-const ci = { repository, workflow: "ci.yml" };
 
 // The table a reading prints of HELD, the scope it read.
 const tableOf = (held) =>
@@ -21,7 +19,6 @@ const tableOf = (held) =>
     requested: { spec: "HEAD", revision },
     source: "GitHub Actions workflow ci.yml",
     gaps: held.gaps,
-    selection: selectionOf(ci, held.entries, []),
     ranking: rankedLeads(held.items),
   });
 
@@ -35,7 +32,7 @@ const sectionOf = (text, name) => {
   return lines.slice(start, end).map((line) => line.replace(/ +/g, " "));
 };
 
-test("an entry holding test cases and test files is one entry: each unit is named in its gaps and selection row, has its own totals and ranking, and no path or time crosses units", () => {
+test("an entry holding test cases and test files is one entry: each unit is named in its gaps and has its own totals and ranking, and no path or time crosses units", () => {
   const summary = makeMe.aCiProofSummary
     .withEntries(
       makeMe.aCiProofEntry
@@ -63,15 +60,6 @@ test("an entry holding test cases and test files is one entry: each unit is name
 
   const held = scopeOf(summary, ["tests"]);
 
-  assert.deepEqual(held.entries, [
-    {
-      path: "tests",
-      units: [
-        { unit: "case", of: 2, present: 1, missing: [2], ambiguous: [] },
-        { unit: "file", of: 1, present: 1, missing: [], ambiguous: [] },
-      ],
-    },
-  ]);
   assert.deepEqual(held.noBreakdown, ["tests"]);
   assert.deepEqual(held.gaps, [
     "tests: part 2 of 2 of its test cases missing; their results are not counted",
@@ -88,11 +76,6 @@ test("an entry holding test cases and test files is one entry: each unit is name
   );
 
   const text = tableOf(held);
-  assert.deepEqual(sectionOf(text, "Selection").slice(1), [
-    " entry declared unit parts",
-    " tests not an Intent location test cases 1 of 2 parts present, 1 missing",
-    " test files 1 of 1 parts present",
-  ]);
   assert.deepEqual(sectionOf(text, "Scope totals"), [
     "Scope totals per unit; results, time, shares and means never cross units",
     " unit entries paths results time s untimed",

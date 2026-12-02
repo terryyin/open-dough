@@ -1,6 +1,6 @@
 // The part of a CI proof summary a lead reading's scope holds
 // (./ci-proof-scope.mjs): its items at the granularity the summary supports,
-// its entries' part statuses, and the gaps that keep its figures partial.
+// and the gaps that keep its figures partial.
 // An entry with both declared units:
 // ./ci-proof-scope-units.test.mjs. Ranking them: ./ci-proof-ranking.test.mjs.
 import assert from "node:assert/strict";
@@ -58,12 +58,6 @@ test("an entry broken down by file puts each file in scope with its unit, result
       durationMs: 3000,
     },
   ]);
-  assert.deepEqual(whole.entries, [
-    {
-      path: "dashboard/tests",
-      units: [{ unit: "case", of: 1, present: 1, missing: [], ambiguous: [] }],
-    },
-  ]);
   assert.deepEqual(whole.gaps, []);
 
   const inside = scopeOf(summary, ["dashboard/tests/runtime", "tests"]);
@@ -88,12 +82,6 @@ test("missing and ambiguous parts stay gaps and their results are not counted; f
   );
 
   const held = scopeOf(summary, ["tests"]);
-  assert.deepEqual(held.entries[0], {
-    path: "tests",
-    units: [
-      { unit: "file", of: 4, present: 1, missing: [2, 3], ambiguous: [4] },
-    ],
-  });
   assert.deepEqual(held.gaps, [
     "tests: parts 2, 3 of 4 missing; their results are not counted",
     "tests: part 4 of 4 ambiguous (reported more than once); their results are not counted",

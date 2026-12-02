@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
-- [Read test optimization leads from a smaller reader](seeds/SEED-423-shrink-the-installed-distribution.md#read-test-leads-from-a-smaller-reader) — SEED-423#read-test-leads-from-a-smaller-reader ([plan](slice-plans/950-read-test-leads-from-a-smaller-reader/PLAN.md))
 - [Restore live dashboard updates after a redeploy](seeds/SEED-457-dashboard-traffic-follow-ups.md#restore-live-dashboard-updates-after-a-redeploy) — SEED-457#restore-live-dashboard-updates-after-a-redeploy ([plan](slice-plans/951-restore-live-dashboard-updates-after-a-redeploy/PLAN.md))
 
 ## Backlog list

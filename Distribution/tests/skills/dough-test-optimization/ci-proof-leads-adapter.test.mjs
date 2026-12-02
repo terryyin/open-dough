@@ -1,8 +1,8 @@
 // A lead reading (./ci-proof-leads.mjs) of a project whose CI is read
 // through a CI adapter: an adapter's proof answer without a file breakdown
-// is a gap whose remedy, the project's retained full summary through
-// --summary, then ranks its files; an adapter that fails to answer is a gap
-// with that remedy. GitHub Actions projects: ./ci-proof-leads.test.mjs.
+// is a one-line gap, and the project's retained full summary through
+// --summary then ranks its files; an adapter that fails to answer is a
+// one-line gap. GitHub Actions projects: ./ci-proof-leads.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeMe } from "../../support/makeMe.mjs";
@@ -60,7 +60,7 @@ const discovered = (revision) =>
     ],
   });
 
-test("an adapter's proof answer with totals only states the absent breakdown as a gap with the --summary remedy, and the retained full summary then ranks its files", async (t) => {
+test("an adapter's proof answer with totals only states the absent breakdown as a one-line gap, and the retained full summary then ranks its files", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -96,7 +96,7 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
     `Attempt        attemptId ${attemptId} (success) at ${revision}`,
   );
   assert.deepEqual(gapsOf(totals.text), [
-    `the CI adapter's proof answer carries no file breakdown for tests; remedy: save this project's retained full summary for attemptId ${attemptId} to a file and rerun with --summary <file>, as the full summary may carry one`,
+    `the CI adapter's proof answer carries no file breakdown for tests`,
     "tests: no file breakdown; its results rank as one entry total",
   ]);
   assert.match(
@@ -106,10 +106,6 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
   assert.equal(
     lineOf(totals.text, "Leads"),
     "Leads          test cases: all 1 timed items, ranked by summed CI time",
-  );
-  assert.match(
-    rowsOf(totals.text),
-    /\n tests python \*\*\/test_\*\.py test cases 1 of 1 parts present\n/,
   );
   assert.deepEqual(
     adapter
@@ -161,10 +157,6 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
     rowsOf(full.text),
     /\n 1 60\.5 98\.1% 2 30\.25 tests\/data_source\/test_jobs_live_commands_sharadar\.py\n/,
   );
-  assert.equal(
-    lineOf(full.text, "Selection"),
-    "Selection      test-selection command not recorded in the summary; remedy: read it from the CI configuration behind this project's ciAdapter",
-  );
   assert.deepEqual(
     adapter
       .requests()
@@ -174,7 +166,7 @@ test("an adapter's proof answer with totals only states the absent breakdown as 
   );
 });
 
-test("an adapter that fails to list or to answer proof is a gap with the --summary remedy, and nothing ranks", async (t) => {
+test("an adapter that fails to list or to answer proof is a one-line gap, and nothing ranks", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -188,7 +180,7 @@ test("an adapter that fails to list or to answer proof is a gap with the --summa
 
   assert.equal(unlisted.ranked, false);
   assert.deepEqual(gapsOf(unlisted.text), [
-    "the CI adapter could not list its attempts: it exited with status 3 (Pygardon CI service is unreachable); remedy: save this project's retained full summary of an attempt at or before the requested revision to a file and rerun with --summary <file>",
+    "the CI adapter could not list its attempts: it exited with status 3 (Pygardon CI service is unreachable)",
   ]);
 
   readThrough(
@@ -206,7 +198,7 @@ test("an adapter that fails to list or to answer proof is a gap with the --summa
   assert.match(
     gap,
     new RegExp(
-      `^the CI adapter could not give attemptId ${attemptId}'s summary: CI adapter returned invalid JSON: .*; remedy: save this project's retained full summary for attemptId ${attemptId} to a file and rerun with --summary <file>$`,
+      `^the CI adapter could not give attemptId ${attemptId}'s summary: CI adapter returned invalid JSON: .*$`,
     ),
   );
 });

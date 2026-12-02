@@ -1,5 +1,5 @@
-// Ranking a scope's items within each unit into leads, the folders beyond
-// them and the tail, with every unit's totals (./ci-proof-ranking.mjs).
+// Ranking a scope's items within each unit into leads and the folders
+// beyond them, with every unit's totals (./ci-proof-ranking.mjs).
 // Which items a summary puts in scope: ./ci-proof-scope.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -20,8 +20,6 @@ function entryOf(path, unit, files) {
     entry.withFile(file, { passed, durationMs });
   return entry.please();
 }
-
-const totalOf = (rows) => rows.reduce((sum, row) => sum + row.durationMs, 0);
 
 test("leads are a unit's largest items by summed time, at most 20, equal times in path order", () => {
   const files = Array.from({ length: 30 }, (...[, index]) => [
@@ -55,7 +53,7 @@ test("leads are a unit's largest items by summed time, at most 20, equal times i
   );
 });
 
-test("folders beyond the leads gather the rest, at most 10, and the tail holds what remains, so every timed second of the unit is counted once", () => {
+test("folders beyond the leads gather the rest, at most 10, ranked by their summed time", () => {
   const files = Array.from({ length: 20 }, (...[, index]) => [
     `dashboard/tests/big/b${String(index).padStart(2, "0")}.spec.ts`,
     1,
@@ -85,26 +83,13 @@ test("folders beyond the leads gather the rest, at most 10, and the tail holds w
   );
   assert.deepEqual(ranking.folders[0], {
     folder: "dashboard/tests/f11",
-    items: 3,
     paths: 3,
     results: 6,
     timedResults: 6,
     durationMs: 36_000,
     untimed: 0,
   });
-  assert.deepEqual(ranking.tail, {
-    items: 6,
-    paths: 6,
-    results: 12,
-    timedResults: 12,
-    durationMs: 9000,
-    untimed: 0,
-  });
   assert.equal(ranking.totalMs, 2_000_000 + 3 * 78 * 1000);
-  assert.equal(
-    totalOf(ranking.leads) + totalOf(ranking.folders) + ranking.tail.durationMs,
-    ranking.totalMs,
-  );
 });
 
 test("units stay apart: each has its totals and its own ranking of its own time, test cases before test files, sharing the lead and folder budget", () => {
@@ -152,10 +137,6 @@ test("units stay apart: each has its totals and its own ranking of its own time,
     ["file", 166_000, 10, 5],
   );
   assert.ok(files.leads.every((item) => item.unit === "file"));
-  assert.equal(
-    totalOf(files.leads) + totalOf(files.folders) + files.tail.durationMs,
-    files.totalMs,
-  );
 });
 
 test("items that recorded no duration count in the unit totals but never rank, and a unit with none timed has no ranking", () => {
@@ -174,7 +155,6 @@ test("items that recorded no duration count in the unit totals but never rank, a
     {
       unit: "case",
       entries: 1,
-      items: 2,
       paths: 2,
       results: 5,
       timedResults: 2,
@@ -184,7 +164,6 @@ test("items that recorded no duration count in the unit totals but never rank, a
     {
       unit: "file",
       entries: 1,
-      items: 1,
       paths: 0,
       results: 4,
       timedResults: 0,
@@ -193,12 +172,11 @@ test("items that recorded no duration count in the unit totals but never rank, a
     },
   ]);
   assert.deepEqual(
-    ranking.rankings.map(({ unit, leads, folders, tail }) => ({
+    ranking.rankings.map(({ unit, leads, folders }) => ({
       unit,
       leads: leads.map((item) => item.path),
       folders,
-      tail,
     })),
-    [{ unit: "case", leads: ["tests/timed.sh"], folders: [], tail: undefined }],
+    [{ unit: "case", leads: ["tests/timed.sh"], folders: [] }],
   );
 });

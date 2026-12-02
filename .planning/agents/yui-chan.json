@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yui-chan",
-  "email": "yui-chan@example.org",
-  "identity": "SEED-423#read-test-leads-from-a-smaller-reader",
-  "mode": "story-branch",
-  "branch": "claude/read-test-optimization-leads-from-a-smaller-read",
-  "host": "claude"
-}

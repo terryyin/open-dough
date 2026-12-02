@@ -1,8 +1,8 @@
 // A lead reading of a project whose CI is a GitHub Actions workflow
 // (./ci-proof-leads.mjs): the attempt it chooses for the requested revision,
-// how it labels that attempt, the recorded selection and the gaps it
-// reports. Refused routes: ./ci-proof-leads-gaps.test.mjs; summaries
-// retained elsewhere: ./ci-proof-leads-retained.test.mjs; a CI adapter's:
+// how it labels that attempt and the gaps it reports. Refused routes:
+// ./ci-proof-leads-gaps.test.mjs; summaries retained elsewhere:
+// ./ci-proof-leads-retained.test.mjs; a CI adapter's:
 // ./ci-proof-leads-adapter.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -59,7 +59,7 @@ const summaryOf = (run, ...more) =>
     )
     .please();
 
-test("a complete, successful attempt at the requested revision is read: the table names its repository, run and attempt, revision and selection, and ranks its files", async (t) => {
+test("a complete, successful attempt at the requested revision is read: the table names its repository, run and attempt and revision, and ranks its files", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -100,14 +100,6 @@ test("a complete, successful attempt at the requested revision is read: the tabl
     lineOf(text, "Compatibility"),
     "Compatibility  the attempt tested the requested revision",
   );
-  assert.equal(
-    lineOf(text, "Selection"),
-    "Selection      test-selection command not recorded in the summary; remedy: read it from .github/workflows/ci.yml",
-  );
-  assert.match(
-    rowsOf(text),
-    /\n tests shell \*\.sh test files 1 of 1 parts present\n/,
-  );
   assert.equal(lineOf(text, "Gaps"), "Gaps           none");
   assert.match(
     rowsOf(text),
@@ -126,14 +118,10 @@ test("a complete, successful attempt at the requested revision is read: the tabl
     { directory: checkout, repository, scope: ["e2e"] },
     { gitHub: github.asks },
   );
-  assert.match(
-    rowsOf(e2e.text),
-    /\n e2e not an Intent location test cases 1 of 1 parts present\n/,
-  );
   assert.match(rowsOf(e2e.text), /\n 1 9\.0 100\.0% 1 9\.00 e2e\/x\.feature\n/);
 });
 
-test("with only an earlier attempt at an ancestor, its revision is labelled with the commits since and the in-scope paths changed since, and passed-over attempts are gaps", async (t) => {
+test("a successful attempt at an ancestor is read over a failed one at the requested revision, its revision labelled with the commits since and the in-scope paths changed since", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -176,13 +164,9 @@ test("with only an earlier attempt at an ancestor, its revision is labelled with
   );
   assert.match(rowsOf(text), /\n M tests\/b\.sh\n/);
   assert.doesNotMatch(text, /docs\/notes\.md/);
-  assert.deepEqual(gapsOf(text), [
-    "the requested revision's run 42 attempt 1 ended failure; its proof is not read",
-    "1 completed attempt that could be read instead names a revision local Git does not have; fetch and rerun to consider it",
-  ]);
 });
 
-test("with no successful attempt, the newest failed one is read and its failed and missing results are reported as gaps", async (t) => {
+test("with no successful attempt at the requested revision or an ancestor, the newest failed one is read and its failed and missing results are reported as gaps", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -193,6 +177,9 @@ test("with no successful attempt, the newest failed one is read and its failed a
   const github = gitHubHolding({
     repository,
     runs: [
+      makeMe.aCiRun
+        .with({ id: 43, headSha: "f".repeat(40), conclusion: "success" })
+        .please(),
       makeMe.aCiRun
         .with({
           id: 42,
@@ -233,10 +220,6 @@ test("with no successful attempt, the newest failed one is read and its failed a
     "tests: part 2 of 2 missing; their results are not counted",
     "tests: 1 test file failed in this attempt",
   ]);
-  assert.match(
-    rowsOf(text),
-    /\n tests shell \*\.sh test files 1 of 2 parts present, 1 missing\n/,
-  );
   assert.ok(
     github.asked.includes(
       "repos/owner/repo/actions/runs/42/artifacts?name=ci-proof-summary-attempt-2&per_page=100",
