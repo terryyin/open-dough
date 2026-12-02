@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Hibiki-chan",
+  "email": "hibiki-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-423#ask-github-without-a-shared-request-owner",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
