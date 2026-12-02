@@ -332,7 +332,7 @@ drops from that list. The fixture helper `dashboard()` became `e2e()` beside
 ### 7. Remove the backend dual-runner glue and unused support
 
 Type: Structure (completes the story's removal)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: with no group naming a Playwright config, delete
@@ -361,6 +361,18 @@ npm run --silent lint -- --authored && npx tsc --build dashboard/tsconfig.json &
 
 Also rerun the slice 5 Distribution selection.
 
+Result: the failing specimen exited 1. Its record attempt carried `failed`
+and, after G1, its `errors`. The runtime, proof-record and spec-times specs,
+the frontend case and the Distribution selection passed. `combineGroupProof`
+became `groupProof`, and `groupArguments` no longer returns `reporter`. No
+backend wrapper lost its last caller: the unused `test-support` exports found
+had none at the story base either. In `dashboard-concurrent-runs.sh`, two
+concurrent preview starts in a `beforeAll` exceeded Vitest's 10 s hook timeout
+at load 10. The preview now starts inside its case with a 60 s case timeout,
+and three rounds passed. The whole group selected 2300 cases on `node`: 2299
+passed and `sessions-replay` skipped, strict status passed, in 522 s at load
+8–10.
+
 ## Proof ownership
 
 | Promise | Owner |
@@ -371,6 +383,13 @@ Also rerun the slice 5 Distribution selection.
 | Example 4: a Playwright-fixture backend spec fails the run | Slice 5 scratch refusal |
 | Full-suite admission unchanged | Slice 6 |
 | Every former legacy observation accounted for | Slices 1–4, with the suppliers' resolutions on the story's dependencies |
+
+## Story obligations
+
+### G1. A failed case's proof record carries no diagnostics
+Reported: slice 7 — "the record schema has no field for error text, which was already the case before this slice."
+Story clause: "The proof record carries it as failed with its diagnostics."
+Disposition: proved by slice 7: the failing specimen's record attempt carried `status: "failed"` and `errors` ["AssertionError: expected 1 to be 2 …"]; `Distribution/tests/support/ci-browser-groups.test.mjs` "a failed Vitest case's attempt in the group proof record carries its failure messages" keeps it
 
 ## Plan concerns
 

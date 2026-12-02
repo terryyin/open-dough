@@ -55,7 +55,6 @@ export function suiteRunnerLayer() {
       "Distribution/tests/support/check-stop-report.bash",
       "scripts/test-backend.mjs",
       "scripts/dashboard-group-run.mjs",
-      "scripts/retained-playwright.mjs",
       "scripts/spec-times-format.mjs",
       "dashboard/test-support/support/testFiles.mjs",
       "dashboard/test-support/support/suiteDeadline.mjs",

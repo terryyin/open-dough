@@ -1,9 +1,8 @@
 // Each browser test group once, as its runner and its CI job both take it:
 // the npm `command` its job in ../../../.github/workflows/ci.yml runs, its
 // OPEN_DOUGH_* settings `prefix`, the `directory` its configs live in and
-// labels specs relative to, its Playwright `config` unless it runs on Vitest
-// alone, its test `root` there and its CI `job`. Sharded groups use that
-// job's spec declarations. Their agreement with ci.yml:
+// labels specs relative to, E2E's Playwright `config`, its test `root` there
+// and its CI `job`. Sharded groups use that job's spec declarations. Their agreement with ci.yml:
 // ../../../Distribution/tests/support/ci-browser-groups.test.mjs.
 import { ciGroupSelection } from "./testFiles.mjs";
 
