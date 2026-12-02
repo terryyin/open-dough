@@ -1,6 +1,6 @@
-// Opt-in through the backend runner's normal npm command and a direct
-// Playwright config from another working directory. Nest target is the
-// backend group's quick Playwright case (QuietReporter moved to Vitest).
+// Playwright proof-record opt-in, which only E2E Test keeps, through its
+// normal npm command and a direct Playwright config from another working
+// directory. Nest target is the E2E group's quick case.
 import { afterAll, expect, test } from "vitest";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
@@ -15,9 +15,11 @@ import {
 
 afterAll(removeProofDirectories);
 
-const nestedSpec = "launches/agent-launch-options-rules.spec.ts";
-const nestedTitle = "accepts a definition with or without groups and focuses";
-const nestedTarget = path.join(repoRoot, "dashboard/backend-tests", nestedSpec);
+const nestedSpec = "runtime/browser-identity.spec.ts";
+const nestedTitle =
+  "the dashboard's tab, bookmark and touch icons are Open Dough's supplied exports";
+const nestedTarget = path.join(repoRoot, "e2e", nestedSpec);
+const nestedConfig = path.join(repoRoot, "e2e/playwright.config.ts");
 
 for (const entry of [
   "normal npm",
@@ -33,25 +35,25 @@ for (const entry of [
           path.join(repoRoot, "node_modules/playwright/cli.js"),
           "test",
           "--config",
-          path.join(repoRoot, "dashboard/backend.playwright.config.ts"),
+          nestedConfig,
           ...selection,
         ]
-      : ["run", "--silent", "test:dashboard:backend", "--", ...selection];
+      : ["run", "--silent", "test:e2e", "--", ...selection];
     const cwd = direct ? directory : repoRoot;
     // The surrounding CI share excludes the target of this independent run.
     // Exercise that inherited condition even when this spec runs locally.
-    const splitVariable = "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT";
+    const splitVariable = "OPEN_DOUGH_E2E_SPLIT";
     const inheritedSplit = process.env[splitVariable];
     const excludingSplit = splitExcluding(nestedTarget, {
-      directory: "dashboard",
-      root: "backend-tests",
-      job: "dashboard-backend",
+      directory: "e2e",
+      root: ".",
+      job: "e2e",
     });
     let run: ReturnType<typeof startProofCommand>;
     try {
       process.env[splitVariable] = excludingSplit;
       run = startProofCommand(direct ? process.execPath : "npm", args, cwd, {
-        OPEN_DOUGH_DASHBOARD_BACKEND_PROOF_RECORD: recordPath,
+        OPEN_DOUGH_E2E_PROOF_RECORD: recordPath,
         // On CI this config also writes an HTML report, which empties its
         // folder first. Concurrent nested runs sharing the checkout's
         // folder would remove one another's report mid-write, so each
@@ -60,7 +62,7 @@ for (const entry of [
       });
     } finally {
       if (inheritedSplit === undefined)
-        delete process.env["OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT"];
+        delete process.env["OPEN_DOUGH_E2E_SPLIT"];
       else process.env[splitVariable] = inheritedSplit;
     }
     expect(await run.result).toMatchObject({
@@ -74,10 +76,7 @@ for (const entry of [
       selectedCount: 1,
       run: {
         cwd: realpathSync(cwd),
-        configFile: path.join(
-          repoRoot,
-          "dashboard/backend.playwright.config.ts",
-        ),
+        configFile: nestedConfig,
         listing: false,
       },
       terminal: { runnerStatus: "passed", strictStatus: "passed" },

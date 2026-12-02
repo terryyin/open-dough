@@ -83,10 +83,10 @@ Exclusions:
   (`e2e/runtime/browser-identity.spec.ts`, its full title) for both the npm
   and direct-config entries, with E2E's split, proof-record variable and
   config. Its promise is Playwright proof-record opt-in, which only E2E keeps.
-- `groupRunnerExamples.ts` names the backend group's Vitest example. That
-  is `agent-launch-options-rules.spec.ts` on
-  `dashboard/backend.vitest.config.mts`, project `node`, as the frontend
-  entry names its own config and project.
+- `groupRunnerExamples.ts` names the backend group's Vitest example,
+  `agent-launch-options-rules.spec.ts`. Its entries carry only group, name
+  and spec: `runner-ownership.spec.ts`, their one reader, uses no config,
+  project or grep, so slice 3 removed those fields.
 - `landed-ci-server-lifetime.spec.ts` proves `landedCiHistoryTest.ts`.
   At `2f290065d` that fixture has no other spec consumer. A comment in
   `runtime/test-preparation-boundary.spec.ts` names it, and Distribution's
@@ -177,12 +177,12 @@ end by hand.
 ### 3. Keep the runner examples on the Vitest specimen
 
 Type: Structure (enables slice 5)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: convert `launches/agent-launch-options-rules.spec.ts` in place
-to plain Vitest. Point the backend entry of `groupRunnerExamples.ts` at
-`dashboard/backend.vitest.config.mts`, project `node`. Retarget
+to plain Vitest, which the backend entry of `groupRunnerExamples.ts`
+names. Retarget
 `intent/proof-record-entry.spec.ts` to the E2E quick case as Current
 decisions describe, asserting the full case title, and update its header.
 
@@ -201,6 +201,9 @@ npm run --silent lint -- --authored && \
 ```
 
 Expect 17 + 2 + 4 Node Vitest cases passed.
+
+Result: 23 passed on project `node`; dropping the E2E proof-record reporter
+failed both entries on the missing record. The full-title premise holds.
 
 ### 4. Account for every remaining legacy backend spec
 
