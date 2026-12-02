@@ -33,7 +33,7 @@ reruns, and changes to the deployed Dashboard are outside this story.
 ### 1. Observe the owner on the live Dashboard and CI workload
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With a verified repository, private machine state and the existing
 GitHub login, launch two loopback Dashboard boundary processes and release
@@ -73,6 +73,28 @@ Proof: Both fresh Dashboard reads return a CI judgment for `main` and the
 diagnostic returns the configured workflow. The measured interval and
 provider-call log reconcile with those outcomes, including any extra calls,
 or the probe records the point it could not reach.
+
+Result (owner baseline, measured run `owner2`, origin/main `2de9610f4`
+unchanged across the run): both Dashboards answered `pass` for revision
+`6470fd59f`, run 46898856825, equal ignoring `checkedAt`. The diagnostic
+returned `ci.yml` (id 351271804, CI, active). 3 client reads, 3 API
+invocations all made by one owner (spawned by the CLI, joined by both
+Dashboards), 2 unique request keys, peak API overlap 1. The workflow read ran
+twice (382–798 ms for the CLI, 3225–3756 ms for the Dashboards) because the
+owner shares only in-flight requests. One runs-list read (3770–6251 ms) was
+shared by both Dashboards. Separately: 4 `gh auth token` login discoveries
+and roughly 3.2 s of Dashboard Git origin verification before the first API
+call. Rate-limit headers: core 5000, remaining 4031→4028, no `retry-after`.
+Other activity on the account consumed quota concurrently.
+
+Learnings for slice 3: cold private homes clone the review repository
+(220–310 MB) and time out the 30 s read before any `gh` call, so measured
+runs start from APFS clones of homes warmed through the Dashboard. The owner
+outlives its callers for its 60 s idle timeout and must be ended by its
+recorded pid. The reusable harness is `run.sh`, `warm.sh`, `analyze.py` and
+the `bin/gh` wrapper in the job's scratch `slice1/` directory. Its runs accept
+`CHECKOUT=<disposable copy>` and extra `ENV=VALUE` pairs for a dispatch
+variant. Raw telemetry stays in the checkout's private evidence `slice1/`.
 
 ### 2. Compare the two modes during overlapping reads and rate-limit recovery
 
