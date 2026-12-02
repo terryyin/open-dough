@@ -75,6 +75,8 @@ Other sibling scopes remain as recorded in the seed.
   `dcb9bfda588df9f3b075f64d699e3e9424c0b3a0`.
 - Slice 2 accepted on the story branch at
   `fec82445707236bf943c3ebb875f8be4ac5669f4`.
+- Slice 3 accepted on the story branch at
+  `c506477b2480566c2dae02721e78f551e8e4281d`.
 
 ## Slices
 
@@ -160,7 +162,7 @@ preserved. The former Git setup helpers have no remaining callers.
 ### 4. A Taken branch admits files at its published comparison
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Declare the origin branch at the named story head and declare any
 local writer suffix separately. Review admits the original literal path and
@@ -175,6 +177,13 @@ diff/text and result inventory. Its independent assertions cover the
 published merge, unpublished gap, literal path, stale pin and offline
 read without requests. Trace the history to `intent-taken-branch-contributions`
 and any other readers if its shared shape changes.
+
+Seven backend cases and the Chromium contribution journey passed. The
+declared origin pins trunk and the story merge separately, and the writer
+suffix remains outside the published ancestry even after its explicit read
+into Review. The literal file and offline cases still advance origin only
+after the initial open. The browser's later push still comes from a separate
+writer and keeps the widened comparison and selection on refresh.
 
 ### 5. Board and Taken Review share the right branch refresh
 

@@ -37,17 +37,10 @@ export async function takenStoryReader(
 export const publishBranch = (writer: string) =>
   git(writer, "push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
 
-// Commits `text` to each named file as the story agent; returns the commit.
-export function commitStoryFile(
-  writer: string,
-  file: string,
-  text: string,
-  ...alongside: readonly string[]
-) {
-  for (const written of [file, ...alongside]) {
-    makeMe.theWorkspace(writer).writeAt(written, text).please();
-    git(writer, "--literal-pathspecs", "add", "--", written);
-  }
+// Commits the file as the story agent and returns the commit.
+export function commitStoryFile(writer: string, file: string, text: string) {
+  makeMe.theWorkspace(writer).writeAt(file, text).please();
+  git(writer, "--literal-pathspecs", "add", "--", file);
   git(
     writer,
     "-c",
