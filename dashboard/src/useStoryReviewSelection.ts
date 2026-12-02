@@ -1,6 +1,5 @@
 // Read the default comparison and retain explicit recorded choices on refresh.
 import { type StoryReview } from "./storyReviewContract.ts";
-import type { ComparisonChoice } from "./StoryReviewComparison.tsx";
 import { useReviewRead } from "./useReviewRead.ts";
 import { useStateKeyedBy } from "./stateKeyedBy.ts";
 import { preferredReviewRun } from "./storyReviewLandedRun.ts";
@@ -34,6 +33,11 @@ export function useStoryReviewSelection({
   readonly followsDefault?: boolean;
   readonly followInitialSync?: boolean;
 }) {
+  const { value: defaultRereads, set: rereadDefault } = useStateKeyedBy(
+    0,
+    keyedBy,
+  );
+  const { value: runRereads, set: rereadRun } = useStateKeyedBy(0, keyedBy);
   const defaultRead = useReviewRead(
     "review",
     storyReviewQuery({
@@ -43,7 +47,11 @@ export function useStoryReviewSelection({
       historical: historicalComparison,
       ...(followInitialSync ? { initialSync: true } : {}),
     }),
-    { round, enabled, readKey: followInitialSync ? keyedBy : undefined },
+    {
+      round: round + defaultRereads,
+      enabled,
+      readKey: followInitialSync ? keyedBy : undefined,
+    },
   );
   const {
     value: selection,
@@ -89,7 +97,9 @@ export function useStoryReviewSelection({
       ...(selection.explicit === true ? { explicit: true } : {}),
     });
   }
-  const selectedRun = runs.find((run) => run.key === selection.run);
+  const selectedRun = runs.find(
+    (run) => run.key === (selection.run ?? answered),
+  );
   const readsSelectedRun =
     selection.run !== undefined && answered !== selection.run;
   const runRead = useReviewRead(
@@ -100,7 +110,7 @@ export function useStoryReviewSelection({
       ...(followInitialSync ? { initialSync: true } : {}),
     }),
     {
-      round,
+      round: round + runRereads,
       enabled: enabled && readsSelectedRun,
       readKey: followInitialSync ? keyedBy : undefined,
     },
@@ -111,6 +121,10 @@ export function useStoryReviewSelection({
       ? runRead.answer
       : undefined;
   const onRun = (run: string) => {
+    if (selection.explicit && selectedRun?.key === run) {
+      if (readsSelectedRun) rereadRun(runRereads + 1);
+      else rereadDefault(defaultRereads + 1);
+    }
     setSelection({
       of: answer,
       run,
@@ -123,6 +137,7 @@ export function useStoryReviewSelection({
     review,
     runs,
     selectedRun,
+    chosenRun: selection.explicit ? selection.run : undefined,
     runKey: selection.run,
     published: answer?.kind === "published" ? answer : undefined,
     reading: defaultRead.reading || runRead.reading,
@@ -138,13 +153,8 @@ export function useStoryReviewSelection({
     // comparison, once its read settles.
     runUnread: readsSelectedRun ? unreadReview(runRead) : undefined,
     onRun,
-    // The published completion returns to the default answer.
-    onChoose: (choice: ComparisonChoice) => {
-      if (choice === "published") setSelection({ of: answer });
-      else {
-        const newest = preferredReviewRun(runs, (run) => run.comparison);
-        if (newest !== undefined) onRun(newest.key);
-      }
+    onDefault: () => {
+      setSelection({ of: answer });
     },
   };
 }

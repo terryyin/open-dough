@@ -1,14 +1,11 @@
-// Intent's review scope, the whole story or any of its sessions together,
-// chosen from a compact dropdown (./CompactSelect.tsx) whose closed combobox
-// names every chosen session, oldest first. An ad hoc session shows its title
-// after an "Ad hoc" icon. Whole story clears the choice; a session toggles
-// its own key, so options that read alike still choose their own session.
+// Intent's review scope: Whole story, a landed run, or sessions together.
+// Each entry keeps its own identity, even when runs and sessions share a key.
 import { Fragment } from "react";
 import { CompactSelect, type CompactSelectOption } from "./CompactSelect.tsx";
 import type { SessionScope } from "./storySessions.ts";
 import "./intent-scope-select.css";
 
-const wholeStory: CompactSelectOption = {
+const wholeStory = {
   id: "whole-story",
   label: "Whole story",
 };
@@ -24,21 +21,41 @@ function adHocLabel(title: string) {
 
 export function IntentScopeSelect({
   sessions,
+  runs,
+  selectedRun,
   chosen,
   onChosen,
+  onWholeStory,
+  onRun,
 }: {
   readonly sessions: readonly SessionScope[];
+  readonly runs: readonly { readonly key: string; readonly label: string }[];
+  readonly selectedRun: string | undefined;
   readonly chosen: readonly string[];
-  readonly onChosen: (chosen: readonly string[]) => void;
+  readonly onChosen: ((chosen: readonly string[]) => void) | undefined;
+  readonly onWholeStory: () => void;
+  readonly onRun: (run: string) => void;
 }) {
+  const runOptions = runs.map(({ key, label }) => ({
+    id: `run:${encodeURIComponent(key)}`,
+    label,
+    key,
+  }));
+  const sessionOptions = sessions.map(({ key, label, adHoc }) => ({
+    id: `session:${encodeURIComponent(key)}`,
+    label: adHoc ? adHocLabel(label) : label,
+    key,
+  }));
   const options: readonly CompactSelectOption[] = [
     wholeStory,
-    ...sessions.map(({ key, label, adHoc }) => ({
-      id: key,
-      label: adHoc ? adHocLabel(label) : label,
-    })),
+    ...runOptions,
+    ...sessionOptions,
   ];
-  const named = options.filter(({ id }) => chosen.includes(id));
+  const run = runOptions.find(({ key }) => key === selectedRun);
+  const named =
+    run === undefined
+      ? sessionOptions.filter(({ key }) => chosen.includes(key))
+      : [run];
   return (
     <CompactSelect
       name="Review scope"
@@ -56,13 +73,23 @@ export function IntentScopeSelect({
             ))
       }
       onCommit={({ id }) => {
-        onChosen(
-          id === wholeStory.id
-            ? []
-            : chosen.includes(id)
-              ? chosen.filter((key) => key !== id)
-              : [...chosen, id],
-        );
+        if (id === wholeStory.id) {
+          onWholeStory();
+          return;
+        }
+        const run = runOptions.find((option) => option.id === id);
+        if (run !== undefined) {
+          onRun(run.key);
+          return;
+        }
+        const session = sessionOptions.find((option) => option.id === id);
+        if (session !== undefined) {
+          onChosen?.(
+            chosen.includes(session.key)
+              ? chosen.filter((key) => key !== session.key)
+              : [...chosen, session.key],
+          );
+        }
       }}
       rootClassName="intent-scope-select"
       buttonClassName="intent-scope-select-button"

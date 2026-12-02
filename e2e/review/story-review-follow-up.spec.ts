@@ -177,7 +177,7 @@ test.describe("retained Done workspace", () => {
     await test.step("the Done story opens on Published completion with file Follow up", async () => {
       await review.files.choose(sharedFile);
       await review.diffs.expectShows(sharedFile);
-      await review.comparison.expectChosen("Published completion");
+      await review.comparison.expectChosen("Whole story");
       await review.diffs.expectFollowUp(storyName);
     });
 

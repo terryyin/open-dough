@@ -6,7 +6,12 @@
 // supplies the run keys, revisions and words. Choosing waits for no read.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { comparison } from "./support/reviewControls.ts";
+import {
+  openReviewScope,
+  pressReviewScopeOption,
+  reviewScope,
+  reviewScopeOptions,
+} from "./support/reviewControls.ts";
 
 export class ReviewLandedRun {
   readonly #review: Locator;
@@ -60,69 +65,69 @@ export class ReviewLandedRun {
   }
 
   #choices() {
-    return comparison(this.#review).locator(
-      "input[type=radio]:not([value=published])",
+    return reviewScopeOptions(this.#review).and(
+      this.#review.locator('[id*="-run:"]'),
     );
   }
 
   #choice(key: string) {
     return this.#choices().and(
-      this.#review.locator(`input[value=${JSON.stringify(key)}]`),
+      this.#review.locator(`[id$="-run:${encodeURIComponent(key)}"]`),
     );
   }
 
   async expectRunKeys(keys: readonly string[]) {
-    await this.#reveal();
+    const list = await openReviewScope(this.#review);
     await expect
       .poll(() =>
         this.#choices().evaluateAll((choices) =>
-          choices.map((choice) => choice.getAttribute("value")),
+          choices.map(({ id }) =>
+            decodeURIComponent(id.split("-run:")[1] ?? ""),
+          ),
         ),
       )
       .toEqual(keys);
+    await list.press("Escape");
     return this;
   }
 
   async expectRunCount(count: number) {
-    await this.#reveal();
+    const list = await openReviewScope(this.#review);
     await expect(this.#choices()).toHaveCount(count);
+    await list.press("Escape");
     return this;
   }
 
   async choose(key: string, using: "mouse" | "keyboard" = "mouse") {
-    await this.#reveal();
+    await openReviewScope(this.#review, using);
     const choice = this.#choice(key);
-    if (using === "keyboard") await choice.press("Space");
+    if (using === "keyboard")
+      await pressReviewScopeOption(this.#review, choice, "Space");
     else await choice.click();
     return this;
   }
 
   async chooseLatest() {
-    await this.#reveal();
-    await this.#choices().first().check();
+    await openReviewScope(this.#review);
+    await this.#choices().first().click();
     return this;
   }
 
   async expectOffered() {
-    await this.#reveal();
+    const list = await openReviewScope(this.#review);
     await expect(this.#choices().first()).toBeVisible();
+    await list.press("Escape");
     return this;
   }
 
   async expectChosen(key: string, options?: readonly (string | RegExp)[]) {
-    await this.#reveal();
-    await expect(this.#choice(key)).toBeChecked();
-    if (options) {
-      await expect(
-        comparison(this.#review)
-          .locator("label")
-          .filter({
-            has: this.#review
-              .page()
-              .locator("input[type=radio]:not([value=published])"),
-          }),
-      ).toHaveText([...options]);
-    }
+    const list = await openReviewScope(this.#review);
+    const choice = this.#choice(key);
+    await expect(choice).toHaveAttribute("aria-selected", "true");
+    const name = await choice.innerText();
+    if (options) await expect(this.#choices()).toHaveText([...options]);
+    await list.press("Escape");
+    await expect(reviewScope(this.#review)).toHaveText(name);
     return this;
   }
 }

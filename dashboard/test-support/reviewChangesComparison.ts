@@ -1,17 +1,15 @@
 // The comparison Review changes (./reviewChangesPage.ts) shows, as the reader
-// chooses it: the Comparison switch and an execution checkout session's runs.
-// Wherever these controls sit,
-// each operation first makes them reachable (they live in the details behind
-// the toolbar's eye today), so a scenario names the comparison it chooses,
-// never where the choice sits. Choosing waits for no read it starts.
+// chooses it from Review scope or from the remaining session run controls.
+// Scenarios name the comparison they choose. Choosing waits for no read.
 
 import { expect, type Locator } from "@playwright/test";
 import { tapWhereShown } from "./pageLayout.ts";
 import {
-  comparison,
-  comparisonChoice,
-  comparisonLabel,
-  expectShown,
+  openReviewScope,
+  pressReviewScopeOption,
+  reviewScope,
+  reviewScopeList,
+  reviewScopeOptions,
 } from "./support/reviewControls.ts";
 
 export type Using = "mouse" | "keyboard" | "touch";
@@ -26,63 +24,59 @@ export class ReviewComparison {
   }
 
   #choice(name: string) {
-    return comparisonChoice(this.#review, name, { exact: true });
+    return reviewScopeList(this.#review).getByRole("option", {
+      name,
+      exact: true,
+    });
   }
 
   async choose(name: string, using: Using = "mouse") {
-    await this.#reach();
+    await openReviewScope(this.#review, using);
     const choice = this.#choice(name);
-    if (using === "keyboard") await choice.press("Space");
+    if (using === "keyboard")
+      await pressReviewScopeOption(this.#review, choice, "Space");
     else if (using === "touch") {
-      const label = comparisonLabel(this.#review, name);
-      await label.scrollIntoViewIfNeeded();
-      await tapWhereShown(label);
-    } else await choice.check();
+      await choice.scrollIntoViewIfNeeded();
+      await tapWhereShown(choice);
+    } else await choice.click();
     return this;
   }
 
-  // Presses `key` with the keyboard on the comparison choice `name`.
   async press(name: string, key: string) {
-    await this.#reach();
-    await this.#choice(name).press(key);
+    await openReviewScope(this.#review, "keyboard");
+    await pressReviewScopeOption(this.#review, this.#choice(name), key);
     return this;
   }
 
-  // The switch says `name` is the one comparison shown.
   async expectChosen(name: string) {
-    await this.#reach();
-    await expectShown(this.#review, name);
+    await expect(reviewScope(this.#review)).toHaveText(name);
     return this;
   }
 
-  // Whether the switch offers `name` among the comparisons.
   async expectOffered(name: string, offered = true) {
-    await this.#reach();
+    const list = await openReviewScope(this.#review);
     await (offered
       ? expect(this.#choice(name)).toBeVisible()
       : expect(this.#choice(name)).toHaveCount(0));
+    await list.press("Escape");
     return this;
   }
 
-  // `name` is the one comparison offered, and it is chosen.
   async expectOnly(name: string) {
     await this.expectChosen(name);
-    await expect(this.#review.getByRole("radio")).toHaveCount(1);
+    await this.expectListed([name]);
     return this;
   }
 
-  // The comparisons the switch lists, in order, by their whole labels.
   async expectListed(labels: readonly string[]) {
-    await this.#reach();
-    await expect(comparison(this.#review).locator("label")).toHaveText([
-      ...labels,
-    ]);
+    const list = await openReviewScope(this.#review);
+    await expect(reviewScopeOptions(this.#review)).toHaveText([...labels]);
+    await list.press("Escape");
     return this;
   }
 
   async expectNoSwitch() {
-    await this.#reach();
-    await expect(comparison(this.#review)).toHaveCount(0);
+    await expect(reviewScope(this.#review)).toHaveCount(0);
     return this;
   }
 
@@ -109,20 +103,20 @@ export class ReviewComparison {
   // then each session by its workflow name, which its time follows. The
   // dropdown opens to read them and is dismissed after.
   async expectSessions(names: readonly string[]) {
-    await this.#openScopes();
-    await expect(this.#scopeOptions()).toHaveText(
+    await openReviewScope(this.#review);
+    await expect(this.#sessionOptions()).toHaveText(
       names.map((name) => new RegExp(`^\\s*${name}( — |$)`)),
     );
-    await this.#scopeList().press("Escape");
+    await reviewScopeList(this.#review).press("Escape");
     return this;
   }
 
   // Chooses the scope offered at `position` by Review scope, Whole story
   // first.
   async chooseSession(position: number) {
-    await this.#openScopes();
-    await this.#scopeOptions().nth(position).click();
-    await expect(this.#scopeList()).toHaveCount(0);
+    await openReviewScope(this.#review);
+    await this.#sessionOptions().nth(position).click();
+    await expect(reviewScopeList(this.#review)).toHaveCount(0);
     return this;
   }
 
@@ -131,23 +125,23 @@ export class ReviewComparison {
   // session rather than Whole story is.
   async expectSessionChosen(...positions: readonly number[]) {
     if (positions.length === 0) {
-      await expect(this.#scope()).not.toHaveText("Whole story");
+      await expect(reviewScope(this.#review)).not.toHaveText("Whole story");
       return this;
     }
-    await this.#openScopes();
+    await openReviewScope(this.#review);
     await expect(
-      this.#scopeOptions().and(
-        this.#scopeList().locator('[aria-selected="true"]'),
+      this.#sessionOptions().and(
+        reviewScopeList(this.#review).locator('[aria-selected="true"]'),
       ),
     ).toHaveCount(positions.length);
     const names: string[] = [];
     for (const position of positions) {
-      const option = this.#scopeOptions().nth(position);
+      const option = this.#sessionOptions().nth(position);
       await expect(option).toHaveAttribute("aria-selected", "true");
       names.push(((await option.textContent()) ?? "").trim());
     }
-    await expect(this.#scope()).toHaveText(names.join(", "));
-    await this.#scopeList().press("Escape");
+    await expect(reviewScope(this.#review)).toHaveText(names.join(", "));
+    await reviewScopeList(this.#review).press("Escape");
     return this;
   }
 
@@ -160,27 +154,10 @@ export class ReviewComparison {
     return this;
   }
 
-  #scope() {
-    return this.#review.getByRole("combobox", {
-      name: "Review scope",
-      exact: true,
-    });
-  }
-
-  #scopeList() {
-    return this.#review.getByRole("listbox", {
-      name: "Review scope",
-      exact: true,
-    });
-  }
-
-  #scopeOptions() {
-    return this.#scopeList().getByRole("option");
-  }
-
-  async #openScopes() {
-    if ((await this.#scopeList().count()) === 0) await this.#scope().click();
-    await expect(this.#scopeList()).toBeVisible();
+  #sessionOptions() {
+    return reviewScopeOptions(this.#review).and(
+      this.#review.locator('[id$="-whole-story"], [id*="-session:"]'),
+    );
   }
 
   #mergedCheck() {

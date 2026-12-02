@@ -1,6 +1,6 @@
 // The selected story's Review scope dropdown in its Compare group
 // (./intent-story-compare-page.ts): its closed combobox announces the chosen
-// scope, and its open list offers Whole story and each session.
+// scope, and its open list offers Whole story, landed runs and sessions.
 import { expect } from "vitest";
 import type { Locator } from "vitest/browser";
 
@@ -18,27 +18,41 @@ export function intentReviewScope(
   const scopeList = compare.getByRole("listbox", { name: "Review scope" });
   const scopeOption = (name: string) =>
     scopeList.getByRole("option", { name, exact: true });
+  const options = scopeList.getByRole("option");
+  const landingChoices = options.and(compare.getByCSS('[id*="-run:"]'));
+  const runChoice = (key: string) =>
+    landingChoices.and(
+      compare.getByCSS(`[id$="-run:${encodeURIComponent(key)}"]`),
+    );
   const openScope = async () => {
     if (scopeList.query() === null) await activate(scope);
     await expect.element(scopeList).toBeVisible();
+  };
+  const choose = async (option: Locator) => {
+    await openScope();
+    await activate(option);
   };
   return {
     scope,
     scopeList,
     scopeOption,
+    chooseRun: (key: string) => choose(runChoice(key)),
+    chooseLatestLanding: () => choose(landingChoices.first()),
+    expectRunChosen: async (key: string) => {
+      await openScope();
+      const choice = runChoice(key);
+      await expect.element(choice).toHaveAttribute("aria-selected", "true");
+      const name = textOf(choice.element()).trim();
+      await activate(scope);
+      await expect.element(scope).toHaveTextContent(name);
+    },
     // The scope dropdown's options by name, opening it first.
     scopeNames: async () => {
       await openScope();
-      return [...scopeList.element().querySelectorAll('[role="option"]')].map(
-        (option) => textOf(option).trim(),
-      );
+      return options.elements().map((option) => textOf(option).trim());
     },
     // Chooses the scope named `name` from the opened dropdown.
-    chooseScope: async (name: string) => {
-      await openScope();
-      await expect.element(scopeOption(name)).toBeVisible();
-      (scopeOption(name).element() as HTMLElement).click();
-    },
+    chooseScope: (name: string) => choose(scopeOption(name)),
   };
 }
 

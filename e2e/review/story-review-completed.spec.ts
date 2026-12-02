@@ -124,22 +124,22 @@ test("a CLI-completed story without a local launch opens fixed published changes
   });
   const withRun = await test.step("When I refresh the comparison choices", () =>
     reopened.refreshAndAnswer());
-  await test.step("Then Published completion keeps its original files and stays selected", async () => {
+  await test.step("Then Whole story keeps the published completion's original files", async () => {
     expect(withRun.answer).toMatchObject({
       kind: "published",
       completion,
       files: published.files,
     });
-    await withRun.comparison.expectChosen("Published completion");
+    await withRun.comparison.expectChosen("Whole story");
   });
   await test.step("When I choose the landed run", () =>
     withRun.landedRun.chooseLatest());
   await test.step("Then the review shows the fixed landing revision", () =>
     withRun.landedRun.expectShown(completion));
-  await test.step("When I switch back to Published completion", () =>
-    withRun.comparison.choose("Published completion"));
-  await test.step("Then Published completion is selected again", () =>
-    withRun.comparison.expectChosen("Published completion"));
+  await test.step("When I switch back to Whole story", () =>
+    withRun.comparison.choose("Whole story"));
+  await test.step("Then Whole story is selected again", () =>
+    withRun.comparison.expectChosen("Whole story"));
   await test.step("When I select the added file again", () =>
     withRun.files.choose("Added [literal]*.txt"));
   await test.step("Then it still shows the original published diff", () =>

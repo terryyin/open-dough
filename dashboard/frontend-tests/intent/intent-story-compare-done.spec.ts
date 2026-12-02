@@ -45,25 +45,26 @@ const openDoneWithCapturedRuns = () =>
       ),
   });
 
-test("a Done story chooses each captured result and returns to Published completion", async () => {
+test("a Done story chooses each captured result and returns to Whole story", async () => {
   const { locationRevisions, outsideCalls } = await openDoneWithCapturedRuns();
   const story = intentStoryCompare();
 
-  // It opens on Published completion, naming the completion revision,
-  // without a run choice.
-  await expect.element(story.choice("Published completion")).toBeChecked();
-  await expect.element(story.choice("All changes")).not.toBeInTheDocument();
-  await expect.element(story.choice("Commits")).not.toBeInTheDocument();
-  await expect.element(story.landingChoices.first()).toBeVisible();
+  // Whole story opens on Published completion and offers both landed runs.
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    `Refinement — ${launched(newer)} — 44444444`,
+    `Refinement — ${launched(older)} — 22222222`,
+  ]);
   await expect.element(story.collapsedControl).not.toBeInTheDocument();
   await expect.poll(story.revisions).toContain(doneCompletion.slice(0, 7));
 
   // Landed runs and the older run list its changes and name its tree.
   await story.chooseLatestLanding();
-  await expect.element(story.runChoice(newer.key)).toBeChecked();
+  await story.expectRunChosen(newer.key);
   await expect.poll(story.treeText).toContain("newer.txt");
   await story.chooseRun(older.key);
-  await expect.element(story.runChoice(older.key)).toBeChecked();
+  await story.expectRunChosen(older.key);
   await expect.poll(story.treeText).toContain("older.txt");
   await expect.poll(story.revisions).toContain(oid("2").slice(0, 7));
 
@@ -73,9 +74,8 @@ test("a Done story chooses each captured result and returns to Published complet
     .poll(() => new Set(locationRevisions))
     .toEqual(new Set([doneCompletion, oid("4"), oid("2")]));
 
-  // Published completion again returns to it.
-  await story.choose("Published completion");
-  await expect.element(story.landingChoices.first()).toBeVisible();
+  await story.chooseScope("Whole story");
+  await expect.element(story.scope).toHaveTextContent("Whole story");
   await expect.poll(story.revisions).toContain(doneCompletion.slice(0, 7));
   expect(outsideCalls()).toEqual([]);
 });
@@ -103,24 +103,16 @@ test("Intent names the launch, destination and captured revisions of the landed 
     .toContain(`From ${oid("1")} to ${oid("2")}.`);
 });
 
-test("Landed runs lists the captured runs as read, newest first, and the keyboard moves to the older run's changes", async () => {
+test("Review scope lists the landed runs newest first and selects the older run by keyboard", async () => {
   await openDoneWithCapturedRuns();
   const story = intentStoryCompare();
   await story.chooseLatestLanding();
-  await expect.element(story.runChoice(newer.key)).toBeChecked();
-  const listed = story.landingChoices
-    .elements()
-    .filter((element) => element instanceof HTMLInputElement);
-  expect(listed.map((option) => option.value)).toEqual(
-    runs.map((run) => run.key),
-  );
-  runs.forEach((run, at) => {
-    expect(listed[at]?.parentElement?.textContent).toContain(launched(run));
-  });
-
-  await userEvent.click(story.runChoice(newer.key));
-  await userEvent.keyboard("{ArrowDown}");
-  await expect.element(story.runChoice(older.key)).toBeChecked();
+  await story.expectRunChosen(newer.key);
+  story.scope.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(story.scopeList).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await story.expectRunChosen(older.key);
   await expect.poll(story.treeText).toContain("older.txt");
 });
 
@@ -135,23 +127,23 @@ test("a newer default run moves an unchosen run but not a chosen one while the o
       return Promise.resolve(landedDefault);
     },
   });
-  // Each default answer's landed tree is its own, so only the run chosen is
-  // observed here.
   const story = intentStoryCompare();
-  await expect.element(story.runChoice(older.key)).toBeChecked();
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  await expect.poll(story.treeText).toContain("older.txt");
 
   // A later default naming the newer run moves Intent to it when no run was
   // chosen.
   landedDefault = landedOn(newer, "newer");
   await story.refresh();
-  await expect.element(story.runChoice(newer.key)).toBeChecked();
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  await expect.poll(story.treeText).toContain("newer.txt");
 
   // After choosing the older run, a newer default keeps it.
   await story.chooseRun(older.key);
-  await expect.element(story.runChoice(older.key)).toBeChecked();
+  await story.expectRunChosen(older.key);
   const asked = defaultsAsked;
   await story.refresh();
   await expect.poll(() => defaultsAsked).toBeGreaterThan(asked);
-  await expect.element(story.runChoice(older.key)).toBeChecked();
+  await story.expectRunChosen(older.key);
   expect(outsideCalls()).toEqual([]);
 });

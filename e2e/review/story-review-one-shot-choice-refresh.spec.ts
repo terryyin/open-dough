@@ -141,7 +141,7 @@ test("Refresh replaces an expired choice with the remaining captured run and fal
   ]);
   await review.refresh();
   await review.expectRead();
-  await review.comparison.expectNoSwitch();
+  await review.landedRun.expectRunCount(1);
   await review.expectText("no captured landing comparison");
   await review.files.expectNoBrowser();
   await review.diffs.expectAbsent();

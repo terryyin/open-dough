@@ -127,10 +127,10 @@ export function useStoryComparison({
     review,
     reading,
     problem,
-    onChoose,
     onRun,
     runs,
     selectedRun,
+    chosenRun,
     runKey,
     runUnread,
     published,
@@ -210,11 +210,14 @@ export function useStoryComparison({
                 ? "published"
                 : undefined,
           isDefault: review === defaultReview && !includesMerged,
-          published: hasPublishedChoice,
           runs,
           selectedRun,
+          chosenRun,
           onRun,
-          onChoose,
+          onWholeStory: () => {
+            onChosen([]);
+            storySelection.onDefault();
+          },
           includeMergedChanges: canIncludeMerged ? includesMerged : undefined,
           onIncludeMergedChanges: setIncludeMerged,
           onRefresh,

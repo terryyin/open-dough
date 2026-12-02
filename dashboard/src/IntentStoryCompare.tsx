@@ -1,9 +1,7 @@
 // A story opens its published comparison with available landing choices;
 // Refresh sits in the comparison details (`./IntentComparisonBar.tsx`).
 import {
-  ComparisonChoices,
   ComparisonInclusion,
-  comparisonName,
   type ComparisonChoice,
 } from "./StoryReviewComparison.tsx";
 import { launchKindName } from "./launchWorkflow.ts";
@@ -15,11 +13,11 @@ import { IntentScopeSelect } from "./IntentScopeSelect.tsx";
 export type StoryCompare = {
   readonly shown: ComparisonChoice | undefined;
   readonly isDefault: boolean;
-  readonly published: boolean;
   readonly runs: readonly ReviewRunChoice[];
   readonly selectedRun: ReviewRunChoice | undefined;
+  readonly chosenRun: string | undefined;
   readonly onRun: (run: string) => void;
-  readonly onChoose: (choice: ComparisonChoice) => void;
+  readonly onWholeStory: () => void;
   readonly includeMergedChanges: boolean | undefined;
   readonly onIncludeMergedChanges: (include: boolean) => void;
   readonly onRefresh: () => void;
@@ -49,47 +47,32 @@ export function IntentStoryCompare({
 }: {
   readonly compare: StoryCompare;
 }) {
-  const choices = [
-    ...(compare.published
-      ? [{ key: "published", label: comparisonName("published") }]
-      : []),
-    ...compare.runs.map((run) => ({
-      key: run.key,
-      label: [
-        landedRunName(run),
-        run.comparison?.revision.slice(0, 8) ?? "No published comparison",
-      ].join(" — "),
-    })),
-  ];
+  const sessions = compare.sessions ?? [];
+  const runs = compare.runs.map((run) => ({
+    key: run.key,
+    label: [
+      landedRunName(run),
+      run.comparison?.revision.slice(0, 8) ?? "No published comparison",
+    ].join(" — "),
+  }));
   return (
     <div className="intent-story-compare" aria-label="Compare" role="group">
-      {compare.sessions !== undefined &&
-        compare.sessions.length > 0 &&
-        compare.onChosen !== undefined && (
-          <IntentScopeSelect
-            sessions={compare.sessions}
-            chosen={compare.chosen ?? []}
-            onChosen={compare.onChosen}
-          />
-        )}
+      {(sessions.length > 0 || runs.length > 0) && (
+        <IntentScopeSelect
+          sessions={sessions}
+          runs={runs}
+          selectedRun={compare.chosenRun}
+          chosen={compare.chosen ?? []}
+          onChosen={compare.onChosen}
+          onWholeStory={compare.onWholeStory}
+          onRun={compare.onRun}
+        />
+      )}
       {compare.ranges !== undefined && (
         <PublishedRangeSwitch
           ranges={compare.ranges}
           selected={compare.runKey}
           onSelect={compare.onRun}
-        />
-      )}
-      {choices.length > 1 && (
-        <ComparisonChoices
-          choices={choices}
-          shown={compare.selectedRun?.key ?? compare.shown}
-          onReselect={(key) => {
-            if (key !== "published") compare.onRun(key);
-          }}
-          onChoose={(key) => {
-            if (key === "published") compare.onChoose(key);
-            else compare.onRun(key);
-          }}
         />
       )}
       {compare.selectedRun?.comparison === undefined &&

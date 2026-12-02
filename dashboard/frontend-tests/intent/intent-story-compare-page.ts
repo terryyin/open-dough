@@ -27,7 +27,7 @@ const textOf = (element: Element | null | undefined) =>
 export async function activateComparisonControl(control: Locator) {
   await expect
     .poll(
-      () => control.query()?.matches(":enabled:not([aria-disabled='true'])"),
+      () => control.query()?.matches(":not(:disabled, [aria-disabled='true'])"),
       { interval: 5 },
     )
     .toBe(true);
@@ -45,12 +45,6 @@ export function intentStoryCompare() {
   });
   const compare = header.getByRole("group", { name: "Compare" });
   const purpose = intent.getByRole("region", { name: "Purpose", exact: true });
-  // The landed runs' choices, apart from the Review scope dropdown beside them.
-  const landingChoices = compare
-    .getByRole("radiogroup", { name: "Comparison", exact: true })
-    .getByRole("radio", { name: / — / });
-  const runChoice = (key: string) =>
-    landingChoices.and(page.getByCSS(`[value="${CSS.escape(key)}"]`));
   type View = "CI comparison" | "Intent coverage";
   const storyViews = intent.getByRole("tablist", {
     name: "Story Home",
@@ -96,12 +90,6 @@ export function intentStoryCompare() {
     alertText: () => alert.query()?.textContent.trim(),
     retry: () => activateButton(retryControl),
     retryControl,
-    // The captured landed run chosen, offered with Landed runs.
-    landingChoices,
-    runChoice,
-    chooseRun: (key: string) => activateComparisonControl(runChoice(key)),
-    chooseLatestLanding: () =>
-      activateComparisonControl(landingChoices.first()),
     ...intentStoryEvidence(intent, view, activateComparisonControl),
     // How many of Intent's controls are pressed, as a selected file is.
     pressedControlCount: () =>
@@ -116,8 +104,6 @@ export function intentStoryCompare() {
       textOf(header.element().querySelector(".intent-story-revisions")),
     ...intentReviewScope(compare, activateComparisonControl),
     choice: (name: string) => compare.getByRole("radio", { name }),
-    choose: (name: string) =>
-      activateComparisonControl(compare.getByRole("radio", { name })),
     includeMerged: compare.getByRole("checkbox", {
       name: "Include merged changes",
     }),

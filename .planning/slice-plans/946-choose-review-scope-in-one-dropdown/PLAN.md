@@ -66,7 +66,7 @@ spec to its focused command.
 ### 1. Whole story and landed runs are chosen from Review scope
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A Done story has a published completion and landed runs. Its Review
 scope dropdown reads “Whole story”. Opened, it lists Whole story, each landed
@@ -90,6 +90,23 @@ summary texts that say “Published completion” stay.
 Proof: the cases in rows 1–3 of the proof table and the consumer trace with
 terms `Comparison`, `radiogroup`, `Published completion`, `Landed runs`,
 `comparisonChoice`, `expectNoSwitch`, `landedRun`.
+
+Accepted proof uses `openWithLandedRun` in `intent-story-comparison-bar.spec.ts`
+to check the ordered entries, closed value, local reread, default return and row
+bounds. The session-evidence case checks the active session’s comparison sources
+and available choices. The E2E cases check actual retained-run selection,
+Refresh, the no-choice case, and narrow-screen persistence with the drawer closed.
+The frontend cohorts passed 72 and 5 tests. E2E passed 29 cases, and the final
+narrow-drawer case passed after correcting its attempt to click through the drawer.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-comparison-bar.spec.ts frontend-tests/intent/intent-story-compare-done.spec.ts frontend-tests/intent/intent-story-compare-evidence.spec.ts frontend-tests/intent/intent-story-compare-gaps.spec.ts frontend-tests/intent/intent-story-compare-selected-counts.spec.ts frontend-tests/intent/intent-story-compare-session-evidence.spec.ts frontend-tests/intent/intent-story-compare-fixed.spec.ts frontend-tests/intent/intent-story-compare-reading.spec.ts frontend-tests/intent/intent-story-result-browser.spec.ts frontend-tests/intent/intent-story-compare-sessions.spec.ts frontend-tests/intent/intent-story-compare-session-runs.spec.ts frontend-tests/intent/intent-session-review-opening.spec.ts frontend-tests/intent/intent-session-scope-titles.spec.ts frontend-tests/intent/intent-story-session-details.spec.ts frontend-tests/intent/intent-story-session-details-kept.spec.ts frontend-tests/intent/intent-test-optimization-candidates.spec.ts frontend-tests/intent/intent-summary-story-comparison-sort.spec.ts frontend-tests/intent/intent-story-views-narrow.spec.ts frontend-tests/intent/intent-files-drawer.spec.ts frontend-tests/intent/intent-sidebar-toggle.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:frontend -- frontend-tests/intent/intent-story-compare-session-evidence.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES OPEN_DOUGH_E2E_PROOF_RECORD=/Users/terryyin/git/open-dough/.git/worktrees/choose-review-scope-in-one-dropdown/open-dough/evidence/slice-1-e2e-proof.json npm run --silent test:e2e -- --workers=2 e2e/intent/intent-done-retained-workspace.spec.ts e2e/intent/intent-published-range-source.spec.ts e2e/intent/intent-session-scope.spec.ts e2e/navigation/side-panel-content-replacement.spec.ts e2e/navigation/side-panel-content-switching.spec.ts e2e/review/recently-done-one-shot-review.spec.ts e2e/review/story-review-completed-merge-edits.spec.ts e2e/review/story-review-completed.spec.ts e2e/review/story-review-follow-up.spec.ts e2e/review/story-review-one-shot-choice-races.spec.ts e2e/review/story-review-one-shot-choice-refresh.spec.ts e2e/review/story-review-one-shot-choice.spec.ts e2e/review/story-review-one-shot-unavailable.spec.ts e2e/review/story-review-one-shot.spec.ts e2e/review/story-review-recorded-landing.spec.ts e2e/review/story-review-story-branch-landed.spec.ts e2e/sessions/recently-done-published-sessions.spec.ts
+npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES OPEN_DOUGH_E2E_PROOF_RECORD=/Users/terryyin/git/open-dough/.git/worktrees/choose-review-scope-in-one-dropdown/open-dough/evidence/slice-1-e2e-drawer-proof.json npm run --silent test:e2e -- e2e/review/story-review-one-shot-choice-races.spec.ts
+```
+
+The independent refactor removed the unused radio default and reselect callback. The two surviving radio groups passed 9 focused checks in the session-runs and session-evidence specs.
 
 ### 2. Several selected sessions read “Multiple selected”
 
@@ -176,6 +193,19 @@ consumer trace settles it, and this does not change sizing.
   row-layout case. Neither waits for the other.
 - Four Behavior slices. Each removes one control and has its own proof loop,
   and each can land alone.
+
+## Execution context
+
+- Owned worktree: `/Users/terryyin/git/open-dough/.worktrees/choose-review-scope-in-one-dropdown`
+  on `codex/choose-review-scope-in-one-dropdown`, starting from `c1ede564c`.
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`, agent
+  Mana-chan. Execution publishes to `origin/codex/choose-review-scope-in-one-dropdown`.
+  Integration target: `origin/main`. Default checkout: `/Users/terryyin/git/open-dough`.
+- Accepted Take `eb517b09f94e1acd062f7d0c4957fa6c85c57ad8` was confirmed on the
+  story branch. The worktree passed the locked npm install and native Chromium check.
+- Codex observer for `terryyin/open-dough`, workflow `ci.yml`, coordinator
+  `09d029ec-957b-41fd-a206-ee25b0b042b6`, mailbox `/tmp/dough-ci-501/watch-NLbZlS`,
+  PID `19063`, session `94223`, cell `g2:10`.
 
 ## Local verification
 

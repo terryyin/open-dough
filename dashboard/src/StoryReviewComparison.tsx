@@ -1,4 +1,4 @@
-// Accessible comparison choices for published completions and retained runs.
+// Accessible range choices and the merged-change inclusion setting.
 
 import { useId, type ReactNode } from "react";
 
@@ -6,13 +6,12 @@ export type ComparisonChoice = "landed" | "published";
 export const comparisonName = (choice: ComparisonChoice) =>
   choice === "landed" ? "Landed runs" : "Published completion";
 
-// The Comparison switch itself: one native radio per choice, in order.
+// One native radio per offered range, in order.
 export function ComparisonChoices<Key extends string>({
   choices,
   shown,
   onChoose,
-  onReselect,
-  label = "Comparison",
+  label,
 }: {
   readonly choices: readonly {
     readonly key: Key;
@@ -20,8 +19,7 @@ export function ComparisonChoices<Key extends string>({
   }[];
   readonly shown: Key | undefined;
   readonly onChoose: (key: Key) => void;
-  readonly onReselect?: (key: Key) => void;
-  readonly label?: string;
+  readonly label: string;
 }) {
   const name = useId();
   return (
@@ -37,13 +35,6 @@ export function ComparisonChoices<Key extends string>({
             name={name}
             value={key}
             checked={shown === key}
-            onClick={
-              shown === key && onReselect
-                ? () => {
-                    onReselect(key);
-                  }
-                : undefined
-            }
             onChange={() => {
               onChoose(key);
             }}

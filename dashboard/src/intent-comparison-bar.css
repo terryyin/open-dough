@@ -74,15 +74,3 @@
 .intent-comparison-bar-agent > .agent-portrait {
   --portrait-size: 1.5rem;
 }
-
-/* Each choice keeps one line; a long landed-run label ends in an ellipsis,
-   its full words kept as the radio's name and its revisions in the details. */
-.intent-story-compare .story-review-comparison label {
-  display: inline-block;
-  max-width: 16rem;
-  padding: 0.15rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: middle;
-}
