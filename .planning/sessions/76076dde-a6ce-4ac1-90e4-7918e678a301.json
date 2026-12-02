@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "76076dde-a6ce-4ac1-90e4-7918e678a301",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T22:17:00.700Z",
+  "story": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
+  "ranges": [
+    {
+      "base": "0cc4c9bfd37287fab64cb5ff26345558d73e4c28",
+      "candidate": "2281e35615dd12e3dab60330760bb102ec78e51d"
+    }
+  ]
+}
