@@ -66,22 +66,47 @@ Dashboard and installed scripts share.
 **Identity:** SEED-423#ask-github-without-a-shared-request-owner
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/948-decide-whether-github-requests-need-a-shared-owner/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"970d5fc9fbdb5280f84ade3d0b0b1eacab8cda41507dd3181aadddb250c93cb6","plan":"51b5b74be176a4028c93421a2fd7b821d5e20bfbf3559db053fef3f563c39ae7"}}
 ```
 
-- **For / why.** A maintainer knows, from measured request counts, whether
-  the detached request owner earns its 2,730 lines.
-- **Evaluation.** A comparison on this repository's Dashboard and one CI
-  observation shows GitHub request counts and rate-limit behavior with the
-  owner and with each process calling `gh api` itself while sharing only the
-  rate-limit hold file. The result is either a removal plan for the socket,
-  wire protocol, endpoint and orphan reaping, about 1,400 to 1,600 lines, or
-  a recorded reason to keep them.
-- **Effort hypothesis.** M for the comparison, L for removal; medium to low
-  confidence. Cross-process sharing of identical reads and the machine-wide
-  concurrency cap are what removal gives up.
-- **Depends on.** None.
-- **Safe stopping point.** The recorded comparison.
+**Goal**
+
+Give Open Dough maintainers a measured basis for deciding whether the detached
+GitHub request owner earns its maintenance cost. Finish with either a bounded
+removal proposal or a reason to retain the owner.
+
+**Scope**
+
+- Compare the current owner with a disposable alternative in which each process
+  calls `gh api` directly and shares only the rate-limit hold file. Preserve the
+  read contract and within-process sharing so the comparison isolates the loss
+  of cross-process sharing and admission.
+- Use this repository's Dashboard CI status and one separate CI workflow read
+  to measure GitHub API request counts under matched conditions. Use an isolated
+  replay to measure duplicate reads, peak in-flight requests, and rate-limit
+  recovery. State the workload and the limits of the evidence with the result.
+- Base the decision on useful answers, request and rate-limit behavior, and the
+  maintenance cost of retaining or replacing the owner. The audit's estimate
+  of 1,400 to 1,600 removable lines is a hypothesis for the proposal.
+- The deliverable is the recorded comparison and decision. Product transport
+  changes, deployment, and workflow mutations are outside this story.
+
+**Key examples**
+
+- With the same published revision and workflow, two isolated Dashboard
+  processes read CI status and a CI command reads the configured workflow. For
+  each mode the maintainer sees the returned verdict and workflow identity,
+  distinct and repeated API requests, and when the reads overlapped.
+- When GitHub directs a wait in a replay, subsequent reads in the other
+  processes attempt the same rate-limit resource before and after it expires.
+  The maintainer sees whether they honor the wait and how many reach GitHub
+  together when it ends.
+- When the comparison shows a worthwhile simplification with acceptable
+  request and recovery behavior, the record gives a scoped removal proposal.
+  When it exposes a material regression or leaves a decisive gap, the record
+  gives the reason to retain the owner and the evidence that could change it.
+
+**Safe stopping point.** The recorded comparison and decision.
 
 <a id="report-a-missing-exact-run-without-inferring-coverage"></a>
 
