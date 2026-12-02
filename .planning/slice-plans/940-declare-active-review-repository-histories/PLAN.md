@@ -83,13 +83,16 @@ Other sibling scopes remain as recorded in the seed.
   `272466204bd039748224520ef8e70909f6a48bda`.
 - Slice 6 accepted on the story branch at
   `de28c3c1fce91946c061d2a53376a21d7f4f1cbd`.
+- Slice 7 accepted on the story branch at
+  `104ef87e6bb92f0099d3324d63b94c0b42b0f1c1`.
 - CI repair `79395d04906cf9cf7b0baa4ab864ab4b5ec1491c` removed two earlier
   runtime guards after slice 5 made named revisions part of the reader's
   type. Run `46890264153` reported the obsolete guards in full lint.
   Full lint and all seven admission cases passed after the repair. The
   interrupted slice 7 changes were restored with the same working paths.
   The repair push run `46891880395` superseded the old run, whose final
-  inventory listed only the repaired lint failure.
+  inventory listed only the repaired lint failure. Slice 7's push run
+  `46892988184` superseded the repair run with no additional failure listed.
 - Slice 3's CI run `46886835797` was superseded when slice 4's push run
   `46889080534` entered the same workflow concurrency group. Slice 5's push
   run `46890264153` then superseded `46889080534`. The cancelled runs supply
@@ -290,7 +293,7 @@ branch-entry and launch data contracts were preserved.
 ### 8. Combined sessions compare their declared ranges in history order
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Declare the initial graph with each session's named ranges and
 the skipped writes. Reuse the session-data construction from slice 7.
@@ -301,6 +304,12 @@ out-work scenario visible in the case.
 Proof: Backend `published-session-{combined,combined-history-order}`.
 Keep exact combined bytes and paths, ordering, missing objects, dependency
 on skipped work and rejection of a single session pair for a combined read.
+
+All nine combined-session cases passed and dashboard typecheck passed.
+Named ranges resolve from the declared graph while the record-publishing
+order, close times, merge parent order and skipped-work dependencies stay
+visible. The acceptance pass found no shared fixture contract change or
+additional refactor in the two subject specs.
 
 ## Premises and verification
 
