@@ -223,7 +223,7 @@ Raw runs are in the private evidence `slice3/`.
 ### 4. Give maintainers a decision grounded in the comparison
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With the live and replay evidence, maintainers can read one report
 that explains the measured tradeoff and the next justified decision.
@@ -243,6 +243,18 @@ actually observed.
 Proof: The report identifies both modes and inputs, traces each conclusion to
 an observed row or marked evidence gap, and gives a scoped removal proposal or
 a reason to retain the owner. The deliverable is the report.
+
+Result: `docs/maintainer/github-request-owner-comparison.md` recommends
+retaining the owner. It cites the slice 3 live rows (3 calls against 5, peak
+1 against 2, equal answers) and the slice 2 replay rows (cap 8 against 12,
+one first request after expiry against 4). It also cites the multi-writer
+hold race and the roughly 1,617 owner-only lines (`github-request-owner*`,
+`-admission`, `-owned-calls`) that a removal would partly re-create. It names
+three things that would reopen the decision: a smaller file-lock admission
+passing the owner spec, owner lifecycle defect cost, and real-limit evidence
+that a recovery burst is harmless. Source claims were checked against the
+current scripts: the draft cleanup in `github-request-kept-admissions.mjs`,
+and no `coreCooldown` caller outside `GitHubRequests`.
 
 ## Decisive premises
 
