@@ -205,7 +205,7 @@ Dashboard typecheck passed.
 ### 5. Intent follow-up targets still refer to the displayed result
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a declared changed file or completed comparison → the same
 reviewed line or comparison/file target is handed to the actual
@@ -218,6 +218,15 @@ remaining setup-only call sites and remove replaced Intent source and
 comparison helpers when their last caller is gone. Sibling CI and session
 callers retain their own fixture purposes. Record the story's ADR 0010
 comparison as part of proof.
+
+Execution proof: both Chromium cases passed on their first attempt, with
+authored lint and dashboard typecheck green. The old-line launch retained its
+path, side and line 85. The whole-comparison and selected-file launches
+carried the exact baseline and completion tree read independently. The two
+histories now name their changes before launch. The matched file-at and Taken
+runs support the improvement in arrangement readability with equivalent
+observations. Timing remains inconclusive. The delivery review found the
+single changed spec cohesive with its existing page and Git boundaries.
 
 ## Concern review
 
