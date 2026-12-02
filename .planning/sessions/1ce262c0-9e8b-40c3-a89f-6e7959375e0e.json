@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "1ce262c0-9e8b-40c3-a89f-6e7959375e0e",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T23:43:57.856Z",
+  "story": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
+  "ranges": [
+    {
+      "base": "a9c8f84c6dc189a7f3db7fbcb6f5c8af7ce80596",
+      "candidate": "4837254cce43dc558debd1eaf0131b2d962d478e"
+    },
+    {
+      "base": "4837254cce43dc558debd1eaf0131b2d962d478e",
+      "candidate": "49b95289a567eb136eb046a5415954db3a083b54"
+    },
+    {
+      "base": "49b95289a567eb136eb046a5415954db3a083b54",
+      "candidate": "6be4d7022fac45e4d734a9b329c6d3044b7f549e"
+    },
+    {
+      "base": "6be4d7022fac45e4d734a9b329c6d3044b7f549e",
+      "candidate": "b37113b4af3bfab15b66068658a71c03ee6584fd"
+    },
+    {
+      "base": "b37113b4af3bfab15b66068658a71c03ee6584fd",
+      "candidate": "202eb01b3b5cc197cc6506842290173ff97da335"
+    },
+    {
+      "base": "0f6b693c7c476723c7ff56982d2318f19a0ae3fa",
+      "candidate": "c10c09c8d045460b5281e2cce3800398ca8d1ce8"
+    },
+    {
+      "base": "2e246888d618e46bb826e01d949559056b82e1c0",
+      "candidate": "2907856c37f899311c9791929d693faeee46c828"
+    }
+  ]
+}
