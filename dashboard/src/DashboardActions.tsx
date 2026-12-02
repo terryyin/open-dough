@@ -2,7 +2,7 @@ import { GitCompare } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { DashboardPerspective } from "./dashboardRouteUrl.ts";
 import { BackToBoard } from "./BackToBoard.tsx";
-import { FrameTooltip, Icon } from "./Icon.tsx";
+import { DashboardActionButton } from "./DashboardAction.tsx";
 import { keepHeight } from "./measuredHeight.ts";
 import { useOpenCurrentScopeReview } from "./pageStoryReviewOpening.tsx";
 import type { OpenTerminal } from "./pageSessions.ts";
@@ -29,21 +29,15 @@ function ReviewChanges({
     onFocused();
   }, [takesFocus, onFocused]);
   return (
-    <span className="tooltip-control tooltip-start dashboard-action">
-      <button
-        ref={button}
-        type="button"
-        className="frame-button"
-        aria-label="Review changes"
-        onClick={() => {
-          openCurrentScope?.();
-        }}
-      >
-        <Icon icon={GitCompare} />
-        <span className="dashboard-action-label">Review changes</span>
-      </button>
-      <FrameTooltip>Review changes</FrameTooltip>
-    </span>
+    <DashboardActionButton
+      ref={button}
+      name="Review changes"
+      icon={GitCompare}
+      leading
+      onClick={() => {
+        openCurrentScope?.();
+      }}
+    />
   );
 }
 

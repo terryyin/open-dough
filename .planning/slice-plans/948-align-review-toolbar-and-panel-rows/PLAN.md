@@ -135,7 +135,7 @@ expectations and setup helpers, not whole cases.
 ### 2. Back to Board stands like the toolbar's other buttons
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: On a story's Review changes page wider than 48rem on a desktop →
 Back to Board is as tall as Recent stories, its top edge is level with it, and
@@ -164,6 +164,17 @@ Back to Board 40 px against Recent stories' 50 px. Then run the existing
 `review-changes-project-intent.spec.ts`, and the specs the consumer trace
 reaches. Consumer trace terms: `BackToBoard`, `review-return`,
 `back-to-board.css`, `Back to Board`, `DashboardAction`, `tooltip-start`.
+
+Accepted proof: the new desktop spec failed first (40 against 50 px), then
+passed with the Back to Board, Review changes, Done-story toolbar and
+sessions-select specs, `review-changes-project-intent.spec.ts` (a frontend
+spec) and the e2e side-panel, intent-history and completed-review journeys.
+Review changes also took the leading `DashboardActionButton`. The refactor
+pass merged the planned `expectSitsLikeRecentStories` with
+`expectSitsLikeNotes`'s body into `expectSitsLike(action, like)` in
+`navigation/dashboard-header-reading.ts`. Recent stories keeps its own form:
+its popover root, story-naming name and separate visible label do not fit
+`DashboardAction`.
 
 ### 3. Each review-layout case proves one promise
 

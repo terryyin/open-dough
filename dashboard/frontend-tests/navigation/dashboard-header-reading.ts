@@ -129,3 +129,22 @@ export function expectFrameTextWhole() {
     }
   }
 }
+
+// A toolbar action is as tall as `like` beside it, top-aligned.
+export async function expectSitsLike(action: Locator, like: Locator) {
+  await expect.element(action).toBeVisible();
+  const box = action.element().getBoundingClientRect();
+  const beside = like.element().getBoundingClientRect();
+  expect([box.height, box.top]).toEqual([beside.height, beside.top]);
+}
+
+// A toolbar action whose label shows reads its icon above its label.
+export function expectIconAboveLabel(action: Locator) {
+  const button = action.element();
+  const icon = button.querySelector(".icon")?.getBoundingClientRect();
+  const label = button
+    .querySelector(".dashboard-action-label")
+    ?.getBoundingClientRect();
+  expect(label?.height).toBeGreaterThan(0);
+  expect(icon?.bottom).toBeLessThanOrEqual(label?.top ?? 0);
+}

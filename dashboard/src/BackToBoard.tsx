@@ -2,13 +2,13 @@
 // (./DashboardActions.tsx) for the ordinary and the retained follow-up
 // review: an ordinary history entry (`showStories`, ./dashboardRoute.ts) to
 // the Board, which keeps the page's story selection, with the keyboard moved
-// to the toolbar's Review changes. On a narrow page it is an icon with its
-// name in the tooltip, as the toolbar's actions are.
+// to the toolbar's Review changes. It takes the toolbar's action form
+// (./DashboardAction.tsx), so on a narrow page it is an icon with its name in
+// the tooltip.
 
 import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { FrameTooltip, Icon } from "./Icon.tsx";
-import "./back-to-board.css";
+import { DashboardActionButton } from "./DashboardAction.tsx";
 
 // The page's return and its request for the keyboard on Review changes,
 // which shows once published work is read. The request stands while that
@@ -38,17 +38,11 @@ export function useBackToBoard(
 
 export function BackToBoard({ onReturn }: { readonly onReturn: () => void }) {
   return (
-    <span className="tooltip-control tooltip-start review-return">
-      <button
-        type="button"
-        className="frame-button"
-        aria-label="Back to Board"
-        onClick={onReturn}
-      >
-        <Icon icon={ArrowLeft} />
-        <span className="review-return-label">Back to Board</span>
-      </button>
-      <FrameTooltip>Back to Board</FrameTooltip>
-    </span>
+    <DashboardActionButton
+      name="Back to Board"
+      icon={ArrowLeft}
+      leading
+      onClick={onReturn}
+    />
   );
 }

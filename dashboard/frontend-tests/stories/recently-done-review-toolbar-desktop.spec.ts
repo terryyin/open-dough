@@ -2,8 +2,8 @@
 // action stands like Notes: as tall, top-aligned, with its icon above its
 // label; Mark as reviewed keeps the problem red.
 import { expect, test } from "vitest";
+import { expectIconAboveLabel } from "../navigation/dashboard-header-reading.ts";
 import {
-  expectIconAboveLabel,
   expectSitsLikeNotes,
   reviewBoard,
   reviewCard,
