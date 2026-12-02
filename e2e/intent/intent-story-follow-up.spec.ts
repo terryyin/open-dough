@@ -29,10 +29,7 @@ import {
 import { followUpFromLine } from "../../dashboard/test-support/support/diffLineFollowUpPage.ts";
 import { publishedReviewOf } from "../../dashboard/test-support/support/followUpCompletedFile.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import {
-  git,
-  lines,
-} from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import { lines } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import {
@@ -113,7 +110,7 @@ test("Intent Changes old line 85 Follow up starts blank and opens the terminal w
   );
 });
 
-test("Intent Follow up sends the reviewed whole comparison or one file as its required target", async ({
+test("Intent Follow up sends one reviewed file as its required target", async ({
   page,
   dashboard,
   origin,
@@ -135,46 +132,19 @@ test("Intent Follow up sends the reviewed whole comparison or one file as its re
       );
       return { review: intentStory(intent), completion };
     });
-  const { baseline, tree } =
-    await test.step("Given the published comparison and its Git tree", async () => {
-      const { baseline } = await publishedReviewOf(dashboard, completion);
-      return {
-        baseline,
-        tree: git(origin.project, "rev-parse", `${completion}^{tree}`),
-      };
-    });
+  const { baseline } = await test.step("Given the published comparison", () =>
+    publishedReviewOf(dashboard, completion));
   await test.step("When I open the file browser", () => review.browseFiles());
   await test.step("Then the review shows the published baseline", () =>
     expect(review.header.publishedBaseline).toHaveText(baseline));
-  await test.step("When I follow up on the whole comparison", async () => {
-    const composer = await review.followUpComparison();
-    await composer.start("Review the whole comparison");
-  });
-  const whole =
-    await test.step("Then Claude receives one follow-up", async () => {
-      await expect.poll(() => dashboard.claudeLaunches()).toHaveLength(1);
-      return dashboard.claudeLaunches()[0]?.instruction ?? "";
-    });
-  await test.step("And its required request names the exact story and whole pair", () => {
-    expect(whole).toContain(`<story>\n${storyName}\n`);
-    expect(whole).toContain(`<follow-up>
-- Comparison: Published completion ${baseline} → ${tree}
-Request:
-Review the whole comparison
-</follow-up>`);
-  });
-  await test.step("And it carries no optional attachments", () => {
-    expect(whole).not.toContain("<session>");
-    expect(whole).not.toContain("<line-notes>");
-  });
   await test.step("When I follow up on a file outside every Intent location", async () => {
     await review.diff(landing);
     const composer = await review.followUpFile(storyName);
     await composer.start("Review the new export");
   });
   await test.step("Then Claude receives a file follow-up naming that path in the same comparison", async () => {
-    await expect.poll(() => dashboard.claudeLaunches()).toHaveLength(2);
-    expect(dashboard.claudeLaunches()[1]?.instruction).toMatch(
+    await expect.poll(() => dashboard.claudeLaunches()).toHaveLength(1);
+    expect(dashboard.claudeLaunches()[0]?.instruction).toMatch(
       /<\/story>\n\n<follow-up>\n- Path: dashboard\/src\/landing\.ts\n- Comparison: Published completion [a-f0-9]{40} → [a-f0-9]{40}\nRequest:\nReview the new export\n<\/follow-up>/,
     );
   });

@@ -119,7 +119,7 @@ same alignment, where the old button wrapped to a second row.
 ### 3. A story's review header drops the label and title-side actions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A selected story's review header shows the gray status and identifier,
 then the title alone: no “Selected story” label, no Notes or Follow up beside
@@ -176,6 +176,24 @@ through a shared custom property instead of independent paddings.
 Proof: layout case comparing the two rows' bottom edges (within 1 px), in the
 Intent story layout spec family that already measures the file sidebar.
 
+### 6. Retire the unreached story-comparison follow-up path
+
+Type: Structure
+Status: planned
+
+Slice 3 removes `StoryComparisonFollowUp`, the only sender of a story
+Follow up's `source.story.comparison` (found at slice 3's start). Remove what
+then has no caller: the comparison target in `StoryFollowUpSession`, the
+“Comparison: …” item in `followUpContext.ts`, the comparison branch of
+`storyFollowUpMessage.ts`, `admitStoryComparison` in `followUpAdmission.ts`,
+and the specs that only exercise them, such as
+`agent-launch-follow-up-landed-comparison-admission.spec.ts`. File and line
+Follow ups keep their comparison.
+
+Proof: consumer trace with terms `source.story.comparison`,
+`admitStoryComparison`, `Comparison:`; the remaining story, file and line
+Follow up specs pass (frontend and backend).
+
 ## Decisive premises
 
 | Premise | Consuming operation | Observation (form and profile) | When | Result |
@@ -199,6 +217,9 @@ writes them (fail before the change, pass after).
 - Mark as reviewed's new size applies wherever the toolbar shows it, including
   the Board, because it is one control.
 - The count on Story Home sits above its tabs, so both tabs show it.
+- Slice 6 retires the story-comparison Follow up path that slice 3 leaves
+  without a caller, rather than routing the shown comparison into the
+  toolbar's Follow up, which the story does not ask for.
 - Five Behavior slices: toolbar order, Mark as reviewed layout, header label
   and actions, comparison information, and panel alignment each have their own
   proof loop and can land independently.

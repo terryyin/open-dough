@@ -1,4 +1,5 @@
-// The Notes control and its dialog read and change one subscribed project state.
+// The Dashboard action row's Notes control and its dialog read and change one
+// subscribed project state.
 import { createElement } from "react";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -67,18 +68,12 @@ async function mountNotes(
 test("the control counts the story's notes and describes the waiting ones", async () => {
   await mountNotes(() => Promise.resolve(notesAnswer([waiting, sent])));
   await expect.element(opener).toHaveAccessibleName("Notes (2)");
-  await expect
-    .element(page.getByRole("status"))
-    .toHaveTextContent("1 note waiting");
   await expect.element(opener).toHaveAccessibleDescription("1 note waiting");
 });
 
 test("an unreadable answer replaces the count with the problem", async () => {
   await mountNotes(() => Promise.resolve({ kind: "unreadable" }));
   await expect.element(opener).toHaveAccessibleName("Notes");
-  await expect
-    .element(page.getByRole("status"))
-    .toHaveTextContent("The notes could not be read.");
   await expect
     .element(opener)
     .toHaveAccessibleDescription("The notes could not be read.");

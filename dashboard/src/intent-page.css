@@ -39,16 +39,7 @@
   font-size: var(--text-xs);
 }
 
-.intent-story-title-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
 .intent-story-title {
-  flex: 0 1 auto;
-  min-width: 0;
   max-width: 50rem;
   margin: 0;
   font-size: clamp(1.2rem, 2.45vw, 1.55rem);
@@ -98,19 +89,6 @@
 
 .intent-story-state button {
   margin-left: var(--space-1);
-}
-
-.intent-story-title-line:has(> p) {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) repeat(2, max-content);
-}
-
-.intent-story-title-line > :is(.intent-story-title, .tooltip-control) {
-  grid-row: 1;
-}
-
-.intent-story-title-line > p {
-  grid-column: 1 / -1;
 }
 
 /* The story's views, with Hide files / Show files at the row's end. */

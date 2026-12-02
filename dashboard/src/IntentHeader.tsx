@@ -8,8 +8,6 @@ import { IntentComparisonBar } from "./IntentComparisonBar.tsx";
 import { compareOf } from "./IntentStoryComparison.tsx";
 import type { StorySummary } from "./IntentStorySummary.tsx";
 import { shortRevision } from "./publishedWork.ts";
-import { StoryComparisonFollowUp } from "./StoryAnchoredFollowUp.tsx";
-import { StoryNotes } from "./StoryNotesControl.tsx";
 import { intentStoryHeadingMarks } from "./storyCardFocus.ts";
 
 export function IntentHeader({
@@ -37,40 +35,23 @@ export function IntentHeader({
       id={reviewFeedbackId}
       tabIndex={reviewFeedbackId === undefined ? undefined : -1}
     >
-      <p className="intent-story-crumb">
-        {story === undefined ? "Project Intent" : "Selected story"}
-      </p>
+      {story === undefined && (
+        <p className="intent-story-crumb">Project Intent</p>
+      )}
       {story !== undefined && (
         <p className="intent-story-meta">
           {story.completed && <span className="intent-story-done">Done</span>}
           <span className="record-identity">{story.identity}</span>
         </p>
       )}
-      <div className="intent-story-title-line">
-        <h2
-          className="intent-story-title"
-          {...(story === undefined
-            ? undefined
-            : intentStoryHeadingMarks(source, story.identity))}
-        >
-          {story?.title ?? "No story selected"}
-        </h2>
-        {story !== undefined && (
-          <StoryNotes
-            sourceId={source}
-            identity={story.identity}
-            title={story.title}
-          />
-        )}
-        {story?.completed === true &&
-          story.record.state === "read" &&
-          summary?.comparison.state === "compared" && (
-            <StoryComparisonFollowUp
-              shown={summary.comparison.shown}
-              story={story.record.story}
-            />
-          )}
-      </div>
+      <h2
+        className="intent-story-title"
+        {...(story === undefined
+          ? undefined
+          : intentStoryHeadingMarks(source, story.identity))}
+      >
+        {story?.title ?? "No story selected"}
+      </h2>
       {story === undefined && browserRevision !== undefined && (
         <p
           className="intent-browser-revision"

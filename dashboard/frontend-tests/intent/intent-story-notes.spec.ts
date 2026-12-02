@@ -4,6 +4,7 @@ import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { storyReviewIds } from "../../../Distribution/tests/support/storyReviewCompletedTestData.mjs";
 import type { PageReads } from "../../src/pageReads.tsx";
 import { storyNotesNames as names } from "../../test-support/storyNotesNames.ts";
+import { selectedStoryNotes } from "../page-objects/storyActions.ts";
 import { printedDiff } from "../review/styledDiffCases.ts";
 import { intentBrowser } from "./intent-browser-page.ts";
 import {
@@ -88,40 +89,6 @@ const workspaceComparison = {
   tree: storyReviewIds.tree,
 };
 
-test("the unreadable Notes warning leaves the Notes icon beside a long Intent story title", async () => {
-  const title = "Story A shows a long title beside its notes";
-  const story = await openChangesWithNotes(
-    () => Promise.resolve({ kind: "unreadable" }),
-    title,
-  );
-  await page.viewport(420, 720);
-  const heading = story.header.getByRole("heading", {
-    name: title,
-    exact: true,
-  });
-  const warning = story.header
-    .getByRole("status")
-    .filter({ hasText: "The notes could not be read." });
-  const control = story.header.getByRole("button", {
-    name: names.count(0),
-    exact: true,
-  });
-  await expect
-    .element(warning)
-    .toHaveTextContent("The notes could not be read.");
-  await expect
-    .element(story.header.getByRole("button", { name: names.counted }))
-    .not.toBeInTheDocument();
-  await expect.element(control).toBeVisible();
-  await expect.element(control).toHaveTextContent("");
-  await expect.element(heading).toBeVisible();
-  const icon = control.element().getBoundingClientRect();
-  const words = heading.element().getBoundingClientRect();
-  expect(icon.left).toBeGreaterThanOrEqual(words.right);
-  expect(icon.top).toBeGreaterThanOrEqual(words.top);
-  expect(icon.bottom).toBeLessThanOrEqual(words.bottom);
-});
-
 test("a line note from Intent Changes records the Intent view", async () => {
   const notes = notesKept();
   const story = await openChangesWithNotes(notes.source);
@@ -153,13 +120,13 @@ test("a note saved from Intent → Changed tests still reads its view", async ()
       comparison: { name: "Story branch", baseline: "abc", tree: "def" },
     })
     .please();
-  const story = await openChangesWithNotes(() =>
+  await openChangesWithNotes(() =>
     Promise.resolve({
       kind: "notes",
       notes: { [identity]: [note] },
     }),
   );
-  expect(await savedNote(story.header, "Older observation")).toContain(
+  expect(await savedNote("Older observation")).toContain(
     "Intent → Changed tests",
   );
 });
@@ -199,7 +166,7 @@ test("Notes from Intent keeps the selected file's reading and returns focus", as
   const offset = await browser.scrollHalfway();
   expect(offset).toBeGreaterThan(0);
 
-  const opener = story.header.getByRole("button", { name: names.control });
+  const opener = selectedStoryNotes();
   (opener.element() as HTMLElement).focus();
   await userEvent.keyboard("{Enter}");
   await expect

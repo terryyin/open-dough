@@ -1,18 +1,16 @@
-// A historical story comparison and the file and line actions use the same
-// Follow up dialog and carry the target from the review it opened on.
+// A Done story's file and line actions use the same Follow up dialog and
+// carry the target from the review it opened on.
 
-import { useContext } from "react";
 import { useDoneStoryFollowUp } from "./doneStoryFollowUp.ts";
 import type { DiffLineSide } from "./DiffLineNumber.tsx";
 import type { DoneStory } from "./doneRecord.ts";
 import type { FollowUpFile, FollowUpTarget } from "./followUpRequest.ts";
 import { StoryFollowUpSession } from "./FollowUp.tsx";
-import { LaunchesOnPage, usePageLaunches } from "./pageLaunches.ts";
+import { usePageLaunches } from "./pageLaunches.ts";
 import type { ReviewedFile } from "./storyReviewFiles.ts";
 import type { ReviewedWork } from "./reviewedFileRead.ts";
 import { isReviewedPublishedSessionSubject } from "./reviewedWorkSubject.ts";
 import { reviewedFilePaths } from "./reviewedFileContext.ts";
-import type { ShownStoryComparison } from "./storyComparisonShown.ts";
 
 export function useReviewedStoryFollowUp(
   reviewed: ReviewedWork,
@@ -75,29 +73,6 @@ function DoneStoryAnchoredFollowUp({
       autoOpen={autoOpen}
       showTrigger={showTrigger}
       {...(onClosed === undefined ? {} : { onClosed })}
-    />
-  );
-}
-
-export function StoryComparisonFollowUp({
-  shown: { reviewed, comparison, tree },
-  story,
-}: {
-  readonly shown: ShownStoryComparison;
-  readonly story: DoneStory;
-}) {
-  const launches = useContext(LaunchesOnPage);
-  const name = namedStoryComparison(reviewed);
-  if (name === undefined || launches === undefined) return null;
-  return (
-    <DoneStoryAnchoredFollowUp
-      reviewed={reviewed}
-      shownStory={story}
-      target={{
-        ...name,
-        baseline: comparison.from,
-        tree,
-      }}
     />
   );
 }

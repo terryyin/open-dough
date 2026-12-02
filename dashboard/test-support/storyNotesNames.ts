@@ -15,9 +15,8 @@ export const storyNotesNames = {
   // The dialog's announcement, and a saved entry's note text.
   announcement: ".launch-dialog-body > [role='status']",
   noteText: ".story-note-text",
-  // The card's notes control: "Notes", or "Notes (n)" with a count.
+  // The Notes control's name: "Notes", or "Notes (n)" with a count.
   control: /^Notes(?: \(\d+\))?$/,
-  counted: /^Notes \(/,
   count: (count: number) => (count ? `Notes (${count})` : "Notes"),
   // Matches exactly `text`, for a note's text.
   exactly: (text: string) =>

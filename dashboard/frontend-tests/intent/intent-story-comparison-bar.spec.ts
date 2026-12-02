@@ -1,12 +1,10 @@
-// A Done story's comparison bar and title row: the files toggle, the
-// comparison choice, Include merged changes and the one-line summary share a
-// row above the files; the summary's eye opens the details, which follow the
-// chosen comparison; the follow-up icon beside Notes opens the composer on the
-// comparison shown, and only a readable comparison offers it.
+// A Done story's header and comparison bar: the gray status and identifier,
+// then the title alone; the files toggle, the comparison choice, Include
+// merged changes and the one-line summary share a row above the files; the
+// summary's eye opens the details, which follow the chosen comparison.
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { launchDialog } from "../launches/ad-hoc-launch-page.ts";
 import {
   controlsFit,
   expectOneRow,
@@ -15,7 +13,6 @@ import {
 import { intentStoryCompare } from "./intent-story-compare-page.ts";
 import {
   doneCompletion,
-  doneIdentity,
   openDoneStoryComparison,
 } from "./intent-story-compare-stories.ts";
 
@@ -55,13 +52,9 @@ const openWithLandedRun = ({ agent = "claude" } = {}) =>
       ),
   });
 
-const followUp = page.getByRole("button", {
-  name: "Follow up on comparison",
-  exact: true,
-});
-const notes = page.getByRole("button", { name: "Notes", exact: true });
+const header = page.getByRole("region", { name: "Selected story" });
 
-test("the comparison controls and summary share one row above the files, and Notes and the follow-up icon sit on the title row", async () => {
+test("the header shows the status, identifier and title alone, and the comparison controls and summary share one row above the files", async () => {
   await openWithLandedRun({ agent: "Kaoru-chan" });
   await page.viewport(1280, 800);
   const story = intentStoryCompare();
@@ -85,19 +78,17 @@ test("the comparison controls and summary share one row above the files, and Not
   expect(files.browser().top).toBeGreaterThanOrEqual(barBottom);
   expect(files.browser().top - barBottom).toBeLessThanOrEqual(32);
 
-  await expect.element(followUp).toHaveTextContent("");
-  expect(followUp.elements()).toHaveLength(1);
-  const titleLine = heading?.parentElement;
-  expect(notes.element().closest(".intent-story-title-line")).toBe(titleLine);
-  expect(followUp.element().closest(".intent-story-title-line")).toBe(
-    titleLine,
-  );
+  await expect.element(header).toBeVisible();
+  expect(header.element().textContent).not.toContain("Selected story");
+  expect(
+    header.getByRole("button", { name: /^(Notes|Follow up)/ }).elements(),
+  ).toHaveLength(0);
 
   await page.viewport(375, 800);
-  await controlsFit(...row, notes, followUp);
+  await controlsFit(...row);
 });
 
-test("the details follow the chosen comparison, and the follow-up icon opens the shown pair by keyboard and regains focus on Cancel", async () => {
+test("the details follow the chosen comparison", async () => {
   await openWithLandedRun();
   const story = intentStoryCompare();
   await expect.poll(story.summaryText).toContain("Published completion");
@@ -107,30 +98,6 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
   for (const text of ["Completed", "Baseline", "Completion"])
     await expect.poll(story.detailsText).toContain(text);
   await expect.element(story.refreshButton).toBeVisible();
-
-  await story.includeMerged.click();
-  await expect.element(story.includeMerged).toBeChecked();
-  notes.element().focus();
-  await userEvent.keyboard("{Tab}");
-  await expect.element(followUp).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  const form = launchDialog();
-  await expect
-    .element(
-      form.dialog.getByText(new RegExp(`^Follows up ${doneIdentity} — `)),
-    )
-    .toBeVisible();
-  await expect
-    .element(
-      form.dialog.getByText(
-        new RegExp(`^Comparison: Published completion ${oid("8")} → `),
-      ),
-    )
-    .toBeVisible();
-  form.cancel.element().focus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(form.dialog).not.toBeInTheDocument();
-  await expect.element(followUp).toHaveFocus();
 
   await story.chooseRun(landedRun.key);
   await expect.poll(story.summaryText).toContain(launched);
@@ -142,7 +109,7 @@ test("the details follow the chosen comparison, and the follow-up icon opens the
   expect(story.summaryPortraitBeside()).toBeUndefined();
 });
 
-test("an unreadable comparison is summarized, explained in the details, and offers no follow-up", async () => {
+test("an unreadable comparison is summarized and explained in the details", async () => {
   const explanation = "Published objects are unavailable.";
   await openDoneStoryComparison({
     review: () =>
@@ -152,5 +119,4 @@ test("an unreadable comparison is summarized, explained in the details, and offe
   await expect.poll(story.summaryText).toContain("No comparison is available.");
   await story.openDetails();
   await expect.poll(story.detailsText).toContain(explanation);
-  await expect.element(followUp).not.toBeInTheDocument();
 });

@@ -94,7 +94,6 @@ export function SelectedStoryActions({
           sourceId={sourceId}
           identity={selected.identity}
           title={done?.title ?? selected.identity}
-          inDashboardActions
         />
         {done !== undefined && selectedDone !== undefined && (
           // Keyed by its story, so an open composer and an in-flight request
@@ -197,7 +196,6 @@ export function SelectedStoryActions({
           sourceId={sourceId}
           identity={entry.identity}
           title={entry.title}
-          inDashboardActions
         />
         {followsUp && (
           // Keyed by its story, apart from that story's kept start beside it.

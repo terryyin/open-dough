@@ -61,7 +61,7 @@ test("Intent highlights a selected Taken story's test changes over the published
       "intent-page-frame",
     );
     await expect(intentModeViews(intent)).toHaveCount(0);
-    await expect(header.crumb).toHaveText("Selected story");
+    await expect(header.region).not.toContainText("Selected story");
     await expect(
       intent.getByRole("region", { name: "Selected story" }),
     ).toHaveCount(1);

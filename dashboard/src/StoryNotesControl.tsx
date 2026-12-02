@@ -1,9 +1,10 @@
 // A story's notes open over its current page, without replacing a terminal or
-// review. Its control and open dialog subscribe to the same project answer.
+// review. Its control, in the Dashboard action row's selected-story actions
+// (protected by the story's startup frame, `./StartupFrame.tsx`), and its open
+// dialog subscribe to the same project answer.
 import { NotebookPen } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { DashboardActionButton } from "./DashboardAction.tsx";
-import { IconButton } from "./Icon.tsx";
 import { StoryNotesDialog } from "./StoryNotesDialog.tsx";
 import {
   storyNoteIsWaiting,
@@ -22,10 +23,6 @@ import "./story-notes.css";
 type StoryNotesSubject = {
   readonly identity: string;
   readonly title: string;
-  // In the Dashboard action row, for the selected story, the control takes the
-  // row's form (`DashboardActionButton`), which the story's startup frame
-  // protects (`./StartupFrame.tsx`).
-  readonly inDashboardActions?: boolean;
 };
 
 export function StoryNotes({
@@ -40,7 +37,6 @@ export function StoryNotesControl({
   state,
   identity,
   title,
-  inDashboardActions = false,
 }: StoryNotesSubject & {
   readonly state: StoryNotesState;
 }) {
@@ -63,45 +59,16 @@ export function StoryNotesControl({
   };
   return (
     <>
-      {inDashboardActions ? (
-        // The row says the state in the control's note.
-        <DashboardActionButton
-          name={name}
-          icon={NotebookPen}
-          note={status}
-          noteId={statusId}
-          ref={opener}
-          aria-haspopup="dialog"
-          aria-describedby={described}
-          onClick={show}
-        />
-      ) : (
-        <>
-          <IconButton
-            label={name}
-            icon={NotebookPen}
-            ref={opener}
-            aria-haspopup="dialog"
-            aria-describedby={described}
-            onClick={show}
-          >
-            {notes.length > 0 && (
-              <span className="story-notes-count" aria-hidden="true">
-                {notes.length}
-              </span>
-            )}
-          </IconButton>
-          {status !== undefined && (
-            <p
-              id={statusId}
-              className={unreadable ? "story-notes-problem" : undefined}
-              role="status"
-            >
-              {status}
-            </p>
-          )}
-        </>
-      )}
+      <DashboardActionButton
+        name={name}
+        icon={NotebookPen}
+        note={status}
+        noteId={statusId}
+        ref={opener}
+        aria-haspopup="dialog"
+        aria-describedby={described}
+        onClick={show}
+      />
       {open && (
         <StoryNotesDialog
           identity={identity}
