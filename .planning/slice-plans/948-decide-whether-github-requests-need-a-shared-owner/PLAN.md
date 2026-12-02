@@ -248,13 +248,25 @@ Result: `docs/maintainer/github-request-owner-comparison.md` recommends
 retaining the owner. It cites the slice 3 live rows (3 calls against 5, peak
 1 against 2, equal answers) and the slice 2 replay rows (cap 8 against 12,
 one first request after expiry against 4). It also cites the multi-writer
-hold race and the roughly 1,617 owner-only lines (`github-request-owner*`,
-`-admission`, `-owned-calls`) that a removal would partly re-create. It names
+hold race and the roughly 1,390 owner-only lines (`github-request-owner*`,
+`-owned-calls`; `ReadAdmission` stays with the hold and answer path) that a
+removal would partly re-create. It names
 three things that would reopen the decision: a smaller file-lock admission
 passing the owner spec, owner lifecycle defect cost, and real-limit evidence
 that a recovery burst is harmless. Source claims were checked against the
 current scripts: the draft cleanup in `github-request-kept-admissions.mjs`,
 and no `coreCooldown` caller outside `GitHubRequests`.
+
+## Execution complete
+
+Product advice: retain the GitHub request owner. The report gives the
+evidence that would reopen the decision. In SEED-423's ordering, the request
+owner can leave the removal candidates, and its line estimate drops to about
+1,390. `GitHubRequests.coreCooldown` has no production caller, so a small
+cleanup can remove it when that area next changes. The retrospective found
+that the report had counted `github-request-admission.mjs` as owner-only,
+and that line count was corrected in this record's commit. It found no
+process findings to record.
 
 ## Decisive premises
 

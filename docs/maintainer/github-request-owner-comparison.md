@@ -103,10 +103,12 @@ The shared hold file also held back the separate CI process.
   limit is then reported as a plain failure. The replay did not trigger this
   race, but a removal would have to fix it.
 - **The saving does not hold up net.** The owner-only modules add up to about
-  1,600 lines, which matches the audit's estimate of 1,400 to 1,600:
-  - `github-request-owner*.mjs`
-  - `github-request-admission.mjs`
-  - `github-request-owned-calls.mjs`
+  1,390 lines, just under the audit's estimate of 1,400 to 1,600:
+  - `github-request-owner*.mjs` (1,214)
+  - `github-request-owned-calls.mjs` (176)
+
+  `ReadAdmission` in `github-request-admission.mjs` stays, because the hold
+  and answer path that direct calls reuse depends on it.
 
   A removal still has to provide everything below. Together with the
   concurrency cap and the recovery probe, these are the coordination the
@@ -129,7 +131,7 @@ The shared hold file also held back the separate CI process.
   - provides the cap of 8, the single first request after expiry, and a
     multi-writer-safe hold
   - passes the existing `shared-request-owner-node.spec.ts` assertions
-  - removes clearly more lines than it adds against the roughly 1,600
+  - removes clearly more lines than it adds against the roughly 1,390
     owner-only lines
 - Evidence that the owner's lifecycle has an ongoing defect cost, such as
   orphaned owners, socket or endpoint failures, or repairs in the owner
