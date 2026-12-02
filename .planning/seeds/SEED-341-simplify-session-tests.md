@@ -110,9 +110,8 @@ comparison a case explains. Start from the live published-range journey in
 journey, and their mounted review-cue and review-mark counterparts. Retain a
 real published-range observation with and without local launch evidence and
 the distinct mark and cue transitions. Verify receiving proof before cutting
-variants. The [touch review follow-up](SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage)
-owns matching titles and steps to viewports. Review comparator changes and
-expired-history recovery have their own stories.
+variants. Review comparator changes and expired-history recovery have their
+own stories.
 
 <a id="simplify-remaining-completion-reporting"></a>
 
