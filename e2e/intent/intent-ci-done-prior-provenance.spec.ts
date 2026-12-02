@@ -18,6 +18,7 @@ import {
 } from "../../dashboard/test-support/support/storyCiComparisonEarlierLanding.ts";
 import { serveEarlierLandingWithLandedOutcome } from "../../dashboard/test-support/support/storyCiComparisonLandedOutcome.ts";
 import { laterProof } from "../../dashboard/test-support/support/storyCiComparisonCancelledLanding.ts";
+import { planningBeforeClaim } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { wall } from "../../dashboard/test-support/support/storyCiComparisonFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import { keepDoneWallProvenanceHistory } from "../../dashboard/test-support/support/doneWallProvenanceHistory.ts";
@@ -30,6 +31,20 @@ const priorBuildHistory = [1, 2, 3, 4, 5, 6].reduce<RepositoryBuilder<string>>(
     }),
   queuedReadyRepository(),
 );
+
+// The equivalent build is on the trunk parent of the landing. The later
+// build follows it, so the parent is itself among those earlier revisions.
+const priorRevisionNames = {
+  equivalent: [
+    "prior build 4",
+    "prior build 5",
+    "prior build 6",
+    "ci workflow",
+    "built baseline",
+    "claim",
+  ],
+  later: [...planningBeforeClaim.slice(1), "shared", "claim", "interleaving"],
+};
 
 for (const selection of ["equivalent", "later"] as const) {
   const measurement = test.extend({
@@ -58,16 +73,22 @@ for (const selection of ["equivalent", "later"] as const) {
         });
         setup.serveProofs(laterProof(304, measured));
       }
-      await keepDoneWallProvenanceHistory(dashboard.home, origin, setup, {
-        revision: measured,
-        runId,
-        selection,
-        ms: selection === "equivalent" ? 300000 : 240000,
-        startedAt:
-          selection === "equivalent"
-            ? "2026-11-05T13:30:00Z"
-            : "2026-11-05T14:30:00Z",
-      });
+      await keepDoneWallProvenanceHistory(
+        dashboard.home,
+        origin,
+        setup,
+        priorRevisionNames[selection].map((name) => origin.revision(name)),
+        {
+          revision: measured,
+          runId,
+          selection,
+          ms: selection === "equivalent" ? 300000 : 240000,
+          startedAt:
+            selection === "equivalent"
+              ? "2026-11-05T13:30:00Z"
+              : "2026-11-05T14:30:00Z",
+        },
+      );
       const representedRequests: string[] = [];
       page.on("request", (request) => {
         const url = new URL(request.url());

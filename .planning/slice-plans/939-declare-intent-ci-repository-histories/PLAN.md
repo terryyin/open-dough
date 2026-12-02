@@ -249,7 +249,7 @@ under `attempts-4-return.md` and `attempts-4-e2e.log.run.json`.
 ### 5. Order retained and prior evidence by declared revision history
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Use named trunk order, comparison base and result revisions for retained
@@ -265,6 +265,15 @@ Proof: [Mounted retained history](../../../dashboard/backend-tests/intent/ci-his
 and reached Done/Scope prior-reference and wall-time-history callers retain
 the selected prior revision and order, including the unavailable newer build
 and revision absent from Review where evaluated.
+
+Three backend and ten Chromium cases passed, along with the Dashboard
+typecheck. The tied history names both measured revisions in Git while
+recording only the landing positions. The returned reference still includes
+the earlier measured build and excludes the equally timed future proxy,
+including with origin offline and limited Review history. The Done and Scope
+fixtures name the measured predecessors, and the wall-time cases retain
+collection, provider attempts and the live later trunk advance. The worktree
+evidence holds the exact commands and observations in `retained-5-return.md`.
 
 ### 6. Read collected project timing through an unmeasured trunk advance
 

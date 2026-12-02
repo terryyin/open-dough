@@ -3,7 +3,6 @@
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
-import { git } from "./storyReviewWorktree.ts";
 import { commonGitDir } from "./launchLanding.ts";
 import type { CiProof } from "../../src/ciProof.ts";
 import { keptScopeFileProof } from "./scopeHistoryProofs.ts";
@@ -13,27 +12,21 @@ export function scopePriorReferenceHistory(
   setup: StoryCiComparisonSetup,
   values: readonly (number | "failed")[],
   options: {
+    priorRevisions: readonly string[];
     selectedProof: CiProof;
     priorIdentities?: Readonly<
       Record<number, { entry: string; units: readonly ("case" | "file")[] }>
     >;
   },
 ) {
-  const order = git(
-    origin.project,
-    "rev-list",
-    "--first-parent",
-    "--reverse",
-    "HEAD",
-  )
-    .trim()
-    .split("\n");
-  const end = order.indexOf(setup.completion);
-  const priors = order.slice(end - values.length, end);
+  const priors = options.priorRevisions;
   if (priors.length !== values.length) {
     throw new Error("Scope reference needs its actual preceding revisions");
   }
-  const history = makeMe.aLandedCiHistory.inTrunkOrder(order);
+  const history = makeMe.aLandedCiHistory.inTrunkOrder([
+    ...priors,
+    setup.completion,
+  ]);
   for (const [index, revision] of priors.entries()) {
     const ms = values[index];
     if (ms === undefined) {

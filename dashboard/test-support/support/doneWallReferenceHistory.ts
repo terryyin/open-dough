@@ -5,12 +5,11 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { KeptBuild } from "../../server/landedCiHistoryStore.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
-import { git } from "./storyReviewWorktree.ts";
 import { commonGitDir } from "./launchLanding.ts";
 
 type DoneHistoryOptions = {
   readonly selected?: KeptBuild;
-  readonly later?: boolean;
+  readonly laterRevisions?: readonly string[];
 };
 
 // Each prior landing's passed build, oldest first. The six average 103 s once
@@ -42,26 +41,20 @@ const provedBuild = (
 export function doneWallReferenceHistory(
   origin: StartOrigin,
   setup: StoryCiComparisonSetup,
-  options: DoneHistoryOptions = {},
+  priors: readonly string[],
+  { selected, laterRevisions = [] }: DoneHistoryOptions = {},
 ) {
   const { completion: endpoint, identity } = setup;
   const repository = commonGitDir(origin.project);
-  const order = git(
-    origin.project,
-    "rev-list",
-    "--first-parent",
-    "--reverse",
-    "HEAD",
-  )
-    .trim()
-    .split("\n");
-  const end = order.indexOf(endpoint);
-  const priors = end < 0 ? [] : order.slice(end - priorMs.length, end);
   if (priors.length !== priorMs.length)
     throw new Error(
       `Done reference needs ${String(priorMs.length)} actual preceding revisions`,
     );
-  const builder = makeMe.aLandedCiHistory.inTrunkOrder(order);
+  const builder = makeMe.aLandedCiHistory.inTrunkOrder([
+    ...priors,
+    endpoint,
+    ...laterRevisions,
+  ]);
   for (const [index, revision] of priors.entries()) {
     const startedAt = `2026-11-0${String(index + 1)}T10:00:00Z`;
     const runId = index + 201;
@@ -103,17 +96,15 @@ export function doneWallReferenceHistory(
       build,
       "exact",
     );
-  if (options.selected !== undefined)
-    record(endpoint, "selected", 103, options.selected);
-  if (options.later)
-    for (const [index, revision] of order.slice(end + 1).entries()) {
-      const runId = index + 301;
-      record(
-        revision,
-        `later-${String(index)}`,
-        runId,
-        provedBuild(revision, runId, "2026-11-08T10:00:00Z", 100000),
-      );
-    }
+  if (selected !== undefined) record(endpoint, "selected", 103, selected);
+  for (const [index, revision] of laterRevisions.entries()) {
+    const runId = index + 301;
+    record(
+      revision,
+      `later-${String(index)}`,
+      runId,
+      provedBuild(revision, runId, "2026-11-08T10:00:00Z", 100000),
+    );
+  }
   return builder.please();
 }

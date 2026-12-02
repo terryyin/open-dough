@@ -13,7 +13,10 @@ import {
   expect,
   test as base,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { declaredSummaryComparisonEndpointsIn } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonEndpointsIn,
+  declaredSummaryComparisonPriors,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
 import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import { startingFromKeptSummaryComparisonStory } from "../../dashboard/test-support/support/keptPublishedStory.ts";
 import { doneWallReferenceHistory } from "../../dashboard/test-support/support/doneWallReferenceHistory.ts";
@@ -33,9 +36,10 @@ test("a collected selected landing without its proof summary keeps the prior ave
     origin,
     declaredSummaryComparisonEndpointsIn(origin),
   );
+  const priors = declaredSummaryComparisonPriors(origin);
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup),
+    doneWallReferenceHistory(origin, setup, priors),
   );
   const { panel } = await selectDoneStoryForCiComparison(page);
   const history = doneWallTimeHistory(panel);
@@ -55,7 +59,7 @@ test("a collected selected landing without its proof summary keeps the prior ave
     throw new Error("Selected raw measurement is missing");
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup, { selected }),
+    doneWallReferenceHistory(origin, setup, priors, { selected }),
   );
   const refreshed = doneHistoryRead(page);
   await history.refresh.click();

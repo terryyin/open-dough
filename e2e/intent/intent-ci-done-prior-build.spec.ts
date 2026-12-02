@@ -20,6 +20,7 @@ import {
   serveComparedStoryBranch,
 } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
 import { defaultMixedProofs } from "../../dashboard/test-support/support/storyCiComparisonEntryProofs.ts";
+import { planningBeforeClaim } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { wall } from "../../dashboard/test-support/support/storyCiComparisonFixture.ts";
 import {
   recordScopeHistoryLandings,
@@ -53,9 +54,16 @@ test("Done wall time reads the collected execution publication through restart, 
   github,
 }) => {
   const setup = await serveComparedStoryBranch(page, origin);
+  const priors = [
+    ...planningBeforeClaim.slice(-2),
+    "shared",
+    "claim",
+    "interleaving",
+    "trunk before landing",
+  ].map((name) => origin.revision(name));
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup),
+    doneWallReferenceHistory(origin, setup, priors),
   );
   setup.serveRuns({
     [setup.baseline]: [
@@ -119,7 +127,10 @@ test("Done wall time reads the collected execution publication through restart, 
   const before = ciCalls().length;
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup, { selected, later: true }),
+    doneWallReferenceHistory(origin, setup, priors, {
+      selected,
+      laterRevisions: [origin.revision("advance after completion")],
+    }),
   );
   const refreshed = doneHistoryRead(page);
   await history.refresh.click();

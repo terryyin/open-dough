@@ -3,13 +3,13 @@ import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StoryCiComparisonSetup } from "./storyCiComparisonFixture.ts";
 import { commonGitDir } from "./launchLanding.ts";
-import { git } from "./storyReviewWorktree.ts";
 import { keepLandedCiHistory } from "./landedCiHistory.ts";
 
 export async function keepDoneWallProvenanceHistory(
   home: string,
   origin: StartOrigin,
-  setup: StoryCiComparisonSetup,
+  setup: StoryCiComparisonSetup & { readonly landingMerge: string },
+  prior: readonly string[],
   selected: {
     readonly revision: string;
     readonly runId: number;
@@ -19,25 +19,14 @@ export async function keepDoneWallProvenanceHistory(
   },
 ) {
   const endpoint = setup.landingMerge;
-  if (endpoint === undefined)
-    throw new Error("Provenance requires a distinct landing");
-  const order = git(
-    origin.project,
-    "rev-list",
-    "--first-parent",
-    "--reverse",
-    "HEAD",
-  )
-    .trim()
-    .split("\n");
-  const end = order.indexOf(endpoint);
-  const prior = order
-    .slice(0, end)
-    .filter((revision) => revision !== selected.revision)
-    .slice(-6);
   if (prior.length !== 6)
     throw new Error("Provenance requires six preceding revisions");
-  const builder = makeMe.aLandedCiHistory.inTrunkOrder(order);
+  const builder = makeMe.aLandedCiHistory.inTrunkOrder([
+    ...prior,
+    ...(selected.selection === "equivalent" ? [selected.revision] : []),
+    endpoint,
+    setup.completion,
+  ]);
   const record = (
     revision: string,
     measured: string,

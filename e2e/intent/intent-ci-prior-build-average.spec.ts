@@ -30,7 +30,7 @@ import {
 import {
   landedTrunk,
   passedFrom,
-  publishCiWorkflow,
+  landedTrunkRepository,
   trunkRun,
 } from "../../dashboard/test-support/support/landedCiTrunk.ts";
 import { retainedProofs } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
@@ -40,7 +40,15 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 
-test.use({ extraEnv: recheckingLandedCi });
+const seconds = [100, 100, 100, 100, 115, 116, 120];
+const names = Array.from(seconds.keys(), (n) => `average-${n}`);
+test.use({
+  extraEnv: recheckingLandedCi,
+  originRepository: landedTrunkRepository([
+    { title: "ci", kind: "ci-workflow" },
+    ...names.map((title) => ({ title, kind: "code" as const })),
+  ]),
+});
 const readers: DashboardServer[] = [];
 test.afterEach(async () => {
   await Promise.all(readers.splice(0).map((reader) => reader.close()));
@@ -52,14 +60,7 @@ test("project history explains its five-build average, strict slow exclusion and
   origin,
   github,
 }) => {
-  await publishCiWorkflow(origin);
-  const seconds = [100, 100, 100, 100, 115, 116, 120];
-  const names = Array.from(seconds.keys(), (n) => `average-${n}`);
-  const trunk = landedTrunk(
-    origin,
-    names.map((title) => ({ title, kind: "code" })),
-    names,
-  );
+  const trunk = landedTrunk(origin, names);
   const selectedLanding = trunk.landing("average-6");
   const excludedLanding = trunk.landing("average-5");
   const observations = seconds.map((value, n) => {

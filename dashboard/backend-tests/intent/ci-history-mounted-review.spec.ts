@@ -22,22 +22,21 @@ import {
   startOrigin,
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
-import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { heldUploadPack } from "../support/heldUploadPack.ts";
 import {
   futureExcluded,
   keptTiedHistory,
+  tiedTrunkRepository,
 } from "../support/tiedRetainedHistory.ts";
 
 // The mounted server over the kept tied history published on origin's
 // trunk, with Review counting origin's upload-packs unheld.
 let origin: StartOrigin;
 let dashboard: DashboardServer;
-let trunk: Awaited<ReturnType<typeof keptTiedHistory>>;
 let pack: ReturnType<typeof heldUploadPack>;
 
 beforeEach(async ({ onTestFinished }) => {
-  origin = await startOrigin(queuedReadyRepository().please());
+  origin = await startOrigin(tiedTrunkRepository(queuedReadyRepository()));
   onTestFinished(() => {
     origin.cleanup();
   });
@@ -47,10 +46,10 @@ beforeEach(async ({ onTestFinished }) => {
     projectFolders: ["open-dough"],
   });
   onTestFinished(() => dashboard.close());
-  trunk = await keptTiedHistory(origin, dashboard.home);
+  await keptTiedHistory(origin, dashboard.home);
   await publishCommittedOrigin(dashboard.github, {
     repoDir: origin.origin,
-    revision: git(origin.origin, "rev-parse", "main"),
+    revision: origin.revision("future"),
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,
@@ -71,7 +70,7 @@ test("a named landing's retained history is ordered in Review with the checkout 
   try {
     const transfers = pack.calls();
     const asked = dashboard.github.calls.length;
-    const selected = trunk.revision("selected");
+    const selected = origin.revision("selected");
     const answer = await readAt(
       dashboard,
       `&intent=ci-history&revision=${selected}&through=${encodeURIComponent(

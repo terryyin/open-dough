@@ -34,14 +34,27 @@ import {
   storyLandingRecord,
   untilKept,
 } from "../../dashboard/test-support/support/landedCiHistory.ts";
-import { landedTrunk } from "../../dashboard/test-support/support/landedCiTrunk.ts";
+import {
+  landedTrunk,
+  landedTrunkRepository,
+} from "../../dashboard/test-support/support/landedCiTrunk.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 
-test.use({ extraEnv: recheckingLandedCi });
+test.use({
+  extraEnv: recheckingLandedCi,
+  originRepository: landedTrunkRepository([
+    { title: "ci", kind: "ci-workflow" },
+    { title: "p", kind: "code" },
+    { title: "s", kind: "planning" },
+    { title: "q", kind: "code" },
+    { title: "u", kind: "code" },
+    { title: "t", kind: "planning" },
+  ]),
+});
 
 test("a CI adapter's timed attempt is a point of CI time without runner waits that a planning-only skip reuses without proof, and its cancelled and untimed landings are gaps that say why and name their attempt, by keyboard on a phone", async ({
   page,
@@ -51,18 +64,7 @@ test("a CI adapter's timed attempt is a point of CI time without runner waits th
   // P's attempt passes in 6 min 5 s; S changes planning only and reuses P;
   // Q's attempt stops without a verdict; U's passes, naming no start or
   // completion; T changes planning only.
-  const { landing, landings } = landedTrunk(
-    origin,
-    [
-      { title: "ci", kind: "ci-workflow" },
-      { title: "p", kind: "code" },
-      { title: "s", kind: "planning" },
-      { title: "q", kind: "code" },
-      { title: "u", kind: "code" },
-      { title: "t", kind: "planning" },
-    ],
-    ["p", "s", "q", "u", "t"],
-  );
+  const { landing, landings } = landedTrunk(origin, ["p", "s", "q", "u", "t"]);
   const p = landing("p");
   const s = landing("s");
   const q = landing("q");

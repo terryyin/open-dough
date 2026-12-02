@@ -3,28 +3,28 @@
 // (../intent/ci-prior-build-revision-order.spec.ts,
 // ../intent/ci-history-mounted-review.spec.ts).
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { commonGitDir } from "../../test-support/support/launchLanding.ts";
 import { keepLandedCiHistory } from "../../test-support/support/landedCiHistory.ts";
-import { landedTrunk } from "../../test-support/support/landedCiTrunk.ts";
+import {
+  landedTrunk,
+  landedTrunkRepository,
+} from "../../test-support/support/landedCiTrunk.ts";
 import type { StartOrigin } from "../../test-support/support/startOrigin.ts";
 
-// Five trunk commits, three of them landings, published with one push; each
-// landing kept with the build that measured it, all with identical
-// timestamps: the first landing measured at the next, non-landing commit,
-// the second at the future commit after the third, and the third exactly.
-export async function keptTiedHistory(origin: StartOrigin, home: string) {
-  const names = [
-    "prior",
-    "measured-between",
-    "cancelled-before",
-    "selected",
-    "future",
-  ];
-  const trunk = landedTrunk(
-    origin,
-    names.map((title) => ({ title, kind: "code" })),
-    ["prior", "cancelled-before", "selected"],
+export function tiedTrunkRepository(base?: RepositoryBuilder<string>) {
+  return landedTrunkRepository(
+    ["prior", "measured-between", "cancelled-before", "selected", "future"].map(
+      (title) => ({ title, kind: "code" }),
+    ),
+    base,
   );
+}
+
+// The retained order names only landings. Git supplies the positions of the
+// non-landing builds, whose timestamps all tie with the selected build.
+export async function keptTiedHistory(origin: StartOrigin, home: string) {
+  const trunk = landedTrunk(origin, ["prior", "cancelled-before", "selected"]);
   const builder = makeMe.aLandedCiHistory.inTrunkOrder(
     trunk.landings.map((landing) => landing.revision),
   );
@@ -63,7 +63,6 @@ export async function keptTiedHistory(origin: StartOrigin, home: string) {
     );
   }
   await keepLandedCiHistory(home, builder.please());
-  return trunk;
 }
 
 // The selected landing measures exactly; the earlier landing's non-landing
