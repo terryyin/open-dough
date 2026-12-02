@@ -5,19 +5,12 @@
 // continue at its pace.
 
 import type { StoryBranchHeads } from "./authenticatedBranchRead.ts";
-import type {
-  RevisionCheck,
-  RevisionConfirmation,
-  RevisionSample,
-} from "./revisionCheckRead.ts";
+import type { RevisionCheck, RevisionSample } from "./revisionCheckRead.ts";
 import { movedBranches } from "./movedBranchProgress.ts";
 
 export type RevisionAnswerHandlers = {
-  readonly onChanged: (
-    revision: string,
-    confirmation?: RevisionConfirmation,
-  ) => void;
-  readonly onUnchanged: (confirmation?: RevisionConfirmation) => void;
+  readonly onChanged: (revision: string, askedAt?: string) => void;
+  readonly onUnchanged: (askedAt?: string) => void;
   readonly onBranchesMoved: (moved: StoryBranchHeads) => void;
   readonly onFailed: (error: unknown) => void;
 };
@@ -27,13 +20,13 @@ export type RevisionAnswerHandlers = {
 export type RevisionAnswerReaction = "continue" | "reading";
 
 export function checkFromRevisionSample(
-  { revision, confirmation, heads }: RevisionSample,
+  { revision, askedAt, heads }: RevisionSample,
   shownRevision: string,
 ): RevisionCheck {
-  const confirmed = confirmation === undefined ? {} : { confirmation };
+  const asked = askedAt === undefined ? {} : { askedAt };
   return revision === shownRevision
-    ? { changed: false, heads, ...confirmed }
-    : { changed: true, revision, ...confirmed };
+    ? { changed: false, heads, ...asked }
+    : { changed: true, revision, ...asked };
 }
 
 export function reactToRevisionCheck(
@@ -49,10 +42,10 @@ export function reactToRevisionCheck(
   >,
 ): RevisionAnswerReaction {
   if (check.changed) {
-    onChanged(check.revision, check.confirmation);
+    onChanged(check.revision, check.askedAt);
     return "reading";
   }
-  onUnchanged(check.confirmation);
+  onUnchanged(check.askedAt);
   const moved = movedBranches(watchedHeads, check.heads);
   if (moved.size > 0) {
     onBranchesMoved(moved);

@@ -128,7 +128,6 @@ export function boardFrameObservationSupplying(
       backlog: backlogMarkdownOf(work),
       ...(knownRevision === undefined && {
         askedAt: work.refAskedAt,
-        confirmedAt: work.confirmedAt,
       }),
     };
   };

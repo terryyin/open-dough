@@ -56,7 +56,7 @@ export async function performRevisionCheck(
   }
   const { askedAt, trunk } = await observe();
   const verified = verifiedTrunk(trunk);
-  const { revision, confirmedAt, unrecorded } = verified;
+  const { revision, unrecorded } = verified;
   if (unrecorded) {
     return {
       kind: "failed",
@@ -68,7 +68,6 @@ export async function performRevisionCheck(
   const checked = {
     revision,
     changed: revision !== since,
-    confirmedAt,
     askedAt,
   };
   if (reportProjectBranches && verified.branches?.length) {

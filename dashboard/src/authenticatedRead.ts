@@ -44,7 +44,6 @@ const okSnapshot = z.object({
   revision: commitSha,
   backlog: z.string(),
   askedAt: z.iso.datetime().optional(),
-  confirmedAt: z.iso.datetime().optional(),
   unrecorded: z.literal(true).optional(),
 });
 const okFile = z.object({
@@ -59,14 +58,12 @@ const okCommitTime = z.object({
 });
 
 // When the read resolved the ref itself, `askedAt` is when the local server
-// asked for it and `confirmedAt` when origin last confirmed that revision,
-// both by that server's clock; `unrecorded` when origin's newer answer could
-// not be recorded, so that confirmation is the former one.
+// asked for it, by that server's clock; `unrecorded` when origin's newer
+// answer could not be recorded, so that confirmation is the former one.
 export type PublishedSnapshot = {
   readonly revision: string;
   readonly backlog: string;
   readonly askedAt?: string | undefined;
-  readonly confirmedAt?: string | undefined;
   readonly unrecorded?: true | undefined;
 };
 

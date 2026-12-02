@@ -23,7 +23,6 @@ const confirmed = (revision: string, changed: boolean) => ({
   revision,
   changed,
   askedAt: expect.any(String) as unknown,
-  confirmedAt: expect.any(String) as unknown,
 });
 
 describe("authenticated read boundary revision stream (development environment)", () => {
@@ -64,7 +63,7 @@ describe("authenticated read boundary revision stream (development environment)"
       });
       expect(origin.operations()).toBe(2);
       const recorded = await boardConfirmation(origin.review, "main");
-      expect(first).toMatchObject(recorded ?? { missingConfirmation: true });
+      expect(recorded).toMatchObject({ revision });
 
       await server.waitForPace();
       expect(server.pendingPaces()).toBe(1);
@@ -74,7 +73,7 @@ describe("authenticated read boundary revision stream (development environment)"
       const later = await watching.nextEvent();
       expect(later).toEqual(confirmed(revision, false));
       const laterRecord = await boardConfirmation(origin.review, "main");
-      expect(later).toMatchObject(laterRecord ?? { missingConfirmation: true });
+      expect(laterRecord).toMatchObject({ revision });
       expect(Date.parse(laterRecord?.confirmedAt ?? "")).toBeGreaterThan(
         Date.parse(recorded?.confirmedAt ?? ""),
       );

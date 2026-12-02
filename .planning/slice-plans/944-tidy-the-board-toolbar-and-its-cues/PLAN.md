@@ -123,7 +123,7 @@ revision, same `retrievedAt`, no membership read). Delete
 
 ### 3. Board reads carry no confirmation time
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The authenticated read, revision check and revision stream answer →
 their payloads carry no `confirmedAt`; the frontend snapshot and

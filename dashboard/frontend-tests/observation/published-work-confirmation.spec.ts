@@ -13,11 +13,11 @@ import { pageReadsSupplying } from "../../test-support/component-mount/unreadPag
 const source = makeMe.aPublishedSource.openDough.please();
 const revisionA = "a".repeat(40);
 const revisionB = "b".repeat(40);
-const confirmedA = "2026-11-26T10:00:00.000Z";
+const askedA = "2026-11-26T10:00:00.000Z";
 const formerConfirmation = {
   revision: revisionA,
   backlog: renderPublishedBacklog({ direction: "Direction at A" }),
-  confirmedAt: confirmedA,
+  askedAt: askedA,
 };
 const failure = "The check of main of terryyin/open-dough could not be saved.";
 
@@ -64,19 +64,19 @@ test("a failed confirmation on open reports the failure beside the former confir
   expect(show.mock.lastCall?.[0]).toMatchObject({
     revision: revisionA,
     direction: "Direction at A",
-    confirmedAt: confirmedA,
+    refAskedAt: askedA,
   });
 });
 
-test("a successful check of unchanged work advances its confirmation time", async () => {
+test("a successful check of unchanged work advances its asked time", async () => {
   const shown = await read(formerConfirmation);
   const later = "2026-11-26T10:01:00.000Z";
 
   await expect(
-    read({ ...formerConfirmation, confirmedAt: later }, shown),
+    read({ ...formerConfirmation, askedAt: later }, shown),
   ).resolves.toMatchObject({
     revision: revisionA,
     direction: shown.direction,
-    confirmedAt: later,
+    refAskedAt: later,
   });
 });

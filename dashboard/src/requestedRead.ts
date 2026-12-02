@@ -15,7 +15,6 @@ import type { PublishedObservationReadSource } from "./publishedObservationReadS
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import { readPublishedWork } from "./publishedWorkRead.ts";
-import type { RevisionConfirmation } from "./revisionCheckRead.ts";
 
 // Why the ref is read again: limit recovery, or launch reconciliation's
 // fresh read.
@@ -27,7 +26,8 @@ type ReadRequest = {
   // Launch reconciliation's ask: only a ref check begun after it may answer.
   readonly fresh?: boolean;
   readonly movedBranches?: StoryBranchHeads;
-  readonly confirmation?: RevisionConfirmation | undefined;
+  // When the check that named this revision was asked.
+  readonly checkAskedAt?: string | undefined;
 };
 
 // The first read is of the ref. Each subsequent ask replaces the request so
@@ -42,13 +42,13 @@ export function useReadRequest() {
     requestSnapshot: (
       revision: string | undefined,
       fresh: boolean,
-      confirmation?: RevisionConfirmation,
+      checkAskedAt?: string,
     ) => {
       setRequest((last) => ({
         asked: last.asked + 1,
         revision,
         fresh,
-        confirmation,
+        checkAskedAt,
       }));
     },
     requestMovedProgress: (movedBranches: StoryBranchHeads) => {
@@ -77,7 +77,7 @@ export type ReadReports = {
 // answered itself, once its signal is aborted.
 export function carryOutRead(
   reads: PublishedObservationReadSource,
-  { revision, fresh = false, movedBranches, confirmation }: ReadRequest,
+  { revision, fresh = false, movedBranches, checkAskedAt }: ReadRequest,
   source: PublishedSource,
   shown: PublishedWork | undefined,
   signal: AbortSignal,
@@ -132,7 +132,7 @@ export function carryOutRead(
     shown,
     reads,
     fresh,
-    confirmation,
+    checkAskedAt,
   ).then(
     (read) => {
       landed(true, () => {

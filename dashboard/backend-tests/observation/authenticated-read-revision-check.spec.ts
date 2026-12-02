@@ -49,30 +49,21 @@ describe("authenticated read boundary revision check (development environment)",
         revision: published,
         changed: true,
         askedAt: expect.any(String) as unknown,
-        confirmedAt: expect.any(String) as unknown,
       });
       expect(await stream.nextEvent()).toEqual(changed);
       expect(await second.nextEvent()).toEqual(changed);
 
       const later = await fresh;
       expect(later.status).toBe(200);
-      const unchanged = JSON.parse(later.body) as {
-        confirmedAt: string;
-        askedAt: string;
-      };
+      const unchanged = JSON.parse(later.body) as { askedAt: string };
       expect(unchanged).toMatchObject({ revision: published, changed: false });
       const firstCheck = changed as typeof unchanged;
       expect(Date.parse(unchanged.askedAt)).toBeGreaterThan(
         Date.parse(firstCheck.askedAt),
       );
-      expect(Date.parse(unchanged.confirmedAt)).toBeGreaterThan(
-        Date.parse(firstCheck.confirmedAt),
-      );
+      expect(unchanged).not.toHaveProperty("confirmedAt");
       const recorded = await boardConfirmation(origin.review, "main");
-      expect(recorded).toMatchObject({
-        revision: published,
-        confirmedAt: unchanged.confirmedAt,
-      });
+      expect(recorded).toMatchObject({ revision: published });
       expect(origin.operations()).toBe(3); // One shared probe/fetch, then a fresh warm probe.
       expect(server.github.calls).toEqual([]);
       stream.close();

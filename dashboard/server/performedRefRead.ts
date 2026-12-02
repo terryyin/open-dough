@@ -51,12 +51,11 @@ export async function demandVerifiedTrunk(
 }
 
 function admit({ askedAt, trunk }: AskedOriginTrunk): Outcome {
-  const { revision, backlog, confirmedAt, unrecorded } = verifiedTrunk(trunk);
+  const { revision, backlog, unrecorded } = verifiedTrunk(trunk);
   return answered({
     revision,
     backlog,
     askedAt,
-    confirmedAt,
     ...(unrecorded ? { unrecorded } : {}),
   });
 }

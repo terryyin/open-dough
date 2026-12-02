@@ -20,7 +20,6 @@ import { ReadProblem } from "./readProblem.ts";
 import { unansweredWithinReadWait, withinReadWait } from "./readWaitBound.ts";
 import { awaitingOwners } from "./assignmentPlacement.ts";
 import { readPublishedDetails } from "./publishedWorkDetails.ts";
-import type { RevisionConfirmation } from "./revisionCheckRead.ts";
 
 // Reads the source's ref afresh, or an already resolved revision. When the
 // wait bound ends after membership, unfinished details become gaps. Humans
@@ -36,7 +35,7 @@ export async function readPublishedWork(
   shown: PublishedWork | undefined,
   reads: PublishedObservationReadSource,
   fresh = false,
-  confirmation?: RevisionConfirmation,
+  checkAskedAt?: string,
 ): Promise<PublishedWork> {
   return withinReadWait(signal, async (untilEither, bound) => {
     let confirmationFailure: ReadProblem | undefined;
@@ -78,7 +77,7 @@ export async function readPublishedWork(
         },
       );
       const { revision, backlog: markdown } = snapshot;
-      const { askedAt, confirmedAt } = confirmation ?? snapshot;
+      const refAskedAt = checkAskedAt ?? snapshot.askedAt;
       const previous = shown?.source.id === source.id ? shown : undefined;
       if (snapshot.unrecorded) {
         confirmationFailure = new ReadProblem(
@@ -89,8 +88,7 @@ export async function readPublishedWork(
         if (previous !== undefined) throw confirmationFailure;
       }
       const resolved = {
-        ...(askedAt === undefined ? {} : { refAskedAt: askedAt }),
-        ...(confirmedAt === undefined ? {} : { confirmedAt }),
+        ...(refAskedAt === undefined ? {} : { refAskedAt }),
       };
       outcomes.pinRevision(revision);
       const kept = shownAtRevision(previous, { source, revision });

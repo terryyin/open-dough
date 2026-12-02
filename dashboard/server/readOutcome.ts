@@ -42,7 +42,6 @@ type Answer =
       readonly revision: string;
       readonly backlog: string;
       readonly askedAt?: string;
-      readonly confirmedAt?: string;
       readonly unrecorded?: true;
     }
   | ({ readonly revision: string } & PinnedFile)
@@ -53,7 +52,6 @@ type Answer =
       readonly revision: string;
       readonly changed: boolean;
       readonly askedAt?: string;
-      readonly confirmedAt?: string;
       readonly branches?: readonly ConfirmedBranch[];
       readonly observedBranches?: readonly ConfirmedBranch[];
     }

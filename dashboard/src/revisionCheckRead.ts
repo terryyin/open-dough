@@ -42,7 +42,6 @@ const okCheck = z.object({
   revision: commitSha,
   changed: z.boolean(),
   askedAt: z.iso.datetime().optional(),
-  confirmedAt: z.iso.datetime().optional(),
   branches: branchHeads.optional(),
 });
 
@@ -52,24 +51,19 @@ const okSample = okCheck.extend({ observedBranches: branchHeads.optional() });
 // names now. While it does, the check also says which head each watched story
 // branch names now, undefined when it is no longer published; it names none
 // when the boundary could not list branch heads this time. The reply carries
-// the time and revision of the verified observation.
-export type RevisionConfirmation = {
-  readonly askedAt: string;
-  readonly confirmedAt: string;
-};
-
+// when the local server asked origin, by its own clock.
 export type RevisionCheck = (
   | {
       readonly changed: false;
       readonly heads: StoryBranchHeads;
     }
   | { readonly changed: true; readonly revision: string }
-) & { readonly confirmation?: RevisionConfirmation };
+) & { readonly askedAt?: string };
 
 export type RevisionSample = {
   readonly revision: string;
   readonly heads: StoryBranchHeads;
-  readonly confirmation?: RevisionConfirmation;
+  readonly askedAt?: string;
 };
 
 function headsOf(
@@ -80,14 +74,13 @@ function headsOf(
   );
 }
 
-function confirmationAtPin(
-  { revision, changed, askedAt, confirmedAt }: z.infer<typeof okCheck>,
+// The answer's asked time, or undefined when it contradicts the pin.
+function askedAtPin(
+  { revision, changed, askedAt }: z.infer<typeof okCheck>,
   pin: string,
-): { readonly confirmation?: RevisionConfirmation } | undefined {
+): { readonly askedAt?: string } | undefined {
   if (changed !== (revision !== pin)) return undefined;
-  if (askedAt === undefined && confirmedAt === undefined) return {};
-  if (askedAt === undefined || confirmedAt === undefined) return undefined;
-  return { confirmation: { askedAt, confirmedAt } };
+  return askedAt === undefined ? {} : { askedAt };
 }
 
 function watchedBranchesQuery(watched: readonly string[]): string {
@@ -106,9 +99,7 @@ export function revisionCheckFromAnswer(
   const parsed = okCheck.safeParse(body);
   // Undefined when the boundary could not list branch heads for this check.
   const branches = parsed.data?.branches;
-  const metadata = parsed.success
-    ? confirmationAtPin(parsed.data, shown)
-    : undefined;
+  const metadata = parsed.success ? askedAtPin(parsed.data, shown) : undefined;
   if (
     !parsed.success ||
     metadata === undefined ||
@@ -145,7 +136,7 @@ function revisionSampleFromStreamData(
   throwStreamFailure(body, reading);
   const parsed = okSample.safeParse(body);
   if (!parsed.success) throw unexpectedAnswer(reading);
-  const metadata = confirmationAtPin(parsed.data, openedAt);
+  const metadata = askedAtPin(parsed.data, openedAt);
   if (metadata === undefined) throw unexpectedAnswer(reading);
   const { revision, observedBranches } = parsed.data;
   return { revision, heads: headsOf(observedBranches), ...metadata };

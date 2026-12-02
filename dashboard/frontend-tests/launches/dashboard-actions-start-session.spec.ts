@@ -111,7 +111,7 @@ test("the project row keeps its direction without a Checked time, Refresh or a S
   await mountBoardFrame(
     boardWork([], {
       direction: "Keep publication easy to follow.",
-      confirmedAt: "2026-11-29T10:02:00.000Z",
+      refAskedAt: "2026-11-29T10:02:00.000Z",
     }),
     wide,
   );

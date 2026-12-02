@@ -86,6 +86,6 @@ test("one admitted response carries named review and machine events and an ordin
     changed: false,
   });
   expect(git).toMatch(/"askedAt":"[^"]+"/);
-  expect(git).toMatch(/"confirmedAt":"[^"]+"/);
+  expect(git).not.toMatch(/"confirmedAt"/);
   expect(read).toHaveBeenCalledTimes(1);
 });

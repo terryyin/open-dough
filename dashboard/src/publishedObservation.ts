@@ -22,7 +22,6 @@ import type { PublishedObservationReadSource } from "./publishedObservationReadS
 import type { PublishedSource } from "./publishedSource.ts";
 import type { PublishedWork } from "./publishedWork.ts";
 import { carryOutRead, useReadRequest, type RefAsk } from "./requestedRead.ts";
-import type { RevisionConfirmation } from "./revisionCheckRead.ts";
 import { limitsMetSince } from "./readingLimit.ts";
 import { recordSettledOutcomes, useLimitRecovery } from "./limitRecovery.ts";
 import { useTransientRecoverySchedule } from "./transientRecovery.ts";
@@ -137,14 +136,14 @@ export function usePublishedObservation(
   const askRead = (
     revision: string | undefined,
     why?: RefAsk,
-    confirmation?: RevisionConfirmation,
+    askedAt?: string,
   ) => {
     setRecoveryAsk(why === "recovery");
     startReading();
     clearNotice();
     readAgain();
     setReadSettled(false);
-    requestSnapshot(revision, why === "fresh", confirmation);
+    requestSnapshot(revision, why === "fresh", askedAt);
   };
 
   // Only moved story-branch progress; the rest of what is shown stays.
@@ -185,13 +184,13 @@ export function usePublishedObservation(
     watchedHeads,
     readSettled: checksMayRun,
     visibility,
-    onChanged: (revision, confirmation) => {
-      askRead(revision, undefined, confirmation);
+    onChanged: (revision, askedAt) => {
+      askRead(revision, undefined, askedAt);
     },
     onBranchesMoved: askMovedProgress,
-    onUnchanged: (confirmation) => {
-      if (confirmation !== undefined && work !== undefined)
-        confirm(work.revision, confirmation);
+    onUnchanged: (askedAt) => {
+      if (askedAt !== undefined && work !== undefined)
+        confirm(work.revision, askedAt);
       findUnchanged();
       settleRevealed();
     },

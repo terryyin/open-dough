@@ -69,9 +69,9 @@ export function useRevisionStreamSchedule({
         !readSettled ||
         readRequested.current ||
         shownRevision === undefined ||
-        (sample.confirmation !== undefined &&
+        (sample.askedAt !== undefined &&
           shownRefAskedAt !== undefined &&
-          sample.confirmation.askedAt < shownRefAskedAt)
+          sample.askedAt < shownRefAskedAt)
       )
         return;
       const check = checkFromRevisionSample(sample, shownRevision);

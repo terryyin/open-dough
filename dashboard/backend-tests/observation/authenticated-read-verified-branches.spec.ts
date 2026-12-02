@@ -165,10 +165,10 @@ test("a failed probe preserves a deleted branch's last confirmation until origin
     answer: {
       revision,
       changed: false,
-      confirmedAt: former?.confirmedAt,
       branches: [{ branch, head }],
     },
   });
+  expect(first).not.toHaveProperty("answer.confirmedAt");
   const before = pack.calls();
 
   publishBranch(repository.origin, branch, undefined);
@@ -197,10 +197,10 @@ test("a failed probe preserves a deleted branch's last confirmation until origin
     answer: {
       revision,
       changed: false,
-      confirmedAt: current?.confirmedAt,
       branches: [{ branch, head: null }],
     },
   });
+  expect(recovered).not.toHaveProperty("answer.confirmedAt");
   expect(pack.calls()).toBe(before + 2);
   expect(runGh).not.toHaveBeenCalled();
 });

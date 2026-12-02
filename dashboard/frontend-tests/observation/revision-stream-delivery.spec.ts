@@ -47,7 +47,7 @@ test("a sample asked before the shown pin cannot replace it", async () => {
   control.deliverSample(0, {
     revision: nextRevision,
     heads: new Map(),
-    confirmation: { askedAt: older, confirmedAt: older },
+    askedAt: older,
   });
   expect(mounted.received).toBe(1);
   expect(mounted.changed).toEqual([]);
