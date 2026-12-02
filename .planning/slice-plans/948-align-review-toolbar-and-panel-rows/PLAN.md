@@ -3,9 +3,10 @@
 **Identity:** SEED-456#align-review-toolbar-and-panel-rows
 **Source:** [Line up Back to Board and the Files row on every pointer](../../seeds/SEED-456-streamline-review-changes.md#align-review-toolbar-and-panel-rows),
 a bounded retrospective correction of
-[Give reviewers more room to inspect changes](../../seeds/SEED-456-streamline-review-changes.md#streamline-review-changes)
-(SEED-456#streamline-review-changes), executed under
-[plan 945](../945-give-reviewers-more-room-to-inspect-changes/PLAN.md) in
+Give reviewers more room to inspect changes
+(SEED-456#streamline-review-changes, `382ccfa49:.planning/seeds/SEED-456-streamline-review-changes.md`),
+executed under plan 945
+(`382ccfa49:.planning/slice-plans/945-give-reviewers-more-room-to-inspect-changes/PLAN.md`) in
 commits `dddeceb4e..a740097d3` on branch
 `claude/give-reviewers-more-room-to-inspect-changes`.
 
