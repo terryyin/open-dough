@@ -107,7 +107,7 @@ it with the scope-item simplification.
 ### 4. One table renderer
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Merge `ci-proof-leads-table.mjs`, `ci-proof-ranking-table.mjs` and
@@ -116,6 +116,10 @@ table text is unchanged. Owns the story's size outcome for rendering.
 
 Proof: the table tests pass unchanged in their assertions; the comparison
 route's output is byte-identical to slice 3's.
+
+Accepted: `ci-proof-leads-table.mjs` alone renders the table (240 lines);
+the 11 reader test files pass unchanged; the comparison output is
+byte-identical to slice 3's. Reader-only scripts: 1,458 lines in 9 files.
 
 ### 5. One scope ranking
 
