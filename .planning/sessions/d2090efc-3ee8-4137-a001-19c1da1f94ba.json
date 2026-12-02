@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "d2090efc-3ee8-4137-a001-19c1da1f94ba",
+  "workflow": "ad-hoc",
+  "closedAt": "2026-12-02T09:05:46.092Z",
+  "story": "SEED-455#tidy-the-board-toolbar",
+  "ranges": [
+    {
+      "base": "0ac8d219b52bfa2140a182454e10939506cd27f8",
+      "candidate": "c3acc46c7570b90d6f09469a4447e7577259ec83"
+    }
+  ]
+}
