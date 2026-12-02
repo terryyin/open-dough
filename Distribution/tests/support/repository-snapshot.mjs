@@ -142,6 +142,10 @@ export async function prepareRepositorySnapshot(directory, description) {
     throw new Error(
       `A repository snapshot holds published revisions only; workspace ${workspace.branch} belongs to the materialized repository`,
     );
+  if (description.revisions.some(({ fetched }) => fetched === false))
+    throw new Error(
+      "A repository snapshot holds fetched revisions only; an unfetched revision belongs to the materialized repository",
+    );
   const { gitTemplates } = snapshotShape;
   const { revisions, trunkSha } = await buildRepository(
     layout(directory),

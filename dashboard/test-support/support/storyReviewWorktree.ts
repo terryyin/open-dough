@@ -28,8 +28,8 @@ const storyWorkspace = (project: string) =>
 
 // Story A's worktree as the review finds it, from an origin started with a
 // declared Story A workspace, and the queued trunk's revision `base`; with
-// ./storyAReviewRepository.ts or `admissionRepository`, also the trunk commit
-// the story merged, the review's baseline, and the later one.
+// ./storyAReviewRepository.ts, also the trunk commit the story merged, the
+// review's baseline, and the later one.
 export function storyWorktree(origin: StartOrigin) {
   return {
     workspace: storyWorkspace(origin.project),
@@ -59,22 +59,6 @@ const offTrunk = (files: Record<string, string>) =>
 
 // Story A's worktree straight off trunk, with nothing the story changed.
 export const unchangedRepository: StartRepository = storyFromBase().please();
-
-// Admission: one story commit merged with trunk revision `merged`, the
-// review's baseline, and an edit, while trunk's `later` stays unfetched.
-export const admissionRepository: StartRepository = withLocalState(
-  storyFromBase()
-    .withRevision("merged")
-    .withRevision("later", { fetched: false })
-    .withUnpublishedRevision("story file", {
-      files: { "story.txt": "story\n" },
-    })
-    .withUnpublishedRevision("merge trunk", {
-      parents: ["story file", "merged"],
-    })
-    .please(),
-  { unstaged: { "story.txt": "story\nedited\n" } },
-);
 
 // Revision `landed`, the story's first slice, is on trunk; the story's
 // later commit and edit are not.

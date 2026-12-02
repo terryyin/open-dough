@@ -138,27 +138,3 @@ export function takeOriginOffline(origin: { readonly origin: string }) {
     },
   };
 }
-
-// Origin's trunk advances while the execution checkout still tracks the
-// trunk it last synced, which this returns.
-export function trunkAdvancedPastCheckout(origin: FixtureOrigin): string {
-  const synced = git(origin.project, process.env, "rev-parse", "origin/main");
-  git(
-    origin.project,
-    process.env,
-    "commit",
-    "--quiet",
-    "--allow-empty",
-    "-m",
-    "later",
-  );
-  git(origin.project, process.env, "push", "--quiet", "origin", "HEAD:main");
-  git(
-    origin.project,
-    process.env,
-    "update-ref",
-    "refs/remotes/origin/main",
-    synced,
-  );
-  return synced;
-}

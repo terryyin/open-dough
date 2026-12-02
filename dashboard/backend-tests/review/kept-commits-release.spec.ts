@@ -1,5 +1,4 @@
 // A kept record owns its Git pins until deletion or retention expiry.
-import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
@@ -20,6 +19,7 @@ import {
   aDoneCaptureCase,
   type Refinement,
 } from "../support/doneCaptureCaseBuilder.ts";
+import { dashboardOrigin } from "../support/publisherDashboardOrigin.ts";
 
 const days = (count: number) => count * 24 * 60;
 // Launched and worked in before the retention window, so expiry can apply.
@@ -42,7 +42,8 @@ const removals = {
 };
 
 // The record kept the comparison of the case's `commit` at Done and, when
-// `landed`, the landing captured from it.
+// `landed`, the landing captured from it for the launch's own reporting
+// reference.
 const keepingRun =
   <Work extends string>(
     commit: Work,
@@ -56,13 +57,13 @@ const keepingRun =
       runs: [{ base: checkout.base, revision }],
     });
     return landed
-      ? kept.withLanding(
-          makeMe.aLaunchLanding
-            .capturedFrom({ repository })
-            .forLaunch(randomUUID())
-            .comparing({ base: checkout.base, revision })
-            .please(),
-        )
+      ? kept
+          .reportingThrough({ origin: dashboardOrigin, command: "report" })
+          .withLanding(
+            makeMe.aLaunchLanding
+              .capturedFrom({ repository })
+              .comparing({ base: checkout.base, revision }),
+          )
       : kept;
   };
 

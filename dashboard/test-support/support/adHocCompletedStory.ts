@@ -7,6 +7,7 @@ import {
   storyA,
   storyB,
 } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { performCheckoutWork } from "../../../Distribution/tests/support/repository-checkout-work.mjs";
 import type { IntentCoverage } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { advanceCompletedTrunk } from "./completedStoryVisibleActions.ts";
@@ -14,8 +15,7 @@ import { publishCompletedStory } from "./completedStoryPublication.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { keepLaunchRecords } from "./launchStore.ts";
 import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
-import { git, lines } from "./storyReviewWorktree.ts";
-import { push } from "./storyReviewTrunkCommits.ts";
+import { lines } from "./storyReviewWorktree.ts";
 
 type AdHocCompletedStory = {
   readonly identity: string;
@@ -41,31 +41,32 @@ export async function retainAdHocCompletedStory(
     readonly landingRepository?: string;
   },
 ): Promise<AdHocCompletedStory> {
-  makeMe
-    .theWorkspace(origin.project)
-    .writeAt("shared.txt", lines("line"))
-    .commitAll("initial shared file")
-    .please();
-  push(origin.project);
-  const start = await origin.publishTake({
+  await origin.publishRevision({
+    message: "initial shared file",
+    files: { "shared.txt": lines("line") },
+  });
+  // The session's story branch starts at the published claim, trunk's tip,
+  // and delivers one story commit on it.
+  const { workspace, branch, claim } = await origin.publishTake({
     agent: "Yui",
     story: storyA,
     queued: [storyB],
     mode: "story-branch",
   });
-  const { workspace, branch } = start;
-  const claim = git(workspace, "rev-parse", "HEAD");
-  makeMe
-    .theWorkspace(workspace)
-    .writeAll({
-      "shared.txt": lines("line").replace("line 0\n", "story first\n"),
-      "ad-hoc-result.txt": "completed from ad hoc session\n",
-      ...implementationFiles,
-    })
-    .commitAll("story implementation")
-    .please();
-  git(workspace, "fetch", "--quiet", "origin", "main");
-  git(workspace, "merge", "--quiet", "--no-edit", "origin/main");
+  await performCheckoutWork(
+    { integration: workspace, fixture: origin.machine },
+    makeMe.aCheckoutWork
+      .committing("story", {
+        at: new Date().toISOString(),
+        message: "story implementation",
+        files: {
+          "shared.txt": lines("line").replace("line 0\n", "story first\n"),
+          "ad-hoc-result.txt": "completed from ad hoc session\n",
+          ...implementationFiles,
+        },
+      })
+      .please(),
+  );
   const completion = publishCompletedStory(origin, {
     workspace,
     branch,

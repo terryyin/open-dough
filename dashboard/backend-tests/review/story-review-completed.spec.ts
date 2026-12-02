@@ -18,10 +18,7 @@ import {
   advanceCompletedTrunk,
   laterDeveloperCarriesDoneRecord,
 } from "../../test-support/support/completedStoryVisibleActions.ts";
-import {
-  renameExecutionCheckout,
-  trunkAdvancedPastCheckout,
-} from "../../test-support/support/reviewRepositoryFixture.ts";
+import { renameExecutionCheckout } from "../../test-support/support/reviewRepositoryFixture.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import {
   diffContaining,
@@ -82,13 +79,13 @@ for (const [mode, history] of ordinaryCompletedReviewHistories())
     expect(await story.readFile(review)).toEqual(literal);
   });
 
-for (const [mode, history] of ordinaryCompletedReviewHistories())
+for (const [mode, history, landedOnto] of ordinaryCompletedReviewHistories())
   test(`a ${mode} completion keeps its own delivery after a later story's branch merges trunk and fast-forwards`, async () => {
     const story = await doneStory(history);
     const delivered = await story.published();
     expect(delivered.completion).toBe(story.completion);
     // Started from trunk before the story's done record arrived.
-    laterDeveloperCarriesDoneRecord(story.origin, story.completion);
+    laterDeveloperCarriesDoneRecord(story.origin, story.revision(landedOnto));
 
     const review = await story.open();
 
@@ -147,8 +144,15 @@ test("a moved execution checkout leaves the published review and its file diffs 
 });
 
 test("opening a published review leaves the execution checkout's tracked trunk and working state where they were", async () => {
-  const story = await doneStory(ordinaryTrunkModeCompletedHistory());
-  const synced = trunkAdvancedPastCheckout(story.origin);
+  const completed = ordinaryTrunkModeCompletedHistory();
+  // Origin's trunk has advanced past what the checkout last synced.
+  const story = await doneStory({
+    ...completed,
+    revisions: [
+      ...completed.revisions,
+      { name: "later", message: "later", fetched: false },
+    ],
+  });
   makeMe
     .theWorkspace(story.origin.project)
     .writeAt("uncommitted.txt", "kept\n")
@@ -159,6 +163,6 @@ test("opening a published review leaves the execution checkout's tracked trunk a
 
   expect(
     git(story.origin.project, "rev-parse", "refs/remotes/origin/main"),
-  ).toBe(synced);
+  ).toBe(story.completion);
   expect(git(story.origin.project, "status", "--porcelain")).toBe(status);
 });

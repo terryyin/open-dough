@@ -60,21 +60,11 @@ export function keepUnusableCompletedCapture(
   keepLaunchRecords(dashboard, [record]);
 }
 
-// Another developer's later story, whose branch started from Story A's
-// completion's first parent, merges trunk as its second parent and
-// fast-forwards trunk so the existing done record first appears on trunk's
-// first-parent path at that merge.
+// Another developer's later story, whose branch started from `start` (the
+// declared trunk revision Story A's completion landed onto), merges trunk as
+// its second parent and fast-forwards trunk so the existing done record first
+// appears on trunk's first-parent path at that merge.
 export function laterDeveloperCarriesDoneRecord(
-  origin: Pick<StartOrigin, "machine" | "origin" | "project">,
-  completion: string,
-) {
-  return laterBranchMergesTrunkAndFastForwards(
-    origin,
-    git(origin.project, "rev-parse", `${completion}^1`),
-  );
-}
-
-function laterBranchMergesTrunkAndFastForwards(
   origin: Pick<StartOrigin, "machine" | "origin" | "project">,
   start: string,
 ) {

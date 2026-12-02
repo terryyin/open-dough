@@ -34,6 +34,8 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
   const record = stored(dashboard.home)[0];
   if (record === undefined) throw new Error("No execution launch");
   const { established, reporting } = context(record);
+  const base = origin.revision("base");
+  expect(established.startingRevision).toBe(base);
   const { managed: revision } = await performCheckoutWork(
     { integration: established.workspace, fixture: origin.machine },
     makeMe.aCheckoutWork
@@ -73,7 +75,7 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
           "--branch",
           established.branch,
           "--previously-published-base",
-          established.startingRevision ?? "",
+          base,
           "--one-shot-identity",
           established.identity,
           ...common,
@@ -85,7 +87,7 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
   expect(delivered).toMatchObject({
     ok: true,
     publication: "accepted",
-    suffixBase: established.startingRevision,
+    suffixBase: base,
     receipt: { sha: revision },
     observation: { state: "unobserved" },
     landing: { state: "recorded" },
@@ -103,7 +105,7 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
           "--candidate-sha",
           revision,
           "--suffix-base",
-          established.startingRevision ?? "",
+          base,
           ...common,
         ],
         { cwd: origin.machine, env, encoding: "utf8" },
@@ -114,7 +116,7 @@ test("the installed managed delivery and resume CLIs carry --landing-context wit
     ok: true,
     publication: "accepted",
     pushCount: 0,
-    suffixBase: established.startingRevision,
+    suffixBase: base,
     landing: { state: "recorded", receipt: delivered.landing.receipt },
   });
   expect(stored(dashboard.home)[0]?.landing?.receipt).toBe(

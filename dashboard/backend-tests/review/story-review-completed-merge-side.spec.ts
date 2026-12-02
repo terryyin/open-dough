@@ -2,41 +2,55 @@
 // known story side, so its directory-rename suggestion is not dismissed as an
 // untouched trunk path: the conflict stays mixed work.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { mergeTreeOutput } from "../../server/mergeTreeOutput.ts";
 import { publishedStoryHistory } from "../../server/publishedStoryHistory.ts";
 import { owningMergeEdits } from "../../server/storyCompletedMergeEdits.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeLocalCheckout } from "../../../Distribution/tests/support/repository-fixture.mjs";
 
 const otherProfile = '{"agent":"other"}\n';
 
-function integration() {
-  const cwd = mkdtempSync(path.join(tmpdir(), "dough-merge-side-"));
-  const git = (...args: string[]) =>
-    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const workspace = () => makeMe.theWorkspace(cwd);
-  git("init", "--quiet", "--initial-branch=main");
-  git("config", "user.email", "story@example.test");
-  git("config", "user.name", "Story");
-  workspace()
-    .writeAt("agents/only.json", '{"agent":"only"}\n')
-    .commitAll("base")
-    .please();
-  git("checkout", "--quiet", "-b", "story");
-  git("mv", "agents", "profiles");
-  const storyMove = workspace().commitAll("story moves agents").please();
-  git("checkout", "--quiet", "main");
-  const storyOnTrunk = workspace()
-    .writeAt("agents/other.json", otherProfile)
-    .commitAll("trunk adds a profile")
-    .writeAt("own.txt", "story work on trunk\n")
-    .commitAll("story work on trunk")
-    .please();
-  git("checkout", "--quiet", "story");
-  const [first, second] = [git("rev-parse", "story"), storyOnTrunk];
+// The story moves `agents/` to `profiles/` on its branch while trunk adds a
+// profile under `agents/` and carries story work of its own. The owning merge
+// takes the story branch first and keeps trunk's profile where trunk put it.
+const history = makeMe.aRepository
+  .withRevision("base", {
+    files: { "agents/only.json": '{"agent":"only"}\n' },
+    backlog: null,
+  })
+  .withRevision("story move", {
+    parents: ["base"],
+    files: { "profiles/only.json": '{"agent":"only"}\n' },
+    remove: ["agents/only.json"],
+  })
+  .withRevision("trunk profile", {
+    parents: ["base"],
+    files: { "agents/other.json": otherProfile },
+  })
+  .withRevision("story on trunk", {
+    parents: ["trunk profile"],
+    files: { "own.txt": "story work on trunk\n" },
+  })
+  .withRevision("merge", {
+    parents: ["story move", "story on trunk"],
+    files: {
+      "agents/other.json": otherProfile,
+      "own.txt": "story work on trunk\n",
+    },
+  })
+  .please();
+
+async function integration() {
+  const checkout = await materializeLocalCheckout(undefined, history);
+  onTestFinished(checkout.cleanup);
+  const cwd = checkout.integration;
+  const {
+    merge,
+    "story move": first,
+    "story on trunk": second,
+  } = checkout.revisions;
+  // Git's automatic merge of the declared parents, as the review reads it.
   const automatic = mergeTreeOutput(
     spawnSync(
       "git",
@@ -45,52 +59,33 @@ function integration() {
     ).stdout,
   );
   if (automatic === undefined) throw new Error("No automatic merge tree");
-  spawnSync("git", ["merge", "--quiet", "--no-edit", "main"], { cwd });
-  git("rm", "--quiet", "profiles/other.json");
-  const merge = workspace()
-    .writeAt("agents/other.json", otherProfile)
-    .commitAll("integrate trunk, keeping its profile")
-    .please();
-  const resolved = git(
-    "diff",
-    "--name-only",
-    "--no-renames",
-    automatic.tree,
-    merge,
-  ).split("\n");
-  return {
-    cwd,
-    merge,
-    first,
-    second,
-    automatic,
-    resolved,
-    storyMove,
-    storyOnTrunk,
-  };
+  const resolved = execFileSync(
+    "git",
+    ["diff", "--name-only", "--no-renames", automatic.tree, merge],
+    { cwd, encoding: "utf8" },
+  )
+    .trim()
+    .split("\n");
+  return { cwd, merge, first, second, automatic, resolved };
 }
 
 test("an owning merge with story commits on both parents keeps a directory-rename conflict mixed", async () => {
-  const story = integration();
-  const { cwd, merge, first, second, automatic, resolved } = story;
-  try {
-    expect([...automatic.inseparable]).toEqual(["profiles/other.json"]);
-    const call = { cwd, maxBuffer: 1024 * 1024 };
-    const decompose = (storyCommits: string[]) =>
-      owningMergeEdits(
-        merge,
-        [first, second],
-        automatic,
-        resolved,
-        storyCommits,
-        call,
-        publishedStoryHistory(call),
-      );
-    // Known story side: the suggested move is trunk's untouched profile.
-    expect(await decompose([story.storyMove])).toEqual({ conflicts: [] });
-    const unknown = await decompose([story.storyMove, story.storyOnTrunk]);
-    expect(unknown.conflicts).toEqual(["profiles/other.json"]);
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
-  }
+  const { cwd, merge, first, second, automatic, resolved } =
+    await integration();
+  expect([...automatic.inseparable]).toEqual(["profiles/other.json"]);
+  const call = { cwd, maxBuffer: 1024 * 1024 };
+  const decompose = (storyCommits: string[]) =>
+    owningMergeEdits(
+      merge,
+      [first, second],
+      automatic,
+      resolved,
+      storyCommits,
+      call,
+      publishedStoryHistory(call),
+    );
+  // Known story side: the suggested move is trunk's untouched profile.
+  expect(await decompose([first])).toEqual({ conflicts: [] });
+  const unknown = await decompose([first, second]);
+  expect(unknown.conflicts).toEqual(["profiles/other.json"]);
 });

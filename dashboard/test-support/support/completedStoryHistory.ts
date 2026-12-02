@@ -159,10 +159,15 @@ export function ordinaryStoryBranchCompletedHistory() {
   return storyBranchLanding(yuiCompletion()).please();
 }
 
+// Each mode's history, with the trunk revision its completion lands onto.
 export function ordinaryCompletedReviewHistories() {
   return [
-    ["trunk", ordinaryTrunkModeCompletedHistory()],
-    ["story-branch", ordinaryStoryBranchCompletedHistory()],
+    ["trunk", ordinaryTrunkModeCompletedHistory(), "interleaving"],
+    [
+      "story-branch",
+      ordinaryStoryBranchCompletedHistory(),
+      "trunk before landing",
+    ],
   ] as const;
 }
 
