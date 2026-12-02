@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "64900e1a-3d69-444e-8389-e67d922a1840",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T23:59:41.088Z",
+  "story": "SEED-334#keep-one-browser-test-group-roster",
+  "ranges": [
+    {
+      "base": "073408663a20f4f779ed50c5860d424f34a15ac1",
+      "candidate": "2cf3f69c8c0e348861e59d7f156ced302bc28473"
+    }
+  ]
+}
