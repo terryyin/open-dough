@@ -108,6 +108,8 @@ npm run --silent lint -- --authored && caffeinate -s -i env -u NO_COLOR -u FORCE
 
 The independent refactor removed the unused radio default and reselect callback. The two surviving radio groups passed 9 focused checks in the session-runs and session-evidence specs.
 
+Published slice 1 at `7fb744ab658ac3cb4adda534b6f961f9d046c42b`. The [Board CI repair](diagnosis-accessible-board.md) substantiated the stale pointer target and passed both focused frontend cases.
+
 ### 2. Several selected sessions read “Multiple selected”
 
 Type: Behavior
