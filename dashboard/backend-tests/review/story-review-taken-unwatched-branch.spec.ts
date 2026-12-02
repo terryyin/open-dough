@@ -1,34 +1,52 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, expect, test } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { direction } from "../../../Distribution/tests/support/product-backlog-fixture.mjs";
+import { storyB } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
-import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
-import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { branch, git } from "../../test-support/support/storyReviewWorktree.ts";
+import { byYui } from "../../test-support/support/storyReviewTrunkAmbiguity.ts";
 import { yui } from "../../test-support/support/storyReviewTrunkCommits.ts";
-import { publishedStory } from "./takenStoryReviewCase.ts";
+import { branch, git } from "../../test-support/support/storyReviewWorktree.ts";
+import {
+  publishedStory,
+  publishedStoryHistory,
+} from "./takenStoryReviewCase.ts";
 import {
   heldUploadPack,
   readUntilClosed,
   signalFifo,
 } from "../support/heldUploadPack.ts";
 
-beforeAll(() => prepareRepository(takenBranchContributionHistory()));
+// The live profile still claims the branch that the Board no longer watches.
+const unwatchedHistory = publishedStoryHistory()
+  .withRevision("unlist story", {
+    ...byYui,
+    parents: ["later trunk"],
+    backlog: { direction, taken: [], queued: [storyB] },
+  })
+  .withBranch("main", "unlist story")
+  .please();
+beforeAll(() => prepareRepository(unwatchedHistory));
 
-// Publishes one edit of `file` on origin's trunk as the story agent.
-function publishTrunkEdit(
+// Changes the running claim's branch on origin during the held demand.
+function renameClaimedBranch(
   fixture: string,
   origin: string,
-  file: string,
-  edit: (text: string) => string,
+  backlog: string,
+  { from, to }: { readonly from: string; readonly to: string },
 ) {
+  const file = path.join(path.dirname(backlog), yui.path);
   const clone = mkdtempSync(path.join(fixture, "trunk-edit-"));
   git(fixture, "clone", "--quiet", origin, clone);
   makeMe
     .theWorkspace(clone)
-    .writeAt(file, edit(readFileSync(path.join(clone, file), "utf8")))
+    .writeAt(
+      file,
+      readFileSync(path.join(clone, file), "utf8").replaceAll(from, to),
+    )
     .please();
   git(clone, "add", "--", file);
   git(
@@ -45,35 +63,9 @@ function publishTrunkEdit(
   git(clone, "push", "--quiet", "origin", "HEAD:main");
 }
 
-// Origin's trunk no longer lists the story as Taken, so the Board does not
-// watch its branch, while the story's live profile still claims it.
-function unlistTakenStory(fixture: string, origin: string, backlog: string) {
-  publishTrunkEdit(fixture, origin, backlog, (text) => {
-    const [before = "", rest = ""] = text.split("## Taken\n\n");
-    return `${before}## Taken\n\n${rest.slice(rest.indexOf("## Backlog list"))}`;
-  });
-}
-
-// The story agent's live profile, beside `backlog`, names `to` as its story
-// branch instead of `from`.
-function renameClaimedBranch(
-  fixture: string,
-  origin: string,
-  backlog: string,
-  { from, to }: { readonly from: string; readonly to: string },
-) {
-  publishTrunkEdit(
-    fixture,
-    origin,
-    path.join(path.dirname(backlog), yui.path),
-    (text) => text.replaceAll(from, to),
-  );
-}
-
 test("a Taken branch the Board does not watch opens at its required head and reads a file with no remote request", async () => {
-  const story = await publishedStory();
+  const story = await publishedStory(unwatchedHistory);
   const source = knownSource(story.subject.source);
-  unlistTakenStory(story.fixture, story.origin, source.backlogPath);
 
   const opened = await story.open();
 
@@ -93,9 +85,7 @@ test("a Taken branch the Board does not watch opens at its required head and rea
 });
 
 test("a required branch that moves during the shared transfer keeps the Taken Review at its former kept head and the advanced confirmation, with a notice naming that branch", async () => {
-  const story = await publishedStory();
-  const source = knownSource(story.subject.source);
-  unlistTakenStory(story.fixture, story.origin, source.backlogPath);
+  const story = await publishedStory(unwatchedHistory);
   const pack = heldUploadPack(
     story.fixture,
     story.reviewRepository(),
@@ -130,9 +120,8 @@ test("a required branch that moves during the shared transfer keeps the Taken Re
 });
 
 test("a claim renamed while the required-branch check is held reads its uncovered branch as unverified, not as unpublished", async () => {
-  const story = await publishedStory();
+  const story = await publishedStory(unwatchedHistory);
   const source = knownSource(story.subject.source);
-  unlistTakenStory(story.fixture, story.origin, source.backlogPath);
   // Holds the required-branch check: after the shared check's
   // advertisement and transfer.
   const pack = heldUploadPack(

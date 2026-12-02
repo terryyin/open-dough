@@ -2,19 +2,18 @@
 // with the writer that publishes story commits to it.
 import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import type { RepositoryDescription } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { configuredFixtureProject } from "./fixtureProject.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
 import { knownSource } from "../../server/sessionAdmission.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
-import type { StartRepository } from "../../test-support/support/startOriginPreparation.ts";
 import { yui } from "../../test-support/support/storyReviewTrunkCommits.ts";
 import { branch, git } from "../../test-support/support/storyReviewWorktree.ts";
-import { takenBranchContributionHistory } from "../../test-support/support/takenBranchContributionHistory.ts";
 
 // The configured project's execution checkout is absent: every Taken read
 // goes through the Review repository under the fixture HOME.
-export async function takenStoryReader(
-  history: StartRepository = takenBranchContributionHistory(),
+export async function takenStoryReader<Name extends string>(
+  history: RepositoryDescription<Name>,
 ) {
   const { repository, home, project } = await configuredFixtureProject(
     history,

@@ -7,7 +7,8 @@ import { once } from "node:events";
 import { renameSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { expect, onTestFinished, test } from "vitest";
+import { beforeAll, expect, onTestFinished, test } from "vitest";
+import { prepareRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
 import {
   boundaryMiddlewareChain,
@@ -22,6 +23,7 @@ import {
 import { mountedBoundaries } from "../../test-support/support/mountedDashboardServer.ts";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { branch, git } from "../../test-support/support/storyReviewWorktree.ts";
+import { publishedTakenBranchWithFile } from "../../test-support/support/takenBranchContributionHistory.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import {
   commitStoryFile,
@@ -69,14 +71,16 @@ type OpenedTaken = {
   readonly syncFailure?: { problem: string; lastSyncedAt?: string };
 };
 
+const path = "guides/shared.txt";
+const watchedHistory = publishedTakenBranchWithFile(path, "first\n").please();
+beforeAll(() => prepareRepository(watchedHistory));
+
 // A published Taken branch the Board already watches: the first Board read
 // probes and fetches trunk, then probes and fetches the branch. Upload-pack
 // calls from `heldFrom` on are held until released.
 async function watchedTakenStory(heldFrom = 5) {
-  const story = await takenStoryReader();
-  const path = "guides/shared.txt";
-  const first = commitStoryFile(story.writer, path, "first\n");
-  publishBranch(story.writer);
+  const story = await takenStoryReader(watchedHistory);
+  const first = story.revisions["first story file"];
   const source = knownSource(story.subject.source);
   const review = story.reviewRepository();
   const pack = heldUploadPack(story.fixture, review, story.origin, {

@@ -66,6 +66,18 @@ export function publishedTakenBranchHistory() {
     .withBranch(branch, "merge trunk");
 }
 
+// The first file a review reads is published on the story branch, and the
+// writer starts at that same revision for any later publication.
+export function publishedTakenBranchWithFile(file: string, text: string) {
+  return publishedTakenBranchHistory()
+    .withRevision("first story file", {
+      ...byYui,
+      files: { [file]: text },
+    })
+    .withBranch(branch, "first story file")
+    .withWorkspace(branch, { from: "first story file", agent: yui.agent });
+}
+
 export function takenBranchContributionHistory() {
   const workspace = takenBranchTrunk()
     .withWorkspace(branch, { from: "take", agent: yui.agent })

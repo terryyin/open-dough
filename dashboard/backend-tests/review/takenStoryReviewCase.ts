@@ -6,6 +6,8 @@ import { knownSource } from "../../server/sessionAdmission.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { reviewedFileDiff } from "../../server/storyReviewFileResponse.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import type { StartRepository } from "../../test-support/support/startOriginPreparation.ts";
+import { publishedTakenBranchWithFile } from "../../test-support/support/takenBranchContributionHistory.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import {
   commitStoryFile,
@@ -13,18 +15,24 @@ import {
   takenStoryReader,
 } from "../support/takenStoryReader.ts";
 
+const compared = "src/a.ts";
+export const publishedStoryHistory = () =>
+  publishedTakenBranchWithFile(compared, "first\n");
+
 // A Taken story whose published branch a Taken Review opens and whose
 // compared file it reads, with origin movable away and back.
-export async function publishedStory() {
-  const reader = await takenStoryReader();
-  const compared = "src/a.ts";
+export async function publishedStory(
+  history: StartRepository = publishedStoryHistory().please(),
+) {
+  const reader = await takenStoryReader(history);
+  const head = reader.revisions["first story file"];
+  if (head === undefined) throw new Error("Missing first story file revision");
   // Publishes the branch's next commit of the compared file.
   const advance = (text: string) => {
     const head = commitStoryFile(reader.writer, compared, text);
     publishBranch(reader.writer);
     return head;
   };
-  const head = advance("first\n");
   const open = (
     syncDeadline?: ReviewSyncDeadline,
     refresh = new ProjectRefresh(),

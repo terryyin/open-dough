@@ -77,6 +77,11 @@ Other sibling scopes remain as recorded in the seed.
   `fec82445707236bf943c3ebb875f8be4ac5669f4`.
 - Slice 3 accepted on the story branch at
   `c506477b2480566c2dae02721e78f551e8e4281d`.
+- Slice 4 accepted on the story branch at
+  `10bf043ba26c2e882ed5042da13f76db6ce254f3`.
+- Slice 3's CI run `46886835797` was superseded when slice 4's push run
+  `46889080534` entered the same workflow concurrency group. The cancelled
+  run supplies no test result.
 
 ## Slices
 
@@ -188,7 +193,7 @@ writer and keeps the widened comparison and selection on refresh.
 ### 5. Board and Taken Review share the right branch refresh
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Declare initial watched and unwatched branch heads and the trunk's
 membership/profile facts, including the required branch used by the shared
@@ -202,6 +207,21 @@ Proof: Backend `story-review-taken-{shared-boundaries,unwatched-branch}` and
 proof of shared request counts, their distinct confirmation behavior when
 a required branch cannot be verified, and the zero-request file read.
 Use the declared first published tip from the same fixture owner as slice 4.
+
+The shared refresh cases passed with named watched and unwatched origin
+heads and the required branch published from its declared revision. Held
+transfers, the concurrent rename, branch deletion and request counts remain
+under proof, along with the offline consumer of the shared fixture.
+The affected backend suites passed 24 cases and dashboard typecheck passed.
+The acceptance pass found no additional refactor across the subject specs and
+the reader and history paths traced in slice 4's independent review.
+
+ADR 0010 comparison. The unwatched fixture previously built and pushed its
+first file from a worktree, then cloned trunk and edited, committed and pushed
+the backlog to remove the story. The declared history names the first story
+file and the trunk revision without Taken membership. The claim profile
+remains visible in its ancestry. The case still observes the named pin and
+zero-request file read, and its separate rename remains a real push.
 
 ### 6. Active Review reports pending and offline state with its readable pin
 
