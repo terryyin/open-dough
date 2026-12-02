@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "65cb0d07-d57f-4888-b8b5-5c9c3d8f488a",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T22:06:00.561Z",
+  "story": "SEED-353#use-intent-ci-fixtures-directly",
+  "ranges": [
+    {
+      "base": "76f0e84ea1a3e9208e40603692e7a1ec47a8fe4b",
+      "candidate": "296e377025edca136e936c33788610eedb107aee"
+    },
+    {
+      "base": "296e377025edca136e936c33788610eedb107aee",
+      "candidate": "110d580ce2cb34444b2458d0ae5815e701fbb691"
+    },
+    {
+      "base": "110d580ce2cb34444b2458d0ae5815e701fbb691",
+      "candidate": "323b742cf90fdd83c80be523ddfa9cbc36b9df27"
+    },
+    {
+      "base": "323b742cf90fdd83c80be523ddfa9cbc36b9df27",
+      "candidate": "36f11305f8b0b7eb7ce28084a32cb749ea7f587a"
+    }
+  ]
+}
