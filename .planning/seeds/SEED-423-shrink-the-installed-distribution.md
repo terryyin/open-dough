@@ -264,9 +264,11 @@ legacy formats, and payload derivation. The notification, backlog command,
 Git adapter and publication stories change mechanisms agents use daily and
 carry medium confidence. The leads reader and coverage inference are last:
 largest uncertainty, and coverage inference could cost reliability. They are
-the first to drop. The GitHub request owner stays, as the
-[owner comparison](../../docs/maintainer/github-request-owner-comparison.md)
-recommends.
+the first to drop. Keep the GitHub request owner for cross-process read
+deduplication, the concurrency cap of eight, and a single first request after a
+rate-limit hold expires. Direct calls would need to rebuild that coordination
+and make the shared hold safe for multiple writers. The comparison is
+recoverable at `34aa451ae8e69ff6c84e9017f8c9e406da605eed:docs/maintainer/github-request-owner-comparison.md`.
 
 Not proposed: merging files that the 250-line limit split. It removes no code.
 `execution-start*` is ten files for one command and is the clearest case for
