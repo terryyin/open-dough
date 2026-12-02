@@ -52,14 +52,44 @@
 }
 
 /* Without hover a noted selected story action keeps its icon form: only its
-   note shows, beneath it (./agent-launch.css), as on wide pages
-   (./banner.css). */
+   note shows, beneath it, as on wide pages (./banner.css). The tooltip
+   remains that action's single accessible description; no second disclosure
+   is needed to discover the note. */
 @media (hover: none) {
   .selected-story-actions
     .dashboard-action:not(.dashboard-action-noted)
     > .frame-tooltip,
   .selected-story-actions .dashboard-action-tooltip-name {
     display: none;
+  }
+
+  .dashboard-action-noted {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .dashboard-action-noted .frame-tooltip {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    contain: none;
+  }
+
+  .dashboard-action-noted .frame-tooltip > span {
+    position: static;
+    display: block;
+    width: auto;
+    transform: none;
+    padding: 0;
+    white-space: normal;
+    font-size: var(--text-sm);
+    color: var(--quiet);
+    background: none;
+    box-shadow: none;
   }
 }
 
