@@ -29,6 +29,7 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Use Intent CI fixtures directly](seeds/SEED-353-declarative-git-test-state.md#use-intent-ci-fixtures-directly) — SEED-353#use-intent-ci-fixtures-directly ([plan](slice-plans/949-use-intent-ci-fixtures-directly/PLAN.md))
+- [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner ([plan](slice-plans/948-decide-whether-github-requests-need-a-shared-owner/PLAN.md))
 
 ## Backlog list
 
@@ -36,7 +37,6 @@ intent introduced or affected by a newly developed story.
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Read test optimization leads from a smaller reader](seeds/SEED-423-shrink-the-installed-distribution.md#read-test-leads-from-a-smaller-reader) — SEED-423#read-test-leads-from-a-smaller-reader
-- [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage
 - [Catch imports missing from the shipped skills](seeds/SEED-423-shrink-the-installed-distribution.md#check-shipped-script-imports) — SEED-423#check-shipped-script-imports
 - [Match touch review titles to what each viewport runs](seeds/SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage) — SEED-321#match-touch-review-titles-to-viewport-coverage
