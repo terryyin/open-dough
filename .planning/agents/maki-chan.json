@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Maki-chan",
+  "email": "maki-chan@example.org",
+  "identity": "SEED-353#use-intent-ci-fixtures-directly",
+  "mode": "story-branch",
+  "branch": "claude/use-intent-ci-fixtures-directly",
+  "host": "claude"
+}
