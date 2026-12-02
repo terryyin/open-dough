@@ -2,7 +2,6 @@
 // completion when the project advances, even with an unreadable old capture.
 import { returnToBoard } from "../../dashboard/test-support/reviewChangesPage.ts";
 import path from "node:path";
-import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
   storyReviewEndpoint,
   storyReviewSchema,
@@ -16,21 +15,36 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { expandIntentGroup } from "../../dashboard/test-support/intentPerspectivePage.ts";
 import { keepUnusableCompletedCapture } from "../../dashboard/test-support/support/completedStoryVisibleActions.ts";
-import { intentTrunkCompletionOntoTip } from "../../dashboard/test-support/support/intentCompletedHistory.ts";
+import {
+  intentLocationsRepository,
+  intentTrunkCompletionOntoTip,
+} from "../../dashboard/test-support/support/intentCompletedHistory.ts";
 import {
   browseStoryFiles,
   intentDiff,
   storySummary,
   storyHeaderReading,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { publishIntentTrunk } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { publishDeclaredTrunk } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 
 const modified = "Modified dashboard/tests/a.spec.ts";
+
+const originRepository = intentTrunkCompletionOntoTip(
+  {
+    implementation: {
+      files: {
+        "dashboard/tests/a.spec.ts":
+          "published completion after active selection\n",
+      },
+    },
+  },
+  intentLocationsRepository(),
+).please();
+
+test.use({ originRepository });
 
 test("a selected Taken story moves from published trunk to its published completion despite an unreadable legacy capture", async ({
   page,
@@ -38,36 +52,22 @@ test("a selected Taken story moves from published trunk to its published complet
   origin,
 }) => {
   await pausePageClock(page);
-  publishIntentTrunk(origin.project);
-  const implementation = makeMe.aRepository
-    .withRevision("completed", {
-      backlog: null,
-      files: {
-        "dashboard/tests/a.spec.ts":
-          "published completion after active selection\n",
-      },
-    })
-    .please().revisions[0];
-  const story = await publishDeclaredTrunk(
-    origin,
-    intentTrunkCompletionOntoTip({ implementation }),
-  );
+  const { claim, completion } =
+    await test.step("Given Story A's claim and its eventual completion", () => ({
+      claim: origin.revision("claim"),
+      completion: origin.revision("completion"),
+    }));
   keepUnusableCompletedCapture(dashboard, origin, {
     workspace: path.join(origin.machine, "retired-becomes-done"),
-    completion: story.completion,
-    baseline: story.interleaving,
+    completion,
+    baseline: origin.revision("interleaving"),
   });
   // Show the actual earlier claim first, then advance that same publication
   // to its actual completed result without navigating or reselecting.
-  await origin.originGit(
-    "update-ref",
-    "refs/heads/main",
-    story.claim,
-    story.completion,
-  );
+  await origin.originGit("update-ref", "refs/heads/main", claim, completion);
   const published = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: story.claim,
+    revision: claim,
     repository: "terryyin/open-dough",
     realHistory: true,
   });
@@ -86,7 +86,7 @@ test("a selected Taken story moves from published trunk to its published complet
   expect(active).toMatchObject({
     kind: "published-taken",
     mode: "trunk",
-    head: story.claim,
+    head: claim,
   });
   await expect(storySummary(intent)).toContainText("Published trunk");
   const explicitRuns: string[] = [];
@@ -96,17 +96,12 @@ test("a selected Taken story moves from published trunk to its published complet
       explicitRuns.push(url.searchParams.get("run") ?? "");
   });
   const completed = waitForHistoricalReview(page);
-  await origin.originGit(
-    "update-ref",
-    "refs/heads/main",
-    story.completion,
-    story.claim,
-  );
-  published.advanceTo(story.completion);
+  await origin.originGit("update-ref", "refs/heads/main", completion, claim);
+  published.advanceTo(completion);
   await passTimeUntilChecked(page);
   expect(await completed).toMatchObject({
     kind: "published",
-    completion: story.completion,
+    completion,
   });
   await expect(intent).toHaveAttribute("data-selected-story", "SEED-A#a");
   await expect(storyHeaderReading(intent).done).toHaveText("Done");

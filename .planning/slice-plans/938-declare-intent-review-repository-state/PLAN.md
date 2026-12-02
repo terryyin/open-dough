@@ -173,7 +173,7 @@ case uses its own history and refresh action. Dashboard typecheck passed.
 ### 4. Done story files read the declared completion and current trunk
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: declared locations, completion, and later trunk with distinct
 tree facts → Done Intent shows the same comparison and selected source.
@@ -189,10 +189,18 @@ inventory reads.
 
 Proof: `intent-story-completed`, `intent-story-completed-source`,
 `intent-story-result-inventory`, `intent-done-project-refresh` when its
-its imported setup changes, `intent-story-becomes-done` where a starting
+imported setup changes, `intent-story-becomes-done` where a starting
 condition changes, and affected Done story readers traced from
 `selectCompletedStoryInIntent`. Keep both comparison and source revision
 assertions.
+
+Execution proof: all 8 focused Chromium cases passed, including both callers
+of the reduced selector in the follow-up spec. A separate run passed all 4
+cases using the completion builder without a locations prefix. The source
+reader requested the completion revision while the later trunk held different
+bytes. The no-locations case read the unchanged guide and the changed diff.
+The shallow boundary and the live ref advance remained explicit actions.
+Dashboard typecheck passed.
 
 ### 5. Intent follow-up targets still refer to the displayed result
 

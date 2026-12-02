@@ -1,8 +1,7 @@
-// Intent completed-story histories appended onto an existing tip through
-// publishDeclaredTrunk: trunk with optional Intent coverage, interleaving,
-// implementation files and advance; Story Branch comparison variants.
+// Intent completed-story histories for a declared origin or an existing tip.
 import type { IntentCoverage } from "../../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type {
   RepositoryBuilder,
   RevisionFacts,
@@ -21,7 +20,13 @@ import {
   yuiClaim,
 } from "./completedStoryThroughInterleaving.ts";
 import type { StartOrigin } from "./startOrigin.ts";
+import { intentTrunkRevision } from "./intentStoryWorktree.ts";
 import { lines } from "./storyReviewWorktree.ts";
+
+export const intentLocationsRepository = (): RepositoryBuilder<
+  "base" | "intent locations"
+> =>
+  queuedReadyRepository().withRevision("intent locations", intentTrunkRevision);
 
 const completedIntentTests = {
   files: {
@@ -52,21 +57,23 @@ function mergeImplementation(
   };
 }
 
-function uninterleavedTrunkCompletion(
+function uninterleavedTrunkCompletion<Name extends string>(
+  base: RepositoryBuilder<Name>,
   completion: ReturnType<typeof freshYuiCompletion>,
   implementation: RevisionFacts,
 ) {
-  return makeMe.aRepository
+  return base
     .withRevision("claim", yuiClaim())
     .withRevision("implementation", implementation)
     .withRevision("completion", completion);
 }
 
-function interleavedTrunkCompletion(
+function interleavedTrunkCompletion<Name extends string>(
+  base: RepositoryBuilder<Name>,
   completion: ReturnType<typeof freshYuiCompletion>,
   implementation: RevisionFacts,
 ) {
-  return makeMe.aRepository
+  return base
     .withRevision("shared", { files: { "shared.txt": lines("line") } })
     .withRevision("claim", yuiClaim())
     .withRevision("implementation", implementation)
@@ -88,26 +95,29 @@ type IntentTrunkRevision =
   | "advance after completion";
 
 // Ordinary Trunk Mode completion onto the current tip, for Intent overlays.
-export function intentTrunkCompletionOntoTip({
-  intentCoverage,
-  interleaved = true,
-  implementation,
-  completedTests = false,
-  advance = false,
-}: {
-  readonly intentCoverage?: IntentCoverage | undefined;
-  readonly interleaved?: boolean | undefined;
-  readonly implementation?: RevisionFacts | undefined;
-  readonly completedTests?: boolean | undefined;
-  readonly advance?: boolean | undefined;
-} = {}): RepositoryBuilder<IntentTrunkRevision> {
+export function intentTrunkCompletionOntoTip<Name extends string = never>(
+  {
+    intentCoverage,
+    interleaved = true,
+    implementation,
+    completedTests = false,
+    advance = false,
+  }: {
+    readonly intentCoverage?: IntentCoverage | undefined;
+    readonly interleaved?: boolean | undefined;
+    readonly implementation?: RevisionFacts | undefined;
+    readonly completedTests?: boolean | undefined;
+    readonly advance?: boolean | undefined;
+  } = {},
+  base: RepositoryBuilder<Name> = makeMe.aRepository,
+): RepositoryBuilder<Name | IntentTrunkRevision> {
   const completion = freshYuiCompletion(
     intentCoverage === undefined ? {} : { intentCoverage },
   );
   const implementedFacts = mergeImplementation(implementation, completedTests);
   const history = interleaved
-    ? interleavedTrunkCompletion(completion, implementedFacts)
-    : uninterleavedTrunkCompletion(completion, implementedFacts);
+    ? interleavedTrunkCompletion(base, completion, implementedFacts)
+    : uninterleavedTrunkCompletion(base, completion, implementedFacts);
   return advance
     ? history.withRevision("advance after completion", advanceAfterCompletion)
     : history;

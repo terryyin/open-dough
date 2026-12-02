@@ -16,6 +16,7 @@ import {
   completedChanges as changed,
   selectCompletedStoryInIntent,
 } from "../../dashboard/test-support/support/intentCompletedStory.ts";
+import { intentTrunkCompletionOntoTip } from "../../dashboard/test-support/support/intentCompletedHistory.ts";
 import {
   browseStoryFiles,
   intentFile,
@@ -34,6 +35,8 @@ import {
   lines,
 } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { publishIntentTrunk } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
+import { publishDeclaredTrunk } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import {
   terminalPanel,
@@ -55,22 +58,32 @@ test("Intent Changes old line 85 Follow up starts blank and opens the terminal w
   origin,
 }) => {
   dashboard.claudeScenario("launched");
-  const { intent } = await selectCompletedStoryInIntent(page, origin, {
-    beforeStory: (project) => {
+  const { intent } =
+    await test.step("Given Story A drops the assertion at old line 85", async () => {
+      publishIntentTrunk(origin.project);
       makeMe
-        .theWorkspace(project)
+        .theWorkspace(origin.project)
         .writeAt("dashboard/tests/a.spec.ts", trunkSpec)
         .commitAll("assertion at old line 85")
         .please();
-      push(project);
-    },
-    implementation: {
-      message: "remove the assertion at line 85",
-      files: {
-        "dashboard/tests/a.spec.ts": storySpec,
-      },
-    },
-  });
+      push(origin.project);
+      const published = await publishDeclaredTrunk(
+        origin,
+        intentTrunkCompletionOntoTip({
+          completedTests: true,
+          advance: true,
+          implementation: {
+            message: "remove the assertion at line 85",
+            files: { "dashboard/tests/a.spec.ts": storySpec },
+          },
+        }),
+      );
+      return selectCompletedStoryInIntent(
+        page,
+        origin,
+        published["advance after completion"],
+      );
+    });
   await browseStoryFiles(intent);
   await expandIntentGroup(intent, "dashboard/tests");
   await intentFile(intent, changed.modified).click();
@@ -121,17 +134,25 @@ test("Intent Follow up sends the reviewed whole comparison or one file as its re
   const { review, completion } =
     await test.step("Given a completed story in Intent", async () => {
       dashboard.claudeScenario("launched");
-      const { intent, completion } = await selectCompletedStoryInIntent(
+      publishIntentTrunk(origin.project);
+      const { completion, "advance after completion": published } =
+        await publishDeclaredTrunk(
+          origin,
+          intentTrunkCompletionOntoTip({
+            completedTests: true,
+            advance: true,
+            implementation: {
+              message: "add the landing code",
+              files: {
+                "dashboard/src/landing.ts": "export const landing = 1;\n",
+              },
+            },
+          }),
+        );
+      const { intent } = await selectCompletedStoryInIntent(
         page,
         origin,
-        {
-          implementation: {
-            message: "add the landing code",
-            files: {
-              "dashboard/src/landing.ts": "export const landing = 1;\n",
-            },
-          },
-        },
+        published,
       );
       return { review: intentStory(intent), completion };
     });
