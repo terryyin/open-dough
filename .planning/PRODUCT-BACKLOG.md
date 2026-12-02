@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner ([plan](slice-plans/948-decide-whether-github-requests-need-a-shared-owner/PLAN.md))
 - [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
-- [Read test optimization leads from a smaller reader](seeds/SEED-423-shrink-the-installed-distribution.md#read-test-leads-from-a-smaller-reader) — SEED-423#read-test-leads-from-a-smaller-reader ([plan](slice-plans/950-read-test-leads-from-a-smaller-reader/PLAN.md))
 
 ## Backlog list
 
