@@ -45,3 +45,5 @@ dashboard, watcher, preview or runner still uses, and the recent ones, stay.
 - Never remove a deployment that a running process uses.
 - Choose when removal runs (after a successful deployment switch is the likely
   point) and how a failed removal is reported.
+- Verify that pruning eligible old deployments leaves an open browser revision
+  stream connected and the running dashboard serving requests throughout cleanup.
