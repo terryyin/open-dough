@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f21144a7-4c8e-4b82-9cb7-328b949d7a13",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T23:52:26.192Z",
+  "story": "SEED-321#match-touch-review-titles-to-viewport-coverage",
+  "ranges": [
+    {
+      "base": "279f3f88ca76cdb261ab1f23d7c3e0c4db0a85b6",
+      "candidate": "1b18ca20659eda265f0e060addf9e9c45dba5211"
+    }
+  ]
+}
