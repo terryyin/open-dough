@@ -1,8 +1,8 @@
 // Each runner owning one group decides its own settings, selection and run
-// directory from the environment it is handed: Dashboard Frontend Test
-// through its npm group run's settings
+// directory from the environment it is handed: Dashboard Frontend Test and
+// Dashboard Backend Test through their npm group run's settings
 // (../../test-support/support/runnerSettings.mjs),
-// Dashboard Backend Test and E2E Test through their Playwright configuration
+// E2E Test through its Playwright configuration
 // (../../test-support/support/runnerConfig.mjs), which resolves its group from
 // its own location, so a direct config from another working directory decides
 // the same. Real runs started beside each other are

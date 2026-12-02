@@ -1,6 +1,6 @@
 // Native moves stay real; this records their calls and browser-frame observations.
-import { expect, test } from "../../test-support/support/pageTest.ts";
-import { scrollByTouch } from "../../test-support/touchGestures.ts";
+import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
+import { scrollByTouch } from "../../dashboard/test-support/touchGestures.ts";
 
 test.use({ hasTouch: true });
 

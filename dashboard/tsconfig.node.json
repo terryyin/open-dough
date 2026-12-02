@@ -12,7 +12,6 @@
     "vite.config.mts",
     "frontend.vitest.config.mts",
     "backend.vitest.config.mts",
-    "backend.playwright.config.ts",
     "server",
     "test-support",
     "backend-tests",

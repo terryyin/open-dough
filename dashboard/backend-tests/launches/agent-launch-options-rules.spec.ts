@@ -7,7 +7,7 @@
 // ./agent-launch-options-boundary.spec.ts and ./agent-launch-options-groups.spec.ts
 // apply installed options to typed launch requests.
 
-import { expect, test } from "../../test-support/support/pageTest.ts";
+import { describe, expect, test } from "vitest";
 import { agentLaunchRequestSchema } from "../../src/agentLaunch.ts";
 import {
   inDefinitionOrder,
@@ -45,7 +45,7 @@ const definitionWith = (
     })
     .please();
 
-test.describe("options definition schema", () => {
+describe("options definition schema", () => {
   test("accepts a definition with or without groups and focuses", () => {
     for (const definition of [
       definitionWith([group("pair", a, b)]),
@@ -104,7 +104,7 @@ test.describe("options definition schema", () => {
   }
 });
 
-test.describe("selection problems", () => {
+describe("selection problems", () => {
   const definition = definitionWith([
     group("pair", a, b),
     group("other", c, d),
@@ -148,7 +148,7 @@ test("a selection in the definition's order, across options and focuses, each on
   expect(inDefinitionOrder(definition, [])).toEqual([]);
 });
 
-test.describe("choosing in a dialog", () => {
+describe("choosing in a dialog", () => {
   const shape = definitionWith([group("pair", a, b)], {
     options: [a, b, c],
     focuses: [d],
@@ -184,7 +184,7 @@ test.describe("choosing in a dialog", () => {
   });
 });
 
-test.describe("a launch request's options", () => {
+describe("a launch request's options", () => {
   const request = {
     source: "open-dough",
     identity: "SEED-001#story",

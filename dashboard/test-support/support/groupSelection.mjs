@@ -6,10 +6,8 @@ import { selectedFiles } from "./testFiles.mjs";
 
 const dashboard = fileURLToPath(new URL("../../", import.meta.url));
 
-// While a dashboard group holds both engines, a spec that imports Vitest runs
-// on Vitest and every other spec on Playwright. The group command, the
-// group's Playwright config and the backend Vitest config share this one
-// predicate. `file` is absolute or relative to `dashboard/`.
+// A dashboard group runs only specs that import Vitest; its command refuses
+// any other selected spec. `file` is absolute or relative to `dashboard/`.
 const vitestImport = /^import\s[^;]*?\sfrom\s+["']vitest["'];?$/m;
 
 /** @param {string} file */
@@ -20,14 +18,7 @@ export function isVitestFile(file) {
 export function groupFiles(group, split) {
   const { directory } = group;
   return selectedFiles(directory, split, browserGroupSelection(group)).map(
-    (label) => {
-      const file = path.resolve(fileURLToPath(directory), label);
-      return {
-        file,
-        label,
-        vitest: isVitestFile(file),
-      };
-    },
+    (label) => ({ file: path.resolve(fileURLToPath(directory), label), label }),
   );
 }
 
@@ -42,11 +33,11 @@ function filterPattern(source) {
 
 export function groupArguments(argv) {
   const files = [];
-  let grep, grepInvert, workers, reporter, project;
+  let grep, grepInvert, workers, project;
   let list = false;
   let allowEmpty = false;
   let positional = false;
-  const nativeOptions = [];
+  const unsupportedOptions = [];
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index];
     if (positional || !arg.startsWith("-")) {
@@ -84,7 +75,7 @@ export function groupArguments(argv) {
         "--project",
       ].includes(key)
     ) {
-      nativeOptions.push(key);
+      unsupportedOptions.push(key);
       continue;
     }
     const value = equals < 0 ? argv[++index] : arg.slice(equals + 1);
@@ -93,19 +84,18 @@ export function groupArguments(argv) {
     else if (key === "-G" || key === "--grep-invert")
       grepInvert = filterPattern(value);
     else if (key === "-j" || key === "--workers") workers = value;
-    else if (key === "--reporter") reporter = value;
-    else project = value;
+    else if (key === "--project") project = value;
+    // A `--reporter` value yields to the group run's own reporters.
   }
   return {
     files,
     grep,
     grepInvert,
     workers,
-    reporter,
     project,
     list,
     allowEmpty,
-    nativeOptions,
+    unsupportedOptions,
   };
 }
 

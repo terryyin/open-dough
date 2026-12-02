@@ -9,7 +9,10 @@ import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { frontendGroup } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
+import {
+  backendGroup,
+  frontendGroup,
+} from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 import { finishGroupRun } from "../../../dashboard/test-support/support/groupOutputs.mjs";
 import {
   browserWorkflow,
@@ -33,7 +36,7 @@ test("each sharded browser group's job names its own command, settings, root and
     if (group.config)
       assert.match(group.configText, /\n {2}testDir: "\.",\n/, group.config);
     // Job settings agree with the configuration's prefix.
-    assert.equal(inputs.settings, prefix, group.config);
+    assert.equal(inputs.settings, prefix, group.job);
     // Its root, holding its outputs and naming its proof entry, is its
     // configuration's root, an Intent location of its own.
     assert.equal(inputs.root, posix.join(directory, root));
@@ -90,7 +93,6 @@ test("the frontend times report records Vitest durations under runner-relative s
       outputDirs: [],
       startedAt: new Date().toISOString(),
     },
-    nativeTimes: join(temp, "retained-times.txt"),
     times,
     vitestRun: {
       status: 0,
@@ -117,6 +119,58 @@ test("the frontend times report records Vitest durations under runner-relative s
   assert.equal(status, 0);
   const rows = readFileSync(times, "utf8").split("\n");
   assert.ok(rows.includes(`1.2\t${specLabel}`), rows.join("\n"));
+});
+
+test("a failed Vitest case's attempt in the group proof record carries its failure messages", (t) => {
+  const directory = fileURLToPath(backendGroup.directory);
+  const temp = mkdtempSync(join(tmpdir(), "backend-proof-errors-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const destination = join(temp, "proof.json");
+  const { run } = makeMe.aDashboardProofRecord
+    .from(fileURLToPath(root))
+    .please();
+  const status = finishGroupRun({
+    engine: "node",
+    run: { ...run, rootDir: directory, outputDirs: [] },
+    destination,
+    proofSetting: `${backendGroup.prefix}_PROOF_RECORD`,
+    vitestRun: {
+      status: 1,
+      report: {
+        testResults: [
+          {
+            name: join(directory, backendGroup.root, "failing.spec.ts"),
+            status: "failed",
+            message: "",
+            assertionResults: [
+              {
+                ancestorTitles: [],
+                fullName: "fails",
+                title: "fails",
+                status: "failed",
+                duration: 2,
+                failureMessages: ["AssertionError: expected 1 to be 2"],
+              },
+              {
+                ancestorTitles: [],
+                fullName: "passes",
+                title: "passes",
+                status: "passed",
+                duration: 1,
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
+  assert.equal(status, 1);
+  const [failed, passed] = JSON.parse(readFileSync(destination, "utf8")).tests;
+  assert.deepEqual(
+    failed.attempts.map(({ status, errors }) => ({ status, errors })),
+    [{ status: "failed", errors: ["AssertionError: expected 1 to be 2"] }],
+  );
+  assert.equal("errors" in passed.attempts[0], false);
 });
 
 test("the browser test group workflow takes every group-specific value from its caller's inputs", () => {

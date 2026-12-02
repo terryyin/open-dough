@@ -1,6 +1,5 @@
-// Combine a dashboard group's two runners' reports without replacing
-// Playwright's case identities, retry semantics, or file attribution. The
-// existing CI producer reads the combined dashboard record once per shard.
+// A dashboard group's proof record from its Vitest report, in the record
+// format the CI producer reads once per shard.
 import { relative, sep } from "node:path";
 
 /**
@@ -13,6 +12,7 @@ import { relative, sep } from "node:path";
  *   status: "passed" | "failed" | "skipped" | "todo" | "pending",
  *   duration?: number,
  *   location?: { line: number, column: number },
+ *   failureMessages?: string[],
  * }} VitestCase
  * @typedef {{
  *   name: string,
@@ -71,6 +71,9 @@ function vitestSelection(file, test, index, rootDir, engine) {
               durationMs: test.duration,
               ...(test.status === "passed" || test.status === "failed"
                 ? { status: test.status }
+                : {}),
+              ...(test.status === "failed" && test.failureMessages?.length
+                ? { errors: test.failureMessages }
                 : {}),
             },
           ],
@@ -149,51 +152,26 @@ function vitestEvidence(vitestRun, rootDir, engine) {
 }
 
 /**
- * Assembly runs once the selected runners have exited. An omitted runner was
- * never selected. A selected runner without complete collection evidence
- * returns a nonzero verdict and leaves an incomplete record for inspection;
- * the CI fragment reader refuses incomplete parts.
+ * Assembly runs once Vitest has exited. A run without complete collection
+ * evidence returns a nonzero verdict and leaves an incomplete record for
+ * inspection; the CI fragment reader refuses incomplete parts.
  *
  * @param {{
- *   playwright?: {status: number | null, record?: ProofRecord},
- *   vitestRun?: VitestRun,
+ *   vitestRun: VitestRun,
  *   engine: string,
  *   run: ProofRecord["run"],
  *   finishedAt: string,
  * }} input
  * @returns {{ status: number, record: ProofRecord, diagnostics: string[] }}
  */
-export function combineGroupProof({
-  playwright,
-  vitestRun,
-  engine,
-  run,
-  finishedAt,
-}) {
-  const native = playwright?.record;
-  const nativeStatus = playwright === undefined ? 0 : (playwright.status ?? 1);
-  if (vitestRun === undefined && native?.phase === "completed") {
-    return { status: nativeStatus, record: native, diagnostics: [] };
-  }
-  const diagnostics = [];
-  if (playwright !== undefined && native?.phase !== "completed") {
-    diagnostics.push("Playwright wrote no completed case report.");
-  } else if (native?.tests.length === 0) {
-    diagnostics.push("Playwright reported no selected cases.");
-  }
-  const vitest =
-    vitestRun === undefined
-      ? undefined
-      : vitestEvidence(vitestRun, run.rootDir, engine);
-  diagnostics.push(...(vitest?.diagnostics ?? []));
-  const tests = [...(native?.tests ?? []), ...(vitest?.tests ?? [])];
-  if (tests.length === 0 && diagnostics.length === 0) {
-    diagnostics.push("No test case was reported.");
-  }
+export function groupProof({ vitestRun, engine, run, finishedAt }) {
+  const { tests, failed, diagnostics } = vitestEvidence(
+    vitestRun,
+    run.rootDir,
+    engine,
+  );
   const status =
-    nativeStatus ||
-    (vitestRun === undefined ? 0 : (vitestRun.status ?? 1)) ||
-    (vitest?.failed || diagnostics.length > 0 ? 1 : 0);
+    (vitestRun.status ?? 1) || (failed || diagnostics.length > 0 ? 1 : 0);
   const verdict = status === 0 ? "passed" : "failed";
   return {
     status,
@@ -205,11 +183,7 @@ export function combineGroupProof({
       selectedCount: tests.length,
       tests,
       terminal: {
-        runnerStatus:
-          native?.terminal?.runnerStatus === "interrupted" ||
-          native?.terminal?.runnerStatus === "timedout"
-            ? native.terminal.runnerStatus
-            : verdict,
+        runnerStatus: verdict,
         strictStatus: verdict,
         finishedAt,
         durationMs: Date.parse(finishedAt) - Date.parse(run.startedAt),

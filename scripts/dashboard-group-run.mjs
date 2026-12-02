@@ -1,14 +1,12 @@
-// A dashboard group run: the group's Vitest files through its Vitest config
-// and, when the group names a Playwright config, its retained Playwright
-// specs through that config. The run owns the group's deadline, local suite
-// admission, split, listing, times and proof record (OPEN_DOUGH_<group>_*).
+// A dashboard group run: the group's Vitest files through its Vitest config.
+// The run owns the group's deadline, local suite admission, split, listing,
+// times and proof record (OPEN_DOUGH_<group>_*).
 import { randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { availableParallelism, tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { acquireLocalSuite } from "./local-test-suite.mjs";
-import { readJson, retainedPlaywright } from "./retained-playwright.mjs";
 import {
   prepareVitest,
   printVitestListing,
@@ -17,6 +15,7 @@ import { finishGroupRun } from "../dashboard/test-support/support/groupOutputs.m
 import {
   groupArguments,
   groupFiles,
+  isVitestFile,
   matchesGroupFile,
 } from "../dashboard/test-support/support/groupSelection.mjs";
 import {
@@ -27,6 +26,10 @@ import { fullDashboardSuite } from "../dashboard/test-support/support/fullSuiteS
 import { remainingSuiteTime } from "../dashboard/test-support/support/suiteDeadline.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
+
+function readJson(file) {
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+}
 
 function workerCount(workers) {
   const cores = availableParallelism();
@@ -58,20 +61,10 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
   const {
     split: splitSetting,
     proofRecord: proofSetting,
-    times: timesSetting,
     deadline: deadlineSetting,
   } = settings.names;
   const argv = process.argv.slice(2);
   const stop = new AbortController();
-  const playwright =
-    group.config === undefined
-      ? undefined
-      : retainedPlaywright({
-          repository,
-          config: path.join(dashboard, group.config),
-          argv,
-          signal: stop.signal,
-        });
 
   function noTests(args) {
     if (!args.allowEmpty) console.error("Error: No tests found.");
@@ -87,16 +80,9 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
             () => stop.abort(new Error(`${deadlineSetting} reached.`)),
             deadline,
           ).unref();
-    const scratch = mkdtempSync(path.join(tmpdir(), `${group.job}-`));
     const startedAt = new Date().toISOString();
     const results = vitestRunDirectory(group, startedAt, process.pid);
     const report = path.join(results, "vitest.json");
-    const nativeRecord = path.join(scratch, "playwright.json");
-    const nativeTimes = path.join(scratch, "playwright-times.txt");
-    const privateEnvironment = {
-      [proofSetting]: nativeRecord,
-      [timesSetting]: nativeTimes,
-    };
     let release,
       vitest,
       keep = false;
@@ -108,31 +94,14 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
         release = await acquireLocalSuite(repository, { signal: stop.signal });
       vitest = await prepareVitest({
         config: vitestConfigFile,
-        files: files.filter((file) => file.vitest),
+        files,
         args,
         workers: workerCount(args.workers),
         report,
         signal: stop.signal,
       });
-      const retains =
-        playwright !== undefined &&
-        files.some((file) => !file.vitest) &&
-        (await playwright.selects(args, privateEnvironment, scratch));
-      if (!vitest.files.length) {
-        if (retains) return await playwright.run(argv);
-        return noTests(args);
-      }
-      const native = retains
-        ? {
-            status: await playwright.run(argv, privateEnvironment),
-            record: readJson(nativeRecord),
-          }
-        : undefined;
+      if (!vitest.files.length) return noTests(args);
       if (args.list) {
-        for (const test of native?.record?.tests ?? [])
-          console.log(
-            `  [${test.project}] › ${test.titlePath.slice(2).join(" › ")}`,
-          );
         printVitestListing(vitest.files, dashboard, engine);
       } else mkdirSync(results, { recursive: true });
       const vitestRun = args.list
@@ -144,11 +113,8 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
           };
       keep = !args.list && vitestRun.status !== 0;
       const status = finishGroupRun({
-        native,
         vitestRun,
         engine,
-        nativeTimes,
-        optionalReporter: args.reporter,
         proofSetting,
         destination: settings.proofRecord,
         times: settings.times,
@@ -171,7 +137,6 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
       clearTimeout(timer);
       await vitest?.close();
       await release?.();
-      rmSync(scratch, { recursive: true, force: true });
       if (!keep) rmSync(results, { recursive: true, force: true });
     }
   }
@@ -180,35 +145,25 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
   process.once("SIGINT", interrupt);
   process.once("SIGTERM", interrupt);
   try {
-    const all = groupFiles(group, settings.split);
-    if (playwright && !all.some((file) => file.vitest))
-      return await playwright.run(argv);
     const args = groupArguments(argv);
-    const files = all.filter((file) => matchesGroupFile(file, args));
-    if (playwright && !files.some((file) => file.vitest))
-      return await playwright.run(argv);
-
-    const unsupported = [...args.nativeOptions];
+    const files = groupFiles(group, settings.split).filter((file) =>
+      matchesGroupFile(file, args),
+    );
+    const unsupported = [...args.unsupportedOptions];
     if (args.project && args.project !== "chromium")
       unsupported.push(`--project=${args.project}`);
-    if (unsupported.length) {
-      const direct = playwright
-        ? "Use the direct Playwright config for engine-specific options. "
-        : "";
+    if (unsupported.length)
       throw new Error(
-        `${direct}The ${group.command} command does not support: ${unsupported.join(", ")}.`,
+        `The ${group.command} command does not support: ${unsupported.join(", ")}.`,
       );
-    }
-    if (!playwright) {
-      const nonVitestSpecs = files
-        .filter((file) => !file.vitest)
-        .map(({ file }) => path.relative(repository, file));
-      if (nonVitestSpecs.length)
-        throw new Error(
-          `${group.command} requires a Vitest import in: ${nonVitestSpecs.join(", ")}.`,
-        );
-      if (!files.length) return noTests(args);
-    }
+    const nonVitestSpecs = files
+      .filter(({ file }) => !isVitestFile(file))
+      .map(({ file }) => path.relative(repository, file));
+    if (nonVitestSpecs.length)
+      throw new Error(
+        `${group.command} requires a Vitest import in: ${nonVitestSpecs.join(", ")}.`,
+      );
+    if (!files.length) return noTests(args);
     return await groupRun(args, files);
   } catch (error) {
     console.error(error.message);

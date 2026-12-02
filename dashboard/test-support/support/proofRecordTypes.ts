@@ -12,6 +12,8 @@ export type Attempt = {
   startedAt?: string;
   status?: TestResult["status"];
   durationMs?: number;
+  // A failed Vitest attempt's failure messages; absent on other attempts.
+  errors?: string[];
 };
 export type Selection = {
   project: string;
@@ -39,8 +41,8 @@ export type DashboardProofRecord = {
     argv: string[];
     listing: boolean;
   };
-  // "listed" records selection only. A combined run whose evidence could not
-  // account for a selected runner or file leaves its part "incomplete".
+  // "listed" records selection only. A run whose evidence could not account
+  // for a selected file or case leaves its part "incomplete".
   phase: "running" | "listed" | "completed" | "incomplete";
   selectedCount: number;
   tests: Selection[];

@@ -52,9 +52,8 @@ Refresh the case roster at refinement of each follow-up.
 The interim `dashboard/tests/sessions/` owns no product specs following the
 SEED-334 move. Plan against `e2e/sessions/`,
 `dashboard/frontend-tests/sessions/`, and `dashboard/backend-tests/sessions/`.
-The [backend runner cutover](SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner)
-owns runner changes. Each session story can simplify its own cases using the
-current runner and builders.
+Each session story can simplify its own cases using the current runner and
+builders.
 
 The candidates are listed by expected maintainer value. Each has an
 independent stopping point and stays in this seed for individual selection and

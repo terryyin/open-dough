@@ -3,10 +3,9 @@
 // synthetic `gh` answers from it (./support/dashboardServer.ts); `page`
 // opens that server at `/`. So a journey decides only what GitHub would
 // answer the local `gh`, and the page, its local authenticated read
-// boundary, and the `gh` invocation are the production ones. A boundary spec
-// (../backend-tests/) built on the same fixtures sets `serverMode` to `boundary`
-// and gets the local boundaries alone, without Vite or the build; it opens
-// no page.
+// boundary, and the `gh` invocation are the production ones. A spec that
+// sets `serverMode` to `boundary` gets the local boundaries alone, without
+// Vite or the build.
 //
 // No request from the page may leave the loopback server. A request to
 // GitHub's API from the browser itself would mean the page bypassed the

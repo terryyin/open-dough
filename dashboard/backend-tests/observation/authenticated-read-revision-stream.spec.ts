@@ -1,10 +1,9 @@
 // The authenticated revision stream uses real Git for trunk, while its
 // watched branches still use the REST listing. A controlled pace separates
 // successive origin checks from the requests that share one.
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { boardConfirmation } from "../../server/boardConfirmation.ts";
-import type { DashboardServer } from "../../test-support/support/dashboardServer.ts";
 import { readUntilClosed, signalFifo } from "../support/heldUploadPack.ts";
 import {
   controlledPaceMs,
@@ -188,18 +187,11 @@ describe("authenticated read boundary revision stream (development environment)"
 });
 
 describe("authenticated read boundary revision stream (Vite preview)", () => {
-  // Starting the real preview takes about 4 s under load, so the server is
-  // fixture setup and only the open itself counts against promptness.
-  let server: DashboardServer | undefined;
-  beforeAll(async () => {
-    server = await streamServer({}, "preview");
-  });
-  afterAll(async () => {
-    await server?.close();
-  });
-
+  // Starting the real preview takes about 4 s alone and more than 10 s beside
+  // another run's preview under load, so the case takes its own timeout and
+  // only the open and its first frame count against promptness.
   test("preview-mode with Accept-Encoding: gzip receives the first event promptly", async () => {
-    if (server === undefined) throw new Error("The preview did not start");
+    const server = await streamServer({}, "preview");
     const origin = await streamOrigin(server.home);
     try {
       const revision = origin.repository.trunkSha;
@@ -218,6 +210,7 @@ describe("authenticated read boundary revision stream (Vite preview)", () => {
       stream.close();
     } finally {
       await origin.close();
+      await server.close();
     }
-  });
+  }, 60_000);
 });
