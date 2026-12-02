@@ -123,14 +123,17 @@ export function intentTrunkCompletionOntoTip<Name extends string = never>(
     : history;
 }
 
-export function comparedStoryBranchCompletionOntoTip(
+export function comparedStoryBranchCompletionOntoTip<
+  Name extends string = never,
+>(
   variant?: "own-conflict-extra" | "non-owning-story-file",
+  base: RepositoryBuilder<Name> = makeMe.aRepository,
 ) {
   if (variant === "own-conflict-extra")
-    return ownConflictExtraCompletionOntoTip();
+    return ownConflictExtraCompletionOntoTip(base);
   if (variant === "non-owning-story-file")
-    return nonOwningStoryBranchCompletionOntoTip();
-  return ordinaryStoryBranchCompletionOntoTip();
+    return nonOwningStoryBranchCompletionOntoTip(base);
+  return ordinaryStoryBranchCompletionOntoTip(undefined, base);
 }
 
 // Readable retained workspace for a declared Intent completion; callers keep

@@ -10,7 +10,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { expectSourceCue } from "../../dashboard/test-support/support/expectCiComparisonSourceCue.ts";
-import { publishComparedHistory } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
+import { serveComparedStoryBranch } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
 import { startingFromKeptComparedStoryBranch } from "../../dashboard/test-support/support/keptComparedStoryBranch.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import {
@@ -37,12 +37,8 @@ const unrecoverable =
 
 historyTest(
   "Check again recovers a done Story Branch Baseline that failed once, then asks GitHub nothing",
-  async ({ page, origin, keptComparedStoryBranch }) => {
-    const setup = await publishComparedHistory(
-      page,
-      origin,
-      keptComparedStoryBranch.history,
-    );
+  async ({ page, origin }) => {
+    const setup = await serveComparedStoryBranch(page, origin);
     let asked = 0;
     let baselineListings = 0;
     setup.interceptActions((argv) => {

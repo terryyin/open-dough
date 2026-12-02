@@ -13,7 +13,10 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { publishComparedStoryBranch } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
+import {
+  comparedStoryBranchRepository,
+  serveComparedStoryBranch,
+} from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import { watchHistoryRequests } from "../../dashboard/test-support/support/storyCiComparisonRetry.ts";
 import {
@@ -21,12 +24,14 @@ import {
   shallowPublishedHistory,
 } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
 
+test.use({ originRepository: comparedStoryBranchRepository() });
+
 test("a Done reference waits for pending publication evidence, explains a settled missing or unavailable owner, and recovers the existing review failure without losing the comparison", async ({
   page,
   dashboard,
   origin,
 }) => {
-  const setup = await publishComparedStoryBranch(page, origin);
+  const setup = await serveComparedStoryBranch(page, origin);
   const historyRequests = watchHistoryRequests(page);
   let release: (() => void) | undefined;
   let notify: (() => void) | undefined;

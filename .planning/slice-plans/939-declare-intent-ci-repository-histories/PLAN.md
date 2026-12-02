@@ -187,7 +187,7 @@ evidence.
 ### 3. Read Done endpoints at the verified trunk
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare a Done story's baseline, comparison end, recorded completion and
@@ -204,6 +204,17 @@ observe the answered range, verified trunk and matching revision. Trace
 `completeComparedStoryHistory`, `publishComparedHistory` and the Done/summary
 repository helpers to consumers in source, session and Recently done journeys.
 Run reached callers to preserve their distinct observations.
+
+Six backend cases and five Chromium cases passed. The mounted Done case
+resolves the baseline, branch completion, recorded completion and later main
+from one declaration. Its Board reply confirms the later trunk while the
+comparison returns the earlier completion, exact range and landed rerun with
+two upload-pack calls. The worker keeps the declared history and each private
+copy supplies its own revision names. The browser cases retain shallow-history
+recovery, the no-checkout comparison, retained prior builds and retries.
+Source, session and Recently done callers use separate, unchanged inputs.
+The worktree evidence retains the commands and observations in
+`done-3-return.md` and the `done-3-refactor` run records.
 
 ### 4. Tie comparison build evidence to a named revision and attempt
 

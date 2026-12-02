@@ -149,10 +149,13 @@ export function completedThenTakenOnBranch(branch: string) {
     .please();
 }
 
-export function ordinaryStoryBranchCompletionOntoTip(
+export function ordinaryStoryBranchCompletionOntoTip<
+  Name extends string = never,
+>(
   completion = freshYuiCompletion(),
+  base: RepositoryBuilder<Name> = makeMe.aRepository,
 ) {
-  return storyBranchLanding(completion, makeMe.aRepository);
+  return storyBranchLanding(completion, base);
 }
 
 export function ordinaryStoryBranchCompletedHistory() {
