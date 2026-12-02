@@ -208,7 +208,7 @@ failed both entries on the missing record. The full-title premise holds.
 ### 4. Account for every remaining legacy backend spec
 
 Type: Structure (enables slice 5)
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Structure: once all three suppliers are satisfied, fetch trunk and list the
@@ -230,6 +230,11 @@ map does.
 Proof: the listing above prints nothing. A search for
 `landedCiHistoryTest` across `dashboard/`, `e2e/` and `Distribution/`
 finds no import. `npx tsc --build dashboard/tsconfig.json` passes.
+
+Result: at trunk `d2706a09c` the recount still listed only this plan's
+seven specs. The listing prints nothing, the search finds only Distribution's
+separate `landedCiHistoryTestData.mjs`, and typecheck passes. The
+`dashboardTest.ts` header also stopped naming backend boundary specs.
 
 ### 5. Run Dashboard Backend Test on Node Vitest alone
 
