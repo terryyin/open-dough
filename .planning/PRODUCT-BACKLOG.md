@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner ([plan](slice-plans/934-run-the-entire-dashboard-backend-unit-suite-on-vitest/PLAN.md))
 - [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note ([plan](slice-plans/944-prove-notes-phone-note/PLAN.md))
+- [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes ([plan](slice-plans/945-give-reviewers-more-room-to-inspect-changes/PLAN.md))
 
 ## Backlog list
 
-- [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes
 - [Choose review scope in one dropdown](seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) — SEED-456#unify-review-scope-selection
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Kirara-chan",
+  "email": "kirara-chan@example.org",
+  "identity": "SEED-456#streamline-review-changes",
+  "mode": "story-branch",
+  "branch": "claude/give-reviewers-more-room-to-inspect-changes",
+  "host": "claude"
+}
