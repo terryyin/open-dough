@@ -41,7 +41,7 @@ projects, no hidden tabs or multi-tab load, and no product code change.
 ### 1. Maintainers read a per-view traffic baseline of the deployed dashboard
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: The deployed dashboard contains every recorded dependency, and the
 three views are settled → each is left untouched for 5 minutes under passive
@@ -87,6 +87,29 @@ Proof: the report's tables come from the observer's output for the three
 intervals. Each interval lasts 300 s ± 5 s and records its context fields. A
 view that could not be reached or did not settle is reported as not measured,
 with the reason, and the remaining views still run.
+
+Accepted proof (2026-12-02): one observer run, 13:07–13:24 UTC, recorded in
+`docs/maintainer/dashboard-traffic-baseline.md`. The three intervals lasted
+300.01 s, 300.04 s and 300.01 s, and each records its context.
+
+- Interval 1 has a quiet stretch of 244 s and then a redeploy.
+- Interval 2 has a redeploy. After it, every reopened stream was aborted by the
+  client after about 30 s, so the page fell back to HTTP checks.
+- Interval 3 kept its stream held and contains two trunk commits.
+- No trunk CI run finished during interval 2.
+- Interval 3 used this story's own Taken card; the fallback was not needed.
+
+Learnings:
+
+- Playwright's `networkidle` never settles while the EventSource is held.
+  Settling instead means no new request for 1 s and no non-stream request
+  younger than 30 s still in flight.
+- Chromium reports 0 encoded bytes for streams opened during an interval, so
+  those bytes are unmeasured.
+- The deployed revision was read only at launch. Redeploys inside an interval
+  were located from deployment-directory times and connection failures.
+- The slice used 16.9 of its 15 active minutes, because the 15-minute
+  measurement runs inside the slice clock.
 
 ### 2. Maintainers get an evidence-backed architecture recommendation and next optimization
 
