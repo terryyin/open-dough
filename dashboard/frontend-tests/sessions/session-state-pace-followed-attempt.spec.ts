@@ -61,8 +61,22 @@ test("a pace begins only once the read that a followed attempt's change asks for
       resolve(settled);
     };
   });
+  // Each retried expect.poll or expect.element check moves fake timers on by
+  // its interval, which can carry the clock past the pace under test; these
+  // signals let the page answer in real time while the clock stands still.
+  let followAttempt = () => {};
+  const attemptFollowed = new Promise<void>((resolve) => {
+    followAttempt = resolve;
+  });
+  let askChangeRead = () => {};
+  const changeReadAsked = new Promise<void>((resolve) => {
+    askChangeRead = resolve;
+  });
   const waitForAttemptChange = vi.fn<MachineReadSource["waitForAttemptChange"]>(
-    () => changed,
+    () => {
+      followAttempt();
+      return changed;
+    },
   );
   const readTimes: number[] = [];
   const readSessionsSince = vi
@@ -76,12 +90,14 @@ test("a pace begins only once the read that a followed attempt's change asks for
     })
     .mockImplementationOnce(() => {
       readTimes.push(Date.now());
+      askChangeRead();
       return prompted;
     });
   await mountSessionCards({
     machineReads: { waitForAttemptChange, readSessionsSince },
   });
-  await expect.poll(() => waitForAttemptChange.mock.calls).toHaveLength(1);
+  await attemptFollowed;
+  expect(waitForAttemptChange.mock.calls).toHaveLength(1);
   expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({
     id: running.id,
     changes: 1,
@@ -93,21 +109,22 @@ test("a pace begins only once the read that a followed attempt's change asks for
   expect(readTimes).toEqual([opened]);
   const changedAt = Date.now();
   tellChange();
-  await expect.poll(() => readTimes).toEqual([opened, changedAt]);
+  await changeReadAsked;
+  expect(readTimes).toEqual([opened, changedAt]);
 
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(readTimes).toEqual([opened, changedAt]);
   const settledAt = Date.now();
   settleRead();
+  while (!cardSession().state.query()?.textContent.startsWith("Working"))
+    await new Promise((painted) => requestAnimationFrame(painted));
   await expect.element(cardSession().state).toHaveTextContent("Working");
   await vi.advanceTimersByTimeAsync(
     settledAt + checkIntervalMs - Date.now() - 1,
   );
   expect(readTimes).toEqual([opened, changedAt]);
   await vi.advanceTimersByTimeAsync(1);
-  await expect
-    .poll(() => readTimes)
-    .toEqual([opened, changedAt, settledAt + checkIntervalMs]);
+  expect(readTimes).toEqual([opened, changedAt, settledAt + checkIntervalMs]);
 });
 
 test("a failed attempt wait retries while the session stream keeps the overview quiet", async () => {

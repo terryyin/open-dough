@@ -224,6 +224,16 @@ session branch entry, handoff, comparisons and quiet Done receipts, and
 [kept commits release](../../../dashboard/backend-tests/review/kept-commits-release.spec.ts).
 Key example 3. Trace `adHocCompletedStory` callers.
 
+## CI repairs
+
+- Run 46887394831 (`f4e62016f`, after slice 3): the frontend case "a pace
+  begins only once the read that a followed attempt's change asks for is
+  answered" flaked. Each retried `expect.poll` or `expect.element` check
+  advances fake timers by its interval, so the clock passed the fallback
+  read. A forced one-frame delay reproduced it. The repair waits on signals
+  while the clock stands still, and 10 repeats passed. Other specs that set
+  fake time just before a deadline and then poll could share this hazard.
+
 ## Proof ownership and sizing
 
 Each slice owns one family's observed Review answer and its ADR 0010
