@@ -50,42 +50,51 @@ verdict specs, and [Make dashboard journeys fit the default timeout under load](
 
 **Identity:** SEED-319#hold-landed-ci-follow-up-observations-under-load
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected","assessment":"not-ready","reasons":["Deferred until after SEED-413 moves landed-ci backend and Intent frontend unit tests to plain Vitest; refine only surviving e2e/ workflows."],"basis":{"document":"6d74400fdbc2d137b95e977d6bd176561eff2273840337c75e786f95812448ef"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/955-hold-landed-ci-follow-up-observations-under-load/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"09af4aaf9dcf7427169d76686f527b6fdb4038a2dfc814fa9dc152bb83021a35","plan":"253d0a50e1fcd439a3937f51eb9bfc294cfb7e671e3c8c7b6c013c33065ff3ba"}}
 ```
 
 #### Goal
 
-Maintainers get the same verdict from the landed-CI follow-up and Intent CI
-Done/prior-build checks under the machine's usual parallel load as in hosted
-CI, with every 5 s observation and assertion kept.
+Maintainers can trust the surviving Done CI history journeys to give the same
+verdict on the locally loaded Mac as in hosted CI, with the existing assertions
+and observation budgets intact. The journeys verify which landing a Done story
+represents and which collected build supplies its timing.
 
-#### Scope to refine
+#### Scope
 
-- Sequence after [`SEED-413`](SEED-413-renovate-dashboard-unit-tests.md)
-  renovates `backend-tests/intent/landed-ci-*` onto plain Node Vitest over
-  strongly typed backend handlers and `frontend-tests/intent/` onto plain
-  Vitest + embedded Chromium narrow component mounts, adding zero wrappers to
-  `test-support` ([Architectural North Star](../NORTH-STAR.md)). Rerun only the
-  checks that still exist as `e2e/` workflows at 2 workers under local load
-  20–30, and drop any whose miss disappeared once single-service checks stopped
-  booting HTTP servers and `<App />` mounts or that SEED-287 already settled;
-  record which ones.
-- For each remaining miss, find the causal boundary (for example, prior proof
-  not yet collected, or a request still settling) and wait for that observable
-  event. Reuse [Make dashboard journeys fit the default timeout under load](https://github.com/terryyin/open-dough/blob/3d0246825ae7a03cc0c0b7b2076c4b1cce7d531c/.planning/seeds/SEED-287-dashboard-journeys-within-default-timeout.md#fit-dashboard-journeys-in-default-timeout)'s readiness rather than adding a second one.
-- Preserve real receipt ingestion, collection and admission, and every
-  assertion. Do not seed the card or result under test.
-- Use shared MakeMe for domain data and existing external-provider fixtures.
+- The relevant SEED-413 renovation is complete. The surviving workflows from
+  the original inventory are [Done prior builds](../../e2e/intent/intent-ci-done-prior-build.spec.ts)
+  and [Done prior-build provenance](../../e2e/intent/intent-ci-done-prior-provenance.spec.ts).
+  Run their three cases locally at two workers under load 20–30. Record which
+  cases hold their observations and which still miss them. Repair reproduced
+  misses at the causal boundary using the existing observation that owns it.
+- Keep real landing receipt handling and CI collection where the journey
+  exercises them. Keep the build-provenance cases on the real published review
+  and authenticated history reads. Use MakeMe for domain inputs and keep
+  provider answers at their existing boundary. The application still produces
+  the result asserted by the test.
+- The ledger and scoped backend cases now have typed Vitest proof. The Done
+  reference lifecycle and scoped prior average have browser Vitest proof.
+  The former receipt boundary case left with automatic follow-up in SEED-330.
+  SEED-287 owns the repeat-admission and no-proof-recovery cases. These paths
+  fall outside this browser rerun.
 
-Required restrictions and reasons: keep the default case timeout and the 5 s
-observations; no sleeps, retries, skips or timeout increases to absorb load
-variance. A flaky check is failing under the project's
-[failing and flaky test policy](../../AGENTS.md#failing-and-flaky-tests)
-until it is stable locally and in CI.
+Keep the default 30 s case budget, existing 5 s observations, and all
+assertions. Those budgets expose slow or incorrect readiness under local
+contention. Use independently evaluated runs with Playwright retries set to
+zero. The [failure policy](../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+governs every reproduced failure.
 
-#### Key examples to refine
+#### Key examples
 
-- At local load 20–30 on 2 workers, each named check that remains after
-  [Make dashboard journeys fit the default timeout under load](https://github.com/terryyin/open-dough/blob/3d0246825ae7a03cc0c0b7b2076c4b1cce7d531c/.planning/seeds/SEED-287-dashboard-journeys-within-default-timeout.md#fit-dashboard-journeys-in-default-timeout) lands passes in three consecutive runs with its 5 s observations.
-- A check that [Make dashboard journeys fit the default timeout under load](https://github.com/terryyin/open-dough/blob/3d0246825ae7a03cc0c0b7b2076c4b1cce7d531c/.planning/seeds/SEED-287-dashboard-journeys-within-default-timeout.md#fit-dashboard-journeys-in-default-timeout) already settles is recorded as covered there and gets
-  no second repair.
+- After a Done landing's selected run is collected and the reader restarts,
+  the wall-time history shows the selected landing and the same prior
+  reference and chart after a later same-story publication and refresh. The
+  refresh uses retained history and causes zero additional Actions calls.
+- When an equivalent parent build or a later trunk build supplies the
+  timing, opening Done Intent reads history at the represented landing and
+  labels the selected build's provenance. The completion revision stays
+  distinct from the represented landing.
+- Three consecutive runs in the local profile above establish that the cases
+  hold their observations. A case already meeting that proof keeps its
+  existing synchronization. The hosted verdict covers the same journeys.
