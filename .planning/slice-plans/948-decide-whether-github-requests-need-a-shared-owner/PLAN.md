@@ -170,7 +170,7 @@ replay spec and the normalized results are in the private evidence `slice2/`.
 ### 3. Measure direct calls on the same live workload
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: After the direct mode completes the replay, repeat slice 1 on that
 mode. The maintainer can compare request traffic and answers on the real
@@ -191,6 +191,34 @@ Proof: A matched table shows per-mode total and unique API invocations,
 observed overlap, available rate-limit information and result equivalence.
 Record the decisive gap if a comparable pair cannot be obtained. End owned
 processes and remove scratch transport edits before publication.
+
+Result: a matched pair from the same disposable copy, which differed only by
+`DOUGH_GITHUB_REQUEST_DISPATCH=direct`. Both arms started from fresh clones of
+the warm homes and fresh owner roots. Trunk had moved since slice 1, so the
+owner arm refreshes the baseline. Inputs were origin/main `0dfa587f1` and main
+push CI run 46980101034 (success). Trunk moved to `9ff43df76` during the
+direct arm, but its Dashboards still answered `0dfa587` and run 46980101034,
+so both arms observed the same head, run and workflow.
+
+| | Owner | Direct |
+| --- | --- | --- |
+| API invocations | 3 (one owner spawned by the CLI, both Dashboards joined) | 5 (CLI 1, each Dashboard 2) |
+| Unique request keys | 2 | 2 |
+| Peak API overlap | 1 | 2 |
+| `gh auth token` calls | 4 | 6 |
+| Status | all 200 | all 200 |
+| Rate-limit headers | core 5000, used 1512→1515 | core 5000, used 1517→1521, same reset |
+| `retry-after`, 403, 429 | none | none |
+| Answers | pass, `0dfa587`, run 46980101034 | equal ignoring `checkedAt`; CLI output byte-equal |
+
+The owner's only saving was the two Dashboards' concurrent identical reads.
+The CLI's workflow read arrived alone in both arms. The direct arm started no
+owner. Dashboard answers were about 0.3–0.4 s faster under direct dispatch,
+which is within the noise of one pair. Quota use was contiguous between the
+arms, so no other activity interleaved. Owned processes were ended by
+verified pid, the copy's worktree was removed, and
+`slice2/direct-dispatch.patch` remains as the private record of the edit.
+Raw runs are in the private evidence `slice3/`.
 
 ### 4. Give maintainers a decision grounded in the comparison
 
