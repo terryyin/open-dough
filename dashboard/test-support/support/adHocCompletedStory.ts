@@ -21,6 +21,7 @@ type AdHocCompletedStory = {
   readonly identity: string;
   readonly title: string;
   readonly completion: string;
+  readonly trunk: string;
   readonly base: string;
   readonly record: LaunchRecord;
 };
@@ -76,7 +77,7 @@ export async function retainAdHocCompletedStory(
     // codexStart installs skills under `.agents/skills`.
     skillsDirectory: ".agents/skills",
   });
-  advanceCompletedTrunk(origin);
+  const trunk = advanceCompletedTrunk(origin);
   const retiredWorkspace = path.join(
     origin.machine,
     "retired-ad-hoc-workspace",
@@ -109,6 +110,7 @@ export async function retainAdHocCompletedStory(
     identity: queuedIdentity,
     title: "Story A",
     completion,
+    trunk,
     base: claim,
     record,
   };

@@ -21,16 +21,17 @@ import {
   storyHeaderReading,
   storyTitle,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import { publishIntentTrunk } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
+import { intentTrunkRevision } from "../../dashboard/test-support/support/intentStoryWorktree.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { publishDoneStoryCompletedAt } from "../../dashboard/test-support/support/completedStoryPublication.ts";
 import type { Page } from "@playwright/test";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import { doneRecordFileName } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
+import {
+  doneRecordFileName,
+  parseDoneRecordFile,
+} from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { expectSelected } from "../../dashboard/test-support/storyCardSelection.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { finalReportParts } from "../../dashboard/test-support/finalReportPages.ts";
@@ -51,7 +52,7 @@ async function publishRetainedSessions(
   dashboard: DashboardServer,
   origin: StartOrigin,
 ) {
-  publishIntentTrunk(origin.project);
+  await origin.publishRevision(intentTrunkRevision);
   const now = Date.now();
   const linked = await retainAdHocCompletedStory(dashboard, origin, {
     title: sessionTitle,
@@ -84,13 +85,21 @@ async function publishRetainedSessions(
   keepLaunchRecords(dashboard, [linked.record, reported, execution]);
   // Publish the Done record past the Board window; the retained session stays
   // within launch retention.
-  publishDoneStoryCompletedAt(
-    origin.project,
-    new Date(now - 40 * day),
-    linked.identity,
-  );
   const doneFile = doneRecordFileName(linked.identity);
-  const published = git(origin.origin, "rev-parse", "main");
+  const { record, error } = parseDoneRecordFile(
+    doneFile,
+    await origin.originGit(
+      "show",
+      `${linked.completion}:.planning/done/${doneFile}`,
+    ),
+  );
+  if (!record) throw new Error(error);
+  const published = await origin.publishRevision({
+    message: "publish the done record's completion time",
+    doneRecords: [
+      { ...record, completedAt: new Date(now - 40 * day).toISOString() },
+    ],
+  });
   expect(published).not.toBe(linked.completion);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
