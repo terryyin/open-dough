@@ -60,7 +60,7 @@ owns.
 ### 1. Review changes' toolbar leads with Back to Board
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: On the Review changes page (story or whole project), the toolbar
 reads Back to Board, Recent stories, then the story's actions, and Start
@@ -82,6 +82,13 @@ Proof: focused cases above. Update `back-to-board-page.ts` and
 `intentReviewChangesPage.ts` locators to Dashboard actions. Run the consumer
 trace with terms `Back to Board`, `review-return`, `recent-stories-scope`,
 `Review changes`.
+
+Accepted proof: `expectReviewToolbar` in `back-to-board-page.ts`, observed by
+its own cases in `back-to-board-story-review.spec.ts` (story) and
+`review-changes-project-intent.spec.ts` (whole project); the story case lives
+only there, not in `review-changes-current-scope.spec.ts`.
+`intent-bookmark-scope-label.spec.ts` now asserts no visible story title.
+Focused runs: 39 frontend specs and 58 e2e specs from the consumer trace passed.
 
 ### 2. Toolbar Mark as reviewed sits like the other toolbar buttons
 

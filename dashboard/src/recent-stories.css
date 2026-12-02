@@ -18,15 +18,9 @@
   .dashboard-action.recent-stories-control > .frame-tooltip {
     visibility: visible;
   }
-
-  .recent-stories-scope {
-    max-inline-size: min(20rem, 32cqi);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
-.recent-stories-control:has(.recent-stories-scope) .frame-tooltip > span {
+.recent-stories-control .frame-tooltip > span {
   max-inline-size: min(24rem, 60vw);
   white-space: normal;
   overflow-wrap: anywhere;

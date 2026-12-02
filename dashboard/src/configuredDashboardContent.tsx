@@ -131,6 +131,7 @@ function ConfiguredDashboardBody({
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}
+        returnToBoard={backToBoard.returnToBoard}
         reviewChangesTakesFocus={backToBoard.reviewChangesTakesFocus}
         onReviewChangesFocused={backToBoard.reviewChangesFocused}
       />
@@ -186,7 +187,6 @@ function ConfiguredDashboardBody({
           visibility={visibility}
           limitStands={limitedUntil !== undefined}
           openRoster={openRoster}
-          returnToBoard={backToBoard.returnToBoard}
           projection={projection}
         />
         {showsRoster && (

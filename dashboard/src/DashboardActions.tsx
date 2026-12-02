@@ -1,6 +1,7 @@
 import { GitCompare } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { DashboardPerspective } from "./dashboardRouteUrl.ts";
+import { BackToBoard } from "./BackToBoard.tsx";
 import { FrameTooltip, Icon } from "./Icon.tsx";
 import { keepHeight } from "./measuredHeight.ts";
 import { useOpenCurrentScopeReview } from "./pageStoryReviewOpening.tsx";
@@ -54,6 +55,7 @@ export function DashboardActions({
   work,
   launches,
   presentTerminal,
+  returnToBoard,
   reviewChangesTakesFocus = false,
   onReviewChangesFocused = () => {},
 }: {
@@ -66,8 +68,10 @@ export function DashboardActions({
   readonly work: PublishedWork | undefined;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
-  // Back to Board's request for the keyboard on Review changes
-  // (./BackToBoard.tsx).
+  // Review's return to the Board, which leads the toolbar in place of Review
+  // changes, and its request for the keyboard on Review changes once the
+  // Board shows (./BackToBoard.tsx).
+  readonly returnToBoard: () => void;
   readonly reviewChangesTakesFocus?: boolean;
   readonly onReviewChangesFocused?: () => void;
 }) {
@@ -78,6 +82,7 @@ export function DashboardActions({
     return keepHeight(row, row, "--dashboard-actions-height").stop;
   }, []);
 
+  // Review shows Back to Board first and no Review changes. On the Board,
   // Review changes opens a published scope, so it waits until published work
   // is shown. Start session needs no published read, and stays for a pending
   // terminal handoff across views.
@@ -88,12 +93,13 @@ export function DashboardActions({
       aria-label="Dashboard actions"
     >
       <div className="dashboard-leading-actions">
+        {perspective === "intent" && <BackToBoard onReturn={returnToBoard} />}
         <RecentStories
           perspective={perspective}
           project={source.id}
           onSelectProject={onSelectProject}
         />
-        {work !== undefined && (
+        {perspective !== "intent" && work !== undefined && (
           <ReviewChanges
             takesFocus={reviewChangesTakesFocus}
             onFocused={onReviewChangesFocused}

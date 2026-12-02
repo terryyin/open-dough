@@ -171,7 +171,7 @@ export function RecentStories({
         <Icon icon={Crosshair} />
         <span className="dashboard-action-label" aria-hidden="true">
           Recent stories
-          {intentScope !== undefined && (
+          {intentScope !== undefined && intentTitle === undefined && (
             <span className="recent-stories-scope">{intentScope}</span>
           )}
         </span>

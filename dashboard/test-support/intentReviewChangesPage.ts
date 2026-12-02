@@ -210,10 +210,11 @@ export const expectIntentReviewFocused = (
 export const returnToIntentReviewHome = (intent: Locator) =>
   goToStoryHome(intent, "keyboard");
 
-// The review's Back to Board, pressed from the keyboard, leaves review for
-// the project's Board.
+// Back to Board, leading Dashboard actions in review, pressed from the
+// keyboard, leaves review for the project's Board.
 export async function returnToBoard(page: Page) {
   await page
+    .getByRole("navigation", { name: "Dashboard actions" })
     .getByRole("button", { name: "Back to Board", exact: true })
     .press("Enter");
   await expect(parts(page).board).toBeVisible();
