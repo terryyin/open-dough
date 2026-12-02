@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Tidy the Board toolbar and its cues](seeds/SEED-455-tidy-the-board-toolbar.md#tidy-the-board-toolbar) — SEED-455#tidy-the-board-toolbar ([plan](slice-plans/944-tidy-the-board-toolbar-and-its-cues/PLAN.md))
-
 ## Backlog list
 
 - [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note

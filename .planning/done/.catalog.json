@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-455_tidy-the-board-toolbar.json",
+      "identity": "SEED-455#tidy-the-board-toolbar",
+      "completedAt": "2026-12-02T07:25:11.253Z",
+      "blob": "c3b978a44237d47caf512c80d664263b15fc956c"
+    },
+    {
       "fileName": "SEED-454_ad-hoc-work.json",
       "identity": "SEED-454#ad-hoc-work",
       "completedAt": "2026-12-02T02:51:40.210Z",
@@ -3588,36 +3594,6 @@
       "identity": "SEED-192#read-cypress-cucumber-proof",
       "completedAt": "2026-11-02T07:38:07.013Z",
       "blob": "3d97543726631158fb11b07d13cdc9485e7b13b2"
-    },
-    {
-      "fileName": "SEED-220_last-successful-intent-proof.json",
-      "identity": "SEED-220#last-successful-intent-proof",
-      "completedAt": "2026-11-02T05:29:10.308Z",
-      "blob": "b64ece743e82bd04df5810cfd82ba267c9140d43"
-    },
-    {
-      "fileName": "SEED-218_fix-owned-calls-start-slack-hang.json",
-      "identity": "SEED-218#fix-owned-calls-start-slack-hang",
-      "completedAt": "2026-11-02T04:53:15.733Z",
-      "blob": "de7b00d2c63ced0a9f6f6820e6c59bc420e29f63"
-    },
-    {
-      "fileName": "SEED-192_remove-candidate-pass-summary.json",
-      "identity": "SEED-192#remove-candidate-pass-summary",
-      "completedAt": "2026-11-02T04:25:37.083Z",
-      "blob": "34dabfd6ad69873fc5ccef78407eae30e7cd08ed"
-    },
-    {
-      "fileName": "SEED-217_intent-entry-folder-summaries.json",
-      "identity": "SEED-217#intent-entry-folder-summaries",
-      "completedAt": "2026-11-02T04:05:56.145Z",
-      "blob": "6b0c3b0e7e5cb7b140fd9e9e490d522130c33a69"
-    },
-    {
-      "fileName": "SEED-216_optimization-candidates-tab.json",
-      "identity": "SEED-216#optimization-candidates-tab",
-      "completedAt": "2026-11-02T03:33:05.564Z",
-      "blob": "bf59f7fe2f5e11183a2e530acf39bf99b72eb05b"
     }
   ],
   "unreadable": []
