@@ -105,7 +105,7 @@ during execution.
 ### 1. Completed review attributes declared merge content
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare base, story commits, incoming trunk, the owning merge with its ordered
@@ -120,6 +120,15 @@ merge edits, merge gaps, attribution and contribution, and E2E
 [completed merge edits](../../../e2e/review/story-review-completed-merge-edits.spec.ts).
 Key example 1 is the merge-side and attribution reading. Keep the known and
 unknown story-side variants and the unreadable-object gap discriminating.
+
+Learning: only the merge-side spec still built history procedurally; it now
+declares five revisions, including the merge with ordered parents and resolved
+files. Merge edits, gaps, attribution, contribution and the E2E spec already
+declared theirs through `completedOwnMergeHistory`,
+`completedForeignMergeHistory` and `completedStoryHistory`. Their remaining
+Git calls read declared revisions. Backend 20/20 and E2E 1/1 passed. ADR 0010:
+about 21 procedural steps became one declaration plus two observations of the
+declared parents; the resolution is now stated rather than replayed.
 
 ### 2. Backend Done review selects declared retained and published sources
 
