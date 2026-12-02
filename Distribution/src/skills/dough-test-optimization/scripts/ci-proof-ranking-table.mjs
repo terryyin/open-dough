@@ -1,6 +1,6 @@
 // The part of a lead reading's table (./ci-proof-leads-table.mjs) that shows
 // a ranking (./ci-proof-ranking.mjs): every unit's totals, then for each
-// ranked unit its leads, the folders beyond them and its tail. Results,
+// ranked unit its leads and the folders beyond them. Results,
 // time, shares and means never cross units: each ranked unit's section names
 // its unit and its results.
 import {
@@ -89,7 +89,7 @@ function leadLines({ leads, timedItems, totalMs }, name, results) {
   ];
 }
 
-function restLines({ folders, folderCount, tail, totalMs }, name, results) {
+function folderLines({ folders, folderCount, totalMs }, name, results) {
   const folderRows = folders.map((folder) => [
     seconds(folder.durationMs),
     share(folder.durationMs, totalMs),
@@ -114,36 +114,17 @@ function restLines({ folders, folderCount, tail, totalMs }, name, results) {
           folderRows,
           [0, 1, 2, 3, 4],
         )),
-    label(
-      "Tail",
-      `${name}: ${tail ? "the rest beyond the leads and those folders" : "none"}`,
-    ),
-    ...(tail
-      ? columns(
-          ["items", results, "time s", "share", "mean s"],
-          [
-            [
-              count(tail.items),
-              count(tail.results),
-              seconds(tail.durationMs),
-              share(tail.durationMs, totalMs),
-              meanSeconds(tail.durationMs, tail.timedResults),
-            ],
-          ],
-          [0, 1, 2, 3, 4],
-        )
-      : []),
   ];
 }
 
-// One ranked unit's section: its leads, folders and tail, shares of its own
+// One ranked unit's section: its leads and folders, shares of its own
 // summed time.
 function unitRankingLines(ranking) {
   const name = unitText(ranking);
   const results = RESULTS[ranking.unit];
   return [
     ...leadLines(ranking, name, results),
-    ...restLines(ranking, name, results),
+    ...folderLines(ranking, name, results),
   ];
 }
 

@@ -1,7 +1,7 @@
 // The bounded text a lead reading prints (./ci-proof-leads.mjs), never the
 // raw summary: the requested revision, the attempt read and how it relates
 // to that revision, the recorded selection, gaps, per-unit totals, the
-// ranked leads, the folders beyond them and the remaining tail
+// ranked leads and the folders beyond them
 // (./ci-proof-ranking-table.mjs). Every list is capped and every path or
 // reason shortened (./ci-proof-table-text.mjs), so the text stays within its
 // byte limit whatever the summary holds.

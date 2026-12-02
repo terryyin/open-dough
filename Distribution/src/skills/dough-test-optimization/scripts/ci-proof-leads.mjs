@@ -27,7 +27,7 @@ leads from the CI proof this project retains: the attempt read and how its
 revision relates to the requested one (default HEAD), the recorded test
 selection and gaps with remedies. Test cases and test files each have their
 own totals, leads ranked by summed CI time (up to ${LEAD_LIMIT} leads in all),
-folders holding most of the rest, and the remaining tail.
+and the folders holding most of the rest.
 The scope defaults to this project's Intent locations
 (.planning/open-dough.json). --summary reads a summary this project retains
 elsewhere instead of asking CI for it; when CI names the attempt for the

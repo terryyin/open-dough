@@ -48,7 +48,7 @@ the summary writer and its contract stay unchanged; the Dashboard and
 ### 1. Drop the tail row
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: a summary with timed items in both units → the reader ranks →
@@ -60,6 +60,10 @@ Proof: `ci-proof-ranking.test.mjs` and `ci-proof-leads-table.test.mjs`
 assert the leads and folders and no Tail row; run the
 reader's test files. Run the comparison route below and confirm the same
 first leads per unit and the same folder order.
+
+Accepted: the 11 reader test files pass; the comparison route on origin/main
+differs only by the two removed Tail blocks. The refactor pass dropped the
+`items` figure only the Tail row read.
 
 ### 2. Name each gap in one line
 

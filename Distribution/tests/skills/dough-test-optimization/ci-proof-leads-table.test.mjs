@@ -24,7 +24,7 @@ const reportOf = (facts) => ({
   ...facts,
 });
 
-test("the table names the attempt, how it relates to the requested revision, the recorded selection with each unit an entry holds, and gaps, then every unit's totals and each unit's own leads, folders and tail", () => {
+test("the table names the attempt, how it relates to the requested revision, the recorded selection with each unit an entry holds, and gaps, then every unit's totals and each unit's own leads and folders", () => {
   const summary = makeMe.aCiProofSummary
     .withEntries(
       makeMe.aCiProofEntry
@@ -94,12 +94,10 @@ Leads          test cases: all 2 timed items, ranked by summed CI time
   1   115.3  66.0%     10   11.53  dashboard/tests/runtime/watcher.spec.ts
   2    59.4  34.0%      4   14.86  dashboard/tests/intent/gaps.spec.ts
 Folders        test cases: none beyond the leads
-Tail           test cases: none
 Leads          test files: all 1 timed items, ranked by summed CI time
   #  time s   share  files  mean s  path
   1    54.4  100.0%      1   54.40  tests/proof.sh
 Folders        test files: none beyond the leads
-Tail           test files: none
 `,
   );
 });

@@ -94,7 +94,7 @@ yourself. Do not ask the developer for percentages, batch sizes, or modes.
 ## Rank removable causes
 
 Within each declared unit (test cases or test files), the reader
-ranks items by summed CI time and lists the folders and the tail beyond them;
+ranks items by summed CI time and lists the folders beyond the leads;
 time and shares never cross units. That is cost, not removable cost. Rank leads by the cost an
 experiment could plausibly remove: repeated setup, process starts, waits, and
 duplicate proof remove much; a test whose time is the behavior it proves
