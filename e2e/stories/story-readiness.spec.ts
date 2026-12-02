@@ -1,8 +1,8 @@
 // Slice 7–8: published preparation, readiness, and inspectable slice progress.
-// Setup obtains records through the real CLI, commits them, and serves those
-// exact revision bytes at the GitHub HTTP boundary — not a display fixture.
-// A second commit records two of five slices done with accepted proof in plan
-// text; the shared reader interprets that outcome.
+// Declared revisions record preparation through the production encoder and
+// are served as exact revision bytes at the GitHub HTTP boundary — not a
+// display fixture. A later plan-only commit records two of five slices done
+// with accepted proof in plan text; the shared reader interprets that outcome.
 
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
@@ -31,15 +31,26 @@ import {
   expectReadyDetailTwoCompleteAfterPublish,
   expectReadyDetailZeroComplete,
 } from "../../dashboard/test-support/storyReadinessDetail.ts";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import {
+  commitPaths,
+  writePlanning,
+} from "../../dashboard/test-support/storyReadinessCli.ts";
+import {
+  planReadyPath,
+  planReadyTwoDoneBody,
+} from "../../dashboard/test-support/storyReadinessPlans.ts";
 import {
   buildDoughnutReadinessRepo,
-  buildOpenDoughReadinessRepo,
+  editSeedWithoutPublishing,
   externalPlan,
   legacy,
   malformed,
   plannedBlocked,
   plannedReady,
+  openDoughReadinessPublished,
   planless,
+  readinessRepo,
   unrefined,
 } from "../../dashboard/test-support/storyReadinessFixture.ts";
 import {
@@ -47,20 +58,26 @@ import {
   expectQueuedPlanStoryCardAndDetail,
   expectPlanKeyboardDestination,
 } from "../../dashboard/test-support/queuedPlanNavigation.ts";
-import { publishTwoSlicesDone } from "../../dashboard/test-support/storyReadinessPublications.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 
 const openDoughRepository = "terryyin/open-dough";
 const doughnutRepository = "nerds-odd-e/doughnut";
 
-test("story readiness shows labeled preparation on backlog cards from CLI-committed Git bytes", async ({
+test("story readiness shows labeled preparation on backlog cards from committed Git bytes", async ({
   page,
   afterGitHubStops,
 }) => {
-  const openDough = await buildOpenDoughReadinessRepo(afterGitHubStops, {
-    canonicalOnlyQueued: true,
-  });
+  const openDough = await readinessRepo(
+    afterGitHubStops,
+    makeMe.aRepository
+      .withRevision(
+        "Publish readiness fixture",
+        openDoughReadinessPublished(true),
+      )
+      .please(),
+  );
+  editSeedWithoutPublishing(openDough.directory);
   const doughnut = await buildDoughnutReadinessRepo(afterGitHubStops);
 
   const openDoughOrigin = await publishCommittedOrigin(page, {
@@ -169,12 +186,20 @@ test("story readiness shows labeled preparation on backlog cards from CLI-commit
   });
 
   await test.step("after publishing two done slices with accepted proof, a reload shows two of five", async () => {
+    // Only the plan path is committed, so the unpushed seed edit stays
+    // unpublished.
+    writePlanning(openDough.directory, planReadyPath, planReadyTwoDoneBody);
+    const twoSlicesDone = commitPaths(
+      openDough.directory,
+      [`.planning/${planReadyPath}`],
+      "Record two of five slices done with accepted proof",
+    );
     await expectReadyDetailTwoCompleteAfterPublish(
       page,
       taken,
       openDough,
       openDoughOrigin,
-      publishTwoSlicesDone,
+      twoSlicesDone,
     );
   });
 

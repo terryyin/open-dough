@@ -43,9 +43,9 @@ export async function expectReadyDetailTwoCompleteAfterPublish(
   taken: Locator,
   openDough: ReadinessRepo,
   origin: CommittedOrigin,
-  publishTwoSlicesDone: (repo: ReadinessRepo) => string,
+  nextRevision: string,
 ) {
-  const nextRevision = publishTwoSlicesDone(openDough);
+  openDough.advanceTo(nextRevision);
   origin.advanceTo(nextRevision);
   origin.requests.splice(0, origin.requests.length);
 

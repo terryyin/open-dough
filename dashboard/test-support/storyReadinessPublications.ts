@@ -1,5 +1,5 @@
-// Publication steps that advance an existing readiness repo: plan progress,
-// assessed-content change, plan-association conflict, and backlog membership
+// Publication steps that advance an existing readiness repo: assessed-content
+// change, plan-association conflict, and backlog membership
 // drop/restore. Builders stay in storyReadinessFixture.ts.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +14,6 @@ import {
   openDoughProductBacklog,
   planBlockedPath,
   planReadyPath,
-  planReadyTwoDoneBody,
   plannedReady,
   plannedBlocked,
   type ReadinessRepo,
@@ -36,20 +35,6 @@ function publishOpenDoughMembership(
     repo.directory,
     [".planning/PRODUCT-BACKLOG.md"],
     message,
-  );
-  repo.advanceTo(next);
-  return next;
-}
-
-// Second publication: records two of five slices done with accepted proof in
-// the plan text the shared reader interprets. Does not hand-build display state.
-// Only the plan path is committed so the unpushed seed edit stays unpublished.
-export function publishTwoSlicesDone(repo: ReadinessRepo): string {
-  writePlanning(repo.directory, planReadyPath, planReadyTwoDoneBody);
-  const next = commitPaths(
-    repo.directory,
-    [`.planning/${planReadyPath}`],
-    "Record two of five slices done with accepted proof",
   );
   repo.advanceTo(next);
   return next;

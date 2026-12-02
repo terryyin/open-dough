@@ -55,7 +55,7 @@ outside this migration.
 ### 1. Board detail reads declared readiness and plan progress
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: From declared Open Dough and Doughnut snapshots, opening the Board
 shows membership before enrichment, then labeled readiness, recorded purpose
@@ -74,6 +74,25 @@ Proof: `stories/story-readiness.spec.ts` checks the two pinned inputs, one
 canonical read per file, detail without extra reads, plan progress and local
 edit invisibility, and switches to the Doughnut history. Recheck its shared
 fixture callers with the readiness selector below.
+
+Delivered proof: the `'stories/story-readiness'` selector (3 files) passed
+with authored lint, and the dashboard typecheck passed. The consumer trace
+reached only those specs. Two-of-five reading: before, a flag-selected builder
+hid the initial revision and dirty edit, and a callback published the plan.
+After, the journey declares the initial revision, names the dirty edit and
+commits only the plan path at the observed step. Both have four setup-only
+file/Git operations and two revision advances. The flag-selected builder and
+publication callback are gone. Remaining indirection: `readinessRepo`
+materializes, registers cleanup and holds the moving revision. The detail
+helper advances repository and origin at the observed step. Kept for those
+two fewer harness layers with the same observations.
+
+Learning: a later trunk revision cannot be declared ahead in a journey that
+serves its integration checkout. `publishBranch` leaves a checked-out branch
+alone, so the origin serves the last declared revision. The materializer's
+revision commit also stages everything. Later publications therefore stay
+path-scoped commits at their step unless the starting checkout is the final
+revision.
 
 ### 2. Board refresh reads changed assessments and gaps
 
