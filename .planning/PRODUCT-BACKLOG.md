@@ -30,6 +30,8 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes
+- [Choose review scope in one dropdown](seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) — SEED-456#unify-review-scope-selection
 - [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
