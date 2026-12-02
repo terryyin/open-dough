@@ -278,7 +278,7 @@ evidence holds the exact commands and observations in `retained-5-return.md`.
 ### 6. Read collected project timing through an unmeasured trunk advance
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 In the project history arrangement, derive the already built trunk sequence
@@ -291,6 +291,13 @@ observes retained marks and acquisitions, one later unavailable endpoint and
 no attributed duration for it. Its bookmark case retains the separate Done
 marks and reading position. Trace all users of `projectScopeHistoryFixture`
 before changing its setup contract.
+
+Both Chromium cases passed. The retained project history resolves its three
+trunk measurements and separate branch build from the summary origin's named
+revisions. The existing live advance produces one unavailable endpoint with
+the three measured marks and earlier acquisition counts preserved. Returning
+to Done retains its own marks, selected file and reading position. The
+worktree evidence holds the command and observations in `project-6-return.md`.
 
 ### 7. Read collected timing for project, folder and file scopes
 
