@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "c2166eaf-3607-4547-b0fb-7b8e879dacce",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T13:19:59.348Z",
+  "story": "SEED-423#ask-github-without-a-shared-request-owner",
+  "ranges": [
+    {
+      "base": "47756d6c34464c7be5f756f3ce1b32ae3e6da63d",
+      "candidate": "2b5eed04ac0499b3214f3090dcca49a2c26267ca"
+    }
+  ]
+}
