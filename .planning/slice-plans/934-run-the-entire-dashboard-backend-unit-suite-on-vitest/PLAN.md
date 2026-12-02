@@ -384,6 +384,17 @@ passed and `sessions-replay` skipped, strict status passed, in 522 s at load
 | Full-suite admission unchanged | Slice 6 |
 | Every former legacy observation accounted for | Slices 1–4, with the suppliers' resolutions on the story's dependencies |
 
+## Execution complete
+
+Product advice: no change to priorities. Dashboard Backend Test now runs on
+Node Vitest alone, so wrap-up retires the realized backend half of the North
+Star topic "Plain Vitest for unit tests; Playwright only for E2E" (its glue
+references `backend.playwright.config.ts` and `retained-playwright.mjs`).
+Unused `dashboard/test-support` exports and the overlap between the
+focused-runners E2E case and `local-test-suite.test.mjs`'s native Playwright
+case predate this story. They are cleanup candidates for wrap-up to dispose
+of, not corrections.
+
 ## Story obligations
 
 ### G1. A failed case's proof record carries no diagnostics
