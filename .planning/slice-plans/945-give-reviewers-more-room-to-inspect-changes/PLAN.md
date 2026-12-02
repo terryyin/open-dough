@@ -137,6 +137,10 @@ Proof: header case above; update `intentStoryPage.ts` `crumb` and
 `intent-story-crumb`, `StoryComparisonFollowUp`, `inDashboardActions`, and the
 title-line Notes names in `storyNotesNames.ts`.
 
+CI repair (run 46850578190): removing the title line left the comparison row
+flush against the title; `intent-page.css` restores the gap, proved by
+`intent-home-activation-scope.spec.ts`.
+
 ### 4. Comparison state joins the status row; Story Home counts changed files
 
 Type: Behavior

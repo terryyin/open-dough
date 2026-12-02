@@ -48,6 +48,11 @@
   letter-spacing: -0.02em;
 }
 
+/* A selected story's comparison row sits apart from its title. */
+.intent-story-title + .intent-comparison-row {
+  margin-top: var(--space-2);
+}
+
 /* Done and the identity, quiet above the title. */
 .intent-header .intent-story-meta {
   display: flex;
