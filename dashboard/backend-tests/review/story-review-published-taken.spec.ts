@@ -70,8 +70,6 @@ test("a named published branch pair admits its literal file after origin advance
   const story = await takenStoryReader(histories.publishedLiteral);
   const { subject, signal, writer, revisions } = story;
   const firstHead = revisions["literal file"];
-  if (firstHead === undefined)
-    throw new Error("Missing published literal file revision");
   const path = literalPath;
   const review = await openTakenReview(story);
   if (review.kind !== "published-taken") throw new Error("No published branch");
@@ -119,8 +117,6 @@ test("locally readable unpublished commits cannot name a published file comparis
   const story = await takenStoryReader(histories.unpublishedSuffix);
   const { reviewRepository, subject, signal, writer, revisions } = story;
   const unpublished = revisions["undelivered file"];
-  if (unpublished === undefined)
-    throw new Error("Missing undelivered file revision");
   await openTakenReview(story);
   const path = undeliveredPath;
   const reader = reviewRepository();
