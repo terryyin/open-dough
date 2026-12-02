@@ -42,7 +42,14 @@ for (const captured of [true, false]) {
           ? /empty delivered comparison/
           : /no captured landing comparison/,
       );
-      await review.comparison.expectNoSwitch();
+      await review.landedRun.expectRunCount(1);
+      await review.comparison.choose("Whole story");
+      await review.comparison.expectChosen("Whole story");
+      await review.expectText(
+        captured
+          ? /empty delivered comparison/
+          : /no captured landing comparison/,
+      );
       await review.files.expectNone();
       if (!captured) await review.files.expectNoBrowser();
       await review.diffs.expectAbsent();
@@ -71,7 +78,7 @@ test("a locally kept receipt cannot replace a landing missing from published ori
     explanation,
   });
   await review.expectText(explanation);
-  await review.comparison.expectNoSwitch();
+  await review.landedRun.expectRunCount(1);
   await review.files.expectNoBrowser();
   await review.diffs.expectAbsent();
 });

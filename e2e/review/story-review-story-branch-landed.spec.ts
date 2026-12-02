@@ -39,7 +39,7 @@ test("a Done story offers its exact accepted landing from published history besi
   await test.step("Then the review defaults to Published completion", async () => {
     expect(review.answer.kind).toBe("published");
     expect(review.answer.selectedRun).toBeUndefined();
-    await review.comparison.expectChosen("Published completion");
+    await review.comparison.expectChosen("Whole story");
   });
   await test.step("And the run list offers the newer execution before the refinement", () => {
     expect(review.answer.runs?.map((run) => run.key)).toEqual([

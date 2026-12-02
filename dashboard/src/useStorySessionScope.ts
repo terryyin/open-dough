@@ -83,7 +83,18 @@ export function useStorySessionScope({
     chosen,
     session,
     // Chooses the sessions to review together, none for the whole story.
-    onChosen: choose,
+    onChosen: (keys: readonly string[]) => {
+      // An explicit range or run keeps its session as the source. Choosing
+      // that session itself restores the session's default comparison.
+      if (
+        keys.length === 1 &&
+        keys[0] === session &&
+        selection.chosenRun !== undefined
+      ) {
+        selection.onDefault();
+      }
+      choose(keys);
+    },
     // The choice's own key, which changes with the chosen sessions.
     scopeKey,
     // The chosen sessions' read, when each is listed with a published record.

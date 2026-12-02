@@ -37,7 +37,8 @@ test("delayed run and file responses leave the later run selected through narrow
   );
   const review = await openCapturedReview(page, origin);
   const { files, diffs } = review;
-  await review.landedRun.expectChosen(newest.key);
+  await review.comparison.expectChosen("Whole story");
+  await files.expectOnlyChangedFile(`Added ${newest.name}.txt`);
   await review.landedRun.choose(first.key);
   await files.choose("Added first.txt");
   await diffs.expectLines("added", ["+first.txt"]);
@@ -99,6 +100,7 @@ test("delayed run and file responses leave the later run selected through narrow
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(420);
+  await review.hideFiles();
   await review.landedRun.expectChosen(first.key);
   await diffs.expectLines("added", ["+first.txt"]);
 });

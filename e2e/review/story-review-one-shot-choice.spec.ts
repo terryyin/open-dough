@@ -26,7 +26,8 @@ test("keyboard choices show each retained captured or legacy run from their reco
     choices.legacy.key,
   ]);
   const { files, landedRun, diffs } = review;
-  await review.landedRun.expectChosen(choices.second.key);
+  await review.comparison.expectChosen("Whole story");
+  await files.expectOnlyChangedFile(`Added ${choices.second.name}.txt`);
   for (const run of [choices.second, choices.first]) {
     await review.landedRun.choose(run.key, "keyboard");
     await review.landedRun.expectChosen(run.key);

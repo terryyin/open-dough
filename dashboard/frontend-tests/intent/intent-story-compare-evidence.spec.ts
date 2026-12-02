@@ -132,7 +132,7 @@ test("a Done story's CI comparison switches to the captured run's measured build
     /Baseline.*6666666.*Run 71 · attempt 2.*Selection.*2222222.*Run 72 · attempt 3/s,
   );
   await story.goHome();
-  await expect.element(story.runChoice(run.key)).toBeChecked();
+  await story.expectRunChosen(run.key);
   await comparisonRead(() => baseline.query()?.textContent ?? "").toMatch(
     /6666666.*Run 71 · attempt 2/,
   );
@@ -140,7 +140,7 @@ test("a Done story's CI comparison switches to the captured run's measured build
     /2222222.*Run 72 · attempt 3/,
   );
   expect(asked).toEqual([{ identity: doneIdentity, range: { start, end } }]);
-  await story.choose("Published completion");
+  await story.chooseScope("Whole story");
   await story.chooseTab("CI comparison");
   await comparisonRead(story.landedEndpoint).toBe(measured);
   expect(outsideCalls()).toEqual([]);
@@ -163,7 +163,7 @@ test("a captured run without recorded revisions keeps the whole-story CI compari
   const measured = story.landedEndpoint();
 
   await story.chooseLatestLanding();
-  await expect.element(story.runChoice(legacy.key)).toBeChecked();
+  await story.expectRunChosen(legacy.key);
   await comparisonRead(story.revisions).toContain("From");
   await comparisonRead(() => story.noteBuild("CI comparison")).toBe(
     doneCompletion.slice(0, 7),
@@ -175,7 +175,7 @@ test("a captured run without recorded revisions keeps the whole-story CI compari
     doneCompletion.slice(0, 7),
   );
   await story.goHome();
-  await expect.element(story.runChoice(legacy.key)).toBeChecked();
+  await story.expectRunChosen(legacy.key);
   await comparisonRead(() => story.noteBuild("CI comparison")).toBe(
     doneCompletion.slice(0, 7),
   );

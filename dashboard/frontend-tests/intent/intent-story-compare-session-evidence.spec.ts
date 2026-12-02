@@ -11,7 +11,6 @@ import type { CiComparisonRange } from "../../src/selectedCiComparison.ts";
 import { combinedChangesUnbuilt } from "../../src/storyCiComparisonWording.ts";
 import { heldReply, measuringSelections } from "./intent-ci-evidence-page.tsx";
 import {
-  activateComparisonControl,
   comparisonRead,
   intentStoryCompare,
   executionName,
@@ -64,7 +63,7 @@ test("a chosen session's CI comparison measures its chosen range and Whole story
   await story.chooseScope(executionScope);
   await expect.poll(() => asked.at(-1)).toEqual(first);
 
-  await activateComparisonControl(story.choice("Published range 2 of 2"));
+  await story.chooseScope("Published range 2 of 2");
   await expect.poll(() => asked.at(-1)).toEqual(second);
   expect(story.noteIn("CI comparison")).toBeNull();
 
@@ -138,7 +137,7 @@ test("a session without a published record measures nothing and says so; Whole s
   await comparisonRead(story.landedEndpoint).toBe(measured);
 });
 
-test("Whole story keeps the story's chosen landed run after a session visit", async () => {
+test("Whole story returns to the published completion after a session visit", async () => {
   const run = makeMe.aReviewRun
     .keyed("capture-run")
     .launchedAt("2026-01-01T10:00:00.000Z")
@@ -170,16 +169,22 @@ test("Whole story keeps the story's chosen landed run after a session visit", as
   const story = intentStoryCompare();
   await story.chooseTab("CI comparison");
   await story.chooseRun(run.key);
-  await expect.element(story.runChoice(run.key)).toBeChecked();
+  await story.expectRunChosen(run.key);
   const runRange = { start: "1".repeat(40), end: "2".repeat(40) };
   await expect.poll(() => asked.at(-1)).toEqual(runRange);
 
   await story.chooseScope(executionScope);
   await expect.poll(() => asked.at(-1)).toEqual(first);
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    executionScope,
+    "Published range 1 of 2",
+    "Published range 2 of 2",
+  ]);
 
   await story.chooseScope("Whole story");
-  await expect.element(story.runChoice(run.key)).toBeChecked();
-  await expect.poll(() => asked.at(-1)).toEqual(runRange);
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  await expect.poll(story.summaryText).toContain("Published completion");
 });
 
 test("sessions chosen together measure no combined build, only the range chosen among theirs", async () => {

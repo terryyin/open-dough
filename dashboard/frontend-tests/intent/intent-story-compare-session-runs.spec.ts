@@ -8,7 +8,6 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { unpublishedAmongExplanation } from "../../src/storyReviewContract.ts";
 import {
-  activateComparisonControl,
   intentStoryCompare,
   executionName,
 } from "./intent-story-compare-page.ts";
@@ -24,6 +23,8 @@ const execution = makeMe.aSessionRecord
   .closedAt(new Date(Date.now() - 3_600_000).toISOString())
   .please();
 const executionScope = executionName(execution);
+const firstRange = "Published range 1 of 2";
+const secondRange = "Published range 2 of 2";
 const range = (position: number, shared?: true) =>
   makeMe.aStoryReview
     .publishedSession({
@@ -56,11 +57,30 @@ test("a session that recorded two ranges offers both and shows the chosen one", 
   const story = intentStoryCompare();
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain("range-1.txt");
-  await expect.element(story.choice("Published range 1 of 2")).toBeChecked();
+  await expect.element(story.scope).toHaveTextContent(executionScope);
+  await expect
+    .element(story.header.getByRole("radiogroup", { name: "Published ranges" }))
+    .not.toBeInTheDocument();
+  expect(await story.scopeNames()).toEqual([
+    "Whole story",
+    executionScope,
+    firstRange,
+    secondRange,
+  ]);
 
-  await activateComparisonControl(story.choice("Published range 2 of 2"));
+  await story.chooseScope(secondRange);
   await expect.poll(story.treeText).toContain("range-2.txt");
   expect(story.treeText()).not.toContain("range-1.txt");
+  await expect.element(story.scope).toHaveTextContent(secondRange);
+  await expect.element(story.scope).toHaveAttribute("aria-expanded", "false");
+
+  await story.scope.click();
+  const selected = story.scopeList.getByRole("option", { selected: true });
+  expect(selected.elements().map((option) => option.textContent)).toEqual([
+    secondRange,
+  ]);
+  await story.chooseScope(executionScope);
+  await expect.poll(story.treeText).toContain("range-1.txt");
   await expect.element(story.scope).toHaveTextContent(executionScope);
 });
 
@@ -70,16 +90,22 @@ test("a chosen session's range 2 stays chosen with its tree after Refresh", asyn
   const story = intentStoryCompare();
   await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain("range-1.txt");
-  await activateComparisonControl(story.choice("Published range 2 of 2"));
+  await story.chooseScope(secondRange);
   await expect.poll(story.treeText).toContain("range-2.txt");
   const before = reads.length;
 
   await story.refresh();
   await expect.poll(() => reads.length).toBeGreaterThan(before);
-  await expect.element(story.choice("Published range 2 of 2")).toBeChecked();
   await expect.poll(story.treeText).toContain("range-2.txt");
   expect(story.treeText()).not.toContain("range-1.txt");
-  await expect.element(story.scope).toHaveTextContent(executionScope);
+  await expect.element(story.scope).toHaveTextContent(secondRange);
+  await story.scope.click();
+  await expect
+    .element(story.scopeOption(secondRange))
+    .toHaveAttribute("aria-selected", "true");
+  await story.chooseScope("Whole story");
+  await expect.element(story.scope).toHaveTextContent("Whole story");
+  expect(await story.scopeNames()).toEqual(["Whole story", executionScope]);
 });
 
 test("a range that shared its checkout warns in the comparison details", async () => {
@@ -92,7 +118,7 @@ test("a range that shared its checkout warns in the comparison details", async (
   await expect.poll(story.detailsText).toContain("Published changes");
   expect(story.detailsText()).not.toContain("same checkout");
 
-  await activateComparisonControl(story.choice("Published range 2 of 2"));
+  await story.chooseScope(secondRange);
   await expect
     .poll(story.detailsText)
     .toContain("Another session was open in the same checkout");

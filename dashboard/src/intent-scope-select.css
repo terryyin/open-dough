@@ -3,7 +3,8 @@
    width its row leaves; the open list spans the viewport's width at most and
    wraps long names so each reads in full. */
 .intent-scope-select {
-  flex: 0 1 18rem;
+  flex: 0 1 auto;
+  width: 18rem;
   min-width: 0;
   max-width: 100%;
 }

@@ -5,7 +5,7 @@
 import { shortRevision } from "./publishedWork.ts";
 import type { SelectedComparisonEvidence } from "./intentCiEvidenceModel.ts";
 import { ComparisonChoices } from "./StoryReviewComparison.tsx";
-import { publishedRangeWords } from "./StoryReviewSessionRuns.tsx";
+import { publishedRangeWords } from "./publishedSessionRanges.ts";
 
 export function IntentCiChosenRanges({
   combined: { ranges, chosen, onChoose },

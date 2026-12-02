@@ -8,7 +8,11 @@ import {
 } from "./board-accessibility.ts";
 import { mountBoardFrame } from "./board-frame-mount.ts";
 import { reducedBoardMotion } from "./board-mount.ts";
-import { boardReading as board } from "./board-reading-page.ts";
+import {
+  boardReading as board,
+  center,
+  pressAt,
+} from "./board-reading-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
@@ -143,7 +147,22 @@ test("accessible Board reflows long published work for a narrow window and page 
           )
           .not.toBeInTheDocument();
       }
-      await (await storyHideDetail(item)).click();
+      const dismiss = (await storyHideDetail(item)).element();
+      // Advance the Board by wheel so the card reveal yields its reading place.
+      const room = board.room();
+      const targetScroll = Math.round(
+        board.position() + center(dismiss).y - (room.top + room.height / 2),
+      );
+      await board.wheelTo(Math.max(0, Math.min(targetScroll, board.bottom())));
+      const point = center(dismiss);
+      expect(
+        dismiss.contains(
+          dismiss.ownerDocument.elementFromPoint(point.x, point.y),
+        ),
+        "The pointer still aims at Detail after the board has rendered",
+      ).toBe(true);
+      await pressAt(point);
+      await expect.element(record).not.toBeInTheDocument();
     }
     expectDocumentStill();
     await board.wheelTo(0);

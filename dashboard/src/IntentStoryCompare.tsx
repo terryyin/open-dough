@@ -1,13 +1,7 @@
 // A story opens its published comparison with available landing choices;
 // Refresh sits in the comparison details (`./IntentComparisonBar.tsx`).
-import {
-  ComparisonChoices,
-  ComparisonInclusion,
-  comparisonName,
-  type ComparisonChoice,
-} from "./StoryReviewComparison.tsx";
+import type { ComparisonChoice } from "./StoryReviewComparison.tsx";
 import { launchKindName } from "./launchWorkflow.ts";
-import { PublishedRangeSwitch } from "./StoryReviewSessionRuns.tsx";
 import type { ReviewRunChoice } from "./storyReviewLandedRun.ts";
 import type { SessionScope } from "./storySessions.ts";
 import { IntentScopeSelect } from "./IntentScopeSelect.tsx";
@@ -15,11 +9,11 @@ import { IntentScopeSelect } from "./IntentScopeSelect.tsx";
 export type StoryCompare = {
   readonly shown: ComparisonChoice | undefined;
   readonly isDefault: boolean;
-  readonly published: boolean;
   readonly runs: readonly ReviewRunChoice[];
   readonly selectedRun: ReviewRunChoice | undefined;
+  readonly chosenRun: string | undefined;
   readonly onRun: (run: string) => void;
-  readonly onChoose: (choice: ComparisonChoice) => void;
+  readonly onWholeStory: () => void;
   readonly includeMergedChanges: boolean | undefined;
   readonly onIncludeMergedChanges: (include: boolean) => void;
   readonly onRefresh: () => void;
@@ -29,9 +23,8 @@ export type StoryCompare = {
   readonly sessions?: readonly SessionScope[];
   readonly chosen?: readonly string[];
   readonly onChosen?: (chosen: readonly string[]) => void;
-  // A chosen session's recorded runs, and the chosen one's position key.
+  // The number of ranges in a chosen session's published comparison.
   readonly ranges?: number;
-  readonly runKey?: string | undefined;
 };
 
 // A landed run's name: its launch kind and, when known, when it launched.
@@ -49,47 +42,38 @@ export function IntentStoryCompare({
 }: {
   readonly compare: StoryCompare;
 }) {
-  const choices = [
-    ...(compare.published
-      ? [{ key: "published", label: comparisonName("published") }]
-      : []),
-    ...compare.runs.map((run) => ({
-      key: run.key,
-      label: [
-        landedRunName(run),
-        run.comparison?.revision.slice(0, 8) ?? "No published comparison",
-      ].join(" — "),
-    })),
-  ];
+  const sessions = compare.sessions ?? [];
+  const runs = compare.runs.map((run) => ({
+    key: run.key,
+    label: [
+      landedRunName(run),
+      run.comparison?.revision.slice(0, 8) ?? "No published comparison",
+    ].join(" — "),
+  }));
+  const { includeMergedChanges } = compare;
+  const mergedChanges =
+    includeMergedChanges === undefined
+      ? undefined
+      : {
+          included: includeMergedChanges,
+          disabled: compare.reading,
+          onInclude: compare.onIncludeMergedChanges,
+        };
   return (
     <div className="intent-story-compare" aria-label="Compare" role="group">
-      {compare.sessions !== undefined &&
-        compare.sessions.length > 0 &&
-        compare.onChosen !== undefined && (
-          <IntentScopeSelect
-            sessions={compare.sessions}
-            chosen={compare.chosen ?? []}
-            onChosen={compare.onChosen}
-          />
-        )}
-      {compare.ranges !== undefined && (
-        <PublishedRangeSwitch
-          ranges={compare.ranges}
-          selected={compare.runKey}
-          onSelect={compare.onRun}
-        />
-      )}
-      {choices.length > 1 && (
-        <ComparisonChoices
-          choices={choices}
-          shown={compare.selectedRun?.key ?? compare.shown}
-          onReselect={(key) => {
-            if (key !== "published") compare.onRun(key);
-          }}
-          onChoose={(key) => {
-            if (key === "published") compare.onChoose(key);
-            else compare.onRun(key);
-          }}
+      {(sessions.length > 0 ||
+        runs.length > 0 ||
+        mergedChanges !== undefined) && (
+        <IntentScopeSelect
+          sessions={sessions}
+          runs={runs}
+          ranges={compare.ranges ?? 0}
+          chosenRun={compare.chosenRun}
+          chosen={compare.chosen ?? []}
+          onChosen={compare.onChosen}
+          onWholeStory={compare.onWholeStory}
+          onRun={compare.onRun}
+          mergedChanges={mergedChanges}
         />
       )}
       {compare.selectedRun?.comparison === undefined &&
@@ -102,14 +86,6 @@ export function IntentStoryCompare({
             .
           </p>
         )}
-      {compare.includeMergedChanges !== undefined && (
-        <ComparisonInclusion
-          label="Include merged changes"
-          included={compare.includeMergedChanges}
-          disabled={compare.reading}
-          onInclude={compare.onIncludeMergedChanges}
-        />
-      )}
     </div>
   );
 }

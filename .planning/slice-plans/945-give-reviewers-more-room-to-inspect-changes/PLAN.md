@@ -23,7 +23,7 @@ The seed's Scope and Key examples are the complete promise. In summary:
 
 Exclusions: the Board's toolbar arrangement, the whole-project review's
 “Whole project” wording and heading, and the scope and comparison choices,
-which [Choose review scope in one dropdown](../../seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection)
+which [Choose review scope in one dropdown](https://github.com/terryyin/open-dough/blob/6b669abe5ef6a5aeb56eb5be046b8d01d1c289e1/.planning/seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection)
 owns.
 
 ## Architectural direction

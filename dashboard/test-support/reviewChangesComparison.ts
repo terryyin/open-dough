@@ -1,153 +1,145 @@
 // The comparison Review changes (./reviewChangesPage.ts) shows, as the reader
-// chooses it: the Comparison switch and an execution checkout session's runs.
-// Wherever these controls sit,
-// each operation first makes them reachable (they live in the details behind
-// the toolbar's eye today), so a scenario names the comparison it chooses,
-// never where the choice sits. Choosing waits for no read it starts.
+// chooses it from Review scope.
+// Scenarios name the comparison they choose. Choosing waits for no read.
 
 import { expect, type Locator } from "@playwright/test";
 import { tapWhereShown } from "./pageLayout.ts";
 import {
-  comparison,
-  comparisonChoice,
-  comparisonLabel,
-  expectShown,
+  openReviewScope,
+  pressReviewScopeOption,
+  reviewScope,
+  reviewScopeList,
+  reviewScopeOptions,
 } from "./support/reviewControls.ts";
 
 export type Using = "mouse" | "keyboard" | "touch";
 
+const sessionOptionSelector = '[id*="-session:"]';
+const mergedChangesName = "Include merged changes";
+
 export class ReviewComparison {
   readonly #review: Locator;
-  readonly #reach: () => Promise<unknown>;
 
-  constructor(review: Locator, reach: () => Promise<unknown>) {
+  constructor(review: Locator) {
     this.#review = review;
-    this.#reach = reach;
   }
 
   #choice(name: string) {
-    return comparisonChoice(this.#review, name, { exact: true });
+    return reviewScopeList(this.#review).getByRole("option", {
+      name,
+      exact: true,
+    });
   }
 
   async choose(name: string, using: Using = "mouse") {
-    await this.#reach();
+    await openReviewScope(this.#review, using);
     const choice = this.#choice(name);
-    if (using === "keyboard") await choice.press("Space");
+    if (using === "keyboard")
+      await pressReviewScopeOption(this.#review, choice, "Space");
     else if (using === "touch") {
-      const label = comparisonLabel(this.#review, name);
-      await label.scrollIntoViewIfNeeded();
-      await tapWhereShown(label);
-    } else await choice.check();
+      await choice.scrollIntoViewIfNeeded();
+      await tapWhereShown(choice);
+    } else await choice.click();
     return this;
   }
 
-  // Presses `key` with the keyboard on the comparison choice `name`.
   async press(name: string, key: string) {
-    await this.#reach();
-    await this.#choice(name).press(key);
+    await openReviewScope(this.#review, "keyboard");
+    await pressReviewScopeOption(this.#review, this.#choice(name), key);
     return this;
   }
 
-  // The switch says `name` is the one comparison shown.
   async expectChosen(name: string) {
-    await this.#reach();
-    await expectShown(this.#review, name);
+    await expect(reviewScope(this.#review)).toHaveText(name);
     return this;
   }
 
-  // Whether the switch offers `name` among the comparisons.
   async expectOffered(name: string, offered = true) {
-    await this.#reach();
+    const list = await openReviewScope(this.#review);
     await (offered
       ? expect(this.#choice(name)).toBeVisible()
       : expect(this.#choice(name)).toHaveCount(0));
+    await list.press("Escape");
     return this;
   }
 
-  // `name` is the one comparison offered, and it is chosen.
   async expectOnly(name: string) {
     await this.expectChosen(name);
-    await expect(this.#review.getByRole("radio")).toHaveCount(1);
+    await this.expectListed([name]);
     return this;
   }
 
-  // The comparisons the switch lists, in order, by their whole labels.
   async expectListed(labels: readonly string[]) {
-    await this.#reach();
-    await expect(comparison(this.#review).locator("label")).toHaveText([
-      ...labels,
-    ]);
+    const list = await openReviewScope(this.#review);
+    await expect(reviewScopeOptions(this.#review)).toHaveText([...labels]);
+    await list.press("Escape");
     return this;
   }
 
-  async expectNoSwitch() {
-    await this.#reach();
-    await expect(comparison(this.#review)).toHaveCount(0);
+  async expectNoAlternativeScope() {
+    if ((await reviewScope(this.#review).count()) === 0) {
+      return this;
+    }
+    const list = await openReviewScope(this.#review);
+    await expect(
+      reviewScopeOptions(this.#review).filter({
+        hasNotText: new RegExp(`^${mergedChangesName}$`),
+      }),
+    ).toHaveText(["Whole story"]);
+    await list.press("Escape");
+    await this.expectChosen("Whole story");
     return this;
   }
 
-  // Chooses one of an execution checkout session's runs.
-  async chooseExecutionCheckoutRun(label: string) {
-    await this.#reach();
-    await this.#review
-      .getByRole("radiogroup", { name: "Execution checkout runs" })
-      .getByRole("radio", { name: label, exact: true })
-      .check();
-    return this;
-  }
-
-  async choosePublishedRange(label: string) {
-    await this.#reach();
-    await this.#review
-      .getByRole("radiogroup", { name: "Published ranges" })
-      .getByRole("radio", { name: label, exact: true })
-      .check();
-    return this;
+  choosePublishedRange(label: string) {
+    return this.choose(label);
   }
 
   // The review scopes Review scope offers, in order, by name: Whole story,
   // then each session by its workflow name, which its time follows. The
   // dropdown opens to read them and is dismissed after.
   async expectSessions(names: readonly string[]) {
-    await this.#openScopes();
-    await expect(this.#scopeOptions()).toHaveText(
+    await openReviewScope(this.#review);
+    await expect(this.#sessionOptions()).toHaveText(
       names.map((name) => new RegExp(`^\\s*${name}( — |$)`)),
     );
-    await this.#scopeList().press("Escape");
+    await reviewScopeList(this.#review).press("Escape");
     return this;
   }
 
   // Chooses the scope offered at `position` by Review scope, Whole story
   // first.
   async chooseSession(position: number) {
-    await this.#openScopes();
-    await this.#scopeOptions().nth(position).click();
-    await expect(this.#scopeList()).toHaveCount(0);
+    await openReviewScope(this.#review);
+    await this.#sessionOptions().nth(position).click();
+    await expect(reviewScopeList(this.#review)).toHaveCount(0);
     return this;
   }
 
-  // The scopes at `positions` in Review scope are the chosen ones, and the
-  // closed control names each of them in order; without a position, some
-  // session rather than Whole story is.
+  // Review scope marks the sessions at `positions` as selected and names their
+  // selection when closed. With no positions, at least one session is selected.
   async expectSessionChosen(...positions: readonly number[]) {
+    const list = await openReviewScope(this.#review);
+    const selected = this.#sessionOptions().and(
+      list.getByRole("option", { selected: true }),
+    );
     if (positions.length === 0) {
-      await expect(this.#scope()).not.toHaveText("Whole story");
-      return this;
+      await expect(
+        selected.and(list.locator(sessionOptionSelector)).first(),
+      ).toBeVisible();
+    } else {
+      await expect(selected).toHaveCount(positions.length);
+      for (const position of positions) {
+        await expect(this.#sessionOptions().nth(position)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+      }
+      const name =
+        positions.length > 1 ? "Multiple selected" : await selected.innerText();
+      await expect(reviewScope(this.#review)).toHaveText(name);
     }
-    await this.#openScopes();
-    await expect(
-      this.#scopeOptions().and(
-        this.#scopeList().locator('[aria-selected="true"]'),
-      ),
-    ).toHaveCount(positions.length);
-    const names: string[] = [];
-    for (const position of positions) {
-      const option = this.#scopeOptions().nth(position);
-      await expect(option).toHaveAttribute("aria-selected", "true");
-      names.push(((await option.textContent()) ?? "").trim());
-    }
-    await expect(this.#scope()).toHaveText(names.join(", "));
-    await this.#scopeList().press("Escape");
+    await list.press("Escape");
     return this;
   }
 
@@ -160,47 +152,36 @@ export class ReviewComparison {
     return this;
   }
 
-  #scope() {
-    return this.#review.getByRole("combobox", {
-      name: "Review scope",
-      exact: true,
-    });
-  }
-
-  #scopeList() {
-    return this.#review.getByRole("listbox", {
-      name: "Review scope",
-      exact: true,
-    });
-  }
-
-  #scopeOptions() {
-    return this.#scopeList().getByRole("option");
-  }
-
-  async #openScopes() {
-    if ((await this.#scopeList().count()) === 0) await this.#scope().click();
-    await expect(this.#scopeList()).toBeVisible();
-  }
-
-  #mergedCheck() {
-    return this.#review.getByRole("checkbox", {
-      name: "Include merged changes",
-      exact: true,
-    });
+  #sessionOptions() {
+    return reviewScopeOptions(this.#review).and(
+      this.#review.locator(`[id$="-whole-story"], ${sessionOptionSelector}`),
+    );
   }
 
   async includeMerged(include: boolean) {
-    await this.#reach();
-    await this.#mergedCheck().setChecked(include);
+    const list = await openReviewScope(this.#review);
+    const option = this.#choice(mergedChangesName);
+    if ((await option.getAttribute("aria-selected")) === String(include)) {
+      await list.press("Escape");
+    } else {
+      await option.click();
+    }
     return this;
   }
 
   async expectMergedIncluded(included: boolean | "not offered") {
-    await this.#reach();
+    if (
+      included === "not offered" &&
+      (await reviewScope(this.#review).count()) === 0
+    ) {
+      return this;
+    }
+    const list = await openReviewScope(this.#review);
+    const option = this.#choice(mergedChangesName);
     await (included === "not offered"
-      ? expect(this.#mergedCheck()).toHaveCount(0)
-      : expect(this.#mergedCheck()).toBeChecked({ checked: included }));
+      ? expect(option).toHaveCount(0)
+      : expect(option).toHaveAttribute("aria-selected", String(included)));
+    await list.press("Escape");
     return this;
   }
 }

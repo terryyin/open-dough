@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-456_unify-review-scope-selection.json",
+      "identity": "SEED-456#unify-review-scope-selection",
+      "completedAt": "2026-12-02T10:04:22.584Z",
+      "blob": "8f68c2f890542f9c6548c86326f95fada4923f8e"
+    },
+    {
       "fileName": "SEED-353_declare-intent-review-repository-state.json",
       "identity": "SEED-353#declare-intent-review-repository-state",
       "completedAt": "2026-12-02T10:03:31.026Z",

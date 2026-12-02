@@ -56,6 +56,11 @@
   font-weight: var(--weight-strong);
 }
 
+.compact-select-list [role="option"][aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
 .compact-select-list [role="option"][data-active="true"] {
   background: var(--hover);
 }

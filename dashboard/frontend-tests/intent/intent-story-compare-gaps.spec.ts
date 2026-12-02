@@ -46,7 +46,7 @@ test("a Done story's landed run whose objects are missing is explained, and Publ
     .toContain("The landed run's objects are missing from this machine.");
   expect(story.headerText()).not.toContain("No comparison is available");
   await expect.element(story.filesToggle).not.toBeInTheDocument();
-  await expect.element(story.runChoice(run.key)).toBeChecked();
+  await story.expectRunChosen(run.key);
 
   // CI comparison and Intent coverage say they describe the whole story at
   // the measured build.
@@ -61,7 +61,7 @@ test("a Done story's landed run whose objects are missing is explained, and Publ
   }
 
   // Published completion again names the completion.
-  await story.choose("Published completion");
+  await story.chooseScope("Whole story");
   await expect.element(story.alert).not.toBeInTheDocument();
   await expect.poll(story.revisions).toContain(doneCompletion.slice(0, 7));
   await expect.element(story.filesToggle).toBeVisible();
@@ -156,5 +156,5 @@ test("a captured run with no end build keeps the measured baseline and can check
   );
   await expect.poll(() => asks).toBe(2);
   await expect.element(endpoints.getByText(gap)).toBeVisible();
-  await expect.element(story.runChoice(run.key)).toBeChecked();
+  await story.expectRunChosen(run.key);
 });

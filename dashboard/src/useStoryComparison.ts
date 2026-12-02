@@ -127,11 +127,10 @@ export function useStoryComparison({
     review,
     reading,
     problem,
-    onChoose,
     onRun,
     runs,
     selectedRun,
-    runKey,
+    chosenRun,
     runUnread,
     published,
     initialSync,
@@ -210,11 +209,14 @@ export function useStoryComparison({
                 ? "published"
                 : undefined,
           isDefault: review === defaultReview && !includesMerged,
-          published: hasPublishedChoice,
           runs,
           selectedRun,
+          chosenRun,
           onRun,
-          onChoose,
+          onWholeStory: () => {
+            onChosen([]);
+            storySelection.onDefault();
+          },
           includeMergedChanges: canIncludeMerged ? includesMerged : undefined,
           onIncludeMergedChanges: setIncludeMerged,
           onRefresh,
@@ -222,7 +224,7 @@ export function useStoryComparison({
           sessions,
           chosen,
           onChosen,
-          ...(ranges === undefined ? {} : { ranges, runKey }),
+          ...(ranges === undefined ? {} : { ranges }),
         },
   };
 }

@@ -76,7 +76,7 @@ test("a retired Story Branch landing recorded in its published session reads its
     openIntentReviewChanges(page, card));
   await test.step("Then the review opens on Published completion", async () => {
     expect(review.answer.kind).toBe("published");
-    await review.comparison.expectChosen("Published completion");
+    await review.comparison.expectChosen("Whole story");
   });
   const proof =
     await test.step("Given I am watching for Proof to request the accepted landing pair", () => {

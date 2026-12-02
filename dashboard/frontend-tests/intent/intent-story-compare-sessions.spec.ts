@@ -1,8 +1,6 @@
-// A Done story's published sessions are Intent's review scopes in its
-// Review scope dropdown, after Whole story: each once, oldest first, ad hoc follow-ups
-// included. A chosen session reads its review by UUID; sessions chosen
-// together read one combined review naming every UUID. The case's review
-// answers, keyed by `published` and `together`, own the Git judgment.
+// A Done story lists its published sessions once each, oldest first, after
+// Whole story. A single session reads by UUID. Several sessions share one
+// review naming every UUID, with the Git answers supplied by the fixture.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { inseparableExplanation } from "../../src/storyReviewContract.ts";
@@ -122,26 +120,27 @@ test("sessions chosen together show their combined comparison until one is left"
   const { opened, together } = openWithSessions();
   await opened;
   const story = intentStoryCompare();
-  await story.chooseScope(executionName(execution));
+  const scopeName = () => story.scope.element().textContent.trim();
+  await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain(`${execution.sessionId}.txt`);
-
   await story.chooseScope(`Ad hoc ${followUpName}`);
-  const both = `${executionName(execution)}, ${followUpName}`;
-  await expect.element(story.scope).toHaveTextContent(both);
+  await expect.poll(scopeName).toBe("Multiple selected");
   await expect.poll(story.treeText).toContain("combined.txt");
   expect(together).toEqual([`${execution.sessionId},${followUp.sessionId}`]);
-
   await story.refresh();
   await expect.poll(() => together.length).toBe(2);
   await expect.poll(story.treeText).toContain("combined.txt");
-  await expect.element(story.scope).toHaveTextContent(both);
-
-  await story.chooseScope(executionName(execution));
+  await expect.poll(scopeName).toBe("Multiple selected");
+  expect(await story.scopeNames()).not.toContain("Published range 1 of 2");
+  const selected = story.scopeList.getByRole("option", { selected: true });
+  expect(
+    selected.elements().map((option) => option.textContent.trim()),
+  ).toEqual([executionScope, followUpName]);
+  await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain(`${followUp.sessionId}.txt`);
-  await expect.element(story.choice("Published range 1 of 2")).toBeChecked();
-  await expect.element(story.scope).toHaveTextContent(followUpName);
-
-  await story.chooseScope(executionName(execution));
+  expect(await story.scopeNames()).toContain("Published range 1 of 2");
+  await expect.poll(scopeName).toBe(followUpName);
+  await story.chooseScope(executionScope);
   await expect.poll(story.treeText).toContain("combined.txt");
   await story.chooseScope("Whole story");
   await expect.element(story.scope).toHaveTextContent("Whole story");
