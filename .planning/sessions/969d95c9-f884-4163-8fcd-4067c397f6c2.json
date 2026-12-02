@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "969d95c9-f884-4163-8fcd-4067c397f6c2",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T12:16:11.775Z",
+  "story": "SEED-353#declare-completed-review-repository-histories",
+  "ranges": [
+    {
+      "base": "743c03eadfb62ade8376e14e814054d0dc784913",
+      "candidate": "c239799c6140c3da0d555895e55d2a532f80b183"
+    }
+  ]
+}
