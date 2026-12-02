@@ -3,7 +3,7 @@
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { Answers } from "../intentCiAdapterProofProject.ts";
 import { proofSummaryForEntries } from "./ciProofArtifacts.ts";
-import type { publishCodeLandedBeforeCompletion } from "./storyCiComparisonEarlierLanding.ts";
+import type { serveCodeLandedBeforeCompletion } from "./storyCiComparisonEarlierLanding.ts";
 
 const proofOf = (
   repository: string,
@@ -29,7 +29,7 @@ const proofOf = (
 
 export function landedAdapterComparisonAnswers(
   repository: string,
-  setup: Awaited<ReturnType<typeof publishCodeLandedBeforeCompletion>>,
+  setup: Awaited<ReturnType<typeof serveCodeLandedBeforeCompletion>>,
 ) {
   const branch = setup.branchAncestor;
   const landed = setup.landingMerge;

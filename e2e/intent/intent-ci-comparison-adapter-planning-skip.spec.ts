@@ -12,11 +12,15 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
-import { publishUnbuiltStoryLanding } from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
+import {
+  unbuiltStoryLanding,
+  unbuiltStoryLandingRepository,
+} from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 
 const repository = "terryyin/open-dough";
+
+test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
 
 test("a Done adapter planning-only skip shows Landed equivalent wall time without inventing proof", async ({
   page,
@@ -24,11 +28,10 @@ test("a Done adapter planning-only skip shows Landed equivalent wall time withou
   dashboard,
   github,
 }) => {
-  const setup = await publishUnbuiltStoryLanding(origin, "planning");
-  const published = git(origin.origin, "rev-parse", "main");
+  const setup = unbuiltStoryLanding(origin);
   await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: published,
+    revision: setup.verifiedTrunk,
     repository,
     follows: true,
     realHistory: true,

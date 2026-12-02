@@ -1,12 +1,12 @@
 // Published Story Branch landing with independent Baseline/Branch builds;
 // no run exists at the landing or any later trunk revision until the case
 // supplies one. Every answer still passes through the production CI reader.
-import { publishUnbuiltStoryLanding } from "./storyCiComparisonSkippedLandingFixture.ts";
+import { unbuiltStoryLanding } from "./storyCiComparisonSkippedLandingFixture.ts";
 import { passedFrom, trunkRun, usableProofOf } from "./landedCiTrunk.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
-export async function missingLandedRun(origin: StartOrigin) {
-  const setup = await publishUnbuiltStoryLanding(origin, "code");
+export function missingLandedRun(origin: StartOrigin) {
+  const setup = unbuiltStoryLanding(origin);
   const baseline = trunkRun(
     setup.baseline,
     101,

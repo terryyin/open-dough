@@ -17,7 +17,7 @@ import {
   trunkActions,
   trunkRun,
 } from "../../dashboard/test-support/support/landedCiTrunk.ts";
-import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
+import { unbuiltStoryLandingRepository } from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
 import {
   checkComparisonAgain,
   watchComparisonReads,
@@ -26,13 +26,15 @@ import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/sup
 import { expectExactSourceCue } from "../../dashboard/test-support/support/expectCiComparisonSourceCue.ts";
 import type { CiRunAnswer } from "../../dashboard/test-support/support/baseCiActions.ts";
 
+test.use({ originRepository: unbuiltStoryLandingRepository("code") });
+
 for (const control of ["Check again", "reselection"] as const) {
   test(`${control} recovers a captured missing push run through queued to its measured exact Landed source`, async ({
     page,
     origin,
     dashboard,
   }) => {
-    const setup = await missingLandedRun(origin);
+    const setup = missingLandedRun(origin);
     const landing = capturedComparisonLanding(setup, new Date().toISOString());
     keepLaunchRecords(dashboard.home, [
       makeMe.aLaunchRecord
@@ -40,10 +42,9 @@ for (const control of ["Check again", "reselection"] as const) {
         .withLanding(landing)
         .please(),
     ]);
-    const published = git(origin.origin, "rev-parse", "main");
     const committed = await publishCommittedOrigin(page, {
       repoDir: origin.origin,
-      revision: published,
+      revision: setup.verifiedTrunk,
       repository: "terryyin/open-dough",
       follows: true,
       realHistory: true,

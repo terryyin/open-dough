@@ -50,12 +50,15 @@ export function withPlanningBeforeClaim<Name extends string>(
 
 // A trunk whose CI workflow's paths-ignore confirms skips at planning-only
 // revisions, as the observed builds ran it.
-export const aComparisonCiTrunk = () =>
-  makeMe.aRepository.withRevision("ci workflow", {
+export function withComparisonCiWorkflow<Name extends string>(
+  history: RepositoryBuilder<Name>,
+) {
+  return history.withRevision("ci workflow", {
     backlog: null,
     message: "add CI workflow with paths-ignore",
     files: { ".github/workflows/ci.yml": comparisonCiWorkflow },
   });
+}
 
 // The built baseline keeps the workflow as it ran for the observed builds.
 export function withComparisonBaseline<Name extends string>(

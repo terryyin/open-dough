@@ -219,7 +219,7 @@ The worktree evidence retains the commands and observations in
 ### 4. Tie comparison build evidence to a named revision and attempt
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Relate comparison runs and proof to the baseline, branch, or landing
@@ -236,6 +236,15 @@ consume the changed facts. Keep their run IDs, attempts, selection reasons,
 proof units and explicit gaps observable. Keep provider requests where they
 discriminate a retry or selection. An E2E comparison can retain a different
 starting revision even when its provider result shape matches another case.
+
+Nine Chromium cases passed across seven specs. The earlier, planning-only
+and code landing histories name their separate baseline, branch, landing,
+completion and verified trunk revisions. The adapter and Actions answers
+point to the named builds. Pending proof, missing run arrival, cancellation,
+equivalent reuse and prior-build selection keep their independent Git,
+request and browser observations. The backend endpoint spec already uses
+its own named graph. Commands and observations are in the worktree evidence
+under `attempts-4-return.md` and `attempts-4-e2e.log.run.json`.
 
 ### 5. Order retained and prior evidence by declared revision history
 
