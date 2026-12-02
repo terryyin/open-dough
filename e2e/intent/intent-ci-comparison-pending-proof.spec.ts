@@ -8,15 +8,20 @@ import {
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { noConnection } from "../../dashboard/test-support/originAnswers.ts";
 import { parseRequest } from "../../dashboard/test-support/support/ghRequest.ts";
-import { publishSkippedPlanningLanding } from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
+import {
+  serveSkippedPlanningLanding,
+  unbuiltStoryLandingRepository,
+} from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import { checkComparisonAgain } from "../../dashboard/test-support/support/storyCiComparisonRetry.ts";
+
+test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
 
 test("Check again recovers an unanswered equivalent proof from Branch fallback to Landed with the same source, then reuses the final answer", async ({
   page,
   origin,
 }) => {
-  const setup = await publishSkippedPlanningLanding(page, origin);
+  const setup = await serveSkippedPlanningLanding(page, origin);
   let answered = false;
   let requests = 0;
   let proofListings = 0;

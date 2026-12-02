@@ -21,7 +21,7 @@ type Endpoints = Pick<
   | "laterWithoutBuild"
   | "agent"
   | "branch"
->;
+> & { readonly verifiedTrunk?: string };
 
 // The story's runs answer the breakdown summaries as their proofs unless the
 // caller passes `proofs`; one that serves its own proofs next passes none
@@ -32,10 +32,11 @@ export async function serveSummaryComparisonStory(
   endpoints: Endpoints,
   proofs: Record<number, ComparisonProofServe> = breakdownProofs(endpoints),
 ): Promise<StoryCiComparisonSetup> {
-  const { baseline, branchSide, completion } = endpoints;
+  const { verifiedTrunk, ...comparison } = endpoints;
+  const { baseline, branchSide, completion } = comparison;
   const committed = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: git(origin.origin, "rev-parse", "main"),
+    revision: verifiedTrunk ?? git(origin.origin, "rev-parse", "main"),
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,
@@ -55,5 +56,5 @@ export async function serveSummaryComparisonStory(
     },
     proofs,
   );
-  return { identity: queuedIdentity, ...endpoints, ...actions };
+  return { identity: queuedIdentity, ...comparison, ...actions };
 }

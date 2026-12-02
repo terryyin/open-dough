@@ -19,10 +19,8 @@ import {
 import { showIntentFiles } from "../../dashboard/test-support/intentModePage.ts";
 import { childName } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-import {
-  publishSummaryComparisonStory,
-  summaryComparisonChanges,
-} from "../../dashboard/test-support/support/intentSummaryStoryComparisonFixture.ts";
+import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import { summaryComparisonChanges } from "../../dashboard/test-support/support/intentSummaryStoryComparisonShared.ts";
 import {
   collectingLandedCi,
   resultToLand,
@@ -37,6 +35,7 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeFileRuns,
+  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { openSummaryComparison } from "../../dashboard/test-support/support/selectDoneStoryForSummaryComparison.ts";
 import { land } from "../../dashboard/test-support/support/startSessionLandingContext.ts";
@@ -48,7 +47,10 @@ import {
   intentDiffReading,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
 
-test.use({ extraEnv: collectingLandedCi });
+test.use({
+  originRepository: declaredSummaryComparisonHistory(),
+  extraEnv: collectingLandedCi,
+});
 const readers: DashboardServer[] = [];
 test.afterEach(async () => {
   await Promise.all(readers.splice(0).map((reader) => reader.close()));
@@ -60,26 +62,26 @@ test("a Done folder and file keep their collected history through Proof and Purp
   origin,
   github,
 }) => {
-  const setup = await publishSummaryComparisonStory(page, origin, {
-    proofs: {},
-  });
+  const { setup, baseline, completion, latest } =
+    await serveCollectedScopeStory(page, origin, {});
   const newest = await resultToLand(dashboard, "later-folder-history.txt");
   recordScopeHistoryLandings(dashboard, origin, setup.identity, [
     {
-      revision: setup.baseline,
+      ...baseline,
       at: "2026-11-08T10:10:00.000Z",
       workflow: "refinement",
       receipt: "20000000-0000-4000-8000-000000000001",
       title: "Story A preparation",
     },
     {
-      revision: setup.completion,
+      ...completion,
       at: "2026-11-06T10:10:00.000Z",
       workflow: "execution",
       receipt: "20000000-0000-4000-8000-000000000002",
       title: "Story A",
     },
     {
+      base: latest.revision,
       revision: newest.revision,
       at: "2026-11-04T10:10:00.000Z",
       workflow: "execution",

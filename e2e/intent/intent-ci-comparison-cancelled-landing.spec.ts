@@ -9,7 +9,10 @@ import {
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { githubFor } from "../../dashboard/test-support/dashboardTest.ts";
 import { proofCalls } from "../../dashboard/test-support/intentCiProofPage.ts";
-import { publishCodeLandedBeforeCompletion } from "../../dashboard/test-support/support/storyCiComparisonEarlierLanding.ts";
+import {
+  codeLandedBeforeCompletionRepository,
+  serveCodeLandedBeforeCompletion,
+} from "../../dashboard/test-support/support/storyCiComparisonEarlierLanding.ts";
 import {
   laterTrunkRevisions,
   serveEarlierLandingWithLandedOutcome,
@@ -22,11 +25,13 @@ import {
 import { wall } from "../../dashboard/test-support/support/storyCiComparisonFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 
+test.use({ originRepository: codeLandedBeforeCompletionRepository() });
+
 test("a cancelled landing merge uses the next trunk push's passing build as a later build", async ({
   page,
   origin,
 }) => {
-  const setup = await publishCodeLandedBeforeCompletion(page, origin);
+  const setup = await serveCodeLandedBeforeCompletion(page, origin);
   const landing = setup.landingMerge;
   const later = laterTrunkRevisions(origin.origin, landing);
   expect(later[0]).toBe(setup.completion);

@@ -17,7 +17,10 @@ import {
 import { childName } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { summaryComparisonChanges } from "../../dashboard/test-support/support/intentSummaryStoryComparisonFixture.ts";
-import { declaredSummaryComparisonEndpointsIn } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonEndpointsIn,
+  declaredSummaryComparisonPriors,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
 import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import {
   chooseIntentFile,
@@ -41,6 +44,7 @@ test("partial selected timing beside a zero prior average and missing terminal i
     origin,
     declaredSummaryComparisonEndpointsIn(origin),
   );
+  const priors = declaredSummaryComparisonPriors(origin);
   const partial = makeMe.aCiProof
     .forRun({ revision: setup.completion, runId: 103 })
     .entries([
@@ -63,6 +67,7 @@ test("partial selected timing beside a zero prior average and missing terminal i
   await keepLandedCiHistory(
     dashboard.home,
     scopePriorReferenceHistory(origin, setup, [0, 0, 0, 0, 0], {
+      priorRevisions: priors.slice(-5),
       selectedProof: partial,
     }),
   );
@@ -85,6 +90,7 @@ test("partial selected timing beside a zero prior average and missing terminal i
   await keepLandedCiHistory(
     dashboard.home,
     scopePriorReferenceHistory(origin, setup, [100, 100, 100, 100, 100, 100], {
+      priorRevisions: priors,
       selectedProof: makeMe.aCiProof.unavailableBecause("expired").please(),
       priorIdentities: {
         5: { entry: "dashboard/tests/folder", units: ["file"] },

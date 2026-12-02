@@ -1,9 +1,8 @@
-// Done Story Branch publisher for Intent's CI timing comparison
-// (../../../e2e/intent/intent-ci-comparison.spec.ts): claim parent preceded only by planning
-// commits, with baseline / branch / landed Actions runs and default mixed
-// entry proofs. Shared helpers come from ./storyCiComparisonFixture.ts.
+// Done Story Branch history for Intent's CI timing comparison, with Actions
+// runs and entry proofs tied to the three comparison endpoints.
 
 import type { Page } from "@playwright/test";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import {
   advanceAfterCompletion,
@@ -11,77 +10,49 @@ import {
   storyBranch,
 } from "./completedStoryThroughInterleaving.ts";
 import { comparedStoryBranchCompletionOntoTip } from "./intentCompletedHistory.ts";
-import type { StartOrigin } from "./startOrigin.ts";
-import { queuedIdentity } from "./startOrigin.ts";
-import { git } from "./storyReviewWorktree.ts";
-import { publishDeclaredTrunk } from "./storyCiComparisonBaseline.ts";
+import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
+import { withComparisonBaseline } from "./storyCiComparisonBaseline.ts";
 import {
   laterWithoutBuildBeforeClaim,
-  precedeClaimWithPlanning,
   serveActionsFor,
   wall,
   type StoryCiComparisonSetup,
 } from "./storyCiComparisonFixture.ts";
 import { defaultMixedProofs } from "./storyCiComparisonEntryProofs.ts";
 
-// The declared history a compared Story Branch publishes: planning-only
-// predecessors of the claim, the completed story, and later trunk.
-export type ComparedStoryHistory = Pick<
-  StoryCiComparisonSetup,
-  | "completion"
-  | "baseline"
-  | "branchSide"
-  | "laterWithoutBuild"
-  | "agent"
-  | "branch"
->;
-
-export async function completeComparedStoryHistory(
-  origin: StartOrigin,
+export function comparedStoryBranchRepository(
   variant?: "own-conflict-extra" | "non-owning-story-file",
-): Promise<ComparedStoryHistory> {
-  const baseline = await precedeClaimWithPlanning(origin);
-  const commits = await publishDeclaredTrunk(
-    origin,
-    comparedStoryBranchCompletionOntoTip(variant).withRevision(
-      "advance after completion",
-      advanceAfterCompletion,
-    ),
-  );
+) {
+  return comparedStoryBranchCompletionOntoTip(
+    variant,
+    withComparisonBaseline(queuedReadyRepository()),
+  )
+    .withRevision("advance after completion", advanceAfterCompletion)
+    .withBranch("main", "advance after completion")
+    .please();
+}
+
+export function comparedStoryHistory(origin: StartOrigin) {
   return {
-    completion: commits.completion,
-    baseline,
-    branchSide: commits["branch completion"],
+    completion: origin.revision("completion"),
+    baseline: origin.revision("built baseline"),
+    branchSide: origin.revision("branch completion"),
+    verifiedTrunk: origin.revision("advance after completion"),
     laterWithoutBuild: laterWithoutBuildBeforeClaim,
     agent: claimant.agent,
     branch: storyBranch,
   };
 }
 
-export async function publishComparedStoryBranch(
+export async function serveComparedStoryBranch(
   page: Page,
   origin: StartOrigin,
-  variant?: "own-conflict-extra" | "non-owning-story-file",
 ): Promise<StoryCiComparisonSetup> {
-  return publishComparedHistory(
-    page,
-    origin,
-    await completeComparedStoryHistory(origin, variant),
-  );
-}
-
-// Publishes `origin`, which already holds `history`, with this case's own
-// GitHub Actions answers for its baseline, branch and landed endpoints.
-export async function publishComparedHistory(
-  page: Page,
-  origin: StartOrigin,
-  history: ComparedStoryHistory,
-): Promise<StoryCiComparisonSetup> {
-  const { baseline, branchSide, completion } = history;
-  const published = git(origin.origin, "rev-parse", "main");
+  const history = comparedStoryHistory(origin);
+  const { baseline, branchSide, completion, verifiedTrunk } = history;
   const committed = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: published,
+    revision: verifiedTrunk,
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,

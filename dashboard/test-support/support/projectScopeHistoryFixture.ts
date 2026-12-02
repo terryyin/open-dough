@@ -67,15 +67,11 @@ export async function readKeptProjectHistory(
     ])[];
   },
 ) {
+  const endpoints = declaredSummaryComparisonEndpointsIn(origin);
+  const latest = origin.revision("later trunk");
+  const revisions = { ...endpoints, latest };
   // Its runs' proofs are the summaries served next.
-  const setup = await serveSummaryComparisonStory(
-    page,
-    origin,
-    declaredSummaryComparisonEndpointsIn(origin),
-    {},
-  );
-  const latest = await originMain(origin);
-  const revisions = { ...setup, latest };
+  const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});
   // Each run's proof as the machine keeps it; producing it stays with
   // collection.
   const runs = facts.runs.map(([point, runId, startedAt, files]) => {
@@ -92,15 +88,13 @@ export async function readKeptProjectHistory(
       proof,
     ]),
   );
-  const history = makeMe.aLandedCiHistory.inTrunkOrder(
-    git(
-      origin.project,
-      "rev-list",
-      "--first-parent",
-      "--reverse",
-      "main",
-    ).split("\n"),
-  );
+  // Only these measured revisions are on trunk. The branch build is served
+  // for comparison alongside them.
+  const history = makeMe.aLandedCiHistory.inTrunkOrder([
+    revisions.baseline,
+    revisions.completion,
+    revisions.latest,
+  ]);
   for (const { point, at, receipt } of facts.landings) {
     const run = runs.find((candidate) => candidate.point === point);
     if (run === undefined) throw new Error(`No run builds ${point}`);

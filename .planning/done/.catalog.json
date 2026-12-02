@@ -20,6 +20,12 @@
       "blob": "c13f0c83e2c3fa4c6058e3305dd39f52b0c50ed1"
     },
     {
+      "fileName": "SEED-353_declare-intent-ci-repository-histories.json",
+      "identity": "SEED-353#declare-intent-ci-repository-histories",
+      "completedAt": "2026-12-02T13:40:06.684Z",
+      "blob": "c21c7efae7d06e75e9c3811cff46d9d350750c11"
+    },
+    {
       "fileName": "SEED-353_declare-recently-done-repository-state.json",
       "identity": "SEED-353#declare-recently-done-repository-state",
       "completedAt": "2026-12-02T13:09:12.098Z",

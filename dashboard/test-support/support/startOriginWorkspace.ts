@@ -26,6 +26,9 @@ const exec = promisify(execFile);
 const git = (cwd: string, ...args: string[]) =>
   exec("git", ["-C", cwd, ...args]);
 
+export const startWorkspacePath = (project: string, branch: string) =>
+  path.join(project, ".worktrees", path.basename(branch));
+
 // Match the copied origin's declared main after building its suffix, or the
 // last fetched revision when a later one states `fetched: false`.
 export async function materializeStartTrunk(
@@ -55,7 +58,7 @@ export async function materializeStartWorkspace(
   }: WorkspaceWithLocalState,
   commits: Map<string, string>,
 ) {
-  const worktree = path.join(project, ".worktrees", path.basename(branch));
+  const worktree = startWorkspacePath(project, branch);
   await git(
     project,
     "worktree",

@@ -127,9 +127,11 @@ const ownConflictTrunkLanding = {
   "checks/before.test.mjs": checksBefore,
 } as const;
 
-export function ownConflictExtraCompletionOntoTip() {
+export function ownConflictExtraCompletionOntoTip<Name extends string = never>(
+  base: RepositoryBuilder<Name> = makeMe.aRepository,
+) {
   return landStoryBranchOntoTip(
-    throughOwnConflictIntegration(makeMe.aRepository),
+    throughOwnConflictIntegration(base),
     "interleaving",
     ownConflictTrunkLanding,
     ownConflictTip,

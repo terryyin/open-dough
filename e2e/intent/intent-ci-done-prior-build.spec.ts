@@ -15,8 +15,12 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { publishComparedStoryBranch } from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
+import {
+  comparedStoryBranchRepository,
+  serveComparedStoryBranch,
+} from "../../dashboard/test-support/support/storyCiComparisonDoneFixture.ts";
 import { defaultMixedProofs } from "../../dashboard/test-support/support/storyCiComparisonEntryProofs.ts";
+import { planningBeforeClaim } from "../../dashboard/test-support/support/storyCiComparisonBaseline.ts";
 import { wall } from "../../dashboard/test-support/support/storyCiComparisonFixture.ts";
 import {
   recordScopeHistoryLandings,
@@ -33,7 +37,11 @@ import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/sup
 import { expectNoSidewaysScrollIn } from "../../dashboard/test-support/pageLayout.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 
-test.use({ serverMode: "boundary", extraEnv: recheckingLandedCi });
+test.use({
+  originRepository: comparedStoryBranchRepository(),
+  serverMode: "boundary",
+  extraEnv: recheckingLandedCi,
+});
 const readers: DashboardServer[] = [];
 test.afterEach(async () => {
   await Promise.all(readers.splice(0).map((reader) => reader.close()));
@@ -45,10 +53,17 @@ test("Done wall time reads the collected execution publication through restart, 
   origin,
   github,
 }) => {
-  const setup = await publishComparedStoryBranch(page, origin);
+  const setup = await serveComparedStoryBranch(page, origin);
+  const priors = [
+    ...planningBeforeClaim.slice(-2),
+    "shared",
+    "claim",
+    "interleaving",
+    "trunk before landing",
+  ].map((name) => origin.revision(name));
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup),
+    doneWallReferenceHistory(origin, setup, priors),
   );
   setup.serveRuns({
     [setup.baseline]: [
@@ -74,6 +89,7 @@ test("Done wall time reads the collected execution publication through restart, 
   setup.serveProofs(defaultMixedProofs(setup));
   recordScopeHistoryLandings(dashboard, origin, setup.identity, [
     {
+      base: origin.revision("trunk before landing"),
       revision: setup.completion,
       at: "2026-11-07T10:10:00Z",
       workflow: "execution",
@@ -112,7 +128,10 @@ test("Done wall time reads the collected execution publication through restart, 
   const before = ciCalls().length;
   await keepLandedCiHistory(
     dashboard.home,
-    doneWallReferenceHistory(origin, setup, { selected, later: true }),
+    doneWallReferenceHistory(origin, setup, priors, {
+      selected,
+      laterRevisions: [origin.revision("advance after completion")],
+    }),
   );
   const refreshed = doneHistoryRead(page);
   await history.refresh.click();

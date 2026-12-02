@@ -50,26 +50,18 @@ type OptIn = {
 };
 
 test.each([
-  ["keptStory", startingFromKeptStory, (kept: object) => kept],
-  ["keptIntentStory", startingFromKeptIntentStory, (kept: object) => kept],
-  [
-    "keptSummaryComparisonStory",
-    startingFromKeptSummaryComparisonStory,
-    (kept: object) => kept,
-  ],
-  [
-    "keptComparedStoryBranch",
-    startingFromKeptComparedStoryBranch,
-    (kept: object) => ({ description: kept }),
-  ],
+  ["keptStory", startingFromKeptStory],
+  ["keptIntentStory", startingFromKeptIntentStory],
+  ["keptSummaryComparisonStory", startingFromKeptSummaryComparisonStory],
+  ["keptComparedStoryBranch", startingFromKeptComparedStoryBranch],
 ] as const)(
   "a case's private origin starts from its finished %s",
-  async (name, optIn, prepared) => {
+  async (name, optIn) => {
     const ordinary = { origin: "ordinary" };
     const kept = { origin: name };
     let startsFrom: unknown;
     await (optIn as unknown as OptIn).originRepository(
-      { originRepository: ordinary, [name]: prepared(kept) },
+      { originRepository: ordinary, [name]: kept },
       (description) => {
         startsFrom = description;
         return Promise.resolve();

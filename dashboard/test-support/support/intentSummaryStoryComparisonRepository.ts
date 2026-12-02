@@ -15,8 +15,9 @@ import {
 } from "../../../Distribution/tests/support/queued-repository.mjs";
 import {
   laterWithoutBuildBeforeClaim,
+  planningBeforeClaim,
   withPlanningBeforeClaim,
-} from "./storyCiComparisonFixture.ts";
+} from "./storyCiComparisonBaseline.ts";
 import {
   comparisonWorkflow,
   comparisonWorkflowPath,
@@ -144,4 +145,17 @@ export function declaredSummaryComparisonEndpointsIn(
     agent: claimant.agent,
     branch,
   };
+}
+
+// The six first-parent predecessors a kept prior-reference case measures.
+export function declaredSummaryComparisonPriors(
+  origin: Pick<StartOrigin, "revision">,
+) {
+  return [
+    ...planningBeforeClaim.slice(-2),
+    "shared",
+    "claim",
+    "trunk writer",
+    "trunk before landing",
+  ].map((name) => origin.revision(name));
 }

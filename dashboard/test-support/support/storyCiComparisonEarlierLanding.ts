@@ -7,7 +7,8 @@
 // come from ./storyCiComparisonFixture.ts.
 
 import type { Page } from "@playwright/test";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
+import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import {
   advanceAfterCompletion,
@@ -22,21 +23,19 @@ import {
 } from "./completedStoryThroughInterleaving.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { queuedIdentity } from "./startOrigin.ts";
-import { git, lines } from "./storyReviewWorktree.ts";
-import { publishDeclaredTrunk } from "./storyCiComparisonBaseline.ts";
+import { lines } from "./storyReviewWorktree.ts";
+import { withComparisonBaseline } from "./storyCiComparisonBaseline.ts";
 import {
-  comparisonWorkflowPath,
-  precedeClaimWithPlanning,
   serveActionsFor,
   wall,
   type StoryCiComparisonSetup,
 } from "./storyCiComparisonFixture.ts";
 
-function earlierLandingCompletionOntoTip(
-  workflowRemovedBeforeLanding: boolean,
+export function codeLandedBeforeCompletionRepository(
+  base: RepositoryBuilder<string> = queuedReadyRepository(),
 ) {
   const completion = freshYuiCompletion();
-  return makeMe.aRepository
+  return withComparisonBaseline(base)
     .withRevision("shared", { files: { "shared.txt": lines("line") } })
     .withRevision("claim", yuiClaim(storyBranch))
     .withRevision("implementation", {
@@ -56,9 +55,6 @@ function earlierLandingCompletionOntoTip(
         "shared.txt": trunkWriterShared,
         ...otherStory,
       },
-      ...(workflowRemovedBeforeLanding
-        ? { remove: [comparisonWorkflowPath] }
-        : {}),
     })
     .withRevision("landing merge", {
       parents: ["interleaving", "branch wrap"],
@@ -81,13 +77,14 @@ function earlierLandingCompletionOntoTip(
     .withRevision("later trunk build", {
       message: "later trunk build after completion",
       files: { "later-ci.txt": "later built trunk\n" },
-    });
+    })
+    .withBranch("main", "later trunk build")
+    .please();
 }
 
-export async function publishCodeLandedBeforeCompletion(
+export async function serveCodeLandedBeforeCompletion(
   page: Page,
   origin: StartOrigin,
-  workflowRemovedBeforeLanding = false,
 ): Promise<
   StoryCiComparisonSetup &
     Required<
@@ -100,23 +97,17 @@ export async function publishCodeLandedBeforeCompletion(
       readonly advanced: string;
     }
 > {
-  const baseline = await precedeClaimWithPlanning(origin);
-  const commits = await publishDeclaredTrunk(
-    origin,
-    earlierLandingCompletionOntoTip(workflowRemovedBeforeLanding),
-  );
-  const branchAncestor = commits.implementation;
-  const branchSide = commits["branch wrap"];
-  const trunkSide = commits.interleaving;
-  const landingMerge = commits["landing merge"];
-  const completion = commits.completion;
-  const advanced = commits["advance after completion"];
-  const laterTrunk = commits["later trunk build"];
-
-  const published = git(origin.origin, "rev-parse", "main");
+  const baseline = origin.revision("built baseline");
+  const branchAncestor = origin.revision("implementation");
+  const branchSide = origin.revision("branch wrap");
+  const trunkSide = origin.revision("interleaving");
+  const landingMerge = origin.revision("landing merge");
+  const completion = origin.revision("completion");
+  const advanced = origin.revision("advance after completion");
+  const laterTrunk = origin.revision("later trunk build");
   const committed = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: published,
+    revision: laterTrunk,
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,

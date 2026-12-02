@@ -91,6 +91,12 @@ export async function prepareKeptStory(
     trunk === "summary comparison"
       ? declaredSummaryComparisonHistory()
       : completedStoryRepository(trunk);
+  return keepPublishedStory(description);
+}
+
+export async function keepPublishedStory(
+  description: StartRepository,
+): Promise<StartRepository> {
   const started = await startOrigin(description);
   try {
     keepStartedOrigin("claude", description, started);

@@ -5,7 +5,7 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 ## Retention
 
 - Highest allocated local number: 678. Removed numbers are never reused.
-- Recovery: `289c9636a958fbfa48ba9a3dcd70833177fc8c1c:DearDough.md` holds the 11 bare ODF-150 occurrence rows (plans 823, 827, 838, 837, 858, 900, 868, 887, 888) and the blank line after its `### Occurrences`, removed on 2026-12-02 for DD-677 (each execution stays in the linked ODF-150 account); `4c1d5e5ba36425531b0d043fa5c0b2bdf554db70:DearDough.md` holds the ODF-150 plan 853 and plan 854 occurrence rows removed on 2026-12-02 (both in the linked ODF-150 account); `52a4f46f7e3858d7ce2254228d92bd2d67f81bf6:DearDough.md` holds the ODF-150 plan 907, plan 900 and plan 904 occurrence detail shortened on 2026-12-01; `cddf7cf996a3b1d36645c2e2eecd96a57a77946f:DearDough.md` holds the ODF-074 plan 900 and plan 893 occurrence detail removed on 2026-12-01 for DD-673; `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row and `45de612046ac93cc503de1464822e23eb9cdd266:DearDough.md` the plan 819 row, removed on 2026-12-01 (both in ODF-521's account); `b8dc3904f0d6b036516582819b34ef6e82c3b6f4:DearDough.md` holds the DD-608 plan 907 and plan 916 occurrence detail shortened on 2026-12-01; `a53306bcd4ee7446b2881a668a484626ffe38161:DearDough.md` holds the ODF-570, ODF-571 and ODF-572 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30. `57ac9f4b14e82b41d0b98e1f10843f45808cfb07:DearDough.md` holds the redundant DD-575 alias line, also kept by the ODF-581 anchor and linked account.
+- Recovery: `75101539836b087df99b1a064a248392a8312a9e:DearDough.md` holds five redundant former-code lines for ODF-573, ODF-574, ODF-575, ODF-585 and ODF-586. Their anchors and linked accounts retain the mappings. `289c9636a958fbfa48ba9a3dcd70833177fc8c1c:DearDough.md` holds the 11 bare ODF-150 occurrence rows (plans 823, 827, 838, 837, 858, 900, 868, 887, 888) and the blank line after its `### Occurrences`, removed on 2026-12-02 for DD-677 (each execution stays in the linked ODF-150 account); `4c1d5e5ba36425531b0d043fa5c0b2bdf554db70:DearDough.md` holds the ODF-150 plan 853 and plan 854 occurrence rows removed on 2026-12-02 (both in the linked ODF-150 account); `52a4f46f7e3858d7ce2254228d92bd2d67f81bf6:DearDough.md` holds the ODF-150 plan 907, plan 900 and plan 904 occurrence detail shortened on 2026-12-01; `cddf7cf996a3b1d36645c2e2eecd96a57a77946f:DearDough.md` holds the ODF-074 plan 900 and plan 893 occurrence detail removed on 2026-12-01 for DD-673; `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row and `45de612046ac93cc503de1464822e23eb9cdd266:DearDough.md` the plan 819 row, removed on 2026-12-01 (both in ODF-521's account); `b8dc3904f0d6b036516582819b34ef6e82c3b6f4:DearDough.md` holds the DD-608 plan 907 and plan 916 occurrence detail shortened on 2026-12-01; `a53306bcd4ee7446b2881a668a484626ffe38161:DearDough.md` holds the ODF-570, ODF-571 and ODF-572 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30. `57ac9f4b14e82b41d0b98e1f10843f45808cfb07:DearDough.md` holds the redundant DD-575 alias line, also kept by the ODF-581 anchor and linked account.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 
@@ -64,8 +64,6 @@ Former local code: DD-547.
 
 ## ODF-573 — Removal and CI-switch slices overran with proof complete <a id="dd-548"></a>
 
-Former local code: DD-548.
-
 - Execution: SEED-381#fixed-shards-for-browser-tests-and-on-demand-rebalancing (plan 656; first implementation 3ee71a8b9)
 - Execution: SEED-388#show-the-effort-a-launch-runs-with (plan 664; first implementation 535898511)
 - Execution: SEED-426#start-ad-hoc-work-under-a-story (plan 804, first implementation `efca0e5a9`)
@@ -93,8 +91,6 @@ Former local code: DD-550.
 
 ## ODF-574 — A rule over retained history is accepted on fixtures before any real-history comparison <a id="dd-551"></a>
 
-Former local code: DD-551.
-
 - Execution: SEED-388#count-claude-code-work-after-a-developer-reply (plan 665; first implementation dcd69ec7b)
 - Execution: SEED-379#keep-default-main-session-changes-for-review (plan 693; first implementation 5cdf62a89)
 - Execution: SEED-418#review-selected-sessions-together (plan 915; first implementation 3955741f5); 2026-11-30, Claude Code, claude-opus-5-5, release 0.3.117: the combination rule ordered sessions by `closedAt`, settled on scratch and fixtures that closed in landing order; the retrospective showed close order differing from landing order drops a session's changes (correction SEED-418#order-combined-sessions-by-history).
@@ -102,8 +98,6 @@ Former local code: DD-551.
 [Account and evidence at ODF-574](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-574.md#evidence-2026-11-30-open-dough-dd-551).
 
 ## ODF-575 — Launch-record delivery listeners planned for the dashboard process miss Cursor's runner process <a id="dd-557"></a>
-
-Former local code: DD-557.
 
 - Execution: SEED-348#attach-story-notes-to-follow-ups (plan 672; first implementation `49396e6d2af120da82111917647c1ff678abc49f`)
 
@@ -285,16 +279,12 @@ Former local code: DD-583.
 
 ## ODF-585 — A unit-test approach states a whole machine instead of the input its handler reads <a id="dd-589"></a>
 
-Former local code: DD-589.
-
 - Execution: SEED-413#renovate-dashboard-backend-unit-tests (plan 721; first implementation `42a8f2f96`)
 - Execution: SEED-413#speed-dashboard-launch-proof (plan 762, first implementation `12435c6ef`)
 
 [Account and evidence at ODF-585](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-585.md#evidence-2026-11-30-open-dough-dd-589).
 
 ## ODF-586 — Acceptance records a "carries only what it reads" commitment from one type while sibling shapes carry more <a id="dd-590"></a>
-
-Former local code: DD-590.
 
 - Execution: SEED-413#renovate-dashboard-backend-unit-tests (plan 721; first implementation `42a8f2f96`)
 
@@ -312,6 +302,7 @@ Former local code: DD-591.
   - Tool: Claude Code; Model: claude-opus-5-5; Open Dough release: 0.3.117
   - Evidence: the coordinator's slice 3 send-back told the implementer to move the shared fixture into a backend-tests support module, although the plan said "Add no support wrapper" and SEED-341 said "add zero wrappers". The refactor pass accepted it by pointing to `sessionHostStatus.ts`, and the retrospective did not catch it. Wrap-up found it by reading the seed's parent scope.
   - Observed effect: closure held for a developer decision. Terry accepted the fixture as a recorded exception and queued a follow-up.
+- Execution: SEED-353#declare-intent-ci-repository-histories (plan 939, first implementation `bd89a4a89`). Timestamp: 2026-12-02T20:31:59+08:00 and 2026-12-02T21:21:01+08:00 (slice publications). Tool: Codex. Model: gpt-6.2-sol. Open Dough guidance: modified at `53e5e9909`, base 0.3.117. Evidence: the plan cited the North Star that forbids new test-support wrappers. The separate refactor passes accepted `takenComparisonWorkspace` in `18c42db46` and `serveCollectedScopeStory` in `a1033ab34`. The execution retrospective caught both and wrap-up queued SEED-353#use-intent-ci-fixtures-directly.
 
 [Account and evidence at ODF-587](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-587.md#evidence-2026-11-30-open-dough-dd-591).
 

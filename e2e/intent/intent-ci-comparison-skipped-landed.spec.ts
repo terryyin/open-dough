@@ -8,14 +8,19 @@ import {
 import { shortSha } from "../../dashboard/src/baseCiWording.ts";
 import { readWaitLimitMs } from "../../dashboard/src/authenticatedReadRules.ts";
 import { expectCiComparisonEntryRows } from "../../dashboard/test-support/support/expectCiComparisonEntryRows.ts";
-import { publishSkippedLandingWithoutProof } from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
+import {
+  serveSkippedLandingWithoutProof,
+  unbuiltStoryLandingRepository,
+} from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
+
+test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
 
 test("Landed reuses equivalent wall time when that build published no proof, walks no further, and keeps entry comparison on Branch", async ({
   page,
   origin,
 }) => {
-  const setup = await publishSkippedLandingWithoutProof(page, origin);
+  const setup = await serveSkippedLandingWithoutProof(page, origin);
   const { panel } = await selectDoneStoryForCiComparison(page);
   const landedIdentity = comparisonReading(panel).identities.nth(2);
   await expect(landedIdentity).toContainText(shortSha(setup.trunkSide));

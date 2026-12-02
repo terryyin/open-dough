@@ -17,7 +17,11 @@ import { notLandedYetWords } from "../../dashboard/src/storyCiComparisonWording.
 import { wall } from "../../dashboard/test-support/support/storyCiComparisonFixture.ts";
 import { listedAttemptJobPages } from "../../dashboard/test-support/support/storyCiComparisonRequests.ts";
 import { observedRerunJobs } from "../../dashboard/test-support/support/storyCiObservedJobs.ts";
-import { publishTakenComparedStoryBranch } from "../../dashboard/test-support/support/storyCiComparisonTakenFixture.ts";
+import {
+  serveTakenComparedBranch,
+  takenComparedBranchOrigin,
+  takenComparisonWorkspace,
+} from "../../dashboard/test-support/support/storyCiComparisonTakenFixture.ts";
 import { selectTakenStoryForCiComparison } from "../../dashboard/test-support/support/selectTakenStoryForCiComparison.ts";
 import { passTimeUntilChecked } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
@@ -26,16 +30,17 @@ import {
 } from "../../dashboard/test-support/dashboardTest.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import path from "node:path";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyTitle } from "../../dashboard/test-support/support/intentStoryPage.ts";
+
+test.use({ originRepository: takenComparedBranchOrigin });
 
 test("a Taken Story Branch story keeps live CI status and shows a provisional comparison; a new branch head re-reads", async ({
   page,
   origin,
 }) => {
   await pausePageClockAt(page, new Date());
-  const setup = await publishTakenComparedStoryBranch(page, origin);
+  const setup = await serveTakenComparedBranch(page, origin);
   const { status, panel } = await selectTakenStoryForCiComparison(page);
 
   await expect(
@@ -94,7 +99,7 @@ test("a Taken Story Branch story keeps live CI status and shows a provisional co
   ]);
 
   await test.step("a new branch head reads only the newly shown attempt's jobs", async () => {
-    const workspace = path.join(origin.machine, "another-agent-workspace");
+    const workspace = takenComparisonWorkspace(origin);
     makeMe
       .theWorkspace(workspace)
       .writeAt("src/story.ts", "taken story work\nnext tip\n")

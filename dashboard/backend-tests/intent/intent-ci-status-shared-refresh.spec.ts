@@ -5,10 +5,9 @@
 // slice 2). The transfer is held at origin's upload-pack
 // (../support/heldUploadPack.ts).
 
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rmSync } from "node:fs";
 import { beforeEach, expect, test } from "vitest";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import {
   developmentBoundary,
   startDashboardServer,
@@ -23,17 +22,15 @@ import {
   type PublishedOriginAnswerer,
 } from "../../test-support/support/publishedRepository.ts";
 import { homeReviewRepository } from "../../test-support/support/reviewRepositoryFixture.ts";
-import type { CiRunAnswer } from "../../test-support/support/baseCiActions.ts";
 import {
   readAt,
   refusedMarker,
 } from "../../test-support/support/sharedReads.ts";
 import {
-  judged,
   judgmentCalls,
   runUrl,
   trunkCi,
-  trunkCiAncestry,
+  trunkCiHistory,
 } from "../../test-support/support/trunkCiAnswers.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -43,32 +40,33 @@ import {
   signalFifo,
 } from "../support/heldUploadPack.ts";
 
-const earlierRun = (): CiRunAnswer =>
-  makeMe.aCiRun
-    .with({ headSha: judged, conclusion: "success", url: runUrl })
-    .please();
-
 // The mounted server whose Review repository holds origin's upload-packs
 // after the first, and the trunk it publishes with one earlier passing run.
 let server: DashboardServer;
-let fixture: string;
 let review: string;
 let published: PublishedOriginAnswerer;
+let login: string;
 let pack: ReturnType<typeof heldUploadPack>;
 
 beforeEach(async ({ onTestFinished }) => {
-  fixture = mkdtempSync(path.join(tmpdir(), "ci-status-shared-"));
-  onTestFinished(() => {
-    rmSync(fixture, { recursive: true, force: true });
-  });
+  const history = await materializeRepository(trunkCiHistory().please());
+  onTestFinished(history.cleanup);
+  login = history.revisions.login;
   server = await startDashboardServer(developmentBoundary);
   review = homeReviewRepository(server.home);
   onTestFinished(async () => {
     await server.close();
     rmSync(review, { recursive: true, force: true });
   });
-  published = publishes({ ancestry: trunkCiAncestry });
-  const ci = trunkCi(() => [earlierRun()]);
+  published = publishes(
+    {},
+    { origin: history.origin, revision: history.revisions.published },
+  );
+  const ci = trunkCi(() => [
+    makeMe.aCiRun
+      .with({ headSha: login, conclusion: "success", url: runUrl })
+      .please(),
+  ]);
   server.github.serve(
     everyRepository,
     keepingOrigin(
@@ -76,7 +74,7 @@ beforeEach(async ({ onTestFinished }) => {
       published,
     ),
   );
-  pack = heldUploadPack(fixture, review, published.origin);
+  pack = heldUploadPack(history.fixture, review, published.origin);
   releaseWhenFinished(pack.releaseFifo, []);
 });
 
@@ -96,7 +94,7 @@ test("a cold trunk CI status joins the Board's held check, and kept and malforme
   expect(JSON.parse(statusAnswer.body)).toMatchObject({
     branch: "main",
     state: "pass",
-    revision: judged,
+    revision: login,
     freshness: "fresh",
   });
   // One probe and one fetch served both demands.
@@ -108,7 +106,7 @@ test("a cold trunk CI status joins the Board's held check, and kept and malforme
 
   const kept = await readAt(server, "&intent=ci-status&kept=1");
   expect(JSON.parse(kept.body)).toMatchObject({
-    revision: judged,
+    revision: login,
     freshness: "kept",
   });
   for (const query of [

@@ -7,7 +7,6 @@
 
 import type { Fixtures } from "@playwright/test";
 import type { LaunchJourney } from "../launchJourney.ts";
-import type { KeptComparedStoryBranch } from "./keptComparedStoryBranch.ts";
 import {
   coldInputPreparation,
   publishedMainWorkerFixtures,
@@ -64,7 +63,7 @@ export type WorkerPreparationFixtures = PublishedMainWorkerFixtures &
   ServerInputWorkerFixtures &
   KeptStoryWorkerFixtures & {
     launchJourney: LaunchJourney;
-    keptComparedStoryBranch: KeptComparedStoryBranch;
+    keptComparedStoryBranch: StartRepository;
   };
 
 // Every input the pool prepares once per worker, each in cold preparation's
@@ -78,10 +77,8 @@ export const workerPreparationFixtures: Fixtures<
   ...serverInputWorkerFixtures,
   ...publishedMainWorkerFixtures,
   ...keptStoryWorkerFixtures,
-  // The real-CLI compared Story Branch history (./keptComparedStoryBranch.ts),
-  // completed before the first case that asks for it; a spec selects it per
-  // case through
-  // `startingFromKeptComparedStoryBranch`.
+  // The declared completed Story Branch history (./keptComparedStoryBranch.ts)
+  // is prepared for cases opting in through `startingFromKeptComparedStoryBranch`.
   keptComparedStoryBranch: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {

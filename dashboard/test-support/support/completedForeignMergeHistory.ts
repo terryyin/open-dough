@@ -177,8 +177,10 @@ function nonOwningStoryBranchLanding<Name extends string>(
   );
 }
 
-export function nonOwningStoryBranchCompletionOntoTip() {
-  return nonOwningStoryBranchLanding(makeMe.aRepository, freshYuiCompletion());
+export function nonOwningStoryBranchCompletionOntoTip<
+  Name extends string = never,
+>(base: RepositoryBuilder<Name> = makeMe.aRepository) {
+  return nonOwningStoryBranchLanding(base, freshYuiCompletion());
 }
 
 export function nonOwningForeignMergeCompletedHistory(

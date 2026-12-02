@@ -1,10 +1,11 @@
 // Done Story Branch publishers for Intent CI comparison Landed equivalent-
 // build cases (../../../e2e/intent/intent-ci-comparison-skipped-landed.spec.ts): a
 // planning-only landing with parent proof and the same without parent proof.
-// `publishUnbuiltStoryLanding` also serves a code landing with no run
+// The declared history also covers a code landing with no run
 // (./missingLandedRun.ts).
 import type { Page } from "@playwright/test";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
+import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import {
   advanceAfterCompletion,
@@ -16,11 +17,7 @@ import {
 } from "./completedStoryThroughInterleaving.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { queuedIdentity } from "./startOrigin.ts";
-import { git } from "./storyReviewWorktree.ts";
-import {
-  aComparisonCiTrunk,
-  publishDeclaredTrunk,
-} from "./storyCiComparisonBaseline.ts";
+import { withComparisonCiWorkflow } from "./storyCiComparisonBaseline.ts";
 import {
   serveActionsFor,
   wall,
@@ -39,13 +36,22 @@ export type SkippedLandingSetup = StoryCiComparisonSetup & {
   readonly olderBaseline: string;
 };
 
-function unbuiltLandingOntoTip(branchChange: "planning" | "code") {
+// Trunk-first landing with no run at the merge. A planning-only landing may
+// reuse the first parent's build, while a code landing has no equivalent.
+export function unbuiltStoryLandingRepository(
+  branchChange: "planning" | "code",
+  base: RepositoryBuilder<string> = queuedReadyRepository(),
+) {
   const completion = freshYuiCompletion();
   const branchFiles =
     branchChange === "planning"
       ? { ".planning/landing-note.md": "docs-only landing\n" }
       : { "dashboard/landed.ts": "code at landing\n" };
-  return makeMe.aRepository
+  return withComparisonCiWorkflow(base)
+    .withRevision("built baseline", {
+      message: "ship a built revision",
+      files: { "src/built.ts": "built before story\n" },
+    })
     .withRevision("claim", yuiClaim(storyBranch))
     .withRevision("branch tip", {
       message:
@@ -75,54 +81,40 @@ function unbuiltLandingOntoTip(branchChange: "planning" | "code") {
       parents: ["landing merge"],
       author,
     })
-    .withRevision("advance after completion", advanceAfterCompletion);
+    .withRevision("advance after completion", advanceAfterCompletion)
+    .withBranch("main", "advance after completion")
+    .please();
 }
 
-// Trunk-first landing with no run at the merge: planning-only vs first parent
-// confirms Skipped and may use the parent's equivalent-build proof; a code
-// landing stays unexplained No build without ancestor figures.
-export async function publishUnbuiltStoryLanding(
-  origin: StartOrigin,
-  branchChange: "planning" | "code",
-) {
-  const { "built baseline": olderBaseline } = await publishDeclaredTrunk(
-    origin,
-    aComparisonCiTrunk().withRevision("built baseline", {
-      message: "ship a built revision",
-      files: { "src/built.ts": "built before story\n" },
-    }),
-  );
-  const commits = await publishDeclaredTrunk(
-    origin,
-    unbuiltLandingOntoTip(branchChange),
-  );
+export function unbuiltStoryLanding(origin: StartOrigin) {
+  const olderBaseline = origin.revision("built baseline");
   return {
     identity: queuedIdentity,
-    completion: commits.completion,
-    landingMerge: commits["landing merge"],
-    trunkSide: commits["trunk side"],
-    claim: commits.claim,
+    completion: origin.revision("completion"),
+    landingMerge: origin.revision("landing merge"),
+    trunkSide: origin.revision("trunk side"),
+    claim: origin.revision("claim"),
     olderBaseline,
     baseline: olderBaseline,
-    branchSide: commits["branch tip"],
+    branchSide: origin.revision("branch tip"),
+    verifiedTrunk: origin.revision("advance after completion"),
     laterWithoutBuild: 0,
     agent: claimant.agent,
     branch: storyBranch,
   };
 }
 
-async function publishLandingWithoutRun(
+async function serveLandingWithoutRun(
   page: Page,
   origin: StartOrigin,
   parentProof: "summary" | "none",
 ): Promise<SkippedLandingSetup> {
-  const setup = await publishUnbuiltStoryLanding(origin, "planning");
+  const setup = unbuiltStoryLanding(origin);
   const { olderBaseline, trunkSide, branchSide, landingMerge, completion } =
     setup;
-  const published = git(origin.origin, "rev-parse", "main");
   const committed = await publishCommittedOrigin(page, {
     repoDir: origin.origin,
-    revision: published,
+    revision: setup.verifiedTrunk,
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,
@@ -184,16 +176,16 @@ async function publishLandingWithoutRun(
   };
 }
 
-export async function publishSkippedPlanningLanding(
+export async function serveSkippedPlanningLanding(
   page: Page,
   origin: StartOrigin,
 ): Promise<SkippedLandingSetup> {
-  return publishLandingWithoutRun(page, origin, "summary");
+  return serveLandingWithoutRun(page, origin, "summary");
 }
 
-export async function publishSkippedLandingWithoutProof(
+export async function serveSkippedLandingWithoutProof(
   page: Page,
   origin: StartOrigin,
 ): Promise<SkippedLandingSetup> {
-  return publishLandingWithoutRun(page, origin, "none");
+  return serveLandingWithoutRun(page, origin, "none");
 }

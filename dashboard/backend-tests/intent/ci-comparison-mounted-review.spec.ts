@@ -4,7 +4,6 @@
 // joining the Board's check, and Actions supplies the exact runs and attempts
 // (SEED-435#read-published-ci-inputs-from-local-git slice 6).
 import { beforeEach, expect, test } from "vitest";
-import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
 import { publishCommittedOrigin } from "../../test-support/committedOrigin.ts";
 import {
   developmentBoundary,
@@ -16,7 +15,10 @@ import {
   renameExecutionCheckout,
 } from "../../test-support/support/reviewRepositoryFixture.ts";
 import { readAt } from "../../test-support/support/sharedReads.ts";
-import { completeComparedStoryHistory } from "../../test-support/support/storyCiComparisonDoneFixture.ts";
+import {
+  comparedStoryBranchRepository,
+  comparedStoryHistory,
+} from "../../test-support/support/storyCiComparisonDoneFixture.ts";
 import { defaultMixedProofs } from "../../test-support/support/storyCiComparisonEntryProofs.ts";
 import {
   serveActionsFor,
@@ -27,18 +29,17 @@ import {
   queuedIdentity,
   startOrigin,
 } from "../../test-support/support/startOrigin.ts";
-import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { heldUploadPack } from "../support/heldUploadPack.ts";
 
 // The mounted server over the declared Done history, its Actions serving
 // the first attempts and the landed rerun, the execution checkout moved
 // away, and Review counting origin's upload-packs unheld.
 let dashboard: DashboardServer;
-let setup: StoryCiComparisonSetup;
+let setup: StoryCiComparisonSetup & { readonly verifiedTrunk: string };
 let pack: ReturnType<typeof heldUploadPack>;
 
 beforeEach(async ({ onTestFinished }) => {
-  const origin = await startOrigin(queuedReadyRepository().please());
+  const origin = await startOrigin(comparedStoryBranchRepository());
   onTestFinished(() => {
     origin.cleanup();
   });
@@ -48,10 +49,10 @@ beforeEach(async ({ onTestFinished }) => {
     projectFolders: ["open-dough"],
   });
   onTestFinished(() => dashboard.close());
-  const history = await completeComparedStoryHistory(origin);
+  const history = comparedStoryHistory(origin);
   const committed = await publishCommittedOrigin(dashboard.github, {
     repoDir: origin.origin,
-    revision: git(origin.origin, "rev-parse", "main"),
+    revision: history.verifiedTrunk,
     repository: "terryyin/open-dough",
     follows: true,
     realHistory: true,
@@ -84,13 +85,15 @@ test("a Done Actions comparison and a selected range read Review at the verified
   const identity = encodeURIComponent(setup.identity);
 
   // The default comparison names each exact endpoint.
-  const [, compared] = await Promise.all([
+  const [board, compared] = await Promise.all([
     read("&fresh=1"),
     read(`&intent=ci-comparison&identity=${identity}`),
   ]);
   // The Board's fresh check and the comparison share one advertisement
   // and one transfer into Review; the absent checkout fetches nothing.
   expect(pack.calls()).toBe(2);
+  expect(board).toMatchObject({ revision: setup.verifiedTrunk });
+  expect(board).not.toMatchObject({ revision: setup.completion });
   expect(compared).toMatchObject({
     kind: "comparison",
     phase: "done",

@@ -49,6 +49,7 @@ import {
 import type { CiRunAnswer } from "../../dashboard/test-support/support/baseCiActions.ts";
 import {
   landedTrunk,
+  landedTrunkRepository,
   passedBetween,
   trunkRun,
   usableProofOf,
@@ -59,7 +60,19 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 
-test.use({ extraEnv: recheckingLandedCi });
+test.use({
+  extraEnv: recheckingLandedCi,
+  originRepository: landedTrunkRepository([
+    { title: "ci", kind: "ci-workflow" },
+    { title: "e", kind: "code" },
+    { title: "r1", kind: "planning" },
+    { title: "r2", kind: "planning" },
+    { title: "c3", kind: "code" },
+    { title: "r3", kind: "planning" },
+    { title: "x", kind: "code" },
+    { title: "r4", kind: "planning" },
+  ]),
+});
 
 // A run's CI wall time as the CI timing comparison words a build's: its
 // attempt's wall time (`wallTimeMs`) in whole seconds.
@@ -78,20 +91,13 @@ test("an execution's exact build and the refinements reusing it are one point na
   // builds a1; refinements R1 and R2 change planning only. c3 is built, but
   // no recorded landing names it; R3 changes planning only. x is built
   // without CI proof; R4 changes planning only and reuses x's timing.
-  const { revision, landing, landings } = landedTrunk(
-    origin,
-    [
-      { title: "ci", kind: "ci-workflow" },
-      { title: "e", kind: "code" },
-      { title: "r1", kind: "planning" },
-      { title: "r2", kind: "planning" },
-      { title: "c3", kind: "code" },
-      { title: "r3", kind: "planning" },
-      { title: "x", kind: "code" },
-      { title: "r4", kind: "planning" },
-    ],
-    ["e", "r1", "r2", "r3", "r4"],
-  );
+  const { revision, landing, landings } = landedTrunk(origin, [
+    "e",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+  ]);
   const e = landing("e");
   const r1 = landing("r1");
   const r2 = landing("r2");

@@ -32,6 +32,7 @@ import {
 } from "../../dashboard/test-support/support/landedCiHistory.ts";
 import {
   landedTrunk,
+  landedTrunkRepository,
   passedBetween,
   trunkRun,
   usableProofOf,
@@ -42,7 +43,16 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 
-test.use({ extraEnv: recheckingLandedCi });
+test.use({
+  extraEnv: recheckingLandedCi,
+  originRepository: landedTrunkRepository([
+    { title: "ci", kind: "ci-workflow" },
+    { title: "b", kind: "code" },
+    { title: "f", kind: "code" },
+    { title: "g", kind: "code" },
+    { title: "h", kind: "code" },
+  ]),
+});
 
 test("a cancelled landing joins the later trunk build's point a landing there also names, with no break in the line, and a failed build is a Failed gap linked to its run with no point drawn, by keyboard on a phone", async ({
   page,
@@ -52,17 +62,7 @@ test("a cancelled landing joins the later trunk build's point a landing there al
   // B's execution builds its revision; F's build at d4 is cancelled by the
   // push of d6, which an ad hoc session's landing G builds; H's build at e5
   // fails after 2 min.
-  const { landing, landings } = landedTrunk(
-    origin,
-    [
-      { title: "ci", kind: "ci-workflow" },
-      { title: "b", kind: "code" },
-      { title: "f", kind: "code" },
-      { title: "g", kind: "code" },
-      { title: "h", kind: "code" },
-    ],
-    ["b", "f", "g", "h"],
-  );
+  const { landing, landings } = landedTrunk(origin, ["b", "f", "g", "h"]);
   const b = landing("b");
   const f = landing("f");
   const g = landing("g");

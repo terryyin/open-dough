@@ -26,6 +26,7 @@ import {
 import {
   futureExcluded,
   keptTiedHistory,
+  tiedTrunkRepository,
 } from "../support/tiedRetainedHistory.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -59,11 +60,11 @@ async function projectHistory(repositories: readonly string[]) {
 
 test("the local history read orders unrecorded measured revisions and excludes a future proxy from an earlier landing", async () => {
   home = mkdtempSync(path.join(tmpdir(), "ci-prior-build-revision-order-"));
-  const origin = await startOrigin();
+  const origin = await startOrigin(tiedTrunkRepository());
   try {
-    const trunk = await keptTiedHistory(origin, home);
+    await keptTiedHistory(origin, home);
     expect(await projectHistory([origin.project])).toMatchObject(
-      futureExcluded(trunk.revision("selected")),
+      futureExcluded(origin.revision("selected")),
     );
   } finally {
     origin.cleanup();
@@ -72,15 +73,15 @@ test("the local history read orders unrecorded measured revisions and excludes a
 
 test("when Review lacks a recorded build's revision, the repository retaining it still orders the history", async () => {
   home = mkdtempSync(path.join(tmpdir(), "ci-prior-build-revision-order-"));
-  const origin = await startOrigin();
+  const origin = await startOrigin(tiedTrunkRepository());
   try {
-    const trunk = await keptTiedHistory(origin, home);
+    await keptTiedHistory(origin, home);
     // Review synced before the future build's commit.
-    const review = reviewHolding(origin, trunk.revision("selected"));
+    const review = reviewHolding(origin, origin.revision("selected"));
     const offline = takeOriginOffline(origin);
     try {
       expect(await projectHistory([review, origin.project])).toMatchObject(
-        futureExcluded(trunk.revision("selected")),
+        futureExcluded(origin.revision("selected")),
       );
     } finally {
       offline.restore();

@@ -22,10 +22,15 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import { landedAdapterComparisonAnswers } from "../../dashboard/test-support/support/storyCiComparisonAdapterAnswers.ts";
-import { publishCodeLandedBeforeCompletion } from "../../dashboard/test-support/support/storyCiComparisonEarlierLanding.ts";
+import {
+  codeLandedBeforeCompletionRepository,
+  serveCodeLandedBeforeCompletion,
+} from "../../dashboard/test-support/support/storyCiComparisonEarlierLanding.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 
 const repository = "terryyin/open-dough";
+
+test.use({ originRepository: codeLandedBeforeCompletionRepository() });
 
 test("a done adapter story compares discover builds after a merge landing", async ({
   page,
@@ -33,7 +38,7 @@ test("a done adapter story compares discover builds after a merge landing", asyn
   dashboard,
   github,
 }) => {
-  const setup = await publishCodeLandedBeforeCompletion(page, origin);
+  const setup = await serveCodeLandedBeforeCompletion(page, origin);
   const adapter = adapterProject(dashboard.home);
   const {
     answers,

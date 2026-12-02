@@ -38,6 +38,7 @@ import {
 } from "../../dashboard/test-support/support/landedCiHistory.ts";
 import {
   landedTrunk,
+  landedTrunkRepository,
   passedBetween,
   trunkRun,
 } from "../../dashboard/test-support/support/landedCiTrunk.ts";
@@ -89,7 +90,14 @@ async function advanceTrunk(origin: StartOrigin): Promise<void> {
 }
 
 test.describe("checking pending landings again", () => {
-  test.use({ extraEnv: recheckingLandedCi });
+  test.use({
+    extraEnv: recheckingLandedCi,
+    originRepository: landedTrunkRepository([
+      { title: "ci", kind: "ci-workflow" },
+      { title: "first", kind: "code" },
+      { title: "second", kind: "code" },
+    ]),
+  });
 
   test("a landing recorded while its CI runs is a pending gap after the last point, read again with each trunk reading and never on time alone, that becomes a point once its CI completes and the trunk reading refreshes", async ({
     page,
@@ -99,15 +107,7 @@ test.describe("checking pending landings again", () => {
     await pausePageClockAt(page, new Date());
     // Two landings on trunk from ad hoc sessions, a minute apart: the
     // first's build took 6 min 5 s; the second landed while its CI runs.
-    const { landing } = landedTrunk(
-      origin,
-      [
-        { title: "ci", kind: "ci-workflow" },
-        { title: "first", kind: "code" },
-        { title: "second", kind: "code" },
-      ],
-      ["first", "second"],
-    );
+    const { landing } = landedTrunk(origin, ["first", "second"]);
     const first = landing("first");
     const second = landing("second");
     const firstRun = trunkRun(
