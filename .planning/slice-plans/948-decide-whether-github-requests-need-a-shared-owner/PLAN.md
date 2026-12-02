@@ -99,7 +99,7 @@ variant. Raw telemetry stays in the checkout's private evidence `slice1/`.
 ### 2. Compare the two modes during overlapping reads and rate-limit recovery
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Replay identical reads, distinct reads and a directed wait against
 an isolated fake GitHub. In both modes the maintainer can observe which calls
@@ -130,6 +130,42 @@ Proof: Both arms have timestamped call counts, peak in-flight counts, hold
 and post-expiry arrivals by process, and consumer results. The unmodified owner
 reproduces the existing assertions for a shared read, eight turns, and one
 first request after expiry. The direct arm measures its own outcomes.
+
+Result: both anchors passed (3 cases, in the checkout and in the copy before
+the edit). The scratch variant (`github-requests.mjs` +82/−1, selected by
+`DOUGH_GITHUB_REQUEST_DISPATCH=direct`) keeps `request()` scope, in-process
+sharing, bound and cancellation. It validates with `fixedRequest`, consults
+the owner's `hold.<resource>.json` through `KeptAdmissions` before dispatch,
+runs one `gh api --include` per read, and keeps the hold before reporting a
+rate limit. Repeat, `coreCooldown` and `disconnect` still use the owner.
+Two replay runs gave identical counts:
+
+| Scenario | Owner | Direct |
+| --- | --- | --- |
+| Identical reads, 2 processes × 2 | 1 call, peak 1 | 2 calls, peak 2 |
+| Distinct reads plus CI workflow read | 11 calls, peak 8, CI answered after the turns (~1836 ms) | 12 calls (shared read sent twice), peak 12, CI answered while reads were held (~1072 ms) |
+| `Retry-After: 3` at one process | 0 calls during hold, 1 first request after expiry, recovery peak 3, 5 calls | 0 calls during hold, 4 first requests after expiry, recovery peak 4, 5 calls |
+
+Consumer answers, held-back text, reported waits and CI exit codes (75 while
+held) were equal in every scenario after normalizing fixture SHAs and times.
+The shared hold file also held back the separate CI process. The unmodified
+anchor spec under direct dispatch fails exactly on turns (11 vs 8), no owner,
+and first requests after expiry (4 vs 1).
+
+Obligations a production removal would carry, found by reading the variant:
+- `KeptAdmissions` deletes every `hold.*.draft` on construction, which is safe only with a single writer, and the post-answer re-read has no lock.
+- The 8-in-flight cap and the single recovery probe would be dropped or would need cross-process re-creation.
+- The owner's atomic `disconnect` and its keep-running-for-another-waiter behavior would be lost.
+- The owner checks the login before and after each call.
+- Archive base64 handling was not exercised.
+- Workflow repeat needs a bounded, never-resend direct path with accepted, refused and uncertain classification.
+- `coreCooldown` has no production caller.
+- No accounting covers a `gh` left by a crashed caller, which `OwnedCalls` and `earlierCallsEnded` provide today.
+- `failed` loses its `owner` field.
+
+The copy, which slice 3 reuses, is a detached worktree at
+`/Users/terryyin/.claude/jobs/5475b9b6/tmp/slice2/copy`. Its patch, the scratch
+replay spec and the normalized results are in the private evidence `slice2/`.
 
 ### 3. Measure direct calls on the same live workload
 
