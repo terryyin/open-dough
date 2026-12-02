@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner ([plan](slice-plans/934-run-the-entire-dashboard-backend-unit-suite-on-vitest/PLAN.md))
-- [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note ([plan](slice-plans/944-prove-notes-phone-note/PLAN.md))
 
 ## Backlog list
 
