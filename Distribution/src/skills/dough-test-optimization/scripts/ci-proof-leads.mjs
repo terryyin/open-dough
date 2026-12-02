@@ -149,7 +149,7 @@ export async function leadsReport(
     attempt.revision,
     requested.revision,
     ancestry,
-    scope ?? held.entries.map((entry) => entry.path),
+    scope ?? read.summary.entries.map((entry) => entry.path),
   );
   const ranking = rankedLeads(held.items);
   return {

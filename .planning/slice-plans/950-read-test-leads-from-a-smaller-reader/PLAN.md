@@ -124,7 +124,7 @@ byte-identical to slice 3's. Reader-only scripts: 1,458 lines in 9 files.
 ### 5. One scope ranking
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Fold `ci-proof-scope-gaps.mjs` into `ci-proof-scope.mjs` and simplify the
@@ -134,6 +134,12 @@ unchanged.
 
 Proof: the scope, ranking and leads tests pass, consolidated where they
 repeat one observation; the comparison route's output is unchanged.
+
+Accepted: `ci-proof-scope.mjs` holds the scope gaps; `ScopeEntry` is gone;
+the 11 reader test files pass; the comparison output is byte-identical.
+Reader-only scripts: 1,354 lines in 8 files. Slice 6 must bring
+leads, attempts, gaps, revisions and project from 782 lines to about 330 to
+reach 900.
 
 ### 6. One attempt reading
 

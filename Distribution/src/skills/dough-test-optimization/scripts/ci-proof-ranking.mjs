@@ -10,7 +10,6 @@ export const LEAD_LIMIT = 20;
 const FOLDER_LIMIT = 10;
 
 /** @typedef {import("./ci-proof-scope.mjs").ScopeItem} ScopeItem */
-/** @typedef {import("./ci-proof-scope.mjs").ScopeUnit} ScopeUnit */
 
 /**
  * Summed figures of some items of one unit: how many of them are test file
@@ -28,7 +27,7 @@ const FOLDER_LIMIT = 10;
 /**
  * One unit's ranking: the summed time of its timed items, its leads, the
  * folders shown beyond them of `folderCount`.
- * @typedef {ScopeUnit & {
+ * @typedef {Pick<ScopeItem, "unit"> & {
  *   readonly totalMs: number;
  *   readonly timedItems: number;
  *   readonly leads: readonly ScopeItem[];
@@ -41,7 +40,7 @@ const FOLDER_LIMIT = 10;
  * Every unit's totals, with how many entries hold its results, and the
  * rankings of the units with timed items, in the same order.
  * @typedef {{
- *   readonly units: readonly (ScopeUnit & Totals & { entries: number })[];
+ *   readonly units: readonly (Pick<ScopeItem, "unit"> & Totals & { entries: number })[];
  *   readonly rankings: readonly UnitRanking[];
  * }} Ranking
  */

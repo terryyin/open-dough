@@ -60,15 +60,6 @@ test("an entry holding test cases and test files is one entry: each unit is name
 
   const held = scopeOf(summary, ["tests"]);
 
-  assert.deepEqual(held.entries, [
-    {
-      path: "tests",
-      units: [
-        { unit: "case", of: 2, present: 1, missing: [2], ambiguous: [] },
-        { unit: "file", of: 1, present: 1, missing: [], ambiguous: [] },
-      ],
-    },
-  ]);
   assert.deepEqual(held.noBreakdown, ["tests"]);
   assert.deepEqual(held.gaps, [
     "tests: part 2 of 2 of its test cases missing; their results are not counted",
