@@ -223,6 +223,18 @@ deleted spec's test data; follow-up targets are now files throughout
 (`reviewedFollowUpFile`). Typecheck, 19 backend, 8 frontend and 4 e2e
 follow-up specs passed.
 
+## Execution complete
+
+Product advice: The delivered review page fits the near-future direction of
+making a story's intent reviewable in context. Two layout gaps remain, and
+[Line up Back to Board and the Files row on every pointer](../../seeds/SEED-456-streamline-review-changes.md#align-review-toolbar-and-panel-rows)
+corrects them: on coarse pointers the Files row ends about 3 px off the tab
+row, and Back to Board sits shorter than the toolbar actions beside it. The
+whole-comparison Follow up was retired as the story directed; watch whether
+reviewers miss asking an agent about a whole comparison. Choose review scope in
+one dropdown is in progress elsewhere and edits the same comparison bar and
+header, so whichever lands second must reconcile with the other.
+
 ## Decisive premises
 
 | Premise | Consuming operation | Observation (form and profile) | When | Result |

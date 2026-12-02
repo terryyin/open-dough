@@ -76,6 +76,27 @@ project” wording and heading. Scope and comparison choices stay as they are;
 - The file sidebar's Home row and the Purpose/Proof tab row end at the same
   height on the page.
 
+<a id="align-review-toolbar-and-panel-rows"></a>
+
+### Line up Back to Board and the Files row on every pointer
+
+**Identity:** SEED-456#align-review-toolbar-and-panel-rows
+
+**Goal:** Developers reviewing a story on Review changes see the layout
+[Give reviewers more room to inspect changes](#streamline-review-changes)
+promised on every device: on phones and tablets the file sidebar's Home row
+ends with the Purpose and Proof tab row, and Back to Board stands like the
+toolbar buttons beside it, its icon above its label where labels show.
+
+**Scope:** The Files row's alignment on coarse pointers; Back to Board's height,
+top edge and icon-above-label layout in the Review changes toolbar, keeping its
+narrow-page icon with tooltip and its return and keyboard behavior; and the
+test cases that execution bundled. Excluded: the Board's toolbar arrangement,
+whole-project wording, and the scope and comparison choices, which
+[Choose review scope in one dropdown](#unify-review-scope-selection) owns.
+
+**Plan:** [948 — Line up Back to Board and the Files row on every pointer](../slice-plans/948-align-review-toolbar-and-panel-rows/PLAN.md)
+
 <a id="unify-review-scope-selection"></a>
 
 ### Choose review scope in one dropdown
