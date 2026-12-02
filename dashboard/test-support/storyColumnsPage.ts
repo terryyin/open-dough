@@ -103,8 +103,11 @@ export async function openStoryColumnsJourney(
     // Origin publishes the revision, and the page reads it: after a reload,
     // after being seen again (`reload: false`), or, given the `pace` that
     // lets the paused page clock pass its steady pace, in the open page by
-    // its own revision check. A new revision can show before the cards it
-    // brings, so the page settles after it.
+    // its own revision check. That check's pace restarts when its previous
+    // answer arrives, which can land while the clock runs, so it may fall due
+    // just after the given pace ends; a second pace always reaches it. A new
+    // revision can show before the cards it brings, so the page settles after
+    // it.
     show: async (
       revision: string,
       {
@@ -116,8 +119,12 @@ export async function openStoryColumnsJourney(
     ) => {
       origin.advanceTo(revision);
       expectServedHomesReach(github, defaultRepository, revision);
-      if (pace !== undefined) await pace();
-      else if (reload) await page.reload();
+      if (pace !== undefined) {
+        await pace();
+        await untilPublishedWorkRead(page);
+        const shown = await readRevision.textContent();
+        if (!shown?.includes(shortRevision(revision))) await pace();
+      } else if (reload) await page.reload();
       else {
         await setPageVisibility(page, "hidden");
         await setPageVisibility(page, "visible");
