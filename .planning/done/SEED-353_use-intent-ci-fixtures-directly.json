@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-353#use-intent-ci-fixtures-directly",
+  "title": "Use Intent CI fixtures directly",
+  "completedAt": "2026-12-02T21:57:02.548Z",
+  "developer": "Terry Yin",
+  "agent": "Maki-chan",
+  "host": "claude"
+}

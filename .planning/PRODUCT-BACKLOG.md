@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Use Intent CI fixtures directly](seeds/SEED-353-declarative-git-test-state.md#use-intent-ci-fixtures-directly) — SEED-353#use-intent-ci-fixtures-directly ([plan](slice-plans/949-use-intent-ci-fixtures-directly/PLAN.md))
-
 ## Backlog list
 
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
