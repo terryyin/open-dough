@@ -12,7 +12,7 @@ import { pausePageClockAt } from "../dashboardTest.ts";
 import { untilPageReadsAnswered } from "../pageRequestNotes.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { GhCall } from "./fakeGitHub.ts";
-import { declaredSummaryComparisonEndpointsIn } from "./intentSummaryStoryComparisonRepository.ts";
+import { declaredSummaryComparisonCapturesIn } from "./intentSummaryStoryComparisonRepository.ts";
 import { serveSummaryComparisonStory } from "./intentSummaryStoryComparisonServing.ts";
 import { startingFromKeptSummaryComparisonStory } from "./keptPublishedStory.ts";
 import { keepLandedCiHistory } from "./landedCiHistory.ts";
@@ -67,8 +67,9 @@ export async function readKeptProjectHistory(
     ])[];
   },
 ) {
-  const endpoints = declaredSummaryComparisonEndpointsIn(origin);
-  const latest = origin.revision("later trunk");
+  const captures = declaredSummaryComparisonCapturesIn(origin);
+  const { endpoints } = captures;
+  const latest = captures.latest.revision;
   const revisions = { ...endpoints, latest };
   // Its runs' proofs are the summaries served next.
   const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});

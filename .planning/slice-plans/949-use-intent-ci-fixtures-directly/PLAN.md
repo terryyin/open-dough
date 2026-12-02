@@ -44,7 +44,7 @@ correction. Each slice reruns its proof after the wrapper is removed.
 ### 1. Serve collected scope comparisons at the existing entry
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Use the named summary and captured revision data to call
@@ -60,6 +60,15 @@ Proof: Run `intent-project-scope-timing-history.spec.ts`,
 `intent-scope-collected-file-timing-gaps.spec.ts` on the ordinary E2E runner.
 Trace any shared input changes and run the reached consumers. Check the in-use
 serving entry and disappearance of the wrapper with a source search.
+
+Accepted proof: `declaredSummaryComparisonCapturesIn` now holds the capture
+ranges with the named history; the four scoped specs and the kept-history
+reader in `projectScopeHistoryFixture.ts` call `serveSummaryComparisonStory`
+directly. The four specs, the prior-build consumers
+(`intent-ci-done-prior-build`, `intent-ci-done-prior-states`,
+`intent-ci-prior-build-average`, `intent-scope-prior-build-states`) and
+`intent-project-scope-timing-refresh` passed strictly on Chromium; the source
+search finds no `serveCollectedScopeStory`.
 
 ### 2. Use the named Taken workspace path
 

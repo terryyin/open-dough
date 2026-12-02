@@ -19,7 +19,11 @@ import {
 import { showIntentFiles } from "../../dashboard/test-support/intentModePage.ts";
 import { childName } from "../../dashboard/test-support/intentScopeProofPage.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
-import { declaredSummaryComparisonHistory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import {
+  declaredSummaryComparisonCapturesIn,
+  declaredSummaryComparisonHistory,
+} from "../../dashboard/test-support/support/intentSummaryStoryComparisonRepository.ts";
+import { serveSummaryComparisonStory } from "../../dashboard/test-support/support/intentSummaryStoryComparisonServing.ts";
 import { summaryComparisonChanges } from "../../dashboard/test-support/support/intentSummaryStoryComparisonShared.ts";
 import {
   collectingLandedCi,
@@ -35,7 +39,6 @@ import {
   recordScopeHistoryLandings,
   retainedProofs,
   serveCollectedScopeFileRuns,
-  serveCollectedScopeStory,
 } from "../../dashboard/test-support/support/scopeHistoryCollection.ts";
 import { openSummaryComparison } from "../../dashboard/test-support/support/selectDoneStoryForSummaryComparison.ts";
 import { land } from "../../dashboard/test-support/support/startSessionLandingContext.ts";
@@ -62,8 +65,9 @@ test("a Done folder and file keep their collected history through Proof and Purp
   origin,
   github,
 }) => {
-  const { setup, baseline, completion, latest } =
-    await serveCollectedScopeStory(page, origin, {});
+  const { endpoints, baseline, completion, latest } =
+    declaredSummaryComparisonCapturesIn(origin);
+  const setup = await serveSummaryComparisonStory(page, origin, endpoints, {});
   const newest = await resultToLand(dashboard, "later-folder-history.txt");
   recordScopeHistoryLandings(dashboard, origin, setup.identity, [
     {

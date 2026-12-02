@@ -147,6 +147,27 @@ export function declaredSummaryComparisonEndpointsIn(
   };
 }
 
+// The ranges a scoped landing history captures over the history, and the
+// comparison endpoints with trunk verified at the later unmeasured head.
+export function declaredSummaryComparisonCapturesIn(
+  origin: Pick<StartOrigin, "revision">,
+) {
+  const endpoints = declaredSummaryComparisonEndpointsIn(origin);
+  const latest = origin.revision("later trunk");
+  return {
+    endpoints: { ...endpoints, verifiedTrunk: latest },
+    baseline: {
+      base: origin.revision("locations"),
+      revision: endpoints.baseline,
+    },
+    completion: {
+      base: origin.revision("trunk before landing"),
+      revision: endpoints.completion,
+    },
+    latest: { base: origin.revision("later test"), revision: latest },
+  };
+}
+
 // The six first-parent predecessors a kept prior-reference case measures.
 export function declaredSummaryComparisonPriors(
   origin: Pick<StartOrigin, "revision">,
