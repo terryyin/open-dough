@@ -297,15 +297,53 @@ without reconstructing routine file writes, Git commands or setup-only CLI calls
 
 **Identity:** SEED-353#declare-recently-done-repository-state
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/943-declare-recently-done-repository-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"e44451fa4942e8f3003dd821058ba1ef83ab99544a1abb7e4e5c42728c75e1a1","plan":"5d98c1a18948d518dfa2f74931648c3aea123443a983d02671fae79874bd1f68"}}
 ```
 
-**For / why.** A developer can trace a Recently done card, page or session selection to the declared completion records and timestamps in the repository.
+**Goal.** A developer reading a Recently done test can trace each card, page
+entry or session selection to the declared done records, completion times and
+published revision the Board reads. A case that depends on a completion
+outside the Board window declares that time instead of rewriting a real
+record through Git and the backlog CLI.
 
-**Boundary.** Done-catalog and progressive Board repository setup, including affected story, navigation, session and frontend readers. Keep malformed bytes, latency boundaries and later publication when the reader observes them.
+**Scope.**
 
-**Evaluation and safe stopping point.** The declared starting state explains
-the maintained results this family owns. The checks that observe those results
-remain independently evaluable even if the other fixture stories wait.
+- Audit Done-catalog, progressive Board, review-state, record-gap, latency,
+  session, frontend and backend readers by the purpose of the observer. The
+  audit at `d5f0ef77a` found these cases already declare done records,
+  catalogs and named revisions through MakeMe. Later publications, held
+  reads, the unwritable review-state file, real one-shot execution and its
+  Git observations remain actions and observations. They keep their current
+  arrangement.
+- The remaining residue is in the two ad hoc session journeys. The selection
+  journey publishes Intent locations and backdates the Done completion past
+  the Board window by writing, cataloguing, committing and pushing, then
+  reads `main` through `rev-parse`. The review-cue journey also reads the
+  revision it serves through `rev-parse`. Declare those publications through
+  the existing declared-revision path and take the served revisions from the
+  fixture.
+- The real ad hoc completion stays. Its record facts, including saved Intent
+  coverage, come from that completion. [Completed Review](#declare-completed-review-repository-histories)
+  owns how the shared ad hoc completion fixture builds its history.
+- Recently done behavior and the shared completion-time helper's other
+  callers are outside this increment.
 
-[Mapped slices](../slice-plans/943-declare-recently-done-repository-state/PLAN.md) await refinement.
+**Key examples.**
+
+1. A retained ad hoc session's Done story is declared on the published trunk
+   as completed 40 days ago, with the catalog rebuilt beside it. In
+   Development, selecting an older execution session leaves the card hidden.
+   Selecting the ad hoc session reveals and selects the card beyond the
+   window. Intent still shows the saved coverage and the story's own baseline
+   and completion.
+2. Confirmed ad hoc and repeated story sessions share Review changes. The page
+   is served the trunk revision that the fixture names after completion,
+   without reading `main` through Git.
+3. A progressive refresh already names revisions A to E and moves trunk after
+   each observation. It keeps that arrangement and its held reads.
+
+**Safe stopping point.** Both ad hoc journeys pass with their observations
+unchanged. A before/after reading of the selection journey's arrangement
+under ADR 0010 accepts the change.
+
+[Slice plan](../slice-plans/943-declare-recently-done-repository-state/PLAN.md).

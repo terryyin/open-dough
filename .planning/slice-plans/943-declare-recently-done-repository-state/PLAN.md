@@ -3,59 +3,109 @@
 **Identity:** SEED-353#declare-recently-done-repository-state
 **Source:** [Declare Recently done repository state through MakeMe](../../seeds/SEED-353-declarative-git-test-state.md#declare-recently-done-repository-state)
 
-Awaiting story refinement — not ready for slice-plan refinement or execution.
+## Goal and scope
 
-## Mapped outcome
+Make the publications that explain the two ad hoc Recently done session
+journeys visible as declared revisions. Use the source story's examples 1 and
+2. The audit at `d5f0ef77a` found that the Done-catalog, progressive,
+review-state, record-gap, latency, session-sidebar, frontend and backend
+readers already declare their done records, catalogs and named revisions.
+They are outside the change (example 3). The real ad hoc completion and the
+history built by `retainAdHocCompletedStory` belong to
+[completed Review](../941-declare-completed-review-repository-histories/PLAN.md).
+`publishDoneStoryCompletedAt` keeps its other callers.
 
-A developer can trace a Recently done card, page or session selection to the declared completion records and timestamps in the repository.
+## Current decisions
 
-Done-catalog and progressive Board repository setup, including affected story, navigation, session and frontend readers. Keep malformed bytes, latency boundaries and later publication when the reader observes them.
+- Publish through the existing `StartOrigin.publishRevision`. It renders
+  the declared facts onto the execution checkout with the product encoders,
+  rebuilds the done catalog from every record there, pushes and returns the
+  published revision. Publish `intentTrunkRevision` in place of
+  `publishIntentTrunk`. For the backdate, take the record that the real
+  completion wrote and publish it as `doneRecords` with `completedAt` set 40
+  days back. That removes the record rewrite, `catalog-done` CLI run, commit,
+  push and `rev-parse`. No shared builder change is needed.
+  [Start origin](../../../dashboard/test-support/support/startOrigin.ts) ·
+  [Revision files](../../../Distribution/tests/support/repository-revision-files.mjs) ·
+  [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+- `retainAdHocCompletedStory` additionally returns `trunk`, the revision
+  `advanceCompletedTrunk` already returns. The review-cue journey serves
+  that revision. The two journeys are its only callers. Completed Review is
+  executing against this helper. At execution start, check
+  `git log` for the helper and both specs on fetched trunk. Adopt any named
+  trunk revision the helper already exposes instead of adding a second one.
+- Keep the real completion, its Intent coverage and the trunk advance, plus
+  every Recently done, Intent and Review observation. Keep
+  `published !== linked.completion` and the baseline assertions; they now
+  read the declared publication's revision.
+  [ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#durable-project-state-and-local-operational-state) ·
+  [ADR 0002](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md#5-use-a-clear-domain-model-and-map-directly-to-it-throughout-the-solution)
+- Under [ADR 0010](../../../docs/adrs/0010-definition-of-improvement-accepted.md),
+  compare the selection journey's `publishRetainedSessions` before and after.
+  Before: an imperative trunk publication, an imported helper that reads,
+  rewrites, catalogues, commits and pushes, then a `rev-parse`. After: two
+  declared publications returning their revisions. Keep the change when the
+  completion time and served revision read from the arrangement with equal
+  observations. Record that reading with the focused proof.
 
-The common repository description owns files, authored revisions, ordered
-parents and named branch heads. Harnesses own copies, installation and I/O.
-Trace consumer purpose before migrating shared setup. Existing claims,
-comparisons and actual changes stay visible when they are under proof. Check
-this provisional mapping against current trunk, relevant ADRs and the North
-Star when refining the story. Confirm decisive premises and sizing then.
+## Ordered slices
 
-## Provisional slices
-
-### 1. Recently done cases declare completed story facts directly
+### 1. Ad hoc Recently done sessions read declared completion publications
 
 Type: Behavior
 Status: planned
 
-Behavior: Done records, backlog membership and neighboring files go to the published
-revision as facts. The catalog's observed membership, exact malformed cases, age
-filters and session association remain independently checked.
+Behavior: A retained ad hoc session's Done story is published as completed
+40 days ago, beside declared Intent locations. In Development, the older
+execution session leaves the card hidden, and the ad hoc session reveals and
+selects it beyond the window. Intent still shows the saved coverage and the
+story's own baseline and completion. The review-cue journey's page is served
+the trunk the fixture names after completion.
 
-Proof: Trace every recentlyDoneRecords.publishedFiles caller in dashboard and e2e.
-Use existing done-record facts and renderer at the fake service or Git boundary as
-appropriate. Keep the synchronous fake GitHub answerer and readers that consume
-actual bytes.
+Approach: Change the selection journey's arrangement and the review-cue
+journey's served revision as the decisions above describe. Add `trunk` to
+the ad hoc fixture's result. Remove the now-unused `git` and helper imports.
 
-### 2. Progressive Done journeys read revision facts at each observed point
+Proof: `sessions/recently-done-sessions-select-ad-hoc.spec.ts` and
+`sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts`, with the
+command below.
 
-Type: Behavior
-Status: planned
+## Proof selection and consumer trace
 
-Behavior: The initial and updated catalogs are identified by named revisions. Held
-reads, navigation, refresh, page growth and new sessions still happen in their
-intended order.
+`retainAdHocCompletedStory` has only these two callers. `intentTrunkRevision`
+and `StartOrigin.publishRevision` stay unchanged. Shared files gain nothing
+else, so the focused selection covers every consumer.
 
-Proof: E2E recently-done-progressive-* and related recently-done sessions and board
-journeys. Follow recentlyDoneProgressive, recentlyDoneProgressiveJourney and refresh
-helpers to every affected reader.
+```sh
+caffeinate -s -i npm run --silent test:e2e -- sessions/recently-done-sessions-select-ad-hoc.spec.ts sessions/recently-done-sessions-review-cue-ad-hoc.spec.ts --workers=2
+```
 
-## Local verification
+## Decisive premises
+
+Observed in the owned checkout at `d5f0ef77a` on 2026-12-02 with Node
+24.21.0, a fresh `npm ci`, cached Chromium and real local Git fixtures. The
+machine was awake on AC power under `caffeinate`, load about 3.5, with two
+workers. The command above ran with `OPEN_DOUGH_E2E_PROOF_RECORD` and
+without `NO_COLOR`, `FORCE_COLOR` or `GIT_ALTERNATE_OBJECT_DIRECTORIES`.
+Scratch edits were reverted before any record write.
+
+| Premise | Observation and result |
+| --- | --- |
+| The journeys pass today | Baseline: 2 selected, both passed; runner and strict verdicts passed. |
+| The declared publication replaces the imperative one | The scratch application of slice 1 typechecked. Both journeys passed, and the selection journey reached its window, Intent coverage and baseline steps. |
+| The selection proof discriminates the backdate | With the completion kept at its real time, the selection journey failed at `reviewCue(executionTitle)).toHaveCount(0)` in the Development window step. |
+| The review-cue journey's served revision | Serving `linked.completion` instead still passed. The revision is consistent arrangement only, and the slice claims no proof for it. |
+
+## Planning review and local verification
+
+Slice-plan refinement was not needed. The plan has one slice with one proof
+loop, well within the eight-slice limit, sized under 15 active minutes on a
+change already applied once as scratch. This review identified no remaining
+slice-specific concern.
 
 Follow the [shared failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
-Select MakeMe and, for E2E, page objects with the installed test-entry selector
-before authoring. Keep default timeouts and never use `test.slow()`.
-Run long local gates from a fully awake macOS machine on AC power under
-`caffeinate -s -i`. Keep focused backend and frontend proofs on Vitest and
-browser journeys on Playwright. Put
-`npm run --silent lint -- --authored &&` before a delegated focused proof
-runner. Use the consumer trace before changing a shared contract and give its
-observers a proof disposition. Record a matched before/after representative
-fixture reading and independent result under ADR 0010.
+Apply the installed MakeMe and page-object selection before test edits, keep
+default timeouts and never use `test.slow()`. Run long macOS checks from a
+fully awake machine on AC power under `caffeinate -s -i`. Delegated focused
+proofs start with `npm run --silent lint -- --authored &&` before their
+runner.
