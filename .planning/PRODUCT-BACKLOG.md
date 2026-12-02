@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Prove Notes' note on a phone without hover](seeds/SEED-455-tidy-the-board-toolbar.md#prove-notes-phone-note) — SEED-455#prove-notes-phone-note ([plan](slice-plans/944-prove-notes-phone-note/PLAN.md))
 - [Give reviewers more room to inspect changes](seeds/SEED-456-streamline-review-changes.md#streamline-review-changes) — SEED-456#streamline-review-changes ([plan](slice-plans/945-give-reviewers-more-room-to-inspect-changes/PLAN.md))
 - [Choose review scope in one dropdown](seeds/SEED-456-streamline-review-changes.md#unify-review-scope-selection) — SEED-456#unify-review-scope-selection ([plan](slice-plans/946-choose-review-scope-in-one-dropdown/PLAN.md))
-- [Declare Intent source and story-change histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-review-repository-state) — SEED-353#declare-intent-review-repository-state ([plan](slice-plans/938-declare-intent-review-repository-state/PLAN.md))
 
 ## Backlog list
 

@@ -4,7 +4,7 @@ status: active
 planted: 2026-11-14
 planted_during: Terry reviewed Git setup in the file-diff follow-up admission test
 trigger_when: selected from the product backlog
-scope: fourteen stories (six remaining)
+scope: fourteen stories (five remaining)
 ---
 
 # SEED-353 — Declarative Git test state
@@ -42,27 +42,25 @@ Under [ADR 0010](../../docs/adrs/0010-definition-of-improvement-accepted.md), co
 
 | Order | Receiving story | Original promises and scenario ownership |
 | --- | --- | --- |
-| 9 | [Declare Intent source and story-change histories through MakeMe](#declare-intent-review-repository-state) | Authenticated Intent sources and selected-story file changes. |
 | 10 | [Declare Intent CI repository histories through MakeMe](#declare-intent-ci-repository-histories) | Intent CI endpoints, runs and scope timing. |
 | 11 | [Declare active Review repository histories through MakeMe](#declare-active-review-repository-histories) | Local and published active Review, including shared refresh. |
 | 12 | [Declare completed Review repository histories through MakeMe](#declare-completed-review-repository-histories) | Completed, kept and recorded Review histories and their session links. |
 | 13 | [Declare Board readiness repository state through MakeMe](#declare-board-readiness-repository-state) | Board story readiness, plan navigation and supplier agreements. |
 | 14 | [Declare Recently done repository state through MakeMe](#declare-recently-done-repository-state) | Recently done records, catalog and progressive Board reads. |
 
-The December 1 residue from the runtime and observation story is preserved
-across these six stories. Intent source and changes goes first because its
-fixtures directly express the Purpose a developer reads. Intent CI follows for
-the proof side of that journey. Active Review precedes completed Review to learn
+The remaining stories carry the December 1 residue from the runtime and
+observation story. Intent CI covers the proof side of Intent's published
+source and changes journey. Active Review precedes completed Review to learn
 from branch and worktree histories before more complex merge attribution.
 Board readiness and Recently done retain independent proof and can wait.
 Shared materializers and fixture imports do not create a start dependency.
 
 The December 1 scan at `f08a8e945` identified about 75 candidate files across
-these families. The selected story checks the current state at `0fde63aa7`.
-Some candidates now already declare their facts, and some Git calls are
-observations or actions. Each receiving story audits remaining direct and
-indirect setup by the purpose of the observer. The root test directories and
-the earlier runtime, launch and retained landing work establish that boundary.
+the original set of families. Some candidates already declare their facts,
+and some Git calls are observations or actions. Each receiving story audits
+remaining direct and indirect setup by the purpose of the observer. The root
+test directories and the earlier runtime, launch and retained landing work
+establish that boundary.
 Keep existing assertions and close each family independently. Stop and reassess
 a story whose discovered residue exceeds its slice budget.
 
@@ -71,59 +69,6 @@ a story whose discovered residue exceeds its slice budget.
 Extend the [repository builder](../../Distribution/tests/support/repositoryTestData.mjs) and its [materializer](../../Distribution/tests/support/repository-fixture.mjs) directly as MakeMe data builders rather than adding or expanding wrappers in `dashboard/test-support/`. Another framework, renamed imperative helpers or doing nothing retains the duplication.
 
 The 2026-11-15 scan at `d25751dd51970273d7e5622b21cb66209a14e083` found 104 candidate specs (50 backend, 44 E2E, 10 integrated), matching `git`, `commitAll`, `commitAllAs`, `writeAt` calls or `randomUUID`. Actions/observations are included; differently named indirect setup is omitted. Eight repository checks passed. Neither establishes a full migration or speedup.
-
-<a id="declare-intent-review-repository-state"></a>
-
-### Declare Intent source and story-change histories through MakeMe
-
-**Identity:** SEED-353#declare-intent-review-repository-state
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/938-declare-intent-review-repository-state/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"704a6ded2be8dec9f0a85179282460db3b8bf868f30079541b9f222a636b25b6","plan":"941cf981adb324dac3eaf4e28294c0f3a34ca34bc9787f0ea697b40fde9026bf"}}
-```
-
-**Goal.** A developer reading an Intent source or story-file test can see which
-published revision and story change the case exercises, including the author,
-locations, removed paths and compared trees. The case explains the Purpose or
-diff the dashboard is expected to show.
-
-**Scope.**
-
-- Declare the starting repository for authenticated Intent candidates,
-  locations, file-at and inventory reads and their scoped project-browse
-  cases. Preserve cold, warm, Board-confirmed, excluded and unreadable pins
-  and their independent remote-operation and exact-content checks.
-- Declare Taken branch source, claim and authored changes, including moves
-  across location boundaries. Declare Done story source, completion and
-  later trunk as named revisions where they are starting conditions.
-- Keep workspace activity, corruption, shallow boundaries, later
-  publications and follow-up launches visible when the case observes them.
-  An independent Git read that establishes the expected answer stays an
-  observation. Use release, routing and transport fixtures according to the
-  case's boundary.
-- Migrate affected setup in backend, browser, frontend and shared consumers by
-  scenario purpose. Leave CI proof, Review-specific history, Board readiness
-  and Recently done state to their linked stories. Retain already declarative
-  histories, the runner cutover and synchronous fake GitHub publication contract.
-
-**Key examples.**
-
-1. An older confirmed tree and a newer trunk carry different test text and
-   settings. An authenticated Intent read returns the older pin's exact
-   bytes and selection. An unpublished pin is refused, and a failed or warm
-   read keeps its distinct transport and response observation.
-2. A Taken claim and published branch declare a changed spec, an added spec,
-   a removal and renames into, out of and between locations. Opening Intent
-   shows each renamed file once at its destination, keeps deletions at their
-   removed paths and shows the same changed-file diff as Review changes.
-3. A Done story's completion and a later trunk revision differ. Selecting
-   the Done story shows its completion comparison, and browsing a file
-   reads the correct source revision even when locations are absent. A
-   follow-up retains its exact reviewed line, file or comparison target.
-
-**Safe stopping point.** The named source, Taken and Done Intent example
-families read from declared state with their previous assertions green.
-A developer can compare the setup before and after without waiting for
-CI, Review or Board fixture work.
 
 <a id="declare-intent-ci-repository-histories"></a>
 
