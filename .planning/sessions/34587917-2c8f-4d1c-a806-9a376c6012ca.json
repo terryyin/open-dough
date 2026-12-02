@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "34587917-2c8f-4d1c-a806-9a376c6012ca",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T08:20:37.045Z",
+  "story": "SEED-455#prove-notes-phone-note",
+  "ranges": [
+    {
+      "base": "b37e9b9476445959ef807300b8dfad9fbbc7e9dd",
+      "candidate": "215ca2c51cce23d707b25db8f730195cfc92e679"
+    }
+  ]
+}
