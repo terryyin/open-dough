@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -12,7 +13,6 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
-import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
 import { requestRunArtifact } from "../../test-support/support/runArtifacts.ts";
 import {
   startOrigin,
@@ -61,13 +61,8 @@ test("successive preparations install current working-tree source without a pers
   const origins = cleanUpOrigins();
   const source = path.join(directory, "skills");
   const installedMarker = ".claude/skills/dough-execute-plan/current-source";
-  for (const skill of installedStartSkills) {
-    cpSync(
-      path.join(repoRoot, "Distribution", "src", "skills", skill),
-      path.join(source, skill),
-      { recursive: true },
-    );
-  }
+  for (const skill of installedStartSkills)
+    mkdirSync(path.join(source, skill), { recursive: true });
   for (const value of ["first run", "changed working tree"]) {
     writeFileSync(
       path.join(source, "dough-execute-plan", "current-source"),

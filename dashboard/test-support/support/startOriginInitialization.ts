@@ -14,6 +14,7 @@ import {
   commitDeclaredRevision,
   declaredParents,
 } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { placeDeclaredBranches } from "../../../Distribution/tests/support/repository-history.mjs";
 import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import {
   createStartOriginPreparationDirectory,
@@ -31,7 +32,7 @@ import {
 } from "./fixtureOriginRoute.ts";
 import { describedWorkspaces } from "../../../Distribution/tests/support/repository-workspace.mjs";
 import {
-  leaveTrunkUnfetched,
+  materializeStartTrunk,
   materializeStartWorkspace,
 } from "./startOriginWorkspace.ts";
 
@@ -107,9 +108,23 @@ export async function initializeStartOrigin(
             declaredParents(revision, commits),
           ),
         );
-      await exec("git", ["-C", project, "push", "--quiet", "origin", "main"]);
+      if (description.branches?.main === undefined)
+        await exec("git", ["-C", project, "push", "--quiet", "origin", "main"]);
     }
-    await leaveTrunkUnfetched(project, description.revisions, commits);
+    const declaredTrunk = shared ? description.branches?.main : undefined;
+    if (shared)
+      await placeDeclaredBranches(
+        project,
+        Object.fromEntries(commits),
+        description.branches,
+        "origin",
+      );
+    await materializeStartTrunk(
+      project,
+      description.revisions,
+      commits,
+      declaredTrunk,
+    );
     for (const workspace of describedWorkspaces(description))
       await materializeStartWorkspace(project, workspace, commits);
     return Object.fromEntries(commits);

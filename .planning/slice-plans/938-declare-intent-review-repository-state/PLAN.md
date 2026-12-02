@@ -108,7 +108,7 @@ version supports the readability comparison. Timing remains inconclusive.
 ### 2. Installed start origins honor declared branch heads
 
 Type: Structure
-Status: planned
+Status: done
 
 Structure: consume the existing branch facts in start-origin materialization
 for slice 3. Use `startOriginInitialization.ts` for a copied prepared prefix
@@ -130,6 +130,15 @@ and default behavior. Run
 `npm run --silent test:dashboard:backend -- launches/start-origin-declared-parent.spec.ts launches/start-origin-isolation.spec.ts launches/start-origin-private.spec.ts launches/start-origin-default.spec.ts launches/start-origin-concurrent-copies.spec.ts --workers=2`
 and the demand proof if the preparation path is implicated. Run dashboard
 typecheck because both Playwright and Vitest consume the typed fixture.
+
+Execution proof: all 13 focused backend cases, including demand, and all 9
+Distribution repository fixture cases passed. Dashboard typecheck passed. The
+shared and private cases independently read bare refs and fork blobs, ordered
+merge parents, local and tracking trunk refs, and the workspace-only commit.
+Moving common preparation outside the concurrent-copy case and shrinking the
+source-marker fixture kept both isolation cases within the default timeout.
+The declared-parent spec passed all 5 cases after the refactor separated the
+shared and private paths. Dashboard typecheck passed again.
 
 ### 3. Taken story changes come from a declared claim and branch
 

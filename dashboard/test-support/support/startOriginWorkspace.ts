@@ -22,19 +22,21 @@ const exec = promisify(execFile);
 const git = (cwd: string, ...args: string[]) =>
   exec("git", ["-C", cwd, ...args]);
 
-// Trunk revisions from the first one stating `fetched: false` are published
-// to origin, but the project's `main` and its tracking ref stay on the
-// revision before it.
-export async function leaveTrunkUnfetched(
+// Match the copied origin's declared main after building its suffix. A
+// revision stating `fetched: false` keeps both local refs at the previous one.
+export async function materializeStartTrunk(
   project: string,
   revisions: StartRepository["revisions"],
   commits: ReadonlyMap<string, string>,
+  declaredTrunk?: string,
 ) {
   const unfetched = revisions.findIndex(({ fetched }) => fetched === false);
-  if (unfetched < 1) return;
-  const fetched = commits.get(revisions[unfetched - 1]?.name ?? "") as string;
-  await git(project, "reset", "--quiet", "--hard", fetched);
-  await git(project, "update-ref", "refs/remotes/origin/main", fetched);
+  const fetched =
+    unfetched > 0 ? revisions[unfetched - 1]?.name : declaredTrunk;
+  if (fetched === undefined) return;
+  const head = commits.get(fetched) as string;
+  await git(project, "reset", "--quiet", "--hard", head);
+  await git(project, "update-ref", "refs/remotes/origin/main", head);
 }
 
 // The workspace's branch from its named trunk revision, checked out at
