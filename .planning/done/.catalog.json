@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-457_restore-live-dashboard-updates-after-a-redeploy.json",
+      "identity": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
+      "completedAt": "2026-12-02T23:33:23.415Z",
+      "blob": "72989be5b1e72f01af39c6266860fd497e08e60f"
+    },
+    {
       "fileName": "SEED-423_read-test-leads-from-a-smaller-reader.json",
       "identity": "SEED-423#read-test-leads-from-a-smaller-reader",
       "completedAt": "2026-12-02T23:09:11.286Z",
