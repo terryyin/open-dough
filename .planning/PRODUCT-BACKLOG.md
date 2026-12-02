@@ -29,10 +29,10 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Decide whether GitHub requests need a shared owner process](seeds/SEED-423-shrink-the-installed-distribution.md#ask-github-without-a-shared-request-owner) — SEED-423#ask-github-without-a-shared-request-owner ([plan](slice-plans/948-decide-whether-github-requests-need-a-shared-owner/PLAN.md))
+- [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
 
 ## Backlog list
 
-- [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response
 - [Restore live dashboard updates after a redeploy](seeds/SEED-457-dashboard-traffic-follow-ups.md#restore-live-dashboard-updates-after-a-redeploy) — SEED-457#restore-live-dashboard-updates-after-a-redeploy
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Koharu-chan",
+  "email": "koharu-chan@example.org",
+  "identity": "SEED-457#shrink-the-sessions-overview-response",
+  "mode": "story-branch",
+  "branch": "claude/shrink-the-sessions-overview-response",
+  "host": "claude"
+}
