@@ -179,18 +179,26 @@ count, following a session choice. Focused runs: 79 frontend and 42 e2e specs.
 ### 5. Sidebar Home row aligns with the Purpose and Proof tabs
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: With files shown, the file sidebar's Home / Intent only / Changes
-only row and the reading pane's tab row (Purpose and Proof, or CI comparison
-and Intent coverage on Home) end at the same height, at default and 390 px
-widths where both show.
+only row and the reading pane's Purpose and Proof tab row end at the same
+height, at default and 390 px widths where both show.
+
+Narrowed during execution: Story Home's tabs sit below its changed-file count
+(slice 4's recorded decision), so one sidebar row height cannot also match
+them; the story promises the Purpose and Proof row only.
 
 Approach: size `files-sidebar-actions.css`'s row to the tab row's height
 through a shared custom property instead of independent paddings.
 
 Proof: layout case comparing the two rows' bottom edges (within 1 px), in the
 Intent story layout spec family that already measures the file sidebar.
+
+Accepted proof: `intent-files-actions-alignment-desktop.spec.ts` (fine-pointer
+instance, in `desktopSpecs`) failed before the change with the Files row 9 px
+above the tab row at 1280 and 390 px; `--intent-tab-row-end` in
+`intent-tabs.css` now sizes both.
 
 ### 6. Retire the unreached story-comparison follow-up path
 

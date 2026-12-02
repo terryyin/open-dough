@@ -1,8 +1,11 @@
 /* The Files sidebar's first row keeps Home, Intent only and Changes only
    in one row; a filter whose label runs out of room wraps its label inside
-   the control instead of overflowing. Coarse pointers get 44px targets. */
+   the control instead of overflowing. Coarse pointers get 44px targets.
+   The row ends where the reading pane's tab row ends (./intent-tabs.css). */
 .files-actions {
   flex: none;
+  box-sizing: border-box;
+  min-height: var(--intent-tab-row-end);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;

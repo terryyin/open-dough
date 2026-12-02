@@ -1,6 +1,14 @@
 /* Intent's tabs (./IntentTabs.tsx): a row of plain tab labels standing on
    the line under their row, the selected tab in the accent and underlined
    so it joins the panel below it. */
+/* A tab's height, and where a tab row standing at the top of a pane
+   ends: the Files sidebar's first row ends there too
+   (./files-sidebar-actions.css). */
+:root {
+  --intent-tab-height: calc(var(--control-size) - 4px);
+  --intent-tab-row-end: calc(var(--space-3) + var(--intent-tab-height));
+}
+
 .intent-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -10,7 +18,7 @@
 
 .intent-tab {
   box-sizing: border-box;
-  min-height: calc(var(--control-size) - 4px);
+  min-height: var(--intent-tab-height);
   padding: 0 var(--space-2);
   border: 0;
   border-bottom: 2px solid transparent;
