@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yua-chan",
+  "email": "yua-chan@example.org",
+  "identity": "SEED-455#prove-notes-phone-note",
+  "mode": "story-branch",
+  "branch": "claude/prove-notes-note-on-a-phone-without-hover",
+  "host": "claude"
+}
