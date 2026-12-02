@@ -76,7 +76,6 @@ test("an entry holding test cases and test files is one entry: each unit is name
   );
 
   const text = tableOf(held);
-  assert.doesNotMatch(text, /^Selection/m);
   assert.deepEqual(sectionOf(text, "Scope totals"), [
     "Scope totals per unit; results, time, shares and means never cross units",
     " unit entries paths results time s untimed",

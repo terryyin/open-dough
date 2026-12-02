@@ -26,21 +26,6 @@ function intentLocations(root) {
 // A scope path as a repository path: no leading `./` or trailing `/`.
 const repositoryPath = (path) => path.replace(/^\.\//, "").replace(/\/+$/, "");
 
-/**
- * REQUEST's project: the checkout holding its `directory`, the requested
- * `revision` (default HEAD), its repository (`repository`, else the origin
- * remote's), its configured CI, asked of GitHub through GITHUB or run in
- * the checkout, and the scope: the request's paths, else its Intent
- * locations, else undefined for every entry a summary holds.
- * Rejected when any of these cannot be known.
- * @param {{
- *   directory: string;
- *   revision?: string;
- *   scope?: readonly string[];
- *   repository?: string;
- * }} request
- * @param {import("./ci-proof-read.mjs").GitHubAsks} gitHub
- */
 export async function projectOf(request, gitHub) {
   const root = await revisions.checkoutRoot(request.directory);
   const settings = readCiConfiguration(root);

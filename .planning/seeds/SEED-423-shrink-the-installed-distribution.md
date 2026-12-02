@@ -82,7 +82,9 @@ that installs Open Dough carries less code that only this table uses.
   Dashboard and `dough-execute-plan` use them too. The interpretation of
   leads stays in `evidence-and-leads.md`.
 - Size. The eleven reader-only scripts total 1,753 lines at `d9f8c4739`.
-  The story aims for 600 to 900, with their tests shrinking to match.
+  The story aims for about 1,100, with their tests shrinking to match:
+  below that, observed diagnostics such as the `--summary` refusal reasons
+  would go.
 
 **Key examples.**
 

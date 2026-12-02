@@ -1,9 +1,8 @@
 // The gaps a lead reading (./ci-proof-leads.mjs) states in its evidence: a
 // summary the project retains elsewhere, read from a file and checked
 // (./ci-proof-check.mjs); why CI could not answer; why a read gave no usable
-// summary; how the attempt's revision relates to the requested one by local
-// Git (./ci-proof-revisions.mjs); and the gap of the attempt chosen
-// (./ci-proof-attempts.mjs).
+// summary; and how the attempt's revision relates to the requested one by
+// local Git (./ci-proof-revisions.mjs).
 import { readFileSync, statSync } from "node:fs";
 import { defaultAdapterTimeoutMs } from "../../dough-execute-plan/scripts/ci-command-run.mjs";
 import {
@@ -15,14 +14,6 @@ import { checkedRetainedSummary, checkedSummary } from "./ci-proof-check.mjs";
 import { SUMMARY_READ_LIMIT_BYTES } from "./ci-proof-contract.mjs";
 import { changedPaths, commitsBetween } from "./ci-proof-revisions.mjs";
 
-/**
- * The summary in FILE, within the summary read limit, checked as ATTEMPT's
- * in REPOSITORY, or by REPOSITORY alone when CI named no attempt; otherwise
- * why it cannot be used.
- * @param {string} file
- * @param {string} repository
- * @param {import("./ci-proof-attempts.mjs").ListedAttempt} [attempt]
- */
 export function fileSummary(file, repository, attempt) {
   let text;
   try {
@@ -43,11 +34,6 @@ export function fileSummary(file, repository, attempt) {
     : checkedRetainedSummary(value, repository);
 }
 
-/**
- * The attempt SUMMARY names, unconfirmed by CI.
- * @param {Record<string, any>} summary
- * @returns {import("./ci-proof-attempts.mjs").ListedAttempt}
- */
 export const namedBy = (summary) => ({
   runId: summary.runId ?? summary.attemptId,
   ...(summary.attemptId === undefined
@@ -58,11 +44,6 @@ export const namedBy = (summary) => ({
   conclusion: null,
 });
 
-/**
- * Why READ, of ATTEMPT when one was named, gave no usable summary.
- * @param {Record<string, any>} read
- * @param {import("./ci-proof-attempts.mjs").ListedAttempt} [attempt]
- */
 export function refusalText(read, attempt) {
   const asked = attempt
     ? `${identityOf(attempt)} at ${attempt.revision}`
@@ -89,15 +70,6 @@ export function refusalText(read, attempt) {
   return reasons[read.why]();
 }
 
-/**
- * How REVISION, the attempt's, relates to REQUESTED as ANCESTRY judges it,
- * and the paths under PATHS that changed between them when Git has both.
- * @param {string} root
- * @param {string} revision
- * @param {string} requested
- * @param {(revision: string) => Promise<string>} ancestry
- * @param {readonly string[]} paths
- */
 export async function compatibilityOf(
   root,
   revision,
@@ -127,24 +99,6 @@ export async function compatibilityOf(
   };
 }
 
-/**
- * The gap of the attempt chosen (./ci-proof-attempts.mjs): it did not
- * succeed, so its proof may be partial.
- * @param {{ chosen?: import("./ci-proof-attempts.mjs").ListedAttempt }} choice
- */
-export function choiceGaps({ chosen }) {
-  return chosen && chosen.conclusion !== "success"
-    ? [
-        `the attempt read ended ${chosen.conclusion}: its proof may be partial; its failed, missing and untimed results are listed here`,
-      ]
-    : [];
-}
-
-/**
- * Why CI could not answer, from what a list or read threw: GitHub's own
- * refusal, failure or directed wait, or how the CI adapter ended.
- * @param {unknown} error
- */
 export function failureText(error) {
   if (
     error instanceof GitHubAcquisitionFailed ||

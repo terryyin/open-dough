@@ -36,8 +36,8 @@ when the origin remote does not. Exits 0 when a summary ranked, 1 when none
 could (the table says why), and 2 on a usage error.
 `;
 
-// The attempt CI chooses for the requested revision, and the gaps of that
-// choice; a failure to ask CI is a gap.
+// The attempt CI chooses for the requested revision, with the gap of a
+// missing or unsuccessful choice; a failure to ask CI is a gap.
 async function choiceOf(ci, requested, ancestry, signal, gaps) {
   const name = attempts.ciName(ci);
   try {
@@ -46,13 +46,16 @@ async function choiceOf(ci, requested, ancestry, signal, gaps) {
         "no branch to ask its discover for: check out a branch or set origin's HEAD",
       );
     const listed = await attempts.listedAttempts(ci, signal);
-    const choice = await attempts.chosenAttempt(listed, requested, ancestry);
-    gaps.push(...evidenceGaps.choiceGaps(choice));
-    if (!choice.chosen)
+    const chosen = await attempts.chosenAttempt(listed, requested, ancestry);
+    if (!chosen)
       gaps.push(
         `${name} lists no completed attempt at the requested revision or an ancestor among its ${listed.length} newest`,
       );
-    return choice.chosen;
+    else if (chosen.conclusion !== "success")
+      gaps.push(
+        `the attempt read ended ${chosen.conclusion}: its proof may be partial; its failed, missing and untimed results are listed here`,
+      );
+    return chosen;
   } catch (error) {
     gaps.push(
       `${name} could not list its attempts: ${evidenceGaps.failureText(error)}`,
@@ -93,11 +96,9 @@ async function summaryOf(request, ci, attempt, signal, gaps) {
 }
 
 /**
- * One lead reading of REQUEST's project (`directory` inside its checkout,
- * optional `revision`, `scope` paths, `summaryFile` and `repository`),
- * asking GitHub through GITHUB: its table, and whether a summary ranked.
- * Rejected when the project cannot be read.
- * @param {Parameters<typeof projectOf>[0] & { summaryFile?: string }} request
+ * One lead reading: its table, and whether a summary ranked. Rejected when
+ * the project cannot be read.
+ * @param {{ directory: string; revision?: string; scope?: readonly string[]; summaryFile?: string; repository?: string }} request
  * @param {{ gitHub?: import("./ci-proof-read.mjs").GitHubAsks, signal?: AbortSignal }} [asks]
  */
 export async function leadsReport(

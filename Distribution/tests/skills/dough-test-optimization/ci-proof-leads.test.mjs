@@ -121,7 +121,7 @@ test("a complete, successful attempt at the requested revision is read: the tabl
   assert.match(rowsOf(e2e.text), /\n 1 9\.0 100\.0% 1 9\.00 e2e\/x\.feature\n/);
 });
 
-test("with only an earlier attempt at an ancestor, its revision is labelled with the commits since and the in-scope paths changed since, and passed-over attempts add no gap", async (t) => {
+test("a successful attempt at an ancestor is read over a failed one at the requested revision, its revision labelled with the commits since and the in-scope paths changed since", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -164,10 +164,9 @@ test("with only an earlier attempt at an ancestor, its revision is labelled with
   );
   assert.match(rowsOf(text), /\n M tests\/b\.sh\n/);
   assert.doesNotMatch(text, /docs\/notes\.md/);
-  assert.deepEqual(gapsOf(text), []);
 });
 
-test("with no successful attempt, the newest failed one is read and its failed and missing results are reported as gaps, with no Selection block", async (t) => {
+test("with no successful attempt at the requested revision or an ancestor, the newest failed one is read and its failed and missing results are reported as gaps", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -178,6 +177,9 @@ test("with no successful attempt, the newest failed one is read and its failed a
   const github = gitHubHolding({
     repository,
     runs: [
+      makeMe.aCiRun
+        .with({ id: 43, headSha: "f".repeat(40), conclusion: "success" })
+        .please(),
       makeMe.aCiRun
         .with({
           id: 42,
@@ -218,7 +220,6 @@ test("with no successful attempt, the newest failed one is read and its failed a
     "tests: part 2 of 2 missing; their results are not counted",
     "tests: 1 test file failed in this attempt",
   ]);
-  assert.equal(lineOf(text, "Selection"), undefined);
   assert.ok(
     github.asked.includes(
       "repos/owner/repo/actions/runs/42/artifacts?name=ci-proof-summary-attempt-2&per_page=100",

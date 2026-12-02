@@ -1,8 +1,7 @@
 // A lead reading (./ci-proof-leads.mjs) when GitHub refuses its route, lists
 // no usable attempt, or the attempt kept no summary: each is a one-line gap,
 // and a summary the project retains elsewhere through --summary then ranks.
-// Attempts at revisions local Git lacks add no gap, also when a failed
-// attempt is read. Which retained summaries are refused:
+// Which retained summaries are refused:
 // ./ci-proof-leads-retained.test.mjs; choosing and labelling the attempt:
 // ./ci-proof-leads.test.mjs.
 import assert from "node:assert/strict";
@@ -133,7 +132,7 @@ test("GitHub refusing an attempt's summary is a one-line gap naming that run and
   ]);
 });
 
-test("CI listing no completed attempt at the requested revision or an ancestor is a one-line gap naming how many it listed, attempts at revisions local Git lacks add none, and nothing ranks", async (t) => {
+test("CI listing no completed attempt at the requested revision or an ancestor is a one-line gap naming how many it listed, and nothing ranks", async (t) => {
   const { integration: checkout } = await materializeLocalCheckout(t, project);
   const github = gitHubHolding({
     repository,
@@ -152,45 +151,6 @@ test("CI listing no completed attempt at the requested revision or an ancestor i
   assert.equal(ranked, false);
   assert.deepEqual(gapsOf(text), [
     "GitHub Actions workflow ci.yml lists no completed attempt at the requested revision or an ancestor among its 1 newest",
-  ]);
-});
-
-test("a failed attempt read as the fallback states its partial proof in one gap line, and attempts at revisions local Git lacks add none", async (t) => {
-  const { integration: checkout, revisions } = await materializeLocalCheckout(
-    t,
-    project,
-  );
-  const github = gitHubHolding({
-    repository,
-    runs: [
-      makeMe.aCiRun
-        .with({ id: 43, headSha: "f".repeat(40), conclusion: "success" })
-        .please(),
-      makeMe.aCiRun
-        .with({ id: 42, headSha: revisions.requested, conclusion: "failure" })
-        .please(),
-    ],
-    summaries: {
-      42: summaryOf({
-        runId: 42,
-        runAttempt: 1,
-        revision: revisions.requested,
-      }),
-    },
-  });
-
-  const { text, ranked } = await leadsReport(
-    { directory: checkout, repository },
-    { gitHub: github.asks },
-  );
-
-  assert.equal(ranked, true);
-  assert.equal(
-    lineOf(text, "Attempt"),
-    `Attempt        run 42 attempt 1 (failure) at ${revisions.requested}`,
-  );
-  assert.deepEqual(gapsOf(text), [
-    "the attempt read ended failure: its proof may be partial; its failed, missing and untimed results are listed here",
   ]);
 });
 
