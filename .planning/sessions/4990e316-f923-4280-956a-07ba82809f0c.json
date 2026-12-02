@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "4990e316-f923-4280-956a-07ba82809f0c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-02T03:00:59.664Z",
+  "story": "SEED-455#tidy-the-board-toolbar",
+  "ranges": [
+    {
+      "base": "b10f64e944a25a7c7866fd88beeb656a1d4c884c",
+      "candidate": "40c1cc59de80762f25ccf4d9e81b6e4ee7aa3b10"
+    }
+  ]
+}
