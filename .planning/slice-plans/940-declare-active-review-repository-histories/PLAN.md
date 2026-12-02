@@ -79,9 +79,12 @@ Other sibling scopes remain as recorded in the seed.
   `c506477b2480566c2dae02721e78f551e8e4281d`.
 - Slice 4 accepted on the story branch at
   `10bf043ba26c2e882ed5042da13f76db6ce254f3`.
+- Slice 5 accepted on the story branch at
+  `272466204bd039748224520ef8e70909f6a48bda`.
 - Slice 3's CI run `46886835797` was superseded when slice 4's push run
-  `46889080534` entered the same workflow concurrency group. The cancelled
-  run supplies no test result.
+  `46889080534` entered the same workflow concurrency group. Slice 5's push
+  run `46890264153` then superseded `46889080534`. The cancelled runs supply
+  no test result.
 
 ## Slices
 
@@ -226,7 +229,7 @@ zero-request file read, and its separate rename remains a real push.
 ### 6. Active Review reports pending and offline state with its readable pin
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: A cold or previously read Taken comparison starts from a declared
 branch or Trunk history. The reader sees pending or the last readable pair
@@ -240,6 +243,14 @@ Proof: Backend active cases in `story-review-initial-sync` and
 cold/warm distinction, retry, transport timeout and offline notice, pin
 retention and advancement after reconnect. Run the Done case in the mixed
 initial-sync spec if a shared arrangement or read boundary changes.
+
+The cold and browser Trunk arrangements already declare their starting
+history. The offline backend cases use the published head and writer from
+slice 5. The legacy-only setup deliberately fetches readable refs after the
+initial open and removes the shared confirmation. The reconnecting writer
+publication remains an observed transition. No additional code change was
+needed. Thirteen backend cases, including Done, and the Chromium offline
+journey passed.
 
 ### 7. A published session opens its recorded range at the confirmed trunk
 
