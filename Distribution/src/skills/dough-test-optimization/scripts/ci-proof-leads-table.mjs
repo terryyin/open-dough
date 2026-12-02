@@ -18,7 +18,6 @@ import {
 } from "./ci-proof-table-text.mjs";
 
 const REASON_CHARACTERS = 220;
-const REMEDY_CHARACTERS = 420;
 const GAP_LINES = 12;
 const SELECTION_LINES = 10;
 const CHANGED_LINES = 10;
@@ -26,16 +25,11 @@ const CHANGED_LINES = 10;
 /** @typedef {import("./ci-proof-ranking.mjs").Ranking} Ranking */
 
 /**
- * A gap the reading says how to close: its reason and its remedy.
- * @typedef {{ readonly reason: string; readonly remedy: string }} RemediedGap
- */
-
-/**
  * What one lead reading found. `attempt` names the attempt read, its
  * revision and how it ended; `compatibility` relates it to the requested
  * revision; `selection` is what the summary records of the test selection,
  * each entry with each unit it holds;
- * each gap is its reason, with its remedy when the reading names one;
+ * each gap is one line;
  * `ranking` is absent, with `verdict` saying why, when nothing ranked.
  * @typedef {{
  *   readonly repository: string;
@@ -60,21 +54,11 @@ const CHANGED_LINES = 10;
  *       })[];
  *     }[];
  *   };
- *   readonly gaps: readonly (string | RemediedGap)[];
+ *   readonly gaps: readonly string[];
  *   readonly ranking?: Ranking;
  *   readonly verdict?: string;
  * }} LeadsReport
  */
-
-// A gap's lines: its reason, then its remedy, when it has one, on a line of
-// its own so a long reason never hides it.
-function gapLines(gap) {
-  if (typeof gap === "string") return [`  - ${clip(gap, REASON_CHARACTERS)}`];
-  return [
-    `  - ${clip(gap.reason, REASON_CHARACTERS)}`,
-    `    remedy: ${clip(gap.remedy, REMEDY_CHARACTERS)}`,
-  ];
-}
 
 function attemptLines({ attempt, compatibility }) {
   if (!attempt) return [];
@@ -123,7 +107,9 @@ function selectionLines({ selection }) {
  */
 export function leadsTable(report) {
   const { requested, ranking, gaps } = report;
-  const reasons = gaps.slice(0, GAP_LINES).flatMap(gapLines);
+  const gapLines = gaps
+    .slice(0, GAP_LINES)
+    .map((gap) => `  - ${clip(gap, REASON_CHARACTERS)}`);
   return bounded([
     `CI proof leads for ${clip(report.repository, 100)}`,
     label("Requested", `${clip(requested.spec, 60)} = ${requested.revision}`),
@@ -131,7 +117,7 @@ export function leadsTable(report) {
     ...attemptLines(report),
     ...selectionLines(report),
     label("Gaps", gaps.length > 0 ? count(gaps.length) : "none"),
-    ...reasons,
+    ...gapLines,
     ...(gaps.length > GAP_LINES
       ? [`  … and ${count(gaps.length - GAP_LINES)} more gaps`]
       : []),

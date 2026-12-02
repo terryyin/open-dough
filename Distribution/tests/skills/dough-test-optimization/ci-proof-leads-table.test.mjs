@@ -54,7 +54,7 @@ test("the table names the attempt, how it relates to the requested revision, the
         changed: [{ status: "M", path: "tests/proof.sh" }],
       },
       selection: {
-        text: "test-selection command not recorded in the summary; remedy: read it from .github/workflows/ci.yml",
+        text: "test-selection command not recorded in the summary; read it from .github/workflows/ci.yml",
         entries: [
           {
             path: "tests",
@@ -79,7 +79,7 @@ Source         GitHub Actions workflow ci.yml
 Attempt        run 41 attempt 1 (success) at ${revision}
 Compatibility  earlier: the attempt's revision is an ancestor of the requested one, 2 commits before it; 1 in-scope path changed since
   M  tests/proof.sh
-Selection      test-selection command not recorded in the summary; remedy: read it from .github/workflows/ci.yml
+Selection      test-selection command not recorded in the summary; read it from .github/workflows/ci.yml
   entry  declared    unit        parts
   tests  shell *.sh  test cases  2 of 2 parts present
                      test files  1 of 3 parts present, 2 missing

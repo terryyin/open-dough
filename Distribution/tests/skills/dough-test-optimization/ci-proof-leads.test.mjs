@@ -102,7 +102,7 @@ test("a complete, successful attempt at the requested revision is read: the tabl
   );
   assert.equal(
     lineOf(text, "Selection"),
-    "Selection      test-selection command not recorded in the summary; remedy: read it from .github/workflows/ci.yml",
+    "Selection      test-selection command not recorded in the summary; read it from .github/workflows/ci.yml",
   );
   assert.match(
     rowsOf(text),
@@ -133,7 +133,7 @@ test("a complete, successful attempt at the requested revision is read: the tabl
   assert.match(rowsOf(e2e.text), /\n 1 9\.0 100\.0% 1 9\.00 e2e\/x\.feature\n/);
 });
 
-test("with only an earlier attempt at an ancestor, its revision is labelled with the commits since and the in-scope paths changed since, and passed-over attempts are gaps", async (t) => {
+test("with only an earlier attempt at an ancestor, its revision is labelled with the commits since and the in-scope paths changed since, and passed-over attempts add no gap", async (t) => {
   const { integration: checkout, revisions } = await materializeLocalCheckout(
     t,
     project,
@@ -176,10 +176,7 @@ test("with only an earlier attempt at an ancestor, its revision is labelled with
   );
   assert.match(rowsOf(text), /\n M tests\/b\.sh\n/);
   assert.doesNotMatch(text, /docs\/notes\.md/);
-  assert.deepEqual(gapsOf(text), [
-    "the requested revision's run 42 attempt 1 ended failure; its proof is not read",
-    "1 completed attempt that could be read instead names a revision local Git does not have; fetch and rerun to consider it",
-  ]);
+  assert.deepEqual(gapsOf(text), []);
 });
 
 test("with no successful attempt, the newest failed one is read and its failed and missing results are reported as gaps", async (t) => {

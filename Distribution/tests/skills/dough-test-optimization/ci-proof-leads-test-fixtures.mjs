@@ -122,15 +122,12 @@ export const lineOf = (text, name) =>
 export const rowsOf = (text) => text.replace(/ +/g, " ");
 
 /**
- * The gaps TEXT lists, in order, each with its remedy after "; remedy: "
- * when it shows one.
+ * The gaps TEXT lists, in order, one line each.
  * @param {string} text
  */
 export function gapsOf(text) {
   const gaps = [];
   for (const line of text.split("\n"))
     if (line.startsWith("  - ")) gaps.push(line.slice(4));
-    else if (line.startsWith("    remedy: "))
-      gaps.push(`${gaps.pop()}; remedy: ${line.slice(12)}`);
   return gaps;
 }

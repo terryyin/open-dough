@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeLocalCheckout } from "../../support/repository-fixture.mjs";
 import { adapterAnswering } from "./ci-proof-adapter-test-fixtures.mjs";
-import { lineOf, settingsIn } from "./ci-proof-leads-test-fixtures.mjs";
+import { gapsOf, lineOf, settingsIn } from "./ci-proof-leads-test-fixtures.mjs";
 
 const cli = fileURLToPath(
   new URL(
@@ -70,7 +70,7 @@ async function checkoutWithAttempt(t) {
   return { checkout, revision };
 }
 
-test("from inside the checkout it prints the table and exits 0 when a summary ranked, 1 when none could, and 2 on a usage error", async (t) => {
+test("from inside the checkout it prints the table and exits 0 when a summary ranked, 1 with its gap lines when none could, and 2 on a usage error", async (t) => {
   const { checkout, revision } = await checkoutWithAttempt(t);
   const tests = join(checkout, "tests");
   writeFileSync(
@@ -112,6 +112,9 @@ test("from inside the checkout it prints the table and exits 0 when a summary ra
   const unranked = run(checkout, "--repository", repository);
   assert.deepEqual([unranked.status, unranked.stderr], [1, ""]);
   assert.match(lineOf(unranked.stdout, "Leads"), /^Leads {10}none: /);
+  assert.deepEqual(gapsOf(unranked.stdout), [
+    `the CI adapter could not give attemptId ${attemptId}'s summary: it exited with status 3 (no CI service)`,
+  ]);
 
   for (const [args, stderr] of [
     [

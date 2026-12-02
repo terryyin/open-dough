@@ -68,7 +68,7 @@ differs only by the two removed Tail blocks. The refactor pass dropped the
 ### 2. Name each gap in one line
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: an attempt with untimed results, a missing file breakdown, or
@@ -81,6 +81,10 @@ remedy, and passed-over or unknown-revision attempts add no gap.
 Proof: `ci-proof-leads-gaps.test.mjs`, `ci-proof-leads-adapter.test.mjs`
 and `ci-proof-leads-cli.test.mjs` assert the gap lines and exit 1 when
 nothing ranks; a source search finds no `remedy` in the reader scripts.
+
+Accepted: the 11 reader test files pass; no `remedy` remains in the reader
+scripts; on origin/main only the Selection line changes. `chosenAttempt`
+still returns `passedOver` and `unknown`, now unread; slice 6 removes them.
 
 ### 3. Drop the Selection block
 

@@ -91,7 +91,7 @@ export function selectionOf(ci, entries, locations) {
     return [location.kind, ...include].join(" ");
   };
   return {
-    text: `test-selection command not recorded in the summary; remedy: read it from ${configuration}`,
+    text: `test-selection command not recorded in the summary; read it from ${configuration}`,
     entries: entries.map((entry) => ({
       path: entry.path,
       declared: declared(entry.path),

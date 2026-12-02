@@ -25,7 +25,7 @@ const USAGE = `Usage: node <this skill>/scripts/ci-proof-leads.mjs [--revision <
 Run from this project's checkout. Prints a bounded table of test optimization
 leads from the CI proof this project retains: the attempt read and how its
 revision relates to the requested one (default HEAD), the recorded test
-selection and gaps with remedies. Test cases and test files each have their
+selection and its gaps. Test cases and test files each have their
 own totals, leads ranked by summed CI time (up to ${LEAD_LIMIT} leads in all),
 and the folders holding most of the rest.
 The scope defaults to this project's Intent locations
@@ -37,7 +37,7 @@ could (the table says why), and 2 on a usage error.
 `;
 
 // The attempt CI chooses for the requested revision, and the gaps of that
-// choice; a failure to ask CI is a gap with its remedy.
+// choice; a failure to ask CI is a gap.
 async function choiceOf(ci, requested, ancestry, signal, gaps) {
   const name = attempts.ciName(ci);
   try {
@@ -49,16 +49,14 @@ async function choiceOf(ci, requested, ancestry, signal, gaps) {
     const choice = await attempts.chosenAttempt(listed, requested, ancestry);
     gaps.push(...evidenceGaps.choiceGaps(choice));
     if (!choice.chosen)
-      gaps.push({
-        reason: `${name} lists no completed attempt at the requested revision or an ancestor among its ${listed.length} newest`,
-        remedy: evidenceGaps.summaryRemedy(ci),
-      });
+      gaps.push(
+        `${name} lists no completed attempt at the requested revision or an ancestor among its ${listed.length} newest`,
+      );
     return choice.chosen;
   } catch (error) {
-    gaps.push({
-      reason: `${name} could not list its attempts: ${evidenceGaps.failureText(error)}`,
-      remedy: evidenceGaps.summaryRemedy(ci),
-    });
+    gaps.push(
+      `${name} could not list its attempts: ${evidenceGaps.failureText(error)}`,
+    );
     return undefined;
   }
 }
@@ -79,20 +77,17 @@ async function summaryOf(request, ci, attempt, signal, gaps) {
     return { read, source: `summary file ${file}, ${confirmed}`, named };
   }
   if (!attempt) return { source };
-  const remedy = evidenceGaps.summaryRemedy(ci, attempt);
   try {
     const read = await attempts.readAttemptSummary(ci, attempt, signal);
     if (read.summary === undefined)
-      gaps.push({
-        reason: `${name} gave no usable summary for ${attempts.identityOf(attempt)}`,
-        remedy,
-      });
+      gaps.push(
+        `${name} gave no usable summary for ${attempts.identityOf(attempt)}`,
+      );
     return { read, source };
   } catch (error) {
-    gaps.push({
-      reason: `${name} could not give ${attempts.identityOf(attempt)}'s summary: ${evidenceGaps.failureText(error)}`,
-      remedy,
-    });
+    gaps.push(
+      `${name} could not give ${attempts.identityOf(attempt)}'s summary: ${evidenceGaps.failureText(error)}`,
+    );
     return { source };
   }
 }
@@ -148,10 +143,9 @@ export async function leadsReport(
   }
   const held = scopeOf(read.summary, scope);
   if (ci.adapter && !request.summaryFile && held.noBreakdown.length > 0)
-    gaps.push({
-      reason: `${attempts.ciName(ci)}'s proof answer carries no file breakdown for ${held.noBreakdown.join(", ")}`,
-      remedy: `${evidenceGaps.summaryRemedy(ci, attempt)}, as the full summary may carry one`,
-    });
+    gaps.push(
+      `${attempts.ciName(ci)}'s proof answer carries no file breakdown for ${held.noBreakdown.join(", ")}`,
+    );
   gaps.push(...held.gaps);
   const compatibility = await evidenceGaps.compatibilityOf(
     root,
