@@ -28,9 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Tidy the Board toolbar and its cues](seeds/SEED-455-tidy-the-board-toolbar.md#tidy-the-board-toolbar) — SEED-455#tidy-the-board-toolbar ([plan](slice-plans/944-tidy-the-board-toolbar-and-its-cues/PLAN.md))
+
 ## Backlog list
 
-- [Tidy the Board toolbar and its cues](seeds/SEED-455-tidy-the-board-toolbar.md#tidy-the-board-toolbar) — SEED-455#tidy-the-board-toolbar
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Run the entire Dashboard backend unit suite on Node Vitest](seeds/SEED-413-renovate-dashboard-unit-tests.md#retire-legacy-dashboard-backend-runner) — SEED-413#retire-legacy-dashboard-backend-runner
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs

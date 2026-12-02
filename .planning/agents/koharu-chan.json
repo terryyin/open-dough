@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Koharu-chan",
+  "email": "koharu-chan@example.org",
+  "identity": "SEED-455#tidy-the-board-toolbar",
+  "mode": "story-branch",
+  "branch": "claude/tidy-the-board-toolbar-and-its-cues",
+  "host": "claude"
+}
