@@ -45,6 +45,12 @@ function SelectedStoryGroup({ children }: { readonly children: ReactNode }) {
       aria-label="Selected story actions"
       className="selected-story-actions"
     >
+      {/* Divides the row's navigation before it from the story's actions. */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        className="selected-story-separator"
+      />
       {children}
     </div>
   );

@@ -141,17 +141,17 @@ server board confirmation record stay green unchanged
 
 ### 4. Dashboard actions group navigation left and Start session right
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Example 2 at phone and wide widths: every button but Start session
 is left-justified, a separator divides navigation from the selected story's
 actions, Start session sits at the right edge; no separator without selected
 story actions; the unreview question still spans the row.
 
-Proof: frontend `launches/dashboard-actions-start-session` and
-`stories/selected-story-inspection` cases compare button boxes left to right
-and the separator's presence at 375 px and 1280 px; reading order and Tab
-order follow the visual order.
+Proof: frontend `navigation/dashboard-actions-row` compares button boxes
+left to right and the separator's presence at 375 px and 1280 px, its
+absence without a selection and under the spanning unreview question;
+reading order and Tab order follow the visual order.
 
 ### 5. The selected story card offers Inspect
 Type: Behavior

@@ -1,4 +1,6 @@
-/* Recent stories and Review changes at the start, then selected story actions and Start session. */
+/* Recent stories and Review changes at the start, then a separator and the
+   selected story's actions, all left-justified; Start session alone at the
+   right edge. */
 .dashboard-actions {
   position: relative;
   display: grid;
@@ -19,11 +21,10 @@
 
 .dashboard-actions > .selected-story-actions {
   grid-column: 2;
-  justify-self: end;
+  justify-self: start;
   display: flex;
   flex-wrap: wrap;
   align-items: start;
-  justify-content: flex-end;
   gap: var(--space-1);
   min-width: 0;
 }
@@ -32,6 +33,17 @@
 .dashboard-actions > .selected-story-actions:has(.in-place-question) {
   grid-column: 1 / -1;
   justify-self: stretch;
+}
+
+.selected-story-separator {
+  align-self: stretch;
+  border-inline-start: 1px solid var(--line);
+}
+
+.dashboard-actions
+  > .selected-story-actions:has(.in-place-question)
+  > .selected-story-separator {
+  display: none;
 }
 
 .selected-story-actions .in-place-question,
