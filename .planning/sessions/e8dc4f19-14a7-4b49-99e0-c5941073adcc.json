@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "e8dc4f19-14a7-4b49-99e0-c5941073adcc",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-02T13:28:37.400Z",
+  "story": "SEED-353#declare-recently-done-repository-state",
+  "ranges": [
+    {
+      "base": "99dcd684bba548346cbb706572c2c0b1ede745f3",
+      "candidate": "b94d3691e5defd9c6322b4104f8b52e1f31ff611"
+    },
+    {
+      "base": "b94d3691e5defd9c6322b4104f8b52e1f31ff611",
+      "candidate": "10f95a33a54736d991458628556ed71518af0404"
+    },
+    {
+      "base": "10f95a33a54736d991458628556ed71518af0404",
+      "candidate": "a19761de965214ce2af29cdf6068944fcf36b6b2"
+    }
+  ]
+}
