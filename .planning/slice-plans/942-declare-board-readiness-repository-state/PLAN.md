@@ -196,7 +196,7 @@ named revision before the test, so it has slice 1's later-revision limit.
 ### 5. Supplier references reach the declared story
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: When two suppliers share a canonical seed, each reference reaches
 its own story. Following a supplier reference can open its detail without
@@ -210,6 +210,16 @@ Done-catalog failure and recovery, clock and reads as the retry journey's proof.
 Proof: The same-seed case in `stories/story-dependencies.spec.ts`,
 `stories/story-card-inspection.spec.ts` and
 `navigation/story-reference-catalog-retry.spec.ts`.
+
+Delivered proof: the plan's combined selector passed with authored lint and a
+strict proof record (15 tests), and the dashboard typecheck passed. After the
+refactor, the dependency selector passed again (6 tests). The same-seed case
+now declares both suppliers, their anchors and waiting agreements as its
+starting origin. That replaces a revision publication, a CLI dependency
+write, a commit and push, and a checkout origin. The real `update-dependency`
+writer stays covered by the disclosure case. Card inspection and catalog retry
+moved off the dependency fixture entry. `secondInSeedB` and
+`suppliersInOneSeed` are retired.
 
 ### 6. Backlog and Taken Start eligibility read reviewed agreements
 

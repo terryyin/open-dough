@@ -15,10 +15,12 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   consumer,
-  test,
   twoDependencies,
 } from "../../dashboard/test-support/storyDependencyFixture.ts";
-import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
+import {
+  publishOrigin,
+  test,
+} from "../../dashboard/test-support/support/startOriginTest.ts";
 import { pausePageClock } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import {
   inspectionToggle,
@@ -53,13 +55,7 @@ test("Detail and a dependency reference open details beside each other without c
   page,
   origin,
 }) => {
-  const revision = (await origin.originGit("rev-parse", "main")).trim();
-  await publishCommittedOrigin(page, {
-    repoDir: origin.project,
-    revision,
-    repository: "terryyin/open-dough",
-    follows: true,
-  });
+  await publishOrigin(page, origin);
   await pausePageClock(page);
   await openUntilRead(page);
   const { backlog } = parts(page);
