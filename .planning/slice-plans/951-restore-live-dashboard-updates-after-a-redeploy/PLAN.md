@@ -29,7 +29,7 @@ CI follow-up defect and the shared evidence cleanup at wrap-up.
 ### 1. Explain why the reopened stream misses its first answer
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes, plus bounded observation waits
 
 Behavior: An already-open Dashboard loses its stream when the preview is
@@ -62,6 +62,29 @@ If the available evidence cannot distinguish or reproduce the failing path,
 stop the dependent repair and revise this plan from the observed gap. A test
 that reproduces only a healthy replacement does not establish the incident.
 
+Result (3 December 2026, serving deployment `0dfa587f11b9`, trunk
+`a9c8f84c6`): the wait is the opted-in stream's first CI follow-up read.
+`RevisionStreamObservation.open()` awaits `CiFollowUpChanges.subscribe`
+before admitting the subscriber to `SourceRevisionStream`. On the live
+preview, without restarting it, a `reviews=1&ciFollowUps=1` stream sent
+`review-states` at once and its first `machine-sessions-revision` and
+`message` 31.5 s later. The same stream without `ciFollowUps=1` answered
+within 20 ms. The project's `ci-follow-up` read took 30.1 s and answered
+`503 {"error":"The operation was aborted"}`. That is the 30 s
+`readWaitLimitMs` abort, not the unreadable-document branch. A headless page
+on production got its first frame 30.5 s after opening the stream. That
+first stream survived only because the page's earlier HTTP answers started
+its 45 s silence budget. A reopen has about 30 s (15 s pacing), which is
+shorter than the hold, so it fails every time. In a backend harness with the
+real `ProjectRefresh`, holding only the follow-up's trunk read for 2.5 s
+delayed the opted-in answer to +2671 ms and left the plain stream at
++204 ms. The shared check had finished 2.3 s before admission. The delay
+therefore comes before admission. It is not in the revision answer or in
+browser scheduling. The browser reopen replay is G1. Evidence:
+`open-dough/evidence/slice1/` under this worktree's Git directory
+(`REPORT.md`, `prod-stream-followups-{0,1}.txt`, `prod-reopen-probe.log`,
+`prod-ci-follow-up-503.json`, scratch backend harnesses).
+
 ### 2. Recover the open page and return to live reads
 
 Type: Behavior
@@ -74,13 +97,12 @@ revision answer, reconciles the current Board and Sessions, and then shows a
 later live change. Periodic Sessions fallback ends when the live notice and
 held overview agree after any needed read.
 
-Fix the demonstrated wait at its owner. The first optional follow-up snapshot
-currently runs before source-stream admission when requested. If the probe
-isolates that wait, let revision and session delivery proceed independently
-while preserving the follow-up snapshot-before-update rule and admission
-cancellation. If the probe instead isolates shared Git, confirmation or the
-browser deadline, use that owner and retain its freshness and cancellation
-proof. Retain source and credential scope, stream slot and check pacing, and
+Fix the demonstrated wait at its owner. Slice 1 isolated the first optional
+follow-up snapshot, which runs before source-stream admission. Let revision
+and session delivery proceed independently of it, while preserving the
+follow-up snapshot-before-update rule and admission cancellation. The
+pre-fix e2e failure also settles G1. In that journey, a replaced preview
+holds the follow-up read past the reopened stream's budget. Retain source and credential scope, stream slot and check pacing, and
 the distinction between review frames, Git answers and session notices. An
 open stream or unrelated named frame is insufficient evidence of recovery.
 
@@ -142,6 +164,13 @@ that disposition in the story's closure summary. During wrap-up verify the
 sibling comparison is settled before removing the shared baseline and
 remaining temporary evidence. Keep shared evidence available if the sibling
 still needs it and coordinate the cleanup at its completion.
+
+## Story obligations
+
+### G1. Browser reopen outage not replayed (first reported in slice 1)
+Reported: slice 1 — "I did not show the outage in a browser."
+Story clause: "Reproduce the slow reopen and locate the delay from browser and server evidence."
+Disposition: receiving slice 2
 
 ## Current decisions
 
