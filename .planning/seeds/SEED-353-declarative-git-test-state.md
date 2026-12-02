@@ -131,18 +131,56 @@ CI, Review or Board fixture work.
 
 **Identity:** SEED-353#declare-intent-ci-repository-histories
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"4c7ed13d935a4298e695594cb14457fe89488820d6557f017717edf47878ee16","plan":"3ee10e2ee82f53d4d3411faf95f97439572ca35fa0ee456cab47276851dc97d4"}}
 ```
 
-**For / why.** A developer can identify the commit, claim, range or build that an Intent CI case reads from the declared history and trace it to the CI answer.
+**Goal.** A developer reading an Intent CI test can identify the published
+revision, claim, comparison range or build the case reads. Named starting
+revisions make the requested answer and its proof provenance traceable from
+the setup and assertions.
 
-**Boundary.** Intent CI status, comparison, proof provenance and scope timing. Keep start, build collection, rerun and post-read ref changes when they are evaluated.
+**Scope.**
 
-**Evaluation and safe stopping point.** The declared starting state explains
-the maintained results this family owns. The checks that observe those results
-remain independently evaluable even if the other fixture stories wait.
+- Declare starting state for Intent CI status and comparison, build and
+  attempt provenance, retained landings and prior executions, and project,
+  folder and file timing history. Relate provider results and kept proof to
+  named revisions where Git-backed order, ancestry or selected refs explain
+  the answer.
+- Migrate setup by the purpose of the observer across backend, browser,
+  affected frontend and shared support. Retain existing declarative evidence
+  and response-only tests at their current boundaries. Keep authenticated
+  reads, request counts, independent Git observations and proof assertions.
+- Keep starts, build collection, reruns, origin loss, interleaved publication
+  and post-read ref changes visible when the case evaluates them. Preserve
+  the dashboard's distinction between published refs, local activity and
+  collected or pending results.
+- Intent source and story-file changes, Review-specific histories, Board
+  readiness and Recently done have separate stories. Backend runner cleanup
+  and changes to CI selection, collection or display behavior are outside
+  this increment.
 
-[Mapped slices](../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md) await refinement.
+**Key examples.**
+
+1. A Taken claim names a branch outside the Board's watch. The authenticated
+   comparison and selected range use the claim parent and branch head from the
+   answering check. The existing move, deletion and rename-during-check cases
+   still distinguish their different branch and verification results.
+2. A Done comparison has a named completion and a different verified trunk
+   head. Status, comparison and retained-history reads identify the correct
+   revision, run and attempt, including when the execution checkout is gone.
+   Prior-build selection keeps revision order when timestamps tie, and a
+   later arrival or rerun retains its distinct provenance.
+3. Project timing starts with collected builds for named trunk revisions.
+   Opening a scope shows the applicable project, folder or file history.
+   When a later trunk head is published and observed without a collected
+   result, it shows as unmeasured while the earlier measurements remain.
+
+**Safe stopping point.** The status, endpoint, provenance and scope timing
+cases show the revisions that explain their results, with their existing
+observations intact. Compare representative setup before and after under ADR
+0010 before accepting the change.
+
+[Slice plan](../slice-plans/939-declare-intent-ci-repository-histories/PLAN.md).
 
 <a id="declare-active-review-repository-histories"></a>
 
