@@ -105,3 +105,9 @@ and [consumer trace](../../../Distribution/src/skills/dough-story-refinement/ref
 
 No refinement pass was needed. Each slice removes one currently used wrapper
 and has independent evidence at the existing caller boundary.
+
+## Execution complete
+
+Product advice: no change. The correction removes both serving and path
+wrappers while keeping every observation; no product learning alters the
+queue or near-future direction.
