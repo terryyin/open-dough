@@ -152,18 +152,63 @@ remain independently evaluable even if the other fixture stories wait.
 
 **Identity:** SEED-353#declare-completed-review-repository-histories
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/941-declare-completed-review-repository-histories/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"8a23802ef4a26aeddab6d7b2fe4529b7be5e51d4aad621946e5f3a362a84d02a","plan":"4423f8a21720f6977b8f0f9e852dd66cca5ae924d438a246071e5b7b45cd6bd2"}}
 ```
 
-**For / why.** A developer can read the completed repository's ownership, merges and capture provenance from its declared inputs and see which changes Review attributes to the story.
+**Goal.** A developer reading a completed Review test can identify the story
+commits, incoming trunk, ordered merge parents and the source Review compares,
+published or retained. The declared history explains which changes Review
+attributes to the story, and the case's session links show their relationship
+in its construction.
 
-**Boundary.** Completed or kept Review, published and retained local comparison sources, merged contributions and completion-specific review sessions. Leave capture, migration and CLI operations under proof visible.
+**Scope.**
 
-**Evaluation and safe stopping point.** The declared starting state explains
-the maintained results this family owns. The checks that observe those results
-remain independently evaluable even if the other fixture stories wait.
+- Declare starting state for Done and kept Review: owning merges and their
+  resolutions, merge edits and gaps, contribution and attribution against
+  later foreign trunk changes, published completions, retained local
+  comparisons, missing execution checkouts and last-sync reads. Include
+  completion-specific session Review, such as ad-hoc and manual landings,
+  kept commits, and session comparisons.
+- Migrate setup by the purpose of the observer across backend, browser,
+  affected frontend and shared support. Audit `completedStoryVisibleActions`,
+  `storyBranchLandedReview`, `admittedSessionCompletion`, `adHocCompletedStory`
+  and `keptPublishedStory` per call site. Retain declared builder-based
+  histories such as `completedForeignMergeHistory`, and their boundaries.
+- Keep capture, recovery, retirement, migration and CLI operations under proof
+  as actions. Keep a landing, merge or push the dashboard observes after it
+  opens, and Git reads that independently confirm parents, trees or the
+  workspace. Real `git merge-tree` output a decomposition consumes remains an
+  observation of the declared parents.
+- Builders relate session, launch and review references. Explicitly conflicting
+  or malformed IDs and real reporting IDs returned by a launch remain visible.
+- Active Review, Intent CI, Board readiness and Recently done have separate
+  stories. A shared-helper change reaching their callers reverifies those
+  callers' existing observations. Changes to Review attribution, capture or
+  session behavior are outside this increment.
 
-[Mapped slices](../slice-plans/941-declare-completed-review-repository-histories/PLAN.md) await refinement.
+**Key examples.**
+
+1. Each parent of an owning merge holds story commits the other lacks, and a
+   directory rename collides with a trunk profile. The declared base, story
+   move, trunk commits and resolved merge show why the conflict stays mixed.
+   The known-story-side variant still dismisses the untouched trunk path. A
+   later foreign trunk change stays outside the attributed contribution.
+2. A Done story's checkout is gone, but its retained capture and published
+   completion are both declared. Review selects the comparison it reports
+   from those facts. A trunk advance after completion and an offline reopen
+   past the last sync keep their current answers. A real landing capture
+   remains the action its browser case observes.
+3. An ad-hoc session lands manually through a merge, fast-forward or squash.
+   The session, launch and review references agree through the fixture,
+   without specs generating UUIDs to link them. A landing the dashboard
+   observes after the session remains a visible push.
+
+**Safe stopping point.** The merge, retained and published comparison, and
+completion-session cases show the history explaining their Review answer, with
+their independent observations intact. Compare representative setup before
+and after under ADR 0010 before accepting each family.
+
+[Slice plan](../slice-plans/941-declare-completed-review-repository-histories/PLAN.md).
 
 <a id="declare-board-readiness-repository-state"></a>
 
