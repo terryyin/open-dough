@@ -196,6 +196,9 @@ test("a rate limit during transient recovery postpones recovery demand until the
   );
   await page.clock.runFor(15_250);
   await expect(parts(page).problem).toContainText(limitSaid);
+  // The limit is shown before the rest of that recovery read is answered;
+  // hiding the page while it is outstanding would release it unsettled.
+  await untilPageReadsAnswered(page);
   const afterLimit = reads.length;
   await setPageVisibility(page, "hidden");
   await setPageVisibility(page, "visible");
