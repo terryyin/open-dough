@@ -18,13 +18,15 @@ import {
   comparisonWorkflowPath,
 } from "./storyCiComparisonWorkflows.ts";
 
+export const finalPlanningRevision = "plan four";
+
 // Planning-only revisions after a built trunk revision and before the claim,
 // so the baseline is a measured ancestor this many first-parent commits back.
 export const planningBeforeClaim = [
   "plan one",
   "plan two",
   "plan three",
-  "plan four",
+  finalPlanningRevision,
 ] as const;
 
 // First-parent revisions from the built baseline to the claim's parent: the
@@ -56,9 +58,11 @@ export const aComparisonCiTrunk = () =>
   });
 
 // The built baseline keeps the workflow as it ran for the observed builds.
-function comparisonBaselineHistory() {
+export function withComparisonBaseline<Name extends string>(
+  history: RepositoryBuilder<Name>,
+) {
   return withPlanningBeforeClaim(
-    makeMe.aRepository.withRevision("built baseline", {
+    history.withRevision("built baseline", {
       backlog: null,
       message: "ship a built revision",
       files: {
@@ -94,14 +98,14 @@ export async function publishDeclaredTrunk<Name extends string>(
   return published;
 }
 
-// Publishes `comparisonBaselineHistory` on trunk and answers the commit the
-// built baseline became.
+// Publishes the comparison baseline and planning revisions on an existing
+// trunk and answers the commit the built baseline became.
 export async function precedeClaimWithPlanning(
   origin: StartOrigin,
 ): Promise<string> {
   const commits = await publishDeclaredTrunk(
     origin,
-    comparisonBaselineHistory(),
+    withComparisonBaseline(makeMe.aRepository),
   );
   return commits["built baseline"];
 }

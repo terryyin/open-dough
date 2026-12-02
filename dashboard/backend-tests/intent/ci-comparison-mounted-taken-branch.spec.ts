@@ -9,7 +9,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, test } from "vitest";
-import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
+import { direction } from "../../../Distribution/tests/support/product-backlog-fixture.mjs";
+import { storyB } from "../../../Distribution/tests/support/queued-repository.mjs";
 import {
   developmentBoundary,
   startDashboardServer,
@@ -25,12 +26,15 @@ import {
   type StartOrigin,
 } from "../../test-support/support/startOrigin.ts";
 import { wall } from "../../test-support/support/storyCiComparisonFixture.ts";
-import { publishTakenComparedStoryBranch } from "../../test-support/support/storyCiComparisonTakenFixture.ts";
+import {
+  serveTakenComparedBranch,
+  takenComparedBranch,
+  takenComparisonProfile,
+} from "../../test-support/support/storyCiComparisonTakenFixture.ts";
 import { observedRerunJobs } from "../../test-support/support/storyCiObservedJobs.ts";
 import { fixtureCommitter } from "../../test-support/support/publishedOrigin.ts";
 import {
   commitAllAs,
-  pull,
   push,
 } from "../../test-support/support/storyReviewTrunkCommits.ts";
 import { git } from "../../test-support/support/storyReviewWorktree.ts";
@@ -40,73 +44,53 @@ import {
   signalFifo,
 } from "../support/heldUploadPack.ts";
 
-const backlog = ".planning/PRODUCT-BACKLOG.md";
-
-// A Taken Story Branch story whose backlog no longer lists it as Taken, so
-// the Board does not watch its branch; another clone publishes trunk edits.
-function offWatchTakenBranch(
-  setup: { readonly identity: string },
-  origin: { readonly machine: string; readonly origin: string },
-  dashboard: DashboardServer,
-) {
-  const trunk = path.join(origin.machine, "trunk-editor");
-  git(origin.machine, "clone", "--quiet", origin.origin, trunk);
-  git(trunk, "config", "user.name", fixtureCommitter.name);
-  git(trunk, "config", "user.email", fixtureCommitter.email);
-  const publishEdit = (file: string, edit: (text: string) => string) => {
-    pull(trunk);
-    const at = path.join(trunk, file);
-    writeFileSync(at, edit(readFileSync(at, "utf8")));
-    commitAllAs(trunk, `edit ${file}`);
-    push(trunk);
-  };
-  publishEdit(backlog, (text) =>
-    text
-      .split("\n")
-      .filter((line) => !line.includes(setup.identity))
-      .join("\n"),
-  );
-  const profile =
-    git(trunk, "ls-files")
-      .split("\n")
-      .find((file) => /yui/i.test(path.basename(file))) ?? "";
-  // The claim is the commit that published the agent's profile.
-  const claim = git(
-    trunk,
-    "log",
-    "--diff-filter=A",
-    "--format=%H",
-    "--",
-    profile,
-  );
-  const read = async (query: string) => {
-    const answer = await readAt(dashboard, query);
-    expect(answer.status, answer.body).toBe(200);
-    return JSON.parse(answer.body) as unknown;
-  };
-  const identity = encodeURIComponent(setup.identity);
-  return {
-    trunk,
-    claimParent: git(trunk, "rev-parse", `${claim}^`),
-    renameClaimedBranch: (from: string, to: string) => {
-      publishEdit(profile, (text) => text.replaceAll(from, to));
-    },
-    read,
-    compare: (range = "") =>
-      read(`&intent=ci-comparison&identity=${identity}${range}`),
-  };
-}
+// The claim remains on trunk, with its agent profile and published branch.
+// The later backlog omits the story, so the Board does not watch its branch.
+const offWatchRepository = takenComparedBranch()
+  .withRevision("off-watch trunk", {
+    message: "Stop listing the taken story",
+    parents: ["claim"],
+    backlog: { direction, queued: [storyB] },
+  })
+  .withBranch("main", "off-watch trunk")
+  .please();
 
 // The mounted server over the published Take and branch commit, its Actions
 // serving the branch's first attempts at the fake provider, the claimed
 // branch off the Board's watch and the execution checkout gone.
 let origin: StartOrigin;
 let dashboard: DashboardServer;
-let setup: Awaited<ReturnType<typeof publishTakenComparedStoryBranch>>;
-let taken: ReturnType<typeof offWatchTakenBranch>;
+let setup: Awaited<ReturnType<typeof serveTakenComparedBranch>>;
+
+const read = async (query: string) => {
+  const answer = await readAt(dashboard, query);
+  expect(answer.status, answer.body).toBe(200);
+  return JSON.parse(answer.body) as unknown;
+};
+
+const compare = (range = "") =>
+  read(
+    `&intent=ci-comparison&identity=${encodeURIComponent(setup.identity)}${range}`,
+  );
+
+function checkoutForPush(branch: string) {
+  const checkout = path.join(origin.machine, "remote-writer");
+  git(
+    origin.machine,
+    "clone",
+    "--quiet",
+    "--branch",
+    branch,
+    origin.origin,
+    checkout,
+  );
+  git(checkout, "config", "user.name", fixtureCommitter.name);
+  git(checkout, "config", "user.email", fixtureCommitter.email);
+  return checkout;
+}
 
 beforeEach(async ({ onTestFinished }) => {
-  origin = await startOrigin(queuedReadyRepository().please());
+  origin = await startOrigin(offWatchRepository);
   onTestFinished(() => {
     origin.cleanup();
   });
@@ -116,8 +100,11 @@ beforeEach(async ({ onTestFinished }) => {
     projectFolders: ["open-dough"],
   });
   onTestFinished(() => dashboard.close());
-  setup = await publishTakenComparedStoryBranch(dashboard.github, origin);
-  taken = offWatchTakenBranch(setup, origin, dashboard);
+  setup = await serveTakenComparedBranch(
+    dashboard.github,
+    origin,
+    origin.revision("off-watch trunk"),
+  );
   const moved = renameExecutionCheckout(origin);
   onTestFinished(() => {
     moved.restore();
@@ -125,7 +112,6 @@ beforeEach(async ({ onTestFinished }) => {
 });
 
 test("a Taken Story Branch comparison outside the Board's watch reads its claim and branch head from one answering snapshot", async () => {
-  const { claimParent, read, compare } = taken;
   const pack = heldUploadPack(
     origin.machine,
     homeReviewRepository(dashboard.home),
@@ -139,7 +125,7 @@ test("a Taken Story Branch comparison outside the Board's watch reads its claim 
     kind: "comparison",
     phase: "taken",
     mode: "story-branch",
-    storyStart: claimParent,
+    storyStart: setup.claimParent,
     baseline: { kind: "build", revision: setup.baseline, runId: 101 },
     branch: {
       kind: "build",
@@ -154,7 +140,6 @@ test("a Taken Story Branch comparison outside the Board's watch reads its claim 
 });
 
 test("a selected range of a Taken Story Branch outside the Board's watch ends at the required branch head", async () => {
-  const { compare } = taken;
   expect(
     await compare(`&start=${setup.baseline}&end=${setup.branchTip}`),
   ).toMatchObject({
@@ -168,13 +153,16 @@ test("a selected range of a Taken Story Branch outside the Board's watch ends at
 describe("once the branch moves to a rerun build", () => {
   let nextTip: string;
   beforeEach(() => {
-    const { trunk } = taken;
-    git(trunk, "fetch", "--quiet", "origin", setup.branch);
-    git(trunk, "checkout", "--quiet", "-B", "story", "FETCH_HEAD");
-    git(trunk, "commit", "--quiet", "--allow-empty", "-m", "advance");
-    git(trunk, "push", "--quiet", "origin", `HEAD:refs/heads/${setup.branch}`);
-    nextTip = git(trunk, "rev-parse", "HEAD");
-    git(trunk, "checkout", "--quiet", "main");
+    const checkout = checkoutForPush(setup.branch);
+    git(checkout, "commit", "--quiet", "--allow-empty", "-m", "advance");
+    git(
+      checkout,
+      "push",
+      "--quiet",
+      "origin",
+      `HEAD:refs/heads/${setup.branch}`,
+    );
+    nextTip = git(checkout, "rev-parse", "HEAD");
     const [start, end] = ["2026-11-06T10:05:19Z", "2026-11-06T10:10:38Z"];
     const rerun = { ...wall(nextTip, 103, start, end), attempt: 2 };
     setup.serveRuns({ ...setup.initialRuns, [nextTip]: [rerun] });
@@ -182,10 +170,10 @@ describe("once the branch moves to a rerun build", () => {
   });
 
   test("a moved Story Branch outside the Board's watch is compared at its newly covered head", async () => {
-    await taken.read("&fresh=1");
-    expect(await taken.compare()).toMatchObject({
+    await read("&fresh=1");
+    expect(await compare()).toMatchObject({
       phase: "taken",
-      storyStart: taken.claimParent,
+      storyStart: setup.claimParent,
       branch: {
         kind: "build",
         revision: nextTip,
@@ -203,8 +191,8 @@ describe("once the branch is deleted from origin", () => {
   });
 
   test("a confirmed deletion of a Story Branch outside the Board's watch is told from an unreadable branch", async () => {
-    await taken.read("&fresh=1");
-    expect(await taken.compare()).toMatchObject({
+    await read("&fresh=1");
+    expect(await compare()).toMatchObject({
       kind: "unavailable",
       explanation: `The recorded story branch ${setup.branch} is no longer published on origin.`,
     });
@@ -214,7 +202,7 @@ describe("once the branch is deleted from origin", () => {
 test("a claim changed before the required-branch check is read at that check's trunk, never paired with the earlier claim's branch", async ({
   onTestFinished,
 }) => {
-  const { read, compare, renameClaimedBranch } = taken;
+  const checkout = checkoutForPush("main");
   // Holds the required-branch check's advertisement: the third upload-pack,
   // after the shared check's advertisement and transfer.
   const pack = heldUploadPack(
@@ -233,7 +221,16 @@ test("a claim changed before the required-branch check is read at that check's t
 
   // The claim names another branch while the required-branch check is held.
   await expect(held).resolves.toBe("held\n");
-  renameClaimedBranch(setup.branch, "codex/renamed-story");
+  const profile = path.join(checkout, takenComparisonProfile);
+  writeFileSync(
+    profile,
+    readFileSync(profile, "utf8").replaceAll(
+      setup.branch,
+      "codex/renamed-story",
+    ),
+  );
+  commitAllAs(checkout, `edit ${takenComparisonProfile}`);
+  push(checkout);
   await signalFifo(pack.releaseFifo, true);
 
   // The renamed claim's uncovered branch reads as unverified: the answering

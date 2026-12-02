@@ -154,7 +154,7 @@ in the worktree evidence under `status-1-return.md` and `status-1.log.run.json`.
 ### 2. Compare the claim and branch from the answering check
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Declare the pre-read claim, trunk and branch heads for Taken comparison.
@@ -172,6 +172,17 @@ and [adapter Taken comparison](../../../e2e/intent/intent-ci-comparison-adapter-
 retain the claim-parent and endpoint checks, range, off-watch coverage,
 move/delete/rename verdicts and provider identity. Include other consumers of
 `storyCiComparisonTakenFixture` whose starting facts change.
+
+Accepted proof: the named graph joins the built baseline, claim parent,
+Take, off-watch trunk and actual published branch head. The mounted cases
+assert exact endpoints and range, four upload-pack calls, the moved branch's
+rerun, published deletion and a rename during the held advertisement. The
+Actions and adapter browser cases retain their live pushes and request
+assertions. Independent refactoring rechecked those three Chromium cases,
+five mounted cases, five start-origin parent and branch cases, and eleven
+Distribution repository checks. All passed. Commands and observations are
+under `taken-2-return.md` and `taken-2-refactor-*.log.run.json` in the worktree
+evidence.
 
 ### 3. Read Done endpoints at the verified trunk
 
