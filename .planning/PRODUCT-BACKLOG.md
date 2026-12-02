@@ -28,6 +28,8 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
+- [Declare Intent CI repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-ci-repository-histories) — SEED-353#declare-intent-ci-repository-histories ([plan](slice-plans/939-declare-intent-ci-repository-histories/PLAN.md))
+
 ## Backlog list
 
 - [Line up Back to Board and the Files row on every pointer](seeds/SEED-456-streamline-review-changes.md#align-review-toolbar-and-panel-rows) — SEED-456#align-review-toolbar-and-panel-rows
@@ -40,7 +42,6 @@ intent introduced or affected by a newly developed story.
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage
 - [Catch imports missing from the shipped skills](seeds/SEED-423-shrink-the-installed-distribution.md#check-shipped-script-imports) — SEED-423#check-shipped-script-imports
 - [Match touch review titles to what each viewport runs](seeds/SEED-321-match-touch-review-titles-to-viewport-coverage.md#match-touch-review-titles-to-viewport-coverage) — SEED-321#match-touch-review-titles-to-viewport-coverage
-- [Declare Intent CI repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-intent-ci-repository-histories) — SEED-353#declare-intent-ci-repository-histories
 - [Declare active Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-active-review-repository-histories) — SEED-353#declare-active-review-repository-histories
 - [Declare completed Review repository histories through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-completed-review-repository-histories) — SEED-353#declare-completed-review-repository-histories
 - [Declare Board readiness repository state through MakeMe](seeds/SEED-353-declarative-git-test-state.md#declare-board-readiness-repository-state) — SEED-353#declare-board-readiness-repository-state
