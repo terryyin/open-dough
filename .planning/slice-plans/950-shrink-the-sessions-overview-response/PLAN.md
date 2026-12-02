@@ -90,9 +90,9 @@ baseline):
   `starts`, `keptStarts`, `workspaces`, `historyRevision`. Changed records
   and changed other fields alone gzip to 449–4,403 B per reply (>99% less),
   so the savings path holds.
-- Freshness gap on the before deployment: revision `e08dc3ff` was announced
-  at 213 s and repeated every ~15 s to the end, yet no overview GET followed
-  the 198 s read, so it never reached the page (≥87 s). Cause not diagnosed.
+- Freshness: every announced revision reached the page. `e08dc3ff` was
+  first announced at 198.2 s and the 198.3 s full read returned it. The later
+  notices repeated the held revision (body checked in slice 3).
 - `ci-follow-up`: 4 × 503 alternating with 4 × 200; each 503 body was
   `{"error":"The operation was aborted"}`.
 
@@ -147,7 +147,7 @@ folder (316 tests) passed.
 ### 3. Apply smaller answers in the open Development page
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: A visible Development page holds a successfully decoded overview.
@@ -172,6 +172,19 @@ recovery from a mismatched base, and subsequent convergence. Preserve existing
 coverage for burst coalescing, silence and fallback, fresh read and in-flight
 action invalidation. Run the held-revision and Recently done E2E journeys to
 cover the admitted endpoint, including scoped inspection of a retained row.
+
+Execution evidence: `dashboard/src/machineOverviewSnapshot.ts` keeps the
+reader's last accepted HTTP overview apart from page overlays. It sends the
+capable header only when the held revision matches that overview, rebuilds and
+validates the full answer, and on an unusable base re-reads in full once.
+`machineOverview.ts` is unchanged. Proof: the Chromium Vitest
+`machine-session-stream-changes.spec.ts` covers the capable header with the
+held base, a status change, once-only recovery, convergence and leaving the
+active card. Its three cases and the existing stream and fallback specs
+passed (8 tests). The E2E held-revision, done-listing, retained-history and two-page
+stream journeys passed (4 of 4). Gap: Vitest does not observe arrival in
+Recently done, and slice 4's deployed rows observe it. Learning: E2E spec
+paths are relative to `e2e/`.
 
 ### 4. Verify the deployed candidate transfers less
 
@@ -202,9 +215,9 @@ why and reassess based on the captured observations.
 - Comparable windows (Terry, 2026-12-03): both windows require a stable
   deployment and a held stream. Trunk movement is tolerated because overview
   reads follow only `machine-sessions-revision` notices.
-- Freshness (Terry, 2026-12-03): slice 3 diagnoses the before deployment's
-  unread announced revision and fixes it if in scope. Slice 4 judges each
-  announced change against the 15 s refresh cadence.
+- Freshness: slice 4 judges each announced change against the 15 s refresh
+  cadence. The slice 1 "unread revision" turned out to be a repeated
+  confirmation of the held revision (slice 3 evidence).
 - One representation, with full and compact views of the same observation.
   [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
   keeps the local session evidence and SSE boundary in place.
