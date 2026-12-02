@@ -44,20 +44,78 @@ Dashboard and installed scripts share.
 **Identity:** SEED-423#read-test-leads-from-a-smaller-reader
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/950-read-test-leads-from-a-smaller-reader/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"25f5e8d0d100bfa4bd742e122f934d17fd3283c852f0ca16d23e384768b7a508","plan":"80bdd98bc61ed2b53ffe1b50e59597f2aa7219cdc48bb1be1435a2f37acc1130"}}
 ```
 
-- **For / why.** A developer optimizing tests gets the same ranked leads
-  from a reader small enough to maintain.
-- **Evaluation.** The eleven scripts behind `ci-proof-leads.mjs`, about
-  1,780 lines for one printed table, choose the attempt, read the summary and
-  print the slowest entries per unit with a short gap list. Interpretation
-  stays in `evidence-and-leads.md`. A test-optimization run on this
-  repository reaches the same first leads.
-- **Effort hypothesis.** M, low to medium confidence; 600 to 900 lines. The
-  audit read `leads`, `gaps` and part of `ranking` only.
-- **Depends on.** None.
-- **Safe stopping point.** Removing the roll-up and remedy prose.
+**Goal.** A developer optimizing tests gets the same first leads from the
+retained CI proof, from a lead reader small enough to maintain. Every project
+that installs Open Dough carries less code that only this table uses.
+
+**Scope.**
+
+- Required behavior. `ci-proof-leads.mjs` keeps its command line: `--revision`
+  (default `HEAD`), `--scope` (default the Intent locations), `--summary`,
+  `--repository`, and exit 0 when something ranked, 1 when nothing could,
+  2 on a usage error. It keeps the attempt choice for GitHub Actions and a CI
+  adapter: a complete, successful attempt at the requested revision, then
+  at an ancestor, then a completed one that did not succeed. A `--summary`
+  file is used only when it is that attempt's. The table names the
+  repository, the requested revision, the source, the attempt with its
+  revision and outcome, and how that revision relates to the requested one,
+  with any in-scope paths changed between them. Per unit, test cases and
+  test files, it shows the totals, the leads ranked by summed CI time and the
+  folders with the most summed time among the items beyond the leads. A short
+  list names each gap in one line.
+- Removed from the table. The Tail row. The Selection block: the guidance always
+  sends the agent to the CI configuration, and missing or ambiguous parts
+  remain gaps. Remedy text on each gap: `evidence-and-leads.md` names the
+  remedy for each kind of gap once. The gaps that only repeat the Attempt
+  line, such as passed-over attempts.
+- Required restrictions. The reader never prints a raw summary, and its
+  output stays bounded, because the table goes into an agent's context. A
+  summary from a file is checked against the repository and attempt before
+  it ranks, so leads never come from another revision's run. Time, counts
+  and shares never cross units, because a test-case sum and a test-file sum
+  measure different things.
+- Scope limits. `ci-proof-read.mjs`, `ci-proof-check.mjs`,
+  `ci-proof-archive.mjs` and the summary writer stay as they are: the
+  Dashboard and `dough-execute-plan` use them too. The interpretation of
+  leads stays in `evidence-and-leads.md`.
+- Size. The eleven reader-only scripts total 1,753 lines at `d9f8c4739`.
+  The story aims for 600 to 900, with their tests shrinking to match.
+
+**Key examples.**
+
+- This repository at `d9f8c4739`, whose newest successful run is 10 commits
+  earlier with no in-scope change. Before: the table names run 46898856825
+  attempt 1 as an ancestor. Test-case leads start with
+  `production-watcher-updates.spec.ts` (61.4 s),
+  `cursor-session-recovery.spec.ts` (59.9 s) and
+  `feedback-maintenance-due-row.spec.ts` (52.5 s); folders start with
+  `e2e/launches` (1,273.7 s) and `e2e/sessions` (1,189.4 s). Test-file leads
+  start with `delivery-evidence-return-transport.sh` (69.2 s). The gaps are
+  7 untimed backend cases and 2,259 untimed Distribution cases. After: the
+  same attempt, the same first leads and folders in the same order, and
+  the same two gaps.
+- A CI adapter whose proof answer has no file breakdown for an entry. The
+  entry ranks as one item and one gap line names it; the guidance says to
+  rerun with the retained full summary.
+- CI cannot list attempts, or lists none at or before the requested
+  revision. One gap line says so, nothing ranks, and the exit is 1; the
+  guidance gives the `--summary` remedy.
+- `--summary` holds a different attempt from the one CI chooses. The table
+  says why it was refused, and the exit is 1.
+
+**Considered.** The audit proposed dropping the folder roll-up. On this
+repository no single file holds more than 0.9% of test-case time, while
+`e2e/launches` holds 18.7%. Without folders the first leads would change,
+so the folder ranking stays and only the tail row goes. Folders keep
+excluding the leads: counting lead items would put `e2e/sessions`
+(1,189.4 + 141.5 s) ahead of `e2e/launches` (1,273.7 + 52.5 s).
+
+**Effort hypothesis.** M, medium confidence.
+
+**Depends on.** None.
 
 <a id="ask-github-without-a-shared-request-owner"></a>
 
