@@ -68,10 +68,15 @@ differ, so they support no before/after speed claim.
 
 Budget for each slice is 15 active minutes, excluding commands.
 
+Execution continues in Story Branch Mode on
+`origin/codex/declare-intent-source-and-story-change-histories`, starting from
+the accepted Take `bd24b20162f176bf1451e596289cd36432aefba9`. GitHub Actions
+`ci.yml` observes the execution branch through the coordinator's Codex stream.
+
 ### 1. Published Intent reads name their starting revisions
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: declared older and newer trees with distinct settings and exact
 text → authenticated Intent reads the intended pin, distinguishes excluded
@@ -91,6 +96,14 @@ observations.
 Proof: the 29-case backend command above plus any additional paths reached
 through changed source fixture consumers. Capture a comparable exact file-at
 case and setup reading for ADR 0010.
+
+Execution proof: authored lint and all 29 focused backend cases passed. The
+matched file-at suite passed 5 of 5 before and after with two workers. The
+older pin returned its exact text with one cold fetch, no additional warm
+fetch and no GitHub calls in both runs. The published origin now uses one
+source of bytes. The exclusion cases declare a private descendant, and
+Project Browse describes its two trees directly. The single matched run per
+version supports the readability comparison. Timing remains inconclusive.
 
 ### 2. Installed start origins honor declared branch heads
 

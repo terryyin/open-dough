@@ -3,14 +3,21 @@
 
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import {
-  backlog,
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
+import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import { describedFiles } from "../../test-support/describedRevisions.ts";
+import {
   featurePath,
   featureText,
-  knownSourceId,
   settings,
   settingsPath,
 } from "../../test-support/intentLocationsBoundaryFixtures.ts";
@@ -27,47 +34,46 @@ import {
 import { git } from "../review/verifiedOriginTrunkCase.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 
-let boundary: Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
-let server: Parameters<typeof verifyPublishedBacklog>[0];
+type Boundary = Awaited<ReturnType<typeof startInProcessAuthenticatedRead>>;
+let server: Boundary & { readonly baseURL: string };
 let remote: ReturnType<typeof stubRemoteRequestRecording>;
 
 const source = makeMe.aPublishedSource.openDough.please();
 const location = "e2e_test/features";
+const locationFiles = {
+  [settingsPath]: intentSettingsText(settings),
+  [featurePath]: featureText,
+};
 
 beforeEach(async () => {
-  boundary = await startInProcessAuthenticatedRead({
+  const boundary = await startInProcessAuthenticatedRead({
     extraEnv: () => ({
       GIT_CONFIG_COUNT: "1",
       GIT_CONFIG_KEY_0: "fetch.unpackLimit",
       GIT_CONFIG_VALUE_0: "10000",
     }),
   });
-  server = {
-    baseURL: boundary.origin,
-    origin: boundary.origin,
-    github: boundary.github,
-  };
+  server = { ...boundary, baseURL: boundary.origin };
   remote = stubRemoteRequestRecording(boundary.tempRoot);
 });
 
 afterEach(async () => {
   vi.unstubAllEnvs();
-  await boundary.close();
+  await server.close();
 });
 
 function publishedLocations() {
-  return publishes({
-    backlog,
-    files: {
-      [settingsPath]: intentSettingsText(settings),
-      [featurePath]: featureText,
-    },
-  });
+  const description = makeMe.aRepository
+    .withRevision("locations", { files: locationFiles })
+    .please();
+  const publication = publishes({ files: describedFiles(description) });
+  server.github.serve(everyRepository, publication);
+  return publication.revision;
 }
 
 function readLocations(revision: string) {
   return readAt(server, {
-    source: knownSourceId,
+    source: source.id,
     query: `&revision=${revision}&intent=locations`,
   });
 }
@@ -75,12 +81,8 @@ function readLocations(revision: string) {
 function damageObject(revision: string, objectPath: string) {
   const repository = reviewRepositoryPath(source);
   const oid = git(repository, "rev-parse", `${revision}:${objectPath}`);
-  const objectFile = path.join(
-    repository,
-    "objects",
-    oid.slice(0, 2),
-    oid.slice(2),
-  );
+  const objectDirectory = path.join(repository, "objects", oid.slice(0, 2));
+  const objectFile = path.join(objectDirectory, oid.slice(2));
   const original = readFileSync(objectFile);
   chmodSync(objectFile, 0o600);
   writeFileSync(objectFile, "Corrupt loose object");
@@ -90,9 +92,7 @@ function damageObject(revision: string, objectPath: string) {
 }
 
 test("a cold locations read fetches the published target and a warm read stays local", async () => {
-  const published = publishedLocations();
-  const { revision } = published;
-  boundary.github.serve(everyRepository, published);
+  const revision = publishedLocations();
 
   const started = performance.now();
   const cold = await readLocations(revision);
@@ -111,19 +111,17 @@ test("a cold locations read fetches the published target and a warm read stays l
   expect(warm.status).toBe(200);
   expect(warm.body).toBe(cold.body);
   expect(remote.requests()).toHaveLength(1);
-  expect(boundary.github.calls).toEqual([]);
+  expect(server.github.calls).toEqual([]);
   console.info(
     `Intent locations: cold ${coldMs.toFixed(2)} ms, 0 GitHub calls, 1 remote Git operation. Warm ${warmMs.toFixed(2)} ms, 0 GitHub calls, 0 remote Git operations.`,
   );
 });
 
 test("a confirmed Board pin lists its exact location without a target sync", async () => {
-  const published = publishedLocations();
-  const { revision } = published;
-  boundary.github.serve(everyRepository, published);
+  const revision = publishedLocations();
   await verifyPublishedBacklog(server, revision);
   const firstOperation = remote.requests().length;
-  const firstGitHubCall = boundary.github.calls.length;
+  const firstGitHubCall = server.github.calls.length;
 
   const response = await readLocations(revision);
 
@@ -133,25 +131,35 @@ test("a confirmed Board pin lists its exact location without a target sync", asy
     locations: [{ path: location, kind: "gherkin", files: [featurePath] }],
   });
   expect(remote.requests().slice(firstOperation)).toEqual([]);
-  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
 });
 
 test("refuses a locally present revision that the fetched target excludes", async () => {
-  const candidate = publishedLocations();
-  const published = publishes({ backlog });
-  boundary.github.serve(everyRepository, published);
-  await verifyPublishedBacklog(server, published.revision);
-  const { revision } = candidate;
+  const history = await materializeRepository(
+    makeMe.aRepository
+      .withRevision("published")
+      .withWorkspace("private", { from: "published" })
+      .withUnpublishedRevision("excludedLocations", { files: locationFiles })
+      .please(),
+  );
+  onTestFinished(history.cleanup);
+  const { origin } = history;
+  const { published, excludedLocations: revision } = history.revisions;
+  server.github.serve(
+    everyRepository,
+    publishes({}, { origin, revision: published }),
+  );
+  await verifyPublishedBacklog(server, published);
   git(
     reviewRepositoryPath(source),
     "fetch",
     "--quiet",
     "--no-write-fetch-head",
-    candidate.origin,
+    history.integration,
     revision,
   );
   const firstOperation = remote.requests().length;
-  const firstGitHubCall = boundary.github.calls.length;
+  const firstGitHubCall = server.github.calls.length;
 
   const response = await readLocations(revision);
 
@@ -159,13 +167,10 @@ test("refuses a locally present revision that the fetched target excludes", asyn
   expect(JSON.parse(response.body)).toEqual({
     error: "That revision is not published on this project's target.",
   });
-  expect(
-    remote
-      .requests()
-      .slice(firstOperation)
-      .map(({ command }) => command),
-  ).toEqual(["fetch"]);
-  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+  expect(remote.requests().slice(firstOperation)).toMatchObject([
+    { command: "fetch" },
+  ]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
 });
 
 test.each([
@@ -177,10 +182,14 @@ test.each([
   },
 ] as const)(
   "answers $state settings distinctly",
-  async ({ files, problem }) => {
-    const published = publishes({ backlog, files });
+  async ({ state, files, problem }) => {
+    const published = publishes({
+      files: describedFiles(
+        makeMe.aRepository.withRevision(state, { files }).please(),
+      ),
+    });
     const { revision } = published;
-    boundary.github.serve(everyRepository, published);
+    server.github.serve(everyRepository, published);
 
     const response = await readLocations(revision);
 
@@ -190,18 +199,16 @@ test.each([
       locations: null,
       ...problem,
     });
-    expect(boundary.github.calls).toEqual([]);
+    expect(server.github.calls).toEqual([]);
   },
 );
 
 test("classifies corrupt settings as unreadable and rereads the repaired object", async () => {
-  const published = publishedLocations();
-  const { revision } = published;
-  boundary.github.serve(everyRepository, published);
+  const revision = publishedLocations();
   await verifyPublishedBacklog(server, revision);
   const restore = damageObject(revision, settingsPath);
   const firstOperation = remote.requests().length;
-  const firstGitHubCall = boundary.github.calls.length;
+  const firstGitHubCall = server.github.calls.length;
 
   const response = await readLocations(revision);
 
@@ -220,17 +227,15 @@ test("classifies corrupt settings as unreadable and rereads the repaired object"
     locations: [{ path: location, kind: "gherkin", files: [featurePath] }],
   });
   expect(remote.requests().slice(firstOperation)).toEqual([]);
-  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
 });
 
 test("a corrupt configured subtree fails the locations read with its own path context", async () => {
-  const published = publishedLocations();
-  const { revision } = published;
-  boundary.github.serve(everyRepository, published);
+  const revision = publishedLocations();
   await verifyPublishedBacklog(server, revision);
   damageObject(revision, location);
   const firstOperation = remote.requests().length;
-  const firstGitHubCall = boundary.github.calls.length;
+  const firstGitHubCall = server.github.calls.length;
 
   const response = await readLocations(revision);
 
@@ -240,5 +245,5 @@ test("a corrupt configured subtree fails the locations read with its own path co
     recovery: "transient",
   });
   expect(remote.requests().slice(firstOperation)).toEqual([]);
-  expect(boundary.github.calls.slice(firstGitHubCall)).toEqual([]);
+  expect(server.github.calls.slice(firstGitHubCall)).toEqual([]);
 });
