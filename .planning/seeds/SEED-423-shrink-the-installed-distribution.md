@@ -49,19 +49,71 @@ Dashboard and installed scripts share.
 **Identity:** SEED-423#retire-legacy-skip-readers
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/970-retire-legacy-skip-readers/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"25278b48258e57e0fc8c98cff38b10a69587fa2a09d4c72d887c8a0b2d05f140","plan":"cafad4ed32203fadd9307327147ee3782acf8df81f455ea941c179a460ecb8b6"}}
 ```
 
-- **For / why.** A maintainer reads one CI coverage record shape. The
-  observer reads an older `not_required` record as undiscovered, and Landed
-  CI collection re-observes a kept skip that lacks the provider's skipped run
-  (`skipWithoutProviderEvidence` in `dashboard/server/landedCiProviderSkip.ts`).
-  Both exist only for records that releases before the exact-run change wrote.
-- **Evaluation.** Remove both readers and their legacy cases once a release no
-  longer encounters those records. The exact-run, provider-skip and
-  missing-run journeys still pass.
+**Goal.** A maintainer reads one CI coverage record shape and one kept-skip
+shape. Two readers exist only for records that releases before 0.3.119 wrote,
+and the installed distribution and the Dashboard both shed them:
+
+- the CI observer maps an older `not_required` revision record to
+  `undiscovered` and drops its `basis` (`missingExactRun` in
+  `ci-mailbox-revision-records.mjs`); and
+- Landed CI collection re-observes a kept skip that lacks the provider's
+  skipped run (`skipWithoutProviderEvidence` in
+  `dashboard/server/landedCiProviderSkip.ts`).
+
+**Why removal is safe now.** Observed on 2026-12-04 at `23d31fcad`:
+
+- 0.3.119 (2026-12-03) is the first release that writes no `not_required`
+  record. Doughnut, Terry Talks and Lizard run 0.3.119; Pygardon runs
+  0.3.118, which still writes them.
+- The 186 `not_required` records under `/tmp/dough-ci-501` all sit in ended
+  mailboxes (each has `result.json`), last written 2026-11-30, for revisions
+  no new observation registers.
+- Without the mapping, such a record still proves nothing. No code reads
+  `basis`. `await` and closure selection give no verdict for any state other
+  than `success` or `failure`. A live observer's next poll rewrites a
+  non-terminal record as `undiscovered`. A Pygardon observer that crosses its
+  update therefore still ends as a missing exact run.
+- `~/.open-dough/dashboard/landed-ci-history.json` holds 512 kept
+  observations across five projects and none without the provider's skipped
+  run, so collection has already re-observed every legacy skip.
+
+So the story no longer waits on a release.
+
+**Scope.**
+
+- Remove `missingExactRun` so revision records are read as stored.
+- Remove `skipWithoutProviderEvidence`, its module, and its two uses. A
+  landing resolves again only while it has no observation or a pending one,
+  and every other kept observation stays final.
+- Remove the tests and test cases that exist only for these readers. That
+  includes the `not_required` cases in the CI mailbox, Codex completion,
+  coverage stop-state and closure-selection tests,
+  `landed-ci-history-legacy-skips.spec.ts`, and `not_required` in the
+  coverage test data type.
+- Remove the guidance sentences about an earlier observer's `not_required`
+  record from `custom-ci.md`, `ci-completion-wait.md` and `ci-monitor.md`,
+  and the code comments that name a legacy skip.
+- Not in scope: other legacy shapes in the landed CI history, the
+  missing-exact-run handling itself, or deleting old `/tmp` mailboxes.
+
+**Key examples.**
+
+1. A live observer registers a revision whose exact run never appears. Its
+   record reads `undiscovered`, and the wait ends as a missing exact run,
+   as it does today.
+2. An ended pre-0.3.119 mailbox holds `{ state: "not_required", basis:
+   { state: "success" } }` for a revision. Closure selection or `await` for
+   that revision gets no success from it and reports the gap.
+3. A landing kept with the provider's skipped run stays final through the
+   next collection pass, and a pending landing resolves again, as today.
+4. The exact-run, provider-skip and missing-run journeys pass unchanged, and
+   no installed guidance or test mentions `not_required`.
+
 - **Effort hypothesis.** S, medium confidence.
-- **Depends on.** A release whose update no longer meets those records.
+- **Depends on.** None.
 - **Safe stopping point.** One reader removed.
 
 <a id="decide-borrowed-checkout-refresh-rule"></a>
