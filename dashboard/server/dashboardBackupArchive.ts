@@ -1,19 +1,18 @@
 import { createHash } from "node:crypto";
-import { constants } from "node:fs";
-import { lstat, open, readdir } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { projectConfigurationDocumentName } from "./configuredProjectDocument.ts";
-import { writePrivateFile } from "./dashboardBackupFiles.ts";
-
-export const backupProjectDocuments = [
-  projectConfigurationDocumentName("development"),
-  projectConfigurationDocumentName("production"),
-];
+import {
+  readBackupFile,
+  requirePrivateDirectory,
+  verifyBackupLayout,
+  writePrivateBackupFiles,
+  writePrivateFile,
+} from "./dashboardBackupFiles.ts";
+import { isDashboardBackupFile } from "./dashboardBackupInventory.ts";
 
 const manifestName = "manifest.json";
 const backupEntry = z.strictObject({
-  path: z.string().refine((file) => backupProjectDocuments.includes(file)),
+  path: z.string().refine(isDashboardBackupFile),
   size: z.int().nonnegative(),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -36,44 +35,17 @@ function describeEntry(
   };
 }
 
-export async function readBackupFile(
-  file: string,
-  ownerOnly = false,
-): Promise<Buffer> {
-  const handle = await open(
-    file,
-    constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
-  );
-  try {
-    const stat = await handle.stat();
-    if (!stat.isFile() || stat.nlink !== 1 || (ownerOnly && stat.mode & 0o077))
-      throw new Error(`Unsafe dashboard backup file: ${file}`);
-    return await handle.readFile();
-  } finally {
-    await handle.close();
-  }
-}
-
-async function requirePrivateDirectory(directory: string): Promise<void> {
-  const stat = await lstat(directory);
-  if (!stat.isDirectory() || stat.mode & 0o077)
-    throw new Error(
-      `The dashboard backup directory must be private: ${directory}`,
-    );
-}
-
 export async function writeDashboardBackupArchive(
   directory: string,
   capturedAt: string,
   files: ReadonlyMap<string, Buffer>,
 ): Promise<void> {
   await requirePrivateDirectory(directory);
-  const entries = [];
-  for (const [file, bytes] of files) {
-    await writePrivateFile(path.join(directory, file), bytes);
-    entries.push(describeEntry(file, bytes));
-  }
-  const manifest: DashboardBackupManifest = { version: 1, capturedAt, entries };
+  const entries = Array.from(files, ([file, bytes]) =>
+    describeEntry(file, bytes),
+  );
+  const manifest = backupManifest.parse({ version: 1, capturedAt, entries });
+  await writePrivateBackupFiles(directory, files);
   await writePrivateFile(
     path.join(directory, manifestName),
     Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
@@ -96,13 +68,9 @@ export async function verifyDashboardBackupArchive(directory: string): Promise<{
     manifestName,
     ...manifest.entries.map((entry) => entry.path),
   ]);
-  const observed = await readdir(directory);
-  if (
-    expected.size !== manifest.entries.length + 1 ||
-    observed.length !== expected.size ||
-    observed.some((file) => !expected.has(file))
-  )
+  if (expected.size !== manifest.entries.length + 1)
     throw new Error(`Unexpected dashboard backup contents: ${directory}`);
+  await verifyBackupLayout(directory, expected);
 
   const files = new Map<string, Buffer>();
   for (const entry of manifest.entries) {

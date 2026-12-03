@@ -32,6 +32,7 @@ import {
   notifyRecordsDelivered,
 } from "./launchRecordDelivery.ts";
 import { withinRetention } from "./launchRecordRetention.ts";
+import { launchRecordsDocumentName } from "./launchRecordPaths.ts";
 import { prepareReadyHandoffUpdate } from "./readySessionHandoffs.ts";
 
 const storeSchema = z.record(
@@ -49,7 +50,7 @@ type LeavingRecord = {
 // `home` names the machine whose document a caller reads; absent, this one.
 function launchStore(home?: string): MachineJsonStore<StoredRecords> {
   return {
-    file: machineDocumentAt("agent-launches.json", home),
+    file: machineDocumentAt(launchRecordsDocumentName, home),
     schema: storeSchema,
     empty: {},
   };
@@ -58,6 +59,20 @@ function launchStore(home?: string): MachineJsonStore<StoredRecords> {
 // Reads the single shared document without changing retained evidence.
 export function readStoredRecords(home?: string) {
   return readMachineJson(launchStore(home));
+}
+
+// Creation entries describe work to resume. Recovery only retains launches
+// that already have native session identities.
+export function launchRecordsForBackup(
+  bytes: Buffer,
+): Record<string, LaunchRecord[]> {
+  const records = storeSchema.parse(JSON.parse(bytes.toString("utf8")));
+  return Object.fromEntries(
+    Object.entries(records).map(([project, entries]) => [
+      project,
+      entries.filter((entry) => "session" in entry),
+    ]),
+  );
 }
 
 // Session records a retention drop removed, surfaced to the listener the

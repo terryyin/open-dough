@@ -15,6 +15,7 @@ import { z } from "zod";
 import { launchRecordSchema, type LaunchRecord } from "../src/agentLaunch.ts";
 import { sessionKey } from "../src/sessionReference.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
+import { launchHistoryDirectoryName } from "./launchRecordPaths.ts";
 
 export const launchHistoryReasonSchema = z.enum(["aged-out", "removed"]);
 
@@ -29,7 +30,7 @@ export type LaunchHistoryEntry = z.infer<typeof launchHistoryEntrySchema>;
 export type LaunchHistoryReason = z.infer<typeof launchHistoryReasonSchema>;
 
 export function launchHistoryDirectory(home = homedir()): string {
-  return path.join(machineDashboardDirectory(home), "launch-history");
+  return path.join(machineDashboardDirectory(home), launchHistoryDirectoryName);
 }
 
 function historyKey(project: string, record: LaunchRecord): string {

@@ -6,8 +6,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { launchRecordSchema, type LaunchRecord } from "../src/launchRecord.ts";
 import { launchSubject } from "../src/launchWorkflow.ts";
-import { machineDashboardDirectory } from "./machineHome.ts";
+import { machineDocumentAt } from "./machineHome.ts";
 import { readLaunchHistory, launchHistoryDirectory } from "./launchHistory.ts";
+import { launchRecordsDocumentName } from "./launchRecordPaths.ts";
 import { objectOf } from "./nativeUsageFiles.ts";
 import { type UsageTask, type UsageSource } from "./usageRecords.ts";
 
@@ -97,10 +98,7 @@ type RetainedRecord = {
 // launch history's.
 async function retainedRecords(home: string): Promise<RetainedRecord[]> {
   const retained: RetainedRecord[] = [];
-  const file = path.join(
-    machineDashboardDirectory(home),
-    "agent-launches.json",
-  );
+  const file = machineDocumentAt(launchRecordsDocumentName, home);
   let operational: Record<string, unknown> = {};
   try {
     operational = objectOf(JSON.parse(await readFile(file, "utf8")));

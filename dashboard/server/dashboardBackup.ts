@@ -9,13 +9,16 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import {
-  backupProjectDocuments,
-  readBackupFile,
   verifyDashboardBackupArchive,
   writeDashboardBackupArchive,
   type DashboardBackupManifest,
 } from "./dashboardBackupArchive.ts";
-import { syncDirectory } from "./dashboardBackupFiles.ts";
+import {
+  readBackupFileIfPresent,
+  syncDirectory,
+} from "./dashboardBackupFiles.ts";
+import { backupProjectDocuments } from "./dashboardBackupInventory.ts";
+import { captureLaunchBackup } from "./dashboardLaunchBackup.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
@@ -63,11 +66,8 @@ async function captureProjectDocuments(
   const files = new Map<string, Buffer>();
   // Each project writer replaces its own document atomically.
   for (const file of backupProjectDocuments) {
-    try {
-      files.set(file, await readBackupFile(path.join(source, file)));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
+    const bytes = await readBackupFileIfPresent(path.join(source, file));
+    if (bytes !== undefined) files.set(file, bytes);
   }
   return files;
 }
@@ -97,6 +97,8 @@ export async function createDashboardBackup(
   const dataDirectory = await realpath(source);
   requireOutsideSource(dataDirectory, await prospectiveDirectory(directory));
   const files = await captureProjectDocuments(dataDirectory);
+  for (const [file, bytes] of await captureLaunchBackup(dataDirectory))
+    files.set(file, bytes);
 
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const backupDirectory = await realpath(directory);

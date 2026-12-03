@@ -32,7 +32,12 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import type { ZodType } from "zod";
-import { acquireWriteLock, releaseWriteLock } from "./machineJsonLock.ts";
+import {
+  acquireWriteLock,
+  machineJsonLockPath,
+  releaseWriteLock,
+  withMachineJsonLock,
+} from "./machineJsonLock.ts";
 import { recordMachineJsonReplacement } from "./machineDocumentsRevision.ts";
 
 export { machineDocumentsRevision } from "./machineDocumentsRevision.ts";
@@ -187,7 +192,7 @@ export async function replaceMachineJson<T>(
 ): Promise<void> {
   const { file } = store;
   await mkdir(path.dirname(file), { recursive: true });
-  const lock = `${file}.lock`;
+  const lock = machineJsonLockPath(file);
   await acquireWriteLock(lock);
   const temporary = `${file}.${randomUUID()}.tmp`;
   try {
@@ -223,16 +228,11 @@ export async function replaceMachineJson<T>(
 
 // Shares the document's writer lock while a related store binds its evidence.
 // It does not rewrite this document; callers cannot fail a second write after disposition.
-export async function readMachineJsonLocked<T, R>(
+export function readMachineJsonLocked<T, R>(
   store: MachineJsonStore<T>,
   observe: (read: StoreRead<T>) => Promise<R>,
 ): Promise<R> {
-  await mkdir(path.dirname(store.file), { recursive: true });
-  const lock = `${store.file}.lock`;
-  await acquireWriteLock(lock);
-  try {
-    return await observe(await authoritativeMachineJson(store));
-  } finally {
-    releaseWriteLock(lock);
-  }
+  return withMachineJsonLock(store.file, async () =>
+    observe(await authoritativeMachineJson(store)),
+  );
 }

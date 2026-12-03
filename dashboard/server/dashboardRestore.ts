@@ -1,7 +1,10 @@
 import { lstat, mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { verifyDashboardBackupArchive } from "./dashboardBackupArchive.ts";
-import { syncDirectory, writePrivateFile } from "./dashboardBackupFiles.ts";
+import {
+  syncDirectory,
+  writePrivateBackupFiles,
+} from "./dashboardBackupFiles.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
@@ -32,9 +35,7 @@ export async function restoreDashboardBackup(archive: string): Promise<string> {
   await mkdir(parent, { recursive: true, mode: 0o700 });
   const stage = await mkdtemp(path.join(parent, ".dashboard-restore-"));
   try {
-    for (const [file, bytes] of files) {
-      await writePrivateFile(path.join(stage, file), bytes);
-    }
+    await writePrivateBackupFiles(stage, files);
     await syncDirectory(stage);
     await requireAbsentDashboardDirectory(target);
     await rename(stage, target);

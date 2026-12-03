@@ -135,7 +135,7 @@ Accepted local proof: `slice-2-offline-recovery` passed 12 restore and seven bac
 
 ### 3. Recover launches across the history transition
 Type: Behavior
-Status: planned
+Status: done
 
 When the real launch writer moves a completed launch into permanent history
 during capture, recover its outcome once from the captured active and
@@ -149,6 +149,7 @@ temporary home. Exercise the real retention write at the capture boundary and
 recover through the offline operation. The retained outcome reader sees the
 aged-out launch once with no native files in the new home. The existing
 launch-history age-out case continues to prove normal writer behavior.
+Accepted local proof: `slice-3-launch-history-canonical` passed 44 cases, authored lint and dashboard typecheck, including lock contention, retained outcome, pending-state exclusion and private nested restore.
 
 ### 4. Recover saved token usage across usage migrations
 Type: Behavior
