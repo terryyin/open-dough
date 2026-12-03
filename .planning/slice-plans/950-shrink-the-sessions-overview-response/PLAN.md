@@ -29,7 +29,7 @@ current overview. The sibling owns stream recovery after redeploy, the
 ### 1. Capture a comparable Development baseline
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: With the current deployed Development page settled and Recently done
@@ -67,10 +67,39 @@ baseline. Retry under matching conditions if available. If the expected
 savings path is contradicted or no valid baseline is obtainable, pause the
 dependent slices and record the evidence.
 
+Execution evidence (2026-12-02 22:16:50–22:21:52 UTC, accepted as the
+baseline):
+
+- Observer: `node .overview-observer.mjs <outDir> 300` (scratch, worktree
+  root, `env -u NO_COLOR -u FORCE_COLOR caffeinate -s -i`), headless
+  Chromium 1400×900, `/?project=open-dough`, Sessions sidebar open and Recently
+  done sessions expanded (20 rows, 6–7 open), prior settle rule, then 300 s.
+  CDP `Network.*` plus a MutationObserver on the sidebar rows. Raw capture
+  and bodies: `~/.claude/jobs/6e6f6bc3/tmp/before1/` (job-scoped).
+- Conditions: page `visible` at both ends; listener pid 29937 on deployment
+  `0dfa587f11b9` throughout; one stream held all 300 s. **Origin trunk moved**
+  `0cc4c9bf` → `2281e356` → `8cc12199` → `cb7f741f` → `7bedd0ee`
+  (stream `message` `changed: true` from 19.7 s). Trunk then took a commit
+  every 0.5–2 minutes, so no quiet 300 s window was available.
+- Overview: 23 GETs (22 full, 1 unchanged), 15,970,000 B encoded total
+  (full answers 725,601–726,710 B encoded, 3.65 MB decoded); 34
+  `machine-sessions-revision` events, 31 distinct new revisions; 0 failed
+  overview reads. Most reads followed a notice within 1 s.
+- Changed parts between consecutive full answers: 0–2 of 1,636 records
+  (2 additions, 0 removals, order never changed) plus some of `attempts`,
+  `starts`, `keptStarts`, `workspaces`, `historyRevision`. Changed records
+  and changed other fields alone gzip to 449–4,403 B per reply (>99% less),
+  so the savings path holds.
+- Freshness: every announced revision reached the page. `e08dc3ff` was
+  first announced at 198.2 s and the 198.3 s full read returned it. The later
+  notices repeated the held revision (body checked in slice 3).
+- `ci-follow-up`: 4 × 503 alternating with 4 × 200; each 503 body was
+  `{"error":"The operation was aborted"}`.
+
 ### 2. Serve a smaller overview to a viewer with a usable revision
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes after the baseline confirms the benefit
 
 Behavior: A capable overview caller holds a supported base revision. A changed
@@ -100,10 +129,25 @@ membership/order changes. Measure the encoded response size from the writer
 and exercise unchanged, absent and unknown bases and a legacy request with a
 known base. Preserve existing gzip and fresh observation coverage.
 
+Execution evidence: a capable read sends `x-open-dough-sessions-changes`
+(`dashboard/src/machineSessionsRevision.ts`). The changes answer is
+`{revision, base, records, order, fields, dropped}`
+(`dashboard/src/machineSessionsChanges.ts`, shared `reconstructedOverview`,
+`undefined` on any mismatch). `order` uses runs of base positions plus keys
+the base lacks. The response decision lives in
+`dashboard/server/machineSessionsAnswer.ts`. The changes answer is sent
+without gzip. History and scoped readers stay full-only. Proof:
+`agent-launch-sessions-changes.spec.ts` covers replace, add, remove and
+reorder against a simultaneous full read, at under a fifth of the gzip size
+with 201 records. It also covers unchanged, absent and unknown bases, a
+legacy reader and repeated confirmations. The focused run (lint, Dashboard
+typecheck and 5 specs, 32 tests) and the whole `backend-tests/sessions`
+folder (316 tests) passed.
+
 ### 3. Apply smaller answers in the open Development page
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: A visible Development page holds a successfully decoded overview.
@@ -129,6 +173,21 @@ coverage for burst coalescing, silence and fallback, fresh read and in-flight
 action invalidation. Run the held-revision and Recently done E2E journeys to
 cover the admitted endpoint, including scoped inspection of a retained row.
 
+Execution evidence: `dashboard/src/machineOverviewSnapshot.ts` keeps the
+reader's last accepted HTTP overview apart from page overlays. It sends the
+capable header only when the held revision matches that overview, rebuilds and
+validates the full answer, and on an unusable base re-reads in full once.
+`machineOverview.ts` is unchanged. Proof: the Chromium Vitest
+`machine-session-stream-changes.spec.ts` covers the capable header with the
+held base, a status change, once-only recovery, convergence and leaving the
+active card. Its three cases and the existing stream and fallback specs
+passed (8 tests). The E2E held-revision, done-listing, retained-history and two-page
+stream journeys passed (4 of 4). Gap: Vitest does not observe arrival in
+Recently done, and slice 4's deployed rows observe it. Learning: E2E spec
+paths are relative to `e2e/`. CI repair (run 46990139566): test observers of raw
+`/__agent-launch` bodies read both answer forms through
+`dashboard/test-support/support/overviewAnswerFacts.ts`.
+
 ### 4. Verify the deployed candidate transfers less
 
 Type: Behavior
@@ -150,10 +209,17 @@ why and reassess based on the captured observations.
 
 ## Current decisions
 
-- Execute in Trunk Mode (`--trunk`) so the normal
-  [Dashboard watcher](../../../scripts/watch-dashboard.mjs) can deploy the
-  accepted implementation before slice 4. Confirm the actual serving revision
-  after delivery. This comparison does not require a tagged release.
+- Execute in Story Branch Mode (the established start). Run slices 2–3 on
+  the story branch, land through Dough Land, then run slice 4 once the normal
+  [Dashboard watcher](../../../scripts/watch-dashboard.mjs) serves the landed
+  revision, before wrap-up. Confirm the actual serving revision. This
+  comparison does not require a tagged release.
+- Comparable windows (Terry, 2026-12-03): both windows require a stable
+  deployment and a held stream. Trunk movement is tolerated because overview
+  reads follow only `machine-sessions-revision` notices.
+- Freshness: slice 4 judges each announced change against the 15 s refresh
+  cadence. The slice 1 "unread revision" turned out to be a repeated
+  confirmation of the held revision (slice 3 evidence).
 - One representation, with full and compact views of the same observation.
   [ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
   keeps the local session evidence and SSE boundary in place.

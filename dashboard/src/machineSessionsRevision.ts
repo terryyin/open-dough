@@ -24,6 +24,7 @@ import {
 } from "./launchOutcome.ts";
 
 export const sessionsRevisionHeader = "x-open-dough-sessions-revision";
+export const sessionsChangesHeader = "x-open-dough-sessions-changes";
 export const sessionsFreshHeader = "x-open-dough-sessions-fresh";
 export const sessionsAudienceParameter = "audience";
 export const sessionsHistoryAudience = "history";
