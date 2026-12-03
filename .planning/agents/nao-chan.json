@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Nao-chan",
+  "email": "nao-chan@example.org",
+  "identity": "SEED-398#deferred-submit-and-close-follow-ups",
+  "mode": "story-branch",
+  "branch": "codex/deferred-submit-and-close-follow-ups",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
