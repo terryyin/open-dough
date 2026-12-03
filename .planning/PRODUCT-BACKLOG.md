@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
 - [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data ([plan](slice-plans/959-back-up-and-restore-dashboard-data/PLAN.md))
+- [Own E2E launch controls in the active dialog](seeds/SEED-300-dashboard-test-page-objects.md#own-e2e-launch-controls-in-context) — SEED-300#own-e2e-launch-controls-in-context ([plan](slice-plans/961-own-e2e-launch-controls-in-the-active-dialog/PLAN.md))
 
 ## Backlog list
 
-- [Own E2E launch controls in the active dialog](seeds/SEED-300-dashboard-test-page-objects.md#own-e2e-launch-controls-in-context) — SEED-300#own-e2e-launch-controls-in-context
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
