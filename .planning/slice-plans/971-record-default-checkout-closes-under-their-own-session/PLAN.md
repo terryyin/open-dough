@@ -41,7 +41,9 @@ evidence that belongs to another session.
 - The native fallback in `closeTarget` reads the fetched target before it
   binds. Evidence whose record path exists there names no session. The close
   then refuses as `session-identity-missing`. Its error names the
-  already-published session as the reason, before any work push.
+  already-published session as the reason, before any work push. The
+  publication and resume guards make the same check against each fetched
+  push target, including a new target fetched after a rejection.
 
 ## Decisive premises and preparation observations
 
@@ -102,7 +104,7 @@ Bash on this Mac.
 
 ### 2. A close refuses native evidence that is already published
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add a case to
 `Distribution/tests/skills/dough-land/session-record-publication.test.mjs`.
 The repository's trunk holds the stale session's record. The Land checkout
@@ -116,6 +118,13 @@ Behavior: Given a default checkout whose open native evidence belongs to a
 session already published on trunk, a Dough Land close with no other identity
 stops before pushing and says that evidence belongs to that published
 session.
+
+Accepted proof: The Land and Wrap Up record suites passed. They verified
+refusal against a remote record absent from the old tracking ref, and
+refusal before a retry push when a competing publication advanced the target.
+The stalled-fetch case preserved the existing publish receipt and resume
+error. The independent refactor shared the timeout receipt constructor and
+verified the execution publication and transport consumers.
 
 ### 3. A follow-up close names its own launch without a landing context
 Type: Behavior

@@ -1,10 +1,13 @@
 // Shared setup for session close publication and resume proofs: one
 // unpublished edit in a Land workspace, closed through publishSessionClose.
 import { makeMe } from "../../support/makeMe.mjs";
+import { performCheckoutWork } from "../../support/repository-checkout-work.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
+import { recordAcceptedIncrement } from "../../../src/skills/dough-execute-plan/scripts/execution-session-evidence.mjs";
 import {
   publishSessionClose,
   resumeSessionClose,
+  sessionRecordPath,
 } from "../../../src/skills/dough-execute-plan/scripts/session-record-publication.mjs";
 import { git } from "../dough-execute-plan/publication-test-fixtures.mjs";
 import {
@@ -34,6 +37,41 @@ export const pulledBeforeOneUnpublishedEdit = makeMe.aRepository
   .withWorkspace(landBranch, { from: "pulled" })
   .withUnpublishedRevision("edit", { files: { "edited.txt": "edit\n" } })
   .please();
+
+// The older launch landed the now-pulled range but still has open evidence
+// in the checkout used for the next close.
+export function earlierNativeSession(fixture, story = closingStory) {
+  const range = { base: fixture.revisions.trunk, candidate: fixture.trunkSha };
+  const record = makeMe.aSessionRecord
+    .forStory(story)
+    .closedAt(new Date(closedAt.getTime() - 60_000).toISOString())
+    .closing(range)
+    .please();
+  recordAcceptedIncrement(fixture.execution, {
+    ...range,
+    reference: record.sessionId,
+    story,
+  });
+  return record;
+}
+
+// The record is written from a different clone, leaving the Land checkout
+// and its tracking ref where they were.
+export async function publishEarlierSessionRecord(fixture, record) {
+  const { published } = await performCheckoutWork(
+    fixture,
+    makeMe.aCheckoutWork
+      .publishingTrunkWork("published", {
+        at: record.closedAt,
+        files: {
+          [sessionRecordPath(record.sessionId)]:
+            `${JSON.stringify(record, null, 2)}\n`,
+        },
+      })
+      .please(),
+  );
+  return published;
+}
 
 // A Dashboard launch's landing context, with the Dashboard's shared-checkout
 // note beside it when `sharedSince` is given.
