@@ -39,30 +39,6 @@ Preserve distinct behavioral assertions, MakeMe domain setup, held-read and
 focus causality, and independent exact-name accessibility assertions where the
 label itself is the contract.
 
-<a id="restore-launch-dialog-names-and-control-owners"></a>
-
-### Restore launch dialog names and finish their control owners
-
-**Identity:** SEED-300#restore-launch-dialog-names-and-control-owners
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/957-restore-launch-dialog-names/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"d4e2094af366e30723e505d2e2ff5fed002ffba67d4440766a3f97b3f94d670d","plan":"8ce89a1f9767bd75b09f4db67265b36c488b74d544fe4cb7366dafffdd3c9eff"}}
-```
-
-#### Goal
-
-A developer reading a launch case sees the dialog name it expects. Changing
-the launch dialog's Start button or Host selection takes one page-object edit
-in the owners and cases that the launch story changed.
-
-#### Scope
-
-This corrects the [launch story](https://github.com/terryyin/open-dough/blob/595126811a8605998a02dab2b015871a48edaeaf/.planning/seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects)
-as its [correction plan](../slice-plans/957-restore-launch-dialog-names/PLAN.md)
-records. It covers the cases, launch dialog owners and launch support modules
-that story changed. Cursor support, file follow-up and the ad hoc support
-modules are excluded, along with other specs that open Start session or settle
-a start by hand.
-
 <a id="route-codex-launch-start-through-owner"></a>
 
 ### Route the Codex launch case's Start through its owner
@@ -76,7 +52,7 @@ including in the shared-Host Codex launch case that the launch story changed.
 
 #### Scope
 
-This corrects [SEED-300#restore-launch-dialog-names-and-control-owners](#restore-launch-dialog-names-and-control-owners)
+This corrects [SEED-300#restore-launch-dialog-names-and-control-owners](https://github.com/terryyin/open-dough/blob/645cf1b05dd0d8cb40febeccdc415f50f54bbc65/.planning/seeds/SEED-300-dashboard-test-page-objects.md#restore-launch-dialog-names-and-control-owners)
 as its [correction plan](../slice-plans/958-route-codex-launch-start/PLAN.md)
 records. It covers only `agent-launch-codex.spec.ts`.
 

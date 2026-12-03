@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-300#restore-launch-dialog-names-and-control-owners",
+  "title": "Restore launch dialog names and finish their control owners",
+  "completedAt": "2026-12-03T04:01:41.709Z",
+  "developer": "Terry Yin",
+  "agent": "Airi-chan",
+  "host": "claude"
+}

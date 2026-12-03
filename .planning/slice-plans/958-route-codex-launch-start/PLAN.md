@@ -7,7 +7,7 @@
 
 The retrospective of
 SEED-300#restore-launch-dialog-names-and-control-owners (plan
-`slice-plans/957-restore-launch-dialog-names/PLAN.md`, commits `10436a16`,
+`645cf1b05dd0d8cb40febeccdc415f50f54bbc65:.planning/slice-plans/957-restore-launch-dialog-names/PLAN.md`, commits `10436a16`,
 `e54ea26a`, `42d7de0f` above the Take `1fd85520a`) found this residue. That
 story's goal is one page-object edit for the Start button in the cases the
 launch story (`5c724d666..d92196a2`) changed.
