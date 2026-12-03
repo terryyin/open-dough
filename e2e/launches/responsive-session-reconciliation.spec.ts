@@ -17,7 +17,6 @@ import {
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
@@ -37,10 +36,6 @@ import {
   pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-
-const openSessionDescription = describedBy(
-  "This story has an open session. Mark it done or delete its record to start another.",
-);
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -235,14 +230,8 @@ test("a refinement's announcement, read before its session settles, keeps the st
   await expect(story).not.toContainText(waiting);
   const startRefinement = await storyStart(story, "refinement");
   const startExecution = await storyStart(story, "execution");
-  await expect(startRefinement).toBeDisabled();
-  await expect(startExecution).toBeDisabled();
-  await expect(startRefinement).toHaveAccessibleDescription(
-    openSessionDescription,
-  );
-  await expect(startExecution).toHaveAccessibleDescription(
-    openSessionDescription,
-  );
+  await expect(startRefinement).toHaveCount(0);
+  await expect(startExecution).toHaveCount(0);
   await expect(await storyInspect(story)).toBeEnabled();
   expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
   expect(published.compares).toEqual([]);

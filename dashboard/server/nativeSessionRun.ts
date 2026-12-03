@@ -15,7 +15,6 @@ import { launchRecord } from "./launchRecord.ts";
 import { launchRecording } from "./launchRecording.ts";
 import { keepRecord } from "./launchRecordStore.ts";
 import { establishedLaunch, type Started } from "./launchStart.ts";
-import { shownLaunchWorkspace } from "./launchWorkspace.ts";
 import type { LocalFolder } from "./localFolder.ts";
 import { machineLaunch, type LaunchMachine } from "./launchPreAcceptance.ts";
 
@@ -94,10 +93,6 @@ export async function nativeSessionRun(
   await machine.removeLaunchedStart(source.id, record);
   return {
     kind: "launched",
-    record: {
-      ...record,
-      ...shownLaunchWorkspace(record, folder),
-      sessionState: launched.sessionState,
-    },
+    record: { ...record, sessionState: launched.sessionState },
   };
 }

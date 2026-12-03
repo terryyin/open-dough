@@ -2,9 +2,12 @@
 // Done confirms unfinished work. Terminal: ./agent-terminal-done-report.spec.ts;
 // messages: ../../dashboard/frontend-tests/sessions/session-unread-report-message.spec.ts.
 // Real page/server, synthetic hosts/GitHub.
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 
 import {
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   sessionUnreadReportOf,
   storyCardAttentionOf,
@@ -114,7 +117,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   await expect(badge).toHaveCount(0);
   await expect(storyCardAttentionOf(cardA)).toHaveCount(0);
   await expect(storyCardUnreadReportsOf(cardA)).toHaveText("1 unread report");
-  await expect(sessionStateOf(cardA)).toHaveText("Working");
+  await expectSessionReads(cardA, workingByCardBorder);
   await expect(sessionUnreadReportOf(cardA)).toHaveText(unreadWords);
 
   // 3. Then waiting for input: into the attention group, counted, marked.
@@ -171,7 +174,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   );
   await expectCollapsed(messageA, "Completed with attention");
   await expectSessionsSidebarSessionEntryShown(rowA, "Working", "working");
-  await expect(sessionStateOf(cardA)).toHaveText("Working");
+  await expectSessionReads(cardA, workingByCardBorder);
   await expect(await sessionAction(entryA, "Mark as done")).toBeVisible();
   expect(await sidebarTitles(page)).toEqual([titleB, titleA]);
   await expect(storyCardUnreadReportsOf(cardB)).toHaveText("1 unread report");
@@ -219,7 +222,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   const doneA = await shownDoneSessionEntriesOf(page, titleA);
   await expect(sessionStateOf(doneA)).toHaveText("Done");
   await expect(sessionUnreadReportOf(doneA)).toHaveCount(0);
-  await expect(doneA).toContainText(`Named ${doneNameA}`);
+  expect(claudeSessionNameOf(dashboard, sessionA)).toBe(doneNameA);
   await expect(doneA).not.toContainText("rename failed");
   expect((await recordOf(dashboard, sessionA))?.doneProblem).toBeUndefined();
   expect(dashboard.claudeStopCalls().slice(stopsBeforeDone)).toEqual([

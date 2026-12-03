@@ -25,7 +25,6 @@ import {
   recheckOf,
   recheckStartup,
 } from "../../dashboard/test-support/responsiveRecovery.ts";
-import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   expect,
   test,
@@ -38,10 +37,6 @@ import type { DashboardServer } from "../../dashboard/test-support/support/dashb
 import { keepMoreLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
-
-const openSessionDescription = describedBy(
-  "This story has an open session. Mark it done or delete its record to start another.",
-);
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
 const answerKind = async (response: Promise<{ body: string }>) =>
@@ -110,8 +105,7 @@ test("Recheck records the one session the uncertain launch started, and the card
   await recheckStartup(page, subject);
   await expect(storyCardSessions(card)).toHaveCount(1);
   await expect(card).not.toContainText("Startup needs reconciliation");
-  await expect(start).toBeDisabled();
-  await expect(start).toHaveAccessibleDescription(openSessionDescription);
+  await expect(start).toHaveCount(0);
   await showPublished();
   await expect(await storyInspect(card)).toBeEnabled();
   expect((await attemptOf(dashboard, attemptId)).outcome).toEqual({

@@ -79,7 +79,7 @@ test("the selected Taken story's card says its start is kept, and its row Start 
   await expect.element(startExecution).toHaveAccessibleDescription("");
 });
 
-test("the row's kept Start is unavailable while the story has an open session, described by the card's reason", async () => {
+test("while the story has an ongoing session, the row offers no kept Start", async () => {
   await mountKeptStart(
     makeMe.aMachineAnswer
       .keepingStarts(keptStart)
@@ -91,12 +91,7 @@ test("the row's kept Start is unavailable while the story has an open session, d
       ),
   );
   await boardReading.selectStory(kept.title);
-  await expect.element(startExecution).toBeDisabled();
-  await expect
-    .element(startExecution)
-    .toHaveAccessibleDescription(
-      /This story has an open session. Mark it done or delete its record to start another./,
-    );
+  await expect.element(startExecution).not.toBeInTheDocument();
 });
 
 test("at phone width the selected story's kept Start shows its named icon and opens the kept dialog", async () => {

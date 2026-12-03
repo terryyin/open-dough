@@ -2,7 +2,10 @@
 // leaves Recently done for the open list. Intent Select UI lives in
 // dashboard/frontend-tests/sessions/recently-done-sessions-select.spec.ts.
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  parts,
+  storyCardSessionName,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   linked,
   openSelectionPage,
@@ -33,6 +36,6 @@ test("Open on a linked Recently done row goes to the Board, attaches its termina
   await expect(shown.select(linked.title)).toHaveCount(0);
   await closeTerminal(terminal);
   await expect(page.locator(":focus")).toHaveAccessibleName(
-    `Execution session for ${linked.title}`,
+    storyCardSessionName("Execution"),
   );
 });

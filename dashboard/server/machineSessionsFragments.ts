@@ -29,7 +29,6 @@ const digestOf = (text: string) =>
 
 // What an entry adds to its kept record when observed.
 const observedKeys: ReadonlySet<string> = new Set([
-  "shownWorkspace",
   "workspaceState",
   "sessionState",
 ] satisfies (keyof LaunchWithState)[]);

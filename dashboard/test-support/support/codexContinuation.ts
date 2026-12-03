@@ -29,12 +29,10 @@ export function expectSavedContinuation(
 }
 
 export function expectResumeCommand(
-  shownCommand: string,
   args: readonly string[],
   native: FakeCodex,
 ) {
-  expect(shownCommand).toBe(shellCommand(args));
-  execFileSync("/bin/sh", ["-c", shownCommand], {
+  execFileSync("/bin/sh", ["-c", shellCommand(args)], {
     env: { ...process.env, ...native.env },
     stdio: "pipe",
   });

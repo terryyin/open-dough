@@ -8,7 +8,10 @@ import { execFileSync } from "node:child_process";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  entryShowing,
+  parts,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   expect,
@@ -59,13 +62,9 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     name: "Execution session",
     exact: true,
   });
-  await expect(entry).toContainText("Execution started in Cursor", {
+  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1, {
     timeout: launchWaitMs,
   });
-  await expect(entry).toContainText("First input accepted", {
-    timeout: launchWaitMs,
-  });
-  await expect(entry).toContainText(cursor.sessionId);
   await expectCurrentTakenTerminalOffered(entry);
 
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);

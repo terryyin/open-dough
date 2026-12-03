@@ -9,6 +9,8 @@ import {
 import {
   expectMembership,
   parts,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   sessionUnreadReportOf,
   shownDoneSessionEntriesOf,
@@ -150,7 +152,7 @@ test("two project pages see a session work, wait, report and finish on their exi
     await test.step("Then the card and both sidebars show it working", async () => {
       const entries = storyCardSessions(takenStoryCard(page, titleA));
       await Promise.all([
-        expect(sessionStateOf(entries)).toHaveText("Working"),
+        expectSessionReads(entries, workingByCardBorder),
         expectSessionsSidebarSessionEntryShown(ownRow, "Working", "working"),
         expectSessionsSidebarSessionEntryShown(peerRow, "Working", "working"),
       ]);
@@ -188,7 +190,7 @@ test("two project pages see a session work, wait, report and finish on their exi
     dashboard.claudeSessionBecomes(session.sessionId, "working");
   });
   await test.step("Then Open Dough updates while Doughnut still shows that input is needed", async () => {
-    await expect(sessionStateOf(entries)).toHaveText("Working");
+    await expectSessionReads(entries, workingByCardBorder);
     await expectSessionsSidebarSessionEntryShown(
       peerRow,
       "Needs input",

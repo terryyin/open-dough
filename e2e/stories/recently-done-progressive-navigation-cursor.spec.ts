@@ -21,7 +21,7 @@ import {
   expectProjectChoice,
   parts,
   sessionEntryShowing,
-  standaloneSessionName,
+  storyCardSessionName,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { rem } from "../../dashboard/test-support/boardPage.ts";
 import {
@@ -160,7 +160,7 @@ test("choosing a Running Cursor sessions row from Pygardon reveals its published
       await expectRevealsSince(
         page,
         before,
-        standaloneSessionName("Execution", instruction),
+        storyCardSessionName("Execution"),
         "auto",
       );
       await expect(session).toBeInViewport();

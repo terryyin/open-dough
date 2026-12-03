@@ -7,10 +7,7 @@
 import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import {
-  parts,
-  sessionEntriesIn,
-} from "../../dashboard/test-support/dashboardPage.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expectChosenModelScope,
@@ -79,9 +76,9 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     name: "Execution session",
     exact: true,
   });
-  await expect(entry).toContainText("First input accepted", {
-    timeout: launchWaitMs,
-  });
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   const client = cursor.attaches()[0];
@@ -182,10 +179,9 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   await startSessionField(dialog).fill("why is the CI slow?");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
 
-  await expect(sessionEntriesIn(parts(page).taken)).toContainText(
-    "First input accepted",
-    { timeout: launchWaitMs },
-  );
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   const client = cursor.attaches()[0];
   if (client === undefined) {

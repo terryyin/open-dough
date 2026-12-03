@@ -5,10 +5,6 @@
 // effort as invalid is
 // ../../dashboard/frontend-tests/launches/launch-native-effort.spec.ts.
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import {
-  parts,
-  sessionEntriesIn,
-} from "../../dashboard/test-support/dashboardPage.ts";
 import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
@@ -109,10 +105,9 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
   await effort.selectOption("high-fast");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
 
-  await expect(sessionEntriesIn(parts(page).taken)).toContainText(
-    "First input accepted",
-    { timeout: launchWaitMs },
-  );
+  await expect
+    .poll(() => cursor.attaches().length, { timeout: launchWaitMs })
+    .toBeGreaterThan(0);
   const client = cursor.attaches()[0];
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");

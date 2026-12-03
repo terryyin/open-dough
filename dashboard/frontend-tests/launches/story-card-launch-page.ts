@@ -44,7 +44,6 @@ export async function mountStoryLaunches(
       children: createElement(SelectedBacklogStarts, {
         sourceId: source.id,
         entry: work,
-        hasOpenSession: false,
         dependencyProblem: undefined,
         launches: {
           ...launchOffers(answer, offersAnswered),

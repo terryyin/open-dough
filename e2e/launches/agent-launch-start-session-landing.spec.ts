@@ -19,10 +19,6 @@ import {
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
-  parts,
-  sessionEntriesIn,
-} from "../../dashboard/test-support/dashboardPage.ts";
-import {
   startSession,
   startSessionDialog,
 } from "../../dashboard/test-support/startSessionPage.ts";
@@ -144,10 +140,6 @@ test("blank Automatically land Start opens a blank terminal and keeps the publis
   });
   for (const absent of ["start", "preparation"])
     expect(record).not.toHaveProperty(absent);
-  // The session's entry names the execution checkout it was established in.
-  await expect(sessionEntriesIn(parts(page).taken)).toContainText(
-    "Workspace ~/git/open-dough (execution checkout)",
-  );
   for (const kept of [record, ...(await attempts(dashboard))])
     expect(JSON.stringify(kept)).not.toContain("existingChanges");
 

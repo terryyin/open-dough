@@ -20,6 +20,8 @@ import {
   shownDoneSessionEntriesOf,
   parts,
   sessionEntryShowing,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   storyCardDoneDisclosure,
   storyCardSessions,
@@ -126,7 +128,7 @@ test("a launch returned to the backlog reads Returned to backlog under the unfin
     const inCard = storyCardSessions(card);
     await expect(inCard).toHaveCount(1);
     await expect(inCard).toHaveAttribute("data-shows-session", laterKey);
-    await expect(sessionStateOf(inCard)).toHaveText("Working");
+    await expectSessionReads(inCard, workingByCardBorder);
     for (const key of [returnedKey, laterKey])
       await expect(sessionEntryShowing(board, key)).toHaveCount(1);
   };
@@ -213,8 +215,8 @@ test("a returned launch whose native session still works keeps that note under t
   await expect.poll(() => dashboard.claudeAttaches()).toHaveLength(1);
   await expect(sidebar.row(queuedTitle)).toHaveCount(0);
   await expect(inRecent).toHaveCount(0);
-  await expect(sessionStateOf(inCard)).toHaveText("Working");
+  await expectSessionReads(inCard, workingByCardBorder);
   await reloadUntilRead(page);
   await expect(inRecent).toHaveCount(0);
-  await expect(sessionStateOf(inCard)).toHaveText("Working");
+  await expectSessionReads(inCard, workingByCardBorder);
 });

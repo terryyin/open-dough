@@ -9,7 +9,6 @@
 
 import {
   keptStartNote,
-  launchWorkflowNames,
   launchWorkflows,
   type LaunchWorkflow,
 } from "./agentLaunch.ts";
@@ -21,16 +20,20 @@ import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 import { dependencyBlocksStart, storyStartGate } from "./storyStartGate.ts";
 
+// The toolbar reads a story's refinement before its execution.
+const toolbarWorkflows = [
+  "refinement",
+  "execution",
+] as const satisfies readonly LaunchWorkflow[];
+
 export function SelectedBacklogStarts({
   sourceId,
   entry,
-  hasOpenSession,
   dependencyProblem,
   launches,
 }: {
   readonly sourceId: string;
   readonly entry: WorkEntry;
-  readonly hasOpenSession: boolean;
   // Why dependencies make a new execution unavailable (`./startEligibility.ts`).
   readonly dependencyProblem: string | undefined;
   readonly launches: LaunchOffers &
@@ -40,12 +43,7 @@ export function SelectedBacklogStarts({
   // The card's session list consumes the handoff, so this lists none.
   const { onStart } = useStoryLaunchHandoff(launches, sourceId, entry, []);
   const ids = storyReasonIds(entry.identity);
-  const gate = storyStartGate(
-    launches,
-    sourceId,
-    entry.identity,
-    hasOpenSession,
-  );
+  const gate = storyStartGate(launches, sourceId, entry.identity);
   const dependencyBlocks = dependencyBlocksStart(
     launches,
     sourceId,
@@ -54,8 +52,8 @@ export function SelectedBacklogStarts({
   );
   const startOf = (workflow: LaunchWorkflow) => {
     const resumes = launches.keptStartOf(sourceId, entry.identity, workflow);
-    // Dependencies also gate a new execution; an open session's reason
-    // comes first. The row's startup frame adds the story's startup status.
+    // Dependencies also gate a new execution. The row's startup frame adds
+    // the story's startup status.
     const dependencyNamed = workflow === "execution" && dependencyBlocks;
     return {
       resumes,
@@ -64,11 +62,10 @@ export function SelectedBacklogStarts({
         : launchWorkflows[workflow].note(entry),
       attempt: gate.attemptOf(workflow),
       unavailable: gate.blocked || dependencyNamed,
-      unavailableReason:
-        !hasOpenSession && dependencyNamed ? ids.dependencies : gate.reason,
+      unavailableReason: dependencyNamed ? ids.dependencies : gate.reason,
     };
   };
-  return launchWorkflowNames.map((workflow) => {
+  return toolbarWorkflows.map((workflow) => {
     const { resumes, ...start } = startOf(workflow);
     return (
       <StartLaunch

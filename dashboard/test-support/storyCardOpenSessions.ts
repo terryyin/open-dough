@@ -21,7 +21,13 @@ import {
 import { composeSession } from "./agentTerminalBoundary.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { expect, pausePageClockAt } from "./dashboardTest.ts";
-import { parts, sessionNamedBy, storyCardSessionOf } from "./dashboardPage.ts";
+import {
+  parts,
+  sessionNamedBy,
+  storyCardSessionOf,
+  workingByCardBorder,
+  type SessionReading,
+} from "./dashboardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -131,9 +137,9 @@ export async function openWithOpenSessions(
   const shows = (
     title: string,
     workflow: Workflow,
-    words: string,
+    reading: SessionReading,
     needsAttention: boolean,
-  ) => expectSessionShown(entryOf(title, workflow), words, needsAttention);
+  ) => expectSessionShown(entryOf(title, workflow), reading, needsAttention);
   const sessionIdOf = (title: string, workflow: Workflow) =>
     sessionOf.get(`${title} ${workflow}`) ?? "?";
   // The shown card's entry names the session kept for it.
@@ -143,7 +149,7 @@ export async function openWithOpenSessions(
     );
   };
   const expectOpen = async (session: OpenSession) => {
-    await shows(session.title, session.workflow, "Working", false);
+    await shows(session.title, session.workflow, workingByCardBorder, false);
     await expectSameSession(session);
   };
   const openDough = sessions.filter(({ project }) => project === "open-dough");

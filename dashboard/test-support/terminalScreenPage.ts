@@ -4,8 +4,10 @@
 // instead of naming the parts. Modality-specific protocols keep their own
 // owners.
 // Opening an addressed Session entry's terminal composes its Open terminal
-// control (./sessionEntryAccess.ts); a launch journey opens the current Taken
-// terminal through ./currentTakenTerminal.ts. Closing composes Side panel Close
+// control (./sessionEntryAccess.ts), or, for an ongoing entry on a Backlog or
+// Taken card, selects its story and presses the Selected story actions' Open
+// terminal; a launch journey opens the current Taken terminal through
+// ./currentTakenTerminal.ts. Closing composes Side panel Close
 // (./pageLayout.ts).
 // typeLine types then Enter; insertTerminalText never submits.
 
@@ -14,6 +16,11 @@ import { expect } from "@playwright/test";
 import { closeSidePanelToBoard, tapWhereShown } from "./pageLayout.ts";
 import { openTerminalControl } from "./sessionEntryAccess.ts";
 import { sidePanelNamesOf } from "./sidePanelFrame.ts";
+import {
+  selectedStoryAction,
+  selectStory,
+  storyCardOf,
+} from "./storyCardControls.ts";
 export { openTerminalControl } from "./sessionEntryAccess.ts";
 
 export function terminalPanel(page: Page) {
@@ -83,9 +90,21 @@ export async function typeLine(page: Page, line: string) {
   await pressTerminalKey(page, "Enter");
 }
 
+// An ongoing entry on its story's card offers its terminal through that
+// story's selected actions; selecting the story reveals that Open terminal.
+// Any other entry keeps its own.
+export async function entryTerminalControl(entry: Locator) {
+  const ongoingOnCard = await entry.evaluate(
+    (element) => element.closest(".story-card-sessions") !== null,
+  );
+  if (!ongoingOnCard) return openTerminalControl(entry);
+  await selectStory(storyCardOf(entry));
+  return selectedStoryAction(entry.page(), "Open terminal");
+}
+
 // Keyboard focus first reveals a Board column the Side panel pages out.
 export async function openTerminalFromEntry(entry: Locator) {
-  const open = openTerminalControl(entry);
+  const open = await entryTerminalControl(entry);
   await open.focus();
   await open.click();
 }

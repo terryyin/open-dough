@@ -1,5 +1,5 @@
-// Recently done lists the overview. Session details reads only the record
-// being inspected and reuses the answer while its revision holds.
+// Recently done lists the overview. Opening a completed session's Follow up
+// reads only that record and reuses the answer while its revision holds.
 
 import type { Page } from "@playwright/test";
 import { agentLaunchEndpoint } from "../../dashboard/src/agentLaunch.ts";
@@ -16,10 +16,7 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
-import {
-  closeSessionDetails,
-  sessionDetails,
-} from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
+import { followUpControl } from "../../dashboard/test-support/sessionEntryAccess.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -98,6 +95,9 @@ function retained(dashboard: DashboardServer, now: number, title: string) {
     cwd: dashboard.home,
     startedAt: launchedAt,
   });
+  // Claude Code no longer lists it, so its conversation is unavailable and
+  // the card offers Follow up instead of a terminal.
+  dashboard.claudeSessionBecomes(sessionId, "forgotten");
   return makeMe.aLaunchRecord
     .adHoc({ instruction: title, title, storyIdentity: retainedStory.identity })
     .inClaudeSession({ sessionId })
@@ -134,7 +134,7 @@ async function showRetained(
   return { passOnePace, untilAnswered, ...reads, onBoard };
 }
 
-test("Recently done lists without history and details read only the inspected session", async ({
+test("Recently done lists without history and Follow up reads only the inspected session", async ({
   page,
   dashboard,
   origin,
@@ -182,8 +182,8 @@ test("Recently done lists without history and details read only the inspected se
   await test.step("When I close the Sessions sidebar", () =>
     sidebar.button.click());
 
-  await test.step("And I inspect the session on the Board", () =>
-    sessionDetails(onBoard(first.request.title)));
+  await test.step("And I open the session's Follow up on the Board", () =>
+    followUpControl(onBoard(first.request.title)).click());
 
   const firstRevision =
     await test.step("Then the first inspection reads only that retained session", async () => {
@@ -192,19 +192,19 @@ test("Recently done lists without history and details read only the inspected se
       return expectRetainedAnswer(0, first.session);
     });
 
-  await test.step("When I close the session details", () =>
-    closeSessionDetails(onBoard(first.request.title)));
+  await test.step("When I close the Follow up", () =>
+    page.keyboard.press("Escape"));
 
-  await test.step("And I reopen the same session details", () =>
-    sessionDetails(onBoard(first.request.title)));
+  await test.step("And I reopen the same session's Follow up", () =>
+    followUpControl(onBoard(first.request.title)).click());
 
-  await test.step("Then the reopened details use the held history", async () => {
+  await test.step("Then the reopened Follow up uses the held history", async () => {
     await givePageItsTurns(page);
     expectScopes(firstScope);
   });
 
-  await test.step("When I close the session details", () =>
-    closeSessionDetails(onBoard(first.request.title)));
+  await test.step("When I close the Follow up", () =>
+    page.keyboard.press("Escape"));
 
   await test.step("Given a second session completed before the next poll", () => {
     const second = retained(dashboard, openedAt, "Second retained session");
@@ -219,8 +219,8 @@ test("Recently done lists without history and details read only the inspected se
     expectScopes(firstScope);
   });
 
-  await test.step("When I inspect the first session again", () =>
-    sessionDetails(onBoard(first.request.title)));
+  await test.step("When I open the first session's Follow up again", () =>
+    followUpControl(onBoard(first.request.title)).click());
 
   await test.step("Then the new observation is read for that same session alone", async () => {
     await untilAnswered();

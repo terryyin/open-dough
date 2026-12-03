@@ -110,10 +110,10 @@ export async function expectCurrentFacts(
     await expect(placed).toHaveCount(1);
     await expect(placed).toHaveAccessibleName(facts.doneIdentity);
     await expect(placed).toContainText("Reading done story…");
-    await expect(placed).not.toContainText(facts.developer);
+    await expect(placed).not.toContainText(facts.doneTitle);
   } else {
     const done = recentlyDone.getByRole("article", { name: facts.doneTitle });
-    await expect(done).toContainText(facts.developer);
+    await expect(done).toBeVisible();
     await expect(recentlyDone.getByRole("article")).toHaveCount(1);
   }
 }

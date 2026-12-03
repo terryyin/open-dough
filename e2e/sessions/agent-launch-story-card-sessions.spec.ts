@@ -13,8 +13,8 @@ import {
   parts,
   sessionEntriesIn,
   sessionEntryShowing,
-  sessionIdLineOf,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
   shownDoneSessionEntriesOf,
   storyCardDoneDisclosure,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -27,10 +27,9 @@ import {
   type StoryColumnsJourney,
 } from "../../dashboard/test-support/launchJourney.ts";
 import {
-  expectStartsBlocked,
+  expectStartsReplaced,
   openQueuedStoryCards,
   storyCardSessionListing,
-  describedBy,
   queuedStories as queued,
 } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { openDoughWorkingSessions } from "../../dashboard/test-support/storyCardOpenSessions.ts";
@@ -45,10 +44,6 @@ import {
   terminalScreenParts,
   openTerminalFromEntry,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
-
-// What every blocked Start says while its card has an open session.
-const openSessionNote =
-  "This story has an open session. Mark it done or delete its record to start another.";
 
 test.use({
   projectFolders: ["open-dough"],
@@ -98,13 +93,10 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
     const launches = () => dashboard.claudeLaunchCalls();
 
     const newest = storyCardSessions(card(readyStory)).first();
-    await expect(sessionStateOf(newest)).toHaveText("Working");
-    await expect(newest).toContainText(
-      "Local: launched from this dashboard on this machine.",
-    );
+    await expectSessionReads(newest, workingByCardBorder);
     await expect(newest).not.toContainText(readyStory);
     await expectListed();
-    await expectStartsBlocked(action, queued, openSessionNote);
+    await expectStartsReplaced(action, queued);
     await expect(sessionEntriesIn(recentlyDone)).toHaveCount(0);
     expect(launches()).toEqual([]);
 
@@ -115,10 +107,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
         card(readyStory).getByText("Preparing", { exact: true }),
       ).toBeVisible();
       await expectListed();
-      await expectStartsBlocked(action, queued, openSessionNote);
-      await expect(
-        await action(readyStory, "Refinement"),
-      ).toHaveAccessibleDescription(describedBy(openSessionNote));
+      await expectStartsReplaced(action, queued);
       await expectSessionEntryInCardText(storyCardSessions(card(readyStory)));
 
       await page.reload();
@@ -142,7 +131,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
     const takenStoryCard = taken.getByRole("article", { name: readyStory });
     await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
     await expectListed([readyStory, ...backlog]);
-    await expectStartsBlocked(action, backlog, openSessionNote);
+    await expectStartsReplaced(action, backlog);
     await expect(
       takenStoryCard.getByRole("button", { name: /^Start / }),
     ).toHaveCount(0);
@@ -187,7 +176,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
         exact: true,
       });
       const local = sessionEntryShowing(doneCard, key);
-      await expect(sessionIdLineOf(local, native)).toBeAttached();
+      await expect(local).toBeAttached();
       await expect(local).toContainText("Shown in terminal");
       await expect(doneCard).toBeVisible();
       await expect(sessionEntriesIn(doneCard)).toHaveCount(1);
@@ -203,7 +192,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
       await expect(local).toBeFocused();
       await page.reload();
       await expectMembership(page, completed);
-      await expect(sessionIdLineOf(local, native)).toBeAttached();
+      await expect(local).toBeAttached();
       await expectListed([readyStory, takenStory]);
       await expect(sessionEntriesIn(recentlyDone)).toHaveCount(1);
     });
@@ -218,8 +207,6 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
       await shownDoneSessionEntriesOf(page, takenStory);
       const retained = sessionEntryShowing(card(takenStory), closed.key);
       await expect(retained).toHaveCount(1);
-      await expect(retained).toContainText(`Session ${closed.session}`);
-      await expect(retained).toContainText("Refinement started in Claude Code");
       await expectListed([readyStory, takenStory]);
       await expect(
         sessionEntryShowing(parts(page).board, closed.key),
@@ -232,7 +219,6 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
         "1",
       );
       await shownDoneSessionEntriesOf(page, takenStory);
-      await expect(retained).toContainText(`Session ${closed.session}`);
     });
 
     expect(launches()).toEqual([]);

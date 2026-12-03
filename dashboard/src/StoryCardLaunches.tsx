@@ -2,16 +2,15 @@
 // a start of the story, the reasons the story's Starts in the Dashboard
 // actions are described by (`./storyReasons.ts`, `./SelectedBacklogStarts.tsx`,
 // `./SelectedKeptStart.tsx`), the answers of those Starts, creation entries
-// and Session entries. Open sessions and
-// startup evidence gate every Start (`./storyStartGate.ts`), and a launch
-// focuses its entry (`./storyLaunchHandoff.tsx`).
+// and Session entries. Startup evidence gates every Start
+// (`./storyStartGate.ts`), and a launch focuses its entry
+// (`./storyLaunchHandoff.tsx`).
 
 import type { WorkEntry } from "./publishedWork.ts";
 import {
   keptStartNote,
   storyCardSessionsOf,
   launchWorkflowNames,
-  openSessionStartReason,
 } from "./agentLaunch.ts";
 import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import type { MachineSessions } from "./agentLaunches.ts";
@@ -29,7 +28,6 @@ export function StoryCardLaunches({
   sourceId,
   entry,
   launches,
-  terminalInRow,
   dependencyProblem,
 }: {
   // The project whose work item the card shows.
@@ -39,8 +37,6 @@ export function StoryCardLaunches({
     Pick<MachineSessions, "launched" | "creations" | "rereadOffers"> &
     Pick<MachineSessions, "keptStartOf" | "runningStartOf" | "storyStartupOf"> &
     Pick<MachineSessions, "attemptEvidence" | "attemptOf" | "start">;
-  // Set on a Taken story's card (`./StoryCardSessions.tsx`).
-  terminalInRow: boolean;
   // Why dependencies make a Backlog story's new execution unavailable
   // (`./startEligibility.ts`); a Taken story's card has none.
   dependencyProblem: string | undefined;
@@ -57,13 +53,7 @@ export function StoryCardLaunches({
     sessions.map((record) => sessionKey(record.session)),
   );
   const ids = storyReasonIds(entry.identity);
-  const hasOpenSession = sessions.length > 0;
-  const gate = storyStartGate(
-    launches,
-    sourceId,
-    entry.identity,
-    hasOpenSession,
-  );
+  const gate = storyStartGate(launches, sourceId, entry.identity);
   const { startup, attemptOf } = gate;
   // The answers of this page's launches, which the story's Starts in the
   // Dashboard actions are described by.
@@ -102,14 +92,6 @@ export function StoryCardLaunches({
           evidence.
         </p>
       )}
-      {hasOpenSession && (
-        <p
-          id={ids.sessionOpen}
-          className="visually-hidden story-card-session-open-reason"
-        >
-          {openSessionStartReason}
-        </p>
-      )}
       {dependencyBlocksStart(launches, sourceId, entry, dependencyProblem) && (
         <p id={ids.dependencies} className="dependency-start-reason">
           {dependencyProblem}
@@ -136,7 +118,6 @@ export function StoryCardLaunches({
         sessions={sessions}
         launchedHere={launchedHere}
         storyCardAssignments={storyCardAssignmentsOf(entry)}
-        terminalInRow={terminalInRow}
       />
     </>
   );

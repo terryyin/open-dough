@@ -13,11 +13,14 @@ import { StartSession, type AdHocLaunches } from "./StartSession.tsx";
 import "./dashboard-actions.css";
 
 // Review changes takes the keyboard while `takesFocus`, also once it first
-// shows, and reports that it has.
+// shows, and reports that it has. Its tooltip lines up with the row's start
+// while it leads the row's actions after Recent stories.
 function ReviewChanges({
+  leading,
   takesFocus,
   onFocused,
 }: {
+  readonly leading: boolean;
   readonly takesFocus: boolean;
   readonly onFocused: () => void;
 }) {
@@ -33,7 +36,8 @@ function ReviewChanges({
       ref={button}
       name="Review changes"
       icon={GitCompare}
-      leading
+      className="review-changes"
+      leading={leading}
       onClick={() => {
         openCurrentScope?.();
       }}
@@ -41,11 +45,15 @@ function ReviewChanges({
   );
 }
 
+// The row's Review changes, placed by whether it leads the row's actions
+// after Recent stories.
+export type ReviewChangesAt = (leading: boolean) => ReactNode;
+
 export function DashboardActions({
   source,
   perspective,
   onSelectProject,
-  selectedStoryActions,
+  selectedStoryActions = (reviewChanges) => reviewChanges(true),
   work,
   launches,
   presentTerminal,
@@ -56,9 +64,9 @@ export function DashboardActions({
   readonly source: PublishedSource;
   readonly perspective: DashboardPerspective;
   readonly onSelectProject: (next: PublishedSource) => void;
-  // The selected story's actions, which come before the project's Start
-  // session (`./SelectedStoryActions.tsx`).
-  readonly selectedStoryActions?: ReactNode;
+  // The selected story's actions around the row's Review changes, which come
+  // before the project's Start session (`./SelectedStoryActions.tsx`).
+  readonly selectedStoryActions?: (reviewChanges: ReviewChangesAt) => ReactNode;
   readonly work: PublishedWork | undefined;
   readonly launches: AdHocLaunches;
   readonly presentTerminal: OpenTerminal;
@@ -93,14 +101,18 @@ export function DashboardActions({
           project={source.id}
           onSelectProject={onSelectProject}
         />
-        {perspective !== "intent" && work !== undefined && (
-          <ReviewChanges
-            takesFocus={reviewChangesTakesFocus}
-            onFocused={onReviewChangesFocused}
-          />
-        )}
       </div>
-      {selectedStoryActions}
+      {selectedStoryActions(
+        (leading) =>
+          perspective !== "intent" &&
+          work !== undefined && (
+            <ReviewChanges
+              leading={leading}
+              takesFocus={reviewChangesTakesFocus}
+              onFocused={onReviewChangesFocused}
+            />
+          ),
+      )}
       <StartSession
         sourceId={source.id}
         project={source.label}

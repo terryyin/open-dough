@@ -18,3 +18,8 @@ export const openTerminalControl = (entry: Locator) =>
 
 export const readFinalReportControl = (entry: Locator) =>
   sessionEntryAccessControl(entry, { name: "Read final report" });
+
+// Follow up, offered in place of terminal access once the session's
+// conversation can no longer be continued; opening it reads that session.
+export const followUpControl = (entry: Locator) =>
+  sessionEntryAccessControl(entry, { name: /^Follow up/ });

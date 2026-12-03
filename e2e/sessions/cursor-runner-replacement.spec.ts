@@ -14,6 +14,7 @@ import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/run
 import {
   parts,
   sessionEntriesIn,
+  sessionEntryShowing,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -52,10 +53,6 @@ import {
 } from "../../dashboard/test-support/support/cursorStart.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { openHeldCursorExecutions } from "../../dashboard/test-support/support/heldCursorExecutions.ts";
-import {
-  closeSessionDetails,
-  sessionDetails,
-} from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { openCurrentTakenTerminal } from "../../dashboard/test-support/currentTakenTerminal.ts";
 
 workingCursorTest(
@@ -131,11 +128,11 @@ replacementTest(
     await expect(running.sidebar).toBeHidden();
     const entries = sessionEntriesIn(parts(page).taken);
     await expect(entries).toHaveCount(2);
-    const scopedEntry = entries.filter({ hasText: cursor.sessionId });
-    const otherEntry = entries.filter({ hasText: secondSessionId });
-    await sessionDetails(scopedEntry);
-    await expect(scopedEntry.getByText("First input accepted")).toBeVisible();
-    await closeSessionDetails(scopedEntry);
+    const scopedEntry = sessionEntryShowing(
+      parts(page).taken,
+      cursor.sessionId,
+    );
+    const otherEntry = sessionEntryShowing(parts(page).taken, secondSessionId);
     const panel = terminalPanel(page);
     await openCurrentTakenTerminal(scopedEntry);
     await expect(terminalScreenParts(panel).rows).toContainText(

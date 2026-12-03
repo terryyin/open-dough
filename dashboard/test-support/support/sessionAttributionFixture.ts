@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
-import { storyCardSessions, parts } from "../dashboardPage.ts";
+import { sessionEntryShowing, parts } from "../dashboardPage.ts";
 import {
   publishPreparingJourney,
   storyC,
@@ -33,11 +33,7 @@ export type SessionAttributionFixture = {
   readonly matchingId: string;
   readonly card: Locator;
   readonly original: Locator;
-  readonly legacySession: Locator;
-  readonly missing: Locator;
   readonly duplicate: Locator;
-  readonly historical: string;
-  readonly unknown: string;
 };
 
 export async function openSessionAttributionBoard(
@@ -71,9 +67,8 @@ export async function openSessionAttributionBoard(
     cwd: workspace,
     startedAt: Date.now(),
   });
-  // Story C's refinements in its preparation workspace: the
-  // original asked for Fable; the others for claude-opus-5-5, one whose
-  // preparation recorded no published revision, one whose published revision
+  // Story C's refinements in its preparation workspace: the original asked
+  // for Fable; the others for claude-opus-5-5, one whose published revision
   // cannot be read, and one, listed, that completed.
   const refinement = (model: string) =>
     makeMe.aLaunchRecord
@@ -92,10 +87,6 @@ export async function openSessionAttributionBoard(
     .inClaudeSession({ sessionId })
     .onStoryBranch(published)
     .please();
-  const legacy = refinement("claude-opus-5-5")
-    .inClaudeSession({ sessionId: "22222222-aaaa-bbbb-cccc-000000000002" })
-    .onStoryBranch(preparation)
-    .please();
   const unreadable = refinement("claude-opus-5-5")
     .inClaudeSession({ sessionId: "33333333-aaaa-bbbb-cccc-000000000003" })
     .onStoryBranch({ ...preparation, publishedSha: unreadableRevision })
@@ -110,7 +101,7 @@ export async function openSessionAttributionBoard(
     .onStoryBranch(published)
     .completedWith({ message: "Ready for slice planning" })
     .please();
-  keepLaunchRecords(dashboard, [record, legacy, unreadable, matching]);
+  keepLaunchRecords(dashboard, [record, unreadable, matching]);
   execFileSync("git", [
     "-C",
     journey.origin,
@@ -142,11 +133,7 @@ export async function openSessionAttributionBoard(
     sessionId,
     matchingId,
     card,
-    original: storyCardSessions(card).filter({ hasText: sessionId }),
-    legacySession: storyCardSessions(card).filter({ hasText: "22222222" }),
-    missing: storyCardSessions(card).filter({ hasText: "33333333" }),
-    duplicate: storyCardSessions(card).filter({ hasText: matchingId }),
-    historical: `Session assignment: ${journey.preparers.refining} · Integration Checkout · Claude Code`,
-    unknown: `Session assignment: ${journey.preparers.refining} · Human developer unknown · Claude Code`,
+    original: sessionEntryShowing(card, sessionId),
+    duplicate: sessionEntryShowing(card, matchingId),
   };
 }

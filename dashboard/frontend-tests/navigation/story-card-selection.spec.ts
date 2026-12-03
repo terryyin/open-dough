@@ -96,9 +96,7 @@ test("empty-area clicks toggle the selected story on active and Recently done ca
     .getByRole("list", { name: "Sessions" })
     .getByRole("article");
   await expect.element(session).toBeVisible();
-  await session
-    .getByRole("heading", { name: completed.title, exact: true })
-    .click();
+  await session.getByText("Done", { exact: true }).click();
   await board.expectStoryHighlight(doneCard);
   await expect.element(detail(doneCard)).not.toBeInTheDocument();
   expect(document.querySelector(".side-panel")).toBeNull();

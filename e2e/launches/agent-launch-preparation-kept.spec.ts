@@ -119,10 +119,9 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   const retryAttemptId = await retryAcceptance;
   await settledOutcome(dashboard, retryAttemptId);
   await untilPageRequestsAnswered(page);
-  await expect(card.getByRole("list", { name: "Sessions" })).toContainText(
-    `Workspace ${workspaceShown}`,
-    { timeout: launchWaitMs },
-  );
+  await expect
+    .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
+    .toHaveLength(2);
   await expect(card).not.toContainText("Started here");
   expect(await keptStarts(dashboard)).toEqual([]);
   const workspace = path.join(origin.project, ".worktrees", "story-a");

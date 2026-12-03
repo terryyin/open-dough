@@ -84,7 +84,6 @@ for (const blank of [true, false]) {
         ? "Blank conversation persistence unconfirmed"
         : "First input acceptance uncertain",
     );
-    await expect(recent).not.toContainText("First input accepted");
     await dashboard.close();
     delete native.beforeRead;
     native.hold = false;
@@ -145,9 +144,6 @@ for (const blank of [true, false]) {
         ),
       ).toHaveLength(blank ? 2 : 1);
       await reloadUntilRead(page);
-      await expect(recent).toContainText(
-        blank ? "Opened without an instruction" : "First input accepted",
-      );
       await expect(recent).not.toContainText("unconfirmed");
       await expect.poll(() => native.sockets.size).toBe(0);
     } finally {

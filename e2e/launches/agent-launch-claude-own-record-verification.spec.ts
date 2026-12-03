@@ -5,7 +5,6 @@ import path from "node:path";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import { recheckStartup } from "../../dashboard/test-support/responsiveRecovery.ts";
 import type { LaunchAttemptRecord } from "../../dashboard/src/agentLaunch.ts";
-import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   keepLaunchStore,
   launchStoreFile,
@@ -21,10 +20,6 @@ import {
   attemptOf,
 } from "../../dashboard/test-support/claudeVerification.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
-
-const openSessionDescription = describedBy(
-  "This story has an open session. Mark it done or delete its record to start another.",
-);
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
 
@@ -94,8 +89,7 @@ for (const count of [1, 2]) {
 
     await recheckStartup(page, subject);
     await expect(storyCardSessions(card)).toHaveCount(count);
-    await expect(start).toBeDisabled();
-    await expect(start).toHaveAccessibleDescription(openSessionDescription);
+    await expect(start).toHaveCount(0);
     await showPublished();
     await expect(await storyInspect(card)).toBeEnabled();
     const settled = await attemptOf(dashboard, attemptId);

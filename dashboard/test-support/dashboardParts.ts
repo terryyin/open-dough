@@ -1,6 +1,6 @@
 // Where a reader finds each part of the dashboard page, by the role and name
 // the page gives it. Every journey looks the parts up here, so a part is named
-// in one place.
+// in one place; a session entry's parts are in ./sessionEntryParts.ts.
 
 import type { Locator, Page } from "@playwright/test";
 import { storyCardDoneClass } from "../src/storyCardDone.ts";
@@ -90,54 +90,6 @@ export const storyCardSessions = (card: Locator) =>
 export const storyCardDoneDisclosure = (card: Locator) =>
   card.locator(`details.${storyCardDoneClass}`);
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// A story's Done session entries wherever the Board places them: in its
-// unfinished card's Done history, or in Recently done, standalone or inside
-// its done card. Optionally narrowed by visible text such as a session id.
-// Placement is proved by the Board rule's own tests (`../src/columnSessions.ts`);
-// journeys read Done sessions here, so a placement change edits only this
-// reading. An entry in a collapsed Done history counts but is not shown; use
-// `shownDoneSessionEntriesOf` to observe it.
-export const doneSessionEntriesOf = (
-  page: Page,
-  story: string,
-  hasText?: string | RegExp,
-) => {
-  const { backlog, taken, recentlyDone } = parts(page);
-  const named = { name: story, exact: true };
-  const all = storyCardDoneDisclosure(
-    backlog.getByRole("article", named).or(taken.getByRole("article", named)),
-  )
-    .getByRole("list", { name: "Done history", includeHidden: true })
-    .getByRole("article", { includeHidden: true })
-    .or(
-      recentlyDone.getByRole("article", {
-        name: new RegExp(`${escaped(standaloneSessionName("", story))}$`),
-      }),
-    );
-  return hasText === undefined ? all : all.filter({ hasText });
-};
-
-// Those entries once present, opening a collapsed Done history that holds
-// them so they are shown.
-export async function shownDoneSessionEntriesOf(
-  page: Page,
-  story: string,
-  hasText?: string | RegExp,
-) {
-  const entries = doneSessionEntriesOf(page, story, hasText);
-  await entries.first().waitFor({ state: "attached" });
-  const { board } = parts(page);
-  const collapsed = storyCardDoneDisclosure(
-    board.getByRole("article", { name: story, exact: true }),
-  ).and(page.locator("details:not([open])"));
-  const holding =
-    hasText === undefined ? collapsed : collapsed.filter({ hasText });
-  if ((await holding.count()) > 0) await holding.locator("summary").click();
-  return entries;
-}
-
 // What a card says of how many of its sessions need attention, when any do.
 export const storyCardAttentionOf = (card: Locator) =>
   card.getByText(/^\d+ sessions? needs? attention$/);
@@ -157,41 +109,6 @@ export const storyCardSessionOf = (card: Locator, workflow: string) =>
 // What a card says of its sessions' unread reports, when any are unread.
 export const storyCardUnreadReportsOf = (card: Locator) =>
   card.locator(".story-card-unread-reports");
-
-// Every session entry within a scope: a column, a card, or Recently done.
-export const sessionEntriesIn = (scope: Locator) =>
-  scope.locator(".session-entry");
-
-// The entry within a scope that shows the session this key names
-// (`claude:<native id>`); the Board shows each session once.
-export const sessionEntryShowing = (scope: Locator, key: string) =>
-  scope.locator(`[data-shows-session="${key}"]`);
-
-// The state words a session entry shows, on a card, in Done history, or in
-// Recently done.
-export const sessionStateOf = (entry: Locator) =>
-  entry.locator(".session-state");
-
-// The unread-report words a session entry shows beside its state.
-export const sessionUnreadReportOf = (entry: Locator) =>
-  entry.locator(".session-unread-report");
-
-// The problem an entry says its last action, such as Recover, came to.
-export const sessionProblemOf = (entry: Locator) =>
-  entry.locator(".launch-problem");
-
-// The line naming an entry's session, shown once Session details is open.
-export const sessionIdLineOf = (entry: Locator, sessionId: string) =>
-  entry.getByText(`Session ${sessionId}`, { exact: true });
-
-// The session id a session entry names, on a card or in Recently done.
-export async function sessionNamedBy(record: Locator): Promise<string> {
-  const id = await record
-    .locator("p", { hasText: /^Session / })
-    .locator("code")
-    .textContent();
-  return id ?? "?";
-}
 
 // The agent roster: its members, one member by its agent's name, the card
 // portrait that opens the roster at an agent, and the way back to the

@@ -6,7 +6,6 @@
 // (`../server/followUpStory.ts`).
 
 import { z } from "zod";
-import { agentHosts } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 import { parseDoneRecordFile } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-done-record.mjs";
 
 const doneStory = z.object({
@@ -15,7 +14,6 @@ const doneStory = z.object({
   completedAt: z.iso.datetime(),
   developer: z.string().min(1).optional(),
   agent: z.string().min(1).optional(),
-  host: z.enum(agentHosts).optional(),
   intentCoverage: z
     .union([
       z.object({ report: z.string() }),
@@ -29,7 +27,7 @@ const readRecord = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(false), error: z.string().min(1) }),
 ]);
 
-// One published done record's facts; the developer, agent, and host stay
+// One published done record's facts; the developer and agent stay
 // undefined when the record does not name them.
 export type DoneStory = z.infer<typeof doneStory>;
 

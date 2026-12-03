@@ -28,7 +28,7 @@ export const terminalRestore = terminal.getByRole("button", {
 });
 
 export async function openCardTerminal(session = cardSession()) {
-  await userEvent.click(session.open);
+  await session.openTerminal();
   await expect.element(terminalInput).toHaveFocus();
 }
 

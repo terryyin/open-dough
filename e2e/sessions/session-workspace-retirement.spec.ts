@@ -12,10 +12,11 @@ import {
   stored,
 } from "../../dashboard/test-support/support/codexLaunch.ts";
 import {
+  entryShowing,
   expectProjectChoice,
   chooseProject,
   parts,
-  sessionEntriesIn,
+  sessionEntryShowing,
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -85,16 +86,16 @@ test("card, Recently done and sidebar review the retained report with attention,
   await expect(recent).toHaveCount(0);
   // After publication, the Done card keeps the same passive report access.
   await show(journey.completed);
-  const local = sessionEntriesIn(recent).filter({
-    hasText: native.threadId,
-  });
+  const local = sessionEntryShowing(recent, `codex:${native.threadId}`);
   await readFinalReport(local);
   await expect(reportText).toHaveText(report);
   await closeSidePanel(panel);
   await expect(readFinalReportControl(local)).toBeFocused();
   await show(journey.queued);
   await expect(recent).toHaveCount(0);
-  await expect(entry).toContainText(record.session.sessionId);
+  await expect(
+    entryShowing(entry, `codex:${record.session.sessionId}`),
+  ).toHaveCount(1);
   const sidebar = sessionsSidebarParts(page);
   await sidebar.button.click();
   await chooseProject(page, "Doughnut");
@@ -149,12 +150,8 @@ test("changing or closing selection cancels a held report and never shows its te
   const { card, settled } = await openStoryColumnsJourney(page, journey);
   await settled();
   const entries = storyCardSessions(card(notRefinedStory));
-  const first = entries.filter({
-    has: page.locator(`code:text-is("${record.session.sessionId}")`),
-  });
-  const second = entries.filter({
-    has: page.locator('code:text-is("next-retained-session")'),
-  });
+  const first = entryShowing(entries, record.session.sessionId);
+  const second = entryShowing(entries, "next-retained-session");
   await readFinalReport(first);
   await fetchedAnswer;
   const protocol = native;

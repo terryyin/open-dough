@@ -1,8 +1,9 @@
 // Every button a shown snapshot offers, and nothing else: the banner's
 // Sessions, Messages and System settings, Dashboard actions' Recent stories,
-// Start session and Review changes, the Selected story actions for a
-// selected story, and a selected Backlog or Taken card's Detail. Review
-// changes needs a shown snapshot. No card offers another action of its own: a
+// Start session and Review changes, the selected story's own actions, and a
+// selected Backlog or Taken card's Detail. Review changes needs a shown
+// snapshot; with a story selected it sits inside the Selected story actions,
+// after the story's starts. No card offers another action of its own: a
 // story's Starts, Notes, Open terminal, Follow up and whole-story Review
 // changes are the row's.
 import { expect, type Page } from "@playwright/test";
@@ -13,7 +14,8 @@ import { storyActionNames as names } from "./storyActionNames.ts";
 export async function expectSnapshotButtons(
   page: Page,
   shown: {
-    // The buttons the action row offers for the selected story, if any.
+    // The buttons the action row offers for the selected story, if any,
+    // besides the row's Review changes among them.
     readonly selectedActions?: number;
     // Whether the selected story's card offers its Detail.
     readonly selectedCardDetail?: boolean;
@@ -34,12 +36,13 @@ export async function expectSnapshotButtons(
   }
   const selectedActions = shown.selectedActions ?? 0;
   const cardDetail = shown.selectedCardDetail === true ? 1 : 0;
+  const reviewChangesInGroup = selectedActions > 0 ? 1 : 0;
   await expect(button(names.inspect)).toHaveCount(cardDetail);
   await expect(
     page
       .getByRole("group", { name: names.selectedStoryActions })
       .getByRole("button"),
-  ).toHaveCount(selectedActions);
+  ).toHaveCount(selectedActions + reviewChangesInGroup);
   const taken = parts(page).taken;
   await expect(
     taken.getByRole("button", { name: "Review changes", exact: true }),

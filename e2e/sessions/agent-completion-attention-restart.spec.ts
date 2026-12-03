@@ -11,7 +11,8 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
   sessionUnreadReportOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -92,7 +93,7 @@ test("Installed attention survives restart", async ({
   await page.goto("/");
   const { backlog, taken } = parts(page);
   const queued = storyCard(backlog, storyA.title);
-  await expect(sessionStateOf(queued)).toHaveText("Working");
+  await expectSessionReads(queued, workingByCardBorder);
   await untilPageRequestsAnswered(page);
   const queuedReport = messagePartOf(queued);
   await expect(queuedReport.part).toHaveCount(0);
@@ -125,7 +126,7 @@ test("Installed attention survives restart", async ({
   await passOnePace();
   await expect(queuedReport.text).toHaveText(text);
   await expect(queuedReport.part.locator("script")).toHaveCount(0);
-  await expect(sessionStateOf(queued)).toHaveText("Working");
+  await expectSessionReads(queued, workingByCardBorder);
   await expect(sessionUnreadReportOf(queued)).toHaveText(
     "Unread report: Completed with attention",
   );

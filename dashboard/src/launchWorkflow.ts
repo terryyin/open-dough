@@ -11,9 +11,6 @@ import type {
   AgentLaunchRequest,
   RecordedLaunchRequest,
 } from "./launchRequest.ts";
-import type { EstablishedContext } from "./launchRecord.ts";
-import type { EstablishedSession } from "./unattachedSession.ts";
-import { sessionSummary } from "./sessionPolicyWords.ts";
 import { assessedReady } from "./storyPreparation.ts";
 
 // What a launch starts, and the one place each workflow is spelled: its
@@ -156,45 +153,16 @@ export function storyOf(
 
 // What a consumer of a launch record needs of its request, spelled once: the
 // title, the work item's identity (none when the request has no card to look
-// up), the kind's name, how its session is said to have started, the model it
-// asked for (none for Default), the effort it passed (none on a record
-// kept without one), the options it selected (none when it selected none),
-// spelled as the flags the record kept, and its session policy (none for
-// the default).
+// up), the kind's name, and the model it asked for (none for Default).
 export function launchSubject(request: RecordedLaunchRequest) {
   const name = launchKindName(request.workflow);
   return {
     title: request.title,
     identity: storyOf(request),
     name,
-    startedWords: `${
-      request.workflow === "ad-hoc" ? `${name} session` : name
-    } started in ${hostName(request.host)}`,
     modelWords:
       request.model === undefined
         ? undefined
         : `Model: ${launchModelName(request.host, request.model)} (requested)`,
-    effortWords:
-      request.effort === undefined
-        ? undefined
-        : `Effort: ${request.effort} (requested)`,
-    optionsWords:
-      request.options === undefined || request.options.length === 0
-        ? undefined
-        : `Options: ${request.options.join(" ")} (requested)`,
-    policyWords:
-      request.workflow === "ad-hoc" || request.policy === undefined
-        ? undefined
-        : `Session: ${sessionSummary(request.policy)}`,
   };
-}
-
-// The local server projects the displayed workspace; established facts retain
-// the actual path for recovery and native continuation.
-export function workspaceWords(
-  established: EstablishedContext | EstablishedSession | undefined,
-  shownWorkspace: string | undefined,
-): string | undefined {
-  if (established === undefined) return undefined;
-  return `Workspace ${shownWorkspace ?? established.workspace}${"role" in established && established.role === "default-checkout" ? " (execution checkout)" : ""}`;
 }

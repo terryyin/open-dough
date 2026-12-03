@@ -1,8 +1,5 @@
 // Read each selected host once and join its normalized target observations.
 // A missing response is unknown. Only a host can confirm native absence.
-import { configuredProject } from "./projectConfiguration.ts";
-import { executionCheckout } from "./executionCheckout.ts";
-import { shownLaunchWorkspace } from "./launchWorkspace.ts";
 import { recordedWorkspaceStates } from "./sessionWorkspace.ts";
 import type {
   LaunchRecord,
@@ -89,20 +86,8 @@ export async function withStates(
     observedStates(folder, records.filter(observes), hostSessions),
     recordedWorkspaceStates(records),
   ]);
-  const folders = new Map<string, LocalFolder | undefined>();
-  const folderOf = (source: string) => {
-    if (!folders.has(source)) {
-      const project = configuredProject(source);
-      folders.set(
-        source,
-        project === undefined ? undefined : executionCheckout(project),
-      );
-    }
-    return folders.get(source);
-  };
   return records.map((record, index) => ({
     ...record,
-    ...shownLaunchWorkspace(record, folderOf(record.request.source)),
     workspaceState: workspaceStates[index],
     sessionState: observes(record)
       ? (states.get(sessionKey(record.session)) ?? { kind: "unknown" })

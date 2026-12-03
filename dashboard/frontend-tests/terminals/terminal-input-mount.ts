@@ -1,5 +1,4 @@
 import { expect } from "vitest";
-import { userEvent } from "vitest/browser";
 import type { LaunchRecord } from "../../src/agentLaunch.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
 import {
@@ -17,7 +16,7 @@ export async function mountTerminalInput({
   openingLines = ["Claude Code"],
   program,
   record = execution,
-  openSession = () => userEvent.click(cardSession().open),
+  openSession = () => cardSession().openTerminal(),
   ...options
 }: Pick<
   NonNullable<Parameters<typeof mountSessionCards>[0]>,

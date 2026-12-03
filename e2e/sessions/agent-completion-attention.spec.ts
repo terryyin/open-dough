@@ -106,7 +106,6 @@ test("Read leaves the session open for Done", async ({ page, dashboard }) => {
   const doneName = `done-${record.session.name}`;
   const done = await shownDoneSessionEntriesOf(page, storyB.title, threadId);
   await expect(sessionStateOf(done)).toHaveText("Done");
-  await expect(done).toContainText(`Named ${doneName}`);
   const doneMessage = messagePartOf(done);
   await expectCollapsed(doneMessage, "Unfinished work");
   await doneMessage.heading.click();

@@ -42,7 +42,7 @@ async function unknownSession(deleteRecord: MachineReadSource["deleteRecord"]) {
 
 async function expectKnownSession() {
   const session = cardSession();
-  await expect.element(session.state).toHaveTextContent("Working");
+  await session.reads("Working");
   await expect.element(session.question).not.toBeInTheDocument();
   await expect.element(session.remove).not.toBeInTheDocument();
   await expect.element(session.confirm).not.toBeInTheDocument();
@@ -141,8 +141,6 @@ test("a read asked before the deletion and answered after it does not bring the 
   const otherLaunch = makeMe.aLaunchRecord.executing(otherStory).please();
   const otherRunning = workingSession(otherLaunch);
   answerLate(sessionsReading("stale", unknown, otherRunning));
-  await expect
-    .element(cardSession(namedCard(otherStory.title)).state)
-    .toHaveTextContent("Working");
+  await cardSession(namedCard(otherStory.title)).reads("Working");
   await expectDeletedSession();
 });

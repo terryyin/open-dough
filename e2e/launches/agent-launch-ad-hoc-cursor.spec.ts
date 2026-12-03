@@ -12,7 +12,10 @@ import { expectAdHocReportingInput } from "../../dashboard/test-support/support/
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  entryShowing,
+  parts,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   startSessionField,
   startedSession,
@@ -70,16 +73,8 @@ for (const text of ["", "why is the CI slow?"]) {
     if (record.session.host !== "cursor") {
       throw new Error("The recorded session is not Cursor.");
     }
-    await expect(recent).toContainText(cursor.sessionId);
+    await expect(entryShowing(recent, cursor.sessionId)).toHaveCount(1);
     await expectCurrentTakenTerminalOffered(recent);
-    if (blank) {
-      await expect(recent).toContainText("Opened without an instruction");
-      await expect(recent).toContainText("Conversation created in Cursor");
-      await expect(recent).not.toContainText("First input accepted");
-    } else {
-      await expect(recent).toContainText("First input accepted");
-      await expect(recent).toContainText("Ad hoc session started in Cursor");
-    }
 
     expect(record.request).toMatchObject({
       workflow: "ad-hoc",

@@ -11,9 +11,10 @@ import { sessionAction } from "../../dashboard/test-support/support/sessionEntry
 // ./agent-completion-quiet.spec.ts.
 
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { sessionProblemOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
-import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardParts.ts";
+import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/sessionEntryParts.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
   launchedAdHoc,
@@ -65,7 +66,6 @@ test.describe("within a wait the session outlasts", () => {
     await openUntilRead(page);
     await showColumn(page, "Taken");
     const recent = await shownDoneSessionEntriesOf(page, title, sessionId);
-    await expect(recent).toContainText(`Intended name ${doneName}`);
     await expect(recent.getByText(pending)).toBeVisible();
     await expect(sessionProblemOf(recent)).not.toContainText(pending);
     await expect(await sessionAction(recent, "Mark as done")).toBeVisible();
@@ -83,13 +83,8 @@ test.describe("within a wait the session outlasts", () => {
     await reloadUntilRead(page);
     await showColumn(page, "Taken");
     const renamed = await shownDoneSessionEntriesOf(page, title, sessionId);
-    await expect(renamed).toContainText(`Named ${doneName}`);
     await expect(renamed).not.toContainText(pending);
-    expect(
-      dashboard.claudeListing().find((each) => each["id"] === shortId)?.[
-        "name"
-      ],
-    ).toBe(doneName);
+    expect(claudeSessionNameOf(dashboard, shortId)).toBe(doneName);
     expect(dashboard.claudeAttaches()).toEqual([
       expect.objectContaining({
         id: shortId,

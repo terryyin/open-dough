@@ -72,7 +72,7 @@ test.describe("Mark as done in the terminal asks by the session's current readin
     const revealWorking = revealPage();
     machine.answerWith(sessionsReading("working", workingSession(execution)));
     revealWorking();
-    await expect.element(cardSession().state).toHaveTextContent("Working");
+    await cardSession().reads("Working");
 
     await markWorkingTerminalDone();
 

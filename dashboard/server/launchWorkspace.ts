@@ -2,7 +2,6 @@
 // The caller supplies occupied slugs across folders and host branches.
 
 import { hostDescription } from "../src/hostDescription.ts";
-import { establishedPlace, type LaunchRecord } from "../src/launchRecord.ts";
 import type { AgentLaunchRequest } from "../src/agentLaunch.ts";
 import path from "node:path";
 import type { LocalFolder } from "./localFolder.ts";
@@ -80,20 +79,5 @@ export function launchWorkspace(
       shown: shownWorkspace(project, slug),
     },
     branch: `${hostDescription(host).branchNamespace}${slug}`,
-  };
-}
-
-// This is a response projection; the stored start retains its actual workspace.
-export function shownLaunchWorkspace(
-  record: LaunchRecord,
-  project?: LocalFolder,
-): { readonly shownWorkspace?: string } {
-  const established = establishedPlace(record);
-  if (established === undefined) return {};
-  return {
-    shownWorkspace:
-      project === undefined
-        ? established.workspace
-        : shownStartWorkspace(project, established.workspace),
   };
 }

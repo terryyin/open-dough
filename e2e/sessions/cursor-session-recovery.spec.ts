@@ -12,6 +12,7 @@ import {
   shownDoneSessionEntriesOf,
   parts,
   sessionEntriesIn,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -126,7 +127,7 @@ test("Recover on a working screen types nothing", async ({
   cursor.setAttachMode("working");
   const before = cursor.attaches().length;
   await entry.getByRole("button", { name: "Recover" }).click();
-  await expectNormalizedReading(entry, "Working", false);
+  await expectNormalizedReading(entry, workingByCardBorder, false);
   await expect.poll(() => cursor.attaches().length).toBe(before + 1);
   const resumed = cursor.attaches().at(-1);
   expect(cursor.input(resumed?.pid ?? 0)).toBe("");

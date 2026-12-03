@@ -13,17 +13,13 @@ import {
   instructionField,
   shippedRefinementDefinition,
   showOptions,
-  showsRecordedRefinementOptions,
   storyLaunchChoices,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
 } from "../../dashboard/test-support/launchJourney.ts";
-import {
-  passCheckPace,
-  reloadUntilRead,
-} from "../../dashboard/test-support/pageRequestNotes.ts";
+import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   claudeRefinementRepository,
   refinementOptionsRevision,
@@ -133,12 +129,6 @@ test("Start sends selected flags with the chosen model and instruction, and the 
     "--borrow",
     "--ux-ui",
   ]);
-  const card = board.card(notRefinedStory);
-  const recorded = "Options: --explore --borrow --ux-ui (requested)";
-  await passCheckPace(page);
-  await showsRecordedRefinementOptions(card, recorded);
-  await reloadUntilRead(page);
-  await showsRecordedRefinementOptions(card, recorded);
 });
 
 test("a dialog with nothing selected starts as before, and opens again with nothing selected", async ({

@@ -18,6 +18,7 @@ import {
 } from "../../dashboard/test-support/support/launchStore.ts";
 import { machineSessions } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { sessionEntryShowing } from "../../dashboard/test-support/dashboardPage.ts";
 
 test("adding an initially unconfigured retained Codex project prepares its passive service once without starting a conversation", async ({
   page,
@@ -53,7 +54,9 @@ test("adding an initially unconfigured retained Codex project prepares its passi
     await addProjectOnPage(page);
     const recent = page.getByRole("region", { name: "Taken", exact: true });
     await expect(recent).toContainText("Ready for review", { timeout: 5_000 });
-    await expect(recent).toContainText("retained-sample");
+    await expect(sessionEntryShowing(recent, "retained-sample")).toContainText(
+      "Ready for review",
+    );
     expect((await machineSessions(server))[0]).toMatchObject({
       sessionState: {
         kind: "available",

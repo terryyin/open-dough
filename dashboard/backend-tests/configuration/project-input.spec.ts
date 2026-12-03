@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { githubRepository, projectIdentity } from "../../src/projectInput.ts";
 import { shownStartWorkspace } from "../../server/launchWorkspace.ts";
-import { workspaceWords } from "../../src/launchWorkflow.ts";
 
 for (const url of [
   "https://github.com/Example/Sample-App",
@@ -38,12 +37,9 @@ test("workspace display follows the execution checkout without changing actual e
     target: "main",
     publishedSha: "ab".repeat(20),
   };
-  expect(
-    workspaceWords(
-      established,
-      shownStartWorkspace(folder, established.workspace),
-    ),
-  ).toBe("Workspace ~/work/custom/.worktrees/topic");
+  expect(shownStartWorkspace(folder, established.workspace)).toBe(
+    "~/work/custom/.worktrees/topic",
+  );
   expect(established.workspace).toBe(
     "/home/developer/work/custom/.worktrees/topic",
   );

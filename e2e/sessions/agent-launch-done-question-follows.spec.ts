@@ -14,6 +14,8 @@ import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourn
 import {
   storyCardSessions,
   parts,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -66,7 +68,7 @@ async function reportedWorkingEntry(
     parts(page).taken.getByRole("article", { name: titleA, exact: true }),
   );
   await markReportRead(entry);
-  await expect(sessionStateOf(entry)).toHaveText("Working");
+  await expectSessionReads(entry, workingByCardBorder);
   return { sessionId: story.sessionId, entry };
 }
 

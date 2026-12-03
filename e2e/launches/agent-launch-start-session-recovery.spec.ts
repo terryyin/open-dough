@@ -166,9 +166,6 @@ test("an Isolated workspace start that outlasts its wait names its worktree and 
   const card = parts(page).taken.getByRole("article", { name: text });
   const entries = storyCardSessions(card);
   await expect(entries).toHaveCount(1);
-  await expect(entries).toContainText(
-    `Workspace ~/git/open-dough/.worktrees/${slug}`,
-  );
 
   // One start, one worktree, the same attempt, one claim retained through Continue.
   expect(starts().map(({ argv }) => argv)).toEqual([

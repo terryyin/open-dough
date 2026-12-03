@@ -13,7 +13,6 @@ import {
   queuedDashboardRepository,
 } from "../../dashboard/test-support/launchJourney.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import { sessionDetailsControl } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { shellCommand } from "../../dashboard/src/sessionCapabilities.ts";
 import {
   test,
@@ -76,16 +75,9 @@ for (const resumedStatus of ["completed", "unexpectedNativeStatus"]) {
       });
       await reloadUntilRead(page);
       const pending = storyCardSessions(card(notRefinedStory));
-      await expect(pending).toContainText("Conversation created in Codex");
-      await expect(pending).toContainText("First input acceptance uncertain");
       await expect(
         pending.getByText("First input acceptance uncertain", { exact: true }),
       ).toBeVisible();
-      await expect(sessionDetailsControl(pending)).toHaveAttribute(
-        "aria-expanded",
-        "false",
-      );
-      await expect(pending).not.toContainText("Refinement started in Codex");
       const record = stored(limited.home)[0];
       if (record?.session.host !== "codex")
         throw new Error("Missing saved Codex record.");
@@ -152,9 +144,6 @@ for (const resumedStatus of ["completed", "unexpectedNativeStatus"]) {
           .map((call) => call.params),
       ).toEqual([{ threadId: native.threadId }]);
       await reloadUntilRead(page);
-      await expect(storyCardSessions(card(notRefinedStory))).toContainText(
-        "Refinement started in Codex",
-      );
       await expect
         .poll(() => native.sockets.size)
         .toBe(resumedStatus === "completed" ? 0 : 1);

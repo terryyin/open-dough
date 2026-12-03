@@ -1,6 +1,7 @@
 // What a journey expects of the dashboard page as a whole: its board once
 // the published work is read, a settled page, a whole snapshot, a read
-// problem. The page's parts (./dashboardParts.ts) are found through here too.
+// problem. The page's parts (./dashboardParts.ts, ./sessionEntryParts.ts) are
+// found through here too.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts, shortRevision } from "./dashboardParts.ts";
@@ -15,6 +16,7 @@ import {
 } from "./pageRequestNoting.ts";
 
 export * from "./dashboardParts.ts";
+export * from "./sessionEntryParts.ts";
 export * from "./projectChoice.ts";
 export type { StoryMembership } from "./pageRequestNoting.ts";
 export { expectSnapshotButtons } from "./snapshotButtons.ts";

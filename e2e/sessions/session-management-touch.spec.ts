@@ -20,6 +20,8 @@ import {
   expectMembership,
   expectSettledPage,
   parts,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
@@ -198,7 +200,7 @@ test.describe(`${name} session management`, () => {
         exact: true,
       }),
     );
-    await expect(sessionStateOf(entryA)).toHaveText("Working");
+    await expectSessionReads(entryA, workingByCardBorder);
     await expect(
       entryA.getByRole("button", { name: /^Delete record/ }),
     ).toHaveCount(0);

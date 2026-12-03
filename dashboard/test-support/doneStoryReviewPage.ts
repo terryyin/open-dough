@@ -6,7 +6,8 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { showColumn } from "./boardPage.ts";
-import { parts, sessionEntriesIn } from "./dashboardParts.ts";
+import { parts } from "./dashboardParts.ts";
+import { sessionEntriesIn, sessionEntryShowing } from "./sessionEntryParts.ts";
 import { expect } from "./dashboardTest.ts";
 
 // Opens the page on Recently done.
@@ -75,9 +76,9 @@ export async function unreviewStory(
   }
 }
 
-// One session entry's review control on a done card, by the session's title.
-export function sessionReview(card: Locator, title: string) {
-  const entry = card.getByRole("listitem").filter({ hasText: title });
+// One session entry's review control on a done card, by its session id.
+export function sessionReview(card: Locator, sessionId: string) {
+  const entry = sessionEntryShowing(card, sessionId);
   const reviewed = entry.getByRole("button", { name: "Reviewed", exact: true });
   return {
     markAsReviewed: entry.getByRole("button", {

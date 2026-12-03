@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // Recently done, under its heading and describing text, retains the closed
 // session while active story cards hold their open sessions, on a
 // committed origin from ../../dashboard/test-support/launchJourney.ts: an
@@ -45,7 +46,6 @@ import {
   idleBetweenSteps,
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 
 test.use({
   projectFolders: ["open-dough", "doughnut"],
@@ -79,7 +79,7 @@ test.describe("retained launches in their current column homes", () => {
       ])[],
     ) => {
       await expect(entries).toHaveCount(0);
-      for (const [title, workflow, sessionId] of sessions) {
+      for (const [title, workflow] of sessions) {
         const closed = title === readyStory && workflow === "Refinement";
         const entry = closed
           ? await shownDoneSessionEntriesOf(page, title)
@@ -87,9 +87,7 @@ test.describe("retained launches in their current column homes", () => {
         await expect(entry).toHaveAccessibleName(
           storyCardSessionName(workflow),
         );
-        await expect(entry).toContainText(`${workflow} started in Claude Code`);
-        await expect(entry).toContainText(`Session ${sessionId}`);
-        await expect(openTerminalControl(entry)).toBeVisible();
+        await expect(await entryTerminalControl(entry)).toBeVisible();
       }
     };
     const queued = [takenStory, readyStory, notRefinedStory];
@@ -154,19 +152,11 @@ test.describe("retained launches in their current column homes", () => {
     expect(new Set(sessions.map(([, , id]) => id)).size).toBe(3);
     await expectMembership(page, { taken: [], backlog: queued });
 
-    await test.step("an entry names its story, launch time, and local evidence", async () => {
-      const newest = storyCardSessionOf(card(notRefinedStory), "Execution");
+    await test.step("an entry's card names its story", async () => {
       await expect(card(notRefinedStory)).toHaveAttribute(
         "data-story-card",
         notRefinedIdentity,
       );
-      await expect(newest).toContainText(
-        "Local: launched from this dashboard on this machine.",
-      );
-      const launchedAt = Date.parse(
-        (await newest.locator("time").getAttribute("datetime")) ?? "",
-      );
-      expect(launchedAt).toBe(startedAt);
     });
 
     await test.step("another project lists only its own launches, and reloading or returning lists these again", async () => {

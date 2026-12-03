@@ -1,6 +1,7 @@
 // Mark as done on a Done-history entry of a recorded Claude session whose
 // workspace is retired: where a press finds it, and the rename it retries.
 
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import type { Locator } from "@playwright/test";
 import { sessionActions } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -133,17 +134,14 @@ test.describe("Done history renames a retired-workspace Claude session", () => {
 
       await markDone(doneEntry);
 
-      await expect(doneEntry).toContainText(`Named ${doneName}`, {
-        timeout: 20_000,
-      });
+      await expect
+        .poll(() => claudeSessionNameOf(dashboard, record.session.sessionId), {
+          timeout: 20_000,
+        })
+        .toBe(doneName);
       await expect(doneEntry).not.toContainText(oldProblem);
       await expect(sessionProblemOf(doneEntry)).toHaveText("");
       expect(stored(dashboard.home)[0]).not.toHaveProperty("doneProblem");
-      expect(
-        dashboard
-          .claudeListing()
-          .find((each) => each["sessionId"] === record.session.sessionId),
-      ).toMatchObject({ name: doneName });
       expect(dashboard.claudeAttaches()).toEqual([
         expect.objectContaining({
           id: record.session.host === "claude" ? record.session.shortId : "",
