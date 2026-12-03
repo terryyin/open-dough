@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "8d5418ce-0dd9-4791-bdb0-88579f139203",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T05:49:27.852Z",
+  "story": "SEED-300#express-settings-test-intent-through-page-objects",
+  "ranges": [
+    {
+      "base": "1a1b5c26aa22b61c058b6f8989bb32883b2f9f96",
+      "candidate": "cb150fe6e26da92fc213b1608699b3d315f70560"
+    },
+    {
+      "base": "cb150fe6e26da92fc213b1608699b3d315f70560",
+      "candidate": "4d8edebeac8cdf1e173b318173f16b5f4ed9a5b4"
+    },
+    {
+      "base": "4d8edebeac8cdf1e173b318173f16b5f4ed9a5b4",
+      "candidate": "c1dc53222d1978f98c40f2ff2daadc4f11b7fb39"
+    },
+    {
+      "base": "c1dc53222d1978f98c40f2ff2daadc4f11b7fb39",
+      "candidate": "ebb558214b46dde65a35157ccfb7d0cfd88682ae"
+    }
+  ]
+}
