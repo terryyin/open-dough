@@ -30,6 +30,8 @@ outside the terminal panel stays available to its current context.
   targets `origin/codex/deferred-submit-and-close-follow-ups`.
 - Slice 1 accepted on that execution branch at
   `07877ac0d580231c5a3076f98d44d6e5e7938fd0` and registered on the observer.
+- Slice 2 accepted there at `76ba06888045908e8ab63b45a8790dcb457d3a62`
+  and registered on the same observer. Its push superseded the first CI run.
 - GitHub Actions `ci.yml` (`CI`), execution observer coordinator
   `nao-chan-7bb59a34-execution`, mailbox `/tmp/dough-ci-501/watch-bMX6y1`,
   PID `24633`, shell session `19568`, Codex cell `g151:11`.
@@ -157,6 +159,19 @@ Accepted proof on the slice 2 candidate:
 - After the two submit-and-close specs adopted a shared held-read fixture,
   `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-submit-and-close-panel-shortcut.spec.ts e2e/terminals/agent-terminal-submit-and-close-action.spec.ts --workers=1 --reporter=list`
   passed all five affected cases. Dashboard typecheck passed again.
+
+## Execution complete
+
+Product advice: No change to the product queue. Both entry points share the
+existing confirmation lifecycle, and the native host boundary and focus scope
+are covered. Keep the developer's selected confirmation timing.
+
+The retrospective found no product correction. The action and keyboard
+delivery revisions above are the implementation under review. The existing
+Close assertions now resolve the exact control through its page object. The
+new E2E scenarios observe actual attachment input and the confirmation read,
+and the mounted keyboard cases protect keyboard order without a native host.
+Process review carries into wrap-up after the focused Intent Coverage check.
 
 ## Verification and delivery
 
