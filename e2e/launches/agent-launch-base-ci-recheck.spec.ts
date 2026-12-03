@@ -13,11 +13,6 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
-import {
-  baseCiWarning,
-  startButton,
-  storyLaunchDialog,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 
 test("confirmed failure then pass starts without asking again", async ({
   page,
@@ -41,10 +36,9 @@ test("confirmed failure then pass starts without asking again", async ({
   published.serveActions((argv) => runs(argv));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
-  const warning = baseCiWarning(dialog, "failed");
+  const launch = await pressStoryStart(card, "execution");
+  await launch.start();
+  const warning = launch.baseCiWarning("failed");
   await expect(warning.heading).toBeFocused();
 
   runs = actionsForRuns([
@@ -58,7 +52,7 @@ test("confirmed failure then pass starts without asking again", async ({
   ]);
   dashboard.claudeScenario("launched");
   await warning.proceed.click();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);
@@ -82,12 +76,11 @@ test("confirmed failure then a new failure at another revision asks again", asyn
   first.published.serveActions((argv) => runs(argv));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
-  const warning = baseCiWarning(dialog, "failed");
+  const launch = await pressStoryStart(card, "execution");
+  await launch.start();
+  const warning = launch.baseCiWarning("failed");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText(first.ancestor.slice(0, 7));
+  await expect(launch.dialog).toContainText(first.ancestor.slice(0, 7));
 
   runs = actionsForRuns([
     makeMe.aCiRun
@@ -100,11 +93,11 @@ test("confirmed failure then a new failure at another revision asks again", asyn
   ]);
   await warning.proceed.click();
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText(first.head.slice(0, 7));
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText(first.head.slice(0, 7));
+  await expect(launch.dialog).toContainText(
     "The base's CI changed after it was shown; review it again.",
   );
-  await expect(dialog).toContainText("https://ci.invalid/y");
+  await expect(launch.dialog).toContainText("https://ci.invalid/y");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
 });

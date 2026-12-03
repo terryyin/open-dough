@@ -5,7 +5,7 @@
 
 import { cpSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { githubFor } from "./dashboardTest.ts";
 import { expectSettledPage, parts } from "./dashboardPage.ts";
@@ -22,16 +22,8 @@ import {
   expectServedHomesReach,
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
-import {
-  chooseHost,
-  type LaunchHost,
-  radio,
-  selectHost,
-  startButton,
-  storyLaunchDialog,
-} from "./support/launchDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
-import { storyStart } from "./storyCardControls.ts";
+import { pressStoryStart, storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
 // among them, in the project the dashboard reads (under `home`); its scripts
@@ -106,8 +98,7 @@ export async function openTakenBacklog(page: Page, journey: LaunchJourney) {
   return backlogLaunchers(page);
 }
 
-// Where the settled Taken/Backlog board's launch actions and their Claude Code
-// dialogs are found.
+// Where the settled Taken/Backlog board's launch actions are found.
 export function backlogLaunchers(page: Page) {
   const { backlog, taken } = parts(page);
   const card = (title: string) => backlog.getByRole("article", { name: title });
@@ -115,70 +106,17 @@ export function backlogLaunchers(page: Page) {
     card,
     takenStoryCard: taken.getByRole("article", { name: takenStory }),
     start: (title: string) => storyStart(card(title), "execution"),
-    dialog: storyLaunchDialog(page, "execution"),
     refine: (title: string) => storyStart(card(title), "refinement"),
-    refinementDialog: storyLaunchDialog(page, "refinement"),
   };
 }
 
 // Starts a Backlog story's refinement in Codex from its card's dialog.
 export async function startRefinementInCodex(page: Page, title: string) {
-  await (await backlogLaunchers(page).refine(title)).click();
-  await startButton(await chooseHost(page, "refinement", "codex")).click();
+  const card = backlogLaunchers(page).card(title);
+  const launch = await pressStoryStart(card, "refinement");
+  await (await launch.chooseHost("codex")).start();
 }
 
 export async function expectNoLaunchDialog(page: Page) {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
-
-// Opens a launch dialog's options disclosure, which starts closed; an open
-// one stays open.
-export async function showOptions(dialog: Locator) {
-  const summary = dialog.page().locator("summary", { hasText: "options" });
-  const disclosure = dialog.locator("details", { has: summary });
-  if ((await disclosure.getAttribute("open")) === null) {
-    await disclosure.locator("summary").click();
-  }
-}
-
-export function storyLaunchChoices(dialog: Locator) {
-  const options = dialog.getByRole("group", { name: "Options" });
-  const option = (name: string) =>
-    options.getByRole("checkbox", { name, exact: true });
-  const model = dialog.getByRole("combobox", { name: "Model" });
-  const effort = dialog.getByRole("combobox", { name: "Reasoning effort" });
-  return {
-    option,
-    options,
-    optionGroup: (name: string) => options.getByRole("group", { name }),
-    groupChoice: (group: string, name: string) => radio(options, group, name),
-    command: dialog.locator("code"),
-    model,
-    effort,
-    cancel: () => dialog.getByRole("button", { name: "Cancel" }).click(),
-    async chooseOption(name: string) {
-      await showOptions(dialog);
-      await option(name).check();
-    },
-    chooseHost: (host: LaunchHost) => selectHost(dialog, host),
-    chooseModel: (alias: string) => model.selectOption(alias),
-    chooseEffort: (level: string) => effort.selectOption(level),
-    async showsRemovedOption(name: string, explanation: string) {
-      await expect(dialog).toContainText(explanation);
-      await expect(option(name)).toHaveCount(0);
-    },
-    // The dialog shows the case's explanation in place of any option.
-    async showsNoOptions(explanation: string) {
-      await expect(dialog.getByText(explanation)).toBeVisible();
-      await expect(options).toHaveCount(0);
-    },
-    async showsModels(selected: string, labels: string[]) {
-      await expect(model).toHaveValue(selected);
-      await expect(model.locator("option")).toHaveText(labels);
-    },
-  };
-}
-
-// A story launch dialog's instruction field.
-export const instructionField = (dialog: Locator) =>
-  dialog.getByRole("textbox", { name: "Instruction (optional)" });

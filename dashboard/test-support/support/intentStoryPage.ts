@@ -133,9 +133,9 @@ export const intentDiff = (intent: Locator, name: string) =>
 // Opens the Start session dialog from a Follow up control in Intent.
 async function followUpFrom(intent: Locator, control: Locator) {
   await control.click();
-  const dialog = fileFollowUpDialog(intent.page());
-  await expect(dialog).toBeVisible();
-  return followUpComposer(dialog);
+  const launch = fileFollowUpDialog(intent.page());
+  await launch.expectShown();
+  return followUpComposer(launch);
 }
 
 // The selected story in Intent. Diff text comes back for the scenario to

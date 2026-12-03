@@ -18,9 +18,10 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import type { Page } from "@playwright/test";
+import type { LaunchDialog } from "../../dashboard/test-support/support/launchDialog.ts";
 import {
+  openProjectLaunch,
   startSession,
-  startSessionDialog,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
@@ -44,15 +45,12 @@ const failures = [
 ] as const;
 
 async function startAdHoc(page: Page) {
-  await startSession(page, "Open Dough").click();
-  await startSessionDialog(page, "Open Dough")
-    .getByRole("button", { name: "Start" })
-    .click();
+  return (await openProjectLaunch(page, "Open Dough")).start();
 }
 
-async function expectNothingStarted(page: Page) {
+async function expectNothingStarted(page: Page, launch: LaunchDialog) {
   const { recentlyDone } = parts(page);
-  await expect(startSessionDialog(page, "Open Dough")).toBeHidden();
+  await launch.expectHidden();
   await expect(recentlyDone.getByRole("article")).toHaveCount(0);
   await expect(terminalPanel(page)).toHaveCount(0);
   await expect(parts(page).adHocStarted).toHaveCount(0);
@@ -69,7 +67,7 @@ for (const { scenario, words } of failures) {
     const button = startSession(page, "Open Dough");
     const problem = parts(page).dashboardLaunchProblem;
 
-    await startAdHoc(page);
+    const launch = await startAdHoc(page);
 
     await expect(problem).toHaveText(words, {
       timeout: launchWaitMs,
@@ -80,7 +78,7 @@ for (const { scenario, words } of failures) {
     await expect(button).toHaveAccessibleDescription(
       /Run claude in that folder once/,
     );
-    await expectNothingStarted(page);
+    await expectNothingStarted(page, launch);
     await expect(page.locator(".launch-problem")).toHaveCount(1);
     await expect(storyCardSessions(card)).toHaveCount(0);
     expect(dashboard.claudeCalls()).toHaveLength(1);
@@ -110,13 +108,11 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
     dashboard.claudeScenario("hang");
     const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
     const button = startSession(page, "Open Dough");
-    const dialog = startSessionDialog(page, "Open Dough");
-
-    await button.click();
-    await dialog.getByRole("button", { name: "Start" }).click();
+    const launch = await openProjectLaunch(page, "Open Dough");
+    await launch.start();
 
     // Accepted: the dialog closes while the launch is in flight.
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     await expect(button).toBeDisabled();
     await expect(parts(page).dashboardLaunchProblem).toContainText(
       "Launch uncertain: Claude Code did not answer in time, so the session may or may not have started. Check claude agents for it.",
@@ -131,7 +127,7 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
     );
     await expect(button).toBeEnabled();
     await expect(button).toBeFocused();
-    await expectNothingStarted(page);
+    await expectNothingStarted(page, launch);
     await expect(storyCardSessions(card)).toHaveCount(0);
     expect(dashboard.claudeCalls()).toHaveLength(1);
   });

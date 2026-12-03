@@ -17,7 +17,7 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import { attachStoryNotes } from "../../dashboard/test-support/support/attachStoryNotesPage.ts";
 import {
   fileFollowUp,
-  startSessionField,
+  followUpComposer,
 } from "../../dashboard/test-support/support/fileFollowUpPage.ts";
 import { advanceCompletedTrunk } from "../../dashboard/test-support/support/completedStoryVisibleActions.ts";
 import { waitForLandedReview } from "../../dashboard/test-support/support/completedReviewRequests.ts";
@@ -76,7 +76,7 @@ test.describe("published file Follow up", () => {
     // Key-example wording; Kept short enough for the session's accessible name.
     const instruction = "Check pinned revision on project switch";
 
-    const dialog =
+    const launch =
       await test.step("Follow up opens the existing dialog with the story and file context", async () => {
         await review.diffs.expectFollowUp(storyName);
         const opened = await review.diffs.followUpFromFile(
@@ -85,19 +85,22 @@ test.describe("published file Follow up", () => {
           ["Path: shared.txt", `Comparison: ${comparison}`],
         );
         await expect(
-          opened.getByRole("button", { name: "Attach images", exact: true }),
+          opened.dialog.getByRole("button", {
+            name: "Attach images",
+            exact: true,
+          }),
         ).toBeVisible();
         return opened;
       });
 
     await test.step("the file follow-up offers the waiting note and lets me leave it out", async () => {
-      await attachStoryNotes(dialog).expectChoice(false, 1, 1);
+      await attachStoryNotes(launch.dialog).expectChoice(false, 1, 1);
     });
 
     await test.step("Start sends the file context and the typed instruction", async () => {
-      await startSessionField(dialog).fill(instruction);
-      await dialog.getByRole("button", { name: "Start", exact: true }).click();
-      await expect(dialog).toBeHidden();
+      await launch.fillDraft(instruction);
+      await launch.start();
+      await launch.expectHidden();
       await review.backToBoard();
       await expect(
         parts(page).recentlyDone.getByRole("article", {
@@ -200,7 +203,7 @@ test.describe("retained Done workspace", () => {
       const doneRecord = "Added .planning/done/SEED-A_a.json";
       await review.files.choose(doneRecord);
       await review.diffs.expectFollowUp(storyName);
-      const dialog = await review.diffs.followUpFromFile(
+      const launch = await review.diffs.followUpFromFile(
         doneRecord,
         storyName,
         [
@@ -208,8 +211,8 @@ test.describe("retained Done workspace", () => {
           `Comparison: ${landedComparison}`,
         ],
       );
-      await dialog.getByRole("button", { name: "Cancel" }).click();
-      await expect(dialog).toBeHidden();
+      await followUpComposer(launch).cancel();
+      await launch.expectHidden();
     });
   });
 });

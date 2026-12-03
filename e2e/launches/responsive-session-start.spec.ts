@@ -43,6 +43,10 @@ import {
   openStory,
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
+import {
+  openProjectLaunch,
+  startSession,
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   storyInspect,
@@ -61,26 +65,20 @@ test("Start refinement in Claude Code commits at Start and closes at acceptance 
   const { story, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await pressStoryStart(story, "refinement");
-  const dialog = page.getByRole("dialog", {
-    name: "Start refinement in Claude Code",
-  });
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await pressStoryStart(story, "refinement");
+  await launch.showsName("Start refinement in Claude Code");
+  await launch.fillDraft(instruction);
+  await launch.start();
 
   // Committed at once, before any answer reaches the page.
-  await expectSubmitted(page, dialog);
-  await expect(
-    dialog.getByRole("textbox", { name: "Instruction (optional)" }),
-  ).toHaveValue(instruction);
+  await expectSubmitted(launch);
+  await expect(launch.draft).toHaveValue(instruction);
   await answers.reached;
-  await expectSubmitted(page, dialog);
+  await expectSubmitted(launch);
 
   // Accepted: the dialog closes while the published assignment is held.
   answers.release();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
   expect(await origin.takenProfiles()).toEqual([]);
   expect(dashboard.claudeCalls()).toEqual([]);
@@ -127,12 +125,10 @@ test("Start execution in Claude Code keeps its story protected as its Take moves
   await pausePageClockAt(page, new Date());
   const { story, takenStory } = await openStory(page, origin);
 
-  await pressStoryStart(story, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  const launch = await pressStoryStart(story, "execution");
+  await launch.showsName("Start execution in Claude Code");
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.publication.kind, {
       timeout: 30_000,
@@ -167,22 +163,18 @@ test("Start session in Claude Code closes at acceptance while its launch is held
   const { backlog, taken } = parts(page);
   const answers = await holdAcceptanceAnswers(page);
   const claim = origin.holdPushes();
-  const button = page.getByRole("button", {
-    name: "Start session in Open Dough",
-  });
+  const button = startSession(page, "Open Dough");
 
   try {
-    await button.click();
-    const dialog = page.getByRole("dialog", {
-      name: "Start a session in Open Dough in Claude Code",
-    });
-    await dialog.getByRole("textbox").fill("why is CI slow?");
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
-    await expectSubmitted(page, dialog);
+    const launch = await openProjectLaunch(page, "Open Dough");
+    await launch.showsName("Start a session in Open Dough in Claude Code");
+    await launch.fillDraft("why is CI slow?");
+    await launch.start();
+    await expectSubmitted(launch);
     await answers.reached;
     answers.release();
 
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     await expect(button).toBeDisabled();
     await expect(page.locator(".start-session-answer")).toContainText(
       "Starting a session in Open Dough… Admitting a story.",

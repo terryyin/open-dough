@@ -13,11 +13,7 @@ import {
   attempts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
@@ -27,7 +23,6 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   isolatedSession,
@@ -54,11 +49,10 @@ test("a failed established session is offered for recovery and the identical Sta
   dashboard.claudeScenario("refused");
   await openInstalledStoryBoard(page, origin);
   expectServedHomesReach(dashboard.github, defaultRepository, before);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await startSessionField(dialog).fill(text);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.choose("Workspace", "Isolated workspace");
+  await launch.fillDraft(text);
+  await launch.start();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 30_000,
@@ -96,10 +90,10 @@ test("a failed established session is offered for recovery and the identical Sta
   expect(keptSessionStarts(origin)[id]?.["session"]).toEqual(session);
 
   dashboard.claudeScenario("launched");
-  await startSession(page, "Open Dough").click();
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await startSessionField(dialog).fill(text);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await openProjectLaunch(page, "Open Dough");
+  await launch.choose("Workspace", "Isolated workspace");
+  await launch.fillDraft(text);
+  await launch.start();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 30_000,

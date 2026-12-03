@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Rina-chan",
-  "email": "rina-chan@example.org",
-  "identity": "SEED-300#own-e2e-launch-controls-in-context",
-  "mode": "story-branch",
-  "branch": "claude/own-e2e-launch-controls-in-the-active-dialog",
-  "host": "claude"
-}

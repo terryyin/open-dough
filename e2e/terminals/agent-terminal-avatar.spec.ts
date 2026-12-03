@@ -13,6 +13,7 @@ import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScre
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
@@ -75,15 +76,9 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
   const portrait = credit(identity).portrait;
   const entry = sessionEntriesIn(parts(page).board);
 
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  await page
-    .getByRole("dialog", {
-      name: "Start a session in Open Dough in Claude Code",
-    })
-    .getByRole("button", { name: "Start" })
-    .click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.showsName("Start a session in Open Dough in Claude Code");
+  await launch.start();
   await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
   const sessionId = await sessionNamedBy(entry);
   // The page notes the settled start reconciled, which rewrites its kept

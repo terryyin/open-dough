@@ -21,10 +21,7 @@ import {
   addProjectDialog,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
-import {
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,
@@ -81,13 +78,10 @@ test("Add selects, reads the repository's default branch, launches in its execut
   });
 
   server.claudeScenario("launched");
-  await page
-    .getByRole("button", { name: "Start session in Sample App" })
-    .click();
-  const launch = startSessionDialog(page, "Sample App");
-  await startSessionField(launch).fill("Work in this checkout");
-  await launch.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(launch).toBeHidden();
+  const launch = await openProjectLaunch(page, "Sample App");
+  await launch.fillDraft("Work in this checkout");
+  await launch.start();
+  await launch.expectHidden();
   await expect.poll(() => server.claudeLaunchCalls().length).toBe(1);
   expect(server.claudeLaunchCalls()[0]?.cwd).toBe(
     realpathSync(fixture.checkout),

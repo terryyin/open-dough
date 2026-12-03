@@ -22,7 +22,10 @@ import {
   keptStarts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import {
+  openProjectLaunch,
+  startSession,
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   changedContent as content,
   changedPaths,
@@ -33,10 +36,6 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import {
-  existingChangesWarning,
-  radio,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import {
   openBacklog,
   originMain,
@@ -70,15 +69,13 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   const changes = status(origin.project);
   const places = worktrees(origin.project);
 
-  const { button, dialog, instruction, start } = await openStartSession(
-    page,
-    "Open Dough",
-  );
-  await instruction.fill(text);
-  await start.click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const { dialog, draft: instruction, startButton: start } = launch;
+  await launch.fillDraft(text);
+  await launch.start();
 
   // The warning replaces the text in the same dialog; nothing started.
-  const { heading: warning, back, proceed } = existingChangesWarning(dialog);
+  const { heading: warning, back, proceed } = launch.existingChangesWarning();
   await expect(warning).toBeFocused();
   await expect(dialog).toContainText(
     "Continuing includes these changes in this session's result. When committed, all checkout changes are committed together.",
@@ -103,18 +100,17 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   // Cancel starts nothing, and the next opening starts empty.
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
-  await expect(button).toBeFocused();
+  await expect(startSession(page, "Open Dough")).toBeFocused();
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await attempts(dashboard)).toEqual([]);
   expect(await recordsOf(dashboard, "open-dough")).toEqual([]);
   expect(status(origin.project)).toBe(changes);
 
-  await button.click();
+  await openProjectLaunch(page, "Open Dough");
   await expect(instruction).toHaveValue("");
-  await instruction.fill(text);
-  const chosen = radio(dialog, "After checks", "Automatically land");
-  await chosen.check();
-  await start.click();
+  await launch.fillDraft(text);
+  await launch.choose("After checks", "Automatically land");
+  await launch.start();
   await expect(warning).toBeFocused();
   await expect(dialog).toContainText(
     "Automatically land remains selected; verified changes may land without another review.",
@@ -123,9 +119,11 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   expect(starts()).toEqual([]);
   await back.click();
   await expect(start).toBeFocused();
-  await expect(chosen).toBeChecked();
+  await expect(
+    launch.radio("After checks", "Automatically land"),
+  ).toBeChecked();
   await expect(instruction).toHaveValue(text);
-  await start.click();
+  await launch.start();
   await expect(warning).toBeFocused();
 
   // Changes made after the warning was shown are shown again.
@@ -141,7 +139,7 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   // Continue uses the selected landing and retains the developer's text.
   dashboard.claudeScenario("launched");
   await proceed.click();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   const record = await expectExecutionCheckoutSessionLaunch(
     dashboard,
     origin.project,

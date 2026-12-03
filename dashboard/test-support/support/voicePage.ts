@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { startButton } from "./launchDialog.ts";
+import type { LaunchDialog } from "./launchDialog.ts";
 import { apiKey, save, status } from "./openAISettingsPage.ts";
 import { settings, back } from "./systemSettingsPage.ts";
 
@@ -136,25 +136,25 @@ export async function observeMicrophone(page: Page) {
 }
 
 // The draft's Record control; a press it refuses captures nothing.
-export const recordControl = (dialog: Locator) =>
-  dialog.getByRole("button", { name: "Record", exact: true });
+export const recordControl = (launch: LaunchDialog) =>
+  launch.dialog.getByRole("button", { name: "Record", exact: true });
 
 export async function recordClip(
-  page: Page,
-  dialog: Locator,
+  launch: LaunchDialog,
   beforeStop?: () => void | Promise<void>,
 ) {
+  const { page, dialog } = launch;
   const before = await page.evaluate(
     () =>
       (window as unknown as { voiceObservation: { bytes: number } })
         .voiceObservation.bytes,
   );
-  await recordControl(dialog).click();
+  await recordControl(launch).click();
   await expect(dialog.getByRole("status")).toHaveText(
     "Recording… Stop recording when you are finished.",
   );
-  await expect(startButton(dialog)).toBeDisabled();
-  await expect(dialog.locator("textarea")).toHaveAttribute("readonly", "");
+  await launch.expectStartEnabled(false);
+  await expect(launch.draft).toHaveAttribute("readonly", "");
   await page.waitForFunction(
     (previous) =>
       (window as unknown as { voiceObservation: { bytes: number } })

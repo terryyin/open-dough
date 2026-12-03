@@ -18,6 +18,7 @@ import {
 } from "./doughnutProject.ts";
 import type { StoryColumnsJourney } from "./launchJourney.ts";
 import type { StoryWorkflow } from "./storyActionNames.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 import { storyStart } from "./storyCardControls.ts";
 import { setPageVisibility } from "./autoRefreshJourney.ts";
 import { publishMovingHistory } from "./publishedMovingOrigin.ts";
@@ -147,22 +148,15 @@ export async function openStoryColumnsJourney(
       const start = await action(title, workflow);
       await expect(start).toBeEnabled();
       await start.click();
-      const dialog = page.getByRole("dialog", {
-        name: `Start ${workflow} in Claude Code`,
-      });
-      await dialog.getByRole("button", { name: "Start" }).click();
-      const continueName = {
-        name: /Continue (on failing base|while CI runs|without CI result)/,
-      };
-      const continueBaseCi = dialog.getByRole("button", continueName);
+      const launch = await new LaunchDialog(page, {
+        workflow: storyWorkflow(workflow),
+      }).start();
       // The dialog counts only while it offers no Continue, so one wait ends
       // when it closes or when it asks to continue without base CI, and no
       // second wait is left polling after the other answers.
-      await dialog
-        .filter({ hasNot: page.getByRole("button", continueName) })
-        .waitFor({ state: "hidden" });
-      if ((await continueBaseCi.count()) > 0) {
-        await continueBaseCi.click();
+      await launch.closesOrOffersProceed();
+      if ((await launch.anyBaseCiProceed.count()) > 0) {
+        await launch.anyBaseCiProceed.click();
       }
       await untilPageRequestsAnswered(page);
       await expect(page.getByText(/this story's actions/)).toHaveCount(0);

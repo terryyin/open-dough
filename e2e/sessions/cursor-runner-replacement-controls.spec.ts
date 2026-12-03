@@ -15,7 +15,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeRecordedRunnerProofStale } from "../../dashboard/test-support/support/cursorRunnerRecordedAddress.ts";
 import {
@@ -119,15 +119,9 @@ replacementTest(
     expect(stalePid).toBeGreaterThan(0);
     makeRecordedRunnerProofStale(dashboard.home);
     cursor.queueCreateChatId(thirdSessionId);
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-    await startSessionField(dialog).fill(
-      "replace after done and fail controls",
-    );
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+    await launch.fillDraft("replace after done and fail controls");
+    await launch.start();
     await expect
       .poll(
         () =>

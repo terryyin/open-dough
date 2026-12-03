@@ -8,7 +8,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import { instructionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   expect,
   test,
@@ -20,7 +19,6 @@ import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   expectCopiedAttachmentPath,
-  pickImagesInDialog,
   pngA,
   pngB,
   writePickedImages,
@@ -50,19 +48,17 @@ test("Start refinement with two picked images and no text ends the first input w
     { name: "mockup-b.png", bytes: pngB },
   ]);
 
-  await pressStoryStart(card, "refinement");
-  const dialog = page.getByRole("dialog", {
-    name: "Start refinement in Claude Code",
-  });
-  await expect(instructionField(dialog)).toHaveValue("");
+  const launchDialog = await pressStoryStart(card, "refinement");
+  await launchDialog.showsName("Start refinement in Claude Code");
+  const { dialog } = launchDialog;
+  await expect(launchDialog.draft).toHaveValue("");
 
-  await pickImagesInDialog(page, dialog, picked);
+  await launchDialog.attach(picked);
   const list = dialog.getByRole("list", { name: "Attached images" });
   await expect(list.getByText("Image 1 · mockup-a.png")).toBeVisible();
   await expect(list.getByText("Image 2 · mockup-b.png")).toBeVisible();
 
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await (await launchDialog.start()).expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);

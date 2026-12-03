@@ -1,12 +1,12 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { dashboardBrowserArgs } from "./browserArgs.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { voiceProvider } from "./voiceProvider.ts";
 import type { LaunchJourney } from "../launchJourney.ts";
 import { openTakenBacklog } from "../launchStoryCardPage.ts";
-import { openStartSession, startSessionField } from "../startSessionPage.ts";
-import { startButton } from "./launchDialog.ts";
+import { openProjectLaunch } from "../startSessionPage.ts";
+import type { LaunchDialog } from "./launchDialog.ts";
 import {
   recordControl,
   seedVoiceKey,
@@ -43,9 +43,9 @@ export async function openVoiceDraft(
 ) {
   if (configure) seedVoiceKey(dashboard.home);
   await openTakenBacklog(page, journey);
-  const composer = await openStartSession(page, "Open Dough");
-  await startSessionField(composer.dialog).fill(originalDraft);
-  return composer;
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.fillDraft(originalDraft);
+  return launch;
 }
 
 // The dialog after a failed recording: `message` alerts, the original draft
@@ -53,16 +53,16 @@ export async function openVoiceDraft(
 // released, its transcription request aborted when the clip was `captured`,
 // or never opened otherwise. No private diagnostic reaches the dialog.
 export async function recoveredDialog(
-  page: Page,
-  dialog: Locator,
+  launch: LaunchDialog,
   message: string,
   captured = true,
 ) {
+  const { page, dialog } = launch;
   await expect(dialog.getByRole("alert")).toHaveText(message);
-  await expect(startSessionField(dialog)).toHaveValue(originalDraft);
-  await expect(startSessionField(dialog)).toBeEditable();
-  await expect(startButton(dialog)).toBeEnabled();
-  await expect(recordControl(dialog)).toBeEnabled();
+  await expect(launch.draft).toHaveValue(originalDraft);
+  await expect(launch.draft).toBeEditable();
+  await launch.expectStartEnabled();
+  await expect(recordControl(launch)).toBeEnabled();
   await expect(
     dialog.getByRole("button", { name: "Stop recording", exact: true }),
   ).toBeDisabled();
@@ -103,15 +103,14 @@ export async function recoveredDialog(
 // caller's later count of provider calls observes that the recovered
 // operation stays quiet.
 export async function recovered(
-  page: Page,
   dashboard: DashboardServer,
   provider: Awaited<ReturnType<typeof voiceProvider>>,
-  dialog: Locator,
+  launch: LaunchDialog,
   message: string,
   calls: number,
   captured = true,
 ) {
-  await recoveredDialog(page, dialog, message, captured);
+  await recoveredDialog(launch, message, captured);
   expect(provider.calls).toHaveLength(calls);
   expect(dashboard.claudeCalls()).toEqual([]);
   expect(

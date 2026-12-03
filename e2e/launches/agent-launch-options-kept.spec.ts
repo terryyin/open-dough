@@ -1,7 +1,8 @@
 // A refused launch retains the chosen flags until the next dialog rereads
 // the definition. Changes are committed to the installed project's origin.
 import path from "node:path";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import type { LaunchDialog } from "../../dashboard/test-support/support/launchDialog.ts";
 import { checkIntervalMs } from "../../dashboard/src/revisionCheckSchedule.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
@@ -14,11 +15,7 @@ import {
   untilPageRequestsAnswered,
   whileNotingChecks,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
-import {
-  groupedOptions,
-  showOptions,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { groupedOptions } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -48,10 +45,11 @@ const sent = `/dough-story-refinement ${notRefinedIdentity}`;
 async function refuseAWithC(
   page: Page,
   origin: StartOrigin,
-  { dialog, submit }: { dialog: Locator; submit: () => Promise<void> },
+  startDialog: LaunchDialog,
 ) {
-  const choices = storyLaunchChoices(dialog);
-  await showOptions(dialog);
+  const { dialog } = startDialog;
+  const choices = startDialog.options;
+  await choices.show();
   await choices.groupChoice("Approach", "A").check();
   await choices.chooseOption("C");
   await origin.publishRevision(
@@ -62,7 +60,7 @@ async function refuseAWithC(
   );
   // The next periodic read is scheduled from the refusal's refreshed offer.
   await whileNotingChecks(page, async () => {
-    await submit();
+    await startDialog.start();
     await expect(dialog).toBeHidden();
     await untilPageRequestsAnswered(page);
   });
@@ -84,9 +82,10 @@ test("a launch the boundary refuses says Launch failed naming the option, and th
 
   await page.clock.runFor(checkIntervalMs);
   dashboard.claudeScenario("launched");
-  const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
-  const choices = storyLaunchChoices(dialog);
-  await showOptions(dialog);
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog } = startDialog;
+  const choices = startDialog.options;
+  await choices.show();
   await expect(choices.groupChoice("Approach", "A")).toBeChecked();
   await expect(
     dialog.getByText("Not offered any more, so not sent: --c.", {
@@ -97,7 +96,7 @@ test("a launch the boundary refuses says Launch failed naming the option, and th
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -124,7 +123,8 @@ test("a kept selection the project no longer offers at all is named, and Start l
   await page.clock.runFor(checkIntervalMs);
 
   dashboard.claudeScenario("launched");
-  const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog } = startDialog;
   await expect(
     dialog.getByText("Not offered any more, so not sent: --a, --c.", {
       exact: true,
@@ -134,7 +134,7 @@ test("a kept selection the project no longer offers at all is named, and Start l
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();

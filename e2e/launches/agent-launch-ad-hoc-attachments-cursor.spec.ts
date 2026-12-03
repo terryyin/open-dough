@@ -6,7 +6,7 @@
 
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
-  openStartSession,
+  openProjectLaunch,
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
@@ -42,15 +42,11 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
     { name: "card.png", bytes: pngA },
   ]);
 
-  const { dialog, instruction, attach, submit } = await openStartSession(
-    page,
-    "Open Dough",
-    "cursor",
-  );
-  await dialog.getByRole("combobox", { name: "Model" }).selectOption("gpt-5.2");
-  await expect(instruction).toHaveValue("");
-  await attach(picked);
-  await submit();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.chooseModel("gpt-5.2");
+  await expect(launch.draft).toHaveValue("");
+  await launch.attach(picked);
+  await launch.start();
   await startedSession(page);
 
   await expect.poll(() => cursor.attaches()).toHaveLength(1);

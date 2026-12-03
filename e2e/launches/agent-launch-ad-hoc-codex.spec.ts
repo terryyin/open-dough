@@ -13,8 +13,8 @@ import {
   stored,
 } from "../../dashboard/test-support/support/codexLaunch.ts";
 import {
+  openProjectLaunch,
   startSession,
-  startSessionField,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   entryShowing,
@@ -79,17 +79,11 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
     };
     await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
     const start = startSession(page, "Open Dough");
-    await start.click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
-    await expect(dialog).toHaveAccessibleName(
-      "Start a session in Open Dough in Codex",
-    );
-    await expect(dialog.getByRole("combobox", { name: "Model" })).toHaveValue(
-      "",
-    );
-    await startSessionField(dialog).fill(text);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "codex");
+    await launch.showsName("Start a session in Open Dough in Codex");
+    await expect(launch.model).toHaveValue("");
+    await launch.fillDraft(text);
+    await launch.start();
     const recent = sessionEntriesIn(parts(page).board);
     const panel = await startedSessionTerminal(page, recent);
     await expect(terminalScreenParts(panel).rows).toContainText(

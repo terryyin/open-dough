@@ -7,11 +7,7 @@ import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import {
-  instructionField,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -46,21 +42,21 @@ test("the refinement dialog offers Model after the instruction on Default, and c
 }) => {
   dashboard.claudeScenario("launched");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
-  const selection = storyLaunchChoices(dialog);
-  await expect(selection.model).toBeVisible();
-  await selection.showsModels("", choices);
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog, draft: instruction } = startDialog;
+  await expect(startDialog.model).toBeVisible();
+  await startDialog.showsModels("", choices);
   const [field, model] = await Promise.all([
-    instructionField(dialog).boundingBox(),
-    selection.model.boundingBox(),
+    instruction.boundingBox(),
+    startDialog.model.boundingBox(),
   ]);
   if (!field || !model) throw new Error("not laid out");
   expect(model.y).toBeGreaterThanOrEqual(field.y + field.height);
 
-  await selection.chooseModel("opus");
+  await startDialog.chooseModel("opus");
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -82,8 +78,8 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
 }) => {
   dashboard.claudeScenario("launched");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(readyStory, "Execution");
-  const selection = storyLaunchChoices(dialog);
+  const startDialog = await board.open(readyStory, "Execution");
+  const { dialog } = startDialog;
   const efforts = [
     "low",
     "medium (Open Dough default)",
@@ -91,15 +87,15 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
     "xhigh (about 3× the cost of medium)",
     "max (about 7× the cost of medium)",
   ];
-  await expect(selection.effort.locator("option")).toHaveText(efforts);
-  await expect(selection.effort).toHaveValue("medium");
-  await selection.chooseModel("opus");
-  await expect(selection.effort.locator("option")).toHaveText(efforts);
-  await selection.chooseEffort("high");
+  await expect(startDialog.effort.locator("option")).toHaveText(efforts);
+  await expect(startDialog.effort).toHaveValue("medium");
+  await startDialog.chooseModel("opus");
+  await expect(startDialog.effort.locator("option")).toHaveText(efforts);
+  await startDialog.chooseEffort("high");
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -123,14 +119,14 @@ test("the session dialog left on Default starts the session without --model, at 
 }) => {
   dashboard.claudeScenario("launched");
   await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await openStartSession(page, "Open Dough");
+  const launchDialog = await openProjectLaunch(page, "Open Dough");
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await launchDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const { started, record } = readClaudeLaunch(dashboard, outcome, before);
-  await expect(dialog).toBeHidden();
+  await launchDialog.expectHidden();
   expect(started).not.toHaveProperty("model");
   expect(started.effort).toBe("medium");
   expect(started.cwd).toBe(realpathSync(origin.project));
@@ -145,20 +141,20 @@ test("Opus launched from a dialog, the same dialog opens again on Default", asyn
 }) => {
   dashboard.claudeScenario("launched");
   await openInstalledStoryBoard(page, origin);
-  const first = await openStartSession(page, "Open Dough");
-  await storyLaunchChoices(first.dialog).chooseModel("opus");
+  const first = await openProjectLaunch(page, "Open Dough");
+  await first.chooseModel("opus");
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await first.submit();
+  await first.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const selected = readClaudeLaunch(dashboard, outcome, before);
-  await expect(first.dialog).toBeHidden();
+  await first.expectHidden();
 
-  const second = await openStartSession(page, "Open Dough");
-  await expect(storyLaunchChoices(second.dialog).model).toHaveValue("");
+  const second = await openProjectLaunch(page, "Open Dough");
+  await expect(second.model).toHaveValue("");
   const defaultBefore = dashboard.claudeLaunches().length;
   const defaultAcceptance = nextAcceptedAttemptId(page);
-  await second.submit();
+  await second.start();
   const defaultOutcome = await settledOutcome(
     dashboard,
     await defaultAcceptance,
@@ -178,9 +174,10 @@ test("a refused launch with Opus says Launch failed beside its action, closes th
 }) => {
   dashboard.claudeScenario("refused");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(readyStory, "Execution");
-  await storyLaunchChoices(dialog).chooseModel("opus");
-  await submit();
+  const startDialog = await board.open(readyStory, "Execution");
+  const { dialog } = startDialog;
+  await startDialog.chooseModel("opus");
+  await startDialog.start();
 
   await expect(dialog).toBeHidden();
   await expect(board.launchProblem(readyStory)).toContainText(

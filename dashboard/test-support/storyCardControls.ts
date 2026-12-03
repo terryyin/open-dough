@@ -16,6 +16,8 @@ import {
   type StoryWorkflow,
 } from "./storyActionNames.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
+import { LaunchDialog, type LaunchHost } from "./support/launchDialog.ts";
+import { fileFollowUpDialog } from "./support/fileFollowUpPage.ts";
 
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
@@ -89,10 +91,12 @@ export const cardStoryFollowUp = (card: Locator, storyName: string): Locator =>
     exact: true,
   });
 
-// Selects the done card, unless it already is, and opens its toolbar Follow up.
-export async function openSelectedDoneFollowUp(card: Locator): Promise<void> {
+// Selects the done card, unless it already is, opens its toolbar Follow up and
+// hands over the project launch dialog it opens.
+export async function openSelectedDoneFollowUp(card: Locator) {
   await selectStory(card);
   await selectedStoryAction(card.page(), "Follow up").click();
+  return fileFollowUpDialog(card.page());
 }
 
 // The done list does not offer Follow up for this selected card.
@@ -108,9 +112,16 @@ export async function expectNoCompletedStoryFollowUp(
 export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
   rowActionOf(card, names.start(workflow));
 
-// Presses a story's Start for `workflow`, reached as `storyStart` reaches it.
-export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
+// Presses a story's Start for `workflow`, reached as `storyStart` reaches it,
+// and hands over the launch dialog it opens, in the Host it opens with: a
+// kept start reopens in the Host it requested.
+export async function pressStoryStart(
+  card: Locator,
+  workflow: StoryWorkflow,
+  host: LaunchHost = "claude",
+) {
   await (await storyStart(card, workflow)).click();
+  return new LaunchDialog(card.page(), { workflow }, host);
 }
 
 // The selected card's Detail disclosure, collapsed or expanded as asked, or

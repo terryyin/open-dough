@@ -17,32 +17,15 @@ import {
   entryTerminalControl,
   openTerminalFromEntry,
 } from "./terminalScreenPage.ts";
-import { openStoryColumnsJourney, type Workflow } from "./storyColumnsPage.ts";
+import {
+  openStoryColumnsJourney,
+  storyWorkflow,
+  type Workflow,
+} from "./storyColumnsPage.ts";
 import { terminalScreen } from "./terminalScreen.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 
 type OpenedJourney = Awaited<ReturnType<typeof openStoryColumnsJourney>>;
-
-export class LaunchDialog {
-  readonly #dialog: Locator;
-
-  constructor(dialog: Locator) {
-    this.#dialog = dialog;
-  }
-
-  async expectShown() {
-    await expect(this.#dialog).toBeVisible();
-    return this;
-  }
-
-  async expectHidden() {
-    await expect(this.#dialog).toBeHidden();
-    return this;
-  }
-
-  isShown() {
-    return this.#dialog.isVisible();
-  }
-}
 
 // A session listed on a story card.
 export class ListedSession {
@@ -157,13 +140,9 @@ export class StoryColumnsBoard {
   // Opens the start dialog and waits until it is showing.
   async openStartDialog(title: string, workflow: Workflow) {
     await (await this.#opened.action(title, workflow)).click();
-    const dialog = new LaunchDialog(
-      this.page.getByRole("dialog", {
-        name: `Start ${workflow} in Claude Code`,
-      }),
-    );
-    await dialog.expectShown();
-    return dialog;
+    return new LaunchDialog(this.page, {
+      workflow: storyWorkflow(workflow),
+    }).expectShown();
   }
 }
 

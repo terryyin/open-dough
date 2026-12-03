@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { needsReconciliation } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
@@ -40,15 +40,11 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
     { name: "card.png", bytes: pngA },
   ]);
   const text = "Why is this card clipped?";
-  const { dialog, instruction, attach, submit } = await openStartSession(
-    page,
-    "Open Dough",
-    "codex",
-  );
-  await instruction.fill(text);
-  await attach(picked);
-  await submit();
-  await expect(dialog).toBeHidden();
+  const launch = await openProjectLaunch(page, "Open Dough", "codex");
+  await launch.fillDraft(text);
+  await launch.attach(picked);
+  await launch.start();
+  await launch.expectHidden();
 
   // The start publishes a real Take before the native exchange settles it.
   const recovery = parts(page).startupRecovery;

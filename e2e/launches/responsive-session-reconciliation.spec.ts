@@ -56,12 +56,9 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await pausePageClock(page);
   expectServedHomesReach(dashboard.github, defaultRepository, before);
   const { published, story, takenStory } = await openStory(page, origin);
-  await pressStoryStart(story, "execution");
+  const launch = await pressStoryStart(story, "execution");
   const acceptance = nextAcceptedAttemptId(page);
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await launch.start();
   const attemptId = await acceptance;
   // The start's own fresh check of published Git has answered; later checks
   // wait at Git while the Take's push is held.
@@ -198,12 +195,9 @@ test("a refinement's announcement, read before its session settles, keeps the st
   );
   const { published, story } = await openStories(page, origin);
 
-  await pressStoryStart(story, "refinement");
+  const launch = await pressStoryStart(story, "refinement");
   const acceptance = nextAcceptedAttemptId(page);
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await launch.start();
   const attemptId = await acceptance;
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.publication.kind, {

@@ -98,9 +98,9 @@ export async function followUpFromLine(
   await expect(follow).toBeFocused();
   await follow.press("Enter");
   await expect(menu).toHaveCount(0);
-  const dialog = fileFollowUpDialog(page);
-  await expectFileFollowUpDialog(dialog, storyName, context);
-  return dialog;
+  const launch = fileFollowUpDialog(page);
+  await expectFileFollowUpDialog(launch, storyName, context);
+  return launch;
 }
 
 export { diffLines, codePane, type DiffLineSide };

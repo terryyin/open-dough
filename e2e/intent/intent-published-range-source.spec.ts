@@ -157,7 +157,7 @@ test("a stale line Follow up explains the unavailable source and returns to the 
   const { review, record, second } =
     await test.step("Given a published range showing a removed line", () =>
       openSecondPublishedRange(page, origin));
-  const dialog =
+  const launch =
     await test.step("When I open Follow up on the removed line", () =>
       review.diffs.followUpFromLine(changed, "old", 1, storyNameOf(story), [
         `Comparison: Published session ${record.sessionId} ${second.base} → ${second.candidate}`,
@@ -170,9 +170,9 @@ test("a stale line Follow up explains the unavailable source and returns to the 
     );
   });
   await test.step("When I start the follow-up", () =>
-    followUpComposer(dialog).start("Review the old line"));
+    followUpComposer(launch).start("Review the old line"));
   await test.step("Then I return to the reviewed file with the refusal reason", async () => {
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     await review.diffs.expectText("This project published no such session.");
     await review.diffs.expectChangedLines(changed, {
       removed: [`-${oldLine}`],

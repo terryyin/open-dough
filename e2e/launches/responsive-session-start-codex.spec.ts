@@ -43,19 +43,16 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   const { story, takenStory: claimed, other } = await openStories(page, origin);
   const answers = await holdAcceptanceAnswers(page);
 
-  await pressStoryStart(story, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
-  await expect(dialog).toHaveAccessibleName("Start execution in Codex");
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expectSubmitted(page, dialog);
+  const launch = await pressStoryStart(story, "execution");
+  await launch.chooseHost("codex");
+  await launch.showsName("Start execution in Codex");
+  await launch.fillDraft(instruction);
+  await launch.start();
+  await expectSubmitted(launch);
   await answers.reached;
   answers.release();
 
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
   expect(await origin.takenProfiles()).toEqual([]);
   await expect(story).toContainText("Preparing execution…");
@@ -83,12 +80,10 @@ test("Start execution closes at acceptance while its Take is held, and continuin
   // Continuing the kept start from its Taken card.
   native.refuseCreation = false;
   native.hold = true;
-  await pressStoryStart(claimed, "execution");
-  const continuing = page.getByRole("dialog", {
-    name: "Start execution in Codex",
-  });
-  await continuing.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(continuing).toBeHidden();
+  const continuing = await pressStoryStart(claimed, "execution", "codex");
+  await continuing.showsName("Start execution in Codex");
+  await continuing.start();
+  await continuing.expectHidden();
   await expect
     .poll(() => native.calls.filter((call) => call.method === "turn/start"), {
       timeout: 30_000,

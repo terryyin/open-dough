@@ -6,6 +6,7 @@
 // protected story, and the rest of the page show meanwhile.
 
 import type { Locator, Page } from "@playwright/test";
+import type { LaunchDialog } from "./support/launchDialog.ts";
 import { agentAcceptEndpoint } from "../src/agentLaunch.ts";
 import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { parts } from "./dashboardPage.ts";
@@ -135,7 +136,8 @@ export async function openStories(page: Page, origin: StartOrigin) {
 }
 
 // A submitted dialog: Starting…, nothing to press or change, Escape ignored.
-export async function expectSubmitted(page: Page, dialog: Locator) {
+export async function expectSubmitted(launch: LaunchDialog) {
+  const { page, dialog } = launch;
   await expect(
     dialog.getByRole("button", { name: "Starting…" }),
   ).toBeDisabled();
@@ -144,7 +146,7 @@ export async function expectSubmitted(page: Page, dialog: Locator) {
     "Startup is underway and can no longer be cancelled here.",
   );
   await expect(dialog.getByRole("textbox")).toBeDisabled();
-  await expect(dialog.getByRole("combobox", { name: "Host" })).toBeDisabled();
+  await expect(launch.host).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();

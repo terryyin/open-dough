@@ -10,18 +10,13 @@
 
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   expectCapturedLanding,
@@ -38,14 +33,13 @@ test("Isolated workspace · Automatically land carries its landing context and c
   const initialRevision = await originMain(origin);
   await openInstalledStoryBoard(page, origin);
   expectServedHomesReach(dashboard.github, defaultRepository, initialRevision);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await radio(dialog, "After checks", "Automatically land").check();
-  await startSessionField(dialog).fill("Session");
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.choose("Workspace", "Isolated workspace");
+  await launch.choose("After checks", "Automatically land");
+  await launch.fillDraft("Session");
   dashboard.claudeScenario("launched");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await launch.start();
+  await launch.expectHidden();
   await expect.poll(() => recordsOf(dashboard, "open-dough")).toHaveLength(1);
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
   if (record === undefined) throw new Error("Missing launch record.");

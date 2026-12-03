@@ -9,12 +9,7 @@ import {
   pausePageClockAt,
 } from "../../dashboard/test-support/dashboardTest.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import {
-  instructionField,
-  shippedRefinementDefinition,
-  showOptions,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { shippedRefinementDefinition } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -45,9 +40,9 @@ test("the refinement dialog offers the installed definition's entries with label
   const board = await openInstalledStoryBoard(page, origin);
   const real = shippedRefinementDefinition();
   const shipped = [...real.options, ...real.focuses];
-  const { dialog } = await board.open(notRefinedStory, "Refinement");
-  const choices = storyLaunchChoices(dialog);
-  await showOptions(dialog);
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const choices = startDialog.options;
+  await choices.show();
 
   await expect(choices.options.getByRole("checkbox")).toHaveCount(
     shipped.length,
@@ -60,7 +55,7 @@ test("the refinement dialog offers the installed definition's entries with label
     await expect(choices.command).toHaveText(new RegExp(` ${flag}$`));
     await box.uncheck();
   }
-  await choices.cancel();
+  await startDialog.cancel();
 
   const changed = {
     ...real,
@@ -79,7 +74,7 @@ test("the refinement dialog offers the installed definition's entries with label
   await origin.publishRevision(refinementOptionsRevision(changed));
   await reloadUntilRead(page);
   await board.open(notRefinedStory, "Refinement");
-  await showOptions(dialog);
+  await choices.show();
   await expect(choices.options.getByRole("checkbox")).toHaveCount(
     shipped.length + 1,
   );
@@ -97,22 +92,23 @@ test("Start sends selected flags with the chosen model and instruction, and the 
   dashboard.claudeScenario("launched");
   await pausePageClockAt(page, new Date());
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
-  const choices = storyLaunchChoices(dialog);
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog } = startDialog;
+  const choices = startDialog.options;
   const instruction = "Compare the project views before refining this story.";
   await expect(dialog).toContainText(`Sent after ${sent}.`);
   await choices.chooseOption("Borrow");
   await choices.chooseOption("UX/UI");
   await choices.chooseOption("Explore");
-  await choices.chooseModel("opus");
-  await instructionField(dialog).fill(instruction);
+  await startDialog.chooseModel("opus");
+  await startDialog.fillDraft(instruction);
   await expect(dialog).toContainText(
     `Sent after ${sent} --explore --borrow --ux-ui.`,
   );
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -138,17 +134,17 @@ test("a dialog with nothing selected starts as before, and opens again with noth
 }) => {
   dashboard.claudeScenario("launched");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog } = await board.open(notRefinedStory, "Refinement");
-  const choices = storyLaunchChoices(dialog);
-  await choices.chooseOption("Explore");
-  await choices.cancel();
-  const { submit } = await board.open(notRefinedStory, "Refinement");
-  await showOptions(dialog);
-  await expect(choices.option("Explore")).not.toBeChecked();
+  const firstOpening = await board.open(notRefinedStory, "Refinement");
+  await firstOpening.options.chooseOption("Explore");
+  await firstOpening.cancel();
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog } = startDialog;
+  await startDialog.options.show();
+  await expect(startDialog.options.option("Explore")).not.toBeChecked();
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();

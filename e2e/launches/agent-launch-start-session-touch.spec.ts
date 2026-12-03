@@ -6,9 +6,8 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
+  openProjectLaunch,
   startSession,
-  startSessionDialog,
-  startSessionField,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   parts,
@@ -25,10 +24,6 @@ import {
   tapChoice,
   typeInstructionLine,
 } from "../../dashboard/test-support/touchLaunchPage.ts";
-import {
-  radio,
-  startButton,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { startedSessionTerminal } from "../../dashboard/test-support/support/startedSessionTerminal.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
@@ -47,16 +42,20 @@ test.describe(`${name} touch session editing`, () => {
   }) => {
     await openInstalledStoryBoard(page, origin);
     const launcher = startSession(page, "Open Dough");
-    await tapWhereShown(launcher);
-    const dialog = startSessionDialog(page, "Open Dough");
-    const instruction = startSessionField(dialog);
+    const launch = await openProjectLaunch(
+      page,
+      "Open Dough",
+      "claude",
+      "touch",
+    );
+    const { dialog, draft: instruction } = launch;
     let draft =
       "Review the current work.\n\nKeep this exact multiline question 日本語.\nWhat remains?";
     await instruction.fill(draft);
-    const executionCheckout = radio(dialog, "Workspace", "Execution checkout");
-    const autoLand = radio(dialog, "After checks", "Automatically land");
+    const executionCheckout = launch.radio("Workspace", "Execution checkout");
+    const autoLand = launch.radio("After checks", "Automatically land");
     for (const choice of [
-      radio(dialog, "Workspace", "Isolated workspace"),
+      launch.radio("Workspace", "Isolated workspace"),
       autoLand,
       executionCheckout,
     ]) {
@@ -64,7 +63,7 @@ test.describe(`${name} touch session editing`, () => {
       await tapChoice(choice);
       await expect(choice).toBeChecked();
     }
-    const start = startButton(dialog);
+    const start = launch.startButton;
     const cancel = dialog.getByRole("button", { name: "Cancel" });
     for (const viewport of [
       landscape,
@@ -104,13 +103,13 @@ test.describe(`${name} touch session editing`, () => {
     await expect(launcher).toBeFocused();
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
 
-    await tapWhereShown(launcher);
+    await openProjectLaunch(page, "Open Dough", "claude", "touch");
     await expect(instruction).toHaveValue("");
     await instruction.fill(draft);
     dashboard.claudeScenario("held");
     await page.setViewportSize({ width: portrait.width, height: 300 });
-    await tapWhereShown(start);
-    await expect(dialog).toBeHidden();
+    await launch.tapStart();
+    await launch.expectHidden();
     await expect(launcher).toBeDisabled();
     await expect(page.locator(".start-session-answer")).toContainText(
       "Admitting a story.",

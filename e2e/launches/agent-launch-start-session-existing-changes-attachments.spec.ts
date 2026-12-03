@@ -7,7 +7,7 @@ import {
   attempts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   dirty,
   status,
@@ -17,10 +17,6 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
-import {
-  existingChangesWarning,
-  radio,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import {
   openBacklog,
   originMain,
@@ -58,20 +54,17 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
   const picked = writePickedImages(testInfo, [
     { name: "card.png", bytes: pngA },
   ]);
-  const { dialog, instruction, attach, start } = await openStartSession(
-    page,
-    "Open Dough",
-  );
-  await instruction.fill(text);
-  await attach(picked);
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const dialog = launch.dialog;
+  await launch.fillDraft(text);
+  await launch.attach(picked);
   const list = dialog.getByRole("list", { name: "Attached images" });
   await expect(list.getByText("Image 1 · card.png")).toBeVisible();
-  const autoLand = radio(dialog, "After checks", "Automatically land");
-  await autoLand.check();
+  await launch.choose("After checks", "Automatically land");
 
-  await start.click();
+  await launch.start();
 
-  const { heading: warning, back, proceed } = existingChangesWarning(dialog);
+  const { heading: warning, back, proceed } = launch.existingChangesWarning();
   await expect(warning).toBeFocused();
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await attempts(dashboard)).toEqual([]);
@@ -81,18 +74,20 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
   );
 
   await back.click();
-  await expect(start).toBeFocused();
-  await expect(instruction).toHaveValue(text);
+  await expect(launch.startButton).toBeFocused();
+  await expect(launch.draft).toHaveValue(text);
   await expect(list.getByText("Image 1 · card.png")).toBeVisible();
-  await expect(autoLand).toBeChecked();
+  await expect(
+    launch.radio("After checks", "Automatically land"),
+  ).toBeChecked();
   await expect(warning).toHaveCount(0);
   expect(status(origin.project)).toBe(changes);
 
   dashboard.claudeScenario("launched");
-  await start.click();
+  await launch.start();
   await expect(warning).toBeFocused();
   await proceed.click();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
 
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })

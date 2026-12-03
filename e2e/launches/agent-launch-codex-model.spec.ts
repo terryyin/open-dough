@@ -10,7 +10,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import path from "node:path";
-import type { Page } from "@playwright/test";
 import {
   test,
   expect,
@@ -27,27 +26,20 @@ import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.t
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
+import type { LaunchDialog } from "../../dashboard/test-support/support/launchDialog.ts";
 
 // The ad-hoc and vanished-model cases use codexLaunch.ts, which gives no
 // execution checkout; Start session needs the one an installed origin makes.
 test.use({ projectFolders: ["open-dough"] });
 
-// Chooses Native Luna at low effort from a catalog read one page at a time.
-async function chooseLuna(page: Page) {
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
-  const models = dialog.getByLabel("Model", { exact: true });
-  await expect(models.locator("option")).toHaveText([
+// The catalog, read one page at a time, lists every Native model.
+async function expectNativeModelsListed(launch: LaunchDialog) {
+  await expect(launch.model.locator("option")).toHaveText([
     "Use Codex setting",
     "Native Sol",
     "Native Luna",
   ]);
-  await models.selectOption("native-luna");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("low");
-  await expect(dialog).toContainText("Host supplied Luna description");
-  return dialog.getByRole("button", { name: "Start", exact: true });
 }
 
 // The one launch record and native creation carry the chosen model and effort.
@@ -105,11 +97,19 @@ test("execution chooses a discovered model before preparation and native creatio
     follows: true,
   });
   await page.goto("/");
-  await pressStoryStart(
-    parts(page).backlog.getByRole("article", { name: "Story A", exact: true }),
-    "execution",
-  );
-  const start = await chooseLuna(page);
+  const launch = await (
+    await pressStoryStart(
+      parts(page).backlog.getByRole("article", {
+        name: "Story A",
+        exact: true,
+      }),
+      "execution",
+    )
+  ).chooseHost("codex");
+  await expectNativeModelsListed(launch);
+  await launch.chooseModel("native-luna");
+  await launch.chooseEffort("low");
+  await expect(launch.dialog).toContainText("Host supplied Luna description");
   codexProtocol.beforeInput = () => {
     const starts: unknown = JSON.parse(
       readFileSync(
@@ -124,7 +124,7 @@ test("execution chooses a discovered model before preparation and native creatio
       "open-dough": { "SEED-A#a": { model: "native-luna", effort: "low" } },
     });
   };
-  await start.click();
+  await launch.start();
   const workspace = path.join(origin.project, ".worktrees/story-a");
   const record = await expectLunaCreation(
     dashboard.home,
@@ -145,10 +145,12 @@ journeyTest(
     const codexProtocol = fixture;
     codexProtocol.modelPageSize = 1;
     await openTakenBacklog(page, launchJourney);
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    await (await chooseLuna(page)).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "codex");
+    await expectNativeModelsListed(launch);
+    await launch.chooseModel("native-luna");
+    await launch.chooseEffort("low");
+    await expect(launch.dialog).toContainText("Host supplied Luna description");
+    await launch.start();
     const record = await expectLunaCreation(
       dashboard.home,
       codexProtocol,
@@ -179,24 +181,19 @@ journeyTest(
     };
     codexProtocol.models = [dynamic];
     await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
-    const open = page.getByRole("button", {
-      name: "Start session in Open Dough",
-    });
-    const dialog = page.getByRole("dialog");
-    await open.click();
-    await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
-    await dialog.getByLabel("Model", { exact: true }).selectOption(dynamicId);
+    const launch = await openProjectLaunch(page, "Open Dough", "codex");
+    await launch.chooseModel(dynamicId);
     codexProtocol.models = [];
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    await launch.start();
     await expect(page.locator(".start-session-answer")).toContainText(
       "no longer available",
     );
     expect(
       codexProtocol.calls.filter((c) => c.method === "thread/start"),
     ).toEqual([]);
-    await open.click();
-    await expect(dialog.getByLabel("Model", { exact: true })).toHaveValue("");
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    await openProjectLaunch(page, "Open Dough", "codex");
+    await expect(launch.model).toHaveValue("");
+    await launch.start();
     await expect
       .poll(() =>
         existsSync(launchStoreFile(dashboard.home))
@@ -209,9 +206,9 @@ journeyTest(
     codexProtocol.models = [dynamic];
     codexProtocol.threadId = "dynamic-model-thread";
     codexProtocol.history = [];
-    await open.click();
-    await dialog.getByLabel("Model", { exact: true }).selectOption(dynamicId);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    await openProjectLaunch(page, "Open Dough", "codex");
+    await launch.chooseModel(dynamicId);
+    await launch.start();
     await expect
       .poll(() => stored(dashboard.home)[1]?.firstInput?.state)
       .toBe("not-requested");

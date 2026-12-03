@@ -4,7 +4,7 @@
 import { realpathSync } from "node:fs";
 import type { LaunchWithState } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   dirty,
   status,
@@ -18,10 +18,6 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import {
-  existingChangesWarning,
-  radio,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   established,
@@ -43,17 +39,16 @@ test("with existing changes in the execution checkout, Isolated workspace · Aut
   const before = await originMain(origin);
   dirty(origin.project);
   const changes = status(origin.project);
-  const { dialog, start } = await openStartSession(page, "Open Dough");
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await radio(dialog, "After checks", "Automatically land").check();
-  await expect(start).toHaveAccessibleDescription(
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.choose("Workspace", "Isolated workspace");
+  await launch.choose("After checks", "Automatically land");
+  await expect(launch.startButton).toHaveAccessibleDescription(
     `Isolated workspace · Automatically land Start publishes a Taken story before the session opens. ${inNew}; verified results land on origin without another review. Pressing Start authorizes that push.`,
   );
 
   dashboard.claudeScenario("launched");
-  await start.click();
-  await expect(dialog).toBeHidden();
-  await expect(existingChangesWarning(page).heading).toHaveCount(0);
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(() => recordsOf(dashboard, "open-dough"), { timeout: launchWaitMs })
     .toHaveLength(1);

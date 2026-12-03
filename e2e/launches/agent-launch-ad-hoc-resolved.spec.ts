@@ -29,9 +29,8 @@ import {
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  openStartSession,
+  openProjectLaunch,
   startSession,
-  startSessionField,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourney.ts";
@@ -73,9 +72,9 @@ async function withSessionReadsHeld(page: Page, act: () => Promise<void>) {
 }
 
 async function startBlankSession(page: Page, project: string) {
-  const { dialog, submit } = await openStartSession(page, project);
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await submit();
+  const launch = await openProjectLaunch(page, project);
+  await expect(launch.draft).toHaveValue("");
+  await launch.start();
 }
 
 async function waitForLaunchedAttempt(dashboard: DashboardServer) {

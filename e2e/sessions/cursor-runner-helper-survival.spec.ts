@@ -11,7 +11,7 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import { cursorRunnerSpawnHelper } from "../../dashboard/server/hosts/cursor/runnerSpawnHelper.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import { makeRecordedHelperProofMissing } from "../../dashboard/test-support/support/cursorRunnerRecordedAddress.ts";
 import { keptRecords } from "../../dashboard/test-support/support/cursorSessionRecovery.ts";
@@ -59,15 +59,9 @@ workingCursorTest(
     for (const pid of heldPids) expect(processRunning(pid)).toBe(true);
 
     cursor.queueCreateChatId(helperGoneThirdId);
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-    await startSessionField(dialog).fill(
-      "start another session after helper proof drifted",
-    );
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+    await launch.fillDraft("start another session after helper proof drifted");
+    await launch.start();
     await expect
       .poll(() => keptRecords(dashboard.home).length, {
         timeout: launchWaitMs,

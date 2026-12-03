@@ -4,13 +4,14 @@ import {
   followUpComposer,
   followUpContextList,
   fileFollowUp,
+  fileFollowUpDialog,
 } from "./fileFollowUpPage.ts";
-import { startSessionDialog } from "../startSessionPage.ts";
 
 export function sessionFollowUpPage(page: Page) {
   const { taken, recentlyDone } = parts(page);
-  const dialog = startSessionDialog(page, "Open Dough");
-  const composer = followUpComposer(dialog);
+  const launch = fileFollowUpDialog(page);
+  const { dialog } = launch;
+  const composer = followUpComposer(launch);
   const card = (column: Locator, title: string) =>
     column.getByRole("article", { name: title, exact: true });
   return {

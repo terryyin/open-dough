@@ -10,10 +10,6 @@ import {
   sharedDashboardBuild,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
-  instructionField,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
-import {
   notRefinedIdentity,
   notRefinedStory,
 } from "../../dashboard/test-support/launchJourney.ts";
@@ -62,7 +58,6 @@ import { originMain } from "../../dashboard/test-support/support/originBacklog.t
 import { test as base } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { startButton } from "../../dashboard/test-support/support/launchDialog.ts";
 
 const test = base.extend({ codexProtocol });
 test.use({
@@ -91,27 +86,25 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   await markDoneAnyway(storyCardSessions(card));
   await expect(storyCardSessions(card)).toHaveCount(0);
   native.threadId = claudeSession;
-  await board.open(notRefinedStory, "Refinement");
-  const dialog = page.getByRole("dialog");
-  const choices = storyLaunchChoices(dialog);
+  const launch = await board.open(notRefinedStory, "Refinement");
   const flag = "--codex-only";
   const draft = "Ask me about scope.";
-  await choices.chooseOption("Explore");
-  await choices.chooseModel("opus");
+  await launch.options.chooseOption("Explore");
+  await launch.chooseModel("opus");
   await origin.publishRevision(codexRefinementOptionsRevision(flag));
-  await choices.chooseHost("codex");
-  await expect(dialog).toHaveAccessibleName("Start refinement in Codex");
-  await choices.showsRemovedOption(
+  await launch.chooseHost("codex");
+  await launch.showsName("Start refinement in Codex");
+  await launch.options.showsRemovedOption(
     "Explore",
     "Not offered any more, so not sent: --explore.",
   );
-  await choices.showsModels("", [
+  await launch.showsModels("", [
     "Use Codex setting",
     "Native Sol",
     "Native Luna",
   ]);
-  await choices.chooseOption("Codex option");
-  await instructionField(dialog).fill(draft);
+  await launch.options.chooseOption("Codex option");
+  await launch.fillDraft(draft);
   const checkout = path.join(origin.project, ".worktrees", "story-c-2");
   const codexRecord = () =>
     stored(dashboard.home).find(({ session }) => session.host === "codex");
@@ -124,7 +117,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
       firstInput: { state: "uncertain" },
     });
   };
-  await startButton(dialog).click();
+  await launch.start();
   await expect(storyCardSessions(card)).toHaveCount(1);
   const codex = sessionEntryShowing(card, native.threadId);
   // Read the published Preparing assignment and refresh native activity.

@@ -9,7 +9,7 @@
 
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
-  startSessionField,
+  openProjectLaunch,
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
@@ -33,13 +33,9 @@ test("a pasted Cursor instruction delivered in split screens is shown as accepte
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill("why is the CI slow?");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft("why is the CI slow?");
+  await launch.start();
 
   const recent = await startedSession(page);
   await expect(recent).not.toContainText("First input acceptance uncertain");

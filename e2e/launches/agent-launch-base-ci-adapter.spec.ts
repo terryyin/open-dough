@@ -14,11 +14,6 @@ import {
 import { publishLaterHead } from "../../dashboard/test-support/support/publishLaterHead.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  baseCiWarning,
-  startButton,
-  storyLaunchDialog,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
@@ -82,30 +77,26 @@ process.stdout.write(JSON.stringify({
 
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  const instruction = dialog.getByRole("textbox", {
-    name: "Instruction (optional)",
-  });
-  await instruction.fill("Fix the adapter base.");
-  await startButton(dialog).click();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.fillDraft("Fix the adapter base.");
+  await launch.start();
 
-  const warning = baseCiWarning(dialog, "failed");
+  const warning = launch.baseCiWarning("failed");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText("main");
-  await expect(dialog).toContainText(ancestor.slice(0, 7));
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText("main");
+  await expect(launch.dialog).toContainText(ancestor.slice(0, 7));
+  await expect(launch.dialog).toContainText(
     "One later commit has no result of its own.",
   );
-  await expect(dialog).toContainText(runUrl);
+  await expect(launch.dialog).toContainText(runUrl);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await originMain(origin)).toBe(head);
   expect(await origin.takenProfiles()).toEqual([]);
 
   await warning.back.click();
-  await expect(startButton(dialog)).toBeFocused();
-  await expect(instruction).toHaveValue("Fix the adapter base.");
+  await expect(launch.startButton).toBeFocused();
+  await expect(launch.draft).toHaveValue("Fix the adapter base.");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
@@ -158,24 +149,23 @@ process.stdout.write(JSON.stringify({ attempts: ${JSON.stringify([runningAttempt
 `,
   );
   await openUntilRead(page);
-  await pressStoryStart(
+  const launch = await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story A" }),
     "execution",
   );
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
-  await expect(baseCiWarning(dialog, "running").heading).toBeFocused();
-  await expect(dialog).toContainText(
+  await launch.start();
+  await expect(launch.baseCiWarning("running").heading).toBeFocused();
+  await expect(launch.dialog).toContainText(
     `Nearest completed ancestor: ${completed.head.slice(0, 7)} (adapter completed base) — passed.`,
   );
   await expect(
-    dialog.getByRole("link", {
+    launch.dialog.getByRole("link", {
       name: "https://ci.invalid/adapter-completed",
       exact: true,
     }),
   ).toBeVisible();
   await expect(
-    dialog.getByRole("link", {
+    launch.dialog.getByRole("link", {
       name: "https://ci.invalid/adapter-running",
       exact: true,
     }),
@@ -206,17 +196,16 @@ process.exit(1);
 
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.start();
 
-  const warning = baseCiWarning(dialog, "unread");
+  const warning = launch.baseCiWarning("unread");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText("main");
-  await expect(dialog).toContainText("could not have its CI read.");
-  await expect(dialog).toContainText("Command failed:");
+  await expect(launch.dialog).toContainText("main");
+  await expect(launch.dialog).toContainText("could not have its CI read.");
+  await expect(launch.dialog).toContainText("Command failed:");
   await expect(warning.proceed).toBeVisible();
-  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+  await expect(launch.baseCiWarning("failed").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);

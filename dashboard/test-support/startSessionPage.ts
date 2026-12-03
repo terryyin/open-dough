@@ -8,52 +8,24 @@ import { settledOutcome } from "./acceptedAttempts.ts";
 import { parts, sessionEntriesIn } from "./dashboardPage.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
-import { pickImagesInDialog } from "./support/launchAttachmentFixtures.ts";
-import {
-  hostNames,
-  type LaunchHost,
-  selectHost,
-  startButton,
-} from "./support/launchDialog.ts";
+import { tapWhereShown } from "./controlReachability.ts";
+import { LaunchDialog, type LaunchHost } from "./support/launchDialog.ts";
 
 export const startSession = (page: Page, project: string) =>
   page.getByRole("button", { name: `Start session in ${project}` });
 
-export const startSessionDialog = (
+// Opens the project's Start session dialog, by mouse or by touch, on the Host
+// given and hands it over.
+export async function openProjectLaunch(
   page: Page,
   project: string,
   host: LaunchHost = "claude",
-) =>
-  page.getByRole("dialog", {
-    name: `Start a session in ${project} in ${hostNames[host]}`,
-  });
-
-export const startSessionField = (dialog: Locator) =>
-  dialog.getByRole("textbox", {
-    name: "What would you like to talk about? (optional)",
-  });
-
-// Opens the project's Start session dialog, on the Host given: the opening
-// button, which takes focus back on Cancel, the dialog as that Host names it,
-// its text field, its Attach images picker and its Start button.
-export async function openStartSession(
-  page: Page,
-  project: string,
-  host: LaunchHost = "claude",
+  using: "mouse" | "touch" = "mouse",
 ) {
   const button = startSession(page, project);
-  await button.click();
-  if (host !== "claude") await selectHost(page, host);
-  const dialog = startSessionDialog(page, project, host);
-  const start = startButton(dialog);
-  return {
-    button,
-    dialog,
-    instruction: startSessionField(dialog),
-    attach: (files: string[]) => pickImagesInDialog(page, dialog, files),
-    start,
-    submit: () => start.click(),
-  };
+  await (using === "touch" ? tapWhereShown(button) : button.click());
+  const launch = new LaunchDialog(page, { project });
+  return host === "claude" ? launch : launch.chooseHost(host);
 }
 
 // Start on a reviewed draft: the dialog closes once the accepted start
@@ -62,12 +34,12 @@ export async function openStartSession(
 export async function startAndSettle(
   page: Page,
   dashboard: DashboardServer,
-  { dialog, submit }: { dialog: Locator; submit: () => Promise<void> },
+  launch: LaunchDialog,
 ) {
   const accepted = nextAcceptedAttemptId(page);
-  await submit();
+  await launch.start();
   const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   return outcome;
 }
 

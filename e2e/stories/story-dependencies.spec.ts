@@ -189,11 +189,7 @@ test("published consumer dependencies disclose blockers accessibly and preserve 
   // Removing the dependency gate restores the existing noted action. The
   // independent readiness judgment still refuses at the real startup command.
   const acceptance = nextAcceptedAttemptId(page);
-  await execution.click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await (await pressStoryStart(card, "execution")).start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

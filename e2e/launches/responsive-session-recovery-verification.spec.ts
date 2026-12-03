@@ -45,7 +45,7 @@ test("Recheck trusts the start's own record after its kept start was removed, ev
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story, takenStory } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 60_000,
@@ -133,7 +133,7 @@ test("Recheck records the session listed in the start's workspace, not one of th
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story, takenStory } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 60_000,
@@ -176,14 +176,10 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story } = await openStories(page, origin);
-  await pressStoryStart(story, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog
-    .getByRole("group", { name: "Tracking", exact: true })
-    .getByRole("radio", { name: "One-shot", exact: true })
-    .check();
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  const launch = await pressStoryStart(story, "execution");
+  await launch.choose("Tracking", "One-shot");
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 60_000,

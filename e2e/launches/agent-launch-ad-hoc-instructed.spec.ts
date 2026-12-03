@@ -29,9 +29,7 @@ import {
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   expectQuietAdHocActionsRow,
-  startSession,
-  startSessionDialog,
-  startSessionField,
+  openProjectLaunch,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import { sessionsSidebarParts } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
@@ -69,10 +67,9 @@ const text = "summarize the open issues";
 
 // Starts a session in Open Dough with `text` typed.
 async function startInstructed(page: Page) {
-  const dialog = startSessionDialog(page, "Open Dough");
-  await startSession(page, "Open Dough").click();
-  await startSessionField(dialog).fill(text);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.fillDraft(text);
+  await launch.start();
 }
 
 test("an instructed Start session leaves the open final report in the Side panel, requests no terminal, and its selected Taken story's Open terminal shows the session", async ({

@@ -20,7 +20,7 @@ import {
 } from "../../dashboard/src/agentTerminal.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
-  startSessionField,
+  openProjectLaunch,
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
@@ -30,7 +30,6 @@ import {
 import { keptCursor } from "../../dashboard/test-support/support/keptCursorTurn.ts";
 import {
   expectCopiedAttachmentPath,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -56,13 +55,9 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
   });
   await page.goto("/");
   const terminalSockets = watchTerminalSockets(page);
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft(instruction);
+  await launch.start();
 
   // The startup ended and Cursor took the instruction; no terminal joined.
   const recent = await startedSession(page);
@@ -120,23 +115,17 @@ test("a Cursor start with nothing typed and an attached image presents the termi
     const asked = request.headers()[terminalHandoffHeader];
     if (asked !== undefined) handoffs.push(asked);
   });
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await pickImagesInDialog(
-    page,
-    dialog,
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await expect(launch.draft).toHaveValue("");
+  await launch.attach(
     writePickedImages(testInfo, [{ name: "card.png", bytes: pngA }]),
   );
   await expect(
-    dialog
+    launch.dialog
       .getByRole("list", { name: "Attached images" })
       .getByText("Image 1 · card.png"),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.start();
 
   // The start presents the terminal with the keyboard: no entry is opened.
   const panel = terminalPanel(page);
@@ -199,14 +188,10 @@ test("a session started with nothing typed before the page first read the machin
     await route.continue();
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await expect(launch.draft).toHaveValue("");
+  await launch.start();
+  await launch.expectHidden();
   expect(held).toBeGreaterThan(0);
   release();
 

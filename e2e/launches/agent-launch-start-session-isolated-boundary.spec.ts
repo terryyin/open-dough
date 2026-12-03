@@ -9,15 +9,11 @@
 
 import { realpathSync } from "node:fs";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   withoutSessionFormatter,
@@ -31,8 +27,8 @@ test("a host whose installation cannot establish a session offers only the defau
 }) => {
   withoutSessionFormatter(origin);
   await openBacklog(page, origin);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const dialog = launch.dialog;
   const why = dialog.getByText(
     "Isolated workspace and Automatically land are not offered: the installed skills in this project do not establish a session without a story for this host.",
   );
@@ -44,19 +40,19 @@ test("a host whose installation cannot establish a session offers only the defau
     ["Workspace", "Isolated workspace"],
     ["After checks", "Automatically land"],
   ] as const)
-    await expect(radio(dialog, group, name)).toBeDisabled();
+    await expect(launch.radio(group, name)).toBeDisabled();
   for (const [group, name] of [
     ["Workspace", "Execution checkout"],
     ["After checks", "Wait for review"],
   ] as const) {
-    await expect(radio(dialog, group, name)).toBeEnabled();
-    await expect(radio(dialog, group, name)).toBeChecked();
+    await expect(launch.radio(group, name)).toBeEnabled();
+    await expect(launch.radio(group, name)).toBeChecked();
   }
 
   // The default choices still start, needing nothing of the installation.
   dashboard.claudeScenario("launched");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await launch.start();
+  await launch.expectHidden();
   await expect.poll(() => recordsOf(dashboard, "open-dough")).toHaveLength(1);
   const [record] = await recordsOf(dashboard, "open-dough");
   expect(record).not.toHaveProperty("establishedSession");

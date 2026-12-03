@@ -6,7 +6,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { instructionDeliveryTimedOutExplanation } from "../../dashboard/server/hosts/cursor/instructionDelivery.ts";
 import {
   expectReadingWithoutScreenLabel,
@@ -44,13 +44,9 @@ test.describe("Recover keep-wait expiry", () => {
       follows: true,
     });
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-    await startSessionField(dialog).fill(instruction);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+    await launch.fillDraft(instruction);
+    await launch.start();
     await expect.poll(() => cursor.attaches()).toHaveLength(1);
     await dashboard.endLaunchWait();
     const taken = sessionEntriesIn(parts(page).taken);

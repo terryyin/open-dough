@@ -3,8 +3,7 @@
 // the Start session dialog's follow-up context list.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import { startSessionDialog, startSessionField } from "../startSessionPage.ts";
-import { radio } from "./launchDialog.ts";
+import { LaunchDialog } from "./launchDialog.ts";
 
 export const fileFollowUp = (scope: Locator, storyName: string) =>
   scope.getByRole("button", { name: `Follow up ${storyName}`, exact: true });
@@ -12,12 +11,12 @@ export const fileFollowUp = (scope: Locator, storyName: string) =>
 export const followUpContextList = (dialog: Locator) =>
   dialog.getByRole("list", { name: "Follow-up context" }).getByRole("listitem");
 
+// The project launch dialog a Follow up opens.
 export const fileFollowUpDialog = (page: Page, project = "Open Dough") =>
-  startSessionDialog(page, project);
+  new LaunchDialog(page, { project });
 
-export { startSessionField };
-
-export function followUpComposer(dialog: Locator) {
+export function followUpComposer(launch: LaunchDialog) {
+  const { dialog } = launch;
   const sessions = dialog.getByRole("group", { name: "Attach sessions" });
   return {
     async expectContext(
@@ -28,9 +27,8 @@ export function followUpComposer(dialog: Locator) {
       await expect(followUpContextList(dialog)).toContainText([...context]);
     },
     async start(instruction?: string) {
-      if (instruction !== undefined)
-        await startSessionField(dialog).fill(instruction);
-      await dialog.getByRole("button", { name: "Start", exact: true }).click();
+      if (instruction !== undefined) await launch.fillDraft(instruction);
+      await launch.start();
     },
     async cancel() {
       await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -59,16 +57,16 @@ export function followUpComposer(dialog: Locator) {
 // context lines, blank instruction, and the same Workspace / After checks
 // defaults.
 export async function expectFileFollowUpDialog(
-  dialog: Locator,
+  launch: LaunchDialog,
   storyName: string,
   context: readonly (string | RegExp)[],
 ) {
-  await expect(dialog).toBeVisible();
-  await followUpComposer(dialog).expectContext(storyName, context);
-  await expect(startSessionField(dialog)).toHaveValue("");
+  await launch.expectShown();
+  await followUpComposer(launch).expectContext(storyName, context);
+  await expect(launch.draft).toHaveValue("");
   for (const [group, name] of [
     ["Workspace", "Execution checkout"],
     ["After checks", "Wait for review"],
   ] as const)
-    await expect(radio(dialog, group, name)).toBeChecked();
+    await expect(launch.radio(group, name)).toBeChecked();
 }

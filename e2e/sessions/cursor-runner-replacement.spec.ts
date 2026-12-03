@@ -16,7 +16,7 @@ import {
   sessionEntriesIn,
   sessionEntryShowing,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import {
@@ -148,15 +148,9 @@ replacementTest(
     // unfinished last-held sessions resume onto the replacement without
     // Recover (fake-Cursor uses two unfinished for the five-session journey).
     cursor.queueCreateChatId(thirdSessionId);
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-    await startSessionField(dialog).fill(
-      "trigger replacement of the stale runner",
-    );
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+    await launch.fillDraft("trigger replacement of the stale runner");
+    await launch.start();
     await expect
       .poll(() => keptRecords(dashboard.home).length, {
         timeout: launchWaitMs,

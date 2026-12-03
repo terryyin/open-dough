@@ -48,7 +48,7 @@ test.describe("a start past its warning threshold", () => {
     const { story, takenStory, other } = await openStories(page, origin);
     const announced = await recordAnnouncements(page);
     const reads = countMachineReads(page);
-    await startExecution(page, story);
+    await startExecution(story);
     const [accepted] = await attempts(dashboard);
     if (accepted === undefined) throw new Error("The start was not accepted");
     // Only the browser's elapsed-time display advances; the real start stays held.
@@ -127,7 +127,7 @@ test("a failed published read after settlement is said beside the project's acti
   // The start's own fresh check of published Git answers; with its Take held,
   // the settling's fresh read then waits at Git, and origin hangs up.
   const push = origin.holdPushes();
-  await startExecution(page, story);
+  await startExecution(story);
   const transfer = holdLaterTrunkTransfers(
     dashboard.home,
     published.repository,

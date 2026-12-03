@@ -15,7 +15,6 @@ import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { expect, test as base } from "./dashboardTest.ts";
 import { shortRevision, parts } from "./dashboardPage.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
-import { startButton, storyLaunchDialog } from "./support/launchDialog.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -33,6 +32,7 @@ import {
   type StartOriginFixtures,
 } from "./support/startOrigin.ts";
 import { serveOriginBaseCi } from "./support/serveOriginBaseCi.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
 import {
   openUntilRead,
@@ -43,6 +43,7 @@ import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
 import {
   selectedStoryAction,
   selectedTakenAction,
+  pressStoryStart,
   storyStart,
 } from "./storyCardControls.ts";
 import { settledOutcome } from "./acceptedAttempts.ts";
@@ -83,6 +84,13 @@ export const keptStartAction = (page: Page) =>
 export const selectKeptStart = (takenCard: Locator) =>
   selectedTakenAction(takenCard, "Start execution");
 
+// Presses the Taken story's kept Start execution and hands over its launch
+// dialog.
+export async function pressKeptStart(takenCard: Locator) {
+  await (await selectKeptStart(takenCard)).click();
+  return new LaunchDialog(takenCard.page(), { workflow: "execution" });
+}
+
 // Story B is Taken by another agent and Story A is queued; Story A's refused
 // first launch publishes its Take and keeps the start, and once origin shows
 // it Taken, the page, reloaded, shows its Taken card.
@@ -117,8 +125,7 @@ export async function reachKeptStart(
   // The first launch: the start publishes the Take, `claude` refuses.
   dashboard.claudeScenario("refused");
   const acceptance = nextAcceptedAttemptId(page);
-  await (await startAction(backlogCard)).click();
-  await startButton(storyLaunchDialog(page, "execution")).click();
+  await (await pressStoryStart(backlogCard, "execution")).start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

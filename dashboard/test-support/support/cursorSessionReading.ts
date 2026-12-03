@@ -9,7 +9,7 @@ import {
   sessionStateOf,
   type SessionReading,
 } from "../dashboardPage.ts";
-import { startSessionField, startedSession } from "../startSessionPage.ts";
+import { openProjectLaunch, startedSession } from "../startSessionPage.ts";
 import { cursorHeldLabels } from "../../src/cursorHeldLabel.ts";
 import { hostDescriptions } from "../../src/hostDescription.ts";
 import { agentLaunchEndpoint } from "../../src/launchRequest.ts";
@@ -85,15 +85,9 @@ export async function openTakenCursorSession(
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  if (model !== undefined)
-    await dialog.getByRole("combobox", { name: "Model" }).selectOption(model);
-  await startSessionField(dialog).fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  if (model !== undefined) await launch.chooseModel(model);
+  await (await launch.fillDraft(instruction)).start();
   const recent = await startedSession(page);
   // The session's terminal joins the held client once it shows the screen. A
   // join arriving after a later hangup or runner stop would attach a new

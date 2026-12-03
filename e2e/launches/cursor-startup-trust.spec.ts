@@ -7,7 +7,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   test,
@@ -35,16 +35,12 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill("Explain the dashboard");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft("Explain the dashboard");
+  await launch.start();
   await heldOnWorkspaceTrust(dashboard);
   await dashboard.endLaunchWait();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
 
   const explanation =
     "Cursor is waiting for workspace trust. Answer the workspace trust prompt in this session's terminal to deliver the first input.";

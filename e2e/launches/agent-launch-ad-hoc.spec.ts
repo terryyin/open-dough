@@ -10,11 +10,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   chooseProject,
   expectMembership,
@@ -64,7 +60,6 @@ installedTest.describe("installed catalog", () => {
       await origin.takenByAnotherAgent();
       await openInstalledStoryBoard(page, origin);
       const text = "why is the CI slow on main?";
-      const dialog = startSessionDialog(page, "Open Dough");
       const { recentlyDone } = parts(page);
       const stories = () =>
         expectMembership(page, {
@@ -72,15 +67,15 @@ installedTest.describe("installed catalog", () => {
           backlog: [readyStory, notRefinedStory],
         });
 
-      await startSession(page, "Open Dough").click();
-      await startSessionField(dialog).fill(`  ${text}  `);
-      await dialog.getByRole("button", { name: "Start" }).click();
+      const launch = await openProjectLaunch(page, "Open Dough");
+      await launch.fillDraft(`  ${text}  `);
+      await launch.start();
 
       const card = storyCard(parts(page).taken, text);
       const entry = sessionEntriesIn(card);
       await expect(sessionEntriesIn(recentlyDone)).toHaveCount(0);
       await expect(entry).toHaveCount(1);
-      await expect(dialog).toBeHidden();
+      await launch.expectHidden();
       await expect(entry).toHaveAccessibleName("Ad hoc session");
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(text);
       await expectCurrentTakenTerminalOffered(entry);
@@ -115,10 +110,7 @@ installedTest.describe("installed catalog", () => {
     async ({ page, dashboard, origin }) => {
       dashboard.claudeScenario("launched");
       await openInstalledStoryBoard(page, origin);
-      const dialog = startSessionDialog(page, "Open Dough");
-
-      await startSession(page, "Open Dough").click();
-      await dialog.getByRole("button", { name: "Start" }).click();
+      await (await openProjectLaunch(page, "Open Dough")).start();
 
       await expect(sessionEntriesIn(parts(page).taken)).toHaveCount(1);
       const [started] = dashboard.claudeLaunches();
@@ -152,11 +144,9 @@ test("starting on Pygardon uses Pygardon's folder and lists the session in the s
   const { recentlyDone } = parts(page);
   await serveInstalledCatalogProject(dashboard, "pygardon");
   await chooseProject(page, "Pygardon");
-  const dialog = startSessionDialog(page, "Pygardon");
-
-  await startSession(page, "Pygardon").click();
-  await startSessionField(dialog).fill("what changed last week?");
-  await dialog.getByRole("button", { name: "Start" }).click();
+  const launch = await openProjectLaunch(page, "Pygardon");
+  await launch.fillDraft("what changed last week?");
+  await launch.start();
 
   const { button, entries } = sessionsSidebarParts(page);
   await button.click();
