@@ -113,14 +113,14 @@ export async function startCursorExecution(
   });
   const launch = await pressStoryStart(queued, "execution");
   await startOnCursor(launch, model);
+  // The entry shows once the start has settled and the page has read its
+  // published Take, so it is observed only after the runner keeps the client.
+  await expectRunnerKeeps(home, cursor.sessionId);
   const entry = page.getByRole("article", {
     name: "Execution session",
     exact: true,
   });
   await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1);
-  // The entry can show the accepted first input while the runner still
-  // waits for Cursor's answer to it.
-  await expectRunnerKeeps(home, cursor.sessionId);
   return entry;
 }
 
