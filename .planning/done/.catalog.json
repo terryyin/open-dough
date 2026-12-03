@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-459_simplify-dashboard-story-and-session-cards.json",
+      "identity": "SEED-459#simplify-dashboard-story-and-session-cards",
+      "completedAt": "2026-12-03T08:00:39.094Z",
+      "blob": "c0ea9c9e0edabf24d0c303b947f406f9676b749d"
+    },
+    {
       "fileName": "SEED-334_keep-one-browser-test-group-roster.json",
       "identity": "SEED-334#keep-one-browser-test-group-roster",
       "completedAt": "2026-12-03T01:17:56.342Z",
@@ -3648,24 +3654,6 @@
       "identity": "SEED-224#unify-story-selection",
       "completedAt": "2026-11-03T13:21:39.481Z",
       "blob": "d055698c192465a3a01ff0c32b908da3053fd609"
-    },
-    {
-      "fileName": "SEED-192_summary-figures-one-walk.json",
-      "identity": "SEED-192#summary-figures-one-walk",
-      "completedAt": "2026-11-03T03:24:27.442Z",
-      "blob": "3c17c6744a140c6b18891890e3b13a0c8dc2f606"
-    },
-    {
-      "fileName": "SEED-192_align-intent-story-lens.json",
-      "identity": "SEED-192#align-intent-story-lens",
-      "completedAt": "2026-11-03T03:13:14.437Z",
-      "blob": "fc8da1ec244545721886b5102356e769da7f253d"
-    },
-    {
-      "fileName": "SEED-192_inspect-hierarchical-proof-cost.json",
-      "identity": "SEED-192#inspect-hierarchical-proof-cost",
-      "completedAt": "2026-11-03T01:19:40.644Z",
-      "blob": "db528654ccbb99f553c4535e147c18c63c9bf8ff"
     }
   ],
   "unreadable": []

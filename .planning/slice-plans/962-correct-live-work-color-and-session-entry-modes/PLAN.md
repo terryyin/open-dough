@@ -7,8 +7,8 @@
 ## Provenance
 
 Retrospective correction of
-[SEED-459#simplify-dashboard-story-and-session-cards](../../seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards),
-plan 955, commits `2a0057c9`..`008f79aa` on
+SEED-459#simplify-dashboard-story-and-session-cards (completed; plan 955,
+recoverable at `556a437b`), commits `2a0057c9`..`008f79aa` on
 `claude/simplify-dashboard-story-and-session-cards`. Its promises stand:
 toolbar order, one Open terminal, workflow-colored border, one completed
 session card, per-session credit, and no Session details on Board entries.
