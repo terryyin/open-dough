@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export const settings = (page: Page) =>
   page.getByRole("button", { name: "System settings", exact: true });
@@ -34,3 +34,49 @@ export const removeProject = async (page: Page, label: string) => {
   await removeButton(page, label).click();
   await confirmRemoval(page, label);
 };
+
+function dashboardBackupSettings(page: Page) {
+  const section = page.getByRole("region", {
+    name: "Dashboard backup",
+    exact: true,
+  });
+  const latest = section.getByRole("region", {
+    name: "Latest verified backup",
+  });
+  const field = section.getByRole("textbox", {
+    name: "Backup destination",
+    exact: true,
+  });
+  const backup = section.getByRole("button", {
+    name: "Back up now",
+    exact: true,
+  });
+  return {
+    async saveDestination(destination: string) {
+      await field.fill(destination);
+      await section
+        .getByRole("button", { name: "Save destination", exact: true })
+        .click();
+      await expect(backup).toBeEnabled();
+      return this;
+    },
+    async backUpNow() {
+      await backup.click();
+      return this;
+    },
+    async latestVerifiedPath() {
+      await expect(latest).toBeVisible();
+      return latest.locator("code").innerText();
+    },
+  };
+}
+
+export async function visitDashboardBackupSettings(
+  page: Page,
+  baseURL: string,
+) {
+  await page.goto(baseURL);
+  await settings(page).click();
+  await expect(settingsHeading(page)).toBeVisible();
+  return dashboardBackupSettings(page);
+}

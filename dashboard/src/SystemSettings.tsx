@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AutomaticStartSettings } from "./AutomaticStartSettings.tsx";
+import { DashboardBackupSettings } from "./DashboardBackupSettings.tsx";
+import type { DashboardBackupSource } from "./dashboardBackupSource.ts";
 import {
   FeedbackMaintenanceSettings,
   type FeedbackMaintenanceOverview,
@@ -29,6 +31,7 @@ type SettingsView = (typeof views)[number][0];
 export function SystemSettings({
   projectSettings,
   openAISettings,
+  backupSettings,
   overview,
   selectedId,
   onSelect,
@@ -36,6 +39,7 @@ export function SystemSettings({
 }: {
   readonly projectSettings: ProjectSettingsSource;
   readonly openAISettings: OpenAIConfigurationSource;
+  readonly backupSettings: DashboardBackupSource;
   readonly overview: FeedbackMaintenanceOverview;
   readonly selectedId: string | undefined;
   readonly onSelect: (source: PublishedSource | undefined) => void;
@@ -85,6 +89,7 @@ export function SystemSettings({
           <TerminalThemeSettings />
           <FeedbackMaintenanceSettings {...overview} />
           <AutomaticStartSettings />
+          <DashboardBackupSettings source={backupSettings} />
         </>
       ) : (
         <SystemSettingsUsage source={pageUsageSource} />

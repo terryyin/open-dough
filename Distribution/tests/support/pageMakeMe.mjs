@@ -35,6 +35,7 @@ import { StartupRecoveryItemBuilder } from "./startupRecoveryItemTestData.mjs";
 import { optionsDefinitionMakeMeProperties } from "./optionsDefinitionTestData.mjs";
 import { TokenIndexAnswerBuilder } from "./usageAnswerTestData.mjs";
 import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTestData.mjs";
+import { dashboardBackupSettingMakeMeProperties } from "./dashboardBackupSettingTestData.mjs";
 
 /**
  * @typedef {import("./storyNoteTestData.mjs").StoryNoteMakeMe &
@@ -47,6 +48,7 @@ import { terminalThemeSettingMakeMeProperties } from "./terminalThemeSettingTest
  *   import("./optionsDefinitionTestData.mjs").OptionsDefinitionMakeMe &
  *   import("./publishedReadingMakeMe.mjs").PublishedReadingMakeMe &
  *   import("./terminalThemeSettingTestData.mjs").TerminalThemeSettingMakeMe &
+ *   import("./dashboardBackupSettingTestData.mjs").DashboardBackupSettingMakeMe &
  *   import("./sessionRecordTestData.mjs").SessionRecordMakeMe &
  *   import("./storyReviewMakeMe.mjs").StoryReviewMakeMe & {
  *     readonly aTestOptimizationCandidatesRecord: TestOptimizationCandidatesRecordBuilder;
@@ -98,6 +100,7 @@ export const makeMe = Object.defineProperties(/** @type {PageMakeMe} */ ({}), {
   ...optionsDefinitionMakeMeProperties(),
   ...publishedReadingMakeMeProperties(),
   ...terminalThemeSettingMakeMeProperties(),
+  ...dashboardBackupSettingMakeMeProperties(),
   ...sessionRecordMakeMeProperties(),
   ...storyReviewMakeMeProperties(),
   aRateLimitedIntentReply: {

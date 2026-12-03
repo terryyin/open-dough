@@ -18,6 +18,7 @@
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
+import { installDashboardBackupMiddleware } from "./dashboardBackupBoundary.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
 import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
@@ -53,6 +54,10 @@ export function localBoundaries(): readonly LocalBoundary[] {
       install: installOpenAIConfigurationMiddleware,
     },
     { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
+    {
+      name: "dough-dashboard-backup",
+      install: installDashboardBackupMiddleware,
+    },
     {
       name: "dough-feedback-maintenance",
       install: installFeedbackMaintenanceMiddleware,

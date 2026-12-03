@@ -9,6 +9,10 @@ import { SettingsGear } from "./DashboardBanner.tsx";
 import { ProductMark } from "./ProductMark.tsx";
 import { SystemSettings } from "./SystemSettings.tsx";
 import {
+  pageDashboardBackupSource,
+  type DashboardBackupSource,
+} from "./dashboardBackupSource.ts";
+import {
   pageProjectSettingsSource,
   type ProjectSettingsSource,
 } from "./projectSettingsSource.ts";
@@ -28,6 +32,7 @@ export type DashboardSettingsSources = {
   readonly projects: ProjectSettingsSource;
   readonly openAI: OpenAIConfigurationSource;
   readonly terminalTheme: TerminalThemeSource;
+  readonly backup: DashboardBackupSource;
 };
 
 export function App() {
@@ -40,6 +45,7 @@ export function App() {
         projects: pageProjectSettingsSource,
         openAI: pageOpenAIConfigurationSource,
         terminalTheme: pageTerminalThemeSource,
+        backup: pageDashboardBackupSource,
       }}
     />
   );
@@ -178,6 +184,7 @@ export function DashboardApplication({
                   <SystemSettings
                     projectSettings={settingsSources.projects}
                     openAISettings={settingsSources.openAI}
+                    backupSettings={settingsSources.backup}
                     overview={overview}
                     selectedId={selected ?? dashboard.current?.source?.id}
                     onSelect={(source) => {

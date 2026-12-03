@@ -196,7 +196,7 @@ Accepted local proof: `slice-6-retention` passed 37 cases, authored lint and das
 
 ### 7. Back up now from System settings
 Type: Behavior
-Status: planned
+Status: done
 
 The developer can set the private destination, use **Back up now** and read
 the latest verified capture's time, path and inventory. An unavailable
@@ -210,6 +210,7 @@ the real loopback dashboard for destination selection and a backup, then
 uses the offline restore command and reads the recovered projects, launch
 outcome and measured usage. Run settings readers that assert shared
 structure, labels, focus or whole answers.
+Accepted local proof: 27 backend, 71 mounted Chromium and 37 loopback Chromium cases passed. Records `slice-7-backend-checked`, `slice-7-frontend-visible`, `slice-7-frontend-shared-settings`, `slice-7-e2e-configuration` and `slice-7-refactor-e2e` include lint and typecheck evidence.
 
 ### 8. Keep backups current while the dashboard runs
 Type: Behavior
@@ -235,7 +236,7 @@ by the settings journey.
 ### G1. Prove backup destination settings are excluded through their production writer
 Reported: slice 5 — "The exclusion proof uses a backup policy sentinel before its production store exists."
 Story clause: "Keep machine credentials, live runtime state, and backup destination configuration outside the archive."
-Disposition: receiving slice 7
+Disposition: proved by slice 7: `e2e/configuration/system-settings-backup.spec.ts` reads the Settings-written policy, verifies its omission from inventory and archive, and observes its absence after offline recovery. Run `slice-7-refactor-e2e`.
 
 ## Plan review
 

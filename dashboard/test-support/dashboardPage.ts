@@ -19,6 +19,7 @@ export * from "./projectChoice.ts";
 export type { StoryMembership } from "./pageRequestNoting.ts";
 export { expectSnapshotButtons } from "./snapshotButtons.ts";
 export { messages } from "./messagesPage.ts";
+export { visitDashboardBackupSettings } from "./support/systemSettingsPage.ts";
 
 export async function expectPublishedRevision(page: Page, revision: string) {
   await expect(parts(page).readRevision).toContainText(shortRevision(revision));

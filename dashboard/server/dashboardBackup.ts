@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, realpath, rename, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import {
   verifyDashboardBackupArchive,
@@ -57,6 +57,41 @@ function requireOutsideSource(source: string, destination: string): void {
     );
 }
 
+async function existingBackupDestination(directory: string): Promise<string> {
+  try {
+    const resolved = await realpath(directory);
+    if ((await stat(resolved)).isDirectory()) return resolved;
+  } catch (error) {
+    throw new Error(`Backup destination is unavailable: ${directory}`, {
+      cause: error,
+    });
+  }
+  throw new Error(`Backup destination is unavailable: ${directory}`);
+}
+
+async function backupLocations(
+  destination: string,
+  source: string,
+  requireExisting: boolean,
+) {
+  if (!destination.trim()) throw new Error("Choose a backup destination.");
+  const shown = localFolder(destination).path;
+  requireOutsideSource(path.resolve(source), shown);
+  const dataDirectory = await realpath(source);
+  const directory = await (requireExisting
+    ? existingBackupDestination(shown)
+    : prospectiveDirectory(shown));
+  requireOutsideSource(dataDirectory, directory);
+  return { dataDirectory, directory };
+}
+
+export async function resolveDashboardBackupDestination(
+  destination: string,
+  source = machineDashboardDirectory(),
+): Promise<string> {
+  return (await backupLocations(destination, source, true)).directory;
+}
+
 async function captureIndependentDocuments(
   source: string,
 ): Promise<Map<string, Buffer>> {
@@ -74,19 +109,21 @@ export async function createDashboardBackup(
   {
     source = machineDashboardDirectory(),
     now = () => new Date(),
-  }: { source?: string; now?: () => Date } = {},
+    requireExisting = false,
+  }: { source?: string; now?: () => Date; requireExisting?: boolean } = {},
 ): Promise<DashboardBackupResult> {
-  if (!destination.trim()) throw new Error("Choose a backup destination.");
-  const directory = localFolder(destination).path;
-  requireOutsideSource(path.resolve(source), directory);
-  const dataDirectory = await realpath(source);
-  requireOutsideSource(dataDirectory, await prospectiveDirectory(directory));
+  const { dataDirectory, directory } = await backupLocations(
+    destination,
+    source,
+    requireExisting,
+  );
   return withDashboardBackupInstallation(dataDirectory, (installationId) =>
     captureAndPublishDashboardBackup(
       dataDirectory,
       directory,
       installationId,
       now,
+      requireExisting,
     ),
   );
 }
@@ -96,13 +133,15 @@ async function captureAndPublishDashboardBackup(
   directory: string,
   installationId: string,
   now: () => Date,
+  requireExisting: boolean,
 ): Promise<DashboardBackupResult> {
   const files = await captureIndependentDocuments(dataDirectory);
   for (const [file, bytes] of await captureDashboardHistory(dataDirectory))
     files.set(file, bytes);
 
-  await mkdir(directory, { recursive: true, mode: 0o700 });
-  const backupDirectory = await realpath(directory);
+  if (!requireExisting)
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+  const backupDirectory = await existingBackupDestination(directory);
   requireOutsideSource(dataDirectory, backupDirectory);
   const stage = await mkdtemp(path.join(backupDirectory, ".unfinished-"));
   let archive: string;
