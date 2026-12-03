@@ -149,6 +149,21 @@ export async function reloadUntilRead(page: Page): Promise<void> {
   await untilPublishedWorkRead(page);
 }
 
+// Lets `publish` move what origin publishes, then reloads as
+// `reloadUntilRead` does. A revision check the page still awaits began its
+// server's trunk check before the move, and the reloaded page's read would
+// join that check and keep the earlier revision, so the move waits until
+// every request the page has sent, its waits on a launch attempt's next
+// change aside, is answered.
+export async function reloadUntilReadAfter(
+  page: Page,
+  publish: () => void,
+): Promise<void> {
+  await untilPageAnsweredButChangeWaits(page);
+  publish();
+  await reloadUntilRead(page);
+}
+
 // Gives the page its turns until, after them, it holds no request of
 // `unansweredNote` unanswered and none of its requests was answered since they began: an
 // answer read while they ran, or just after them, gets turns of its own.
