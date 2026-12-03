@@ -1,0 +1,96 @@
+# Speed up the slowest Dashboard Backend Test cases
+
+**Identity:** SEED-462#ad-hoc-work
+**Source:** [Story](../../seeds/SEED-462-ad-hoc-work.md#ad-hoc-work)
+
+## Goal and scope
+
+Bring most of the original slowest fifth below 100 ms per case by removing
+costs shared across Dashboard Backend Test cases. Keep distinct behavior and
+representative proof at each real service boundary. Remove duplicate cases
+and production code whose lack of consumers is established.
+
+## Outside-in proof
+
+Rank individual passing cases from verbose logs for
+[CI run 47119591111, attempt 1](https://github.com/terryyin/open-dough/actions/runs/47119591111),
+revision `80262db9e4360d52ca3ff3f8347f658ccdb44c33`. The workflow ran
+`npm run test:dashboard:backend` on Linux, using its normal three shards
+(launches and runtime, sessions and observation and terminals and configuration
+and review, then the rest). There were 2,348 timed passing cases and seven
+untimed cases. No source or workflow changed before the admitted revision.
+The slowest 471 reported 532.1 s summed case time out of 640.2 s overall,
+with a 337 ms cutoff. The original cohort remains the denominator even
+after removing duplicate cases. Report removals separately from surviving
+cases under 100 ms. Compare shard wall times as a separate measure.
+
+## Current decisions
+
+- Use the established isolated Trunk Mode checkout at `afd6289c6` and the
+  authorized `origin/main` target.
+- Seek 236 or more original cohort members at the 100 ms target. Keep a
+  shared change when it materially advances that outcome or saves at least
+  two seconds of comparable summed case time across its family, beyond
+  ordinary run-to-run variation. Test unmodified and modified selections
+  with equal workers and ordinary cache settings, then check delivered CI.
+- Keep representative command-line, real Git, dashboard and native host
+  process, and deadline proof where that interaction is the behavior.
+- Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+  On AC power, run long local macOS checks under `caffeinate -s -i`.
+  Precede delegated focused checks with `npm run --silent lint -- --authored &&`.
+
+## Ordered slices
+
+### 1. Read usage reports without repeated Node startup
+Type: Behavior
+Status: planned
+Proof: The agent-effort family observes the real report over retained native
+evidence, including render parity, ownership, selection, and read-only use.
+Representative spawned CLI cases cover argument handling, exit, and output.
+Compare the usage report family before and after with the same runner selection.
+
+Behavior: Exercise the reusable report command in the same process when the
+behavior concerns report data or rendering. Keep child processes for the
+shell-facing contract. Remove duplicated assertions or cases only when the
+surviving proof detects the same regression.
+
+### 2. Reduce repeated launch repository preparation
+Type: Structure
+Status: planned
+Proof: Compare launch and session cases that share `startOrigin`. The origin
+isolation, current and tagged install, stale checkout, and worktree cases
+keep observing private mutable copies and genuine Git history and transport.
+
+Structure: Reduce repeated work when copying prepared origins and checkouts.
+Focus on the fixture and incidental setup for launch decisions, preserving
+real installation and publication where they own the scenario.
+
+### 3. Reuse recorded state for landed CI and review variants
+Type: Behavior
+Status: planned
+Proof: Compare landed CI repeat and review families. Maintain the real Git
+receipt-to-follow-up workflow, repeat rejection distinctions, durable verdicts
+across restart, and no duplicate rebuild. Include shared fixture consumers
+in focused proof.
+
+Behavior: Reduce independent reconstructions of the same repository history
+and repeat capture journey. Start condition variants from the smallest
+retained state that makes their own outcome observable.
+
+### 4. Shorten process and deadline tests at their owning boundary
+Type: Behavior
+Status: planned
+Proof: Compare observation and terminal families. Preserve teardown of real
+processes, ownership, native host behavior, and deadline and output limits.
+Require three consecutive passes when changing asynchronous synchronization.
+
+Behavior: Remove repeated process setup and use observable completion or
+controlled deadlines when the owning boundary supports them. Keep actual
+process termination and transport observations for the respective contracts.
+
+## Learnings
+
+The leading families include 91 usage-history cases (84.4 s) and 132 cases
+whose specs refer to the start-origin fixture (129.4 s). The four nested
+process teardown cases alone accounted for 38.0 s. Shared fixture membership
+indicates investigation reach, while the experiment measures removable cost.

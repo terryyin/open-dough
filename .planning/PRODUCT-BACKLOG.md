@@ -28,7 +28,7 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [I use the test optimization skill to opt…](seeds/SEED-462-ad-hoc-work.md#ad-hoc-work) — SEED-462#ad-hoc-work
+- [I use the test optimization skill to opt…](seeds/SEED-462-ad-hoc-work.md#ad-hoc-work) — SEED-462#ad-hoc-work ([plan](slice-plans/969-speed-up-dashboard-backend-tests/PLAN.md))
 
 ## Backlog list
 
