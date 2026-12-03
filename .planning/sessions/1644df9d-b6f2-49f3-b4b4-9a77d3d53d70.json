@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "1644df9d-b6f2-49f3-b4b4-9a77d3d53d70",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T05:19:33.823Z",
+  "story": "SEED-423#retire-inferred-coverage-residue",
+  "ranges": [
+    {
+      "base": "bd647d6266da47998a68dac7ecb2f68ef7ff8824",
+      "candidate": "c94e8494d112784e2a25b6489d7f67caba8f1300"
+    }
+  ]
+}
