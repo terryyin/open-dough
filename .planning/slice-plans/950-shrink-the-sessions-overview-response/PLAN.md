@@ -285,3 +285,23 @@ opt-in wire behavior and page adoption each have distinct proof boundaries.
 The two implementation slices share one typed representation, and slice 1
 owns the deployment and payload premises before dependent changes. The
 review found no remaining slice-specific concern outside that early probe.
+
+## Execution complete
+
+Product advice: no change to current priorities. The overview no longer
+dominates Development traffic. Before wrap-up removes the shared traffic
+baseline (`docs/maintainer/dashboard-traffic-baseline.md`), decide whether to
+keep its three remaining, unqueued candidates:
+- Board re-reads only what a trunk change touched (about 1.8 MB per two
+  commits).
+- An unchanged answer or stream revision for the 15 s story notes poll
+  (about 149 kB per 300 s).
+- Skip Taken-branch re-reads when the head did not move (about 113 kB
+  repeated).
+
+Recommendation: keep them as one short candidate list in SEED-457's starting
+evidence rather than as stories. The review found no correction. Process
+review is deferred into wrap-up behind its Intent Coverage check, because this
+work loosened existing assertions in
+`agent-launch-sessions-encoding.spec.ts` and rewrote the Sessions observers in
+`agent-launch-host-switch-fresh.spec.ts`.
