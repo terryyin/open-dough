@@ -114,3 +114,8 @@ writers above, and `native-guidance-check-retain.sh`.
 No refinement pass was needed: one Behavior slice owns the single outcome, and
 the scanner move is the implementation detail it needs. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The shipped-import check now guards the remaining
+SEED-423 cleanup, so later module moves can proceed in their queued order.
