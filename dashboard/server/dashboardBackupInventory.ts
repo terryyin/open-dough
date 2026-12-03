@@ -5,6 +5,12 @@ import {
   launchHistoryDirectoryName,
   launchRecordsDocumentName,
 } from "./launchRecordPaths.ts";
+import {
+  pageDirectory,
+  referencedUsagePages,
+  usageHistoryDocument,
+  usagePageName,
+} from "./usageHistoryStorage.ts";
 
 export const backupProjectDocuments = [
   projectConfigurationDocumentName("development"),
@@ -14,12 +20,33 @@ export const backupProjectDocuments = [
 export function isDashboardBackupFile(file: string): boolean {
   if (
     backupProjectDocuments.includes(file) ||
-    file === launchRecordsDocumentName
+    file === launchRecordsDocumentName ||
+    file === usageHistoryDocument
   )
     return true;
-  const month = path.basename(file);
+  const name = path.basename(file);
   return (
-    isLaunchHistoryMonth(month) &&
-    file === `${launchHistoryDirectoryName}/${month}`
+    (isLaunchHistoryMonth(name) &&
+      file === `${launchHistoryDirectoryName}/${name}`) ||
+    (usagePageName.safeParse(name).success &&
+      file === `${pageDirectory(usageHistoryDocument)}/${name}`)
   );
+}
+
+export function verifyUsageBackupInventory(
+  files: ReadonlyMap<string, Buffer>,
+): void {
+  const usage = files.get(usageHistoryDocument);
+  const expected =
+    usage === undefined ? new Set<string>() : referencedUsagePages(usage);
+  const prefix = `${pageDirectory(usageHistoryDocument)}/`;
+  for (const file of files.keys()) {
+    if (file.startsWith(prefix) && !expected.delete(file.slice(prefix.length)))
+      throw new Error(`Unexpected dashboard backup usage page: ${file}`);
+  }
+  const missing = expected.values().next().value;
+  if (missing !== undefined)
+    throw new Error(
+      `Dashboard backup is missing a required usage page: ${prefix}${missing}`,
+    );
 }

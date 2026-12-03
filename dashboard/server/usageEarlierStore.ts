@@ -26,6 +26,12 @@ import {
   type UsageTask,
 } from "./usageRecords.ts";
 import type { NamedTasks } from "./usageTaskAssignment.ts";
+import {
+  pageDirectory,
+  usagePageManifest,
+  usagePageNames,
+  type UsagePageCollection,
+} from "./usageHistoryStorage.ts";
 
 // The whole-document v1 history.
 const legacyUsageHistorySchema = z.object({
@@ -37,16 +43,7 @@ const legacyUsageHistorySchema = z.object({
 });
 export type LegacyUsageHistory = z.infer<typeof legacyUsageHistorySchema>;
 
-const manifestSchema = z.object({
-  format: z.literal("usage-pages-v1"),
-  version: z.literal(1),
-  next: z.record(z.string(), z.number().int().nonnegative()),
-  pages: z.record(z.string(), z.array(z.string().regex(/^[a-f0-9-]+\.json$/))),
-});
-type Collection = "tasks" | "observations" | "associations" | "gaps";
 type Row = [key: string, value: unknown, order: number];
-
-export const pageDirectory = (file: string) => `${file}.pages`;
 
 // Removes the page directory of the store in `file` whole, with the pages no
 // manifest names: only ever `<file>.pages`, and only for a caller that holds
@@ -60,27 +57,20 @@ export type EarlierHistory = {
   gaps: UsageGap[];
 };
 
-async function* pagedRows(
-  file: string,
-  pages: z.infer<typeof manifestSchema>["pages"],
-  kind: Collection,
-): AsyncGenerator<Row> {
-  for (const [key, names] of Object.entries(pages)) {
-    if (!key.startsWith(`${kind}:`)) continue;
-    for (const name of names) {
-      const rows: unknown = JSON.parse(
-        await readFile(path.join(pageDirectory(file), name), "utf8"),
-      );
-      if (!Array.isArray(rows)) throw new Error("Usage page is unreadable");
-      for (const row of rows as unknown[]) {
-        if (
-          !Array.isArray(row) ||
-          typeof row[0] !== "string" ||
-          !Number.isSafeInteger(row[2])
-        )
-          throw new Error("Usage page is unreadable");
-        yield row as Row;
-      }
+async function* pagedRows(file: string, names: string[]): AsyncGenerator<Row> {
+  for (const name of names) {
+    const rows: unknown = JSON.parse(
+      await readFile(path.join(pageDirectory(file), name), "utf8"),
+    );
+    if (!Array.isArray(rows)) throw new Error("Usage page is unreadable");
+    for (const row of rows as unknown[]) {
+      if (
+        !Array.isArray(row) ||
+        typeof row[0] !== "string" ||
+        !Number.isSafeInteger(row[2])
+      )
+        throw new Error("Usage page is unreadable");
+      yield row as Row;
     }
   }
 }
@@ -97,14 +87,15 @@ export async function readEarlierStore(
   document: unknown,
 ): Promise<EarlierHistory> {
   const { sessions, add } = collectContributions();
-  const manifest = manifestSchema.safeParse(document);
+  const manifest = usagePageManifest.safeParse(document);
   if (!manifest.success) {
     const legacy = legacyUsageHistorySchema.parse(document);
     for (const response of Object.values(legacy.observations))
       add(response, legacy.associations[response.id]);
     return { tasks: Object.values(legacy.tasks), sessions, gaps: legacy.gaps };
   }
-  const rows = (kind: Collection) => pagedRows(file, manifest.data.pages, kind);
+  const rows = (kind: UsagePageCollection) =>
+    pagedRows(file, usagePageNames(manifest.data.pages, kind));
   const named = new Map<string, NamedTasks>();
   for await (const [id, value] of rows("associations")) {
     const { taskId, candidates, gaps } = value as UsageAssociation;

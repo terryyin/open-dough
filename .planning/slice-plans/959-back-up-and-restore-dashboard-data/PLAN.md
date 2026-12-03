@@ -153,7 +153,7 @@ Accepted local proof: `slice-3-launch-history-canonical` passed 44 cases, author
 
 ### 4. Recover saved token usage across usage migrations
 Type: Behavior
-Status: planned
+Status: done
 
 When usage history is current or a supported legacy format, recover its measured
 totals and known gaps. Bind current and referenced legacy files to the same
@@ -165,6 +165,7 @@ Proof: Backend Vitest restores usage with an older, measured launch into a
 home without native files and checks the saved total and gap. Repeat with a
 legacy paged store as the real usage writer migrates it. The previous usage
 format cases continue to prove compatibility.
+Accepted local proof: `slice-4-usage-recovery-checked` passed 36 cases, lint and typecheck, including three formats, migration under both locks and missing-page refusal. `slice-4-refactor-proof.md` records the four rechecked format and migration cases.
 
 ### 5. Recover the remaining durable dashboard records
 Type: Behavior

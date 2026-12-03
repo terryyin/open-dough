@@ -18,7 +18,7 @@ import {
   syncDirectory,
 } from "./dashboardBackupFiles.ts";
 import { backupProjectDocuments } from "./dashboardBackupInventory.ts";
-import { captureLaunchBackup } from "./dashboardLaunchBackup.ts";
+import { captureDashboardHistory } from "./dashboardHistoryBackup.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
@@ -97,7 +97,7 @@ export async function createDashboardBackup(
   const dataDirectory = await realpath(source);
   requireOutsideSource(dataDirectory, await prospectiveDirectory(directory));
   const files = await captureProjectDocuments(dataDirectory);
-  for (const [file, bytes] of await captureLaunchBackup(dataDirectory))
+  for (const [file, bytes] of await captureDashboardHistory(dataDirectory))
     files.set(file, bytes);
 
   await mkdir(directory, { recursive: true, mode: 0o700 });

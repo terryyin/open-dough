@@ -8,7 +8,10 @@ import {
   writePrivateBackupFiles,
   writePrivateFile,
 } from "./dashboardBackupFiles.ts";
-import { isDashboardBackupFile } from "./dashboardBackupInventory.ts";
+import {
+  isDashboardBackupFile,
+  verifyUsageBackupInventory,
+} from "./dashboardBackupInventory.ts";
 
 const manifestName = "manifest.json";
 const backupEntry = z.strictObject({
@@ -82,5 +85,6 @@ export async function verifyDashboardBackupArchive(directory: string): Promise<{
       );
     files.set(entry.path, bytes);
   }
+  verifyUsageBackupInventory(files);
   return { manifest, files };
 }
