@@ -82,6 +82,19 @@ Proof: The focused command below exercises all three cases. Retain the
 profile samples alongside the result and use the matching hosted proof for
 unchanged journeys.
 
+## Execution complete
+
+Product advice: No backlog change. Keep the representative E2E journeys for
+collection through restart and refresh and for both build provenance choices.
+The three qualifying local runs and matching hosted proof support retaining
+their existing synchronization and observation budgets.
+
+The retrospective reviewed the Take and the planning-only proof commit
+`ab1549154fede2cad92aa67277be22aeed8ddc1c` against the accepted scope and ADR 0002.
+The test suite drove the investigation. There were no code edits, coverage
+removals or evidenced defects that needed a correction. The aborted load
+calibration led to the bounded feedback adjustment recorded below.
+
 ## Local verification and delivery
 
 Run long local checks from an awake Mac on AC under `caffeinate -s -i`
