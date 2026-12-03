@@ -9,6 +9,7 @@ import { parseBacklog } from "../../dough-product-backlog/scripts/product-backlo
 import { doneRecordFileName } from "../../dough-product-backlog/scripts/product-backlog-done-record.mjs";
 import { readRetainedLandingComparison } from "../../dough-execute-plan/scripts/dashboard-landing.mjs";
 import {
+  closeNativeSession,
   readSessionEvidence,
   retainAdmittedSession,
 } from "../../dough-execute-plan/scripts/execution-session-evidence.mjs";
@@ -34,6 +35,11 @@ export function admittedRefreshCheckout(checkout, borrowed) {
     realpathSync(checkout) === realpathSync(borrowed)
     ? undefined
     : checkout;
+}
+
+export function closeAdmittedSession(workspace, borrowed) {
+  const sealed = existsSync(workspace) && readSessionEvidence(workspace);
+  if (sealed?.closedAt) closeNativeSession(borrowed, sealed);
 }
 
 export async function adoptAdmittedSession({

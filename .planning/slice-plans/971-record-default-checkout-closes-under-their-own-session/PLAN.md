@@ -31,8 +31,9 @@ evidence that belongs to another session.
 - Story Wrap Up closes the borrowed checkout's evidence through the existing
   `closeNativeSession`. That function closes only evidence that names the same
   session and is still open, so another launch's open evidence in the same
-  checkout stays open. Run it after `publishClosureRecord` reports
-  `published`, including on a rerun, in
+  checkout stays open. Native evidence writers serialize their read and update
+  so this holds when another launch lands during the close. Run it after
+  `publishClosureRecord` reports `published`, including on a rerun, in
   [trunk-closure.mjs](../../../Distribution/src/skills/dough-story-wrap-up/scripts/trunk-closure.mjs).
   Use the claim's sealed `closedAt`. HEAD, index, and working-tree edits in
   the borrowed checkout stay untouched; the evidence lives under the Git
@@ -54,6 +55,14 @@ file was deleted.
 | A close given the launch reference as `session.sessionId`, with no landing context, beside another session's open evidence (example 2). | A scratch `node --test` case used `landed()` from `session-close-test-fixtures.mjs`. The case put open evidence for another UUID and its record on trunk, then closed with `{ sessionId: <follow-up UUID> }`. Work was accepted, and the record was `published` under the follow-up UUID with `story` set to the closing story and one range. The API supports the guidance as written. |
 | A close with no session id beside open evidence whose record is on trunk (example 3). | Same fixture without `sessionId`: the close published the work (trunk moved) and then answered `session-record-conflict`. This reproduces the incident's second refusal. The new refusal must stop before the push. |
 
+Independent review of slice 1 reproduced an overlapping acceptance with the
+real `closeNativeSession` and `recordAcceptedIncrement`: the second launch
+wrote its open evidence between the earlier close's read and replacement, and
+the earlier close overwrote it. Slice 1 now owns serialization of writes to
+this per-worktree evidence. The existing slice clock's per-file lock and
+atomic replacement supply the local mechanism. The Dashboard's asynchronous
+machine JSON lock belongs to its server and is outside the installed workflow.
+
 ## Outside-in proof ownership
 
 | Promise | Slice | Observable proof |
@@ -66,13 +75,14 @@ file was deleted.
 
 ### 1. Wrap-up closes the borrowed checkout's session evidence
 Type: Behavior
-Status: planned
+Status: done
 Proof: In
 `dashboard/backend-tests/sessions/admitted-session-shared-checkout-completion.spec.ts`,
 assert after `finishAdmittedClaim` that `readSessionEvidence(origin.project)`
 carries the published record's `closedAt` for that reference. In the
 two-launch case, assert that the later launch's evidence in the same checkout
-stays open after the earlier launch's wrap-up. Also run
+stays open after the earlier launch's wrap-up. Exercise the local writer
+overlap and retain the clock's checks when sharing its file mechanism. Also run
 `e2e/sessions/admitted-session-completion.spec.ts`, which keeps the borrowed
 HEAD, index, and edits unchanged.
 
@@ -80,6 +90,15 @@ Behavior: An admitted session landed native work from the default checkout
 and is finished by Story Wrap Up from its claim worktree. Its record
 publishes, and the default checkout's evidence for that session is closed at
 the record's close time.
+
+Accepted proof: 20 Distribution files passed, including native writers, the
+slice clock, Land, and wrap-up. The overlap test failed against the original
+runtime because the earlier close replaced the later launch's evidence. It
+passed with serialized writes, and the stale lock recovery case passed.
+Dashboard backend passed 5 tests and the Playwright journey passed 1. It
+verified preservation of the borrowed HEAD, index, and edits. The independent
+review found no further refactoring. Local Distribution checks use Homebrew
+Bash on this Mac.
 
 ### 2. A close refuses native evidence that is already published
 Type: Behavior
@@ -115,6 +134,13 @@ checkout and lands through Dough Land with only its reporting context. Its
 record names that launch's reference and the Done story.
 
 ## Verification and delivery
+
+- Execution uses Story Branch Mode in the established checkout on
+  `codex/record-default-checkout-closes-under-their-own-s`, with claim
+  `91a9196df42377e9aa5c021973f5931daa475987` accepted on `origin/main` and
+  published to the execution branch. Its GitHub Actions `ci.yml` observer for
+  that branch is the Codex stream `seed-418-close-1669177c` at
+  `/tmp/dough-ci-501/watch-L3XPNq` (PID 62580).
 
 - Apply the shared [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
   to every failure and carry it by link into every delegation and repair
