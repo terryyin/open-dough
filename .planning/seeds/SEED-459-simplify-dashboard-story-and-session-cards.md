@@ -14,6 +14,9 @@ scope: Dashboard actions and Board story and session cards
 ### Correct live-work color and session entry modes
 
 **Identity:** SEED-459#correct-live-work-color-and-session-entry-modes
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md"}
+```
 
 #### Goal
 
