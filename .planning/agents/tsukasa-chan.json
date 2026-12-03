@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Tsukasa-chan",
+  "email": "tsukasa-chan@example.org",
+  "identity": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
+  "mode": "story-branch",
+  "branch": "codex/hold-landed-ci-follow-up-observations-under-load",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
