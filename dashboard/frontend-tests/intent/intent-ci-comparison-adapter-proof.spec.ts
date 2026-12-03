@@ -41,8 +41,7 @@ test("adapter proof size limit, invalid summary and attempt ambiguity each keep 
 test("adapter builds with no recorded wall time keep exact source words and hide attempt ids", async () => {
   const gap = {
     kind: "none" as const,
-    explanation:
-      "No build at aaaaaaa: no ancestor build was found to compare against.",
+    explanation: "No build at aaaaaaa: CI has no run for this revision.",
   };
   // Branch and Landed are the same retried adapter build at Branch's revision.
   const attempt = { runId: "landing", attemptId: "passed-retry" };

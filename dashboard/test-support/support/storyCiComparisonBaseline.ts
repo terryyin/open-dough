@@ -1,7 +1,6 @@
 // Trunk histories a CI comparison fixture (./storyCiComparisonFixture.ts)
 // starts a story from, declared once and committed by the repository harness:
-// a built baseline followed by planning-only revisions up to the claim, or a
-// trunk opening with the paths-ignore CI workflow.
+// a built baseline followed by planning-only revisions up to the claim.
 
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import type { RepositoryBuilder } from "../../../Distribution/tests/support/repositoryTestData.mjs";
@@ -13,7 +12,6 @@ import type { StartOrigin } from "./startOrigin.ts";
 import { dashboardDeveloper } from "./startOriginInstallation.ts";
 import { push } from "./storyReviewTrunkCommits.ts";
 import {
-  comparisonCiWorkflow,
   comparisonWorkflow,
   comparisonWorkflowPath,
 } from "./storyCiComparisonWorkflows.ts";
@@ -46,18 +44,6 @@ export function withPlanningBeforeClaim<Name extends string>(
       }),
     history,
   );
-}
-
-// A trunk whose CI workflow's paths-ignore confirms skips at planning-only
-// revisions, as the observed builds ran it.
-export function withComparisonCiWorkflow<Name extends string>(
-  history: RepositoryBuilder<Name>,
-) {
-  return history.withRevision("ci workflow", {
-    backlog: null,
-    message: "add CI workflow with paths-ignore",
-    files: { ".github/workflows/ci.yml": comparisonCiWorkflow },
-  });
 }
 
 // The built baseline keeps the workflow as it ran for the observed builds.

@@ -93,11 +93,11 @@ export function passRead(
       ...(providers === undefined ? {} : { providers }),
     });
     if ("unavailable" in evidence) return { kind: "unread" };
-    const { call, workflow, lookupOrGap } = evidence;
+    const { call, lookupOrGap } = evidence;
     if ("state" in lookupOrGap) return { kind: "unread" };
     return {
       kind: "read",
-      builds: comparisonBuildSource(listingOnce(lookupOrGap), call, workflow, {
+      builds: comparisonBuildSource(listingOnce(lookupOrGap), call, {
         repository: source.repository,
         signal,
         ...(readArtifact === undefined ? {} : { read: readArtifact }),

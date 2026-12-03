@@ -3,7 +3,7 @@
 // landed slots. The live branch judgment (`./baseCiJudgment.ts`) keeps its
 // branch listing rule unchanged. Each endpoint names the requested
 // revision's own status beside the selected build. Story Branch Landed at a
-// landed revision whose own CI gives no verdict may use a confirmed skip's
+// landed revision whose own CI gives no verdict may use a provider-reported skip's
 // equivalent build or, when cancelled, a later trunk build
 // (`./landedWithoutVerdict.ts`); Baseline / Branch (and Trunk Mode Landed /
 // provisional tip) walk past builds without usable proof here.
@@ -79,12 +79,7 @@ export async function lookupBaselineBuild(
       };
     const timed =
       build?.state === "pass" || build?.state === "failed" ? build : undefined;
-    const status = await statusWhenNotExact(
-      storyStart,
-      timed,
-      source,
-      baselineAncestorLimit,
-    );
+    const status = await statusWhenNotExact(storyStart, timed, source);
     return asSlot(
       timed,
       status?.explanation ??
@@ -109,7 +104,7 @@ export type ResultLookupOptions = {
 // Result endpoint (branch or landed): newest completed or running attempt at
 // `target`, else a measured ancestor not older than `storyStart`. With
 // `exactOnly`, the walk is limited to `target` itself; when its own CI gives
-// no verdict, a confirmed skip may use that landing's equivalent build only
+// no verdict, a provider-reported skip may use that landing's equivalent build only
 // (proof when published, else timed wall time without inventing proof), and a
 // cancelled attempt the nearest later trunk build's proof up to
 // `exact.laterTrunkHead` (`landedWithoutVerdictSlot`). Without `exactOnly`,
@@ -141,12 +136,7 @@ export async function lookupResultBuild(
       },
     );
     if (build !== undefined) {
-      const status = await statusWhenNotExact(
-        target,
-        build,
-        source,
-        baselineAncestorLimit,
-      );
+      const status = await statusWhenNotExact(target, build, source);
       return asSlot(build, missingExplanation, status);
     }
     if (exact?.exactOnly === true)
@@ -156,12 +146,7 @@ export async function lookupResultBuild(
         exact,
         walkingProofAbsence(source),
       );
-    const status = await statusWhenNotExact(
-      target,
-      undefined,
-      source,
-      baselineAncestorLimit,
-    );
+    const status = await statusWhenNotExact(target, undefined, source);
     return asSlot(undefined, status?.explanation ?? missingExplanation, status);
   } catch (error) {
     return {

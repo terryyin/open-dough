@@ -35,7 +35,6 @@ export {
   withPlanningBeforeClaim,
 } from "./storyCiComparisonBaseline.ts";
 export {
-  comparisonCiWorkflow,
   comparisonWorkflow,
   comparisonWorkflowPath,
 } from "./storyCiComparisonWorkflows.ts";

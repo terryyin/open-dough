@@ -126,8 +126,8 @@ export function githubRevisionLookup(
   }
 
   // Walks in one comparison revisit revisions (Branch and Landed may name
-  // the same tip; skip confirmation rewalks ancestors), so each revision is
-  // listed once per comparison. A failed listing is forgotten and asked again.
+  // the same tip), so each revision is listed once per comparison. A failed
+  // listing is forgotten and asked again.
   const runListings = new Map<string, Promise<readonly ListedRun[]>>();
   function runsAt(sha: string) {
     const listed = runListings.get(sha);

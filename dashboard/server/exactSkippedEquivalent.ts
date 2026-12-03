@@ -1,4 +1,4 @@
-// Story Branch Landed confirmed-skip path: use only the nearest first-parent
+// Story Branch Landed provider-reported skip path: use only the nearest first-parent
 // ancestor build (the equivalent build). When that build publishes a usable
 // proof summary, Landed reuses it; when it passed with valid start and
 // completion but published no proof summary (as a CI adapter's attempt never
@@ -60,7 +60,7 @@ export function storyBranchLandedExactLookup(
   };
 }
 
-// When Landed confirms a skip at `target`, use only the nearest first-parent
+// When CI reports a skip at `target`, use only the nearest first-parent
 // ancestor build (the equivalent build). A usable proof summary stands for
 // the landing; a timed successful attempt with no proof summary still
 // supplies wall time. Other proof absences, and unanswered GitHub proof

@@ -63,8 +63,12 @@ test("a skipped Planning landing and its exact predecessor share a scoped build 
       completedAt: exact.receivedAt,
     })
     .please();
+  // CI reported the Planning landing's own run as skipped.
+  const skippedRun = makeMe.aCiRun
+    .with({ id: 202, attempt: 1, headSha: merge, conclusion: "skipped" })
+    .please();
   const github = githubApi(({ commit }: { commit?: string }) =>
-    commit === trunk ? [run] : [],
+    commit === trunk ? [run] : commit === merge ? [skippedRun] : [],
   );
   const scope = "dashboard/tests";
   const file = `${scope}/a.spec.ts`;

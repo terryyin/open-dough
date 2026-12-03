@@ -1,5 +1,5 @@
 // Named trunk revisions and the landings the Dashboard records against them.
-// Code can build, while the workflow ignores planning-only changes. Live runs
+// Code can build; the case serves any run at a planning-only change. Live runs
 // and proofs are served through ./landedCiTrunkRuns.ts.
 
 import path from "node:path";
@@ -26,8 +26,8 @@ export {
   type TrunkProofs,
 } from "./landedCiTrunkRuns.ts";
 
-// One change on trunk: a code change CI builds, a planning change CI skips,
-// or trunk's CI workflow, whose push runs ignore changes under `.planning/`
+// One change on trunk: a code change CI builds, a planning change whose
+// own run, if any, the case serves, or trunk's CI workflow, whose push runs ignore changes under `.planning/`
 // and `docs/` (./storyCiComparisonWorkflows.ts).
 type TrunkChange = {
   readonly title: string;

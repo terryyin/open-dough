@@ -14,7 +14,7 @@ import {
 } from "../../dashboard/test-support/support/storyCiComparisonSkippedLandingFixture.ts";
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 
-test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
+test.use({ originRepository: unbuiltStoryLandingRepository() });
 
 test("Landed reuses equivalent wall time when that build published no proof, walks no further, and keeps entry comparison on Branch", async ({
   page,

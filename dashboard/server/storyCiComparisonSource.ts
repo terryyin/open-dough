@@ -3,7 +3,7 @@
 // same external history/provider/artifact boundary in every caller. Done
 // evidence and the Taken claim and tip are read in Review at one snapshot the
 // mounted refresh verified (`./storyComparisonEndpoints.ts`), whose trunk is
-// also the ceiling for later trunk builds; ancestry, workflow-at-revision and
+// also the ceiling for later trunk builds; ancestry and
 // subjects come from Review. CI settings and adapter commands stay in the
 // execution checkout, whose root must be the project's own for an adapter.
 import type { PublishedSource } from "../src/publishedSource.ts";
@@ -69,10 +69,10 @@ export function storyCiComparisonSource(
         git: review,
       });
       if ("unavailable" in context) return context;
-      const { call, workflow, lookupOrGap } = context;
+      const { call, lookupOrGap } = context;
       if ("state" in lookupOrGap) return { judgment: lookupOrGap };
       return {
-        builds: comparisonBuildSource(lookupOrGap, call, workflow, {
+        builds: comparisonBuildSource(lookupOrGap, call, {
           repository: source.repository,
           signal,
         }),

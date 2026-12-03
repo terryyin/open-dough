@@ -1,7 +1,7 @@
-// CI workflow files a CI comparison fixture (./storyCiComparisonFixture.ts)
-// commits: the workflow this repository ran for the observed builds
-// (./storyCiObservedJobs.ts) at a selected path, and a workflow whose
-// paths-ignore confirms skips.
+// CI workflow files the CI fixtures commit: the workflow this repository ran
+// for the observed builds (./storyCiObservedJobs.ts) at a selected path, and
+// trunk's CI workflow whose jobs landed CI history cases time
+// (./landedCiTrunk.ts).
 
 import { readFileSync } from "node:fs";
 
@@ -13,8 +13,8 @@ export const comparisonWorkflow = readFileSync(
   "utf8",
 );
 
-// Workflow file whose paths-ignore matches this repository's CI, so a fixture
-// can confirm a skip at a planning-only or docs-only revision.
+// Workflow file whose push and pull-request exclusions match this
+// repository's CI.
 export const comparisonCiWorkflow = [
   "name: CI",
   "",

@@ -15,7 +15,7 @@ import {
 import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/support/selectDoneStoryForCiComparison.ts";
 import { checkComparisonAgain } from "../../dashboard/test-support/support/storyCiComparisonRetry.ts";
 
-test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
+test.use({ originRepository: unbuiltStoryLandingRepository() });
 
 test("Check again recovers an unanswered equivalent proof from Branch fallback to Landed with the same source, then reuses the final answer", async ({
   page,

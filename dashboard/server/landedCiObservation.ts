@@ -156,7 +156,7 @@ export function keptRunOf(run: KeptRun): KeptRun {
 // Why no build measures a landing whose final resolution is a gap: the CI
 // proof of the build that would have stood for it expired, or could not be
 // read or used; that build, with its timing, published none; its own build
-// was cancelled or timed out; a confirmed skip found no equivalent build, or
+// was cancelled or timed out; a provider-reported skip found no equivalent build, or
 // one without timing; otherwise CI did not build it.
 function unmeasuredReasonOf(
   gap: Exclude<FinalResolution, { kind: "build" }>,

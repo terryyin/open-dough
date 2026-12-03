@@ -110,7 +110,7 @@ for (const variant of [undefined] as readonly (
       const landedIdentity = comparisonReading(panel).identities.nth(2);
       await expect(baselineIdentity).toContainText("No build at");
       await expect(baselineIdentity).toContainText(
-        "the workflow at that revision could not be read",
+        "CI has no run for this revision",
       );
       await expect(baselineIdentity).toContainText(shortSha(setup.baseline));
       await expectAncestorSourceCue(

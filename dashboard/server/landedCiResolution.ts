@@ -80,7 +80,7 @@ const ownRunWaitMs = 60 * 60_000;
 // is final, since a run attempt's artifact does not change. A skip rests on
 // the nearest earlier build, so the landing waits while that build is
 // queued or running. With no run of its own at the landed revision and no
-// confirmed skip, it waits for a run there until CI moves past it -- a later
+// provider-reported skip, it waits for a run there until CI moves past it -- a later
 // trunk revision, up to the read trunk head and within the Baseline bound,
 // has a run -- or for `ownRunWaitMs` after it was recorded, on the server's
 // observation clock (`./observationClock.ts`). A landing recorded before its
@@ -151,7 +151,7 @@ export async function landedSlotResolution(
 export type TrunkRead = () => Promise<string | undefined>;
 
 // What the Landed rule resolves one landing to now: the landed revision's own
-// completed build, a confirmed skip's equivalent build, a cancelled landing's
+// completed build, a provider-reported skip's equivalent build, a cancelled landing's
 // later trunk build, or why there is none; or, while that may still change,
 // what the landing waits for.
 export async function landingResolution(

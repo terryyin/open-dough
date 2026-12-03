@@ -35,7 +35,7 @@ export type RevisionBuildSlot =
       // timed out, and no later trunk build stands for it.
       readonly cancelled?: true;
       // Why the CI proof of the build that would have stood for the landing
-      // -- a confirmed skip's equivalent build, or a cancelled landing's
+      // -- a provider-reported skip's equivalent build, or a cancelled landing's
       // nearest later trunk build -- could not be used.
       readonly unusableProof?: CiProofUnavailableReason;
       // GitHub left that build's CI proof read unanswered
@@ -154,39 +154,14 @@ export async function nearestAncestorBuild(
   );
 }
 
-// Nearest timed first-parent ancestor build used only to confirm a skip or
-// name a No-build reason — never as the endpoint's proof source.
-export async function nearestAncestorBasisSha(
-  target: string,
-  source: ComparisonBuildSource,
-  ancestorLimit: number,
-): Promise<string | undefined> {
-  const build = await nearestAncestorBuild(target, source, ancestorLimit);
-  return build?.state === "pass" || build?.state === "failed"
-    ? build.revision
-    : undefined;
-}
-
 export async function statusWhenNotExact(
   requestedSha: string,
   build: RevisionCiBuild | undefined,
   source: ComparisonBuildSource,
-  ancestorLimit: number,
 ): Promise<RequestedRevisionCiStatus | undefined> {
   if (build !== undefined && build.revision === requestedSha) return undefined;
-  // Skip confirmation uses the nearest timed build, which may be nearer than
-  // the selected proof source when the walk passed a build without usable
-  // proof.
-  const basisSha = await nearestAncestorBasisSha(
-    requestedSha,
-    source,
-    ancestorLimit,
-  );
   return requestedRevisionCiStatus(
     requestedSha,
     await source.lookup.listRunsAt(requestedSha),
-    basisSha,
-    source.history,
-    source.workflow,
   );
 }

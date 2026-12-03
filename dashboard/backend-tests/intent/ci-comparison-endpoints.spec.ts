@@ -90,9 +90,8 @@ test("Done Story Branch uses its start ancestor, branch side and landing with th
       runId: 1,
       runAttempt: 1,
       requestedStatus: {
-        kind: "skipped",
-        explanation:
-          "Skipped at bbbbbbb because CI ignores every change since its nearest built ancestor aaaaaaa.",
+        kind: "no-build",
+        explanation: "No build at bbbbbbb: CI has no run for this revision.",
       },
       timeWithoutRunnerWaits: { milliseconds: 120_000 },
     },
@@ -161,9 +160,8 @@ test("Done Trunk reads a completion ancestor within the story bound and has no B
       selection: "ancestor",
       laterWithoutResult: 1,
       requestedStatus: {
-        kind: "skipped",
-        explanation:
-          "Skipped at eeeeeee because CI ignores every change since its nearest built ancestor ccccccc.",
+        kind: "no-build",
+        explanation: "No build at eeeeeee: CI has no run for this revision.",
       },
     },
   });

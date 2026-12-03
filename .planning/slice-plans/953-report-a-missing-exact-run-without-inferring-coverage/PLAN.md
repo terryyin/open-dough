@@ -64,7 +64,7 @@ by these observations are identical across those revisions.
 ### 1. Report the missing run in Dashboard comparisons
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12–15 active minutes
 
 A completed list read for a requested revision with no exact run shows
@@ -86,6 +86,23 @@ cases asserting independent equivalent-build behavior. Update the reached
 E2E comparisons so a planning-only landing has no substitute timing and a
 later exact attempt still recovers. Check source cue, proof identity, and
 that missing Landed makes no ancestor proof read just to explain absence.
+
+Accepted proof (9.8 active minutes): `requestedRevisionCiStatus(sha, runs)`
+reads only listed attempts and reports `No build at <short>: CI has no run
+for this revision.`; the comparison history no longer reads workflow text or
+diffs. Backend `ci-comparison-` + `landed-ci-` + receipt + qualification
+(221), E2E missing-run, skipped-landed, adapter-planning-skip, pending-proof,
+done-prior-provenance and `intent-ci-comparison` (8), four frontend
+comparison specs (18), Distribution dashboard-support tests (21) and
+typecheck pass. Learnings: shared fixtures (`representedFinalityFacts`,
+`landedCiPassInputs` skips, the skipped-landing E2E fixture) relied on the
+inferred skip; equivalent-build cases now carry a provider-reported skipped
+run. The fresh history collector shares `landedWithoutVerdict`, so new
+collections already stop inferring; slice 2 concerns stored entries only.
+The wall-time history E2E consumers were reached too: the provenance case
+now serves provider-reported skips, and the adapter case expects the
+missing-run gap (S final `No build`, newest T `Pending`). All of
+`e2e/intent` (113) and `dashboard/frontend-tests/intent` (399) pass.
 
 ### 2. Keep inferred equivalents out of current wall-time history
 

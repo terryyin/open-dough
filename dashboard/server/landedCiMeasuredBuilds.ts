@@ -4,7 +4,7 @@
 // its window (`./landedCiCollection.ts`), the history keeps to it, and
 // Intent's CI status reads them as points (`./landedCiHistoryEntries.ts`). A
 // measured build is a passed build that measures a landing -- its landed
-// revision's own, a confirmed skip's equivalent, or the later trunk build a
+// revision's own, a provider-reported skip's equivalent, or the later trunk build a
 // cancelled landing joins -- with valid start/completion bounds; equal bounds
 // measure zero and reversed bounds are invalid (`historyWallTimeMs`).
 // The window is the landings, newest first, up to the one that brings the

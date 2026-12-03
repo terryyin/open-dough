@@ -11,7 +11,7 @@ import {
   answer,
 } from "../support/comparisonRead.ts";
 
-test("a confirmed skipped landing reuses only its timed proofless equivalent wall time", async () => {
+test("a provider-skipped landing reuses only its timed proofless equivalent wall time", async () => {
   const history = makeMe.aRepository
     .withRevision(start, { files: { ".github/workflows/ci.yml": workflow } })
     .withRevision(branch, { files: { "code.ts": "change" } })
@@ -43,6 +43,9 @@ test("a confirmed skipped landing reuses only its timed proofless equivalent wal
           completedAt: "2026-11-05T13:35:00Z",
         })
         .please(),
+      makeMe.aRevisionCiRun
+        .with({ headSha: landing, conclusion: "skipped" })
+        .please(),
     ],
     proofs: {
       1: makeMe.aCiProof
@@ -64,8 +67,7 @@ test("a confirmed skipped landing reuses only its timed proofless equivalent wal
       completedAt: "2026-11-05T13:35:00Z",
       requestedStatus: {
         kind: "skipped",
-        explanation:
-          "Skipped at ddddddd because CI ignores every change since its nearest built ancestor ccccccc.",
+        explanation: "Skipped at ddddddd (CI reported the run as skipped).",
       },
     },
   });

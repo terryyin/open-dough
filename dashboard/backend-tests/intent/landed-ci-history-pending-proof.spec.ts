@@ -1,5 +1,5 @@
 // Landed CI collection passes (../../server/landedCiPass.ts) and the history
-// read (../../server/intentCiHistoryRead.ts), with no page: a confirmed skip
+// read (../../server/intentCiHistoryRead.ts), with no page: a provider-reported skip
 // whose equivalent build's CI proof read GitHub does not answer waits as CI
 // proof not read yet, however long ago it was recorded, while collection
 // goes on to the older landings past it, and is that build's reused

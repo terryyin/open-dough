@@ -57,7 +57,6 @@ export function storyCiComparisonEvidence({
   };
   const builds: ComparisonBuildSource = {
     history: repository.history,
-    workflow: "ci.yml",
     lookup: {
       listRunsAt: (revision) => {
         reads.revisions.push(revision);
