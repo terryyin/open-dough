@@ -268,6 +268,20 @@ test-support for its class names too (a colour helper waited on
 `.launch-local`). Proof: whole frontend suite (1112), backend launches and
 sessions, and 203 e2e readers across every group green at load 4–6.
 
+## Execution complete
+
+Product advice: The story is a developer-chosen Board simplification
+outside the near-future direction (intent and test-protection review); it
+leaves that direction unchanged. Keep session identity off Board cards for
+now (G1): the host and the Sessions sidebar carry it. If developers report
+they cannot match a completed card to its host session, consider a small
+story showing the session id on the completed card. Retrospective
+correction: [Correct live-work color and session entry modes](../962-correct-live-work-color-and-session-entry-modes/PLAN.md)
+(ad hoc live work pulses in the selection accent; loose SessionEntry mode
+flags; a fake-host reader in test support; absence-only tests; a Codex
+effort poll that times out under load). Process review is deferred into
+wrap-up with Intent Coverage.
+
 ## Story obligations
 
 ### G1. A completed session's done name is shown nowhere on the Dashboard

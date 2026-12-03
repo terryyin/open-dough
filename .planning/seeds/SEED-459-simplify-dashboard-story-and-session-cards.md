@@ -118,3 +118,28 @@ Boundary assumptions:
    in its Done history, and a done story in Recently done has a done execution
    session → both render with the same session card, workflow label, and
    attribution layout, each with its applicable actions.
+
+<a id="correct-live-work-color-and-session-entry-modes"></a>
+
+### Correct live-work color and session entry modes
+
+**Identity:** SEED-459#correct-live-work-color-and-session-entry-modes
+
+#### Goal
+
+A developer scanning the Board tells a card running ad hoc work from a
+selected card, and maintainers change ongoing and completed session entries
+without coordinated edits across loose flags or proof that only repeats
+what another layer already proves.
+
+#### Scope
+
+- A working ad hoc session's card border uses its own color, not the
+  selection accent.
+- The session entry takes one typed placement (ongoing on its story card, or
+  completed) instead of independent flags; unused credit-reading state goes.
+- Test support keeps only page objects and MakeMe builders: the done-name
+  host polls and their reader go where backend specs prove the rename, and
+  tests that only assert removed controls are absent go.
+
+Plan: [Correct live-work color and session entry modes](../slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md)
