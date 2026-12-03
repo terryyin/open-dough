@@ -30,6 +30,7 @@ import {
   type StartOrigin,
 } from "./support/startOrigin.ts";
 import { storyInspect, pressStoryStart } from "./storyCardControls.ts";
+import { startButton, storyLaunchDialog } from "./support/launchDialog.ts";
 
 const exec = promisify(execFile);
 
@@ -88,11 +89,12 @@ export async function expectRecoveryOffered(page: Page) {
 export const worktrees = (origin: StartOrigin) =>
   readdirSync(path.join(origin.project, ".worktrees"));
 
-// Starts Story A's execution from its card.
+// Starts Story A's execution from its card in its dialog for the default
+// Host.
 export async function startExecution(page: Page, story: Locator) {
   await pressStoryStart(story, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
   await expect(dialog).toBeHidden();
 }
 

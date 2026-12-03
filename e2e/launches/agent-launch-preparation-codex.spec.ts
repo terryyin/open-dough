@@ -15,6 +15,7 @@ import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts"
 import {
   expectKeptStartOnCard,
   pressStoryStart,
+  storyCard,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   expect,
@@ -28,6 +29,10 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
+import {
+  selectHost,
+  startButton,
+} from "../../dashboard/test-support/support/launchDialog.ts";
 import type { EstablishedPreparation } from "../../dashboard/src/agentLaunch.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
@@ -54,12 +59,9 @@ test("Codex refusal retains its published preparation; the page resumes the same
   await pausePageClockAt(page, new Date());
   expectServedHomesReach(github, published.repository, before);
   await page.goto("/");
-  const card = parts(page).backlog.getByRole("article", {
-    name: "Story A",
-    exact: true,
-  });
+  const card = storyCard(parts(page).backlog, "Story A");
   await pressStoryStart(card, "refinement");
-  await page.getByLabel("Host", { exact: true }).selectOption("codex");
+  await selectHost(page, "codex");
   const dialog = page.getByRole("dialog", {
     name: "Start refinement in Codex",
   });
@@ -72,7 +74,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
   await dialog.getByRole("checkbox", { name: /Explore/ }).check();
   native.refuseCreation = true;
   const acceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await expect(card.locator(".launch-problem")).toContainText(
@@ -190,7 +192,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
       native.afterCreation = resolve;
     });
     const retryAcceptance = nextAcceptedAttemptId(page);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    await startButton(dialog).click();
     const retryAttemptId = await retryAcceptance;
     const observer = await expectCodexRetryProgress(
       page,

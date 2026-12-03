@@ -110,7 +110,7 @@ or a dialog. Importers whose only change is an import path rest on typecheck.
 
 ### 3. Read Start and Host through the owner in the story's remaining sites
 Type: Behavior
-Status: planned
+Status: done
 
 Given the support modules and slice cases listed in the findings, Start and
 Host selection read through the launch-dialog owner. Each case keeps its
@@ -121,3 +121,9 @@ Proof: the readers of `installedStoryCardPage`, `responsiveRecovery.startExecuti
 `voiceRecovery` and `voicePage` operations, plus
 `launches/agent-launch-(codex-effort|execution-checkout-warning|preparation-codex|host-switch-fresh)\.spec\.ts$`.
 Name each added reader from a grep of importers.
+
+Proof result: lint, typecheck and 57 cases passed across 24 spec files,
+including the readers of `installedStoryBoard().open`, the six
+`startExecution` responsive-session specs and the voice specs.
+`startExecution` finds "Start execution in Claude Code"; all its callers keep
+the default Host.

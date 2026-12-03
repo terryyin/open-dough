@@ -36,6 +36,7 @@ import { codexSkill } from "../../dashboard/test-support/support/codexLaunch.ts"
 import {
   chooseHost,
   radio,
+  selectHost,
 } from "../../dashboard/test-support/support/launchDialog.ts";
 import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
 
@@ -175,9 +176,7 @@ lateSkill(
     });
     await startSession(page, "Open Dough").click();
     const beforeSwitch = asks.length;
-    await startSessionDialog(page, "Open Dough")
-      .getByRole("combobox", { name: "Host" })
-      .selectOption("codex");
+    await selectHost(startSessionDialog(page, "Open Dough"), "codex");
     const codexDialog = page.getByRole("dialog", {
       name: "Start a session in Open Dough in Codex",
     });

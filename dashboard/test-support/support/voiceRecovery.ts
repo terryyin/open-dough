@@ -6,6 +6,7 @@ import type { voiceProvider } from "./voiceProvider.ts";
 import type { LaunchJourney } from "../launchJourney.ts";
 import { openTakenBacklog } from "../launchStoryCardPage.ts";
 import { openStartSession, startSessionField } from "../startSessionPage.ts";
+import { startButton } from "./launchDialog.ts";
 import {
   recordControl,
   seedVoiceKey,
@@ -60,9 +61,7 @@ export async function recoveredDialog(
   await expect(dialog.getByRole("alert")).toHaveText(message);
   await expect(startSessionField(dialog)).toHaveValue(originalDraft);
   await expect(startSessionField(dialog)).toBeEditable();
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeEnabled();
+  await expect(startButton(dialog)).toBeEnabled();
   await expect(recordControl(dialog)).toBeEnabled();
   await expect(
     dialog.getByRole("button", { name: "Stop recording", exact: true }),

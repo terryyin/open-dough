@@ -27,7 +27,7 @@ import {
   servedHomes,
 } from "./support/fixtureOriginRoute.ts";
 import { holdLaterTrunkTransfers } from "./laterTrunkTransfers.ts";
-import { radio } from "./support/launchDialog.ts";
+import { radio, startButton } from "./support/launchDialog.ts";
 import { originMain, type BoardOrigin } from "./support/originBacklog.ts";
 
 // Opens the Board of an installed project whose trunk follows `origin`'s
@@ -97,7 +97,7 @@ export function installedStoryBoard(page: Page) {
       await tapWhereShown(control);
     } else await control.click();
     const opened = workflow === "Execution" ? dialog : refinementDialog;
-    const start = opened.getByRole("button", { name: "Start", exact: true });
+    const start = startButton(opened);
     return {
       dialog: opened,
       instruction: instructionField(opened),

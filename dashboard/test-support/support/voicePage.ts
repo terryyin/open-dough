@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { startButton } from "./launchDialog.ts";
 import { apiKey, save, status } from "./openAISettingsPage.ts";
 import { settings, back } from "./systemSettingsPage.ts";
 
@@ -152,9 +153,7 @@ export async function recordClip(
   await expect(dialog.getByRole("status")).toHaveText(
     "Recording… Stop recording when you are finished.",
   );
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeDisabled();
+  await expect(startButton(dialog)).toBeDisabled();
   await expect(dialog.locator("textarea")).toHaveAttribute("readonly", "");
   await page.waitForFunction(
     (previous) =>

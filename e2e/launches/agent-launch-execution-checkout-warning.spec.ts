@@ -29,6 +29,7 @@ import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts
 import {
   existingChangesWarning,
   radio,
+  startButton,
 } from "../../dashboard/test-support/support/launchDialog.ts";
 import {
   openBacklog,
@@ -76,7 +77,7 @@ for (const [workflow, landing, landingLine] of [
     ).toBeChecked();
     await radio(dialog, "Workspace", "Execution checkout").check();
     await radio(dialog, "After checks", landing).check();
-    const start = dialog.getByRole("button", { name: "Start", exact: true });
+    const start = startButton(dialog);
     await expect(start).toHaveAccessibleDescription(
       `Execution checkout · One-shot · ${landing} No assignment is published; the ${
         workflow === "execution" ? "verified result" : "recorded refinement"
@@ -188,7 +189,7 @@ test("a clean execution checkout starts without a warning", async ({
   await radio(dialog, "Tracking", "One-shot").check();
   await radio(dialog, "Workspace", "Execution checkout").check();
   dashboard.claudeScenario("launched");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect(dialog).toBeHidden();
   await expect(existingChangesWarning(page).heading).toHaveCount(0);
   // Accepted: the launch goes on after the dialog closed.

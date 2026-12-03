@@ -18,6 +18,8 @@ import { expectServedHomesReach } from "../../dashboard/test-support/support/fix
 import {
   existingChangesWarning,
   radio,
+  selectHost,
+  startButton,
 } from "../../dashboard/test-support/support/launchDialog.ts";
 import {
   openBacklog,
@@ -45,7 +47,7 @@ test("effort-only story startup validates the actual established workspace rathe
   const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
   await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
+  await selectHost(dialog, "codex");
   await dialog
     .getByLabel("Reasoning effort", { exact: true })
     .selectOption("ultra");
@@ -53,7 +55,7 @@ test("effort-only story startup validates the actual established workspace rathe
     "configured model in the launch workspace",
   );
   expect(native.calls.filter((c) => c.method === "config/read")).toEqual([]);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect(
     installedStoryBoard(page).launchProblem("Story A"),
   ).toContainText("launch workspace's model", { timeout: 30_000 });
@@ -88,12 +90,12 @@ test("effort-only ad hoc dialog uses the configured model while omitting model o
     .getByRole("button", { name: "Start session in Open Dough" })
     .click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
+  await selectHost(dialog, "codex");
   await dialog
     .getByLabel("Reasoning effort", { exact: true })
     .selectOption("ultra");
   await dialog.getByRole("textbox").fill("Explain the build");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect
     .poll(() =>
       existsSync(launchStoreFile(dashboard.home))
@@ -142,14 +144,14 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   appendFileSync(`${origin.project}/.gitignore`, "tmp/\n");
   await pressStoryStart(card, "execution");
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
+  await selectHost(dialog, "codex");
   await dialog.getByLabel("Model", { exact: true }).selectOption("native-sol");
   await dialog
     .getByLabel("Reasoning effort", { exact: true })
     .selectOption("ultra");
   await radio(dialog, "Tracking", "One-shot").check();
   await radio(dialog, "Workspace", "Execution checkout").check();
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   const warning = existingChangesWarning(dialog);
   await expect(warning.heading).toBeVisible();
   expect(native.calls.filter((c) => c.method === "thread/start")).toEqual([]);
@@ -160,7 +162,7 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   await expect(
     dialog.getByLabel("Reasoning effort", { exact: true }),
   ).toHaveValue("ultra");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await warning.proceed.click();
   await expect
     .poll(
