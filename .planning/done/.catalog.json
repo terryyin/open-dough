@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-395_richer-done-follow-up-card-cues.json",
+      "identity": "SEED-395#richer-done-follow-up-card-cues",
+      "completedAt": "2026-12-03T12:53:28.697Z",
+      "blob": "22bad75009fc99c9785acd8c6bf64ceec26ad821"
+    },
+    {
       "fileName": "SEED-459_correct-live-work-color-and-session-entry-modes.json",
       "identity": "SEED-459#correct-live-work-color-and-session-entry-modes",
       "completedAt": "2026-12-03T12:14:32.672Z",
