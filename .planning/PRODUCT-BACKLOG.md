@@ -30,6 +30,7 @@ intent introduced or affected by a newly developed story.
 
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
 - [Retire inferred coverage residue](seeds/SEED-423-shrink-the-installed-distribution.md#retire-inferred-coverage-residue) — SEED-423#retire-inferred-coverage-residue ([plan](slice-plans/956-retire-inferred-coverage-residue/PLAN.md))
+- [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data ([plan](slice-plans/959-back-up-and-restore-dashboard-data/PLAN.md))
 
 ## Backlog list
 
@@ -38,7 +39,6 @@ intent introduced or affected by a newly developed story.
 - [Prefer E2E tests to drive development and optimize the retained suite before completion](seeds/SEED-365-e2e-development-and-test-optimization.md#drive-development-with-e2e-and-optimize-the-suite) — SEED-365#drive-development-with-e2e-and-optimize-the-suite
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
 - [Run Open Dough tasks in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud
-- [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Remove old dashboard deployments automatically](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-old-dashboard-deployments-automatically) — SEED-370#remove-old-dashboard-deployments-automatically
 - [Reorder backlog stories in the dashboard](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard) — SEED-386#reorder-backlog-stories-in-the-dashboard
