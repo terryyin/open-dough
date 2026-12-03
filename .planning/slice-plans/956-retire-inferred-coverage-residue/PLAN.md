@@ -7,7 +7,7 @@
 ## Provenance and findings
 
 The execution retrospective of
-[Report a missing exact run without inferring coverage](../../seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage)
+[Report a missing exact run without inferring coverage](https://github.com/terryyin/open-dough/blob/0b4c8353d05f59078ec20b68c7e000c11367345d/.planning/seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage)
 (plan 953, commits `424d553`..`492d4f0`) found no defect. It found this
 residue at `492d4f0`:
 

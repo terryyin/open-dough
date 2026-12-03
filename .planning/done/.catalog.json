@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-423_report-a-missing-exact-run-without-inferring-coverage.json",
+      "identity": "SEED-423#report-a-missing-exact-run-without-inferring-coverage",
+      "completedAt": "2026-12-03T02:55:16.858Z",
+      "blob": "377b0edce0198baec123134ae673bfe9f2d8a145"
+    },
+    {
       "fileName": "SEED-457_restore-live-dashboard-updates-after-a-redeploy.json",
       "identity": "SEED-457#restore-live-dashboard-updates-after-a-redeploy",
       "completedAt": "2026-12-02T23:33:23.415Z",
@@ -3636,12 +3642,6 @@
       "identity": "SEED-192#align-intent-story-lens",
       "completedAt": "2026-11-03T03:13:14.437Z",
       "blob": "fc8da1ec244545721886b5102356e769da7f253d"
-    },
-    {
-      "fileName": "SEED-192_inspect-hierarchical-proof-cost.json",
-      "identity": "SEED-192#inspect-hierarchical-proof-cost",
-      "completedAt": "2026-11-03T01:19:40.644Z",
-      "blob": "db528654ccbb99f553c4535e147c18c63c9bf8ff"
     }
   ],
   "unreadable": []
