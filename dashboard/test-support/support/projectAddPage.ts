@@ -2,6 +2,14 @@ import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { addedRepository, addedLocalPath } from "./projectAddMachine.ts";
 import { overviewResponseFacts } from "./overviewAnswerFacts.ts";
+import {
+  addProjectButton,
+  addProjectDialog,
+  back,
+  settings,
+  settingsHeading,
+} from "./systemSettingsPage.ts";
+import { expectProjectChoice } from "../projectChoice.ts";
 
 // Adds the sample project through the dialog, which selects it, and waits
 // until the sessions read asked after the addition answered with it.
@@ -29,16 +37,9 @@ export async function addProjectOnPage(page: Page) {
 // The dialog's steps alone: the sample project is added and selected, whatever
 // the page's reads of the machine's sessions then do.
 export async function addProjectThroughDialog(page: Page) {
-  if (
-    !(await page
-      .getByRole("heading", { name: "System settings", exact: true })
-      .isVisible())
-  )
-    await page
-      .getByRole("button", { name: "System settings", exact: true })
-      .click();
-  await page.getByRole("button", { name: "Add project", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add project", exact: true });
+  if (!(await settingsHeading(page).isVisible())) await settings(page).click();
+  await addProjectButton(page).click();
+  const dialog = addProjectDialog(page);
   const url = dialog.getByRole("textbox", { name: "GitHub URL" });
   const local = dialog.getByRole("textbox", { name: "Execution checkout" });
   await expect(url).toBeFocused();
@@ -49,10 +50,6 @@ export async function addProjectThroughDialog(page: Page) {
   await expect(local).toHaveValue(addedLocalPath);
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await page
-    .getByRole("button", { name: "Back to dashboard", exact: true })
-    .click();
-  await expect(
-    page.getByRole("radio", { name: "Sample App", exact: true }),
-  ).toBeChecked();
+  await back(page).click();
+  await expectProjectChoice(page, "Sample App");
 }

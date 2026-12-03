@@ -14,6 +14,7 @@ import {
   expectCompactProjectSelect,
   expectProjectChoice,
   expectVisibleProjectLabels,
+  projectTab,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   openUntilRead,
@@ -91,7 +92,7 @@ test("hiding a project removes it from the banner while keeping its settings row
 
   await back(page).click();
   await expectProjectChoice(page, "Open Dough");
-  await expect(page.getByRole("radio", { name: "Doughnut" })).toHaveCount(0);
+  await expect(projectTab(page, "Doughnut")).toHaveCount(0);
   await expectVisibleProjectLabels(page, visibleWithoutDoughnut);
 
   await page.setViewportSize({ width: 390, height: 844 });

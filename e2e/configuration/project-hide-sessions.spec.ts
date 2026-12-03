@@ -14,6 +14,7 @@ import {
   expectCompactProjectSelect,
   expectProjectChoice,
   expectVisibleProjectLabels,
+  projectTab,
   parts,
   sessionEntryShowing,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -107,7 +108,7 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
     .toContain(shortId);
   await expect(entry(sessionTitle)).toHaveAttribute("aria-current", "true");
 
-  await expect(page.getByRole("radio", { name: "Doughnut" })).toHaveCount(0);
+  await expect(projectTab(page, "Doughnut")).toHaveCount(0);
   await expectVisibleProjectLabels(page, visibleWithoutDoughnut);
   await expectProjectChoice(page, "Pygardon");
   await expect(page).toHaveURL(`${server.baseURL}/?project=pygardon`);
@@ -144,7 +145,7 @@ test("opening a hidden project's session from the Sessions sidebar attaches its 
     terminal.getByRole("heading", { name: sessionTitle, exact: true }),
   ).toBeVisible();
   await expect.poll(() => server.claudeAttaches()).toHaveLength(2);
-  await expect(page.getByRole("radio", { name: "Doughnut" })).toHaveCount(0);
+  await expect(projectTab(page, "Doughnut")).toHaveCount(0);
   await expectVisibleProjectLabels(page, visibleWithoutDoughnut);
   await expectProjectChoice(page, "Pygardon");
   await expect(page).toHaveURL(

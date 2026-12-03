@@ -17,11 +17,15 @@ import {
   identity,
   title,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { settings } from "../../dashboard/test-support/support/systemSettingsPage.ts";
+import {
+  addProjectButton,
+  settings,
+} from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import { expectFrameIconControl } from "../../dashboard/test-support/frameIconControl.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { productionSeedProjects } from "../../dashboard/server/projectConfigurationSeed.ts";
 import {
+  expectProjectChoice,
   parts,
   sessionEntryShowing,
   shortRevision,
@@ -63,12 +67,7 @@ test("production seeds its projects and shows a previously saved session", async
     .getByRole("radiogroup", { name: "Project" })
     .getByRole("radio");
   await expect(projectRadios).toHaveCount(productionSeedProjects.length);
-  await expect(
-    page.getByRole("radio", {
-      name: firstSeed.label,
-      exact: true,
-    }),
-  ).toBeChecked();
+  await expectProjectChoice(page, firstSeed.label);
   await expect(
     sessionEntryShowing(parts(page).taken, "claude:01234567-previous-session"),
   ).toBeVisible();
@@ -140,7 +139,7 @@ test("an existing empty list stays empty", async ({ page }) => {
     page.getByRole("heading", { name: "No projects configured" }),
   ).toBeVisible();
   await settings(page).click();
-  await expect(page.getByRole("button", { name: "Add project" })).toBeEnabled();
+  await expect(addProjectButton(page)).toBeEnabled();
   expect(readFileSync(fixture.configurationFile("preview"), "utf8")).toBe(
     "[]\n",
   );
@@ -182,7 +181,7 @@ test("development first start is empty and refuses the formerly fixed project", 
   ).toBeVisible();
   await expectFrameIconControl(settings(page), "System settings");
   await settings(page).click();
-  await expect(page.getByRole("button", { name: "Add project" })).toBeEnabled();
+  await expect(addProjectButton(page)).toBeEnabled();
   const response = await rawRequest({
     url: `${server.baseURL}/__authenticated-read?source=open-dough`,
     headers: { Origin: server.origin },

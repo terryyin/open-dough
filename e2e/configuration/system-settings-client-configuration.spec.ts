@@ -6,10 +6,12 @@ import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { machineHome } from "../../dashboard/test-support/machineLaunchRecords.ts";
 import {
+  addProjectButton,
   back,
   hideButton,
   projectRow,
   removeButton,
+  settingsHeading,
   showButton,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 
@@ -108,9 +110,7 @@ test("each Projects entry shows that project's Client configuration text or its 
   ]);
   const server = await fixture.start("preview");
   await page.goto(`${server.baseURL}/?view=settings`);
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toBeVisible();
+  await expect(settingsHeading(page)).toBeVisible();
   const alpha = projectRow(page, "Alpha");
   const beta = projectRow(page, "Beta");
   const gamma = projectRow(page, "Gamma");
@@ -130,7 +130,7 @@ test("each Projects entry shows that project's Client configuration text or its 
   await expect(epsilon).toContainText(invalidText.trim());
   await expect(epsilon).not.toContainText(alphaText.trim());
   await expect(alpha).toContainText("~/git/alpha");
-  await expect(page.getByRole("button", { name: "Add project" })).toBeVisible();
+  await expect(addProjectButton(page)).toBeVisible();
   await expect(hideButton(page, "Alpha")).toBeVisible();
   await expect(removeButton(page, "Alpha")).toBeVisible();
   await expect(showButton(page, "Alpha")).toHaveCount(0);
@@ -206,8 +206,6 @@ test("each Projects entry shows that project's Client configuration text or its 
     ).status,
   ).toBe(405);
   await back(page).click();
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toHaveCount(0);
+  await expect(settingsHeading(page)).toHaveCount(0);
   expect(readFileSync(alphaFile)).toEqual(beforeAlpha);
 });

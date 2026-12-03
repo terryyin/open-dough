@@ -13,6 +13,7 @@ import { processRunning } from "../../dashboard/test-support/support/processGrou
 import {
   back,
   settings,
+  settingsHeading,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import {
   expectTerminalText,
@@ -57,9 +58,7 @@ test("opening settings preserves one running native session and its attached ter
   await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await settings(page).click();
   await expect(terminal).toBeHidden();
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toBeVisible();
+  await expect(settingsHeading(page)).toBeVisible();
   // Viewport changes while settings hide the terminal; touch read, rotation,
   // and Back stay owned by
   // ../../dashboard/frontend-tests/configuration/system-settings-look.spec.ts.

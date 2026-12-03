@@ -11,10 +11,13 @@ import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
 export const row = (page: Page) =>
   page.locator(".project-actions-end").getByRole("status");
 
+// The Settings view's Feedback maintenance section.
+export const section = (page: Page) =>
+  page.getByRole("region", { name: "Feedback maintenance", exact: true });
+
 // The Feedback maintenance section's line on the due date and last launch.
 export const settingsLine = (page: Page) =>
-  page
-    .getByRole("region", { name: "Feedback maintenance", exact: true })
+  section(page)
     .getByRole("status")
     .filter({ hasText: "Last automatic launch" });
 

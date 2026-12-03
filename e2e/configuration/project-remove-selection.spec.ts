@@ -10,7 +10,10 @@ import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { projectAddMachine } from "../../dashboard/test-support/support/projectAddMachine.ts";
 import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import { homeReviewRepository } from "../../dashboard/test-support/support/reviewRepositoryFixture.ts";
-import { expectProjectChoice } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  expectProjectChoice,
+  projectTab,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,
@@ -34,23 +37,15 @@ test("direct settings reload knows the selected project; unselected removal pres
   await page.goto(`${server.baseURL}/?project=pygardon&view=settings`);
   await removeProject(page, "Doughnut");
   await back(page).click();
-  await expect(
-    page.getByRole("radio", { name: "Pygardon", exact: true }),
-  ).toBeChecked();
+  await expectProjectChoice(page, "Pygardon");
   await settings(page).click();
   await page.reload();
   await removeProject(page, "Pygardon");
   await back(page).click();
-  await expect(
-    page.getByRole("radio", { name: "Terry Talks", exact: true }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("radio", { name: "Pygardon", exact: true }),
-  ).toHaveCount(0);
+  await expectProjectChoice(page, "Terry Talks");
+  await expect(projectTab(page, "Pygardon")).toHaveCount(0);
   await reloadUntilRead(page);
-  await expect(
-    page.getByRole("radio", { name: "Terry Talks", exact: true }),
-  ).toBeChecked();
+  await expectProjectChoice(page, "Terry Talks");
 });
 
 test("removing the first project selects its next neighbor and reads that project's actual repository", async ({
@@ -68,15 +63,11 @@ test("removing the first project selects its next neighbor and reads that projec
     ConfiguredProject,
     ...ConfiguredProject[],
   ];
-  await expect(
-    page.getByRole("radio", { name: removed.label, exact: true }),
-  ).toBeChecked();
+  await expectProjectChoice(page, removed.label);
   await settings(page).click();
   await removeProject(page, removed.label);
   await back(page).click();
-  await expect(
-    page.getByRole("radio", { name: nextProject.label, exact: true }),
-  ).toBeChecked();
+  await expectProjectChoice(page, nextProject.label);
   await expect(settings(page)).toBeFocused();
   await expectProjectChoice(page, nextProject.label);
   // Opened from its verified Git trunk, the neighbor's records are read from
