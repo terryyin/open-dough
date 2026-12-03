@@ -65,9 +65,12 @@ represents and which collected build supplies its timing.
 - The relevant SEED-413 renovation is complete. The surviving workflows from
   the original inventory are [Done prior builds](../../e2e/intent/intent-ci-done-prior-build.spec.ts)
   and [Done prior-build provenance](../../e2e/intent/intent-ci-done-prior-provenance.spec.ts).
-  Run their three cases locally at two workers under load 20–30. Record which
-  cases hold their observations and which still miss them. Repair reproduced
-  misses at the causal boundary using the existing observation that owns it.
+  Run their three cases on the awake, AC-powered target Mac at two workers
+  while one-minute load stays between 30 and 40. Use ordinary parallel work
+  when it supplies that load, with bounded CPU contention on the same Mac as
+  a fallback. Record the workload and which cases hold or miss their
+  observations. Repair reproduced misses at the causal boundary using the
+  existing observation that owns it.
 - Keep real landing receipt handling and CI collection where the journey
   exercises them. Keep the build-provenance cases on the real published review
   and authenticated history reads. Use MakeMe for domain inputs and keep

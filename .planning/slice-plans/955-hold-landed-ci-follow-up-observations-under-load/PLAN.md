@@ -46,29 +46,31 @@ only after observing it on the current test path.
 
 | Consuming operation | Preparation observation | Remaining evidence |
 | --- | --- | --- |
-| The E2E runner reaches collected restart/refresh, equivalent-parent provenance and later-build provenance at two workers. | On the AC-powered 16-logical-core Mac, Node 24.21.0 and locked Chromium 158.0.8127.18, the owned checkout at `279f3f88ca` passed the command below four times on 2026-12-03. Its `--list` form selected exactly these three cases. The first round started at one-minute load 19.53 and ended at 20.62, with case durations 12.0 s, 9.7 s and 9.7 s respectively. The other rounds each passed 3/3 with samples between 13.39 and 19.10. | Slice 1 owns the baseline wholly within the agreed natural load profile. Available samples give no complete qualifying run and no reproduced miss. Wait for a window supplied by ordinary parallel work on the target host. |
+| The E2E runner reaches collected restart/refresh, equivalent-parent provenance and later-build provenance at two workers. | On the AC-powered 16-logical-core Mac, Node 24.21.0 and locked Chromium 158.0.8127.18, the owned checkout at `279f3f88ca` passed the command below four times on 2026-12-03. Its `--list` form selected exactly these three cases. The first round started at one-minute load 19.53 and ended at 20.62, with case durations 12.0 s, 9.7 s and 9.7 s respectively. The other rounds each passed 3/3 with samples between 13.39 and 19.10. | Slice 1 owns the baseline at one-minute load 30–40 on the target Mac. Available samples give no complete qualifying run and no reproduced miss. Use a window from ordinary work or the approved controlled CPU workload. |
 | A synchronization repair addresses the first operation that actually misses its observation. | Current setup reaches the persisted summary, reviewed landing and authenticated history paths above. All observed runs finished within their budgets. | Slice 1 captures the failing step and separates collection, response, render and case-budget misses before either repair slice runs. |
 
 ## Outside-in proof
 
 | Promise | Owning slice and observation |
 | --- | --- |
-| The selected execution landing survives restart and later same-story publication. Refresh keeps the prior average and chart, with zero additional Actions calls. | Slice 1 baseline and Slice 2 if needed. The existing prior-build case checks the persisted summary, selected timing, prior count and average, change cue, chart, scroll, refresh and provider request count. |
-| Equivalent and later measurements read history at the represented landing and give its selected build the correct timing and explanation. | Slice 1 baseline and Slice 3 if needed. Both provenance cases check the historical review, requested revision, selected mark, timing, average and change. |
-| Both specs retain every observation at the agreed budgets and give the same local and hosted verdict. | Slice 1 qualifies unchanged cases. The last repair slice, when needed, repeats the full three-case command three consecutive times at equivalent load and accounts for affected consumers. Verify the cases in the applicable hosted `ci.yml` E2E proof on the delivered revision, or matching published proof for unchanged paths. |
+| The selected execution landing survives restart and later same-story publication. Refresh keeps the prior average and chart, with zero additional Actions calls. | Slice 1. The prior-build case checks the persisted summary, selected timing, prior count and average, change cue, chart, scroll, refresh and provider request count. |
+| Equivalent and later measurements read history at the represented landing and give its selected build the correct timing and explanation. | Slice 1. Both provenance cases check the historical review, requested revision, selected mark, timing, average and change. |
+| Both specs retain every observation at the agreed budgets and give the same local and hosted verdict. | Slice 1 qualifies all three cases with three consecutive runs and matching published `ci.yml` E2E proof. |
 
 ## Slices
 
 ### 1. Identify any Done history observation that still misses under load
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
-Behavior: On an awake AC-powered Mac during ordinary parallel workload, run the
-three cases at two workers and sample one-minute load before, during and after
-each run. Count runs whose samples stay in 20–30. Record the revision, load
-samples, verdicts, elapsed times and first failing operation. Retain the
+Behavior: On the awake AC-powered target Mac, run the three cases at two
+workers and sample one-minute load before, during and after each run. Count
+runs whose samples stay in 30–40. Use ordinary parallel work when it supplies
+the load. Otherwise use bounded background CPU workers, record their count and
+priority, and stop only those workers when the proof ends. Record the revision,
+load samples, verdicts, elapsed times and first failing operation. Retain the
 relevant runner output and available trace for a qualifying failure. Three
 consecutive qualifying passes settle an unchanged case. If all three qualify,
 record the proof and close the repair slices as unnecessary through plan
@@ -79,39 +81,6 @@ reassessment if the cause crosses the planned boundaries or effort.
 Proof: The focused command below exercises all three cases. Retain the
 profile samples alongside the result and use the matching hosted proof for
 unchanged journeys.
-
-### 2. The collected landing remains readable through restart and refresh
-
-Type: Behavior
-Status: planned
-Estimate: 8–15 active minutes
-
-Behavior: If Slice 1 reproduces a miss in the collected publication journey,
-trace the landing receipt through the collector's persisted attempt and the
-restarted reader's history request. Correct the observed synchronization or
-setup defect using the matching signal. Keep the real collector and reader
-restart, the full history assertions and provider-call count.
-
-Proof: Replay the complete prior-build case, including the later publication
-and refresh. Use the focused command, repeated load proof and consumer checks
-below. If the case qualifies unchanged, reuse Slice 1's matching evidence.
-
-### 3. Equivalent and later builds retain the represented landing's provenance
-
-Type: Behavior
-Status: planned
-Estimate: 8–15 active minutes
-
-Behavior: If either provenance case misses an observation, trace the
-published review response, the request for the represented landing and the
-history readout. Correct the observed synchronization or setup defect within
-the existing read or page owner. Keep distinct landing, completion and
-measurement revisions, and the existing assertions for both selections.
-
-Proof: Replay both provenance cases from opening Done Intent through reading
-the selected timing and comparison identity. Use the focused command,
-repeated load proof and consumer checks below. If both cases qualify
-unchanged, reuse Slice 1's matching evidence.
 
 ## Local verification and delivery
 
@@ -147,7 +116,67 @@ hosted CI gates. Preserve runner budgets and assertions throughout.
   Use the existing product readiness signals at their owners.
 - Follow [ADR 0002, Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
   by reusing each signal at its owning operation.
-- Slice-plan refinement was unnecessary. The baseline resolves uncertain
-  symptoms first. The collection/restart and provenance reads have independent
-  proof loops. There are no remaining slice concerns outside the bounded
-  load probe.
+- The three qualifying runs met the collection/restart and provenance
+  promises, so the two conditional repair slices were removed. The focused
+  baseline and the hosted proof cover every case at the existing budgets.
+
+## Execution context
+
+- Story Branch Mode uses `codex/hold-landed-ci-follow-up-observations-under-load`
+  in the linked worktree of the same name under `.worktrees/`. The publisher is
+  `dashboard-territory.local-open-dough` and the assigned agent is Tsukasa-chan.
+- Starting revision `39f8f7b72af3fa3d6b1d11122bacaae573222ab8`. The Take and
+  current branch candidate `62df35e750dd9173eb2e8ee290193eab90e4b11e` were
+  confirmed on the remote story branch and `origin/main` at startup.
+- The checkout passed the locked npm install, native Chromium check, authored
+  lint, and Playwright listing of the three planned cases. The story-branch
+  `ci.yml` observer `seed-319-44382dec` was stopped with zero unread events.
+
+## Execution evidence
+
+- All three cases passed in hosted E2E shard 3 on
+  `bc74db7ea56cca3fcb47e838455ee9f8345f94b7`. The shard's
+  `e2e-case-3.json` proof fragment records the collected restart and refresh
+  case at 1/1 (5.236 s) and the equivalent and later build cases at 2/2
+  (9.548 s combined). The collected case observes the persisted attempt,
+  restarted history, refresh read and Actions count. The provenance cases
+  observe the published review, requested revision and selected timing.
+  The tested revision and current candidate differ only in `.planning/`.
+  [Hosted CI run and proof artifacts](https://github.com/terryyin/open-dough/actions/runs/47003412039)
+- On December 3, 2026, 16 one-minute load samples from 08:42:19 to 08:44:49
+  SGT ranged from 3.27 to 5.36 on the AC-powered 16-logical-core Mac at the
+  current candidate. Slice 1 deferred the focused E2E command. The sample log
+  and run record are in checkout Git evidence under
+  `slice-1-natural-load-20261203T084219`.
+- On December 3, 2026, Terry approved testing around one-minute load 35 and
+  using controlled CPU contention on this Mac when ordinary work falls short.
+  Execution uses 30–40 as the qualifying band and retains the two-worker
+  runner, three consecutive qualifying passes and current time budgets. The
+  one-minute load was 5.18–5.58 at the resumed proof preflight, so Slice 1
+  uses the local controlled workload.
+- The initial CPU calibration used 32 workers at nice +5 and overshot after
+  Playwright started. It stopped with no case verdict and reaped those workers.
+  For the second trial, the supervisor adjusted the number of CPU workers
+  from the observed load. The trial sampled about every five seconds, including
+  before and after each run, with 9–20 nice +5 workers active during sampling
+  and up to 25 in calibration. All 36 owned processes were reaped at exit.
+- On `62df35e750dd9173eb2e8ee290193eab90e4b11e`, the focused command in
+  Local verification and delivery passed three consecutive times with two
+  workers and zero retries. All nine case observations passed. The maximum
+  case times were 15.0 s for restart and refresh, 10.2 s for equivalent build
+  provenance, and 10.4 s for later build provenance. The run records and
+  load samples are in checkout Git evidence under `controlled-load-2.xdmgBl`.
+
+  | Run | Sampled one-minute load | Samples | Command elapsed | Verdict |
+  | --- | --- | --- | --- | --- |
+  | 1 | 35.14–37.79 | 11 | 46.8 s | 3/3 passed |
+  | 2 | 31.87–33.93 | 8 | 30.9 s | 3/3 passed |
+  | 3 | 31.61–32.41 | 8 | 33.4 s | 3/3 passed |
+
+## Story obligations
+
+### G1. Qualifying local load proof remains open
+
+Reported: slice 1 — "All three qualifying local observations and three consecutive qualifying passes remain open."
+Story clause: "Three consecutive runs in the local profile above establish that the cases hold their observations."
+Disposition: proved by slice 1: three qualifying runs in Execution evidence, with all three cases passing per run.
