@@ -16,7 +16,9 @@ import { addProjectOnPage } from "../../dashboard/test-support/support/projectAd
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { identity } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
+  expectProjectChoice,
   parts,
+  projectTab,
   sessionEntryShowing,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { machineHome } from "../../dashboard/test-support/machineLaunchRecords.ts";
@@ -30,12 +32,14 @@ import {
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openSessionsSidebar } from "../../dashboard/test-support/sessionsSidebarPage.ts";
 import {
+  addProjectButton,
   back,
   confirmRemoval,
   removeButton,
   removeDialog,
   removeProject,
   settings,
+  settingsHeading,
 } from "../../dashboard/test-support/support/systemSettingsPage.ts";
 let fixture: ReturnType<typeof projectAddMachine>;
 test.beforeEach(() => {
@@ -128,15 +132,9 @@ test("removing a configured project retains its checkout and records, hides sess
     await removeProject(page, "Sample App");
     await expect(removeDialog(page, "Sample App")).toBeHidden();
     await back(page).click();
-    await expect(
-      page.getByRole("radio", { name: "Sample App", exact: true }),
-    ).toHaveCount(0);
-    const openDough = page.getByRole("radio", {
-      name: "Open Dough",
-      exact: true,
-    });
-    await expect(openDough).toBeChecked();
-    await expect(openDough).not.toBeFocused();
+    await expect(projectTab(page, "Sample App")).toHaveCount(0);
+    await expectProjectChoice(page, "Open Dough");
+    await expect(projectTab(page, "Open Dough")).not.toBeFocused();
     await expect(settings(page)).toBeFocused();
     await untilPublishedWorkRead(page);
     await expect(taken).not.toContainText(story.title, {
@@ -175,7 +173,7 @@ test("removing a configured project retains its checkout and records, hides sess
   await expect(parts(page).project.getByRole("radio")).toHaveCount(
     remainingIds.length,
   );
-  await expect(page.getByRole("radio", { name: "Sample App" })).toHaveCount(0);
+  await expect(projectTab(page, "Sample App")).toHaveCount(0);
   await addProjectOnPage(page);
   await expectRetainedStorySession();
   await openSessionsSidebar(page);
@@ -193,20 +191,14 @@ test("removing the last project leaves a persistent focused empty state", async 
   await addProjectOnPage(page);
   await settings(page).click();
   await removeProject(page, "Sample App");
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Add project", exact: true }),
-  ).toBeFocused();
+  await expect(settingsHeading(page)).toBeVisible();
+  await expect(addProjectButton(page)).toBeFocused();
   await expect(removeButton(page, "Sample App")).toHaveCount(0);
   expect(
     JSON.parse(readFileSync(fixture.configurationFile("dev"), "utf8")),
   ).toEqual([]);
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "System settings", exact: true }),
-  ).toBeVisible();
+  await expect(settingsHeading(page)).toBeVisible();
   await back(page).click();
   await expect(
     page.getByRole("heading", { name: "No projects configured" }),
@@ -237,7 +229,5 @@ test("failed row removal keeps configuration, confirmation feedback and retry", 
   await expect(dialog).toBeHidden();
   await expect(removeButton(page, "Pygardon")).toHaveCount(0);
   await back(page).click();
-  await expect(
-    page.getByRole("radio", { name: "Terry Talks", exact: true }),
-  ).toBeChecked();
+  await expectProjectChoice(page, "Terry Talks");
 });

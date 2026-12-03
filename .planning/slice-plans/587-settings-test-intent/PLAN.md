@@ -64,7 +64,7 @@ by its own spec in the slice that makes it.
 
 ### 1. Project-management workflows reach project choice and Settings controls through their owners
 Type: Behavior
-Status: planned
+Status: done
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- e2e/configuration/project- e2e/configuration/system-settings-client-configuration e2e/configuration/system-settings-running-session e2e/stories/recently-done-progressive-added-project e2e/sessions/project-restored-session e2e/launches/session-instruction-voice`
 exits 0. It covers the changed specs and the transitive consumers of
 `projectAddPage.ts` and `systemSettingsPage.ts` that this slice touches. Grep
@@ -126,6 +126,17 @@ assertions pass.
   [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
   by link into every delegation and repair handoff. Keep default timeouts and
   never use `test.slow()`. Keep the strict quiet reporter for proof runs.
+
+## Learnings
+
+- Slice 1: the **Add project** dialog locator lives in `systemSettingsPage.ts`
+  beside the button (as `removeDialog` does), not in `projectAddPage.ts`, so
+  the rename edit site stays one owner. `projectAddPage.ts` also uses the
+  owner's `back` and `expectProjectChoice`. Absence re-checks that could not
+  skip their action without failing earlier moved the assertion before the
+  action or swapped the label; each failed at the changed assertion.
+- Specs outside `e2e/configuration/` still spell the **System settings**
+  heading; they are outside this story's scope.
 
 ## Refinement and concerns
 

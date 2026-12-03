@@ -16,6 +16,10 @@ import { restMembershipAsked } from "../../dashboard/test-support/originObservat
 import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import { git } from "../../dashboard/test-support/support/launchLanding.ts";
 import { addProjectOnPage } from "../../dashboard/test-support/support/projectAddPage.ts";
+import {
+  addProjectButton,
+  addProjectDialog,
+} from "../../dashboard/test-support/support/systemSettingsPage.ts";
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import {
   startSessionDialog,
@@ -29,6 +33,7 @@ import {
   expectProjectChoice,
   expectPublishedRevision,
   parts,
+  projectTab,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   projectAddMachine,
@@ -134,9 +139,7 @@ test("Add in empty development leaves the production list on the same machine un
   );
   await reloadUntilRead(productionPage);
   await expect(parts(productionPage).project.getByRole("radio")).toHaveCount(4);
-  await expect(
-    productionPage.getByRole("radio", { name: "Sample App" }),
-  ).toHaveCount(0);
+  await expect(projectTab(productionPage, "Sample App")).toHaveCount(0);
   await productionPage.close();
 });
 
@@ -199,8 +202,8 @@ test("project settings errors retain the form draft and predecessor and allow ex
   const file = fixture.configurationFile("preview");
   const predecessor = readFileSync(file, "utf8");
   await page.goto(`${server.baseURL}/?view=settings`);
-  await page.getByRole("button", { name: "Add project", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add project", exact: true });
+  await addProjectButton(page).click();
+  const dialog = addProjectDialog(page);
   const url = dialog.getByRole("textbox", { name: "GitHub URL" });
   await url.fill("not a repository");
   await dialog
