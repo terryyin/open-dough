@@ -23,6 +23,7 @@ import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
+import { preparationAssignmentRef } from "../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
 const instruction = "Focus on the examples.";
@@ -184,12 +185,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   expect(
     execFileSync(
       "git",
-      [
-        "-C",
-        workspace,
-        "rev-parse",
-        "refs/worktree/dough/preparation-assignment",
-      ],
+      ["-C", workspace, "rev-parse", preparationAssignmentRef],
       { encoding: "utf8" },
     ).trim(),
   ).toBe(publishedSha);

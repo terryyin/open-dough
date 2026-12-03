@@ -1,9 +1,11 @@
-// Shared by the startup recovery specs (./responsive-session-recovery*.spec.ts):
-// what a story's frame and Startup recovery show of Story A's execution start
-// in need of reconciliation, starting that execution, the workspaces made for
-// it, a server restarted on the same machine and port, after the one that
-// accepted it closed with its start let through or as it is, and another writer's
-// removal of Story A from origin's backlog.
+// Shared by the startup recovery specs (./responsive-session-recovery*.spec.ts)
+// and the other launch journeys that Recheck a start: Startup recovery's
+// Recheck of any start, and what a story's frame and Startup recovery show of
+// Story A's execution start in need of reconciliation, starting that
+// execution, the workspaces made for it, a server restarted on the same
+// machine and port, after the one that accepted it closed with its start let
+// through or as it is, and another writer's removal of Story A from origin's
+// backlog.
 
 import { execFile } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -35,7 +37,17 @@ export const needsReconciliation = "Startup needs reconciliation";
 export const subject = `Story A (${queuedIdentity})`;
 export const continueLabel = `Continue execution start of ${subject}`;
 
-export const recoveryOf = (page: Page) => parts(page).startupRecovery;
+// Startup recovery's Recheck of the start named `subject`.
+export const recheckOf = (page: Page, subject: string) =>
+  parts(page).startupRecovery.getByRole("button", {
+    name: `Recheck ${subject}`,
+  });
+
+// Rechecks that start; Startup recovery leaves once it is settled.
+export async function recheckStartup(page: Page, subject: string) {
+  await recheckOf(page, subject).click();
+  await expect(parts(page).startupRecovery).toHaveCount(0, { timeout: 30_000 });
+}
 
 // The story's frame is protected and said statically, with nothing moving
 // and no answer beside its unavailable actions, which, like the card, are
@@ -62,14 +74,12 @@ export async function expectStaticallyProtected(card: Locator) {
 
 // Startup recovery offers Recheck and Continue for Story A's execution start.
 export async function expectRecoveryOffered(page: Page) {
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(
     `${subject} · execution start in Claude Code`,
   );
   await expect(recovery).toContainText(needsReconciliation);
-  await expect(
-    recovery.getByRole("button", { name: `Recheck ${subject}` }),
-  ).toBeEnabled();
+  await expect(recheckOf(page, subject)).toBeEnabled();
   await expect(
     recovery.getByRole("button", { name: continueLabel }),
   ).toBeEnabled();

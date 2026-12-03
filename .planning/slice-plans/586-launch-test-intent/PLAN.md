@@ -256,7 +256,7 @@ which went from 138 to 134 lines. Proof: the touch case passed.
 
 ### 8. Read the startup answer and chosen recovery
 Type: Behavior
-Status: planned
+Status: done
 
 Given a retained preparation or a responsive startup needing reconciliation,
 Retry or Recheck leads to the same assignment, a precise lost-workspace
@@ -290,6 +290,21 @@ for candidate Git mechanics where appropriate. Keep the observed SHA and
 intentional deletion visible, and keep
 [released-installation-preparation](../../../e2e/launches/released-installation-preparation.spec.ts)
 as the independent tagged-install oracle.
+
+Delivered: the `recoveryOf` aliases are gone, and their 17 readers use
+`parts(page).startupRecovery`. `responsiveRecovery.ts` owns `recheckOf` and
+`recheckStartup`, replacing seven Recheck locators and six inline Recheck
+blocks. Four cases pass their own note to `describedBy` and no longer read
+`openSessionStartReason`. Three preparation specs use
+`preparationAssignmentRef`, while the released-installation case keeps its
+literal ref. A one-in-35 flake in the claude-verification "held for the open
+session" case came from `showPublished`. A reloaded read joined a trunk check
+that began before the published advance, so it kept the earlier revision.
+`showPublished` now waits for the page's reads to be answered before it
+advances. The cause comes from the trace timing and has not been reproduced on
+demand. Proof: the alias-reader and `showPublished` reader gate (42 cases),
+20/20 repeats of that case, and the refactor's Recheck readers (16 cases) all
+passed.
 
 ## Preparation observations
 

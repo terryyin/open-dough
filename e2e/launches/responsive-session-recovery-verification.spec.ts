@@ -16,7 +16,7 @@ import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   expectRecoveryOffered,
-  recoveryOf,
+  recheckStartup,
   startExecution,
   subject,
   worktrees,
@@ -88,11 +88,7 @@ test("Recheck trusts the start's own record after its kept start was removed, ev
   expect(listed?.cwd).not.toBe(realpathSync(origin.project));
   await expectRecoveryOffered(page);
 
-  await recoveryOf(page)
-    .getByRole("button", { name: `Recheck ${subject}` })
-    .click();
-
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await recheckStartup(page, subject);
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
   await expect(await storyInspect(takenStory)).toBeEnabled();
   expect((await attempts(dashboard))[0]?.outcome).toEqual({
@@ -160,11 +156,7 @@ test("Recheck records the session listed in the start's workspace, not one of th
   });
   await expectRecoveryOffered(page);
 
-  await recoveryOf(page)
-    .getByRole("button", { name: `Recheck ${subject}` })
-    .click();
-
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await recheckStartup(page, subject);
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
   expect((await attempts(dashboard))[0]?.outcome).toEqual({
     kind: "launched",
@@ -202,11 +194,7 @@ test("Recheck of a one-shot start, which publishes no Take, keeps its one-shot p
   expect(policyOf(kept ?? {}).tracking).toBe("one-shot");
   await expectRecoveryOffered(page);
 
-  await recoveryOf(page)
-    .getByRole("button", { name: `Recheck ${subject}` })
-    .click();
-
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await recheckStartup(page, subject);
   await expect(storyCardSessions(story)).toHaveCount(1);
   await expect(await storyInspect(story)).toBeEnabled();
   const record = onlyKeptLaunch(dashboard);

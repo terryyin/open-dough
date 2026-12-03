@@ -27,7 +27,6 @@ import {
   queuedClaudePreviewTest as test,
 } from "../../dashboard/test-support/responsiveStart.ts";
 import {
-  recoveryOf,
   subject,
   worktrees,
 } from "../../dashboard/test-support/responsiveRecovery.ts";
@@ -125,7 +124,7 @@ for (const workflow of ["execution", "refinement"] as const) {
         }),
       ]);
       const card = workflow === "execution" ? takenStory : story;
-      const recovery = recoveryOf(page);
+      const recovery = parts(page).startupRecovery;
       await expectProtected(card);
       await expect(card.locator(".launch-problem")).toHaveText(
         `Launch failed: ${stopped.outcome.explanation}`,

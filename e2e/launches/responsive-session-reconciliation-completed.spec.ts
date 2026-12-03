@@ -23,7 +23,6 @@ import {
   expectRecoveryOffered,
   expectStaticallyProtected,
   needsReconciliation,
-  recoveryOf,
   restart,
   startExecution,
 } from "../../dashboard/test-support/responsiveRecovery.ts";
@@ -35,6 +34,7 @@ import {
 import { reportingChild } from "../../dashboard/test-support/support/completionRecovery.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -104,7 +104,7 @@ test("a start whose server closed while its session launched reconciles once tha
     // While the latest read fails, the settled start waits and says why.
     const reconnect = published.disconnectGit();
     await reloadUntilRead(page);
-    const recovery = recoveryOf(page);
+    const recovery = parts(page).startupRecovery;
     await expect(recovery).toContainText(
       `${waiting}: The latest read of published work failed`,
       { timeout: 30_000 },
@@ -129,7 +129,7 @@ test("a start whose server closed while its session launched reconciles once tha
     await expect(takenStory).not.toContainText(waiting);
     await expect(takenStory).not.toContainText(needsReconciliation);
     await expect(await storyInspect(takenStory)).toBeEnabled();
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
     await expect
       .poll(async () => (await attempts(restarted))[0]?.reconciledAt, {
@@ -159,7 +159,7 @@ test("a start whose server closed while its session launched reconciles once tha
     await reloadUntilRead(page);
     await expect(takenStory).not.toContainText(waiting);
     await expect(await storyInspect(takenStory)).toBeEnabled();
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
   } finally {
     await restarted.close();
   }

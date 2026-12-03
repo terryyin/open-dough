@@ -17,13 +17,13 @@ import {
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
+import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import { publishMain } from "../../dashboard/test-support/committedOriginRepo.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   commitOn,
   expectProtected,
@@ -38,8 +38,8 @@ import {
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
+const openSessionDescription = describedBy(
+  "This story has an open session. Mark it done or delete its record to start another.",
 );
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
@@ -182,7 +182,7 @@ test("a Take's older snapshot arriving late and an unrelated revision keep it pr
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
   await expect(await storyInspect(takenStory)).toBeEnabled();
   await expect(takenStory).not.toContainText(waiting);
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
   expect(questions()).toEqual(firstChecks);
   expect(published.compares).toEqual([]);
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);

@@ -10,6 +10,7 @@ import { backlogLaunchers, instructionField } from "./launchStoryCardPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,
+  untilPageReadsAnswered,
   untilPageRequestsAnswered,
 } from "./pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
@@ -60,6 +61,9 @@ export async function openInstalledStoryBoard(
   return {
     ...installedStoryBoard(page),
     async showPublished() {
+      // A trunk check the page still awaits began before the move; the
+      // reloaded page's read would join it and keep the earlier revision.
+      await untilPageReadsAnswered(page);
       const revision = await originMain(origin);
       for (const home of pinned) home.release();
       published.advanceTo(revision);

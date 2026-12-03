@@ -5,10 +5,10 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import type { Page } from "@playwright/test";
 import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
 import { attempts } from "./agentLaunchBoundary.ts";
-import { parts } from "./dashboardParts.ts";
 import { expect } from "./dashboardTest.ts";
 import { openInstalledStoryBoard } from "./installedStoryCardPage.ts";
 import { readyStory } from "./launchJourney.ts";
+import { recheckOf } from "./responsiveRecovery.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import type { StartOrigin } from "./support/startOrigin.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
@@ -19,7 +19,6 @@ export const subject = `${readyStory} (${identityB})`;
 export const storyRequest = makeMe.aLaunchRequest
   .executing({ identity: identityB, title: readyStory })
   .please();
-export const recoveryOf = (page: Page) => parts(page).startupRecovery;
 
 export async function attemptOf(dashboard: DashboardServer, id: string) {
   const attempt = (await attempts(dashboard)).find((entry) => entry.id === id);
@@ -61,9 +60,7 @@ export async function uncertainLaunch(
   const [call] = dashboard.claudeLaunchCalls();
   const argv = call?.argv ?? [];
   const attempt = await attemptOf(dashboard, attemptId);
-  await expect(
-    recoveryOf(page).getByRole("button", { name: `Recheck ${subject}` }),
-  ).toBeEnabled();
+  await expect(recheckOf(page, subject)).toBeEnabled();
   return {
     card: board.card(readyStory),
     start: await board.action(readyStory, "Execution"),

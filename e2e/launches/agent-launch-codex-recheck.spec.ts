@@ -4,6 +4,7 @@
 import { agentVerifyEndpoint } from "../../dashboard/src/agentLaunch.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
+import { recheckOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   notRefinedIdentity,
   queuedDashboardRepository,
@@ -55,7 +56,7 @@ test("Recheck rereads evidence and published state without verifying a Codex sta
   const [before] = await attempts(dashboard);
   await page.reload();
   const recovery = parts(page).startupRecovery;
-  const recheck = recovery.getByRole("button", { name: `Recheck ${subject}` });
+  const recheck = recheckOf(page, subject);
   await expect(recheck).toBeEnabled();
   const verifications: string[] = [];
   page.on("request", (sent) => {

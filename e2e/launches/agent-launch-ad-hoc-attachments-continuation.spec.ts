@@ -7,10 +7,7 @@ import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
-import {
-  needsReconciliation,
-  recoveryOf,
-} from "../../dashboard/test-support/responsiveRecovery.ts";
+import { needsReconciliation } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   expectCopiedAttachmentPath,
   launchAttachmentClaimsRoot,
@@ -24,6 +21,7 @@ import {
   stored,
   test,
 } from "../../dashboard/test-support/support/codexLaunch.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
@@ -53,7 +51,7 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
   await expect(dialog).toBeHidden();
 
   // The start publishes a real Take before the native exchange settles it.
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(needsReconciliation, {
     timeout: launchWaitMs,
   });
@@ -91,7 +89,7 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
       name: "Continue session start of Ad hoc session",
     })
     .click();
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await expect(parts(page).startupRecovery).toHaveCount(0, { timeout: 30_000 });
 
   await expect
     .poll(() => native.calls.filter((call) => call.method === "turn/start"))

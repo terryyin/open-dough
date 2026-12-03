@@ -26,7 +26,6 @@ import {
 import {
   expectRecoveryOffered,
   expectStaticallyProtected,
-  recoveryOf,
   worktrees,
 } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
@@ -113,7 +112,7 @@ test("a server killed before the warning leaves a live script running; its exit 
     await expect(
       story.locator(".story-card-startup-progressing"),
     ).toContainText("Still starting after 2 minutes.");
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     expect(
       await answerOf<Problem>(continueAttempt(restarted, accepted.id)),
     ).toMatchObject({
