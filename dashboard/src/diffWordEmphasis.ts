@@ -2,7 +2,13 @@
 // removed-then-added block, compared as one word stream (line breaks as spaces).
 
 import type { DiffLine } from "./unifiedDiff.ts";
-import { wordAlignmentGaps } from "./diffWordAlignment.ts";
+import {
+  isIdentifierWord,
+  type PairedEdges,
+  type WordRun,
+  wordAlignmentGaps,
+  wordPattern,
+} from "./diffWordAlignment.ts";
 
 export type EmphasizedRange = {
   readonly start: number;
@@ -18,8 +24,6 @@ type FlatToken = {
   readonly text: string;
   readonly chars: readonly (FlatChar | null)[];
 };
-
-const wordPattern = /[A-Za-z0-9_]+|\s+|./g;
 
 // Skip comparison above this removed-plus-added count so large blocks stay fast.
 const MAX_BLOCK_LINES_TO_COMPARE = 200;
@@ -56,15 +60,21 @@ function tokensFor(texts: readonly string[]): FlatToken[] {
   }));
 }
 
+// Changed character span within each changed token, keyed by token index.
+type ChangedTokens = Map<
+  number,
+  { readonly start: number; readonly end: number }
+>;
+
 // Drop single-space glue beside an emphasized word (rewrap); keep longer
 // whitespace runs and whitespace-only changes (re-indent).
-function emphasisChars(tokens: readonly FlatToken[], changedAt: Set<number>) {
-  const hasNonSpaceChange = [...changedAt].some((at) => {
+function emphasisChars(tokens: readonly FlatToken[], changedAt: ChangedTokens) {
+  const hasNonSpaceChange = [...changedAt.keys()].some((at) => {
     const token = tokens.at(at);
     return token !== undefined && !/^\s+$/.test(token.text);
   });
   const chars: FlatChar[] = [];
-  for (const at of changedAt) {
+  for (const [at, span] of changedAt) {
     const token = tokens.at(at);
     if (token === undefined) continue;
     const before = tokens.at(at - 1);
@@ -74,17 +84,32 @@ function emphasisChars(tokens: readonly FlatToken[], changedAt: Set<number>) {
       token.text === " " &&
       ((before !== undefined &&
         changedAt.has(at - 1) &&
-        /^[A-Za-z0-9_]+$/.test(before.text)) ||
+        isIdentifierWord(before.text)) ||
         (after !== undefined &&
           changedAt.has(at + 1) &&
-          /^[A-Za-z0-9_]+$/.test(after.text)))
+          isIdentifierWord(after.text)))
     )
       continue;
-    for (const char of token.chars) {
+    for (const char of token.chars.slice(span.start, span.end)) {
       if (char !== null) chars.push(char);
     }
   }
   return chars;
+}
+
+// A clear pair marks only its changed middle (if any); other runs whole words.
+function markChanged(
+  changed: ChangedTokens,
+  tokens: readonly FlatToken[],
+  run: WordRun,
+  edges: PairedEdges | undefined,
+) {
+  for (let at = run.start; at < run.end; at++) {
+    const length = tokens.at(at)?.text.length ?? 0;
+    const start = edges?.prefix ?? 0;
+    const end = length - (edges?.suffix ?? 0);
+    if (end > start) changed.set(at, { start, end });
+  }
 }
 
 function changedWordChars(
@@ -97,15 +122,11 @@ function changedWordChars(
     removed.map((token) => token.text),
     added.map((token) => token.text),
   );
-  const removedChanged = new Set<number>();
-  const addedChanged = new Set<number>();
+  const removedChanged: ChangedTokens = new Map();
+  const addedChanged: ChangedTokens = new Map();
   for (const gap of gaps ?? []) {
-    for (let at = gap.removed.start; at < gap.removed.end; at++) {
-      removedChanged.add(at);
-    }
-    for (let at = gap.added.start; at < gap.added.end; at++) {
-      addedChanged.add(at);
-    }
+    markChanged(removedChanged, removed, gap.removed, gap.edges);
+    markChanged(addedChanged, added, gap.added, gap.edges);
   }
   return {
     removedChanged: emphasisChars(removed, removedChanged),

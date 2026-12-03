@@ -91,22 +91,22 @@ test("emphasis is present before tokens arrive and stays on the same words after
   const diff = reviewDiffPage();
   const added = diff.newLine(25);
   const removed = diff.removedLine(25);
-  await expect.poll(added.insertedWords).toEqual(["25"]);
-  expect(removed.deletedWords()).toEqual(["20"]);
+  await expect.poll(added.insertedWords).toEqual(["5"]);
+  expect(removed.deletedWords()).toEqual(["0"]);
   await expect.element(diff.firstToken()).not.toBeInTheDocument();
 
   added.scrollIntoView();
   await expect.poll(diff.scrollTop).toBeGreaterThan(0);
   const place = added.place();
   rerender(styledDiffReading({ ...input, text: limit.text }));
-  await expect.element(added.token(/^25$/)).toBeVisible();
-  expect(added.insertedWords()).toEqual(["25"]);
-  expect(removed.deletedWords()).toEqual(["20"]);
+  await expect.element(added.token(/^5$/)).toBeVisible();
+  expect(added.insertedWords()).toEqual(["5"]);
+  expect(removed.deletedWords()).toEqual(["0"]);
   expect(
     added
       .tokensInInsertion()
       .elements()
       .map((token) => token.textContent),
-  ).toEqual(["25"]);
+  ).toEqual(["5"]);
   expect(added.place()).toBe(place);
 });

@@ -74,7 +74,7 @@ files unchanged after extraction and refactor.
 ### 2. Mark changed characters within a paired word
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: Given a printed file diff with a clearly paired changed word,
 opening the diff marks the changed middle on each side that has one.

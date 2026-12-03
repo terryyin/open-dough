@@ -24,7 +24,7 @@ test("styled changed words keep token colours inside insertions and deletions", 
   const setColorScheme = diffColorScheme();
   await setColorScheme("dark");
   const { added, removed } = await mountLimitDiff();
-  const number = added.token(/^25$/);
+  const number = added.token(/^5$/);
   const keyword = added.token(/^const$/);
   const insertedTokens = added.tokensInInsertion();
   const deletedTokens = removed.tokensInDeletion();
@@ -32,13 +32,13 @@ test("styled changed words keep token colours inside insertions and deletions", 
   await expect.element(keyword).toBeVisible();
   await expect.element(insertedTokens.first()).toBeVisible();
   await expect.element(deletedTokens.first()).toBeVisible();
-  expect(added.insertedWords()).toEqual(["25"]);
-  expect(removed.deletedWords()).toEqual(["20"]);
+  expect(added.insertedWords()).toEqual(["5"]);
+  expect(removed.deletedWords()).toEqual(["0"]);
   expect(insertedTokens.elements().map((token) => token.textContent)).toEqual([
-    "25",
+    "5",
   ]);
   expect(deletedTokens.elements().map((token) => token.textContent)).toEqual([
-    "20",
+    "0",
   ]);
   await expect.element(added.line).toHaveClass("story-review-added");
   await expect.element(removed.line).toHaveClass("story-review-removed");
@@ -58,8 +58,8 @@ test("emphasized tokens and underlines stay readable in light and dark", async (
   const setColorScheme = diffColorScheme();
   await setColorScheme("dark");
   const { added, removed } = await mountLimitDiff();
-  const insertion = added.tokensInInsertion().filter({ hasText: /^25$/ });
-  const deletion = removed.tokensInDeletion().filter({ hasText: /^20$/ });
+  const insertion = added.tokensInInsertion().filter({ hasText: /^5$/ });
+  const deletion = removed.tokensInDeletion().filter({ hasText: /^0$/ });
   await expect.element(insertion).toBeVisible();
   await expect.element(deletion).toBeVisible();
 
