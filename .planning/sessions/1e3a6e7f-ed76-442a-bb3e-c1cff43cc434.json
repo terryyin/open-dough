@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "1e3a6e7f-ed76-442a-bb3e-c1cff43cc434",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T12:50:22.334Z",
+  "story": "SEED-423#decide-borrowed-checkout-refresh-rule",
+  "ranges": [
+    {
+      "base": "acea78fcd8662e863fefbdb8fa21c38f4c017939",
+      "candidate": "c6473646bc9f8427d5a105276db66df2a137f977"
+    }
+  ]
+}
