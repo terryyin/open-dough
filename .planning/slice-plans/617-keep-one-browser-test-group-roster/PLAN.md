@@ -212,6 +212,12 @@ real workflows exit 0. The three tests and `npm run lint` passed. Refactor
 pass skipped: the edit is the slice's subject test, and the guard has no other
 caller or representation.
 
+## Execution complete
+
+Product advice: no change. The roster is the one home every group list reads,
+and the helpers carry group names; nothing learned here changes SEED-334's
+remaining direction.
+
 ## Verification and delivery gates
 
 Follow the shared
