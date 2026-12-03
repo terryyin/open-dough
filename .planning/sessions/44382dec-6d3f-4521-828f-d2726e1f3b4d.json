@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "44382dec-6d3f-4521-828f-d2726e1f3b4d",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T01:11:38.350Z",
+  "story": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
+  "ranges": [
+    {
+      "base": "62df35e750dd9173eb2e8ee290193eab90e4b11e",
+      "candidate": "ab1549154fede2cad92aa67277be22aeed8ddc1c"
+    },
+    {
+      "base": "ab1549154fede2cad92aa67277be22aeed8ddc1c",
+      "candidate": "dac319ceb6e3066e4dd22991d480df70518b34d5"
+    },
+    {
+      "base": "dac319ceb6e3066e4dd22991d480df70518b34d5",
+      "candidate": "d2a2082d37da7ebf200dd3c65287baa725932d8c"
+    }
+  ]
+}
