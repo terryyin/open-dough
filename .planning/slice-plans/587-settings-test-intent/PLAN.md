@@ -3,108 +3,132 @@
 **Identity:** SEED-300#express-settings-test-intent-through-page-objects
 **Source:** [Story](../../seeds/SEED-300-dashboard-test-page-objects.md#express-settings-test-intent-through-page-objects)
 
-This provisional plan is **awaiting story refinement — not ready for slice-plan refinement or execution**.
+## Goal and scope
 
-## Goal and provisional scope
+A developer reading a surviving `e2e/configuration/` workflow reaches shared
+Settings and project controls through the owners Dashboard Test Support already
+has, so that a renamed shared control is edited in one owner. The story's key
+examples are the acceptance cases.
 
-A developer can follow project-management and Settings choices, recovery and
-appearance expectations without rebuilding repeated controls or observations.
-Receive **Projects and settings navigation** and **Settings controls and
-appearance**, including same-sequence sibling callers, touch management,
-frontend system appearance and integrated Intent dark appearance.
+Included: the raw spellings of the banner project choice, the System settings
+heading, the **Add project** button and dialog, the OpenAI **API key** field and
+the **Feedback maintenance** region in `e2e/configuration/` specs.
 
-The source audit was at `7eab3d6ca`; current inspection was at `9779b93c1`.
-There was no original executable plan. These slices receive findings, not
-invented original slices; refinement must confirm the examples and proof
-cohorts before realigning this same plan for execution.
+Excluded: `dashboard/frontend-tests/` and integrated tiers, Usage specs, new
+page-object files, the spec-local `project-hide-page.ts`, navigation helpers,
+and controls that only one spec names (for example the **Terminal theme** and
+**All projects are hidden** headings). Product code is unchanged.
 
-Preserve exact project URL/path, chosen project and option, focus destination,
-credential refusal/recovery words, filesystem evidence, color scheme and
-dimensions where they drive the case. Browser measurement utility contracts
-belong to their separate receiving story. This story changes test expression
-and ownership, with product Settings behavior preserved.
+Preserved in each case: opening URLs, chosen projects, entered inputs, exact
+refusal and status wording, focus destinations, and filesystem, HTTP and Git
+evidence.
 
 ## Architecture and existing owners
 
-Reuse `dashboard/tests/support/systemSettingsPage.ts`, `projectAddPage.ts`,
-`settingsTouchPage.ts`, `openAISettingsPage.ts`, `terminalThemeSettingsPage.ts`,
-and `dashboard/tests/systemAppearanceReading.ts` and
-`feedbackMaintenanceDuePage.ts`. Share control reading and interaction while
-retaining fixture preparation and exact expected values in their own cases.
+Owners to extend, each under 250 lines:
 
-[ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
-keeps project configuration machine-local and distinct from repository-owned
-workflow facts. Preserve that boundary in filesystem and browser evidence.
-[ADR 0010 — Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md)
-requires a worthwhile gain in reader clarity and control edit ownership that
-justifies helper cost against the audit baseline.
+- `dashboard/test-support/projectChoice.ts`: `projectTab` and
+  `expectProjectChoice`. `expectProjectChoice` accepts the wide tab radio or
+  the compact select, whichever the banner shows.
+- `dashboard/test-support/support/systemSettingsPage.ts`: the Settings frame
+  and project rows. It gains the **System settings** heading and the
+  **Add project** button, which `projectAddPage.ts` then uses in place of its
+  own spellings.
+- `dashboard/test-support/support/projectAddPage.ts`: the Add project dialog.
+  It exposes the dialog locator that `addProjectThroughDialog` already builds.
+- `dashboard/test-support/support/openAISettingsPage.ts`: `apiKey`, `save` and
+  `status`, with no new member.
+- `dashboard/test-support/feedbackMaintenanceDuePage.ts`: it gains the
+  **Feedback maintenance** region (`section`) that `settingsLine` already
+  spells. `system-settings-feedback-maintenance.spec.ts` keeps its
+  host/model/button/status readings local but scopes them to that section.
 
-No inspected expected owner exceeds 250 lines. Existing Settings owners are
-small and already separate project management, credential controls, terminal
-theme, touch and appearance reading; extend the matching responsibility.
+The [North Star](../../NORTH-STAR.md) and
+[ADR 0010](../../../docs/adrs/0010-definition-of-improvement-accepted.md) apply:
+an owner gains a locator only when a second workflow or owner already spells
+the same control, so test support stops duplicating locators without growing.
+[ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
+is untouched because filesystem evidence stays in each case.
 
-## Provisional slices and proof ownership
+## Decisive premises
 
-Selections below are illustrative until refinement verifies current cases and
-transitive consumers. Every slice retains independent expectations and records
-its finding/caller disposition and representative before/after source proof.
+| Premise | Consuming operation | Observation | Result |
+| --- | --- | --- | --- |
+| The current `e2e/configuration/` specs pass, which is the baseline for "assertions unchanged" | `npm run --silent test:e2e -- e2e/configuration/` (strict quiet reporter, `env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES`) | Run at `54a4836a7`, 2026-12-03, at load average about 37 | Exit 0; all specs passed |
+| Owner locators reach the same banner controls the raw radios reached, and an absence assertion through `projectTab` still discriminates | The same runner on `project-remove-selection.spec.ts -g "direct settings reload"` | Scratch edit at `54a4836a7` (reverted) routing the three checked radios through `expectProjectChoice` and the absence check through `projectTab` | Passed. With the second `removeProject` removed, it failed at `expect(projectTab(page, "Pygardon")).toHaveCount(0)` ("unexpected value 1") |
 
-### 1. Express project management and return navigation through shared owners
+No other premise decides the approach. Each remaining substitution is checked
+by its own spec in the slice that makes it.
+
+## Slices
+
+### 1. Project-management workflows reach project choice and Settings controls through their owners
 Type: Behavior
 Status: planned
-Proof: Shared rows, add dialog, remove/hide/show controls and Board return
-operations serve pointer and touch callers. Keep project URL/path, chosen
-project, focus destination and filesystem evidence explicit. Illustrative:
-`npm run test:e2e -- 'e2e/configuration/project-(remove|hide)'`,
-`npm run test:dashboard:integrated -- 'tests/configuration/project-(add|remove|hide)' 'tests/configuration/system-settings-project-management'` and
-`npm run test:dashboard:backend -- 'backend-tests/configuration/project-(add|remove)'`.
+Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- e2e/configuration/project- e2e/configuration/system-settings-client-configuration e2e/configuration/system-settings-running-session e2e/stories/recently-done-progressive-added-project e2e/sessions/project-restored-session e2e/launches/session-instruction-voice`
+exits 0. It covers the changed specs and the transitive consumers of
+`projectAddPage.ts` and `systemSettingsPage.ts` that this slice touches. Grep
+shows that no `e2e/configuration/` spec still spells
+`getByRole("radio", { name:`, the **System settings** heading or the
+**Add project** button or dialog.
 
-Behavior: A developer reads a project-management case → follows named Settings
-and dialog operations → the source states the expected project and return
-destination, and unchanged UI/filesystem/focus checks distinguish the result.
+Behavior: A developer reads `project-remove-selection`, `project-remove`,
+`project-hide`, `project-hide-sessions`, `project-add`,
+`project-configuration`, `system-settings-client-configuration` or
+`system-settings-running-session`. They follow `expectProjectChoice`,
+`projectTab`, the Settings heading, the **Add project** button and the dialog
+by name, with the project labels, URLs and refusal wording still in the case,
+and the original assertions pass.
 
-### 2. Express credential status and recovery without hiding provider facts
+For each changed absence assertion, re-observe discrimination once with a
+scratch edit that skips the removal or hide it checks, as in the premise row.
+Keep checked/visible/count semantics: a raw `toBeChecked` radio becomes
+`expectProjectChoice`; a raw `toHaveCount(0)` radio becomes `projectTab(...)`
+with `toHaveCount(0)`. A radio read through a group the case already scopes
+(`group.getByRole("radio", …)` in `project-configuration`) stays as written
+when the group is the case's subject.
+
+### 2. Credential and feedback-maintenance workflows reach their Settings sections through their owners
 Type: Behavior
 Status: planned
-Proof: Reuse existing Settings credential controls for selection, status and
-recovery; keep exact refusal/provider answers and persisted evidence separate.
-Illustrative: `npm run test:e2e -- 'e2e/configuration/system-settings-openai'` and
-`npm run test:dashboard:integrated -- 'tests/configuration/system-settings-openai'`.
+Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- e2e/configuration/system-settings-openai e2e/configuration/system-settings-feedback-maintenance e2e/launches/feedback-maintenance-launch-held e2e/launches/feedback-maintenance-due-row`
+exits 0. It covers the changed specs and the consumers of
+`feedbackMaintenanceDuePage.ts`. Grep shows that no `e2e/configuration/` spec
+still spells `getByLabel("API key"` or the **Feedback maintenance** region.
 
-Behavior: A developer reads a credential recovery case → follows named control
-actions around explicit provider results → the source explains the expected
-status and next action, with unchanged refusal/storage checks passing.
+Behavior: A developer reads
+`system-settings-openai-unusable-credential` or
+`system-settings-feedback-maintenance`. They follow `apiKey(page)` and the
+owner's feedback-maintenance `section`, with the "replace it, or remove it"
+alert, the status wording, the literal `/?view=settings` opening and the
+credential and maintenance file evidence still in the case, and the original
+assertions pass.
 
-### 3. Express preference and appearance reading across affected surfaces
-Type: Behavior
-Status: planned
-Proof: Shared Settings/appearance observations cover selected options,
-maintenance status, focus, visibility and contrast. Preserve expected values,
-color scheme and relevant dimensions. Terminal screen controls reuse the
-Terminal owner. Illustrative:
-`npm run test:e2e -- 'e2e/configuration/system-settings-terminal-theme' 'e2e/configuration/system-settings-feedback-maintenance.spec.ts'`,
-`npm run test:dashboard:integrated -- 'tests/configuration/system-settings-terminal-theme' 'tests/intent/intent-story-dark-appearance.spec.ts'` and
-`npm run test:dashboard:frontend -- 'frontend-tests/configuration/dashboard-system-appearance.spec.ts'`.
+## Proof ownership
 
-Behavior: A developer reads a preference or appearance case → follows named
-option and reading observations → the source states the chosen value and
-independent visibility/contrast expectation, with original browser checks passing.
+| Promise (story example) | Slice | Observation |
+| --- | --- | --- |
+| Project choice through `expectProjectChoice`/`projectTab`, names in case | 1 | Slice 1 command, the absence discrimination re-check, and the grep |
+| Add project refusal through the Settings owner, refusal text in case | 1 | `project-add` in the slice 1 command, and the grep |
+| Unusable credential through `apiKey` | 2 | Slice 2 command, and the grep |
+| Literal opening kept; feedback section from its owner | 2 | Diff review of `system-settings-feedback-maintenance.spec.ts`, and the slice 2 command |
+| Single-use controls stay inline | 1, 2 | Diff review: no owner gains a locator that only one spec uses |
+| Rename edit site is one owner | 1 | Grep for `"Add project"` lists only `systemSettingsPage.ts` in `test-support` and no `e2e/configuration/` spec |
 
-## Refinement and verification still required
+## Current decisions
 
-Resume `dough-story-refinement`, realign this same plan, then perform slice-plan
-refinement and record the assessment. This provisional plan grants no readiness,
-Take or execution. Refinement must observe the current caller cohorts,
-cross-tier helper compatibility and each consuming proof operation.
+- No navigation helper. `page.goto(...)` URLs stay literal (story restriction).
+- The local gate is each slice's focused command, run under `caffeinate -s -i`
+  on AC power. No full local suite is required because the changed owners'
+  consumers are all listed in the commands. Hosted CI runs the full e2e group
+  after publication.
+- Carry the shared
+  [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+  by link into every delegation and repair handoff. Keep default timeouts and
+  never use `test.slow()`. Keep the strict quiet reporter for proof runs.
 
-Use changed specs plus transitive consumers and `npm run typecheck:dashboard`
-for shared TypeScript edits. A broader local gate needs a changed shared
-fixture/consumer or another requirement; hosted CI alone does not impose a full
-local suite. Use MakeMe for domain data while leaving driving facts, exact
-inputs and independent expectations at the call site. Preserve tiers, causal
-waits, controlled clocks, helds and native/HTTP/Git/record evidence. Carry the
-[failing and flaky test policy](../../../AGENTS.md#failing-and-flaky-tests)
-as written into every delegation and repair handoff. Keep default timeouts;
-no wall-clock sleeps or `test.slow()`.
-For long macOS runs start fully awake: on AC use `caffeinate -s -i`; on battery
-plug in or keep the lid open under `caffeinate -i` and inspect sleep logs.
+## Refinement and concerns
+
+Slice-plan refinement was not needed. The two slices cover independent owner
+groups and specs, each with its own proof loop, and neither prepares for the
+other. This review found no remaining slice-specific concern.

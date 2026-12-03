@@ -78,26 +78,71 @@ cases; add only helpers whose edit-site savings clearly outweigh their
 
 **Identity:** SEED-300#express-settings-test-intent-through-page-objects
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/587-settings-test-intent/PLAN.md","assessment":"not-ready","reasons":["Deferred until after SEED-413 frontend unit-test renovation; refine and realign provisional plan 587 strictly to surviving e2e/configuration/ workflows."],"basis":{"document":"137be937cfa66cf0d2aa70e60fa1fcf62f57b77ffc2cd55c91c2eb4d7e0514c3","plan":"4c7ff515eb8a5c2bc40c2147240ed2a67852f445e4f6b9233de28881f2e339f5"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/587-settings-test-intent/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"ae94a29e2489e722b270b23a82b73348f9adcc9dc787e00745085b3e089badbe","plan":"e966bb7304f04f331b97f9c65f525390c43ee90659e6637790b68c33bba01bbf"}}
 ```
 
 #### Goal
 
-A developer reading a surviving `e2e/configuration/` workflow can follow
-project management, terminal theme, and feedback-maintenance actions without
-duplicating E2E settings navigation mechanics, while single-service settings UI
-cases mount narrow components directly.
+A developer reading a surviving `e2e/configuration/` workflow follows project
+management, credential, terminal-theme and feedback-maintenance actions through
+the named Settings and project controls that Dashboard Test Support already
+owns, so that a renamed shared control changes in one owner rather than in
+every workflow that spells its locator.
 
 #### Scope
 
-After `SEED-413` renovates `configuration/` unit tests, refine and realign
-[provisional plan 587](../slice-plans/587-settings-test-intent/PLAN.md) strictly
-to the surviving `e2e/configuration/` workflows (such as
-[project removal](../../e2e/configuration/project-remove.spec.ts),
-[hide with sessions](../../e2e/configuration/project-hide-sessions.spec.ts),
-[project add](../../e2e/configuration/project-add.spec.ts),
-[terminal theme](../../e2e/configuration/system-settings-terminal-theme.spec.ts),
-and [feedback maintenance](../../e2e/configuration/system-settings-feedback-maintenance.spec.ts)).
-Keep URLs, paths, chosen project, focus destination, and filesystem evidence
-explicit in each scenario; add no helper whose cost exceeds the E2E duplication
-it removes.
+`SEED-413` has renovated the `configuration/` unit tests
+(`dashboard/frontend-tests/configuration/` mounts its narrow components), and
+most `e2e/configuration/` workflows already use the existing owners. This story
+removes the remaining raw spellings of **shared** controls from
+`e2e/configuration/` specs by routing them through those owners:
+
+- the banner's project choice, through `projectChoice.ts`
+  (`projectTab`, `expectProjectChoice`);
+- the System settings frame, its **Add project** button and the Add project
+  dialog, through `systemSettingsPage.ts` and `projectAddPage.ts`;
+- the OpenAI **API key** field, through `openAISettingsPage.ts`;
+- the **Feedback maintenance** section, through
+  `feedbackMaintenanceDuePage.ts`, replacing the spec-local copy of the same
+  region locator.
+
+An owner gains a locator only when at least one other workflow or owner
+already spells the same control; a control only one spec names stays inline.
+
+Required restrictions, each because the value is what the case proves:
+
+- Opening URLs (`/?view=settings`, `&project=…`) stay literal in each
+  workflow; no navigation helper hides them.
+- Chosen projects, entered inputs, exact refusal and status wording, focus
+  destinations, filesystem and HTTP evidence stay in the case.
+- Product behavior and each case's assertions are unchanged; only how a
+  control is reached changes.
+
+Scope limits: no `dashboard/frontend-tests/` or integrated-tier changes, no
+new page-object files, no Usage specs (they already go through
+`systemSettingsUsagePage.ts`), and no change to the spec-local
+`project-hide-page.ts`, which only its own workflows use.
+
+#### Key examples
+
+- **Project choice:** `project-remove-selection.spec.ts` removes Doughnut and
+  asserts Pygardon stays chosen by spelling
+  `page.getByRole("radio", { name: "Pygardon", exact: true })` →
+  after the change it asserts through `expectProjectChoice(page, "Pygardon")`,
+  and a removed project's absence through `projectTab(page, label)`; the
+  project names stay in the case.
+- **Add project refusal:** the invalid-URL case in `project-add.spec.ts`
+  clicks a raw **Add project** button and locates the dialog itself → it opens
+  the dialog through the Settings owner, while `"not a repository"`, the
+  refusal wording and the unchanged configuration file stay in the case.
+- **Unusable credential:** `system-settings-openai-unusable-credential.spec.ts`
+  spells `getByLabel("API key")` twice → it uses `apiKey(page)`; the
+  "replace it, or remove it" alert and the credential-file evidence stay.
+- **Literal opening:** `system-settings-feedback-maintenance.spec.ts` keeps
+  `page.goto(`${server.baseURL}/?view=settings`)` as written, while its
+  section locator comes from the feedback-maintenance owner.
+- **Single-use stays inline:** the "All projects are hidden" heading, named
+  only in `project-hide-page.ts`, is not moved into a shared owner.
+- **Edit site:** a later rename of the **Add project** button label changes
+  one Settings owner, which `projectAddPage.ts` also uses, and no
+  `e2e/configuration/` spec spells it.
