@@ -31,6 +31,7 @@ intent introduced or affected by a newly developed story.
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
 - [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data ([plan](slice-plans/959-back-up-and-restore-dashboard-data/PLAN.md))
 - [Own E2E launch controls in the active dialog](seeds/SEED-300-dashboard-test-page-objects.md#own-e2e-launch-controls-in-context) — SEED-300#own-e2e-launch-controls-in-context ([plan](slice-plans/961-own-e2e-launch-controls-in-the-active-dialog/PLAN.md))
+- [Remove old dashboard deployments automatically](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-old-dashboard-deployments-automatically) — SEED-370#remove-old-dashboard-deployments-automatically ([plan](slice-plans/960-remove-old-dashboard-deployments-automatically/PLAN.md))
 
 ## Backlog list
 
@@ -40,7 +41,6 @@ intent introduced or affected by a newly developed story.
 - [Limit first-layer test cases to ten lines](seeds/SEED-301-limit-first-layer-test-cases-to-ten-lines.md#limit-first-layer-test-cases-to-ten-lines) — SEED-301#limit-first-layer-test-cases-to-ten-lines
 - [Run Open Dough tasks in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
-- [Remove old dashboard deployments automatically](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-old-dashboard-deployments-automatically) — SEED-370#remove-old-dashboard-deployments-automatically
 - [Remove leftover temporary files beside dashboard data](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-interrupted-write-leftovers) — SEED-370#remove-interrupted-write-leftovers
 - [Reorder backlog stories in the dashboard](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard) — SEED-386#reorder-backlog-stories-in-the-dashboard
 - [Name the effort a Claude Code session actually ran with](seeds/SEED-388-measure-and-control-agent-launch-cost.md#name-the-effort-a-session-ran-with) — SEED-388#name-the-effort-a-session-ran-with

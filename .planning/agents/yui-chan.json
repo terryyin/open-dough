@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yui-chan",
+  "email": "yui-chan@example.org",
+  "identity": "SEED-370#remove-old-dashboard-deployments-automatically",
+  "mode": "story-branch",
+  "branch": "codex/remove-old-dashboard-deployments-automatically",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
