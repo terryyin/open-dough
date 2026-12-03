@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
+import { parseFollowUpLedger } from "./ciFollowUpStore.ts";
 import {
   readBackupFile,
   requirePrivateDirectory,
@@ -12,6 +13,7 @@ import {
   isDashboardBackupFile,
   verifyUsageBackupInventory,
 } from "./dashboardBackupInventory.ts";
+import { ciFollowUpDocument } from "./durableDashboardDocuments.ts";
 
 const manifestName = "manifest.json";
 const backupEntry = z.strictObject({
@@ -86,5 +88,16 @@ export async function verifyDashboardBackupArchive(directory: string): Promise<{
     files.set(entry.path, bytes);
   }
   verifyUsageBackupInventory(files);
+  const followUps = files.get(ciFollowUpDocument);
+  if (followUps !== undefined) {
+    try {
+      parseFollowUpLedger(followUps);
+    } catch (cause) {
+      throw new Error(
+        "Dashboard backup contains an unreadable CI follow-up ledger.",
+        { cause },
+      );
+    }
+  }
   return { manifest, files };
 }

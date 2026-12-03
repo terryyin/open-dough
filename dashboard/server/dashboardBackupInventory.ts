@@ -1,6 +1,16 @@
 import path from "node:path";
 import { projectConfigurationDocumentName } from "./configuredProjectDocument.ts";
 import {
+  automaticStartDocument,
+  automaticStartMessagesDocument,
+  ciFollowUpDocument,
+  feedbackMaintenanceDocument,
+  landedCiHistoryDocument,
+  storyNotesDocument,
+  storyReviewStatesDocument,
+  terminalThemeDocument,
+} from "./durableDashboardDocuments.ts";
+import {
   isLaunchHistoryMonth,
   launchHistoryDirectoryName,
   launchRecordsDocumentName,
@@ -12,14 +22,22 @@ import {
   usagePageName,
 } from "./usageHistoryStorage.ts";
 
-export const backupProjectDocuments = [
+export const backupIndependentDocuments: readonly string[] = [
   projectConfigurationDocumentName("development"),
   projectConfigurationDocumentName("production"),
+  automaticStartDocument,
+  automaticStartMessagesDocument,
+  ciFollowUpDocument,
+  feedbackMaintenanceDocument,
+  landedCiHistoryDocument,
+  storyNotesDocument,
+  storyReviewStatesDocument,
+  terminalThemeDocument,
 ];
 
 export function isDashboardBackupFile(file: string): boolean {
   if (
-    backupProjectDocuments.includes(file) ||
+    backupIndependentDocuments.includes(file) ||
     file === launchRecordsDocumentName ||
     file === usageHistoryDocument
   )

@@ -10,6 +10,7 @@ import {
   type FeedbackMaintenanceSetting,
 } from "../src/feedbackMaintenanceSetting.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { feedbackMaintenanceDocument } from "./durableDashboardDocuments.ts";
 import {
   readMachineSetting,
   saveMachineSetting,
@@ -19,7 +20,7 @@ import {
 export class FeedbackMaintenanceProblem extends Error {}
 
 export function feedbackMaintenanceFile(): string {
-  return machineDashboardPath("feedback-maintenance.json");
+  return machineDashboardPath(feedbackMaintenanceDocument);
 }
 
 const settingFile: MachineSettingFile<

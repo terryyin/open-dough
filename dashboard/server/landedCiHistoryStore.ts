@@ -36,6 +36,7 @@ import {
   type CollectedBuildEvidence,
 } from "./landedCiRetainedProof.ts";
 import { machineDocumentAt } from "./machineHome.ts";
+import { landedCiHistoryDocument } from "./durableDashboardDocuments.ts";
 import {
   leaveMachineJson,
   readMachineJson,
@@ -70,7 +71,7 @@ export type StoredHistory = z.infer<typeof storeSchema>;
 export const historyStore = (
   home?: string,
 ): MachineJsonStore<StoredHistory> => ({
-  file: machineDocumentAt("landed-ci-history.json", home),
+  file: machineDocumentAt(landedCiHistoryDocument, home),
   schema: storeSchema,
   empty: {},
 });

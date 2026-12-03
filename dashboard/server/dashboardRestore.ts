@@ -1,10 +1,12 @@
 import { lstat, mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import path from "node:path";
+import { followUpsForRecovery } from "./ciFollowUpStore.ts";
 import { verifyDashboardBackupArchive } from "./dashboardBackupArchive.ts";
 import {
   syncDirectory,
   writePrivateBackupFiles,
 } from "./dashboardBackupFiles.ts";
+import { ciFollowUpDocument } from "./durableDashboardDocuments.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
@@ -30,12 +32,16 @@ export async function restoreDashboardBackup(archive: string): Promise<string> {
   const { files } = await verifyDashboardBackupArchive(
     localFolder(archive).path,
   );
+  const recoveredFiles = new Map(files);
+  const followUps = files.get(ciFollowUpDocument);
+  if (followUps !== undefined)
+    recoveredFiles.set(ciFollowUpDocument, followUpsForRecovery(followUps));
 
   const parent = path.dirname(target);
   await mkdir(parent, { recursive: true, mode: 0o700 });
   const stage = await mkdtemp(path.join(parent, ".dashboard-restore-"));
   try {
-    await writePrivateBackupFiles(stage, files);
+    await writePrivateBackupFiles(stage, recoveredFiles);
     await syncDirectory(stage);
     await requireAbsentDashboardDirectory(target);
     await rename(stage, target);

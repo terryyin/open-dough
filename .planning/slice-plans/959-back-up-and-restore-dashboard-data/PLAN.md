@@ -83,16 +83,9 @@ Observed in the owned worktree at `300c293f6` on 2026-12-03.
 
 ## Execution context
 
-- Story Branch Mode in the established `back-up-and-restore-dashboard-data`
-  worktree and `codex/back-up-and-restore-dashboard-data` branch. Publisher
-  `dashboard-territory.local-open-dough`; workspace author `Honoka-chan`.
-  Integration target `origin/main`, starting revision `5b925ef93`.
-- Published claim and initial branch candidate `071e1a84700403f903e02672030b39aba7503a9a`.
-  Locked Node 24.21.0 dependency installation and dashboard typecheck passed in
-  this checkout. Chromium setup passed.
-- GitHub Actions `ci.yml` on `terryyin/open-dough` for the execution branch.
-  Codex coordinator `honoka-backup-361`, stream `/tmp/dough-ci-501/watch-4nGYrP`,
-  PID `63675`, session `52156`, cell `g102:13`.
+- Story Branch Mode in the established `back-up-and-restore-dashboard-data` worktree and `codex/back-up-and-restore-dashboard-data` branch. Publisher `dashboard-territory.local-open-dough`, author `Honoka-chan`, integration target `origin/main`, starting revision `5b925ef93`.
+- Published claim and initial branch candidate `071e1a84700403f903e02672030b39aba7503a9a`. Locked Node 24.21.0 setup, dashboard typecheck and Chromium setup passed in this checkout.
+- GitHub Actions `ci.yml` on `terryyin/open-dough` for the execution branch. Codex coordinator `honoka-backup-361`, stream `/tmp/dough-ci-501/watch-4nGYrP`, PID `63675`, session `52156`, cell `g102:13`.
 
 ## Ordered slices
 
@@ -169,7 +162,7 @@ Accepted local proof: `slice-4-usage-recovery-checked` passed 36 cases, lint and
 
 ### 5. Recover the remaining durable dashboard records
 Type: Behavior
-Status: planned
+Status: done
 
 The same backup restores saved preferences, notes and retained local review
 and CI records. Extend the manifest inventory using existing owners for
@@ -184,6 +177,7 @@ Proof: A backend filesystem round trip reads restored settings, a story note
 and retained review and CI evidence through their own readers. Sentinels in
 credential, cache, runtime and backup-policy files remain absent from the
 archive and restored data.
+Accepted local proof: `slice-5-durable-records` passed 56 cases, authored lint and dashboard typecheck, including saved records, refusal to spend an old CI receipt after restore and excluded files.
 
 ### 6. Keep the seven newest verified copies
 Type: Behavior
@@ -234,6 +228,13 @@ restart, the preserved copy and visible failure on destination loss, and
 recovery after the destination returns. Repeat without configuration to keep
 startup independent of backup. Use the same status source already exercised
 by the settings journey.
+
+## Story obligations
+
+### G1. Prove backup destination settings are excluded through their production writer
+Reported: slice 5 — "The exclusion proof uses a backup policy sentinel before its production store exists."
+Story clause: "Keep machine credentials, live runtime state, and backup destination configuration outside the archive."
+Disposition: receiving slice 7
 
 ## Plan review
 

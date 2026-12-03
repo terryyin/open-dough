@@ -17,6 +17,7 @@ import { configuredProject } from "./projectConfiguration.ts";
 import { jsonBody } from "./jsonRequestBody.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { storyNotesDocument } from "./durableDashboardDocuments.ts";
 import {
   leaveMachineJson,
   readMachineJson,
@@ -30,7 +31,7 @@ const storedNotesSchema = z.record(
 );
 type StoredNotes = z.infer<typeof storedNotesSchema>;
 export function machineStoryNotesFile(): string {
-  return machineDashboardPath("story-notes.json");
+  return machineDashboardPath(storyNotesDocument);
 }
 
 const notesStore = (file: string): MachineJsonStore<StoredNotes> => ({

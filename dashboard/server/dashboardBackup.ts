@@ -17,7 +17,7 @@ import {
   readBackupFileIfPresent,
   syncDirectory,
 } from "./dashboardBackupFiles.ts";
-import { backupProjectDocuments } from "./dashboardBackupInventory.ts";
+import { backupIndependentDocuments } from "./dashboardBackupInventory.ts";
 import { captureDashboardHistory } from "./dashboardHistoryBackup.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
@@ -60,12 +60,12 @@ function requireOutsideSource(source: string, destination: string): void {
     );
 }
 
-async function captureProjectDocuments(
+async function captureIndependentDocuments(
   source: string,
 ): Promise<Map<string, Buffer>> {
   const files = new Map<string, Buffer>();
-  // Each project writer replaces its own document atomically.
-  for (const file of backupProjectDocuments) {
+  // Each owner replaces its document atomically.
+  for (const file of backupIndependentDocuments) {
     const bytes = await readBackupFileIfPresent(path.join(source, file));
     if (bytes !== undefined) files.set(file, bytes);
   }
@@ -96,7 +96,7 @@ export async function createDashboardBackup(
   requireOutsideSource(path.resolve(source), directory);
   const dataDirectory = await realpath(source);
   requireOutsideSource(dataDirectory, await prospectiveDirectory(directory));
-  const files = await captureProjectDocuments(dataDirectory);
+  const files = await captureIndependentDocuments(dataDirectory);
   for (const [file, bytes] of await captureDashboardHistory(dataDirectory))
     files.set(file, bytes);
 

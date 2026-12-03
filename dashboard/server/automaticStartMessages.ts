@@ -11,6 +11,7 @@ import {
 import type { LaunchAttemptRecord } from "../src/launchOutcome.ts";
 import { keptAutomaticStart } from "./keptAutomaticStart.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { automaticStartMessagesDocument } from "./durableDashboardDocuments.ts";
 import {
   leaveMachineJson,
   readMachineJson,
@@ -22,7 +23,7 @@ const storedMessagesSchema = z.record(z.string(), automaticStartMessageSchema);
 type StoredMessages = z.infer<typeof storedMessagesSchema>;
 
 export function machineAutomaticStartMessagesFile(): string {
-  return machineDashboardPath("automatic-start-messages.json");
+  return machineDashboardPath(automaticStartMessagesDocument);
 }
 
 const messagesStore = (file: string): MachineJsonStore<StoredMessages> => ({
