@@ -112,6 +112,21 @@ Reported: slice 1 — "The boundary cases call parse and perform directly; no re
 Story clause: "History comes from the project's published Git trunk."
 Disposition: receiving slice 5
 
+### G4. History view observed through a typed read stub only
+Reported: slice 2 — "No browser test covers the real authenticated reader (query string and parsing)."
+Story clause: "open the selected project's **Session history** to find pruned records"
+Disposition: receiving slice 5
+
+### G5. Sync status beside history answered from the last confirmation
+Reported: slice 2 — "The plan's \"show the existing sync status when the last confirmed history answers during a sync failure\" is not shown."
+Story clause: "History comes from the project's published Git trunk."
+Disposition: proved by slice 2: published-session-history.spec.ts "an origin unreachable after a first sync answers the last confirmed pin with its sync failure" and session-history.spec.ts "a page the last confirmation answered during a failed sync shows the review sync notice beside its rows"
+
+### G6. Opened history at narrow viewports
+Reported: slice 2 — "The open history panel at narrow or short screen sizes is not checked"
+Story clause: "open the selected project's **Session history** to find pruned records"
+Disposition: proved by slice 2: session-history.spec.ts "opened at 400% zoom, Session history scrolls no page sideways and its rows and controls stay reachable"
+
 ## Ordered slices
 
 ### 1. Read pruned session records from confirmed trunk
@@ -134,7 +149,7 @@ A fixture trunk needs the backlog file for the origin check to confirm it.
 
 ### 2. Discover sessions in Review changes
 Type: Behavior
-Status: planned
+Status: done
 Proof: Mount the owning view with a typed history read boundary in
 `dashboard/frontend-tests/review/session-history.spec.ts`. Exercise the
 second proof row, including the distinct empty and retry transitions.
@@ -142,6 +157,11 @@ second proof row, including the distinct empty and retry transitions.
 Behavior: A developer opens **Session history**, finds an old record by its
 published details, and can continue to older results. The view is useful
 for discovery first. Slice 5 adds the action to open a comparison.
+
+Learnings: `reviewChangesPage.ts` is Playwright-only; the mounted spec uses
+`frontend-tests/review/session-history-page.ts`, and slice 5 extends
+`reviewChangesPage.ts`. The Project Intent view row has no room for a third
+control at 320px, so the entry sits on the header's test-browser line.
 
 ### 3. Read a recovered session's selected range
 Type: Behavior

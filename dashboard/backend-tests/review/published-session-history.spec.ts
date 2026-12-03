@@ -213,3 +213,19 @@ test("a page at a pin the Review repository lacks answers unavailable", async ()
     reason: expect.any(String) as unknown,
   });
 });
+
+test("an origin unreachable after a first sync answers the last confirmed pin with its sync failure", async () => {
+  const { origin, revisions, source } = await aConfiguredPrunedProject();
+  await boundaryRead(source, {});
+  renameSync(origin, `${origin}-unreachable`);
+
+  expect(await boundaryRead(source, {})).toEqual({
+    kind: "answered",
+    pin: revisions.unrelated,
+    sessions: expect.arrayContaining([linked, standalone, older]) as unknown,
+    syncFailure: {
+      problem: expect.any(String) as unknown,
+      lastSyncedAt: expect.any(String) as unknown,
+    },
+  });
+});

@@ -14,6 +14,7 @@ import { IntentCiStatus } from "./IntentCiStatus.tsx";
 import { IntentHeader } from "./IntentHeader.tsx";
 import { projectTabs } from "./intentProjectTabs.ts";
 import { IntentStoryEvidence } from "./IntentStoryEvidence.tsx";
+import { SessionHistory } from "./SessionHistory.tsx";
 import type { ComparedStory, StorySummary } from "./IntentStorySummary.tsx";
 import {
   StoryCiReturnProvider,
@@ -167,6 +168,7 @@ export function IntentPage({
           source={source.id}
           browserRevision={shownRevision}
           filesToggle={filesToggle}
+          projectEntry={<SessionHistory source={source} />}
           reviewFeedbackId={story === undefined ? undefined : headerId}
         />
         {story === undefined && (

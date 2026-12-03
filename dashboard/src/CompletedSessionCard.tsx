@@ -19,11 +19,16 @@ import { isFollowUpSession } from "./followUpSessions.ts";
 import { useOpenStoryChanges } from "./pageStoryReviewOpening.tsx";
 import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
 import {
+  PublishedSessionFacts,
+  publishedSessionName,
+  publishedSessionTitle,
+} from "./PublishedSessionFacts.tsx";
+import {
   reviewablePublished,
   reviewableSession,
 } from "./recentlyDoneListing.ts";
 import { ReviewChangesButton } from "./ReviewChangesButton.tsx";
-import { launchKindName, sessionWorkflowName } from "./launchWorkflow.ts";
+import { launchKindName } from "./launchWorkflow.ts";
 import { CompletedSessionCredit } from "./CompletedSessionCredit.tsx";
 import { SessionEntry } from "./SessionEntry.tsx";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
@@ -132,23 +137,18 @@ export function CompletedSessionCard({
       />
     );
   }
-  const name = `${publishedSessionTitle} ${published.sessionId}`;
   return (
-    <article className="session-entry" aria-label={name} tabIndex={-1}>
+    <article
+      className="session-entry"
+      aria-label={publishedSessionName(published)}
+      tabIndex={-1}
+    >
       <h3>{publishedSessionTitle}</h3>
-      <p className="record-identity">{published.sessionId}</p>
-      <p className="session-workflow">
-        {sessionWorkflowName(published.workflow)}
-      </p>
-      <p className="quiet">
-        Closed <time dateTime={published.closedAt}>{published.closedAt}</time>
-      </p>
+      <PublishedSessionFacts session={published} />
       <div className="session-entry-controls">{actions}</div>
     </article>
   );
 }
-
-const publishedSessionTitle = "Published session";
 
 // A session of the card's own story, which the card already names; a follow-up
 // names the story it follows up.

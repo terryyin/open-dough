@@ -29,7 +29,7 @@ import type {
 } from "./projectBrowseRead.ts";
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import type { ReportedFailure } from "./readFailureMessage.ts";
-import type { SessionHistoryAnswer } from "./publishedSessionHistory.ts";
+import type { SessionHistoryAnswer } from "../src/sessionHistoryReadSource.ts";
 import type { ConfirmedBranch } from "./boardConfirmation.ts";
 
 // What a successful read answers, as the browser reader

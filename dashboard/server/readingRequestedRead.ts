@@ -10,6 +10,7 @@ import {
   readingLastCommitAt,
   readingPathAt,
   readingRefOf,
+  readingSessionHistoryOf,
 } from "../src/authenticatedReadRules.ts";
 import { readingDoneCatalogOf } from "./doneCatalogRead.ts";
 import { readingIntentCandidatesOf } from "./intentCandidatesRead.ts";
@@ -21,7 +22,6 @@ import { readingIntentLocationsOf } from "./intentLocationsRead.ts";
 import { readingListedRecordsOf } from "./listedRecordsRead.ts";
 import { readingProjectBrowseOf } from "./projectBrowseRead.ts";
 import { readingPublishedSessionsOf } from "./publishedSessionsRead.ts";
-import { readingSessionHistoryOf } from "./publishedSessionHistoryRead.ts";
 import type { RequestedRead } from "./requestedRead.ts";
 
 export function readingOf(
