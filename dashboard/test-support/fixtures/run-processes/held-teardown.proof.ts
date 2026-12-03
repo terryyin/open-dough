@@ -1,19 +1,25 @@
-import { test } from "../../dashboardTest.ts";
+import { EventEmitter, once } from "node:events";
+import { acceptingCursorRunnerPort } from "../../../server/hosts/cursor/runnerProcess.ts";
+import { expect, test } from "../../dashboardTest.ts";
 
-// Times out while one of its page's requests is still held, so the page's
-// teardown waits on that handler past its own timeout and Playwright ends the
+test.use({ serverMode: "boundary" });
+
+// Leaves a page request in flight as the body finishes, so the page's
+// teardown waits on that handler past its timeout and Playwright ends the
 // worker before the dashboard server's teardown runs.
-test("times out holding a request", async ({ page }) => {
-  let reached: () => void = () => {};
-  const held = new Promise<void>((resolve) => {
-    reached = resolve;
+test("times out holding a request", async ({ page, dashboard }) => {
+  const requests = new EventEmitter();
+  await test.step("Given a dashboard with a held request", async () => {
+    expect(await acceptingCursorRunnerPort(dashboard.home)).toBeDefined();
+    await page.route("**/held-forever", () => {
+      requests.emit("held");
+      return new Promise(() => {});
+    });
+    await page.goto("/");
   });
-  await page.route("**/held-forever", () => {
-    reached();
-    return new Promise(() => {});
+  await test.step("When the page sends the request", async () => {
+    const held = once(requests, "held");
+    void page.evaluate(() => fetch("/held-forever")).catch(() => {});
+    await held;
   });
-  await page.goto("/");
-  void page.evaluate(() => fetch("/held-forever")).catch(() => {});
-  await held;
-  await new Promise(() => {});
 });

@@ -33,7 +33,7 @@ let allocation: Awaited<ReturnType<typeof sharedAllocationsPublished>>;
 beforeEach(async () => {
   allocation = await sharedAllocationsPublished();
   onTestFinished(allocation.cleanup);
-  boundary = await startInProcessAuthenticatedRead({ ghTransport: "cli" });
+  boundary = await startInProcessAuthenticatedRead();
   onTestFinished(boundary.close);
   server = {
     baseURL: boundary.origin,
@@ -91,7 +91,7 @@ test("retains the newest 100 of 101 failures and keeps another source empty", as
   const other = await inspect(server, anotherSource.id);
   expect(other.status).toBe(200);
   expect(other.failures).toEqual([]);
-}, 30_000);
+});
 
 test("omits malformed, oversized and secret-like metadata from failure evidence", async () => {
   const { query } = allocation.shared;

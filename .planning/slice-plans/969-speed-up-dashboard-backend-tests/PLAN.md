@@ -39,7 +39,6 @@ cases under 100 ms. Compare shard wall times as a separate measure.
   On AC power, run long local macOS checks under `caffeinate -s -i`.
   Precede delegated focused checks with `npm run --silent lint -- --authored &&`.
 
-
 ### Checkpoint after launch settings
 
 The [launch shard on run 47218474030](https://github.com/terryyin/open-dough/actions/runs/47218474030)
@@ -54,6 +53,23 @@ their retained real transport and process cases also limit their reach.
 Continue these independently valuable experiments. Reassess their measured
 savings and the remaining coverage-preserving options before claiming the
 cohort target.
+
+### Checkpoint after the process experiment
+
+The three hosted backend shards on
+[run 47221694374](https://github.com/terryyin/open-dough/actions/runs/47221694374)
+reported 87 of the original 471 cases below 100 ms after slices 1–3. Twelve
+redundant cases had been removed. The remaining gap to 236 was 149 cases.
+Slice 4 saves time across real process and diagnostic proofs and removes
+three more duplicates. None of its ten timed original-cohort survivors
+crossed below 100 ms locally. The tested fixture changes have exhausted
+their reach. The remaining real Git operations, startup and deadline
+observations need different setup or proof boundaries for a gain of that
+size. The recorded Git build candidate has no demonstrated path to a
+149-case improvement. Retain the supported changes from all four slices.
+Keep the story Taken and the majority criterion open. Before extending the
+plan, identify a shared strategy with enough reach and equivalent evidence
+for the affected behavior, or get the developer's decision on the criterion.
 
 ## Ordered slices
 
@@ -95,7 +111,7 @@ retained state that makes their own outcome observable.
 
 ### 4. Shorten process and deadline tests at their owning boundary
 Type: Behavior
-Status: planned
+Status: done
 Proof: Compare observation and terminal families. Preserve teardown of real
 processes, ownership, native host behavior, and deadline and output limits.
 Require three consecutive passes when changing asynchronous synchronization.
@@ -207,5 +223,43 @@ was reverted. The underlying build cost remains in the candidate record.
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/intent/landed-ci-(adapter-repeat|automatic-repeat|repeat-eligible-receipt)' --workers=2
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/(intent/landed-ci-(adapter-repeat|automatic-repeat)|review/story-review-(published-taken|offline-sync|initial-sync|completed-merge-gaps))' --workers=2
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- backend-tests/review/story-review-initial-sync.spec.ts --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run typecheck:dashboard
+```
+
+The [adapter repeat shard on run 47221694374](https://github.com/terryyin/open-dough/actions/runs/47221694374)
+passed at `acd94db7`. The two variant files went from 15.436 s to
+1.900 s of summed CI case time, with 24 of 25 retained cases reporting
+less than 100 ms. A real command timeout remained in the selection. The
+[succeeding integrated run for the launch slice](https://github.com/terryyin/open-dough/actions/runs/47219157952)
+included `ac4d1b60` and passed at `5009c751`.
+
+Slice 4 keeps a real Playwright teardown and actual Cursor runner for the
+held-request case. It uses a lighter dashboard server and waits for the
+route to enter the hold. The detached-group case observes the real child
+start before expiring its deadline. The passing preview and orphan sweep
+still exercise the real runner. The authenticated read history and ordinary
+diagnostic variants use the existing cheaper transport with the production
+request owner and incident recorder. The real CLI tests retain one
+oversized-output and one deadline case. The timeout case also observes the
+late joiner, child termination, one diagnostic for the admitted pin and a
+successful subsequent allocation. These survivors replace three redundant
+native cases, which took 12.413 s in the original CI sample. An unused
+facade type re-export was removed. The predicate and its owning type still
+serve the active read path.
+
+On AC with Node 24.21.0 and two workers, the 30 matched process and read
+cases went from 40.62 s to 28.37–32.23 s summed across three consecutive
+passing final runs. The runner took 20.45–22.85 s versus 35.68 s in the
+33-case warm baseline. The held route took 11.09 s before and 6.56–7.06 s
+after. The detached group took 5.67 s before and 0.73–1.18 s after.
+The separately timed diagnostic history family passed both cases and
+fell from 5.50 s to 2.29 s summed. The six-case terminal and history
+regression check passed. Host load and the preview build time varied
+across runs. The matched case comparison establishes the family gain.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- "backend-tests/observation/(run-processes|run-process-observation|authenticated-read-(output-bound|owned-bound|diagnostic-failures-node|failure-report))" --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- "backend-tests/observation/authenticated-read-diagnostic-history-node" --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- "backend-tests/(terminals/(cursor-runner-process-ownership|cursor-runner-dashboard-close|agent-terminal-codex-close)|observation/authenticated-read-diagnostic-history-node)" --workers=2
 npm run --silent lint -- --authored && caffeinate -s -i npm run typecheck:dashboard
 ```

@@ -6,8 +6,7 @@
 // Recognized upstream statuses (408/500/502/503/504), lost connectivity and
 // the owned timeout may recover transiently; access, missing, opaque and
 // oversized failures keep their own wording. The real `gh` exceeding its
-// output cap and the head listing's fallback stay with
-// ./authenticated-read-output-bound.spec.ts.
+// output cap stays with ./authenticated-read-output-bound-incident-node.spec.ts.
 
 import { expect, test } from "vitest";
 import { ReadAdmission } from "../../../Distribution/src/skills/dough-execute-plan/scripts/github-request-admission.mjs";

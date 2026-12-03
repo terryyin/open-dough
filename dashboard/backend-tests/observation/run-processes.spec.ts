@@ -1,7 +1,7 @@
 // A run ends every process it started, proven from Node Vitest cases that each
 // run Playwright itself, the E2E runner, on a temporary config whose specs are
 // the substitutes in ../../test-support/fixtures/run-processes. Each worker ends what descends from it when it
-// exits (../../test-support/support/processGroup.ts): each page journey starts a preview
+// exits (../../test-support/support/processGroup.ts): each page journey starts a dashboard
 // server, which starts its Cursor runner, and after the run, passing or
 // failing with a teardown past its timeout, no process carrying that run's
 // identity remains. A process no worker can reach that way -- one whose
@@ -11,7 +11,7 @@
 // variable only the inner run's environment holds, which its workers, their
 // servers, and the runners pass on, so processes of other runs and checkouts
 // on this machine are never counted or signalled. Each case waits for its
-// nested Playwright run (5-11 s), so it takes its own nestedRunTimeoutMs.
+// nested Playwright run, so it takes its own nestedRunTimeoutMs.
 
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -104,9 +104,8 @@ test(
 test(
   "a run whose teardown outlasts its timeout leaves none of its processes running",
   async () => {
-    const run = await runSubstitute("held-teardown.proof.ts", {
-      preview: true,
-    });
+    await sharedServerBundle();
+    const run = await runSubstitute("held-teardown.proof.ts");
 
     expect(run.status, run.output).not.toBe(0);
     expect(run.output).toContain('Tearing down "page" exceeded');
@@ -121,7 +120,7 @@ test(
     const run = await runSubstitute("production-timeout.proof.ts");
 
     expect(run.status, run.output).not.toBe(0);
-    expect(run.output).toContain("Test timeout of 5000ms exceeded");
+    expect(run.output).toContain("Test timeout of 1ms exceeded");
     expect(run.remaining).toEqual([]);
   },
   nestedRunTimeoutMs,

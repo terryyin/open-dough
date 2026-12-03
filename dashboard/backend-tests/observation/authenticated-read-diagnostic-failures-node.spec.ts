@@ -1,19 +1,14 @@
 // An admitted shared GitHub read leaves one safe entry in the local
 // diagnostics history, attributed to the pin used to admit it.
+// The native timeout and its diagnostic are observed together in
+// ./authenticated-read-owned-bound.spec.ts.
 
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  expect,
-  onTestFinished,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import {
   httpErrorAnswer,
   rateLimitedAnswer,
 } from "../../test-support/originAnswers.ts";
+import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import { abandonedRequest } from "../../test-support/support/rawHttp.ts";
 import {
   inspect,
@@ -31,27 +26,13 @@ import {
   servedHolding,
 } from "../../test-support/support/sharedReads.ts";
 
-const boundMs = 3_000;
-let startRead: typeof import("../../test-support/support/inProcessAuthenticatedRead.ts").startInProcessAuthenticatedRead;
 let server: Parameters<typeof servedHolding>[0];
 let allocation: Awaited<ReturnType<typeof sharedAllocationsPublished>>;
-
-beforeAll(async () => {
-  // The shared CLI deadline is captured when ghRead.ts first loads.
-  vi.stubEnv("DOUGH_READ_TIMEOUT_MS", String(boundMs));
-  vi.resetModules();
-  ({ startInProcessAuthenticatedRead: startRead } =
-    await import("../../test-support/support/inProcessAuthenticatedRead.ts"));
-});
-
-afterAll(() => {
-  vi.unstubAllEnvs();
-});
 
 beforeEach(async () => {
   allocation = await sharedAllocationsPublished();
   onTestFinished(allocation.cleanup);
-  const boundary = await startRead({ ghTransport: "cli" });
+  const boundary = await startInProcessAuthenticatedRead();
   onTestFinished(boundary.close);
   server = {
     baseURL: boundary.origin,
@@ -59,36 +40,6 @@ beforeEach(async () => {
     github: boundary.github,
   };
 });
-
-test("a stalled shared read records a timeout with its admitted pin and no upstream metadata", async () => {
-  const { shared, published, revision } = allocation;
-  const held = await servedHolding(
-    server,
-    shared.matches,
-    undefined,
-    published,
-  );
-  onTestFinished(held.release);
-  const before = (await inspect(server)).failures.length;
-
-  expect((await readAt(server, shared.query)).status).toBe(502);
-  const seen = await inspect(server);
-  expect(seen.status).toBe(200);
-  const added = seen.failures.slice(before);
-  expect(added).toMatchObject([
-    {
-      source: knownSourceId,
-      category: "addition",
-      cause: "timed-out",
-      failureCategory: "unknown",
-      pin: revision,
-    },
-  ]);
-  expect(added[0]?.elapsedMs).toBeGreaterThan(0);
-  expect(added[0]?.status).toBeUndefined();
-  expect(added[0]?.requestId).toBeUndefined();
-  expect(added[0]?.rateLimit).toBeUndefined();
-}, 20_000);
 
 test("an unmarked 403 shared by two waiters records one safe HTTP failure for the admitted pin", async () => {
   const { shared, published, revision } = allocation;

@@ -29,7 +29,6 @@ export {
   parsedJson,
   rateLimitStop,
   type GhFailureReason,
-  type RateLimitStop,
 } from "./ghFailure.ts";
 
 // How long one boundary request may wait for its `gh` answers before its

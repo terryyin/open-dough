@@ -1,7 +1,8 @@
 // A stalled pinned read at the local authenticated read boundary
 // (../../server/authenticatedRead.ts, ../../server/ghRead.ts) ends when that
 // work's own bound ends. A waiter that joins late keeps its own bound and
-// does not extend the call or start a second one. In process over Node HTTP
+// does not extend the call or start a second one. The same bound produces
+// one diagnostic for the admitted pin. In process over Node HTTP
 // with the real CLI `gh`: the in-process transport does not create that
 // child. `GitHubRequests` captures `DOUGH_READ_TIMEOUT_MS` when `ghRead.ts`
 // is evaluated, so the short bound is set before that module loads.
@@ -15,6 +16,7 @@ import {
   readExitSignal,
   readPid,
 } from "../../test-support/support/processGroup.ts";
+import { inspect } from "../../test-support/support/readDiagnostics.ts";
 import {
   allocationRequestsSince,
   sharedAllocationsPublished,
@@ -83,47 +85,6 @@ const answeredAt = (query: string) =>
   }));
 
 test(
-  "the work's own timeout releases a stalled pinned read",
-  async () => {
-    const { revision, published, shared, cleanup } =
-      await sharedAllocationsPublished();
-    onTestFinished(cleanup);
-    const holding = await servedHolding(
-      server,
-      shared.matches,
-      undefined,
-      published,
-    );
-    const { asked } = shared;
-    const started = Date.now();
-    const pending = readAt(server, ofSource(shared.query));
-    try {
-      await expect
-        .poll(() => server.github.calls.length - holding.before, {
-          timeout: 5_000,
-        })
-        .toBeGreaterThanOrEqual(1);
-      const pid = childPid();
-      expect(processAlive(pid)).toBe(true);
-      expect(Date.now() - started).toBeLessThan(boundMs);
-      const response = await pending;
-      expect(response.status).toBe(502);
-      expect(JSON.parse(response.body)).toEqual(
-        timedOut(readingAdditionAt(shared.path, revision)),
-      );
-      await expect
-        .poll(() => processAlive(pid), { timeout: 5_000 })
-        .toBe(false);
-      expect(childExitedBy()).toBe("SIGTERM");
-      expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
-    } finally {
-      holding.release();
-    }
-  },
-  realCliCaseMs,
-);
-
-test(
   "a late pinned read keeps its own bound and the held call is not extended or repeated",
   async () => {
     const { revision, published, shared, cleanup } =
@@ -136,6 +97,8 @@ test(
       published,
     );
     const { asked } = shared;
+    const before = (await inspect(server)).failures.length;
+    const started = Date.now();
     const first = answeredAt(shared.query);
     try {
       await refusedMarker(server);
@@ -147,6 +110,7 @@ test(
       const pid = childPid();
       expect(processAlive(pid)).toBe(true);
       const heldAt = Date.now();
+      expect(heldAt - started).toBeLessThan(boundMs);
       await expect
         .poll(() => Date.now() >= heldAt + boundMs / 2, { timeout: boundMs })
         .toBe(true);
@@ -173,6 +137,25 @@ test(
       expect(Date.now()).toBeLessThan(joinerDeadline);
       expect(childExitedBy()).toBe("SIGTERM");
       expect(allocationRequestsSince(server, holding.before)).toEqual([asked]);
+
+      const seen = await inspect(server);
+      expect(seen.status).toBe(200);
+      const added = seen.failures.slice(before);
+      expect(added).toMatchObject([
+        {
+          source: source.id,
+          category: "addition",
+          cause: "timed-out",
+          failureCategory: "unknown",
+          pin: revision,
+        },
+      ]);
+      const [failure] = added;
+      expect(failure?.elapsedMs).toBeGreaterThan(0);
+      expect(failure?.status).toBeUndefined();
+      expect(failure?.requestId).toBeUndefined();
+      expect(failure?.rateLimit).toBeUndefined();
+
       holding.release();
       const retried = await readAt(server, ofSource(shared.query));
       expect(retried.status).toBe(200);

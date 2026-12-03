@@ -1,6 +1,7 @@
 // A CLI answer over the output bound leaves safe, local incident evidence
 // under the source and pin that admitted the read.
 import { expect, onTestFinished, test } from "vitest";
+import { readingAdditionAt } from "../../src/authenticatedReadRules.ts";
 import { startInProcessAuthenticatedRead } from "../../test-support/support/inProcessAuthenticatedRead.ts";
 import {
   incidentEntries,
@@ -9,7 +10,10 @@ import {
   knownSourceId,
   secretMarker,
 } from "../../test-support/support/readDiagnostics.ts";
-import { sharedAllocationsPublished } from "../../test-support/support/sharedAllocationReads.ts";
+import {
+  allocationRequestsSince,
+  sharedAllocationsPublished,
+} from "../../test-support/support/sharedAllocationReads.ts";
 import {
   readAt,
   servedHolding,
@@ -42,7 +46,13 @@ test("an oversized answer to an admitted read leaves a safe local failure in the
   );
   held.release();
 
-  expect((await readAt(server, shared.query)).status).toBe(502);
+  const answer = await readAt(server, shared.query);
+  expect(answer.status).toBe(502);
+  expect(JSON.parse(answer.body)).toEqual({
+    error: `The local GitHub CLI output exceeded the request's size limit while reading ${readingAdditionAt(shared.path, revision)}.`,
+  });
+  expect(answer.body).not.toContain(secretMarker);
+  expect(allocationRequestsSince(server, held.before)).toEqual([shared.asked]);
   const seen = await inspect(server);
   const expected = {
     kind: "failed-read",
