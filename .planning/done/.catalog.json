@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-370_remove-interrupted-write-leftovers.json",
+      "identity": "SEED-370#remove-interrupted-write-leftovers",
+      "completedAt": "2026-12-03T11:33:52.837Z",
+      "blob": "dc0820be86efa938afe6f8d3b552708d0f00a184"
+    },
+    {
       "fileName": "SEED-370_remove-old-dashboard-deployments-automatically.json",
       "identity": "SEED-370#remove-old-dashboard-deployments-automatically",
       "completedAt": "2026-12-03T11:32:49.822Z",

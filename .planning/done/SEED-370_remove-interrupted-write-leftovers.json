@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-370#remove-interrupted-write-leftovers",
+  "title": "Remove leftover temporary files beside dashboard data",
+  "completedAt": "2026-12-03T11:33:52.837Z",
+  "developer": "Terry Yin",
+  "agent": "Sola-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

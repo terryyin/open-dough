@@ -86,6 +86,7 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
   expect(prompt.split("\n\n")[0]).toMatch(/^\/dough-execute-plan /);
   expect(client.args).toEqual([
@@ -181,6 +182,7 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
   if (client === undefined) {
     throw new Error("Cursor did not start a terminal client.");
   }
+  await expect.poll(() => cursor.input(client.pid)).toMatch(/\r$/u);
   const prompt = cursor.input(client.pid).replace(/\r$/u, "");
   expectAdHocReportingInput(
     prompt,

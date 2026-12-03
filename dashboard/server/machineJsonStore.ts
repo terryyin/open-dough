@@ -19,7 +19,6 @@
 // name, so nothing is silently lost.
 
 import { replaceDurableJson } from "./durableJsonReplacement.ts";
-import { randomUUID } from "node:crypto";
 import type { BigIntStats } from "node:fs";
 import {
   access,
@@ -38,6 +37,10 @@ import {
   releaseWriteLock,
   withMachineJsonLock,
 } from "./machineJsonLock.ts";
+import {
+  machineJsonTemporaryPath,
+  removeMachineJsonTemporaries,
+} from "./machineJsonTemporaries.ts";
 import { recordMachineJsonReplacement } from "./machineDocumentsRevision.ts";
 
 export { machineDocumentsRevision } from "./machineDocumentsRevision.ts";
@@ -194,8 +197,9 @@ export async function replaceMachineJson<T>(
   await mkdir(path.dirname(file), { recursive: true });
   const lock = machineJsonLockPath(file);
   await acquireWriteLock(lock);
-  const temporary = `${file}.${randomUUID()}.tmp`;
+  let temporary: string | undefined;
   try {
+    await removeMachineJsonTemporaries(file);
     const read = await authoritativeMachineJson(store);
     let stored = store.empty;
     if (read.kind === "unreadable") {
@@ -209,6 +213,7 @@ export async function replaceMachineJson<T>(
     }
     const next = await change(stored);
     if (next === leaveMachineJson) return;
+    temporary = machineJsonTemporaryPath(file);
     const text = `${JSON.stringify(next, null, 2)}\n`;
     if (store.durable) await replaceDurableJson(temporary, file, text);
     else {
@@ -219,7 +224,7 @@ export async function replaceMachineJson<T>(
     await afterWrite?.();
   } finally {
     try {
-      await rm(temporary, { force: true });
+      if (temporary !== undefined) await rm(temporary, { force: true });
     } finally {
       releaseWriteLock(lock);
     }

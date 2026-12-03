@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { brandAssetPlugin } from "./server/brandAssetPlugin.ts";
+import { removeInterruptedCiLedgerWrites } from "./server/ciLedgerCleanup.ts";
 import { localBoundaries } from "./server/localBoundaries.ts";
 import { localBoundaryPlugin } from "./server/localBoundaryPlugin.ts";
 
@@ -46,11 +47,14 @@ export default defineConfig(({ command }) => {
   }
   return {
     root: dashboardRoot,
-    // Open Dough's icon exports at stable root URLs (`./server/brandAssetPlugin.ts`),
-    // then the local boundaries (`./server/localBoundaries.ts`), each as its plugin.
     plugins: [
       react(),
       brandAssetPlugin(),
+      // Clean the preview ledgers before the local boundaries open the home.
+      {
+        name: "open-dough-ci-ledger-cleanup",
+        configurePreviewServer: () => removeInterruptedCiLedgerWrites(),
+      },
       ...localBoundaries().map((boundary) => localBoundaryPlugin(boundary)),
     ],
     server: {

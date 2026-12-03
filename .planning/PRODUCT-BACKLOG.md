@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Remove leftover temporary files beside dashboard data](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-interrupted-write-leftovers) — SEED-370#remove-interrupted-write-leftovers ([plan](slice-plans/962-remove-interrupted-write-leftovers/PLAN.md))
 - [Correct live-work color and session entry modes](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#correct-live-work-color-and-session-entry-modes) — SEED-459#correct-live-work-color-and-session-entry-modes ([plan](slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md))
 
 ## Backlog list
