@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f3766cd1-9226-4a66-9c2b-0ffc6b04024b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T13:03:26.242Z",
+  "story": "SEED-413#lock-launch-store-writes-beside-server",
+  "ranges": [
+    {
+      "base": "0bae462f1cad5e4188b8cb22c360d6601e32ee3d",
+      "candidate": "625c76c07f47291691b0cafc35c08518dc35b101"
+    }
+  ]
+}
