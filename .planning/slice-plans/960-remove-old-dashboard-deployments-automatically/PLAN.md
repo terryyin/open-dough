@@ -162,3 +162,8 @@ premise is bounded by early probe slice 1.
 Reported: slice 2 — "Acceptance removed a scratch deployment still used through a relative argument by a live Node child whose working directory was the deployment root's parent."
 Story clause: "a deployment is in use while a live process's executable, arguments, or working directory lie inside it"
 Disposition: proved by slice 2: `production-deployment-cleanup.spec.ts` preserves the relative-argument checkout until the child exits; the isolated replay of the original counterexample also passed.
+
+## Execution complete
+
+Product advice: no change. The watcher cleanup and the remaining interrupted
+machine-document writes have independent ownership and proof.
