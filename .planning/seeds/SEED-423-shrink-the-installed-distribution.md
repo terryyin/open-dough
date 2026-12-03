@@ -48,23 +48,29 @@ Dashboard and installed scripts share.
 
 **Identity:** SEED-423#retire-inferred-coverage-residue
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/956-retire-inferred-coverage-residue/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/956-retire-inferred-coverage-residue/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6675a3bce231456454cef4b031b8eb52111964327aecf82a97daffc6c8d19525","plan":"b5d6262b95319512984449078e2eb440a31bf7a63a6cdbc4520e9baf9fe0b455"}}
 ```
 
 #### Goal
 
-A maintainer reading or running the CI comparison and observer code meets no
-browser journey, comment or result shape that still describes coverage
-inferred from workflow paths, which
-[Report a missing exact run without inferring coverage](https://github.com/terryyin/open-dough/blob/0b4c8353d05f59078ec20b68c7e000c11367345d/.planning/seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage)
-retired.
+A maintainer can read the current CI comparison and observer rules without
+tracing a redundant browser journey, obsolete comments, or a second observer
+result shape left over from workflow-path inference. The inference was retired by
+[Report a missing exact run without inferring coverage](https://github.com/terryyin/open-dough/blob/0b4c8353d05f59078ec20b68c7e000c11367345d/.planning/seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage).
 
 #### Scope
 
-- Remove the adapter planning-skip browser journey that duplicates the
-  missing-run cases, the comments and test headers naming retired behavior,
-  and the observer's two-shape coverage result. Behavior is unchanged. Plan:
-  [956](../slice-plans/956-retire-inferred-coverage-residue/PLAN.md).
+- Remove the duplicate adapter planning-skip browser journey and update the
+  references and comments that describe the retired behavior. The surviving
+  adapter comparison journey covers isolation from GitHub Actions.
+- Return the discovery events array directly to the observer. Preserve exact
+  attempt status, discovery advisories, and completion from declared
+  integrated-state evidence.
+- Keep missing-run recovery, provider-reported skip evidence, and the readers
+  that re-observe legacy records. Retiring the legacy readers belongs to a
+  later release that no longer encounters those records.
+- Run the local browser and observer checks on a fully awake Mac on AC power
+  with the sleep guard specified in [Plan 956](../slice-plans/956-retire-inferred-coverage-residue/PLAN.md).
 
 <a id="decide-borrowed-checkout-refresh-rule"></a>
 

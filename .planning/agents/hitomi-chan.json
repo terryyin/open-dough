@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Hitomi-chan",
-  "email": "hitomi-chan@example.org",
-  "activity": "preparation",
-  "identity": "SEED-423#retire-inferred-coverage-residue",
-  "host": "codex",
-  "model": "gpt-6.2-sol"
-}
