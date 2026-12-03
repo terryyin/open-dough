@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "f71f1b36-cbcb-436e-bd1b-ac781d5c8559",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T05:25:53.889Z",
+  "story": "SEED-361#back-up-and-restore-dashboard-data",
+  "ranges": [
+    {
+      "base": "24f2ce1bb2ffcac7758775813ceea04b612b5bb8",
+      "candidate": "122e102e10dd7b14165a1e78e18158014b2bf9f6"
+    }
+  ]
+}
