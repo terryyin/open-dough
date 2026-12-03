@@ -1,9 +1,10 @@
 // Playwright proof-record opt-in, which only E2E Test keeps, through its
 // normal npm command and a direct Playwright config from another working
 // directory, under every browser test group's inherited run settings. The
-// nested runs list the E2E group's quick case: listing loads the config and
-// its reporter as an executed run does, without global setup or a browser.
-// What an executed attempt adds to the record is proof-record.spec.ts's.
+// nested runs list no spec: they load the config and its reporter as an
+// executed run does, without a spec's imports (about 900 files a cold CI
+// cache transpiles), global setup or a browser. What selection and executed
+// attempts add to the record is proof-record*.spec.ts's.
 import { afterAll, expect, test } from "vitest";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
@@ -15,35 +16,25 @@ import {
   readProof,
   removeProofDirectories,
   startProofCommand,
-  splitExcluding,
 } from "../../test-support/support/proofRecordRun.ts";
 
 afterAll(removeProofDirectories);
 
-const nestedSpec = "runtime/browser-identity.spec.ts";
-const nestedTitle =
-  "the dashboard's tab, bookmark and touch icons are Open Dough's supplied exports";
-const nestedTarget = path.join(repoRoot, "e2e", nestedSpec);
 const nestedConfig = path.join(repoRoot, "e2e/playwright.config.ts");
-const selection = [nestedSpec, "--grep", nestedTitle, "--list"];
+const selection = ["selects-no-spec", "--list", "--pass-with-no-tests"];
 
 const groupSettings = browserTestGroups.flatMap(({ prefix }) => {
   const { split, proofRecord, times } = runnerVariables(prefix);
   return [split, proofRecord, times];
 });
 
-// Every group's split, proof record and times as the surrounding run holds
-// them, while `start` runs. The E2E split is a CI share that excludes the
-// nested target, so a nested E2E run reading it would select nothing.
+// Every group's split, proof record and times held by the surrounding run
+// while `start` runs. A nested E2E config reading the inherited split would
+// refuse it.
 function underInheritedRunSettings<T>(start: () => T): T {
   const held = groupSettings.map((name) => [name, process.env[name]] as const);
   try {
     for (const name of groupSettings) process.env[name] = "inherited";
-    process.env["OPEN_DOUGH_E2E_SPLIT"] = splitExcluding(nestedTarget, {
-      directory: "e2e",
-      root: ".",
-      job: "e2e",
-    });
     return start();
   } finally {
     for (const [name, value] of held)
@@ -95,7 +86,8 @@ async function expectAttributedListing(
   const record = readProof(nested.recordPath);
   expect(record).toMatchObject({
     phase: "listed",
-    selectedCount: 1,
+    selectedCount: 0,
+    tests: [],
     run: {
       cwd: realpathSync(nested.cwd),
       configFile: nestedConfig,
@@ -103,14 +95,6 @@ async function expectAttributedListing(
     },
     terminal: { runnerStatus: "passed", strictStatus: "passed" },
   });
-  // Only the outer invocation's selection, not another nested proof
-  // helper's fixture.
-  expect(record.tests).toHaveLength(1);
-  expect(record.tests[0]).toMatchObject({
-    project: "chromium",
-    location: { file: nestedTarget },
-  });
-  expect(record.tests[0]?.titlePath.at(-1)).toBe(nestedTitle);
   expect(record.run.outputDirs.every((dir) => !existsSync(dir))).toBe(true);
 }
 
