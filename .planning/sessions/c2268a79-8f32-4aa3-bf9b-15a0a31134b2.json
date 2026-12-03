@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "c2268a79-8f32-4aa3-bf9b-15a0a31134b2",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T13:16:38.087Z",
+  "story": "SEED-395#richer-done-follow-up-card-cues",
+  "ranges": [
+    {
+      "base": "2a28ab6050002a5ab191c0aa397ce9eeaceb7048",
+      "candidate": "06d0e90abb85cb35bca8c5c699db8124953f5d0f"
+    },
+    {
+      "base": "06d0e90abb85cb35bca8c5c699db8124953f5d0f",
+      "candidate": "e91e1ef6b0f89fb1bcbbbbaf4f6ad1ff5d774d0f"
+    },
+    {
+      "base": "e91e1ef6b0f89fb1bcbbbbaf4f6ad1ff5d774d0f",
+      "candidate": "5d4488b55476887554fb9366aad6ac727df5e3e7"
+    },
+    {
+      "base": "5d4488b55476887554fb9366aad6ac727df5e3e7",
+      "candidate": "c3a003f229e58fb1eb594bf6d2227b50770d6e1a"
+    },
+    {
+      "base": "c3a003f229e58fb1eb594bf6d2227b50770d6e1a",
+      "candidate": "c1f76f73d0c86ce18ddb6af1634448461f79f2aa"
+    },
+    {
+      "base": "c1f76f73d0c86ce18ddb6af1634448461f79f2aa",
+      "candidate": "29ef6758fd6333ac7a79ef509f558dc741fea3c6"
+    }
+  ]
+}
