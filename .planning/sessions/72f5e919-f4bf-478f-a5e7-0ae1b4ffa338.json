@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "72f5e919-f4bf-478f-a5e7-0ae1b4ffa338",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T07:55:12.868Z",
+  "story": "SEED-423#retire-inferred-coverage-residue",
+  "ranges": [
+    {
+      "base": "5b925ef93eff447da5d6b5526ae4da199f052e84",
+      "candidate": "d5270e6db392e64e3815351d678cca3ea79bd0ea"
+    },
+    {
+      "base": "d5270e6db392e64e3815351d678cca3ea79bd0ea",
+      "candidate": "6627c6f7d74aa60424ea94acc0038b317451c1d1"
+    },
+    {
+      "base": "6627c6f7d74aa60424ea94acc0038b317451c1d1",
+      "candidate": "77dcc6f5608fdf8432c657d383c887005cb2374a"
+    },
+    {
+      "base": "77dcc6f5608fdf8432c657d383c887005cb2374a",
+      "candidate": "8e265181e564ecb1a29d02583b08fd495456c6de"
+    },
+    {
+      "base": "9fb93a9219613c2a81ff30e2b4b0ab02c744f522",
+      "candidate": "33493ab0b1eb9f2ae1c75360534b2e4b0c923c52"
+    }
+  ]
+}
