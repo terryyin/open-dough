@@ -1,11 +1,12 @@
 import { expect } from "vitest";
+import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import type { LaunchRecord } from "../../src/agentLaunch.ts";
+import type { MachineSessionsRead } from "../../src/machineSessionsRevision.ts";
 import type { SessionServices } from "../../src/sessionServices.ts";
 import {
   execution,
   mountSessionCards,
   sessionsReading,
-  workingSession,
 } from "../sessions/session-card-mount.ts";
 import { cardSession } from "../sessions/session-card-page.ts";
 import { terminal, terminalInput } from "../sessions/session-terminal-page.ts";
@@ -16,6 +17,7 @@ export async function mountTerminalInput({
   openingLines = ["Claude Code"],
   program,
   record = execution,
+  activity = "working",
   openSession = () => cardSession().openTerminal(),
   ...options
 }: Pick<
@@ -25,6 +27,7 @@ export async function mountTerminalInput({
   readonly connecting?: boolean;
   readonly openingLines?: readonly [string, ...string[]];
   readonly record?: LaunchRecord;
+  readonly activity?: "working" | "review";
   readonly program?: {
     readonly opening: string;
     answer(input: string): string;
@@ -45,9 +48,9 @@ export async function mountTerminalInput({
     sockets.push(attachment);
     return attachment.socket;
   };
-  await mountSessionCards({
+  const sessions = await mountSessionCards({
     ...options,
-    reading: sessionsReading("working", workingSession(record)),
+    reading: sessionsReading(activity, sessionIn(record, activity)),
     openTerminal,
   });
   await openSession();
@@ -61,5 +64,28 @@ export async function mountTerminalInput({
   }
   const attachment = sockets[0];
   if (!attachment) throw new Error("The terminal did not attach.");
-  return { attachment, sent: () => sockets.flatMap(({ sent }) => sent) };
+  return {
+    attachment,
+    sent: () => sockets.flatMap(({ sent }) => sent),
+    // Holds the next machine-sessions read; the release answers it with the
+    // session in this activity.
+    holdNextRead: (next: "working" | "review") => {
+      let answer: (read: MachineSessionsRead) => void = () => undefined;
+      sessions.answerWith(
+        new Promise<MachineSessionsRead>((resolve) => {
+          answer = resolve;
+        }),
+      );
+      return () => {
+        answer(sessionsReading(next, sessionIn(record, next)));
+      };
+    },
+  };
+}
+
+function sessionIn(record: LaunchRecord, activity: "working" | "review") {
+  return makeMe.anObservedLaunch
+    .of(record)
+    .withSessionState(makeMe.aSessionState.loaded(activity).please())
+    .please();
 }

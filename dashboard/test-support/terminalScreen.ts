@@ -15,7 +15,6 @@ import {
   dismissTerminalPrompts,
   expectNoTerminalText,
   expectTerminalActionFocused,
-  expectTerminalActionsFocused,
   expectTerminalIdentity,
   expectTerminalInputDescription,
   expectTerminalInputFocused,
@@ -24,7 +23,6 @@ import {
   expectTerminalPromptFocused,
   expectTerminalPromptsClosed,
   expectTerminalText,
-  focusTerminalActions,
   focusTerminalDictation,
   focusTerminalInput,
   insertTerminalText,
@@ -147,16 +145,8 @@ class SessionTerminalScreen {
     return this;
   }
 
-  async submitAndClose({ using }: { using: "keyboard" | "pointer" }) {
-    const submit = control(this.panel, "Submit and close");
-    if (using === "keyboard") {
-      await control(this.panel, "Close").focus();
-      await this.pressKey("Tab");
-      await expect(submit).toBeFocused();
-      await this.pressKey("Space");
-    } else {
-      await pressWhereShown(submit);
-    }
+  async submitAndClose() {
+    await pressWhereShown(control(this.panel, "Submit and close"));
     return this;
   }
 
@@ -172,16 +162,6 @@ class SessionTerminalScreen {
 
   async reconnect() {
     await reconnectTerminal(this.panel);
-    return this;
-  }
-
-  async focusActions() {
-    await focusTerminalActions(this.panel);
-    return this;
-  }
-
-  async expectActionsFocused() {
-    await expectTerminalActionsFocused(this.panel);
     return this;
   }
 

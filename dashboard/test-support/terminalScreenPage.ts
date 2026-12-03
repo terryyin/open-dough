@@ -165,7 +165,7 @@ export async function submitTerminalInput(panel: Locator) {
   await pressTerminalKey(panel.page(), "Enter");
 }
 
-export async function focusTerminalActions(panel: Locator) {
+async function focusTerminalActions(panel: Locator) {
   await pressTerminalKey(panel.page(), "Alt+F10");
 }
 
@@ -210,12 +210,6 @@ export async function expectTerminalActionFocused(
   name: string,
 ) {
   await expect(panel.getByRole("button", { name, exact: true })).toBeFocused();
-}
-
-export async function expectTerminalActionsFocused(panel: Locator) {
-  await expect(
-    panel.getByRole("group", { name: "Session actions", exact: true }),
-  ).toBeFocused();
 }
 
 export async function expectTerminalPromptFocused(

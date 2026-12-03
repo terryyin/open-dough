@@ -1,5 +1,9 @@
 // Command+Enter submits one Enter on a focused ready terminal and closes as
-// Close once activity leaves ready. The synthetic `claude` is ./fixtures/fake-claude.
+// Close once activity leaves ready; the Submit and close action submits the same
+// way, and an attachment ending before leave-ready keeps the terminal open.
+// Panel focus, working sessions and repeats are proved by
+// dashboard/frontend-tests/terminals/terminal-submit-and-close.spec.ts. The
+// synthetic `claude` is ./fixtures/fake-claude.
 
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
@@ -42,7 +46,6 @@ type Scene = {
   sent: string[];
   submitKeyTaken: () => Promise<boolean[] | undefined>;
   sentBefore: number;
-  linesBefore: number;
 };
 
 let columnsJourney: StoryColumnsJourney;
@@ -56,7 +59,7 @@ test.describe("Command+Enter submit and close", () => {
     (columnsJourney as StoryColumnsJourney | undefined)?.cleanup(),
   );
 
-  test("ready Command+Enter submits one line and closes after leave-ready; disconnect without leave-ready keeps confirmation unavailable; working and plain Enter stay open", async ({
+  test("ready Command+Enter submits one line and closes after leave-ready; Submit and close submits, and disconnect without leave-ready keeps confirmation unavailable", async ({
     page,
     dashboard,
   }) => {
@@ -73,7 +76,6 @@ test.describe("Command+Enter submit and close", () => {
         sent: noteTerminalTraffic(page).sent,
         submitKeyTaken: () => Promise.resolve(undefined),
         sentBefore: 0,
-        linesBefore: 0,
       };
     });
 
@@ -96,41 +98,6 @@ test.describe("Command+Enter submit and close", () => {
       );
     });
 
-    await test.step("Given the working session's terminal input is focused", async () => {
-      await scene.terminal.focusInput();
-    });
-
-    await test.step("When the developer presses Command+Enter", async () => {
-      scene.sentBefore = scene.sent.length;
-      scene.linesBefore =
-        scene.session.attaches(dashboard)[0]?.lines.length ?? 0;
-      await scene.terminal.pressKey(submitAndCloseKey);
-    });
-
-    await test.step("Then the chord is taken and sends no Enter", async () => {
-      expect(await scene.submitKeyTaken()).toEqual([true]);
-      expect(scene.sent.slice(scene.sentBefore)).toEqual([]);
-      expect(scene.session.attaches(dashboard)[0]?.lines.length ?? 0).toBe(
-        scene.linesBefore,
-      );
-    });
-
-    await test.step("And the terminal stays open", async () => {
-      await scene.terminal.expectShown();
-    });
-
-    await test.step("When the developer submits the line stay with Enter", async () => {
-      await scene.terminal.insertText("stay");
-      await scene.terminal.pressKey("Enter");
-    });
-
-    await test.step("Then the session receives stay and the terminal stays open", async () => {
-      await expect
-        .poll(() => scene.session.attaches(dashboard)[0]?.lines)
-        .toEqual(["stay"]);
-      await scene.terminal.expectShown();
-    });
-
     await test.step("Given the session is ready for review and the input is focused", async () => {
       dashboard.claudeSessionBecomes(scene.session.id, "done-live");
       await scene.session.reads("Ready for review");
@@ -147,10 +114,10 @@ test.describe("Command+Enter submit and close", () => {
       await scene.terminal.pressKey(submitAndCloseKey);
     });
 
-    await test.step("Then the session receives that one Enter and both lines", async () => {
+    await test.step("Then the session receives that one Enter and line", async () => {
       await expect
         .poll(() => scene.session.attaches(dashboard)[0]?.lines)
-        .toEqual(["stay", "follow up"]);
+        .toEqual(["follow up"]);
       expect(scene.sent.slice(scene.sentBefore)).toEqual([submitAndCloseEnter]);
       expect(await scene.submitKeyTaken()).toContain(true);
     });
@@ -197,9 +164,9 @@ test.describe("Command+Enter submit and close", () => {
       await scene.terminal.focusInput();
     });
 
-    await test.step("When the developer submits retry later with Command+Enter", async () => {
+    await test.step("When the developer types retry later and clicks Submit and close", async () => {
       await scene.terminal.insertText("retry later");
-      await scene.terminal.pressKey(submitAndCloseKey);
+      await scene.terminal.submitAndClose();
     });
 
     await test.step("And that line has reached the session", async () => {
@@ -225,25 +192,6 @@ test.describe("Command+Enter submit and close", () => {
       await scene.terminal.expectStatus(confirmationUnavailable);
       await scene.terminal.expectShown();
       await scene.terminal.expectStatus("The terminal ended");
-    });
-
-    await test.step("Given the opener has the keyboard and the input does not", async () => {
-      scene.linesBefore =
-        scene.session.attaches(dashboard).at(-1)?.lines.length ?? 0;
-      await scene.session.focusOpener();
-      await scene.terminal.expectInputNotFocused();
-    });
-
-    await test.step("When the developer presses Command+Enter", async () => {
-      await scene.terminal.pressKey(submitAndCloseKey);
-    });
-
-    await test.step("Then the chord is not taken and the terminal stays open", async () => {
-      expect((await scene.submitKeyTaken())?.at(-1)).toBe(false);
-      expect(scene.session.attaches(dashboard).at(-1)?.lines.length ?? 0).toBe(
-        scene.linesBefore,
-      );
-      await scene.terminal.expectShown();
     });
   });
 });
