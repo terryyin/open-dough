@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
+- [Restore launch dialog names and finish their control owners](seeds/SEED-300-dashboard-test-page-objects.md#restore-launch-dialog-names-and-control-owners) — SEED-300#restore-launch-dialog-names-and-control-owners ([plan](slice-plans/957-restore-launch-dialog-names/PLAN.md))
 
 ## Backlog list
 
-- [Restore launch dialog names and finish their control owners](seeds/SEED-300-dashboard-test-page-objects.md#restore-launch-dialog-names-and-control-owners) — SEED-300#restore-launch-dialog-names-and-control-owners
 - [Retire inferred coverage residue](seeds/SEED-423-shrink-the-installed-distribution.md#retire-inferred-coverage-residue) — SEED-423#retire-inferred-coverage-residue
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
