@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sessionId": "131055e7-ea3a-4946-9270-363564192b4f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T10:19:54.168Z",
+  "story": "SEED-300#own-e2e-launch-controls-in-context",
+  "ranges": [
+    {
+      "base": "20223c7a8f7564f0c6da2f6276b7253fa1f50e2b",
+      "candidate": "2af41e41f2f51d8541d191e883cc119755687ec9"
+    },
+    {
+      "base": "2af41e41f2f51d8541d191e883cc119755687ec9",
+      "candidate": "686a2cb6e9630aee17abee51162c986b6f74316b"
+    },
+    {
+      "base": "686a2cb6e9630aee17abee51162c986b6f74316b",
+      "candidate": "ffb891720a51d1a6f47d4aff163ad759b0e063a5"
+    },
+    {
+      "base": "ffb891720a51d1a6f47d4aff163ad759b0e063a5",
+      "candidate": "aa246c9f5bee30f1bbebad005a8ce31a067f0dbd"
+    },
+    {
+      "base": "aa246c9f5bee30f1bbebad005a8ce31a067f0dbd",
+      "candidate": "979431240b1ef6970789d1d1daf98c05b854fee0"
+    },
+    {
+      "base": "979431240b1ef6970789d1d1daf98c05b854fee0",
+      "candidate": "4c150b2b92ae19b19ca66fae57450afd141ef26d"
+    },
+    {
+      "base": "4c150b2b92ae19b19ca66fae57450afd141ef26d",
+      "candidate": "3c5295bdc4e2568cc328510c420999d555c0487a"
+    },
+    {
+      "base": "3c5295bdc4e2568cc328510c420999d555c0487a",
+      "candidate": "c704878b8060e212dcbeb0e4b260df6cc8873972"
+    },
+    {
+      "base": "c704878b8060e212dcbeb0e4b260df6cc8873972",
+      "candidate": "9fb8b7893a7ff13c0c6ccc7383c05f24b3bf07d7"
+    },
+    {
+      "base": "23f4344504bed5135f0c79fb7d0dc4091298c9b6",
+      "candidate": "d105f76601891810a424d0c5ed5d9f4dde61653b"
+    }
+  ]
+}
