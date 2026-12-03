@@ -1,11 +1,11 @@
 // Page-wide Command shortcuts: the Sessions sidebar's Command+B
 // (`./SessionsSidebar.tsx`), the side panel's Command+Shift+Escape
-// (`./SidePanelControls.tsx`), and the terminal's Command+Enter while its
-// input is focused (`./useSubmitAndCloseTerminal.ts`). Each is listened for
+// (`./SidePanelControls.tsx`), and Command+Enter while focus is within the
+// terminal panel (`./useSubmitAndCloseTerminal.ts`). Each is listened for
 // while capturing, so the page answers it before any control on it, the
 // terminal included, handles the key, and takes it from the browser and from
 // those controls; a held key acts once. An optional `when` leaves the chord
-// alone (Command+Enter outside terminal input). What they leave alone: a key
+// alone (Command+Enter outside the terminal panel). What they leave alone: a key
 // pressed inside an open dialog, as the launch dialog or Story notes,
 // which keeps its own keyboard. Machine settings suspends
 // these dashboard shortcuts even when blank-space clicks leave the keyboard
@@ -33,8 +33,7 @@ const matches = (event: KeyboardEvent, key: string, shift: boolean) =>
 export function useCommandShortcut(
   shortcut: CommandShortcut,
   act: () => void,
-  // When false, the chord is left alone (as when Command+Enter runs only
-  // while terminal input is focused). Defaults to always taking the chord.
+  // When false, the chord is left alone. Defaults to always taking the chord.
   when: () => boolean = () => true,
 ): void {
   const acting = useRef(act);

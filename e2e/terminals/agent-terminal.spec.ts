@@ -1,5 +1,6 @@
 import {
   closeSidePanel,
+  control,
   sidePanelNamesOf,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 // Installed launches publish the stories the Board follows. A selected Taken
@@ -134,7 +135,7 @@ test.describe("the terminal beside the page", () => {
         "Execution session",
       );
       await expect(sidePanelNamesOf(panel).shownSessionId).toHaveCount(0);
-      await expect(panel.getByRole("button", { name: "Close" })).toBeVisible();
+      await expect(control(panel, "Close")).toBeVisible();
       await expect(rows).toContainText(`attached ${shortId(first)}`);
       const left = await backlog.boundingBox();
       const right = await panel.boundingBox();

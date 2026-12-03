@@ -28,8 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Deferred submit-and-close follow-ups](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#deferred-submit-and-close-follow-ups) — SEED-398#deferred-submit-and-close-follow-ups ([plan](slice-plans/963-deferred-submit-and-close-follow-ups/PLAN.md))
-
 ## Backlog list
 
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
@@ -48,3 +46,4 @@ intent introduced or affected by a newly developed story.
 - [Close a running Git check without an uncaught EPERM](seeds/SEED-458-abort-owned-processes-safely.md#close-a-running-git-check-without-an-uncaught-eperm) — SEED-458#close-a-running-git-check-without-an-uncaught-eperm
 - [Prove follow-up order when a change overlaps the opening read](seeds/SEED-457-dashboard-traffic-follow-ups.md#prove-follow-up-order-when-a-change-overlaps-the-opening-read) — SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read
 - [Retire the legacy skip readers](seeds/SEED-423-shrink-the-installed-distribution.md#retire-legacy-skip-readers) — SEED-423#retire-legacy-skip-readers
+- [Evaluate immediate submit and close](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#evaluate-immediate-submit-and-close) — SEED-398#evaluate-immediate-submit-and-close

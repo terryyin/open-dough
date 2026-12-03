@@ -1,5 +1,6 @@
 import {
   closeSidePanel,
+  control,
   sidePanelNamesOf,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 // Phone key toolbar and scroll-versus-navigate on the ordinary
@@ -83,7 +84,7 @@ test.describe("phone terminal key toolbar", () => {
     await expect(touch.composeToggle).toHaveCount(0);
     await expect(touch.draft).toHaveCount(0);
     await expect(touch.key("Ctrl+C")).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(control(panel, "Close")).toBeVisible();
     await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
       "Execution session",
     );
@@ -182,7 +183,7 @@ test.describe("phone terminal key toolbar", () => {
       await expect
         .poll(() => sent.slice(beforeInterrupt).join(""))
         .toBe("\u0003");
-      await expect(panel.getByRole("button", { name: "Close" })).toBeVisible();
+      await expect(control(panel, "Close")).toBeVisible();
       await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
         "Execution session",
       );
@@ -222,7 +223,7 @@ test.describe("desktop terminal without phone key toolbar", () => {
     await expect(touch.draft).toHaveCount(0);
     await expect(touch.insertDraftButton).toHaveCount(0);
     await expect(touch.hideKeyboard).toBeHidden();
-    await expect(panel.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(control(panel, "Close")).toBeVisible();
     const text = "Desktop paste";
     const input = terminalScreenParts(panel).input;
     await expectTerminalInputFocused(panel);

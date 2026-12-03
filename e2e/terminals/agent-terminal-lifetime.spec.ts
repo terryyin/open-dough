@@ -40,6 +40,7 @@ import {
 } from "../../dashboard/test-support/launchJourney.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import { openStoryColumnsJourney } from "../../dashboard/test-support/storyColumnsPage.ts";
+import { control } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { storyNotesPage } from "../../dashboard/test-support/support/storyNotesPage.ts";
 import {
@@ -96,7 +97,7 @@ test.describe("the terminal's lifetime", () => {
     const panel = terminalPanel(page);
     const { rows } = terminalScreenParts(panel);
     const status = panel.getByRole("status");
-    const button = (name: string) => panel.getByRole("button", { name });
+    const button = (name: string) => control(panel, name);
     const queued = {
       taken: [],
       backlog: [takenStory, readyStory, notRefinedStory],

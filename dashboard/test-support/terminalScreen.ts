@@ -7,6 +7,8 @@
 
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { pressWhereShown } from "./controlReachability.ts";
+import { control } from "./sidePanelFrame.ts";
 import {
   chooseTerminalPrompt,
   closeTerminal,
@@ -142,6 +144,19 @@ class SessionTerminalScreen {
 
   async submitInput() {
     await submitTerminalInput(this.panel);
+    return this;
+  }
+
+  async submitAndClose({ using }: { using: "keyboard" | "pointer" }) {
+    const submit = control(this.panel, "Submit and close");
+    if (using === "keyboard") {
+      await control(this.panel, "Close").focus();
+      await this.pressKey("Tab");
+      await expect(submit).toBeFocused();
+      await this.pressKey("Space");
+    } else {
+      await pressWhereShown(submit);
+    }
     return this;
   }
 

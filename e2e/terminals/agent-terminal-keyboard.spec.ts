@@ -96,9 +96,7 @@ test.describe("Command+Shift+Escape while the terminal stays", () => {
     });
 
     await test.step("And its accessible name stays Close", async () => {
-      await expect(
-        scene.terminal.panel.getByRole("button", { name: "Close" }),
-      ).toHaveCount(1);
+      await expect(frameControl(scene.terminal.panel, "Close")).toHaveCount(1);
     });
 
     await test.step("Given the keyboard is in the terminal", async () => {

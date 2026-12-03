@@ -1,4 +1,4 @@
-// Command+Enter while terminal input is focused: take the chord, and when the
+// The terminal action and Command+Enter use the same operation. When the
 // attachment accepts input and the session is ready for a follow-up, offer one
 // ordinary Enter, ask a prompt machine-sessions reread, and Close once activity
 // becomes working or waiting. Disconnect, end, or the confirmation bound without
@@ -20,13 +20,12 @@ import {
   readyForPrompt,
   submitAndCloseConfirmMs,
   submitAndCloseEnter,
-  terminalInputFocused,
 } from "./submitAndCloseTerminal.ts";
 
 const submitShortcut = { key: "Enter" } as const;
 
 export function useSubmitAndCloseTerminal({
-  screen,
+  panel,
   current,
   insertText,
   acceptsInput,
@@ -34,34 +33,39 @@ export function useSubmitAndCloseTerminal({
   onClose,
   attachmentLost,
 }: {
-  readonly screen: RefObject<HTMLElement | null>;
+  readonly panel: RefObject<HTMLElement | null>;
   readonly current: LaunchWithState;
   readonly insertText: (text: string) => boolean;
   readonly acceptsInput: () => boolean;
   readonly rereadSessions: () => void;
   readonly onClose: () => void;
   readonly attachmentLost: boolean;
-}): { readonly feedback: string | undefined } {
+}) {
   const [feedback, setFeedback] = useState<string>();
   const [waiting, setWaiting] = useState(false);
   const waitingRef = useRef(false);
-  waitingRef.current = waiting;
 
   const submitAndClose = useCallback(() => {
-    setFeedback(undefined);
-    if (!acceptsInput() || !readyForPrompt(activityOf(current))) {
+    if (
+      waitingRef.current ||
+      !acceptsInput() ||
+      !readyForPrompt(activityOf(current))
+    ) {
       return;
     }
     if (!insertText(submitAndCloseEnter)) {
       return;
     }
     waitingRef.current = true;
+    setFeedback(undefined);
     setWaiting(true);
     rereadSessions();
   }, [acceptsInput, current, insertText, rereadSessions]);
 
-  useCommandShortcut(submitShortcut, submitAndClose, () =>
-    terminalInputFocused(screen.current),
+  useCommandShortcut(
+    submitShortcut,
+    submitAndClose,
+    () => panel.current?.contains(document.activeElement) === true,
   );
 
   useEffect(() => {
@@ -93,5 +97,5 @@ export function useSubmitAndCloseTerminal({
     setFeedback(confirmationUnavailable);
   }, [attachmentLost, waiting]);
 
-  return { feedback };
+  return { feedback, submitAndClose };
 }
