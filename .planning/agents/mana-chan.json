@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Mana-chan",
+  "email": "mana-chan@example.org",
+  "activity": "preparation",
+  "identity": "SEED-387#further-word-emphasis-follow-ups",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
