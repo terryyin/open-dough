@@ -4,6 +4,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { StoryWorkflow } from "../storyActionNames.ts";
+import { tapWhereShown } from "../controlReachability.ts";
 import { pickImagesInDialog } from "./launchAttachmentFixtures.ts";
 
 export const radio = (dialog: Locator, group: string, name: string) =>
@@ -187,6 +188,12 @@ export class LaunchDialog {
 
   async start() {
     await this.startButton.click();
+    return this;
+  }
+
+  // Start by touch, where it is shown.
+  async tapStart() {
+    await tapWhereShown(this.startButton);
     return this;
   }
 

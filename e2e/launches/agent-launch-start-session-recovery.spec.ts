@@ -26,11 +26,7 @@ import {
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   holdStarts,
   keptSessionStarts,
@@ -41,7 +37,6 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   isolatedSession,
@@ -68,12 +63,11 @@ test("an Isolated workspace start that outlasts its wait names its worktree and 
   const hold = holdStarts(origin, "after");
   await openInstalledStoryBoard(page, origin);
   const before = await originMain(origin);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await startSessionField(dialog).fill(text);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.choose("Workspace", "Isolated workspace");
+  await launch.fillDraft(text);
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 30_000,

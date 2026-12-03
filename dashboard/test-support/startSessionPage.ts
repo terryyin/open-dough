@@ -8,6 +8,7 @@ import { settledOutcome } from "./acceptedAttempts.ts";
 import { parts, sessionEntriesIn } from "./dashboardPage.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
+import { tapWhereShown } from "./controlReachability.ts";
 import {
   draftField,
   LaunchDialog,
@@ -26,14 +27,16 @@ export const startSessionDialog = (
 export const startSessionField = (dialog: Locator) =>
   draftField(dialog, "project");
 
-// Opens the project's Start session dialog on the Host given and hands it
-// over.
+// Opens the project's Start session dialog, by mouse or by touch, on the Host
+// given and hands it over.
 export async function openProjectLaunch(
   page: Page,
   project: string,
   host: LaunchHost = "claude",
+  using: "mouse" | "touch" = "mouse",
 ) {
-  await startSession(page, project).click();
+  const button = startSession(page, project);
+  await (using === "touch" ? tapWhereShown(button) : button.click());
   const launch = new LaunchDialog(page, { project });
   return host === "claude" ? launch : launch.chooseHost(host);
 }

@@ -14,15 +14,12 @@ import {
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
+  openProjectLaunch,
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import { status } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
   expectCopiedAttachmentPath,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -37,7 +34,6 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   established,
@@ -74,8 +70,8 @@ test("Isolated workspace creates one worktree at fetched trunk on the host's nam
   const starts = recordStarts(origin);
   await openInstalledStoryBoard(page, origin);
   const before = await originMain(origin);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const dialog = launch.dialog;
 
   // The Session group offers Workspace and After checks from the defaults,
   // with the story dialogs' words, and no Tracking.
@@ -84,11 +80,10 @@ test("Isolated workspace creates one worktree at fetched trunk on the host's nam
   await expect(
     dialog.getByRole("group", { name: "Workspace" }).getByRole("radio"),
   ).toHaveCount(2);
-  await expect(radio(dialog, "Workspace", "Execution checkout")).toBeChecked();
-  await expect(radio(dialog, "After checks", "Wait for review")).toBeChecked();
-  const start = dialog.getByRole("button", { name: "Start", exact: true });
-  await radio(dialog, "Workspace", "Isolated workspace").check();
-  await expect(start).toHaveAccessibleDescription(
+  await expect(launch.radio("Workspace", "Execution checkout")).toBeChecked();
+  await expect(launch.radio("After checks", "Wait for review")).toBeChecked();
+  await launch.choose("Workspace", "Isolated workspace");
+  await expect(launch.startButton).toHaveAccessibleDescription(
     `Isolated workspace · Wait for review Start publishes a Taken story before the session opens. ${inNew}; the work waits for review.`,
   );
   await expect(dialog).toContainText(
@@ -100,14 +95,14 @@ test("Isolated workspace creates one worktree at fetched trunk on the host's nam
   ).toBeVisible();
   await expect(dialog.locator("code")).toHaveCount(0);
 
-  await startSessionField(dialog).fill(text);
+  await launch.fillDraft(text);
   const picked = writePickedImages(testInfo, [
     { name: "card.png", bytes: pngA },
   ]);
-  await pickImagesInDialog(page, dialog, picked);
+  await launch.attach(picked);
   dashboard.claudeScenario("launched");
-  await start.click();
-  await expect(dialog).toBeHidden();
+  await launch.start();
+  await launch.expectHidden();
   const entry = await startedSession(page);
   const [record] = await records(dashboard, 1);
   if (record === undefined) throw new Error("Missing launch record.");

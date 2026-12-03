@@ -155,7 +155,7 @@ s3-e2e-1 (11 passed).
 ### 4. Project Start session launches use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Migrate `agent-launch-start-session-*.spec.ts` (10), `cursor-startup-trust`
@@ -163,6 +163,14 @@ and `feedback-maintenance-due-row`. Read Start's enabled state through the
 object where a spec observes it.
 
 Proof: Typecheck, then **Story launches** with those files.
+
+Learnings: `LaunchDialog.tapStart()` is the one touch Start;
+`openProjectLaunch(page, project, host, using)` opens by `"mouse"` or
+`"touch"`, the vocabulary `installedStoryBoard.open` shares. None of these
+specs observes Start's enabled state (Slice 3 proved `expectStartEnabled`).
+`launchDialog.ts` is at 240 of 250 lines, so further object growth needs the
+split along story and project contexts. Proof: s4-typecheck-1, s4-e2e-1
+(21 passed), r4-typecheck-1.
 
 ### 5. Ad-hoc, Host-option and responsive launches use the object
 

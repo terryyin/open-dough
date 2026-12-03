@@ -5,11 +5,7 @@ import { homeReviewRepository } from "../../dashboard/test-support/support/revie
 import { queuedReadyRepository } from "../../Distribution/tests/support/queued-repository.mjs";
 import { markDone } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
@@ -88,10 +84,9 @@ test("the row says running while the automatic session is open and, once it ends
 
     // The developer starts the cycle by hand through the ordinary dialog.
     await openDashboard(page, server, admitted);
-    await startSession(page, "Open Dough").click();
-    const dialog = startSessionDialog(page, "Open Dough");
-    await startSessionField(dialog).fill(invocation);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough");
+    await launch.fillDraft(invocation);
+    await launch.start();
     await expect
       .poll(() => server.claudeLaunchCalls().length, { timeout: launchWaitMs })
       .toBe(2);

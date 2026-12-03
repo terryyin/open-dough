@@ -22,10 +22,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  startSession,
-  startSessionDialog,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { status } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
   commit,
@@ -38,7 +35,6 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   executionCheckoutSession,
@@ -87,24 +83,23 @@ test("blank Automatically land Start opens a blank terminal and keeps the publis
   await openInstalledStoryBoard(page, origin);
   const before = await originMain(origin);
   const places = worktrees(origin.project);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const dialog = launch.dialog;
 
   // The Session group offers After checks from the default, with no
   // Tracking; Workspace stays Execution checkout.
   await expect(dialog.getByRole("group", { name: "Session" })).toBeVisible();
   await expect(dialog.getByRole("group", { name: "Tracking" })).toHaveCount(0);
-  await expect(radio(dialog, "Workspace", "Execution checkout")).toBeChecked();
+  await expect(launch.radio("Workspace", "Execution checkout")).toBeChecked();
   await expect(
     dialog.getByRole("group", { name: "After checks" }).getByRole("radio"),
   ).toHaveCount(2);
-  await expect(radio(dialog, "After checks", "Wait for review")).toBeChecked();
-  const start = dialog.getByRole("button", { name: "Start", exact: true });
-  await expect(start).toHaveAccessibleDescription(
+  await expect(launch.radio("After checks", "Wait for review")).toBeChecked();
+  await expect(launch.startButton).toHaveAccessibleDescription(
     `Execution checkout · Wait for review Start publishes a Taken story before the session opens. ${where} the work waits for review.`,
   );
-  await radio(dialog, "After checks", "Automatically land").check();
-  await expect(start).toHaveAccessibleDescription(
+  await launch.choose("After checks", "Automatically land");
+  await expect(launch.startButton).toHaveAccessibleDescription(
     `Execution checkout · Automatically land Start publishes a Taken story before the session opens. ${where} verified results land on origin without another review. Pressing Start authorizes that push.`,
   );
   await expect(
@@ -114,8 +109,8 @@ test("blank Automatically land Start opens a blank terminal and keeps the publis
   ).toBeAttached();
 
   dashboard.claudeScenario("launched");
-  await start.click();
-  await expect(dialog).toBeHidden();
+  await launch.start();
+  await launch.expectHidden();
   const { sent, record } = await startedSession(dashboard, origin.project);
 
   expectBorrowedStarts(
