@@ -102,6 +102,14 @@ The Codex observer watches GitHub Actions `ci.yml` for the story branch as
 `/tmp/dough-ci-501/watch-VI6jvZ` from the owned worktree. Its cell is `g124:14`,
 shell session is `87178`, and process ID is `70732`.
 
+Slice 1 was accepted on the story branch at
+`56b1337777d768ef46114d36734193138404c292` and registered on that observer.
+CI on that revision exposed an early prompt read in two Cursor model launch
+test cases. The [repair evidence](diagnosis-cursor-model-prompt.md) records the
+matching controlled failure and two passing Chromium cases with the submitted
+input wait. Repair `7fd0e088f1c58e8862654dcd3ca2c6e637471183` was accepted and
+registered on the same story branch before the preview slice resumed.
+
 ## Ordered slices
 
 ### 1. The next ledger write reclaims leftovers
@@ -146,7 +154,7 @@ passed for the store, cleanup module, and typed callers.
 
 ### 2. Production preview reclaims leftovers before any new ledger write
 Type: Behavior
-Status: planned
+Status: done
 
 A production preview starts with abandoned files alongside both CI ledgers
 and no projects producing new ledger data. It serves requests and removes the
@@ -167,6 +175,24 @@ dashboard directory permits normal preview startup. Verify removal and the
 busy-ledger skip by disabling each rule in scratch before acceptance. Run
 `npm run test:dashboard:backend -- production-ci-ledger-cleanup.spec.ts serving-modes.spec.ts`.
 Keep the fixture and child owner in the spec or existing MakeMe data builders.
+
+Accepted proof used the real production Vite configuration, disposable homes,
+and HTTP 200 responses from a small static fixture. With both ledgers idle,
+the preview removed their UUID temporaries and preserved canonical and
+protected sibling bytes. Separate history and follow-up cases paused a legacy
+writer after it closed its temporary. Each preview cleaned the other ledger
+while the live writer retained its file and later renamed it successfully.
+A later preview removed the abandoned sibling. A refused history lock was
+diagnosed without interrupting serving or follow-up cleanup. A missing
+dashboard directory permitted serving without a cleanup warning.
+
+`npm run --silent lint -- --authored && npm run test:dashboard:backend -- production-ci-ledger-cleanup.spec.ts serving-modes.spec.ts interrupted-ci-ledger-writes.spec.ts start-store-exit-lock.spec.ts`
+passed 16 tests. The dependent writer tests retained exit cleanup and stale
+lock recovery observations after factoring the shared lock attempt.
+`npm run --silent lint -- --authored && npm run typecheck:dashboard` passed.
+In a disposable clone, disabling preview removal left a temporary after HTTP
+readiness. Disabling the busy-ledger skip made both busy variants fail when
+reading their live temporaries after HTTP readiness.
 
 ## Concern evidence
 

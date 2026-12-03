@@ -9,7 +9,10 @@ export function machineJsonTemporaryPath(file: string): string {
   return `${file}.${randomUUID()}.tmp`;
 }
 
-function reportCleanupFailure(file: string, error: unknown): void {
+export function reportMachineJsonCleanupFailure(
+  file: string,
+  error: unknown,
+): void {
   if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
   console.warn(
     `Could not clean up interrupted machine JSON replacements at ${file}: ${String(error)}`,
@@ -24,7 +27,7 @@ export async function removeMachineJsonTemporaries(
   const directory = path.dirname(file);
   const prefix = `${path.basename(file)}.`;
   const names = await readdir(directory).catch((error: unknown) => {
-    reportCleanupFailure(directory, error);
+    reportMachineJsonCleanupFailure(directory, error);
     return [];
   });
   for (const name of names) {
@@ -37,7 +40,7 @@ export async function removeMachineJsonTemporaries(
     try {
       if ((await lstat(candidate)).isFile()) await unlink(candidate);
     } catch (error) {
-      reportCleanupFailure(candidate, error);
+      reportMachineJsonCleanupFailure(candidate, error);
     }
   }
 }
