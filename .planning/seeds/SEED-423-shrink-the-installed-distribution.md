@@ -96,6 +96,30 @@ integrated work. Projects install less code for deciding CI completion.
   A later exact run can supply the landing's own result on refresh. An exact
   run explicitly marked skipped by the provider still shows Skipped.
 
+<a id="retire-inferred-coverage-residue"></a>
+
+### Retire inferred coverage residue
+
+**Identity:** SEED-423#retire-inferred-coverage-residue
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/956-retire-inferred-coverage-residue/PLAN.md"}
+```
+
+#### Goal
+
+A maintainer reading or running the CI comparison and observer code meets no
+browser journey, comment or result shape that still describes coverage
+inferred from workflow paths, which
+[Report a missing exact run without inferring coverage](#report-a-missing-exact-run-without-inferring-coverage)
+retired.
+
+#### Scope
+
+- Remove the adapter planning-skip browser journey that duplicates the
+  missing-run cases, the comments and test headers naming retired behavior,
+  and the observer's two-shape coverage result. Behavior is unchanged. Plan:
+  [956](../slice-plans/956-retire-inferred-coverage-residue/PLAN.md).
+
 <a id="check-shipped-script-imports"></a>
 
 ### Catch imports missing from the shipped skills

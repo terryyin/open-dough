@@ -329,3 +329,17 @@ retained history, observer production, retained mailbox reading, history
 acquisition and installation at their respective proof boundaries. The
 interim reader paths are retired by slices 2 and 4. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no product change now. A planning-only or docs-only tip now
+has no verdict until a later same-target push validates it under
+`integratedStateCompletion`, or stays unresolved at the bound. Watch this
+story's own wrap-up and the first client Trunk Mode closure after release;
+if closures routinely stall, plan a bounded follow-up on closure guidance
+for a verdict-less planning-only tip rather than restoring inference.
+Reconcile maintainer findings ODF-334 and ODF-259, which rely on the
+retired behavior, at wrap-up. Residue is planned as
+[Retire inferred coverage residue](../../seeds/SEED-423-shrink-the-installed-distribution.md#retire-inferred-coverage-residue).
+Retire the legacy `not_required` reader and `skipWithoutProviderEvidence`
+once a release no longer meets older records.
