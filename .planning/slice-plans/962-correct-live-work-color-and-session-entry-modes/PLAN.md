@@ -172,7 +172,7 @@ so the existing problem-cleared check needs no native-name poll. Backend
 ### 5. Compact entry tests exercise the controls and facts in use
 
 Type: Structure
-Status: planned
+Status: done
 
 Remove the absence-only case in `launch-record-details.spec.ts` and the
 retired-control assertions in `compact-session-entry.spec.ts` and
@@ -185,6 +185,10 @@ Proof: run the edited mount specs and inspect that the compact session
 still opens its terminal and secondary actions, with its requested model
 and native state shown. Run
 `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- launch-record-details.spec.ts compact-session-entry.spec.ts recently-done-session-attribution.spec.ts`.
+
+Delivered: deletions only, in the three subject specs. The refactor pass was
+skipped because no builder or helper became unused. The proof passed 7 of 7
+cases.
 
 ### 6. The Codex effort journey waits for its accepted start
 

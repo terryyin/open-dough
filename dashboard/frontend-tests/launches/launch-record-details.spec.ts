@@ -199,25 +199,3 @@ test("the Board lists each launch with its own story, and the sidebar names its 
     expect.arrayContaining(["Open Dough · Ad hoc", requested("Sonnet")]),
   );
 });
-
-test("an ongoing Codex entry offers no Session details, resume command or continuation facts", async () => {
-  const continuation = { workspace: "/work", endpoint: "ws://127.0.0.1:1" };
-  const typed = makeMe.aLaunchRecord
-    .adHoc({ title: "Typed", storyIdentity: story("Typed", 760).identity })
-    .inCodexSession({ sessionId: "codex-typed-thread", continuation })
-    .withFirstInput({ state: "confirmed" })
-    .please();
-  await mountEntries([typed]);
-  const entry = page.getByRole("article", { name: "Ad hoc session for Typed" });
-  await expect.element(entry).toBeVisible();
-  for (const retired of ["Session details", "Copy resume command"])
-    await expect
-      .element(entry.getByRole("button", { name: retired }))
-      .not.toBeInTheDocument();
-  for (const retired of [
-    "codex-typed-thread",
-    "First input accepted",
-    "Continue in",
-  ])
-    await expect.element(entry.getByText(retired)).not.toBeInTheDocument();
-});

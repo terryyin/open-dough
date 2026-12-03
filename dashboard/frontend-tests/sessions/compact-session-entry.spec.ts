@@ -13,11 +13,10 @@ import { terminal, terminalClose } from "./session-terminal-page.ts";
 import { terminalSocket } from "./session-terminal-socket.ts";
 import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
-test("a compact session offers no Session details or resume command, and discloses secondary actions without hiding attention or terminal access", async () => {
+test("a compact session shows its requested model and native state, and discloses secondary actions without hiding attention or terminal access", async () => {
   const launch = makeMe.aLaunchRecord
     .executing(readyStory)
-    .requestingModel("sonnet")
-    .requestingEffort("medium");
+    .requestingModel("sonnet");
   const record = launch.please();
   const done = makeMe.anObservedLaunch
     .of(launch.markedDone().please())
@@ -37,17 +36,7 @@ test("a compact session offers no Session details or resume command, and disclos
   revealWork();
 
   const session = cardSession();
-  const id = session.entry.getByText(record.session.sessionId, { exact: true });
-  const effort = session.entry.getByText("Effort: medium (requested)", {
-    exact: true,
-  });
   await session.reads("Working");
-  for (const retired of ["Session details", "Copy resume command"])
-    await expect
-      .element(session.entry.getByRole("button", { name: retired }))
-      .not.toBeInTheDocument();
-  await expect.element(id).not.toBeInTheDocument();
-  await expect.element(effort).not.toBeInTheDocument();
   await expect
     .element(
       session.entry.getByText("Model: Sonnet (requested)", { exact: true }),

@@ -183,9 +183,6 @@ test("a story refined by one agent and executed by another credits each session,
   // The story names only its sessions' credit, once per session.
   expect(page.getByText(yui.agent, { exact: true }).all()).toHaveLength(1);
   expect(page.getByText(developer, { exact: true }).all()).toHaveLength(2);
-  expect(
-    page.getByRole("button", { name: "Session details" }).all(),
-  ).toHaveLength(0);
 });
 
 test("a collapsed Done history reads no session credit until it is opened", async () => {
