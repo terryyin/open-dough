@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sessionId": "ff49887d-2b75-479c-8015-038d2c388741",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T12:40:50.646Z",
+  "story": "SEED-370#remove-old-dashboard-deployments-automatically",
+  "ranges": [
+    {
+      "base": "e2e8d76be098deb05acba56de80c7578eba490ac",
+      "candidate": "0619a84e1d85fad34fd15ba5bfed84d998e6450c"
+    },
+    {
+      "base": "0619a84e1d85fad34fd15ba5bfed84d998e6450c",
+      "candidate": "374f13b1404c3a2999232336d97c7b9dde149176"
+    }
+  ]
+}
