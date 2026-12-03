@@ -1,3 +1,16 @@
+## 0.3.119 - 2026-12-03
+
+- Execute Plan reports a missing exact CI run as undiscovered. Workflow path filters and ancestor attempts no longer supply a verdict for that revision. A project can still declare integrated-state validation from a later successful same-target revision that contains it. The Dashboard reports missing builds and keeps inferred results out of wall-time history. Production build qualification keeps its workflow path policy.
+- Execute Plan can skip a fresh refactor pass for removal of unread private state after verifying that the diff preserves behavior, cleanup, and error handling.
+- Dashboard System settings can run and inspect verified private backups. The running Dashboard checks daily, keeps the seven newest verified copies, and can restore saved configuration, launch history, and usage into an empty data directory. Production startup reclaims interrupted CI ledger writes, and the updater removes unused production deployments.
+- The Dashboard opens a running session from its story card. Done cards show open follow-up counts, closed follow-ups open in their own Intent scope, and review diffs emphasize changed characters within paired words.
+
+The Promoted payload contains 364 files. Fifteen paths changed and three were retired. The Dashboard, its restore command, and test changes are in the source repository.
+
+Release-source and self-installation checks, the Dashboard type-check, 20 focused Distribution test files, 17 Dashboard backend cases, and all three Cursor scope E2E cases passed locally. [Hosted CI for `768638ce7`](https://github.com/terryyin/open-dough/actions/runs/47117476910) was pending at finalization. That revision includes the synchronization repair for the Cursor E2E failure in the preceding hosted run.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), this release retains the existing native host integrations. The [previous release's native observations](#03118---2026-12-03) cover those entry points. Focused deterministic checks cover the new exact-run and integrated-state behavior. No fresh native session was run and no release exception was used.
+
 ## 0.3.118 - 2026-12-03
 
 - Execute Plan selects proof from the changed behavior and its callers. It retires the consumer-trace scripts, surfaces required proof conditions before launch, and can publish an owned CI repair while preserving unrelated plan edits. Start refusals include the recorded readiness reasons.
