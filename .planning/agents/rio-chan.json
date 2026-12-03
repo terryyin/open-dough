@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-334#speed-up-the-proof-record-entry-cases",
+  "mode": "trunk",
+  "branch": "origin/main",
+  "host": "claude",
+  "model": "claude-opus-5-5"
+}
