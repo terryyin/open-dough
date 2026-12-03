@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Correct live-work color and session entry modes](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#correct-live-work-color-and-session-entry-modes) — SEED-459#correct-live-work-color-and-session-entry-modes ([plan](slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md))
 - [Richer Done follow-up card cues](seeds/SEED-395-richer-done-follow-up-card-cues.md#richer-done-follow-up-card-cues) — SEED-395#richer-done-follow-up-card-cues ([plan](slice-plans/963-richer-done-follow-up-card-cues/PLAN.md))
 - [Further word-emphasis follow-ups](seeds/SEED-387-deferred-syntax-styling-follow-ups.md#further-word-emphasis-follow-ups) — SEED-387#further-word-emphasis-follow-ups ([plan](slice-plans/964-emphasize-changed-characters-in-review-diffs/PLAN.md))
 

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-459_correct-live-work-color-and-session-entry-modes.json",
+      "identity": "SEED-459#correct-live-work-color-and-session-entry-modes",
+      "completedAt": "2026-12-03T12:14:32.672Z",
+      "blob": "1fc124796562b64025bbc59c81d349d02e4a3e7d"
+    },
+    {
       "fileName": "SEED-370_remove-interrupted-write-leftovers.json",
       "identity": "SEED-370#remove-interrupted-write-leftovers",
       "completedAt": "2026-12-03T11:33:52.837Z",
