@@ -66,7 +66,7 @@ card's standing copy of it goes.
 ### 1. Toolbar reads starts, separator, Review changes, Notes
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a selected Backlog story with no ongoing session → the toolbar
 reads Recent stories, Start refinement, Start execution, separator, Review
@@ -80,6 +80,19 @@ with the order assertion updated to the new sequence; then run the
 directories that mount the toolbar (`frontend-tests/navigation`,
 `frontend-tests/launches`) since the row's order is a shared layout that
 other journeys read (keyboard order, `names.slice`).
+
+Learnings: work actions moved to `SelectedWorkActions.tsx` with
+`offersWork` deciding the separator (slice 2 extends it for Open terminal).
+The toolbar keeps its own refinement-then-execution order in
+`SelectedBacklogStarts.tsx`; the shared `launchWorkflowNames` and the story
+card keep execution first. Review changes now renders inside the selected
+story group through `DashboardActions`' `ReviewChangesAt` render prop, and
+its tooltip aligns by whether it leads. Proof: every `frontend-tests`
+directory green (369 files, 1047 tests) and the 25 e2e specs naming the
+starts green except `e2e/launches/agent-launch-story-card-open-session.spec.ts:65`,
+which timed out once on its startup announcement at load ≈20 alongside the
+full frontend run and passed alone at ≈16; the change does not touch it.
+Watch for it in later e2e runs and CI.
 
 ### 2. One Open terminal replaces the starts while a session is ongoing
 

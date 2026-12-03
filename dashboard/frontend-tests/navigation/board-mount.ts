@@ -90,6 +90,8 @@ function ReadingBoard({
               sourceId: work.source.id,
               work,
               launches: sessions,
+              // The row's Review changes is not part of this mount.
+              reviewChanges: () => null,
             }),
           ),
           createElement(

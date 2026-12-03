@@ -1,6 +1,6 @@
-/* Recent stories and Review changes at the start, then a separator and the
-   selected story's actions, all left-justified; Start session alone at the
-   right edge. */
+/* Recent stories at the start, then the selected story's work actions, a
+   separator, Review changes and the story's other actions, all
+   left-justified; Start session alone at the right edge. */
 .dashboard-actions {
   position: relative;
   display: grid;
@@ -40,12 +40,6 @@
   border-inline-start: 1px solid var(--line);
 }
 
-.dashboard-actions
-  > .selected-story-actions:has(.in-place-question)
-  > .selected-story-separator {
-  display: none;
-}
-
 .selected-story-actions .in-place-question,
 .selected-story-actions .in-place-question-actions {
   margin-top: 0;
@@ -54,10 +48,11 @@
 /* Without hover a noted selected story action keeps its icon form: only its
    note shows, beneath it, as on wide pages (./banner.css). The tooltip
    remains that action's single accessible description; no second disclosure
-   is needed to discover the note. */
+   is needed to discover the note. Review changes, among them, keeps its
+   tooltip as the row's other actions do. */
 @media (hover: none) {
   .selected-story-actions
-    .dashboard-action:not(.dashboard-action-noted)
+    .dashboard-action:not(.dashboard-action-noted, :has(> .review-changes))
     > .frame-tooltip,
   .selected-story-actions .dashboard-action-tooltip-name {
     display: none;

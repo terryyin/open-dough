@@ -9,7 +9,6 @@
 
 import {
   keptStartNote,
-  launchWorkflowNames,
   launchWorkflows,
   type LaunchWorkflow,
 } from "./agentLaunch.ts";
@@ -20,6 +19,12 @@ import { StartLaunch } from "./StartLaunch.tsx";
 import { useStoryLaunchHandoff } from "./storyLaunchHandoff.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
 import { dependencyBlocksStart, storyStartGate } from "./storyStartGate.ts";
+
+// The toolbar reads a story's refinement before its execution.
+const toolbarWorkflows = [
+  "refinement",
+  "execution",
+] as const satisfies readonly LaunchWorkflow[];
 
 export function SelectedBacklogStarts({
   sourceId,
@@ -68,7 +73,7 @@ export function SelectedBacklogStarts({
         !hasOpenSession && dependencyNamed ? ids.dependencies : gate.reason,
     };
   };
-  return launchWorkflowNames.map((workflow) => {
+  return toolbarWorkflows.map((workflow) => {
     const { resumes, ...start } = startOf(workflow);
     return (
       <StartLaunch

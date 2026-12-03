@@ -86,6 +86,8 @@ function StartupOnPage({
         sourceId: project.id,
         work: shown,
         launches,
+        // The row's Review changes is not part of this mount.
+        reviewChanges: () => null,
       }),
     ),
     other === undefined
