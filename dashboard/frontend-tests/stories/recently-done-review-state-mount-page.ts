@@ -14,6 +14,7 @@ import type { StoryReviewMark } from "../../src/storyReviewState.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork } from "../navigation/board-work.ts";
 import { expectSitsLike } from "../navigation/dashboard-header-reading.ts";
+import { activateButton } from "../page-objects/activateButton.ts";
 import { doneCard } from "../sessions/recently-done-column-page.ts";
 
 export const storyA = { identity: "SEED-501#review-a", title: "Review A" };
@@ -208,6 +209,11 @@ export function reviewCard(name: string) {
     selected: () => isSelected(article),
     select: async () => {
       await emptyArea.click();
+      await expect.poll(() => isSelected(article)).toBe(true);
+    },
+    // Selects the story where the case proves no pointer behavior.
+    activate: async () => {
+      await activateButton(emptyArea);
       await expect.poll(() => isSelected(article)).toBe(true);
     },
   };

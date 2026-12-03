@@ -3,6 +3,7 @@
 import { expect } from "vitest";
 import type { Locator } from "vitest/browser";
 import { reducedBoardMotion } from "../navigation/board-mount.ts";
+import { activateButton } from "../page-objects/activateButton.ts";
 import { boardReading } from "../navigation/board-reading-page.ts";
 import {
   portrait,
@@ -29,17 +30,17 @@ export async function tapOnceShown(control: Locator) {
   await tapWhereShown(control.element());
 }
 
-// `story`'s done card, selected by a tap on a phone's portrait Board.
+// `story`'s done card, selected on a phone's portrait Board.
 export async function selectedOnPhone(story: typeof storyA) {
   await useTouchScreen();
-  // Columns switch without sliding, so a tap lands where the control rests.
+  // Columns switch without sliding, so a later tap lands where its control
+  // rests.
   await reducedBoardMotion();
   await reviewBoard({ viewport: portrait }).mount();
   // The phone Board shows one column; its column controls step to the next.
   for (const column of ["Taken", "Recently done"] as const)
-    await tapOnceShown(boardReading.control(column));
+    await activateButton(boardReading.control(column));
   const card = reviewCard(story.title);
-  await tapOnceShown(card.emptyArea);
-  await expect.poll(() => card.selected()).toBe(true);
+  await card.activate();
   return card;
 }

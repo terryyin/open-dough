@@ -4,6 +4,7 @@
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { expectIconAboveLabel } from "../navigation/dashboard-header-reading.ts";
+import { activateButton } from "../page-objects/activateButton.ts";
 import { heldSessions } from "../sessions/recently-done-column-page.ts";
 import {
   doneSessionOf,
@@ -19,10 +20,10 @@ const background = (element: Element) =>
 test("the review action sits like Notes in the toolbar", async () => {
   await reviewBoard().mount();
   const a = reviewCard(storyA.title);
-  await a.select();
+  await a.activate();
   await expectSitsLikeNotes(a, a.markAsReviewed);
   expectIconAboveLabel(a.markAsReviewed);
-  await a.markAsReviewed.click();
+  await activateButton(a.markAsReviewed);
   await expectSitsLikeNotes(a, a.reviewedButton);
   expectIconAboveLabel(a.reviewedButton);
 });
@@ -39,7 +40,7 @@ test("the toolbar's Mark as reviewed shares a session's Mark as reviewed red", a
     exact: true,
   });
   await expect.element(session).toBeVisible();
-  await a.select();
+  await a.activate();
   await expect.element(a.markAsReviewed).toBeVisible();
   expect(background(a.markAsReviewed.element())).toBe(
     background(session.element()),

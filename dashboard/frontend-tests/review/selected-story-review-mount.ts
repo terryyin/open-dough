@@ -16,6 +16,7 @@ import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { boardReading, storyCard } from "../navigation/board-reading-page.ts";
 import { backToBoard, reviewChanges } from "./back-to-board-page.ts";
+import { activateButton, pressButton } from "../page-objects/activateButton.ts";
 
 export const wide = { width: 1000, height: 700 };
 export const phone = { width: 390, height: 700 };
@@ -135,9 +136,12 @@ export async function openBacklogReview() {
       ci: inertCiReads(),
     },
   );
-  await selectStory(backlog.title);
-  await expect.element(reviewChanges).toBeVisible();
-  await reviewChanges.click();
+  const card = storyCard(backlog.title);
+  await activateButton(
+    card.getByRole("heading", { name: backlog.title, exact: true }),
+  );
+  await boardReading.expectStorySelection(card, true);
+  await pressButton(reviewChanges);
 }
 
 export const noComparison = () =>
