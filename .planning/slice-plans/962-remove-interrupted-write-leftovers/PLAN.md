@@ -85,11 +85,28 @@ runtime probes used this preparation checkout and were cleaned up.
 | Eligibility while a legacy writer is live | A forked Node process used the existing `acquireWriteLock`, wrote and closed an exact-format temporary, then waited for a message. The parent tried `mkdir` for the same lock and received `EEXIST` while both temporary and predecessor were readable. The child then renamed successfully. A later lock holder unlinked a planted matching sibling and independently read the intact canonical bytes. This observes both mutual exclusion during the critical closed-before-rename interval and removal under a later acquisition. |
 | Starting a preview with existing files and no CI write | `npm run preview:dashboard -- --host 127.0.0.1 --port 0 --strictPort --outDir <scratch>` used the real configuration, an empty production project list, and a disposable home. Loopback served the fixture HTML with HTTP 200, both seeded temporaries remained, and the checked canonical bytes were unchanged. The static artifact only replaces the bytes served by Vite. The production server configuration, startup hook, and file paths are the ones that consume the cleanup. |
 
+## Execution context
+
+Story Branch Mode, publisher `dashboard-territory.local-open-dough`, agent
+Sola-chan, and branch `codex/remove-leftover-temporary-files-beside-dashboard`.
+The owned worktree is `.worktrees/remove-leftover-temporary-files-beside-dashboard`
+under the integration checkout `/Users/terryyin/git/open-dough`. The starting
+revision is `727473d0b8de8a0f13bbbe621b9132219a40cb18`. The established claim
+`f327e6bb6db654096067214a6a1d2a5519ba8007` was accepted on `origin/main`
+and is the initial published base on the remote story branch. The claim's CI
+is unobserved by this execution. Local `npm ci` and dashboard typecheck passed
+on Node 24.21.0. The worktree's creation ref names this story.
+
+The Codex observer watches GitHub Actions `ci.yml` for the story branch as
+`codex-4591c720-3462-4d39-88d4-493c2a93ab89` in
+`/tmp/dough-ci-501/watch-VI6jvZ` from the owned worktree. Its cell is `g124:14`,
+shell session is `87178`, and process ID is `70732`.
+
 ## Ordered slices
 
 ### 1. The next ledger write reclaims leftovers
 Type: Behavior
-Status: planned
+Status: done
 
 A ledger has an abandoned UUID temporary alongside an existing document.
 A later write attempt acquires the ledger lock and removes the leftover. The
@@ -109,6 +126,23 @@ publishes, and retry clears the failed entry. Run
 `npm run test:dashboard:backend -- interrupted-ci-ledger-writes.spec.ts ci-follow-up-changes.spec.ts machine-json-revision.spec.ts`
 to keep the durable notification and revision consumers covered. The existing
 writer without cleanup must fail the leftover assertion.
+
+Accepted proof on Node 24.21.0 used a disposable home and the production
+writer entry points. The new spec failed on the original writer's leftover
+assertions. With cleanup, the history write published its new order and removed
+its leftover. The follow-up no-op kept canonical bytes, revision, and the
+protected sibling entries. A refused unlink reported the candidate and reason,
+the ordinary update published, and a later attempt removed the leftover.
+Candidate inspection cases also observed that a disappeared file is skipped
+quietly and a refused lookup is reported without stopping other cleanup.
+Node can resolve unknown directory-entry types while reading a directory, so
+listing names before inspecting candidates keeps lookup failures local to the
+matching file in both callers.
+
+`npm run --silent lint -- --authored && npm run test:dashboard:backend -- interrupted-ci-ledger-writes.spec.ts ci-follow-up-changes.spec.ts machine-json-revision.spec.ts`
+passed 10 tests across the new writer, follow-up notification, and machine
+revision specs. `npm run --silent lint -- --authored && npm run typecheck:dashboard`
+passed for the store, cleanup module, and typed callers.
 
 ### 2. Production preview reclaims leftovers before any new ledger write
 Type: Behavior
@@ -141,3 +175,9 @@ independent cleanup triggers with one rule, and each proves its own caller.
 No unresolved slice-specific concern was found.
 
 ## Story obligations
+
+### G1. An entry lookup failure can suppress cleanup of independent candidates
+
+Reported: slice 1 — "The independent refactor pass found that Node's typed directory listing rejects the whole listing if its fallback lstat fails on any entry, including an unrelated entry that has disappeared."
+Story clause: "Cleanup identifies the failure and still tries the other candidates."
+Disposition: proved by slice 1: `dashboard/backend-tests/intent/interrupted-ci-ledger-writes.spec.ts` observes independent candidate removal after an ENOENT or EACCES lookup through `changeFollowUps`; the former stays quiet and the latter names the refused path and reason.
