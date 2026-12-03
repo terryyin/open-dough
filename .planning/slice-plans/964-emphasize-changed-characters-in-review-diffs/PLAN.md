@@ -49,7 +49,7 @@ selection and context expansion are observed through the real renderer.
 ### 1. Keep block alignment and line ranges separate
 
 Type: Structure
-Status: planned
+Status: done
 
 Extract the existing ordered word-stream matches and the gaps between them
 at the alignment seam of `diffWordEmphasis.ts` (250 lines at preparation).
@@ -63,6 +63,13 @@ Proof: run the local Review gate with baseline expectations. Check the
 existing one-word replacement, wrapped lines, whitespace, rewrite fallback,
 oversized block and mounted decoration/token readers. Apply the file-size
 check to the touched code after this extraction and again in slice 2.
+
+Learning: `dashboard/src/diffWordAlignment.ts` now owns the LCS, tie rule and
+0.5 similarity gate. `wordAlignmentGaps(removed, added)` returns the ordered
+`WordGap[]` of half-open word-index runs (one side may be empty), or `null`
+when empty or too dissimilar. Slice 2's pair credit therefore moves the gate
+after the gap walk inside that module. The Review gate passed 94 tests in 19
+files unchanged after extraction and refactor.
 
 ### 2. Mark changed characters within a paired word
 

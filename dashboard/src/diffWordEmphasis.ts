@@ -2,6 +2,7 @@
 // removed-then-added block, compared as one word stream (line breaks as spaces).
 
 import type { DiffLine } from "./unifiedDiff.ts";
+import { wordAlignmentGaps } from "./diffWordAlignment.ts";
 
 export type EmphasizedRange = {
   readonly start: number;
@@ -19,10 +20,6 @@ type FlatToken = {
 };
 
 const wordPattern = /[A-Za-z0-9_]+|\s+|./g;
-
-// Dice of block word streams; below this, a rewrite stays line-level (~0.27 for
-// `return cached;` → `throw new Error("stale");`).
-const MIN_BLOCK_WORD_SIMILARITY = 0.5;
 
 // Skip comparison above this removed-plus-added count so large blocks stay fast.
 const MAX_BLOCK_LINES_TO_COMPARE = 200;
@@ -57,28 +54,6 @@ function tokensFor(texts: readonly string[]): FlatToken[] {
     text: token.text,
     chars: at.slice(token.start, token.end),
   }));
-}
-
-function lcsAt(table: readonly (readonly number[])[], i: number, j: number) {
-  return table.at(i)?.at(j) ?? 0;
-}
-
-// Longest common subsequence of word texts; equal words keep their order.
-function lcsTable(a: readonly string[], b: readonly string[]) {
-  const table: number[][] = Array.from({ length: a.length + 1 }, () =>
-    Array.from({ length: b.length + 1 }, () => 0),
-  );
-  for (let i = a.length - 1; i >= 0; i--) {
-    for (let j = b.length - 1; j >= 0; j--) {
-      const row = table.at(i);
-      if (row === undefined) continue;
-      row[j] =
-        a.at(i) === b.at(j)
-          ? lcsAt(table, i + 1, j + 1) + 1
-          : Math.max(lcsAt(table, i + 1, j), lcsAt(table, i, j + 1));
-    }
-  }
-  return table;
 }
 
 // Drop single-space glue beside an emphasized word (rewrap); keep longer
@@ -118,43 +93,19 @@ function changedWordChars(
 ) {
   const removed = tokensFor(removedTexts);
   const added = tokensFor(addedTexts);
-  const table = lcsTable(
+  const gaps = wordAlignmentGaps(
     removed.map((token) => token.text),
     added.map((token) => token.text),
   );
-  const tokenCount = removed.length + added.length;
-  const shared = lcsAt(table, 0, 0);
-  if (
-    tokenCount === 0 ||
-    (2 * shared) / tokenCount < MIN_BLOCK_WORD_SIMILARITY
-  ) {
-    return { removedChanged: [] as FlatChar[], addedChanged: [] as FlatChar[] };
-  }
   const removedChanged = new Set<number>();
   const addedChanged = new Set<number>();
-  let i = 0;
-  let j = 0;
-  while (i < removed.length && j < added.length) {
-    if (removed.at(i)?.text === added.at(j)?.text) {
-      i++;
-      j++;
-      continue;
+  for (const gap of gaps ?? []) {
+    for (let at = gap.removed.start; at < gap.removed.end; at++) {
+      removedChanged.add(at);
     }
-    if (lcsAt(table, i + 1, j) >= lcsAt(table, i, j + 1)) {
-      removedChanged.add(i);
-      i++;
-    } else {
-      addedChanged.add(j);
-      j++;
+    for (let at = gap.added.start; at < gap.added.end; at++) {
+      addedChanged.add(at);
     }
-  }
-  while (i < removed.length) {
-    removedChanged.add(i);
-    i++;
-  }
-  while (j < added.length) {
-    addedChanged.add(j);
-    j++;
   }
   return {
     removedChanged: emphasisChars(removed, removedChanged),
