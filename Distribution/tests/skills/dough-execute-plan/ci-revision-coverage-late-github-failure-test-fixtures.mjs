@@ -60,47 +60,31 @@ export function otherOwnerFailedGithub({ sha, branch }) {
   });
 }
 
-// An ignored-only descendant's applicable ancestor A is not itself
-// registered in this mailbox (ordinary branch history the worker discovers,
-// same premise as ci-revision-coverage-not-required.test.mjs's
-// ignoredOnlyGithub) and starts pending before later failing, so the worker
-// must keep following A's real attempt across polls — discovered only
-// through the bounded-history candidate search, distinguished from the
-// ordinary per-poll listing the same way ignoredOnlyGithub tells them apart
-// (limit 100 with no `created` bound vs. the ordinary short-window listing) —
-// rather than waiting for a descendant run that never exists.
-export function lateFailureWithIgnoredOnlyDescendantsGithub({
+// A parent A that is not registered in this mailbox (ordinary branch history)
+// starts pending and later fails. Every run listing, ordinary and
+// bounded-history alike, shows A beside no run for its registered docs-only
+// descendants, and A's failed job stays readable, so feeding A into failure
+// acquisition would surface as an event.
+export function unregisteredParentLateFailureGithub({
   branch,
   shaA,
   databaseIdA,
 }) {
-  let regularCalls = 0;
-  let historyCalls = 0;
   let stage = "pending";
   const gh = githubApi((request) => {
-    if (request.kind === "runs") {
-      if (request.limit === 100 && request.created === undefined) {
-        historyCalls += 1;
-        return [
-          run({
-            headSha: shaA,
-            headBranch: branch,
-            databaseId: databaseIdA,
-            workflowName: "CI",
-            event: "push",
-            status: stage === "pending" ? "in_progress" : "completed",
-            conclusion: stage === "pending" ? null : "failure",
-            url: `https://github.com/owner/project/actions/runs/${databaseIdA}`,
-          }),
-        ];
-      }
-      // Ordinary poll: never discovers A, B, C, or D directly — none of
-      // these registered ignored-only descendants ever gets its own CI run
-      // (that is the whole point), and A itself is deliberately absent from
-      // the short-window listing, same as ignoredOnlyGithub.
-      regularCalls += 1;
-      return [];
-    }
+    if (request.kind === "runs")
+      return [
+        run({
+          headSha: shaA,
+          headBranch: branch,
+          databaseId: databaseIdA,
+          workflowName: "CI",
+          event: "push",
+          status: stage === "pending" ? "in_progress" : "completed",
+          conclusion: stage === "pending" ? null : "failure",
+          url: `https://github.com/owner/project/actions/runs/${databaseIdA}`,
+        }),
+      ];
     if (request.kind === "jobs")
       return {
         jobs: [
@@ -117,8 +101,6 @@ export function lateFailureWithIgnoredOnlyDescendantsGithub({
   });
   return {
     gh,
-    regularCallCount: () => regularCalls,
-    historyCallCount: () => historyCalls,
     failNow: () => {
       stage = "failed";
     },

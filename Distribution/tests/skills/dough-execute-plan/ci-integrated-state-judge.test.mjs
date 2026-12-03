@@ -4,7 +4,6 @@
 // descendant C cannot validate accepted B is reported per candidate.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { makeMe } from "../../support/makeMe.mjs";
 import { integratedStateJudge } from "../../../src/skills/dough-execute-plan/scripts/ci-integrated-state.mjs";
 import {
   accepted,
@@ -187,45 +186,15 @@ test("integrated evidence is judged only under a policy for an eligible own stat
     readCurrentAttempt: async (listed) => currentAttempt(listed),
   });
   assert.deepEqual(await noPolicy(recorded), accepted(b));
-  const ownAncestor = "a".repeat(40);
-  const { judge, listings } = judgePoll({
-    repoDir: writer,
-    runs: [run],
-    registered: [ownAncestor, b],
-  });
+  const { judge, listings } = judgePoll({ repoDir: writer, runs: [run] });
   for (const state of ["pending", "success", "failure"])
     assert.deepEqual(await judge({ ...recorded, state }), accepted(b, state));
-  // An ignored-only B is judged while its applicable ancestor's attempt has
-  // no verdict, or failed as another writer's revision; a successful,
-  // unresolved or own failed basis keeps its own rule.
-  const ignoredOnly = (basisState, ancestor = ownAncestor) =>
-    makeMe.aRevisionCoverage
-      .with({
-        sha: b,
-        state: "not_required",
-        basis: { sha: ancestor, state: basisState },
-      })
-      .please();
-  for (const basisState of ["success", "failure", undefined])
-    assert.deepEqual(
-      await judge({ ...recorded, ...ignoredOnly(basisState) }),
-      ignoredOnly(basisState),
-    );
   assert.equal(listings(), 0);
-  assert.deepEqual(
-    (await judge({ ...recorded, state: "incomplete" })).integrated,
-    validated(b, c, run),
-  );
-  for (const basisState of ["incomplete", "pending"])
-    assert.deepEqual(await judge(ignoredOnly(basisState)), {
-      ...ignoredOnly(basisState),
-      integrated: validated(b, c, run),
-    });
-  const othersFailure = ignoredOnly("failure", "d".repeat(40));
-  assert.deepEqual(await judge(othersFailure), {
-    ...othersFailure,
-    integrated: validated(b, c, run),
-  });
+  for (const state of ["undiscovered", "incomplete"])
+    assert.deepEqual(
+      (await judge({ ...recorded, state })).integrated,
+      validated(b, c, run),
+    );
   const unavailable = judgePoll({
     repoDir: writer,
     runs: [run],

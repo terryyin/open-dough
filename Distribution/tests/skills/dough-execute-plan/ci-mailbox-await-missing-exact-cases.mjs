@@ -27,8 +27,8 @@ import {
 import { githubApi } from "./github-actions-api-test-fixtures.mjs";
 import { run } from "./watch-ci-test-fixtures.mjs";
 
-test("ignored-only coverage follows successful and failed unregistered ancestors, until an exact attempt supersedes it", async (t) => {
-  const storage = mkdtempSync(join(tmpdir(), "ci-await-inherited-"));
+test("docs-only revisions stay undiscovered while their unregistered parents succeed or fail, until their own exact attempt decides them", async (t) => {
+  const storage = mkdtempSync(join(tmpdir(), "ci-await-missing-exact-"));
   const {
     integration: repo,
     fixture,
@@ -111,26 +111,13 @@ test("ignored-only coverage follows successful and failed unregistered ancestors
   );
   const poll = polls.of(worker, () => readMailboxEvents(directory));
   await poll.reached();
-  assert.deepEqual(
-    readRevisionCoverage(directory).find(({ sha }) => sha === ignoredSuccess)
-      .basis,
-    { sha: successfulAncestor, state: "pending" },
-  );
-  assert.deepEqual(
-    readRevisionCoverage(directory).find(({ sha }) => sha === ignoredFailure)
-      .basis,
-    { sha: failedAncestor, state: "pending" },
-  );
-  const inheritedSuccessWait = awaitRevision(directory, ignoredSuccess, {
-    root: repo,
-    storage,
-    workerLiveness: () => "alive",
-  });
-  const inheritedFailureWait = awaitRevision(directory, ignoredFailure, {
-    root: repo,
-    storage,
-    workerLiveness: () => "alive",
-  });
+  const ownStates = () =>
+    [ignoredSuccess, ignoredFailure].map(
+      (revision) =>
+        readRevisionCoverage(directory).find(({ sha }) => sha === revision)
+          .state,
+    );
+  assert.deepEqual(ownStates(), ["undiscovered", "undiscovered"]);
   attempts.set(successfulAncestor, {
     status: "completed",
     conclusion: "success",
@@ -141,16 +128,14 @@ test("ignored-only coverage follows successful and failed unregistered ancestors
     conclusion: "failure",
     databaseId: 72,
   });
-  poll.release();
-  assert.equal((await inheritedSuccessWait).verdict, "success");
-  assert.equal((await inheritedFailureWait).verdict, "failure");
+  await poll.advance();
+  assert.deepEqual(ownStates(), ["undiscovered", "undiscovered"]);
 
   attempts.set(ignoredSuccess, {
     status: "completed",
     conclusion: "failure",
     databaseId: 74,
   });
-  await poll.reached();
   await poll.advance();
   assert.equal(
     readRevisionCoverage(directory).find(({ sha }) => sha === ignoredSuccess)

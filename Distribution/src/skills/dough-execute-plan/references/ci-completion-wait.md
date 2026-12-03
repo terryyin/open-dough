@@ -9,7 +9,7 @@ The coordinator owns one bounded completion operation whenever applicable CI
 evidence is required: execution/review handoff, wrap-up closure on the authorized
 target, and Story Branch trunk integration.
 Use that target's observer and last accepted registered SHA; exclude newer tips,
-other writers' revisions, unpublished candidates and other targets' green. Coverage follows ignored-only revisions to their basis.
+other writers' revisions, unpublished candidates and other targets' green.
 Local-only work and intermediate closure publications create no wait; report unavailable bridges.
 
 When automatic retrospective is enabled, begin it as soon as implementation is

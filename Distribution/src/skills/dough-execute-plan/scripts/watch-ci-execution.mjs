@@ -146,14 +146,7 @@ export async function watchCiExecution({
           : matching.filter((run) =>
               registeredShas.includes(run.headSha?.toLowerCase()),
             );
-      // Coverage selection runs before failure acquisition so a `not_required`
-      // revision's resolved basis ancestor (an attempt this poll's ordinary
-      // `matching`/`actionable` lists may not include at all — the ancestor is
-      // usually not itself registered here) can be folded into the same
-      // failure-acquisition call as ordinary actionable runs, reusing its
-      // existing per-run/job dedup: a failure shared by several ignored-only
-      // descendants is still delivered exactly once. Coverage's own events are
-      // still emitted after the failure event, preserving prior ordering.
+      // Coverage's own events are emitted after any failure event.
       let coverageResult;
       try {
         coverageResult = await observeCoverage(matching, now(), {
@@ -169,26 +162,12 @@ export async function watchCiExecution({
       const coverageEvents = Array.isArray(coverageResult)
         ? coverageResult
         : (coverageResult?.events ?? []);
-      const ancestorRuns = Array.isArray(coverageResult)
-        ? []
-        : (coverageResult?.ancestorRuns ?? []);
-      const actionableKeys = new Set(
-        actionable.map((run) => `${run.databaseId}:${run.attempt}`),
-      );
-      const actionableWithAncestors = ancestorRuns.length
-        ? [
-            ...actionable,
-            ...ancestorRuns.filter(
-              (run) => !actionableKeys.has(`${run.databaseId}:${run.attempt}`),
-            ),
-          ]
-        : actionable;
       // A wait met while inspecting failures keeps what this poll already
       // learned: its coverage and incomplete records are still emitted below.
       let suspension;
       try {
         const { event, observationError, deferredFailureEvent } =
-          await acquireFailure(actionableWithAncestors, observationSignal);
+          await acquireFailure(actionable, observationSignal);
         if (event) await emit(event);
         knownFailureEvent = deferredFailureEvent;
         if (observationError) {

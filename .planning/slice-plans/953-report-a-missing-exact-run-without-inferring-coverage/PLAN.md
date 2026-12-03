@@ -146,7 +146,7 @@ it reaches only through shared modules (`landed-ci-adapter-repeat-comparability`
 ### 3. Observe exact attempts and integrated validation
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12–15 active minutes
 
 Register and poll B with no exact run. Its own state stays undiscovered.
@@ -167,6 +167,17 @@ separately, C without the declaration or the wrong ancestry proving
 nothing, and an exact failure retaining observation. Distinguish a
 separately registered failure from an unregistered ancestor. Keep late
 exact discovery and the discovery-delay advisory.
+
+Accepted proof (8.0 active minutes): a registered revision with no exact
+run stays `undiscovered`; coverage writes no `not_required` record, the
+path classifier module is removed, ancestor runs no longer feed failure
+acquisition, and the integrated judge considers only undiscovered or
+incomplete revisions. `ci-monitor`, `ci-completion-wait` and `custom-ci`
+no longer direct action on an ancestor's state. Lint plus 186 reached
+Distribution test files pass. `execution-completion-recovery-merge` needed a
+virtual-clock bounded recovery once a pending parent stopped holding
+observation open. Slice 4 adds the shutdown reading of an old
+`not_required` record, whose observer test this slice retired.
 
 ### 4. Report missing exact evidence from held or recovered mailboxes
 
@@ -248,7 +259,7 @@ Run Dashboard typecheck for scripts crossing its typed boundaries. Use
 the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
 and [consumer trace](../../../Distribution/src/skills/dough-story-refinement/references/executable-proof.md#record-the-consumer-trace).
 
-At each changed boundary trace `not_required_basis`, `discoverAncestorCandidates`,
+At each changed boundary trace `not_required_basis`, `discoverIntegratedCandidates`,
 `nearestAncestorBasisSha`, `because CI ignores every change`, `No build at`,
 and the removed imports as applicable. Run the reached direct fixtures,
 history/refresh/cancellation and provider consumers, completion/recovery/stop

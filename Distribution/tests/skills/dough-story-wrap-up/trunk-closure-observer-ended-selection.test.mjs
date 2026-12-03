@@ -157,9 +157,8 @@ test("closure selects the ended observer whose record holds a verdict beside end
   assert.equal((await select()).directory, listed[1]);
 
   // Selection reads the ended observer's stored verdict; it does not poll
-  // again or reclassify applicability. Supply the inherited coverage record
-  // as its starting condition, without asking observation to accept fake Git
-  // ancestry. Real-Git basis refresh is covered by ci-inherited-evidence-refresh.
+  // again. Supply an earlier observer's `not_required` record as its starting
+  // condition; current observation no longer writes one.
   await observe(listed[1], attempt(sha, "cancelled"));
   const recordedBasis = (state) =>
     publishJson(join(listed[2], "coverage"), `${sha}.json`, {

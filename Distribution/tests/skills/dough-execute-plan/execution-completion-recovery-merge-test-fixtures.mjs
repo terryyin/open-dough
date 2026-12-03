@@ -1,6 +1,6 @@
 // Pygardon-shaped ignored-only merge for completion-recovery proofs: L merges
 // trunk tip T with story-side B; M is an older main ancestor. Diffs from both
-// M and B to L are ignored-only; B is nearer so the classifier must prefer it.
+// M and B to L are ignored-only, and L itself has no run.
 import { writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
