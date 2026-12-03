@@ -212,3 +212,36 @@ for (const instruction of ["Do work", undefined] as const) {
     expect(record()?.request.instruction).toBe(instruction);
   });
 }
+
+test("unreadable configuration refuses effort-only but an explicit pair needs no configured model", async () => {
+  native.configError = { code: -32000, message: "Config unavailable" };
+  const instruction = "Do work";
+  await expect(
+    launch({ ...request, effort: "ultra", instruction }),
+  ).resolves.toMatchObject({
+    kind: "failed",
+    reason: "refused",
+    explanation: expect.stringContaining("could not be verified") as unknown,
+  });
+  expect(native.calls.filter((c) => c.method === "thread/start")).toEqual([]);
+  const since = native.calls.length;
+  const selection = {
+    model: "native-sol",
+    effort: "ultra",
+    instruction,
+  } as const;
+  await expect(launch({ ...request, ...selection })).resolves.toMatchObject({
+    kind: "launched",
+  });
+  const calls = native.calls.slice(since);
+  expect(calls.some(({ method }) => method === "config/read")).toBe(false);
+  const starts = calls.filter(({ method }) => method === "thread/start");
+  expect(starts).toHaveLength(1);
+  expect(starts[0]?.params).toEqual({
+    cwd: native.cwd,
+    model: selection.model,
+    config: { model_reasoning_effort: selection.effort },
+  });
+  expect(calls.filter(({ method }) => method === "turn/start")).toHaveLength(1);
+  expect(record()?.request).toMatchObject(selection);
+});

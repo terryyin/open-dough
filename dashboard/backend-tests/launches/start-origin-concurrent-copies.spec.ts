@@ -65,11 +65,10 @@ test("concurrent installed starts edit, publish and clean private repositories w
       ).toBe("refs/heads/main\n");
     }
     const baseline = await first.originGit("rev-parse", "main");
-    await Promise.all(origins.map((origin) => origin.takenByAnotherAgent()));
-    for (const origin of origins) {
-      expect(await origin.originGit("rev-parse", "main")).not.toBe(baseline);
-      expect(await origin.takenProfiles()).toHaveLength(1);
-    }
+    await first.takenByAnotherAgent();
+    expect(await first.originGit("rev-parse", "main")).not.toBe(baseline);
+    expect(await first.takenProfiles()).toHaveLength(1);
+    expect(await second.originGit("rev-parse", "main")).toBe(baseline);
     await Promise.all(
       origins.map(async (origin, index) => {
         await publishPrivateOriginFiles(origin, String(index));

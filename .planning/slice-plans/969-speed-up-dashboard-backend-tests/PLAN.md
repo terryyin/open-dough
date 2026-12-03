@@ -56,7 +56,7 @@ surviving proof detects the same regression.
 
 ### 2. Reduce repeated launch repository preparation
 Type: Structure
-Status: planned
+Status: done
 Proof: Compare launch and session cases that share `startOrigin`. The origin
 isolation, current and tagged install, stale checkout, and worktree cases
 keep observing private mutable copies and genuine Git history and transport.
@@ -115,4 +115,43 @@ typecheck passed.
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- dashboard/backend-tests/usage-history/agent-effort- --workers=2
 caffeinate -s -i npm run typecheck:dashboard
+```
+
+On [run 47216048825](https://github.com/terryyin/open-dough/actions/runs/47216048825)
+at `e106b70f`, the three Dashboard Backend shards passed. The agent-effort
+family went from 71.2 s to 3.5 s summed CI case time and 61 of the 66
+retained cases reported durations below 100 ms. Shard 3's Vitest wall time
+went from 71.24 s to 49.90 s. Shard 1's summed case time grew under
+unchanged test and product code, so the family comparison is stronger
+evidence for the removal of this shared cost than the whole-group sum.
+
+Slice 2 measured a warm private start origin at 115–176 ms plus 32–44 ms
+cleanup. Copying only a cached checked-out tree took 63–114 ms before the
+bare origin, routing and cleanup. An origin cache alone could not close the
+case-time gap. The effort variants exercise the existing typed established
+start seam, then the real native protocol and file-backed launch recorder.
+The borrowed project's unreadable configuration guard remains on the real
+launch path in the model-boundary spec. Three redundant settings and input
+combinations were removed. The isolation case keeps one real installed
+claim and concurrent real Git writes from both checkouts. It still checks
+the peer refs and bytes, writable independent packs and cleanup.
+
+On AC with Node 24.21.0 and two Vitest workers, the final 11-spec run passed
+40 cases in 20.63 s versus 43 cases in 44.12 s before. Seven retained effort
+cases fell from 8.787 s to 0.746 s summed, with median 1,296 ms to 98 ms
+and four below 100 ms. The isolation case fell from 3,202 ms to 1,439 ms
+in the matched runs. All three consecutive single-worker isolation checks
+passed after the change. The dashboard typecheck passed.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/(launches/(start-origin-|agent-launch-(codex-effort-boundary|codex-model-boundary|preparation-codex-retry|start-session-handoff-codex))|sessions/admitted-session-shared-checkout-completion)' --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- dashboard/backend-tests/launches/start-origin-concurrent-copies.spec.ts --workers=1
+caffeinate -s -i npm run typecheck:dashboard
+```
+
+Independent review restored the moved guard's exact one-thread-start count.
+All five cases passed after that assertion was restored.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- dashboard/backend-tests/launches/agent-launch-codex-model-boundary.spec.ts --workers=1
 ```
