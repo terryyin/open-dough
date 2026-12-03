@@ -29,10 +29,6 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
-import {
-  selectHost,
-  startButton,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import type { EstablishedPreparation } from "../../dashboard/src/agentLaunch.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
@@ -60,21 +56,18 @@ test("Codex refusal retains its published preparation; the page resumes the same
   expectServedHomesReach(github, published.repository, before);
   await page.goto("/");
   const card = storyCard(parts(page).backlog, "Story A");
-  await pressStoryStart(card, "refinement");
-  await selectHost(page, "codex");
-  const dialog = page.getByRole("dialog", {
-    name: "Start refinement in Codex",
-  });
+  const launchDialog = await (
+    await pressStoryStart(card, "refinement")
+  ).chooseHost("codex");
+  await launchDialog.showsName("Start refinement in Codex");
+  const { dialog } = launchDialog;
   await expect(dialog).toContainText("Start also publishes");
-  await dialog.getByLabel("Model", { exact: true }).selectOption("native-luna");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("low");
+  await (await launchDialog.chooseModel("native-luna")).chooseEffort("low");
   await showOptions(dialog);
   await dialog.getByRole("checkbox", { name: /Explore/ }).check();
   native.refuseCreation = true;
   const acceptance = nextAcceptedAttemptId(page);
-  await startButton(dialog).click();
+  await launchDialog.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await expect(card.locator(".launch-problem")).toContainText(
@@ -158,8 +151,8 @@ test("Codex refusal retains its published preparation; the page resumes the same
     expect(wrongHost.status).toBe(400);
     expect(wrongHost.body).toContain("belongs to codex");
     expect(restarted.claudeLaunchCalls()).toEqual([]);
-    await pressStoryStart(card, "refinement");
-    await expect(dialog).toBeVisible();
+    const reopened = await pressStoryStart(card, "refinement", "codex");
+    await reopened.expectShown();
     await expect(dialog.getByLabel("Host", { exact: true })).toHaveValue(
       "codex",
     );
@@ -171,14 +164,12 @@ test("Codex refusal retains its published preparation; the page resumes the same
     await expect(dialog).toContainText(
       "in workspace ~/git/open-dough/.worktrees/story-a",
     );
-    await expect(
-      dialog.getByLabel("Model", { exact: true }).locator("option"),
-    ).toHaveCount(native.models.length + 1);
+    await expect(reopened.model.locator("option")).toHaveCount(
+      native.models.length + 1,
+    );
     await showOptions(dialog);
     await dialog.getByRole("checkbox", { name: /Explore/ }).check();
-    await dialog
-      .getByLabel("Instruction (optional)", { exact: true })
-      .fill("Focus on the examples.");
+    await reopened.fillDraft("Focus on the examples.");
     native.refuseCreation = false;
     native.holdCreation = true;
     native.beforeInput = () => {
@@ -192,7 +183,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
       native.afterCreation = resolve;
     });
     const retryAcceptance = nextAcceptedAttemptId(page);
-    await startButton(dialog).click();
+    await reopened.start();
     const retryAttemptId = await retryAcceptance;
     const observer = await expectCodexRetryProgress(
       page,

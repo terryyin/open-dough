@@ -72,12 +72,9 @@ test("Codex retained retry refuses lost workspace without replacing its preparat
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   native.refuseCreation = false;
   // Exercise both the kept-start dialog and the HTTP retry of its retained facts.
-  await pressStoryStart(card, "refinement");
-  const dialog = page.getByRole("dialog", {
-    name: "Start refinement in Codex",
-  });
+  const launchDialog = await pressStoryStart(card, "refinement", "codex");
   const acceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launchDialog.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

@@ -135,7 +135,7 @@ r2-e2e-1.
 ### 3. Story preparation and card launches use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Migrate `agent-launch-preparation-*.spec.ts` (4),
@@ -144,6 +144,13 @@ Migrate `agent-launch-preparation-*.spec.ts` (4),
 `Start refinement in Codex` name check and the first-input outcomes.
 
 Proof: Typecheck, then **Story launches** with those files.
+
+Learnings: `-preparation-codex-recovery`, `-preparation-phases` and
+`-story-card-workspace` use no dialog control and stay unchanged. The
+story-card specs open through `installedStoryBoard.open`
+(`installedStoryCardPage.ts`), whose old shape and touch Start move to
+Slice 5 with every `open()` caller (G7). Proof: s3-typecheck-1,
+s3-e2e-1 (11 passed).
 
 ### 4. Project Start session launches use the object
 
@@ -163,7 +170,11 @@ Type: Structure
 Status: planned
 Estimate: 15 active minutes
 
-Migrate `agent-launch-ad-hoc*.spec.ts` (11), `agent-launch-codex*.spec.ts`
+Make `installedStoryBoard.open` (`installedStoryCardPage.ts`) hand over
+the `LaunchDialog`, give the object the touch Start its touch mode uses, and
+migrate every `open()` caller together, including
+`agent-launch-story-card.spec.ts`, `-story-card-problems` and
+`-story-card-open-session` (G7). Migrate `agent-launch-ad-hoc*.spec.ts` (11), `agent-launch-codex*.spec.ts`
 (4) and `agent-launch-cursor-model*.spec.ts` (3). Replace local helpers such
 as `chooseLuna` in `agent-launch-codex-model.spec.ts` with object calls, and
 keep the chosen values visible in the test.
@@ -190,7 +201,9 @@ Estimate: 15 active minutes
 Migrate the remaining files from the Typecheck consumer list and the Start
 search, in `configuration/` (2), `review/` (1), `sessions/` (7), `stories/`
 (3) and `terminals/` (8). Delete the interim forwards, the standalone Start
-helper and the replaced `LaunchDialog` class. Search for `name: "Start"`,
+helper and the replaced `LaunchDialog` class. Fold `storyLaunchChoices`
+(`launchStoryCardPage.ts`), which duplicates the object's model and
+effort controls, into the object. Search for `name: "Start"`,
 `/^Start`, `startButton`, `storyLaunchDialog` and `startSessionDialog` in
 `e2e/` and `dashboard/test-support/`. Only the owner may locate the dialog's
 Start. The old helper names must have no hits.
@@ -208,17 +221,17 @@ Disposition: proved by slice 2: `launch.baseCiWarning("failed"|"running"|"unread
 ### G4. Object showsName and attach without consumers yet (first reported in slice 1)
 Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
 Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `showsName` with exact names in agent-launch-session-choices, -preparation-codex (`Start refinement in Codex`), -preparation-cursor and -story-attachments; `attach` in agent-launch-story-attachments.spec.ts, whose Attached images list and first input carry both images (run s3-e2e-1)
 
 ### G5. Object expectStartEnabled without consumers yet (first reported in slice 1)
 Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
 Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
-Disposition: receiving slice 4
+Disposition: proved by slice 3: `launch.expectStartEnabled(true/false)` in agent-launch-session-choices.spec.ts (run s3-e2e-1)
 
 ### G6. Object chooseEffort without consumers yet (first reported in slice 1)
 Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
 Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
-Disposition: receiving slice 5
+Disposition: proved by slice 3: `chooseEffort("low")` observed through the kept `effort: "low"` in agent-launch-preparation-codex.spec.ts (run s3-e2e-1)
 
 ### G2. Responsive specs edited but not run (first reported in slice 1)
 Reported: slice 1 — "Five of the six responsive-session specs that got the one-argument startExecution edit were not run."
@@ -229,6 +242,11 @@ Disposition: receiving slice 6
 Reported: slice 1 — "openStartSession keeps its old shape, because its start locator field clashes with the object's start() action; old free functions forward to the object."
 Story clause: "Consolidate the existing launch support in `dashboard/test-support/`, including the standalone Start helper"
 Disposition: interim until slices 2, 3, 4, 5, 6, 7
+
+### G7. Story-card launches still open through the old shape (first reported in slice 3)
+Reported: slice 3 — "agent-launch-story-card, -story-card-problems and -story-card-open-session still press Start through installedStoryBoard.open, which still returns the old { dialog, instruction, chooseOneShot, submit } shape; its touch mode taps Start, and LaunchDialog has no way to tap Start yet."
+Story clause: "migrate surviving `e2e/` workflows that press Start or observe its state"
+Disposition: receiving slice 5
 
 ## Local verification
 

@@ -55,15 +55,12 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     name: "Story A",
     exact: true,
   });
-  await pressStoryStart(card, "refinement");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await expect(dialog).toHaveAccessibleName("Start refinement in Cursor");
-  await expect(dialog.getByRole("combobox", { name: "Model" })).toHaveValue("");
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launchDialog = await (
+    await pressStoryStart(card, "refinement")
+  ).chooseHost("cursor");
+  await launchDialog.showsName("Start refinement in Cursor");
+  await expect(launchDialog.model).toHaveValue("");
+  await (await launchDialog.fillDraft(instruction)).start();
 
   const entry = page.getByRole("article", {
     name: "Refinement session",

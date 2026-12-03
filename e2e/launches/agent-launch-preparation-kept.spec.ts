@@ -26,7 +26,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   expectKeptStartOnCard,
-  storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
@@ -56,24 +56,19 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   const { backlog } = parts(page);
   const card = backlog.getByRole("article", { name: "Story A" });
   const otherCard = backlog.getByRole("article", { name: "Story B" });
-  const dialogOf = async (from: typeof card) =>
-    (await storyStart(from, "refinement")).click();
-  const dialog = page.getByRole("dialog", {
-    name: "Start refinement in Claude Code",
-  });
+  const launchOf = (from: typeof card) => pressStoryStart(from, "refinement");
   await expect(otherCard).toBeVisible();
 
   // With no kept start the establishing sentence shows.
-  await dialogOf(card);
+  const { dialog } = await launchOf(card);
   await expect(dialog).toContainText(establishing);
   await page.keyboard.press("Escape");
 
   // The first launch announces with Opus; `claude` refuses.
   dashboard.claudeScenario("refused");
-  await dialogOf(card);
-  await dialog.getByLabel("Model", { exact: true }).selectOption("opus");
+  const first = await (await launchOf(card)).chooseModel("opus");
   const acceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start" }).click();
+  await first.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);
@@ -95,7 +90,7 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   await expectSettledPage(page);
   await expectKeptStartOnCard(card);
   await expect(otherCard).not.toContainText("Started here");
-  await dialogOf(card);
+  await launchOf(card);
   await expect(dialog).toContainText(
     "This story's Preparing announcement is already published on origin, so Start publishes no second one.",
   );
@@ -105,17 +100,16 @@ test("a Backlog card offers the resume of a kept preparation start, and Start op
   );
   await expect(dialog).not.toContainText(establishing);
   await page.keyboard.press("Escape");
-  await dialogOf(otherCard);
+  await launchOf(otherCard);
   await expect(dialog).toContainText(establishing);
   await expect(dialog).not.toContainText("already published");
   await page.keyboard.press("Escape");
 
   // Start resumes: the session opens in the same workspace, one profile.
   dashboard.claudeScenario("launched");
-  await dialogOf(card);
-  await dialog.getByLabel("Model", { exact: true }).selectOption("sonnet");
+  const resumed = await (await launchOf(card)).chooseModel("sonnet");
   const retryAcceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start" }).click();
+  await resumed.start();
   const retryAttemptId = await retryAcceptance;
   await settledOutcome(dashboard, retryAttemptId);
   await untilPageRequestsAnswered(page);
