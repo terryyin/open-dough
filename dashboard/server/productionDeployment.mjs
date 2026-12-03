@@ -6,6 +6,8 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { command } from "./productionProcess.mjs";
 export { startDeploymentPreview } from "./productionPreview.mjs";
+export const productionDeploymentsRoot = () =>
+  path.join(homedir(), ".open-dough/dashboard/deployments");
 /**
  * @typedef {{origin: string, commit: string}} PublishedCommit
  */
@@ -131,8 +133,7 @@ export async function stageDeployment(options) {
   const { published, env, runCommand = command } = options;
   const directory = await ownedCommitDirectory(
     options.developmentRoot,
-    options.deploymentsRoot ??
-      path.join(homedir(), ".open-dough/dashboard/deployments"),
+    options.deploymentsRoot ?? productionDeploymentsRoot(),
     published.commit,
   );
   const commandOptions = {
