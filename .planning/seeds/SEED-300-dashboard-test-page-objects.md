@@ -87,6 +87,30 @@ hosts. Run long macOS checks fully awake on AC power under `caffeinate -s -i`.
   action to the same assignment, the lost-workspace refusal, or verification
   from the start's own workspace, with native, Git and record evidence intact.
 
+<a id="restore-launch-dialog-names-and-control-owners"></a>
+
+### Restore launch dialog names and finish their control owners
+
+**Identity:** SEED-300#restore-launch-dialog-names-and-control-owners
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/957-restore-launch-dialog-names/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"3d20d154408a6feaafbf96753cdefc3cf3980b8bcfc4f43fb3a38c28a70692f9","plan":"45f421b74fc2a139861c7a8f320bc1def9425fa62f292d0327c315a117cd360a"}}
+```
+
+#### Goal
+
+A developer reading a launch case sees the dialog name it expects. Changing
+the launch dialog's Start button or Host selection takes one page-object edit
+in the owners and cases that the launch story changed.
+
+#### Scope
+
+This corrects the [launch story](#express-launch-test-intent-through-page-objects)
+as its [correction plan](../slice-plans/957-restore-launch-dialog-names/PLAN.md)
+records. It covers the cases, launch dialog owners and launch support modules
+that story changed. Cursor support, file follow-up and the ad hoc support
+modules are excluded, along with other specs that open Start session or settle
+a start by hand.
+
 <a id="express-settings-test-intent-through-page-objects"></a>
 
 ### Express settings test intent through page objects

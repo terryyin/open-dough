@@ -342,3 +342,13 @@ to one set of mechanics plus its readers, sized for the 15-minute active
 budget. They accumulate small phase-specific operations on the same dialog
 owners. Voice, touch and recovery retain their own lifecycle and evidence.
 The review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change to direction or priorities. The retrospective found
+that three cases no longer write the dialog name they prove. It also found that
+the story's own owners and cases still spell Start or Host. Both go to the
+[correction](../957-restore-launch-dialog-names/PLAN.md) for
+SEED-300#restore-launch-dialog-names-and-control-owners. Several outside
+follow-ups remain unowned: about 20 Start session openers, about 26
+Start-then-settle sequences, and about 30 Cursor/Codex Host selections.
