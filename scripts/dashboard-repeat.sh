@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs one browser test group repeatedly on this machine and reports each run:
 #   bash scripts/dashboard-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
-# Runs `npm run <group command> -- [spec…]`, where the group command is
-# test:e2e, test:dashboard:frontend or test:dashboard:backend. The runs use
+# Runs `npm run <group command> -- [spec…]`, where the group command is one
+# in the browser test group roster
+# (dashboard/test-support/support/browserTestGroups.mjs). The runs use
 # the starting checkout and Playwright's local default worker count (CI's
 # settings are not passed on). With --load, one `yes > /dev/null`
 # burner per online core runs during each run, started just before it and
@@ -37,8 +38,27 @@ usage() {
 readonly repetitions=$1
 shift
 (($# >= 1)) || usage 'Name the browser test group command.'
-[[ $1 =~ ^test:(e2e|dashboard:(frontend|backend))$ ]] \
-  || usage "The group command must be test:e2e, test:dashboard:frontend, or test:dashboard:backend. Unknown group \"$1\"."
+# Each roster group's command, then each group's split and deadline settings.
+# shellcheck disable=SC2016 # JavaScript.
+roster=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && node --input-type=module -e '
+  const { browserTestGroups } = await import("./dashboard/test-support/support/browserTestGroups.mjs");
+  const { runnerVariables } = await import("./dashboard/test-support/support/runnerSettings.mjs");
+  console.log(browserTestGroups.map((group) => group.command).join(" "));
+  console.log(browserTestGroups.flatMap(({ prefix }) => {
+    const { split, deadline } = runnerVariables(prefix);
+    return ["-u", split, "-u", deadline];
+  }).join(" "));
+')
+{
+  read -r -a commands
+  read -r -a cleared_settings
+} <<< "${roster}"
+readonly commands cleared_settings
+known=" ${commands[*]} "
+[[ $1 != *' '* && ${known} == *" $1 "* ]] || {
+  listed=$(printf '%s, ' "${commands[@]:0:${#commands[@]}-1}")
+  usage "The group command must be ${listed}or ${commands[*]: -1}. Unknown group \"$1\"."
+}
 readonly group=$1
 shift
 load=0 fresh=0
@@ -130,9 +150,7 @@ run_in() {
   (
     cd -- "${directory}"
     exec env -u NODE_ENV -u npm_config_local_prefix -u CI \
-      -u OPEN_DOUGH_E2E_SPLIT -u OPEN_DOUGH_E2E_DEADLINE_MS \
-      -u OPEN_DOUGH_DASHBOARD_FRONTEND_SPLIT -u OPEN_DOUGH_DASHBOARD_FRONTEND_DEADLINE_MS \
-      -u OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT -u OPEN_DOUGH_DASHBOARD_BACKEND_DEADLINE_MS "$@"
+      "${cleared_settings[@]}" "$@"
   ) > "${log}" 2>&1 < /dev/null &
   suite_pid=$!
   status=0

@@ -22,10 +22,6 @@ readonly ubuntu_version=24.04
 # The container then runs CI's dashboard checks without the shard split;
 # Distribution/tests/ci/ci-container.sh checks the bootstrap and shared checks separately.
 readonly dashboard_install='npx playwright install --with-deps chromium'
-readonly dashboard_steps='npm run typecheck:dashboard
-npm run test:e2e
-npm run test:dashboard:frontend
-npm run test:dashboard:backend'
 
 if ! command -v docker > /dev/null 2>&1; then
   printf 'ci-container.sh: no container runtime: docker is not on PATH.\n' >&2
@@ -34,6 +30,8 @@ if ! command -v docker > /dev/null 2>&1; then
 fi
 
 dashboard=false
+dashboard_steps=''
+source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 if [[ ${1:-} == --dashboard ]]; then
   dashboard=true
   shift
@@ -41,9 +39,14 @@ if [[ ${1:-} == --dashboard ]]; then
     printf 'ci-container.sh: --dashboard runs every browser test group whole and takes no paths.\n' >&2
     exit 2
   fi
+  # The type-check, then each browser test group's command from the roster.
+  # shellcheck disable=SC2016 # JavaScript.
+  dashboard_steps=$(cd -- "${source_dir}" && node --input-type=module -e '
+    const { browserTestGroups } = await import("./dashboard/test-support/support/browserTestGroups.mjs");
+    console.log(["typecheck:dashboard", ...browserTestGroups.map((group) => group.command)].map((command) => `npm run ${command}`).join("\n"));
+  ')
 fi
 
-source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 # Only the checkout is mounted, so the caller's directory, from which relative
 # paths resolve as scripts/test.sh resolves them, and every path must be in it.
 work_dir=$(pwd -P)

@@ -121,7 +121,7 @@ All observations below ran at `141b44dcb` on 2026-12-03 in this workspace, on AC
 
 ### 1. Derive every browser test group list from the roster
 Type: Structure
-Status: planned
+Status: done
 Proof:
 1. First extend `dashboard/backend-tests/intent/proof-record-entry.spec.ts`. A
    proof subprocess started with every roster group's split, proof record and
@@ -143,6 +143,20 @@ helper refuses a command outside the roster and clears every roster group's
 split and deadline. The container diagnostic runs each roster group's command.
 `ci-container-workflow.sh` compares those commands with the workflows. No
 selection, setting name, output path, CI input or proof entry changes.
+
+Result: the proof-run filter, repeat helper, container diagnostic and test
+fixtures read the roster. `proof-record-entry.spec.ts` "a proof run inherits no
+browser test group's split, proof record or times" passed on the old filter and
+failed with `E2E` dropped. `ci-browser-groups.test.mjs` proves the roster
+equals ci.yml's browser jobs and package.json scripts, with the missing-job
+negative case. `ci-container-workflow.sh` now captures the steps
+`ci-container.sh --dashboard` hands to a stand-in `docker` and compares them
+with the workflows (it fails when the type-check step is dropped). Focused
+command, backend trio (9/9), listings (unchanged; frontend `--list` order
+varies, compare sorted), lint and typecheck passed. Guidance text in
+`Distribution/evaluation/native-setup.md` "Repeated checks" lists the group
+commands for a person to run; it is not a group list a helper reads, so it
+stays.
 
 ### 2. Name product-wide helpers by group
 Type: Structure

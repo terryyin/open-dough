@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# scripts/ci-container.sh states CI's Ubuntu and Node versions and the
-# dashboard checks it runs; they agree with .github/workflows/ci.yml and the
-# browser test group workflow it calls (Distribution/tests/ci/ci-container.sh covers the
-# script's own behavior).
+# scripts/ci-container.sh states CI's Ubuntu and Node versions and runs the
+# dashboard type-check and the browser test group roster's commands; they
+# agree with .github/workflows/ci.yml and the browser test group workflow it
+# calls (Distribution/tests/ci/ci-container.sh covers the script's own
+# behavior).
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
@@ -52,10 +53,23 @@ fi
 # diagnostic runs the workflow's type-check and every browser test group's
 # command together. CI type-checks once in ci.yml's lint job. Each browser
 # job installs Chromium before it runs its suite.
-# The diagnostic lists type-check first, independently of CI's acquisition order.
-stated dashboard_steps | sed '1a\
+# The diagnostic lists type-check first, independently of CI's acquisition
+# order. A substitute `docker` accepts every call and keeps the steps the
+# script hands to its container.
+mkdir -- "${temporary_dir}/bin"
+cat > "${temporary_dir}/bin/docker" << 'DOCKER'
+#!/usr/bin/env bash
+for argument; do
+  [[ ${argument} != DASHBOARD_STEPS=* ]] \
+    || printf '%s\n' "${argument#DASHBOARD_STEPS=}" > "${DOCKER_STEPS}"
+done
+DOCKER
+chmod +x "${temporary_dir}/bin/docker"
+(cd -- "${source_dir}" && PATH="${temporary_dir}/bin:${PATH}" \
+  DOCKER_STEPS="${temporary_dir}/steps" "${BASH}" "${script}" --dashboard)
+sed '1a\
 node scripts/setup-native.mjs browser
-' > "${temporary_dir}/stated-dashboard"
+' "${temporary_dir}/steps" > "${temporary_dir}/stated-dashboard"
 # shellcheck disable=SC2016 # Literal workflow shell.
 if ! {
   awk '
