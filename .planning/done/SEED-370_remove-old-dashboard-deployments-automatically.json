@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-370#remove-old-dashboard-deployments-automatically",
+  "title": "Remove old dashboard deployments automatically",
+  "completedAt": "2026-12-03T11:32:49.822Z",
+  "developer": "Terry Yin",
+  "agent": "Yui-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol",
+  "intentCoverage": {
+    "report": "**Caught.** The maintained watcher test detected a missed cleanup after a successful deployment switch.\n\nFor `SEED-370#remove-old-dashboard-deployments-automatically` at `cc40451a9e12573b0ae7cbd36ca08fa5587da615`, the selected promise is that a successful switch removes unused deployment directories. In an isolated checkout, I removed the post-switch call to `removeOldDeployments([staged.directory])` at `scripts/watch-dashboard.mjs:124`. Startup and shutdown cleanup remained enabled.\n\nThe serial fixture served MAIN C after letting the process that held an older deployment exit. An independent HTTP and filesystem observer got HTTP 200 with the title MAIN C and read four directories, including the live checkout, two superseded checkouts and the former live user's directory. All four remained after the next successful origin check. The maintained assertion at `e2e/runtime/production-watcher-updates.spec.ts:182` in “the watcher removes unused deployments at startup and after a successful switch” expected only the live checkout and failed on the same four entries.\n\nThe command `npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- e2e/runtime/production-watcher-updates.spec.ts` passed all seven tests at baseline. The faulted run failed at the selected assertion. After restoring and comparing the original file and clean Git status, the same command passed all seven tests again. I retired the scratch checkout.\n\n**Next proof action.** Keep the existing post-switch directory assertion. This result confirms the planned replacement for the earlier superseded-checkout assertion.\n\n- **Test runtime.** 146.1 seconds measured by Playwright across the baseline, fault and restored runs (62.6, 48.2 and 35.3 seconds).\n- **Human effort.** Unavailable. No human action was requested in this check and no effort timing was recorded.\n- **Agent effort.** Unavailable. Active work was not measured separately from command waits.\n\n\n- **Invocation-to-report elapsed.** 347283 ms (measured), from 1796297182046 to 1796297529329 in Unix epoch ms. The end clock was sampled after writing the prepared report body.\n\nWrap-up disposition: cc40451a9e12573b0ae7cbd36ca08fa5587da615, Caught, no follow-up.\n"
+  }
+}

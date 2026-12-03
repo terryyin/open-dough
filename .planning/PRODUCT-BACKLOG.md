@@ -31,7 +31,6 @@ intent introduced or affected by a newly developed story.
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
 - [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data ([plan](slice-plans/959-back-up-and-restore-dashboard-data/PLAN.md))
 - [Own E2E launch controls in the active dialog](seeds/SEED-300-dashboard-test-page-objects.md#own-e2e-launch-controls-in-context) — SEED-300#own-e2e-launch-controls-in-context ([plan](slice-plans/961-own-e2e-launch-controls-in-the-active-dialog/PLAN.md))
-- [Remove old dashboard deployments automatically](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-old-dashboard-deployments-automatically) — SEED-370#remove-old-dashboard-deployments-automatically ([plan](slice-plans/960-remove-old-dashboard-deployments-automatically/PLAN.md))
 
 ## Backlog list
 
