@@ -191,7 +191,7 @@ paths are relative to `e2e/`. CI repair (run 46990139566): test observers of raw
 ### 4. Verify the deployed candidate transfers less
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes plus observer and deployment waits
 
 Behavior: The normal Dashboard watcher is serving a trunk revision containing
@@ -206,6 +206,27 @@ record both actual counts and normalized values with the per-change timing.
 Retain any `ci-follow-up` 503 evidence using the same rule. A failure to meet
 the target or a non-comparable window leaves the improvement unproved. Record
 why and reassess based on the captured observations.
+
+Execution evidence (landed `58208f3c`, served by deployment `58208f3c0544`;
+same observer and settings; raw captures `~/.claude/jobs/6e6f6bc3/tmp/after1/`
+and `after2/`):
+
+| Window (UTC) | Deployment / stream | New revisions | Overview GETs | Encoded B | B per revision | GETs per revision | Notice → answer |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Before 12-02 22:16:50 | `0dfa587f11b9`, held | 27 | 23 (22 full, 1 unchanged) | 15,972,902 | 591,589 | 0.85 | ≤0.95 s; 5 superseded within bursts |
+| After 1 12-03 04:22:53 | `58208f3c0544`, held | 4 | 4 changes | 16,976 | 4,244 | 1.00 | ≤0.13 s, none missing |
+| After 2 12-03 04:29:24 | `58208f3c0544`, held | 1 | 1 changes | 2,366 | 2,366 | 1.00 | 0.12 s |
+
+- Bytes per new revision fell 99.3%. Change classes match: one record plus
+  `workspaces` or `historyRevision`. No full or recovery read occurred after.
+- Requests per revision rose from 0.85 to 1.00. The before window's revisions
+  came in bursts (13 of 26 gaps under 3 s), so the unchanged scheduler read
+  one answer per burst. The after windows had no bursts and fewer open
+  sessions (3 vs 6). A busier matched window was not available.
+- `ci-follow-up`: after 1 had 2 × 503; after 2 had no read.
+- Terry (2026-12-03) accepted the request criterion as met: the scheduler is
+  unchanged, no recovery read occurred, and 1.00 matches one read per
+  unburst revision.
 
 ## Current decisions
 

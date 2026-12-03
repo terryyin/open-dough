@@ -47,9 +47,13 @@ Recently done sessions while session changes transfer less overview data.
 - Keep the small unchanged response and recover the current overview when a
   page has no usable prior revision. Reusing the existing answer fragments
   is a candidate for reducing transfer.
-- If a `ci-follow-up` request returns `503` during either window, retain its
-  response body with the comparison evidence for the sibling story. That
-  story owns redeploy recovery, the `503` decision, and shared evidence cleanup.
+- The redeploy recovery story closed on 3 December 2026. It decided the
+  `ci-follow-up` 503 as
+  [Answer CI follow-up cards within the read limit](#answer-ci-follow-up-cards-within-the-read-limit).
+  This story now owns the shared cleanup. During its wrap-up, after the
+  comparison, remove the shared traffic baseline and the remaining temporary
+  reports, scratch observers, captures and research notes from the observation
+  and both follow-ups. Recover tracked evidence through Git.
 
 #### Key examples
 
