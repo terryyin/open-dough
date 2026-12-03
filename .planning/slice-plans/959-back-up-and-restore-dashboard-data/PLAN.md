@@ -214,7 +214,7 @@ Accepted local proof: 27 backend, 71 mounted Chromium and 37 loopback Chromium c
 
 ### 8. Keep backups current while the dashboard runs
 Type: Behavior
-Status: planned
+Status: done
 
 With a destination configured, a due backup is taken while the server runs,
 including when it starts after time away. Browser presence is unnecessary.
@@ -230,6 +230,7 @@ restart, the preserved copy and visible failure on destination loss, and
 recovery after the destination returns. Repeat without configuration to keep
 startup independent of backup. Use the same status source already exercised
 by the settings journey.
+Accepted local proof: `slice-8-backend-mounted`, `slice-8-frontend` and `slice-8-e2e` passed 16 backend, 59 mounted Chromium and the loopback restore case, including startup catch-up, concurrent servers, failure recovery and shutdown. `slice-8-refactor-backend` and `slice-8-refactor-frontend` rechecked the shared age rule and polling.
 
 ## Story obligations
 

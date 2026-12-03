@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DashboardBackupSource } from "./dashboardBackupSource.ts";
 import { LocalSettingProblem } from "./LocalSettingProblem.tsx";
 import { useLocalSetting } from "./useLocalSetting.ts";
 import "./dashboard-backup-settings.css";
+
+const backupStatusRefreshMs = 5_000;
 
 export function DashboardBackupSettings({
   source,
@@ -16,8 +18,16 @@ export function DashboardBackupSettings({
   );
   const [draft, setDraft] = useState<string>();
   const [backingUp, setBackingUp] = useState(false);
-  const { value: status, busy, change } = setting;
+  const { value: status, busy, change, retryRead } = setting;
   const destination = draft ?? status?.destination ?? "";
+
+  useEffect(() => {
+    if (!status?.destination || busy) return;
+    const refresh = window.setInterval(retryRead, backupStatusRefreshMs);
+    return () => {
+      window.clearInterval(refresh);
+    };
+  }, [status?.destination, busy, retryRead]);
 
   async function save() {
     await change(async () => {

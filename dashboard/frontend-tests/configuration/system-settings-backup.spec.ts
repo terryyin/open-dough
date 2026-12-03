@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { DashboardBackupSettings } from "../../src/DashboardBackupSettings.tsx";
@@ -77,4 +77,60 @@ test("saves a destination, shows a running backup and keeps its verified details
   await expect.element(page.getByRole("alert")).toHaveTextContent(problem);
   await expect.element(latest.getByText(path)).toBeVisible();
   await expect.element(backup).toBeEnabled();
+});
+
+test("open settings refresh the latest scheduled failure and recovery", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const destination = "/Volumes/Private Backup";
+  const prior = `${destination}/dashboard-backup-2026-12-01`;
+  const successor = `${destination}/dashboard-backup-2026-12-02`;
+  const problem = "Backup failed. The destination is unavailable.";
+  const latest = {
+    path: prior,
+    capturedAt: "2026-12-01T13:00:00.000Z",
+    contents: ["projects-production.json"],
+    verified: true as const,
+  };
+  const configured = makeMe.aDashboardBackupSetting
+    .with({ destination, latest })
+    .please();
+  const source: DashboardBackupSource = {
+    read: vi
+      .fn<DashboardBackupSource["read"]>()
+      .mockResolvedValueOnce(configured)
+      .mockResolvedValueOnce(
+        makeMe.aDashboardBackupSetting
+          .with({ destination, latest, problem })
+          .please(),
+      )
+      .mockResolvedValue(
+        makeMe.aDashboardBackupSetting
+          .with({
+            destination,
+            latest: {
+              ...latest,
+              path: successor,
+              capturedAt: "2026-12-02T13:00:00.000Z",
+            },
+          })
+          .please(),
+      ),
+    save: vi.fn<DashboardBackupSource["save"]>(),
+    backUpNow: vi.fn<DashboardBackupSource["backUpNow"]>(),
+  };
+  await mountComponent(createElement(DashboardBackupSettings, { source }));
+  const region = page.getByRole("region", { name: "Latest verified backup" });
+  await expect.element(region.getByText(prior)).toBeVisible();
+
+  await vi.advanceTimersToNextTimerAsync();
+  await expect.element(page.getByRole("alert")).toHaveTextContent(problem);
+  await expect.element(region.getByText(prior)).toBeVisible();
+
+  await vi.advanceTimersToNextTimerAsync();
+  await expect.element(region.getByText(successor)).toBeVisible();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  expect(source.backUpNow).not.toHaveBeenCalled();
 });

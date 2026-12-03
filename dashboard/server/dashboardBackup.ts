@@ -28,6 +28,12 @@ type DashboardBackupResult = VerifiedDashboardBackup & {
   retentionProblem?: string;
 };
 
+type DashboardBackupOptions = {
+  source?: string;
+  now?: () => Date;
+  requireExisting?: boolean;
+};
+
 async function prospectiveDirectory(directory: string): Promise<string> {
   try {
     return await realpath(directory);
@@ -104,27 +110,76 @@ async function captureIndependentDocuments(
   return files;
 }
 
-export async function createDashboardBackup(
+export function createDashboardBackup(
+  destination: string,
+  options: DashboardBackupOptions = {},
+): Promise<DashboardBackupResult> {
+  return runDashboardBackup(destination, options);
+}
+
+export function isDashboardBackupCurrent(
+  capturedAt: string,
+  now: Date,
+  intervalMs: number,
+): boolean {
+  return now.getTime() - Date.parse(capturedAt) < intervalMs;
+}
+
+export function keepDashboardBackupCurrent(
+  destination: string,
+  now: () => Date,
+  intervalMs: number,
+  signal: AbortSignal,
+): Promise<DashboardBackupResult> {
+  return runDashboardBackup(
+    destination,
+    { now, requireExisting: true },
+    { intervalMs, signal },
+  );
+}
+
+async function runDashboardBackup(
   destination: string,
   {
     source = machineDashboardDirectory(),
     now = () => new Date(),
     requireExisting = false,
-  }: { source?: string; now?: () => Date; requireExisting?: boolean } = {},
+  }: DashboardBackupOptions,
+  schedule?: { intervalMs: number; signal: AbortSignal },
 ): Promise<DashboardBackupResult> {
   const { dataDirectory, directory } = await backupLocations(
     destination,
     source,
     requireExisting,
   );
-  return withDashboardBackupInstallation(dataDirectory, (installationId) =>
-    captureAndPublishDashboardBackup(
-      dataDirectory,
-      directory,
-      installationId,
-      now,
-      requireExisting,
-    ),
+  return withDashboardBackupInstallation(
+    dataDirectory,
+    async (installationId) => {
+      if (schedule) {
+        schedule.signal.throwIfAborted();
+        const [latest] = await listPublishedDashboardBackups(
+          directory,
+          installationId,
+        );
+        schedule.signal.throwIfAborted();
+        if (
+          latest &&
+          isDashboardBackupCurrent(
+            latest.capturedAt,
+            now(),
+            schedule.intervalMs,
+          )
+        )
+          return latest;
+      }
+      return captureAndPublishDashboardBackup(
+        dataDirectory,
+        directory,
+        installationId,
+        now,
+        requireExisting,
+      );
+    },
   );
 }
 
