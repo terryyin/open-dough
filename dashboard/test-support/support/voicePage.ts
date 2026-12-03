@@ -134,6 +134,10 @@ export async function observeMicrophone(page: Page) {
   });
 }
 
+// The draft's Record control; a press it refuses captures nothing.
+export const recordControl = (dialog: Locator) =>
+  dialog.getByRole("button", { name: "Record", exact: true });
+
 export async function recordClip(
   page: Page,
   dialog: Locator,
@@ -144,7 +148,7 @@ export async function recordClip(
       (window as unknown as { voiceObservation: { bytes: number } })
         .voiceObservation.bytes,
   );
-  await dialog.getByRole("button", { name: "Record", exact: true }).click();
+  await recordControl(dialog).click();
   await expect(dialog.getByRole("status")).toHaveText(
     "Recording… Stop recording when you are finished.",
   );

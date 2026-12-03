@@ -208,7 +208,7 @@ and three image pickers in specs outside this story remain hand-written.
 
 ### 6. Read recording, cancellation and draft editing
 Type: Behavior
-Status: planned
+Status: done
 
 Given a typed draft, recording appends the provider's completed transcript.
 An explicit retry or cancellation keeps the scenario's exact draft and
@@ -222,6 +222,15 @@ Keep append-once and 4,000-character boundaries, key and provider refusal
 evidence, disconnect on Cancel, and the final native payload. The settings
 round trip still supplies the key and returns to the draft through existing
 controls.
+
+Delivered: `voiceRecovery.startAndSettle` covers Start through the settled
+acceptance. `voicePage.recordControl` is now the only Record locator. The three
+voice specs use them, and each case keeps its draft text, its check that nothing
+launched before Start, and Start as a separate action. The spec and support
+diff was +48/−53. Proof: the three voice specs plus the terminal voice and
+pending-readiness readers (18 cases) passed. The fake `claude` defaults to
+`launched`, so setting that scenario on a fresh server is redundant. About 26
+hand-written Start-then-settle sequences remain outside this story.
 
 ### 7. Read the touch journey with layout and focus evidence
 Type: Behavior
