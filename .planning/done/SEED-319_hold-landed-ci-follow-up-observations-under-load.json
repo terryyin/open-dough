@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
+  "title": "Hold landed CI follow-up observations under load",
+  "completedAt": "2026-12-03T01:09:47.134Z",
+  "developer": "Terry Yin",
+  "agent": "Tsukasa-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
