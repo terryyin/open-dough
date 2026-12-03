@@ -184,7 +184,9 @@ active card. Its three cases and the existing stream and fallback specs
 passed (8 tests). The E2E held-revision, done-listing, retained-history and two-page
 stream journeys passed (4 of 4). Gap: Vitest does not observe arrival in
 Recently done, and slice 4's deployed rows observe it. Learning: E2E spec
-paths are relative to `e2e/`.
+paths are relative to `e2e/`. CI repair (run 46990139566): test observers of raw
+`/__agent-launch` bodies read both answer forms through
+`dashboard/test-support/support/overviewAnswerFacts.ts`.
 
 ### 4. Verify the deployed candidate transfers less
 

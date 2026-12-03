@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import type { MachineAnswer } from "../../src/agentLaunch.ts";
 import { addedRepository, addedLocalPath } from "./projectAddMachine.ts";
+import { overviewResponseFacts } from "./overviewAnswerFacts.ts";
 
 // Adds the sample project through the dialog, which selects it, and waits
 // until the sessions read asked after the addition answered with it.
@@ -13,12 +13,10 @@ export async function addProjectOnPage(page: Page) {
         response.status() !== 200
       )
         return false;
-      // A read the page navigated away from before its body arrived is not
-      // the answer the page holds; keep waiting for one it read.
-      const answer = (await response.json().catch(() => undefined)) as
-        Partial<MachineAnswer> | undefined;
-      // An answer that the page's held sessions are unchanged names none.
-      return (answer?.definitions ?? []).some(
+      // A read the page navigated away from before its body arrived, or one
+      // answering that the page's held sessions are unchanged, names none.
+      const { definitions } = await overviewResponseFacts(response);
+      return (definitions ?? []).some(
         (definition) => definition.source === "sample-app",
       );
     },

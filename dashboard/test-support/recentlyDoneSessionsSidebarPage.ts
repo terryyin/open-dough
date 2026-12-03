@@ -25,6 +25,7 @@ import {
 import { expect } from "./support/cursorStart.ts";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import type { FakeCursor } from "./support/fakeCursor.ts";
+import { overviewResponseFacts } from "./support/overviewAnswerFacts.ts";
 import type { StartOrigin } from "./support/startOrigin.ts";
 import { sessionEntryAccessControl } from "./sessionEntryAccess.ts";
 
@@ -152,10 +153,9 @@ export function pageReadReopened(page: Page, held: LaunchRecord) {
       !response.ok()
     )
       return false;
-    const answer = (await response.json().catch(() => undefined)) as
-      { readonly records?: readonly LaunchRecord[] } | undefined;
+    const { records } = await overviewResponseFacts(response);
     return (
-      answer?.records?.some(
+      records?.some(
         (record) =>
           sessionKey(record.session) === sessionKey(held.session) &&
           record.doneAt === undefined,

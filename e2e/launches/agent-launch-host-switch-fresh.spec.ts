@@ -33,26 +33,21 @@ import { withInstallation } from "../../dashboard/test-support/support/startOrig
 import { codexSkill } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { radio } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
+import {
+  overviewAnswerFacts,
+  type OverviewAnswerFacts,
+} from "../../dashboard/test-support/support/overviewAnswerFacts.ts";
 
 test.use({
   projectFolders: ["open-dough"],
   extraEnv: { DOUGH_SESSIONS_REUSE_MS: "60000" },
 });
 
-type SessionsAnswer = {
-  readonly unchanged?: true;
-  readonly sessionPolicies?: readonly {
-    readonly source: string;
-    readonly workflow: string;
-    readonly host: string;
-  }[];
-};
-
 // Each sessions GET the page asks, in order: whether it was marked fresh,
-// and the answer once its response body arrived.
+// and what its answer carries once its response body arrived.
 type SessionsAsk = {
   readonly fresh: boolean;
-  answer?: SessionsAnswer | undefined;
+  answer?: OverviewAnswerFacts | undefined;
 };
 
 function sessionsGets(page: Page) {
@@ -73,16 +68,16 @@ function sessionsGets(page: Page) {
     void request
       .response()
       .then((response) => response?.json())
-      .then((answer: SessionsAnswer | undefined) => {
-        ask.answer = answer;
+      .then((answer: unknown) => {
+        ask.answer = overviewAnswerFacts(answer);
       })
       .catch(() => undefined);
   });
   return asks;
 }
 
-// Whether a full answer offers Open Dough's Codex Start session its choices.
-const offersCodexStartSession = (answer: SessionsAnswer | undefined) =>
+// Whether an answer offers Open Dough's Codex Start session its choices.
+const offersCodexStartSession = (answer: OverviewAnswerFacts | undefined) =>
   answer?.sessionPolicies?.some(
     (policy) =>
       policy.source === "open-dough" &&
