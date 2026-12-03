@@ -45,7 +45,7 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
       const draft =
         "Keep this instruction.\n\nExplain an uncertain launch before continuing.";
       await launch.instruction.fill(draft);
-      await storyLaunchChoices(launch.dialog).effort.selectOption("max");
+      await storyLaunchChoices(launch.dialog).chooseEffort("max");
       await page.setViewportSize({ width: 390, height: 300 });
       await expect(launch.instruction).toHaveValue(draft);
       expect(dashboard.claudeLaunchCalls()).toEqual([]);

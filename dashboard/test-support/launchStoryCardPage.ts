@@ -171,9 +171,15 @@ export function storyLaunchChoices(dialog: Locator) {
     chooseHost: (workflow: StoryWorkflow, host: LaunchHost) =>
       chooseHost(dialog.page(), workflow, host),
     chooseModel: (alias: string) => model.selectOption(alias),
+    chooseEffort: (level: string) => effort.selectOption(level),
     async showsRemovedOption(name: string, explanation: string) {
       await expect(dialog).toContainText(explanation);
       await expect(option(name)).toHaveCount(0);
+    },
+    // The dialog shows the case's explanation in place of any option.
+    async showsNoOptions(explanation: string) {
+      await expect(dialog.getByText(explanation)).toBeVisible();
+      await expect(options).toHaveCount(0);
     },
     async showsModels(selected: string, labels: string[]) {
       await expect(model).toHaveValue(selected);

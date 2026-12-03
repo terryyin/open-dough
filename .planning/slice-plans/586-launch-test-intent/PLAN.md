@@ -106,7 +106,7 @@ per-test lines, so read selection from `OPEN_DOUGH_E2E_PROOF_RECORD`.
 
 ### 2. Read the chosen launch model and options
 Type: Behavior
-Status: planned
+Status: done
 
 Given a refinement or execution dialog, changing Model, Reasoning effort or
 grouped options shows the selected values and starts with the corresponding
@@ -119,6 +119,14 @@ Proof: `launches/agent-launch-(model|options-exclusive)\.spec\.ts$`.
 Keep Opus/default/reset and refusal evidence, exclusive vs independent choices
 and native arguments, and the reason plus default-start result for each missing
 or invalid options definition.
+
+Delivered: `storyLaunchChoices` gains `chooseEffort` and `showsNoOptions`. The
+model, story-card-problems and four options-unavailable cases read through them,
+and each case still writes its full explanation. The representative missing-file
+check went from seven lines to one. Proof:
+`launches/agent-launch-(model|options-exclusive|story-card-problems)\.spec\.ts$`
+(11 cases) passed. The Start session dialog's Model and Reasoning effort
+selectors in the Cursor and Codex model specs remain outside this story's cases.
 
 ### 3. Read the base CI decision before launch
 Type: Behavior
