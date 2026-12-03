@@ -123,7 +123,7 @@ process termination and transport observations for the respective contracts.
 
 ### 5. Run Playwright runner checks alongside E2E
 Type: Structure
-Status: planned
+Status: done
 Proof: A separate Node Vitest command runs the relocated process lifecycle,
 CLI entry and proof-record interruption cases with Playwright available.
 CI runs that command once with the E2E prerequisites. Each backend shard
@@ -308,3 +308,21 @@ execution window.
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e:runner
 npm run --silent lint -- --authored && PLAYWRIGHT_BROWSERS_PATH="$empty_browser_dir" caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/(observation/run-process-observation|intent/proof-record|runtime/(quiet-reporter|runner-ownership))' --workers=2
 ```
+
+[Hosted CI run 47229443081](https://github.com/terryyin/open-dough/actions/runs/47229443081)
+at `36e595efa` passed all three backend shards with Chromium cache and
+installation skipped. E2E shard 1 ran and passed the relocated runner
+command once. The separate frontend job and six E2E shards still acquire
+Chromium. The extra command's result is visible in its E2E CI step.
+
+The coverage check caught a scratch fault at `36e595efa` that suppressed
+the run-level report for exactly one orphan. The moved case still failed
+on the missing teardown diagnostic and passed after restoration.
+
+## Execution complete
+
+Product advice: Keep the verified family gains and the Chromium-free
+backend CI path. The developer accepted closure after moving the runner
+checks. The original majority benchmark was unmet at 86 of 471 and the
+remaining Git fixture candidate stays in the optimization candidate
+record. No new follow-up was selected.
