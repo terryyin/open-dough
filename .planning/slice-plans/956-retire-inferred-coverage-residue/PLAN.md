@@ -100,7 +100,7 @@ comment-only. The refactor pass also dated the legacy inference wording in
 ### 3. Carry one coverage result shape through the observer
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Return the event array from `observeRevisionCoverage` and iterate that
@@ -111,6 +111,9 @@ Proof: Run Observer below. The discovery-delay test checks the event
 published into the mailbox by the real worker. Exact-run, stop,
 integrated-state and held-acquisition cases check the other preserved
 outcomes. Run the dashboard typecheck for cross-boundary imports.
+
+Result: Observer and the typecheck passed. The `ci-mailbox-*` and
+`ci-command-adapter*` tests also passed with the array-returning stub.
 
 ## Local verification
 
