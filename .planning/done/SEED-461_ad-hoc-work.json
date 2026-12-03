@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-461#ad-hoc-work",
+  "title": "Simplify dashboard backup and its backend tests",
+  "completedAt": "2026-12-03T13:19:44.509Z",
+  "developer": "Terry Yin",
+  "agent": "Kaoru-chan",
+  "host": "claude",
+  "model": "claude-opus-5-5"
+}
