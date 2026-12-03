@@ -8,13 +8,10 @@ import {
   expect,
   stored,
 } from "../../dashboard/test-support/support/codexLaunch.ts";
-import {
-  openTakenBacklog,
-  startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expectCopiedAttachmentPath,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -38,19 +35,14 @@ test("Codex Start session with one attached image ends the text input with its c
   ]);
 
   const text = "Why is this card clipped?";
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
-  await expect(dialog).toHaveAccessibleName(
-    "Start a session in Open Dough in Codex",
+  const { dialog, instruction, attach, submit } = await openStartSession(
+    page,
+    "Open Dough",
+    "codex",
   );
-  await startSessionField(dialog).fill(text);
-
-  await pickImagesInDialog(page, dialog, picked);
-
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await instruction.fill(text);
+  await attach(picked);
+  await submit();
   await expect(dialog).toBeHidden();
 
   await expect

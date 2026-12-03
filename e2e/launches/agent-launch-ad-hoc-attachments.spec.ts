@@ -11,19 +11,14 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
-import {
-  openTakenBacklog,
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchJourney } from "../../dashboard/test-support/launchJourney.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   expectCopiedAttachmentPath,
   pasteImageInField,
-  pickImagesInDialog,
   pngA,
   pngB,
   writePickedImages,
@@ -52,10 +47,13 @@ test("attaching two images, removing Image 1 and pasting one with no text sends 
     { name: "card-b.png", bytes: pngB },
   ]);
 
-  const dialog = startSessionDialog(page, "Open Dough");
-  await startSession(page, "Open Dough").click();
-  const field = startSessionField(dialog);
-  await pickImagesInDialog(page, dialog, picked);
+  const {
+    dialog,
+    instruction: field,
+    attach,
+    submit,
+  } = await openStartSession(page, "Open Dough");
+  await attach(picked);
 
   const list = dialog.getByRole("list", { name: "Attached images" });
   await expect(list.getByText("Image 1 · card-a.png")).toBeVisible();
@@ -69,7 +67,7 @@ test("attaching two images, removing Image 1 and pasting one with no text sends 
   await expect(list.locator("img")).toHaveCount(2);
   await expect(field).toHaveValue("");
 
-  await dialog.getByRole("button", { name: "Start" }).click();
+  await submit();
   await expect(dialog).toBeHidden();
   // Images are input but not typed text: the terminal opens.
   await expect(terminalScreenParts(terminalPanel(page)).input).toBeFocused();

@@ -21,7 +21,7 @@ import type { Page } from "@playwright/test";
 import {
   startSession,
   startSessionDialog,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
 // The admitted story stays published and its kept start resumes on the same

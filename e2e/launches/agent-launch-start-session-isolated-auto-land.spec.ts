@@ -4,7 +4,7 @@
 import { realpathSync } from "node:fs";
 import type { LaunchWithState } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   dirty,
   status,

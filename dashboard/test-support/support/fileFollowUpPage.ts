@@ -3,10 +3,7 @@
 // the Start session dialog's follow-up context list.
 
 import { expect, type Locator, type Page } from "@playwright/test";
-import {
-  startSessionDialog,
-  startSessionField,
-} from "../launchStoryCardPage.ts";
+import { startSessionDialog, startSessionField } from "../startSessionPage.ts";
 import { radio } from "./sessionDialog.ts";
 
 export const fileFollowUp = (scope: Locator, storyName: string) =>

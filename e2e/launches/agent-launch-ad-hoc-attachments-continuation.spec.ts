@@ -4,10 +4,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { attempts } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  openTakenBacklog,
-  startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
   needsReconciliation,
@@ -18,7 +16,6 @@ import {
   launchAttachmentClaimsRoot,
   launchAttachmentsRoot,
   listedMachineDirs,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -45,14 +42,14 @@ test("unconfirmed Codex first input continued from Startup recovery resends the 
     { name: "card.png", bytes: pngA },
   ]);
   const text = "Why is this card clipped?";
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
-  await startSessionField(dialog).fill(text);
-  await pickImagesInDialog(page, dialog, picked);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const { dialog, instruction, attach, submit } = await openStartSession(
+    page,
+    "Open Dough",
+    "codex",
+  );
+  await instruction.fill(text);
+  await attach(picked);
+  await submit();
   await expect(dialog).toBeHidden();
 
   // The start publishes a real Take before the native exchange settles it.

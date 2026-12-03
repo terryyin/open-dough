@@ -7,7 +7,7 @@ import {
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
   recordClip,

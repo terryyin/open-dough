@@ -9,9 +9,9 @@ import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
   instructionField,
-  openStartSession,
   storyLaunchChoices,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,

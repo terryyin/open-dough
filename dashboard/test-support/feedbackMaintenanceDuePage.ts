@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import type { DashboardServer } from "./support/dashboardServer.ts";
 import { expect } from "./dashboardTest.ts";
 import { expectPublishedRevision } from "./dashboardPage.ts";
-import { startSession } from "./launchStoryCardPage.ts";
+import { startSession } from "./startSessionPage.ts";
 import { defaultRepository } from "./publishedOriginBasics.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
 

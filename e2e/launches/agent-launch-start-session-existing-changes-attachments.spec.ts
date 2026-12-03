@@ -7,7 +7,7 @@ import {
   attempts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   dirty,
   status,
@@ -36,7 +36,6 @@ import {
   launchAttachmentClaimsRoot,
   launchAttachmentsRoot,
   listedMachineDirs,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -57,12 +56,12 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
   const picked = writePickedImages(testInfo, [
     { name: "card.png", bytes: pngA },
   ]);
-  const { dialog, instruction, start } = await openStartSession(
+  const { dialog, instruction, attach, start } = await openStartSession(
     page,
     "Open Dough",
   );
   await instruction.fill(text);
-  await pickImagesInDialog(page, dialog, picked);
+  await attach(picked);
   const list = dialog.getByRole("list", { name: "Attached images" });
   await expect(list.getByText("Image 1 · card.png")).toBeVisible();
   const autoLand = radio(dialog, "After checks", "Automatically land");

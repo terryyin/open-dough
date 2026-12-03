@@ -15,7 +15,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import {

@@ -20,9 +20,11 @@ import {
   installRefinementSkill,
   openTakenBacklog,
   showOptions,
+} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import {
   startSession,
   startSessionDialog,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedStory,
   queuedDashboardRepository,

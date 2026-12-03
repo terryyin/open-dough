@@ -22,7 +22,7 @@ import {
   keptStarts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   changedContent as content,
   changedPaths,

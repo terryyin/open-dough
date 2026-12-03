@@ -20,7 +20,7 @@ import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import {
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,

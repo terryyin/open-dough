@@ -6,9 +6,9 @@
 
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import {
-  startSessionField,
+  openStartSession,
   startedSession,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   deploymentCursorTest as test,
   expect,
@@ -20,7 +20,6 @@ import {
 } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import {
   expectCopiedAttachmentPath,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -43,17 +42,15 @@ test("Cursor Start session with a chosen model and only an image is admitted", a
     { name: "card.png", bytes: pngA },
   ]);
 
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
+  const { dialog, instruction, attach, submit } = await openStartSession(
+    page,
+    "Open Dough",
+    "cursor",
+  );
   await dialog.getByRole("combobox", { name: "Model" }).selectOption("gpt-5.2");
-  await expect(startSessionField(dialog)).toHaveValue("");
-
-  await pickImagesInDialog(page, dialog, picked);
-
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(instruction).toHaveValue("");
+  await attach(picked);
+  await submit();
   await startedSession(page);
 
   await expect.poll(() => cursor.attaches()).toHaveLength(1);

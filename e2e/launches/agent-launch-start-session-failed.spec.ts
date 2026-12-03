@@ -17,7 +17,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";

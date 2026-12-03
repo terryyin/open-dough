@@ -9,7 +9,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {

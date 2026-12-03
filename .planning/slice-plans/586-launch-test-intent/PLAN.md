@@ -26,6 +26,8 @@ owners when the named cases pass through them.
   [dashboardPage.ts](../../../dashboard/test-support/dashboardPage.ts), the
   story-card entry and dialog choices in
   [launchStoryCardPage.ts](../../../dashboard/test-support/launchStoryCardPage.ts),
+  the project Start session dialog in
+  [startSessionPage.ts](../../../dashboard/test-support/startSessionPage.ts),
   and scoped controls in
   [sessionDialog.ts](../../../dashboard/test-support/support/sessionDialog.ts).
   Extend those owners where repeated mechanics warrant it.
@@ -178,7 +180,7 @@ still open the Start session dialog by hand. Slices 5–7 cover some of them.
 
 ### 5. Read the attachment draft through host admission
 Type: Behavior
-Status: planned
+Status: done
 
 Given an ad hoc draft with an image, the test shows which files are attached,
 removed or pasted, then which ordered bytes and text or image-only request
@@ -191,6 +193,18 @@ Proof: `launches/agent-launch-ad-hoc-attachments(-codex|-cursor|-continuation)?\
 Preserve file selection, paste/removal order, the Cursor image-only admission
 and input terminator, the Codex attachment request, and the continuation
 attachment contract where those cases drive the changed operation.
+
+Delivered: `openStartSession(page, project, host)` opens the dialog on a chosen
+Host and returns `attach`. `sessionDialog.selectHost` is now the only Host
+selection mechanism, and `hostNames` includes Cursor. All four attachment
+specs and the existing-changes attachment case read through them, while host
+RPC, file and terminal observations stay in the cases. Codex dialog steps went
+from 10 lines to 5. `launchStoryCardPage.ts` grew to 267 lines, so the project
+Start session operations moved to `startSessionPage.ts`, leaving the story card
+owner at 200. Fifty importers changed only their import lines. Proof: the slice
+specs, the Start session readers and a reader of each moved operation
+(20 cases) passed, along with typecheck. About 30 Cursor/Codex Host selections
+and three image pickers in specs outside this story remain hand-written.
 
 ### 6. Read recording, cancellation and draft editing
 Type: Behavior

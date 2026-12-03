@@ -30,7 +30,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   holdStarts,

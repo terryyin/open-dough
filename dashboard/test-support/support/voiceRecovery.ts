@@ -4,11 +4,8 @@ import { dashboardBrowserArgs } from "./browserArgs.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { voiceProvider } from "./voiceProvider.ts";
 import type { LaunchJourney } from "../launchJourney.ts";
-import {
-  openTakenBacklog,
-  openStartSession,
-  startSessionField,
-} from "../launchStoryCardPage.ts";
+import { openTakenBacklog } from "../launchStoryCardPage.ts";
+import { openStartSession, startSessionField } from "../startSessionPage.ts";
 import { seedVoiceKey, stoppedTracks, voiceKey } from "./voicePage.ts";
 
 export const originalDraft = "Keep this work local";

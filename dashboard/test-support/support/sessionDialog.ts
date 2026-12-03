@@ -31,7 +31,12 @@ export const radio = (dialog: Locator, group: string, name: string) =>
     .getByRole("group", { name: group })
     .getByRole("radio", { name, exact: true });
 
-const hostNames = { claude: "Claude Code", codex: "Codex" } as const;
+// Each Host as a launch dialog's name ends with it.
+export const hostNames = {
+  claude: "Claude Code",
+  codex: "Codex",
+  cursor: "Cursor",
+} as const;
 export type LaunchHost = keyof typeof hostNames;
 
 // A story's launch dialog, found by the name that follows its workflow and
@@ -45,14 +50,18 @@ export const storyLaunchDialog = (
     name: `Start ${workflow} in ${hostNames[host]}`,
   });
 
-// Selects the open launch dialog's Host and returns the dialog as it is then
-// named.
+// Selects the open launch dialog's Host, a story's or the project's.
+export const selectHost = (page: Page, host: LaunchHost) =>
+  page.getByLabel("Host", { exact: true }).selectOption(host);
+
+// Selects the open story launch dialog's Host and returns the dialog as it is
+// then named.
 export async function chooseHost(
   page: Page,
   workflow: StoryWorkflow,
   host: LaunchHost,
 ) {
-  await page.getByLabel("Host", { exact: true }).selectOption(host);
+  await selectHost(page, host);
   return storyLaunchDialog(page, workflow, host);
 }
 

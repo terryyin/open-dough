@@ -20,7 +20,7 @@ import {
 import {
   openStartSession,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   readyStory,
   readyIdentity,

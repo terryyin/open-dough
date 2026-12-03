@@ -1,8 +1,7 @@
 // The page the Backlog card launch specs start from: the launch journey's
 // origin once Story A is taken (./launchJourney.ts), with Story B Ready for
 // execution and Story C not refined in the Backlog, read and settled, and
-// where each card's launch actions and dialogs are found, and the project
-// actions row's Start session button and dialog.
+// where each card's launch actions and dialogs are found.
 
 import { cpSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,7 +11,6 @@ import { githubFor } from "./dashboardTest.ts";
 import {
   expectSettledPage,
   parts,
-  sessionEntriesIn,
   storyCardSessions,
 } from "./dashboardPage.ts";
 import {
@@ -23,7 +21,6 @@ import {
 } from "./launchJourney.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { optionsDefinitionSchema } from "../src/commandOptions.ts";
-import { launchWaitMs } from "./support/launchWait.ts";
 import { defaultRepository } from "./publishedOriginBasics.ts";
 import {
   expectServedHomesReach,
@@ -198,56 +195,6 @@ export async function showsRecordedRefinementOptions(
   await expect(entry.getByText(expected, { exact: true })).toBeVisible();
 }
 
-export const startSession = (page: Page, project: string) =>
-  page.getByRole("button", { name: `Start session in ${project}` });
-
-export const startSessionDialog = (page: Page, project: string) =>
-  page.getByRole("dialog", {
-    name: `Start a session in ${project} in Claude Code`,
-  });
-
-export const startSessionField = (dialog: Locator) =>
-  dialog.getByRole("textbox", {
-    name: "What would you like to talk about? (optional)",
-  });
-
-// Opens the project's Start session dialog: the opening button, which takes
-// focus back on Cancel, the dialog, its text field and its Start button.
-export async function openStartSession(page: Page, project: string) {
-  const button = startSession(page, project);
-  await button.click();
-  const dialog = startSessionDialog(page, project);
-  const start = startButton(dialog);
-  return {
-    button,
-    dialog,
-    instruction: startSessionField(dialog),
-    start,
-    submit: () => start.click(),
-  };
-}
-
 // A story launch dialog's instruction field.
 export const instructionField = (dialog: Locator) =>
   dialog.getByRole("textbox", { name: "Instruction (optional)" });
-
-// After an ad-hoc Start finishes local startup, Dashboard actions shows
-// neither progress nor a success log. Waits as long as the start itself may
-// (./support/launchWait.ts).
-export async function expectQuietAdHocActionsRow(page: Page): Promise<void> {
-  await expect(
-    parts(page).dashboardActions.getByText(/^Starting a session in /),
-  ).toHaveCount(0, { timeout: launchWaitMs });
-  await expect(parts(page).adHocStarted).toHaveCount(0);
-}
-
-// The session a Start session dialog started, as local Taken lists it once
-// startup progress has cleared. A read during the start may already list the
-// session while Local startup is still in progress, so this waits for that
-// quiet settlement, as long as the start itself may.
-export async function startedSession(page: Page): Promise<Locator> {
-  await expectQuietAdHocActionsRow(page);
-  const recent = sessionEntriesIn(parts(page).taken);
-  await expect(recent).toHaveCount(1, { timeout: launchWaitMs });
-  return recent;
-}

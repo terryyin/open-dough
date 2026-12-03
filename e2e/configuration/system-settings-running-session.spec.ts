@@ -8,7 +8,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import {
   back,
