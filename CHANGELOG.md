@@ -1,3 +1,16 @@
+## 0.3.118 - 2026-12-03
+
+- Execute Plan selects proof from the changed behavior and its callers. It retires the consumer-trace scripts, surfaces required proof conditions before launch, and can publish an owned CI repair while preserving unrelated plan edits. Start refusals include the recorded readiness reasons.
+- Cursor uses foreground Shell or AwaitShell for proof waits and keeps the blocking exit-file fallback for surfaces without a native wait. CI observers can read the shared GitHub request owner's cooldown. Test Optimization simplifies the retained timing tables and points each gap to the relevant evidence.
+- Blank Automatically land starts read the Dashboard's ready handoff for the matching native session. This requires a Dashboard revision that writes ready handoffs. Existing eligible launches gain a handoff on their next successful launch-record write. Shared-checkout closures use each launch's retained landing and preserve uncertainty where the acceptance order warrants it.
+- The Dashboard can start one eligible next story named in a completed report when automatic start is enabled. It verifies published Git and the required CI state, and records held starts in Messages. Review changes opens selected sessions or a combined published comparison in Intent. Board, session, review, and CI follow-up cues use revision streams when available. Dashboard backend CI now runs on Node Vitest.
+
+The Promoted payload contains 367 files. It adds three paths, revises 48, and retires six. Dashboard application and test changes ship in the source repository.
+
+Release-source and self-installation checks, the Dashboard type-check, 13 focused Distribution test files, and 16 Dashboard backend cases passed locally. [Hosted CI passed at `0f6b693c7`](https://github.com/terryyin/open-dough/actions/runs/46995793747). The subsequent source revisions through finalization change planning records.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), the [25 November native Cursor proof](https://github.com/terryyin/open-dough/blob/64f91f4fa%5E/docs/maintainer/tool-workarounds.md#cursor-exit-file-proof-wait) covers AwaitShell exit delivery and a still-running result when the wait budget expires. The [0.3.116 native handoff checks](https://github.com/terryyin/open-dough/blob/8c14cbaf19cb17896093c41e945093dd4aacaf30/.planning/slice-plans/833-complete-story-linked-ad-hoc-sessions/PLAN.md#slice-10-cut-over-the-story-linked-runtime) cover the retained host identity and hook entry points. The current Dashboard cases verify the new handoff record, matching identity, withdrawal, and retained landing behavior. This release reuses those native observations. No release exception was used.
+
 ## 0.3.117 - 2026-11-27
 
 - CI completion completes a Trunk Mode closure that changes only CI-ignored paths once trunk repairs another writer's failure on the run the closure borrowed: a later same-target green snapshot that contains the closure validates its integrated state. A failure on one of the execution's own registered revisions still blocks completion.
