@@ -93,6 +93,10 @@ starts green except `e2e/launches/agent-launch-story-card-open-session.spec.ts:6
 which timed out once on its startup announcement at load ≈20 alongside the
 full frontend run and passed alone at ≈16; the change does not touch it.
 Watch for it in later e2e runs and CI.
+CI run 47017916064 then failed two `e2e/observation` specs: `expectSnapshotButtons`
+counted the selected story group's buttons, which now include Review
+changes; the helper now expects it there. Readers of a changed group's
+button count belong in a slice's reader search.
 
 ### 2. One Open terminal replaces the starts while a session is ongoing
 
