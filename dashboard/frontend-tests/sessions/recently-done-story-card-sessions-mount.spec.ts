@@ -116,9 +116,7 @@ test("a done story's card holds this machine's open and closed sessions for it, 
     "claude:older-closed-card-session",
   ]);
   for (const closed of heldSessions(executed.title).all().slice(1)) {
-    await expect
-      .element(closed)
-      .toHaveAccessibleName(`Execution session for ${executed.title}`);
+    await expect.element(closed).toHaveAccessibleName("Execution session");
     expect(closed.element().querySelector(".session-state")?.textContent).toBe(
       "Done",
     );
@@ -142,12 +140,14 @@ test("a done story's card holds this machine's open and closed sessions for it, 
     expect(local && getComputedStyle(local).color).toBe(quiet);
   }
   const local = doneCard(executed.title).getByRole("article", {
-    name: `Refinement session for ${executed.title}`,
+    name: "Refinement session",
   });
   await expect
     .element(local.getByText("Working", { exact: true }))
     .toBeVisible();
-  await expect.element(local.getByText(executed.identity)).toBeVisible();
+  await expect
+    .element(local.getByText(executed.identity))
+    .not.toBeInTheDocument();
   await expect
     .element(local.getByRole("button", { name: /^Open terminal/ }))
     .toBeVisible();
@@ -156,6 +156,6 @@ test("a done story's card holds this machine's open and closed sessions for it, 
     .toBeVisible();
   await expect
     .element(heldSessions(lastWeek.title))
-    .toHaveAccessibleName(`Execution session for ${lastWeek.title}`);
+    .toHaveAccessibleName("Execution session");
   expect(heldSessions(removed.title).all()).toHaveLength(0);
 });

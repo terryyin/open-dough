@@ -87,7 +87,10 @@ test("Session details credit a saved allocation from the supplied profile and ad
         replaceProjects: () => undefined,
         children: createElement(SessionsOnPage, {
           value: inertPageSessions,
-          children: createElement(SessionEntry, { record, onStoryCard: true }),
+          children: createElement(SessionEntry, {
+            record,
+            cardNamesStory: true,
+          }),
         }),
       }),
     }),

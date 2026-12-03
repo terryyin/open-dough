@@ -202,14 +202,15 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
       await markDoneAnyway(panel);
       await expect(panel).toHaveCount(0);
       await expect(sidebar.entries).toHaveCount(0);
+      await shownDoneSessionEntriesOf(page, label);
       await expect(sessionStateOf(recent)).toHaveText("Done");
       expect(native.names.get(native.threadId)).toBe(
         `done-${saved.session.name}`,
       );
       expect(stored(restarted.home)[0]?.doneAt).toBeDefined();
       await reloadUntilRead(page);
-      await expect(sessionStateOf(recent)).toHaveText("Done");
       await shownDoneSessionEntriesOf(page, label);
+      await expect(sessionStateOf(recent)).toHaveText("Done");
       await openTerminalControl(recent).click();
       await expect(terminalScreenParts(panel).rows).toContainText(
         "GPT-6.1-Sol default",

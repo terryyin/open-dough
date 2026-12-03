@@ -17,7 +17,6 @@ import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   storyCardSessionOf,
   parts,
-  standaloneSessionName,
   sessionNamedBy,
   sessionStateOf,
   sessionEntriesIn,
@@ -88,9 +87,10 @@ test.describe("deleting an unavailable session's record from its current home", 
       parts(page).taken.getByRole("article", { name: readyStory, exact: true }),
       "Execution",
     );
-    const becomesKnown = recent.getByRole("article", {
-      name: standaloneSessionName("Refinement", notRefinedStory),
-    });
+    const becomesKnown = storyCardSessionOf(
+      recent.getByRole("article", { name: notRefinedStory, exact: true }),
+      "Refinement",
+    );
     const recordFile = launchStoreFile(dashboard.home);
     const stored = () => readFileSync(recordFile, "utf8");
 

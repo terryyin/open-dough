@@ -98,8 +98,9 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // its done card. Optionally narrowed by visible text such as a session id.
 // Placement is proved by the Board rule's own tests (`../src/columnSessions.ts`);
 // journeys read Done sessions here, so a placement change edits only this
-// reading. An entry in a collapsed Done history counts but is not shown; use
-// `shownDoneSessionEntriesOf` to observe it.
+// reading. A collapsed Done history mounts no entries; use
+// `shownDoneSessionEntriesOf` to open it. Inside its done card, a story's own
+// session is named for its workflow alone.
 export const doneSessionEntriesOf = (
   page: Page,
   story: string,
@@ -116,6 +117,12 @@ export const doneSessionEntriesOf = (
       recentlyDone.getByRole("article", {
         name: new RegExp(`${escaped(standaloneSessionName("", story))}$`),
       }),
+    )
+    .or(
+      recentlyDone
+        .getByRole("article", named)
+        .getByRole("list", { name: "Sessions", exact: true })
+        .getByRole("article", { name: / session$/ }),
     );
   return hasText === undefined ? all : all.filter({ hasText });
 };
@@ -128,14 +135,13 @@ export async function shownDoneSessionEntriesOf(
   hasText?: string | RegExp,
 ) {
   const entries = doneSessionEntriesOf(page, story, hasText);
-  await entries.first().waitFor({ state: "attached" });
   const { board } = parts(page);
   const collapsed = storyCardDoneDisclosure(
     board.getByRole("article", { name: story, exact: true }),
   ).and(page.locator("details:not([open])"));
-  const holding =
-    hasText === undefined ? collapsed : collapsed.filter({ hasText });
-  if ((await holding.count()) > 0) await holding.locator("summary").click();
+  await entries.or(collapsed).first().waitFor({ state: "attached" });
+  if ((await collapsed.count()) > 0) await collapsed.locator("summary").click();
+  await entries.first().waitFor({ state: "attached" });
   return entries;
 }
 

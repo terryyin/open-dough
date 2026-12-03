@@ -1,5 +1,5 @@
-// One reviewable session's review state on its Recently done entry, retained
-// (`./RecentlyDoneEntry.tsx`) or published-only (`./PublishedSessionEntry.tsx`):
+// One reviewable session's review state on its completed session card
+// (`./CompletedSessionCard.tsx`), retained or published-only:
 // Mark as reviewed, or Reviewed asking "Unreview this session?". Its explicit
 // mark, saved under the session's one identity (`./recentlyDoneListing.ts`),
 // wins over the story's `reviewedAt` (`./storyReviewStates.ts`), so a retained

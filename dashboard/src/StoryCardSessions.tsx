@@ -1,13 +1,15 @@
-// A card's open sessions (`./StoryCardLaunches.tsx`): newest first, each shown as
-// Recently done shows it without the story the card already names, under
-// how many of them need attention, when any do (`attentionSummary`), and, in
-// a line of its own, how many hold unread reports, when any do
-// (`unreadReportSummary`).
+// A card's ongoing sessions (`./StoryCardLaunches.tsx`): newest first, each the
+// shared Session entry (`./SessionEntry.tsx`) without the story the card
+// already names, under how many of them need attention, when any do
+// (`attentionSummary`), and, in a line of its own, how many hold unread
+// reports, when any do (`unreadReportSummary`). The entry the developer's own
+// launch from the card just listed takes the keyboard.
 
 import type { LaunchWithState } from "./agentLaunch.ts";
 import type { AgentAssignment } from "./agentAssignments.ts";
-import { StorySessions } from "./SessionLists.tsx";
 import { attentionSummary, unreadReportSummary } from "./sessionCounts.ts";
+import { sessionKey } from "./sessionReference.ts";
+import { SessionEntry } from "./SessionEntry.tsx";
 
 export function StoryCardSessions({
   sessions,
@@ -31,13 +33,19 @@ export function StoryCardSessions({
         <p className="story-card-unread-reports">{unreadReports}</p>
       )}
       {sessions.length > 0 && (
-        <StorySessions
-          sessions={sessions}
-          launchedHere={launchedHere}
-          storyCardAssignments={storyCardAssignments}
-          className="story-card-sessions"
-          onStoryCard
-        />
+        <ol className="story-card-sessions" aria-label="Sessions">
+          {sessions.toReversed().map((record) => (
+            <li key={sessionKey(record.session)}>
+              <SessionEntry
+                record={record}
+                cardNamesStory
+                takesFocus={launchedHere === sessionKey(record.session)}
+                storyCardAssignments={storyCardAssignments}
+                ongoingOnStoryCard
+              />
+            </li>
+          ))}
+        </ol>
       )}
     </>
   );

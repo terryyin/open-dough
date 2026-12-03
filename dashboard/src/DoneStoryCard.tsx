@@ -7,9 +7,10 @@
 // the identity and completion time the done catalog names, saying the record
 // is being read, or why it was not. It is a story fact, published for every
 // machine. Inside it, read or not, are the marked-done sessions this machine
-// keeps for the story and its follow-ups, newest first, each the
-// entry Recently done shows (`./SessionEntry.tsx`); a machine that keeps none
-// shows none. The card holds the keyboard when the last of them is deleted
+// keeps for the story and its follow-ups, newest first, then the published
+// sessions no retained one reports to, each on the completed session card
+// (`./CompletedSessionCard.tsx`); a machine that keeps none shows none. The
+// card holds the keyboard when the last of them is deleted
 // (`deletedEntryHome`).
 // Empty-area clicks toggle the page's selected story
 // (`./pageStorySelection.tsx`); nested controls keep their own behavior.
@@ -18,7 +19,7 @@
 // (`./StoryReviewStateAction.tsx`). The whole-story review control and Follow
 // up are the toolbar's. A session entry keeps its own Follow up.
 
-import { useId, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
 import { RecordedAgent } from "./AgentPortrait.tsx";
 import { RecordedHost } from "./AssignmentRecords.tsx";
@@ -27,7 +28,9 @@ import { HumanName } from "./HumanCredit.tsx";
 import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
-import { StorySessions } from "./SessionLists.tsx";
+import { CompletedSessionCard } from "./CompletedSessionCard.tsx";
+import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
+import { sessionKey } from "./sessionReference.ts";
 import "./agent-assignment.css";
 import "./agent-launch.css";
 
@@ -40,11 +43,12 @@ export function DoneStoryCard({
   followUps,
   selected,
   onSelect,
-  actionsOf,
-  publishedSessions,
+  publishedOf,
+  publishedOnly,
   ciFollowUp,
   reviewState,
-}: {
+  ...card
+}: Omit<ComponentProps<typeof CompletedSessionCard>, "session" | "story"> & {
   // The story and when it was done, as its done catalog names it.
   readonly identity: string;
   readonly completedAt: string;
@@ -58,8 +62,12 @@ export function DoneStoryCard({
   readonly followUps: readonly LaunchWithState[];
   readonly selected: boolean;
   readonly onSelect: (identity: string) => void;
-  readonly actionsOf?: (record: LaunchWithState) => ReactNode;
-  readonly publishedSessions: readonly ReactNode[];
+  // The published record each retained session reports to, when read.
+  readonly publishedOf: (
+    record: LaunchWithState,
+  ) => PublishedSessionRecord | undefined;
+  // Published sessions no retained session reports to.
+  readonly publishedOnly: readonly PublishedSessionRecord[];
   readonly ciFollowUp?: ReactNode;
   // The story's review state and its action.
   readonly reviewState?: ReactNode;
@@ -85,7 +93,7 @@ export function DoneStoryCard({
       ? []
       : [{ key: "host", fact: <RecordedHost host={host} /> }]),
   ];
-  // Own sessions and story follow-ups, oldest first for StorySessions.
+  // Own sessions and story follow-ups, oldest first; listed newest first.
   const nested = [...sessions, ...followUps].toSorted(
     (one, other) => Date.parse(one.launchedAt) - Date.parse(other.launchedAt),
   );
@@ -122,15 +130,30 @@ export function DoneStoryCard({
         </p>
       )}
       {ciFollowUp}
-      <StorySessions
-        sessions={nested}
-        className="done-story-sessions"
-        onStoryCard={false}
-        followUpOf={actionsOf}
-      />
-      {publishedSessions.length > 0 && (
+      {nested.length > 0 && (
+        <ol className="done-story-sessions" aria-label="Sessions">
+          {nested.toReversed().map((record) => (
+            <li key={sessionKey(record.session)}>
+              <CompletedSessionCard
+                session={{ retained: record, published: publishedOf(record) }}
+                story={identity}
+                {...card}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      {publishedOnly.length > 0 && (
         <ol className="done-story-sessions" aria-label="Published sessions">
-          {publishedSessions}
+          {publishedOnly.map((published) => (
+            <li key={published.sessionId}>
+              <CompletedSessionCard
+                session={{ published }}
+                story={identity}
+                {...card}
+              />
+            </li>
+          ))}
         </ol>
       )}
       <div

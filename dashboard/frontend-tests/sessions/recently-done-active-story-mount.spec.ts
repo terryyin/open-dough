@@ -3,7 +3,7 @@
 // the matching Done card holds none, and Recently done's paging count uses its
 // rendered top-level entries.
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import { storyCardWorkingClass } from "../../src/storyCardLiveWork.ts";
@@ -78,7 +78,9 @@ test("an active story owns its open and Done sessions even with a matching done 
   expect(showing(recentlyDone().element(), closedKey)).toBe(0);
   const disclosure = card.element().querySelector("details.story-card-done");
   expect(disclosure?.textContent).toContain("1");
-  expect(showing(disclosure, closedKey)).toBe(1);
+  expect(showing(disclosure, closedKey)).toBe(0);
+  await userEvent.click(card.getByText("Done", { exact: true }));
+  await expect.poll(() => showing(disclosure, closedKey)).toBe(1);
   const board = page.getByRole("region", { name: "Board", exact: true });
   for (const key of [openKey, closedKey])
     expect(showing(board.element(), key)).toBe(1);

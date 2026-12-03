@@ -39,22 +39,22 @@ import "./agent-launch.css";
 
 export function SessionEntry({
   record,
-  onStoryCard,
+  cardNamesStory,
   takesFocus,
   storyCardAssignments,
-  followUp,
+  completedActions,
   ongoingOnStoryCard,
 }: {
   readonly record: LaunchWithState;
-  // Set where the entry is listed on its story's card, which names the story.
-  readonly onStoryCard: boolean;
+  // Set where the card listing the entry already names its session's story.
+  readonly cardNamesStory: boolean;
   // Given where the developer's own launch lists the entry, so the keyboard
   // can land on it; set, it takes the keyboard.
   readonly takesFocus?: boolean;
   readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
-  // Given where the entry offers Follow up beside its primary action
-  // (`./FollowUp.tsx`).
-  readonly followUp?: ReactNode;
+  // A completed session's actions, which its card decides
+  // (`./CompletedSessionCard.tsx`), beside its primary action.
+  readonly completedActions?: ReactNode;
   // Set for an ongoing session on its story's card, whose terminal the
   // Selected story actions open (`./SelectedWorkActions.tsx`) and whose
   // Working the card's border shows (`./storyCardLiveWork.ts`).
@@ -63,7 +63,7 @@ export function SessionEntry({
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
   const assignment =
-    onStoryCard && storyCardAssignments?.length === 1
+    cardNamesStory && storyCardAssignments?.length === 1
       ? storyCardAssignments[0]
       : undefined;
   const repeatedHost =
@@ -108,12 +108,12 @@ export function SessionEntry({
         .filter(Boolean)
         .join(" ")}
       aria-label={
-        onStoryCard ? `${name} session` : `${name} session for ${title}`
+        cardNamesStory ? `${name} session` : `${name} session for ${title}`
       }
       tabIndex={-1}
       {...showsSession(key)}
     >
-      {!onStoryCard && (
+      {!cardNamesStory && (
         <>
           <h3>{title}</h3>
           {identity !== undefined && (
@@ -168,7 +168,7 @@ export function SessionEntry({
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
         <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
-        {followUp}
+        {completedActions}
         <RecoverSession record={record} say={say} />
         <button
           type="button"

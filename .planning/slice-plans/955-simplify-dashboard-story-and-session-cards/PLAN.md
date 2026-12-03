@@ -169,7 +169,7 @@ navigation/sessions/stories (321) and 36 e2e readers green at load 4–7.
 ### 4. Completed sessions render through one card in both places
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a Taken card's Done history and a Recently done story card →
 each completed session (own, follow-up, or published-only) renders with the
@@ -185,6 +185,21 @@ Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:f
 plus one case mounting the same session in each surface and comparing the
 card's visible text and action names. Run `frontend-tests/sessions` since
 both lists' readers live there.
+
+Learnings: `CompletedSessionCard.tsx` decides a completed session's
+actions (review state, Review session changes for a published record,
+Follow up for a retained one) and renders a retained session through
+`SessionEntry` (`cardNamesStory`, `completedActions`) or a published-only
+one in the former `PublishedSessionEntry` layout. A collapsed Done history
+mounts no cards, so `sessionNavigation.ts` opens it first and readers go
+through `shownDoneSessionEntriesOf`. Choices: a story's own sessions on its
+Recently done card no longer repeat its title (matching Done history); a
+done session that can reopen keeps Open terminal on both surfaces; Done
+history now shows each session's review state. Proof: whole frontend
+suite (1110) and 115 Done-reader e2e specs green. Out-of-scope cleanup seen
+in refactor: `routedTrunk` repeated in 3 e2e specs; the two Done-list
+raised-surface CSS rules could merge; moved sidebar-navigation cases
+predate the step rule.
 
 ### 5. Each completed session names its own agent, developer, tool, and workflow
 

@@ -36,13 +36,12 @@ import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
 import { StoryCardInspect } from "./StoryCardInspect.tsx";
-import { SessionFollowUp } from "./FollowUp.tsx";
+import type { SessionFollowUp } from "./FollowUp.tsx";
 import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
 import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
-import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { StartupFrame } from "./StartupFrame.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
@@ -145,15 +144,10 @@ export function StoryCard({
         />
         <StoryCardDoneSessions
           sessions={doneSessions}
-          storyCardAssignments={storyCardAssignmentsOf(entry)}
-          followUpOf={(record) => (
-            <SessionFollowUp
-              record={record}
-              project={work.source.label}
-              sourceId={sourceId}
-              launches={launches}
-            />
-          )}
+          story={entry.identity}
+          project={work.source.label}
+          sourceId={sourceId}
+          launches={launches}
         />
         {selected && (
           <StoryCardInspect

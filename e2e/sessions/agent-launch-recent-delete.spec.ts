@@ -19,7 +19,6 @@ import {
   storyCardSessionOf,
   expectMembership,
   parts,
-  standaloneSessionName,
   expectSessionReads,
   workingByCardBorder,
   sessionStateOf,
@@ -122,9 +121,7 @@ test.describe("deleting a Recently done entry's record", () => {
       exact: true,
     });
     const markedDone = doneSessionEntriesOf(page, readyStory);
-    const insideDoneCard = doneCard.getByRole("article", {
-      name: standaloneSessionName("Refinement", notRefinedStory),
-    });
+    const insideDoneCard = storyCardSessionOf(doneCard, "Refinement");
     const working = storyCardSessionOf(readyCard, "Refinement");
     const ofStoryA = storyCardSessionOf(
       parts(page).board.getByRole("article", {

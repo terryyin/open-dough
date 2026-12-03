@@ -202,7 +202,9 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
   await expect(sessionStateOf(doneEntry)).toHaveText("Done");
   await expect(doneEntry).not.toContainText("Named done-");
   await expect(doneEntry).toContainText("Intended name done-");
-  await expect(doneEntry.getByRole("status").first()).toContainText(
+  await expect(
+    doneEntry.getByRole("status").filter({ hasText: "Codex stop failed" }),
+  ).toContainText(
     "Local done mark retained. Codex stop failed: Owner denied native interruption.",
   );
   const problem = stored(dashboard.home)[0]?.doneProblem;

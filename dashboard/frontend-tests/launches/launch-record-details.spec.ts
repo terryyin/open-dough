@@ -77,7 +77,7 @@ async function mountEntries(records: readonly LaunchRecord[]) {
             createElement(SessionEntry, {
               key: record.session.sessionId,
               record,
-              onStoryCard: record.request.workflow !== "ad-hoc",
+              cardNamesStory: record.request.workflow !== "ad-hoc",
             }),
           ),
         ),

@@ -10,7 +10,7 @@ import {
 import { hangupCursorClient } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import {
-  doneSessionEntriesOf,
+  shownDoneSessionEntriesOf,
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -167,7 +167,7 @@ replacementTest(
       1,
     );
     await expect(
-      doneSessionEntriesOf(page, storyB.title, doneSessionId),
+      await shownDoneSessionEntriesOf(page, storyB.title, doneSessionId),
     ).toHaveCount(1);
     expect(
       cursor.attaches().some((each) => each.sessionId === failSessionId),

@@ -6,7 +6,7 @@ import {
   chooseProject,
   expectProjectChoice,
   sessionEntryShowing,
-  standaloneSessionName,
+  storyCardSessionName,
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
@@ -153,7 +153,7 @@ test("choosing a Done session beyond Board's first ten from Pygardon reveals its
       await expectRevealsSince(
         page,
         before,
-        standaloneSessionName("Execution", instruction),
+        storyCardSessionName("Execution"),
         "auto",
       );
       await expect(session).toBeInViewport();

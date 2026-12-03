@@ -5,19 +5,8 @@ import type { CiFollowUpAnswer } from "./ciFollowUp.ts";
 import { readingDoneStory, type DoneDetail } from "./doneDetails.ts";
 import { unreadableDoneRecord } from "./doneRecord.ts";
 import { DoneStoryCard } from "./DoneStoryCard.tsx";
-import { SessionFollowUp } from "./FollowUp.tsx";
-import {
-  PublishedSessionEntry,
-  PublishedSessionReviewAction,
-} from "./PublishedSessionEntry.tsx";
-import {
-  pairedPublished,
-  reviewablePublished,
-  reviewableSession,
-  reviewableSessions,
-} from "./recentlyDoneListing.ts";
+import { pairedPublished, reviewableSessions } from "./recentlyDoneListing.ts";
 import type { Listed } from "./recentlyDoneView.ts";
-import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
 import { StoryReviewPartial } from "./StoryReviewStateAction.tsx";
 import type { StoryReviewStates } from "./storyReviewStates.ts";
 
@@ -70,48 +59,11 @@ export function ListedEntry({
       said={unreadWords(detail, record.fileName)}
       sessions={sessions}
       followUps={followUps}
-      actionsOf={(session) => {
-        const comparison = publishedOf(session);
-        const reviewable = reviewableSession(session, comparison);
-        return (
-          <>
-            {reviewable !== undefined && (
-              <SessionReviewStateAction
-                story={record.identity}
-                session={reviewable}
-                states={reviewStates}
-              />
-            )}
-            {comparison !== undefined && (
-              <PublishedSessionReviewAction
-                record={comparison}
-                sourceId={sourceId}
-              />
-            )}
-            <SessionFollowUp
-              record={session}
-              project={project}
-              sourceId={sourceId}
-              launches={launches}
-            />
-          </>
-        );
-      }}
-      publishedSessions={publishedOnly.map((session) => (
-        <li key={session.sessionId}>
-          <PublishedSessionEntry
-            record={session}
-            sourceId={sourceId}
-            reviewState={
-              <SessionReviewStateAction
-                story={record.identity}
-                session={reviewablePublished(session)}
-                states={reviewStates}
-              />
-            }
-          />
-        </li>
-      ))}
+      publishedOf={publishedOf}
+      publishedOnly={publishedOnly}
+      project={project}
+      sourceId={sourceId}
+      launches={launches}
       selected={selectedIdentity === record.identity}
       onSelect={onSelect}
       ciFollowUp={

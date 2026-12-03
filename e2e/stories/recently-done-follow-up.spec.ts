@@ -9,6 +9,7 @@ import {
   parts,
   standaloneSessionName,
   sessionEntriesIn,
+  storyCardSessionName,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   startSessionDialog,
@@ -132,7 +133,8 @@ test("a done story's Follow up sends only the retained session selected through 
       await expect(
         readFinalReportControl(
           card.getByRole("article", {
-            name: `${workflow} session for ${recoverStory.title}`,
+            name: storyCardSessionName(workflow),
+            exact: true,
           }),
         ),
       ).toBeVisible();

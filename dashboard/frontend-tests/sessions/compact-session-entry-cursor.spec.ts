@@ -37,7 +37,10 @@ test("a working Cursor entry keeps its resume command selectable and reports cop
             ...inertPageSessions,
             hostOperations: machine.hostOperations,
           },
-          children: createElement(SessionEntry, { record, onStoryCard: true }),
+          children: createElement(SessionEntry, {
+            record,
+            cardNamesStory: true,
+          }),
         }),
       }),
     }),

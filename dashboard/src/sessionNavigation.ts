@@ -105,14 +105,19 @@ export function useSessionNavigation(
 
 // What a going reveals, once shown: the done story's card, or the session's
 // entry, its containing active card, or its story's card. A Done disclosure
-// on an unfinished card opens so a nested entry can be kept in view.
+// on an unfinished card opens so its nested entry mounts and is kept in view;
+// a collapsed one has not mounted the entry, so its story's card's opens.
 function landing(going: Going, entry: HTMLElement | null): HTMLElement | null {
   if (going.story !== undefined) return storyShown(going.story);
-  const disclosure = entry?.closest<HTMLDetailsElement>(
-    `details.${storyCardDoneClass}`,
-  );
-  if (disclosure !== null && disclosure !== undefined) disclosure.open = true;
   const { identity } = launchSubject(going.to.request);
+  const done = `details.${storyCardDoneClass}`;
+  const disclosure =
+    entry === null
+      ? identity === undefined
+        ? undefined
+        : storyCard(identity)?.querySelector<HTMLDetailsElement>(done)
+      : entry.closest<HTMLDetailsElement>(done);
+  if (disclosure !== null && disclosure !== undefined) disclosure.open = true;
   return (
     entry?.closest<HTMLElement>("[data-story-card]") ??
     entry ??
