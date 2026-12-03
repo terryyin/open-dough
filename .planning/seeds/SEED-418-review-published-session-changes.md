@@ -57,3 +57,44 @@ comparisons, follow-up actions, and transcript recovery are outside this story.
   Pruned sessions remain absent from Recently done. A project with no
   qualifying records shows an empty history, while a failed history read
   shows an unavailable state.
+
+<a id="record-default-checkout-closes-under-their-own-session"></a>
+
+### Record default-checkout closes under their own session
+
+**Identity:** SEED-418#record-default-checkout-closes-under-their-own-session
+
+**Goal.** A developer reviewing published sessions finds every Dashboard
+session that landed from the default checkout under its own record. Its record
+names its own launch and story, never an earlier session's.
+
+**Scope.** A Dough Land session close on the default checkout records the launch
+that did the work, including a follow-up launch on a Done story that worked on
+the default branch without branch entry. Stale native session evidence never
+supplies a close's identity. Admission no longer leaves the borrowed checkout's
+evidence open after wrap-up publishes that session's record. When a close
+cannot name its own session, it stops before publishing work and says why.
+
+**Key examples**
+
+- An admitted ad hoc session runs natively in the default checkout and is
+  finished by Story Wrap Up from its claim worktree. That session's record is
+  published, and the default checkout keeps no open evidence for it.
+- A later follow-up launch works on `main` in the default checkout and lands
+  through Dough Land without a landing context. Its record names that
+  follow-up's launch and Done story.
+- A close finds unclosed native evidence whose session record is already
+  on trunk. It never binds to that session.
+
+**Evidence.** Observed on 2026-12-04. Admitted session `6908afb5…`
+(SEED-454#ad-hoc-work) was wrapped up from a claim worktree on 2026-12-02 and
+its record was published (`c029000e0`). `adoptAdmittedSession` in
+`dough-story-wrap-up/scripts/trunk-closure-admitted-session.mjs` leaves the
+borrowed checkout unchanged, so `.git/open-dough/session-record` in the
+default checkout stayed open. The SEED-398 follow-up launch `12a3e0cd…` had no
+`landing-context.json`: the Dashboard writes one only for an established
+workspace or after branch entry. Its Dough Land close therefore fell back to
+the native evidence in `dough-execute-plan/scripts/session-close-identity.mjs`.
+It was refused with `session-story-conflict`, then with
+`session-record-conflict` against `6908afb5…`. The work itself was accepted
+(`5009c751b`), and the record was published by hand afterwards (`57133834f`).
