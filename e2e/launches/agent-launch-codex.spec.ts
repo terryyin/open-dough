@@ -62,6 +62,7 @@ import { originMain } from "../../dashboard/test-support/support/originBacklog.t
 import { test as base } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { startButton } from "../../dashboard/test-support/support/launchDialog.ts";
 
 const test = base.extend({ codexProtocol });
 test.use({
@@ -123,7 +124,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
       firstInput: { state: "uncertain" },
     });
   };
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect(storyCardSessions(card)).toHaveCount(1);
   const codex = storyCardSessions(card).filter({
     hasText: "Refinement started in Codex",
