@@ -8,7 +8,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import {
   back,
@@ -44,8 +44,8 @@ test("opening settings preserves one running native session and its attached ter
   await page.goto(server.baseURL);
   await addProjectOnPage(page);
   fixture.routeAddedCheckout();
-  const start = await openStartSession(page, "Sample App");
-  await start.submit();
+  const launch = await openProjectLaunch(page, "Sample App");
+  await launch.start();
   const session = sessionEntriesIn(parts(page).taken);
   const terminal = await startedSessionTerminal(page, session);
   await expectTerminalText(terminal, "attached");

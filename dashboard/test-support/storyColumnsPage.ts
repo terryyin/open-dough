@@ -18,7 +18,7 @@ import {
 } from "./doughnutProject.ts";
 import type { StoryColumnsJourney } from "./launchJourney.ts";
 import type { StoryWorkflow } from "./storyActionNames.ts";
-import { baseCiProceed, LaunchDialog } from "./support/launchDialog.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 import { storyStart } from "./storyCardControls.ts";
 import { setPageVisibility } from "./autoRefreshJourney.ts";
 import { publishMovingHistory } from "./publishedMovingOrigin.ts";
@@ -154,9 +154,7 @@ export async function openStoryColumnsJourney(
       // The dialog counts only while it offers no Continue, so one wait ends
       // when it closes or when it asks to continue without base CI, and no
       // second wait is left polling after the other answers.
-      await launch.dialog
-        .filter({ hasNot: baseCiProceed(page) })
-        .waitFor({ state: "hidden" });
+      await launch.closesOrOffersProceed();
       if ((await launch.anyBaseCiProceed.count()) > 0) {
         await launch.anyBaseCiProceed.click();
       }

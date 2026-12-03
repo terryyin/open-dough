@@ -9,7 +9,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   expect,
@@ -44,13 +44,9 @@ test("closing a working Cursor terminal and reopening it shows the same turn", a
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill(instruction);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft(instruction);
+  await launch.start();
   const recent = sessionEntriesIn(parts(page).taken);
   // Close while the startup still goes on could see the start present the
   // session's terminal again.

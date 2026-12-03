@@ -1,7 +1,7 @@
 // A done story's Follow up sends only the retained sessions chosen through
 // its composer; attaching Story notes is ./recently-done-follow-up-notes.spec.ts.
 
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { publishCommittedFileHistory } from "../../dashboard/test-support/committedFiles.ts";
 import { fixtureCommitter } from "../../dashboard/test-support/support/publishedOrigin.ts";
@@ -10,10 +10,6 @@ import {
   standaloneSessionName,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
 import { listed } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import {
   publishedFiles,
@@ -30,7 +26,6 @@ import {
   storyItems,
   storyNameOf,
 } from "../../dashboard/test-support/support/followUpStories.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -41,15 +36,16 @@ import {
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { readFinalReportControl } from "../../dashboard/test-support/finalReportPages.ts";
-import { followUpComposer } from "../../dashboard/test-support/support/fileFollowUpPage.ts";
+import {
+  expectFileFollowUpDialog,
+  followUpComposer,
+  followUpContextList,
+} from "../../dashboard/test-support/support/fileFollowUpPage.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
 const cardOf = (page: Page, title: string) =>
   parts(page).recentlyDone.getByRole("article", { name: title, exact: true });
-
-const contextList = (dialog: Locator) =>
-  dialog.getByRole("list", { name: "Follow-up context" }).getByRole("listitem");
 
 test("a done story's Follow up sends only the retained session selected through the composer", async ({
   afterGitHubStops,
@@ -100,8 +96,6 @@ test("a done story's Follow up sends only the retained session selected through 
   dashboard.claudeScenario("launched");
   await page.goto("/");
   const card = cardOf(page, recoverStory.title);
-  const dialog = startSessionDialog(page, "Open Dough");
-  const composer = followUpComposer(dialog);
 
   await test.step("a card holding a session that opens its terminal offers no Follow up", async () => {
     const held = cardOf(page, reopenableStory.title);
@@ -117,44 +111,43 @@ test("a done story's Follow up sends only the retained session selected through 
     await expect(cardStoryFollowUp(other, storyNameOf(otherStory))).toHaveCount(
       0,
     );
-    await openSelectedDoneFollowUp(other);
-    await expect(dialog).toContainText(`Follows up ${storyNameOf(otherStory)}`);
-    await expect(contextList(dialog)).toHaveText(
+    const launch = await openSelectedDoneFollowUp(other);
+    await expect(launch.dialog).toContainText(
+      `Follows up ${storyNameOf(otherStory)}`,
+    );
+    await expect(followUpContextList(launch.dialog)).toHaveText(
       storyItems(otherStory, completedAt, "no session"),
     );
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).toBeHidden();
+    await followUpComposer(launch).cancel();
+    await launch.expectHidden();
   });
 
-  await test.step("the card whose sessions cannot be reopened keeps Read final report and offers Follow up, which names the story and lists its context", async () => {
-    // Both the refinement's and the execution's worktrees were retired.
-    for (const workflow of ["Refinement", "Execution"])
+  const launch =
+    await test.step("the card whose sessions cannot be reopened keeps Read final report and offers Follow up, which names the story and lists its context", async () => {
+      // Both the refinement's and the execution's worktrees were retired.
+      for (const workflow of ["Refinement", "Execution"])
+        await expect(
+          readFinalReportControl(
+            card.getByRole("article", {
+              name: `${workflow} session for ${recoverStory.title}`,
+            }),
+          ),
+        ).toBeVisible();
+      await expect(openTerminalControl(card)).toHaveCount(0);
       await expect(
-        readFinalReportControl(
-          card.getByRole("article", {
-            name: `${workflow} session for ${recoverStory.title}`,
-          }),
-        ),
-      ).toBeVisible();
-    await expect(openTerminalControl(card)).toHaveCount(0);
-    await expect(
-      cardStoryFollowUp(card, storyNameOf(recoverStory)),
-    ).toHaveCount(0);
-    await openSelectedDoneFollowUp(card);
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(
-      `Follows up ${storyNameOf(recoverStory)}`,
-    );
-    await expect(contextList(dialog)).toHaveText(
-      storyItems(recoverStory, completedAt, "unselected"),
-    );
-    await expect(startSessionField(dialog)).toHaveValue("");
-    for (const [group, name] of [
-      ["Workspace", "Execution checkout"],
-      ["After checks", "Wait for review"],
-    ] as const)
-      await expect(radio(dialog, group, name)).toBeChecked();
-  });
+        cardStoryFollowUp(card, storyNameOf(recoverStory)),
+      ).toHaveCount(0);
+      const opened = await openSelectedDoneFollowUp(card);
+      const context = storyItems(recoverStory, completedAt, "unselected");
+      await expectFileFollowUpDialog(
+        opened,
+        storyNameOf(recoverStory),
+        context,
+      );
+      await expect(followUpContextList(opened.dialog)).toHaveText(context);
+      return opened;
+    });
+  const composer = followUpComposer(launch);
 
   const text = "Paste drops the last line on iPad";
   const refined = composer.session(/-refined$/);
@@ -170,7 +163,7 @@ test("a done story's Follow up sends only the retained session selected through 
       name: standaloneSessionName("Ad hoc", text),
     });
     await expect(session).toBeVisible();
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     const [started, ...others] = dashboard.claudeLaunches();
     expect(others).toEqual([]);
     expect(started?.instruction).toContain(

@@ -7,6 +7,7 @@
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { attachStoryNotes } from "../../dashboard/test-support/support/attachStoryNotesPage.ts";
+import { followUpComposer } from "../../dashboard/test-support/support/fileFollowUpPage.ts";
 import {
   copyDiffLine,
   expectLineMenuOpen,
@@ -148,7 +149,7 @@ test.describe("diff line Follow up menu", () => {
       await expect(revealed).toBeFocused();
     });
 
-    const dialog =
+    const launch =
       await test.step("Follow up opens the dialog with the line and side", () =>
         followUpFromLine(page, diff, "old", 54, storyName, [
           `Path: ${expandContextFile}`,
@@ -158,12 +159,12 @@ test.describe("diff line Follow up menu", () => {
         ]));
 
     await test.step("the line follow-up offers the waiting story note", async () => {
-      await attachStoryNotes(dialog).expectChoice(false, 1, 1);
+      await attachStoryNotes(launch.dialog).expectChoice(false, 1, 1);
     });
 
     await test.step("Cancel closes the line follow-up dialog", async () => {
-      await dialog.getByRole("button", { name: "Cancel" }).click();
-      await expect(dialog).toBeHidden();
+      await followUpComposer(launch).cancel();
+      await launch.expectHidden();
     });
   });
 });

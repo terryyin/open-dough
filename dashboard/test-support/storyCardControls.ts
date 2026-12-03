@@ -17,6 +17,7 @@ import {
 } from "./storyActionNames.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
 import { LaunchDialog, type LaunchHost } from "./support/launchDialog.ts";
+import { fileFollowUpDialog } from "./support/fileFollowUpPage.ts";
 
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
@@ -90,10 +91,12 @@ export const cardStoryFollowUp = (card: Locator, storyName: string): Locator =>
     exact: true,
   });
 
-// Selects the done card, unless it already is, and opens its toolbar Follow up.
-export async function openSelectedDoneFollowUp(card: Locator): Promise<void> {
+// Selects the done card, unless it already is, opens its toolbar Follow up and
+// hands over the project launch dialog it opens.
+export async function openSelectedDoneFollowUp(card: Locator) {
   await selectStory(card);
   await selectedStoryAction(card.page(), "Follow up").click();
+  return fileFollowUpDialog(card.page());
 }
 
 // The done list does not offer Follow up for this selected card.

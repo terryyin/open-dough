@@ -26,10 +26,7 @@ import {
   intentDiffReading,
   intentStory,
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
-import {
-  followUpComposer,
-  startSessionField,
-} from "../../dashboard/test-support/support/fileFollowUpPage.ts";
+import { followUpComposer } from "../../dashboard/test-support/support/fileFollowUpPage.ts";
 import { followUpFromLine } from "../../dashboard/test-support/support/diffLineFollowUpPage.ts";
 import { publishedReviewOf } from "../../dashboard/test-support/support/followUpCompletedFile.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
@@ -106,7 +103,7 @@ test.describe(() => {
       }),
     ).toBeVisible();
 
-    const dialog = await followUpFromLine(
+    const launch = await followUpFromLine(
       page,
       reading.container,
       "old",
@@ -119,9 +116,9 @@ test.describe(() => {
         "Side: old",
       ],
     );
-    await expect(startSessionField(dialog)).toHaveValue("");
-    await followUpComposer(dialog).start();
-    await expect(dialog).toBeHidden();
+    await expect(launch.draft).toHaveValue("");
+    await followUpComposer(launch).start();
+    await launch.expectHidden();
     // The context is not typed text: the terminal opens with the keyboard.
     await expect(terminalScreenParts(terminalPanel(page)).input).toBeFocused({
       timeout: launchWaitMs,

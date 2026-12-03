@@ -28,7 +28,8 @@ import {
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   expectQuietAdHocActionsRow,
-  startSessionField,
+  openProjectLaunch,
+  startSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expectSettledPage,
@@ -76,12 +77,7 @@ installedTest.describe("a scrollable Board", () => {
         backlog: queued.map(({ title }) => title),
         taken: [],
       });
-      const button = page.getByRole("button", {
-        name: "Start session in Open Dough",
-      });
-      const dialog = page.getByRole("dialog", {
-        name: "Start a session in Open Dough in Claude Code",
-      });
+      const button = startSession(page, "Open Dough");
       const panel = terminalPanel(page);
       const { rows } = terminalScreenParts(panel);
       const { taken } = parts(page);
@@ -90,13 +86,13 @@ installedTest.describe("a scrollable Board", () => {
       const readingPosition = 40;
       await expect.poll(() => bottomOf(page)).toBeGreaterThan(readingPosition);
       await wheelTo(page, readingPosition);
-      await button.click();
-      await expect(dialog).toBeVisible();
+      const opened = await openProjectLaunch(page, "Open Dough");
+      await opened.showsName("Start a session in Open Dough in Claude Code");
       // Where the page is once the dialog is open; the launch does not move it.
       const scroll = await scrollYOf(page);
       expect(scroll).toBeGreaterThan(0);
-      await expect(startSessionField(dialog)).toHaveValue("");
-      await dialog.getByRole("button", { name: "Start" }).click();
+      await expect(opened.draft).toHaveValue("");
+      await opened.start();
 
       const entry = sessionEntriesIn(taken);
       await expect(entry).toHaveCount(1, { timeout: launchWaitMs });

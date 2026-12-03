@@ -178,8 +178,8 @@ export class ReviewDiffs {
   ) {
     const diff = this.#diff(file);
     await fileFollowUp(diff, storyName).click();
-    const dialog = fileFollowUpDialog(diff.page());
-    await expectFileFollowUpDialog(dialog, storyName, context);
-    return dialog;
+    const launch = fileFollowUpDialog(diff.page());
+    await expectFileFollowUpDialog(launch, storyName, context);
+    return launch;
   }
 }

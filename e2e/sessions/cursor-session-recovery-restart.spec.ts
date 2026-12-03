@@ -13,7 +13,7 @@ import {
   sessionStateOf,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import {
   agentCalls,
@@ -76,15 +76,11 @@ test("runner killed with its address left stale: reopening starts nothing and ne
   // New work starts a current runner and revives the prior unfinished
   // last-held session without a Recover click.
   cursor.queueCreateChatId(newWorkSessionId);
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill(
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.fillDraft(
     "new work after dead runner should revive prior session",
   );
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.start();
   await expect
     .poll(
       () =>

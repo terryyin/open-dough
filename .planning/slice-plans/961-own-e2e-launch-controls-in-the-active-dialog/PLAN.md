@@ -225,7 +225,7 @@ r6-e2e-1 (voice specs after the refactor pass, 9 passed).
 ### 7. Follow up and remaining workflows use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Make `support/fileFollowUpPage.ts` and `support/sessionFollowUpPage.ts`
@@ -238,6 +238,18 @@ the Typecheck consumer list and the Start search, in `configuration/` (2),
 file outside `support/launchDialog.ts` still calls an interim forward.
 
 Proof: Typecheck, then **Remaining** with the migrated files.
+
+Learnings: the Follow up dialogs are project-context launch dialogs;
+`fileFollowUpDialog(page, project)` hands over the object and
+`openSelectedDoneFollowUp` returns it. A page-rooted locator inside
+`filter({ hasNot })` cannot become the object's dialog-rooted one, so the
+close-or-Continue wait is `LaunchDialog.closesOrOffersProceed()`. No spec or
+other support calls an interim forward now; only `launchStoryCardPage.ts`
+(`storyLaunchChoices`, `instructionField`) and `startSessionPage.ts`
+(`startSessionField`) still use them, inside definitions Slice 8 removes.
+`support/launchDialog.ts` is at 247 lines. Proof: s7-typecheck-3,
+s7-e2e-1 (36 passed), s7-e2e-2 (13 passed), r7-typecheck-1, r7-e2e-1
+(6 passed).
 
 ### 8. The standalone helpers retire
 

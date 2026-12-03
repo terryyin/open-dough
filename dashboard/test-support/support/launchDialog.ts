@@ -206,6 +206,13 @@ export class LaunchDialog {
     return baseCiProceed(this.dialog);
   }
 
+  // Waits until the dialog closes or offers a base CI Continue.
+  async closesOrOffersProceed() {
+    const offering = baseCiProceed(this.page);
+    await this.dialog.filter({ hasNot: offering }).waitFor({ state: "hidden" });
+    return this;
+  }
+
   existingChangesWarning() {
     return existingChangesWarning(this.dialog);
   }

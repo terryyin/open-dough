@@ -11,6 +11,7 @@ import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 // typed; the real one is never reached.
 
 import type { Locator, Page } from "@playwright/test";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   parts,
@@ -71,15 +72,9 @@ test("the page's terminal shows the theme chosen in System settings, live withou
   const { rows } = terminalScreenParts(panel);
   const entry = sessionEntriesIn(parts(page).taken);
 
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  await page
-    .getByRole("dialog", {
-      name: "Start a session in Open Dough in Claude Code",
-    })
-    .getByRole("button", { name: "Start" })
-    .click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.showsName("Start a session in Open Dough in Claude Code");
+  await launch.start();
   // The start answers after its Take publication and native exchange.
   await expect(rows).toContainText("attached", { timeout: launchWaitMs });
   await page.keyboard.type("before the theme");
