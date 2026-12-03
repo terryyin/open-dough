@@ -115,7 +115,7 @@ const followUpLedgerSchema = z.object({
 });
 export type FollowUpLedger = z.infer<typeof followUpLedgerSchema>;
 
-export function parseFollowUpLedger(bytes: Buffer): FollowUpLedger {
+function parseFollowUpLedger(bytes: Buffer): FollowUpLedger {
   return followUpLedgerSchema.parse(JSON.parse(bytes.toString("utf8")));
 }
 

@@ -43,7 +43,6 @@ export async function restoreDashboardBackup(archive: string): Promise<string> {
   try {
     await writePrivateBackupFiles(stage, recoveredFiles);
     await syncDirectory(stage);
-    await requireAbsentDashboardDirectory(target);
     await rename(stage, target);
   } catch (error) {
     // A stage left after failure remains separate from the live directory.
@@ -51,14 +50,6 @@ export async function restoreDashboardBackup(archive: string): Promise<string> {
     throw error;
   }
 
-  try {
-    await syncDirectory(parent);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `Dashboard data was installed at ${target}, but syncing its parent directory failed. ${reason}`,
-      { cause: error },
-    );
-  }
+  await syncDirectory(parent);
   return target;
 }

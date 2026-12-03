@@ -1,178 +1,457 @@
-import { chmodSync, readdirSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
 import {
-  chmod,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
   readdir,
-  rename,
+  realpath,
   rm,
   stat,
-  symlink,
   writeFile,
 } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { repeatLedgerFacts } from "../../Distribution/tests/support/ciFollowUpLedgerFacts.mjs";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import {
+  registerFollowUpReceipt,
+  spendRepeat,
+} from "../server/ciFollowUpAdmission.ts";
+import { followUpKey, readFollowUps } from "../server/ciFollowUpStore.ts";
 import {
   createDashboardBackup,
   listVerifiedDashboardBackups,
+  type VerifiedDashboardBackup,
 } from "../server/dashboardBackup.ts";
-import { machineDashboardDirectory } from "../server/machineHome.ts";
+import { restoreDashboardBackup } from "../server/dashboardRestore.ts";
+import { readLaunchHistory } from "../server/launchHistory.ts";
 import {
+  readStoredRecords,
+  replaceRecords,
+} from "../server/launchRecordDocument.ts";
+import { machineDashboardDirectory } from "../server/machineHome.ts";
+import { openAICredentialFile } from "../server/openAICredential.ts";
+import {
+  configuredProjects,
+  mountProjectConfiguration,
   projectConfigurationFile,
-  type ProjectEnvironment,
 } from "../server/projectConfiguration.ts";
+import { retainedUsageTasks } from "../server/retainedUsageTasks.ts";
+import { machineStoryNotesFile, storyNotes } from "../server/storyNotes.ts";
+import {
+  readTerminalTheme,
+  saveTerminalTheme,
+} from "../server/terminalTheme.ts";
+import {
+  readUsageHistory,
+  taskUsage,
+  usageHistoryFile,
+  writeUsageHistory,
+} from "../server/usageHistory.ts";
+import {
+  keepLaunchStore,
+  launchStoreFile,
+} from "../test-support/support/launchStore.ts";
+import {
+  pagesOf,
+  writePagedStore,
+} from "../test-support/usage-history/earlierStores.ts";
 
+const contention = vi.hoisted(() => ({
+  wait: undefined as { lock: string; reached: () => void } | undefined,
+}));
+
+// Observe the failed attempt to take the writer's real directory lock. The
+// filesystem, lock error, and retry are left with their production owners.
+vi.mock(import("node:fs"), async (original) => {
+  const fs = await original();
+  return {
+    ...fs,
+    mkdirSync: (directory, options) => {
+      try {
+        return fs.mkdirSync(directory, options);
+      } catch (error) {
+        const wait = contention.wait;
+        if (
+          wait &&
+          wait.lock === directory &&
+          (error as NodeJS.ErrnoException).code === "EEXIST"
+        )
+          wait.reached();
+        throw error;
+      }
+    },
+  };
+});
+
+const project = makeMe.aPublishedSource.openDough.please();
+const story = { source: project.id, identity: "SEED-1#kept", title: "Kept" };
+const agedAt = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
 let scratch: string;
+let home: string;
+let restoredHome: string;
 let source: string;
 let destination: string;
 
 beforeEach(async () => {
-  scratch = await mkdtemp(path.join(tmpdir(), "dough-dashboard-backup-"));
-  source = machineDashboardDirectory(path.join(scratch, "home"));
+  // Capture resolves the data directory, so observe the same pathname on
+  // machines where the temporary directory has a filesystem alias.
+  scratch = await realpath(await mkdtemp(path.join(tmpdir(), "dough-backup-")));
+  home = path.join(scratch, "source");
+  restoredHome = path.join(scratch, "restored");
+  source = machineDashboardDirectory(home);
   destination = path.join(scratch, "backups");
-  await mkdir(source, { recursive: true, mode: 0o700 });
+  await mkdir(source, { recursive: true });
+  await mkdir(destination);
+  vi.stubEnv("HOME", home);
 });
 
 afterEach(async () => {
+  contention.wait = undefined;
+  vi.unstubAllEnvs();
   await rm(scratch, { recursive: true, force: true });
 });
 
-async function saveProject(environment: ProjectEnvironment): Promise<string> {
-  const project = makeMe.aConfiguredProject
-    .with({
-      id: `${environment}-project`,
-      label: `Project for ${environment}`,
-      repository: `example/${environment}`,
-      localPath: path.join(scratch, environment),
-    })
-    .please();
-  const file = path.basename(projectConfigurationFile(environment));
-  await writeFile(path.join(source, file), `${JSON.stringify([project])}\n`);
-  return file;
+async function restoreFrom(backup: VerifiedDashboardBackup) {
+  vi.stubEnv("HOME", restoredHome);
+  await restoreDashboardBackup(backup.path);
 }
 
-test("lists a verified capture of both saved project documents", async () => {
-  const development = await saveProject("development");
-  const production = await saveProject("production");
-  const capturedAt = "2026-10-22T04:05:06.000Z";
+function agedLaunch(sessionId: string) {
+  return makeMe.aLaunchRecord
+    .executing(story)
+    .inCodexSession({ sessionId })
+    .launchedAt(agedAt)
+    .completedWith({ receivedAt: agedAt, message: "Preserved outcome" })
+    .markedDoneAt(agedAt)
+    .please();
+}
 
-  const backup = await createDashboardBackup(destination, {
+// An aged launch moved to monthly history, with its measured usage and a gap.
+async function measuredLaunch() {
+  keepLaunchStore(home, { [project.id]: [agedLaunch("measured-launch")] });
+  await replaceRecords((kept) => kept);
+  const [task] = await retainedUsageTasks(home);
+  if (!task) throw new Error("Expected a retained launch task.");
+  const observation = makeMe.aUsageObservation
+    .with({
+      sessionId: task.sessionId,
+      responseId: "measured-response",
+      at: agedAt,
+      tokens: { output: 48 },
+    })
+    .please();
+  const association = makeMe.aUsageAssociation
+    .with({ observation, task })
+    .please();
+  const gap = { code: "missing-token-components", taskId: task.id };
+  return { task, observation, association, gap };
+}
+
+async function expectRestoredUsage({
+  task,
+  gap,
+}: Awaited<ReturnType<typeof measuredLaunch>>) {
+  const history = await readUsageHistory(usageHistoryFile(restoredHome));
+  expect(taskUsage(history, task.id)).toMatchObject({
+    requests: 1,
+    tokens: { output: 48 },
+  });
+  expect(history.gaps).toContainEqual(gap);
+}
+
+async function filesBeneath(directory: string): Promise<string[]> {
+  const entries = await readdir(directory, {
+    recursive: true,
+    withFileTypes: true,
+  });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path.relative(directory, path.join(entry.parentPath, entry.name)),
+    )
+    .sort();
+}
+
+async function expectOwnerOnly(directory: string) {
+  expect((await stat(directory)).mode & 0o777).toBe(0o700);
+  for (const entry of await readdir(directory, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const mode = (await stat(path.join(entry.parentPath, entry.name))).mode;
+    expect(mode & 0o777).toBe(entry.isDirectory() ? 0o700 : 0o600);
+  }
+}
+
+function capture(day: number) {
+  return createDashboardBackup(destination, {
     source,
-    now: () => new Date(capturedAt),
+    now: () => new Date(Date.UTC(2026, 0, day)),
+  });
+}
+
+test("restores saved projects, notes and preferences, and nothing operational", async () => {
+  const projects = (["development", "production"] as const).map(
+    (environment) => {
+      const configured = makeMe.aConfiguredProject
+        .with({
+          id: `${environment}-project`,
+          label: `Project for ${environment}`,
+          repository: `example/${environment}`,
+          localPath: scratch,
+        })
+        .please();
+      writeFileSync(
+        projectConfigurationFile(environment),
+        JSON.stringify([configured]),
+      );
+      return [environment, configured] as const;
+    },
+  );
+  const creation = makeMe.aCreationRecord
+    .adHoc({ title: "Pending", instruction: "Inspect", host: "codex" })
+    .unresolved({ workspace: "/saved", endpoint: "unix:///saved.sock" })
+    .please();
+  const current = makeMe.aLaunchRecord.executing(story).please();
+  keepLaunchStore(home, { [project.id]: [current, creation] });
+  const note = makeMe.aStoryNote.withText("Recheck after recovery.").please();
+  writeFileSync(
+    machineStoryNotesFile(),
+    JSON.stringify({ [project.id]: { [story.identity]: [note] } }),
+  );
+  saveTerminalTheme("solarized-dark");
+  const omitted = [
+    path.relative(source, openAICredentialFile()),
+    "retained-answers/fixture.json",
+    "launch-attempts.json",
+    "backup-settings.json",
+  ];
+  for (const relative of omitted) {
+    await mkdir(path.dirname(path.join(source, relative)), { recursive: true });
+    await writeFile(path.join(source, relative), "sentinel");
+  }
+
+  const backup = await createDashboardBackup(destination, { source });
+  await restoreFrom(backup);
+
+  expect(await listVerifiedDashboardBackups(destination)).toEqual([backup]);
+  const restored = machineDashboardDirectory(restoredHome);
+  expect(await filesBeneath(restored)).toEqual(backup.contents.toSorted());
+  for (const relative of omitted)
+    expect(backup.contents).not.toContain(relative);
+  for (const [environment, configured] of projects) {
+    const close = mountProjectConfiguration(environment);
+    try {
+      expect(configuredProjects()).toEqual([configured]);
+    } finally {
+      close();
+    }
+  }
+  expect(await readStoredRecords(restoredHome)).toEqual({
+    kind: "document",
+    document: { [project.id]: [current] },
+  });
+  expect(await storyNotes(machineStoryNotesFile(), project.id)).toEqual({
+    kind: "notes",
+    notes: { [story.identity]: [note] },
+  });
+  expect(readTerminalTheme()).toBe("solarized-dark");
+});
+
+test("restores an aged launch outcome from monthly history with its current usage, privately", async () => {
+  const usage = await measuredLaunch();
+  await writeUsageHistory({
+    tasks: [usage.task],
+    observations: [usage.observation],
+    associations: [usage.association],
+    gaps: [usage.gap],
   });
 
-  expect(await listVerifiedDashboardBackups(destination)).toEqual([
-    {
-      path: backup.path,
-      capturedAt,
-      contents: [development, production],
-      verified: true,
-    },
-  ]);
-  for (const file of [development, production]) {
-    expect(await readFile(path.join(backup.path, file))).toEqual(
-      await readFile(path.join(source, file)),
-    );
-  }
-});
-
-test("publishes the archive and every file with owner-only access", async () => {
-  await saveProject("development");
   const backup = await createDashboardBackup(destination, { source });
+  await restoreFrom(backup);
 
-  expect((await stat(backup.path)).mode & 0o777).toBe(0o700);
-  for (const file of await readdir(backup.path)) {
-    expect((await stat(path.join(backup.path, file))).mode & 0o777).toBe(0o600);
-  }
+  expect(
+    (await readLaunchHistory(restoredHome)).map(({ record }) => record),
+  ).toEqual([agedLaunch("measured-launch")]);
+  await expectRestoredUsage(usage);
+  await expectOwnerOnly(backup.path);
+  await expectOwnerOnly(machineDashboardDirectory(restoredHome));
 });
 
-test("leaves the last verified backup selectable when the destination refuses publication", async () => {
-  await saveProject("development");
-  const predecessor = await createDashboardBackup(destination, { source });
+test("restores a paged legacy usage store from only its referenced pages", async () => {
+  const gap = { code: "missing-token-components", sessionId: "saved-session" };
+  writePagedStore(home, {
+    version: 1,
+    tasks: {},
+    observations: {},
+    associations: {},
+    gaps: [gap],
+  });
+  const pages = (await readdir(pagesOf(home))).sort();
+  await writeFile(path.join(pagesOf(home), `${"f".repeat(64)}.json`), "[]");
+
+  await restoreFrom(await createDashboardBackup(destination, { source }));
+
+  expect((await readdir(pagesOf(restoredHome))).sort()).toEqual(pages);
+  const history = await readUsageHistory(usageHistoryFile(restoredHome));
+  expect(history.gaps).toEqual([gap]);
+});
+
+function gate() {
+  let release: () => void = () => undefined;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { wait, release };
+}
+
+test("waits for the launch writer's lock and recovers the aged launch once", async ({
+  signal,
+}) => {
+  const aged = agedLaunch("aged-launch");
+  const current = makeMe.aLaunchRecord
+    .executing(story)
+    .inCodexSession({ sessionId: "current-launch" })
+    .please();
+  keepLaunchStore(home, { [project.id]: [aged, current] });
+  const writerReady = gate();
+  const finishWrite = gate();
+  signal.addEventListener("abort", finishWrite.release, { once: true });
+  const writing = replaceRecords(async (kept) => {
+    writerReady.release();
+    await finishWrite.wait;
+    return kept;
+  });
+  await Promise.race([writerReady.wait, writing]);
+
+  const blocked = gate();
+  contention.wait = {
+    lock: `${launchStoreFile(home)}.lock`,
+    reached: blocked.release,
+  };
+  const backup = createDashboardBackup(destination, { source });
   try {
-    await expect(
-      createDashboardBackup(destination, {
-        source,
-        now: () => {
-          // The stage exists and remains writable. The destination refuses its rename.
-          chmodSync(destination, 0o500);
-          return new Date("2026-10-22T04:05:06.000Z");
-        },
+    await Promise.race([
+      blocked.wait,
+      backup.then(() => {
+        throw new Error(
+          "Capture finished before contending for the launch writer's lock.",
+        );
       }),
-    ).rejects.toMatchObject({ code: "EACCES", syscall: "rename" });
-    expect(await listVerifiedDashboardBackups(destination)).toEqual([
-      predecessor,
     ]);
   } finally {
-    await chmod(destination, 0o700);
+    contention.wait = undefined;
+    finishWrite.release();
+    await Promise.allSettled([writing, backup]);
   }
+  await writing;
+  await restoreFrom(await backup);
+
+  expect(await readStoredRecords(restoredHome)).toEqual({
+    kind: "document",
+    document: { [project.id]: [current] },
+  });
+  expect(await readLaunchHistory(restoredHome)).toEqual([
+    {
+      project: project.id,
+      record: aged,
+      leftAt: expect.any(String) as unknown,
+      reason: "aged-out",
+    },
+  ]);
 });
 
-test("leaves the last verified backup selectable when staged contents fail verification", async () => {
-  await saveProject("development");
-  const predecessor = await createDashboardBackup(destination, { source });
+test("a restored unspent CI receipt cannot start a repeat", async () => {
+  const { landing, request } = repeatLedgerFacts({
+    repository: project.repository,
+  });
+  await registerFollowUpReceipt(project.id, landing);
+  const key = followUpKey(project.id, landing);
+
+  await restoreFrom(await createDashboardBackup(destination, { source }));
+
+  expect(await spendRepeat(project.id, landing, request)).toBe(false);
+  expect(await readFollowUps()).toMatchObject({
+    kind: "document",
+    document: { landings: { [key]: { receipts: [landing.receipt] } } },
+  });
+});
+
+test("a refused publication leaves the previous verified backup listed alone", async () => {
+  saveTerminalTheme("light");
+  const predecessor = await capture(1);
 
   await expect(
     createDashboardBackup(destination, {
       source,
       now: () => {
+        // The stage already holds the file the archive writes next.
         const stage = readdirSync(destination).find((entry) =>
           entry.startsWith(".unfinished-"),
         );
         if (!stage) throw new Error("The backup stage has not been created.");
-        writeFileSync(
-          path.join(destination, stage, "unexpected"),
-          "extra data",
-        );
-        return new Date("2026-10-22T04:05:06.000Z");
+        writeFileSync(path.join(destination, stage, "terminal-theme.json"), "");
+        return new Date(Date.UTC(2026, 0, 2));
       },
     }),
-  ).rejects.toThrow("Unexpected dashboard backup contents");
+  ).rejects.toMatchObject({ code: "EEXIST" });
 
+  expect(await readdir(destination)).toEqual([path.basename(predecessor.path)]);
   expect(await listVerifiedDashboardBackups(destination)).toEqual([
     predecessor,
   ]);
 });
 
-test("offers only complete published backups whose data still verifies", async () => {
-  const file = await saveProject("production");
-  const predecessor = await createDashboardBackup(destination, { source });
-  const interrupted = await createDashboardBackup(destination, { source });
-  const damaged = await createDashboardBackup(destination, { source });
-
-  await rename(
-    interrupted.path,
-    path.join(destination, ".unfinished-interrupted"),
+// Composes an earlier verified copy of `archive` captured on `day`,
+// optionally carrying the installation id archives used to record.
+async function earlierCopy(
+  archive: VerifiedDashboardBackup,
+  day: number,
+  installationId?: string,
+) {
+  const capturedAt = new Date(Date.UTC(2026, 0, day)).toISOString();
+  const copy = path.join(
+    destination,
+    `dashboard-backup-${capturedAt.replaceAll(":", "-")}-${randomUUID()}`,
   );
-  const damagedFile = path.join(damaged.path, file);
-  const bytes = await readFile(damagedFile);
-  bytes[0] = 0;
-  await writeFile(damagedFile, bytes);
+  await cp(archive.path, copy, { recursive: true });
+  const manifestFile = path.join(copy, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestFile, "utf8")) as object;
+  await writeFile(
+    manifestFile,
+    JSON.stringify({ ...manifest, capturedAt, installationId }),
+  );
+}
+
+test("an eighth backup leaves the seven newest, including an archive with a retired owner", async () => {
+  saveTerminalTheme("light");
+  const first = await capture(1);
+  for (let day = 2; day <= 7; day++)
+    await earlierCopy(first, day, day === 2 ? randomUUID() : undefined);
+  const seven = await listVerifiedDashboardBackups(destination);
+  expect(seven).toHaveLength(7);
+  const unrelated = path.join(destination, "keep.txt");
+  await writeFile(unrelated, "unrelated");
+
+  const eighth = await capture(8);
 
   expect(await listVerifiedDashboardBackups(destination)).toEqual([
-    predecessor,
+    eighth,
+    ...seven.slice(0, 6),
   ]);
+  expect(await readFile(unrelated, "utf8")).toBe("unrelated");
 });
 
-test("refuses a backup destination inside the dashboard data directory", async () => {
-  const file = await saveProject("development");
+test("refuses a destination inside the dashboard data directory", async () => {
+  const inside = path.join(source, "backups");
+  await mkdir(inside);
 
-  await expect(
-    createDashboardBackup(path.join(source, "backups"), { source }),
-  ).rejects.toThrow("outside the dashboard data directory");
-  expect(await readdir(source)).toEqual([file]);
-});
-
-test("refuses a missing backup destination beneath an alias to the dashboard data directory", async () => {
-  const file = await saveProject("development");
-  const alias = path.join(scratch, "alias");
-  await symlink(source, alias, "dir");
-
-  await expect(
-    createDashboardBackup(path.join(alias, "backups"), { source }),
-  ).rejects.toThrow("outside the dashboard data directory");
-  expect(await readdir(source)).toEqual([file]);
+  await expect(createDashboardBackup(inside, { source })).rejects.toThrow(
+    "outside the dashboard data directory",
+  );
+  expect(await readdir(inside)).toEqual([]);
 });

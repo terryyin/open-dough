@@ -93,20 +93,16 @@ async function runBackup(schedule?: {
       return current;
     let next: DashboardBackupSetting;
     try {
-      const { retentionProblem, ...latest } = schedule
+      const latest = schedule
         ? await keepDashboardBackupCurrent(
             destination,
             schedule.now,
             backupIntervalMs,
             schedule.signal,
           )
-        : await createDashboardBackup(destination, { requireExisting: true });
+        : await createDashboardBackup(destination);
       if (schedule && latest.path === current.latest?.path) return current;
-      next = {
-        destination,
-        latest,
-        ...(retentionProblem && { problem: retentionProblem }),
-      };
+      next = { destination, latest };
     } catch (error) {
       if (schedule?.signal.aborted) return current;
       const reason = error instanceof Error ? error.message : String(error);

@@ -103,7 +103,7 @@ behavior forces it.
 
 ### 1. Back up and restore without speculative ownership and hardening
 Type: Behavior
-Status: planned
+Status: done
 
 Remove items 1, 3, 4, 5 and 7 from production code. Simplify the
 manifest (`version` 1, `capturedAt`, `entries`, non-strict). Make
@@ -137,6 +137,11 @@ about nine in total:
 
 Proof: the replaced backend files pass with every case at about 200 ms or
 less. Authored lint and dashboard typecheck pass.
+Accepted local proof: `s1-backend-3` and `refactor-pass-focused-proof` passed
+10 backup and restore cases plus the settings spec, at load average 4–5, with
+the slowest at 199 ms. `s1-typecheck-1` and `refactor-pass-typecheck` passed.
+Gap: the usage writer's lock wait is no longer observed. The capture still
+takes the launch and usage locks in the same order.
 
 ### 2. Run the daily backup check in process
 Type: Behavior
