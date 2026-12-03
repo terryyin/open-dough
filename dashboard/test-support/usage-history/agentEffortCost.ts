@@ -1,6 +1,6 @@
 // Test-side reader for the public single-report output: what one execution
 // cost. These types are the output contract, independent of production types.
-import { cursorCli, effortCli, succeeded } from "./agentEffortSelection.ts";
+import { cursorEffortOutput, effortOutput } from "./agentEffortSelection.ts";
 import type { ReportedSelection } from "./agentEffortSelection.ts";
 
 export type Figure = { value: number | null; status: string };
@@ -79,16 +79,20 @@ export type CostReport = ReportedSelection & {
   idleWakeRule: string;
 };
 
-/** Native single report in JSON through the actual CLI. */
-export const costReport = (home: string, args: string[], cwd?: string) =>
-  JSON.parse(
-    succeeded(effortCli(home, [...args, "--json"], cwd)),
-  ) as CostReport;
+/** Native single report in JSON. */
+export const costReport = async (home: string, args: string[]) =>
+  JSON.parse(await effortOutput(home, [...args, "--json"])) as CostReport;
 /** Cursor single report in JSON for one retained family root. */
-export const cursorCost = (home: string, root: string, args: string[] = []) =>
+export const cursorCost = async (
+  home: string,
+  root: string,
+  args: string[] = [],
+) =>
   JSON.parse(
-    succeeded(
-      cursorCli(home, [root], ["--family", "family", "--json", ...args]),
+    await cursorEffortOutput(
+      home,
+      [root],
+      ["--family", "family", "--json", ...args],
     ),
   ) as CostReport;
 /** The text after one readable label, e.g. "Warnings". */
@@ -131,10 +135,10 @@ export function readableCost(stdout: string, idleWakeRule: string) {
   } satisfies ReadableCost;
 }
 /** The same native report as JSON and as its readable facts. */
-export function costViews(home: string, args: string[], cwd?: string) {
-  const json = costReport(home, args, cwd);
+export async function costViews(home: string, args: string[]) {
+  const json = await costReport(home, args);
   const readable = readableCost(
-    succeeded(effortCli(home, args, cwd)),
+    await effortOutput(home, args),
     json.idleWakeRule,
   );
   const stated: ReadableCost = {

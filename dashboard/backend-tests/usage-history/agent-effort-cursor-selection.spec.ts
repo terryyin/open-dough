@@ -1,23 +1,20 @@
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { expect } from "vitest";
 import { test } from "../../test-support/usage-history/retainedUsageTest.ts";
 import {
   bytes,
-  command,
   writeCursorTranscript,
 } from "../../test-support/usage-history/agentEffortHarness.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
-  cursorCli,
+  cursorEffortOutput,
   listedCursorFamilies,
   readableListing,
-  succeeded,
   type ListedCursorFamily,
 } from "../../test-support/usage-history/agentEffortSelection.ts";
 import { cursorCost } from "../../test-support/usage-history/agentEffortCost.ts";
 
-test("Cursor names whole-family evidence when requested time boundaries are unprovable", ({
+test("Cursor names whole-family evidence when requested time boundaries are unprovable", async ({
   home,
   root,
 }) => {
@@ -29,7 +26,7 @@ test("Cursor names whole-family evidence when requested time boundaries are unpr
       .withToolCall("TodoWrite", {})
       .please(),
   );
-  const actual = cursorCost(home, root, [
+  const actual = await cursorCost(home, root, [
     "--from",
     "2026-11-14T00:00:00Z",
     "--until",
@@ -52,20 +49,10 @@ test("Cursor names whole-family evidence when requested time boundaries are unpr
   expect(actual.gaps).toContain(
     "requested-time-window-unprovable-whole-family-reported",
   );
-  const readable = execFileSync(
-    process.execPath,
-    [
-      command,
-      "--home",
-      home,
-      "--host",
-      "cursor",
-      "--cursor-root",
-      root,
-      "--family",
-      "family",
-    ],
-    { encoding: "utf8" },
+  const readable = await cursorEffortOutput(
+    home,
+    [root],
+    ["--family", "family"],
   );
   expect(readable).toContain('"todoWriteCalls":2');
   expect(readable).toContain("whole-retained-directory-family");
@@ -75,7 +62,7 @@ test("Cursor names whole-family evidence when requested time boundaries are unpr
   expect(readable).toContain("unavailable");
 });
 
-test("Cursor ambiguous families list recoverable roots and an explicit root selects the intended evidence", ({
+test("Cursor ambiguous families list recoverable roots and an explicit root selects the intended evidence", async ({
   home,
   root,
 }) => {
@@ -92,15 +79,15 @@ test("Cursor ambiguous families list recoverable roots and an explicit root sele
   );
   const before = bytes(home);
   const roots = [root, other];
-  const refused = cursorCli(home, roots, ["--family", "family", "--json"]);
-  expect(refused.status).toBe(1);
-  expect(refused.stderr).toContain("Cursor family is ambiguous");
+  await expect(
+    cursorEffortOutput(home, roots, ["--family", "family", "--json"]),
+  ).rejects.toThrow("Cursor family is ambiguous");
   const catalog = listedCursorFamilies(
-    succeeded(cursorCli(home, roots, ["--list", "--json"])),
+    await cursorEffortOutput(home, roots, ["--list", "--json"]),
   );
   expect(catalog.format).toBe("agent-effort-v1");
   const readable = readableListing<ListedCursorFamily>(
-    succeeded(cursorCli(home, roots, ["--list"])),
+    await cursorEffortOutput(home, roots, ["--list"]),
   );
   expect(readable).toEqual(catalog.selections);
   for (const entry of catalog.selections)
@@ -115,8 +102,10 @@ test("Cursor ambiguous families list recoverable roots and an explicit root sele
   );
   if (!selected) throw new Error("Expected listed Cursor family");
   const recovered = JSON.parse(
-    succeeded(
-      cursorCli(home, [selected.root], ["--family", selected.id, "--json"]),
+    await cursorEffortOutput(
+      home,
+      [selected.root],
+      ["--family", selected.id, "--json"],
     ),
   ) as { workflow: Record<string, number | null>; gaps: string[] };
   expect(recovered.workflow).toMatchObject({
@@ -128,12 +117,12 @@ test("Cursor ambiguous families list recoverable roots and an explicit root sele
   expect(bytes(home)).toEqual(before);
 });
 
-test("Cursor missing native family evidence remains unavailable rather than zero", ({
+test("Cursor missing native family evidence remains unavailable rather than zero", async ({
   home,
   root,
 }) => {
   const before = bytes(home);
-  const actual = cursorCost(home, root);
+  const actual = await cursorCost(home, root);
   expect(actual.workflow?.transcripts).toBeNull();
   expect(actual.workflow?.workers).toBeNull();
   expect(actual.workflow?.bytes).toBeNull();

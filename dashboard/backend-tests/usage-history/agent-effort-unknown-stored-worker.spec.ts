@@ -54,7 +54,7 @@ test("a stored-only worker leaves its peak unavailable without qualifying the re
     json: actual,
     readable,
     stated,
-  } = costViews(home, [
+  } = await costViews(home, [
     "--task",
     "SEED-358#reconstruct-codex-and-claude-code-usage-history",
   ]);

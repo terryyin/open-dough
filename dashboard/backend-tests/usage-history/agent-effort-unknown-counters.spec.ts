@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { expect } from "vitest";
@@ -9,15 +8,7 @@ import {
   launch,
 } from "../../test-support/usage-history/retainedUsageTest.ts";
 import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
-import {
-  command,
-  bytes,
-} from "../../test-support/usage-history/agentEffortHarness.ts";
-import {
-  effortCli,
-  listedTasks,
-  succeeded,
-} from "../../test-support/usage-history/agentEffortSelection.ts";
+import { bytes } from "../../test-support/usage-history/agentEffortHarness.ts";
 import {
   writeClaudeSession,
   writeCodexSession,
@@ -60,7 +51,7 @@ test("lost native files retain known stored counters with provenance and named u
     json: actual,
     readable,
     stated,
-  } = costViews(home, [
+  } = await costViews(home, [
     "--task",
     "SEED-358#reconstruct-codex-and-claude-code-usage-history",
   ]);
@@ -87,56 +78,7 @@ test("lost native files retain known stored counters with provenance and named u
   expect(bytes(home)).toEqual(before);
 });
 
-test("ambiguous story selection lists usable task ids instead of choosing the latest and missing counters stay unavailable", ({
-  home,
-  root,
-}) => {
-  keepLaunchStore(home, {
-    "open-dough": [launch("first", "one"), launch("second", "two")],
-  });
-  writeCodexSession(
-    root,
-    makeMe.aCodexRollout
-      .forSession("first")
-      .withResponse("one", "partial", { output_tokens: 7 })
-      .please(),
-  );
-  const failed = spawnSync(
-    process.execPath,
-    [
-      command,
-      "--home",
-      home,
-      "--codex-root",
-      root,
-      "--task",
-      "SEED-358#reconstruct-codex-and-claude-code-usage-history",
-    ],
-    { encoding: "utf8" },
-  );
-  expect(failed.status).toBe(1);
-  expect(failed.stderr).toContain("ambiguous");
-  const catalog = listedTasks(succeeded(effortCli(home, ["--list", "--json"])));
-  const first = catalog.selections[0];
-  if (!first) throw new Error("Expected retained selections in the catalog");
-  expect(failed.stderr).toContain(JSON.stringify(first.id).slice(1, -1));
-  const task = catalog.selections.find((item) => item.sessionId === "first");
-  if (!task)
-    throw new Error("Expected the first retained session in the catalog");
-  const {
-    json: actual,
-    readable,
-    stated,
-  } = costViews(home, ["--task", task.id]);
-  expect(readable).toEqual(stated);
-  expect(actual.totals).toMatchObject({
-    output: { value: 7 },
-    totalInput: { value: null, status: "unavailable" },
-    cachedInput: { value: null, status: "unavailable" },
-  });
-});
-
-test("known input and lifetime subtotals survive missing cache-read and lifetime counters", ({
+test("known input and lifetime subtotals survive missing cache-read and lifetime counters", async ({
   home,
 }) => {
   writeClaudeSession(
@@ -171,7 +113,7 @@ test("known input and lifetime subtotals survive missing cache-read and lifetime
     json: actual,
     readable,
     stated,
-  } = costViews(home, [
+  } = await costViews(home, [
     "--host",
     "claude",
     "--family",
@@ -194,7 +136,7 @@ test("known input and lifetime subtotals survive missing cache-read and lifetime
   });
 });
 
-test("a plain developer reply keeps shared continuation ownership with partial counter coverage", ({
+test("a plain developer reply keeps shared continuation ownership with partial counter coverage", async ({
   home,
 }) => {
   const reference = "ca7430bd-0d52-499d-a1bd-660263c77c12";
@@ -234,7 +176,7 @@ test("a plain developer reply keeps shared continuation ownership with partial c
     json: actual,
     readable,
     stated,
-  } = costViews(home, ["--task", "SEED-345#reply"]);
+  } = await costViews(home, ["--task", "SEED-345#reply"]);
   expect(readable).toEqual(stated);
   expect(actual.totals.output).toMatchObject({ value: 18, status: "partial" });
   expect(actual.totals.totalInput).toMatchObject({

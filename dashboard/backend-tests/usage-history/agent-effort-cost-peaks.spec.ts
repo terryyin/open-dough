@@ -20,7 +20,7 @@ const familyFlags = [
   "2026-11-15T00:00:00.000Z",
 ];
 
-test("Claude maxima sum disjoint input once and keep same-session worker identities and model changes visible", ({
+test("Claude maxima sum disjoint input once and keep same-session worker identities and model changes visible", async ({
   home,
 }) => {
   const claude = path.join(home, "claude");
@@ -71,7 +71,7 @@ test("Claude maxima sum disjoint input once and keep same-session worker identit
       })
       .please(),
   );
-  const { json: actual, readable, stated } = costViews(home, familyFlags);
+  const { json: actual, readable, stated } = await costViews(home, familyFlags);
   expect(readable).toEqual(stated);
   expect(actual.agents.find((agent) => agent.agentId === null)).toMatchObject({
     peakInput: { value: 42, status: "observed-maximum" },
@@ -96,7 +96,7 @@ for (const missing of [
   "input components",
   "readable row",
 ]) {
-  test(`missing ${missing} qualifies the observed maximum as a lower bound`, ({
+  test(`missing ${missing} qualifies the observed maximum as a lower bound`, async ({
     home,
   }) => {
     const file = writeClaudeSession(
@@ -127,7 +127,11 @@ for (const missing of [
         .please(),
     );
     if (missing === "readable row") appendFileSync(file, "{broken\n");
-    const { json: actual, readable, stated } = costViews(home, familyFlags);
+    const {
+      json: actual,
+      readable,
+      stated,
+    } = await costViews(home, familyFlags);
     expect(readable).toEqual(stated);
     expect(actual.agents[0]?.peakInput).toMatchObject({
       value:

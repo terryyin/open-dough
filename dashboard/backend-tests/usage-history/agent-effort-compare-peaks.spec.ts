@@ -15,7 +15,7 @@ const window = {
   from: "2026-11-14T00:00:00.000Z",
   until: "2026-11-15T00:00:00.000Z",
 };
-test("group peaks qualify the deduplicated request union when a second selection lacks input", ({
+test("group peaks qualify the deduplicated request union when a second selection lacks input", async ({
   home,
   root,
 }) => {
@@ -59,7 +59,7 @@ test("group peaks qualify the deduplicated request union when a second selection
     }),
   );
   const before = bytes(home);
-  const { json: actual, readable, stated } = compareViews(home, manifest);
+  const { json: actual, readable, stated } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(actual.baseline.perHost[0]?.agents[0]?.peakInput).toMatchObject({
     value: 100,
@@ -78,7 +78,7 @@ test("group peaks qualify the deduplicated request union when a second selection
   expect(bytes(home)).toEqual(before);
 });
 
-test("grouped input peak stays complete when only wake evidence is partial", ({
+test("grouped input peak stays complete when only wake evidence is partial", async ({
   home,
   root,
 }) => {
@@ -102,7 +102,7 @@ test("grouped input peak stays complete when only wake evidence is partial", ({
     }),
   );
   const before = bytes(home);
-  const individual = costReport(home, [
+  const individual = await costReport(home, [
     "--host",
     host,
     "--family",
@@ -112,7 +112,11 @@ test("grouped input peak stays complete when only wake evidence is partial", ({
     "--until",
     window.until,
   ]);
-  const { json: comparison, readable, stated } = compareViews(home, manifest);
+  const {
+    json: comparison,
+    readable,
+    stated,
+  } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(individual.agents[0]?.peakInput).toMatchObject({
     value: 10,

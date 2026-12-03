@@ -8,9 +8,8 @@ import {
 import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
 import { bytes } from "../../test-support/usage-history/agentEffortHarness.ts";
 import {
-  effortCli,
+  effortOutput,
   listedTasks,
-  succeeded,
 } from "../../test-support/usage-history/agentEffortSelection.ts";
 import {
   costReport,
@@ -23,7 +22,7 @@ import {
   writeCodexSession,
 } from "../../test-support/usage-history/importHarness.ts";
 
-test("a selected launch reports coordinator and failed/cancelled workers once, excludes another task and leaves every input byte unchanged", ({
+test("a selected launch reports coordinator and failed/cancelled workers once, excludes another task and leaves every input byte unchanged", async ({
   home,
   root,
 }) => {
@@ -85,11 +84,11 @@ test("a selected launch reports coordinator and failed/cancelled workers once, e
       )
       .please(),
   );
-  const catalog = listedTasks(succeeded(effortCli(home, ["--list", "--json"])));
+  const catalog = listedTasks(await effortOutput(home, ["--list", "--json"]));
   const task = catalog.selections.find((item) => item.rootTurnId === "turn");
   if (!task) throw new Error("Expected the retained root turn in the catalog");
   const before = bytes(home);
-  const actual = costReport(home, ["--task", task.id]);
+  const actual = await costReport(home, ["--task", task.id]);
   expect(actual.totals).toMatchObject({
     requests: { value: 3 },
     totalInput: { value: 140 },
@@ -114,7 +113,7 @@ test("a selected launch reports coordinator and failed/cancelled workers once, e
   });
   expect(actual.agents.some((agent) => agent.sources.length > 0)).toBe(true);
   expect(bytes(home)).toEqual(before);
-  const readable = succeeded(effortCli(home, ["--task", task.id]));
+  const readable = await effortOutput(home, ["--task", task.id]);
   expect(readableFact(readable, "Combined known figures")).toMatchObject({
     totalInput: { value: 140 },
     output: { value: 13 },
@@ -128,7 +127,7 @@ test("a selected launch reports coordinator and failed/cancelled workers once, e
   expect(bytes(home)).toEqual(before);
 });
 
-test("bounded Claude family counts streaming responses once and keeps worker identity and cache lifetimes", ({
+test("bounded Claude family counts streaming responses once and keeps worker identity and cache lifetimes", async ({
   home,
 }) => {
   const claude = path.join(home, "claude");
@@ -166,7 +165,7 @@ test("bounded Claude family counts streaming responses once and keeps worker ide
       .please(),
   );
   const before = bytes(home);
-  const actual = costReport(home, [
+  const actual = await costReport(home, [
     "--host",
     "claude",
     "--family",
@@ -199,7 +198,7 @@ test("bounded Claude family counts streaming responses once and keeps worker ide
   expect(bytes(home)).toEqual(before);
 });
 
-test("known Codex inclusive input and peak survive missing cache breakdown", ({
+test("known Codex inclusive input and peak survive missing cache breakdown", async ({
   home,
   root,
 }) => {
@@ -214,7 +213,7 @@ test("known Codex inclusive input and peak survive missing cache breakdown", ({
     json: actual,
     readable,
     stated,
-  } = costViews(home, [
+  } = await costViews(home, [
     "--host",
     "codex",
     "--family",

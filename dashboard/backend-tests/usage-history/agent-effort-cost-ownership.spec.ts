@@ -11,7 +11,7 @@ import {
   nativeFile,
 } from "../../test-support/usage-history/importHarness.ts";
 
-test("Codex actual CLI owns later replies and failed workers once, excludes copied ancestors and a next task", ({
+test("Codex reports later replies and failed workers once, excluding copied ancestors and a next task", async ({
   home,
   root,
 }) => {
@@ -50,7 +50,7 @@ test("Codex actual CLI owns later replies and failed workers once, excludes copi
     .please();
   nativeFile(root, "worker", [...rows, ...worker]);
   const before = bytes(home);
-  const actual = costReport(home, ["--task", "SEED-7#first"]);
+  const actual = await costReport(home, ["--task", "SEED-7#first"]);
   expect(actual.totals.output.value).toBe(21);
   expect(actual.totals.requests.value).toBe(3);
   expect(actual.agents.flatMap((agent) => agent.responseIds)).toHaveLength(3);
@@ -58,7 +58,7 @@ test("Codex actual CLI owns later replies and failed workers once, excludes copi
   expect(bytes(home)).toEqual(before);
 });
 
-test("Claude actual CLI retains later reply and cancelled worker, deduplicates streaming rows and excludes the next task", ({
+test("Claude reports a later reply and cancelled worker, deduplicating streaming rows and excluding the next task", async ({
   home,
 }) => {
   const reference = "ca7430bd-0d52-499d-a1bd-000000000001";
@@ -140,7 +140,7 @@ test("Claude actual CLI retains later reply and cancelled worker, deduplicates s
       .please(),
   );
   const before = bytes(home);
-  const actual = costReport(home, ["--task", "SEED-7#first"]);
+  const actual = await costReport(home, ["--task", "SEED-7#first"]);
   expect(actual.totals.output.value).toBe(21);
   expect(actual.totals.requests.value).toBe(3);
   expect(

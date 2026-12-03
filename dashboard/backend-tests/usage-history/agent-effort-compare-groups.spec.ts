@@ -25,7 +25,7 @@ const window = {
   from: "2026-11-14T00:00:00.000Z",
   until: "2026-11-15T00:00:00.000Z",
 };
-test("explicit continuation groups deduplicate overlapping selections and retain per-execution peaks, settings and supplied judgment context", ({
+test("explicit continuation groups deduplicate overlapping selections and retain per-execution peaks, settings and supplied judgment context", async ({
   home,
   root,
 }) => {
@@ -77,7 +77,7 @@ test("explicit continuation groups deduplicate overlapping selections and retain
     }),
   );
   const before = bytes(home);
-  const { json: actual, readable, stated } = compareViews(home, manifest);
+  const { json: actual, readable, stated } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(actual.candidate.executions).toHaveLength(3);
   expect(
@@ -170,7 +170,7 @@ test("repeated stored task selections and Cursor transcript files do not double 
     }),
   );
   const before = bytes(home);
-  const { json: actual, readable, stated } = compareViews(home, manifest);
+  const { json: actual, readable, stated } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(actual.baseline.perHost[0]?.totals.totalInput.value).toBe(20);
   expect(actual.baseline.perHost[0]?.gaps).toContain(

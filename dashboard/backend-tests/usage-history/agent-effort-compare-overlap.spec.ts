@@ -87,7 +87,7 @@ test("same-session stored counters cannot double-charge native evidence and disj
     }),
   );
   const before = bytes(home);
-  const { json: actual, readable, stated } = compareViews(home, manifest);
+  const { json: actual, readable, stated } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(
     actual.candidate.executions.map(
@@ -105,7 +105,7 @@ test("same-session stored counters cannot double-charge native evidence and disj
   expect(bytes(home)).toEqual(before);
 });
 
-test("Cursor group canonicalizes symlink aliases while retaining both selected executions", ({
+test("Cursor group canonicalizes symlink aliases while retaining both selected executions", async ({
   home,
 }) => {
   const real = path.join(home, "cursor");
@@ -129,7 +129,7 @@ test("Cursor group canonicalizes symlink aliases while retaining both selected e
       candidate: { executions: [member(real), member(alias)] },
     }),
   );
-  const { json: actual, readable, stated } = compareViews(home, manifest);
+  const { json: actual, readable, stated } = await compareViews(home, manifest);
   expect(readable).toEqual(stated);
   expect(actual.candidate.executions).toHaveLength(2);
   expect(actual.candidate.perHost[0]?.workflow).toMatchObject({

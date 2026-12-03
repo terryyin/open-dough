@@ -4,7 +4,12 @@ import { expect } from "vitest";
 import {
   costViews,
   costReport,
+  type CostReport,
 } from "../../test-support/usage-history/agentEffortCost.ts";
+import {
+  effortCli,
+  succeeded,
+} from "../../test-support/usage-history/agentEffortSelection.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
   test,
@@ -27,7 +32,7 @@ const familyFlags = [
   "2026-11-15T00:00:00.000Z",
 ];
 
-test("Codex maxima use inclusive input per agent and aggregate observed settings separately from launch requests", ({
+test("Codex maxima use inclusive input per agent and aggregate observed settings separately from launch requests", async ({
   home,
   root,
 }) => {
@@ -83,7 +88,7 @@ test("Codex maxima use inclusive input per agent and aggregate observed settings
     json: actual,
     readable,
     stated,
-  } = costViews(home, [
+  } = await costViews(home, [
     "--task",
     "SEED-358#reconstruct-codex-and-claude-code-usage-history",
   ]);
@@ -119,7 +124,7 @@ test("Codex maxima use inclusive input per agent and aggregate observed settings
   expect(actual.gaps).toContain("missing-worker-evidence");
 });
 
-test("historical guidance stays unknown when an isolated current VERSION changes and optional guidance is labelled supplied", ({
+test("historical guidance ignores the current VERSION and labels supplied guidance", async ({
   home,
 }) => {
   writeClaudeSession(
@@ -133,18 +138,16 @@ test("historical guidance stays unknown when an isolated current VERSION changes
       })
       .please(),
   );
-  writeFileSync(path.join(home, "VERSION"), "1.2.3\n");
-  expect(costReport(home, familyFlags, home).guidanceVersion).toMatchObject({
-    value: null,
-    provenance: "unknown",
-  });
   writeFileSync(path.join(home, "VERSION"), "9.8.7\n");
-  expect(costReport(home, familyFlags, home).guidanceVersion).toMatchObject({
+  const currentVersion = JSON.parse(
+    succeeded(effortCli(home, [...familyFlags, "--json"], home)),
+  ) as CostReport;
+  expect(currentVersion.guidanceVersion).toMatchObject({
     value: null,
     provenance: "unknown",
   });
   expect(
-    costReport(home, [...familyFlags, "--guidance-version", "0.7.8"], home)
+    (await costReport(home, [...familyFlags, "--guidance-version", "0.7.8"]))
       .guidanceVersion,
   ).toMatchObject({ value: "0.7.8", provenance: "supplied" });
 });

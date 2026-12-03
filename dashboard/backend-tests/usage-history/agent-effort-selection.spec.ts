@@ -1,5 +1,5 @@
 // How selections resolve: exact tasks, ambiguous story identities and
-// retained native family windows through the documented CLI contract.
+// retained native family windows through the public report command.
 import { expect } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {
@@ -9,9 +9,13 @@ import {
 import { keepLaunchStore } from "../../test-support/support/launchStore.ts";
 import { writeCodexSession } from "../../test-support/usage-history/importHarness.ts";
 import { bytes } from "../../test-support/usage-history/agentEffortHarness.ts";
-import { costReport } from "../../test-support/usage-history/agentEffortCost.ts";
+import {
+  costReport,
+  type CostReport,
+} from "../../test-support/usage-history/agentEffortCost.ts";
 import {
   effortCli,
+  effortOutput,
   listedTasks,
   readableListing,
   reportedSelection,
@@ -28,7 +32,7 @@ import type { UsageResponses } from "../../server/usageResponsesFile.ts";
 
 const story = "SEED-358#reconstruct-codex-and-claude-code-usage-history";
 
-test("an exact story identity with several tasks is refused and --list exposes the task ids that select each one", ({
+test("an exact story identity with several tasks is refused and --list exposes the task ids that select each one", async ({
   home,
   root,
 }) => {
@@ -68,7 +72,7 @@ test("an exact story identity with several tasks is refused and --list exposes t
     expect(refused.stderr).toContain(JSON.stringify(entry.id).slice(1, -1));
   }
   const readable = readableListing<ListedTask>(
-    succeeded(effortCli(home, ["--list"])),
+    await effortOutput(home, ["--list"]),
   );
   expect(readable.map((entry) => entry.id).sort()).toEqual(
     catalog.selections.map((entry) => entry.id).sort(),
@@ -78,11 +82,15 @@ test("an exact story identity with several tasks is refused and --list exposes t
   if (!first) throw new Error("Expected the first session's task listed");
   const selected = JSON.parse(
     succeeded(effortCli(home, ["--task", first.id, "--json"])),
-  ) as { totals: { output: { value: number | null } } };
-  expect(selected.totals.output.value).toBe(7);
+  ) as CostReport;
+  expect(selected.totals).toMatchObject({
+    output: { value: 7 },
+    totalInput: { value: null, status: "unavailable" },
+    cachedInput: { value: null, status: "unavailable" },
+  });
 });
 
-test("a native family window includes its start and excludes its end in JSON and readable output", ({
+test("a native family window includes its start and excludes its end in JSON and readable output", async ({
   home,
   root,
 }) => {
@@ -127,7 +135,7 @@ test("a native family window includes its start and excludes its end in JSON and
     "--until",
     "2026-11-14T11:00:00.000Z",
   ];
-  const json = succeeded(effortCli(home, [...window, "--json"]));
+  const json = await effortOutput(home, [...window, "--json"]);
   const { totals } = JSON.parse(json) as {
     totals: {
       output: { value: number | null };
@@ -141,19 +149,17 @@ test("a native family window includes its start and excludes its end in JSON and
     until: "2026-11-14T11:00:00.000Z",
     boundary: "explicit-half-open-native-family-window",
   });
-  const readable = succeeded(effortCli(home, window));
+  const readable = await effortOutput(home, window);
   expect(readable).toContain("explicit-half-open-native-family-window");
   expect(readable).toContain('"output":{"value":3');
 });
 
-test("a native family selection without its window is refused before reading evidence", ({
+test("a native family selection without its window is refused before reading evidence", async ({
   home,
 }) => {
-  const refused = effortCli(home, ["--host", "codex", "--family", "family"]);
-  expect(refused.status).toBe(1);
-  expect(refused.stderr).toContain(
-    "Native --family requires --host, --from and --until",
-  );
+  await expect(
+    effortOutput(home, ["--host", "codex", "--family", "family"]),
+  ).rejects.toThrow("Native --family requires --host, --from and --until");
 });
 
 test("an explicit retained family remains inspectable when Usage excludes its unrelated project", async ({
@@ -190,7 +196,7 @@ test("an explicit retained family remains inspectable when Usage excludes its un
   ) as UsageResponses;
   expect(Object.values(observations)).toEqual([]);
   const before = bytes(home);
-  const actual = costReport(home, [
+  const actual = await costReport(home, [
     "--host",
     "codex",
     "--family",
@@ -226,11 +232,6 @@ for (const [refusal, args, message] of [
     "Cursor requires explicit --family",
   ],
 ] as const)
-  test(`${refusal} is refused with an empty report and a named reason`, ({
-    home,
-  }) => {
-    const refused = effortCli(home, [...args]);
-    expect(refused.status).toBe(1);
-    expect(refused.stdout).toBe("");
-    expect(refused.stderr).toContain(message);
+  test(`${refusal} is refused with a named reason`, async ({ home }) => {
+    await expect(effortOutput(home, [...args])).rejects.toThrow(message);
   });

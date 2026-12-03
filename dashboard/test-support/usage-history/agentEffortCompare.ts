@@ -1,6 +1,6 @@
 // Test-side reader for the public comparison output: how two groups compare.
 // These types are the output contract, independent of production types.
-import { effortCli, succeeded } from "./agentEffortSelection.ts";
+import { effortOutput } from "./agentEffortSelection.ts";
 import {
   readableFact,
   readableLine,
@@ -74,14 +74,13 @@ function readableComparison(stdout: string) {
     warnings: readableLine(stdout, "Warnings").split("; ").filter(Boolean),
   };
 }
-/** One comparison through the actual CLI, as JSON and as readable facts. */
-export function compareViews(home: string, manifest: string) {
+/** The comparison in both public output formats. */
+export async function compareViews(home: string, manifest: string) {
+  const args = ["--comparison", manifest];
   const json = JSON.parse(
-    succeeded(effortCli(home, ["--comparison", manifest, "--json"])),
+    await effortOutput(home, [...args, "--json"]),
   ) as Comparison;
-  const readable = readableComparison(
-    succeeded(effortCli(home, ["--comparison", manifest])),
-  );
+  const readable = readableComparison(await effortOutput(home, args));
   const side = (group: ComparedGroup) => ({
     notes: group.notes,
     executions: group.executions.map(statedExecution),

@@ -1,10 +1,8 @@
-// Shared fixture helpers for agent-effort specs: the CLI path, Cursor
-// transcript files and a byte snapshot proving reads stay read-only.
+// Shared Cursor transcript fixture and the byte snapshot for read-only proof.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { CursorTranscriptBuilder } from "../../../Distribution/tests/support/cursorTranscriptTestData.mjs";
 
-export const command = path.resolve("dashboard/server/compareAgentEffort.ts");
 export function writeCursorTranscript(
   file: string,
   rows: ReturnType<CursorTranscriptBuilder["please"]>,

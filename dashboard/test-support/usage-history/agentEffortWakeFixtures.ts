@@ -62,12 +62,9 @@ export function writeWakeEvidence(
         ? { timestamp: "2026-11-13T00:00:00.000Z" }
         : {},
     );
-    for (const call of [
-      "incomplete result batch",
-      "streamed missing result",
-    ].includes(scenario.name)
-      ? calls.slice(0, 1)
-      : calls)
+    const results =
+      scenario.name === "incomplete result batch" ? calls.slice(0, 1) : calls;
+    for (const call of results)
       builder.withRow({
         type: "response_item",
         payload: {
@@ -160,29 +157,25 @@ export function writeWakeEvidence(
             type: "tool_result",
             tool_use_id:
               scenario.name === "missing pairing" ? "absent" : call.id,
-            content: [
-              "mismatched continuation identity",
-              "mismatched cell identity",
-            ].includes(scenario.name)
-              ? "<retrieval_status>timeout</retrieval_status><task_id>other</task_id>"
-              : call.output === ""
-                ? "<retrieval_status>timeout</retrieval_status>"
-                : call.output,
+            content:
+              scenario.name === "mismatched continuation identity"
+                ? "<retrieval_status>timeout</retrieval_status><task_id>other</task_id>"
+                : call.output === ""
+                  ? "<retrieval_status>timeout</retrieval_status>"
+                  : call.output,
           },
         ],
       });
-    if (
-      ["intervening developer input", "turn boundary"].includes(scenario.name)
-    )
+    const developerInterrupted =
+      scenario.name === "intervening developer input";
+    if (developerInterrupted)
       builder.withUser({ uuid: "developer", content: "new input" });
     builder.withAssistant({ uuid: "after", messageId: "after", usage });
     // Repeated assistant streaming rows retain one shared response identity.
     builder.withAssistant({
       uuid: "after-copy",
       messageId: "after",
-      parentUuid: ["intervening developer input", "turn boundary"].includes(
-        scenario.name,
-      )
+      parentUuid: developerInterrupted
         ? "developer"
         : scenario.name === "conflicting native uuid"
           ? "conflicting-result"

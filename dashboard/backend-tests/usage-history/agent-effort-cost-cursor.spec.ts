@@ -11,12 +11,12 @@ import {
   readableFact,
 } from "../../test-support/usage-history/agentEffortCost.ts";
 import {
-  cursorCli,
+  effortCli,
   succeeded,
 } from "../../test-support/usage-history/agentEffortSelection.ts";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 
-test("Cursor reports belonging nested workers and recorded dynamic tools without charging another family", ({
+test("Cursor reports belonging nested workers and recorded dynamic tools without charging another family", async ({
   home,
   root,
 }) => {
@@ -58,7 +58,7 @@ test("Cursor reports belonging nested workers and recorded dynamic tools without
     makeMe.aCursorTranscript.withToolCall("TodoWrite", {}).please(),
   );
   const before = bytes(home);
-  const actual = cursorCost(home, root);
+  const actual = await cursorCost(home, root);
   expect(actual.workflow).toMatchObject({
     transcripts: 3,
     workers: 2,
@@ -127,7 +127,7 @@ test("Cursor reports belonging nested workers and recorded dynamic tools without
   expect(bytes(home)).toEqual(before);
 });
 
-test("Cursor counts consistent known tool ids once and exposes conflicts and ID-less row uncertainty", ({
+test("Cursor counts consistent known tool ids once and exposes conflicts and ID-less row uncertainty", async ({
   home,
   root,
 }) => {
@@ -154,7 +154,7 @@ test("Cursor counts consistent known tool ids once and exposes conflicts and ID-
       .please(),
   );
   const before = bytes(home);
-  const actual = cursorCost(home, root);
+  const actual = await cursorCost(home, root);
   expect(actual.workflow).toMatchObject({
     toolCalls: 3,
     readCalls: 1,
@@ -184,7 +184,16 @@ test("Cursor readable output keeps transcript bytes as bytes and token figures u
     file,
     makeMe.aCursorTranscript.withToolCall("Read", { path: "PLAN.md" }).please(),
   );
-  const readable = succeeded(cursorCli(home, [root], ["--family", "family"]));
+  const readable = succeeded(
+    effortCli(home, [
+      "--host",
+      "cursor",
+      "--cursor-root",
+      root,
+      "--family",
+      "family",
+    ]),
+  );
   expect(readableFact(readable, "Workflow")).toMatchObject({
     transcripts: 1,
     bytes: statSync(file).size,

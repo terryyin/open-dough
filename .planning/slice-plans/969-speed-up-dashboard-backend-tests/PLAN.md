@@ -43,7 +43,7 @@ cases under 100 ms. Compare shard wall times as a separate measure.
 
 ### 1. Read usage reports without repeated Node startup
 Type: Behavior
-Status: planned
+Status: done
 Proof: The agent-effort family observes the real report over retained native
 evidence, including render parity, ownership, selection, and read-only use.
 Representative spawned CLI cases cover argument handling, exit, and output.
@@ -94,3 +94,25 @@ The leading families include 91 usage-history cases (84.4 s) and 132 cases
 whose specs refer to the start-origin fixture (129.4 s). The four nested
 process teardown cases alone accounted for 38.0 s. Shared fixture membership
 indicates investigation reach, while the experiment measures removable cost.
+
+Slice 1 replaced repeated Node startup with the real parsed and rendered
+command in-process. On AC with Node 24.21.0 and two Vitest workers, the same
+73 cases fell from 30.22 s to 1.99 s summed case time. The final 66 cases took
+2.71 s summed, versus 26.95 s for those cases before the change. The runner
+fell from 23.58 s to 3.58 s. Of the original cohort, 62 ran below 100 ms
+locally and seven redundant cases were removed. The other four include
+three retained process checks for CLI status, output and working directory.
+The stored/native overlap comparison measured 66–108 ms.
+
+The agent-effort family reads real retained logs and stores. Its selection
+case observes the CLI's rejection and subsequent selection of the recovered
+task with unavailable input and cache counters. The Cursor cost and historical
+guidance cases preserve real stdout and working-directory proof. Independent
+review confirmed the removed wake inputs matched surviving cases byte for
+byte. The following final focused gate passed all 66 cases, and the dashboard
+typecheck passed.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- dashboard/backend-tests/usage-history/agent-effort- --workers=2
+caffeinate -s -i npm run typecheck:dashboard
+```

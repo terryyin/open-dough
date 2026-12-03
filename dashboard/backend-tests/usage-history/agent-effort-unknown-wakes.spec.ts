@@ -14,7 +14,17 @@ const flags = (host: string) => [
   "--until",
   "2026-11-15T00:00:00.000Z",
 ];
-const cases = [
+const nativeHosts = ["codex", "claude"] as const;
+type NativeHost = (typeof nativeHosts)[number];
+const cases: {
+  name: string;
+  outputs: string[];
+  idle: number | null;
+  unknown: number;
+  progress: number;
+  clock: number;
+  host?: NativeHost;
+}[] = [
   {
     name: "empty continuation",
     outputs: [""],
@@ -25,6 +35,7 @@ const cases = [
   },
   {
     name: "explicit timeout",
+    host: "codex",
     outputs: [""],
     idle: 1,
     unknown: 1,
@@ -89,6 +100,7 @@ const cases = [
   },
   {
     name: "streamed missing result",
+    host: "claude",
     outputs: ["", ""],
     idle: null,
     unknown: 2,
@@ -97,6 +109,7 @@ const cases = [
   },
   {
     name: "turn boundary",
+    host: "codex",
     outputs: [""],
     idle: null,
     unknown: 2,
@@ -121,6 +134,7 @@ const cases = [
   },
   {
     name: "conflicting native uuid",
+    host: "claude",
     outputs: ["progress", "", ""],
     idle: null,
     unknown: 2,
@@ -137,6 +151,7 @@ const cases = [
   },
   {
     name: "empty cell continuation",
+    host: "codex",
     outputs: [""],
     idle: 1,
     unknown: 1,
@@ -145,6 +160,7 @@ const cases = [
   },
   {
     name: "mismatched cell identity",
+    host: "codex",
     outputs: [""],
     idle: null,
     unknown: 2,
@@ -160,9 +176,11 @@ const cases = [
     clock: 0,
   },
 ];
-for (const host of ["codex", "claude"])
-  for (const scenario of cases) {
-    test(`${host} wake exposure: ${scenario.name} preserves owned requests and conservative coverage`, ({
+for (const scenario of cases)
+  for (const host of scenario.host === undefined
+    ? nativeHosts
+    : [scenario.host]) {
+    test(`${host} wake exposure: ${scenario.name} preserves owned requests and conservative coverage`, async ({
       home,
       root,
     }) => {
@@ -173,7 +191,11 @@ for (const host of ["codex", "claude"])
       const claudeUseful =
         host === "claude" && scenario.name === "useful output";
       const before = bytes(home);
-      const { json: actual, readable, stated } = costViews(home, flags(host));
+      const {
+        json: actual,
+        readable,
+        stated,
+      } = await costViews(home, flags(host));
       expect(readable).toEqual(stated);
       expect(actual.totals.requests.value).toBe(2);
       expect(actual.idleWakeRequests).toMatchObject({
@@ -203,8 +225,8 @@ for (const host of ["codex", "claude"])
     });
   }
 
-for (const host of ["codex", "claude"])
-  test(`${host} wake coverage is complete when every selected request has a supported paired result`, ({
+for (const host of nativeHosts)
+  test(`${host} wake coverage is complete when every selected request has a supported paired result`, async ({
     home,
     root,
   }) => {
@@ -212,7 +234,11 @@ for (const host of ["codex", "claude"])
       name: "covered window",
       outputs: [""],
     });
-    const { json: actual, readable, stated } = costViews(home, flags(host));
+    const {
+      json: actual,
+      readable,
+      stated,
+    } = await costViews(home, flags(host));
     expect(readable).toEqual(stated);
     expect(actual.totals.requests.value).toBe(1);
     expect(actual.idleWakeRequests).toMatchObject({
