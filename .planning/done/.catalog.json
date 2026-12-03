@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-423_retire-inferred-coverage-residue.json",
+      "identity": "SEED-423#retire-inferred-coverage-residue",
+      "completedAt": "2026-12-03T07:44:26.650Z",
+      "blob": "53a0ebc992012971c1778f659eae551d51e93e4d"
+    },
+    {
       "fileName": "SEED-300_express-settings-test-intent-through-page-objects.json",
       "identity": "SEED-300#express-settings-test-intent-through-page-objects",
       "completedAt": "2026-12-03T05:40:36.098Z",
