@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b507ed43-0553-495e-9b88-2c4318a76053",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T23:10:30.878Z",
+  "story": "SEED-418#record-default-checkout-closes-under-their-own-session",
+  "ranges": [
+    {
+      "base": "56794aae0c51f37f81e9d37e2d22df5870d014d1",
+      "candidate": "0d33ec523d94ce04f5fa7b2cdb40aec15daf18dc"
+    }
+  ]
+}
