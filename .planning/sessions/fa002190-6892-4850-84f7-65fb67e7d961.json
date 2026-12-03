@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "fa002190-6892-4850-84f7-65fb67e7d961",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T04:25:20.176Z",
+  "story": "SEED-300#route-codex-launch-start-through-owner",
+  "ranges": [
+    {
+      "base": "6b591b7d61ad7da978e795c48261d08ba71d16b0",
+      "candidate": "b616e45870e812cec40758f4fe259534b8ec1f55"
+    }
+  ]
+}
