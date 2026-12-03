@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-413#speed-up-review-layout-cases",
+  "title": "Speed up the review-layout cases",
+  "completedAt": "2026-12-03T00:27:40.001Z",
+  "developer": "Terry Yin",
+  "agent": "Yumi-chan",
+  "host": "claude",
+  "model": "claude-opus-5-5",
+  "intentCoverage": {
+    "report": "Dough Intent Coverage: SEED-413#speed-up-review-layout-cases (planless), checked revision 4ec2f320e756ec6b21b3025366195fc7d22937f8.\n\nPromise 1 — on a phone's touch screen, a tap on a done card's empty area selects it: confirmed missing test path. A scratch fault in DoneStoryCard's onClick ignoring pointerType \"touch\" failed an independent witness (the pre-commit selectedOnPhone tap) and none of 23 maintained cases (recently-done-review-toolbar-phone, recently-done-review-state-mount, recently-done-session-review-mount, board-indicators, accessible-board-touch, board-swipe; e2e searched only). Column-control taps remain covered by board-indicators.spec.ts:24 and accessible-board-touch.spec.ts:82 (by reading).\n\nPromise 2 — a pointer click on a card title selects it and a click on Review changes opens the review: caught. Faults ignoring pointerType \"mouse\" in StoryCard's and Review changes' onClick each failed review-changes-current-scope.spec.ts:29 and :75 and back-to-board-story-review.spec.ts:61.\n\nCost: about 122.5 s test runtime; 334880 ms invocation to report.\n\nWrap-up disposition: Promise 1's gap was fixed within this story by bc74db7ea56cca3fcb47e838455ee9f8345f94b7, where the phone 44px case selects its card by a trusted tap again; the same scratch fault (touch clicks ignored on the done card) then failed \"on a phone's touch screen a tap selects a done card, and its Review actions and both confirmation choices offer the shared 44px control height\" and the restored product passed it three times. Promise 2 needs no follow-up.\n"
+  }
+}
