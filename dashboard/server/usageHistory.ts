@@ -15,9 +15,13 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { sessionKey } from "../src/sessionReference.ts";
 import { replaceDurableJson } from "./durableJsonReplacement.ts";
-import { launchHistoryDirectory } from "./launchHistory.ts";
 import { recordMachineJsonReplacement } from "./machineDocumentsRevision.ts";
-import { acquireWriteLock, releaseWriteLock } from "./machineJsonLock.ts";
+import { machineDashboardDirectory } from "./machineHome.ts";
+import {
+  acquireWriteLock,
+  machineJsonLockPath,
+  releaseWriteLock,
+} from "./machineJsonLock.ts";
 import {
   canonicalContributions,
   collectContributions,
@@ -49,11 +53,12 @@ import {
   type UsageTask,
 } from "./usageRecords.ts";
 import { usageResponseResolution } from "./usageResponseResolution.ts";
+import { usageHistoryDocument } from "./usageHistoryStorage.ts";
 export type { UsageBatch } from "./usageRecords.ts";
 export type { UsageHistory } from "./usageHistoryDocument.ts";
 
 export function usageHistoryFile(home = homedir()): string {
-  return path.join(launchHistoryDirectory(home), "usage.json");
+  return path.join(machineDashboardDirectory(home), usageHistoryDocument);
 }
 export async function readUsageHistory(
   file = usageHistoryFile(),
@@ -114,7 +119,7 @@ export async function writeUsageHistory(
   file = usageHistoryFile(),
 ): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
-  const lock = `${file}.lock`;
+  const lock = machineJsonLockPath(file);
   await acquireWriteLock(lock);
   try {
     const bytes = await usageHistoryBytes(file);

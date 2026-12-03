@@ -1,11 +1,19 @@
 // Shared machine project document validation. Offline reads neither initialize
 // server state nor seed a missing configuration file.
 import { readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
 import { localFolder } from "./localFolder.ts";
-import { machineDashboardDirectory } from "./machineHome.ts";
-import type { ConfiguredProject } from "./projectConfiguration.ts";
+import { machineDocumentAt } from "./machineHome.ts";
+import type {
+  ConfiguredProject,
+  ProjectEnvironment,
+} from "./projectConfiguration.ts";
+
+export function projectConfigurationDocumentName(
+  environment: ProjectEnvironment,
+): string {
+  return `projects-${environment}.json`;
+}
 
 export const projectsSchema = z.array(
   z.object({
@@ -21,9 +29,9 @@ export const projectsSchema = z.array(
 export function readConfiguredUsageProjects(
   home: string,
 ): readonly ConfiguredProject[] {
-  const file = path.join(
-    machineDashboardDirectory(home),
-    "projects-production.json",
+  const file = machineDocumentAt(
+    projectConfigurationDocumentName("production"),
+    home,
   );
   try {
     return projectsSchema

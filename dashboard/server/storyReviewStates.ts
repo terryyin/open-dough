@@ -25,6 +25,7 @@ import {
 import { jsonBody } from "./jsonRequestBody.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { storyReviewStatesDocument } from "./durableDashboardDocuments.ts";
 import type { ReviewStateChanges } from "./reviewStateChanges.ts";
 import {
   readMachineJson,
@@ -40,7 +41,7 @@ const storeSchema = z.record(
 type StoredStates = z.infer<typeof storeSchema>;
 
 const stateStore = (): MachineJsonStore<StoredStates> => ({
-  file: machineDashboardPath("story-review-states.json"),
+  file: machineDashboardPath(storyReviewStatesDocument),
   schema: storeSchema,
   empty: {},
 });

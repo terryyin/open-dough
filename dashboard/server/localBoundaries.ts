@@ -18,6 +18,10 @@
 import { installAuthenticatedReadMiddleware } from "./authenticatedRead.ts";
 import { CiFollowUpChanges } from "./ciFollowUpChanges.ts";
 import { installAutomaticStartSettingMiddleware } from "./automaticStartSettingBoundary.ts";
+import {
+  dashboardBackupBoundary,
+  type DashboardBackupClock,
+} from "./dashboardBackupSchedule.ts";
 import { installInstructionTranscriptionMiddleware } from "./instructionTranscriptionBoundary.ts";
 import { installFeedbackMaintenanceMiddleware } from "./feedbackMaintenanceBoundary.ts";
 import { installHostStatusMiddleware } from "./hostStatusBoundary.ts";
@@ -33,7 +37,9 @@ import { installProjectConfigurationMiddleware } from "./projectConfigurationBou
 import { installTerminalThemeMiddleware } from "./terminalThemeBoundary.ts";
 import { installUsageMiddleware } from "./usageBoundary.ts";
 
-export function localBoundaries(): readonly LocalBoundary[] {
+export function localBoundaries(
+  backupClock?: DashboardBackupClock,
+): readonly LocalBoundary[] {
   const refresh = new ProjectRefresh();
   const reviewChanges = new ReviewStateChanges();
   const ciFollowUpChanges = new CiFollowUpChanges(refresh);
@@ -53,6 +59,10 @@ export function localBoundaries(): readonly LocalBoundary[] {
       install: installOpenAIConfigurationMiddleware,
     },
     { name: "dough-terminal-theme", install: installTerminalThemeMiddleware },
+    {
+      name: "dough-dashboard-backup",
+      install: dashboardBackupBoundary(backupClock),
+    },
     {
       name: "dough-feedback-maintenance",
       install: installFeedbackMaintenanceMiddleware,

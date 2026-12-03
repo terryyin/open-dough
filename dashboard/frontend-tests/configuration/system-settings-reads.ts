@@ -30,6 +30,18 @@ export function settingsReplies(projects: Partial<ProjectSettingsSource> = {}) {
         .fn<DashboardSettingsSources["terminalTheme"]["save"]>()
         .mockRejectedValue(new Error("Unexpected terminal theme save")),
     },
+    backup: {
+      read: () =>
+        Promise.resolve(
+          makeMe.aDashboardBackupSetting.with({ destination: null }).please(),
+        ),
+      save: vi
+        .fn<DashboardSettingsSources["backup"]["save"]>()
+        .mockRejectedValue(new Error("Unexpected backup destination save")),
+      backUpNow: vi
+        .fn<DashboardSettingsSources["backup"]["backUpNow"]>()
+        .mockRejectedValue(new Error("Unexpected manual backup")),
+    },
   } satisfies DashboardSettingsSources;
   return reply;
 }

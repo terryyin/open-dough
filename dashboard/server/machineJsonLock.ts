@@ -13,7 +13,7 @@
 
 import { randomUUID } from "node:crypto";
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -106,4 +106,22 @@ export async function acquireWriteLock(lock: string): Promise<void> {
       throw error;
     }
   }
+}
+
+export async function withMachineJsonLock<T>(
+  file: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  await mkdir(path.dirname(file), { recursive: true });
+  const lock = machineJsonLockPath(file);
+  await acquireWriteLock(lock);
+  try {
+    return await operation();
+  } finally {
+    releaseWriteLock(lock);
+  }
+}
+
+export function machineJsonLockPath(file: string): string {
+  return `${file}.lock`;
 }

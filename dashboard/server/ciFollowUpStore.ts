@@ -5,6 +5,7 @@ import { priorBuildReferenceSchema } from "../src/ciPriorBuildReference.ts";
 import { followUpRuleSchema } from "../src/ciFollowUpRule.ts";
 import { keptBuildSchema } from "./landedCiObservation.ts";
 import { machineDocumentAt } from "./machineHome.ts";
+import { ciFollowUpDocument } from "./durableDashboardDocuments.ts";
 import {
   leaveMachineJson,
   readMachineJson,
@@ -109,16 +110,36 @@ const landingSchema = z.object({
     .optional(),
   request: repeatRequestSchema.optional(),
 });
-const schema = z.object({
+const followUpLedgerSchema = z.object({
   landings: z.record(z.string(), landingSchema),
 });
-export type FollowUpLedger = z.infer<typeof schema>;
+export type FollowUpLedger = z.infer<typeof followUpLedgerSchema>;
+
+export function parseFollowUpLedger(bytes: Buffer): FollowUpLedger {
+  return followUpLedgerSchema.parse(JSON.parse(bytes.toString("utf8")));
+}
+
+// An unspent receipt remains evidence on a recovered dashboard. Its former
+// collector's permission to submit a CI repeat does not carry over.
+export function followUpsForRecovery(bytes: Buffer): Buffer {
+  const ledger = parseFollowUpLedger(bytes);
+  const landings = Object.entries(ledger.landings);
+  if (!landings.some(([, landing]) => landing.eligible && !landing.request))
+    return bytes;
+  const recovered = Object.fromEntries(
+    landings.map(([key, landing]) => [
+      key,
+      landing.request === undefined ? { ...landing, eligible: false } : landing,
+    ]),
+  );
+  return Buffer.from(`${JSON.stringify({ landings: recovered }, null, 2)}\n`);
+}
 export type FollowUpSaved = (ledger: FollowUpLedger) => void;
 export const followUpStore = (
   home?: string,
 ): MachineJsonStore<FollowUpLedger> => ({
-  file: machineDocumentAt("ci-follow-up.json", home),
-  schema,
+  file: machineDocumentAt(ciFollowUpDocument, home),
+  schema: followUpLedgerSchema,
   empty: { landings: {} },
   unreadable: "preserve" as const,
   durable: true,

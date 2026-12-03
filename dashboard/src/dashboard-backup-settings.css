@@ -1,0 +1,18 @@
+.backup-destination-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.backup-destination-form input {
+  min-width: 0;
+}
+
+.backup-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard-backup-settings {
+  overflow-wrap: anywhere;
+}

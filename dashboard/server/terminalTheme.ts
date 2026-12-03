@@ -7,6 +7,7 @@ import {
   type TerminalThemeId,
 } from "../src/terminalThemes.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { terminalThemeDocument } from "./durableDashboardDocuments.ts";
 import {
   readMachineSetting,
   saveMachineSetting,
@@ -16,7 +17,7 @@ import {
 export class TerminalThemeProblem extends Error {}
 
 export function terminalThemeFile(): string {
-  return machineDashboardPath("terminal-theme.json");
+  return machineDashboardPath(terminalThemeDocument);
 }
 
 const settingFile: MachineSettingFile<

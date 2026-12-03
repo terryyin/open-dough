@@ -2,7 +2,10 @@
 // Only ENOENT permits seeding; unreadable files stay untouched and admit no project.
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { projectsSchema } from "./configuredProjectDocument.ts";
+import {
+  projectConfigurationDocumentName,
+  projectsSchema,
+} from "./configuredProjectDocument.ts";
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { ProjectSettings } from "../src/projectConfiguration.ts";
 import { ProjectInputProblem } from "../src/projectInput.ts";
@@ -22,7 +25,7 @@ let projects: readonly ConfiguredProject[] = [];
 let problem: string | undefined;
 
 export function projectConfigurationFile(next: ProjectEnvironment): string {
-  return machineDashboardPath(`projects-${next}.json`);
+  return machineDashboardPath(projectConfigurationDocumentName(next));
 }
 
 // Synchronous replacement serializes writes in this server, including startup.

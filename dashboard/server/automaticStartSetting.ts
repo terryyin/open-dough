@@ -6,6 +6,7 @@ import {
   type AutomaticStartSetting,
 } from "../src/automaticStartSetting.ts";
 import { machineDashboardPath } from "./machineHome.ts";
+import { automaticStartDocument } from "./durableDashboardDocuments.ts";
 import {
   readMachineSetting,
   saveMachineSetting,
@@ -18,7 +19,7 @@ const automaticStartFile: MachineSettingFile<
   AutomaticStartSetting,
   AutomaticStartSetting
 > = {
-  file: () => machineDashboardPath("automatic-start.json"),
+  file: () => machineDashboardPath(automaticStartDocument),
   schema: automaticStartSettingSchema,
   absent: { enabled: true },
   problem: AutomaticStartSettingProblem,
