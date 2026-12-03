@@ -35,8 +35,8 @@ test("emphasized words are underlined, copy plain, and revealed context stays un
   const removed = diff.removedLine(25);
   const added = diff.newLine(25);
 
-  await expect.poll(removed.deletedWords).toEqual(["20"]);
-  await expect.poll(added.insertedWords).toEqual(["25"]);
+  await expect.poll(removed.deletedWords).toEqual(["0"]);
+  await expect.poll(added.insertedWords).toEqual(["5"]);
   expect(removed.deletionDecoration()).toBe("underline");
   expect(added.insertionDecoration()).toBe("underline");
   expect(diff.selectedText(removed.line, added.line)).toBe(
@@ -48,5 +48,5 @@ test("emphasized words are underlined, copy plain, and revealed context stays un
   await expect.element(revealed.line).toBeVisible();
   expect(revealed.insertedWords()).toEqual([]);
   expect(revealed.deletedWords()).toEqual([]);
-  expect(diff.insertedWords()).toEqual(["25"]);
+  expect(diff.insertedWords()).toEqual(["5"]);
 });

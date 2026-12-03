@@ -58,6 +58,37 @@ export const pureAddition = printedDiff("added.txt", [
   "+only new;",
 ]);
 
+function oneLineChange(path: string, removed: string, added: string) {
+  return printedDiff(path, ["@@ -1,1 +1,1 @@", `-${removed}`, `+${added}`]);
+}
+
+export const oneWordLine = oneLineChange("one-word.txt", "limit1", "limit2");
+
+export const embeddedChange = oneLineChange(
+  "embedded.txt",
+  "if (featureOldFlag) run();",
+  "if (featureNewFlag) run();",
+);
+
+export const insertedMiddle = oneLineChange(
+  "inserted.txt",
+  "return readBuffer();",
+  "return readBigBuffer();",
+);
+
+export const removedMiddle = oneLineChange(
+  "removed.txt",
+  "return readBigBuffer();",
+  "return readBuffer();",
+);
+
+// One word replaced by several: no clear pair, so whole words stay marked.
+export const ambiguousPairing = oneLineChange(
+  "ambiguous.txt",
+  "call(fooBar);",
+  "call(fooBaz.quxBar);",
+);
+
 export const rewrite = printedDiff("rewrite.txt", [
   "@@ -1,1 +1,1 @@",
   "-return cached;",
