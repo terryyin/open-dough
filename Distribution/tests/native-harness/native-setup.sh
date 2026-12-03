@@ -201,16 +201,17 @@ CURL
   [[ ! -e ${node_fixture}/path ]]
 fi
 
-# Both workflows keep setup failure gating and compatible browser recovery.
-cat -- "${source_dir}"/.github/workflows/{ci,browser-test-group}.yml > "${temporary_dir}/workflows.yml"
-workflow=${temporary_dir}/workflows.yml
+# Each workflow on its own keeps setup failure gating and compatible browser
+# recovery, so one file's cache steps cannot stand in for the other's.
 # shellcheck source=Distribution/tests/native-harness/support/native-workflow-cache-guard.bash
 # shellcheck disable=SC1091
 source "${source_dir}/Distribution/tests/native-harness/support/native-workflow-cache-guard.bash"
-if ! native_workflow_cache_guard "${workflow}"; then
-  echo 'FAIL: CI weakens setup failure gating or uses incompatible browser recovery.' >&2
-  exit 1
-fi
+for workflow in "${source_dir}"/.github/workflows/{ci,browser-test-group}.yml; do
+  if ! native_workflow_cache_guard "${workflow}"; then
+    echo "FAIL: ${workflow##*/} weakens setup failure gating or uses incompatible browser recovery." >&2
+    exit 1
+  fi
+done
 
 # Interrupt the real entrypoint after its source has started a descendant
 # but before spawn returns. Expect termination of the whole source group.

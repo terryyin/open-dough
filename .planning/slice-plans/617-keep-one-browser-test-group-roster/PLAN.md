@@ -190,7 +190,7 @@ files, 17/17), unchanged listings, lint and typecheck passed.
 
 ### 3. Guard each CI producer workflow's setup on its own
 Type: Structure
-Status: planned
+Status: done
 Proof:
 1. Run `native_workflow_cache_guard` once per workflow file instead of on
    their concatenation.
@@ -204,6 +204,13 @@ Proof:
 Structure: Evaluate the guard on `ci.yml` and `browser-test-group.yml`
 separately, in `native-setup.sh` or in `ci-container-workflow.sh` under the
 line-limit decision. The guard's rules stay as they are.
+
+Result: `native-setup.sh` (248 lines) runs the guard once per workflow. On a
+scratch `browser-test-group.yml` without its `Cache …` steps, the guard on
+`ci.yml` concatenated with it exited 0 and on the copy alone exited 1; both
+real workflows exit 0. The three tests and `npm run lint` passed. Refactor
+pass skipped: the edit is the slice's subject test, and the guard has no other
+caller or representation.
 
 ## Verification and delivery gates
 
