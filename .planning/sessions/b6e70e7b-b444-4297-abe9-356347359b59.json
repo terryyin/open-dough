@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b6e70e7b-b444-4297-abe9-356347359b59",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T08:17:10.115Z",
+  "story": "SEED-370#remove-interrupted-write-leftovers",
+  "ranges": [
+    {
+      "base": "d23ce2e1011c01ce3bde9d61178adf5d997dfb31",
+      "candidate": "7cbc94a6aecfdbf31a27e2d1e6342c5a1d1ba6d3"
+    }
+  ]
+}
