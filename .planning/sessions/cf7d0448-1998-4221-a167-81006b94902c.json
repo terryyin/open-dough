@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "cf7d0448-1998-4221-a167-81006b94902c",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T13:40:58.449Z",
+  "story": "SEED-334#prove-working-tree-origins-hold-no-release",
+  "ranges": [
+    {
+      "base": "74d50aa286f5ec7e1021ff49c34edc5feac70ffd",
+      "candidate": "7f7a77b31b673a6dafbf76af9687bc3b21470ef8"
+    }
+  ]
+}
