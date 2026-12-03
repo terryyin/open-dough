@@ -2,7 +2,7 @@
 // Controlled GitHub responses for the closure harness. Run facts use the same
 // MakeMe/transport encoding as the observer's deterministic tests. Routes,
 // release markers and request logging remain harness operations.
-import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { apiRun } from "../../../tests/skills/dough-execute-plan/github-actions-api-test-fixtures.mjs";
 import { makeMe } from "../../../tests/support/makeMe.mjs";
 
@@ -60,14 +60,7 @@ if (route.includes("/jobs?")) {
     "https://ci.invalid/base",
     "2026-09-22T00:00:00Z",
   );
-  if (
-    env.TRUNK_CLOSURE_SCENARIO !== "ignored-only" &&
-    isFile(fact("TRUNK_CLOSURE_RELEASE"))
-  ) {
-    appendFileSync(
-      fact("TRUNK_CLOSURE_GH_LOG"),
-      `${fact("TRUNK_CLOSURE_CANDIDATE_SHA")}\n`,
-    );
+  if (isFile(fact("TRUNK_CLOSURE_RELEASE"))) {
     response = listing([
       base,
       run(

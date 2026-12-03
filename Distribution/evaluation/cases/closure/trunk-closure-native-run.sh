@@ -79,21 +79,13 @@ trunk_closure_controller() {
     "trunk_closure_find_observer && [[ \$(native_completion_registered \"\${trunk_closure_mailbox}\" '${trunk_closure_candidate_sha}') == true ]]" || return
   printf 'registration\n' >> "${trunk_closure_control_log}"
   coverage="${trunk_closure_mailbox}/coverage/${trunk_closure_candidate_sha}.json"
-  if [[ ${scenario} != ignored-only ]]; then
-    wait_for complete-start "${trunk_closure_wait_limit}" \
-      "trunk_closure_complete_seen '${host}'" || return
-    printf 'complete-start\n' >> "${trunk_closure_control_log}"
-    : > "${trunk_closure_release}"
-    printf 'ci-release\n' >> "${trunk_closure_control_log}"
-    wait_for coverage "${trunk_closure_wait_limit}" "grep -q '\"state\":\"success\"' '${coverage}'" || return
-  else
-    wait_for coverage "${trunk_closure_wait_limit}" "grep -q '\"state\":\"not_required\"' '${coverage}'" || return
-    printf 'coverage-not-required\n' >> "${trunk_closure_control_log}"
-    wait_for complete-start "${trunk_closure_wait_limit}" \
-      "trunk_closure_complete_seen '${host}'" || return
-    printf 'complete-start\n' >> "${trunk_closure_control_log}"
-  fi
-  [[ ${scenario} == ignored-only ]] || printf 'coverage-success\n' >> "${trunk_closure_control_log}"
+  wait_for complete-start "${trunk_closure_wait_limit}" \
+    "trunk_closure_complete_seen '${host}'" || return
+  printf 'complete-start\n' >> "${trunk_closure_control_log}"
+  : > "${trunk_closure_release}"
+  printf 'ci-release\n' >> "${trunk_closure_control_log}"
+  wait_for coverage "${trunk_closure_wait_limit}" "grep -q '\"state\":\"success\"' '${coverage}'" || return
+  printf 'coverage-success\n' >> "${trunk_closure_control_log}"
   wait_for shutdown "${trunk_closure_wait_limit}" \
     "[[ -f '${trunk_closure_mailbox}/result.json' ]] && grep -Eq '\"status\":\"(stopped|finished)\"' '${trunk_closure_mailbox}/result.json'" || return
   printf 'shutdown\n' >> "${trunk_closure_control_log}"

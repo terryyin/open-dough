@@ -107,7 +107,7 @@ test("a discovery advisory is nonterminal, while stopped observation and timeout
   });
 
   await t.test(
-    "deterministic timeout with missing inherited basis",
+    "an earlier observer's not_required record over a successful basis times out as a missing exact run",
     async (t) => {
       const storage = mkdtempSync(join(tmpdir(), "ci-await-timeout-"));
       t.after(() => rmSync(storage, { recursive: true, force: true }));
@@ -123,7 +123,13 @@ test("a discovery advisory is nonterminal, while stopped observation and timeout
       registerPushedRevision(directory, sha);
       publishRevisionRecord(
         directory,
-        makeMe.aRevisionCoverage.with({ sha, state: "not_required" }).please(),
+        makeMe.aRevisionCoverage
+          .with({
+            sha,
+            state: "not_required",
+            basis: { sha: "b".repeat(40), state: "success" },
+          })
+          .please(),
       );
       let time = 0;
       const result = await awaitRevision(directory, sha, {
@@ -136,9 +142,14 @@ test("a discovery advisory is nonterminal, while stopped observation and timeout
         workerLiveness: () => "alive",
       });
       assert.equal(result.unresolvedReason, "timeout");
-      assert.deepEqual(result.effectiveEvidence, {
-        source: "not_required_basis",
-        revision: { sha, state: "not_required" },
+      assert.deepEqual(result, {
+        requestedSha: sha,
+        target: { repo: "owner/repo", branch: "main" },
+        effectiveEvidence: {
+          source: "exact",
+          revision: { sha, state: "undiscovered" },
+        },
+        unresolvedReason: "timeout",
       });
     },
   );

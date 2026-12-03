@@ -191,7 +191,7 @@ expects `not_required`.
 ### 4. Report missing exact evidence from held or recovered mailboxes
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12–15 active minutes
 
 Local await, completion, terminal reporting and managed recovery identify
@@ -213,6 +213,23 @@ completion cases exercise an older record, actual exact and integrated
 results, queue/deadline and shutdown boundaries. Use existing deterministic
 time options for bounded waits and inspect the full receipt, including
 accepted and validated revisions and shutdown.
+
+Accepted proof (8.4 active minutes): every mailbox reader goes through
+`readRevisionCoverage`, which reads an old `not_required` record as
+`undiscovered` without its basis. Await (virtual clock) times out with exact
+`undiscovered` evidence over a successful old basis; completion with a
+retained integrated validation names accepted `undiscovered` and the later
+validated run; the Codex stream takes its verdict only from the exact record;
+stop and `result.json` list the old record as `undiscovered`; closure
+selection reports the ended gap; merge recovery names L's own absent run for
+parent success, failure and pending with the original deadline. Lint plus
+64 reached Distribution files, the owning Dashboard pending-CI spec and the
+unpaid closure, identity and delivery-evidence evaluations pass. The paid
+`trunk-closure/ignored-only` case is removed: its only purpose was completion
+from an ignored-only basis, and keeping resources on a verdict-less receipt
+is proved by `trunk-closure-completion-gate`. `native-delivery-updated-use-adapters`
+timed out at 182 s of its 180 s deadline at load 10–12 and passed alone; it
+remains a load-sensitive test defect outside this change.
 
 ### 5. Look up only the target's integrated-state candidates
 

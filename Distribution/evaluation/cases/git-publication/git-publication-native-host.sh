@@ -10,8 +10,7 @@ host_fresh_journeys() {
   fi
   case $1 in
     codex) printf '%s\n' publish-boundary claim-race ;;
-    cursor) printf '%s\n' publish-boundary trunk-closure/source \
-      trunk-closure/ignored-only local-only ;;
+    cursor) printf '%s\n' publish-boundary trunk-closure/source local-only ;;
     claude) printf '%s\n' publish-boundary story-branch-closure/source-conflict \
       preparation bug-disposition uncertain-recovery ;;
     *) return 2 ;;
@@ -156,7 +155,7 @@ native_case_known() {
       execution-review/failure | execution-review/skip-retro)
       return 0
       ;;
-    trunk-closure/source | trunk-closure/ignored-only | trunk-closure/owned-context)
+    trunk-closure/source | trunk-closure/owned-context)
       return 0
       ;;
     story-branch-closure/source-conflict)

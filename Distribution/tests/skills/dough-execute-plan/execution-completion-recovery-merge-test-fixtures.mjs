@@ -72,7 +72,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
     "scripts/execution-completion-recovery.mjs",
   );
 
-  function releaseAncestorAttempts(outcome = "success") {
+  function releaseParentAttempts(outcome = "success") {
     publishJson(fixture.fixture, "release.json", {
       attempts: [
         discoverAttempt({
@@ -129,7 +129,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
       shaB,
       shaM,
       shaL,
-      releaseAncestorAttempts,
+      releaseParentAttempts,
       recoverMerge,
     };
   }

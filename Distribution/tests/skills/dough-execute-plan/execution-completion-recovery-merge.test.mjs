@@ -23,7 +23,13 @@ async function recoverWithoutOwnRun(h) {
   assert.equal(recovered.ok, true, recovered.observation?.reason);
   assert.equal(recovered.receipt.verdict, undefined);
   assert.ok(recovered.receipt.unresolvedReason);
-  assert.equal(recovered.receipt.effectiveEvidence?.basis, undefined);
+  // The receipt names L's own absent run, not either parent's attempt.
+  const { source, revision } = recovered.receipt.effectiveEvidence;
+  assert.deepEqual(
+    { source, sha: revision.sha, state: revision.state },
+    { source: "exact", sha: h.shaL.toLowerCase(), state: "undiscovered" },
+  );
+  assert.equal(revision.checkedBy, undefined);
   assert.ok(
     recovered.receipt.shutdown.status === "retained" ||
       recovered.receipt.shutdown.terminal?.coverage?.unproved?.some(
@@ -39,7 +45,7 @@ test("command-adapter recovery of an ignored-only merge landing", async (t) => {
   for (const outcome of ["success", "failure"])
     await t.test(`a ${outcome} of parent B supplies no verdict`, async () => {
       const h = await mergeRecoveryFixture(t);
-      h.releaseAncestorAttempts(outcome);
+      h.releaseParentAttempts(outcome);
       await recoverWithoutOwnRun(h);
     });
 
@@ -74,19 +80,18 @@ test("command-adapter recovery of an ignored-only merge landing", async (t) => {
       assert.equal(first.handoff.startedAt, startedAt);
       assert.equal(first.handoff.deadline, startedAt + completionBudgetMs);
 
-      h.releaseAncestorAttempts("pending");
+      h.releaseParentAttempts("pending");
       const recovered = await recoverWithoutOwnRun(h);
       assert.equal(recovered.receipt.handoff.startedAt, startedAt);
       assert.equal(
         recovered.receipt.handoff.deadline,
         startedAt + completionBudgetMs,
       );
-      assert.equal(recovered.receipt.effectiveEvidence?.basis, undefined);
     },
   );
 
   await t.test(
-    "no attempted ancestor stays unresolved with resources retained",
+    "no attempted parent stays unresolved with resources retained",
     async () => {
       const h = await mergeRecoveryFixture(t);
       publishJson(h.fixture.fixture, "release.json", { attempts: [] });

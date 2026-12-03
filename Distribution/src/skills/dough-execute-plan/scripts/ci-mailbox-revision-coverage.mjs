@@ -7,7 +7,6 @@ import {
 } from "./ci-integrated-state.mjs";
 import { queueProgressReader } from "./ci-mailbox-queue-progress.mjs";
 import {
-  effectiveRevisionState,
   freshPendingRevision,
   publishRevisionRecord,
   readRevisionCoverage,
@@ -122,8 +121,7 @@ export async function observeRevisionCoverage(
     // queue snapshots, and renews only actual attempts observed this poll.
     delete next.queue;
     delete next.observedAt;
-    if (effectiveRevisionState(next) === "pending")
-      next.observedAt = observedAt;
+    if (next.state === "pending") next.observedAt = observedAt;
     const progress = await queueProgress(next);
     if (progress) next.queue = progress;
     publishRevisionRecord(directory, next);
