@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { PathLike } from "node:fs";
 import {
   lstat,
@@ -25,6 +24,10 @@ import {
   leaveMachineJson,
   machineDocumentsRevision,
 } from "../../server/machineJsonStore.ts";
+import {
+  leaveInterruptedWrite,
+  temporaryBeside,
+} from "../../test-support/support/machineJsonReplacements.ts";
 import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 
 const beforeLstat = vi.fn<(file: PathLike) => void | Promise<void>>();
@@ -55,16 +58,6 @@ async function openLedger(
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, canonical);
   return { home, file };
-}
-
-function temporaryBeside(file: string) {
-  return `${file}.${randomUUID()}.tmp`;
-}
-
-async function leaveInterruptedWrite(file: string) {
-  const temporary = temporaryBeside(file);
-  await writeFile(temporary, '{"partial":');
-  return temporary;
 }
 
 test("the next landed CI history write removes an interrupted replacement and publishes the update", async () => {

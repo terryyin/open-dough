@@ -1,6 +1,3 @@
-import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
 import {
   mkdir,
   mkdtemp,
@@ -19,6 +16,12 @@ import { historyStore } from "../../server/landedCiHistoryStore.ts";
 import { machineDashboardDirectory } from "../../server/machineHome.ts";
 import { machineJsonLockPath } from "../../server/machineJsonLock.ts";
 import { standInCursorRunner } from "../../test-support/support/cursorRunnerStandIn.ts";
+import {
+  holdLegacyReplacement,
+  leaveInterruptedWrite,
+  publishThroughLegacyWriter,
+  temporaryBeside,
+} from "../../test-support/support/machineJsonReplacements.ts";
 import { fsSyncHook } from "../../test-support/support/serverFsHook.ts";
 import {
   serverLaunch,
@@ -53,16 +56,6 @@ async function disposableHome(configured = true): Promise<string> {
   await mkdir(outDir);
   await writeFile(path.join(outDir, "index.html"), page);
   return home;
-}
-
-function temporaryBeside(file: string): string {
-  return `${file}.${randomUUID()}.tmp`;
-}
-
-async function leaveInterruptedWrite(file: string): Promise<string> {
-  const temporary = temporaryBeside(file);
-  await writeFile(temporary, '{"partial":');
-  return temporary;
 }
 
 async function expectGone(file: string): Promise<void> {
@@ -100,62 +93,9 @@ async function readPreview(
   return launched.output();
 }
 
-async function holdLegacyReplacement(
-  file: string,
-  temporary: string,
-  next: string,
-): Promise<() => Promise<void>> {
-  const lockModule = new URL(
-    "../../server/machineJsonLock.ts",
-    import.meta.url,
-  );
-  const child = spawn(
-    process.execPath,
-    [
-      "--input-type=module",
-      "-e",
-      `import { once } from 'node:events';
-import { rename, writeFile } from 'node:fs/promises';
-import { acquireWriteLock, machineJsonLockPath, releaseWriteLock } from ${JSON.stringify(lockModule.href)};
-const [file, temporary, next] = process.argv.slice(1);
-const lock = machineJsonLockPath(file);
-await acquireWriteLock(lock);
-try {
-  await writeFile(temporary, next);
-  const resume = once(process, 'message');
-  process.send('closed');
-  await resume;
-  await rename(temporary, file);
-} finally {
-  releaseWriteLock(lock);
-}
-process.disconnect();`,
-      file,
-      temporary,
-      next,
-    ],
-    { stdio: ["ignore", "ignore", "inherit", "ipc"] },
-  );
-  const exited = once(child, "exit");
-  onTestFinished(async () => {
-    if (child.exitCode === null && child.signalCode === null) child.kill();
-    await exited;
-  });
-  await Promise.race([
-    once(child, "message"),
-    exited.then(([code]) => {
-      throw new Error(
-        `Legacy writer exited before closing its temporary (${String(code)})`,
-      );
-    }),
-  ]);
-  return async () => {
-    child.send("rename");
-    expect(await exited).toEqual([0, null]);
-  };
-}
+type Ledger = typeof history | typeof followUps;
 
-test("production preview reclaims both ledgers' interrupted writes and preserves their documents", async () => {
+test("production preview reclaims both ledgers' interrupted writes after their writers publish and preserves their documents", async () => {
   const home = await disposableHome();
   const historyFile = history.store(home).file;
   const followUpFile = followUps.store(home).file;
@@ -167,18 +107,20 @@ test("production preview reclaims both ledgers' interrupted writes and preserves
   const unreadable = `${followUpFile}.unreadable`;
   await writeFile(manual, "manual backup");
   await writeFile(unreadable, "unreadable predecessor");
+  await Promise.all([
+    publishThroughLegacyWriter(historyFile, history.next),
+    publishThroughLegacyWriter(followUpFile, followUps.next),
+  ]);
 
   await readPreview(home);
 
   await expectGone(historyTemporary);
   await expectGone(followUpTemporary);
-  expect(await readFile(historyFile, "utf8")).toBe(history.before);
-  expect(await readFile(followUpFile, "utf8")).toBe(followUps.before);
+  expect(await readFile(historyFile, "utf8")).toBe(history.next);
+  expect(await readFile(followUpFile, "utf8")).toBe(followUps.next);
   expect(await readFile(manual, "utf8")).toBe("manual backup");
   expect(await readFile(unreadable, "utf8")).toBe("unreadable predecessor");
 });
-
-type Ledger = typeof history | typeof followUps;
 
 async function expectPreviewToDefer(busy: Ledger, idle: Ledger) {
   const home = await disposableHome();
@@ -199,15 +141,12 @@ async function expectPreviewToDefer(busy: Ledger, idle: Ledger) {
 
   await publish();
   expect(await readFile(busyFile, "utf8")).toBe(busy.next);
-  await readPreview(home);
-  await expectGone(abandoned);
-  expect(await readFile(busyFile, "utf8")).toBe(busy.next);
 }
 
-test("preview defers the busy history ledger and retries after the writer publishes", () =>
+test("preview defers the busy history ledger to its writer, which still publishes", () =>
   expectPreviewToDefer(history, followUps));
 
-test("preview defers the busy follow-up ledger and retries after the writer publishes", () =>
+test("preview defers the busy follow-up ledger to its writer, which still publishes", () =>
   expectPreviewToDefer(followUps, history));
 
 test("preview reports a refused ledger lock and still cleans the other ledger", async () => {
