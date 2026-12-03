@@ -138,10 +138,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
     join(root, ".planning/open-dough.json"),
     JSON.stringify(makeMe.projectCiSettings.with({}).please()),
   );
-  const github = instrumentedGithubFixture(t, {
-    branchRuns: [],
-    allBranchRuns: [],
-  });
+  const github = instrumentedGithubFixture(t, { runs: [] });
   github.releaseRequests();
 
   function holdGithub({ bOutcome = "success" } = {}) {
@@ -170,7 +167,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
         url: "https://github.com/owner/project/actions/runs/401",
       }),
     );
-    github.set({ branchRuns: [mRun], allBranchRuns: [bRun] });
+    github.set({ runs: [mRun], unlistedRuns: [bRun] });
   }
 
   const githubEnv = {

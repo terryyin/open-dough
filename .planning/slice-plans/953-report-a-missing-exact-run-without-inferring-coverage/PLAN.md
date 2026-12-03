@@ -234,7 +234,7 @@ remains a load-sensitive test defect outside this change.
 ### 5. Look up only the target's integrated-state candidates
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 8–12 active minutes
 
 Remove the all-branch candidate request left over after slice 3.
@@ -249,6 +249,14 @@ was absent from the startup stream, with no all-branch history request.
 Run the matching `ci-integrated-state-judge*`, custom-adapter, queue and
 stop consumers. Observe current attempt rejection, foreign target
 rejection, absent policy, and non-renewal of stale evidence.
+
+Accepted proof (7 active minutes): integrated-state candidate discovery
+lists only the target branch's recent push runs (up to 100); the all-branch
+request and its helpers are gone. `ci-integrated-state-journey` asserts no
+listing other than `runs?branch=main`, and fails when the branch-less request
+is restored. Lint plus 66 Distribution files pass, including the judge,
+custom-adapter, stop, replaced-basis, current-attempt, queue and proof
+consumers. Branch-less `listRuns` stays for `ci-proof-attempts`.
 
 ### 6. Keep workflow filtering with production build qualification
 
