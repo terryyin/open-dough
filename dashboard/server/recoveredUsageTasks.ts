@@ -1,10 +1,14 @@
 // Reconstruct task units without inventing an operational LaunchRecord. Native
 // identity is stable while titles, revisions and corroborating sources enrich it.
 import path from "node:path";
-import { readConfiguredUsageProjects } from "./configuredProjectDocument.ts";
+import {
+  projectConfigurationDocumentName,
+  readConfiguredUsageProjects,
+} from "./configuredProjectDocument.ts";
 import type { ConfiguredProject } from "./projectConfiguration.ts";
 import { usageGit, usageRevisionAt } from "./historicalUsageStory.ts";
 import { historicalTaskStory } from "./historicalTaskStory.ts";
+import { machineDocumentAt } from "./machineHome.ts";
 import { nativeTaskKey } from "./nativeTaskActivity.ts";
 import type { NativeTaskFact } from "./nativeTaskFacts.ts";
 import { canonicalUsageTasks } from "./usageTaskReconciliation.ts";
@@ -129,9 +133,9 @@ export async function recoveredUsageTasks(
         context,
         {
           kind: "history",
-          file: path.join(
+          file: machineDocumentAt(
+            projectConfigurationDocumentName("production"),
             home,
-            ".open-dough/dashboard/projects-production.json",
           ),
         },
       ];

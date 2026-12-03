@@ -81,11 +81,24 @@ Observed in the owned worktree at `300c293f6` on 2026-12-03.
 | Current usage reader with a saved legacy manifest | In the same Node mode, read a paged manifest in a synthetic home, copied it, then migrated the source using `writeUsageHistory`. The source still returned the gap. The copied manifest failed in `readUsageHistory` because its required page had disappeared. Slice 4 guards capture against this real writer and proves saved token amounts independently of native logs. |
 | Local directory publication for restore | A disposable Node 24.21.0 filesystem run in the worktree used `fs.promises.rename` on sibling directories. Rename into a nonempty target failed and preserved its file. Rename into an absent target published the stage, keeping directory mode 0700 and file mode 0600. Slice 2 proves the offline entry point and its validation and refusal around this operation. Scope uses an ordinary owner-controlled filesystem with private permissions and atomic sibling publication. No provider sync receipt is inferred. |
 
+## Execution context
+
+- Story Branch Mode in the established `back-up-and-restore-dashboard-data`
+  worktree and `codex/back-up-and-restore-dashboard-data` branch. Publisher
+  `dashboard-territory.local-open-dough`; workspace author `Honoka-chan`.
+  Integration target `origin/main`, starting revision `5b925ef93`.
+- Published claim and initial branch candidate `071e1a84700403f903e02672030b39aba7503a9a`.
+  Locked Node 24.21.0 dependency installation and dashboard typecheck passed in
+  this checkout. Chromium setup passed.
+- GitHub Actions `ci.yml` on `terryyin/open-dough` for the execution branch.
+  Codex coordinator `honoka-backup-361`, stream `/tmp/dough-ci-501/watch-4nGYrP`,
+  PID `63675`, session `52156`, cell `g102:13`.
+
 ## Ordered slices
 
 ### 1. Publish a verified private backup
 Type: Behavior
-Status: planned
+Status: done
 
 With saved project configuration and a private destination, capture the
 configuration and inventory under a versioned manifest. Stage privately at the
@@ -100,6 +113,7 @@ Proof: Backend Vitest uses production backup and listing operations against a
 private source and destination. Check both project documents, contents and
 verification status, owner-only access, and predecessor preservation when the
 filesystem refuses publication. A staged file alone must never be offered.
+Accepted local proof: seven archive cases and 54 cases with the configuration and offline usage readers. Authored lint and dashboard typecheck passed. Records `slice-1-stage-verification`, `slice-1-publication`, and `slice-1-project-provenance` for the refactored reader.
 
 ### 2. Recover into a clean data directory
 Type: Behavior
