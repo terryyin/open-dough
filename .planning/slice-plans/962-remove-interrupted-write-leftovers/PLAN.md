@@ -109,6 +109,8 @@ test cases. The [repair evidence](diagnosis-cursor-model-prompt.md) records the
 matching controlled failure and two passing Chromium cases with the submitted
 input wait. Repair `7fd0e088f1c58e8862654dcd3ca2c6e637471183` was accepted and
 registered on the same story branch before the preview slice resumed.
+Slice 2 was accepted at `0d0b76852d2b1eb1ecdd0d1c4825bb015611e080`
+and registered on that observer.
 
 ## Ordered slices
 
@@ -193,6 +195,16 @@ lock recovery observations after factoring the shared lock attempt.
 In a disposable clone, disabling preview removal left a temporary after HTTP
 readiness. Disabling the busy-ledger skip made both busy variants fail when
 reading their live temporaries after HTTP readiness.
+
+## Execution complete
+
+Product advice: no change. The two entry points share the same cleanup and
+writer-lock rules. The delivered change stays within machine-local persistence
+under [ADR 0008](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md).
+The focused proof distinguishes active-write protection and removal. The
+Cursor CI repair preserves its existing prompt and continuation assertions.
+The process review recorded the backend title selection issue in
+[DearDough](../../../DearDough.md#dd-683).
 
 ## Concern evidence
 
