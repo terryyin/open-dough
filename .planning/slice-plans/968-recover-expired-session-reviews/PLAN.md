@@ -231,6 +231,15 @@ Learnings: the history comparison reuses the range choices, file tree and
 diff renderer, with one `useReviewedFileReads` hook shared with the story
 diff. Don't edit a spec while a directory gate that includes it runs.
 
+## Execution complete
+
+Product advice: no change to the backlog. No project has pruned an expired
+session record yet; Open Dough's first expiry prune is due around
+2026-12-21, so Session history stays empty in real use until then. Check
+the feature against that first real prune, and then reconsider whether a
+first page with no recovered rows but a continuation needs wording beyond
+"No pruned sessions in this project's history."
+
 ## Verification and delivery
 
 - Apply the shared [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
