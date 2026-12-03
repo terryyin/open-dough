@@ -73,9 +73,13 @@
   saving); reusing an already-built history in one case (saves one build);
   building templates in a `beforeAll` through `prepareRepository`, which moves
   the cost out of case budgets in `story-review-published-taken.spec.ts` (worst
-  case 1.1–1.4 s at load 22–28) but leaves the total cost. Untried: build
-  commits with plumbing (`hash-object`, `mktree`, `commit-tree`,
-  `update-ref`) and write every ref into the bare origin in one step.
+  case 1.1–1.4 s at load 22–28) but leaves the total cost. Batching linear
+  fixture pushes on Dec 4 reduced fixture trunk pushes from 20 to 16 across
+  22 cases at two workers. Summed case time went from 26.760 s to 24.556 s
+  in one comparison and from 23.842 s to 25.915 s in the repeat. No case
+  crossed below 100 ms, so the trial was reverted. Building commits with
+  Git plumbing (`hash-object`, `mktree`, `commit-tree`, `update-ref`) and
+  writing each ref into the bare origin in one step remains untried.
 - **Decision or evidence needed:** a measured plumbing rewrite of
   `buildRepository` proven against every history consumer, or a developer
   decision to accept the cost with `prepareRepository` prewarming per spec.

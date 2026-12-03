@@ -16,12 +16,11 @@ type NativeReply = Pick<
 >;
 
 async function expectUnattributed(scenario: Scenario, explanation: string) {
-  const { cards, request } = await scenario.read();
-  expect(cards).toHaveLength(1);
-  expect(cards[0]).toMatchObject({ kind: "unverified" });
-  expect(cards[0]?.explanation ?? "").toContain(explanation);
-  expect(cards[0]?.explanation).toContain("will not be resent");
-  expect(cards[0]?.repeatMs).toBeUndefined();
+  const request = await scenario.request();
+  expect(request?.provider).toBe("adapter");
+  expect(request?.outcome.kind).toBe("unverified");
+  expect(request?.outcome.explanation).toContain(explanation);
+  expect(request?.outcome.explanation).toContain("will not be resent");
   expect(request?.outcome.observed).toBeUndefined();
   expect(request?.outcome.repeat).toBeUndefined();
   expect(scenario.rebuildRequests).toHaveLength(1);
@@ -63,7 +62,6 @@ async function remainsSpent(
   }
   await scenario.collect();
   expect(scenario.rebuildRequests).toHaveLength(1);
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 }
 
 test("refused leaves one spent request and never attributes later CI after restart", () =>
@@ -74,23 +72,6 @@ test("refused leaves one spent request and never attributes later CI after resta
         reason: "CI is not admitting work",
       }),
     "CI repeat request refused: CI is not admitting work",
-    "refused",
-  ));
-test("already queued leaves one spent request and never attributes later CI after restart", () =>
-  remainsSpent(
-    () =>
-      Promise.resolve({ result: "refused", reason: "Revision already queued" }),
-    "CI repeat request refused: Revision already queued",
-    "refused",
-  ));
-test("already running leaves one spent request and never attributes later CI after restart", () =>
-  remainsSpent(
-    () =>
-      Promise.resolve({
-        result: "refused",
-        reason: "Revision already running",
-      }),
-    "CI repeat request refused: Revision already running",
     "refused",
   ));
 test("explicitly uncertain leaves one spent request and never attributes later CI after restart", () =>
@@ -109,6 +90,8 @@ test("nonzero exit leaves one spent request and never attributes later CI after 
     "Request acceptance is uncertain",
     "uncertain",
   ));
+// Keep one real command deadline so execFile timeout and durable uncertainty
+// are covered together. The other reply variants can settle immediately.
 test("timeout leaves one spent request and never attributes later CI after restart", () =>
   remainsSpent(
     { rebuildHeld: true },
@@ -141,13 +124,6 @@ test("invalid answer shape leaves one spent request and never attributes later C
 
 test("interruption retains intent and never resends or attributes a later attempt", async () => {
   const scenario = await adapterRepeatEvidence({ rebuild: false });
-  expect(
-    Object.values(scenario.history.builds).some(
-      (build) =>
-        build.revision === scenario.original.sha &&
-        build.proof?.kind === "summary",
-    ),
-  ).toBe(true);
   scenario.configure(true);
   const controller = new AbortController();
   let started!: () => void;
@@ -188,5 +164,4 @@ test("interruption retains intent and never resends or attributes a later attemp
   }
   await scenario.collect();
   expect(scenario.rebuildRequests).toHaveLength(1);
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 });

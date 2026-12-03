@@ -44,7 +44,7 @@ export function requireLandedPair(
     throw notOnCapturedRun();
 }
 
-export async function readRetainedLandedReview(
+async function readRetainedLandedReview(
   source: PublishedSource,
   run: LandingReviewSource,
   signal?: AbortSignal,

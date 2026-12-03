@@ -1,4 +1,5 @@
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
+import { storyA } from "../../../Distribution/tests/support/queued-repository.mjs";
 import type { CiProofEntry } from "../../src/ciProof.ts";
 import type { LaunchLanding } from "../../src/launchLanding.ts";
 import { buildKeyOf } from "../../src/landedCiBuildKey.ts";
@@ -16,6 +17,28 @@ const pushCheck = {
   check: "all-checks",
   context: "push",
 } as const;
+
+export function recordedAdapterLanding(repository: string) {
+  return makeMe.aLaunchLanding
+    .capturedFrom({ repository, identity: storyA.identity })
+    .comparing({ base: "a".repeat(40), revision: "b".repeat(40) })
+    .receivedAt("2026-11-10T06:00:00Z")
+    .please();
+}
+
+export function eligibleAdapterFollowUp(landing: LaunchLanding) {
+  return makeMe.aCiFollowUpEntry
+    .with({
+      project: source.id,
+      identity: landing.identity,
+      revision: landing.revision,
+      target: landing.target,
+      receipts: [landing.receipt],
+      eligible: true,
+      capture: landing,
+    })
+    .please();
+}
 
 export function adapterProofSummary(
   attempt: Pick<Attempt, "attemptId" | "sha">,
@@ -59,6 +82,28 @@ export function originalAdapterAttempt(
     .please();
 }
 
+export function keptAdapterBuild(
+  attempt: Pick<
+    Attempt,
+    "sha" | "runId" | "attemptId" | "startedAt" | "completedAt"
+  >,
+  entries?: readonly CiProofEntry[],
+) {
+  return makeMe.aKeptBuild
+    .with({
+      revision: attempt.sha,
+      state: "pass",
+      startedAt: attempt.startedAt,
+      completedAt: attempt.completedAt,
+      adapterAttempt: { runId: attempt.runId, attemptId: attempt.attemptId },
+      proof: {
+        kind: "summary",
+        summary: adapterProofSummary(attempt, entries),
+      },
+    })
+    .please();
+}
+
 export function adapterPredecessors(landing: LaunchLanding) {
   const history = makeMe.aLandedCiHistory;
   const attempts = [0, 1, 2, 3, 4].map((index) => {
@@ -81,24 +126,16 @@ export function adapterPredecessors(landing: LaunchLanding) {
       })
       .receivedAt(attempt.completedAt)
       .please();
-    const build = makeMe.aKeptBuild
-      .with({
-        revision: sha,
-        state: "pass",
-        startedAt: attempt.startedAt,
-        completedAt: attempt.completedAt,
-        adapterAttempt: { runId: attempt.runId, attemptId: attempt.attemptId },
-        proof: { kind: "summary", summary: adapterProofSummary(attempt) },
-      })
-      .please();
+    const build = keptAdapterBuild(attempt);
     history.recording(prior, buildKeyOf(build), build);
     return attempt;
   });
   return {
     attempts,
-    history: history
-      .inTrunkOrder([...attempts.map(({ sha }) => sha), landing.revision])
-      .please(),
+    history: history.inTrunkOrder([
+      ...attempts.map(({ sha }) => sha),
+      landing.revision,
+    ]),
   };
 }
 

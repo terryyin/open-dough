@@ -1,47 +1,39 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { vi } from "vitest";
-import * as githubActions from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs";
+import { onTestFinished, vi } from "vitest";
 import { answeredCommandAttempts } from "../../../Distribution/src/skills/dough-execute-plan/scripts/ci-command-attempts.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { ciConfiguration } from "../../server/baseCiJudgment.ts";
 import { ciAdapterProofReader } from "../../server/ciAdapterProof.ts";
-import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
 import { caseRefresh } from "../support/fixtureProject.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import {
   adapterRepeatProvider,
   type AdapterRepeatOperations,
 } from "../../server/ciFollowUpAdapterProvider.ts";
-import { followUpKey } from "../../server/ciFollowUpStore.ts";
+import { changeFollowUps, followUpKey } from "../../server/ciFollowUpStore.ts";
 import { landingCompletesStory } from "../../server/completedStoryCapture.ts";
 import { readIntentCiProof } from "../../server/intentCiProofRead.ts";
 import { collectProjectLandedCi } from "../../server/landedCiCollection.ts";
 import { keptLandedCiHistory } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
 import type { CiProofEntry } from "../../src/ciProof.ts";
+import { buildKeyOf } from "../../src/landedCiBuildKey.ts";
+import type { LaunchLanding } from "../../src/launchLanding.ts";
 import {
   adapterPredecessors,
   adapterProofSummary,
   type Attempt,
+  eligibleAdapterFollowUp,
+  keptAdapterBuild,
   originalAdapterAttempt,
+  recordedAdapterLanding,
   type RepeatChanges,
   repeatAdapterAttempt,
 } from "./landedCiAdapterRepeatData.ts";
-import { recordRepeatReceipt } from "./landedCiRepeatReceipt.ts";
 import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 
-vi.mock(
-  import("../../../Distribution/src/skills/dough-execute-plan/scripts/ci-github-actions.mjs"),
-  async (original) => ({
-    ...(await original()),
-    repeatGitHubWorkflow: vi.fn(() =>
-      Promise.reject(new Error("Unexpected GitHub repeat")),
-    ),
-  }),
-);
-
-export type { RepeatChanges } from "./landedCiAdapterRepeatData.ts";
 type Rebuild = AdapterRepeatOperations["rebuild"];
 type AttemptSubject = Parameters<Rebuild>[2];
 
@@ -50,15 +42,28 @@ export async function adapterRepeatEvidence({
   repeatIdentity = { runId: "pipeline/repeat", attemptId: "attempt:repeat" },
   rebuild = true,
   originalProof,
+  published,
 }: {
   originalAttemptId?: string | number;
   repeatIdentity?: Pick<Attempt, "runId" | "attemptId">;
   rebuild?: boolean;
   originalProof?: readonly CiProofEntry[];
+  published?: { home: string; repository: string; landing: LaunchLanding };
 } = {}) {
-  const kept = await recordRepeatReceipt();
-  const { home, repository, landing, workspace } = kept;
+  const home =
+    published?.home ?? mkdtempSync(path.join(tmpdir(), "dough-ci-repeat-"));
+  if (!published)
+    onTestFinished(() => {
+      rmSync(home, { recursive: true, force: true });
+    });
+  const repository = published?.repository ?? home;
+  const landing = published?.landing ?? recordedAdapterLanding(repository);
   const key = followUpKey(source.id, landing);
+  if (!published)
+    await changeFollowUps(
+      () => ({ landings: { [key]: eligibleAdapterFollowUp(landing) } }),
+      home,
+    );
   const configure = (
     enabled: boolean,
     command: readonly string[] = ["adapter"],
@@ -80,7 +85,11 @@ export async function adapterRepeatEvidence({
   const original = originalAdapterAttempt(landing, originalAttemptId);
   const accepted = { ...repeatIdentity, sha: original.sha };
   const priors = adapterPredecessors(landing);
-  await updateProjectHistory(source.id, () => priors.history, home);
+  if (!published) {
+    const build = keptAdapterBuild(original, originalProof);
+    priors.history.recording(landing, buildKeyOf(build), build);
+  }
+  await updateProjectHistory(source.id, () => priors.history.please(), home);
   let includeOriginal = true;
   let repeat: Attempt | undefined;
   const proofs = new Map<string, ReturnType<typeof adapterProofSummary>>();
@@ -119,33 +128,28 @@ export async function adapterRepeatEvidence({
     },
   );
 
-  const github = vi.fn((args: readonly string[]) =>
-    Promise.reject(new Error(`Unexpected GitHub read: ${args.join(" ")}`)),
-  );
-  const githubRepeat = vi.mocked(githubActions.repeatGitHubWorkflow);
-  githubRepeat.mockClear();
   let adapter = ciAdapterProofReader(proof);
-  const signal = new AbortController().signal;
-  await collectProjectLandedCi(
-    {
-      source,
-      receipts: [landing],
-      repository,
-      home,
-      stopped: signal,
-      refresh: caseRefresh(),
-    },
-    {
-      runs: {
-        github,
-        adapter: {
-          discover,
-          jobs: () => Promise.resolve({ unavailable: "No job graph" }),
-        },
+  if (published)
+    await collectProjectLandedCi(
+      {
+        source,
+        receipts: [landing],
+        repository,
+        home,
+        stopped: new AbortController().signal,
+        refresh: caseRefresh(),
       },
-      proofs: { adapter },
-    },
-  );
+      {
+        runs: {
+          github: () => Promise.reject(new Error("Unexpected GitHub read")),
+          adapter: {
+            discover,
+            jobs: () => Promise.resolve({ unavailable: "No job graph" }),
+          },
+        },
+        proofs: { adapter },
+      },
+    );
   const history = await keptLandedCiHistory(source.id, home);
   const rebuildRequests: {
     operation: "rebuild";
@@ -167,13 +171,11 @@ export async function adapterRepeatEvidence({
     home,
     repository,
     landing,
-    workspace,
     history,
     original,
     accepted,
     proof,
     rebuildRequests,
-    githubRepeat,
     configure,
     answerRebuild(answer: Rebuild) {
       submit = answer;
@@ -215,25 +217,23 @@ export async function adapterRepeatEvidence({
               ),
         retainedProvider: () =>
           adapterRepeatProvider(source, repository, operations),
-        matchesStoryCompletion: async (identity, capture, signal) =>
-          (await landingCompletesStory(
-            source,
-            identity,
-            capture,
-            { remote: capture.remote, target: source.ref },
-            signal,
-          )) === "matched",
+        matchesStoryCompletion: async (identity, capture, signal) => {
+          if (!published)
+            return (
+              identity === landing.identity &&
+              capture.receipt === landing.receipt
+            );
+          return (
+            (await landingCompletesStory(
+              source,
+              identity,
+              capture,
+              { remote: capture.remote, target: source.ref },
+              signal,
+            )) === "matched"
+          );
+        },
       });
-    },
-    async read() {
-      const ledger = await readRepeatLedger(home);
-      const { cards } = await followUpAnswer(
-        source,
-        ledger,
-        caseRefresh(),
-        new AbortController().signal,
-      );
-      return { cards, request: ledger.landings[key]?.request };
     },
     async request() {
       return (await readRepeatLedger(home)).landings[key]?.request;

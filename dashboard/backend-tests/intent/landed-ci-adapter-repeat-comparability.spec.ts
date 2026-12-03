@@ -1,9 +1,7 @@
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import {
-  adapterRepeatEvidence,
-  type RepeatChanges,
-} from "./landedCiAdapterRepeatEvidence.ts";
+import type { RepeatChanges } from "./landedCiAdapterRepeatData.ts";
+import { adapterRepeatEvidence } from "./landedCiAdapterRepeatEvidence.ts";
 
 async function expectKeptVerdict(
   scenario: Awaited<ReturnType<typeof adapterRepeatEvidence>>,
@@ -12,12 +10,11 @@ async function expectKeptVerdict(
 ) {
   for (let reading = 0; reading < 2; reading += 1) {
     await scenario.collect();
-    const { cards, request } = await scenario.read();
-    expect(cards).toHaveLength(1);
-    expect(cards[0]).toMatchObject({ kind: "unverified" });
-    expect(cards[0]?.explanation ?? "").toContain(explanation);
+    const request = await scenario.request();
+    expect(request?.provider).toBe("adapter");
+    expect(request?.outcome.kind).toBe("unverified");
+    expect(request?.outcome.explanation).toContain(explanation);
     if (unattributed) {
-      expect(cards[0]?.repeatMs).toBeUndefined();
       expect(request?.outcome.observed).toBeUndefined();
       expect(request?.outcome.repeat).toBeUndefined();
     }
@@ -26,7 +23,6 @@ async function expectKeptVerdict(
   }
   await scenario.collect();
   expect(scenario.rebuildRequests).toHaveLength(1);
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 }
 
 async function remainsUnverified(changes: RepeatChanges, explanation: string) {
@@ -212,9 +208,12 @@ test("a distinct attempt under the same run with extra complete proof remains co
   scenario.setRepeat(98);
   for (let reading = 0; reading < 2; reading += 1) {
     await scenario.collect();
-    expect((await scenario.read()).cards).toMatchObject([
-      { kind: "recovered", repeatMs: 98000 },
-    ]);
+    const outcome = (await scenario.request())?.outcome;
+    expect(outcome?.kind).toBe("recovered");
+    expect(
+      Date.parse(outcome?.repeat?.completedAt ?? "") -
+        Date.parse(outcome?.repeat?.startedAt ?? ""),
+    ).toBe(98_000);
     scenario.restartReader();
   }
   expect(scenario.rebuildRequests).toHaveLength(1);

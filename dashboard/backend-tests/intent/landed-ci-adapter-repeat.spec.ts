@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { ciConfiguration } from "../../server/baseCiJudgment.ts";
+import { followUpAnswer } from "../../server/ciFollowUpBoundary.ts";
 import { collectCiFollowUps } from "../../server/ciFollowUpCollection.ts";
 import {
   configuredRepeatProvider,
@@ -11,6 +12,8 @@ import {
 } from "../../server/ciFollowUpProvider.ts";
 import { performIntentCiHistoryRead } from "../../server/intentCiHistoryRead.ts";
 import { collectProjectCiFollowUps } from "../../server/landedCiFollowUpPass.ts";
+import { caseRefresh } from "../support/fixtureProject.ts";
+import { recordRepeatReceipt } from "./landedCiRepeatReceipt.ts";
 import { readRepeatLedger, source } from "./landedCiRepeatTestData.ts";
 import { adapterRepeatEvidence } from "./landedCiAdapterRepeatEvidence.ts";
 
@@ -19,23 +22,33 @@ async function reportsFinishedRepeat(
   kind: "slow" | "recovered",
   explanation: string,
 ) {
-  const scenario = await adapterRepeatEvidence();
+  const published = await recordRepeatReceipt();
+  const scenario = await adapterRepeatEvidence({ published });
+  const cards = async () =>
+    (
+      await followUpAnswer(
+        source,
+        await readRepeatLedger(scenario.home),
+        caseRefresh(),
+        new AbortController().signal,
+      )
+    ).cards;
   if (seconds === 106) {
     await git(
-      scenario.workspace,
+      published.workspace,
       "commit",
       "--allow-empty",
       "-m",
       "Advance after Done",
     );
     await git(
-      scenario.workspace,
+      published.workspace,
       "push",
       "--quiet",
       "origin",
       "HEAD:refs/heads/main",
     );
-    expect(await git(scenario.workspace, "rev-parse", "HEAD")).not.toBe(
+    expect(await git(published.workspace, "rev-parse", "HEAD")).not.toBe(
       scenario.original.sha,
     );
   }
@@ -74,12 +87,12 @@ async function reportsFinishedRepeat(
     await collection;
   }
   await scenario.collect();
-  expect((await scenario.read()).cards).toMatchObject([
+  expect(await cards()).toMatchObject([
     { kind: "progress", explanation: "CI rerun in progress" },
   ]);
   scenario.setRepeat(seconds);
   await scenario.collect();
-  expect((await scenario.read()).cards).toMatchObject([
+  expect(await cards()).toMatchObject([
     {
       kind,
       explanation,
@@ -92,7 +105,7 @@ async function reportsFinishedRepeat(
   expect(
     scenario.proof.mock.calls.map(([, , attempt]) => attempt),
   ).toContainEqual(scenario.accepted);
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
+  expect((await scenario.request())?.provider).toBe("adapter");
 }
 
 test("a custom105-second landing requests one exact rebuild, progresses, then106 seconds reads slow", () =>
@@ -101,7 +114,10 @@ test("a custom105-second landing requests one exact rebuild, progresses, then98 
   reportsFinishedRepeat(98, "recovered", "CI timing returned to range"));
 
 test("an adapter-only project finishes collection with its readings and no repeat", async () => {
-  const scenario = await adapterRepeatEvidence({ rebuild: false });
+  const scenario = await adapterRepeatEvidence({
+    rebuild: false,
+    published: await recordRepeatReceipt(),
+  });
   expect(
     await performIntentCiHistoryRead(source, undefined, {
       home: scenario.home,
@@ -174,11 +190,13 @@ test("an adapter-only project finishes collection with its readings and no repea
   });
   expect(await readRepeatLedger(home)).toEqual(before);
   expect(scenario.rebuildRequests).toEqual([]);
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 });
 
 test("development follow-up collection with a declared trigger never starts custom CI", async () => {
-  const scenario = await adapterRepeatEvidence({ rebuild: false });
+  const scenario = await adapterRepeatEvidence({
+    rebuild: false,
+    published: await recordRepeatReceipt(),
+  });
   expect(
     await performIntentCiHistoryRead(source, undefined, {
       home: scenario.home,
@@ -200,5 +218,4 @@ test("development follow-up collection with a declared trigger never starts cust
   );
   expect(existsSync(calls)).toBe(false);
   expect(await scenario.request()).toBeUndefined();
-  expect(scenario.githubRepeat).not.toHaveBeenCalled();
 });

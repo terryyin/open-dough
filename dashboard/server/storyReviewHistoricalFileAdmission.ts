@@ -9,11 +9,9 @@ import type { StoryReview } from "../src/storyReviewContract.ts";
 import type { ReviewedFile } from "../src/storyReviewFiles.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { reviewRepositoryPath } from "./reviewRepository.ts";
-import type { LandingReviewSource } from "./storyReviewLanded.ts";
 import {
   notOnCapturedRun,
   readNamedLandedReview,
-  readRetainedLandedReview,
   requireLandedPair,
 } from "./storyReviewLandedAdmission.ts";
 import { requirePublishedCompletion } from "./storyReviewPublishedAdmission.ts";
@@ -22,7 +20,6 @@ export {
   admissionBound,
   throwIfRequestAborted,
 } from "./storyReviewAdmissionBound.ts";
-export { notOnCapturedRun } from "./storyReviewLandedAdmission.ts";
 
 export type HistoricalReviewedFileFields = ReviewedPairFile;
 
@@ -117,21 +114,6 @@ function requireLandingFile(
 ): void {
   requireLandedPair(review, file);
   if (!belongsOnRetainedPair(review.files, file)) throw notOnCapturedRun();
-}
-
-// Admit a file against a landed run's exact retained pair and file list.
-export async function admitLandedRun(
-  run: LandingReviewSource,
-  file: HistoricalReviewedFileFields,
-  signal: AbortSignal | undefined,
-  source: PublishedSource,
-): Promise<AdmittedReviewedFile> {
-  const review = await readRetainedLandedReview(source, run, signal);
-  requireLandingFile(review, file);
-  return {
-    repository: reviewRepositoryPath(source),
-    ...file,
-  };
 }
 
 // Admit a historical file against a Published completion or landed run.

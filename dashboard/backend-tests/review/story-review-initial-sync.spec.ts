@@ -10,8 +10,6 @@ import {
   installBoundary,
 } from "../../server/localBoundary.ts";
 import { localBoundaries } from "../../server/localBoundaries.ts";
-import { reviewRepositoryPath } from "../../server/reviewRepository.ts";
-import { knownSource } from "../../server/sessionAdmission.ts";
 import {
   reviewInitialSyncEndpoint,
   reviewInitialSyncStatusSchema,
@@ -25,8 +23,9 @@ import { ordinaryTrunkModeCompletedHistory } from "../../test-support/support/co
 import { rawRequest } from "../../test-support/support/rawHttp.ts";
 import { queuedIdentity } from "../../test-support/support/startOrigin.ts";
 import { trunkModeStory } from "../../test-support/support/storyReviewTrunkMode.ts";
+import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
 import { configuredFixtureProject } from "../support/fixtureProject.ts";
-import { heldUploadPack } from "../support/heldUploadPack.ts";
+import { waitForGit } from "../support/gatedGitFetch.ts";
 
 async function coldStory<Name extends string>(
   history: RepositoryDescription<Name>,
@@ -98,8 +97,7 @@ async function coldStory<Name extends string>(
       source: project.id,
       fresh: "1",
     });
-  const reviewDirectory = reviewRepositoryPath(knownSource(project.id));
-  return { ...repository, reviewDirectory, open, observe, board };
+  return { ...repository, open, observe, board };
 }
 
 const coldTakenStory = () => coldStory(trunkModeStory({ published: 2 }));
@@ -216,19 +214,15 @@ test("a Board confirmation makes Review warm after an earlier initial sync failu
 
 test("a Done open after initial sync asks the shared check within and after its reuse window", async () => {
   const story = await coldStory(ordinaryTrunkModeCompletedHistory());
-  const origin = heldUploadPack(
-    story.fixture,
-    story.reviewDirectory,
-    story.origin,
-    { heldFrom: Number.MAX_SAFE_INTEGER },
-  );
+  const recording = stubRemoteRequestRecording(story.fixture);
+  const requests = () => recording.requests().map(({ command }) => command);
   await expect(story.open(true, "completed")).resolves.toEqual({
     kind: "initial-sync-required",
   });
   await expect(story.observe("start")).resolves.toEqual({ kind: "running" });
   const ready = { kind: "ready", revision: story.trunkSha };
-  await expect.poll(() => story.observe("status")).toEqual(ready);
-  expect(origin.calls()).toBe(2);
+  await waitForGit(() => story.observe("status")).toEqual(ready);
+  expect(requests()).toEqual(["ls-remote", "fetch"]);
 
   const expected = {
     kind: "published",
@@ -237,11 +231,11 @@ test("a Done open after initial sync asks the shared check within and after its 
   const reused = await story.open(ready.revision, "completed");
   expect(reused).toMatchObject(expected);
   expect(reused).not.toHaveProperty("syncFailure");
-  expect(origin.calls()).toBe(2);
+  expect(requests()).toEqual(["ls-remote", "fetch"]);
 
   vi.stubEnv("DOUGH_REVISION_CHECK_REUSE_MS", "0");
   const checked = await story.open(ready.revision, "completed");
   expect(checked).toMatchObject(expected);
   expect(checked).not.toHaveProperty("syncFailure");
-  expect(origin.calls()).toBe(3);
+  expect(requests()).toEqual(["ls-remote", "fetch", "ls-remote"]);
 });

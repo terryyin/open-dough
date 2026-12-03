@@ -39,6 +39,22 @@ cases under 100 ms. Compare shard wall times as a separate measure.
   On AC power, run long local macOS checks under `caffeinate -s -i`.
   Precede delegated focused checks with `npm run --silent lint -- --authored &&`.
 
+
+### Checkpoint after launch settings
+
+The [launch shard on run 47218474030](https://github.com/terryyin/open-dough/actions/runs/47218474030)
+passed at `ac4d1b60`. Seven retained effort cases fell from 9.58 s to 1.41 s
+of summed CI case time relative to the previous delivered revision, while the
+printed case times were 103–401 ms. The original CI cohort still needs at
+least 175 more cases below 100 ms to reach 236. Caching the launch checkout
+cannot plausibly cover that gap. Much of the cost belongs to the real Git or
+host interactions that independently protect launch outcomes. The remaining
+CI follow-up and process experiments still offer measurable savings, but
+their retained real transport and process cases also limit their reach.
+Continue these independently valuable experiments. Reassess their measured
+savings and the remaining coverage-preserving options before claiming the
+cohort target.
+
 ## Ordered slices
 
 ### 1. Read usage reports without repeated Node startup
@@ -67,7 +83,7 @@ real installation and publication where they own the scenario.
 
 ### 3. Reuse recorded state for landed CI and review variants
 Type: Behavior
-Status: planned
+Status: done
 Proof: Compare landed CI repeat and review families. Maintain the real Git
 receipt-to-follow-up workflow, repeat rejection distinctions, durable verdicts
 across restart, and no duplicate rebuild. Include shared fixture consumers
@@ -154,4 +170,42 @@ All five cases passed after that assertion was restored.
 
 ```sh
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- dashboard/backend-tests/launches/agent-launch-codex-model-boundary.spec.ts --workers=1
+```
+
+Slice 3 reused the CI repeat provider's recorded receipt and history for
+comparison and rejection variants. It retained real durable writes and read
+the saved verdict, provider, evidence and rebuild count across restarts.
+The published adapter repeat still starts from a real Git landing and observes
+progress and final cards. The real GitHub automatic-repeat test still observes
+the captured receipt, the saved intent before the request, and the card after it.
+Two other refused responses exercised the same reason passthrough as the
+surviving refusal and were removed after the unchanged-count experiment.
+
+The 27 repeat variants fell from 31.708 s to 3.627 s summed locally with the
+original selection. The final 25 retained variants fell from 29.747 s to
+2.608 s summed on matched cases, with median 1,109 ms to 60 ms and 24 below
+100 ms. The command timeout case remained at 1,082 ms. The final selected
+run passed 33 cases in 7.36 s, versus a successful 35-case baseline at 21.62 s.
+The candidate's host load was lower, which limits attribution of the exact
+elapsed delta. Both runs used Node 24.21.0, two Vitest workers and AC power.
+
+The Review readiness test now waits for the existing Git observation cue and
+checks the actual probe, fetch and subsequent probe. It passed three consecutive
+runs with the default test timeout. The full focused change gate passed 57 cases.
+The worktree finder and historical landing-file admission lost two unused
+wrappers. The still-used history reader remains private inside its module.
+No surviving test called either removed wrapper.
+
+Batching the private Review fixture's published revisions saved four Git
+pushes across 22 selected Review cases. The first run improved summed case
+time from 26.760 s to 24.556 s, while the repeated trial went from 23.842 s
+to 25.915 s. The shared repository and lifecycle proof passed, but the
+timing gain did not repeat and no case crossed below 100 ms. The experiment
+was reverted. The underlying build cost remains in the candidate record.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/intent/landed-ci-(adapter-repeat|automatic-repeat|repeat-eligible-receipt)' --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/(intent/landed-ci-(adapter-repeat|automatic-repeat)|review/story-review-(published-taken|offline-sync|initial-sync|completed-merge-gaps))' --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- backend-tests/review/story-review-initial-sync.spec.ts --workers=2
+npm run --silent lint -- --authored && caffeinate -s -i npm run typecheck:dashboard
 ```

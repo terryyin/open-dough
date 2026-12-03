@@ -37,7 +37,7 @@ import { agentProfileDirectoryOf } from "./recordsBesideBacklog.ts";
 const scanWaitMs = 10_000;
 
 // A found worktree with the folder its Git runs in.
-export type FoundWorkspace = LocalWorkspace & { readonly path: string };
+type FoundWorkspace = LocalWorkspace & { readonly path: string };
 
 // The linked worktrees `git worktree list --porcelain` printed after the
 // main one, each with its branch's short name when it is on one.
@@ -66,14 +66,7 @@ function linkedWorktrees(
 // The remote-tracking trunk a worktree's agent profile is published on.
 const trunkOf = (source: PublishedSource) => `origin/${source.ref}`;
 
-// The worktrees of the project's execution checkout holding a story's claim.
-export async function localWorkspacesOf(
-  source: PublishedSource,
-): Promise<FoundWorkspace[]> {
-  return (await scannedWorkspaces(source)).found;
-}
-
-// The same, and whether the read finished within its time.
+// The story worktrees in the execution checkout and whether the scan finished.
 async function scannedWorkspaces(
   source: PublishedSource,
 ): Promise<{ readonly found: FoundWorkspace[]; readonly finished: boolean }> {
