@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-457_shrink-the-sessions-overview-response.json",
+      "identity": "SEED-457#shrink-the-sessions-overview-response",
+      "completedAt": "2026-12-03T05:13:29.122Z",
+      "blob": "32d0f1e38bc6ffa4fed71b7c0d440bfbc77ad000"
+    },
+    {
       "fileName": "SEED-300_restore-launch-dialog-names-and-control-owners.json",
       "identity": "SEED-300#restore-launch-dialog-names-and-control-owners",
       "completedAt": "2026-12-03T04:01:41.709Z",
