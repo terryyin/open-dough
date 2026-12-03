@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "d4658d90-f6d3-4ef0-b637-0f39f790ad37",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T13:07:28.836Z",
+  "story": "SEED-387#further-word-emphasis-follow-ups",
+  "ranges": [
+    {
+      "base": "e8570cf7cd12aedbfec0b19574813288a7e0f9d8",
+      "candidate": "3bea18fedbd7be9f872ac19996b02e491957b57d"
+    },
+    {
+      "base": "3bea18fedbd7be9f872ac19996b02e491957b57d",
+      "candidate": "e6cc65e669d214ceeac4f5bebe8937daee42d4cc"
+    },
+    {
+      "base": "e6cc65e669d214ceeac4f5bebe8937daee42d4cc",
+      "candidate": "1c4c26e71ff2ce3e610f232ff950f332841d1684"
+    },
+    {
+      "base": "1c4c26e71ff2ce3e610f232ff950f332841d1684",
+      "candidate": "f042711b3e35861f9940ae8e7305d5dc320e0919"
+    },
+    {
+      "base": "f042711b3e35861f9940ae8e7305d5dc320e0919",
+      "candidate": "3f349e66e5602b2134946e36e260b82882134d43"
+    },
+    {
+      "base": "3f349e66e5602b2134946e36e260b82882134d43",
+      "candidate": "435a136dfc74e12b40a64677fc040342bc3b4663"
+    }
+  ]
+}
