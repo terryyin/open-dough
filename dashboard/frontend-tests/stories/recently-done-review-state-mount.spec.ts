@@ -4,9 +4,10 @@
 // the count, the selection and the card's sessions, keeps the keyboard on the
 // card and is announced once. A card whose record failed or is still being
 // read offers the action from its catalogued identity. On a phone's touch
-// screen each review control offers the shared 44px height; the phone's toolbar
-// alignment: ./recently-done-review-toolbar-phone.spec.ts. Persistence across
-// reload and restart: ../../../e2e/stories/recently-done-review-state-persistence.spec.ts.
+// screen a tap selects a done card and each review control offers the shared
+// 44px height; the phone's toolbar alignment:
+// ./recently-done-review-toolbar-phone.spec.ts. Persistence across reload and
+// restart: ../../../e2e/stories/recently-done-review-state-persistence.spec.ts.
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
@@ -25,7 +26,7 @@ import {
   storyC,
 } from "./recently-done-review-state-mount-page.ts";
 import {
-  selectedOnPhone,
+  shownOnPhone,
   tapOnceShown,
 } from "./recently-done-review-phone-page.ts";
 
@@ -190,8 +191,10 @@ test("a card whose record is still being read offers Mark as reviewed and keeps 
   expect(read.selected()).toBe(true);
 });
 
-test("on a phone's touch screen Review actions and both confirmation choices offer the shared 44px control height", async () => {
-  const card = await selectedOnPhone(storyA);
+test("on a phone's touch screen a tap selects a done card, and its Review actions and both confirmation choices offer the shared 44px control height", async () => {
+  const card = await shownOnPhone(storyA);
+  await tapOnceShown(card.emptyArea);
+  await expect.poll(() => card.selected()).toBe(true);
   const tapAtTouchSize = async (control: Card["markAsReviewed"]) => {
     await expect.element(control).toBeVisible();
     control.element().scrollIntoView({ block: "center", behavior: "instant" });
