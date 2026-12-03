@@ -69,13 +69,13 @@ Observed on Terry's machine on 2026-12-03 at `7641fb01e`.
 | --- | --- |
 | Finding live users of a deployment | `ps -axww -o pid=,command=` listed six processes with a deployment path in their arguments, including `runnerMain.ts` from the removed `9f71f54b66fc-…` and `github-request-owner.mjs` from the removed `b0b56407f6d1-…`. `lsof -a -u $USER -d cwd -Fpn` listed working directories in `993bf6977cf5-…` (served) and `9f71f54b66fc-…` (runner). Both sources find the observed users, so the in-use rule uses both. |
 | Existing removal deletes in-use deployments | The same listing: the runner and request owner run from directories the watcher already removed. The pass must consult live users, including at watcher stop, because the runner outlives the watcher. |
-| `fs.rm` on a real ~50 KB leftover | A scratch copy of a leftover's `spawn-helper` (with its `com.apple.provenance` attribute) under the job's temporary directory was removed without error by `fs.promises.rm(..., {recursive: true, force: true})`. Removing a real leftover in place was refused (state change on Terry's machine). **Open:** slice 1 observes it. |
+| `fs.rm` on a real ~50 KB leftover | Slice 1 confirmed that `fs.promises.rm(..., { recursive: true, force: true })` removes the real leftover in place. |
 
 ## Ordered slices
 
 ### 1. Observe whether a real leftover deployment can be removed
 Type: Behavior (early probe)
-Status: planned
+Status: done
 
 Get Terry's permission first. Then run `node -e` with the same
 `fs.promises.rm(dir, {recursive: true, force: true})` on one real ~50 KB
@@ -89,6 +89,11 @@ returned, slice 2 still reports it, but record the cause before slice 2. If
 the call succeeds and the file stays, stop: the pass would report success
 for a directory that remains. Replan slice 2 to check that the directory is
 gone and diagnose what recreates or keeps the file.
+
+Observed on 2026-12-03 at `fe87ff96d`, with Terry's approval. The `ps` and
+`lsof` listings succeeded immediately before removal and contained no
+references to the 52 KB leftover `073e95d2d08c-Hap0fe`. The `rm` call resolved
+without an error code, and `ls -ld` then exited 1 with `No such file or directory`.
 
 ### 2. The watcher removes every unused deployment and keeps those in use
 Type: Behavior
