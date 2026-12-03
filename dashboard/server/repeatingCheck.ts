@@ -11,10 +11,6 @@ export async function repeatUntilStopped(
   signal: AbortSignal,
   interval: () => number,
   observe: () => Promise<number | undefined>,
-  waitForNext: (wait: number, signal: AbortSignal) => Promise<void> = (
-    wait,
-    stop,
-  ) => delay(wait, undefined, { signal: stop }),
 ): Promise<void> {
   while (!signal.aborted) {
     let wait = interval();
@@ -24,7 +20,7 @@ export async function repeatUntilStopped(
       // Tried again at the next observation.
     }
     try {
-      await waitForNext(wait, signal);
+      await delay(wait, undefined, { signal });
     } catch {
       return;
     }

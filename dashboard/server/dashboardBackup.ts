@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdtemp, realpath, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
+import { projectConfigurationDocumentName } from "./configuredProjectDocument.ts";
 import {
   verifyDashboardBackupArchive,
   writeDashboardBackupArchive,
@@ -17,7 +18,6 @@ import {
   type VerifiedDashboardBackup,
 } from "./dashboardBackupRetention.ts";
 import { captureDashboardHistory } from "./dashboardHistoryBackup.ts";
-import { projectConfigurationDocumentName } from "./configuredProjectDocument.ts";
 import {
   automaticStartDocument,
   automaticStartMessagesDocument,
@@ -100,32 +100,6 @@ async function captureDashboardData(
   for (const [file, bytes] of await captureDashboardHistory(source))
     files.set(file, bytes);
   return files;
-}
-
-export function isDashboardBackupCurrent(
-  capturedAt: string,
-  now: Date,
-  intervalMs: number,
-): boolean {
-  return now.getTime() - Date.parse(capturedAt) < intervalMs;
-}
-
-export async function keepDashboardBackupCurrent(
-  destination: string,
-  now: () => Date,
-  intervalMs: number,
-  signal: AbortSignal,
-): Promise<VerifiedDashboardBackup> {
-  const { directory } = await backupLocations(
-    destination,
-    machineDashboardDirectory(),
-  );
-  signal.throwIfAborted();
-  const [latest] = await listPublishedDashboardBackups(directory);
-  signal.throwIfAborted();
-  if (latest && isDashboardBackupCurrent(latest.capturedAt, now(), intervalMs))
-    return latest;
-  return createDashboardBackup(destination, { now });
 }
 
 export async function createDashboardBackup(

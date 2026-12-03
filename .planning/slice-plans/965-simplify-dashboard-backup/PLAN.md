@@ -145,7 +145,7 @@ takes the launch and usage locks in the same order.
 
 ### 2. Run the daily backup check in process
 Type: Behavior
-Status: planned
+Status: done
 
 Remove items 2 and 6. `runDueDashboardBackup(now)` checks the saved latest
 verified backup under the settings lock and runs the shared backup when due.
@@ -168,6 +168,12 @@ Replace `configuration/dashboard-backup-schedule.spec.ts` and
 Proof: the replaced files pass with every case at about 200 ms or less.
 The mounted settings spec and the loopback backup journey still pass.
 Authored lint and dashboard typecheck pass.
+Accepted local proof: `s2-backend-1` and `s2-refactor-focused` passed all 14
+backup backend cases, with the slowest at 187 ms (load average 6–12). The
+four schedule and settings cases ran from 20 to 194 ms, down from 5.6 s.
+`s2-typecheck-1`, `s2-refactor-typecheck`, `s2-boundaries-1` (5 boundary
+specs), `s2-frontend-1` (mounted settings) and `s2-e2e-1` (the loopback
+backup and offline restore journey) passed.
 
 ## Current decisions
 

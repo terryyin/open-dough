@@ -1,4 +1,4 @@
-import { mkdir, realpath, rename, stat } from "node:fs/promises";
+import { mkdir, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -77,24 +77,4 @@ test("rejects off-origin changes and a destination inside dashboard data", async
   expect(await settings(dashboardBackupEndpoint)).toEqual({
     destination: null,
   });
-});
-
-test("keeps the last verified backup and never recreates a vanished destination", async () => {
-  await settings(dashboardBackupDestinationEndpoint, { destination: folder });
-  const first = await settings(dashboardBackupNowEndpoint, {});
-  expect(first.latest?.verified).toBe(true);
-  const detached = `${folder}-detached`;
-  await rename(folder, detached);
-
-  const failed = await settings(dashboardBackupNowEndpoint, {});
-  expect(failed.problem).toContain("Backup destination is unavailable");
-  expect(failed.latest).toEqual(first.latest);
-  expect(await settings(dashboardBackupEndpoint)).toEqual(failed);
-  await expect(stat(folder)).rejects.toMatchObject({ code: "ENOENT" });
-
-  await rename(detached, folder);
-  const recovered = await settings(dashboardBackupNowEndpoint, {});
-  expect(recovered.problem).toBeUndefined();
-  expect(recovered.latest?.verified).toBe(true);
-  expect(recovered.latest?.path).not.toBe(first.latest?.path);
 });
