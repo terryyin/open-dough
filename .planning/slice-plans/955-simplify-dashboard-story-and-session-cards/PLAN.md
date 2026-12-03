@@ -204,7 +204,7 @@ predate the step rule.
 ### 5. Each completed session names its own agent, developer, tool, and workflow
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a done story refined by one agent and executed by another → the
 Recently done story card shows no story-level agent, developer, or AI tool;
@@ -219,6 +219,20 @@ with seed example 7, and a case that a collapsed Done history makes no
 profile read. Run `frontend-tests/sessions` (story-card-owner readers).
 Remove the done record's story-level attribution rendering and any client
 field only it read; search `story-card-owner`, `owner-agent` readers.
+
+Learnings: `CompletedSessionCard` shows its workflow label and
+`CompletedSessionCredit` (sharing `useSessionAllocation` with
+`SessionAssignment`); the done story card has no owner line. Facts only
+Session details showed (done name, session id, started-in, workspace) are
+gone from completed cards (G1). Readers find entries by session key through
+`sessionEntryShowing` (key or native id), read the done name from the fake
+host (`nativeSessionName.ts`), and `sessionDetails()` fails when the control
+is missing. The slice overran into one diagnosis round
+(`diagnosis-slice5-e2e-readers.md`): leftover id-text locators and a
+fixture that kept the session available. The reader sweep missed
+`e2e/observation` (published-facts isolation read the card's developer);
+slice 6's sweep searches every e2e group. Proof: whole frontend suite
+(1113), the full e2e reader set, and the observation readers green.
 
 ### 6. Ongoing entries drop Session details and the resume command
 
@@ -240,6 +254,13 @@ preparation, sidebar ones excluded); run each remaining reader, including
 `e2e/sessions/agent-launch-retained-history.spec.ts` and
 `session-management-touch.spec.ts` through `npm run test:e2e`. For removed
 response fields or endpoints, run the backend suite that owns them.
+
+## Story obligations
+
+### G1. A completed session's done name is shown nowhere on the Dashboard
+Reported: slice 5 — "once this slice lands, a completed session's done name appears nowhere on the dashboard. Only its rename-failure status stays on the card."
+Story clause: "has no Session details disclosure"
+Disposition: no user cost "The Board carries fewer controls and disclosures that repeat what the toolbar, the border, or the terminal already say": the done name is the host session's own title, which the host's session list shows; the Sessions sidebar never showed it; a rename failure still shows on the completed card; e2e journeys prove the rename through the host's recorded rename instead of the card.
 
 ## Current decisions
 

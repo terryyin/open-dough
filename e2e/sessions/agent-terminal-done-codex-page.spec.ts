@@ -1,4 +1,5 @@
 import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { codexThreadNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { givenSavedCodexSession } from "../../dashboard/test-support/support/codexObservation.ts";
 // Rendered controls, reload, native failure and readiness exercise the same stored record.
 // Mark as done in the panel on a Codex session waiting for input asks first.
@@ -97,8 +98,8 @@ for (const attached of [false, true]) {
       native.threadId,
     );
     await expect(sessionStateOf(doneEntry)).toHaveText("Done");
-    await expect(doneEntry).toContainText(
-      `Named done-${stored(dashboard.home)[0]?.session.name ?? ""}`,
+    expect(codexThreadNameOf(native, native.threadId)).toBe(
+      `done-${stored(dashboard.home)[0]?.session.name ?? ""}`,
     );
     const doneAt = stored(dashboard.home)[0]?.doneAt;
     expect(doneAt).toBeDefined();
@@ -200,8 +201,6 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
     native.threadId,
   );
   await expect(sessionStateOf(doneEntry)).toHaveText("Done");
-  await expect(doneEntry).not.toContainText("Named done-");
-  await expect(doneEntry).toContainText("Intended name done-");
   await expect(
     doneEntry.getByRole("status").filter({ hasText: "Codex stop failed" }),
   ).toContainText(

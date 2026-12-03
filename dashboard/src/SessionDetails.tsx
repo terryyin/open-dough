@@ -17,6 +17,44 @@ import {
   shellCommand,
 } from "./sessionCapabilities.ts";
 import { usePageSessions } from "./pageSessions.ts";
+import { ChevronRight } from "lucide-react";
+import { Icon } from "./Icon.tsx";
+import { useFrameDescription } from "./protectedFrame.ts";
+import { useReadRetainedSession } from "./retainedHistory.ts";
+
+// The disclosure control of an ongoing entry's Session details; opening them
+// asks for that session.
+export function SessionDetailsToggle({
+  record,
+  open,
+  setOpen,
+  details,
+}: {
+  readonly record: LaunchWithState;
+  readonly open: boolean;
+  readonly setOpen: (open: boolean) => void;
+  // The id of the disclosed details.
+  readonly details: string;
+}) {
+  const described = useFrameDescription();
+  const readRetainedSession = useReadRetainedSession();
+  return (
+    <button
+      type="button"
+      className="session-details-toggle frame-disclosure-button"
+      aria-expanded={open}
+      aria-controls={details}
+      aria-describedby={described}
+      onClick={() => {
+        if (!open) readRetainedSession(record);
+        setOpen(!open);
+      }}
+    >
+      <Icon icon={ChevronRight} />
+      Session details
+    </button>
+  );
+}
 
 export function SessionDetails({
   record,

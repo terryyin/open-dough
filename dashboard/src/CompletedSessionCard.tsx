@@ -6,7 +6,10 @@
 // review state (`./SessionReviewStateAction.tsx`), Review session changes for a
 // published record, and Follow up for a retained session. A retained session
 // shows the shared Session entry (`./SessionEntry.tsx`), naming its story only
-// when it is a follow-up rather than the card's own story's session.
+// when it is a follow-up rather than the card's own story's session. Each card
+// names its workflow (Execution, Refinement or Ad hoc) and, for a retained
+// session, its own recorded agent, human developer and AI tool; a published
+// record alone carries no attribution, so it names none.
 import type { LaunchWithState } from "./agentLaunch.ts";
 import { launchSubject } from "./agentLaunch.ts";
 import type { ComponentProps } from "react";
@@ -19,6 +22,8 @@ import {
   reviewableSession,
 } from "./recentlyDoneListing.ts";
 import { ReviewChangesButton } from "./ReviewChangesButton.tsx";
+import { launchKindName, sessionWorkflowName } from "./launchWorkflow.ts";
+import { CompletedSessionCredit } from "./SessionAssignment.tsx";
 import { SessionEntry } from "./SessionEntry.tsx";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
 import { useStoryReviewStates } from "./storyReviewStates.ts";
@@ -85,7 +90,17 @@ export function CompletedSessionCard({
       <SessionEntry
         record={retained}
         cardNamesStory={ownSession(retained, story)}
-        completedActions={actions}
+        completed={{
+          facts: (
+            <>
+              <p className="session-workflow">
+                {launchKindName(retained.request.workflow)}
+              </p>
+              <CompletedSessionCredit record={retained} />
+            </>
+          ),
+          actions,
+        }}
       />
     );
   }
@@ -94,6 +109,9 @@ export function CompletedSessionCard({
     <article className="session-entry" aria-label={name} tabIndex={-1}>
       <h3>{publishedSessionTitle}</h3>
       <p className="record-identity">{published.sessionId}</p>
+      <p className="session-workflow">
+        {sessionWorkflowName(published.workflow)}
+      </p>
       <p className="quiet">
         Closed <time dateTime={published.closedAt}>{published.closedAt}</time>
       </p>

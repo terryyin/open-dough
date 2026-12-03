@@ -25,7 +25,7 @@ function retainedSession(title: string) {
   const observed = (record: ReturnType<typeof session.please>) =>
     makeMe.anObservedLaunch
       .of(record)
-      .withSessionState(makeMe.aSessionState.retained("review").please())
+      .withSessionState(makeMe.aSessionState.unavailable().please())
       .please();
   return {
     scope: { host: "claude", sessionId: "retained-session" },
@@ -71,7 +71,7 @@ test("a failed history read leaves retained sessions as shown and the next openi
   const entry = doneCard(owner.title).getByRole("article", {
     name: `Ad hoc session for ${title}`,
   });
-  const details = entry.getByRole("button", { name: "Session details" });
+  const followUp = entry.getByRole("button", { name: /^Follow up/ });
   await expect.element(entry).toBeVisible();
   const summary = () =>
     entry.element().querySelector(".session-entry-summary")?.textContent;
@@ -79,21 +79,18 @@ test("a failed history read leaves retained sessions as shown and the next openi
   expect(shown).toContain("Done");
   expect(readRetainedSession).not.toHaveBeenCalled();
 
-  await details.click();
+  await followUp.click();
   await expect
     .poll(() => readRetainedSession.mock.calls.map(([asked]) => asked))
     .toEqual([scope]);
-  await expect.element(details).toHaveAttribute("aria-expanded", "true");
   expect(summary()).toBe(shown);
 
-  await details.click();
-  await expect.element(details).toHaveAttribute("aria-expanded", "false");
+  await userEvent.keyboard("{Escape}");
   expect(readRetainedSession).toHaveBeenCalledTimes(1);
-  await details.click();
+  await followUp.click();
   await expect
     .poll(() => readRetainedSession.mock.calls.map(([asked]) => asked))
     .toEqual([scope, scope]);
-  await expect.element(details).toHaveAttribute("aria-expanded", "true");
   expect(summary()).toBe(shown);
 });
 
@@ -134,12 +131,11 @@ test("a history answer adding a retained session's detail keeps its Needs review
   const cue = region.getByText("Needs review", { exact: true });
   await expect.element(cue).toBeVisible();
   expect(readRetainedSession).not.toHaveBeenCalled();
-  const details = doneCard(owner.title)
+  const followUp = doneCard(owner.title)
     .getByRole("article", { name: `Ad hoc session for ${title}` })
-    .getByRole("button", { name: "Session details" });
-  details.element().focus();
+    .getByRole("button", { name: /^Follow up/ });
+  followUp.element().focus();
   await userEvent.keyboard("{Enter}");
-  await expect.element(details).toHaveAttribute("aria-expanded", "true");
   await expect
     .poll(() => readRetainedSession.mock.calls.map(([asked]) => asked))
     .toEqual([scope]);
@@ -182,7 +178,7 @@ test("a held detail read cannot restore a removed retained listing", async () =>
   const entry = doneCard(owner.title).getByRole("article", {
     name: `Ad hoc session for ${title}`,
   });
-  await entry.getByRole("button", { name: "Session details" }).click();
+  await entry.getByRole("button", { name: /^Follow up/ }).click();
   const signal = readRetainedSession.mock.lastCall?.[1];
   expect(signal?.aborted).toBe(false);
 

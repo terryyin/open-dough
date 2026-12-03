@@ -10,8 +10,8 @@ import {
 // Retained entries show their listing facts. Opening details asks for that session.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, Ellipsis } from "lucide-react";
-import { Icon, IconButton } from "./Icon.tsx";
+import { Ellipsis } from "lucide-react";
+import { IconButton } from "./Icon.tsx";
 import {
   launchSubject,
   recordDeletable,
@@ -30,11 +30,10 @@ import {
   StopSession,
   offersStopSession,
 } from "./sessionRecordActions.tsx";
-import { SessionDetails } from "./SessionDetails.tsx";
+import { SessionDetails, SessionDetailsToggle } from "./SessionDetails.tsx";
 import type { AgentAssignment } from "./agentAssignments.ts";
 import { assignedAgent } from "./launchRecord.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
-import { useReadRetainedSession } from "./retainedHistory.ts";
 import "./agent-launch.css";
 
 export function SessionEntry({
@@ -42,7 +41,7 @@ export function SessionEntry({
   cardNamesStory,
   takesFocus,
   storyCardAssignments,
-  completedActions,
+  completed,
   ongoingOnStoryCard,
 }: {
   readonly record: LaunchWithState;
@@ -52,9 +51,12 @@ export function SessionEntry({
   // can land on it; set, it takes the keyboard.
   readonly takesFocus?: boolean;
   readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
-  // A completed session's actions, which its card decides
-  // (`./CompletedSessionCard.tsx`), beside its primary action.
-  readonly completedActions?: ReactNode;
+  // A completed session's own facts and actions, which its card decides
+  // (`./CompletedSessionCard.tsx`); it shows them instead of Session details.
+  readonly completed?: {
+    readonly facts: ReactNode;
+    readonly actions: ReactNode;
+  };
   // Set for an ongoing session on its story's card, whose terminal the
   // Selected story actions open (`./SelectedWorkActions.tsx`) and whose
   // Working the card's border shows (`./storyCardLiveWork.ts`).
@@ -91,7 +93,6 @@ export function SessionEntry({
   const detailsId = useId();
   const actionsId = useId();
   const described = useFrameDescription();
-  const readRetainedSession = useReadRetainedSession();
   const hasActions =
     offersStopSession(record, hostOperations) ||
     offersMarkDone(hostOperations, record) ||
@@ -124,7 +125,7 @@ export function SessionEntry({
       <div className="session-entry-summary">
         <div className="session-entry-summary-facts">
           {stateWords}
-          {!repeatedHost && (
+          {!repeatedHost && completed === undefined && (
             <p className="session-entry-host">
               {hostName(record.session.host)}
             </p>
@@ -154,6 +155,7 @@ export function SessionEntry({
           />
         )}
       </div>
+      {completed?.facts}
       {hasCompletionMessage(record.completion) && (
         <SessionAttentionMessage
           record={record}
@@ -168,36 +170,32 @@ export function SessionEntry({
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
         <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
-        {completedActions}
+        {completed?.actions}
         <RecoverSession record={record} say={say} />
-        <button
-          type="button"
-          className="session-details-toggle frame-disclosure-button"
-          aria-expanded={detailsOpen}
-          aria-controls={detailsId}
-          aria-describedby={described}
-          onClick={() => {
-            if (!detailsOpen) readRetainedSession(record);
-            setDetailsOpen(!detailsOpen);
-          }}
+        {completed === undefined && (
+          <SessionDetailsToggle
+            record={record}
+            open={detailsOpen}
+            setOpen={setDetailsOpen}
+            details={detailsId}
+          />
+        )}
+      </div>
+      {completed === undefined && (
+        <div
+          className="session-entry-details"
+          id={detailsId}
+          hidden={!detailsOpen}
         >
-          <Icon icon={ChevronRight} />
-          Session details
-        </button>
-      </div>
-      <div
-        className="session-entry-details"
-        id={detailsId}
-        hidden={!detailsOpen}
-      >
-        <SessionDetails
-          record={record}
-          say={say}
-          open={detailsOpen}
-          storyCardAssignments={storyCardAssignments}
-          modelInDetails={repeatedModel}
-        />
-      </div>
+          <SessionDetails
+            record={record}
+            say={say}
+            open={detailsOpen}
+            storyCardAssignments={storyCardAssignments}
+            modelInDetails={repeatedModel}
+          />
+        </div>
+      )}
       {markedDone && localDone && (
         <p>
           Done is a dashboard-local name only; marking it done did not stop the

@@ -1,6 +1,8 @@
 // A kept session's original allocation, read at its saved publication revision.
 // Current story assignments and later uses of the same rotating name never
-// supply its credit. Known local launch facts survive an unreadable history.
+// supply its credit. Session details show it on an ongoing entry; a completed
+// session card names it directly (`CompletedSessionCredit`). Known local
+// launch facts survive an unreadable history.
 
 import { useEffect, useState } from "react";
 import { assignedAgent, type LaunchRecord } from "./launchRecord.ts";
@@ -15,18 +17,14 @@ import { profileAdditionsAt } from "./authenticatedProfileRead.ts";
 import { useSessionAssignmentReads } from "./pageReads.tsx";
 import { ObservationOutcomes } from "./observationOutcomes.ts";
 import { withinReadWait } from "./readWaitBound.ts";
-import { HumanCreditBrief } from "./HumanCredit.tsx";
-import { RecordedFacts } from "./AssignmentRecords.tsx";
-import { AgentPortrait } from "./AgentPortrait.tsx";
+import { HumanCreditBrief, HumanName } from "./HumanCredit.tsx";
+import { RecordedFacts, RecordedHost } from "./AssignmentRecords.tsx";
+import { AgentPortrait, RecordedAgent } from "./AgentPortrait.tsx";
+import "./agent-assignment.css";
 import { agentNameOf } from "../../Distribution/src/skills/dough-product-backlog/scripts/product-backlog-agent-profile.mjs";
 
-export function SessionAssignment({
-  record,
-  storyCardAssignments,
-}: {
-  readonly record: LaunchRecord;
-  readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
-}) {
+// The session's agent and, once read, its original allocation.
+function useSessionAllocation(record: LaunchRecord) {
   const established = record.start ?? record.preparation;
   const agent = assignedAgent(established);
   const revision =
@@ -97,7 +95,17 @@ export function SessionAssignment({
       controller.abort();
     };
   }, [source, revision, agent, identity, readProfiles, readProfileAddition]);
+  return { agent, assignment, reading };
+}
 
+export function SessionAssignment({
+  record,
+  storyCardAssignments,
+}: {
+  readonly record: LaunchRecord;
+  readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
+}) {
+  const { agent, assignment, reading } = useSessionAllocation(record);
   if (agent === undefined) return null;
   const human = assignment?.human;
   // Only a known original allocation can establish that the header already
@@ -145,6 +153,44 @@ export function SessionAssignment({
       )}
       {" · "}
       <RecordedFacts developer={developer} withMode={false} />
+    </p>
+  );
+}
+
+// A completed session's own credit, as its card shows it: the recorded agent,
+// the credited human developer, and the AI tool, for example
+// "Yui-chan · Terry Yin · Claude Code". A fact never recorded is omitted.
+export function CompletedSessionCredit({
+  record,
+}: {
+  readonly record: LaunchRecord;
+}) {
+  const { agent, assignment } = useSessionAllocation(record);
+  const human = assignment?.human;
+  const facts = [
+    ...(agent === undefined
+      ? []
+      : [
+          {
+            key: "agent",
+            fact: (
+              <RecordedAgent agent={agent} className="owner-fact owner-agent" />
+            ),
+          },
+        ]),
+    ...(human?.status === "credited"
+      ? [{ key: "developer", fact: <HumanName name={human.name} /> }]
+      : []),
+    { key: "host", fact: <RecordedHost host={record.session.host} /> },
+  ];
+  return (
+    <p className="session-credit owner-line">
+      {facts.map(({ key, fact }, index) => (
+        <span key={key}>
+          {index > 0 && " · "}
+          {fact}
+        </span>
+      ))}
     </p>
   );
 }

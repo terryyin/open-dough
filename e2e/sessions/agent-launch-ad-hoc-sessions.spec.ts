@@ -6,6 +6,7 @@
 // synthetic Claude. Its Needs input count, deletion and same-project reveal
 // are ../../dashboard/frontend-tests/sessions/agent-launch-ad-hoc-sessions.spec.ts.
 
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import {
   openTerminalControl,
   terminalPanel,
@@ -100,9 +101,9 @@ test("its Sessions sidebar Session entry opens Open Dough's stories, the termina
     await expect(entries).toHaveCount(0);
     const closed = await shownDoneSessionEntriesOf(page, text);
     await expect(sessionStateOf(closed)).toHaveText("Done");
-    await expect(closed).toContainText(
-      `Named done-Open Dough · Ad hoc · ${text}`,
-    );
+    await expect
+      .poll(() => claudeSessionNameOf(dashboard, sessionId))
+      .toBe(`done-Open Dough · Ad hoc · ${text}`);
     await expect(closed).not.toContainText("Shown in terminal");
     await expect(sessionEntriesIn(recent)).toHaveCount(0);
   });

@@ -10,6 +10,7 @@
 // reported session is ./agent-terminal-done-report.spec.ts. Real start, launch, installed reporting
 // command, store and page; only the synthetic `claude` and GitHub are fakes.
 
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import type { Locator, Page } from "@playwright/test";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
@@ -172,10 +173,10 @@ test("a session not reported complete asks first with its situation; Keep open a
     await expect(entryA).toHaveCount(0);
     const doneA = await shownDoneSessionEntriesOf(page, titleA);
     await expect(sessionStateOf(doneA)).toHaveText("Done");
-    await expect(doneA).toContainText(`Intended name ${doneName}`);
     await expect(doneA).toContainText(
       "Claude Code rename failed: The session was still working when the wait ended.",
     );
+    expect(claudeSessionNameOf(dashboard, storyA.sessionId)).not.toBe(doneName);
     expect(dashboard.claudeAttaches().slice(attachesBefore)).toEqual([]);
     expect(dashboard.claudeStopCalls().slice(before)).toEqual([
       expect.objectContaining({ argv: ["stop", shortId] }),

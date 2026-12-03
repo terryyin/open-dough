@@ -15,7 +15,7 @@ import {
   expectProjectChoice,
   chooseProject,
   parts,
-  sessionEntriesIn,
+  sessionEntryShowing,
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -85,9 +85,7 @@ test("card, Recently done and sidebar review the retained report with attention,
   await expect(recent).toHaveCount(0);
   // After publication, the Done card keeps the same passive report access.
   await show(journey.completed);
-  const local = sessionEntriesIn(recent).filter({
-    hasText: native.threadId,
-  });
+  const local = sessionEntryShowing(recent, `codex:${native.threadId}`);
   await readFinalReport(local);
   await expect(reportText).toHaveText(report);
   await closeSidePanel(panel);

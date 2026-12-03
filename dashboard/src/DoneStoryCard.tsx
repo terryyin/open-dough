@@ -1,11 +1,9 @@
 // One done story in Recently done, from its published done record
-// (`./doneRecord.ts`): its title and identity, when it was done, and, as a
-// Taken card's scan line names its developer, the agent with its portrait,
-// the recorded developer's name, and the agent's host beside its mark, for
-// example "Yui-chan · Terry Yin · Claude Code". A record naming no agent shows
-// none. Until its record is read, the card holds its place in the list under
-// the identity and completion time the done catalog names, saying the record
-// is being read, or why it was not. It is a story fact, published for every
+// (`./doneRecord.ts`): its title and identity and when it was done; each of
+// its sessions names its own agent, developer and AI tool. Until its record
+// is read, the card holds its place in the list under the identity and
+// completion time the done catalog names, saying the record is being read,
+// or why it was not. It is a story fact, published for every
 // machine. Inside it, read or not, are the marked-done sessions this machine
 // keeps for the story and its follow-ups, newest first, then the published
 // sessions no retained one reports to, each on the completed session card
@@ -21,10 +19,7 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
-import { RecordedAgent } from "./AgentPortrait.tsx";
-import { RecordedHost } from "./AssignmentRecords.tsx";
 import type { DoneStory } from "./doneRecord.ts";
-import { HumanName } from "./HumanCredit.tsx";
 import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
@@ -74,25 +69,6 @@ export function DoneStoryCard({
 }) {
   const heading = useId();
   const title = story?.title ?? identity;
-  const { developer, agent, host } = story ?? {};
-  const facts = [
-    ...(agent === undefined
-      ? []
-      : [
-          {
-            key: "agent",
-            fact: (
-              <RecordedAgent agent={agent} className="owner-fact owner-agent" />
-            ),
-          },
-        ]),
-    ...(developer === undefined
-      ? []
-      : [{ key: "developer", fact: <HumanName name={developer} /> }]),
-    ...(agent === undefined || host === undefined
-      ? []
-      : [{ key: "host", fact: <RecordedHost host={host} /> }]),
-  ];
   // Own sessions and story follow-ups, oldest first; listed newest first.
   const nested = [...sessions, ...followUps].toSorted(
     (one, other) => Date.parse(one.launchedAt) - Date.parse(other.launchedAt),
@@ -116,18 +92,6 @@ export function DoneStoryCard({
       </p>
       {said !== undefined && (
         <p className={said.gap ? "assignment-gap" : "quiet"}>{said.words}</p>
-      )}
-      {facts.length > 0 && (
-        <p className="story-card-owner">
-          <span className="owner-line">
-            {facts.map(({ key, fact }, index) => (
-              <span key={key}>
-                {index > 0 && " · "}
-                {fact}
-              </span>
-            ))}
-          </span>
-        </p>
       )}
       {ciFollowUp}
       {nested.length > 0 && (

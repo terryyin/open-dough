@@ -129,15 +129,12 @@ test("a done story's card holds this machine's open and closed sessions for it, 
     expect(getComputedStyle(closed.element()).backgroundColor).toBe(
       raisedSurface(closed.element()),
     );
-    // In-card text: the entry reads in its card's colour, its local facts quiet.
+    // In-card text: the entry reads in its card's colour, not quiet.
     const cardColour = getComputedStyle(
       doneCard(executed.title).element(),
     ).color;
-    const quiet = quietText(closed.element());
-    expect(cardColour).not.toBe(quiet);
+    expect(cardColour).not.toBe(quietText(closed.element()));
     expect(getComputedStyle(closed.element()).color).toBe(cardColour);
-    const local = closed.element().querySelector(".launch-local");
-    expect(local && getComputedStyle(local).color).toBe(quiet);
   }
   const local = doneCard(executed.title).getByRole("article", {
     name: "Refinement session",

@@ -28,8 +28,11 @@ async function disclose(scope: Locator, control: Locator): Promise<Locator> {
 
 export const sessionActions = (scope: Locator) =>
   disclose(scope, sessionActionsControl(scope));
-export const sessionDetails = (scope: Locator) =>
-  disclose(scope, sessionDetailsControl(scope));
+// An entry without Session details fails here rather than reading on.
+export async function sessionDetails(scope: Locator): Promise<Locator> {
+  await expect(sessionDetailsControl(scope)).toHaveCount(1);
+  return disclose(scope, sessionDetailsControl(scope));
+}
 
 // Collapse Session details when the disclosure is expanded. Opening stays on
 // sessionDetails so callers keep a single open/close pair.

@@ -96,11 +96,7 @@ test.describe("marking a card's session done", () => {
       await expect(disclosure).toContainText("1");
       await shownDoneSessionEntriesOf(page, readyStory);
       const entry = sessionEntryShowing(story, `claude:${unavailable}`);
-      await expect(entry).toContainText(`Session ${unavailable}`);
       await expect(sessionStateOf(entry)).toHaveText("Done");
-      await expect(entry).toContainText(
-        `Intended name done-Open Dough · Execution · ${readyStory}`,
-      );
       await expect(entry).toContainText(
         "Claude Code rename failed: The session is no longer running, so it was not renamed.",
       );

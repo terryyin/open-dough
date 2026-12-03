@@ -50,13 +50,13 @@ export async function expectMixedContinuation(
   await expect(
     parts(page)
       .recentlyDone.getByRole("article")
-      .filter({ hasText: "Refinement started in Codex" }),
+      .filter({ hasText: /Refinement[\s\S]*Codex/ }),
   ).toHaveCount(0);
   // A Claude session marked done to allow the Codex launch stays Done.
   const claude = await shownDoneSessionEntriesOf(
     page,
     story,
-    "Refinement started in Claude Code",
+    /Refinement[\s\S]*Claude Code/,
   );
   await expect(claude.locator("p", { hasText: /^Continue in / })).toHaveCount(
     0,

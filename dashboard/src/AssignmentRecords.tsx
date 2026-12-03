@@ -82,8 +82,8 @@ export function RecordedFacts({
   ));
 }
 
-// A recorded host as every assignment shows it, beside its mark; a done
-// story's card shows its agent's host the same way.
+// A recorded host as every assignment shows it, beside its mark; a completed
+// session's card shows its AI tool the same way.
 export function RecordedHost({ host }: { host: AgentHost }) {
   return <RecordedFact kind="host" {...hostFact(host)} />;
 }

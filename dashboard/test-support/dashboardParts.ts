@@ -95,16 +95,15 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // A story's Done session entries wherever the Board places them: in its
 // unfinished card's Done history, or in Recently done, standalone or inside
-// its done card. Optionally narrowed by visible text such as a session id.
-// Placement is proved by the Board rule's own tests (`../src/columnSessions.ts`);
-// journeys read Done sessions here, so a placement change edits only this
-// reading. A collapsed Done history mounts no entries; use
-// `shownDoneSessionEntriesOf` to open it. Inside its done card, a story's own
-// session is named for its workflow alone.
+// its done card. Optionally narrowed by the native id of the session it shows
+// or by visible text. Placement is proved by `../src/columnSessions.ts`'s tests.
+// A collapsed Done history mounts no entries; `shownDoneSessionEntriesOf`
+// opens it. Inside its done card, a story's own session is named for its
+// workflow alone.
 export const doneSessionEntriesOf = (
   page: Page,
   story: string,
-  hasText?: string | RegExp,
+  narrowed?: string | RegExp,
 ) => {
   const { backlog, taken, recentlyDone } = parts(page);
   const named = { name: story, exact: true };
@@ -124,7 +123,9 @@ export const doneSessionEntriesOf = (
         .getByRole("list", { name: "Sessions", exact: true })
         .getByRole("article", { name: / session$/ }),
     );
-  return hasText === undefined ? all : all.filter({ hasText });
+  if (typeof narrowed !== "string")
+    return narrowed ? all.filter({ hasText: narrowed }) : all;
+  return all.and(page.locator(showingSession(narrowed)));
 };
 
 // Those entries once present, opening a collapsed Done history that holds
@@ -132,9 +133,9 @@ export const doneSessionEntriesOf = (
 export async function shownDoneSessionEntriesOf(
   page: Page,
   story: string,
-  hasText?: string | RegExp,
+  narrowed?: string | RegExp,
 ) {
-  const entries = doneSessionEntriesOf(page, story, hasText);
+  const entries = doneSessionEntriesOf(page, story, narrowed);
   const { board } = parts(page);
   const collapsed = storyCardDoneDisclosure(
     board.getByRole("article", { name: story, exact: true }),
@@ -169,10 +170,13 @@ export const storyCardUnreadReportsOf = (card: Locator) =>
 export const sessionEntriesIn = (scope: Locator) =>
   scope.locator(".session-entry");
 
-// The entry within a scope that shows the session this key names
-// (`claude:<native id>`); the Board shows each session once.
-export const sessionEntryShowing = (scope: Locator, key: string) =>
-  scope.locator(`[data-shows-session="${key}"]`);
+// The entry within a scope that shows a session, named by its key
+// (`claude:<native id>`) or by its native id alone; the Board shows each
+// session once.
+const showingSession = (session: string) =>
+  `[data-shows-session="${session}"], [data-shows-session$=":${session}"]`;
+export const sessionEntryShowing = (scope: Locator, session: string) =>
+  scope.locator(showingSession(session));
 
 // The state words a session entry shows, on a card, in Done history, or in
 // Recently done.
@@ -215,17 +219,15 @@ export const sessionUnreadReportOf = (entry: Locator) =>
 export const sessionProblemOf = (entry: Locator) =>
   entry.locator(".launch-problem");
 
-// The line naming an entry's session, shown once Session details is open.
-export const sessionIdLineOf = (entry: Locator, sessionId: string) =>
-  entry.getByText(`Session ${sessionId}`, { exact: true });
-
-// The session id a session entry names, on a card or in Recently done.
+// The native id of the session an entry shows, on a card or in Recently done.
 export async function sessionNamedBy(record: Locator): Promise<string> {
-  const id = await record
-    .locator("p", { hasText: /^Session / })
-    .locator("code")
-    .textContent();
-  return id ?? "?";
+  const key = await record.evaluate((element) =>
+    (
+      element.closest("[data-shows-session]") ??
+      element.querySelector("[data-shows-session]")
+    )?.getAttribute("data-shows-session"),
+  );
+  return key?.slice(key.indexOf(":") + 1) ?? "?";
 }
 
 // The agent roster: its members, one member by its agent's name, the card

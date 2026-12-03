@@ -79,7 +79,7 @@ test.describe("retained launches in their current column homes", () => {
       ])[],
     ) => {
       await expect(entries).toHaveCount(0);
-      for (const [title, workflow, sessionId] of sessions) {
+      for (const [title, workflow] of sessions) {
         const closed = title === readyStory && workflow === "Refinement";
         const entry = closed
           ? await shownDoneSessionEntriesOf(page, title)
@@ -87,8 +87,6 @@ test.describe("retained launches in their current column homes", () => {
         await expect(entry).toHaveAccessibleName(
           storyCardSessionName(workflow),
         );
-        await expect(entry).toContainText(`${workflow} started in Claude Code`);
-        await expect(entry).toContainText(`Session ${sessionId}`);
         await expect(await entryTerminalControl(entry)).toBeVisible();
       }
     };
