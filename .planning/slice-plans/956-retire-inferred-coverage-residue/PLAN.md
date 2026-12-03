@@ -57,7 +57,7 @@ release that no longer encounters those records.
 ### 1. Retire the duplicate adapter planning-skip journey
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Delete `e2e/intent/intent-ci-comparison-adapter-planning-skip.spec.ts` and
@@ -70,6 +70,9 @@ that none still selects or cites it.
 Proof: Run Browser and Backend below. The proof map identifies the surviving
 observations. The browser selector also covers the provider-skip control
 with the same repository fixture.
+
+Result: Browser passed 5 cases in 42.3 s and Backend passed 19. No tracked
+file or runner selector names `adapter-planning-skip`.
 
 ### 2. Describe the current comparison and landed-history rules
 
