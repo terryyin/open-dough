@@ -67,10 +67,10 @@ The tested fixture changes have exhausted their reach. The remaining real
 Git operations, startup and deadline observations need different setup or
 proof boundaries for a gain of that size. The recorded Git build candidate
 has no demonstrated path to a 150-case improvement. Retain the supported
-changes from all four slices. Keep the story Taken and the majority
-criterion open. Before extending the plan, identify a shared strategy with
-enough reach and equivalent evidence for the affected behavior, or get the
-developer's decision on the criterion.
+changes from all four slices. The developer selected one final improvement:
+run the existing Playwright runner integration checks in E2E CI, then land
+and finish. The original majority benchmark remains unmet. The backend,
+frontend and E2E shard counts keep their existing values.
 
 ## Ordered slices
 
@@ -120,6 +120,19 @@ Require three consecutive passes when changing asynchronous synchronization.
 Behavior: Remove repeated process setup and use observable completion or
 controlled deadlines when the owning boundary supports them. Keep actual
 process termination and transport observations for the respective contracts.
+
+### 5. Run Playwright runner checks alongside E2E
+Type: Structure
+Status: planned
+Proof: A separate Node Vitest command runs the relocated process lifecycle,
+CLI entry and proof-record interruption cases with Playwright available.
+CI runs that command once with the E2E prerequisites. Each backend shard
+skips Chromium acquisition and its runner discovers none of the moved
+cases. Retain direct Node reporter proof and the current shard counts.
+
+Structure: Move the three runner-integration specs without weakening their
+assertions. Preserve frontend's Chromium provider, the browser-enabled E2E
+suite and the root npm installation.
 
 ## Learnings
 
@@ -273,3 +286,25 @@ Across the whole backend group, the original shard wall times were 58.96 s,
 133.35 s and 71.24 s, versus 73.33 s, 170.93 s and 52.88 s after all four
 slices. The middle shard took 198.72 s in the preceding run. The targeted
 family gains held, while the whole-group comparison shows no overall gain.
+
+Slice 5 moved all 11 Playwright runner cases to `dashboard/runner-tests`.
+Their assertions, fixtures and per-case timeouts remain in place. E2E CI
+runs the Node command once, after the first shard's normal reports, without
+the earlier E2E invocation's deadline. Each backend shard skips Chromium
+acquisition while the frontend and E2E browser suites keep their setup.
+The diagnostic container also runs the new command.
+
+The local runner command passed all 11 cases in 30.29 s on AC with Node
+24.21.0. The normal backend entry passed 26 focused cases using an empty
+Chromium browser directory. Its full listing included the OS process
+observation case and excluded all three relocated specs. Dashboard
+typechecking, native workflow and diagnostic container checks passed.
+The final CI contract passed eight cases. The reusable workflow's actual
+step command passed all 11 cases in 29.22 s with an expired parent E2E
+deadline set deliberately, confirming the follow-on step gets its own
+execution window.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e:runner
+npm run --silent lint -- --authored && PLAYWRIGHT_BROWSERS_PATH="$empty_browser_dir" caffeinate -s -i npm run test:dashboard:backend -- 'backend-tests/(observation/run-process-observation|intent/proof-record|runtime/(quiet-reporter|runner-ownership))' --workers=2
+```

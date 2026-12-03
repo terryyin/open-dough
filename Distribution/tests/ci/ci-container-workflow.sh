@@ -50,9 +50,9 @@ fi
 
 # The diagnostic image bootstraps system libraries on bare Ubuntu; native CI
 # uses the runner's libraries and the locked local Playwright package. The
-# diagnostic runs the workflow's type-check and every browser test group's
-# command together. CI type-checks once in ci.yml's lint job. Each browser
-# job installs Chromium before it runs its suite.
+# diagnostic runs the workflow's type-check, suites and runner checks
+# together. CI type-checks once in ci.yml's lint job. Browser-enabled
+# jobs install Chromium before they run their suites.
 # The diagnostic lists type-check first, independently of CI's acquisition
 # order. A substitute `docker` accepts every call and keeps the steps the
 # script hands to its container.
@@ -106,6 +106,7 @@ if ! {
     /^      - / { anchor = "" }
     /^      - &/ { anchor = substr($0, 10) }
     /^      command: / { print "npm run " substr($0, 16) }
+    /^      runner-checks-command: / { print "npm run " substr($0, 30) }
     frontend && /^      - \*/ { setup(anchored[substr($0, 10)]) }
     /^        run: / {
       command = substr($0, 14)
@@ -121,6 +122,6 @@ if ! {
   ' "${workflow}"
 } > "${temporary_dir}/ci-groups" \
   || ! diff -- "${temporary_dir}/stated-groups" "${temporary_dir}/ci-groups" >&2; then
-  echo 'FAIL: the lint job must type-check after npm ci, and each browser job must install Chromium before its suite.' >&2
+  echo 'FAIL: the diagnostic container must run CI setup, suites and runner checks.' >&2
   exit 1
 fi

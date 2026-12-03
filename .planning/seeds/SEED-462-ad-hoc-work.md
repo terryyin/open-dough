@@ -22,3 +22,8 @@ run. Target the slowest fifth and bring most of that cohort below 100 ms per
 case by removing shared costs. Keep coverage of each distinct behavior and
 representative real integrations. Remove duplicate proof and production code
 confirmed to have no consumer.
+
+**Closure decision.** After reviewing the measured gains and remaining gap,
+the developer asked to move the Playwright runner checks to E2E CI, land,
+and finish this work. Close after that separation is verified. Keep the
+100 ms majority as the original benchmark and report its measured shortfall.

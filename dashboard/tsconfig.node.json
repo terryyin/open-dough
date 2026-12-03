@@ -12,9 +12,11 @@
     "vite.config.mts",
     "frontend.vitest.config.mts",
     "backend.vitest.config.mts",
+    "runner.vitest.config.mts",
     "server",
     "test-support",
     "backend-tests",
+    "runner-tests",
     "../e2e"
   ]
 }

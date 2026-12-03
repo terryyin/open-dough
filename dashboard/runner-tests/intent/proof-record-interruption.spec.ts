@@ -17,7 +17,7 @@ import {
   openProof,
   proofFixtures,
   temporaryProof,
-} from "../support/directProofRecord.ts";
+} from "../../backend-tests/support/directProofRecord.ts";
 
 afterAll(removeProofDirectories);
 
