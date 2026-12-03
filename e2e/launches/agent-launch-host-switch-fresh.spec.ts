@@ -19,7 +19,6 @@ import {
 import {
   installRefinementSkill,
   openTakenBacklog,
-  showOptions,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
@@ -115,7 +114,7 @@ test("story launch Host switch shows Codex options observed after the switch wit
   // The dialog's accessible name follows its Host.
   await launch.chooseHost("codex");
   await launch.showsName("Start refinement in Codex");
-  await showOptions(launch.dialog);
+  await launch.options.show();
   await expect(
     launch.dialog.getByRole("checkbox", { name: "Option B", exact: true }),
   ).toBeVisible();

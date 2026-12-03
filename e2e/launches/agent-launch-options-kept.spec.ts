@@ -15,11 +15,7 @@ import {
   untilPageRequestsAnswered,
   whileNotingChecks,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
-import {
-  groupedOptions,
-  showOptions,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { groupedOptions } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -52,8 +48,8 @@ async function refuseAWithC(
   startDialog: LaunchDialog,
 ) {
   const { dialog } = startDialog;
-  const choices = storyLaunchChoices(dialog);
-  await showOptions(dialog);
+  const choices = startDialog.options;
+  await choices.show();
   await choices.groupChoice("Approach", "A").check();
   await choices.chooseOption("C");
   await origin.publishRevision(
@@ -88,8 +84,8 @@ test("a launch the boundary refuses says Launch failed naming the option, and th
   dashboard.claudeScenario("launched");
   const startDialog = await board.open(notRefinedStory, "Refinement");
   const { dialog } = startDialog;
-  const choices = storyLaunchChoices(dialog);
-  await showOptions(dialog);
+  const choices = startDialog.options;
+  await choices.show();
   await expect(choices.groupChoice("Approach", "A")).toBeChecked();
   await expect(
     dialog.getByText("Not offered any more, so not sent: --c.", {

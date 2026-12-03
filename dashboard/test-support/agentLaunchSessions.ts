@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   agentLaunchEndpoint,
   type AttemptObservation,
+  type MachineAnswer,
 } from "../src/agentLaunch.ts";
 import {
   sessionsAudienceParameter,
@@ -38,6 +39,14 @@ export async function alertsAnswered(
   server: DashboardServer,
 ): Promise<unknown> {
   return (await sessionsAnswer<{ alerts: unknown }>(server)).alerts;
+}
+
+// Where feedback maintenance stands, as the boundary answers the machine's
+// sessions.
+export async function feedbackMaintenanceAnswered(
+  server: BoundaryAddress,
+): Promise<MachineAnswer["feedbackMaintenance"]> {
+  return (await sessionsAnswer<MachineAnswer>(server)).feedbackMaintenance;
 }
 
 // The machine's sessions as the boundary answers them: every project's kept

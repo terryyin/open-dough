@@ -6,11 +6,7 @@ import path from "node:path";
 import { realpathSync } from "node:fs";
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import {
-  groupedOptions,
-  showOptions,
-  storyLaunchChoices,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { groupedOptions } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -50,8 +46,8 @@ test.describe("exclusive refinement choices", () => {
     const board = await openInstalledStoryBoard(page, origin);
     const startDialog = await board.open(notRefinedStory, "Refinement");
     const { dialog } = startDialog;
-    const choices = storyLaunchChoices(dialog);
-    await showOptions(dialog);
+    const choices = startDialog.options;
+    await choices.show();
     await expect(
       choices.optionGroup("Approach").getByRole("radio"),
     ).toHaveCount(3);
@@ -122,7 +118,7 @@ for (const { name, revision, line } of unavailable) {
       const board = await openInstalledStoryBoard(page, origin);
       const startDialog = await board.open(notRefinedStory, "Refinement");
       const { dialog } = startDialog;
-      await storyLaunchChoices(dialog).showsNoOptions(
+      await startDialog.options.showsNoOptions(
         `Options are not offered: ${line}. Refinement starts straightforwardly.`,
       );
 
@@ -160,7 +156,7 @@ test.describe("a skill that is not installed", () => {
     const board = await openInstalledStoryBoard(page, origin);
     const startDialog = await board.open(notRefinedStory, "Refinement");
     const { dialog } = startDialog;
-    await storyLaunchChoices(dialog).showsNoOptions(
+    await startDialog.options.showsNoOptions(
       "Options are not offered: the installed dough-story-refinement skill in this project has no options file. Refinement starts straightforwardly.",
     );
     const main = await originMain(origin);

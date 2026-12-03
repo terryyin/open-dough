@@ -254,7 +254,7 @@ s7-e2e-1 (36 passed), s7-e2e-2 (13 passed), r7-typecheck-1, r7-e2e-1
 ### 8. The standalone helpers retire
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Delete the interim forwards, the standalone Start helper and the replaced
@@ -267,6 +267,21 @@ owner may locate the dialog's Start. The old helper names must have no hits.
 
 Proof: Typecheck, then **Remaining** with the changed files, and the
 search result. Then run **Every affected spec** once.
+
+Learnings: `LaunchDialog.options` (`support/launchOptions.ts`) replaces
+`storyLaunchChoices`, reading the dialog fresh on each call;
+`showsModels` and `cancel` live on the object. The search leaves only
+other controls: the story card's `/^Start /`, the project row's
+`/^Start session$/` text, `/^Starting a session in /` progress and
+`/^Start session in /`. **Every affected spec** ran 630 tests in 17.9 min
+(629 passed). `feedback-maintenance-due-row.spec.ts` failed once because
+its revision poll did not wait for the due check's later read; it now
+waits for the sessions answer's row (`answeredRow`), 30 of 30 under
+parallel pressure. Proof: s8-typecheck-2, s8-e2e-1 (26 passed),
+s8-e2e-all, s8-fix-typecheck, s8-fix-pressure-after; after the refactor pass
+(`LaunchOptions.show()`, one `groupRadio`), r8-typecheck-2 and r8-e2e (19
+passed); the coordinator gave the object its `host` field for the two
+remaining raw Host reads, c8-host (5 passed).
 
 ## Story obligations
 
@@ -298,7 +313,7 @@ Disposition: proved by slice 6: all 11 `responsive-session-*` specs passed in ru
 ### G3. Interim forwards and old openStartSession shape (first reported in slice 1)
 Reported: slice 1 — "openStartSession keeps its old shape, because its start locator field clashes with the object's start() action; old free functions forward to the object."
 Story clause: "Consolidate the existing launch support in `dashboard/test-support/`, including the standalone Start helper"
-Disposition: interim until slices 2, 3, 4, 5, 6, 7, 8
+Disposition: proved by slice 8: the interim forwards, `openStartSession` and `storyLaunchChoices` are deleted; the Slice 8 search finds no old helper names and the dialog's Start located only in `LaunchDialog` (report slice-8-report.md; runs s8-typecheck-2, s8-e2e-1, s8-e2e-all with 629 of 630 passed and the one flaky failure repaired in s8-fix-pressure-after, 30 passed)
 
 ### G7. Story-card launches still open through the old shape (first reported in slice 3)
 Reported: slice 3 — "agent-launch-story-card, -story-card-problems and -story-card-open-session still press Start through installedStoryBoard.open, which still returns the old { dialog, instruction, chooseOneShot, submit } shape; its touch mode taps Start, and LaunchDialog has no way to tap Start yet."

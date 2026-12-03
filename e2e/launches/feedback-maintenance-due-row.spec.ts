@@ -9,6 +9,7 @@ import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage
 import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { dayFromToday } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
+  answeredRow,
   invocation,
   launchedInput,
   maintenanceRecords,
@@ -73,6 +74,10 @@ test("the row says running while the automatic session is open and, once it ends
     await expect
       .poll(() => confirmation(server))
       .toMatchObject({ revision: admitted });
+    // A check after the session ended has read the date it served again.
+    await expect
+      .poll(() => answeredRow(server))
+      .toEqual({ kind: "incomplete", due });
     await openDashboard(page, server, admitted);
     await expect(row(page)).toHaveText(
       `Feedback maintenance due since ${due}; its automatic session did not complete`,

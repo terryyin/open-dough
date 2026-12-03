@@ -146,7 +146,7 @@ export async function expectSubmitted(launch: LaunchDialog) {
     "Startup is underway and can no longer be cancelled here.",
   );
   await expect(dialog.getByRole("textbox")).toBeDisabled();
-  await expect(dialog.getByRole("combobox", { name: "Host" })).toBeDisabled();
+  await expect(launch.host).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();

@@ -1,59 +1,29 @@
 // The launch dialog's controls, a story's or the project's Start session: its
-// name, which follows the workflow and Host, the Host selection, a choice's
-// radio, the Start button, and the base CI and existing-changes warnings.
+// name, which follows the workflow and Host, the Host, model and effort, its
+// Options, a choice's radio, the draft, Start and Cancel, and the base CI and
+// existing-changes warnings.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { StoryWorkflow } from "../storyActionNames.ts";
 import { tapWhereShown } from "../controlReachability.ts";
 import { pickImagesInDialog } from "./launchAttachmentFixtures.ts";
-
-export const radio = (dialog: Locator, group: string, name: string) =>
-  dialog
-    .getByRole("group", { name: group })
-    .getByRole("radio", { name, exact: true });
+import { groupRadio, LaunchOptions } from "./launchOptions.ts";
 
 // Each Host as a launch dialog's name ends with it.
-export const hostNames = {
+const hostNames = {
   claude: "Claude Code",
   codex: "Codex",
   cursor: "Cursor",
 } as const;
 export type LaunchHost = keyof typeof hostNames;
 
-// A story's launch dialog, found by the name that follows its workflow and
-// Host.
-export const storyLaunchDialog = (
-  page: Page,
-  workflow: StoryWorkflow,
-  host: LaunchHost = "claude",
-) => new LaunchDialog(page, { workflow }, host).dialog;
-
-// Selects the open launch dialog's Host, a story's or the project's.
-export const selectHost = (scope: Page | Locator, host: LaunchHost) =>
-  scope.getByLabel("Host", { exact: true }).selectOption(host);
-
-// Selects the open story launch dialog's Host and returns the dialog as it is
-// then named.
-export async function chooseHost(
-  page: Page,
-  workflow: StoryWorkflow,
-  host: LaunchHost,
-) {
-  const launch = await new LaunchDialog(page, { workflow }).chooseHost(host);
-  return launch.dialog;
-}
-
-export const startButton = (dialog: Locator) =>
-  dialog.getByRole("button", { name: "Start", exact: true });
+const selectHost = (page: Page, host: LaunchHost) =>
+  page.getByLabel("Host", { exact: true }).selectOption(host);
 
 const draftNames = {
   story: "Instruction (optional)",
   project: "What would you like to talk about? (optional)",
 } as const;
-
-// The draft field of a story's or the project's launch dialog.
-export const draftField = (dialog: Locator, of: keyof typeof draftNames) =>
-  dialog.getByRole("textbox", { name: draftNames[of] });
 
 const baseCiWarnings = {
   failed: { heading: "Base CI failed", proceed: "Continue on failing base" },
@@ -69,10 +39,7 @@ const baseCiWarnings = {
 
 // The launch dialog's base CI warning for one judged state: its heading, which
 // takes focus, and its Back and Continue controls.
-export function baseCiWarning(
-  scope: Page | Locator,
-  state: keyof typeof baseCiWarnings,
-) {
+function baseCiWarning(scope: Locator, state: keyof typeof baseCiWarnings) {
   const { heading, proceed } = baseCiWarnings[state];
   return {
     heading: scope.getByRole("heading", { name: heading }),
@@ -82,7 +49,7 @@ export function baseCiWarning(
 }
 
 // Whichever base CI warning's Continue is offered in `scope`.
-export const baseCiProceed = (scope: Page | Locator) =>
+const baseCiProceed = (scope: Page | Locator) =>
   scope.getByRole("button", {
     name: new RegExp(
       Object.values(baseCiWarnings)
@@ -93,7 +60,7 @@ export const baseCiProceed = (scope: Page | Locator) =>
 
 // The launch dialog's warning about existing changes in the execution
 // checkout: its heading, which takes focus, and its Back and Continue controls.
-export function existingChangesWarning(scope: Page | Locator) {
+function existingChangesWarning(scope: Locator) {
   return {
     heading: scope.getByRole("heading", {
       name: "Existing changes in the execution checkout",
@@ -135,12 +102,22 @@ export class LaunchDialog {
   }
 
   get startButton() {
-    return startButton(this.dialog);
+    return this.dialog.getByRole("button", { name: "Start", exact: true });
   }
 
   get draft() {
     const of = "workflow" in this.context ? "story" : "project";
-    return draftField(this.dialog, of);
+    return this.dialog.getByRole("textbox", { name: draftNames[of] });
+  }
+
+  // The dialog's Options, as the dialog is named when they are read.
+  get options() {
+    return new LaunchOptions(() => this.dialog);
+  }
+
+  // The dialog's Host field, as the dialog is named when it is read.
+  get host() {
+    return this.dialog.getByLabel("Host", { exact: true });
   }
 
   get model() {
@@ -152,7 +129,7 @@ export class LaunchDialog {
   }
 
   radio(group: string, name: string) {
-    return radio(this.dialog, group, name);
+    return groupRadio(this.dialog, group, name);
   }
 
   async chooseHost(host: LaunchHost) {
@@ -163,6 +140,12 @@ export class LaunchDialog {
 
   async chooseModel(model: string) {
     await this.model.selectOption(model);
+    return this;
+  }
+
+  async showsModels(selected: string, labels: string[]) {
+    await expect(this.model).toHaveValue(selected);
+    await expect(this.model.locator("option")).toHaveText(labels);
     return this;
   }
 
@@ -183,6 +166,11 @@ export class LaunchDialog {
 
   async attach(files: string[]) {
     await pickImagesInDialog(this.page, this.dialog, files);
+    return this;
+  }
+
+  async cancel() {
+    await this.dialog.getByRole("button", { name: "Cancel" }).click();
     return this;
   }
 

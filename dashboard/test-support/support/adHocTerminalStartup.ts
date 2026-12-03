@@ -15,6 +15,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import { openInstalledStoryBoard } from "../installedStoryCardPage.ts";
 import { catalogOrigin } from "./catalogProjectOrigin.ts";
 import { launchWaitMs } from "./launchWait.ts";
+import { openProjectLaunch } from "../startSessionPage.ts";
 
 // While withheld, the page reads every launch attempt of this machine as still
 // starting, though its session may already be listed: the window between the
@@ -82,9 +83,6 @@ export async function openWhileStarting(
     await passOnePace();
   };
   await openInstalledStoryBoard(page, catalogOrigin(dashboard.home));
-  const dialog = page.getByRole("dialog", {
-    name: "Start a session in Open Dough in Claude Code",
-  });
   const panel = terminalPanel(page);
   const { rows } = terminalScreenParts(panel);
   const shows = async (text: string) => {
@@ -94,10 +92,8 @@ export async function openWhileStarting(
     }
     expect(await rows.textContent()).toContain(text);
   };
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  await dialog.getByRole("button", { name: "Start" }).click();
+  const launch = await openProjectLaunch(page, "Open Dough");
+  await launch.start();
   const entry = sessionEntriesIn(parts(page).taken);
   await expect
     .poll(() => recordsOf(dashboard, "open-dough"), { timeout: launchWaitMs })

@@ -7,7 +7,6 @@ import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
-import { storyLaunchChoices } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedIdentity,
@@ -45,17 +44,16 @@ test("the refinement dialog offers Model after the instruction on Default, and c
   const board = await openInstalledStoryBoard(page, origin);
   const startDialog = await board.open(notRefinedStory, "Refinement");
   const { dialog, draft: instruction } = startDialog;
-  const selection = storyLaunchChoices(dialog);
-  await expect(selection.model).toBeVisible();
-  await selection.showsModels("", choices);
+  await expect(startDialog.model).toBeVisible();
+  await startDialog.showsModels("", choices);
   const [field, model] = await Promise.all([
     instruction.boundingBox(),
-    selection.model.boundingBox(),
+    startDialog.model.boundingBox(),
   ]);
   if (!field || !model) throw new Error("not laid out");
   expect(model.y).toBeGreaterThanOrEqual(field.y + field.height);
 
-  await selection.chooseModel("opus");
+  await startDialog.chooseModel("opus");
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
   await startDialog.start();
@@ -82,7 +80,6 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
   const board = await openInstalledStoryBoard(page, origin);
   const startDialog = await board.open(readyStory, "Execution");
   const { dialog } = startDialog;
-  const selection = storyLaunchChoices(dialog);
   const efforts = [
     "low",
     "medium (Open Dough default)",
@@ -90,11 +87,11 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
     "xhigh (about 3× the cost of medium)",
     "max (about 7× the cost of medium)",
   ];
-  await expect(selection.effort.locator("option")).toHaveText(efforts);
-  await expect(selection.effort).toHaveValue("medium");
-  await selection.chooseModel("opus");
-  await expect(selection.effort.locator("option")).toHaveText(efforts);
-  await selection.chooseEffort("high");
+  await expect(startDialog.effort.locator("option")).toHaveText(efforts);
+  await expect(startDialog.effort).toHaveValue("medium");
+  await startDialog.chooseModel("opus");
+  await expect(startDialog.effort.locator("option")).toHaveText(efforts);
+  await startDialog.chooseEffort("high");
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
@@ -179,7 +176,7 @@ test("a refused launch with Opus says Launch failed beside its action, closes th
   const board = await openInstalledStoryBoard(page, origin);
   const startDialog = await board.open(readyStory, "Execution");
   const { dialog } = startDialog;
-  await storyLaunchChoices(dialog).chooseModel("opus");
+  await startDialog.chooseModel("opus");
   await startDialog.start();
 
   await expect(dialog).toBeHidden();

@@ -23,7 +23,6 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
-import { showOptions } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -63,7 +62,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
   const { dialog } = launchDialog;
   await expect(dialog).toContainText("Start also publishes");
   await (await launchDialog.chooseModel("native-luna")).chooseEffort("low");
-  await showOptions(dialog);
+  await launchDialog.options.show();
   await dialog.getByRole("checkbox", { name: /Explore/ }).check();
   native.refuseCreation = true;
   const acceptance = nextAcceptedAttemptId(page);
@@ -153,10 +152,8 @@ test("Codex refusal retains its published preparation; the page resumes the same
     expect(restarted.claudeLaunchCalls()).toEqual([]);
     const reopened = await pressStoryStart(card, "refinement", "codex");
     await reopened.expectShown();
-    await expect(dialog.getByLabel("Host", { exact: true })).toHaveValue(
-      "codex",
-    );
-    await expect(dialog.getByLabel("Host", { exact: true })).toBeDisabled();
+    await expect(reopened.host).toHaveValue("codex");
+    await expect(reopened.host).toBeDisabled();
     await expect(dialog).toContainText(
       "This start requested Codex with native-luna model.",
     );
@@ -167,7 +164,7 @@ test("Codex refusal retains its published preparation; the page resumes the same
     await expect(reopened.model.locator("option")).toHaveCount(
       native.models.length + 1,
     );
-    await showOptions(dialog);
+    await reopened.options.show();
     await dialog.getByRole("checkbox", { name: /Explore/ }).check();
     await reopened.fillDraft("Focus on the examples.");
     native.refuseCreation = false;

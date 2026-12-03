@@ -11,7 +11,6 @@ import {
   startDashboardServer,
   sharedDashboardBuild,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
-import { storyLaunchChoices } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -90,22 +89,21 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   const launch = await board.open(notRefinedStory, "Refinement");
   const flag = "--codex-only";
   const draft = "Ask me about scope.";
-  await storyLaunchChoices(launch.dialog).chooseOption("Explore");
+  await launch.options.chooseOption("Explore");
   await launch.chooseModel("opus");
   await origin.publishRevision(codexRefinementOptionsRevision(flag));
   await launch.chooseHost("codex");
   await launch.showsName("Start refinement in Codex");
-  const choices = storyLaunchChoices(launch.dialog);
-  await choices.showsRemovedOption(
+  await launch.options.showsRemovedOption(
     "Explore",
     "Not offered any more, so not sent: --explore.",
   );
-  await choices.showsModels("", [
+  await launch.showsModels("", [
     "Use Codex setting",
     "Native Sol",
     "Native Luna",
   ]);
-  await choices.chooseOption("Codex option");
+  await launch.options.chooseOption("Codex option");
   await launch.fillDraft(draft);
   const checkout = path.join(origin.project, ".worktrees", "story-c-2");
   const codexRecord = () =>

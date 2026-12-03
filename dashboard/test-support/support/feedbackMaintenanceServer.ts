@@ -5,6 +5,7 @@
 import path from "node:path";
 import { expect } from "@playwright/test";
 import { recordsOf } from "../agentLaunchBoundary.ts";
+import { feedbackMaintenanceAnswered } from "../agentLaunchSessions.ts";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import { defaultRepository } from "../publishedOrigin.ts";
 import { feedbackWatchListPath as watchList } from "../../src/feedbackReview.ts";
@@ -96,6 +97,12 @@ export async function maintenanceRecords(
   server: DashboardServer,
 ): Promise<LaunchRecord[]> {
   return (await recordsOf(server, "open-dough")) as LaunchRecord[];
+}
+
+// What the project row says of feedback maintenance in the server's latest
+// sessions answer, which the dashboard renders on its next read.
+export async function answeredRow(server: DashboardServer) {
+  return (await feedbackMaintenanceAnswered(server))?.row;
 }
 
 // The one automatic launch's first input, once it is made.
