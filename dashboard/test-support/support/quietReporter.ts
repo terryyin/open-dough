@@ -56,6 +56,7 @@ export default class QuietReporter implements Reporter {
   private outputDir: string | undefined;
   private failed = false;
   private testsRun = 0;
+  private listing = false;
   private watching = true;
   private proof: ProofRecord | undefined;
   private times: SpecTimes | undefined;
@@ -79,6 +80,7 @@ export default class QuietReporter implements Reporter {
 
   onBegin(config: FullConfig, suite: Suite): void {
     this.outputDir = config.projects[0]?.outputDir;
+    this.listing = config.argv.includes("--list");
     if (this.options.proofRecord !== undefined) {
       this.proof = new ProofRecord(
         this.options.proofRecord,
@@ -169,7 +171,7 @@ export default class QuietReporter implements Reporter {
     this.proof?.finish(result, strictStatus);
     this.times?.write();
     if (strictStatus === "passed") {
-      if (this.options.reportSuccess) {
+      if (this.options.reportSuccess && !this.listing) {
         this.writeOut(`OK (tests run: ${String(this.testsRun)})\n`);
       }
       return Promise.resolve(undefined);
