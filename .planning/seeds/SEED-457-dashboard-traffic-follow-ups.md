@@ -11,10 +11,17 @@ scope: dashboard traffic follow-ups
 
 ## Starting evidence
 
-[Dashboard traffic baseline](../../docs/maintainer/dashboard-traffic-baseline.md#conclusions)
-records the deployed observations from
-`SEED-338#observe-dashboard-traffic-after-optimization`. The report is
-recoverable at Git revision `289c9636a` after cleanup.
+The dashboard traffic baseline from
+`SEED-338#observe-dashboard-traffic-after-optimization` is recoverable at
+`289c9636a:docs/maintainer/dashboard-traffic-baseline.md`. After the Sessions
+overview shrank, these unqueued candidates remain:
+
+- Board re-reads only what a trunk change touched (about 1.8 MB per two
+  commits).
+- An unchanged answer or stream revision for the 15 s story notes poll (about
+  149 kB per 300 s).
+- Skip Taken-branch re-reads when the head did not move (about 113 kB
+  repeated).
 
 <a id="shrink-the-sessions-overview-response"></a>
 
