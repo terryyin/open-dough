@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "3f312418-747f-412a-8adf-b699c6c0a622",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T00:24:44.853Z",
+  "story": "SEED-423#check-shipped-script-imports",
+  "ranges": [
+    {
+      "base": "d2d5437b8d9a362e5986618d52903bf10b7ed930",
+      "candidate": "bb45881315dab044eace13bbc07df18b7c222272"
+    },
+    {
+      "base": "bb45881315dab044eace13bbc07df18b7c222272",
+      "candidate": "870664209eaf0db8c455237d26f3d90d1284e0d3"
+    },
+    {
+      "base": "870664209eaf0db8c455237d26f3d90d1284e0d3",
+      "candidate": "4393d9874add7547cdf95c730445ed692ad07d0a"
+    }
+  ]
+}
