@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "b16753e3-473c-454d-996b-61a04b46b68e",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T07:23:15.130Z",
+  "story": "SEED-370#remove-old-dashboard-deployments-automatically",
+  "ranges": [
+    {
+      "base": "032e80108be61d87dc27725f056839feed30e070",
+      "candidate": "c4c27522343588973ba76d34de3589d11b479cfc"
+    }
+  ]
+}
