@@ -143,7 +143,7 @@ typecheck.
 ### 4. Native rename proof lives at the host-owning boundary
 
 Type: Structure
-Status: planned
+Status: done
 
 Remove native name assertions from the eight callers and delete
 `nativeSessionName.ts`. Keep each journey's independent observations. In
@@ -162,6 +162,12 @@ npm run --silent lint -- --authored &&
   npm run --silent test:dashboard:backend -- dashboard/backend-tests/sessions/{agent-completion-quiet-rename,agent-launch-done-rename-wait,agent-launch-done-codex,agent-launch-done-codex-races,agent-launch-done-codex-intent}.spec.ts &&
   env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- --workers 4 e2e/sessions/{agent-completion-quiet-claude,agent-launch-ad-hoc-sessions,agent-launch-done-question,agent-terminal-done-codex-page,agent-terminal-done-report,agent-terminal-done,session-unread-report,session-workspace-retirement-claude-done}.spec.ts
 ```
+
+Delivered: the eight journeys keep their own observations, and the now-unused
+`doneNameOf` was removed with the helper. In the retired-workspace spec,
+`markDone` waits for the answered Done mark, which follows rename and store,
+so the existing problem-cleared check needs no native-name poll. Backend
+22 of 22 and the 14 selected e2e cases passed.
 
 ### 5. Compact entry tests exercise the controls and facts in use
 

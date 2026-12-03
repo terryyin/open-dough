@@ -11,7 +11,6 @@
 import type { Page } from "@playwright/test";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import {
   storyCardSessions,
   parts,
@@ -34,7 +33,6 @@ import {
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
 import {
-  doneNameOf,
   launchedStory,
   shortIdOf,
 } from "../../dashboard/test-support/support/reportedLaunch.ts";
@@ -77,7 +75,6 @@ test("Mark as done in the terminal closes a session with an unread report as any
     .filter({ hasText: titleA });
   await expect(sessionUnreadReportOf(card)).toHaveText(unreadWords);
   await expect(unreadSessionReport(row, unreadWords)).toBeVisible();
-  const doneName = doneNameOf(dashboard, sessionId);
   const shortId = shortIdOf(dashboard, sessionId);
   await openCurrentTakenTerminal(storyCardSessions(card));
   const terminal = terminalPanel(page);
@@ -93,7 +90,6 @@ test("Mark as done in the terminal closes a session with an unread report as any
   const doneEntry = await shownDoneSessionEntriesOf(page, titleA);
   await expect(sessionStateOf(doneEntry)).toHaveText("Done");
   await expect(sessionUnreadReportOf(doneEntry)).toHaveCount(0);
-  expect(claudeSessionNameOf(dashboard, sessionId)).toBe(doneName);
   expect(dashboard.claudeStopCalls().slice(stopsBefore)).toEqual([
     expect.objectContaining({ argv: ["stop", shortId] }),
   ]);

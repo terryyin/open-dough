@@ -18,7 +18,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import { launchWaitMs } from "./launchWait.ts";
 import { publishOrigin, test as base } from "./startOriginTest.ts";
 
-export { doneNameOf, shortIdOf } from "./reportedLaunch.ts";
+export { shortIdOf } from "./reportedLaunch.ts";
 export { publishOrigin };
 // Option defaults here, not a module-level test.use, which would reach only
 // the first file a worker loads this module for. A file's test.use still wins.
