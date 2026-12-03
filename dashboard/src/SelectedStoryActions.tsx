@@ -132,12 +132,15 @@ export function SelectedStoryActions({
     sourceId,
     entry.identity,
   );
+  // An ongoing session replaces the story's Starts with its current terminal.
+  const ongoing = sessions.length > 0;
   const workActions = {
-    backlog: selected.stage === "backlog",
-    kept: taken
-      ? launches.keptStartOf(sourceId, entry.identity, "execution")
-      : undefined,
-    current: taken ? currentTerminalOf(sessions, hostOperations) : undefined,
+    backlog: selected.stage === "backlog" && !ongoing,
+    kept:
+      taken && !ongoing
+        ? launches.keptStartOf(sourceId, entry.identity, "execution")
+        : undefined,
+    current: currentTerminalOf(sessions, hostOperations),
   };
   // Whole-story Follow up reads every session the story retains.
   const followsUp =
@@ -160,7 +163,6 @@ export function SelectedStoryActions({
             <SelectedWorkActions
               sourceId={sourceId}
               entry={entry}
-              hasOpenSession={sessions.length > 0}
               launches={launches}
               {...workActions}
             />

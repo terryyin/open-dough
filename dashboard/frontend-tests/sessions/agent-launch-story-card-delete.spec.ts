@@ -18,6 +18,7 @@ import {
   sidebar,
   sidebarButton,
 } from "./session-card-page.ts";
+import { selectStory } from "../page-objects/storyActions.ts";
 
 const unknownState =
   "State unknown: Claude Code's session list could not be read";
@@ -45,6 +46,7 @@ test("Delete record… on a State unknown entry asks first, Keep and Escape dele
       (element.closest(".board-scroll")?.scrollTop ?? 0)
     );
   };
+  await selectStory(card);
   const top = topInBoard();
   await session.askToDelete();
   await expect.element(session.confirm).toBeEnabled();

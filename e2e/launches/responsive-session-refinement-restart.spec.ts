@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 // A refinement settling on its Backlog card leaves a task begun meanwhile
 // focused; starting the card again after Mark as done shows its startup marks
 // and protection without a current-session mark, and Recently done keeps the
@@ -15,10 +16,7 @@ import {
   marksOf,
 } from "../../dashboard/test-support/responsiveAccess.ts";
 import { startExecution } from "../../dashboard/test-support/responsiveRecovery.ts";
-import {
-  openTerminalControl,
-  terminalPanel,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalPanel } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   openStories,
   startupUnavailable as unavailable,
@@ -63,7 +61,7 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
     timeout: 30_000,
   });
   await expect(otherHide).toBeFocused();
-  await openTerminalControl(entry).click();
+  await openTerminalFromEntry(entry);
   await expect(entry).toContainText("Shown in terminal");
 
   idleBetweenSteps(dashboard, await sessionNamedBy(entry));

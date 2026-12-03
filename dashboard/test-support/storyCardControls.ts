@@ -1,10 +1,10 @@
 // Where a story's controls are: once its card is selected, its Detail
 // disclosure (Inspect) is on the card and every other one is in the
 // Dashboard action row's Selected story actions: a Backlog story's Starts, a
-// Taken story's kept Start, Open terminal and Follow up, and any story's
-// Notes. Detail opens the card's detail from the snapshot already read and is
-// expanded while that detail is open. Each card's detail opens on its own,
-// and several can be open at once.
+// Taken story's kept Start and Follow up, an ongoing session's Open terminal
+// in place of the Starts, and any story's Notes. Detail opens the card's
+// detail from the snapshot already read and is expanded while that detail is
+// open. Each card's detail opens on its own, and several can be open at once.
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { parts } from "./dashboardParts.ts";

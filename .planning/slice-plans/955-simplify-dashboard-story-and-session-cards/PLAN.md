@@ -101,7 +101,7 @@ button count belong in a slice's reader search.
 ### 2. One Open terminal replaces the starts while a session is ongoing
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a selected Backlog or Taken story with an ongoing session → Start
 refinement and Start execution are not shown; one Open terminal sits in their
@@ -121,6 +121,19 @@ unchanged. Retired-text search: "has an open session", `terminalInRow`,
 `rowTerminal`, "Open terminal" across `dashboard/` and `e2e/`; run every
 reader found, including `e2e/sessions` specs that click an entry's Open
 terminal.
+
+Learnings: the selected story's work actions hide the starts (and a
+Taken kept Start) while any session is ongoing; `currentTerminalOf` now
+serves Backlog too. A session that cannot offer an embedded terminal,
+including one read as unavailable after reload, leaves no replacement.
+Ongoing card entries drop their own Open terminal through
+`terminalInActions` (Done history keeps it). e2e journeys open an ongoing
+card session through `entryTerminalControl(entry)` in
+`terminalScreenPage.ts` (now exactly 250 lines: split before adding).
+MakeMe gained `withoutEmbeddedTerminal(host)`. Migrating ~20 e2e readers
+was the slice's bulk; slices that remove card controls should expect the
+same. Proof: frontend sessions/launches/terminals/navigation/stories (484)
+and 30 e2e readers plus `e2e/observation` green at load 3–9.
 
 ### 3. A working story's card border moves in its workflow's color
 

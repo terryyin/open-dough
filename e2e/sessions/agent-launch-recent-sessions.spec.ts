@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // Recently done, under its heading and describing text, retains the closed
 // session while active story cards hold their open sessions, on a
 // committed origin from ../../dashboard/test-support/launchJourney.ts: an
@@ -45,7 +46,6 @@ import {
   idleBetweenSteps,
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 
 test.use({
   projectFolders: ["open-dough", "doughnut"],
@@ -89,7 +89,7 @@ test.describe("retained launches in their current column homes", () => {
         );
         await expect(entry).toContainText(`${workflow} started in Claude Code`);
         await expect(entry).toContainText(`Session ${sessionId}`);
-        await expect(openTerminalControl(entry)).toBeVisible();
+        await expect(await entryTerminalControl(entry)).toBeVisible();
       }
     };
     const queued = [takenStory, readyStory, notRefinedStory];

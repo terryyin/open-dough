@@ -17,7 +17,6 @@ import {
 } from "./launchJourney.ts";
 import { openStoryColumnsJourney, type Workflow } from "./storyColumnsPage.ts";
 import { openTerminalControl } from "./terminalScreenPage.ts";
-import { storyCard } from "./storyCardControls.ts";
 
 export function storyCardSessionListing(
   page: Page,
@@ -27,7 +26,7 @@ export function storyCardSessionListing(
     readonly { workflow: Workflow; session: string; key: string }[]
   >,
 ) {
-  const { board, taken, recentlyDone: recent } = parts(page);
+  const { board, recentlyDone: recent } = parts(page);
   const expectUnique = (key: string) =>
     Promise.all([
       expect(sessionEntryShowing(board, key)).toHaveCount(1),
@@ -36,36 +35,25 @@ export function storyCardSessionListing(
   // Every shown card lists exactly its own open sessions, newest first, each
   // once on the board and not in Recently done. Reading the settled page
   // changes nothing, so those checks run together; each entry's actions are
-  // then opened and checked one entry at a time, as a person would. A Taken
-  // story's current terminal, its newest session's here, is the selected
-  // story's action, so that entry has no Open terminal and every other entry
-  // offers its own.
+  // then opened and checked one entry at a time, as a person would. A card's
+  // terminal is its selected story's action, so no entry offers its own.
   return async (shownTitles: readonly string[] = [...listed.keys()]) => {
-    const shown = await Promise.all(
-      shownTitles.map(async (title) => ({
-        entries: storyCardSessions(card(title)),
-        own: listed.get(title) ?? [],
-        onTaken: (await storyCard(taken, title).count()) > 0,
-      })),
-    );
+    const shown = shownTitles.map((title) => ({
+      entries: storyCardSessions(card(title)),
+      own: listed.get(title) ?? [],
+    }));
     await Promise.all(
       shown.map(({ entries, own }) => expect(entries).toHaveCount(own.length)),
     );
-    const each = shown.flatMap(({ entries, own, onTaken }) =>
-      own.map((session, index) => ({
-        entry: entries.nth(index),
-        current: onTaken && index === 0,
-        ...session,
-      })),
+    const each = shown.flatMap(({ entries, own }) =>
+      own.map((session, index) => ({ entry: entries.nth(index), ...session })),
     );
     await Promise.all(
-      each.flatMap(({ entry, current, workflow, session, key }) => [
+      each.flatMap(({ entry, workflow, session, key }) => [
         expect(entry).toHaveAccessibleName(storyCardSessionName(workflow)),
         expect(entry).toContainText(`Session ${session}`),
         expect(entry).toContainText(`${workflow} started in Claude Code`),
-        current
-          ? expect(openTerminalControl(entry)).toHaveCount(0)
-          : expect(openTerminalControl(entry)).toBeVisible(),
+        expect(openTerminalControl(entry)).toHaveCount(0),
         expectUnique(key),
       ]),
     );
@@ -91,23 +79,13 @@ export async function openQueuedStoryCards(
   return { ...opened, card };
 }
 
-// Matches an accessible description that contains this note word for word.
-export const describedBy = (note: string) =>
-  new RegExp(note.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-
-// Every Start on these cards is disabled and its description contains the
-// caller's open-session note. Read together: checking a Start action changes
-// nothing on the page.
-// One story at a time, because reaching a story's Starts selects it.
-export async function expectStartsBlocked(
+// While each of these stories has an ongoing session, selecting it shows none
+// of its Starts: its current terminal, if any, takes their place.
+export async function expectStartsReplaced(
   action: (title: string, workflow: Workflow) => Promise<Locator>,
   titles: readonly string[],
-  note: string,
 ) {
   for (const title of titles)
-    for (const workflow of ["Execution", "Refinement"] as const) {
-      const start = await action(title, workflow);
-      await expect(start).toBeDisabled();
-      await expect(start).toHaveAccessibleDescription(describedBy(note));
-    }
+    for (const workflow of ["Execution", "Refinement"] as const)
+      await expect(await action(title, workflow)).toHaveCount(0);
 }

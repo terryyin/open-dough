@@ -14,7 +14,6 @@ export function storyReasonIds(identity: string) {
     // What says the story's startup.
     status,
     evidence: `${status}-evidence`,
-    sessionOpen: `${status}-session-open`,
     dependencies: `${status}-dependencies`,
     // The answer the story's card shows for its Start of `workflow`.
     answer: (workflow: LaunchWorkflow) =>

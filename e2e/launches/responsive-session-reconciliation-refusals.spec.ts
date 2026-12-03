@@ -20,7 +20,6 @@ import {
   pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { untilPageRequestsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -40,10 +39,6 @@ import {
   storyA,
   storyB,
 } from "../../Distribution/tests/support/queued-repository.mjs";
-
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
-);
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -168,14 +163,8 @@ test.describe("at production check reuse", () => {
     await expect(story).not.toContainText(waiting);
     const startRefinement = await storyStart(story, "refinement");
     const startExecution = await storyStart(story, "execution");
-    await expect(startRefinement).toBeDisabled();
-    await expect(startExecution).toBeDisabled();
-    await expect(startRefinement).toHaveAccessibleDescription(
-      openSessionDescription,
-    );
-    await expect(startExecution).toHaveAccessibleDescription(
-      openSessionDescription,
-    );
+    await expect(startRefinement).toHaveCount(0);
+    await expect(startExecution).toHaveCount(0);
     await expect(await storyInspect(story)).toBeEnabled();
     expect(reads.filter((url) => url.includes("&contains="))).toEqual([]);
     expect(published.compares).toEqual([]);

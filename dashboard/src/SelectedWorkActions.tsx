@@ -1,7 +1,8 @@
 // The selected story's work actions, which lead its group in the Dashboard
 // action row (`./SelectedStoryActions.tsx`): a Backlog story's Starts
 // (`./SelectedBacklogStarts.tsx`), or a Taken story's kept Start
-// (`./SelectedKeptStart.tsx`) and current terminal. `offersWork` tells whether
+// (`./SelectedKeptStart.tsx`), or, while the story has an ongoing session, that
+// session's current terminal in their place. `offersWork` tells whether
 // any shows, so the row divides them from the actions after them.
 
 import type { ComponentProps } from "react";
@@ -32,7 +33,6 @@ export const offersWork = ({ backlog, kept, current }: WorkActions) =>
 export function SelectedWorkActions({
   sourceId,
   entry,
-  hasOpenSession,
   launches,
   backlog,
   kept,
@@ -40,7 +40,6 @@ export function SelectedWorkActions({
 }: WorkActions & {
   readonly sourceId: string;
   readonly entry: WorkEntry;
-  readonly hasOpenSession: boolean;
   readonly launches: ComponentProps<typeof SelectedBacklogStarts>["launches"] &
     ComponentProps<typeof SelectedKeptStart>["launches"];
 }) {
@@ -56,7 +55,6 @@ export function SelectedWorkActions({
           key={`starts ${entry.identity}`}
           sourceId={sourceId}
           entry={entry}
-          hasOpenSession={hasOpenSession}
           dependencyProblem={dependencyStartReason(startEligibilityOf(entry))}
           launches={launches}
         />
@@ -68,7 +66,6 @@ export function SelectedWorkActions({
           sourceId={sourceId}
           entry={entry}
           kept={kept}
-          hasOpenSession={hasOpenSession}
           launches={launches}
         />
       )}

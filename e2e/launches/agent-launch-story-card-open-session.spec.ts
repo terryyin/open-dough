@@ -32,16 +32,14 @@ import {
   readyStory,
   takenStory,
 } from "../../dashboard/test-support/launchJourney.ts";
-import {
-  expectStartsBlocked,
-  describedBy,
-} from "../../dashboard/test-support/storyCardSessionListing.ts";
+import { expectStartsReplaced } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   installedStoryBoard,
   openInstalledStoryBoard,
 } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
   expectKeptStartOnCard,
+  selectedStoryAction,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/workspace-publication-fixtures.mjs";
@@ -51,10 +49,6 @@ import {
   markDoneAnyway,
 } from "../../dashboard/test-support/support/markDone.ts";
 
-// What every blocked Start says while its card has an open session.
-const openSessionNote =
-  "This story has an open session. Mark it done or delete its record to start another.";
-
 test.use({
   projectFolders: ["open-dough"],
   extraEnv: briefDoneRenameWait,
@@ -62,7 +56,7 @@ test.use({
 });
 
 test.describe("a story's card while its session is open", () => {
-  test("disables both Starts until Mark as done or Delete record, keeps another story's Starts, blocks a Taken kept start, and refuses a dialog opened beforehand", async ({
+  test("replaces both Starts with Open terminal until Mark as done or Delete record, keeps another story's Starts, replaces a Taken kept start, and refuses a dialog opened beforehand", async ({
     page,
     dashboard,
     origin,
@@ -83,9 +77,10 @@ test.describe("a story's card while its session is open", () => {
       await expect(await action(title, "Refinement")).toBeEnabled();
     };
 
-    await test.step("an open session disables both Starts and leaves another story's Starts", async () => {
+    await test.step("an open session's Open terminal replaces both Starts and leaves another story's Starts", async () => {
       await board.startOneShot(readyStory, "Execution");
-      await expectStartsBlocked(action, [readyStory], openSessionNote);
+      await expectStartsReplaced(action, [readyStory]);
+      await expect(selectedStoryAction(page, "Open terminal")).toBeVisible();
       await expectOffered(notRefinedStory);
       expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
     });
@@ -120,14 +115,14 @@ test.describe("a story's card while its session is open", () => {
       await page.reload();
       await settled();
       await expect(storyCardSessions(card(readyStory))).toHaveCount(1);
-      await expectStartsBlocked(action, [readyStory], openSessionNote);
+      await expectStartsReplaced(action, [readyStory]);
       const entry = storyCardSessions(card(readyStory)).first();
       await (await askToDeleteRecord(entry)).confirm.click();
       await expect(storyCardSessions(card(readyStory))).toHaveCount(0);
       await expectOffered(readyStory);
     });
 
-    await test.step("a selected Taken story's kept-start Start execution is disabled the same way", async () => {
+    await test.step("a selected Taken story's kept-start Start execution is replaced the same way", async () => {
       const storeDir = path.join(dashboard.home, ".open-dough", "dashboard");
       mkdirSync(storeDir, { recursive: true });
       writeFileSync(
@@ -178,10 +173,8 @@ test.describe("a story's card while its session is open", () => {
       const keptStart = await storyStart(takenStoryCard, "execution");
       await expect(storyCardSessions(takenStoryCard)).toHaveCount(1);
       await expectKeptStartOnCard(takenStoryCard);
-      await expect(keptStart).toBeDisabled();
-      await expect(keptStart).toHaveAccessibleDescription(
-        describedBy(openSessionNote),
-      );
+      await expect(keptStart).toHaveCount(0);
+      await expect(selectedStoryAction(page, "Open terminal")).toHaveCount(0);
       await expectOffered(notRefinedStory);
     });
 
@@ -204,10 +197,7 @@ test.describe("a story's card while its session is open", () => {
       await expect(card(takenStory)).toContainText(
         `Launch failed: ${sessionOpenExplanation}`,
       );
-      await expect(await action(takenStory, "Execution")).toBeDisabled();
-      await expect(
-        await action(takenStory, "Execution"),
-      ).toHaveAccessibleDescription(describedBy(openSessionNote));
+      await expectStartsReplaced(action, [takenStory]);
       expect(dashboard.claudeLaunchCalls()).toHaveLength(launchesBefore);
       await other.close();
     });

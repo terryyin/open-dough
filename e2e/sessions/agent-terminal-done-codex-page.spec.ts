@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { givenSavedCodexSession } from "../../dashboard/test-support/support/codexObservation.ts";
 // Rendered controls, reload, native failure and readiness exercise the same stored record.
 // Mark as done in the panel on a Codex session waiting for input asks first.
@@ -13,7 +14,6 @@ import {
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -79,7 +79,7 @@ for (const attached of [false, true]) {
         : "Ready for review",
     );
     if (attached) {
-      await openTerminalControl(listed).click();
+      await openTerminalFromEntry(listed);
       await expect(terminalScreenParts(panel).rows).toContainText(
         "original retained history",
       );
@@ -113,7 +113,7 @@ for (const attached of [false, true]) {
     expect(stored(dashboard.home)[0]?.doneAt).toBe(doneAt);
     codexTerminalMode(native, "fail");
     const beforeAttach = native.calls.length;
-    await openTerminalControl(retained).click();
+    await openTerminalFromEntry(retained);
     await expect(panel.getByRole("status")).toContainText(
       "The session could not be attached",
     );
@@ -187,7 +187,7 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
     native.threadId,
   );
   const panel = terminalPanel(page);
-  await openTerminalControl(listed).click();
+  await openTerminalFromEntry(listed);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "original retained history",
   );
@@ -216,7 +216,7 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
   await expect(sessionStateOf(retained)).toHaveText("Done");
   await expect(retained).toContainText(problem ?? "missing diagnostic");
   codexTerminalMode(native, "review");
-  await openTerminalControl(retained).click();
+  await openTerminalFromEntry(retained);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "Hooks need review",
   );

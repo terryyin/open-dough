@@ -141,7 +141,7 @@ test("at phone width the selected Taken story's row shows the named terminal ico
   await expectShownTerminal(running.title, "claude:current");
 });
 
-test("the Taken card keeps its current session's entry without the row's Open terminal while older and Done sessions open from their own entries", async () => {
+test("the Taken card's ongoing entries offer no Open terminal of their own while its Done sessions open from their entries", async () => {
   await mountTwoRunningStories(wide);
   await boardReading.selectStory(running.title);
   await expect.element(openTerminal).toBeVisible();
@@ -151,9 +151,7 @@ test("the Taken card keeps its current session's entry without the row's Open te
     .element(current.getByRole("button", { name: "Session details" }))
     .toBeVisible();
   await expect.element(entryTerminal("claude:current")).not.toBeInTheDocument();
-  await entryTerminal("claude:older").click();
-  await expectShownTerminal(running.title, "claude:older");
-  await closeTerminal();
+  await expect.element(entryTerminal("claude:older")).not.toBeInTheDocument();
 
   const doneHistory = storyCard(running.title)
     .element()

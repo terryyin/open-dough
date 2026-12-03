@@ -5,6 +5,10 @@ import {
   type SessionReference,
 } from "../../src/sessionReference.ts";
 import { expandButton } from "../page-objects/activateButton.ts";
+import {
+  selectedStoryActions,
+  selectStory,
+} from "../page-objects/storyActions.ts";
 import "../page-objects/cssLocator.ts";
 import { readyStory } from "./session-card-mount.ts";
 
@@ -85,8 +89,21 @@ export function sessionEntry(entry: Locator) {
   };
 }
 
-export const cardSession = (storyCard = card, name = "Execution session") =>
-  sessionEntry(storyCard.getByRole("article", { name, exact: true }));
+// An ongoing session on its story's card offers its terminal through that
+// story's Selected story actions, shown once the story is selected.
+export const cardSession = (storyCard = card, name = "Execution session") => {
+  const open = selectedStoryActions().getByRole("button", {
+    name: "Open terminal",
+  });
+  return {
+    ...sessionEntry(storyCard.getByRole("article", { name, exact: true })),
+    open,
+    openTerminal: async () => {
+      await selectStory(storyCard);
+      await userEvent.click(open);
+    },
+  };
+};
 
 export async function expectDeletedSession() {
   await expect.element(cardSession().entry).not.toBeInTheDocument();

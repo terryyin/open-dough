@@ -13,8 +13,10 @@ import {
   sessionEntryShowing,
 } from "./dashboardPage.ts";
 import type { StoryColumnsJourney } from "./launchJourney.ts";
-import { openTerminalControl } from "./sessionEntryAccess.ts";
-import { openTerminalFromEntry } from "./terminalScreenPage.ts";
+import {
+  entryTerminalControl,
+  openTerminalFromEntry,
+} from "./terminalScreenPage.ts";
 import { openStoryColumnsJourney, type Workflow } from "./storyColumnsPage.ts";
 import { terminalScreen } from "./terminalScreen.ts";
 
@@ -73,12 +75,12 @@ export class ListedSession {
   }
 
   async focusOpener() {
-    await openTerminalControl(this.#entry).focus();
+    await (await entryTerminalControl(this.#entry)).focus();
     return this;
   }
 
   async expectOpenerFocused() {
-    await expect(openTerminalControl(this.#entry)).toBeFocused();
+    await expect(await entryTerminalControl(this.#entry)).toBeFocused();
     return this;
   }
 

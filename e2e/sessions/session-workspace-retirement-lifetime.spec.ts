@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 // A disposed socket cannot control a later mounted attachment of the same request.
 import { mkdirSync, readFileSync } from "node:fs";
 import {
@@ -6,7 +7,6 @@ import {
 } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -65,7 +65,7 @@ test("a disposed attachment cannot redirect or write into a current retry of the
   });
   const { card, settled } = await openStoryColumnsJourney(page, journey);
   await settled();
-  await openTerminalControl(storyCardSessions(card(notRefinedStory))).click();
+  await openTerminalFromEntry(storyCardSessions(card(notRefinedStory)));
   const panel = terminalPanel(page);
   const { rows } = terminalScreenParts(panel);
   await expect(rows).toContainText("original retained history");

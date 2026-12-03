@@ -132,7 +132,6 @@ export function StoryCard({
           sourceId={sourceId}
           entry={entry}
           launches={launches}
-          terminalInRow={taken}
           // A Taken story's dependencies no longer gate a Start.
           dependencyProblem={
             taken ? undefined : dependencyStartReason(eligibility)

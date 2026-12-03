@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { expectReportingBlock } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 // A refinement launch on Cursor establishes its preparation before the
@@ -21,7 +22,6 @@ import {
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 
 const omitted = ["--model", "-w", "--worktree", "--trust", "--force", "--yolo"];
@@ -75,7 +75,7 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     timeout: launchWaitMs,
   });
   await expect(entry).toContainText(cursor.sessionId);
-  await expect(openTerminalControl(entry)).toHaveCount(1);
+  await expect(await entryTerminalControl(entry)).toHaveCount(1);
 
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   const created = cursor.calls()[0];

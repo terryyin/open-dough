@@ -18,7 +18,6 @@ import {
   title,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
 import {
   expect,
   test,
@@ -32,10 +31,6 @@ import type { DashboardServer } from "../../dashboard/test-support/support/dashb
 import { keepMoreLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
-
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
-);
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
 const answerKind = async (response: Promise<{ body: string }>) =>
@@ -108,8 +103,7 @@ test("Recheck records the one session the uncertain launch started, and the card
   await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
   await expect(storyCardSessions(card)).toHaveCount(1);
   await expect(card).not.toContainText("Startup needs reconciliation");
-  await expect(start).toBeDisabled();
-  await expect(start).toHaveAccessibleDescription(openSessionDescription);
+  await expect(start).toHaveCount(0);
   await showPublished();
   await expect(await storyInspect(card)).toBeEnabled();
   expect((await attemptOf(dashboard, attemptId)).outcome).toEqual({

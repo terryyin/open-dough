@@ -18,7 +18,6 @@ export function storyStartGate(
   >,
   sourceId: string,
   identity: string,
-  hasOpenSession: boolean,
 ) {
   const ids = storyReasonIds(identity);
   const startup = launches.storyStartupOf(sourceId, identity);
@@ -27,14 +26,10 @@ export function storyStartGate(
   return {
     startup,
     unread,
-    // A startup, unread evidence or an open session gates every Start.
-    blocked: startup !== undefined || unread || hasOpenSession,
+    // A startup or unread evidence gates every Start.
+    blocked: startup !== undefined || unread,
     // The reason beside the startup's status that a gated Start names.
-    reason: hasOpenSession
-      ? ids.sessionOpen
-      : unread
-        ? ids.evidence
-        : undefined,
+    reason: unread ? ids.evidence : undefined,
     // Whether this machine keeps the workflow's start with no session from it
     // yet (`keptStartNote`), which is said only while no startup is underway.
     keeps: (workflow: LaunchWorkflow) =>

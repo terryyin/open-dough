@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   closeSessionDetails,
   sessionDetails,
@@ -23,7 +24,6 @@ import {
   storyC,
 } from "../../dashboard/test-support/preparingJourney.ts";
 import { authenticatedReadRoute } from "../../dashboard/test-support/holdAuthenticatedReads.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { storyCard } from "../../dashboard/test-support/storyCardControls.ts";
 
@@ -132,7 +132,7 @@ test("a retained session keeps its allocation credit after release and a later p
   await expect(
     duplicate.getByRole("button", { name: "Mark as read" }),
   ).toBeVisible();
-  await expect(openTerminalControl(duplicate)).toBeVisible();
+  await expect(await entryTerminalControl(duplicate)).toBeVisible();
   await expect(await sessionAction(duplicate, "Mark as done")).toBeVisible();
   await expect(
     parts(page)
@@ -174,7 +174,7 @@ test("a retained session keeps its allocation credit after release and a later p
   await expect(original).toContainText(historical);
   await expect(original).toContainText("Model: Fable (requested)");
   await expect(sessionStateOf(original)).toHaveText("Working");
-  await expect(openTerminalControl(original)).toBeVisible();
+  await expect(await entryTerminalControl(original)).toBeVisible();
   await expect(credit(card).activity).toHaveCount(0);
   await sessionDetails(legacySession);
   await expect(legacySession).toContainText(unknown);

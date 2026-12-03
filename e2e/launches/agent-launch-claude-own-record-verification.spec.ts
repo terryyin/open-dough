@@ -3,10 +3,7 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  openSessionStartReason,
-  type LaunchAttemptRecord,
-} from "../../dashboard/src/agentLaunch.ts";
+import type { LaunchAttemptRecord } from "../../dashboard/src/agentLaunch.ts";
 import {
   keepLaunchStore,
   launchStoreFile,
@@ -23,10 +20,6 @@ import {
   attemptOf,
 } from "../../dashboard/test-support/claudeVerification.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
-
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
-);
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
 
@@ -100,8 +93,7 @@ for (const count of [1, 2]) {
 
     await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
     await expect(storyCardSessions(card)).toHaveCount(count);
-    await expect(start).toBeDisabled();
-    await expect(start).toHaveAccessibleDescription(openSessionDescription);
+    await expect(start).toHaveCount(0);
     await showPublished();
     await expect(await storyInspect(card)).toBeEnabled();
     const settled = await attemptOf(dashboard, attemptId);

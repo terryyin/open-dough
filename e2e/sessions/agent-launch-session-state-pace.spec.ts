@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // A session entry shows its host's changes within one records-read pace of
 // page time, without a reload. What each state reads is
 // ../../dashboard/backend-tests/sessions/session-reading-rule.spec.ts.
@@ -101,7 +102,7 @@ test("a host change shows on its entry within one pace, without a reload", async
       "State unknown: Claude Code's session list could not be read",
       false,
     );
-    await expect(openTerminalControl(entry)).toHaveCount(1);
+    await expect(await entryTerminalControl(entry)).toHaveCount(1);
     dashboard.claudeListingFails(false);
     await passOnePace();
     await expectSessionShown(entry, "Session unavailable", false);

@@ -17,13 +17,11 @@ export function SelectedKeptStart({
   sourceId,
   entry,
   kept,
-  hasOpenSession,
   launches,
 }: {
   readonly sourceId: string;
   readonly entry: WorkEntry;
   readonly kept: KeptStart;
-  readonly hasOpenSession: boolean;
   readonly launches: Pick<
     MachineSessions,
     "start" | "storyStartupOf" | "attemptEvidence" | "attemptOf" | "keptStartOf"
@@ -35,7 +33,6 @@ export function SelectedKeptStart({
     launches,
     sourceId,
     entry.identity,
-    hasOpenSession,
   );
   return (
     <StartLaunch

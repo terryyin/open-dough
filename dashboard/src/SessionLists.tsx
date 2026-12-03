@@ -40,7 +40,6 @@ export function StorySessions({
   launchedHere,
   storyCardAssignments,
   followUpOf,
-  rowTerminal,
 }: {
   // The story's sessions, oldest first.
   readonly sessions: readonly LaunchWithState[];
@@ -49,8 +48,6 @@ export function StorySessions({
   readonly launchedHere?: string | undefined;
   readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
   readonly followUpOf?: ((record: LaunchWithState) => ReactNode) | undefined;
-  // The session whose terminal the Selected story actions open instead.
-  readonly rowTerminal?: string | undefined;
 }) {
   if (sessions.length === 0) return null;
   return (
@@ -63,7 +60,7 @@ export function StorySessions({
             takesFocus={launchedHere === sessionKey(record.session)}
             storyCardAssignments={storyCardAssignments}
             followUp={followUpOf?.(record)}
-            terminalInRow={rowTerminal === sessionKey(record.session)}
+            terminalInActions={onStoryCard}
           />
         </li>
       ))}

@@ -1,12 +1,10 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // The real shared host choice, native input, mixed history and continuation journey.
 
 import path from "node:path";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
-import {
-  terminalScreenParts,
-  openTerminalControl,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalScreenParts } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   startDashboardServer,
   sharedDashboardBuild,
@@ -132,7 +130,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   // Read the published Preparing assignment and refresh native activity.
   await board.showPublished();
   await expect(sessionStateOf(codex)).toHaveText("Working");
-  await expect(openTerminalControl(codex)).toBeEnabled();
+  await expect(await entryTerminalControl(codex)).toBeEnabled();
   await expect(await sessionAction(codex, "Mark as done")).toHaveCount(1);
   expectOneThreadStarted(native, checkout);
   const record = codexRecord();
