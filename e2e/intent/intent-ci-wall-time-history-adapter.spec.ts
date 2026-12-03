@@ -10,7 +10,7 @@
 // verdict and one with no start or completion are gaps that say why, each
 // naming that attempt and linked to it, listed
 // by keyboard on a phone (SEED-285#see-landed-ci-wall-time-history example
-// 10; SEED-288#reuse-adapter-equivalent-timing). Its pending attempt is in
+// 10). Its pending attempt is in
 // ../../dashboard/backend-tests/intent/landed-ci-history-pending-sources.spec.ts.
 
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";

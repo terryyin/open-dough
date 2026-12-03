@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Nana-chan",
-  "email": "nana-chan@example.org",
-  "identity": "SEED-423#retire-inferred-coverage-residue",
-  "mode": "story-branch",
-  "branch": "claude/retire-inferred-coverage-residue",
-  "host": "claude"
-}

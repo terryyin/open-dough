@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
-- [Retire inferred coverage residue](seeds/SEED-423-shrink-the-installed-distribution.md#retire-inferred-coverage-residue) — SEED-423#retire-inferred-coverage-residue ([plan](slice-plans/956-retire-inferred-coverage-residue/PLAN.md))
 - [Back up and restore dashboard data](seeds/SEED-361-dashboard-data-backup.md#back-up-and-restore-dashboard-data) — SEED-361#back-up-and-restore-dashboard-data ([plan](slice-plans/959-back-up-and-restore-dashboard-data/PLAN.md))
 
 ## Backlog list
@@ -56,3 +55,4 @@ intent introduced or affected by a newly developed story.
 - [Answer CI follow-up cards within the read limit](seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit) — SEED-457#answer-ci-follow-up-cards-within-the-read-limit
 - [Close a running Git check without an uncaught EPERM](seeds/SEED-458-abort-owned-processes-safely.md#close-a-running-git-check-without-an-uncaught-eperm) — SEED-458#close-a-running-git-check-without-an-uncaught-eperm
 - [Prove follow-up order when a change overlaps the opening read](seeds/SEED-457-dashboard-traffic-follow-ups.md#prove-follow-up-order-when-a-change-overlaps-the-opening-read) — SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read
+- [Retire the legacy skip readers](seeds/SEED-423-shrink-the-installed-distribution.md#retire-legacy-skip-readers) — SEED-423#retire-legacy-skip-readers

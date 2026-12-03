@@ -8,10 +8,10 @@
 // reused-equivalent point instead; a build whose attempt completed before it
 // started names no CI wall time, so it is a gap and never a zero; and a run
 // link that is not a web address is left out of a point and a pending gap
-// alike, keeping their run words (SEED-285#see-landed-ci-wall-time-history;
-// SEED-288#reuse-adapter-equivalent-timing). The comparison's answer for the
-// same gap is in ./landed-ci-history-comparison-gap.spec.ts; scoped history
-// is in the landed-ci-scope specs.
+// alike, keeping their run words (SEED-285#see-landed-ci-wall-time-history).
+// The comparison's answer for the same gap is in
+// ./landed-ci-history-comparison-gap.spec.ts; scoped history is in the
+// landed-ci-scope specs.
 import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import {

@@ -147,9 +147,9 @@ export async function watchCiExecution({
               registeredShas.includes(run.headSha?.toLowerCase()),
             );
       // Coverage's own events are emitted after any failure event.
-      let coverageResult;
+      let coverageEvents;
       try {
-        coverageResult = await observeCoverage(matching, now(), {
+        coverageEvents = await observeCoverage(matching, now(), {
           ...coverageLookups,
           integratedPolicy,
           signal: observationSignal,
@@ -159,9 +159,6 @@ export async function watchCiExecution({
         await suspendAcquisition(error);
         continue;
       }
-      const coverageEvents = Array.isArray(coverageResult)
-        ? coverageResult
-        : (coverageResult?.events ?? []);
       // A wait met while inspecting failures keeps what this poll already
       // learned: its coverage and incomplete records are still emitted below.
       let suspension;

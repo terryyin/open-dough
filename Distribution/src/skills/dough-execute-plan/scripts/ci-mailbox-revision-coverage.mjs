@@ -148,7 +148,7 @@ export async function observeRevisionCoverage(
       publishJson(directory, discoveryAdvisoryMarkerName, { emitted: true });
     }
   }
-  return { events };
+  return events;
 }
 
 // A failed discovery withdraws pending progress and integrated-state evidence.

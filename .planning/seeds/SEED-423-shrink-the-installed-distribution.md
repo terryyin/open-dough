@@ -42,35 +42,27 @@ Dashboard and installed scripts share.
 
 ## Story decomposition
 
-<a id="retire-inferred-coverage-residue"></a>
+<a id="retire-legacy-skip-readers"></a>
 
-### Retire inferred coverage residue
+### Retire the legacy skip readers
 
-**Identity:** SEED-423#retire-inferred-coverage-residue
+**Identity:** SEED-423#retire-legacy-skip-readers
+
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/956-retire-inferred-coverage-residue/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"6675a3bce231456454cef4b031b8eb52111964327aecf82a97daffc6c8d19525","plan":"b5d6262b95319512984449078e2eb440a31bf7a63a6cdbc4520e9baf9fe0b455"}}
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
 ```
 
-#### Goal
-
-A maintainer can read the current CI comparison and observer rules without
-tracing a redundant browser journey, obsolete comments, or a second observer
-result shape left over from workflow-path inference. The inference was retired by
-[Report a missing exact run without inferring coverage](https://github.com/terryyin/open-dough/blob/0b4c8353d05f59078ec20b68c7e000c11367345d/.planning/seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage).
-
-#### Scope
-
-- Remove the duplicate adapter planning-skip browser journey and update the
-  references and comments that describe the retired behavior. The surviving
-  adapter comparison journey covers isolation from GitHub Actions.
-- Return the discovery events array directly to the observer. Preserve exact
-  attempt status, discovery advisories, and completion from declared
-  integrated-state evidence.
-- Keep missing-run recovery, provider-reported skip evidence, and the readers
-  that re-observe legacy records. Retiring the legacy readers belongs to a
-  later release that no longer encounters those records.
-- Run the local browser and observer checks on a fully awake Mac on AC power
-  with the sleep guard specified in [Plan 956](../slice-plans/956-retire-inferred-coverage-residue/PLAN.md).
+- **For / why.** A maintainer reads one CI coverage record shape. The
+  observer reads an older `not_required` record as undiscovered, and Landed
+  CI collection re-observes a kept skip that lacks the provider's skipped run
+  (`skipWithoutProviderEvidence` in `dashboard/server/landedCiProviderSkip.ts`).
+  Both exist only for records that releases before the exact-run change wrote.
+- **Evaluation.** Remove both readers and their legacy cases once a release no
+  longer encounters those records. The exact-run, provider-skip and
+  missing-run journeys still pass.
+- **Effort hypothesis.** S, medium confidence.
+- **Depends on.** A release whose update no longer meets those records.
+- **Safe stopping point.** One reader removed.
 
 <a id="decide-borrowed-checkout-refresh-rule"></a>
 

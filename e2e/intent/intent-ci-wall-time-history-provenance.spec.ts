@@ -9,12 +9,11 @@
 // reused point with that build's identity; one whose equivalent build has
 // its timing but published no CI proof summary is that build's reused-
 // equivalent point with the same wall time
-// (SEED-285#see-landed-ci-wall-time-history examples 4 and 5;
-// SEED-288#reuse-adapter-equivalent-timing). Each point's CI wall time is
-// the CI timing comparison's (`wallTimeMs`). Trunk builds no landing
-// resolves to are not shown, nor any average, difference, excluded mark,
-// slowdown or story's place. A phone reader reaches each item and link by
-// keyboard and tells points from gaps by their words. A cancelled landing's
+// (SEED-285#see-landed-ci-wall-time-history examples 4 and 5). Each point's
+// CI wall time is the CI timing comparison's (`wallTimeMs`). Trunk builds no
+// landing resolves to are not shown, nor any average, difference, excluded
+// mark, slowdown or story's place. A phone reader reaches each item and link
+// by keyboard and tells points from gaps by their words. A cancelled landing's
 // later trunk build and a failed build are in
 // ./intent-ci-wall-time-history-later.spec.ts. The single exact point and
 // empty history are in

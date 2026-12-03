@@ -1,10 +1,13 @@
-// Story Branch Landed provider-reported skip path: use only the nearest first-parent
-// ancestor build (the equivalent build). When that build publishes a usable
-// proof summary, Landed reuses it; when it passed with valid start and
-// completion but published no proof summary (as a CI adapter's attempt never
-// does), Landed still reuses its wall time while proof stays a separate gap.
-// Never walk past that one equivalent to a farther ancestor. Baseline /
-// Branch proof walks stay in `./baseCiRevisionLookup.ts`.
+// Story Branch Landed after the provider reports a skip at the landed revision
+// (`requestedRevisionCiStatus` in `./landedWithoutVerdict.ts`): use only the
+// nearest first-parent ancestor build (the equivalent build). When that build
+// publishes a usable proof summary, Landed reuses it; when it passed with valid
+// start and completion but published no proof summary, Landed reuses its wall
+// time while proof stays a separate gap. The skip keeps its own run identity
+// (`withProviderSkip`, `./landedCiResolution.ts`); a landed revision with no
+// exact run is a No build gap. Never walk past that one equivalent to a
+// farther ancestor. Baseline / Branch proof walks stay in
+// `./baseCiRevisionLookup.ts`.
 import { equivalentBuildUnavailableLine } from "../src/ciProofAbsenceWording.ts";
 import type { CiProof } from "../src/ciProof.ts";
 import { historyWallTimeMs } from "../src/landedCiHistory.ts";
