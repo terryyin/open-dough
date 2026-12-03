@@ -41,7 +41,7 @@ function specTree(directory, label) {
  * @param {string[]} roots
  * @returns {string[]}
  */
-export function dashboardSpecFiles(directory, roots) {
+export function groupSpecFiles(directory, roots) {
   return roots
     .flatMap((root) =>
       existsSync(resolve(directory, root))
@@ -124,7 +124,7 @@ export function ciGroupSelection(root, splitVariable, job) {
 export function selectedFiles(testDir, split, selection) {
   const { roots, job } = selection;
   const directory = fileURLToPath(testDir);
-  const files = selection.files ?? dashboardSpecFiles(directory, roots);
+  const files = selection.files ?? groupSpecFiles(directory, roots);
   return job === undefined
     ? files
     : declaredShardFiles(directory, files, split, selection);
@@ -161,7 +161,7 @@ function filePatterns(testDir, files) {
  * @param {boolean} ci
  * @returns {{ name: string, workers?: number, testMatch: RegExp[] }[]}
  */
-export function dashboardTestProjects(testDir, split, selection, ci) {
+export function groupTestProjects(testDir, split, selection, ci) {
   const files = selectedFiles(testDir, split, selection);
   const isProductionChain = (file) =>
     /^production-watcher(?:-.*)?\.spec\.ts$/.test(basename(file));
@@ -184,7 +184,7 @@ export function dashboardTestProjects(testDir, split, selection, ci) {
 // `selection` names a runner's own `roots` and `splitVariable`, and its
 // `workflow` and `job` (selectedFiles).
 /** @returns {RegExp[]} */
-export function dashboardTestMatch(testDir, split, selection) {
+export function groupTestMatch(testDir, split, selection) {
   const files = selectedFiles(testDir, split, selection);
   return filePatterns(testDir, files.filter(selection.include ?? (() => true)));
 }

@@ -4,7 +4,9 @@
 import { afterAll, expect, test } from "vitest";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
+import { browserTestGroups } from "../../test-support/support/browserTestGroups.mjs";
 import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
+import { runnerVariables } from "../../test-support/support/runnerSettings.mjs";
 import {
   proofDirectory,
   readProof,
@@ -99,3 +101,29 @@ for (const entry of [
     // 4-5 s on CI; it keeps the 30 s budget it had on Playwright.
   }, 30_000);
 }
+
+test("a proof run inherits no browser test group's split, proof record or times", async () => {
+  const names = browserTestGroups.flatMap(({ prefix }) => {
+    const { split, proofRecord, times } = runnerVariables(prefix);
+    return [split, proofRecord, times];
+  });
+  const inherited = names.map((name) => [name, process.env[name]] as const);
+  let run: ReturnType<typeof startProofCommand>;
+  try {
+    for (const name of names) process.env[name] = "inherited";
+    run = startProofCommand(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write(JSON.stringify(process.argv.slice(1).filter((name) => name in process.env)))",
+        ...names,
+      ],
+      repoRoot,
+    );
+  } finally {
+    for (const [name, value] of inherited)
+      if (value === undefined) Reflect.deleteProperty(process.env, name);
+      else process.env[name] = value;
+  }
+  expect(await run.result).toMatchObject({ status: 0, stdout: "[]" });
+});

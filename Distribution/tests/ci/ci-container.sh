@@ -152,7 +152,7 @@ done
 for argument in --rm --init --user --workdir --env --volume "${user}" "${source_dir}:${source_dir}" \
   "${modules_volume}:${source_dir}/node_modules" open-dough-ci-npm-cache:/npm-cache \
   HOME=/tmp/home npm_config_cache=/npm-cache "SOURCE_DIR=${source_dir}" \
-  "COMMON_DIR=${common_dir}" DASHBOARD=false "${image}" Distribution/tests/ci/ci-container.sh; do
+  "COMMON_DIR=${common_dir}" BROWSER_GROUPS=false "${image}" Distribution/tests/ci/ci-container.sh; do
   expect_in_log "${DOCKER_RUN}" -Fx -- "${argument}"
 done
 case ${common_dir}/ in

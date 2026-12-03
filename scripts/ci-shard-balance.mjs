@@ -32,7 +32,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { dashboardSpecFiles } from "../dashboard/test-support/support/testFiles.mjs";
+import { groupSpecFiles } from "../dashboard/test-support/support/testFiles.mjs";
 import { formatProposal, proposeChange } from "./ci-shard-proposal.mjs";
 import { NoTimesError, median, readRecentTimes } from "./ci-shard-times.mjs";
 import {
@@ -89,7 +89,7 @@ function groupSources(repository, text, group) {
       `FAIL: ${WORKFLOW}: the ${group} job has no root input.`,
     );
   const [configuration, ...below] = root.split("/");
-  const specs = dashboardSpecFiles(join(repository, configuration), [
+  const specs = groupSpecFiles(join(repository, configuration), [
     below.length > 0 ? below.join("/") : ".",
   ]);
   return {

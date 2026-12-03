@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 import { brandAssetPlugin } from "./server/brandAssetPlugin.ts";
 import { dashboardBrowserArgs } from "./test-support/support/browserArgs.ts";
 import { frontendGroup } from "./test-support/support/browserTestGroups.mjs";
-import { dashboardSpecFiles } from "./test-support/support/testFiles.mjs";
+import { groupSpecFiles } from "./test-support/support/testFiles.mjs";
 import { useDisposableTestHome } from "./test-support/support/runnerConfig.mjs";
 
 useDisposableTestHome();
@@ -26,7 +26,7 @@ export default defineConfig({
   publicDir: fileURLToPath(new URL("./public", import.meta.url)),
   plugins: [react(), brandAssetPlugin()],
   test: {
-    include: dashboardSpecFiles(import.meta.dirname, [frontendGroup.root]).map(
+    include: groupSpecFiles(import.meta.dirname, [frontendGroup.root]).map(
       (file) => `dashboard/${file}`,
     ),
     includeTaskLocation: true,

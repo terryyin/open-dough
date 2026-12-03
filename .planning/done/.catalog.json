@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-334_keep-one-browser-test-group-roster.json",
+      "identity": "SEED-334#keep-one-browser-test-group-roster",
+      "completedAt": "2026-12-03T01:17:56.342Z",
+      "blob": "ae34956abe3f76980e170b2dfec2cd0fb3222f55"
+    },
+    {
       "fileName": "SEED-319_hold-landed-ci-follow-up-observations-under-load.json",
       "identity": "SEED-319#hold-landed-ci-follow-up-observations-under-load",
       "completedAt": "2026-12-03T01:09:47.134Z",

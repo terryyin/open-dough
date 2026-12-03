@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/dashboard-repeat.sh runs one browser test group repeatedly and
+# scripts/browser-group-repeat.sh runs one browser test group repeatedly and
 # reports each run: its exit, seconds, load before and after, failing and printing
 # locations, and kept directory; a fresh first run in its own worktree after
 # its own install, with that run's kept directory moved into the starting
@@ -85,9 +85,9 @@ run_repeat() {
     cd -- "${repository}"
     FAKE=${fake} TMPDIR="${temporary_dir}/tmp" NODE_ENV=production \
       npm_config_local_prefix=/elsewhere \
-      DASHBOARD_REPEAT_SUITE="${fake}/suite" \
-      DASHBOARD_REPEAT_INSTALL="${fake}/install" \
-      bash "${source_dir}/scripts/dashboard-repeat.sh" "$@"
+      BROWSER_GROUP_REPEAT_SUITE="${fake}/suite" \
+      BROWSER_GROUP_REPEAT_INSTALL="${fake}/install" \
+      bash "${source_dir}/scripts/browser-group-repeat.sh" "$@"
   ) > "${temporary_dir}/${name}.raw" 2>&1 || command_status=$?
   sed -E 's/, [0-9]+ s, load [0-9.]+ -> [0-9.]+$/, <s> s, load <l> -> <l>/' \
     "${temporary_dir}/${name}.raw" > "${temporary_dir}/${name}.log"
@@ -188,9 +188,9 @@ printf 'hang\n' > "${fake}/scenario"
 (
   cd -- "${repository}"
   exec env FAKE="${fake}" TMPDIR="${temporary_dir}/tmp" \
-    DASHBOARD_REPEAT_SUITE="${fake}/suite" \
-    DASHBOARD_REPEAT_INSTALL="${fake}/install" \
-    bash "${source_dir}/scripts/dashboard-repeat.sh" 1 test:dashboard:frontend --load --fresh
+    BROWSER_GROUP_REPEAT_SUITE="${fake}/suite" \
+    BROWSER_GROUP_REPEAT_INSTALL="${fake}/install" \
+    bash "${source_dir}/scripts/browser-group-repeat.sh" 1 test:dashboard:frontend --load --fresh
 ) > "${temporary_dir}/interrupted.log" 2>&1 &
 script_pid=$!
 until [[ -s ${fake}/below ]]; do
@@ -215,10 +215,10 @@ expect_no_worktree interrupted
 run_repeat malformed 0 test:e2e
 expect_report malformed 2 << 'REPORT'
 The number of repetitions must be a positive whole number, not "0".
-Usage: bash scripts/dashboard-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
+Usage: bash scripts/browser-group-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
 REPORT
 run_repeat unknown 1 test:dashboard a.spec.ts
 expect_report unknown 2 << 'REPORT'
 The group command must be test:e2e, test:dashboard:frontend, or test:dashboard:backend. Unknown group "test:dashboard".
-Usage: bash scripts/dashboard-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
+Usage: bash scripts/browser-group-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
 REPORT

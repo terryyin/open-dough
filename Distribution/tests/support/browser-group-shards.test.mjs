@@ -19,9 +19,9 @@ import { join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import { browserGroupSelection } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 import {
-  dashboardSpecFiles,
-  dashboardTestMatch,
-  dashboardTestProjects,
+  groupSpecFiles,
+  groupTestMatch,
+  groupTestProjects,
 } from "../../../dashboard/test-support/support/testFiles.mjs";
 import { browserGroupConfigs } from "./browserGroupConfigs.mjs";
 
@@ -44,17 +44,17 @@ for (const group of groups)
   test(`${group.job}'s CI shards match every one of its actual specs exactly once`, () => {
     const { selection, indices, shards } = group;
     const testDir = new URL(`${group.directory}/`, repository);
-    const files = dashboardSpecFiles(testDir.pathname, selection.roots);
+    const files = groupSpecFiles(testDir.pathname, selection.roots);
     assert.ok(files.length > 0);
     const matches = indices.flatMap((index) =>
-      dashboardTestMatch(testDir, `${index}/${shards}`, selection),
+      groupTestMatch(testDir, `${index}/${shards}`, selection),
     );
     assert.equal(matches.length, files.length);
     for (const file of files)
       assert.equal(matched(matches, new URL(file, testDir).pathname), 1, file);
     // Without a split the run takes every spec.
     assert.equal(
-      dashboardTestMatch(testDir, undefined, selection).length,
+      groupTestMatch(testDir, undefined, selection).length,
       files.length,
     );
   });
@@ -62,18 +62,18 @@ for (const group of groups)
 test("E2E Test's native projects queue production chains first and partition every shard without omissions or repeats", () => {
   const { directory, selection, indices, shards } = groupOf("e2e");
   const testDir = new URL(`${directory}/`, repository);
-  const files = dashboardSpecFiles(testDir.pathname, selection.roots);
+  const files = groupSpecFiles(testDir.pathname, selection.roots);
   assert.ok(files.some((file) => /production-watcher/.test(file)));
   const allMatches = [];
   for (const index of indices) {
     const split = `${index}/${shards}`;
-    const projects = dashboardTestProjects(testDir, split, selection);
+    const projects = groupTestProjects(testDir, split, selection);
     assert.deepEqual(
       projects.map((project) => project.name),
       ["chromium-deployments", "chromium"],
     );
     const matches = projects.flatMap((project) => project.testMatch);
-    const selected = dashboardTestMatch(testDir, split, selection);
+    const selected = groupTestMatch(testDir, split, selection);
     for (const file of files) {
       const path = new URL(file, testDir).pathname;
       assert.equal(matched(matches, path), matched(selected, path), file);
@@ -94,7 +94,7 @@ function withScratchGroup(job, { added = [], edit = (text) => text }, body) {
   const group = groupOf(job);
   const scratch = mkdtempSync(join(tmpdir(), "browser-group-shards-"));
   try {
-    const actual = dashboardSpecFiles(
+    const actual = groupSpecFiles(
       new URL(`${group.directory}/`, repository).pathname,
       group.selection.roots,
     ).map((file) => posix.join(group.directory, file));
@@ -111,7 +111,7 @@ function withScratchGroup(job, { added = [], edit = (text) => text }, body) {
     };
     const shardOf = (label) =>
       group.indices.filter((index) =>
-        dashboardTestMatch(testDir, `${index}/${group.shards}`, selection).some(
+        groupTestMatch(testDir, `${index}/${group.shards}`, selection).some(
           (pattern) => pattern.test(join(scratch, label)),
         ),
       );
@@ -157,7 +157,7 @@ test("overlapping E2E patterns fail every shard and the unsplit run before any t
         (...[, i]) => `${i + 1}/${shards}`,
       );
       for (const split of [undefined, ...splits])
-        for (const select of [dashboardTestMatch, dashboardTestProjects])
+        for (const select of [groupTestMatch, groupTestProjects])
           assert.throws(
             () => select(testDir, split, selection),
             (error) =>
@@ -184,7 +184,7 @@ test("a backend pattern matching no spec fails the configuration naming it", () 
     ({ testDir, selection }) => {
       for (const split of [undefined, "1/2", "2/2"])
         assert.throws(
-          () => dashboardTestMatch(testDir, split, selection),
+          () => groupTestMatch(testDir, split, selection),
           new Error(
             `FAIL: ${workflowFile}: pattern dashboard/backend-tests/retired/** of share 1 matches no check.`,
           ),

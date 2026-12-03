@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { browserTestGroups } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
+import { runnerVariables } from "../../../dashboard/test-support/support/runnerSettings.mjs";
 import { fixtureTeardown } from "../skills/dough-execute-plan/fixture-teardown-test-fixtures.mjs";
 import {
   controlledSuites,
@@ -61,9 +63,7 @@ export function launch(t, cwd, args, extra = {}, command = process.execPath) {
     "TEST_WORKER_INDEX",
     "FORCE_COLOR",
     "NO_COLOR",
-    "OPEN_DOUGH_DASHBOARD_FRONTEND_SPLIT",
-    "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT",
-    "OPEN_DOUGH_E2E_SPLIT",
+    ...browserTestGroups.map(({ prefix }) => runnerVariables(prefix).split),
     "OPEN_DOUGH_TEST_DIR",
     "OPEN_DOUGH_TEST_JOBS",
     "OPEN_DOUGH_TEST_SLOT_GATE",

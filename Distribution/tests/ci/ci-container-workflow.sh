@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# scripts/ci-container.sh states CI's Ubuntu and Node versions and the
-# dashboard checks it runs; they agree with .github/workflows/ci.yml and the
-# browser test group workflow it calls (Distribution/tests/ci/ci-container.sh covers the
-# script's own behavior).
+# scripts/ci-container.sh states CI's Ubuntu and Node versions and runs the
+# dashboard type-check and the browser test group roster's commands; they
+# agree with .github/workflows/ci.yml and the browser test group workflow it
+# calls (Distribution/tests/ci/ci-container.sh covers the script's own
+# behavior).
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
@@ -52,10 +53,23 @@ fi
 # diagnostic runs the workflow's type-check and every browser test group's
 # command together. CI type-checks once in ci.yml's lint job. Each browser
 # job installs Chromium before it runs its suite.
-# The diagnostic lists type-check first, independently of CI's acquisition order.
-stated dashboard_steps | sed '1a\
+# The diagnostic lists type-check first, independently of CI's acquisition
+# order. A substitute `docker` accepts every call and keeps the steps the
+# script hands to its container.
+mkdir -- "${temporary_dir}/bin"
+cat > "${temporary_dir}/bin/docker" << 'DOCKER'
+#!/usr/bin/env bash
+for argument; do
+  [[ ${argument} != BROWSER_GROUP_STEPS=* ]] \
+    || printf '%s\n' "${argument#BROWSER_GROUP_STEPS=}" > "${DOCKER_STEPS}"
+done
+DOCKER
+chmod +x "${temporary_dir}/bin/docker"
+(cd -- "${source_dir}" && PATH="${temporary_dir}/bin:${PATH}" \
+  DOCKER_STEPS="${temporary_dir}/steps" "${BASH}" "${script}" --browser-groups)
+sed '1a\
 node scripts/setup-native.mjs browser
-' > "${temporary_dir}/stated-dashboard"
+' "${temporary_dir}/steps" > "${temporary_dir}/stated-groups"
 # shellcheck disable=SC2016 # Literal workflow shell.
 if ! {
   awk '
@@ -105,8 +119,8 @@ if ! {
       }
     }
   ' "${workflow}"
-} > "${temporary_dir}/ci-dashboard" \
-  || ! diff -- "${temporary_dir}/stated-dashboard" "${temporary_dir}/ci-dashboard" >&2; then
+} > "${temporary_dir}/ci-groups" \
+  || ! diff -- "${temporary_dir}/stated-groups" "${temporary_dir}/ci-groups" >&2; then
   echo 'FAIL: the lint job must type-check after npm ci, and each browser job must install Chromium before its suite.' >&2
   exit 1
 fi

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   backendGroup,
+  browserTestGroups,
   frontendGroup,
 } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 import { finishGroupRun } from "../../../dashboard/test-support/support/groupOutputs.mjs";
@@ -25,6 +26,50 @@ import {
 } from "./ci-proof-action-fixtures.mjs";
 import { browserGroupConfigs } from "./browserGroupConfigs.mjs";
 import { makeMe } from "./makeMe.mjs";
+
+const scripts = JSON.parse(
+  readFileSync(new URL("package.json", root), "utf8"),
+).scripts;
+
+// ci.yml's browser jobs, each with the npm command it runs: the callers of
+// browser-test-group.yml and the standalone jobs whose suite runs a group.
+const ciBrowserJobs = [
+  ...browserGroupConfigs.map(({ job, inputs }) => ({
+    job,
+    command: inputs.command,
+  })),
+  ...[...jobs(workflow)].flatMap(([job, lines]) => {
+    const suite =
+      /- name: Run the group's browser tests\n(?: {8}.*\n)*? {8}run: exec npm run (\S+)$/m.exec(
+        lines.join("\n"),
+      );
+    return suite ? [{ job, command: suite[1] }] : [];
+  }),
+];
+
+// Every roster group has its own ci.yml browser job running its command, which
+// is a package.json script, and ci.yml runs no browser job outside it.
+function assertRosterRunsInCi(roster) {
+  const byJob = (groups) =>
+    groups
+      .map(({ job, command }) => ({ job, command }))
+      .sort((a, b) => a.job.localeCompare(b.job));
+  assert.deepEqual(byJob(roster), byJob(ciBrowserJobs));
+  for (const { command } of roster)
+    assert.equal(typeof scripts[command], "string", command);
+}
+
+test("the roster's groups are exactly ci.yml's browser jobs and package.json scripts", () => {
+  assertRosterRunsInCi(browserTestGroups);
+});
+
+test("a roster group without a ci.yml browser job fails the roster check", () => {
+  const unscheduled = { ...backendGroup, job: "unscheduled-group" };
+  assert.throws(
+    () => assertRosterRunsInCi([...browserTestGroups, unscheduled]),
+    assert.AssertionError,
+  );
+});
 
 test("each sharded browser group's job names its own command, settings, root and shards", () => {
   for (const group of browserGroupConfigs) {

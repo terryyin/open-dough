@@ -3,12 +3,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { browserTestGroups } from "./browserTestGroups.mjs";
 import type { DashboardProofRecord } from "./proofRecordTypes.ts";
 import { spawnGroupLeader, endGroup } from "./processGroup.ts";
 import { repoRoot } from "./repositoryRoot.ts";
+import { runnerVariables } from "./runnerSettings.mjs";
 import {
   ciGroupSelection,
-  dashboardTestMatch,
+  groupTestMatch,
   declaredShards,
 } from "./testFiles.mjs";
 
@@ -21,6 +23,14 @@ export const quietReporter = path.join(
   "dashboard/test-support/support/quietReporter.ts",
 );
 const dirs: string[] = [];
+
+// Every runner's share, record and times, kept out of a nested proof run.
+const inheritedRunSettings = new Set(
+  browserTestGroups.flatMap(({ prefix }) => {
+    const { split, proofRecord, times } = runnerVariables(prefix);
+    return [split, proofRecord, times];
+  }),
+);
 
 export function proofDirectory(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "dashboard-proof-record-"));
@@ -61,7 +71,7 @@ export function splitExcluding(
   const count = shards.length;
   const excluding = shards.find(
     (shard) =>
-      !dashboardTestMatch(
+      !groupTestMatch(
         pathToFileURL(`${path.join(repoRoot, group.directory)}/`),
         `${shard}/${String(count)}`,
         selection,
@@ -83,10 +93,7 @@ export function startProofCommand(
       ([name]) =>
         !name.startsWith("TEST_") &&
         !name.startsWith("PW_") &&
-        // Every runner's share, record and times (./runnerConfig.mjs).
-        !/^OPEN_DOUGH_(?:DASHBOARD_(?:INTEGRATED|FRONTEND|BACKEND)|E2E)_(?:SPLIT|PROOF_RECORD|TIMES)$/.test(
-          name,
-        ) &&
+        !inheritedRunSettings.has(name) &&
         name !== "FORCE_COLOR" &&
         name !== "NO_COLOR",
     ),

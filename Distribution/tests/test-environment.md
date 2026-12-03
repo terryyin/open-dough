@@ -65,8 +65,8 @@ when every repetition passed. Each also runs `lint` and `test`, so run it on
 demand only. Its header lists its settings; `Distribution/tests/ci/ci-repeat.sh` proves it.
 
 A dashboard failure on unchanged code, on CI or locally, is likewise a defect
-to find and fix, not a reason to rerun until green. To repeat the dashboard
-suite on this machine, idle, under load, or from a fresh worktree, use
-`scripts/dashboard-repeat.sh`, whose header describes it;
+to find and fix, not a reason to rerun until green. To repeat a browser test
+group on this machine, idle, under load, or from a fresh worktree, use
+`scripts/browser-group-repeat.sh`, whose header describes it;
 `dashboard/test-support/support/quietReporter.ts` says where a failed run keeps its
 report and traces.
