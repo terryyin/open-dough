@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "0009ab38-ceb6-4222-9d70-592608887f9a",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T07:25:05.464Z",
+  "story": "SEED-300#own-e2e-launch-controls-in-context",
+  "ranges": [
+    {
+      "base": "b04b40b7c4fcae02ada692a0db435568d0335217",
+      "candidate": "f9399fb68f9917978a3a917544db7049573c020d"
+    }
+  ]
+}
