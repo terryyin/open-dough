@@ -147,3 +147,12 @@ assertions pass.
 Slice-plan refinement was not needed. The two slices cover independent owner
 groups and specs, each with its own proof loop, and neither prepares for the
 other. This review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. The story's shared controls now have one owner each
+within `e2e/configuration/`. Outside this story's scope, five specs in
+`e2e/sessions/`, `e2e/launches/`, `e2e/terminals/` and `e2e/navigation/` still
+spell the **System settings** heading, and `e2e/observation/connectionMark.ts`
+spells the Settings button. They are candidates for a later SEED-300 story,
+not a correction to this one.
