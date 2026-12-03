@@ -20,13 +20,12 @@ import {
   readyForPrompt,
   submitAndCloseConfirmMs,
   submitAndCloseEnter,
-  terminalInputFocused,
 } from "./submitAndCloseTerminal.ts";
 
 const submitShortcut = { key: "Enter" } as const;
 
 export function useSubmitAndCloseTerminal({
-  screen,
+  panel,
   current,
   insertText,
   acceptsInput,
@@ -34,7 +33,7 @@ export function useSubmitAndCloseTerminal({
   onClose,
   attachmentLost,
 }: {
-  readonly screen: RefObject<HTMLElement | null>;
+  readonly panel: RefObject<HTMLElement | null>;
   readonly current: LaunchWithState;
   readonly insertText: (text: string) => boolean;
   readonly acceptsInput: () => boolean;
@@ -63,8 +62,10 @@ export function useSubmitAndCloseTerminal({
     rereadSessions();
   }, [acceptsInput, current, insertText, rereadSessions]);
 
-  useCommandShortcut(submitShortcut, submitAndClose, () =>
-    terminalInputFocused(screen.current),
+  useCommandShortcut(
+    submitShortcut,
+    submitAndClose,
+    () => panel.current?.contains(document.activeElement) === true,
   );
 
   useEffect(() => {

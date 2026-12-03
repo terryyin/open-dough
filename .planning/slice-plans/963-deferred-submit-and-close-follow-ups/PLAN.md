@@ -28,6 +28,8 @@ outside the terminal panel stays available to its current context.
   `origin/codex/deferred-submit-and-close-follow-ups`.
 - Integration checkout `/Users/terryyin/git/open-dough`. Ordinary delivery
   targets `origin/codex/deferred-submit-and-close-follow-ups`.
+- Slice 1 accepted on that execution branch at
+  `07877ac0d580231c5a3076f98d44d6e5e7938fd0` and registered on the observer.
 - GitHub Actions `ci.yml` (`CI`), execution observer coordinator
   `nao-chan-7bb59a34-execution`, mailbox `/tmp/dough-ci-501/watch-bMX6y1`,
   PID `24633`, shell session `19568`, Codex cell `g151:11`.
@@ -127,7 +129,7 @@ Accepted proof on the slice 1 candidate:
 
 ### 2. Submit and close on Command+Enter within the terminal panel
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add `e2e/terminals/agent-terminal-submit-and-close-panel-shortcut.spec.ts`
 with the same attachment and page-object entry. Run it alongside
 `agent-terminal-submit-and-close.spec.ts`, `agent-terminal-keyboard.spec.ts`,
@@ -137,6 +139,24 @@ Behavior: Focus is in the open terminal panel, including on its session
 actions. Command+Enter uses the operation from slice 1. The chord stays
 available outside that panel, and the common dialog and settings exclusions
 continue to apply.
+
+Accepted proof on the slice 2 candidate:
+
+- `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-submit-and-close-panel-shortcut.spec.ts e2e/terminals/agent-terminal-submit-and-close.spec.ts e2e/terminals/agent-terminal-keyboard.spec.ts e2e/terminals/agent-terminal-close-shortcut.spec.ts e2e/terminals/agent-terminal-submit-and-close-action.spec.ts --workers=1 --reporter=list`
+  passed eight cases. The new spec observes Alt+F10 focusing Session actions,
+  one received follow-up and one carriage return, the panel staying open
+  while the session is ready, then dismissal and opener focus after a real
+  reread sees Working. The Board opener and dialog cases hold an attached,
+  ready session open and observe the key staying available with no bytes sent.
+- `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/configuration/system-settings-running-session.spec.ts --workers=1 --reporter=list`
+  passed the settings shortcut regression. Back restores the original
+  terminal and sidebar with the same running attachment.
+- `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/terminals/session-terminal-keyboard.spec.ts --workers=1`
+  passed four cases covering terminal Tab bytes, the keyboard cue, focus and
+  Dictate and Prompts order. `npm run --silent typecheck:dashboard` passed.
+- After the two submit-and-close specs adopted a shared held-read fixture,
+  `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-submit-and-close-panel-shortcut.spec.ts e2e/terminals/agent-terminal-submit-and-close-action.spec.ts --workers=1 --reporter=list`
+  passed all five affected cases. Dashboard typecheck passed again.
 
 ## Verification and delivery
 

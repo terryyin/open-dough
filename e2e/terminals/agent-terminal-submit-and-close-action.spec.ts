@@ -1,37 +1,20 @@
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import {
-  expect,
-  test as dashboardTest,
-} from "../../dashboard/test-support/dashboardTest.ts";
-import {
   publishStoryColumnsJourney,
   readyIdentity,
   readyStory,
   type StoryColumnsJourney,
 } from "../../dashboard/test-support/launchJourney.ts";
-import { holdSessionReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import {
   expectCovering,
   resizeUntilArranged,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { openStoryColumnsBoard } from "../../dashboard/test-support/storyColumnsBoard.ts";
+import {
+  expect,
+  test,
+} from "../../dashboard/test-support/support/sessionReadTest.ts";
 import { noteTerminalTraffic } from "../../dashboard/test-support/touchTerminalPage.ts";
-
-const test = dashboardTest.extend<{
-  holdReread: () => ReturnType<typeof holdSessionReads>;
-}>({
-  holdReread: async ({ page }, use) => {
-    let held: Awaited<ReturnType<typeof holdSessionReads>> | undefined;
-    try {
-      await use(async () => {
-        held = await holdSessionReads(page);
-        return held;
-      });
-    } finally {
-      held?.answer();
-    }
-  },
-});
 
 test.use({ projectFolders: ["open-dough"] });
 

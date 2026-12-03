@@ -1,4 +1,4 @@
-// Command+Enter on a focused ready terminal: one ordinary Enter, then Close
+// Submit and close sends one ordinary Enter, then closes the terminal panel
 // once activity leaves ready. The confirmation bound is longer than one
 // prompt machine-sessions round-trip and shorter than the steady 15s poll.
 
@@ -32,14 +32,4 @@ export function readyForPrompt(activity: SessionActivity | undefined): boolean {
 
 export function leftReady(activity: SessionActivity | undefined): boolean {
   return activity === "working" || activity === "waiting";
-}
-
-export function terminalInputFocused(screen: HTMLElement | null): boolean {
-  const active = document.activeElement;
-  return (
-    active instanceof HTMLTextAreaElement &&
-    active.classList.contains("xterm-helper-textarea") &&
-    screen !== null &&
-    screen.contains(active)
-  );
 }

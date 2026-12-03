@@ -2,7 +2,7 @@
 // mounted attachment, which reports readiness and keeps startup interactive.
 // The header names its session and agent, and offers Prompts, Done where
 // supported, maximize/restore and Close. Submit and close and Command+Enter
-// on a ready focused terminal send one Enter and wait for confirmation.
+// within a ready terminal panel send one Enter and wait for confirmation.
 // Closing or replacing the view detaches without ending the session; plain
 // Escape still goes to the native terminal.
 // On coarse-pointer phones the key toolbar, Paste and optional composer
@@ -118,7 +118,7 @@ export function Terminal({
       onAttachRefusal,
     );
   const submitAndClose = useSubmitAndCloseTerminal({
-    screen,
+    panel,
     current,
     insertText,
     acceptsInput,
