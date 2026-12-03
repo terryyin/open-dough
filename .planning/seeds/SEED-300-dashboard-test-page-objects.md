@@ -45,32 +45,47 @@ label itself is the contract.
 
 **Identity:** SEED-300#express-launch-test-intent-through-page-objects
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/586-launch-test-intent/PLAN.md","assessment":"not-ready","reasons":["Deferred until after SEED-413 frontend unit-test renovation; refine and realign provisional plan 586 strictly to surviving e2e/launches/ workflows."],"basis":{"document":"5fc516ae73e7bf070c517fa7e929ed7fe1996ae5b22119b9ba8f0d802d2869d8","plan":"fd87d0a54910c8dcfdac07e5c8981b768a5905eea327eb9a0bdf485f1a9bd0b2"}}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/586-launch-test-intent/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"77c0f7996cbda884b63c7bd95acdbfe2f12de4367ffeeed41a94b88311413ad2","plan":"b18bcfdaa9bcb100319cfa3acb626da0ce9e161dc63f1cea60d24fd2632179c9"}}
 ```
 
 #### Goal
 
-A developer reading a surviving `e2e/launches/` workflow can follow the chosen
-workflow, host, inputs, and startup or recovery outcome without repeated
-dialog-opening boilerplate, while `dashboard/frontend-tests/launches/` mounts
-narrow components directly without whole-app page objects.
+A developer reading a representative `e2e/launches/` case can follow the
+workflow, chosen host and inputs, and the startup answer from the case itself.
+A change to a shared dialog control has one page-object edit site.
 
 #### Scope
 
-After `SEED-413` renovates `launches/` unit tests, refine and realign
-[provisional plan 586](../slice-plans/586-launch-test-intent/PLAN.md) strictly
-to the surviving `e2e/launches/` journeys (such as
-[base CI](../../e2e/launches/agent-launch-base-ci.spec.ts),
-[unread base CI](../../e2e/launches/agent-launch-base-ci-unread.spec.ts),
-[model controls](../../e2e/launches/agent-launch-model.spec.ts),
-[exclusive options](../../e2e/launches/agent-launch-options-exclusive.spec.ts),
-[existing changes](../../e2e/launches/agent-launch-start-session-existing-changes.spec.ts),
-[Cursor attachments](../../e2e/launches/agent-launch-ad-hoc-attachments-cursor.spec.ts),
-[preparation retry](../../e2e/launches/agent-launch-preparation-codex-retry.spec.ts),
-and [recovery verification](../../e2e/launches/responsive-session-recovery-verification.spec.ts)).
-Keep refusal/disclosure steps, host progress gates, and exact wording in the
-cases; add only helpers whose edit-site savings clearly outweigh their
-`test-support` footprint.
+Frontend runner retirement is complete. The [slice plan](../slice-plans/586-launch-test-intent/PLAN.md)
+covers representative story and ad hoc launch cases in `e2e/launches/` and
+the existing page objects those cases share. Keep workflow and host choices,
+disclosures, refusals, held answers, exact inputs and independent expectations
+visible. Consolidate repeated browser mechanics where the shared owner saves
+edit sites and reduces the combined spec and support cost.
+
+Product behavior, unit test tiers, terminal interactions and settings journeys
+are outside this increment. Preserve any other callers of the page objects.
+Focused E2E proof uses the repository's Chromium runner and synthetic native
+hosts. Run long macOS checks fully awake on AC power under `caffeinate -s -i`.
+
+#### Key examples
+
+- A queued story offers refinement. The reader selects a host and sees the
+  host's tracking offer, chooses the scenario's model or grouped options where
+  applicable, and can trace the chosen values to the launch or kept-start
+  evidence. Exact names and disabled choices stay explicit.
+- A base CI answer is failed or unreadable, or an ad hoc checkout already has
+  changes. The reader sees the applicable warning and can follow Back or
+  Cancel to the retained draft or no-start evidence, and Continue to the
+  recorded request where the case exercises it.
+- A draft contains an attachment or a recorded instruction, or is edited on a
+  narrow touch viewport. The reader can follow what is supplied, changed or
+  cancelled and what reaches the host, with the existing payload, provider,
+  reachability and focus evidence intact.
+- Codex refuses a preparation and later retries it, or a responsive startup
+  needs a Recheck. The reader can follow the held answer and chosen recovery
+  action to the same assignment, the lost-workspace refusal, or verification
+  from the start's own workspace, with native, Git and record evidence intact.
 
 <a id="express-settings-test-intent-through-page-objects"></a>
 

@@ -1,148 +1,260 @@
-# Express Launch dialog and startup test intent
+# Express launch dialog and startup test intent through page objects
 
 **Identity:** SEED-300#express-launch-test-intent-through-page-objects
 **Source:** [Story](../../seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects)
 
-This provisional plan is **awaiting story refinement — not ready for slice-plan refinement or execution**.
+## Goal and scope
 
-## Goal and provisional scope
+Make the workflow, chosen host and inputs, and observed startup answer readable
+from representative surviving `e2e/launches/` cases. Each shared dialog control
+has one page-object edit site. Keep the story's exact inputs, independent
+accessibility and payload assertions, and causal startup and refusal evidence.
 
-A developer can follow launch choices, supplied instruction and available
-startup recovery without reconstructing repeated dialog controls. Receive
-**Launch entry and dialog**; **Launch input, attachments and touch layout**;
-**Startup answers and recovery**, including same-sequence siblings across
-story, ad hoc, preparation, model/options, existing-changes, host-specific
-attachment, responsive and frontend startup cases.
+The frontend migration prerequisite is settled by the
+[SEED-413 runner retirement](../../done/SEED-413_retire-legacy-dashboard-frontend-runner.json).
+This work changes launch specs and their existing page objects. It excludes
+product changes, unit-tier renovations, terminal interactions, settings
+navigation, and broader launch coverage. Reuse existing terminal and settings
+owners when the named cases pass through them.
 
-The source audit was at `7eab3d6ca`; current inspection was at `9779b93c1`.
-No original executable plan existed. These slices provisionally receive the
-audit findings, not fictional original slices. Refinement must confirm examples,
-case cohorts and proof operations before this plan becomes executable.
+## Current decisions
 
-Preserve workflow, host, exact options and payloads, disclosure/refusal steps,
-provider faults, input modality, focus and host-progress gates. Exact startup,
-verification and refusal wording remains independent scenario evidence.
-Terminal interaction belongs to the Terminal story even where a launch case
-uses its controls; reuse that shared owner without duplicating it here.
+- [ADR 0008, Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
+  keeps workflow, host, and execution policy legible as separate choices.
+  Preserve the distinction between local startup evidence and published story
+  membership or preparation. Use the existing Dashboard entry
+  [dashboardPage.ts](../../../dashboard/test-support/dashboardPage.ts), the
+  story-card entry and dialog choices in
+  [launchStoryCardPage.ts](../../../dashboard/test-support/launchStoryCardPage.ts),
+  and scoped controls in
+  [sessionDialog.ts](../../../dashboard/test-support/support/sessionDialog.ts).
+  Extend those owners where repeated mechanics warrant it.
+- The [North Star's direct-testability direction](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
+  limits shared test support to existing owners, page objects and data
+  builders under its stated rules. The [Vitest/Playwright boundary](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e)
+  and [ADR 0002, Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
+  place the selected full launch journeys in Playwright. The
+  [test boundary rule](../../../.agents/skills/dough-post-change-refactor/references/refactor-checks.md#choose-the-test-boundary)
+  keeps the installed skill and Dashboard path real where each case needs them.
+- [Act as soon as the page allows](../../NORTH-STAR.md#act-as-soon-as-the-page-allows).
+  The case controls the action, held response and release. A page object
+  locates the next control or cue. The case supplies the expected copy,
+  accessible name, timing order, native request, and Git/record facts.
+- Apply the [page-object](../../../.agents/skills/dough-page-objects/SKILL.md)
+  and [MakeMe](../../../.agents/skills/dough-makeme/SKILL.md) conventions to the
+  E2E specs selected by `intent.locations` in
+  [open-dough.json](../../open-dough.json). Keep the product and host evidence
+  independent of driver selectors and data construction.
+- Under [ADR 0010, Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md),
+  compare a representative case before and after each slice. Record the
+  repeated mechanics and edit sites removed, the combined spec and support
+  footprint, and the retained independent observations. Keep the smaller useful
+  change when an extraction merely moves complexity.
 
-## Architecture and existing owners
+## Proof and local gate
 
-Reuse `dashboard/tests/launchStoryCardPage.ts`, `touchLaunchPage.ts`,
-`support/sessionDialog.ts`, `support/preparationPage.ts`,
-`support/startProgressPage.ts`, `acceptedAttemptPage.ts`,
-`continuationPage.ts`, `support/codexRetryPage.ts` and `support/voicePage.ts`.
-Keep launch preparation, native host progress and dialog interaction distinct;
-a shared reader should not silently perform a refusal disclosure under test.
+The slices map the story's examples to existing browser journeys through the
+Dashboard and their fixture boundaries. Each filter below is relative to the
+runner's `e2e/` root. Start with the named specs and add each transitive reader
+of a changed page-object operation. Record added readers and their proof
+selection. For a module export or signature change, check all typed importers
+and run `npm run typecheck:dashboard`. Keep default test budgets and the
+existing causal waits. Apply the [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
+to every failing or flaky check.
 
-[ADR 0008 — Project dashboard domain and architecture](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md)
-keeps launch workflow and execution mode distinct and local launch evidence
-separate from published membership. Compare reader clarity, shared-selector
-edit sites and helper cost with the audit under
-[ADR 0010 — Definition of improvement](../../../docs/adrs/0010-definition-of-improvement-accepted.md).
+Local gate for each slice, with the Mac fully awake on AC power:
+`npm run --silent lint -- --authored && caffeinate -s -i npm run test:e2e -- '<slice filter>'`.
+Check AC with `pmset -g batt` and inspect load and memory before long proof.
+Use the runner's default concurrency or one worker when contention warrants
+it. The named journeys use synthetic native hosts and providers. Record the
+runner's verdict and selected cases together with the preserved observations.
 
-No inspected expected owner exceeds 250 lines; `support/voicePage.ts` has 228.
-Use the existing dialog, progress/recovery, touch and voice seams rather than
-one launch helper owning all fixture preparation and interaction.
+## Ordered slices
 
-## Provisional slices and proof ownership
-
-Commands are illustrative until refinement confirms actual selections and
-every affected caller. Each slice records a finding/caller disposition and
-representative before/after showing preserved independent expectations.
-
-### 1. Express launch entry and dialog choices through shared owners
+### 1. Read the story workflow and host offer in the dialog
 Type: Behavior
 Status: planned
-Proof: Share workflow/host/options/existing-changes controls and confirmation
-without hiding refusal or disclosure actions. Preserve exact chosen values and
-native/HTTP/record evidence. Illustrative:
-`npm run test:e2e -- 'e2e/launches/agent-launch-base-ci' 'e2e/launches/agent-launch-start-session-existing-changes.spec.ts'`,
-`npm run test:dashboard:integrated -- 'tests/launches/agent-launch-model.spec.ts' 'tests/launches/agent-launch-options'` and
-`npm run test:dashboard:backend -- 'backend-tests/launches/agent-launch-options'`.
 
-Behavior: A developer reads a launch-choice case → follows named entry and
-dialog operations → the source states the workflow, host and options chosen,
-with unchanged dialog and startup-boundary checks distinguishing them.
+Given a queued story whose installed hosts offer different preparation
+policies, selecting a host exposes its offer, and reopening a kept start
+shows its recorded choice. Make entry and host selection read through
+`pressStoryStart` and the dialog owner. Reuse the opening/host-selection seam of
+`startRefinementInCodex` where the scenario pauses before submission. Use that
+combined shortcut only for a default Codex refinement with no intervening
+choice or observation. Keep the fresh-read marker and release explicit when
+switching hosts is itself the subject.
 
-### 2. Express attachment, paste and draft editing in the dialog
+Proof: `launches/agent-launch-(session-choices|host-switch-fresh|codex)\.spec\.ts$`.
+Preserve the Claude Code one-shot and Codex disabled-choice sequence, exact
+tracking description, refusal and kept policy, the fresh and regular read
+observations in the host-switch cases, and the Codex host's own persisted
+defaults and session identity. Rerun the pinned-release case if its composite
+shortcut changes.
+
+### 2. Read the chosen launch model and options
 Type: Behavior
 Status: planned
-Proof: Dialog owners provide attach/paste/preview/draft/cancel operations while
-the case keeps exact payload, provider fault and focus expectations. Preserve
-frontend/integrated setup separation. Illustrative:
-`npm run test:e2e -- 'e2e/launches/agent-launch-ad-hoc-attachments'`,
-`npm run test:dashboard:integrated -- 'tests/launches/agent-launch-ad-hoc-attachments'` and
-`npm run test:dashboard:frontend -- 'frontend-tests/launches/agent-launch-ad-hoc-attachments-refusal.spec.ts'`.
 
-Behavior: A developer reads a launch attachment case → follows named dialog
-input operations with explicit payloads → the source explains the retained,
-submitted or refused draft and the original input/provider checks pass.
+Given a refinement or execution dialog, changing Model, Reasoning effort or
+grouped options shows the selected values and starts with the corresponding
+arguments. Use the existing `storyLaunchChoices` owner for repeated input
+mechanics. Leave the Options disclosure explicit in cases that prove its
+contents or absence, and keep the expected labels, definition order and
+default values in the case.
 
-### 3. Express instruction recording, cancellation and overflow editing
+Proof: `launches/agent-launch-(model|options-exclusive)\.spec\.ts$`.
+Keep Opus/default/reset and refusal evidence, exclusive vs independent choices
+and native arguments, and the reason plus default-start result for each missing
+or invalid options definition.
+
+### 3. Read the base CI decision before launch
 Type: Behavior
 Status: planned
-Proof: Reuse the existing voice owner and dialog draft controls; keep provider
-events, transcript, cancellation and overflow edits visible. Illustrative:
-`npm run test:e2e -- 'e2e/launches/.*instruction-voice'` and
-`npm run test:dashboard:integrated -- 'tests/launches/.*instruction-voice'` plus discovered
-instruction recording callers.
 
-Behavior: A developer reads an instruction voice case → follows recording and
-editing operations around explicit provider answers → the source states the
-expected instruction and recovery, with original draft/focus checks passing.
+Given a passing, failed, or unreadable base CI answer, show the case's decision
+to return to the draft or continue, and its effect on the start. Share the
+warning's controls between the base CI specs while keeping commit, answer
+shape, focus, run URL, exact wording and Back or Continue explicit.
 
-### 4. Express touch reachability of the same launch choices
+Proof: `launches/agent-launch-base-ci(-unread)\.spec\.ts$`.
+Cover automatic passage for the passing nearest result, failed-base Back and
+Continue, the kept-start path, and the rate-limit and empty-list warnings.
+Preserve the no-start, retained instruction and recorded-start checks.
+
+### 4. Read the checkout-change warning and confirmation
 Type: Behavior
 Status: planned
-Proof: Reuse touch/dialog operations for disclosure, scrolling and pressing;
-retain actual gesture, viewport, reachability and focus expectations. Direct
-measurement assertions keep independent bounds. Illustrative:
-`npm run test:dashboard:integrated -- 'tests/launches/agent-launch-dialog-touch.spec.ts'` plus
-layout/touch siblings using the changed controls.
 
-Behavior: A developer reads a touch launch case → follows named dialog actions
-while seeing actual modality and dimensions → the source explains the reachable
-choice, and unchanged touch/layout/focus checks pass.
+Given dirty tracked and untracked paths in the execution checkout, Start asks
+for confirmation. Back retains the draft and returns focus, Cancel sends
+nothing, and Continue launches with the recorded policy and existing changes.
+Keep these transitions in view. Share dialog actions with the attachment
+variant through the existing Start session owner and keep warning assertions,
+Git contents and held acceptance outside it.
 
-### 5. Express startup answers and the next recovery action
+Proof: `launches/agent-launch-start-session-existing-changes(-attachments)?\.spec\.ts$`.
+Preserve the exact changed-path summary, focus, draft and policy, delayed
+acceptance, copied-once images and unchanged checkout contents.
+
+### 5. Read the attachment draft through host admission
 Type: Behavior
 Status: planned
-Proof: Shared result readers and retry/recheck/continue controls serve
-preparation, responsive and frontend families. Keep native progress gates,
-exact verification/refusal wording and release order explicit. Illustrative:
-`npm run test:e2e -- 'e2e/launches/agent-launch-preparation' 'e2e/launches/responsive-session-recovery'`,
-`npm run test:dashboard:integrated -- 'tests/launches/responsive-session-access'`,
-`npm run test:dashboard:backend -- 'backend-tests/launches/agent-launch-preparation'` and
-`npm run test:dashboard:frontend -- 'frontend-tests/launches/startup-host-words.spec.ts' 'frontend-tests/launches/agent-launch-story-card-(answers|uncertain)' 'frontend-tests/launches/responsive-session-recovery-reads'`.
 
-Behavior: A developer reads a pending or refused startup case → follows named
-answer observations and the explicit chosen recovery → the source states what
-the user sees and does next, with the same host/HTTP/record evidence passing.
+Given an ad hoc draft with an image, the test shows which files are attached,
+removed or pasted, then which ordered bytes and text or image-only request
+reach the selected host. Use the existing Start session dialog and attachment
+fixture seams. Move repeated UI operations into the dialog owner only where
+the cases share them. Leave host-specific RPC, file and terminal observations
+at the caller's boundary.
 
-## Refinement and verification still required
+Proof: `launches/agent-launch-ad-hoc-attachments(-codex|-cursor|-continuation)?\.spec\.ts$`.
+Preserve file selection, paste/removal order, the Cursor image-only admission
+and input terminator, the Codex attachment request, and the continuation
+attachment contract where those cases drive the changed operation.
 
-Carried from SEED-334#observe-tagged-install-and-read-e2e-proof (2026-11-28):
-`startRefinementInCodex` in `dashboard/test-support/launchStoryCardPage.ts`
-now owns "start Story A's refinement in Codex", yet
-`agent-launch-session-choices`, `agent-launch-preparation-codex(-retry)`,
-`agent-launch-codex` and `agent-launch-host-switch-fresh` still inline those
-dialog steps, and four `e2e/launches/` specs each read
-`refs/worktree/dough/preparation-assignment` by hand. Fold both into slice 1's
-shared owners when refining.
+### 6. Read recording, cancellation and draft editing
+Type: Behavior
+Status: planned
 
-Resume `dough-story-refinement`, realign this same plan, then perform slice-plan
-refinement and record the assessment. This provisional plan grants no readiness,
-Take or execution. Inspect current caller cohorts and observe cross-tier reuse
-and causal progress operations before dependent readiness claims.
+Given a typed draft, recording appends the provider's completed transcript.
+An explicit retry or cancellation keeps the scenario's exact draft and
+provider lifetime visible. Reuse
+[voicePage.ts](../../../dashboard/test-support/support/voicePage.ts) for capture
+operations, with recording, the provider's held answer or refusal, retry,
+cancellation and Start as distinct test actions.
 
-Use changed specs plus transitive consumers and `npm run typecheck:dashboard`
-for shared TypeScript edits. Broader local checks require a shared-fixture or
-consumer reason or another project requirement; CI alone does not impose a full
-local suite. Arrange domain data through MakeMe while preserving driving facts,
-exact inputs and independent expectations. Keep tiers, causal waits, controlled
-clocks, holds and native/HTTP/Git/record evidence. Carry the
-[failing and flaky test policy](../../../AGENTS.md#failing-and-flaky-tests)
-as written into every delegation and repair handoff. Keep default timeouts;
-no wall-clock sleeps or `test.slow()`.
-For long macOS runs start fully awake: on AC use `caffeinate -s -i`; on battery
-plug in or keep the lid open under `caffeinate -i` and inspect sleep logs.
+Proof: `launches/session-instruction-voice(-key-failures|-provider-failures)?\.spec\.ts$`.
+Keep append-once and 4,000-character boundaries, key and provider refusal
+evidence, disconnect on Cancel, and the final native payload. The settings
+round trip still supplies the key and returns to the draft through existing
+controls.
+
+### 7. Read the touch journey with layout and focus evidence
+Type: Behavior
+Status: planned
+
+Given the phone Start session dialog, entering the draft and rotating to a
+constrained height keeps the same draft reachable. Cancel returns focus and
+sends nothing. Explicit Start shows acceptance before the resulting session.
+Reuse
+[touchLaunchPage.ts](../../../dashboard/test-support/touchLaunchPage.ts) and the
+Start session controls. Keep viewport dimensions, actual taps and scroll,
+reachability, focus, and held acceptance where the case asserts them.
+
+Proof: `launches/agent-launch-start-session-touch\.spec\.ts$`.
+Keep the focused reachability assertions, draft and focus recovery along with
+the distinct acceptance and resulting-session observations.
+
+### 8. Read the startup answer and chosen recovery
+Type: Behavior
+Status: planned
+
+Given a retained preparation or a responsive startup needing reconciliation,
+Retry or Recheck leads to the same assignment, a precise lost-workspace
+refusal, or verification in the start's own workspace. Reuse
+[codexRetryPage.ts](../../../dashboard/test-support/support/codexRetryPage.ts),
+[responsiveRecovery.ts](../../../dashboard/test-support/responsiveRecovery.ts)
+and [acceptedAttemptPage.ts](../../../dashboard/test-support/acceptedAttemptPage.ts)
+for repeated controls and cues. Keep synthetic host gates, response release,
+workspace identity and external observations explicit.
+
+Proof: `launches/(agent-launch-preparation-(codex|codex-retry|codex-recovery|cursor)|responsive-session-recovery-verification)\.spec\.ts$`.
+Keep published assignment SHA and no duplicate announcement or input, the
+lost-workspace refusal and no replacement, and the Recheck choices for an
+own record, a same-name execution-checkout session and one-shot without a Take.
+
+Use `dashboardPage.ts`'s Startup recovery part and remove the duplicate
+`recoveryOf` aliases. For the disabled Start descriptions, give
+[`describedBy`](../../../dashboard/test-support/storyCardSessionListing.ts)
+the case's independently written note. Remove the case's dependency on the
+product's `openSessionStartReason`.
+Include `launches/(agent-launch-claude-(own-record-)?verification|responsive-session-reconciliation(-refusals)?)\.spec\.ts$`
+and the other alias readers in the gate. Preserve the distinction between a
+session keeping Start disabled and a reconciliation that returns the action.
+
+The SEED-334 carryover named four uses of the preparation assignment ref.
+Candidate Codex and Cursor cases read the allocation, Codex recovery deliberately
+deletes the ref, and the released-installation case checks the pinned release's
+literal ref. Reuse the candidate ref name from
+[workspace-publication-ownership.mjs](../../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs)
+for candidate Git mechanics where appropriate. Keep the observed SHA and
+intentional deletion visible, and keep
+[released-installation-preparation](../../../e2e/launches/released-installation-preparation.spec.ts)
+as the independent tagged-install oracle.
+
+## Preparation observations
+
+Both runs used this worktree at `b3d12e769` on 2026-12-03, Node 24.21.0,
+the configured Playwright Chromium project, and one worker on an awake Mac
+on AC power. Each had its own `OPEN_DOUGH_E2E_PROOF_RECORD` output. The strict
+reporter confirmed these results.
+
+- Slices 1–8 use the existing E2E route through the installed launch
+  workflows, browser controls, synthetic host/provider responses and retained
+  records. The baseline consumed the named fixture inputs and reached the
+  assertions described in the slices. All 41 selected cases passed (293 s).
+
+  ```sh
+  caffeinate -s -i npm run test:e2e -- 'launches/(agent-launch-(session-choices|host-switch-fresh|model|options-exclusive|base-ci|base-ci-unread|start-session-existing-changes(-attachments)?|ad-hoc-attachments(-cursor|-codex|-continuation)?|preparation-(codex|codex-retry|codex-recovery|cursor)|start-session-touch)|responsive-session-recovery-verification|session-instruction-voice(-key-failures|-provider-failures)?)\.spec\.ts$' --workers=1
+  ```
+
+- The additional readers for slices 1 and 8 reached the host's persisted
+  defaults, the Recheck outcomes with and without a listing read, and the
+  disabled Start description after an announced or one-shot refinement.
+  All five selected cases passed (47 s). Their remaining variants stay in
+  the slice gates.
+
+  ```sh
+  caffeinate -s -i npm run test:e2e -- 'launches/(agent-launch-(codex|claude-(own-record-)?verification)|responsive-session-reconciliation(-refusals)?)\.spec\.ts$' --grep 'shared host choice|Recheck records the one session|Recheck trusts the latest own record among 1 unlisted sessions|a refinement.s announcement|a one-shot refinement publishes nothing' --workers=1
+  ```
+
+## Slice review
+
+The provisional mixed-tier plan was realigned to the surviving E2E paths.
+Refinement split launch entry from model/options and separated the base CI and
+checkout-change warnings. Their answer sources and proof loops are independent.
+The eight slices each start from existing caller entry points and limit changes
+to one set of mechanics plus its readers, sized for the 15-minute active
+budget. They accumulate small phase-specific operations on the same dialog
+owners. Voice, touch and recovery retain their own lifecycle and evidence.
+The review found no remaining slice-specific concern.
