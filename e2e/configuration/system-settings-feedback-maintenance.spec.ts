@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { untilPublishedWorkRead } from "../../dashboard/test-support/pageRequestNotes.ts";
+import { section } from "../../dashboard/test-support/feedbackMaintenanceDuePage.ts";
 import { authorizeFeedbackMaintenance } from "../../dashboard/test-support/support/feedbackMaintenanceDue.ts";
 import {
   expectPreservedMachineRecordContents,
@@ -22,8 +23,6 @@ test.beforeEach(() => {
 });
 test.afterEach(async () => fixture.close());
 
-const section = (page: Page) =>
-  page.getByRole("region", { name: "Feedback maintenance", exact: true });
 const status = (page: Page) =>
   section(page)
     .getByRole("status")

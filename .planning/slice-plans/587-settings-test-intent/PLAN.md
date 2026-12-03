@@ -90,7 +90,7 @@ when the group is the case's subject.
 
 ### 2. Credential and feedback-maintenance workflows reach their Settings sections through their owners
 Type: Behavior
-Status: planned
+Status: done
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- e2e/configuration/system-settings-openai e2e/configuration/system-settings-feedback-maintenance e2e/launches/feedback-maintenance-launch-held e2e/launches/feedback-maintenance-due-row`
 exits 0. It covers the changed specs and the consumers of
 `feedbackMaintenanceDuePage.ts`. Grep shows that no `e2e/configuration/` spec
@@ -135,6 +135,10 @@ assertions pass.
   owner's `back` and `expectProjectChoice`. Absence re-checks that could not
   skip their action without failing earlier moved the assertion before the
   action or swapped the label; each failed at the changed assertion.
+- Slice 2: `feedbackMaintenanceDuePage.ts` exports `section`, which
+  `settingsLine` and the feedback-maintenance spec share. The **Feedback
+  maintenance** heading in `system-settings-client-configuration` is a
+  single-use control and stays inline.
 - Specs outside `e2e/configuration/` still spell the **System settings**
   heading; they are outside this story's scope.
 

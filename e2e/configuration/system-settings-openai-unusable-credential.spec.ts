@@ -11,6 +11,11 @@ import {
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
 import { systemSettingsMachine } from "../../dashboard/test-support/support/systemSettingsMachine.ts";
 import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
+import {
+  apiKey,
+  save,
+  status,
+} from "../../dashboard/test-support/support/openAISettingsPage.ts";
 
 let fixture: ReturnType<typeof systemSettingsMachine>;
 test.beforeEach(() => {
@@ -39,12 +44,10 @@ test("malformed and unreadable saved credentials report configuration problems w
   await expect(page.getByRole("alert")).toContainText(
     "replace it, or remove it",
   );
-  await expect(page.getByLabel("API key", { exact: true })).toHaveValue("");
-  await page.getByLabel("API key", { exact: true }).fill(key);
-  await page.getByRole("button", { name: "Save API key", exact: true }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "API key:" }),
-  ).toHaveText("API key: Configured");
+  await expect(apiKey(page)).toHaveValue("");
+  await apiKey(page).fill(key);
+  await save(page).click();
+  await expect(status(page)).toHaveText("API key: Configured");
   const before = readFileSync(fixture.credentialFile, "utf8");
   chmodSync(fixture.credentialFile, 0o000);
   try {
@@ -59,15 +62,11 @@ test("malformed and unreadable saved credentials report configuration problems w
   }
   expect(readFileSync(fixture.credentialFile, "utf8")).toBe(before);
   await page.getByRole("button", { name: "Retry status", exact: true }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "API key:" }),
-  ).toHaveText("API key: Configured");
+  await expect(status(page)).toHaveText("API key: Configured");
   await page
     .getByRole("button", { name: "Remove API key", exact: true })
     .click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "API key:" }),
-  ).toHaveText("API key: Not configured");
+  await expect(status(page)).toHaveText("API key: Not configured");
   expect(existsSync(fixture.credentialFile)).toBe(false);
   expect(fixture.egress()).toBe("");
   expect(server.output()).not.toContain(key);
