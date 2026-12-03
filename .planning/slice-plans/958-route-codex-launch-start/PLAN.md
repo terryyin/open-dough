@@ -66,7 +66,7 @@ observation settles the planned substitution's reach and footprint.
 
 ### 1. Press Start through the launch dialog owner
 Type: Structure
-Status: planned
+Status: done
 
 Import `startButton` and call `startButton(dialog).click()` in the shared-Host
 Codex launch case. The case retains its independent exact dialog name, native
@@ -85,6 +85,14 @@ npm run --silent lint -- --authored && OPEN_DOUGH_E2E_PROOF_RECORD="$proof_dir/p
 
 Read the proof record for the named Chromium case and its strict verdict.
 This case covers both story examples and is the sole affected caller.
+
+**Accepted proof.** On 2026-12-03 at Take `9de3bf6ae`, the diff added the
+`startButton` import and replaced the direct Start lookup; the spec measured
+250 lines. On AC power (load about 2.7), the gate above passed: proof record
+run `166456d4-0960-4707-8e1d-eabdc8aa669e` selected the single Chromium
+shared-Host case, which passed on its first attempt with strict status passed.
+The post-change refactor pass was skipped: the change edits only this subject
+spec and adds no representation beyond reusing the existing owner.
 
 ## Plan review
 
