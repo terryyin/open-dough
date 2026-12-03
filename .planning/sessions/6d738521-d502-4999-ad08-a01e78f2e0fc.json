@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "6d738521-d502-4999-ad08-a01e78f2e0fc",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T11:43:09.909Z",
+  "story": "SEED-398#deferred-submit-and-close-follow-ups",
+  "ranges": [
+    {
+      "base": "66955fd5690cdf1723588538f1990342be178985",
+      "candidate": "5c8ac8c1650063cf407011367de48a066c699af3"
+    }
+  ]
+}
