@@ -72,6 +72,28 @@ result shape left over from workflow-path inference. The inference was retired b
 - Run the local browser and observer checks on a fully awake Mac on AC power
   with the sleep guard specified in [Plan 956](../slice-plans/956-retire-inferred-coverage-residue/PLAN.md).
 
+<a id="retire-legacy-skip-readers"></a>
+
+### Retire the legacy skip readers
+
+**Identity:** SEED-423#retire-legacy-skip-readers
+
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+```
+
+- **For / why.** A maintainer reads one CI coverage record shape. The
+  observer reads an older `not_required` record as undiscovered, and Landed
+  CI collection re-observes a kept skip that lacks the provider's skipped run
+  (`skipWithoutProviderEvidence` in `dashboard/server/landedCiProviderSkip.ts`).
+  Both exist only for records that releases before the exact-run change wrote.
+- **Evaluation.** Remove both readers and their legacy cases once a release no
+  longer encounters those records. The exact-run, provider-skip and
+  missing-run journeys still pass.
+- **Effort hypothesis.** S, medium confidence.
+- **Depends on.** A release whose update no longer meets those records.
+- **Safe stopping point.** One reader removed.
+
 <a id="decide-borrowed-checkout-refresh-rule"></a>
 
 ### Decide whether claim closure needs its own borrowed-checkout refresh rule

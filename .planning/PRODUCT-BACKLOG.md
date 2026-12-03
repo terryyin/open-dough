@@ -54,3 +54,4 @@ intent introduced or affected by a newly developed story.
 - [Answer CI follow-up cards within the read limit](seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit) — SEED-457#answer-ci-follow-up-cards-within-the-read-limit
 - [Close a running Git check without an uncaught EPERM](seeds/SEED-458-abort-owned-processes-safely.md#close-a-running-git-check-without-an-uncaught-eperm) — SEED-458#close-a-running-git-check-without-an-uncaught-eperm
 - [Prove follow-up order when a change overlaps the opening read](seeds/SEED-457-dashboard-traffic-follow-ups.md#prove-follow-up-order-when-a-change-overlaps-the-opening-read) — SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read
+- [Retire the legacy skip readers](seeds/SEED-423-shrink-the-installed-distribution.md#retire-legacy-skip-readers) — SEED-423#retire-legacy-skip-readers
