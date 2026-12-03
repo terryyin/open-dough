@@ -36,10 +36,11 @@ old one, leftovers at start, failed removal, and continuity during the pass.
   `remove()` on a retired or staged deployment. The candidate's
   `remove()` after a failed replacement stays, because nothing has run from
   it.
-- Live users come from `ps -axww -o command=` (executable and arguments) and
-  `lsof -a -u <uid> -d cwd -Fn` (working directories). A process listing that
-  fails counts as a failed pass: report it and remove nothing, since an
-  unknown user may be running from any deployment.
+- Live users come from `ps -axww -o pid=,command=` (arguments) and
+  `lsof -a -u <uid> -d cwd,txt -Ffn` (working directories and executable text).
+  Match working directories to arguments by PID to recognize relative paths.
+  A process listing that fails counts as a failed pass: report it and remove
+  nothing, since an unknown user may be running from any deployment.
 - Follow the North Star's
   [testable production code](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
   and [Vitest and Playwright roles](../../NORTH-STAR.md#plain-vitest-for-unit-tests-playwright-only-for-e2e):
@@ -69,6 +70,7 @@ Observed on Terry's machine on 2026-12-03 at `7641fb01e`.
 | --- | --- |
 | Finding live users of a deployment | `ps -axww -o pid=,command=` listed six processes with a deployment path in their arguments, including `runnerMain.ts` from the removed `9f71f54b66fc-…` and `github-request-owner.mjs` from the removed `b0b56407f6d1-…`. `lsof -a -u $USER -d cwd -Fpn` listed working directories in `993bf6977cf5-…` (served) and `9f71f54b66fc-…` (runner). Both sources find the observed users, so the in-use rule uses both. |
 | Existing removal deletes in-use deployments | The same listing: the runner and request owner run from directories the watcher already removed. The pass must consult live users, including at watcher stop, because the runner outlives the watcher. |
+| A process can replace its executable argument | A macOS child spawned from `/bin/sleep` with a custom `argv0` showed the custom value in `ps` and `/bin/sleep` under `txt` in `lsof`. Read `txt` along with `cwd` so a renamed process still protects its executable's deployment. The combined user listing succeeded locally in 3.7 seconds and produced about 515 KB. |
 | `fs.rm` on a real ~50 KB leftover | Slice 1 confirmed that `fs.promises.rm(..., { recursive: true, force: true })` removes the real leftover in place. |
 
 ## Ordered slices
@@ -97,7 +99,7 @@ without an error code, and `ls -ld` then exited 1 with `No such file or director
 
 ### 2. The watcher removes every unused deployment and keeps those in use
 Type: Behavior
-Status: planned
+Status: done
 
 A deployments root holds the served deployment, leftovers from earlier runs,
 a deployment with a live process working in it, one named in a live process's
@@ -110,12 +112,12 @@ reason, and the other removals still happen.
 
 Proof:
 - Backend Vitest (`dashboard/backend-tests/runtime/`) calls the production
-  pass on a real temporary root. It spawns real child processes: one with its
-  working directory inside a deployment, one with the deployment path in its
-  arguments. It covers removal and keeping, removal after the user exits, the
-  unrelated entry, a directory made undeletable by a read-only subdirectory,
-  and a failed process listing removing nothing. Each case must fail when its
-  rule is disabled in a scratch edit.
+  pass on a real temporary root. It spawns real child processes with a working
+  directory, absolute or relative argument, or executable inside a deployment.
+  The executable case overrides `argv0`. The spec covers removal and keeping,
+  removal after the user exits, unrelated entries, a directory made undeletable
+  by a read-only subdirectory, and a failed process listing removing nothing.
+  Each case must fail when its rule is disabled in a scratch edit.
 - The e2e watcher journey (`npm run test:e2e -- e2e/runtime/production-watcher-updates.spec.ts`)
   plants two leftovers and one deployment held by a live `sleep` child before
   the watcher starts. After the first activation, the leftovers are gone, the
@@ -135,6 +137,19 @@ Proof:
 - Search for "Could not remove retired" and update or remove its readers for
   the new log wording.
 
+Accepted proof on 2026-12-03:
+
+- Eight backend cases passed in `production-deployment-cleanup.spec.ts` after
+  the matcher correction and refactor. Ten isolated faults triggered the
+  intended assertions. One additional scratch fault disabled the PID-to-CWD
+  lookup and reproduced the deletion behind G1.
+- Twenty-five Playwright cases passed under `caffeinate -s -i` across the
+  update, policy, lifecycle and failure watcher specs. The update journey
+  checked the first pass, the pass after C activated, and the shutdown pass.
+  The policy cases moved to their own serial journey to keep the edited files
+  within the file-size limit. Their existing observations still passed.
+- Authored lint, the dashboard typecheck, and `git diff --check` passed.
+
 ## Concern evidence
 
 Refinement was not needed: the plan has two slices with one outcome and one
@@ -142,3 +157,8 @@ proof loop each. No other slice-specific concern was found. The open
 premise is bounded by early probe slice 1.
 
 ## Story obligations
+
+### G1. Relative deployment arguments
+Reported: slice 2 — "Acceptance removed a scratch deployment still used through a relative argument by a live Node child whose working directory was the deployment root's parent."
+Story clause: "a deployment is in use while a live process's executable, arguments, or working directory lie inside it"
+Disposition: proved by slice 2: `production-deployment-cleanup.spec.ts` preserves the relative-argument checkout until the child exits; the isolated replay of the original counterexample also passed.

@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-/** @typedef {{ kind: "write", file: string, text: string } | { kind: "commit", message: string }} WorkspaceStep */
+/** @typedef {{ kind: "write", file: string, text: string } | { kind: "directory", folder: string } | { kind: "commit", message: string }} WorkspaceStep */
 
 /** @param {string} cwd @param {string[]} args */
 const git = (cwd, ...args) =>
@@ -51,6 +51,18 @@ export class WorkspaceBuilder {
   }
 
   /**
+   * Creates a directory under the workspace.
+   * @param {string} folder
+   * @returns {WorkspaceBuilder<Answer>}
+   */
+  withDirectory(folder) {
+    return new WorkspaceBuilder(this.#root, [
+      ...this.#steps,
+      { kind: "directory", folder },
+    ]);
+  }
+
+  /**
    * Stages every change and commits it; completion answers the last commit.
    * @param {string} message
    * @returns {WorkspaceBuilder<string>}
@@ -71,6 +83,8 @@ export class WorkspaceBuilder {
         const file = path.join(this.#root, step.file);
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, step.text);
+      } else if (step.kind === "directory") {
+        mkdirSync(path.join(this.#root, step.folder), { recursive: true });
       } else {
         git(this.#root, "add", "--all");
         git(this.#root, "commit", "--quiet", "-m", step.message);
