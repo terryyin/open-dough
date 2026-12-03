@@ -63,6 +63,9 @@ comparisons, follow-up actions, and transcript recovery are outside this story.
 ### Record default-checkout closes under their own session
 
 **Identity:** SEED-418#record-default-checkout-closes-under-their-own-session
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/971-record-default-checkout-closes-under-their-own-session/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"dd1b2d9dc449886830f9b006ac210b38a06c95333710d687ee6cd2bd96821b70","plan":"59d27ce2ac37f022d2f8a3ee701e846c9a5726f282560d240dabfa23d6d25227"}}
+```
 
 **Goal.** A developer reviewing published sessions finds every Dashboard
 session that landed from the default checkout under its own record. Its record
