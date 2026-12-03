@@ -95,11 +95,28 @@ runs. The dependency symlink and scratch Git fixture were removed afterwards.
 | A historical file diff reads the admitted recorded pair. | 4 | Request the actual second-range diff and observe its changed text. Try a file, pair, or historical selection outside that record and expect refusal. Show file reads use the established pin without new remote requests. Repeat the ordinary expired UUID and wrong-story regressions. |
 | A second-machine developer can review both kinds of historical sessions from the UI. | 5 | In the real browser and Git fixture, open the linked session, select both ranges in turn, and inspect a file diff. Browse to the standalone session and inspect its diff without selecting a story. Check both pruned UUIDs are absent from Recently done, a still-current session remains reviewable there, and Board opening issues no history request. |
 
+## Story obligations
+
+### G1. Never-synced first history page
+Reported: slice 1 — "Without that sync, the first page answered unavailable with \"origin's main could not be verified\"."
+Story clause: "including from a second machine with no local launch history"
+Disposition: proved by slice 1: published-session-history.spec.ts "a never-synced machine's first history page syncs and pins origin's confirmed trunk" (the cause was the fixture's missing backlog file)
+
+### G2. One UUID could answer on two pages
+Reported: slice 1 — "A UUID removed in two events that land on different pages would appear twice."
+Story clause: "find pruned records by browsing their close time, workflow, UUID, and story association when present"
+Disposition: proved by slice 1: published-session-history.spec.ts "continues page by page on the same pin, answering a re-pruned UUID only at its newest removal"
+
+### G3. History read observed below the HTTP middleware
+Reported: slice 1 — "The boundary cases call parse and perform directly; no request goes through the HTTP middleware."
+Story clause: "History comes from the project's published Git trunk."
+Disposition: receiving slice 5
+
 ## Ordered slices
 
 ### 1. Read pruned session records from confirmed trunk
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add the history read cases in
 `dashboard/backend-tests/review/published-session-history.spec.ts`.
 Use the configured source, confirmed pin, and continuation at the
@@ -109,6 +126,11 @@ Behavior: After the project's session records are pruned, a history read
 returns bounded results with original session metadata and can continue on
 the same pin. A failed history read carries its reason. Keep this read
 independent of the existing listing and expiry gate.
+
+Learnings: the continuation is the last walked removal commit, resumed from
+its first parent; `git log --skip` paging re-returned a newer record. A
+removal counts only at its path's newest first-parent removal at the pin.
+A fixture trunk needs the backlog file for the origin check to confirm it.
 
 ### 2. Discover sessions in Review changes
 Type: Behavior

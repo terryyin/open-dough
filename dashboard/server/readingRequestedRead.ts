@@ -21,6 +21,7 @@ import { readingIntentLocationsOf } from "./intentLocationsRead.ts";
 import { readingListedRecordsOf } from "./listedRecordsRead.ts";
 import { readingProjectBrowseOf } from "./projectBrowseRead.ts";
 import { readingPublishedSessionsOf } from "./publishedSessionsRead.ts";
+import { readingSessionHistoryOf } from "./publishedSessionHistoryRead.ts";
 import type { RequestedRead } from "./requestedRead.ts";
 
 export function readingOf(
@@ -44,6 +45,8 @@ export function readingOf(
       return readingListedRecordsOf(source, read);
     case "published-sessions-at":
       return readingPublishedSessionsOf(source.backlogPath, read);
+    case "published-session-history":
+      return readingSessionHistoryOf(source);
     case "done-catalog-at":
     case "done-bodies-at":
       return readingDoneCatalogOf(source, read);

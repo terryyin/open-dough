@@ -10,6 +10,7 @@ import { execGh, runGh } from "../../server/ghRead.ts";
 import { perform } from "../../server/performedRead.ts";
 import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
 import { SharedVerifiedOriginTrunk } from "../../server/sharedVerifiedOriginTrunk.ts";
 import { git, opened } from "../review/verifiedOriginTrunkCase.ts";
 import { stubRemoteRequestRecording } from "../support/fixtureHome.ts";
@@ -73,6 +74,7 @@ async function openAt(...published: Revision[]) {
     branches: new BranchHeads(),
     trunks: new SharedVerifiedOriginTrunk(),
     avatars: new AvatarImages(),
+    refresh: new ProjectRefresh(),
   };
   return {
     pinned,

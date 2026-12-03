@@ -27,6 +27,8 @@ import { reportedFailure } from "./readFailureMessage.ts";
 import { performListedRecordsRead } from "./listedRecordsRead.ts";
 import { performAdditionRead } from "./additionRead.ts";
 import { performPublishedSessionsRead } from "./publishedSessionsRead.ts";
+import { performPublishedSessionHistoryRead } from "./publishedSessionHistoryRead.ts";
+import type { ProjectRefresh } from "./projectRefresh.ts";
 import { performDoneCatalogRead } from "./doneCatalogRead.ts";
 import { performIntentLocationsRead } from "./intentLocationsRead.ts";
 import { performIntentCandidatesRead } from "./intentCandidatesRead.ts";
@@ -48,13 +50,15 @@ export type Boundary = {
   readonly trunks: SharedVerifiedOriginTrunk;
   readonly branches: BranchHeads;
   readonly avatars: AvatarImages;
+  // The server's shared refresh, which pins a session history read.
+  readonly refresh: ProjectRefresh;
 };
 
 // Performs one allowed read with its `gh` calls tracked, and words any
 // failure for this source and what was being read when it failed.
 export async function perform(
   req: IncomingMessage,
-  { tracked, pinned, branches, trunks }: Boundary,
+  { tracked, pinned, branches, trunks, refresh }: Boundary,
   source: PublishedSource,
   read: RequestedRead,
 ): Promise<Outcome> {
@@ -152,6 +156,13 @@ export async function perform(
                 read,
                 pinned.lister(source, read.revision, signal),
                 pinned.blobReader(source, read.revision, signal),
+              );
+            case "published-session-history":
+              return await performPublishedSessionHistoryRead(
+                source,
+                read,
+                refresh,
+                signal,
               );
             case "addition-at":
               return await performAdditionRead(pinned, source, read, signal);
