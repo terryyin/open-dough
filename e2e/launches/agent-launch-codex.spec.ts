@@ -20,6 +20,7 @@ import {
 import {
   parts,
   storyCardSessions,
+  sessionEntryShowing,
   expectSessionReads,
   workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -124,10 +125,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   };
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(storyCardSessions(card)).toHaveCount(1);
-  const codex = storyCardSessions(card).filter({
-    hasText: "Refinement started in Codex",
-  });
-  await expect(codex).toContainText("First input accepted");
+  const codex = sessionEntryShowing(card, native.threadId);
   // Read the published Preparing assignment and refresh native activity.
   await board.showPublished();
   await expectSessionReads(codex, workingByCardBorder);
@@ -165,19 +163,9 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   });
   expect(record.request).not.toHaveProperty("model");
   const { session } = record;
-  const { continuation, args } = expectSavedContinuation(
-    session,
-    checkout,
-    native,
-  );
+  const { args } = expectSavedContinuation(session, checkout, native);
   const checkContinuation = (notice?: string) =>
-    expectMixedContinuation(
-      page,
-      notRefinedStory,
-      continuation,
-      "~/git/open-dough/.worktrees/story-c-2",
-      notice,
-    );
+    expectMixedContinuation(page, notRefinedStory, native.threadId, notice);
   const beforeDisplay = stored(dashboard.home);
   const sinceDisplay = native.calls.length;
   await checkContinuation();
@@ -200,11 +188,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   });
   expect(unknown.status).toBe(404);
   expect(dashboard.claudeCalls()).toHaveLength(before);
-  const shownCommand = await codex
-    .locator("code")
-    .filter({ hasText: "--remote" })
-    .innerText();
-  expectResumeCommand(shownCommand, args, native);
+  expectResumeCommand(args, native);
   const { notice, records: withNotice } = await disconnectContinuation(
     session,
     dashboard.home,

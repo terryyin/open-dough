@@ -156,7 +156,6 @@ test("Cursor installed report offers local Done without a native stop capability
   expect(done?.doneProblem).toBeUndefined();
   const doneEntry = await shownDoneSessionEntriesOf(page, "Story A");
   await expect(sessionStateOf(doneEntry)).toContainText("Done");
-  await expect(doneEntry).not.toContainText("Named done-");
   expect(done?.completion?.receipt).toBe(receipt.receipt);
   expect(
     (

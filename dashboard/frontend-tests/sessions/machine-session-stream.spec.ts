@@ -38,7 +38,7 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
     machineReads: { readSessionsSince: read },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { entry, details, reads } = cardSession();
+  const { entry, reads } = cardSession();
   await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
@@ -59,8 +59,8 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
   // HTTP saw an observation before its notice arrived. When the digest
   // later cycles back to the earlier stream token, that is a new change.
   callbacks.onSessionsRevision?.("http-ahead");
-  await details.click();
-  await expect.element(details).toHaveAttribute("aria-expanded", "true");
+  // A developer's click on the entry separates the two notices.
+  await entry.getByText("Ready for review").click();
   expect(read).toHaveBeenCalledTimes(3);
   callbacks.onSessionsRevision?.("latest");
   await expect.element(entry.getByText("Needs input")).toBeVisible();

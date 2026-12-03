@@ -94,9 +94,6 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
 
     const newest = storyCardSessions(card(readyStory)).first();
     await expectSessionReads(newest, workingByCardBorder);
-    await expect(newest).toContainText(
-      "Local: launched from this dashboard on this machine.",
-    );
     await expect(newest).not.toContainText(readyStory);
     await expectListed();
     await expectStartsReplaced(action, queued);

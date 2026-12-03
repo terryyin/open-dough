@@ -14,7 +14,7 @@ import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { sessionProblemOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
-import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/dashboardParts.ts";
+import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/sessionEntryParts.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
   launchedAdHoc,

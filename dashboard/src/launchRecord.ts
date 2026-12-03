@@ -240,7 +240,6 @@ export type WorkspaceState = z.infer<typeof workspaceStateSchema>;
 
 export const launchWithStateSchema = launchRecordSchema.extend({
   workspaceState: workspaceStateSchema.optional(),
-  shownWorkspace: z.string().min(1).optional(),
   sessionState: sessionStateSchema,
   // A Done listing's reporting reference; the history keeps its handoff.
   reportingReference: z.uuid().optional(),

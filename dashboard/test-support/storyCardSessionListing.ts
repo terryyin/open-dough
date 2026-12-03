@@ -7,6 +7,7 @@ import {
   storyCardSessions,
   parts,
   sessionEntryShowing,
+  entryShowing,
 } from "./dashboardPage.ts";
 import { sessionAction } from "./support/sessionEntryDisclosure.ts";
 import {
@@ -51,8 +52,7 @@ export function storyCardSessionListing(
     await Promise.all(
       each.flatMap(({ entry, workflow, session, key }) => [
         expect(entry).toHaveAccessibleName(storyCardSessionName(workflow)),
-        expect(entry).toContainText(`Session ${session}`),
-        expect(entry).toContainText(`${workflow} started in Claude Code`),
+        expect(entryShowing(entry, session)).toHaveCount(1),
         expect(openTerminalControl(entry)).toHaveCount(0),
         expectUnique(key),
       ]),

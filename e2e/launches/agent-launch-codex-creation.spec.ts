@@ -31,7 +31,10 @@ import {
   expect,
   stored,
 } from "../../dashboard/test-support/support/codexStart.ts";
-import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  entryShowing,
+  storyCardSessions,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,
@@ -179,7 +182,6 @@ test("confirmation clears pending evidence; legacy reload is truthful and connec
   ).toMatchObject({ kind: "launched" });
   const session = storyCardSessions(card(notRefinedStory));
   await reloadUntilRead(page);
-  await expect(session).toContainText("First input accepted");
   expect(stored(dashboard.home)[0]?.firstInput).not.toHaveProperty(
     "explanation",
   );
@@ -202,9 +204,10 @@ test("confirmation clears pending evidence; legacy reload is truthful and connec
     "First-input acceptance has not been acknowledged. Continue this conversation before starting again.";
   keepLaunchStoreText(dashboard.home, JSON.stringify(document));
   await reloadUntilRead(page);
-  await expect(session).toContainText("First input accepted");
   await expect(session).not.toContainText("has not been acknowledged");
-  await expect(session).toContainText(saved.session.sessionId);
+  await expect(
+    entryShowing(session, `codex:${saved.session.sessionId}`),
+  ).toHaveCount(1);
   native.failConnection();
   await expect
     .poll(() => {
@@ -215,7 +218,6 @@ test("confirmation clears pending evidence; legacy reload is truthful and connec
     })
     .toContain("native connection ended");
   await reloadUntilRead(page);
-  await expect(session).toContainText("First input accepted");
   await expect(session).toContainText("native connection ended");
   await expect(session).not.toContainText("has not been acknowledged");
   const current = stored(dashboard.home)[0];

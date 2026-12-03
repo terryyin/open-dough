@@ -237,7 +237,7 @@ slice 6's sweep searches every e2e group. Proof: whole frontend suite
 ### 6. Ongoing entries drop Session details and the resume command
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: an ongoing session entry on a Backlog or Taken card → no Session
 details disclosure or Copy resume command; its notices, non-working state,
@@ -254,6 +254,19 @@ preparation, sidebar ones excluded); run each remaining reader, including
 `e2e/sessions/agent-launch-retained-history.spec.ts` and
 `session-management-touch.spec.ts` through `npm run test:e2e`. For removed
 response fields or endpoints, run the backend suite that owns them.
+
+Learnings: ongoing entries lost Session details with `SessionDetails.tsx`,
+the client and server `shownWorkspace` field, workspace/launch words and
+their CSS; the per-session credit module is now `CompletedSessionCredit.tsx`.
+`sessionEntryDisclosure.ts` stays as the owner of the More session actions
+(about 24 readers). Session-entry readers moved to
+`test-support/sessionEntryParts.ts` (`entryShowing` narrows an entries
+locator, `sessionEntryShowing` searches a scope). The card's Workspace
+display spec was deleted; where a start's workspace is chosen stays proved
+in the backend launch specs. Retiring a rendered element needs a search of
+test-support for its class names too (a colour helper waited on
+`.launch-local`). Proof: whole frontend suite (1112), backend launches and
+sessions, and 203 e2e readers across every group green at load 4–6.
 
 ## Story obligations
 

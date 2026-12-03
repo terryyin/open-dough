@@ -7,7 +7,7 @@ import {
 } from "./sessionCapabilities.ts";
 // One kept session on its story card.
 // Its native observations and supported controls stay distinct from story facts.
-// Retained entries show their listing facts. Opening details asks for that session.
+// Retained entries show their listing facts.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
@@ -30,7 +30,6 @@ import {
   StopSession,
   offersStopSession,
 } from "./sessionRecordActions.tsx";
-import { SessionDetails, SessionDetailsToggle } from "./SessionDetails.tsx";
 import type { AgentAssignment } from "./agentAssignments.ts";
 import { assignedAgent } from "./launchRecord.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
@@ -52,7 +51,7 @@ export function SessionEntry({
   readonly takesFocus?: boolean;
   readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
   // A completed session's own facts and actions, which its card decides
-  // (`./CompletedSessionCard.tsx`); it shows them instead of Session details.
+  // (`./CompletedSessionCard.tsx`).
   readonly completed?: {
     readonly facts: ReactNode;
     readonly actions: ReactNode;
@@ -87,10 +86,8 @@ export function SessionEntry({
   // The entry's status line, which says what its last mark or delete came to;
   // nothing clears it but the next control asking.
   const [said, say] = useState<string | undefined>();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const actionsControl = useRef<HTMLButtonElement>(null);
-  const detailsId = useId();
   const actionsId = useId();
   const described = useFrameDescription();
   const hasActions =
@@ -172,30 +169,7 @@ export function SessionEntry({
         <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
         {completed?.actions}
         <RecoverSession record={record} say={say} />
-        {completed === undefined && (
-          <SessionDetailsToggle
-            record={record}
-            open={detailsOpen}
-            setOpen={setDetailsOpen}
-            details={detailsId}
-          />
-        )}
       </div>
-      {completed === undefined && (
-        <div
-          className="session-entry-details"
-          id={detailsId}
-          hidden={!detailsOpen}
-        >
-          <SessionDetails
-            record={record}
-            say={say}
-            open={detailsOpen}
-            storyCardAssignments={storyCardAssignments}
-            modelInDetails={repeatedModel}
-          />
-        </div>
-      )}
       {markedDone && localDone && (
         <p>
           Done is a dashboard-local name only; marking it done did not stop the

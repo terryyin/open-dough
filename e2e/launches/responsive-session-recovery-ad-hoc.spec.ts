@@ -15,6 +15,7 @@ import {
   launch,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
+  entryShowing,
   expectSettledPage,
   parts,
   sessionEntriesIn,
@@ -89,7 +90,7 @@ test("an admitted blank session with unconfirmed native persistence is recovered
     }),
   );
   await expect(entry).toHaveCount(1);
-  await expect(entry).toContainText(`Session ${String(session)}`);
+  await expect(entryShowing(entry, String(session))).toHaveCount(1);
   await expect(sessionEntriesIn(parts(page).recentlyDone)).toHaveCount(0);
 
   delete native.beforeRead;
@@ -113,7 +114,7 @@ test("an admitted blank session with unconfirmed native persistence is recovered
   ]);
   expect(stored(dashboard.home)).toHaveLength(1);
   expect(stored(dashboard.home)[0]?.session.sessionId).toBe(session);
-  await expect(entry).toContainText(`Session ${String(session)}`);
+  await expect(entryShowing(entry, String(session))).toHaveCount(1);
   expect(stored(dashboard.home)[0]?.firstInput).toMatchObject({
     state: "not-requested",
     intent: "blank",

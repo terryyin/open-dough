@@ -152,19 +152,11 @@ test.describe("retained launches in their current column homes", () => {
     expect(new Set(sessions.map(([, , id]) => id)).size).toBe(3);
     await expectMembership(page, { taken: [], backlog: queued });
 
-    await test.step("an entry names its story, launch time, and local evidence", async () => {
-      const newest = storyCardSessionOf(card(notRefinedStory), "Execution");
+    await test.step("an entry's card names its story", async () => {
       await expect(card(notRefinedStory)).toHaveAttribute(
         "data-story-card",
         notRefinedIdentity,
       );
-      await expect(newest).toContainText(
-        "Local: launched from this dashboard on this machine.",
-      );
-      const launchedAt = Date.parse(
-        (await newest.locator("time").getAttribute("datetime")) ?? "",
-      );
-      expect(launchedAt).toBe(startedAt);
     });
 
     await test.step("another project lists only its own launches, and reloading or returning lists these again", async () => {

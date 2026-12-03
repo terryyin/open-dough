@@ -15,7 +15,10 @@ import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { launchHost } from "../../dashboard/server/launchHosts.ts";
 
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { onItsStoryCard } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  entryShowing,
+  onItsStoryCard,
+} from "../../dashboard/test-support/dashboardPage.ts";
 
 import {
   expectSessionsSidebarSessionEntryShown,
@@ -57,8 +60,7 @@ test("a held Cursor session at the follow-up prompt after its confirmed first in
   expectCursorUnknownWording();
 
   const recent = await openTakenCursorSession(page, origin);
-  await expect(recent).toContainText(cursor.sessionId);
-  await expect(recent).toContainText("Continue in Cursor:");
+  await expect(entryShowing(recent, cursor.sessionId)).toHaveCount(1);
   await expectNormalizedReading(recent, "Ready for review", true);
   await expectCursorSessionActions(page, recent);
   await expect(recent.getByRole("button", { name: "Recover" })).toHaveCount(0);

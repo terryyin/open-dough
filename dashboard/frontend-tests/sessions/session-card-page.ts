@@ -44,7 +44,6 @@ export const recentExecution = page
 
 export function sessionEntry(entry: Locator) {
   const actions = entry.getByRole("button", { name: "More session actions" });
-  const details = entry.getByRole("button", { name: "Session details" });
   const done = entry.getByRole("button", { name: "Mark as done", exact: true });
   const remove = entry.getByRole("button", {
     name: "Delete record…",
@@ -62,7 +61,6 @@ export function sessionEntry(entry: Locator) {
   return {
     entry,
     actions,
-    details,
     done,
     remove,
     question,

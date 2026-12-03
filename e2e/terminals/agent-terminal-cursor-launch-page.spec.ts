@@ -66,7 +66,6 @@ test("an instructed Cursor start takes its instruction with no terminal joined, 
 
   // The startup ended and Cursor took the instruction; no terminal joined.
   const recent = await startedSession(page);
-  await expect(recent).toContainText("First input accepted");
   const panel = terminalPanel(page);
   const { rows } = terminalScreenParts(panel);
   await expect(panel).toHaveCount(0);

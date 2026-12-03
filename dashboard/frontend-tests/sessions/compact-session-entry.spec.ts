@@ -13,7 +13,7 @@ import { terminal, terminalClose } from "./session-terminal-page.ts";
 import { terminalSocket } from "./session-terminal-socket.ts";
 import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
-test("a compact session discloses technical details and secondary actions without hiding attention or terminal access", async () => {
+test("a compact session offers no Session details or resume command, and discloses secondary actions without hiding attention or terminal access", async () => {
   const launch = makeMe.aLaunchRecord
     .executing(readyStory)
     .requestingModel("sonnet")
@@ -42,11 +42,12 @@ test("a compact session discloses technical details and secondary actions withou
     exact: true,
   });
   await session.reads("Working");
-  await expect
-    .element(session.details)
-    .toHaveAttribute("aria-expanded", "false");
-  await expect.element(id).not.toBeVisible();
-  await expect.element(effort).not.toBeVisible();
+  for (const retired of ["Session details", "Copy resume command"])
+    await expect
+      .element(session.entry.getByRole("button", { name: retired }))
+      .not.toBeInTheDocument();
+  await expect.element(id).not.toBeInTheDocument();
+  await expect.element(effort).not.toBeInTheDocument();
   await expect
     .element(
       session.entry.getByText("Model: Sonnet (requested)", { exact: true }),
@@ -61,19 +62,6 @@ test("a compact session discloses technical details and secondary actions withou
   await userEvent.click(await storyHideDetail(card));
   await expect.element(session.open).toBeVisible();
   await expect.element(session.done).not.toBeInTheDocument();
-
-  session.details.element().focus();
-  await userEvent.keyboard("{Enter}");
-  await expect
-    .element(session.details)
-    .toHaveAttribute("aria-expanded", "true");
-  await expect.element(id).toBeVisible();
-  await expect.element(effort).toBeVisible();
-  await userEvent.keyboard(" ");
-  await expect
-    .element(session.details)
-    .toHaveAttribute("aria-expanded", "false");
-  await expect.element(session.details).toHaveFocus();
 
   await userEvent.click(session.open);
   await expect
@@ -117,13 +105,8 @@ test("a compact session discloses technical details and secondary actions withou
   await expect
     .element(session.state)
     .toHaveTextContent("Needs input: Review the migration before continuing.");
-  await expect
-    .element(session.details)
-    .toHaveAttribute("aria-expanded", "false");
   await expect.element(session.open).toBeVisible();
   await page.viewport(360, 800);
-  await userEvent.click(session.details);
-  await expect.element(id).toBeVisible();
   expect(
     session.entry.element().getBoundingClientRect().width,
   ).toBeLessThanOrEqual(360);

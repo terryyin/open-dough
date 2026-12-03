@@ -23,7 +23,7 @@ import {
 } from "./recentlyDoneListing.ts";
 import { ReviewChangesButton } from "./ReviewChangesButton.tsx";
 import { launchKindName, sessionWorkflowName } from "./launchWorkflow.ts";
-import { CompletedSessionCredit } from "./SessionAssignment.tsx";
+import { CompletedSessionCredit } from "./CompletedSessionCredit.tsx";
 import { SessionEntry } from "./SessionEntry.tsx";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
 import { useStoryReviewStates } from "./storyReviewStates.ts";

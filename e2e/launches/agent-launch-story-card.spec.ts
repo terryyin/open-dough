@@ -91,7 +91,6 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   });
   await expectMembership(page, queued);
   await board.settled();
-  const before = Date.now();
   const main = await originMain(origin);
   const launch = await board.open(readyStory, "Execution");
   const own = "refine and plan it first, then execute";
@@ -109,16 +108,6 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   await expect(await board.action(readyStory, "Execution")).toHaveCount(0);
   await expect(await board.action(readyStory, "Refinement")).toHaveCount(0);
   await expectSessionReads(entry, workingByCardBorder);
-  await expect(entry).toContainText("Execution started in Claude Code");
-  await expect(entry).toContainText(
-    "Local: launched from this dashboard on this machine.",
-  );
-  const launchedAt = Date.parse(
-    (await entry.locator("time").getAttribute("datetime")) ?? "",
-  );
-  expect(launchedAt).toBeGreaterThanOrEqual(before - 1_000);
-  expect(launchedAt).toBeLessThanOrEqual(Date.now());
-  await expect(entry).toContainText(/Session [0-9a-f]{8}-/);
   await expect(await entryTerminalControl(entry)).toBeVisible();
   await expectNativeStoryLaunch(dashboard, origin, {
     title: readyStory,
@@ -157,7 +146,6 @@ test("rough refinement publishes its Preparing assignment and opens its worktree
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Refinement"));
   await expect(launch.dialog).toBeHidden();
   await expect(entry).toBeFocused();
-  await expect(entry).toContainText("Refinement started in Claude Code");
   await expectMembership(page, queued);
   await expect(await board.action(notRefinedStory, "Refinement")).toHaveCount(
     0,
@@ -226,7 +214,6 @@ test.describe("phone touch submission", () => {
     expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
     dashboard.releaseHeldClaude();
     await expect(session).toHaveCount(1);
-    await expect(session).toContainText("Execution started in Claude Code");
     await expectSessionReads(session, workingByCardBorder);
     await expect(session).toBeFocused();
     await board.showPublished();

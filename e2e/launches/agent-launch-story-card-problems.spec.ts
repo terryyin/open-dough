@@ -83,7 +83,6 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
       await tapWhereShown(continueStart);
       const session = storyCardSessions(card);
       await expect(session).toHaveCount(1, { timeout: launchWaitMs });
-      await expect(session).toContainText("Execution started in Claude Code");
       await expect(card).not.toContainText("Startup needs reconciliation");
       expect(dashboard.claudeLaunchCalls()).toHaveLength(2);
       expect(

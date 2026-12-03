@@ -140,7 +140,7 @@ test("Add in empty development leaves the production list on the same machine un
   await productionPage.close();
 });
 
-test("retained workspace explanations use the execution checkout and keep actual start and stored evidence intact", async ({
+test("adding the project keeps a retained session's actual start and stored evidence intact", async ({
   page,
 }) => {
   const story = { identity, title: "Existing custom workspace" };
@@ -172,19 +172,16 @@ test("retained workspace explanations use the execution checkout and keep actual
   await addProjectOnPage(page);
   await expect(
     page.getByRole("region", { name: "Taken", exact: true }),
-  ).toContainText("Workspace ~/work/private-checkout/.worktrees/topic");
+  ).toContainText(story.title);
   const response = await rawRequest({
     url: `${server.baseURL}/__agent-launch`,
     headers: { Origin: server.origin },
   });
   expect(response.status).toBe(200);
   const answer = JSON.parse(response.body) as {
-    records: { start: { workspace: string }; shownWorkspace: string }[];
+    records: { start: { workspace: string } }[];
   };
   expect(answer.records[0]?.start.workspace).toBe(workspace);
-  expect(answer.records[0]?.shownWorkspace).toBe(
-    "~/work/private-checkout/.worktrees/topic",
-  );
   expect(
     readFileSync(launchStoreFile(machineHome(fixture.machine)), "utf8"),
   ).toBe(kept);

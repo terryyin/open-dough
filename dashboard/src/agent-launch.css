@@ -65,10 +65,6 @@
   background: var(--raised-surface);
 }
 
-.launch-local {
-  color: var(--quiet);
-}
-
 .launch-open {
   margin-top: 0.35rem;
 }

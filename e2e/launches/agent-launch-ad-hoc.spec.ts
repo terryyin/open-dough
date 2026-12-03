@@ -19,7 +19,6 @@ import {
   chooseProject,
   expectMembership,
   parts,
-  sessionNamedBy,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -73,7 +72,6 @@ installedTest.describe("installed catalog", () => {
           backlog: [readyStory, notRefinedStory],
         });
 
-      const before = Date.now();
       await startSession(page, "Open Dough").click();
       await startSessionField(dialog).fill(`  ${text}  `);
       await dialog.getByRole("button", { name: "Start" }).click();
@@ -85,20 +83,8 @@ installedTest.describe("installed catalog", () => {
       await expect(dialog).toBeHidden();
       await expect(entry).toHaveAccessibleName("Ad hoc session");
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(text);
-      await expect(entry).toContainText("Ad hoc session");
-      await expect(entry).toContainText(
-        "Local: launched from this dashboard on this machine.",
-      );
-      await expect(entry).toContainText(
-        `Session ${await sessionNamedBy(entry)}`,
-      );
       await expectCurrentTakenTerminalOffered(entry);
       await expect(entry.locator(".record-identity")).toHaveCount(0);
-      const launchedAt = Date.parse(
-        (await entry.locator("time").getAttribute("datetime")) ?? "",
-      );
-      expect(launchedAt).toBeGreaterThanOrEqual(before - 1_000);
-      expect(launchedAt).toBeLessThanOrEqual(Date.now());
 
       expectNamedAdHocCall(dashboard, "open-dough", "Open Dough", text);
       expect(await admittedStory(origin, text)).toMatchObject({

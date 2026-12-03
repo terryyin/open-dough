@@ -17,6 +17,7 @@ import {
   startSessionField,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
+  entryShowing,
   chooseProject,
   shownDoneSessionEntriesOf,
   expectProjectChoice,
@@ -104,10 +105,6 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
     await expect(sidePanelNamesOf(panel).sessionName).toHaveText(
       "Ad hoc session",
     );
-    await expect(recent).toContainText(
-      blank ? "Opened without an instruction" : "First input accepted",
-    );
-    if (blank) await expect(recent).not.toContainText("First input accepted");
     const instruction = expectCodexAdHocInput(native, text, saved, dashboard);
     expect(saved.firstInput).toEqual(
       blank
@@ -177,7 +174,7 @@ for (const text of ["why is the\nCI\t slow?", ""]) {
     });
     try {
       await reloadUntilRead(page);
-      await expect(recent).toContainText(native.threadId);
+      await expect(entryShowing(recent, native.threadId)).toHaveCount(1);
       await expect(sessionStateOf(recent)).toHaveText(
         blank ? "Awaiting first instruction" : "Ready for review",
       );

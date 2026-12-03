@@ -116,7 +116,6 @@ test("its Sessions sidebar Session entry opens Open Dough's stories, the termina
     await expect(entries).toHaveCount(1);
     await expect(sessionEntriesIn(recent)).toHaveCount(0);
     await expect(sessionStateOf(active)).not.toHaveText("Done");
-    await expect(active).not.toContainText("Named done-");
 
     await page.reload();
     await expectMembership(page, openDoughStories);

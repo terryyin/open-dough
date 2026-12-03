@@ -56,8 +56,6 @@ workingCursorTest(
     const recent = await markLocallyDone(page, instruction, entry);
 
     await expect(recent).toContainText(localDoneWording);
-    await expect(recent).not.toContainText("Named done-");
-    await expect(recent).not.toContainText("Intended name");
     await expect(recent).not.toContainText("could not be stopped");
     const record = keptRecord(dashboard.home);
     expect(record.session.sessionId).toBe(cursor.sessionId);

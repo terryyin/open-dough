@@ -148,7 +148,7 @@ test("the Taken card's ongoing entries offer no Open terminal of their own while
 
   const current = page.elementLocator(entryOf("claude:current"));
   await expect
-    .element(current.getByRole("button", { name: "Session details" }))
+    .element(current.getByRole("button", { name: "More session actions" }))
     .toBeVisible();
   await expect.element(entryTerminal("claude:current")).not.toBeInTheDocument();
   await expect.element(entryTerminal("claude:older")).not.toBeInTheDocument();

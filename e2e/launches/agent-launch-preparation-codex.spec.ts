@@ -202,9 +202,6 @@ test("Codex refusal retains its published preparation; the page resumes the same
     native.release();
     await observer.close();
     await settledOutcome(restarted, retryAttemptId);
-    await expect(card.getByRole("list", { name: "Sessions" })).toContainText(
-      "Refinement started in Codex",
-    );
     await expect(card).not.toContainText("Started here, no session yet");
     expect(await keptStarts(restarted)).toEqual([]);
     expect(stored(restarted.home)).toHaveLength(1);

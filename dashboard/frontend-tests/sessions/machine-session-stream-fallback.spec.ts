@@ -42,7 +42,7 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
     machineReads: { readSessionsSince: read },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { reads, details } = cardSession();
+  const { reads } = cardSession();
   await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
@@ -52,13 +52,11 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
     callbacks.onSample({ revision: "a".repeat(40), heads: new Map() });
   };
   callbacks.onSessionsRevision?.("held");
-  await details.click();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(read).toHaveBeenCalledTimes(1);
   confirmGit();
   const sessionConfirmedAt = Date.now();
   callbacks.onSessionsRevision?.("held");
-  await details.click();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   confirmGit();
   await vi.advanceTimersByTimeAsync(
@@ -75,7 +73,6 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   await expect.poll(() => read).toHaveBeenCalledTimes(3);
   expect(read.mock.lastCall?.[0]).toBe("held");
   callbacks.onSessionsRevision?.("held");
-  await details.click();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   expect(read).toHaveBeenCalledTimes(3);
 });

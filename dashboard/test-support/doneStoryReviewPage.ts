@@ -6,11 +6,8 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { showColumn } from "./boardPage.ts";
-import {
-  parts,
-  sessionEntriesIn,
-  sessionEntryShowing,
-} from "./dashboardParts.ts";
+import { parts } from "./dashboardParts.ts";
+import { sessionEntriesIn, sessionEntryShowing } from "./sessionEntryParts.ts";
 import { expect } from "./dashboardTest.ts";
 
 // Opens the page on Recently done.

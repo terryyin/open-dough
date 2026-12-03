@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import {
   agentIdentity,
   renderAgentProfile,
@@ -10,14 +10,13 @@ import { PageReadsOnPage, type PageReads } from "../../src/pageReads.tsx";
 import { SessionsOnPage } from "../../src/pageSessions.ts";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
 import type { PublishedSource } from "../../src/publishedSource.ts";
-import { SessionEntry } from "../../src/SessionEntry.tsx";
+import { CompletedSessionCredit } from "../../src/CompletedSessionCredit.tsx";
 import { mountComponent } from "../../test-support/component-mount/mountComponent.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { story } from "../navigation/board-work.ts";
 import { inertPageSessions } from "./inert-page-sessions.ts";
-import { sessionEntry } from "./session-card-page.ts";
 
-test("Session details credit a saved allocation from the supplied profile and addition readers, never an authenticated read", async () => {
+test("a completed session's credit names a saved allocation from the supplied profile and addition readers, never an authenticated read", async () => {
   const fetched = vi.spyOn(window, "fetch");
   onTestFinished(() => {
     fetched.mockRestore();
@@ -87,21 +86,13 @@ test("Session details credit a saved allocation from the supplied profile and ad
         replaceProjects: () => undefined,
         children: createElement(SessionsOnPage, {
           value: inertPageSessions,
-          children: createElement(SessionEntry, {
-            record,
-            cardNamesStory: true,
-          }),
+          children: createElement(CompletedSessionCredit, { record }),
         }),
       }),
     }),
   );
-  const session = sessionEntry(
-    page.getByRole("article", { name: "Refinement session" }),
-  );
-  await userEvent.click(session.details);
-
   await expect
-    .element(session.entry.getByText("Grace Hopper", { exact: true }))
+    .element(page.getByText("Grace Hopper", { exact: true }))
     .toBeVisible();
   expect(asked).toEqual([
     `profiles@${savedRevision}`,

@@ -12,6 +12,7 @@ import path from "node:path";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { notRefinedStory } from "../../dashboard/test-support/launchJourney.ts";
 import {
+  entryShowing,
   parts,
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -69,17 +70,9 @@ test("predecessor without continuation gains no command; missing workspace prese
     for (const list of entries()) {
       for (const { session } of [legacy, missing]) {
         const id = session.sessionId;
-        const entry = list.filter({
-          has: page.locator(`code:text-is("${id}")`),
-        });
-        await expect(
-          entry.locator("p", { hasText: /^Continue in / }),
-        ).toHaveCount(0);
+        const entry = entryShowing(list, id);
         await expect(openTerminalControl(entry)).toHaveCount(0);
         await expect(readFinalReportControl(entry)).toBeVisible();
-        await expect(
-          entry.locator("p", { hasText: /^Workspace / }),
-        ).toHaveCount(id === legacy.session.sessionId ? 0 : 1);
         await expect(entry).toContainText(
           id === legacy.session.sessionId
             ? "saved workspace availability could not be established"
@@ -95,9 +88,7 @@ test("predecessor without continuation gains no command; missing workspace prese
   passive(native.calls);
   for (const list of entries()) {
     const { panel, reportText } = await readFinalReport(
-      list.filter({
-        has: page.locator(`code:text-is("${missing.session.sessionId}")`),
-      }),
+      entryShowing(list, missing.session.sessionId),
     );
     await expect(reportText).toHaveText(
       "The saved conversation's final report.",

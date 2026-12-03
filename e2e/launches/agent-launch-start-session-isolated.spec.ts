@@ -161,11 +161,6 @@ test("Isolated workspace creates one worktree at fetched trunk on the host's nam
   expectCopiedAttachmentPath(attached, dashboard.home, "1-card.png");
   expect(readFileSync(attached)).toEqual(pngA);
 
-  // The sidebar and the terminal's saved workspace name the worktree.
-  await expect(entry).toContainText(
-    `Workspace ~/git/open-dough/.worktrees/${slug}`,
-  );
-  expect(record.shownWorkspace).toBe(`~/git/open-dough/.worktrees/${slug}`);
   expect(record.workspaceState).toEqual({ kind: "available" });
 
   expect(

@@ -9,12 +9,7 @@ import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { githubFor } from "./dashboardTest.ts";
-import {
-  expectSettledPage,
-  parts,
-  sessionEntriesIn,
-  storyCardSessions,
-} from "./dashboardPage.ts";
+import { expectSettledPage, parts, sessionEntriesIn } from "./dashboardPage.ts";
 import {
   notRefinedStory,
   readyStory,
@@ -29,7 +24,6 @@ import {
   expectServedHomesReach,
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
-import { sessionDetailsControl } from "./support/sessionEntryDisclosure.ts";
 import { radio } from "./support/sessionDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
 import { storyStart } from "./storyCardControls.ts";
@@ -181,16 +175,6 @@ export function storyLaunchChoices(dialog: Locator) {
       await expect(model.locator("option")).toHaveText(labels);
     },
   };
-}
-
-export async function showsRecordedRefinementOptions(
-  card: Locator,
-  expected: string,
-) {
-  const entry = storyCardSessions(card);
-  await expect(entry).toHaveCount(1);
-  await sessionDetailsControl(entry).click();
-  await expect(entry.getByText(expected, { exact: true })).toBeVisible();
 }
 
 export const startSession = (page: Page, project: string) =>

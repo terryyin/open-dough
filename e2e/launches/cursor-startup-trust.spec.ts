@@ -86,6 +86,5 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
   expect(cursor.attaches()[0]?.pid).toBe(pid);
   // The page's existing session reread replaces the pending explanation.
   await page.reload();
-  await expect(entry).toContainText("First input accepted");
   await expect(entry).not.toContainText(explanation);
 });

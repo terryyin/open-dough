@@ -10,7 +10,7 @@ import { sessionKey } from "../../src/sessionReference.ts";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { hangupCursorClient } from "../../server/hosts/cursor/runnerClient.ts";
 import { readCursorRunnerLastHeld } from "../../server/hosts/cursor/runnerPaths.ts";
-import { parts, sessionEntriesIn } from "../dashboardPage.ts";
+import { entryShowing, parts, sessionEntriesIn } from "../dashboardPage.ts";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import {
   agentCalls,
@@ -116,10 +116,7 @@ export async function startCursorExecution(
     name: "Execution session",
     exact: true,
   });
-  await expect(entry).toContainText("First input accepted", {
-    timeout: launchWaitMs,
-  });
-  await expect(entry).toContainText(cursor.sessionId);
+  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1);
   // The entry can show the accepted first input while the runner still
   // waits for Cursor's answer to it.
   await expectRunnerKeeps(home, cursor.sessionId);
