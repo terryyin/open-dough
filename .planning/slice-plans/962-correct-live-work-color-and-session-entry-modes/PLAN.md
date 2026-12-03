@@ -125,7 +125,7 @@ The proof passed: 333 mounted cases and both e2e specs.
 ### 3. Completed credit tracks the allocation it renders
 
 Type: Structure
-Status: planned
+Status: done
 
 Remove the unused `reading` state and its writes from
 `useSessionAllocation`. Keep revision-pinned reads, cleanup on unmount
@@ -135,6 +135,10 @@ Proof: `recently-done-session-attribution.spec.ts` observes distinct credit
 per session, deferred credit until expansion, and sessions without recorded
 agent or developer. Run
 `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- recently-done-session-attribution.spec.ts`.
+
+Delivered: `useSessionAllocation` returns only `agent` and `assignment`. A
+failed read leaves the credit unread. The proof passed 3 of 3 cases with the
+typecheck.
 
 ### 4. Native rename proof lives at the host-owning boundary
 

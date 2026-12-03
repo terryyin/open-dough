@@ -35,16 +35,13 @@ function useSessionAllocation(record: LaunchRecord) {
   );
   const { readProfiles, readProfileAddition } = useSessionAssignmentReads();
   const [assignment, setAssignment] = useState<AgentAssignment | undefined>();
-  const [reading, setReading] = useState(false);
 
   useEffect(() => {
     setAssignment(undefined);
     if (agent === undefined || revision === undefined || source === undefined) {
-      setReading(false);
       return;
     }
     const controller = new AbortController();
-    setReading(true);
     void withinReadWait(controller.signal, async (untilEither, bound) => {
       // Session credit is not the page observation; a local owner only
       // satisfies the shared addition/assignment settle boundary.
@@ -80,20 +77,16 @@ function useSessionAllocation(record: LaunchRecord) {
       return profilesUnread(attributed) ? undefined : attributed.assignments[0];
     }).then(
       (found) => {
-        if (!controller.signal.aborted) {
-          setAssignment(found);
-          setReading(false);
-        }
+        if (!controller.signal.aborted) setAssignment(found);
       },
-      () => {
-        if (!controller.signal.aborted) setReading(false);
-      },
+      // A failed read leaves the credit unread.
+      () => undefined,
     );
     return () => {
       controller.abort();
     };
   }, [source, revision, agent, identity, readProfiles, readProfileAddition]);
-  return { agent, assignment, reading };
+  return { agent, assignment };
 }
 
 // A completed session's own credit, as its card shows it: the recorded agent,
