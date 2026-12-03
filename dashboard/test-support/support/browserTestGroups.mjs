@@ -15,6 +15,7 @@ import { ciGroupSelection } from "./testFiles.mjs";
  *   root: string,
  *   config?: string,
  *   sharded?: boolean,
+ *   reportSuccess?: boolean,
  * }} BrowserTestGroup
  */
 
@@ -28,6 +29,7 @@ export const e2eGroup = {
   directory: new URL("../e2e/", dashboard),
   root: ".",
   config: "playwright.config.ts",
+  reportSuccess: true,
 };
 
 /** @type {BrowserTestGroup} */

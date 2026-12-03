@@ -1,12 +1,13 @@
-// The browser suite's only console reporter. A passing run prints nothing.
+// The browser suite's only console reporter. A passing run is silent by
+// default and can opt into a one-line success summary.
 // It prints each failing test with its error, captured output, and retained
 // files (such as its trace), and any error outside a test. Output from a
 // passing test, or from the run itself (global setup, workers between
 // tests), fails the run and is shown, locally and in CI alike.
 //
-// Whatever it shows is also written to `report.txt` in the run's output
+// Failure output is also written to `report.txt` in the run's output
 // directory, which its last line names (`Kept: <dir>`), so a later run does
-// not replace the only record. A run that shows nothing removes its own
+// not replace the only record. A passing run removes its own
 // output directory when it exits.
 //
 // Global setup runs in this runner process and writes straight to its
@@ -36,6 +37,7 @@ type Stream = { write: Write };
 export type QuietReporterOptions = {
   proofRecord?: string | undefined;
   times?: string | undefined;
+  reportSuccess?: boolean;
 };
 
 // Direct cases pass writable stand-ins; Playwright constructs with options only.
@@ -53,6 +55,7 @@ export default class QuietReporter implements Reporter {
   private readonly printed: string[] = [];
   private outputDir: string | undefined;
   private failed = false;
+  private testsRun = 0;
   private watching = true;
   private proof: ProofRecord | undefined;
   private times: SpecTimes | undefined;
@@ -115,7 +118,11 @@ export default class QuietReporter implements Reporter {
     this.times?.add(test, result);
     const outcome = test.outcome();
     const output = [...result.stdout, ...result.stderr].map(text).join("");
-    if (outcome === "skipped" || (outcome === "expected" && output === "")) {
+    if (outcome === "skipped") {
+      return;
+    }
+    if (outcome === "expected" && output === "") {
+      this.testsRun += 1;
       return;
     }
     this.failed = true;
@@ -162,6 +169,9 @@ export default class QuietReporter implements Reporter {
     this.proof?.finish(result, strictStatus);
     this.times?.write();
     if (strictStatus === "passed") {
+      if (this.options.reportSuccess) {
+        this.writeOut(`OK (tests run: ${String(this.testsRun)})\n`);
+      }
       return Promise.resolve(undefined);
     }
     // A run that ends otherwise (interrupted, timed out) with nothing shown
@@ -174,7 +184,7 @@ export default class QuietReporter implements Reporter {
   }
 
   // Playwright writes its own `.last-run.json` into the output directory
-  // during `onEnd`, before `onExit`, so a run that showed nothing leaves no
+  // during `onEnd`, before `onExit`, so a passing run leaves no
   // directory behind.
   onExit(): Promise<void> {
     this.stopWatching();

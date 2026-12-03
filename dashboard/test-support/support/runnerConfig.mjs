@@ -148,6 +148,7 @@ function groupRunOptions(group, env) {
     {
       proofRecord: settings.proofRecord,
       times: settings.times,
+      reportSuccess: group.reportSuccess ?? false,
     },
   ];
   const ci = Boolean(env["CI"]);
@@ -164,10 +165,9 @@ function groupRunOptions(group, env) {
       forbidOnly: ci,
       ...(globalTimeout === undefined ? {} : { globalTimeout }),
       retries: 0,
-      // A passing run prints nothing; a failure, or output from a passing
-      // test or from the run itself, fails the run and is shown
-      // (./quietReporter.ts). CI also keeps an HTML report, which writes
-      // files only.
+      // A passing run is silent unless its group requests a success summary.
+      // Failures and unexpected output are shown (./quietReporter.ts).
+      // CI also keeps an HTML report, which writes files only.
       reporter: ci
         ? [
             quietReporter,

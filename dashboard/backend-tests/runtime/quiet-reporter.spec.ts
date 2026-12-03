@@ -5,10 +5,11 @@ import type { Suite, TestCase, TestResult } from "@playwright/test/reporter";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
-import QuietReporter from "../../test-support/support/quietReporter.ts";
+import QuietReporter, {
+  type QuietReporterOptions,
+} from "../../test-support/support/quietReporter.ts";
 import { shown } from "../../test-support/support/quietReporterFormat.ts";
 import { proofFixtures } from "../../test-support/support/proofRecordRun.ts";
-import { repoRoot } from "../../test-support/support/repositoryRoot.ts";
 import {
   beginReporter,
   collectingStream,
@@ -17,7 +18,6 @@ import {
 } from "../support/directProofRecord.ts";
 
 function quietRun(
-  directory: string,
   outputDir: string,
   file: string,
   title: string,
@@ -25,19 +25,17 @@ function quietRun(
 ) {
   return makeMe.aReporterRun
     .withOutputDir(outputDir)
-    .withConfigFile(path.join(directory, "config.ts"))
-    .withRootDir(repoRoot)
     .holdingCase({ title, file, line: 3, outcome })
     .please();
 }
 
-function openReporter() {
+function openReporter(options: QuietReporterOptions = {}) {
   const stdout = collectingStream();
   const stderr = collectingStream();
   return {
     stdout,
     stderr,
-    reporter: new QuietReporter({}, { stdout, stderr }),
+    reporter: new QuietReporter(options, { stdout, stderr }),
   };
 }
 
@@ -59,9 +57,9 @@ async function driveCase(
 }
 
 test("a passing run prints nothing and succeeds", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "passing.proof.ts");
-  const run = quietRun(directory, outputDir, file, "adds quietly", "expected");
+  const run = quietRun(outputDir, file, "adds quietly", "expected");
   const { stdout, stderr, reporter } = openReporter();
   const end = await driveCase(
     reporter,
@@ -77,16 +75,41 @@ test("a passing run prints nothing and succeeds", async () => {
   expect(existsSync(outputDir)).toBe(false);
 });
 
+test("a passing run with a success summary prints one line counting completed cases", async () => {
+  const { outputDir } = temporaryProof("quiet-reporter-");
+  const file = path.join(proofFixtures, "passing.proof.ts");
+  const run = makeMe.aReporterRun
+    .withOutputDir(outputDir)
+    .holdingCase({ title: "adds quietly", file, outcome: "expected" })
+    .andHoldingCase({
+      title: "skipped case",
+      file,
+      expectedStatus: "skipped",
+      outcome: "skipped",
+    })
+    .please();
+  const { stdout, reporter } = openReporter({ reportSuccess: true });
+  beginReporter(reporter, run);
+  for (const testCase of run.cases) {
+    const result = makeMe.aReporterResult
+      .withStatus(testCase.expectedStatus)
+      .please();
+    reporter.onTestBegin(testCase, result);
+    reporter.onTestEnd(testCase, result);
+  }
+  await reporter.onEnd({
+    status: "passed",
+    duration: 1,
+    startTime: new Date(),
+  });
+  await reporter.onExit();
+  expect(stdout.text()).toBe("OK (tests run: 1)\n");
+});
+
 test("a failing case is named with its error and its kept attachment paths", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "failing.proof.ts");
-  const run = quietRun(
-    directory,
-    outputDir,
-    file,
-    "compares the wrong sum",
-    "unexpected",
-  );
+  const run = quietRun(outputDir, file, "compares the wrong sum", "unexpected");
   const tracePath = path.join(
     outputDir,
     "failing.proof.ts-retry0",
@@ -115,15 +138,9 @@ test("a failing case is named with its error and its kept attachment paths", asy
 });
 
 test("a failed run writes report.txt and names its directory last", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "failing.proof.ts");
-  const run = quietRun(
-    directory,
-    outputDir,
-    file,
-    "compares the wrong sum",
-    "unexpected",
-  );
+  const run = quietRun(outputDir, file, "compares the wrong sum", "unexpected");
   const { stdout, reporter } = openReporter();
   await driveCase(
     reporter,
@@ -140,15 +157,9 @@ test("a failed run writes report.txt and names its directory last", async () => 
 });
 
 test("a passing case that printed fails the run and shows its output", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "printing.proof.ts");
-  const run = quietRun(
-    directory,
-    outputDir,
-    file,
-    "passes but chatters",
-    "expected",
-  );
+  const run = quietRun(outputDir, file, "passes but chatters", "expected");
   const { stdout, reporter } = openReporter();
   const end = await driveCase(
     reporter,
@@ -165,15 +176,9 @@ test("a passing case that printed fails the run and shows its output", async () 
 });
 
 test("a deadline names it, shows the completed failure, and keeps the report", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "failing.proof.ts");
-  const run = quietRun(
-    directory,
-    outputDir,
-    file,
-    "compares the wrong sum",
-    "unexpected",
-  );
+  const run = quietRun(outputDir, file, "compares the wrong sum", "unexpected");
   const { stdout, reporter } = openReporter();
   beginReporter(reporter, run);
   const failed = onlyCase(run.cases);
@@ -202,9 +207,9 @@ test("a deadline names it, shows the completed failure, and keeps the report", a
 // Global setup runs in the runner process and writes straight to its
 // stdout, which the reporter watches from its creation.
 test("output from the run itself fails the run and is shown", async () => {
-  const { directory, outputDir } = temporaryProof("quiet-reporter-");
+  const { outputDir } = temporaryProof("quiet-reporter-");
   const file = path.join(proofFixtures, "passing.proof.ts");
-  const run = quietRun(directory, outputDir, file, "adds quietly", "expected");
+  const run = quietRun(outputDir, file, "adds quietly", "expected");
   const { stdout, reporter } = openReporter();
   stdout.write("stray chatter from global setup\n");
   const end = await driveCase(
