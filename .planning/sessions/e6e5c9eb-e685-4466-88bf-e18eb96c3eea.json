@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "e6e5c9eb-e685-4466-88bf-e18eb96c3eea",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T01:07:35.555Z",
+  "story": "SEED-300#express-settings-test-intent-through-page-objects",
+  "ranges": [
+    {
+      "base": "b3d12e76993af90f47ced6dc63e755ff903cded6",
+      "candidate": "02dcc8cc9e12b2b779a9d9d2a4c5f2edc8ebbb79"
+    }
+  ]
+}
