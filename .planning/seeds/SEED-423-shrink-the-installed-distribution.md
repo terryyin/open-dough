@@ -71,23 +71,62 @@ Dashboard and installed scripts share.
 **Identity:** SEED-423#decide-borrowed-checkout-refresh-rule
 
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/966-decide-borrowed-checkout-refresh-rule/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"c01ff994681a136070cc1c4ced476b1d3d0e0d32f989e9f9db69c4eb121df2e4","plan":"bcb576912c36326d11ba8f966cadf8b0611e59ef863c36917b4538842374a66b"}}
 ```
 
-- **For / why.** A maintainer knows, from an observed closure, whether a
-  borrowed checkout needs protection beyond the ordinary default-checkout
-  refresh.
-- **Evaluation.** `admittedRefreshCheckout` in
-  `trunk-closure-admitted-session.mjs` withholds the borrowed checkout from
-  `refreshDefaultCheckout`, comparing real paths, and
-  `wrap-up-closure-publication.md` says so. That refresh already
-  fast-forwards only a clean checkout strictly behind fetched trunk. Evidence
-  first: one admitted closure with the rule removed, against a borrowed
-  checkout that is clean and behind while its native session is still open,
-  shows whether the fast-forward harms that session. The result is either
-  the removal of the rule, its sentence and the alias case in
-  `admitted-session-no-change-completion.spec.ts`, or a recorded reason to
-  keep them.
+**Goal.** A maintainer closing an admitted Dashboard claim gets the same
+default-checkout refresh as every other closure, unless an observed closure
+shows the borrowed checkout needs more. Today `admittedRefreshCheckout` in
+`trunk-closure-admitted-session.mjs` withholds the borrowed checkout from
+`refreshDefaultCheckout` by real path. A launch with default choices borrows
+the default checkout, so this common case skips the refresh and leaves the
+default checkout behind trunk after the closure. The refresh already changes
+only a clean checkout on the integration branch that is strictly behind
+fetched trunk. The rule was added in plan 833 to preserve borrowed work, which
+those guards already preserve. The story removes code and guidance if the
+rule protects nothing.
+
+**Scope.**
+
+- Evidence first. Run one admitted no-change closure with the rule removed,
+  using the existing backend harness. The in-process native session stays
+  open until the closure and its completion report finish, and the borrowed
+  default checkout is clean, on `main` and behind the accepted closure. This
+  costs nothing and uses no paid host.
+- Harm means the open session loses or changes something it owns or uses
+  next. That covers its uncommitted edits, its `open-dough/session-record`
+  evidence, its retained landing input, its dashboard completion report
+  receipt, and the published session range. Advancing the checkout to the
+  trunk that already holds the session's landed work and the closure does not
+  count as harm.
+- No harm: remove `admittedRefreshCheckout` and its call. Remove the
+  `wrap-up-closure-publication.md` claim that closure leaves the borrowed
+  checkout as it is. Remove the symlink alias from
+  `admitted-session-no-change-completion.spec.ts`. That spec keeps its
+  no-change range proof and asserts that the borrowed checkout reaches the
+  accepted closure.
+- Harm: keep the rule. Its comment names the observed harm, and the spec case
+  that guards it states that harm.
+- Not in scope: changing the default-checkout refresh guards, other
+  closure paths, or the later-launch evidence retention in plan 833's G7.
+
+**Key examples.**
+
+1. The default checkout is borrowed, clean, on `main` and behind the accepted
+   closure, with the native session open. No-change closure publishes. The
+   refresh reports `advanced`, and the checkout is at the accepted closure.
+   The session record, the published range `{ base, candidate: final }` and
+   the completion receipt are unchanged from a run with the rule kept.
+2. The borrowed checkout has an uncommitted edit. The refresh reports
+   `deferred` / `pending-edit` and leaves the checkout unchanged. The existing
+   refresh guard covers this; the story adds no case for it.
+3. The borrowed checkout is on another branch, or has commits of its own. The
+   refresh reports `unexpected-branch` or `diverged`/`unpublished-commits` and
+   leaves the checkout unchanged.
+4. The observation in example 1 shows harm, for example a failed completion
+   report or a changed session record. The rule stays, its comment names that
+   harm, and nothing is removed.
+
 - **Effort hypothesis.** S, medium confidence; under 0.5 KB.
 - **Depends on.** None.
 - **Safe stopping point.** The recorded observation.
