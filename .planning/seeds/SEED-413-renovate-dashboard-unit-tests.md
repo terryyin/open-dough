@@ -232,3 +232,28 @@ launch flavors as MakeMe steps (completed; recoverable at `47af39ca6:.planning/s
   revision gets an unchanged answer. A fresh ask can see a changed Codex
   observation while an ordinary ask still reuses a held observation. A full
   answer accepted as gzip decodes to the plain response.
+
+<a id="speed-up-review-layout-cases"></a>
+
+### Speed up the review-layout cases
+
+**Identity:** SEED-413#speed-up-review-layout-cases
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planless"}
+```
+
+**Goal:** Developers running the frontend group wait less for the review
+toolbar and panel-row layout cases that
+SEED-456#align-review-toolbar-and-panel-rows added, with the same promises
+proved.
+
+**Scope:** The nine cases that story added net, plus the shared setup they
+use (`openBacklogReview`, `selectedOnPhone`). Replace trusted pointer and
+touch input with activation where a case proves no pointer behavior, and
+remove cases only where another case keeps the same proof.
+
+**Baseline:** Measured locally on 3 Dec 2026 under load 6–15: the phone
+toolbar case took about 1.3 s, Back to Board's toolbar case about 0.3–0.8 s,
+and the desktop toolbar cases about 0.6 s and 0.2–0.4 s. The cases whose
+bodies are already near 100 ms are the coarse Files-row pair and the split
+comparison-bar cases.
