@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-361#back-up-and-restore-dashboard-data",
+  "title": "Back up and restore dashboard data",
+  "completedAt": "2026-12-03T09:08:58.581Z",
+  "developer": "Terry Yin",
+  "agent": "Honoka-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
