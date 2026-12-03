@@ -3,8 +3,9 @@
 // all but the live one pruned by a merge, then the older record re-added and
 // pruned again, then an unrelated commit.
 import { randomUUID } from "node:crypto";
+import { renameSync, rmSync } from "node:fs";
 import path from "node:path";
-import { onTestFinished } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import {
   backlogPath,
   type RepositoryBuilder,
@@ -13,6 +14,15 @@ import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { knownSource } from "../../server/sessionAdmission.ts";
+import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
+import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
+import {
+  appendConfiguredProject,
+  mountProjectConfiguration,
+} from "../../server/projectConfiguration.ts";
+import { aDoneCaptureCase } from "./doneCaptureCaseBuilder.ts";
+import { fixtureRepository, stubFixtureHome } from "./fixtureHome.ts";
+import { recordPublished } from "./publishedSessionCase.ts";
 import { configuredFixtureProject } from "./fixtureProject.ts";
 
 export const now = new Date("2026-12-01T00:00:00.000Z");
@@ -79,4 +89,73 @@ export async function aConfiguredPrunedProject() {
   );
   const { origin, revisions } = repository;
   return { origin, revisions, source: knownSource("open-dough") };
+}
+
+type SessionRecordBuilder = typeof makeMe.aSessionRecord;
+
+const twoRangeEdits = (history: RepositoryBuilder<"base">) =>
+  history
+    .withRevision("first edit", { files: { "first.md": "first\n" } })
+    .withRevision("between", { files: { "between.md": "between\n" } })
+    .withRevision("second edit", { files: { "second.md": "second\n" } })
+    .withRevision("published backlog", {
+      files: { [backlogPath]: "# Product Backlog\n" },
+    });
+
+// A configured project whose origin's trunk published an expired record of
+// two ranges, pruned it and then changed later; `record` shapes the record
+// from its two recorded pairs. This machine never synced its Review
+// repository, and the execution checkout is retired.
+export async function aPrunedTwoRangeSession(
+  record: (builder: SessionRecordBuilder) => SessionRecordBuilder = (b) => b,
+) {
+  const { checkout } = await aDoneCaptureCase()
+    .withHistory(twoRangeEdits)
+    .withOrigin()
+    .please();
+  const { integration, fixture, revisions } = checkout;
+  const origin = "origin" in checkout ? checkout.origin : undefined;
+  if (typeof origin !== "string")
+    throw new Error("Missing the declared origin.");
+  stubFixtureHome(fixture, origin);
+  const unmount = mountProjectConfiguration("development");
+  onTestFinished(() => {
+    unmount();
+    vi.unstubAllEnvs();
+  });
+  const first = { base: checkout.base, candidate: revisions["first edit"] };
+  const second = {
+    base: revisions["between"],
+    candidate: revisions["second edit"],
+  };
+  const recorded = record(
+    makeMe.aSessionRecord
+      .closing(first)
+      .andClosing(second)
+      .closedAt(expiredClose),
+  ).please();
+  await recordPublished(integration, recorded);
+  rmSync(path.join(integration, pathOf(recorded.sessionId)));
+  await commitDeclaredRevision(integration, {
+    name: "pruned",
+    files: { "pruned.md": "pruned\n" },
+  });
+  await commitDeclaredRevision(integration, {
+    name: "later trunk",
+    files: { "later.md": "later\n" },
+  });
+  await git(integration, "push", "--quiet", "origin", "main");
+  renameSync(integration, `${integration}-retired`);
+  appendConfiguredProject(
+    makeMe.aConfiguredProject
+      .with({
+        id: "open-dough",
+        label: "Open Dough",
+        repository: fixtureRepository,
+        backlogPath,
+        localPath: `${integration}-retired`,
+      })
+      .please(),
+  );
+  return { source: knownSource("open-dough"), record: recorded, first, second };
 }

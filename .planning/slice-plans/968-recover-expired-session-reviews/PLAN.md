@@ -127,6 +127,11 @@ Reported: slice 2 — "The open history panel at narrow or short screen sizes is
 Story clause: "open the selected project's **Session history** to find pruned records"
 Disposition: proved by slice 2: session-history.spec.ts "opened at 400% zoom, Session history scrolls no page sideways and its rows and controls stay reachable"
 
+### G7. Malformed historical read refusal unobserved (refactor pass, slice 3)
+Reported: slice 3 — "No test refuses a malformed `recovered` or `pin` on the historical read"
+Story clause: "Opening a session shows its original published ranges"
+Disposition: receiving slice 4
+
 ## Ordered slices
 
 ### 1. Read pruned session records from confirmed trunk
@@ -165,7 +170,7 @@ control at 320px, so the entry sits on the header's test-browser line.
 
 ### 3. Read a recovered session's selected range
 Type: Behavior
-Status: planned
+Status: done
 Proof: In
 `dashboard/backend-tests/review/published-session-historical-review.spec.ts`,
 consume a history selection from the confirmed project pin and assert
@@ -175,6 +180,11 @@ Behavior: An explicit historical session review opens the selected
 recorded range with the original attribution and changed files. The same
 historical review works when the record carries no story. The record's
 evidence authorizes the scope.
+
+Learnings: the review route admits a historical read by `source`,
+`recovered` (UUID), `pin` and optional `run` only, and reads at that pin
+without a sync. Current and historical ranges share `recordedRangeReview`.
+`commitDeclaredRevision` cannot remove files; fixtures delete then commit.
 
 ### 4. Read a recovered session's file diff
 Type: Behavior

@@ -9,7 +9,10 @@
 // at a time; the continuation names the last walked event, an ancestor of
 // the pin, so a later page stays on the same pin and may hold no visible
 // record.
-import { isCurrentSessionRecord } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
+import {
+  isCurrentSessionRecord,
+  sessionRecordPathBeside,
+} from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
 import type { PublishedSessionRecord } from "../src/publishedSessionRecord.ts";
 import { defaultGitOutputLimit, gitProblem, runGit } from "./gitRunner.ts";
 import { publishedRecordFromText } from "./publishedSessionRecordText.ts";
@@ -68,27 +71,49 @@ function trunkEvents(output: string): { event: string; paths: string[] }[] {
     });
 }
 
-export async function readSessionHistory(
+// Git reads of one session history at `pin`, and its one recovery rule: the
+// record `path` held before `event` removed it, when the record is past the
+// current window and `event` is the path's newest first-parent addition or
+// removal at the pin. Undefined otherwise.
+function sessionHistoryAt(
   { repository, backlogPath }: Project,
-  { pin, continuation }: SessionHistoryRead,
-  { signal, now, batch = defaultBatch, outputLimit }: SessionHistoryBounds,
-): Promise<SessionHistoryAnswer> {
+  pin: string,
+  { signal, now, outputLimit }: SessionHistoryBounds,
+) {
   const call = {
     cwd: repository,
     signal,
     maxBuffer: outputLimit ?? defaultGitOutputLimit,
   };
   const git = async (args: string[]) => (await runGit(args, call)).stdout;
-  const directory = sessionRecordDirectoryOf({ backlogPath });
   const walk = (
     filter: "D" | "AD",
     from: string,
     limit: number,
     path: string,
   ) => git([...trunkWalk(filter), `-n${limit}`, from, "--", path]);
-  // The newest event at the pin that added or removed `path`.
-  const lastChange = async (path: string) =>
-    trunkEvents(await walk("AD", pin, 1, path))[0]?.event;
+  const recovered = async (event: string, path: string) => {
+    const record = publishedRecordFromText(
+      backlogPath,
+      path,
+      await git(["show", `${event}^1:${path}`]),
+    );
+    if (record === undefined || isCurrentSessionRecord(record, now))
+      return undefined;
+    const [last] = trunkEvents(await walk("AD", pin, 1, path));
+    return last?.event === event ? record : undefined;
+  };
+  return { git, walk, recovered };
+}
+
+export async function readSessionHistory(
+  project: Project,
+  { pin, continuation }: SessionHistoryRead,
+  bounds: SessionHistoryBounds,
+): Promise<SessionHistoryAnswer> {
+  const { signal, batch = defaultBatch } = bounds;
+  const { git, walk, recovered } = sessionHistoryAt(project, pin, bounds);
+  const directory = sessionRecordDirectoryOf(project);
   try {
     await git(["cat-file", "-e", `${pin}^{commit}`]);
     if (continuation !== undefined)
@@ -104,19 +129,9 @@ export async function readSessionHistory(
     const sessions = new Map<string, PublishedSessionRecord>();
     for (const { event, paths } of events)
       for (const path of paths) {
-        const record = publishedRecordFromText(
-          backlogPath,
-          path,
-          await git(["show", `${event}^1:${path}`]),
-        );
-        if (
-          record === undefined ||
-          sessions.has(record.sessionId) ||
-          isCurrentSessionRecord(record, now) ||
-          (await lastChange(path)) !== event
-        )
-          continue;
-        sessions.set(record.sessionId, record);
+        const record = await recovered(event, path);
+        if (record !== undefined && !sessions.has(record.sessionId))
+          sessions.set(record.sessionId, record);
       }
     const last = events.length < batch ? undefined : events.at(-1)?.event;
     return {
@@ -129,4 +144,20 @@ export async function readSessionHistory(
     if (signal.aborted) throw error;
     return { kind: "unavailable", reason: gitProblem(error) };
   }
+}
+
+// The record one UUID's history answers at `pin`: its canonical path's newest
+// first-parent removal, under the history's one recovery rule. Undefined when
+// the history recovers no record for the UUID.
+export async function recoveredSessionRecord(
+  project: Project,
+  pin: string,
+  sessionId: string,
+  bounds: Pick<SessionHistoryBounds, "signal" | "now">,
+): Promise<PublishedSessionRecord | undefined> {
+  const { git, walk, recovered } = sessionHistoryAt(project, pin, bounds);
+  const path = sessionRecordPathBeside(project.backlogPath, sessionId);
+  await git(["cat-file", "-e", `${pin}^{commit}`]);
+  const [removal] = trunkEvents(await walk("D", pin, 1, path));
+  return removal === undefined ? undefined : recovered(removal.event, path);
 }

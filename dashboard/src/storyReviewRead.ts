@@ -31,6 +31,17 @@ export interface PublishedSessionReviewRead {
   readonly run?: string;
 }
 
+// An explicit historical session review: the project, a UUID its session
+// history recovered, the pin that history answered and, for a record of
+// several ranges, the selected range's position. The recovered record alone
+// names the story and the recorded pairs.
+export interface HistoricalSessionReviewRead {
+  readonly source: string;
+  readonly recovered: string;
+  readonly pin: string;
+  readonly run?: string;
+}
+
 export function storyReviewQuery(
   read: StoryReviewRead,
 ): Record<string, string> {

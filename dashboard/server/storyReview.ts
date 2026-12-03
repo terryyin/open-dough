@@ -35,6 +35,7 @@ import {
   publishedSessionReview,
   unsyncedSessionReview,
 } from "./publishedSessionReview.ts";
+import { recoveredSessionReview } from "./publishedSessionHistoricalReview.ts";
 import { combinedSessionsReview } from "./publishedSessionsCombined.ts";
 import { publishedTakenReview } from "./storyReviewPublishedTaken.ts";
 import { publishedStoryReview } from "./storyReviewPublished.ts";
@@ -89,6 +90,8 @@ export async function storyReview(
 ): Promise<StoryReview> {
   const reader = confirmedTrunkRead(refresh, syncDeadline);
   if ("syncFailed" in input) return unsyncedSessionReview(input.syncFailed);
+  if ("recovered" in input.read)
+    return recoveredSessionReview(input.read, signal);
   if ("published" in input) {
     const { identity, published, together } = input.read.subject;
     return together === undefined
@@ -108,8 +111,9 @@ export async function storyReview(
           signal,
         );
   }
+  const { read } = input;
   const needsInitialSync = async (source: PublishedSource) => {
-    if (initialSync === undefined || input.read.initialSync === undefined)
+    if (initialSync === undefined || read.initialSync === undefined)
       return false;
     return initialSync.requiredForReview(source, signal);
   };

@@ -6,6 +6,7 @@ import type {
 } from "../src/reviewedFileRead.ts";
 import { isReviewedPublishedSessionSubject } from "../src/reviewedWorkSubject.ts";
 import type {
+  HistoricalSessionReviewRead,
   PublishedSessionReviewRead,
   StoryReviewRead,
 } from "../src/storyReviewRead.ts";
@@ -32,7 +33,8 @@ interface PublishedSessionInput<R> {
 }
 
 export type StoryReviewInput =
-  | { readonly read: StoryReviewRead }
+  // A historical session read pins its own history; it asks no sync.
+  | { readonly read: StoryReviewRead | HistoricalSessionReviewRead }
   | PublishedSessionInput<PublishedSessionReviewRead>
   | {
       readonly read: PublishedSessionReviewRead;
@@ -43,8 +45,10 @@ export type ReviewedFileInput =
   | { readonly read: ReviewedFileRead }
   | PublishedSessionInput<PublishedSessionFileRead>;
 
-export const openSyncDeadline = (read: StoryReviewRead) =>
-  isReviewedPublishedSessionSubject(read.subject)
+export const openSyncDeadline = (
+  read: StoryReviewRead | HistoricalSessionReviewRead,
+) =>
+  "recovered" in read || isReviewedPublishedSessionSubject(read.subject)
     ? ReviewSyncDeadline.forSession()
     : new ReviewSyncDeadline();
 
@@ -67,11 +71,12 @@ export async function reviewedFileInput(
 
 // A session open asks the project's shared check through `refresh`.
 export async function reviewInput(
-  read: StoryReviewRead,
+  read: StoryReviewRead | HistoricalSessionReviewRead,
   signal: AbortSignal,
   refresh: ProjectRefresh,
   syncDeadline = openSyncDeadline(read),
 ): Promise<StoryReviewInput> {
+  if ("recovered" in read) return { read };
   const { subject } = read;
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   const source = knownSource(subject.source);
