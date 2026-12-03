@@ -89,17 +89,14 @@ test("Codex card start publishes one claim and retries its retained workspace be
     queued.getByRole("region", { name: "Detail for Story A" }),
   ).toContainText("Changed since readiness review");
   await (await storyHideDetail(queued)).click();
-  await pressStoryStart(queued, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("codex");
-  await expect(dialog).toHaveAccessibleName("Start execution in Codex");
-  await expect(dialog.getByRole("combobox", { name: "Model" })).toHaveValue("");
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
+  const launch = await pressStoryStart(queued, "execution");
+  await launch.chooseHost("codex");
+  await launch.showsName("Start execution in Codex");
+  await expect(launch.model).toHaveValue("");
+  await launch.fillDraft("Implement the selected slice.");
   native.refuseCreation = true;
   const acceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);
@@ -162,18 +159,16 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await expectSettledPage(page);
   await expect(readRevision).toContainText(shortRevision(revision));
   await expectKeptStartOnCard(claimed);
-  await pressStoryStart(claimed, "execution");
-  await expect(dialog).toHaveAccessibleName("Start execution in Codex");
-  await expect(dialog).toContainText("Start publishes no second Take");
-  await expect(dialog).toContainText(
+  const kept = await pressStoryStart(claimed, "execution", "codex");
+  await kept.showsName("Start execution in Codex");
+  await expect(kept.dialog).toContainText("Start publishes no second Take");
+  await expect(kept.dialog).toContainText(
     "in workspace ~/git/open-dough/.worktrees/story-a",
   );
-  await expect(dialog).toContainText(
+  await expect(kept.dialog).toContainText(
     "This start requested Codex with Default model.",
   );
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
+  await kept.fillDraft("Implement the selected slice.");
   native.refuseCreation = false;
   native.holdCreation = true;
   native.beforeInput = () => {
@@ -187,7 +182,7 @@ test("Codex card start publishes one claim and retries its retained workspace be
     native.afterCreation = resolve;
   });
   const retryAcceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await kept.start();
   const retryAttemptId = await retryAcceptance;
   const observer = await expectCodexRetryProgress(
     page,

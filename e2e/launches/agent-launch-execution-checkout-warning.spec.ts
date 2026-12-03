@@ -27,11 +27,6 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
-  existingChangesWarning,
-  radio,
-  startButton,
-} from "../../dashboard/test-support/support/launchDialog.ts";
-import {
   openBacklog,
   originMain,
 } from "../../dashboard/test-support/support/originBacklog.ts";
@@ -55,30 +50,21 @@ for (const [workflow, landing, landingLine] of [
     dirty(origin.project);
     const changes = status(origin.project);
 
-    await pressStoryStart(card, workflow);
-    const dialog = page.getByRole("dialog", {
-      name: `Start ${workflow} in Claude Code`,
-    });
-    const instruction = dialog.getByRole("textbox", {
-      name: "Instruction (optional)",
-    });
-    await instruction.fill("Tidy the notes.");
-    await expect(dialog.getByRole("group", { name: "Session" })).toBeVisible();
+    const launch = await pressStoryStart(card, workflow);
+    await launch.fillDraft("Tidy the notes.");
+    await expect(
+      launch.dialog.getByRole("group", { name: "Session" }),
+    ).toBeVisible();
     // Standard tracking keeps its workflow's own workspace and publication.
-    await expect(dialog.getByRole("group", { name: "Workspace" })).toHaveCount(
-      0,
-    );
-    await radio(dialog, "Tracking", "One-shot").check();
     await expect(
-      radio(dialog, "Workspace", "Isolated workspace"),
-    ).toBeChecked();
-    await expect(
-      radio(dialog, "After checks", "Wait for review"),
-    ).toBeChecked();
-    await radio(dialog, "Workspace", "Execution checkout").check();
-    await radio(dialog, "After checks", landing).check();
-    const start = startButton(dialog);
-    await expect(start).toHaveAccessibleDescription(
+      launch.dialog.getByRole("group", { name: "Workspace" }),
+    ).toHaveCount(0);
+    await launch.choose("Tracking", "One-shot");
+    await expect(launch.radio("Workspace", "Isolated workspace")).toBeChecked();
+    await expect(launch.radio("After checks", "Wait for review")).toBeChecked();
+    await launch.choose("Workspace", "Execution checkout");
+    await launch.choose("After checks", landing);
+    await expect(launch.startButton).toHaveAccessibleDescription(
       `Execution checkout · One-shot · ${landing} No assignment is published; the ${
         workflow === "execution" ? "verified result" : "recorded refinement"
       } ${
@@ -88,28 +74,28 @@ for (const [workflow, landing, landingLine] of [
       }`,
     );
     await expect(
-      dialog.getByText(
+      launch.dialog.getByText(
         "The session runs in this project's execution checkout, with its existing changes.",
       ),
     ).toBeAttached();
-    await start.click();
+    await launch.start();
 
     // The warning replaces the choices in the same dialog; nothing started.
-    const { heading: warning, back, proceed } = existingChangesWarning(dialog);
+    const { heading: warning, back, proceed } = launch.existingChangesWarning();
     await expect(warning).toBeFocused();
-    await expect(dialog).toContainText(
+    await expect(launch.dialog).toContainText(
       "Continuing includes these changes in this session's result. When committed, all checkout changes are committed together.",
     );
-    await expect(dialog).toContainText("4 changed paths");
+    await expect(launch.dialog).toContainText("4 changed paths");
     await expect(
-      dialog
+      launch.dialog
         .getByRole("list", { name: "4 changed paths" })
         .getByRole("listitem"),
     ).toHaveText(changedPaths);
-    await expect(dialog).toContainText(landingLine);
-    await expect(dialog).not.toContainText(content);
-    await expect(dialog.getByRole("checkbox")).toHaveCount(0);
-    await expect(instruction).toBeHidden();
+    await expect(launch.dialog).toContainText(landingLine);
+    await expect(launch.dialog).not.toContainText(content);
+    await expect(launch.dialog.getByRole("checkbox")).toHaveCount(0);
+    await expect(launch.draft).toBeHidden();
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
     expect(await keptStarts(dashboard)).toEqual([]);
     expect(await originMain(origin)).toBe(before);
@@ -117,31 +103,29 @@ for (const [workflow, landing, landingLine] of [
 
     // Back returns to the choices as they were, at Start.
     await back.click();
-    await expect(start).toBeFocused();
-    await expect(instruction).toHaveValue("Tidy the notes.");
-    await expect(radio(dialog, "Tracking", "One-shot")).toBeChecked();
-    await expect(
-      radio(dialog, "Workspace", "Execution checkout"),
-    ).toBeChecked();
-    await expect(radio(dialog, "After checks", landing)).toBeChecked();
+    await expect(launch.startButton).toBeFocused();
+    await expect(launch.draft).toHaveValue("Tidy the notes.");
+    await expect(launch.radio("Tracking", "One-shot")).toBeChecked();
+    await expect(launch.radio("Workspace", "Execution checkout")).toBeChecked();
+    await expect(launch.radio("After checks", landing)).toBeChecked();
 
     // Changes made after the warning was shown are shown again.
-    await start.click();
+    await launch.start();
     await expect(warning).toBeFocused();
     appendFileSync(path.join(origin.project, "notes/untracked.txt"), "more\n");
     await proceed.click();
-    await expect(dialog.getByRole("status")).toHaveText(
+    await expect(launch.dialog.getByRole("status")).toHaveText(
       "The changes in the execution checkout changed after they were shown; review them again.",
     );
     await expect(warning).toBeFocused();
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
-    await expect(dialog).toContainText(landingLine);
+    await expect(launch.dialog).toContainText(landingLine);
 
     // Continue starts with the landing still selected, in the checkout as it
     // is.
     dashboard.claudeScenario("launched");
     await proceed.click();
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     await expect(
       card.getByRole("article", {
         name: `${workflow === "execution" ? "Execution" : "Refinement"} session`,
@@ -182,16 +166,12 @@ test("a clean execution checkout starts without a warning", async ({
   origin,
 }) => {
   const card = await openBacklog(page, origin);
-  await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await radio(dialog, "Tracking", "One-shot").check();
-  await radio(dialog, "Workspace", "Execution checkout").check();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.choose("Tracking", "One-shot");
+  await launch.choose("Workspace", "Execution checkout");
   dashboard.claudeScenario("launched");
-  await startButton(dialog).click();
-  await expect(dialog).toBeHidden();
-  await expect(existingChangesWarning(page).heading).toHaveCount(0);
+  await launch.start();
+  await launch.expectHidden();
   // Accepted: the launch goes on after the dialog closed.
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })

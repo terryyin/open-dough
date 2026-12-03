@@ -32,6 +32,7 @@ import {
   type StartOriginFixtures,
 } from "./support/startOrigin.ts";
 import { serveOriginBaseCi } from "./support/serveOriginBaseCi.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 import { expectServedHomesReach } from "./support/fixtureOriginRoute.ts";
 import {
   openUntilRead,
@@ -82,6 +83,13 @@ export const keptStartAction = (page: Page) =>
 // execution.
 export const selectKeptStart = (takenCard: Locator) =>
   selectedTakenAction(takenCard, "Start execution");
+
+// Presses the Taken story's kept Start execution and hands over its launch
+// dialog.
+export async function pressKeptStart(takenCard: Locator) {
+  await (await selectKeptStart(takenCard)).click();
+  return new LaunchDialog(takenCard.page(), { workflow: "execution" });
+}
 
 // Story B is Taken by another agent and Story A is queued; Story A's refused
 // first launch publishes its Take and keeps the start, and once origin shows

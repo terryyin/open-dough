@@ -16,11 +16,6 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
-import {
-  baseCiWarning,
-  startButton,
-  storyLaunchDialog,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 
 test("a rate-limited Actions answer asks without CI result and never shows a pass", async ({
   page,
@@ -44,26 +39,25 @@ test("a rate-limited Actions answer asks without CI result and never shows a pas
   });
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.start();
 
-  const warning = baseCiWarning(dialog, "unread");
+  const warning = launch.baseCiWarning("unread");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText("main");
-  await expect(dialog).toContainText("could not have its CI read.");
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText("main");
+  await expect(launch.dialog).toContainText("could not have its CI read.");
+  await expect(launch.dialog).toContainText(
     "GitHub directed a wait of 1 s before the next request",
   );
   await expect(warning.proceed).toBeVisible();
-  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
-  await expect(baseCiWarning(page, "running").heading).toHaveCount(0);
+  await expect(launch.baseCiWarning("failed").heading).toHaveCount(0);
+  await expect(launch.baseCiWarning("running").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 
   await warning.back.click();
-  await expect(startButton(dialog)).toBeFocused();
+  await expect(launch.startButton).toBeFocused();
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 });
@@ -81,27 +75,26 @@ test("an empty Actions listing asks without CI result for no readable check", as
   published.serveActions(actionsForRuns([]));
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.start();
 
-  const warning = baseCiWarning(dialog, "unread");
+  const warning = launch.baseCiWarning("unread");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText("main");
-  await expect(dialog).toContainText("could not have its CI read.");
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText("main");
+  await expect(launch.dialog).toContainText("could not have its CI read.");
+  await expect(launch.dialog).toContainText(
     "No result of the selected check was found in the readable history",
   );
   await expect(warning.proceed).toBeVisible();
-  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
-  await expect(baseCiWarning(page, "running").heading).toHaveCount(0);
+  await expect(launch.baseCiWarning("failed").heading).toHaveCount(0);
+  await expect(launch.baseCiWarning("running").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 
   dashboard.claudeScenario("launched");
   await warning.proceed.click();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);

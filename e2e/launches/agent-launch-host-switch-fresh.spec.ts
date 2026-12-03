@@ -21,10 +21,8 @@ import {
   openTakenBacklog,
   showOptions,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import {
-  startSession,
-  startSessionDialog,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
+import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import {
   notRefinedStory,
   queuedDashboardRepository,
@@ -33,11 +31,6 @@ import { openInstalledStoryBoard } from "../../dashboard/test-support/installedS
 import { test as installedCodex } from "../../dashboard/test-support/support/codexStart.ts";
 import { withInstallation } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { codexSkill } from "../../dashboard/test-support/support/codexLaunch.ts";
-import {
-  chooseHost,
-  radio,
-  selectHost,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
 import {
   overviewAnswerFacts,
@@ -112,23 +105,22 @@ test("story launch Host switch shows Codex options observed after the switch wit
   const asks = sessionsGets(page);
   installRefinementSkill(dashboard.home);
   codexSkill(dashboard.home, "--option-a", "Option A");
-  const { refine } = await openTakenBacklog(page, launchJourney);
+  const { card } = await openTakenBacklog(page, launchJourney);
 
   await expect.poll(() => asks.some((ask) => !ask.fresh)).toBe(true);
   const beforeChange = asks.length;
 
   codexSkill(dashboard.home, "--option-b", "Option B");
-  await (await refine(notRefinedStory)).click();
+  const launch = await pressStoryStart(card(notRefinedStory), "refinement");
   // The dialog's accessible name follows its Host.
-  await chooseHost(page, "refinement", "codex");
-  const codexDialog = page.getByRole("dialog");
-  await expect(codexDialog).toHaveAccessibleName("Start refinement in Codex");
-  await showOptions(codexDialog);
+  await launch.chooseHost("codex");
+  await launch.showsName("Start refinement in Codex");
+  await showOptions(launch.dialog);
   await expect(
-    codexDialog.getByRole("checkbox", { name: "Option B", exact: true }),
+    launch.dialog.getByRole("checkbox", { name: "Option B", exact: true }),
   ).toBeVisible();
   await expect(
-    codexDialog.getByRole("checkbox", { name: "Option A", exact: true }),
+    launch.dialog.getByRole("checkbox", { name: "Option A", exact: true }),
   ).toHaveCount(0);
 
   const afterSwitch = asks.slice(beforeChange);
@@ -169,13 +161,10 @@ lateSkill(
         file.startsWith(`${executionSkill}/`),
       ),
     });
-    await startSession(page, "Open Dough").click();
+    const launch = await openProjectLaunch(page, "Open Dough");
     const beforeSwitch = asks.length;
-    await selectHost(startSessionDialog(page, "Open Dough"), "codex");
-    const codexDialog = page.getByRole("dialog", {
-      name: "Start a session in Open Dough in Codex",
-    });
-    await expect(codexDialog).toBeVisible();
+    await launch.chooseHost("codex");
+    await launch.showsName("Start a session in Open Dough in Codex");
 
     // The fresh re-read answered with the offer, and the dialog shows it.
     await expect
@@ -185,15 +174,13 @@ lateSkill(
           .some((ask) => ask.fresh && offersCodexStartSession(ask.answer)),
       )
       .toBe(true);
-    await expect(
-      radio(codexDialog, "Workspace", "Isolated workspace"),
-    ).toBeEnabled();
-    await expect(codexDialog).not.toContainText(unattachedNotOffered);
+    await expect(launch.radio("Workspace", "Isolated workspace")).toBeEnabled();
+    await expect(launch.dialog).not.toContainText(unattachedNotOffered);
 
     const settled = asks.length;
     await page.clock.runFor(checkIntervalMs);
     await expect.poll(() => asks.length).toBeGreaterThan(settled);
     expect(asks.slice(settled).every((ask) => !ask.fresh)).toBe(true);
-    await expect(codexDialog).toBeVisible();
+    await launch.expectShown();
   },
 );

@@ -114,7 +114,7 @@ r1-typecheck-a, r1-e2e-a (15 passed) in the checkout's evidence folder.
 ### 2. Story launches with base CI and checkout warnings use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Migrate `agent-launch-base-ci*.spec.ts` (5), `agent-launch-execution-checkout-warning`,
@@ -124,6 +124,13 @@ Migrate `agent-launch-base-ci*.spec.ts` (5), `agent-launch-execution-checkout-wa
 used through the object.
 
 Proof: Typecheck, then **Story launches** with those files.
+
+Learnings: a kept start opens through `pressKeptStart(takenCard)`
+(`keptStartJourney.ts`); `pressStoryStart(card, workflow, host)` takes the
+Host a kept start reopens in. A no-warning check after the dialog is hidden
+is redundant: `launch.expectHidden()` after Start already proves no warning
+held the start. Proof: s2-typecheck-1, s2-e2e-1 (22 passed), s2-e2e-2,
+r2-e2e-1.
 
 ### 3. Story preparation and card launches use the object
 
@@ -196,7 +203,7 @@ search result. Then run **Every affected spec** once.
 ### G1. Object base CI and existing-changes warnings without consumers yet (first reported in slice 1)
 Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
 Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
-Disposition: receiving slice 2
+Disposition: proved by slice 2: `launch.baseCiWarning("failed"|"running"|"unread")` in agent-launch-base-ci, -base-ci-adapter, -base-ci-recheck, -base-ci-completed-history and -base-ci-unread specs; `launch.existingChangesWarning()` in agent-launch-execution-checkout-warning.spec.ts (runs s2-e2e-1, s2-e2e-2, r2-e2e-1)
 
 ### G4. Object showsName and attach without consumers yet (first reported in slice 1)
 Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."

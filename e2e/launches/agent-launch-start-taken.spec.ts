@@ -18,6 +18,7 @@ import {
   keptStartAction,
   reachKeptStart,
   selectKeptStart,
+  pressKeptStart,
   test,
   workspaceShown,
 } from "../../dashboard/test-support/keptStartJourney.ts";
@@ -50,17 +51,14 @@ test("the selected Taken story's row offers Start and its card says the kept sta
 
   // Start there opens the session in the same workspace, with no second claim.
   dashboard.claudeScenario("launched");
-  await keptStart.click();
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await expect(dialog).toContainText(
+  const launch = await pressKeptStart(takenStoryCard);
+  await expect(launch.dialog).toContainText(
     "This story's Take is already published on origin, so Start publishes no second Take.",
   );
-  await expect(dialog).toContainText(`in workspace ${workspaceShown}`);
-  await expect(dialog).not.toContainText("Start also publishes");
+  await expect(launch.dialog).toContainText(`in workspace ${workspaceShown}`);
+  await expect(launch.dialog).not.toContainText("Start also publishes");
   const acceptance = nextAcceptedAttemptId(page);
-  await dialog.getByRole("button", { name: "Start" }).click();
+  await launch.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

@@ -26,6 +26,7 @@ import { dependencyDisclosure } from "../../dashboard/test-support/storyReferenc
 import {
   storyCard,
   storyStart,
+  pressStoryStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
 
 test("a blocker published after the card rendered refuses real startup before claim or native launch", async ({
@@ -47,11 +48,7 @@ test("a blocker published after the card rendered refuses real startup before cl
   // origin and must enforce the newly published agreement itself.
   await expect(dependencyDisclosure(card)).toHaveCount(0);
   const acceptance = nextAcceptedAttemptId(page);
-  await start.click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await (await pressStoryStart(card, "execution")).start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

@@ -14,13 +14,8 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   reachKeptStart,
-  selectKeptStart,
+  pressKeptStart,
 } from "../../dashboard/test-support/keptStartJourney.ts";
-import {
-  baseCiWarning,
-  startButton,
-  storyLaunchDialog,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
@@ -45,12 +40,10 @@ test("a passing nearest result starts with no question when the head has none", 
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
+  const launch = await pressStoryStart(card, "execution");
   dashboard.claudeScenario("launched");
-  await startButton(dialog).click();
-  await expect(dialog).toBeHidden();
-  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);
@@ -85,40 +78,36 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   expectServedHomesReach(dashboard.github, published.repository, head);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-  await pressStoryStart(card, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  const instruction = dialog.getByRole("textbox", {
-    name: "Instruction (optional)",
-  });
-  await instruction.fill("Fix the base.");
-  await startButton(dialog).click();
+  const launch = await pressStoryStart(card, "execution");
+  await launch.fillDraft("Fix the base.");
+  await launch.start();
 
-  const warning = baseCiWarning(dialog, "failed");
+  const warning = launch.baseCiWarning("failed");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText("main");
-  await expect(dialog).toContainText(ancestor.slice(0, 7));
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText("main");
+  await expect(launch.dialog).toContainText(ancestor.slice(0, 7));
+  await expect(launch.dialog).toContainText(
     "One later commit has no result of its own.",
   );
-  await expect(dialog).toContainText(runUrl);
+  await expect(launch.dialog).toContainText(runUrl);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await originMain(origin)).toBe(head);
   expect(await origin.takenProfiles()).toEqual([]);
 
   await warning.back.click();
-  await expect(startButton(dialog)).toBeFocused();
-  await expect(instruction).toHaveValue("Fix the base.");
+  await expect(launch.startButton).toBeFocused();
+  await expect(launch.draft).toHaveValue("Fix the base.");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
   expect(await originMain(origin)).toBe(head);
 
   dashboard.claudeScenario("launched");
-  await startButton(dialog).click();
+  await launch.start();
   await expect(warning.heading).toBeFocused();
   await warning.proceed.click();
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);
@@ -155,14 +144,12 @@ test("a kept start resumed is not asked even with a failing base", async ({
     ]),
   );
   dashboard.claudeScenario("launched");
-  await (await selectKeptStart(takenStoryCard)).click();
-  const dialog = storyLaunchDialog(page, "execution");
-  await expect(dialog).toContainText(
+  const launch = await pressKeptStart(takenStoryCard);
+  await expect(launch.dialog).toContainText(
     "This story's Take is already published on origin, so Start publishes no second Take.",
   );
-  await startButton(dialog).click();
-  await expect(dialog).toBeHidden();
-  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+  await launch.start();
+  await launch.expectHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls().length, {
       timeout: launchWaitMs,

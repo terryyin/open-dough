@@ -45,15 +45,12 @@ test("a queued story starts Cursor execution in the dashboard workspace and the 
     name: "Story A",
     exact: true,
   });
-  await pressStoryStart(queued, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await expect(dialog).toHaveAccessibleName("Start execution in Cursor");
-  await expect(dialog.getByRole("combobox", { name: "Model" })).toHaveValue("");
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await pressStoryStart(queued, "execution");
+  await launch.chooseHost("cursor");
+  await launch.showsName("Start execution in Cursor");
+  await expect(launch.model).toHaveValue("");
+  await launch.fillDraft("Implement the selected slice.");
+  await launch.start();
 
   const entry = page.getByRole("article", {
     name: "Execution session",

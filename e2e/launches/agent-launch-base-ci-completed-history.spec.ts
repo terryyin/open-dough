@@ -13,11 +13,6 @@ import {
 } from "../../dashboard/test-support/support/publishLaterHead.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  baseCiWarning,
-  startButton,
-  storyLaunchDialog,
-} from "../../dashboard/test-support/support/launchDialog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
@@ -93,64 +88,63 @@ for (const conclusion of ["success", "failure"] as const) {
     );
     await openUntilRead(page);
     const card = parts(page).backlog.getByRole("article", { name: "Story A" });
-    await pressStoryStart(card, "execution");
-    const dialog = storyLaunchDialog(page, "execution");
-    await startButton(dialog).click();
+    const launch = await pressStoryStart(card, "execution");
+    await launch.start();
 
-    const warning = baseCiWarning(dialog, "running");
+    const warning = launch.baseCiWarning("running");
     await expect(warning.heading).toBeFocused();
-    await expect(dialog).toContainText("main");
-    await expect(dialog).toContainText(ancestor.slice(0, 7));
-    await expect(dialog).toContainText(
+    await expect(launch.dialog).toContainText("main");
+    await expect(launch.dialog).toContainText(ancestor.slice(0, 7));
+    await expect(launch.dialog).toContainText(
       "has a nearest CI check that is still running.",
     );
-    await expect(dialog).toContainText(
+    await expect(launch.dialog).toContainText(
       "One later commit has no result of its own.",
     );
-    await expect(dialog).toContainText(runUrl);
-    await expect(dialog).toContainText(
+    await expect(launch.dialog).toContainText(runUrl);
+    await expect(launch.dialog).toContainText(
       `Nearest completed ancestor: ${completed.head.slice(0, 7)} (last completed base) — ${conclusion === "success" ? "passed" : "failed"}.`,
     );
     await expect(
-      dialog.getByRole("link", {
+      launch.dialog.getByRole("link", {
         name: "https://ci.invalid/completed-base",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
-      dialog.getByRole("link", {
+      launch.dialog.getByRole("link", {
         name: "https://ci.invalid/older-pass",
         exact: true,
       }),
     ).toHaveCount(0);
     await expect(
-      dialog.getByRole("link", {
+      launch.dialog.getByRole("link", {
         name: "https://ci.invalid/older-attempt",
         exact: true,
       }),
     ).toHaveCount(0);
     await expect(
-      dialog.getByRole("link", {
+      launch.dialog.getByRole("link", {
         name: "https://ci.invalid/pending-rerun",
         exact: true,
       }),
     ).toHaveCount(0);
     await expect(
-      dialog.getByRole("link", {
+      launch.dialog.getByRole("link", {
         name: "https://ci.invalid/unrelated",
         exact: true,
       }),
     ).toHaveCount(0);
     await expect(warning.proceed).toBeVisible();
-    await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
-    await expect(baseCiWarning(page, "unread").heading).toHaveCount(0);
+    await expect(launch.baseCiWarning("failed").heading).toHaveCount(0);
+    await expect(launch.baseCiWarning("unread").heading).toHaveCount(0);
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
     expect(await keptStarts(dashboard)).toEqual([]);
     expect(await origin.takenProfiles()).toEqual([]);
 
     dashboard.claudeScenario("launched");
     await warning.proceed.click();
-    await expect(dialog).toBeHidden();
+    await launch.expectHidden();
     await expect
       .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
       .toHaveLength(1);
@@ -187,19 +181,18 @@ test("a running base with no completed ancestor reports the readable-history gap
     ]),
   );
   await openUntilRead(page);
-  await pressStoryStart(
+  const launch = await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story A" }),
     "execution",
   );
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
-  const warning = baseCiWarning(dialog, "running");
+  await launch.start();
+  const warning = launch.baseCiWarning("running");
   await expect(warning.heading).toBeFocused();
-  await expect(dialog).toContainText(
+  await expect(launch.dialog).toContainText(
     "No completed ancestor result of the selected check was found in the readable history.",
   );
   await expect(
-    dialog.getByRole("link", {
+    launch.dialog.getByRole("link", {
       name: "https://ci.invalid/unrelated-pass",
       exact: true,
     }),
@@ -207,5 +200,5 @@ test("a running base with no completed ancestor reports the readable-history gap
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   await warning.back.click();
-  await expect(startButton(dialog)).toBeFocused();
+  await expect(launch.startButton).toBeFocused();
 });
