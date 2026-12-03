@@ -31,11 +31,11 @@ import {
   chooseHost,
   type LaunchHost,
   radio,
+  selectHost,
   startButton,
   storyLaunchDialog,
-} from "./support/sessionDialog.ts";
+} from "./support/launchDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
-import type { StoryWorkflow } from "./storyActionNames.ts";
 import { storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
@@ -165,8 +165,7 @@ export function storyLaunchChoices(dialog: Locator) {
       await showOptions(dialog);
       await option(name).check();
     },
-    chooseHost: (workflow: StoryWorkflow, host: LaunchHost) =>
-      chooseHost(dialog.page(), workflow, host),
+    chooseHost: (host: LaunchHost) => selectHost(dialog, host),
     chooseModel: (alias: string) => model.selectOption(alias),
     chooseEffort: (level: string) => effort.selectOption(level),
     async showsRemovedOption(name: string, explanation: string) {

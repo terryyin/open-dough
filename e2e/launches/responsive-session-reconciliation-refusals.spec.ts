@@ -34,7 +34,7 @@ import {
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { checkReuseMs } from "../../dashboard/src/revisionCheckSchedule.ts";
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
-import { radio } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   storyA,

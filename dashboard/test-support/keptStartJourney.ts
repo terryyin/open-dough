@@ -15,7 +15,7 @@ import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { expect, test as base } from "./dashboardTest.ts";
 import { shortRevision, parts } from "./dashboardPage.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
-import { startButton, storyLaunchDialog } from "./support/sessionDialog.ts";
+import { startButton, storyLaunchDialog } from "./support/launchDialog.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,

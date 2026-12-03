@@ -17,7 +17,7 @@ import {
   type TrunkProofs,
 } from "./landedCiTrunk.ts";
 import { publishes } from "./publishedRepository.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
 const json = (value: unknown, status = 200): OriginAnswer => ({

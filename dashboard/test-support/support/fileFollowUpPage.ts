@@ -4,7 +4,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { startSessionDialog, startSessionField } from "../startSessionPage.ts";
-import { radio } from "./sessionDialog.ts";
+import { radio } from "./launchDialog.ts";
 
 export const fileFollowUp = (scope: Locator, storyName: string) =>
   scope.getByRole("button", { name: `Follow up ${storyName}`, exact: true });

@@ -23,7 +23,7 @@ import {
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
 test("a retired one-shot's common file browser reads only its captured pair after trunk advances, reverts the result, and the dashboard restarts", async ({

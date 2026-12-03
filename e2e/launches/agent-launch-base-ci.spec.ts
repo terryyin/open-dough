@@ -18,10 +18,10 @@ import {
 } from "../../dashboard/test-support/keptStartJourney.ts";
 import {
   baseCiWarning,
-  originMain,
   startButton,
   storyLaunchDialog,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";

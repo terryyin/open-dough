@@ -47,7 +47,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import type { Page } from "@playwright/test";
 

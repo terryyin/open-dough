@@ -35,7 +35,7 @@ import {
   routeServedHomesToPublication,
 } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { expectInstalledReportingScript } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { messagePartOf } from "../../dashboard/test-support/support/sessionMessagePart.ts";
 
 const exec = promisify(execFile);

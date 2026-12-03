@@ -27,7 +27,7 @@ import {
   readClaudeLaunch,
 } from "./claudeLaunchObservation.ts";
 import { expectReportingBlock } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { test } from "../../dashboard/test-support/support/startOriginTest.ts";
 
 test.use({ projectFolders: ["open-dough"] });

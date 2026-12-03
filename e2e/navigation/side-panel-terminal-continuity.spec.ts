@@ -14,7 +14,7 @@ import {
   wideWindow,
 } from "../../dashboard/test-support/sidePanelWidthPage.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { listed } from "../../dashboard/test-support/support/sidePanelContents.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import {

@@ -22,7 +22,7 @@ import {
   nameStyle,
 } from "../../dashboard/test-support/support/changeKindStyle.ts";
 import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeRows.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";

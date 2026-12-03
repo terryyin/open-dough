@@ -58,7 +58,7 @@ import {
   expectReportingBlock,
   installedStoryLaunchInput,
 } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { test as base } from "../../dashboard/test-support/support/startOriginTest.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -98,7 +98,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   await choices.chooseOption("Explore");
   await choices.chooseModel("opus");
   await origin.publishRevision(codexRefinementOptionsRevision(flag));
-  await choices.chooseHost("refinement", "codex");
+  await choices.chooseHost("codex");
   await expect(dialog).toHaveAccessibleName("Start refinement in Codex");
   await choices.showsRemovedOption(
     "Explore",

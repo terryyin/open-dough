@@ -8,7 +8,7 @@ import { browseStoryFiles, expectStoryTab } from "../intentModePage.ts";
 import { emptyArea, expectSelected } from "../storyCardSelection.ts";
 import { storyCard } from "../storyCardControls.ts";
 import { expectStoryComparisonRead } from "./intentStoryPage.ts";
-import { openBacklog, type BoardOrigin } from "./sessionDialog.ts";
+import { openBacklog, type BoardOrigin } from "./originBacklog.ts";
 
 export async function selectTakenStoryInIntent(
   page: Page,

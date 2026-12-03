@@ -26,7 +26,7 @@ import {
   keptScopeFileProof,
   type ScopeFileTiming,
 } from "./scopeHistoryProofs.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { git } from "./storyReviewWorktree.ts";
 

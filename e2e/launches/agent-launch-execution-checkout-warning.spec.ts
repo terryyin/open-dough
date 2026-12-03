@@ -28,10 +28,12 @@ import {
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
   existingChangesWarning,
+  radio,
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import {
   openBacklog,
   originMain,
-  radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/originBacklog.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 for (const [workflow, landing, landingLine] of [

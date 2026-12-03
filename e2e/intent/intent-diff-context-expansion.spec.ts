@@ -8,7 +8,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { openExpandDiff } from "../../dashboard/test-support/support/expandContextDiff.ts";
 import { scrollTopOf } from "../../dashboard/test-support/support/reviewPanes.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 import { expandContextRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";

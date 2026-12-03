@@ -18,7 +18,7 @@ import type { FakeCodex } from "./fakeCodex.ts";
 import { expectServedHomesReach } from "./fixtureOriginRoute.ts";
 import { readWaitLimitMs } from "../../src/authenticatedReadRules.ts";
 import type { StoryWorkflow } from "../storyActionNames.ts";
-import { chooseHost, startButton, type LaunchHost } from "./sessionDialog.ts";
+import { chooseHost, startButton, type LaunchHost } from "./launchDialog.ts";
 
 // A page just loaded shows its board only once its published read answers,
 // which the server may wait on for as long as its own read bound.

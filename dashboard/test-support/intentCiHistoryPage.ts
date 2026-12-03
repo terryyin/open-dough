@@ -35,7 +35,7 @@ import {
   type AttemptJobs,
   type TrunkProofs,
 } from "./support/landedCiTrunk.ts";
-import { originMain } from "./support/sessionDialog.ts";
+import { originMain } from "./support/originBacklog.ts";
 import type { StartOrigin } from "./support/startOrigin.ts";
 import type { Locator, Page } from "@playwright/test";
 

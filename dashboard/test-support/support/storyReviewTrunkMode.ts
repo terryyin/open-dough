@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { withLocalState } from "../../../Distribution/tests/support/repository-local-state.mjs";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
 import { parts } from "../dashboardPage.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import type { StartRepository } from "./startOriginPreparation.ts";
 import {

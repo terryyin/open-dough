@@ -27,11 +27,8 @@ import {
   servedHomes,
 } from "./support/fixtureOriginRoute.ts";
 import { holdLaterTrunkTransfers } from "./laterTrunkTransfers.ts";
-import {
-  originMain,
-  radio,
-  type BoardOrigin,
-} from "./support/sessionDialog.ts";
+import { radio } from "./support/launchDialog.ts";
+import { originMain, type BoardOrigin } from "./support/originBacklog.ts";
 
 // Opens the Board of an installed project whose trunk follows `origin`'s
 // main, once every served home reached it and the page read published work.

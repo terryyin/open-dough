@@ -32,7 +32,7 @@ import {
   expectInstalledClaudeStory,
   readClaudeLaunch,
 } from "./claudeLaunchObservation.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { test } from "../../dashboard/test-support/support/startOriginTest.ts";
 
 test.use({

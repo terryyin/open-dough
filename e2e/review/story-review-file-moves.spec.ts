@@ -19,7 +19,7 @@ import {
   openIntentReviewChanges,
   type IntentReviewChanges,
 } from "../../dashboard/test-support/reviewChangesPage.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   branch,
   nestedRepository,

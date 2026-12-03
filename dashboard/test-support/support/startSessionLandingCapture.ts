@@ -16,7 +16,7 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import { commit } from "./launchLanding.ts";
 import { rawRequest } from "./rawHttp.ts";
 import { expectAdHocReportingInput } from "./reportingInputAssertions.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { sessionBlock } from "./startSessionLanding.ts";
 import {

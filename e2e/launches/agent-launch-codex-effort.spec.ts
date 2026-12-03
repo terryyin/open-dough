@@ -17,10 +17,12 @@ import { installedStoryBoard } from "../../dashboard/test-support/installedStory
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
   existingChangesWarning,
+  radio,
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import {
   openBacklog,
   originMain,
-  radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/originBacklog.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 

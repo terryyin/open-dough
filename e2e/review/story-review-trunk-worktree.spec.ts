@@ -13,7 +13,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { dashboardDeveloper } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { push } from "../../dashboard/test-support/support/storyReviewTrunkCommits.ts";
 import { openTaken } from "../../dashboard/test-support/support/storyReviewTrunkMode.ts";

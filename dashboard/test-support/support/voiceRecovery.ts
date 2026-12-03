@@ -12,8 +12,6 @@ import {
   stoppedTracks,
   voiceKey,
 } from "./voicePage.ts";
-import { nextAcceptedAttemptId } from "../acceptedAttemptPage.ts";
-import { settledOutcome } from "../acceptedAttempts.ts";
 
 export const originalDraft = "Keep this work local";
 // Every voice journey takes one of these objects: `launchOptions` is a
@@ -124,19 +122,4 @@ export async function recovered(
   ).toBe(false);
   expect(dashboard.output()).not.toContain(voiceKey);
   expect(dashboard.output()).not.toContain("private-provider-diagnostic");
-}
-
-// Start on a reviewed draft: the dialog closes once the accepted start
-// settles, and the caller reads that start's native request from the
-// returned outcome.
-export async function startAndSettle(
-  page: Page,
-  dashboard: DashboardServer,
-  { dialog, submit }: { dialog: Locator; submit: () => Promise<void> },
-) {
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
-  return outcome;
 }

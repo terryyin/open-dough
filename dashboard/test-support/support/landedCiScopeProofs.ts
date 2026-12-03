@@ -4,7 +4,7 @@ import { summaryTextZipAnswer } from "./ciProofCollected.ts";
 import type { FakeGitHub } from "./fakeGitHub.ts";
 import { trunkActions, type TrunkProofs } from "./landedCiTrunk.ts";
 import { publishes } from "./publishedRepository.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
 export type CollectedTrunkProofs = Readonly<

@@ -7,7 +7,7 @@ import { sidePanelPages } from "../sidePanelPages.ts";
 import { keepLaunchRecords } from "./launchStore.ts";
 import { test as base } from "./preparationPage.ts";
 import { publishReviewSession } from "./publishedReviewSession.ts";
-import { openBacklog } from "./sessionDialog.ts";
+import { openBacklog } from "./originBacklog.ts";
 import {
   retiredCodexSession,
   storyBBranch,

@@ -3,7 +3,10 @@
 // and local Taken lists the session.
 
 import { expect, type Locator, type Page } from "@playwright/test";
+import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
+import { settledOutcome } from "./acceptedAttempts.ts";
 import { parts, sessionEntriesIn } from "./dashboardPage.ts";
+import type { DashboardServer } from "./support/dashboardServer.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
 import { pickImagesInDialog } from "./support/launchAttachmentFixtures.ts";
 import {
@@ -11,7 +14,7 @@ import {
   type LaunchHost,
   selectHost,
   startButton,
-} from "./support/sessionDialog.ts";
+} from "./support/launchDialog.ts";
 
 export const startSession = (page: Page, project: string) =>
   page.getByRole("button", { name: `Start session in ${project}` });
@@ -51,6 +54,21 @@ export async function openStartSession(
     start,
     submit: () => start.click(),
   };
+}
+
+// Start on a reviewed draft: the dialog closes once the accepted start
+// settles, and the caller reads that start's native request from the
+// returned outcome.
+export async function startAndSettle(
+  page: Page,
+  dashboard: DashboardServer,
+  { dialog, submit }: { dialog: Locator; submit: () => Promise<void> },
+) {
+  const accepted = nextAcceptedAttemptId(page);
+  await submit();
+  const outcome = await settledOutcome(dashboard, await accepted);
+  await expect(dialog).toBeHidden();
+  return outcome;
 }
 
 // After an ad-hoc Start finishes local startup, Dashboard actions shows

@@ -28,7 +28,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";
 import { branch } from "../../dashboard/test-support/support/storyReviewWorktree.ts";

@@ -12,7 +12,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { nestedTreeRows } from "../../dashboard/test-support/support/reviewTreeRows.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { nestedRepository } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";

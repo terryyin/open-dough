@@ -35,10 +35,12 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
   existingChangesWarning,
+  radio,
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import {
   openBacklog,
   originMain,
-  radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/originBacklog.ts";
 import { recordStarts } from "../../dashboard/test-support/support/startSessionLanding.ts";
 import { admittedStory } from "../../dashboard/test-support/support/isolatedSessionAdmissionProof.ts";
 import {

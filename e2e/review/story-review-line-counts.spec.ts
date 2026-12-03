@@ -11,7 +11,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { fileLineCounts } from "../../dashboard/test-support/support/reviewTreeRows.ts";
 import { openIntentReviewChanges } from "../../dashboard/test-support/reviewChangesPage.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { publishedLineCountRepository } from "../../dashboard/test-support/support/storyAReviewRepository.ts";
 import { storyLaunchWithPublishedReview } from "../../dashboard/test-support/support/storyLaunchRecord.ts";

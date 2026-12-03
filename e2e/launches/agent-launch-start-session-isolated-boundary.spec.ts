@@ -17,10 +17,8 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
-import {
-  openBacklog,
-  radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   withoutSessionFormatter,
   worktrees,

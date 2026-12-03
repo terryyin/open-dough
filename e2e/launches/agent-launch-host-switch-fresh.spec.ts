@@ -36,7 +36,7 @@ import { codexSkill } from "../../dashboard/test-support/support/codexLaunch.ts"
 import {
   chooseHost,
   radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
 import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
 
 test.use({

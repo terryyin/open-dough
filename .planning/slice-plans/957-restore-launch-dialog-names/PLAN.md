@@ -86,7 +86,7 @@ dialog for `launchStoryCardPage.ts` and `startProgressPage.ts`.
 
 ### 2. Give the launch dialog controls their own owner
 Type: Structure
-Status: planned
+Status: done
 
 Move the launch dialog name, Host selection, Start button and both warnings
 out of `sessionDialog.ts` into one launch-dialog owner, and give each module a
@@ -99,6 +99,14 @@ change only their imports or the call that dropped its argument.
 Proof: `npm run typecheck:dashboard`, then each moved or changed operation's
 readers: `launches/(agent-launch-(session-choices|host-switch-fresh|codex|base-ci.*|start-session-existing-changes.*|execution-checkout-warning|codex-effort|start-session-isolated-auto-land)|session-instruction-voice.*)\.spec\.ts$`.
 Add any other importer that typecheck names.
+
+Proof result: lint, typecheck and 51 cases passed, adding the
+`storyLaunchChoices` readers (`options.*`, `model`, `story-card-problems`).
+The launch dialog's controls now live in `support/launchDialog.ts`; what
+remained of `sessionDialog.ts` (`BoardOrigin`, `originMain`, `openBacklog`)
+became `support/originBacklog.ts`. `storyLaunchChoices(dialog).chooseHost`
+selects the Host inside its dialog through `selectHost`, which takes a page
+or a dialog. Importers whose only change is an import path rest on typecheck.
 
 ### 3. Read Start and Host through the owner in the story's remaining sites
 Type: Behavior

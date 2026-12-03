@@ -48,7 +48,7 @@ import {
   withBrokenCollectedHistory,
 } from "../../dashboard/test-support/support/collectedScopeHistory.ts";
 import { git } from "../../dashboard/test-support/support/storyReviewWorktree.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   expect,
   test,

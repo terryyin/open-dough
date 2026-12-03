@@ -16,10 +16,10 @@ import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts"
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   baseCiWarning,
-  originMain,
   startButton,
   storyLaunchDialog,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
 const adapterRelative = "scripts/base-ci-fixture-adapter.mjs";

@@ -15,7 +15,7 @@ import {
   expect,
   test,
 } from "../../dashboard/test-support/support/storyAReviewRepository.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   otherQueuedIdentity,
   queuedIdentity,

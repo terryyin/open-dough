@@ -6,20 +6,18 @@ import {
   expect,
 } from "../../dashboard/test-support/support/voiceTest.ts";
 import { test as startOriginTest } from "../../dashboard/test-support/support/startOriginTest.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { inIncidentRecord } from "../../dashboard/test-support/support/machineRecordNames.ts";
-import {
-  startAndSettle,
-  voiceBrowserOptions,
-} from "../../dashboard/test-support/support/voiceRecovery.ts";
+import { voiceBrowserOptions } from "../../dashboard/test-support/support/voiceRecovery.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
   openStartSession,
+  startAndSettle,
   startSessionField,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {

@@ -20,7 +20,7 @@ import {
   baseCiWarning,
   startButton,
   storyLaunchDialog,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
 
 test("a rate-limited Actions answer asks without CI result and never shows a pass", async ({
   page,

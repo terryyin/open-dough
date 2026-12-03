@@ -30,7 +30,7 @@ import {
   storyItems,
   storyNameOf,
 } from "../../dashboard/test-support/support/followUpStories.ts";
-import { radio } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import { keepLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import {

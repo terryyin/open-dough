@@ -3,7 +3,10 @@ import {
   expect,
 } from "../../dashboard/test-support/support/voiceTest.ts";
 import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import {
+  startAndSettle,
+  startSessionField,
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
   recordClip,
@@ -11,7 +14,6 @@ import {
 import {
   openVoiceDraft,
   recovered,
-  startAndSettle,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";

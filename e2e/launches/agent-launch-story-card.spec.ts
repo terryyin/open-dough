@@ -27,7 +27,7 @@ import type { DashboardServer } from "../../dashboard/test-support/support/dashb
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { installedStoryLaunchInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 
 test.use({
   projectFolders: ["open-dough"],

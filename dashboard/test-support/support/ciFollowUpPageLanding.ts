@@ -10,7 +10,7 @@ import {
 } from "./ciFollowUpKeptLanding.ts";
 import type { AtStage } from "./ciFollowUpRepeatStage.ts";
 import type { FakeGitHub } from "./fakeGitHub.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 
 // The page's reads of the repository following the origin's `main`, which

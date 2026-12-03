@@ -20,10 +20,10 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
   chooseHost,
-  openBacklog,
   radio,
   startButton,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   reloadUntilRead,
   untilPageRequestsAnswered,

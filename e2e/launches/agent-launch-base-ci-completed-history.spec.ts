@@ -17,7 +17,7 @@ import {
   baseCiWarning,
   startButton,
   storyLaunchDialog,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";

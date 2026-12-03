@@ -18,7 +18,7 @@ import {
 } from "./launchLanding.ts";
 import { openIntentReviewChanges } from "../reviewChangesPage.ts";
 import { context } from "./oneShotLanding.ts";
-import { openBacklog } from "./sessionDialog.ts";
+import { openBacklog } from "./originBacklog.ts";
 
 export async function startReviewRun(dashboard: DashboardServer) {
   const response = await launch(dashboard, {

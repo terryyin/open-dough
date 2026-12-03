@@ -41,10 +41,8 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
-import {
-  originMain,
-  radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   isolatedSession,
   recordStarts,

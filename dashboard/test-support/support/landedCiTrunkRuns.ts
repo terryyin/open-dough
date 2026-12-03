@@ -14,7 +14,7 @@ import { runArtifactsAnswer } from "./ciProofArtifacts.ts";
 import type { FakeGitHub } from "./fakeGitHub.ts";
 import { isActionsRequest } from "./ghActionsRequest.ts";
 import { publishes } from "./publishedRepository.ts";
-import { originMain } from "./sessionDialog.ts";
+import { originMain } from "./originBacklog.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import {
   answerComparisonProofRoute,

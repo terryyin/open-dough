@@ -17,7 +17,7 @@ import {
   baseCiWarning,
   startButton,
   storyLaunchDialog,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
 
 test("confirmed failure then pass starts without asking again", async ({
   page,

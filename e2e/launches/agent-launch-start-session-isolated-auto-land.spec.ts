@@ -20,9 +20,9 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
   existingChangesWarning,
-  originMain,
   radio,
-} from "../../dashboard/test-support/support/sessionDialog.ts";
+} from "../../dashboard/test-support/support/launchDialog.ts";
+import { originMain } from "../../dashboard/test-support/support/originBacklog.ts";
 import {
   established,
   isolatedSession,

@@ -36,7 +36,7 @@ import {
 } from "../../dashboard/test-support/support/intentStoryPage.ts";
 import { intentSettingsText } from "../../dashboard/test-support/support/intentSettingsFile.ts";
 import { intentReviewFiles } from "../../dashboard/test-support/intentReviewFiles.ts";
-import { openBacklog } from "../../dashboard/test-support/support/sessionDialog.ts";
+import { openBacklog } from "../../dashboard/test-support/support/originBacklog.ts";
 import { listed } from "../../dashboard/test-support/support/sidePanelContents.ts";
 import {
   expect,
