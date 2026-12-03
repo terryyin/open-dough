@@ -141,7 +141,7 @@ The checkout proof record is
 ### 3. Open an earlier follow-up in Intent
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a closed follow-up on the Done card identifies itself as such.
 Opening the entry's review route selects that session in the source story
@@ -172,6 +172,22 @@ npm run --silent lint -- --authored &&
 Sizing: 14 active minutes. The existing Intent opening and session model
 own the reading, and the mounted probe exercised the new opening in the
 same checkout.
+
+Accepted proof: the composed command passed authored lint, Dashboard
+typecheck, 18 mounted Chromium cases, and all three planned Playwright
+cases. From the Board the mounted journey opened the paired published UUID
+and its one-file comparison, then opened a retained Codex follow-up with no
+reporting reference and saw its own request and missing-comparison
+explanation. The launch journey observed the existing sessions beside the
+new launch whose request named the source story.
+The checkout proof record is
+`open-dough/evidence/slice-3-proof-final.log.run.json` under its Git directory.
+
+Integration proof: SEED-459 moved the completed card's `SessionEntry`
+inputs into a typed `placement` in `f0a64b510`. Carry the follow-up fact and
+actions into that placement when integrating. Recheck typechecking, the
+mounted Intent and session-entry journeys, and the launch and exact-range
+E2Es on the merged candidate before trunk publication.
 
 ## Local verification
 
@@ -207,3 +223,5 @@ No remaining slice-specific concern was found.
   `33648`, command session `57392`, yielded cell `g141:9`.
 - Slice 1 accepted on the remote story branch at
   `06d0e90abb85cb35bca8c5c699db8124953f5d0f`.
+- Slice 2 accepted on the remote story branch at
+  `e91e1ef6b0f89fb1bcbbbbaf4f6ad1ff5d774d0f`.

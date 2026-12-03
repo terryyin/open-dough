@@ -50,11 +50,7 @@ export function storySessions(
   );
   for (const retained of storySessionsOf(records, sourceId, identity)) {
     if (isOpen(retained)) continue;
-    const reference = reportingReferenceOf(retained);
-    const choice =
-      reference === undefined
-        ? retainedSessionReference(retained)
-        : { published: reference };
+    const choice = retainedSessionChoice(retained);
     const key = followUpSessionKey(choice);
     if (!sessions.has(key)) sessions.set(key, { choice, retained });
   }
@@ -156,6 +152,16 @@ export function storySessionScopes(
     })
     .toSorted((a, b) => a.time.localeCompare(b.time))
     .map(({ scope }) => scope);
+}
+
+// A retained session's review scope keeps its reporting key when available.
+export function retainedSessionChoice(
+  session: LaunchRecord,
+): FollowUpSessionChoice {
+  const reference = reportingReferenceOf(session);
+  return reference === undefined
+    ? retainedSessionReference(session)
+    : { published: reference };
 }
 
 // A retained session's reference on its host.

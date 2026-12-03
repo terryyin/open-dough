@@ -4,17 +4,18 @@
 // published record when it reports one, or a published record alone from
 // another machine. From those facts the card decides its own actions: its
 // review state (`./SessionReviewStateAction.tsx`), Review session changes for a
-// published record, and Follow up for a retained session. A retained session
+// published record, Open in Intent for a locally retained closed follow-up,
+// and Follow up for a retained session. A retained session
 // shows the shared Session entry (`./SessionEntry.tsx`), naming its story only
 // when it is a follow-up rather than the card's own story's session. Each card
-// names its workflow (Execution, Refinement or Ad hoc) and, for a retained
-// session, its own recorded agent, human developer and AI tool; a published
+// names its closed follow-up or workflow and, for a retained session, its own
+// recorded agent, human developer and AI tool; a published
 // record alone carries no attribution, so it names none.
-import type { LaunchWithState } from "./agentLaunch.ts";
-import { launchSubject } from "./agentLaunch.ts";
+import { isOpen, launchSubject, type LaunchWithState } from "./agentLaunch.ts";
 import type { ComponentProps } from "react";
 import { followUpSessionKey } from "./followUpRequest.ts";
 import { SessionFollowUp } from "./FollowUp.tsx";
+import { isFollowUpSession } from "./followUpSessions.ts";
 import { useOpenStoryChanges } from "./pageStoryReviewOpening.tsx";
 import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
 import {
@@ -26,6 +27,7 @@ import { launchKindName, sessionWorkflowName } from "./launchWorkflow.ts";
 import { CompletedSessionCredit } from "./CompletedSessionCredit.tsx";
 import { SessionEntry } from "./SessionEntry.tsx";
 import { SessionReviewStateAction } from "./SessionReviewStateAction.tsx";
+import { retainedSessionChoice } from "./storySessions.ts";
 import { useStoryReviewStates } from "./storyReviewStates.ts";
 import "./agent-launch.css";
 import "./story-review.css";
@@ -58,11 +60,21 @@ export function CompletedSessionCard({
   readonly launches: ComponentProps<typeof SessionFollowUp>["launches"];
 }) {
   const states = useStoryReviewStates(sourceId, true);
+  const openStoryChanges = useOpenStoryChanges();
   const { retained, published } = session;
   const reviewable =
     retained === undefined
       ? reviewablePublished(published)
       : reviewableSession(retained, published);
+  const closedFollowUp =
+    retained !== undefined && !isOpen(retained) && isFollowUpSession(retained);
+  const reviewStory = published === undefined ? story : published.story;
+  const reviewChoice =
+    published !== undefined
+      ? { published: published.sessionId }
+      : closedFollowUp
+        ? retainedSessionChoice(retained)
+        : undefined;
   const actions = (
     <>
       {reviewable !== undefined && (
@@ -72,8 +84,21 @@ export function CompletedSessionCard({
           states={states}
         />
       )}
-      {published !== undefined && (
-        <PublishedSessionReviewAction record={published} sourceId={sourceId} />
+      {reviewStory !== undefined && reviewChoice !== undefined && (
+        <ReviewChangesButton
+          label={
+            published === undefined
+              ? "Open in Intent"
+              : "Review session changes"
+          }
+          onClick={() => {
+            openStoryChanges?.({
+              project: sourceId,
+              identity: reviewStory,
+              sessions: [followUpSessionKey(reviewChoice)],
+            });
+          }}
+        />
       )}
       {retained !== undefined && (
         <SessionFollowUp
@@ -94,7 +119,9 @@ export function CompletedSessionCard({
           facts: (
             <>
               <p className="session-workflow">
-                {launchKindName(retained.request.workflow)}
+                {closedFollowUp
+                  ? "Follow-up"
+                  : launchKindName(retained.request.workflow)}
               </p>
               <CompletedSessionCredit record={retained} />
             </>
@@ -126,28 +153,3 @@ const publishedSessionTitle = "Published session";
 // names the story it follows up.
 const ownSession = ({ request }: LaunchWithState, story: string) =>
   request.workflow !== "ad-hoc" && launchSubject(request).identity === story;
-
-function PublishedSessionReviewAction({
-  record,
-  sourceId,
-}: {
-  readonly record: PublishedSessionRecord;
-  readonly sourceId: string;
-}) {
-  const openStoryChanges = useOpenStoryChanges();
-  if (record.story === undefined) return null;
-  const story = record.story;
-  // Intent opens the story with this session chosen.
-  return (
-    <ReviewChangesButton
-      label="Review session changes"
-      onClick={() => {
-        openStoryChanges?.({
-          project: sourceId,
-          identity: story,
-          sessions: [followUpSessionKey({ published: record.sessionId })],
-        });
-      }}
-    />
-  );
-}
