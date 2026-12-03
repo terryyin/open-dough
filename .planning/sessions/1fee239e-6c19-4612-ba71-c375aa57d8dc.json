@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "1fee239e-6c19-4612-ba71-c375aa57d8dc",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T10:54:48.060Z",
+  "story": "SEED-459#correct-live-work-color-and-session-entry-modes",
+  "ranges": [
+    {
+      "base": "2b80bdee26846973149453f733b2f664a048a31e",
+      "candidate": "e8377442d1726281d7a146927bb892f27cecdb50"
+    }
+  ]
+}
