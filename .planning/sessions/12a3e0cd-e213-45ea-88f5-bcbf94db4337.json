@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "12a3e0cd-e213-45ea-88f5-bcbf94db4337",
+  "workflow": "ad-hoc",
+  "closedAt": "2026-12-03T22:36:39.677Z",
+  "story": "SEED-398#deferred-submit-and-close-follow-ups",
+  "ranges": [
+    {
+      "base": "ac4d1b60e4b01132296c34ef3c53dbfd12e0bf8e",
+      "candidate": "5009c751b14b78dcebf37f9bfb91d28ee82594a8"
+    }
+  ]
+}
