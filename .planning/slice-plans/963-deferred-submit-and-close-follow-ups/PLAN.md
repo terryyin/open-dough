@@ -18,6 +18,20 @@ and a new delivery acknowledgement are deferred. Plain Enter still submits
 without closing, **Close** still dismisses without submitting, and Command+Enter
 outside the terminal panel stays available to its current context.
 
+## Execution context
+
+- Story Branch Mode, publisher `dashboard-territory.local-open-dough`, agent
+  `Nao-chan`, owned checkout
+  `/Users/terryyin/git/open-dough/.worktrees/deferred-submit-and-close-follow-ups`.
+- Starting revision `800490db2965f443cec5820d41870035688d53ce`. The accepted Take
+  `833fa3802fa2fc70591c5dfb701b4489140313c8` was verified on `origin/main` and
+  `origin/codex/deferred-submit-and-close-follow-ups`.
+- Integration checkout `/Users/terryyin/git/open-dough`. Ordinary delivery
+  targets `origin/codex/deferred-submit-and-close-follow-ups`.
+- GitHub Actions `ci.yml` (`CI`), execution observer coordinator
+  `nao-chan-7bb59a34-execution`, mailbox `/tmp/dough-ci-501/watch-bMX6y1`,
+  PID `24633`, shell session `19568`, Codex cell `g151:11`.
+
 ## Existing solution and current decisions
 
 - Reuse [the terminal confirmation operation](../../../dashboard/src/useSubmitAndCloseTerminal.ts)
@@ -73,7 +87,7 @@ stay in Vitest.
 
 ### 1. Submit and close from a visible terminal action
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add `e2e/terminals/agent-terminal-submit-and-close-action.spec.ts`
 using the existing synthetic Claude fixture and
 [Terminal page object](../../../dashboard/test-support/terminalScreen.ts).
@@ -84,6 +98,32 @@ activates **Submit and close**. The session receives one Enter and the panel
 waits until confirmation, then closes as for Close. Ineligible input leaves
 the pending terminal text and panel as they are. Losing confirmation gives
 the existing feedback and leaves the panel open.
+
+Accepted proof on the slice 1 candidate:
+
+- The action spec holds the real session reread until the fake Claude
+  attachment receives the prompt and the panel is still open. It reactivates
+  the action during that wait, then releases the read with the same session
+  Working. One carriage return, one native line, panel dismissal and opener
+  focus are observed. The covering case uses a 360px viewport and a pointer at
+  the shown action. It checks no bytes while Working, submission while Ready
+  for review, and confirmation feedback and refusal after the attachment ends.
+- `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals e2e/navigation/side-panel-terminal-continuity.spec.ts e2e/navigation/side-panel-content-switching.spec.ts e2e/navigation/side-panel-content-replacement.spec.ts --workers=1 --reporter=list`
+  selected 45. The unchanged journeys passed. Six older observations matched
+  both Close and Submit and close. They use the existing exact-name locator
+  after repair.
+- `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-keyboard.spec.ts e2e/terminals/agent-terminal-lifetime.spec.ts e2e/terminals/agent-terminal-touch-keyboard-fit.spec.ts e2e/terminals/agent-terminal-touch-keys.spec.ts e2e/terminals/agent-terminal.spec.ts e2e/terminals/agent-terminal-submit-and-close-action.spec.ts e2e/terminals/agent-terminal-submit-and-close.spec.ts e2e/terminals/agent-terminal-close-shortcut.spec.ts --workers=1 --reporter=list`
+  passed 11 of 11, including all six repaired cases. The submit and Close
+  specs observe plain Enter, ordinary dismissal, focus return and availability
+  of the native session after detachment. All 45 distinct cases passed across
+  the two runs.
+- `npm run --silent lint -- --authored && OPEN_DOUGH_DASHBOARD_FRONTEND_PROOF_RECORD=/Users/terryyin/git/open-dough/.git/worktrees/deferred-submit-and-close-follow-ups/open-dough/evidence/slice-1-frontend-proof.json caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/terminals dashboard/frontend-tests/navigation/side-panel-width.spec.ts dashboard/frontend-tests/navigation/side-panel-width-kept.spec.ts dashboard/frontend-tests/navigation/side-panel-width-covering.spec.ts dashboard/frontend-tests/navigation/board-scroll-side-panel.spec.ts dashboard/frontend-tests/navigation/frame-sessions-look.spec.ts dashboard/frontend-tests/intent/intent-ci-status-side-panel.spec.ts --workers=1`
+  passed 42 of 42. Mounted readers observe Alt+F10 and the Dictate and Prompts
+  order, every covering panel button in the viewport, and terminal and report
+  Close navigation. `npm run --silent typecheck:dashboard` passed.
+- After structuring the two new cases as Playwright steps with fixture-owned
+  read cleanup, `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-submit-and-close-action.spec.ts --workers=1 --reporter=list`
+  passed both cases again. The remaining proofs still exercise the same paths.
 
 ### 2. Submit and close on Command+Enter within the terminal panel
 Type: Behavior

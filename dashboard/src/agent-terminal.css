@@ -128,6 +128,12 @@
   column-gap: var(--space-1);
 }
 
+.terminal-submit-action {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--space-3) var(--space-1);
+}
+
 /* Phone accessory keys, hide-keyboard, and optional composer stay out of
    fine-pointer desktop chrome; coarse pointers get 44px targets that inject
    sequences without stealing focus, plus an ordinary draft field with Insert.

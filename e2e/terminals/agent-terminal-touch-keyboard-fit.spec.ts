@@ -193,6 +193,6 @@ test.describe("desktop terminal without soft-keyboard fit chrome", () => {
       ),
     ).toBe("");
     expect(await panel.evaluate((element) => element.style.top)).toBe("");
-    await expect(panel.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(control(panel, "Close")).toBeVisible();
   });
 });

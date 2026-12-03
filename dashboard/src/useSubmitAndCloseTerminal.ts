@@ -1,4 +1,4 @@
-// Command+Enter while terminal input is focused: take the chord, and when the
+// The terminal action and Command+Enter use the same operation. When the
 // attachment accepts input and the session is ready for a follow-up, offer one
 // ordinary Enter, ask a prompt machine-sessions reread, and Close once activity
 // becomes working or waiting. Disconnect, end, or the confirmation bound without
@@ -41,21 +41,24 @@ export function useSubmitAndCloseTerminal({
   readonly rereadSessions: () => void;
   readonly onClose: () => void;
   readonly attachmentLost: boolean;
-}): { readonly feedback: string | undefined } {
+}) {
   const [feedback, setFeedback] = useState<string>();
   const [waiting, setWaiting] = useState(false);
   const waitingRef = useRef(false);
-  waitingRef.current = waiting;
 
   const submitAndClose = useCallback(() => {
-    setFeedback(undefined);
-    if (!acceptsInput() || !readyForPrompt(activityOf(current))) {
+    if (
+      waitingRef.current ||
+      !acceptsInput() ||
+      !readyForPrompt(activityOf(current))
+    ) {
       return;
     }
     if (!insertText(submitAndCloseEnter)) {
       return;
     }
     waitingRef.current = true;
+    setFeedback(undefined);
     setWaiting(true);
     rereadSessions();
   }, [acceptsInput, current, insertText, rereadSessions]);
@@ -93,5 +96,5 @@ export function useSubmitAndCloseTerminal({
     setFeedback(confirmationUnavailable);
   }, [attachmentLost, waiting]);
 
-  return { feedback };
+  return { feedback, submitAndClose };
 }
