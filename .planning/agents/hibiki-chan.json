@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Hibiki-chan",
-  "email": "hibiki-chan@example.org",
-  "identity": "SEED-300#express-settings-test-intent-through-page-objects",
-  "mode": "story-branch",
-  "branch": "claude/express-settings-test-intent-through-page-object",
-  "host": "claude"
-}

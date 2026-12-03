@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-300_express-settings-test-intent-through-page-objects.json",
+      "identity": "SEED-300#express-settings-test-intent-through-page-objects",
+      "completedAt": "2026-12-03T05:40:36.098Z",
+      "blob": "2b2dcc410f3cd74b3071147e6f502264725458cd"
+    },
+    {
       "fileName": "SEED-300_restore-launch-dialog-names-and-control-owners.json",
       "identity": "SEED-300#restore-launch-dialog-names-and-control-owners",
       "completedAt": "2026-12-03T04:01:41.709Z",
