@@ -136,3 +136,9 @@ Slice-plan refinement was unnecessary. The extraction keeps current Review
 behavior verifiable on its own and exposes the paired runs needed by the
 next slice. The narrow-range probe observed the integration boundary in the
 existing mounted Review setup. Review found no remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. Both slices deliver the story's examples and
+bounds. Cross-block move detection and alternate layouts stay unqueued
+candidates in the seed until a reviewer reports a need for them.
