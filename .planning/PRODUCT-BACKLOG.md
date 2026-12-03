@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Simplify dashboard backup and its backend tests](seeds/SEED-461-ad-hoc-work.md#ad-hoc-work) — SEED-461#ad-hoc-work ([plan](slice-plans/965-simplify-dashboard-backup/PLAN.md))
 - [Deferred submit-and-close follow-ups](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#deferred-submit-and-close-follow-ups) — SEED-398#deferred-submit-and-close-follow-ups ([plan](slice-plans/963-deferred-submit-and-close-follow-ups/PLAN.md))
 
 ## Backlog list

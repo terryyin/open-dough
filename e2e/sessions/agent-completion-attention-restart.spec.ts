@@ -17,6 +17,7 @@ import {
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   reloadUntilRead,
+  reloadUntilReadAfter,
   untilPageRequestsAnswered,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
@@ -144,9 +145,10 @@ test("Installed attention survives restart", async ({
   await expect(queuedReport.heading).toHaveAccessibleName("Unfinished work");
   const revision = await originMain(origin);
   expect(revision).not.toBe(trunkBefore);
-  published.advanceTo(revision);
-  expectServedHomesReach(dashboard.github, defaultRepository, revision);
-  await reloadUntilRead(page);
+  await reloadUntilReadAfter(page, () => {
+    published.advanceTo(revision);
+    expectServedHomesReach(dashboard.github, defaultRepository, revision);
+  });
   const claimed = storyCard(taken, storyA.title);
   await expect(messagePartOf(claimed).text).toHaveText(text);
   await expect(queued).toHaveCount(0);

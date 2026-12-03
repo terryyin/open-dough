@@ -5,14 +5,7 @@ import { repeatUntilStopped } from "./repeatingCheck.ts";
 
 const backupCheckIntervalMs = 60_000;
 
-export type DashboardBackupClock = {
-  readonly now: () => Date;
-  readonly wait?: (milliseconds: number, signal: AbortSignal) => Promise<void>;
-};
-
-export function dashboardBackupBoundary(
-  clock: DashboardBackupClock = { now: () => new Date() },
-): BoundaryInstall {
+export function dashboardBackupBoundary(): BoundaryInstall {
   return (middlewares, httpServer) => {
     const closeMiddleware = installDashboardBackupMiddleware(
       middlewares,
@@ -23,10 +16,9 @@ export function dashboardBackupBoundary(
       stop.signal,
       () => backupCheckIntervalMs,
       async () => {
-        await runDueDashboardBackup(clock.now, stop.signal);
+        await runDueDashboardBackup(() => new Date());
         return undefined;
       },
-      clock.wait,
     );
     return async () => {
       closeMiddleware();
