@@ -9,7 +9,6 @@ import { dashboardCommand } from "./dashboardCommand.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import { productionDeployments } from "./machineRecordNames.ts";
 import { processRunning } from "./processGroup.ts";
-import { recordedBuilds } from "./productionBuildGate.ts";
 import { waitForWatcherFile, waitForWatcherOutput } from "./watcherEvents.ts";
 
 // Budget for one case that awaits a real deployment (git fetch, npm ci, Vite
@@ -192,34 +191,6 @@ export function preparations(
     watcher,
     new RegExp(`Preparing production dashboard ${commit}\\.`, "g"),
   );
-}
-
-// Deployment work observed so far: install/build attempts the watcher began,
-// real builds the published build gate recorded, and reported activations.
-export async function deploymentWork(
-  watcher: ProductionWatcher | undefined,
-  home: string,
-) {
-  return {
-    preparing: outputCount(watcher, /Preparing production dashboard /g),
-    builds: (await recordedBuilds(home)).length,
-    activations: outputCount(watcher, /dashboard \w+ at http:/g),
-    previews: watcher?.output().match(/preview PID \d+/g) ?? [],
-  };
-}
-
-// Waits for the watcher to skip a published commit, then for two further
-// completed checks of it, so callers observe the skip as settled.
-export async function settledSkip(
-  watcher: ProductionWatcher | undefined,
-  commit: string,
-) {
-  if (watcher === undefined) throw new Error("No watcher");
-  await waitForWatcherOutput(
-    watcher,
-    new RegExp(`Skipping production update ${commit}: `),
-  );
-  await watcher.waitForChecks(watcher.checks() + 1);
 }
 
 // Production has ended: the preview it served no longer runs or answers, and

@@ -28,7 +28,6 @@ process.on("SIGTERM", stop);
 process.on("SIGHUP", stop);
 let staged;
 let preview;
-let candidate;
 let cleanupOnStop = false;
 try {
   const options = watcherOptions(process.argv.slice(2));
@@ -66,32 +65,13 @@ try {
       signal: cancellation.signal,
     });
     preview.check();
-    let selected;
-    try {
-      // Pin this commit through build and startup even if main moves on.
-      selected = await resolvePublishedMain(
-        developmentRoot,
-        process.env,
-        cancellation.signal,
-      );
-      const decision = await updates.select(selected, cancellation.signal);
-      if (decision === "unchanged" || decision === "already-excluded") continue;
-      if (decision === "excluded") {
-        console.log(
-          `Skipping production update ${selected.commit}: every change since ${updates.baseline.commit} is excluded by its CI push policy.`,
-        );
-        continue;
-      }
-      console.log(`Preparing production dashboard ${selected.commit}.`);
-      candidate = await stageDeployment({
-        developmentRoot,
-        published: selected,
-        signal: cancellation.signal,
-      });
-    } catch (error) {
-      reportRetry(selected, updates.baseline, preview.current.url, error);
-      continue;
-    }
+    const update = await updates.prepare(
+      preview.current.url,
+      cancellation.signal,
+    );
+    if (update === undefined) continue;
+    const { selected } = update;
+    let { candidate } = update;
 
     try {
       console.log("Waiting for accepted dashboard starts before updating.");
@@ -105,11 +85,11 @@ try {
         );
       }
       if (replacement.kind !== "activated") {
-        reportRetry(
+        updates.reportRetry(
           selected,
-          updates.baseline,
           preview.current.url,
           replacement.error,
+          cancellation.signal,
         );
         continue;
       }
@@ -124,7 +104,6 @@ try {
       await removeOldDeployments([staged.directory]);
     } finally {
       await candidate?.remove();
-      candidate = undefined;
     }
   }
 } catch (error) {
@@ -154,13 +133,6 @@ async function removeOldDeployments(heldDirectories) {
       `Could not remove dashboard deployment ${directory}: ${reason}`,
     );
   }
-}
-
-function reportRetry(selected, baseline, url, error) {
-  cancellation.signal.throwIfAborted();
-  console.error(
-    `Production update failed${selected ? ` for ${selected.commit}` : ""}: ${error.message}\nKeeping ${baseline.commit} at ${url}; retrying on a later check.`,
-  );
 }
 
 // This development checkout's runner, from a checkout that has its

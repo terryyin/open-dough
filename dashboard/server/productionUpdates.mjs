@@ -2,6 +2,10 @@
 // activated commit. Rejection and failed preparation/start leave that baseline
 // intact; only a completed activation advances it.
 import { qualifyPublishedRange } from "./productionQualification.mjs";
+import {
+  resolvePublishedMain,
+  stageDeployment,
+} from "./productionDeployment.mjs";
 
 /**
  * @typedef {import("./productionDeployment.mjs").PublishedCommit} PublishedCommit
@@ -9,12 +13,55 @@ import { qualifyPublishedRange } from "./productionQualification.mjs";
  */
 
 /**
- * @param {{developmentRoot: string, baseline: PublishedCommit, inspectionsRoot?: string, env?: NodeJS.ProcessEnv}} options
+ * @param {{developmentRoot: string, baseline: PublishedCommit, inspectionsRoot?: string, deploymentsRoot?: string, env?: NodeJS.ProcessEnv}} options
  */
 export function publishedUpdates(options) {
-  return updateSelection(options.baseline, (range) =>
+  const { developmentRoot, deploymentsRoot, env } = options;
+  const updates = updateSelection(options.baseline, (range) =>
     qualifyPublishedRange({ ...options, ...range }),
   );
+
+  /** @param {PublishedCommit | undefined} selected @param {string} url @param {unknown} error @param {AbortSignal} signal */
+  function reportRetry(selected, url, error, signal) {
+    signal.throwIfAborted();
+    console.error(
+      `Production update failed${selected ? ` for ${selected.commit}` : ""}: ${/** @type {Error} */ (error).message}\nKeeping ${updates.baseline.commit} at ${url}; retrying on a later check.`,
+    );
+  }
+
+  return {
+    get baseline() {
+      return updates.baseline;
+    },
+    activated: updates.activated,
+    reportRetry,
+    /** @param {string} url @param {AbortSignal} signal */
+    async prepare(url, signal) {
+      let selected;
+      try {
+        // Pin this commit through build and startup even if main moves on.
+        selected = await resolvePublishedMain(developmentRoot, env, signal);
+        const decision = await updates.select(selected, signal);
+        if (decision === "excluded") {
+          console.log(
+            `Skipping production update ${selected.commit}: every change since ${updates.baseline.commit} is excluded by its CI push policy.`,
+          );
+        }
+        if (decision !== "candidate") return;
+        console.log(`Preparing production dashboard ${selected.commit}.`);
+        const candidate = await stageDeployment({
+          developmentRoot,
+          published: selected,
+          deploymentsRoot,
+          env,
+          signal,
+        });
+        return { candidate, selected };
+      } catch (error) {
+        reportRetry(selected, url, error, signal);
+      }
+    },
+  };
 }
 
 /**

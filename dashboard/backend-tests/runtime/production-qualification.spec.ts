@@ -1,7 +1,8 @@
 // Production qualification (../../server/productionQualification.mjs)
 // decides from the published range's `git diff --name-only --no-renames -z`
 // output and the workflow published with the selected commit. Reading both
-// from origin is proven by e2e/runtime/production-watcher-policy.spec.ts.
+// through Git is covered by production-watcher-policy.spec.ts and the
+// production-qualification-git spec.
 import { expect, test } from "vitest";
 import {
   ciWorkflowPath,
