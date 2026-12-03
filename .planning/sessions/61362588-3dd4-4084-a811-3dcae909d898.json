@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sessionId": "61362588-3dd4-4084-a811-3dcae909d898",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T05:24:39.044Z",
+  "story": "SEED-300#route-codex-launch-start-through-owner",
+  "ranges": [
+    {
+      "base": "9de3bf6aeee1ed0a4a2f266081e453433f3c0651",
+      "candidate": "eb41e3b96b6763d6bd0c97fd5240318667aad464"
+    },
+    {
+      "base": "eb41e3b96b6763d6bd0c97fd5240318667aad464",
+      "candidate": "933c0321d1f03d713763f064020dbfea91ea55e9"
+    },
+    {
+      "base": "933c0321d1f03d713763f064020dbfea91ea55e9",
+      "candidate": "6e2030c82e32db23a09a5e21dc951c5781000880"
+    }
+  ]
+}
