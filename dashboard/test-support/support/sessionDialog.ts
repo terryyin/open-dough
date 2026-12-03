@@ -58,3 +58,30 @@ export async function chooseHost(
 
 export const startButton = (dialog: Locator) =>
   dialog.getByRole("button", { name: "Start", exact: true });
+
+const baseCiWarnings = {
+  failed: { heading: "Base CI failed", proceed: "Continue on failing base" },
+  running: {
+    heading: "Base CI still running",
+    proceed: "Continue while CI runs",
+  },
+  unread: {
+    heading: "Base CI could not be read",
+    proceed: "Continue without CI result",
+  },
+} as const;
+export type BaseCiWarningState = keyof typeof baseCiWarnings;
+
+// The launch dialog's base CI warning for one judged state: its heading, which
+// takes focus, and its Back and Continue controls.
+export function baseCiWarning(
+  scope: Page | Locator,
+  state: BaseCiWarningState,
+) {
+  const { heading, proceed } = baseCiWarnings[state];
+  return {
+    heading: scope.getByRole("heading", { name: heading }),
+    back: scope.getByRole("button", { name: "Back" }),
+    proceed: scope.getByRole("button", { name: proceed }),
+  };
+}

@@ -130,7 +130,7 @@ selectors in the Cursor and Codex model specs remain outside this story's cases.
 
 ### 3. Read the base CI decision before launch
 Type: Behavior
-Status: planned
+Status: done
 
 Given a passing, failed, or unreadable base CI answer, show the case's decision
 to return to the draft or continue, and its effect on the start. Share the
@@ -141,6 +141,15 @@ Proof: `launches/agent-launch-base-ci(-unread)\.spec\.ts$`.
 Cover automatic passage for the passing nearest result, failed-base Back and
 Continue, the kept-start path, and the rate-limit and empty-list warnings.
 Preserve the no-start, retained instruction and recorded-start checks.
+
+Delivered: `sessionDialog.ts` gains `baseCiWarning(scope, state)`, which locates
+the failed, running or unread warning's heading, Back and Continue. All five
+base CI specs read through it and the slice 1 dialog operations. The cases keep
+body wording, SHAs, run links, focus and the chosen control. Six heading
+constants and five Continue labels went; the specs plus support went from
+943 → 905 lines. Proof:
+`launches/agent-launch-base-ci(-unread|-recheck|-adapter|-completed-history)?\.spec\.ts$`
+(13 cases) passed.
 
 ### 4. Read the checkout-change warning and confirmation
 Type: Behavior

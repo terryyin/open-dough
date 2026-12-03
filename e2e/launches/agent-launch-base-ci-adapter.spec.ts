@@ -14,11 +14,14 @@ import {
 import { publishLaterHead } from "../../dashboard/test-support/support/publishLaterHead.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import {
+  baseCiWarning,
+  originMain,
+  startButton,
+  storyLaunchDialog,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
-const baseCiFailedHeading = "Base CI failed";
-const baseCiUnreadHeading = "Base CI could not be read";
 const adapterRelative = "scripts/base-ci-fixture-adapter.mjs";
 
 function installAdapter(project: string, body: string): void {
@@ -80,17 +83,15 @@ process.stdout.write(JSON.stringify({
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
+  const dialog = storyLaunchDialog(page, "execution");
   const instruction = dialog.getByRole("textbox", {
     name: "Instruction (optional)",
   });
   await instruction.fill("Fix the adapter base.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
 
-  const warning = dialog.getByRole("heading", { name: baseCiFailedHeading });
-  await expect(warning).toBeFocused();
+  const warning = baseCiWarning(dialog, "failed");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText("main");
   await expect(dialog).toContainText(ancestor.slice(0, 7));
   await expect(dialog).toContainText(
@@ -102,10 +103,8 @@ process.stdout.write(JSON.stringify({
   expect(await originMain(origin)).toBe(head);
   expect(await origin.takenProfiles()).toEqual([]);
 
-  await dialog.getByRole("button", { name: "Back" }).click();
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeFocused();
+  await warning.back.click();
+  await expect(startButton(dialog)).toBeFocused();
   await expect(instruction).toHaveValue("Fix the adapter base.");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
@@ -163,13 +162,9 @@ process.stdout.write(JSON.stringify({ attempts: ${JSON.stringify([runningAttempt
     parts(page).backlog.getByRole("article", { name: "Story A" }),
     "execution",
   );
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", { name: "Base CI still running" }),
-  ).toBeFocused();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
+  await expect(baseCiWarning(dialog, "running").heading).toBeFocused();
   await expect(dialog).toContainText(
     `Nearest completed ancestor: ${completed.head.slice(0, 7)} (adapter completed base) — passed.`,
   );
@@ -212,22 +207,16 @@ process.exit(1);
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
 
-  const warning = dialog.getByRole("heading", { name: baseCiUnreadHeading });
-  await expect(warning).toBeFocused();
+  const warning = baseCiWarning(dialog, "unread");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText("main");
   await expect(dialog).toContainText("could not have its CI read.");
   await expect(dialog).toContainText("Command failed:");
-  await expect(
-    dialog.getByRole("button", { name: "Continue without CI result" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toHaveCount(0);
+  await expect(warning.proceed).toBeVisible();
+  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);

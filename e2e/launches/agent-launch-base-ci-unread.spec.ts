@@ -12,13 +12,15 @@ import {
   actionsWorkflowAnswer,
 } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { publishLaterHead } from "../../dashboard/test-support/support/publishLaterHead.ts";
-const baseCiFailedHeading = "Base CI failed";
-const baseCiRunningHeading = "Base CI still running";
-const baseCiUnreadHeading = "Base CI could not be read";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { rateLimitedAnswer } from "../../dashboard/test-support/originAnswers.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
+import {
+  baseCiWarning,
+  startButton,
+  storyLaunchDialog,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 
 test("a rate-limited Actions answer asks without CI result and never shows a pass", async ({
   page,
@@ -43,35 +45,25 @@ test("a rate-limited Actions answer asks without CI result and never shows a pas
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
 
-  const warning = dialog.getByRole("heading", { name: baseCiUnreadHeading });
-  await expect(warning).toBeFocused();
+  const warning = baseCiWarning(dialog, "unread");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText("main");
   await expect(dialog).toContainText("could not have its CI read.");
   await expect(dialog).toContainText(
     "GitHub directed a wait of 1 s before the next request",
   );
-  await expect(
-    dialog.getByRole("button", { name: "Continue without CI result" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: baseCiRunningHeading }),
-  ).toHaveCount(0);
+  await expect(warning.proceed).toBeVisible();
+  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+  await expect(baseCiWarning(page, "running").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 
-  await dialog.getByRole("button", { name: "Back" }).click();
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeFocused();
+  await warning.back.click();
+  await expect(startButton(dialog)).toBeFocused();
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 });
@@ -90,35 +82,25 @@ test("an empty Actions listing asks without CI result for no readable check", as
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
 
-  const warning = dialog.getByRole("heading", { name: baseCiUnreadHeading });
-  await expect(warning).toBeFocused();
+  const warning = baseCiWarning(dialog, "unread");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText("main");
   await expect(dialog).toContainText("could not have its CI read.");
   await expect(dialog).toContainText(
     "No result of the selected check was found in the readable history",
   );
-  await expect(
-    dialog.getByRole("button", { name: "Continue without CI result" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: baseCiRunningHeading }),
-  ).toHaveCount(0);
+  await expect(warning.proceed).toBeVisible();
+  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+  await expect(baseCiWarning(page, "running").heading).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
   expect(await origin.takenProfiles()).toEqual([]);
 
   dashboard.claudeScenario("launched");
-  await dialog
-    .getByRole("button", { name: "Continue without CI result" })
-    .click();
+  await warning.proceed.click();
   await expect(dialog).toBeHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
