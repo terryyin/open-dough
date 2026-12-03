@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "01615b58-2055-43c9-805f-5a77d92e68a2",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T03:05:58.404Z",
+  "story": "SEED-423#report-a-missing-exact-run-without-inferring-coverage",
+  "ranges": [
+    {
+      "base": "7a73fe7aac588d0712bc126196eb262ac19f1770",
+      "candidate": "424d553bf7a7a539df173768b0106124974eb72b"
+    },
+    {
+      "base": "424d553bf7a7a539df173768b0106124974eb72b",
+      "candidate": "817d8e4ef959e5ce3a7036bd280af2d776e999ea"
+    },
+    {
+      "base": "817d8e4ef959e5ce3a7036bd280af2d776e999ea",
+      "candidate": "eb2bff4662f8337271e05d403a9b7c36224f45b6"
+    },
+    {
+      "base": "eb2bff4662f8337271e05d403a9b7c36224f45b6",
+      "candidate": "8e15222faa9ea8556fd2e97a780b790c622188e7"
+    },
+    {
+      "base": "8e15222faa9ea8556fd2e97a780b790c622188e7",
+      "candidate": "ac5028162ef1b509c9885c335e8ef35e91644f33"
+    },
+    {
+      "base": "ac5028162ef1b509c9885c335e8ef35e91644f33",
+      "candidate": "f5334549f8e3ee0981d493ff02d3056279830ab0"
+    },
+    {
+      "base": "f5334549f8e3ee0981d493ff02d3056279830ab0",
+      "candidate": "492d4f012d2c19cc44b3fc9a0177e318a80d8637"
+    },
+    {
+      "base": "492d4f012d2c19cc44b3fc9a0177e318a80d8637",
+      "candidate": "8cba7ec0941356e8536a0cae86eb8fc87cb0ec52"
+    },
+    {
+      "base": "0b4c8353d05f59078ec20b68c7e000c11367345d",
+      "candidate": "8ef62a98b96729ca856c23836bc07ca9bcf6cc52"
+    }
+  ]
+}
