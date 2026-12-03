@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Richer Done follow-up card cues](seeds/SEED-395-richer-done-follow-up-card-cues.md#richer-done-follow-up-card-cues) — SEED-395#richer-done-follow-up-card-cues ([plan](slice-plans/963-richer-done-follow-up-card-cues/PLAN.md))
 - [Simplify dashboard backup and its backend tests](seeds/SEED-461-ad-hoc-work.md#ad-hoc-work) — SEED-461#ad-hoc-work ([plan](slice-plans/965-simplify-dashboard-backup/PLAN.md))
 - [Deferred submit-and-close follow-ups](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#deferred-submit-and-close-follow-ups) — SEED-398#deferred-submit-and-close-follow-ups ([plan](slice-plans/963-deferred-submit-and-close-follow-ups/PLAN.md))
 

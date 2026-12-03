@@ -7,7 +7,12 @@ import { expect, test } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import { publishedSessionRecordSchema } from "../../src/publishedSessionRecord.ts";
+import { returnToBoard } from "../review/back-to-board-page.ts";
 import { source } from "../sessions/recently-done-card-membership-mount-page.ts";
+import {
+  doneCard,
+  standaloneName,
+} from "../sessions/recently-done-column-page.ts";
 import {
   expectSessionDetailsFirst,
   selectedSession,
@@ -71,6 +76,62 @@ const openStory = async () => {
   await expectIntentAt("Whole story", "2 changed files");
   return story;
 };
+
+test("each closed follow-up on a Done card opens its own session in Intent", async () => {
+  const localTitle = "Keep the pause explanation visible";
+  const localRequest = "Explain the retry state without hiding the pause.";
+  const local = makeMe.aLaunchRecord
+    .adHoc({
+      title: localTitle,
+      instruction: localRequest,
+      storyIdentity: source.identity,
+      followUp: makeMe.aFollowUp.ofStory(source, "a".repeat(40)).please(),
+    })
+    .inCodexSession({ sessionId: "local-pause-follow-up" })
+    .launchedAt(minutesAgo(25))
+    .markedDoneAt(minutesAgo(6))
+    .please();
+  const { reads } = await mountDoneStory({
+    records: [tidyRecord],
+    launches: [tidy, local],
+  });
+  const card = doneCard(source.title);
+  const publishedFollowUp = card.getByRole("article", {
+    name: standaloneName(tidy.request.title),
+    exact: true,
+  });
+  await expect
+    .element(publishedFollowUp.getByText("Follow-up", { exact: true }))
+    .toBeVisible();
+  await reviewSessionChanges(publishedFollowUp).click();
+
+  await expectIntentAt(tidy.request.title, "1 changed file");
+  await expect.poll(selectedSessionText).toContain(tidyRecord.sessionId);
+  expect(reads).toContain(tidyRecord.sessionId);
+
+  await returnToBoard("pointer");
+  const localFollowUp = card.getByRole("article", {
+    name: standaloneName(localTitle),
+    exact: true,
+  });
+  await expect
+    .element(localFollowUp.getByText("Follow-up", { exact: true }))
+    .toBeVisible();
+  await localFollowUp
+    .getByRole("button", { name: "Open in Intent", exact: true })
+    .click();
+
+  await expectIntentAt(localTitle);
+  await expect.poll(selectedSessionText).toContain(localRequest);
+  await expect
+    .poll(selectedSessionText)
+    .toContain(`Codex · ${local.session.sessionId}`);
+  const story = intentStoryCompare();
+  await story.chooseTab("CI comparison");
+  await expect
+    .poll(() => story.viewText("CI comparison"))
+    .toContain("This session published no comparison.");
+});
 
 test("a chosen ad hoc session's title, workflow, UUID and multiline request lead its CI evidence, choosing another alone replaces them, and the old ones leave", async () => {
   const story = await openStory();
