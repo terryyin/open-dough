@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sessionId": "3a33d191-bc92-46b7-be55-b68b64323fc5",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T09:19:12.068Z",
+  "story": "SEED-361#back-up-and-restore-dashboard-data",
+  "ranges": [
+    {
+      "base": "071e1a84700403f903e02672030b39aba7503a9a",
+      "candidate": "c4448f84f1363244ffe2a3c59ba090bac393d4ff"
+    },
+    {
+      "base": "c4448f84f1363244ffe2a3c59ba090bac393d4ff",
+      "candidate": "87d17e87313004944519f23836413003b89af921"
+    },
+    {
+      "base": "87d17e87313004944519f23836413003b89af921",
+      "candidate": "430f87e60256ae2eedf6f6c82632efb91cd37ca4"
+    },
+    {
+      "base": "430f87e60256ae2eedf6f6c82632efb91cd37ca4",
+      "candidate": "0c18f7b15cde52f6f683eaba03d7cd5a2abe70b3"
+    },
+    {
+      "base": "0c18f7b15cde52f6f683eaba03d7cd5a2abe70b3",
+      "candidate": "f27b10d0ea4ad066998a5a1d9f4dbcb38efda01b"
+    },
+    {
+      "base": "f27b10d0ea4ad066998a5a1d9f4dbcb38efda01b",
+      "candidate": "b48c69b8ee256016cf9b53d5b853a965bc081a0c"
+    },
+    {
+      "base": "b48c69b8ee256016cf9b53d5b853a965bc081a0c",
+      "candidate": "2fdb1aab06c25d3a3f84f765f491c2d448c0a6cf"
+    },
+    {
+      "base": "2fdb1aab06c25d3a3f84f765f491c2d448c0a6cf",
+      "candidate": "170355b1c253b9f7ab6da99d51d4731582c48b16"
+    },
+    {
+      "base": "170355b1c253b9f7ab6da99d51d4731582c48b16",
+      "candidate": "a78eea9e2b0b836e935349e667283be8562238ca"
+    },
+    {
+      "base": "a78eea9e2b0b836e935349e667283be8562238ca",
+      "candidate": "bd2d335ac33624e8658ed5fe68f1adbd0697bd06"
+    },
+    {
+      "base": "bd2d335ac33624e8658ed5fe68f1adbd0697bd06",
+      "candidate": "9fd7b53c8a361592368da64670ab10fd3d632d78"
+    }
+  ]
+}
