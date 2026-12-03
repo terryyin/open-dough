@@ -5,7 +5,7 @@ import {
   followUpContextList,
   fileFollowUp,
 } from "./fileFollowUpPage.ts";
-import { startSessionDialog } from "../launchStoryCardPage.ts";
+import { startSessionDialog } from "../startSessionPage.ts";
 
 export function sessionFollowUpPage(page: Page) {
   const { taken, recentlyDone } = parts(page);

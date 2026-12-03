@@ -7,14 +7,9 @@ import {
   attempts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   dirty,
-  existingChangesHeading as heading,
   status,
 } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
@@ -23,6 +18,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
+  existingChangesWarning,
   openBacklog,
   originMain,
   radio,
@@ -40,7 +36,6 @@ import {
   launchAttachmentClaimsRoot,
   launchAttachmentsRoot,
   listedMachineDirs,
-  pickImagesInDialog,
   pngA,
   writePickedImages,
 } from "../../dashboard/test-support/support/launchAttachmentFixtures.ts";
@@ -61,21 +56,20 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
   const picked = writePickedImages(testInfo, [
     { name: "card.png", bytes: pngA },
   ]);
-  const button = startSession(page, "Open Dough");
-  const dialog = startSessionDialog(page, "Open Dough");
-  await button.click();
-  const instruction = startSessionField(dialog);
+  const { dialog, instruction, attach, start } = await openStartSession(
+    page,
+    "Open Dough",
+  );
   await instruction.fill(text);
-  await pickImagesInDialog(page, dialog, picked);
+  await attach(picked);
   const list = dialog.getByRole("list", { name: "Attached images" });
   await expect(list.getByText("Image 1 · card.png")).toBeVisible();
   const autoLand = radio(dialog, "After checks", "Automatically land");
   await autoLand.check();
 
-  const start = dialog.getByRole("button", { name: "Start", exact: true });
   await start.click();
 
-  const warning = dialog.getByRole("heading", { name: heading });
+  const { heading: warning, back, proceed } = existingChangesWarning(dialog);
   await expect(warning).toBeFocused();
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await attempts(dashboard)).toEqual([]);
@@ -84,7 +78,7 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
     [],
   );
 
-  await dialog.getByRole("button", { name: "Back" }).click();
+  await back.click();
   await expect(start).toBeFocused();
   await expect(instruction).toHaveValue(text);
   await expect(list.getByText("Image 1 · card.png")).toBeVisible();
@@ -95,9 +89,7 @@ test("existing changes Back keeps images; Continue sends them copied once", asyn
   dashboard.claudeScenario("launched");
   await start.click();
   await expect(warning).toBeFocused();
-  await dialog
-    .getByRole("button", { name: "Continue with existing changes" })
-    .click();
+  await proceed.click();
   await expect(dialog).toBeHidden();
 
   await expect

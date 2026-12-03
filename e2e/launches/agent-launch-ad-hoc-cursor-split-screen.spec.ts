@@ -11,7 +11,7 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 import {
   startSessionField,
   startedSession,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   keptRecord,

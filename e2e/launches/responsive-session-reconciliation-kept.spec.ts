@@ -19,7 +19,6 @@ import {
 import { expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { collectAuthenticatedReads } from "../../dashboard/test-support/support/historicalCreditReads.ts";
 import {
-  recoveryOf,
   removeQueuedStory,
   restart,
   startExecution,
@@ -52,7 +51,7 @@ async function expectRemovedSettled(page: Page, revision: string) {
   await expect(sessionEntriesIn(recentlyDone)).toHaveCount(0);
   const other = backlog.getByRole("article", { name: "Story B" });
   await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
 }
 
 // The Taken card shows its session with every action available.

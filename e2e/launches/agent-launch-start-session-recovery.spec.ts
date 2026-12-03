@@ -30,8 +30,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   holdStarts,
   keptSessionStarts,
@@ -90,7 +89,7 @@ test("an Isolated workspace start that outlasts its wait names its worktree and 
   // the start goes on in, and that admission is unresolved.
   const kept = `The start was kept and goes on in workspace ~/git/open-dough/.worktrees/${slug} on branch claude/${slug}, where it can be resumed.`;
   await expect(page.locator(".start-session-answer")).toContainText(kept);
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(
     "Ad hoc session · session start in Claude Code",
   );
@@ -146,7 +145,7 @@ test("an Isolated workspace start that outlasts its wait names its worktree and 
       timeout: 30_000,
     })
     .toBe("launched");
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
   const [record] = (await recordsOf(
     dashboard,
     "open-dough",

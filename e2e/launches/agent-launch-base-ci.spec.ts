@@ -16,13 +16,16 @@ import {
   reachKeptStart,
   selectKeptStart,
 } from "../../dashboard/test-support/keptStartJourney.ts";
-import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
+import {
+  baseCiWarning,
+  originMain,
+  startButton,
+  storyLaunchDialog,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
-
-const baseCiFailedHeading = "Base CI failed";
 
 test("a passing nearest result starts with no question when the head has none", async ({
   page,
@@ -43,15 +46,11 @@ test("a passing nearest result starts with no question when the head has none", 
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
+  const dialog = storyLaunchDialog(page, "execution");
   dashboard.claudeScenario("launched");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toHaveCount(0);
+  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);
@@ -87,17 +86,15 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
+  const dialog = storyLaunchDialog(page, "execution");
   const instruction = dialog.getByRole("textbox", {
     name: "Instruction (optional)",
   });
   await instruction.fill("Fix the base.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
 
-  const warning = dialog.getByRole("heading", { name: baseCiFailedHeading });
-  await expect(warning).toBeFocused();
+  const warning = baseCiWarning(dialog, "failed");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText("main");
   await expect(dialog).toContainText(ancestor.slice(0, 7));
   await expect(dialog).toContainText(
@@ -109,10 +106,8 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   expect(await originMain(origin)).toBe(head);
   expect(await origin.takenProfiles()).toEqual([]);
 
-  await dialog.getByRole("button", { name: "Back" }).click();
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeFocused();
+  await warning.back.click();
+  await expect(startButton(dialog)).toBeFocused();
   await expect(instruction).toHaveValue("Fix the base.");
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
@@ -120,11 +115,9 @@ test("a failed base asks; Back starts nothing; Continue starts", async ({
   expect(await originMain(origin)).toBe(head);
 
   dashboard.claudeScenario("launched");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(warning).toBeFocused();
-  await dialog
-    .getByRole("button", { name: "Continue on failing base" })
-    .click();
+  await startButton(dialog).click();
+  await expect(warning.heading).toBeFocused();
+  await warning.proceed.click();
   await expect(dialog).toBeHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
@@ -163,17 +156,13 @@ test("a kept start resumed is not asked even with a failing base", async ({
   );
   dashboard.claudeScenario("launched");
   await (await selectKeptStart(takenStoryCard)).click();
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
+  const dialog = storyLaunchDialog(page, "execution");
   await expect(dialog).toContainText(
     "This story's Take is already published on origin, so Start publishes no second Take.",
   );
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toHaveCount(0);
+  await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
   await expect
     .poll(() => dashboard.claudeLaunchCalls().length, {
       timeout: launchWaitMs,

@@ -19,7 +19,6 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 import {
   expect,
   stored,
@@ -28,6 +27,7 @@ import {
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { catalogOrigin } from "../../dashboard/test-support/support/catalogProjectOrigin.ts";
+import { recheckOf } from "../../dashboard/test-support/responsiveRecovery.ts";
 
 const request = makeMe.aLaunchRequest.adHoc({ host: "codex" }).please();
 test.use({ projectFolders: ["open-dough"] });
@@ -56,7 +56,7 @@ test("an admitted blank session with unconfirmed native persistence is recovered
   const { board } = parts(page);
   const cards = board.locator("[data-story-card]");
   const storyCards = await cards.count();
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(
     "Ad hoc session · session start in Codex",
   );
@@ -69,9 +69,7 @@ test("an admitted blank session with unconfirmed native persistence is recovered
       name: "Continue session start of Ad hoc session",
     }),
   ).toHaveAccessibleDescription(nativeAdvice);
-  await expect(
-    recovery.getByRole("button", { name: "Recheck Ad hoc session" }),
-  ).toBeEnabled();
+  await expect(recheckOf(page, "Ad hoc session")).toBeEnabled();
   await expect(cards).toHaveCount(storyCards);
   await expect(board).not.toContainText("Startup needs reconciliation");
   const storedRequest = stored(dashboard.home)[0]?.request;
@@ -96,7 +94,7 @@ test("an admitted blank session with unconfirmed native persistence is recovered
   await recovery
     .getByRole("button", { name: "Continue session start of Ad hoc session" })
     .click();
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await expect(parts(page).startupRecovery).toHaveCount(0, { timeout: 30_000 });
   // The item leaves once the attempt runs again, before it settles.
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
@@ -166,12 +164,14 @@ test("an admitted blank session with unconfirmed native persistence is recovered
   );
   writeFileSync(attemptsFile, JSON.stringify(saved));
   await page.reload();
-  await expect(recoveryOf(page)).toContainText("Old failed continuation.");
+  await expect(parts(page).startupRecovery).toContainText(
+    "Old failed continuation.",
+  );
   attempt.completion.outcome = "completed";
   writeFileSync(attemptsFile, JSON.stringify(saved));
   await page.reload();
   await expectSettledPage(page);
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
   expect(
     JSON.parse((await continueAttempt(dashboard, attempt.id)).body),
   ).toMatchObject({ kind: "failed", reason: "refused" });

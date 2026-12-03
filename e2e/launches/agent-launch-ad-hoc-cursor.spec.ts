@@ -16,7 +16,7 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   startSessionField,
   startedSession,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
   deploymentCursorTest as test,

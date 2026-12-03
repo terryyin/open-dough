@@ -17,12 +17,18 @@ import {
   identity,
   title,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
+import {
+  parts,
+  storyCardSessions,
+} from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  recheckOf,
+  recheckStartup,
+} from "../../dashboard/test-support/responsiveRecovery.ts";
+import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   expect,
   test,
-  recoveryOf,
   storyRequest,
   subject,
   uncertainLaunch,
@@ -33,8 +39,8 @@ import { keepMoreLaunchRecords } from "../../dashboard/test-support/support/laun
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
+const openSessionDescription = describedBy(
+  "This story has an open session. Mark it done or delete its record to start another.",
 );
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
@@ -101,11 +107,7 @@ test("Recheck records the one session the uncertain launch started, and the card
   await expect(card).toContainText("Startup needs reconciliation");
   expect(await answerKind(accept(dashboard, storyRequest))).toBe("failed");
 
-  await recoveryOf(page)
-    .getByRole("button", { name: `Recheck ${subject}` })
-    .click();
-
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await recheckStartup(page, subject);
   await expect(storyCardSessions(card)).toHaveCount(1);
   await expect(card).not.toContainText("Startup needs reconciliation");
   await expect(start).toBeDisabled();
@@ -151,11 +153,7 @@ test("Recheck finding no session this launch started, among others listed, settl
   );
   expect(await answerKind(accept(dashboard, storyRequest))).toBe("failed");
 
-  await recoveryOf(page)
-    .getByRole("button", { name: `Recheck ${subject}` })
-    .click();
-
-  await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+  await recheckStartup(page, subject);
   await expect(start).toBeEnabled();
   await expect(card).not.toContainText("Startup needs reconciliation");
   await expect(storyCardSessions(card)).toHaveCount(0);
@@ -184,8 +182,8 @@ test("Recheck keeps the story protected, saying why, while the listing cannot be
     origin,
   );
   const before = await attemptOf(dashboard, attemptId);
-  const recovery = recoveryOf(page);
-  const recheck = recovery.getByRole("button", { name: `Recheck ${subject}` });
+  const recovery = parts(page).startupRecovery;
+  const recheck = recheckOf(page, subject);
   const continues = recovery.getByRole("button", {
     name: `Continue execution start of ${subject}`,
   });

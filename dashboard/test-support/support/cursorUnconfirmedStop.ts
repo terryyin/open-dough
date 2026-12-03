@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { stopCursorRunner } from "../../server/hosts/cursor/runnerClient.ts";
 import { parts } from "../dashboardParts.ts";
-import { startSession, startSessionField } from "../launchStoryCardPage.ts";
+import { startSession, startSessionField } from "../startSessionPage.ts";
 import { reloadUntilRead } from "../pageRequestNotes.ts";
 import { keptRecord } from "./cursorStart.ts";
 import { keptRecords } from "./cursorSessionRecovery.ts";

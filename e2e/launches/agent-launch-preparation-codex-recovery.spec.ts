@@ -21,6 +21,7 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import { preparationAssignmentRef } from "../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 
 test.use({ preparationHost: "codex" });
 test("accepted input with lost acknowledgment resumes its prepared conversation without another announcement or input", async ({
@@ -75,7 +76,7 @@ test("accepted input with lost acknowledgment resumes its prepared conversation 
     workspace,
     "update-ref",
     "-d",
-    "refs/worktree/dough/preparation-assignment",
+    preparationAssignmentRef,
   ]);
   await dashboard.close();
   native.completeOnResume = true;

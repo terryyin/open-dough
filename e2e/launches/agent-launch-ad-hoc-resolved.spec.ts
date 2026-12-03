@@ -32,7 +32,7 @@ import {
   openStartSession,
   startSession,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { rawRequest } from "../../dashboard/test-support/support/rawHttp.ts";
 import { setPageVisibility } from "../../dashboard/test-support/autoRefreshJourney.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";

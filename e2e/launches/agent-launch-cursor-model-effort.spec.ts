@@ -9,7 +9,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   keptRecord,

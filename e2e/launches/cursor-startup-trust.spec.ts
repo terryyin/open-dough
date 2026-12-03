@@ -7,8 +7,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   test,
@@ -52,7 +51,7 @@ test("Start and Startup recovery name workspace trust, and answering in the sess
   await expect(page.locator(".start-session-answer")).toContainText(
     explanation,
   );
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(explanation);
   const entry = sessionEntriesIn(parts(page).taken);
   await expect(entry).toHaveCount(1);

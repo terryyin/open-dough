@@ -25,7 +25,7 @@ import {
 import {
   startSession,
   startSessionDialog,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { status } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
   commit,

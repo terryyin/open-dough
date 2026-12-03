@@ -32,6 +32,7 @@ import type { EstablishedPreparation } from "../../dashboard/src/agentLaunch.ts"
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
+import { preparationAssignmentRef } from "../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 
 test.use({ preparationHost: "codex" });
 test("Codex refusal retains its published preparation; the page resumes the same assignment after server restart", async ({
@@ -80,11 +81,12 @@ test("Codex refusal retains its published preparation; the page resumes the same
   await expect(card.locator(".launch-problem")).toContainText("Preparing as");
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   const publishedSha = (await origin.originGit("rev-parse", "main")).trim();
-  const assignmentRef = "refs/worktree/dough/preparation-assignment";
   const allocation = () =>
-    execFileSync("git", ["-C", workspace, "rev-parse", assignmentRef], {
-      encoding: "utf8",
-    }).trim();
+    execFileSync(
+      "git",
+      ["-C", workspace, "rev-parse", preparationAssignmentRef],
+      { encoding: "utf8" },
+    ).trim();
   expect(allocation()).toBe(publishedSha);
   const profiles = await origin.takenProfiles();
   expect(profiles).toHaveLength(1);

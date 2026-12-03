@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Maria-chan",
-  "email": "maria-chan@example.org",
-  "identity": "SEED-300#express-launch-test-intent-through-page-objects",
-  "mode": "story-branch",
-  "branch": "claude/express-launch-dialog-and-startup-test-intent-th",
-  "host": "claude"
-}

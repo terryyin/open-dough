@@ -23,10 +23,7 @@ import {
   openStories,
   test,
 } from "../../dashboard/test-support/responsiveStart.ts";
-import {
-  recoveryOf,
-  worktrees,
-} from "../../dashboard/test-support/responsiveRecovery.ts";
+import { worktrees } from "../../dashboard/test-support/responsiveRecovery.ts";
 import { indicatorOf } from "../../dashboard/test-support/responsiveAccess.ts";
 import {
   openUntilRead,
@@ -108,14 +105,14 @@ test("a second server follows the live script and native worker, protects its ca
     expect(
       await indicatorOf(story.locator(".story-card-startup-progressing")),
     ).toMatchObject({ shown: true, animation: "story-card-startup-pulse" });
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     await reloadUntilRead(page);
     await expectProtected(story);
     await expect(story).toContainText(warning);
     await chooseProject(page, "Doughnut");
     await chooseProject(page, "Open Dough");
     await expectProtected(story);
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     push.release();
     await expect
       .poll(async () => (await attempts(second))[0]?.worker?.step, {
@@ -134,7 +131,7 @@ test("a second server follows the live script and native worker, protects its ca
       taken.locator(".story-card-startup-progressing"),
     ).toContainText("Starting execution in Claude Code…");
     await expectProtected(taken);
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     dashboard.releaseHeldClaude();
     expect((await settledOutcome(dashboard, accepted.attempt.id)).kind).toBe(
       "launched",

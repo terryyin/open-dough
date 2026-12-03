@@ -4,18 +4,18 @@ import {
   test,
   expect,
 } from "../../dashboard/test-support/support/voiceTest.ts";
-import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
-import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
   recordClip,
+  recordControl,
   voiceKey,
 } from "../../dashboard/test-support/support/voicePage.ts";
 import {
   openVoiceDraft,
   recovered,
+  startAndSettle,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";
@@ -52,7 +52,7 @@ test("missing saved key never consumes an environment key and permits typed Star
     launchJourney,
     false,
   );
-  await dialog.getByRole("button", { name: "Record", exact: true }).click();
+  await recordControl(dialog).click();
   await recovered(
     page,
     dashboard,
@@ -68,11 +68,7 @@ test("missing saved key never consumes an environment key and permits typed Star
   const edited = `${originalDraft}\n\nReview before implementing`;
   await startSessionField(dialog).fill(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
-  dashboard.claudeScenario("launched");
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -144,11 +140,7 @@ test("the same running server consumes a replacement afresh, and removal during 
   const edited = `${originalDraft}\n\nReview before implementing`;
   await startSessionField(dialog).fill(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
-  dashboard.claudeScenario("launched");
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -175,7 +167,7 @@ test("unreadable saved key before or during capture preserves the draft and supp
   );
   chmodSync(file, 0o000);
   try {
-    await dialog.getByRole("button", { name: "Record", exact: true }).click();
+    await recordControl(dialog).click();
     await recovered(
       page,
       dashboard,
@@ -213,11 +205,7 @@ test("unreadable saved key before or during capture preserves the draft and supp
   const edited = `${originalDraft}\n\nReview before implementing`;
   await startSessionField(dialog).fill(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
-  dashboard.claudeScenario("launched");
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectClaudeAdHocDraft(
     dashboard,
     outcome,

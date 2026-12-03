@@ -20,7 +20,7 @@ import {
   pressStoryStart,
   storyStart,
 } from "../../dashboard/test-support/storyCardControls.ts";
-import { openSessionStartReason } from "../../dashboard/src/agentLaunch.ts";
+import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
 import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { untilPageRequestsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
@@ -41,8 +41,8 @@ import {
   storyB,
 } from "../../Distribution/tests/support/queued-repository.mjs";
 
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
+const openSessionDescription = describedBy(
+  "This story has an open session. Mark it done or delete its record to start another.",
 );
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });

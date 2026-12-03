@@ -22,16 +22,11 @@ import {
   keptStarts,
   recordsOf,
 } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   changedContent as content,
   changedPaths,
   dirty,
-  existingChangesHeading as heading,
   status,
 } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
@@ -39,6 +34,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
+  existingChangesWarning,
   openBacklog,
   originMain,
   radio,
@@ -72,16 +68,15 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   const changes = status(origin.project);
   const places = worktrees(origin.project);
 
-  const button = startSession(page, "Open Dough");
-  const dialog = startSessionDialog(page, "Open Dough");
-  await button.click();
-  const instruction = startSessionField(dialog);
+  const { button, dialog, instruction, start } = await openStartSession(
+    page,
+    "Open Dough",
+  );
   await instruction.fill(text);
-  const start = dialog.getByRole("button", { name: "Start", exact: true });
   await start.click();
 
   // The warning replaces the text in the same dialog; nothing started.
-  const warning = dialog.getByRole("heading", { name: heading });
+  const { heading: warning, back, proceed } = existingChangesWarning(dialog);
   await expect(warning).toBeFocused();
   await expect(dialog).toContainText(
     "Continuing includes these changes in this session's result. When committed, all checkout changes are committed together.",
@@ -98,7 +93,7 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   expect(await attempts(dashboard)).toEqual([]);
 
   // Back returns to the text as typed, at Start.
-  await dialog.getByRole("button", { name: "Back" }).click();
+  await back.click();
   await expect(start).toBeFocused();
   await expect(instruction).toHaveValue(text);
   await expect(warning).toHaveCount(0);
@@ -124,7 +119,7 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
   );
   await expect(dialog).not.toContainText("Wait for review remains selected.");
   expect(starts()).toEqual([]);
-  await dialog.getByRole("button", { name: "Back" }).click();
+  await back.click();
   await expect(start).toBeFocused();
   await expect(chosen).toBeChecked();
   await expect(instruction).toHaveValue(text);
@@ -133,9 +128,6 @@ test("existing changes warn before a session starts, Back keeps the text, Cancel
 
   // Changes made after the warning was shown are shown again.
   appendFileSync(path.join(origin.project, "notes/untracked.txt"), "more\n");
-  const proceed = dialog.getByRole("button", {
-    name: "Continue with existing changes",
-  });
   await proceed.click();
   await expect(dialog.getByRole("status")).toHaveText(
     "The changes in the execution checkout changed after they were shown; review them again.",

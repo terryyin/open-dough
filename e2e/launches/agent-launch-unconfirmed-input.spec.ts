@@ -10,7 +10,7 @@ import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { launch } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { changeLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 
 const request = makeMe.aLaunchRequest
@@ -52,7 +52,7 @@ test("a launch matching a kept conversation with unconfirmed first input starts 
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 
   await openTakenBacklog(page, launchJourney);
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(`Its last answer: ${unconfirmed}`);
   await expect(recovery).not.toContainText(/start(ing)? again/i);
 });

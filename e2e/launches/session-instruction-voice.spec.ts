@@ -9,10 +9,11 @@ import { test as startOriginTest } from "../../dashboard/test-support/support/st
 import { originMain } from "../../dashboard/test-support/support/sessionDialog.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
-import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { inIncidentRecord } from "../../dashboard/test-support/support/machineRecordNames.ts";
-import { voiceBrowserOptions } from "../../dashboard/test-support/support/voiceRecovery.ts";
+import {
+  startAndSettle,
+  voiceBrowserOptions,
+} from "../../dashboard/test-support/support/voiceRecovery.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -20,7 +21,7 @@ import {
 import {
   openStartSession,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   readyStory,
   readyIdentity,
@@ -28,6 +29,7 @@ import {
 import {
   observeMicrophone,
   recordClip,
+  recordControl,
   saveVoiceKey,
   seedVoiceKey,
   voiceKey,
@@ -70,7 +72,6 @@ test("saved settings survive restart; two real clips append once and the reviewe
     extraEnv: provider.extraEnv,
   });
   try {
-    restarted.claudeScenario("launched");
     await reloadUntilRead(page);
     const {
       dialog,
@@ -114,11 +115,8 @@ test("saved settings survive restart; two real clips append once and the reviewe
     const edited =
       "Keep this work local\n\nReview the launch dialog before implementing";
     await field.fill(edited);
-    const accepted = nextAcceptedAttemptId(page);
-    await submit();
-    const outcome = await settledOutcome(restarted, await accepted);
+    const outcome = await startAndSettle(page, restarted, { dialog, submit });
     const launch = readClaudeLaunch(restarted, outcome, 0);
-    await expect(dialog).toBeHidden();
     expect(launch.started.name).toBe(`Open Dough · Execution · ${readyStory}`);
     const publishedSha = await originMain(origin);
     expect(publishedSha).not.toBe(before);
@@ -141,11 +139,10 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   origin,
 }) => {
   await openInstalledStoryBoard(page, origin);
-  dashboard.claudeScenario("launched");
   const { dialog, submit } = await openStartSession(page, "Open Dough");
   const field = startSessionField(dialog);
   await field.fill("Keep my draft");
-  await dialog.getByRole("button", { name: "Record", exact: true }).click();
+  await recordControl(dialog).click();
   await expect(dialog.getByRole("alert")).toContainText(
     "Configure an OpenAI API key",
   );
@@ -167,9 +164,7 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   expect(dashboard.claudeCalls()).toEqual([]);
   const edited = "Keep my draft\n\nReview this first";
   await field.fill(edited);
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -186,7 +181,6 @@ test("a transcript bringing the instruction to exactly 4,000 characters, separat
 }) => {
   const board = await openInstalledStoryBoard(page, origin);
   seedVoiceKey(dashboard.home);
-  dashboard.claudeScenario("launched");
   const {
     dialog,
     instruction: field,
@@ -199,9 +193,7 @@ test("a transcript bringing the instruction to exactly 4,000 characters, separat
   await recordClip(page, dialog);
   const combined = `${typed}\n\n${transcript}`;
   await expect(field).toHaveValue(combined);
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectInstalledClaudeStory(
     dashboard,
     readClaudeLaunch(dashboard, outcome, 0),

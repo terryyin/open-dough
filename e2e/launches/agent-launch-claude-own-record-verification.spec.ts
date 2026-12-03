@@ -3,10 +3,9 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts";
-import {
-  openSessionStartReason,
-  type LaunchAttemptRecord,
-} from "../../dashboard/src/agentLaunch.ts";
+import { recheckStartup } from "../../dashboard/test-support/responsiveRecovery.ts";
+import type { LaunchAttemptRecord } from "../../dashboard/src/agentLaunch.ts";
+import { describedBy } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   keepLaunchStore,
   launchStoreFile,
@@ -17,15 +16,14 @@ import { identityB } from "../../Distribution/tests/skills/dough-execute-plan/wo
 import {
   expect,
   test,
-  recoveryOf,
   subject,
   uncertainLaunch,
   attemptOf,
 } from "../../dashboard/test-support/claudeVerification.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
 
-const openSessionDescription = new RegExp(
-  openSessionStartReason.replace(/[.]/g, "\\."),
+const openSessionDescription = describedBy(
+  "This story has an open session. Mark it done or delete its record to start another.",
 );
 
 test.use({ projectFolders: ["open-dough"], launchWaitEnd: true });
@@ -94,11 +92,7 @@ for (const count of [1, 2]) {
     const before = verificationListings();
     dashboard.claudeListingFails(true);
 
-    await recoveryOf(page)
-      .getByRole("button", { name: `Recheck ${subject}` })
-      .click();
-
-    await expect(recoveryOf(page)).toHaveCount(0, { timeout: 30_000 });
+    await recheckStartup(page, subject);
     await expect(storyCardSessions(card)).toHaveCount(count);
     await expect(start).toBeDisabled();
     await expect(start).toHaveAccessibleDescription(openSessionDescription);

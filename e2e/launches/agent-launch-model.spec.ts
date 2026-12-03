@@ -9,9 +9,9 @@ import { storyCardSessions } from "../../dashboard/test-support/dashboardPage.ts
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
   instructionField,
-  openStartSession,
   storyLaunchChoices,
 } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedIdentity,
   notRefinedStory,
@@ -95,7 +95,7 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
   await expect(selection.effort).toHaveValue("medium");
   await selection.chooseModel("opus");
   await expect(selection.effort.locator("option")).toHaveText(efforts);
-  await selection.effort.selectOption("high");
+  await selection.chooseEffort("high");
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);

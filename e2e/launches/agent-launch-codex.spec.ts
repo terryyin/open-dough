@@ -98,7 +98,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   await choices.chooseOption("Explore");
   await choices.chooseModel("opus");
   await origin.publishRevision(codexRefinementOptionsRevision(flag));
-  await choices.chooseHost("codex");
+  await choices.chooseHost("refinement", "codex");
   await expect(dialog).toHaveAccessibleName("Start refinement in Codex");
   await choices.showsRemovedOption(
     "Explore",

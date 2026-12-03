@@ -2,10 +2,8 @@ import {
   test,
   expect,
 } from "../../dashboard/test-support/support/voiceTest.ts";
-import { nextAcceptedAttemptId } from "../../dashboard/test-support/acceptedAttemptPage.ts";
-import { settledOutcome } from "../../dashboard/test-support/acceptedAttempts.ts";
 import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
   recordClip,
@@ -13,6 +11,7 @@ import {
 import {
   openVoiceDraft,
   recovered,
+  startAndSettle,
   voiceBrowserOptions,
   originalDraft,
 } from "../../dashboard/test-support/support/voiceRecovery.ts";
@@ -61,11 +60,7 @@ test("explicit retry after refusal appends once without failed text, then editab
   const edited = `${originalDraft}\n\nReview before implementing`;
   await startSessionField(dialog).fill(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
-  dashboard.claudeScenario("launched");
-  const accepted = nextAcceptedAttemptId(page);
-  await submit();
-  const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -120,11 +115,7 @@ test.describe("deadline", () => {
     const edited = `${originalDraft}\n\nReview before implementing`;
     await startSessionField(dialog).fill(edited);
     expect(dashboard.claudeCalls()).toEqual([]);
-    dashboard.claudeScenario("launched");
-    const accepted = nextAcceptedAttemptId(page);
-    await submit();
-    const outcome = await settledOutcome(dashboard, await accepted);
-    await expect(dialog).toBeHidden();
+    const outcome = await startAndSettle(page, dashboard, { dialog, submit });
     expectClaudeAdHocDraft(
       dashboard,
       outcome,

@@ -9,7 +9,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   parts,
   sessionEntriesIn,
@@ -22,8 +22,13 @@ import {
 } from "../../dashboard/test-support/pageLayout.ts";
 import {
   phoneLaunchTouchViewport,
+  tapChoice,
   typeInstructionLine,
 } from "../../dashboard/test-support/touchLaunchPage.ts";
+import {
+  radio,
+  startButton,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 import { startedSessionTerminal } from "../../dashboard/test-support/support/startedSessionTerminal.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 
@@ -48,21 +53,19 @@ test.describe(`${name} touch session editing`, () => {
     let draft =
       "Review the current work.\n\nKeep this exact multiline question 日本語.\nWhat remains?";
     await instruction.fill(draft);
+    const executionCheckout = radio(dialog, "Workspace", "Execution checkout");
+    const autoLand = radio(dialog, "After checks", "Automatically land");
     for (const choice of [
-      "Isolated workspace",
-      "Automatically land",
-      "Execution checkout",
+      radio(dialog, "Workspace", "Isolated workspace"),
+      autoLand,
+      executionCheckout,
     ]) {
-      const radio = dialog.getByRole("radio", { name: choice, exact: true });
-      const label = dialog.locator("label", {
-        has: page.getByRole("radio", { name: choice, exact: true }),
-      });
-      await expect(radio).toBeEnabled();
-      await label.scrollIntoViewIfNeeded();
-      await tapWhereShown(label);
-      await expect(radio).toBeChecked();
+      await expect(choice).toBeEnabled();
+      await tapChoice(choice);
+      await expect(choice).toBeChecked();
     }
-    const start = dialog.getByRole("button", { name: "Start", exact: true });
+    const start = startButton(dialog);
+    const cancel = dialog.getByRole("button", { name: "Cancel" });
     for (const viewport of [
       landscape,
       { width: portrait.width, height: 300 },
@@ -70,19 +73,12 @@ test.describe(`${name} touch session editing`, () => {
     ]) {
       await page.setViewportSize(viewport);
       await expect(instruction).toHaveValue(draft);
-      await expect(
-        dialog.getByRole("radio", { name: "Execution checkout", exact: true }),
-      ).toBeChecked();
-      await expect(
-        dialog.getByRole("radio", {
-          name: "Automatically land",
-          exact: true,
-        }),
-      ).toBeChecked();
+      await expect(executionCheckout).toBeChecked();
+      await expect(autoLand).toBeChecked();
       await expect(start).toHaveAccessibleDescription(executionCheckoutEffects);
       for (const kept of [
         start,
-        dialog.getByRole("button", { name: "Cancel" }),
+        cancel,
         dialog.getByText("Pressing Start authorizes that push."),
       ])
         await expect(kept).toBeInViewport({ ratio: 1 });
@@ -103,7 +99,7 @@ test.describe(`${name} touch session editing`, () => {
       await expectEveryControlReachable(dialog);
       expect(dashboard.claudeLaunchCalls()).toEqual([]);
     }
-    await tapWhereShown(dialog.getByRole("button", { name: "Cancel" }));
+    await tapWhereShown(cancel);
     await expect(dialog).toBeHidden();
     await expect(launcher).toBeFocused();
     expect(dashboard.claudeLaunchCalls()).toEqual([]);

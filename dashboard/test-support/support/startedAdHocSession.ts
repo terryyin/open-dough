@@ -6,7 +6,7 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../launchStoryCardPage.ts";
+} from "../startSessionPage.ts";
 import { closeTerminal, expectTerminalText } from "../terminalScreenPage.ts";
 import { storyCard } from "../storyCardControls.ts";
 import { startedSessionTerminal } from "./startedSessionTerminal.ts";

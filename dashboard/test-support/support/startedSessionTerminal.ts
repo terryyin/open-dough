@@ -4,7 +4,7 @@
 // terminal (../currentTakenTerminal.ts), as a developer would. A journey whose
 // promise is the presentation itself does not use this.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { expectQuietAdHocActionsRow } from "../launchStoryCardPage.ts";
+import { expectQuietAdHocActionsRow } from "../startSessionPage.ts";
 import { openCurrentTakenTerminal } from "../currentTakenTerminal.ts";
 import { terminalPanel } from "../terminalScreenPage.ts";
 import { launchWaitMs } from "./launchWait.ts";

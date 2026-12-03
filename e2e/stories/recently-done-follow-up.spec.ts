@@ -13,7 +13,7 @@ import {
 import {
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { listed } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import {
   publishedFiles,

@@ -11,7 +11,7 @@ import {
 } from "../../Distribution/tests/support/queued-repository.mjs";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import { cursorRunnerSpawnHelper } from "../../dashboard/server/hosts/cursor/runnerSpawnHelper.ts";
-import { startSessionField } from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
 import { openRunningList } from "../../dashboard/test-support/runningCursorList.ts";
 import { makeRecordedHelperProofMissing } from "../../dashboard/test-support/support/cursorRunnerRecordedAddress.ts";
 import { keptRecords } from "../../dashboard/test-support/support/cursorSessionRecovery.ts";

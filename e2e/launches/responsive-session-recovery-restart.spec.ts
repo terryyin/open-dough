@@ -26,7 +26,7 @@ import {
   expectRecoveryOffered,
   expectStaticallyProtected,
   needsReconciliation,
-  recoveryOf,
+  recheckOf,
   removeQueuedStory,
   restartAfterPush,
   startExecution,
@@ -76,7 +76,9 @@ test("a start a closed server left unsettled stays protected after restart, relo
       "its recorded worker is no longer running",
     );
     await expectRecoveryOffered(page);
-    await expect(recoveryOf(page)).toContainText("It never settled.");
+    await expect(parts(page).startupRecovery).toContainText(
+      "It never settled.",
+    );
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
 
     // No fresh start of the story is accepted, whatever asks for it.
@@ -94,7 +96,7 @@ test("a start a closed server left unsettled stays protected after restart, relo
     ).toMatchObject({ kind: "failed", reason: "already-starting" });
 
     await projectTab(page, "Doughnut").click();
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     await projectTab(page, "Open Dough").click();
     await expectStaticallyProtected(takenStory);
     await expectRecoveryOffered(page);
@@ -107,14 +109,14 @@ test("a start a closed server left unsettled stays protected after restart, relo
     await expectStaticallyProtected(secondTaken);
     await expectRecoveryOffered(second);
 
-    await recoveryOf(second)
-      .getByRole("button", { name: continueLabel })
+    await parts(second)
+      .startupRecovery.getByRole("button", { name: continueLabel })
       .click();
     expect((await settledOutcome(restarted, running.id)).kind).toBe("launched");
     await passCheckPace(second);
     await expect(storyCardSessions(secondTaken)).toHaveCount(1);
     await expect(await storyInspect(secondTaken)).toBeEnabled();
-    await expect(recoveryOf(second)).toHaveCount(0);
+    await expect(parts(second).startupRecovery).toHaveCount(0);
     await passCheckPace(page);
     await expect(storyCardSessions(takenStory)).toHaveCount(1);
     await expect(takenStory).not.toContainText(needsReconciliation);
@@ -156,9 +158,7 @@ test("a story removed while its startup needs reconciliation keeps that recovery
     ).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
     await expectRecoveryOffered(page);
-    await recoveryOf(page)
-      .getByRole("button", { name: `Recheck ${subject}` })
-      .click();
+    await recheckOf(page, subject).click();
     await expectRecoveryOffered(page);
     expect(restarted.claudeLaunchCalls()).toEqual([]);
   } finally {

@@ -11,7 +11,7 @@ import {
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
 import {
   needsReconciliation,
-  recoveryOf,
+  recheckOf,
   startExecution,
   subject,
   worktrees,
@@ -31,6 +31,7 @@ import {
   reloadUntilRead,
 } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { storyInspect } from "../../dashboard/test-support/storyCardControls.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 
 test.use({ projectFolders: ["open-dough"], launchTimeoutMs: 60_000 });
 
@@ -83,7 +84,7 @@ test.describe("a start past its warning threshold", () => {
       (await announced()).filter((words) => words.includes(warning)),
     ).toHaveLength(1);
     await expect(story).not.toContainText(needsReconciliation);
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     await expect(other.getByRole("button", { disabled: true })).toHaveCount(0);
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
     await reloadUntilRead(page);
@@ -93,14 +94,14 @@ test.describe("a start past its warning threshold", () => {
       shown: true,
       animation: "story-card-startup-pulse",
     });
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     push.release();
     await expect(storyCardSessions(takenStory)).toHaveCount(1, {
       timeout: 30_000,
     });
     await expect(takenStory).not.toContainText(needsReconciliation);
     await expect(await storyInspect(takenStory)).toBeEnabled();
-    await expect(recoveryOf(page)).toHaveCount(0);
+    await expect(parts(page).startupRecovery).toHaveCount(0);
     const taken = (await origin.originGit("rev-parse", "main")).trim();
     expect(await attempts(dashboard)).toEqual([
       expect.objectContaining({
@@ -139,7 +140,7 @@ test("a failed published read after settlement is said beside the project's acti
     .toBe("launched");
   await transfer.untilHeld();
   transfer.fail();
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(
     "Waiting for published story state: The latest read of published work failed",
     { timeout: 30_000 },
@@ -150,10 +151,10 @@ test("a failed published read after settlement is said beside the project's acti
   await expectProtected(story);
 
   transfer.release();
-  await recovery.getByRole("button", { name: `Recheck ${subject}` }).click();
+  await recheckOf(page, subject).click();
   await passCheckPace(page);
   await expect(storyCardSessions(takenStory)).toHaveCount(1);
   await expect(await storyInspect(takenStory)).toBeEnabled();
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
 });

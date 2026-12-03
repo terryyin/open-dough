@@ -13,14 +13,15 @@ import {
 } from "../../dashboard/test-support/support/publishLaterHead.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
-
+import {
+  baseCiWarning,
+  startButton,
+  storyLaunchDialog,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 
-const baseCiFailedHeading = "Base CI failed";
-const baseCiRunningHeading = "Base CI still running";
-const baseCiUnreadHeading = "Base CI could not be read";
 for (const conclusion of ["success", "failure"] as const) {
   test(`an in-progress nearest result shows its nearest completed ${conclusion} and starts nothing until Continue`, async ({
     page,
@@ -93,13 +94,11 @@ for (const conclusion of ["success", "failure"] as const) {
     await openUntilRead(page);
     const card = parts(page).backlog.getByRole("article", { name: "Story A" });
     await pressStoryStart(card, "execution");
-    const dialog = page.getByRole("dialog", {
-      name: "Start execution in Claude Code",
-    });
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const dialog = storyLaunchDialog(page, "execution");
+    await startButton(dialog).click();
 
-    const warning = dialog.getByRole("heading", { name: baseCiRunningHeading });
-    await expect(warning).toBeFocused();
+    const warning = baseCiWarning(dialog, "running");
+    await expect(warning.heading).toBeFocused();
     await expect(dialog).toContainText("main");
     await expect(dialog).toContainText(ancestor.slice(0, 7));
     await expect(dialog).toContainText(
@@ -142,23 +141,15 @@ for (const conclusion of ["success", "failure"] as const) {
         exact: true,
       }),
     ).toHaveCount(0);
-    await expect(
-      dialog.getByRole("button", { name: "Continue while CI runs" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: baseCiFailedHeading }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: baseCiUnreadHeading }),
-    ).toHaveCount(0);
+    await expect(warning.proceed).toBeVisible();
+    await expect(baseCiWarning(page, "failed").heading).toHaveCount(0);
+    await expect(baseCiWarning(page, "unread").heading).toHaveCount(0);
     expect(dashboard.claudeLaunchCalls()).toEqual([]);
     expect(await keptStarts(dashboard)).toEqual([]);
     expect(await origin.takenProfiles()).toEqual([]);
 
     dashboard.claudeScenario("launched");
-    await dialog
-      .getByRole("button", { name: "Continue while CI runs" })
-      .click();
+    await warning.proceed.click();
     await expect(dialog).toBeHidden();
     await expect
       .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
@@ -200,13 +191,10 @@ test("a running base with no completed ancestor reports the readable-history gap
     parts(page).backlog.getByRole("article", { name: "Story A" }),
     "execution",
   );
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", { name: baseCiRunningHeading }),
-  ).toBeFocused();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
+  const warning = baseCiWarning(dialog, "running");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText(
     "No completed ancestor result of the selected check was found in the readable history.",
   );
@@ -218,8 +206,6 @@ test("a running base with no completed ancestor reports the readable-history gap
   ).toHaveCount(0);
   expect(dashboard.claudeLaunchCalls()).toEqual([]);
   expect(await keptStarts(dashboard)).toEqual([]);
-  await dialog.getByRole("button", { name: "Back" }).click();
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeFocused();
+  await warning.back.click();
+  await expect(startButton(dialog)).toBeFocused();
 });

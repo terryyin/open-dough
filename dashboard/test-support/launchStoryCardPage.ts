@@ -1,8 +1,7 @@
 // The page the Backlog card launch specs start from: the launch journey's
 // origin once Story A is taken (./launchJourney.ts), with Story B Ready for
 // execution and Story C not refined in the Backlog, read and settled, and
-// where each card's launch actions and dialogs are found, and the project
-// actions row's Start session button and dialog.
+// where each card's launch actions and dialogs are found.
 
 import { cpSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,7 +11,6 @@ import { githubFor } from "./dashboardTest.ts";
 import {
   expectSettledPage,
   parts,
-  sessionEntriesIn,
   storyCardSessions,
 } from "./dashboardPage.ts";
 import {
@@ -23,15 +21,21 @@ import {
 } from "./launchJourney.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { optionsDefinitionSchema } from "../src/commandOptions.ts";
-import { launchWaitMs } from "./support/launchWait.ts";
 import { defaultRepository } from "./publishedOriginBasics.ts";
 import {
   expectServedHomesReach,
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
 import { sessionDetailsControl } from "./support/sessionEntryDisclosure.ts";
-import { radio } from "./support/sessionDialog.ts";
+import {
+  chooseHost,
+  type LaunchHost,
+  radio,
+  startButton,
+  storyLaunchDialog,
+} from "./support/sessionDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
+import type { StoryWorkflow } from "./storyActionNames.ts";
 import { storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
@@ -116,24 +120,16 @@ export function backlogLaunchers(page: Page) {
     card,
     takenStoryCard: taken.getByRole("article", { name: takenStory }),
     start: (title: string) => storyStart(card(title), "execution"),
-    dialog: page.getByRole("dialog", {
-      name: "Start execution in Claude Code",
-    }),
+    dialog: storyLaunchDialog(page, "execution"),
     refine: (title: string) => storyStart(card(title), "refinement"),
-    refinementDialog: page.getByRole("dialog", {
-      name: "Start refinement in Claude Code",
-    }),
+    refinementDialog: storyLaunchDialog(page, "refinement"),
   };
 }
 
 // Starts a Backlog story's refinement in Codex from its card's dialog.
 export async function startRefinementInCodex(page: Page, title: string) {
   await (await backlogLaunchers(page).refine(title)).click();
-  await page.getByLabel("Host", { exact: true }).selectOption("codex");
-  await page
-    .getByRole("dialog", { name: "Start refinement in Codex" })
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await startButton(await chooseHost(page, "refinement", "codex")).click();
 }
 
 export async function expectNoLaunchDialog(page: Page) {
@@ -169,12 +165,18 @@ export function storyLaunchChoices(dialog: Locator) {
       await showOptions(dialog);
       await option(name).check();
     },
-    chooseHost: (host: string) =>
-      dialog.getByRole("combobox", { name: "Host" }).selectOption(host),
+    chooseHost: (workflow: StoryWorkflow, host: LaunchHost) =>
+      chooseHost(dialog.page(), workflow, host),
     chooseModel: (alias: string) => model.selectOption(alias),
+    chooseEffort: (level: string) => effort.selectOption(level),
     async showsRemovedOption(name: string, explanation: string) {
       await expect(dialog).toContainText(explanation);
       await expect(option(name)).toHaveCount(0);
+    },
+    // The dialog shows the case's explanation in place of any option.
+    async showsNoOptions(explanation: string) {
+      await expect(dialog.getByText(explanation)).toBeVisible();
+      await expect(options).toHaveCount(0);
     },
     async showsModels(selected: string, labels: string[]) {
       await expect(model).toHaveValue(selected);
@@ -193,50 +195,6 @@ export async function showsRecordedRefinementOptions(
   await expect(entry.getByText(expected, { exact: true })).toBeVisible();
 }
 
-export const startSession = (page: Page, project: string) =>
-  page.getByRole("button", { name: `Start session in ${project}` });
-
-export const startSessionDialog = (page: Page, project: string) =>
-  page.getByRole("dialog", {
-    name: `Start a session in ${project} in Claude Code`,
-  });
-
-export async function openStartSession(page: Page, project: string) {
-  await startSession(page, project).click();
-  const dialog = startSessionDialog(page, project);
-  return {
-    dialog,
-    submit: () =>
-      dialog.getByRole("button", { name: "Start", exact: true }).click(),
-  };
-}
-
-export const startSessionField = (dialog: Locator) =>
-  dialog.getByRole("textbox", {
-    name: "What would you like to talk about? (optional)",
-  });
-
 // A story launch dialog's instruction field.
 export const instructionField = (dialog: Locator) =>
   dialog.getByRole("textbox", { name: "Instruction (optional)" });
-
-// After an ad-hoc Start finishes local startup, Dashboard actions shows
-// neither progress nor a success log. Waits as long as the start itself may
-// (./support/launchWait.ts).
-export async function expectQuietAdHocActionsRow(page: Page): Promise<void> {
-  await expect(
-    parts(page).dashboardActions.getByText(/^Starting a session in /),
-  ).toHaveCount(0, { timeout: launchWaitMs });
-  await expect(parts(page).adHocStarted).toHaveCount(0);
-}
-
-// The session a Start session dialog started, as local Taken lists it once
-// startup progress has cleared. A read during the start may already list the
-// session while Local startup is still in progress, so this waits for that
-// quiet settlement, as long as the start itself may.
-export async function startedSession(page: Page): Promise<Locator> {
-  await expectQuietAdHocActionsRow(page);
-  const recent = sessionEntriesIn(parts(page).taken);
-  await expect(recent).toHaveCount(1, { timeout: launchWaitMs });
-  return recent;
-}

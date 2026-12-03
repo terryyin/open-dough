@@ -17,9 +17,9 @@ import {
   startSession,
   startSessionDialog,
   startSessionField,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
-import { recoveryOf } from "../../dashboard/test-support/responsiveRecovery.ts";
+import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import { keptSessionStarts } from "../../dashboard/test-support/support/keptSessionStart.ts";
 import {
@@ -70,7 +70,7 @@ test("a failed established session is offered for recovery and the identical Sta
   const id = failed?.id ?? "";
   const retained = `The Taken story was published. The established start was kept in workspace ~/git/open-dough/.worktrees/${slug} on branch claude/${slug}, where Continue or the same Start request can resume it.`;
   await expect(page.locator(".start-session-answer")).toContainText(retained);
-  const recovery = recoveryOf(page);
+  const recovery = parts(page).startupRecovery;
   await expect(recovery).toContainText(retained);
   await expect(recovery).toContainText(
     "no session was started. Continue resumes the kept start.",
@@ -107,7 +107,7 @@ test("a failed established session is offered for recovery and the identical Sta
       timeout: 30_000,
     })
     .toBe("launched");
-  await expect(recoveryOf(page)).toHaveCount(0);
+  await expect(parts(page).startupRecovery).toHaveCount(0);
   const [record] = (await recordsOf(
     dashboard,
     "open-dough",

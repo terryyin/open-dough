@@ -13,8 +13,11 @@ import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
 import { actionsForRuns } from "../../dashboard/test-support/support/baseCiActions.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
-
-const baseCiFailedHeading = "Base CI failed";
+import {
+  baseCiWarning,
+  startButton,
+  storyLaunchDialog,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 
 test("confirmed failure then pass starts without asking again", async ({
   page,
@@ -39,13 +42,10 @@ test("confirmed failure then pass starts without asking again", async ({
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toBeFocused();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
+  const warning = baseCiWarning(dialog, "failed");
+  await expect(warning.heading).toBeFocused();
 
   runs = actionsForRuns([
     makeMe.aCiRun
@@ -57,9 +57,7 @@ test("confirmed failure then pass starts without asking again", async ({
       .please(),
   ]);
   dashboard.claudeScenario("launched");
-  await dialog
-    .getByRole("button", { name: "Continue on failing base" })
-    .click();
+  await warning.proceed.click();
   await expect(dialog).toBeHidden();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
@@ -85,13 +83,10 @@ test("confirmed failure then a new failure at another revision asks again", asyn
   await openUntilRead(page);
   const card = parts(page).backlog.getByRole("article", { name: "Story A" });
   await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog", {
-    name: "Start execution in Claude Code",
-  });
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toBeFocused();
+  const dialog = storyLaunchDialog(page, "execution");
+  await startButton(dialog).click();
+  const warning = baseCiWarning(dialog, "failed");
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText(first.ancestor.slice(0, 7));
 
   runs = actionsForRuns([
@@ -103,12 +98,8 @@ test("confirmed failure then a new failure at another revision asks again", asyn
       })
       .please(),
   ]);
-  await dialog
-    .getByRole("button", { name: "Continue on failing base" })
-    .click();
-  await expect(
-    dialog.getByRole("heading", { name: baseCiFailedHeading }),
-  ).toBeFocused();
+  await warning.proceed.click();
+  await expect(warning.heading).toBeFocused();
   await expect(dialog).toContainText(first.head.slice(0, 7));
   await expect(dialog).toContainText(
     "The base's CI changed after it was shown; review it again.",

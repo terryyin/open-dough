@@ -20,9 +20,11 @@ import {
   installRefinementSkill,
   openTakenBacklog,
   showOptions,
+} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import {
   startSession,
   startSessionDialog,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   notRefinedStory,
   queuedDashboardRepository,
@@ -31,7 +33,10 @@ import { openInstalledStoryBoard } from "../../dashboard/test-support/installedS
 import { test as installedCodex } from "../../dashboard/test-support/support/codexStart.ts";
 import { withInstallation } from "../../dashboard/test-support/support/startOriginInstallation.ts";
 import { codexSkill } from "../../dashboard/test-support/support/codexLaunch.ts";
-import { radio } from "../../dashboard/test-support/support/sessionDialog.ts";
+import {
+  chooseHost,
+  radio,
+} from "../../dashboard/test-support/support/sessionDialog.ts";
 import { repoRoot } from "../../dashboard/test-support/support/repositoryRoot.ts";
 
 test.use({
@@ -111,23 +116,15 @@ test("story launch Host switch shows Codex options observed after the switch wit
   const asks = sessionsGets(page);
   installRefinementSkill(dashboard.home);
   codexSkill(dashboard.home, "--option-a", "Option A");
-  const { refine, refinementDialog } = await openTakenBacklog(
-    page,
-    launchJourney,
-  );
+  const { refine } = await openTakenBacklog(page, launchJourney);
 
   await expect.poll(() => asks.some((ask) => !ask.fresh)).toBe(true);
   const beforeChange = asks.length;
 
   codexSkill(dashboard.home, "--option-b", "Option B");
   await (await refine(notRefinedStory)).click();
-  await refinementDialog
-    .getByRole("combobox", { name: "Host" })
-    .selectOption("codex");
   // The dialog's accessible name follows its Host.
-  const codexDialog = page.getByRole("dialog", {
-    name: "Start refinement in Codex",
-  });
+  const codexDialog = await chooseHost(page, "refinement", "codex");
   await expect(codexDialog).toBeVisible();
   await showOptions(codexDialog);
   await expect(
