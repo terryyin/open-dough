@@ -17,23 +17,46 @@ story delivered path grammars for Markdown, JSON, CSS and YAML.
 ### Further word-emphasis follow-ups
 
 **Identity:** SEED-387#further-word-emphasis-follow-ups
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/964-emphasize-changed-characters-in-review-diffs/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f4ca5e7edb922c8e67b3b7d5e563075e1b4c18f118636d563426c4fa3d9a7a82","plan":"8b41872aa536e64caa0e895e3388d0a3f83a0493785250c0a8a37a73c704ec3c"}}
+```
 
 #### Goal
 
-A developer reviewing a story-review file diff can see finer or differently
-shaped change emphasis when whole-word block comparison is not enough: changed
-characters inside a word, related changes across separate blocks, or an
-optional side-by-side or merged inline word-diff reading.
+A developer reading a file diff in story review can see the part of an
+identifier or number that changed. Small edits in long names and values
+become easier to spot when assessing what the story changed.
 
 #### Scope
 
-- Emphasis of changed characters within a word (`limit1` → `limit2` marks the
-  changed characters, not only the whole word).
-- Relating changes across separate blocks, such as detecting moved lines.
-- A side-by-side or merged inline word-diff view that preserves line numbers and
-  line Follow up where those views still apply.
+- Within the current removed-then-added block, show character emphasis for a
+  replacement with a clear word pairing and shared text at its edges. Shared
+  text at the beginning and end reads as ordinary code. A segment inserted
+  into or removed from a paired word gets emphasis on its own side.
+- Keep block-based word emphasis for changes without a clear word pairing.
+  Unrelated rewrites stay at line-level to avoid implying a correspondence,
+  and very large blocks stay at line-level to keep the browser responsive.
+- Compose the finer ranges with the existing underline, insertion and
+  deletion semantics, syntax colors and plain text. Keep the diff's line
+  numbers, copy text and line Follow up targets.
 
-#### Notes
+#### Key examples
 
-Whole-word block emphasis in story-review diffs is already available; these
-items remain for finer or differently shaped emphasis.
+- A removed line containing just `limit1` is replaced by `limit2`. Opening the
+  diff shows `1` as a deletion and `2` as an insertion.
+- `featureOldFlag` becomes `featureNewFlag`. The diff emphasizes `Old` and
+  `New`, with `feature` and `Flag` readable as ordinary code. When
+  `readBuffer` becomes `readBigBuffer`, only `Big` is emphasized on the
+  added side. The reverse edit emphasizes `Big` on the removed side.
+- `const limit = 20;` becomes `const limit = 25;`. The diff emphasizes
+  `0` and `5` before syntax styling arrives and preserves those marks and
+  number coloring when it arrives. Copying the lines includes both complete
+  values and their line markers.
+- `return cached;` becomes `throw new Error("stale");`. The diff still reads
+  as a replacement of two whole lines.
+
+## Unqueued follow-up candidates
+
+- Relate changes across separate blocks, such as recognizing moved lines.
+- Offer a side-by-side or merged inline word-diff view. Preserve meaningful
+  line numbers and line Follow up where those views support them.
