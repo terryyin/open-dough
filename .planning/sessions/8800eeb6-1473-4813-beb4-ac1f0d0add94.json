@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8800eeb6-1473-4813-beb4-ac1f0d0add94",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T11:42:36.011Z",
+  "story": "SEED-395#richer-done-follow-up-card-cues",
+  "ranges": [
+    {
+      "base": "163ea5a90128c13eed6410eb8962ca835740a802",
+      "candidate": "3bc6774c1895eeb678522614a3d0f80370af07d3"
+    }
+  ]
+}
