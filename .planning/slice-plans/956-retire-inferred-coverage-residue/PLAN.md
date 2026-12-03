@@ -115,6 +115,13 @@ outcomes. Run the dashboard typecheck for cross-boundary imports.
 Result: Observer and the typecheck passed. The `ci-mailbox-*` and
 `ci-command-adapter*` tests also passed with the array-returning stub.
 
+## Execution complete
+
+Product advice: no change. The comparison and observer outcomes stay as plan
+953 delivered them. Retiring the legacy `not_required` reader and
+`skipWithoutProviderEvidence` remains gated on a release that no longer
+encounters those records.
+
 ## Local verification
 
 Use a fully awake Mac on AC power (`pmset -g batt` should say `AC Power`)
