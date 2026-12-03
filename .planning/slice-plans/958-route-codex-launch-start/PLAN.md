@@ -99,3 +99,15 @@ spec and adds no representation beyond reusing the existing owner.
 Slice-plan refinement was unnecessary because one Structure slice owns the
 call-site change and its focused proof. This review found no remaining
 slice-specific concerns.
+
+## Execution complete
+
+Product advice: The correction delivered its promise; the shared-Host Codex
+case now presses Start through `startButton(dialog)`. SEED-300's parent goal of
+one maintained owner for shared E2E controls remains open: about fifty direct
+`getByRole("button", { name: "Start", exact: true })` lookups remain across
+`e2e/` specs (for example `agent-launch-codex-model.spec.ts`,
+`responsive-session-start.spec.ts`, `agent-terminal-cursor-launch-page.spec.ts`).
+Consider a SEED-300 story that routes those surviving E2E Start presses through
+the launch dialog owner; `dashboard/frontend-tests/` call sites stay with the
+SEED-413 renovation.
