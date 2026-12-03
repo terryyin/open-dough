@@ -30,7 +30,6 @@ intent introduced or affected by a newly developed story.
 
 - [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage ([plan](slice-plans/953-report-a-missing-exact-run-without-inferring-coverage/PLAN.md))
-- [Catch imports missing from the shipped skills](seeds/SEED-423-shrink-the-installed-distribution.md#check-shipped-script-imports) — SEED-423#check-shipped-script-imports ([plan](slice-plans/952-catch-imports-missing-from-the-shipped-skills/PLAN.md))
 - [Speed up the review-layout cases](seeds/SEED-413-renovate-dashboard-unit-tests.md#speed-up-review-layout-cases) — SEED-413#speed-up-review-layout-cases
 
 ## Backlog list

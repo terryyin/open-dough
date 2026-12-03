@@ -96,61 +96,6 @@ integrated work. Projects install less code for deciding CI completion.
   A later exact run can supply the landing's own result on refresh. An exact
   run explicitly marked skipped by the provider still shows Skipped.
 
-<a id="check-shipped-script-imports"></a>
-
-### Catch imports missing from the shipped skills
-
-**Identity:** SEED-423#check-shipped-script-imports
-
-```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/952-catch-imports-missing-from-the-shipped-skills/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"f35c475b53b5ee2dbaf2525733f7b48ab435c672f80132768bf4707a2f298c02","plan":"1011543533f7baa97c78272c569bb910d8386910182cc19c66656699a60ffe51"}}
-```
-
-**Goal.** A maintainer moving or removing a module during Distribution
-cleanup learns in CI, before release, when a shipped script would fail to load
-a module in a client checkout. Today the payload inventory and Markdown link
-checks pass while a script imports a file that exists only in the Open Dough
-repository, and the failure first shows when a client runs the skill.
-
-**Scope.**
-
-- Required behavior. A Distribution test reads every `.mjs` file under
-  `Distribution/src/skills/` and follows each literal relative module
-  reference that loads code at runtime: static `import` and `export … from`,
-  bare `import "./…"`, `import("./…")` with a literal path, and a literal
-  `new URL("./….mjs", import.meta.url)` used to spawn a script. It passes when
-  each target is a file under `Distribution/src/skills/`. It fails, naming the
-  importing script and the specifier, for each target that resolves outside
-  that directory or does not exist, and reports every such import in one run.
-- Required restriction. References inside template text and comments are not
-  followed: generated project sources and JSDoc import types load nothing at
-  runtime, and following them would fail the check on code that works.
-- Scope limits. Bare package specifiers (`node:fs`), computed specifiers and
-  shell scripts that start `node` are not checked. The installer scripts under
-  `Distribution/src/install/` are not part of the payload and stay unchecked.
-  The test reuses the reference scanning of
-  `Distribution/evaluation/src/native-import-closure.mjs` rather than adding a
-  second parser.
-- Starting state. At `2bd56180f` all 255 shipped `.mjs` files reach only
-  shipped modules, so the check starts green.
-
-**Key examples.**
-
-- Today's tree. The check passes.
-- A shipped script gains
-  `import { isPlainObject } from "../../../install/open-dough-register-hook-events.mjs"`.
-  In this repository the import loads, because `Distribution/src/install/`
-  sits beside `skills/`; in an installed checkout `.claude/skills/` has no
-  `install/` beside it, so the script fails with `ERR_MODULE_NOT_FOUND`. The check fails and
-  names that script and that specifier.
-- A shipped script imports `./renamed-away.mjs` after its target moved. The
-  check fails and names both, without stopping at the first unreadable file.
-- A script whose template literal holds `import x from "../outside.mjs"` as
-  generated source. The check passes.
-
-**Effort hypothesis.** S. The native evaluation tool already walks literal
-relative imports for evidence hashing.
-
 <a id="decide-borrowed-checkout-refresh-rule"></a>
 
 ### Decide whether claim closure needs its own borrowed-checkout refresh rule

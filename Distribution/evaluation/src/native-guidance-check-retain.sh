@@ -39,15 +39,15 @@ native_guidance_check_case_files() {
   # Case-owned setup modules use the same import-closure owner as other
   # native journeys, including shared MakeMe builders they execute.
   # Project overlays are data, not host modules; their relative imports only
-  # become valid after materialization. Follow case-root and explicit modules.
+  # become valid after materialization. Follow case-root and explicit modules,
+  # and the closure tool itself, which decides what this list holds.
   for input in "${source_dir}/${case_path}"/*.mjs; do
     [[ ! -f ${input} ]] || modules+=("${input#"${source_dir}/"}")
   done
   if ((${#modules[@]})); then
     closure=$(node "${source_dir}/Distribution/evaluation/src/native-import-closure.mjs" \
-      "${source_dir}" "${modules[@]}") || return
-    mapfile -t case_files < <(printf '%s\n' "${case_files[@]}" "${closure}" \
-      Distribution/evaluation/src/native-import-closure.mjs | LC_ALL=C sort -u)
+      "${source_dir}" "${modules[@]}" Distribution/evaluation/src/native-import-closure.mjs) || return
+    mapfile -t case_files < <(printf '%s\n' "${case_files[@]}" "${closure}" | LC_ALL=C sort -u)
   fi
 }
 
