@@ -181,3 +181,9 @@ backup and offline restore journey) passed.
   The manifest parser ignores their `installationId`.
 - Retention covers every verified archive at the destination, whichever
   installation wrote it.
+
+## Execution complete
+
+Product advice: no backlog change. The backup keeps SEED-361's promises with
+457 fewer server lines and 18 backend cases instead of 43, each under 200 ms.
+The loopback journey still proves Settings, backup and offline restore.
