@@ -157,6 +157,15 @@ export function landedCiPassInputs(
         : { "src/app.ts": `${revision}\n` },
     });
   const git = repositoryHistoryReads(repository.please());
+  // The run CI reports as skipped at a planning-only revision.
+  const skippedRunAt = (revision: string) =>
+    makeMe.aRevisionCiRun
+      .with({
+        headSha: revision,
+        conclusion: "skipped",
+        databaseId: 900 + trunk.indexOf(revision),
+      })
+      .please();
   const runsAt: string[] = [];
   const builds: ComparisonBuildSource = {
     history: git.history,
@@ -166,11 +175,7 @@ export function landedCiPassInputs(
         const listed = answers.runs().filter((run) => run.headSha === revision);
         return Promise.resolve(
           listed.length === 0 && answers.skips?.includes(revision)
-            ? [
-                makeMe.aRevisionCiRun
-                  .with({ headSha: revision, conclusion: "skipped" })
-                  .please(),
-              ]
+            ? [skippedRunAt(revision)]
             : listed,
         );
       },
@@ -188,6 +193,7 @@ export function landedCiPassInputs(
   const pass = landedCiPass({ ...answers, builds, trunk, home });
   return {
     ...pass,
+    skippedRunAt,
     asked: {
       get runsAt() {
         return runsAt;

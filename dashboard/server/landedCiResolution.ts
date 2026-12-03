@@ -18,7 +18,7 @@ import {
   lookupResultBuild,
   type RevisionBuildSlot,
 } from "./baseCiRevisionLookup.ts";
-import type { RevisionCiBuild } from "./baseCiRevisionNearest.ts";
+import { runLinkOf, type RevisionCiBuild } from "./baseCiRevisionNearest.ts";
 import {
   baselineAncestorLimit,
   storyBranchLandedExactLookup,
@@ -146,6 +146,28 @@ export async function landedSlotResolution(
   }
 }
 
+// A final resolution resting on a skip the CI provider reported at
+// `revision`, with that skipped run as its evidence; history keeps it so a
+// skip kept without it is observed again (`./landedCiProviderSkip.ts`).
+async function withProviderSkip(
+  resolved: LandedResolution,
+  revision: string,
+  builds: ComparisonBuildSource,
+): Promise<LandedResolution> {
+  if (
+    resolved.kind === "pending" ||
+    resolved.requestedStatus?.kind !== "skipped"
+  )
+    return resolved;
+  const skipped = newestRunFor(
+    await builds.lookup.listRunsAt(revision),
+    revision,
+  );
+  return skipped === undefined
+    ? resolved
+    : { ...resolved, skippedRun: keptRunOf(runLinkOf(skipped)) };
+}
+
 // The trunk revision a pass judges later builds against, one answer for both
 // the Landed lookup and the wait for a later run; none when it is unread.
 export type TrunkRead = () => Promise<string | undefined>;
@@ -173,7 +195,14 @@ export async function landingResolution(
       "No completed CI build was found at the landed revision.",
       storyBranchLandedExactLookup(true, trunkHead),
     );
-    return await landedSlotResolution(slot, landing, trunkHead, builds, now);
+    const resolved = await landedSlotResolution(
+      slot,
+      landing,
+      trunkHead,
+      builds,
+      now,
+    );
+    return await withProviderSkip(resolved, landing.revision, builds);
   } catch {
     return unread;
   }

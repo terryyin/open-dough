@@ -107,7 +107,7 @@ missing-run gap (S final `No build`, newest T `Pending`). All of
 ### 2. Keep inferred equivalents out of current wall-time history
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 12–15 active minutes
 
 A landing with no exact run collects a gap under the existing finality
@@ -126,6 +126,22 @@ cases reached by the trace, observe the missing and legacy points, provider
 skip with timed proofless build, and an exact run at a separate landing.
 Assert the entries and prior-build reference across persistence and reread.
 Seed legacy observations only as preconditions.
+
+Accepted proof (7.3 active minutes): kept observations name the provider's
+`skippedRun`; a kept equivalent point or skip-resting gap without it is
+re-observed by collection (`skipWithoutProviderEvidence`), replacing the
+no-proof reopen flag. `landed-ci-history-legacy-skips` observes a legacy
+point turning into a `no-build` gap, a legacy no-proof gap joining run 81
+as `equivalent` with `skippedRun` saved, the exact landing keeping run 81,
+an expired gap staying expired, browse leaving bytes unchanged, and a
+second pass byte-identical. Full Dashboard backend suite (2302), frontend
+intent (399), 12 traced E2E specs (20) and Distribution history-builder
+tests pass. It replaces `landed-ci-history-no-proof-recovery`.
+The refactor pass's backend rerun timed out 20 cases at 5 s in four files
+it reaches only through shared modules (`landed-ci-adapter-repeat-comparability`,
+`ci-comparison-mounted-review`, `landed-ci-follow-up-checkout-gone`,
+`landed-ci-repeat-admission`) at load 32.8; all 22 pass rerun alone at load
+23–32 and in the accepted full run. They remain load-sensitive test defects.
 
 ### 3. Observe exact attempts and integrated validation
 

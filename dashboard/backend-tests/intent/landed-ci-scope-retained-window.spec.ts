@@ -96,6 +96,7 @@ test("an unordered twenty-first landing keeps the window until Git order shows w
   assert(sharedBuild, "Expected the shared measurement");
   const before = builder
     .recording(shared, "run/119/1", sharedBuild, "equivalent")
+    .providerSkipped(shared, { runId: 219, runAttempt: 1 })
     .please();
   await updateProjectHistory(source.id, () => before);
 

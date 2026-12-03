@@ -22,7 +22,7 @@ export function ciComparisonAnswerKey(
   return `${repository.toLowerCase()}#${identity}`;
 }
 
-// Old final Landed gap: confirmed skip unused only because the equivalent
+// Old final Landed gap: provider-reported skip unused only because the equivalent
 // build published no CI proof summary (wording from
 // `equivalentBuildUnavailableLine` for reason `none`).
 const unusedEquivalentNoProof =
