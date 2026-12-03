@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Aino-chan",
+  "email": "aino-chan@example.org",
+  "identity": "SEED-459#simplify-dashboard-story-and-session-cards",
+  "mode": "story-branch",
+  "branch": "claude/simplify-dashboard-story-and-session-cards",
+  "host": "claude"
+}
