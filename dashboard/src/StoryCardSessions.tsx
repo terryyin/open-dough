@@ -38,10 +38,11 @@ export function StoryCardSessions({
             <li key={sessionKey(record.session)}>
               <SessionEntry
                 record={record}
-                cardNamesStory
-                takesFocus={launchedHere === sessionKey(record.session)}
-                storyCardAssignments={storyCardAssignments}
-                ongoingOnStoryCard
+                placement={{
+                  kind: "ongoing",
+                  assignments: storyCardAssignments,
+                  takesFocus: launchedHere === sessionKey(record.session),
+                }}
               />
             </li>
           ))}

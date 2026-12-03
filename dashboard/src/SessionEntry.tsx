@@ -1,3 +1,14 @@
+// One kept session on its story card, in one of two placements.
+// Its native observations and supported controls stay distinct from story facts.
+// - Ongoing, on its story's card (`./StoryCardSessions.tsx`), which names its
+//   story: the card's border shows its Working (`./storyCardLiveWork.ts`), the
+//   Selected story actions open its terminal (`./SelectedWorkActions.tsx`), a
+//   single story-card assignment it repeats leaves its host and model unsaid,
+//   and the entry the developer's own launch just listed takes the keyboard.
+// - Completed (`./CompletedSessionCard.tsx`): its card decides its own facts,
+//   credit and actions and whether the card already names its story.
+// Retained entries show their listing facts.
+
 import { hasCompletionMessage } from "./completionReport.ts";
 import { sessionKey } from "./sessionReference.ts";
 import {
@@ -5,10 +16,6 @@ import {
   marksLocalDone,
   offersMarkDone,
 } from "./sessionCapabilities.ts";
-// One kept session on its story card.
-// Its native observations and supported controls stay distinct from story facts.
-// Retained entries show their listing facts.
-
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import { IconButton } from "./Icon.tsx";
@@ -35,38 +42,57 @@ import { assignedAgent } from "./launchRecord.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
 import "./agent-launch.css";
 
+export type SessionEntryPlacement =
+  | {
+      readonly kind: "ongoing";
+      readonly assignments: readonly AgentAssignment[];
+      // Set, the entry takes the keyboard.
+      readonly takesFocus: boolean;
+    }
+  | {
+      readonly kind: "completed";
+      // Set where the card listing the entry already names its session's story.
+      readonly cardNamesStory: boolean;
+      readonly facts: ReactNode;
+      readonly actions: ReactNode;
+    };
+
+// What a placement decides about the entry it shows; a completed card credits
+// its session's host itself.
+function placed(placement: SessionEntryPlacement) {
+  if (placement.kind === "ongoing")
+    return {
+      ongoing: true,
+      cardNamesStory: true,
+      takesFocus: placement.takesFocus,
+      assignment:
+        placement.assignments.length === 1
+          ? placement.assignments[0]
+          : undefined,
+      facts: undefined,
+      actions: undefined,
+    } as const;
+  return {
+    ongoing: false,
+    cardNamesStory: placement.cardNamesStory,
+    takesFocus: false,
+    assignment: undefined,
+    facts: placement.facts,
+    actions: placement.actions,
+  } as const;
+}
+
 export function SessionEntry({
   record,
-  cardNamesStory,
-  takesFocus,
-  storyCardAssignments,
-  completed,
-  ongoingOnStoryCard,
+  placement,
 }: {
   readonly record: LaunchWithState;
-  // Set where the card listing the entry already names its session's story.
-  readonly cardNamesStory: boolean;
-  // Given where the developer's own launch lists the entry, so the keyboard
-  // can land on it; set, it takes the keyboard.
-  readonly takesFocus?: boolean;
-  readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
-  // A completed session's own facts and actions, which its card decides
-  // (`./CompletedSessionCard.tsx`).
-  readonly completed?: {
-    readonly facts: ReactNode;
-    readonly actions: ReactNode;
-  };
-  // Set for an ongoing session on its story's card, whose terminal the
-  // Selected story actions open (`./SelectedWorkActions.tsx`) and whose
-  // Working the card's border shows (`./storyCardLiveWork.ts`).
-  readonly ongoingOnStoryCard?: boolean;
+  readonly placement: SessionEntryPlacement;
 }) {
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
-  const assignment =
-    cardNamesStory && storyCardAssignments?.length === 1
-      ? storyCardAssignments[0]
-      : undefined;
+  const { ongoing, cardNamesStory, takesFocus, assignment, facts, actions } =
+    placed(placement);
   const repeatedHost =
     assignment !== undefined &&
     assignment.agent === assignedAgent(record.start ?? record.preparation) &&
@@ -76,7 +102,7 @@ export function SessionEntry({
     record.request.model !== undefined &&
     assignment.model === record.request.model;
   const markedDone = record.doneAt !== undefined;
-  const { entryClass, stateWords } = shownSession(record, ongoingOnStoryCard);
+  const { entryClass, stateWords } = shownSession(record, ongoing);
   const { shownSession: shown, hostOperations } = usePageSessions();
   const localDone = marksLocalDone(hostOperations, record.session.host);
   const key = sessionKey(record.session);
@@ -96,7 +122,7 @@ export function SessionEntry({
     recordDeletable(record);
 
   useEffect(() => {
-    if (takesFocus === true) entry.current?.focus();
+    if (takesFocus) entry.current?.focus();
   }, [takesFocus]);
 
   return (
@@ -122,7 +148,7 @@ export function SessionEntry({
       <div className="session-entry-summary">
         <div className="session-entry-summary-facts">
           {stateWords}
-          {!repeatedHost && completed === undefined && (
+          {ongoing && !repeatedHost && (
             <p className="session-entry-host">
               {hostName(record.session.host)}
             </p>
@@ -152,7 +178,7 @@ export function SessionEntry({
           />
         )}
       </div>
-      {completed?.facts}
+      {facts}
       {hasCompletionMessage(record.completion) && (
         <SessionAttentionMessage
           record={record}
@@ -166,8 +192,8 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
-        {completed?.actions}
+        <LaunchSession record={record} terminalInActions={ongoing} />
+        {actions}
         <RecoverSession record={record} say={say} />
       </div>
       {markedDone && localDone && (

@@ -94,7 +94,7 @@ cases after the refactor pass merged the selected execution and ad hoc cases.
 ### 2. Retained entries use one typed placement
 
 Type: Structure
-Status: planned
+Status: done
 
 Replace `ongoingOnStoryCard`, `storyCardAssignments`, `takesFocus` and
 `completed` with the placement of one retained session. The ongoing variant
@@ -115,6 +115,12 @@ npm run --silent lint -- --authored &&
   npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/stories dashboard/frontend-tests/sessions dashboard/frontend-tests/launches &&
   env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- --workers 4 e2e/launches/agent-launch-story-card.spec.ts e2e/sessions/session-attribution.spec.ts
 ```
+
+Delivered: `SessionEntryPlacement` has `ongoing` and `completed` variants,
+and `placed()` derives the rendering decisions from it. The
+`launch-record-details.spec.ts` mount now uses a completed placement, which
+omits the host line, so slice 5's edit to that spec starts from this mount.
+The proof passed: 333 mounted cases and both e2e specs.
 
 ### 3. Completed credit tracks the allocation it renders
 
