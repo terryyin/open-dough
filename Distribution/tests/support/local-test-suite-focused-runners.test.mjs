@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { fullDashboardSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
 import {
   backend,
   e2e,
@@ -58,14 +58,14 @@ for (const runner of runners) {
 
   test(`only the ${runner.name} run's own split makes an unfiltered run focused`, () => {
     assert.equal(
-      fullDashboardSuite(["test"], { [runner.split]: "1/2" }, runner.split),
+      fullGroupSuite(["test"], { [runner.split]: "1/2" }, runner.split),
       false,
     );
     for (const other of runners
       .map(({ split }) => split)
       .filter((s) => s !== runner.split))
       assert.equal(
-        fullDashboardSuite(["test"], { [other]: "1/2" }, runner.split),
+        fullGroupSuite(["test"], { [other]: "1/2" }, runner.split),
         true,
       );
   });

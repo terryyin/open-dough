@@ -11,7 +11,7 @@ import {
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fullDashboardSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
 import {
   e2e,
   fixture,
@@ -211,7 +211,7 @@ test("independent repositories and copied non-Git runner fixtures remain usable"
   await succeeded(owner);
 });
 
-test("only an unfiltered dashboard run takes admission, including explicit worker and reporter settings", () => {
+test("only an unfiltered browser test group run takes admission, including explicit worker and reporter settings", () => {
   const split = "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT";
   for (const args of [
     [],
@@ -219,11 +219,7 @@ test("only an unfiltered dashboard run takes admission, including explicit worke
     ["test", "--workers", "2", "--reporter=list"],
     ["test", "-j3", "--timeout=1000"],
   ])
-    assert.equal(
-      fullDashboardSuite(args, {}, split),
-      true,
-      JSON.stringify(args),
-    );
+    assert.equal(fullGroupSuite(args, {}, split), true, JSON.stringify(args));
   for (const args of [
     ["probe"],
     ["--grep=needle"],
@@ -240,9 +236,9 @@ test("only an unfiltered dashboard run takes admission, including explicit worke
     ["--", "probe"],
   ])
     assert.equal(
-      fullDashboardSuite(["test", ...args], {}, split),
+      fullGroupSuite(["test", ...args], {}, split),
       false,
       JSON.stringify(args),
     );
-  assert.equal(fullDashboardSuite(["test"], { [split]: "1/2" }, split), false);
+  assert.equal(fullGroupSuite(["test"], { [split]: "1/2" }, split), false);
 });

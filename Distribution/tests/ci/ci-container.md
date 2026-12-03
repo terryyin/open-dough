@@ -6,7 +6,7 @@ Git, check it on CI's platform:
 ```sh
 scripts/ci-container.sh Distribution/tests/test-runner/test-runner-bash.sh   # chosen checks
 scripts/ci-container.sh                             # the whole suite
-scripts/ci-container.sh --dashboard                 # dashboard type-check and every browser test group
+scripts/ci-container.sh --browser-groups            # dashboard type-check and every browser test group
 ```
 
 It is for diagnosis only: neither `npm test` nor CI uses it, and ordinary runs
@@ -95,18 +95,17 @@ To refresh or investigate the contract:
    `fc-list : family` and `fc-match system-ui`. Extra Playwright dependency fonts
    are acceptable when they do not change the observed fallback/layout. Package
    presence and fontconfig output alone do not prove Chromium's selection.
-4. Replay the historical snapshots using their real CSS, lockfile and specs:
-   the first uses `dashboard/tests/intent-ci-proof.spec.ts`, the second uses
-   `dashboard/tests/intent/intent-ci-proof.spec.ts`. In the helper's built image,
-   with its same user, checkout/common-Git mounts and isolated npm volumes, run
-   `CI=true npx playwright test --config dashboard/playwright.config.ts <spec-path> --grep 'at 200% zoom' --workers=1`.
-   This is a direct in-image observation, not an extra helper option. Both
-   historical specs have no font injection. Observe the original overflow
+4. Replay the zoomed journey using its real CSS, lockfile and spec. In the
+   helper's built image, with its same user, checkout/common-Git mounts and
+   isolated npm volumes, run
+   `CI=true npx playwright test --config e2e/playwright.config.ts e2e/stories/story-readiness-accessible.spec.ts --grep 'story readiness reads preparation and progress accessibly' --workers=1`.
+   This is a direct in-image observation, not an extra helper option, with no
+   font injection. Observe the original overflow
    assertion, computed stack, viewport and Chromium's actual font (for example
    CDP `CSS.getPlatformFontsForNode`). An unrelated test failure is no replay.
 5. Check the repaired current journey with its normal stack and its retained
    injection, removing the injection only in an owned disposable copy. Restore
-   scratch edits afterwards. Finally run `scripts/ci-container.sh --dashboard`
+   scratch edits afterwards. Finally run `scripts/ci-container.sh --browser-groups`
    to cover all dashboard consumers of the image's system fonts. Run it
    under `caffeinate -s -i` on AC power.
 

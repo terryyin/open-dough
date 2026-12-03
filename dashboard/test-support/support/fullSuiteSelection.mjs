@@ -3,7 +3,7 @@
 // not turn a full suite into a focused one. Listing/UI do not own admission.
 // `splitVariable` is the configuration's own CI share setting
 // (`<prefix>_SPLIT`, ./runnerConfig.mjs).
-export function fullDashboardSuite(argv, env, splitVariable) {
+export function fullGroupSuite(argv, env, splitVariable) {
   if (splitVariable !== undefined && env[splitVariable]) return false;
   const args = argv[0] === "test" ? argv.slice(1) : argv;
   const selections =

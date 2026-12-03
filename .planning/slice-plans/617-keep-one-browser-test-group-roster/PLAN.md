@@ -160,7 +160,7 @@ stays.
 
 ### 2. Name product-wide helpers by group
 Type: Structure
-Status: planned
+Status: done
 Proof:
 1. Search the removed names (`dashboardSpecFiles`, `dashboardTestMatch`,
    `dashboardTestProjects`, `fullDashboardSuite`, `dashboard-repeat`,
@@ -179,6 +179,14 @@ callers and the live references in finding 2. Replace
 `ci-container.md`'s retired `dashboard/tests/` and
 `dashboard/playwright.config.ts` example with the current E2E spec and
 configuration.
+
+Result: the renames apply to every live caller; `ci-container.sh`'s internal
+names follow the flag (`BROWSER_GROUP_STEPS`). `ci-container.md` step 4 runs
+`e2e/stories/story-readiness-accessible.spec.ts` with `--grep` on its test
+title, since `--grep` matches test titles, not steps (it lists 1 test). The
+removed-name search finds no live hit. Focused command, backend trio (9/9),
+the extra consumers (`ci-container-admission.test.mjs` and four backend
+files, 17/17), unchanged listings, lint and typecheck passed.
 
 ### 3. Guard each CI producer workflow's setup on its own
 Type: Structure

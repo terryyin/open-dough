@@ -60,16 +60,16 @@ mkdir -- "${temporary_dir}/bin"
 cat > "${temporary_dir}/bin/docker" << 'DOCKER'
 #!/usr/bin/env bash
 for argument; do
-  [[ ${argument} != DASHBOARD_STEPS=* ]] \
-    || printf '%s\n' "${argument#DASHBOARD_STEPS=}" > "${DOCKER_STEPS}"
+  [[ ${argument} != BROWSER_GROUP_STEPS=* ]] \
+    || printf '%s\n' "${argument#BROWSER_GROUP_STEPS=}" > "${DOCKER_STEPS}"
 done
 DOCKER
 chmod +x "${temporary_dir}/bin/docker"
 (cd -- "${source_dir}" && PATH="${temporary_dir}/bin:${PATH}" \
-  DOCKER_STEPS="${temporary_dir}/steps" "${BASH}" "${script}" --dashboard)
+  DOCKER_STEPS="${temporary_dir}/steps" "${BASH}" "${script}" --browser-groups)
 sed '1a\
 node scripts/setup-native.mjs browser
-' "${temporary_dir}/steps" > "${temporary_dir}/stated-dashboard"
+' "${temporary_dir}/steps" > "${temporary_dir}/stated-groups"
 # shellcheck disable=SC2016 # Literal workflow shell.
 if ! {
   awk '
@@ -119,8 +119,8 @@ if ! {
       }
     }
   ' "${workflow}"
-} > "${temporary_dir}/ci-dashboard" \
-  || ! diff -- "${temporary_dir}/stated-dashboard" "${temporary_dir}/ci-dashboard" >&2; then
+} > "${temporary_dir}/ci-groups" \
+  || ! diff -- "${temporary_dir}/stated-groups" "${temporary_dir}/ci-groups" >&2; then
   echo 'FAIL: the lint job must type-check after npm ci, and each browser job must install Chromium before its suite.' >&2
   exit 1
 fi

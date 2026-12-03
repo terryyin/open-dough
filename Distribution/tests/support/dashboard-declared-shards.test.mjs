@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  dashboardTestMatch,
-  dashboardTestProjects,
+  groupTestMatch,
+  groupTestProjects,
 } from "../../../dashboard/test-support/support/testFiles.mjs";
 
 const workflowFile = ".github/workflows/ci.yml";
@@ -72,7 +72,7 @@ const matchedSpecs = (patterns, dashboard) =>
 test("each shard runs the specs its patterns match and the last shard the rest", () => {
   withRepository(threeShards, ({ testDir, selection, dashboard }) => {
     const shard = (split) =>
-      matchedSpecs(dashboardTestMatch(testDir, split, selection), dashboard);
+      matchedSpecs(groupTestMatch(testDir, split, selection), dashboard);
     assert.deepEqual(shard("1/3"), [
       "backend-tests/launches/start.spec.ts",
       "backend-tests/runtime/deep/production-watcher.spec.ts",
@@ -82,14 +82,14 @@ test("each shard runs the specs its patterns match and the last shard the rest",
       "backend-tests/sessions/session-b.spec.ts",
       "backend-tests/intent/new-folder.spec.ts",
     ]);
-    assert.equal(dashboardTestMatch(testDir, "1/3", selection).length, 2);
+    assert.equal(groupTestMatch(testDir, "1/3", selection).length, 2);
     assert.deepEqual(shard(undefined), specs);
   });
 });
 
 test("the production chains and the rest partition the selected shard", () => {
   withRepository(threeShards, ({ testDir, selection, dashboard }) => {
-    const [deployments, chromium] = dashboardTestProjects(
+    const [deployments, chromium] = groupTestProjects(
       testDir,
       "1/3",
       selection,
@@ -102,7 +102,7 @@ test("the production chains and the rest partition the selected shard", () => {
     assert.deepEqual(matchedSpecs(chromium.testMatch, dashboard), [
       "backend-tests/launches/start.spec.ts",
     ]);
-    const [, rest] = dashboardTestProjects(testDir, "3/3", selection);
+    const [, rest] = groupTestProjects(testDir, "3/3", selection);
     assert.equal(matchedSpecs(rest.testMatch, dashboard).length, 2);
   });
 });
@@ -114,7 +114,7 @@ for (const split of ["2/3", undefined]) {
       "2: dashboard/backend-tests/sessions/agent-*",
     ]);
     withRepository(overlapping, ({ testDir, selection }) => {
-      for (const select of [dashboardTestMatch, dashboardTestProjects]) {
+      for (const select of [groupTestMatch, groupTestProjects]) {
         assert.throws(
           () => select(testDir, split, selection),
           new Error(
@@ -132,7 +132,7 @@ for (const split of ["2/3", undefined]) {
     ]);
     withRepository(unmatched, ({ testDir, selection }) => {
       assert.throws(
-        () => dashboardTestMatch(testDir, split, selection),
+        () => groupTestMatch(testDir, split, selection),
         new Error(
           `FAIL: ${workflowFile}: pattern dashboard/backend-tests/removed/** of share 2 matches no check.`,
         ),
@@ -145,7 +145,7 @@ test("a split that is not one of the declared shards is refused naming its setti
   withRepository(threeShards, ({ testDir, selection }) => {
     for (const split of ["", "x", "0/3", "4/3", "1/2", "2/4", "1/3/3"]) {
       assert.throws(
-        () => dashboardTestMatch(testDir, split, selection),
+        () => groupTestMatch(testDir, split, selection),
         (error) =>
           error.message ===
           `FAIL: ${workflowFile}: OWN_SPLIT=${split} is not <i>/<n> with n the share count and i a share of share: [1, 2, 3].`,
@@ -162,7 +162,7 @@ test("a selection naming no job runs every spec under any split", () => {
       splitVariable: selection.splitVariable,
     };
     assert.deepEqual(
-      matchedSpecs(dashboardTestMatch(testDir, "2/3", fixtureRun), dashboard),
+      matchedSpecs(groupTestMatch(testDir, "2/3", fixtureRun), dashboard),
       specs,
     );
   });
@@ -174,7 +174,7 @@ test("a last shard the patterns leave empty selects no spec rather than every sp
     "2: dashboard/backend-tests/sessions/**",
   ]);
   withRepository(claimed, ({ testDir, selection }) => {
-    const matches = dashboardTestProjects(testDir, "3/3", selection).flatMap(
+    const matches = groupTestProjects(testDir, "3/3", selection).flatMap(
       (project) => project.testMatch,
     );
     assert.equal(matches.length, 0);

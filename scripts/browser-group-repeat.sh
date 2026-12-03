@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs one browser test group repeatedly on this machine and reports each run:
-#   bash scripts/dashboard-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
+#   bash scripts/browser-group-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]
 # Runs `npm run <group command> -- [spec…]`, where the group command is one
 # in the browser test group roster
 # (dashboard/test-support/support/browserTestGroups.mjs). The runs use
@@ -23,13 +23,13 @@
 # is removed. A failing run that names no kept
 # directory shows its last output lines instead. Exits 0 only when every run
 # passed, 1 otherwise; a malformed repetition count is refused (exit 2).
-# DASHBOARD_REPEAT_SUITE and DASHBOARD_REPEAT_INSTALL replace `npm run
+# BROWSER_GROUP_REPEAT_SUITE and BROWSER_GROUP_REPEAT_INSTALL replace `npm run
 # --silent` (given the group command, `--` and the specs) and the install
 # command, for the script's own check.
 set -euo pipefail
 
 usage() {
-  printf '%s\nUsage: bash scripts/dashboard-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]\n' "$1" >&2
+  printf '%s\nUsage: bash scripts/browser-group-repeat.sh <repetitions> <group command> [--load] [--fresh] [spec…]\n' "$1" >&2
   exit 2
 }
 
@@ -76,10 +76,10 @@ condition=''
 readonly condition
 checkout=$(git rev-parse --show-toplevel)
 readonly checkout
-read -r -a suite <<< "${DASHBOARD_REPEAT_SUITE:-npm run --silent} ${group} --"
-read -r -a install <<< "${DASHBOARD_REPEAT_INSTALL:-npm ci --no-audit --no-fund}"
+read -r -a suite <<< "${BROWSER_GROUP_REPEAT_SUITE:-npm run --silent} ${group} --"
+read -r -a install <<< "${BROWSER_GROUP_REPEAT_INSTALL:-npm ci --no-audit --no-fund}"
 
-work_dir=$(mktemp -d "${TMPDIR:-/tmp}/dough-dashboard-repeat.XXXXXX")
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/dough-browser-group-repeat.XXXXXX")
 worktree=''
 suite_pid=''
 burners=()

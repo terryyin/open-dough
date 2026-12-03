@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dashboardBrowserArgs } from "./browserArgs.ts";
 import { acquireLocalSuite } from "../../../scripts/local-test-suite.mjs";
-import { fullDashboardSuite } from "./fullSuiteSelection.mjs";
+import { fullGroupSuite } from "./fullSuiteSelection.mjs";
 import { remainingSuiteTime } from "./suiteDeadline.mjs";
 import { browserGroupSelection } from "./browserTestGroups.mjs";
 import {
@@ -18,11 +18,7 @@ import {
   groupRunSettings,
   runnerVariables,
 } from "./runnerSettings.mjs";
-import {
-  dashboardTestMatch,
-  dashboardTestProjects,
-  runOutputs,
-} from "./testFiles.mjs";
+import { groupTestMatch, groupTestProjects, runOutputs } from "./testFiles.mjs";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -79,7 +75,7 @@ async function prepareGroupRun(variables, outputs) {
   if (
     runner &&
     !process.env["CI"] &&
-    fullDashboardSuite(process.argv.slice(2), process.env, variables.split)
+    fullGroupSuite(process.argv.slice(2), process.env, variables.split)
   )
     await acquireLocalSuite(repository);
 
@@ -235,7 +231,7 @@ export function focusedRun(group, env, selected = {}) {
   const selection = { ...browserGroupSelection(group), ...selected };
   return {
     options: run.options,
-    testMatch: dashboardTestMatch(directory, run.split, selection),
-    projects: dashboardTestProjects(directory, run.split, selection, run.ci),
+    testMatch: groupTestMatch(directory, run.split, selection),
+    projects: groupTestProjects(directory, run.split, selection, run.ci),
   };
 }

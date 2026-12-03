@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# scripts/ci-container.sh [--dashboard] [path…]
+# scripts/ci-container.sh [--browser-groups] [path…]
 #
 # Diagnosis only: runs chosen checks (scripts/test.sh with the given paths, or
-# the whole suite when none) on CI's platform, or with --dashboard CI's
+# the whole suite when none) on CI's platform, or with --browser-groups CI's
 # dashboard type-check and every browser test group, unsharded. Both run with
 # CI=true, as CI does: the container cannot see host processes, so it stays
 # out of the host's local full-suite admission and takes CI's job default.
@@ -19,9 +19,9 @@ set -euo pipefail
 readonly ubuntu_version=24.04
 # The bare image needs Chromium's system dependencies; native CI already has
 # them. The image runs this bootstrap as root, pinned to the locked version.
-# The container then runs CI's dashboard checks without the shard split;
+# The container then runs CI's browser test groups without the shard split;
 # Distribution/tests/ci/ci-container.sh checks the bootstrap and shared checks separately.
-readonly dashboard_install='npx playwright install --with-deps chromium'
+readonly browser_install='npx playwright install --with-deps chromium'
 
 if ! command -v docker > /dev/null 2>&1; then
   printf 'ci-container.sh: no container runtime: docker is not on PATH.\n' >&2
@@ -29,19 +29,19 @@ if ! command -v docker > /dev/null 2>&1; then
   exit 1
 fi
 
-dashboard=false
-dashboard_steps=''
+browser_groups=false
+browser_group_steps=''
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-if [[ ${1:-} == --dashboard ]]; then
-  dashboard=true
+if [[ ${1:-} == --browser-groups ]]; then
+  browser_groups=true
   shift
   if (($#)); then
-    printf 'ci-container.sh: --dashboard runs every browser test group whole and takes no paths.\n' >&2
+    printf 'ci-container.sh: --browser-groups runs every browser test group whole and takes no paths.\n' >&2
     exit 2
   fi
   # The type-check, then each browser test group's command from the roster.
   # shellcheck disable=SC2016 # JavaScript.
-  dashboard_steps=$(cd -- "${source_dir}" && node --input-type=module -e '
+  browser_group_steps=$(cd -- "${source_dir}" && node --input-type=module -e '
     const { browserTestGroups } = await import("./dashboard/test-support/support/browserTestGroups.mjs");
     console.log(["typecheck:dashboard", ...browserTestGroups.map((group) => group.command)].map((command) => `npm run ${command}`).join("\n"));
   ')
@@ -117,7 +117,7 @@ RUN arch=\$(dpkg --print-architecture) && [ "\$arch" != amd64 ] || arch=x64; \\
  && file=\$(curl -fsSL "\$base/SHASUMS256.txt" | awk -v a="linux-\$arch.tar.xz" '\$2 ~ a"\$" { print \$2 }') \\
  && curl -fsSL "\$base/\$file" | tar -xJ -C /usr/local --strip-components=1 \\
       --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md
-RUN ${dashboard_install/npx playwright/npx --yes playwright@${playwright_version}} \\
+RUN ${browser_install/npx playwright/npx --yes playwright@${playwright_version}} \\
  && chmod -R a+rX /ms-playwright && rm -rf /root/.npm
 DOCKERFILE
 )
@@ -142,7 +142,7 @@ run_args=(run --rm --init --user "${user}" --workdir "${work_dir}"
   --env HOME=/tmp/home --env npm_config_cache=/npm-cache
   --env npm_config_update_notifier=false
   --env "SOURCE_DIR=${source_dir}" --env "COMMON_DIR=${common_dir}"
-  --env "DASHBOARD=${dashboard}" --env "DASHBOARD_STEPS=${dashboard_steps}"
+  --env "BROWSER_GROUPS=${browser_groups}" --env "BROWSER_GROUP_STEPS=${browser_group_steps}"
   --volume "${source_dir}:${source_dir}"
   --volume "${modules_volume}:${source_dir}/node_modules"
   --volume "${cache_volume}:/npm-cache")
@@ -164,9 +164,9 @@ ls -a -- "${SOURCE_DIR}" "${COMMON_DIR}" > /dev/null
 mkdir -p -- "${HOME}"
 (cd -- "${SOURCE_DIR}" && npm ci --no-audit --no-fund --loglevel=error)
 printf "ci-container: %s, node %s\n" "$(git --version)" "$(node --version)"
-if [[ ${DASHBOARD} == true ]]; then
+if [[ ${BROWSER_GROUPS} == true ]]; then
   cd -- "${SOURCE_DIR}"
-  CI=true exec bash -euo pipefail -c "${DASHBOARD_STEPS}"
+  CI=true exec bash -euo pipefail -c "${BROWSER_GROUP_STEPS}"
 fi
 CI=true exec bash "${SOURCE_DIR}/scripts/test.sh" "$@"
 '

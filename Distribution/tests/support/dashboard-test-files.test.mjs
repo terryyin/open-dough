@@ -14,7 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { dashboardTestProjects } from "../../../dashboard/test-support/support/testFiles.mjs";
+import { groupTestProjects } from "../../../dashboard/test-support/support/testFiles.mjs";
 import { remainingSuiteTime } from "../../../dashboard/test-support/support/suiteDeadline.mjs";
 
 // A fixture runner naming no CI job, which runs every spec under its roots.
@@ -57,7 +57,7 @@ test("discovery never walks a run's output while Playwright changes it", () => {
     chmodSync(join(path, traces), 0);
     try {
       const own = { ...scratch, roots: ["tests"] };
-      const [, chromium] = dashboardTestProjects(directory, undefined, own);
+      const [, chromium] = groupTestProjects(directory, undefined, own);
       assert.equal(chromium.testMatch.length, 2);
       assert.equal(matched(chromium.testMatch, join(path, files[0])), 1);
       assert.equal(matched(chromium.testMatch, join(path, files[1])), 1);
@@ -98,7 +98,7 @@ test("unsharded projects include new specs", () => {
   const files = ["runtime/production-watcher-updates.spec.ts", "dom.spec.ts"];
   const own = { ...scratch, roots: ["."] };
   withSpecDirectory(files, (directory, path) => {
-    const projects = dashboardTestProjects(directory, undefined, own);
+    const projects = groupTestProjects(directory, undefined, own);
     assert.equal(matched(projects[0].testMatch, join(path, files[0])), 1);
     assert.equal(matched(projects[1].testMatch, join(path, files[1])), 1);
   });

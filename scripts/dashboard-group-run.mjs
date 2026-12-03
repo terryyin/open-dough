@@ -22,7 +22,7 @@ import {
   groupRunSettings,
   vitestRunDirectory,
 } from "../dashboard/test-support/support/runnerSettings.mjs";
-import { fullDashboardSuite } from "../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { fullGroupSuite } from "../dashboard/test-support/support/fullSuiteSelection.mjs";
 import { remainingSuiteTime } from "../dashboard/test-support/support/suiteDeadline.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
@@ -90,7 +90,7 @@ export async function runDashboardGroup({ group, vitestConfig, engine, name }) {
       delete process.env.FORCE_COLOR;
       delete process.env.NO_COLOR;
       process.env.NODE_DISABLE_COMPILE_CACHE = "1";
-      if (fullDashboardSuite(argv, process.env, splitSetting))
+      if (fullGroupSuite(argv, process.env, splitSetting))
         release = await acquireLocalSuite(repository, { signal: stop.signal });
       vitest = await prepareVitest({
         config: vitestConfigFile,

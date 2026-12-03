@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, expect, test } from "vitest";
-import { dashboardTestProjects } from "../../test-support/support/testFiles.mjs";
+import { groupTestProjects } from "../../test-support/support/testFiles.mjs";
 
 // A runner directory holding two production chains and two ordinary specs.
 const directory = mkdtempSync(path.join(tmpdir(), "dough-scheduling-"));
@@ -24,7 +24,7 @@ for (const file of [...chains, ...ordinary])
   writeFileSync(path.join(directory, file), "");
 
 function projects(ci: boolean) {
-  return dashboardTestProjects(
+  return groupTestProjects(
     pathToFileURL(`${directory}/`),
     undefined,
     { roots: ["."], splitVariable: "UNSET_SPLIT" },

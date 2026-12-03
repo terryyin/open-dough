@@ -10,7 +10,7 @@ import { repoRoot } from "./repositoryRoot.ts";
 import { runnerVariables } from "./runnerSettings.mjs";
 import {
   ciGroupSelection,
-  dashboardTestMatch,
+  groupTestMatch,
   declaredShards,
 } from "./testFiles.mjs";
 
@@ -71,7 +71,7 @@ export function splitExcluding(
   const count = shards.length;
   const excluding = shards.find(
     (shard) =>
-      !dashboardTestMatch(
+      !groupTestMatch(
         pathToFileURL(`${path.join(repoRoot, group.directory)}/`),
         `${shard}/${String(count)}`,
         selection,
