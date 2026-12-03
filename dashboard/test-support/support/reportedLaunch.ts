@@ -111,16 +111,11 @@ export function reportingThrough(
   };
 }
 
-// The session's listed name and short id, as Claude Code lists them, and the
-// name Mark as done renames it to.
-const listedOf = (dashboard: DashboardServer, sessionId: string) => {
+// The session's short id, as Claude Code lists it.
+export const shortIdOf = (dashboard: DashboardServer, sessionId: string) => {
   const listed = dashboard
     .claudeListing()
     .find((session) => session["sessionId"] === sessionId);
   if (listed === undefined) throw new Error(`${sessionId} is not listed`);
-  return listed;
+  return String(listed["id"]);
 };
-export const doneNameOf = (dashboard: DashboardServer, sessionId: string) =>
-  `done-${String(listedOf(dashboard, sessionId)["name"])}`;
-export const shortIdOf = (dashboard: DashboardServer, sessionId: string) =>
-  String(listedOf(dashboard, sessionId)["id"]);

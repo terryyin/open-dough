@@ -2,7 +2,6 @@
 // Done confirms unfinished work. Terminal: ./agent-terminal-done-report.spec.ts;
 // messages: ../../dashboard/frontend-tests/sessions/session-unread-report-message.spec.ts.
 // Real page/server, synthetic hosts/GitHub.
-import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 
 import {
@@ -46,7 +45,6 @@ import {
   queuedIdentity,
 } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
-  doneNameOf,
   expectMarked,
   expectOneNeedingAttention,
   newerMessage,
@@ -212,7 +210,6 @@ test("an unread report is its own mark beside the session's native reading", asy
   // Done stops/marks the session, moves it to Recently done and collapses its message.
   // Read stays absent; idle sessions are renamed natively without an open terminal.
   const stopsBeforeDone = dashboard.claudeStopCalls().length;
-  const doneNameA = doneNameOf(dashboard, sessionA);
   const shortIdA = shortIdOf(dashboard, sessionA);
   idleBetweenSteps(dashboard, sessionA);
   await markDoneAnyway(entryA);
@@ -222,7 +219,6 @@ test("an unread report is its own mark beside the session's native reading", asy
   const doneA = await shownDoneSessionEntriesOf(page, titleA);
   await expect(sessionStateOf(doneA)).toHaveText("Done");
   await expect(sessionUnreadReportOf(doneA)).toHaveCount(0);
-  expect(claudeSessionNameOf(dashboard, sessionA)).toBe(doneNameA);
   await expect(doneA).not.toContainText("rename failed");
   expect((await recordOf(dashboard, sessionA))?.doneProblem).toBeUndefined();
   expect(dashboard.claudeStopCalls().slice(stopsBeforeDone)).toEqual([

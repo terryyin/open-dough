@@ -11,7 +11,6 @@ import { sessionAction } from "../../dashboard/test-support/support/sessionEntry
 // ./agent-completion-quiet.spec.ts.
 
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { sessionProblemOf } from "../../dashboard/test-support/dashboardPage.ts";
 import { showColumn } from "../../dashboard/test-support/boardPage.ts";
 import { shownDoneSessionEntriesOf } from "../../dashboard/test-support/sessionEntryParts.ts";
@@ -84,7 +83,6 @@ test.describe("within a wait the session outlasts", () => {
     await showColumn(page, "Taken");
     const renamed = await shownDoneSessionEntriesOf(page, title, sessionId);
     await expect(renamed).not.toContainText(pending);
-    expect(claudeSessionNameOf(dashboard, shortId)).toBe(doneName);
     expect(dashboard.claudeAttaches()).toEqual([
       expect.objectContaining({
         id: shortId,

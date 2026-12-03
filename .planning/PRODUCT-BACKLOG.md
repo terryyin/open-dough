@@ -28,8 +28,10 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Correct live-work color and session entry modes](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#correct-live-work-color-and-session-entry-modes) — SEED-459#correct-live-work-color-and-session-entry-modes ([plan](slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md))
 - [Richer Done follow-up card cues](seeds/SEED-395-richer-done-follow-up-card-cues.md#richer-done-follow-up-card-cues) — SEED-395#richer-done-follow-up-card-cues ([plan](slice-plans/963-richer-done-follow-up-card-cues/PLAN.md))
+- [Further word-emphasis follow-ups](seeds/SEED-387-deferred-syntax-styling-follow-ups.md#further-word-emphasis-follow-ups) — SEED-387#further-word-emphasis-follow-ups ([plan](slice-plans/964-emphasize-changed-characters-in-review-diffs/PLAN.md))
+- [Speed up production watcher policy proof](seeds/SEED-460-ad-hoc-work.md#ad-hoc-work) — SEED-460#ad-hoc-work
+- [Simplify dashboard backup and its backend tests](seeds/SEED-461-ad-hoc-work.md#ad-hoc-work) — SEED-461#ad-hoc-work
 
 ## Backlog list
 
@@ -40,7 +42,6 @@ intent introduced or affected by a newly developed story.
 - [Run Open Dough tasks in the cloud](seeds/SEED-339-dashboard-cloud-agent-launches.md#run-open-dough-tasks-in-the-cloud) — SEED-339#run-open-dough-tasks-in-the-cloud
 - [View token usage for dashboard-launched Cursor tasks](seeds/SEED-360-cursor-task-token-usage.md#view-cursor-task-token-usage) — SEED-360#view-cursor-task-token-usage
 - [Reorder backlog stories in the dashboard](seeds/SEED-386-reorder-backlog-stories-in-the-dashboard.md#reorder-backlog-stories-in-the-dashboard) — SEED-386#reorder-backlog-stories-in-the-dashboard
-- [Further word-emphasis follow-ups](seeds/SEED-387-deferred-syntax-styling-follow-ups.md#further-word-emphasis-follow-ups) — SEED-387#further-word-emphasis-follow-ups
 - [Deferred submit-and-close follow-ups](seeds/SEED-398-deferred-submit-and-close-follow-ups.md#deferred-submit-and-close-follow-ups) — SEED-398#deferred-submit-and-close-follow-ups
 - [Introduce Cucumber to E2E Test](seeds/SEED-405-introduce-cucumber-to-e2e-test.md#introduce-cucumber-to-e2e-test) — SEED-405#introduce-cucumber-to-e2e-test
 - [Recover expired session reviews from Git history](seeds/SEED-418-review-published-session-changes.md#recover-expired-session-reviews) — SEED-418#recover-expired-session-reviews

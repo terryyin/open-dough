@@ -114,8 +114,9 @@ export function CompletedSessionCard({
     return (
       <SessionEntry
         record={retained}
-        cardNamesStory={ownSession(retained, story)}
-        completed={{
+        placement={{
+          kind: "completed",
+          cardNamesStory: ownSession(retained, story),
           facts: (
             <>
               <p className="session-workflow">

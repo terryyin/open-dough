@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sessionId": "c899aa98-cca5-4426-9a15-94458d0cf8f6",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T12:27:09.497Z",
+  "story": "SEED-459#correct-live-work-color-and-session-entry-modes",
+  "ranges": [
+    {
+      "base": "aad8c75ce6ed488fa66638fda10707cf8f6cc2a0",
+      "candidate": "6b6d0218706cf81a1c04ca3f88e5b898171064d6"
+    },
+    {
+      "base": "6b6d0218706cf81a1c04ca3f88e5b898171064d6",
+      "candidate": "f0a64b51012f17ad44d0eb749da4595f2e63d3e1"
+    },
+    {
+      "base": "f0a64b51012f17ad44d0eb749da4595f2e63d3e1",
+      "candidate": "d2e5e18e5411e35c3091f8eb61041d0b7ee4192c"
+    },
+    {
+      "base": "d2e5e18e5411e35c3091f8eb61041d0b7ee4192c",
+      "candidate": "d37f6e431706ff721ece7d7e27fb1f3431f94c78"
+    },
+    {
+      "base": "d37f6e431706ff721ece7d7e27fb1f3431f94c78",
+      "candidate": "28cc596d1ee305f31a728791017a2681ebf0f4f3"
+    },
+    {
+      "base": "28cc596d1ee305f31a728791017a2681ebf0f4f3",
+      "candidate": "1b756b29b850ace3b89734e32f73a3bff82879b8"
+    },
+    {
+      "base": "1b756b29b850ace3b89734e32f73a3bff82879b8",
+      "candidate": "14f72e776228610112d7d1380d136292e78e5d57"
+    },
+    {
+      "base": "14f72e776228610112d7d1380d136292e78e5d57",
+      "candidate": "2deba84820e75bb6287fc431d062eeaa00bc7e21"
+    },
+    {
+      "base": "2deba84820e75bb6287fc431d062eeaa00bc7e21",
+      "candidate": "0f31bd24f18794aed55ac93e3d572bf1871214b7"
+    }
+  ]
+}
