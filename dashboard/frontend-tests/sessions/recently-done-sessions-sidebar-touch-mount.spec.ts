@@ -8,6 +8,7 @@ import {
   tapWhereShown,
   useTouchScreen,
 } from "../navigation/board-touch-page.ts";
+import { recentlyDone } from "./recently-done-column-page.ts";
 import { ageShown, mountSessions } from "./recently-done-sidebar-mount-page.ts";
 
 test("a tap on a Done row's Session details shows its completion and identity, not its launch", async () => {
@@ -57,3 +58,80 @@ test("a tap on a Done row's Session details shows its completion and identity, n
       .query(),
   ).toBeNull();
 });
+
+const sourceStory = "SEED-903#unlisted-follow-up-source";
+const sourceSession = { host: "claude", sessionId: "source-session" } as const;
+
+test.each([
+  {
+    kind: "a saved story target",
+    saved: {
+      followUp: makeMe.aFollowUp.ofStory(sourceStory, "a".repeat(40)).please(),
+    },
+  },
+  {
+    kind: "a session target with a story binding",
+    saved: {
+      followUp: makeMe.aFollowUp.ofSession(sourceSession).please(),
+      storyIdentity: sourceStory,
+    },
+  },
+  {
+    kind: "a session target with a legacy story binding",
+    saved: {
+      followUp: {
+        ...makeMe.aFollowUp.ofSession(sourceSession).please(),
+        storyIdentity: sourceStory,
+      },
+    },
+  },
+])(
+  "a Done follow-up reveals its unlisted source from $kind",
+  async ({ saved }) => {
+    await useTouchScreen();
+    const title = "Clarify when the pause ends";
+    const completedAt = minutesAgo(2);
+    const done = makeMe.aLaunchRecord
+      .adHoc({ title, ...saved })
+      .launchedAt(minutesAgo(5))
+      .markedDoneAt(completedAt)
+      .please();
+    const shown = await mountSessions(
+      makeMe.aMachineAnswer.observingDone(done).please(),
+    );
+    await shown.header.click();
+    const disclosure = shown.region.getByText("Session details", {
+      exact: true,
+    });
+    await expect.element(disclosure).toBeVisible();
+    await tapWhereShown(disclosure.element());
+
+    const details = disclosure.element().closest("details");
+    if (details === null) throw new Error("No Session details.");
+    const facts = page.elementLocator(details);
+    const sourceCue = `Follow-up of ${sourceStory}`;
+    await expect
+      .element(facts.getByText(sourceCue, { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(facts.getByText(sourceStory, { exact: true }))
+      .not.toBeInTheDocument();
+    await expect.element(facts.getByText(title, { exact: true })).toBeVisible();
+    await expect
+      .element(
+        facts.getByText(`Completed ${new Date(completedAt).toLocaleString()}`, {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    expect(
+      shown.select(title).element().getAttribute("title")?.split("\n"),
+    ).toContain(sourceCue);
+    await expect
+      .element(shown.open(title))
+      .toHaveAccessibleName("Open terminal");
+    await expect
+      .element(recentlyDone().getByRole("article"))
+      .not.toBeInTheDocument();
+  },
+);

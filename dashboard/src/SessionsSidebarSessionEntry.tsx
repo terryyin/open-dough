@@ -10,9 +10,10 @@ import { sessionKey } from "./sessionReference.ts";
 // across the entry, its words hidden from sight for assistive technology. The
 // state as a card entry shows it (`shownSession`), with any unread report's
 // words, the project and workflow, the model asked for, and the launch or
-// completion time are its tooltip. With coarse input, Session details reveals
-// those same facts, the full title and story identity before opening. The
-// entry's row control is named by its title; in the open list and Running
+// completion time are its tooltip, along with a Done follow-up's saved source.
+// With coarse input, Session details reveals those same facts, the full title
+// and story identity before opening. The entry's row control is named by
+// its title; in the open list and Running
 // Cursor sessions it opens, going to its story and session (`./PageFrame.tsx`).
 // In Recently done sessions the row control selects instead
 // (`./recentlyDoneSelection.ts`): pressed, and ringed inside, while chosen,
@@ -58,6 +59,15 @@ function choiceWords(choice: RecentlyDoneChoice | undefined) {
     : choice?.kind === "unknown"
       ? `Its published done story could not be checked. ${choice.problem} Select again to check again.`
       : undefined;
+}
+
+function completedFollowUpStory({ doneAt, request }: LaunchWithState) {
+  if (doneAt === undefined || request.workflow !== "ad-hoc") return undefined;
+  const { followUp, storyIdentity } = request;
+  if (followUp === undefined) return undefined;
+  return "story" in followUp
+    ? followUp.story.identity
+    : (storyIdentity ?? followUp.storyIdentity);
 }
 
 export function SessionsSidebarSessionEntry({
@@ -115,6 +125,7 @@ export function SessionsSidebarSessionEntry({
     completedAt !== undefined
       ? `Completed ${completedAt.toLocaleString()}`
       : `${record.firstInput !== undefined && record.firstInput.state !== "confirmed" ? "Conversation created" : "Launched"} ${launchedAt.toLocaleString()}`;
+  const followUpStory = completedFollowUpStory(record);
   const facts = [
     ...(needsReview
       ? [
@@ -125,6 +136,7 @@ export function SessionsSidebarSessionEntry({
     note === undefined ? label : `${label}: ${note}`,
     ...(unreadReportWords === undefined ? [] : [unreadReportWords]),
     `${projectLabel(projects, source)} · ${name}`,
+    ...(followUpStory === undefined ? [] : [`Follow-up of ${followUpStory}`]),
     ...(modelWords === undefined ? [] : [modelWords]),
     whenWords,
   ];
@@ -220,7 +232,9 @@ export function SessionsSidebarSessionEntry({
         </summary>
         <div className="sessions-sidebar-session-entry-facts">
           <p>{title}</p>
-          {identity !== undefined && <p>{identity}</p>}
+          {identity !== undefined && identity !== followUpStory && (
+            <p>{identity}</p>
+          )}
           {facts.map((fact) => (
             <p key={fact}>{fact}</p>
           ))}

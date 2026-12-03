@@ -110,7 +110,7 @@ active-story membership. The checkout proof record is
 ### 2. Read the source of a closed follow-up in the sidebar
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: opening Session details for a closed story follow-up shows its
 source even when there is no source card in the Board window. The row
@@ -128,6 +128,15 @@ normal Done and current-access checks from the sidebar suites. Run
 
 Sizing: 10 active minutes. The scratch mount exercised the saved source
 through the real disclosure on an unlisted record.
+
+Accepted proof: authored lint and 17 mounted Chromium cases passed after
+the independent review. The touch disclosure and tooltip identify a saved
+story target with no top-level binding, a session target with the current
+binding, and one with a legacy nested binding. The disclosure still shows
+the follow-up title and completion, and its row offers Open terminal. It
+shows the labeled source once when the stored story identity matches.
+The checkout proof record is
+`open-dough/evidence/slice-2-refactor.log.run.json` under its Git directory.
 
 ### 3. Open an earlier follow-up in Intent
 
@@ -196,3 +205,5 @@ No remaining slice-specific concern was found.
 - GitHub Actions `ci.yml` (CI) observes the remote story branch. Codex
   coordinator `codex-c2268a79`, stream `/tmp/dough-ci-501/watch-XRIVei`, PID
   `33648`, command session `57392`, yielded cell `g141:9`.
+- Slice 1 accepted on the remote story branch at
+  `06d0e90abb85cb35bca8c5c699db8124953f5d0f`.
