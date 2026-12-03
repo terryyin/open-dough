@@ -5,6 +5,8 @@
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 
 import {
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   sessionUnreadReportOf,
   storyCardAttentionOf,
@@ -114,7 +116,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   await expect(badge).toHaveCount(0);
   await expect(storyCardAttentionOf(cardA)).toHaveCount(0);
   await expect(storyCardUnreadReportsOf(cardA)).toHaveText("1 unread report");
-  await expect(sessionStateOf(cardA)).toHaveText("Working");
+  await expectSessionReads(cardA, workingByCardBorder);
   await expect(sessionUnreadReportOf(cardA)).toHaveText(unreadWords);
 
   // 3. Then waiting for input: into the attention group, counted, marked.
@@ -171,7 +173,7 @@ test("an unread report is its own mark beside the session's native reading", asy
   );
   await expectCollapsed(messageA, "Completed with attention");
   await expectSessionsSidebarSessionEntryShown(rowA, "Working", "working");
-  await expect(sessionStateOf(cardA)).toHaveText("Working");
+  await expectSessionReads(cardA, workingByCardBorder);
   await expect(await sessionAction(entryA, "Mark as done")).toBeVisible();
   expect(await sidebarTitles(page)).toEqual([titleB, titleA]);
   await expect(storyCardUnreadReportsOf(cardB)).toHaveText("1 unread report");

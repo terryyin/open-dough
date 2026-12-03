@@ -45,7 +45,8 @@ test("a working Cursor entry keeps its resume command selectable and reports cop
   const session = sessionEntry(
     page.getByRole("article", { name: "Execution session" }),
   );
-  await expect.element(session.state).toHaveTextContent("Working");
+  // Its card's moving border, not the entry, says Working.
+  await expect.element(session.state).not.toBeInTheDocument();
   await expect
     .element(session.entry.getByText("Cursor", { exact: true }))
     .toBeVisible();

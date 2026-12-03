@@ -41,7 +41,7 @@ test("a compact session discloses technical details and secondary actions withou
   const effort = session.entry.getByText("Effort: medium (requested)", {
     exact: true,
   });
-  await expect.element(session.state).toHaveTextContent("Working");
+  await session.reads("Working");
   await expect
     .element(session.details)
     .toHaveAttribute("aria-expanded", "false");

@@ -20,6 +20,7 @@ import {
   sessionNamedBy,
   storyCardSessionOf,
   shownDoneSessionEntriesOf,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   openTakenBacklog,
@@ -57,7 +58,7 @@ async function openWorkingStory(
   const reads = await watchRecordReads(page);
   const { card } = await openTakenBacklog(page, launchJourney);
   const entry = storyCardSessionOf(card(readyStory), "Execution");
-  await expectSessionShown(entry, "Working", false);
+  await expectSessionShown(entry, workingByCardBorder, false);
   await expect(await storyInspect(card(readyStory))).toBeEnabled();
   await markNotReloaded(page);
   expect(await sessionNamedBy(entry)).toBe(session);
@@ -74,7 +75,7 @@ test("a host change shows on its entry within one pace, without a reload", async
 
   await test.step("a pace with nothing changed is answered unchanged", async () => {
     expect(await answeredDuring()).toEqual({ held: true, unchanged: true });
-    await expectSessionShown(entry, "Working", false);
+    await expectSessionShown(entry, workingByCardBorder, false);
   });
 
   await test.step("a blocked session needs input within one pace", async () => {
@@ -156,7 +157,7 @@ test("attention stays through the terminal, and once marked done no host change 
   await test.step("resumed work clears it, and a finished turn asks for review", async () => {
     dashboard.claudeSessionBecomes(session, "working");
     await passOnePace();
-    await expectSessionShown(entry, "Working", false);
+    await expectSessionShown(entry, workingByCardBorder, false);
     dashboard.claudeSessionBecomes(session, "done-live");
     await passOnePace();
     await expectSessionShown(entry, "Ready for review", true);

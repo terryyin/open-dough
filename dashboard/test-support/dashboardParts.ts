@@ -2,8 +2,9 @@
 // the page gives it. Every journey looks the parts up here, so a part is named
 // in one place.
 
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { storyCardDoneClass } from "../src/storyCardDone.ts";
+import { storyCardWorkingClass } from "../src/storyCardLiveWork.ts";
 
 export function parts(page: Page) {
   const board = page.getByRole("region", { name: "Board" });
@@ -171,6 +172,34 @@ export const sessionEntryShowing = (scope: Locator, key: string) =>
 // Recently done.
 export const sessionStateOf = (entry: Locator) =>
   entry.locator(".session-state");
+
+// An ongoing session on its story's card reads Working only by that card's
+// moving border (`../src/storyCardLiveWork.ts`), with no state words; every
+// other entry, and every other state, reads its words.
+export const workingByCardBorder = Symbol("Working by its card's border");
+export type SessionReading = string | typeof workingByCardBorder;
+
+// What an ongoing entry on its story's card reads for the state `words`.
+export const onItsStoryCard = (words: string): SessionReading =>
+  words === "Working" ? workingByCardBorder : words;
+
+// The entry reads `reading`: its card's moving border, or its state's words.
+export async function expectSessionReads(
+  entry: Locator,
+  reading: SessionReading,
+  options?: { readonly timeout: number },
+) {
+  if (reading !== workingByCardBorder) {
+    await expect(sessionStateOf(entry)).toHaveText(reading, options);
+    return;
+  }
+  await expect(
+    entry.locator(
+      `xpath=ancestor-or-self::article[contains(concat(' ', @class, ' '), ' ${storyCardWorkingClass} ')]`,
+    ),
+  ).toHaveCount(1, options);
+  await expect(sessionStateOf(entry)).toHaveCount(0, options);
+}
 
 // The unread-report words a session entry shows beside its state.
 export const sessionUnreadReportOf = (entry: Locator) =>

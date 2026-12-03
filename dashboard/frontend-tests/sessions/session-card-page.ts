@@ -4,6 +4,7 @@ import {
   sessionKey,
   type SessionReference,
 } from "../../src/sessionReference.ts";
+import { storyCardWorkingClass } from "../../src/storyCardLiveWork.ts";
 import { expandButton } from "../page-objects/activateButton.ts";
 import {
   selectedStoryActions,
@@ -90,14 +91,28 @@ export function sessionEntry(entry: Locator) {
 }
 
 // An ongoing session on its story's card offers its terminal through that
-// story's Selected story actions, shown once the story is selected.
+// story's Selected story actions, shown once the story is selected. It reads
+// Working only by its card's moving border; other states by their words.
 export const cardSession = (storyCard = card, name = "Execution session") => {
   const open = selectedStoryActions().getByRole("button", {
     name: "Open terminal",
   });
+  const entry = sessionEntry(
+    storyCard.getByRole("article", { name, exact: true }),
+  );
+  const working = storyCard.and(page.getByCSS(`.${storyCardWorkingClass}`));
   return {
-    ...sessionEntry(storyCard.getByRole("article", { name, exact: true })),
+    ...entry,
     open,
+    working,
+    reads: async (words: string) => {
+      if (words !== "Working") {
+        await expect.element(entry.state).toHaveTextContent(words);
+        return;
+      }
+      await expect.element(working).toBeInTheDocument();
+      await expect.element(entry.state).not.toBeInTheDocument();
+    },
     openTerminal: async () => {
       await selectStory(storyCard);
       await userEvent.click(open);

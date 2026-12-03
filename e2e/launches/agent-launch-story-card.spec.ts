@@ -12,7 +12,8 @@ import {
   expectMembership,
   storyCardSessionName,
   storyCardSessions,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
@@ -107,7 +108,7 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   await expect(entry).toBeFocused();
   await expect(await board.action(readyStory, "Execution")).toHaveCount(0);
   await expect(await board.action(readyStory, "Refinement")).toHaveCount(0);
-  await expect(sessionStateOf(entry)).toHaveText("Working");
+  await expectSessionReads(entry, workingByCardBorder);
   await expect(entry).toContainText("Execution started in Claude Code");
   await expect(entry).toContainText(
     "Local: launched from this dashboard on this machine.",
@@ -226,7 +227,7 @@ test.describe("phone touch submission", () => {
     dashboard.releaseHeldClaude();
     await expect(session).toHaveCount(1);
     await expect(session).toContainText("Execution started in Claude Code");
-    await expect(sessionStateOf(session)).toHaveText("Working");
+    await expectSessionReads(session, workingByCardBorder);
     await expect(session).toBeFocused();
     await board.showPublished();
     await expectMembership(page, claimed);

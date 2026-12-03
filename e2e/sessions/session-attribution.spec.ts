@@ -16,7 +16,8 @@ import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   storyCardSessions,
   parts,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   publishPreparingJourney,
@@ -173,7 +174,7 @@ test("a retained session keeps its allocation credit after release and a later p
   await sessionDetails(original);
   await expect(original).toContainText(historical);
   await expect(original).toContainText("Model: Fable (requested)");
-  await expect(sessionStateOf(original)).toHaveText("Working");
+  await expectSessionReads(original, workingByCardBorder);
   await expect(await entryTerminalControl(original)).toBeVisible();
   await expect(credit(card).activity).toHaveCount(0);
   await sessionDetails(legacySession);

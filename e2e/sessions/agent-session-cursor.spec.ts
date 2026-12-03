@@ -15,6 +15,7 @@ import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import { launchHost } from "../../dashboard/server/launchHosts.ts";
 
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { onItsStoryCard } from "../../dashboard/test-support/dashboardPage.ts";
 
 import {
   expectSessionsSidebarSessionEntryShown,
@@ -174,7 +175,11 @@ for (const { screen, reading, needsAttention, state } of heldScreens) {
       cursor,
     }) => {
       const recent = await openTakenCursorSession(page, origin);
-      await expectNormalizedReading(recent, reading, needsAttention);
+      await expectNormalizedReading(
+        recent,
+        onItsStoryCard(reading),
+        needsAttention,
+      );
       const answer = await projectedSessions(page);
       expect(cursorRecord(answer, cursor.sessionId)?.sessionState).toEqual(
         state,

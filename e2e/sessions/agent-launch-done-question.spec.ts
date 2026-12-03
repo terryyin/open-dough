@@ -16,6 +16,8 @@ import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
 import {
   storyCardSessions,
   parts,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   sessionUnreadReportOf,
   shownDoneSessionEntriesOf,
@@ -97,7 +99,8 @@ async function expectAskedThenKept(
   statement: string,
   answer: "Keep open" | "Escape" = "Keep open",
 ) {
-  const reading = (await sessionStateOf(entry).textContent())?.trim() ?? "";
+  // A working entry names no state; its card's border says Working.
+  const reading = await sessionStateOf(entry).allTextContents();
   const stopsBefore = dashboard.claudeStopCalls().length;
   const question = await expectAsked(entry, statement);
   if (answer === "Escape") await entry.page().keyboard.press("Escape");
@@ -126,7 +129,7 @@ test("a session not reported complete asks first with its situation; Keep open a
   const before = dashboard.claudeStopCalls().length;
 
   await test.step("(b) Working, no report: asks that it is still working; Keep open leaves it running", async () => {
-    await expect(sessionStateOf(entryA)).toHaveText("Working");
+    await expectSessionReads(entryA, workingByCardBorder);
     await expectAskedThenKept(dashboard, entryA, stillWorking);
   });
 
@@ -198,7 +201,7 @@ test("a completed report marks done at once only while the session neither works
 
   await test.step("(c) reported completed, read, then Working: asks that it is still working", async () => {
     await markReportRead(entryA);
-    await expect(sessionStateOf(entryA)).toHaveText("Working");
+    await expectSessionReads(entryA, workingByCardBorder);
     await expectAskedThenKept(dashboard, entryA, stillWorking);
   });
 

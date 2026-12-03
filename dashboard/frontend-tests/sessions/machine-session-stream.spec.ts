@@ -38,8 +38,8 @@ test("a changed notice reconciles the shown card, coalescing a newer burst durin
     machineReads: { readSessionsSince: read },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { entry, details } = cardSession();
-  await expect.element(entry.getByText("Working")).toBeVisible();
+  const { entry, details, reads } = cardSession();
+  await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
   if (callbacks === undefined) throw new Error("Missing stream callbacks");

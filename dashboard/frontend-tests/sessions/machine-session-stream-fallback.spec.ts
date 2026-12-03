@@ -42,8 +42,8 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
     machineReads: { readSessionsSince: read },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { state, details } = cardSession();
-  await expect.element(state).toHaveTextContent("Working");
+  const { reads, details } = cardSession();
+  await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
   if (callbacks === undefined) throw new Error("Missing stream callbacks");
@@ -68,7 +68,7 @@ test("equal session confirmations pause overview reads, but Git frames cannot co
   await vi.advanceTimersByTimeAsync(1);
   await expect.poll(() => read).toHaveBeenCalledTimes(2);
   expect(read.mock.lastCall?.[0]).toBe("held");
-  await expect.element(state).toHaveTextContent("Working");
+  await reads("Working");
 
   confirmGit();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
@@ -95,8 +95,8 @@ test("failed reconciliation keeps the row and retries by its held revision despi
     machineReads: { readSessionsSince: read },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { entry, state } = cardSession();
-  await expect.element(state).toHaveTextContent("Working");
+  const { entry, reads } = cardSession();
+  await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const stream = delivery.subscriptions[0];
   stream?.handlers.onSessionsRevision?.("new");
@@ -104,7 +104,7 @@ test("failed reconciliation keeps the row and retries by its held revision despi
   // The failed read's cleanup precedes scheduling its retry.
   const failedRead = read.mock.calls[1]?.[1];
   await expect.poll(() => failedRead?.aborted).toBe(true);
-  await expect.element(state).toHaveTextContent("Working");
+  await reads("Working");
   stream?.handlers.onSessionsRevision?.("new");
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   await expect.poll(() => read).toHaveBeenCalledTimes(3);
@@ -133,7 +133,7 @@ test("an older overview cannot undo a confirmed Mark as done while its follow-up
     subscribeRevision: delivery.subscribeRevision,
   });
   const session = cardSession();
-  await expect.element(session.state).toHaveTextContent("Working");
+  await session.reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   delivery.subscriptions[0]?.handlers.onSessionsRevision?.("older-read");
   await expect.poll(() => read).toHaveBeenCalledTimes(2);

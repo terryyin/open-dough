@@ -18,6 +18,7 @@ import {
   sessionNamedBy,
   sessionStateOf,
   storyCardSessionOf,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   readyIdentity,
@@ -62,7 +63,7 @@ test("an action that changes a session clears the held revision so a machine ret
   const story = card(readyStory);
   const onStoryCard = storyCardSessionOf(story, "Execution");
 
-  await expectSessionShown(onStoryCard, "Working", false);
+  await expectSessionShown(onStoryCard, workingByCardBorder, false);
   await expect(await storyInspect(card(readyStory))).toBeEnabled();
   expect(await sessionNamedBy(onStoryCard)).toBe(session);
   await markNotReloaded(page);
@@ -105,7 +106,7 @@ test("an action that changes a session clears the held revision so a machine ret
     held: false,
     unchanged: false,
   });
-  await expectSessionShown(onStoryCard, "Working", false);
+  await expectSessionShown(onStoryCard, workingByCardBorder, false);
   await expect(inDone).toHaveCount(0);
 
   await expectNotReloaded(page);

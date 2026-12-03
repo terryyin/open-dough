@@ -133,7 +133,7 @@ test("a Working or Needs input entry offers no Delete record…", async () => {
     [blocked, "Needs input"],
     [active, "Working"],
   ] as const) {
-    await expect.element(session.state).toHaveTextContent(state);
+    await session.reads(state);
     await userEvent.click(session.actions);
     await expect.element(session.done).toBeVisible();
     await expect.element(session.remove).not.toBeInTheDocument();

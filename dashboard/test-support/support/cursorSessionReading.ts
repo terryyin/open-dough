@@ -4,7 +4,11 @@
 import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
-import { sessionStateOf } from "../dashboardPage.ts";
+import {
+  expectSessionReads,
+  sessionStateOf,
+  type SessionReading,
+} from "../dashboardPage.ts";
 import { startSessionField, startedSession } from "../launchStoryCardPage.ts";
 import { cursorHeldLabels } from "../../src/cursorHeldLabel.ts";
 import { hostDescriptions } from "../../src/hostDescription.ts";
@@ -133,10 +137,10 @@ export const cursorQuestion = "1. Which color do you prefer, Red or Blue?";
 // needs attention exactly when the reading says so.
 export async function expectNormalizedReading(
   entry: Locator,
-  words: string,
+  reading: SessionReading,
   needsAttention: boolean,
 ): Promise<void> {
-  await expectReadingWithoutScreenLabel(entry, words);
+  await expectReadingWithoutScreenLabel(entry, reading);
   if (needsAttention) {
     await expect(entry).toHaveClass(/needs-attention/);
   } else {
@@ -144,14 +148,18 @@ export async function expectNormalizedReading(
   }
 }
 
-// The entry shows these words and none of the runner's screen labels.
+// The entry shows this reading and none of the runner's screen labels.
 export async function expectReadingWithoutScreenLabel(
   entry: Locator,
-  words: string,
+  reading: SessionReading,
 ): Promise<void> {
-  await expect(sessionStateOf(entry)).toHaveText(words);
+  await expectSessionReads(entry, reading);
   for (const label of cursorHeldLabels) {
-    await expect(sessionStateOf(entry)).not.toContainText(label);
+    await expect(
+      sessionStateOf(entry).filter({
+        hasText: new RegExp(label),
+      }),
+    ).toHaveCount(0);
   }
 }
 

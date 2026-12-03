@@ -43,7 +43,7 @@ export function SessionEntry({
   takesFocus,
   storyCardAssignments,
   followUp,
-  terminalInActions,
+  ongoingOnStoryCard,
 }: {
   readonly record: LaunchWithState;
   // Set where the entry is listed on its story's card, which names the story.
@@ -56,8 +56,9 @@ export function SessionEntry({
   // (`./FollowUp.tsx`).
   readonly followUp?: ReactNode;
   // Set for an ongoing session on its story's card, whose terminal the
-  // Selected story actions open (`./SelectedWorkActions.tsx`).
-  readonly terminalInActions?: boolean;
+  // Selected story actions open (`./SelectedWorkActions.tsx`) and whose
+  // Working the card's border shows (`./storyCardLiveWork.ts`).
+  readonly ongoingOnStoryCard?: boolean;
 }) {
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
@@ -74,7 +75,7 @@ export function SessionEntry({
     record.request.model !== undefined &&
     assignment.model === record.request.model;
   const markedDone = record.doneAt !== undefined;
-  const { entryClass, stateWords } = shownSession(record);
+  const { entryClass, stateWords } = shownSession(record, ongoingOnStoryCard);
   const { shownSession: shown, hostOperations } = usePageSessions();
   const localDone = marksLocalDone(hostOperations, record.session.host);
   const key = sessionKey(record.session);
@@ -166,7 +167,7 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} terminalInActions={terminalInActions} />
+        <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
         {followUp}
         <RecoverSession record={record} say={say} />
         <button

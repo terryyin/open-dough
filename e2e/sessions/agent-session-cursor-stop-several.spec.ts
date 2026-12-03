@@ -3,6 +3,8 @@
 // unconfirmed-stop journeys live in ./agent-session-cursor-stop.spec.ts.
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import {
+  expectSessionReads,
+  workingByCardBorder,
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -64,7 +66,7 @@ workingCursorTest(
     expect(cursor.signals(otherPid)).not.toContain("SIGHUP");
 
     await expect(heldRows).toHaveCount(1);
-    await expect(otherEntry).toContainText("Working");
+    await expectSessionReads(otherEntry, workingByCardBorder);
     expect(processRunning(otherPid)).toBe(true);
   },
 );

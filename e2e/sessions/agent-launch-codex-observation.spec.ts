@@ -12,6 +12,8 @@ import { notRefinedStory } from "../../dashboard/test-support/launchJourney.ts";
 import {
   storyCardSessions,
   parts,
+  expectSessionReads,
+  onItsStoryCard,
   sessionStateOf,
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -147,9 +149,10 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
     entries.filter({ has: page.locator(`code:text-is("${id}")`) });
   const check = async () => {
     for (const [id, , , words] of cases) {
-      await expect(
-        sessionStateOf(entry(storyCardSessions(card(notRefinedStory)), id)),
-      ).toHaveText(words);
+      await expectSessionReads(
+        entry(storyCardSessions(card(notRefinedStory)), id),
+        onItsStoryCard(words),
+      );
       await expect(entry(recent.getByRole("article"), id)).toHaveCount(0);
       await expect
         .poll(() =>

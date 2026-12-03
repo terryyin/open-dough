@@ -20,7 +20,8 @@ import {
 import {
   parts,
   storyCardSessions,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   codexProtocol,
@@ -129,7 +130,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   await expect(codex).toContainText("First input accepted");
   // Read the published Preparing assignment and refresh native activity.
   await board.showPublished();
-  await expect(sessionStateOf(codex)).toHaveText("Working");
+  await expectSessionReads(codex, workingByCardBorder);
   await expect(await entryTerminalControl(codex)).toBeEnabled();
   await expect(await sessionAction(codex, "Mark as done")).toHaveCount(1);
   expectOneThreadStarted(native, checkout);

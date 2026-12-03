@@ -14,7 +14,8 @@ import {
   sessionEntriesIn,
   sessionEntryShowing,
   sessionIdLineOf,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
   shownDoneSessionEntriesOf,
   storyCardDoneDisclosure,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -93,7 +94,7 @@ test.describe("a story's card as origin publishes what its sessions do", () => {
     const launches = () => dashboard.claudeLaunchCalls();
 
     const newest = storyCardSessions(card(readyStory)).first();
-    await expect(sessionStateOf(newest)).toHaveText("Working");
+    await expectSessionReads(newest, workingByCardBorder);
     await expect(newest).toContainText(
       "Local: launched from this dashboard on this machine.",
     );

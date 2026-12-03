@@ -18,6 +18,8 @@
 
 import type { ComponentProps } from "react";
 import "./frame-controls.css";
+import "./story-card-live-work.css";
+import { storyCardLiveWorkClass } from "./storyCardLiveWork.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import { StoryCardDependencies } from "./StoryCardDependencies.tsx";
 import { StoryCardPreparationFacts } from "./StoryCardPreparation.tsx";
@@ -83,12 +85,18 @@ export function StoryCard({
     launches.storyStartupOf(sourceId, entry.identity) !== undefined;
   const reason = starting ? statusId : undefined;
   const eligibility = startEligibilityOf(entry);
+  const ongoing = storyCardSessionsOf(
+    launches.launched,
+    sourceId,
+    entry.identity,
+  );
   return (
     <article
       className={[
         "story-card",
         selected && "story-card-selected",
         starting && "story-card-starting",
+        storyCardLiveWorkClass(ongoing),
       ]
         .filter(Boolean)
         .join(" ")}
@@ -121,11 +129,9 @@ export function StoryCard({
         <StoryCardPreparationFacts
           preparation={entry.preparation}
           eligibility={eligibility}
-          executionOpen={storyCardSessionsOf(
-            launches.launched,
-            sourceId,
-            entry.identity,
-          ).some((record) => record.request.workflow === "execution")}
+          executionOpen={ongoing.some(
+            (record) => record.request.workflow === "execution",
+          )}
         />
         <StoryCardDependencies work={work} dependencies={entry.dependencies} />
         <StoryCardLaunches

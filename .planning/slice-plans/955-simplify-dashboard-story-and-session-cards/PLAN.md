@@ -138,7 +138,7 @@ and 30 e2e readers plus `e2e/observation` green at load 3–9.
 ### 3. A working story's card border moves in its workflow's color
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a Backlog or Taken card whose ongoing session reads working (tone
 `working`) → the card border animates slowly, refinement and execution in
@@ -154,6 +154,17 @@ needs-input reading, and the selected outline. Retired-label search for the
 card's "Working" readers (74 files mention the word; filter to story-card
 and `SessionEntry` readers, leaving sidebar readers that this slice does not
 change) and run them.
+
+Learnings: `storyCardLiveWork.ts` gives the card `story-card-working` and
+its workflow class from the first ongoing session whose `sessionShown`
+tone is `working`; colors reuse `--badge-slice-planned-edge` (refinement)
+and `--badge-ready-edge` (execution). SessionEntry's single
+`ongoingOnStoryCard` flag drops both the inline Open terminal and the
+Working state line. Readers state their cue: `expectSessionReads(entry,
+workingByCardBorder)` for an ongoing card entry, the label for Done and
+sidebar entries. Removing a card label breaks `not.toContainText` on the
+missing element, and string `hasText` filters ignore case. Proof: frontend
+navigation/sessions/stories (321) and 36 e2e readers green at load 4–7.
 
 ### 4. Completed sessions render through one card in both places
 

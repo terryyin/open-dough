@@ -60,7 +60,7 @@ export function StorySessions({
             takesFocus={launchedHere === sessionKey(record.session)}
             storyCardAssignments={storyCardAssignments}
             followUp={followUpOf?.(record)}
-            terminalInActions={onStoryCard}
+            ongoingOnStoryCard={onStoryCard}
           />
         </li>
       ))}
