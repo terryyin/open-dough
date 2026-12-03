@@ -214,6 +214,12 @@ Delivered: the effort-only journey reads its record through
 `sessionRecord(stored(home), outcome.session)` after `startAndSettle`.
 The effort spec passed 15 of 15 runs with no flakes.
 
+## Execution complete
+
+Product advice: no change. The correction keeps Board intent at the owning
+boundaries the near-future direction asks for. The backend owns native rename
+proof, absence-only checks are gone, and the ad hoc border has its own token.
+
 ## Decisive premises
 
 Observations ran in the owned preparation checkout on Node 24.21.0 at
