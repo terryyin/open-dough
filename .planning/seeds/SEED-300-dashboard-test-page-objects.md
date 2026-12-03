@@ -19,7 +19,7 @@ one maintained page-object owner.
 
 **Identity:** SEED-300#own-e2e-launch-controls-in-context
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/961-own-e2e-launch-controls-in-the-active-dialog/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"cacb86832f6f92eb59ea479ce812ffb07de49c688807b6d17f3e5249ad9de223","plan":"dd245ad8e59266aabc337e1515a2f427919e1b8aa535e4f32a3ea27c84a69858"}}
 ```
 
 #### Goal
