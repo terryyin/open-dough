@@ -18,8 +18,7 @@ retries. The pass only removes entries named like a deployment
 (`<12 hex>-<suffix>` directories).
 
 Excluded: recently replaced deployments are not kept (Terry, 2026-12-03:
-nothing reuses them). Leftover `*.tmp` files beside machine documents are
-[a separate story](../../seeds/SEED-370-remove-old-dashboard-deployments.md#remove-interrupted-write-leftovers).
+nothing reuses them). Cleanup of interrupted writes beside machine documents is outside this plan.
 Staging failures keep their existing immediate removal in `stageDeployment`.
 
 Key examples are in the story: switch without users, runner still using the

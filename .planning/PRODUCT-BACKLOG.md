@@ -29,7 +29,6 @@ intent introduced or affected by a newly developed story.
 ## Taken
 
 - [Remove old dashboard deployments automatically](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-old-dashboard-deployments-automatically) — SEED-370#remove-old-dashboard-deployments-automatically ([plan](slice-plans/960-remove-old-dashboard-deployments-automatically/PLAN.md))
-- [Remove leftover temporary files beside dashboard data](seeds/SEED-370-remove-old-dashboard-deployments.md#remove-interrupted-write-leftovers) — SEED-370#remove-interrupted-write-leftovers ([plan](slice-plans/962-remove-interrupted-write-leftovers/PLAN.md))
 
 ## Backlog list
 
