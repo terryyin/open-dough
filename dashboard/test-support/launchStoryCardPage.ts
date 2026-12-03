@@ -30,8 +30,15 @@ import {
   routeServedHomesToPublication,
 } from "./support/fixtureOriginRoute.ts";
 import { sessionDetailsControl } from "./support/sessionEntryDisclosure.ts";
-import { radio } from "./support/sessionDialog.ts";
+import {
+  chooseHost,
+  type LaunchHost,
+  radio,
+  startButton,
+  storyLaunchDialog,
+} from "./support/sessionDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
+import type { StoryWorkflow } from "./storyActionNames.ts";
 import { storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
@@ -116,24 +123,16 @@ export function backlogLaunchers(page: Page) {
     card,
     takenStoryCard: taken.getByRole("article", { name: takenStory }),
     start: (title: string) => storyStart(card(title), "execution"),
-    dialog: page.getByRole("dialog", {
-      name: "Start execution in Claude Code",
-    }),
+    dialog: storyLaunchDialog(page, "execution"),
     refine: (title: string) => storyStart(card(title), "refinement"),
-    refinementDialog: page.getByRole("dialog", {
-      name: "Start refinement in Claude Code",
-    }),
+    refinementDialog: storyLaunchDialog(page, "refinement"),
   };
 }
 
 // Starts a Backlog story's refinement in Codex from its card's dialog.
 export async function startRefinementInCodex(page: Page, title: string) {
   await (await backlogLaunchers(page).refine(title)).click();
-  await page.getByLabel("Host", { exact: true }).selectOption("codex");
-  await page
-    .getByRole("dialog", { name: "Start refinement in Codex" })
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  await startButton(await chooseHost(page, "refinement", "codex")).click();
 }
 
 export async function expectNoLaunchDialog(page: Page) {
@@ -169,8 +168,8 @@ export function storyLaunchChoices(dialog: Locator) {
       await showOptions(dialog);
       await option(name).check();
     },
-    chooseHost: (host: string) =>
-      dialog.getByRole("combobox", { name: "Host" }).selectOption(host),
+    chooseHost: (workflow: StoryWorkflow, host: LaunchHost) =>
+      chooseHost(dialog.page(), workflow, host),
     chooseModel: (alias: string) => model.selectOption(alias),
     async showsRemovedOption(name: string, explanation: string) {
       await expect(dialog).toContainText(explanation);

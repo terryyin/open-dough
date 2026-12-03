@@ -73,7 +73,7 @@ runner's verdict and selected cases together with the preserved observations.
 
 ### 1. Read the story workflow and host offer in the dialog
 Type: Behavior
-Status: planned
+Status: done
 
 Given a queued story whose installed hosts offer different preparation
 policies, selecting a host exposes its offer, and reopening a kept start
@@ -90,6 +90,19 @@ tracking description, refusal and kept policy, the fresh and regular read
 observations in the host-switch cases, and the Codex host's own persisted
 defaults and session identity. Rerun the pinned-release case if its composite
 shortcut changes.
+
+Delivered: `sessionDialog.ts` owns the story launch dialog's name
+(`storyLaunchDialog`), Host selection (`chooseHost`) and Start button
+(`startButton`). `storyLaunchChoices.chooseHost`, `startRefinementInCodex`,
+`expectStartProgress` and `reachKeptStart` read through them. The dialog name
+was spelled at seven sites and the Host select at four; the four slice files
+grew 577 → 593 lines for the shared operations, with every observation kept.
+Proof: the slice filter plus `released-installation-preparation` (5 cases),
+then the refactor's readers
+`launches/agent-launch-(codex|start-taken|base-ci|preparation-phases|start-phases)\.spec\.ts$`
+(7 cases), all passed. `LaunchHost` covers Claude Code and Codex only; add
+Cursor when Cursor cases move to the owner. The E2E strict reporter prints no
+per-test lines, so read selection from `OPEN_DOUGH_E2E_PROOF_RECORD`.
 
 ### 2. Read the chosen launch model and options
 Type: Behavior

@@ -4,6 +4,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { publishCommittedOrigin } from "../committedOrigin.ts";
+import type { StoryWorkflow } from "../storyActionNames.ts";
 import { parts } from "../dashboardPage.ts";
 import { git } from "./startOriginObservation.ts";
 
@@ -29,3 +30,31 @@ export const radio = (dialog: Locator, group: string, name: string) =>
   dialog
     .getByRole("group", { name: group })
     .getByRole("radio", { name, exact: true });
+
+const hostNames = { claude: "Claude Code", codex: "Codex" } as const;
+export type LaunchHost = keyof typeof hostNames;
+
+// A story's launch dialog, found by the name that follows its workflow and
+// Host.
+export const storyLaunchDialog = (
+  page: Page,
+  workflow: StoryWorkflow,
+  host: LaunchHost = "claude",
+) =>
+  page.getByRole("dialog", {
+    name: `Start ${workflow} in ${hostNames[host]}`,
+  });
+
+// Selects the open launch dialog's Host and returns the dialog as it is then
+// named.
+export async function chooseHost(
+  page: Page,
+  workflow: StoryWorkflow,
+  host: LaunchHost,
+) {
+  await page.getByLabel("Host", { exact: true }).selectOption(host);
+  return storyLaunchDialog(page, workflow, host);
+}
+
+export const startButton = (dialog: Locator) =>
+  dialog.getByRole("button", { name: "Start", exact: true });

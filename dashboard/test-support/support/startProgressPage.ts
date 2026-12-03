@@ -17,6 +17,8 @@ import type { DashboardServer } from "./dashboardServer.ts";
 import type { FakeCodex } from "./fakeCodex.ts";
 import { expectServedHomesReach } from "./fixtureOriginRoute.ts";
 import { readWaitLimitMs } from "../../src/authenticatedReadRules.ts";
+import type { StoryWorkflow } from "../storyActionNames.ts";
+import { chooseHost, startButton, type LaunchHost } from "./sessionDialog.ts";
 
 // A page just loaded shows its board only once its published read answers,
 // which the server may wait on for as long as its own read bound.
@@ -40,8 +42,8 @@ export async function expectStartProgress(
     origin: StartOrigin;
     codexProtocol: FakeCodex | undefined;
   },
-  workflow: "execution" | "refinement",
-  host: "claude" | "codex",
+  workflow: StoryWorkflow,
+  host: LaunchHost,
 ): Promise<void> {
   const push = origin.holdPushes();
   const native = codexProtocol;
@@ -75,10 +77,9 @@ export async function expectStartProgress(
     await (await storyHideDetail(backlogCard)).click();
   }
   await pressStoryStart(backlogCard, workflow);
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Host", { exact: true }).selectOption(host);
+  const dialog = await chooseHost(page, workflow, host);
   await expect(dialog).toContainText("Start also publishes");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startButton(dialog).click();
   const running = (phase: "preparing" | "launching") => [
     { workflow, source: "open-dough", identity: queuedIdentity, phase, host },
   ];

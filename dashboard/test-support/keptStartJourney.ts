@@ -15,6 +15,7 @@ import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { expect, test as base } from "./dashboardTest.ts";
 import { shortRevision, parts } from "./dashboardPage.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
+import { startButton, storyLaunchDialog } from "./support/sessionDialog.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -117,10 +118,7 @@ export async function reachKeptStart(
   dashboard.claudeScenario("refused");
   const acceptance = nextAcceptedAttemptId(page);
   await (await startAction(backlogCard)).click();
-  await page
-    .getByRole("dialog", { name: "Start execution in Claude Code" })
-    .getByRole("button", { name: "Start" })
-    .click();
+  await startButton(storyLaunchDialog(page, "execution")).click();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

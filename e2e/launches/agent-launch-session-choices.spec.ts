@@ -19,8 +19,11 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
+  chooseHost,
   openBacklog,
   radio,
+  startButton,
+  storyLaunchDialog,
 } from "../../dashboard/test-support/support/sessionDialog.ts";
 import {
   reloadUntilRead,
@@ -34,19 +37,14 @@ test("one-shot is offered only for a host whose installation takes the policy, a
 }) => {
   const card = await openBacklog(page, origin);
   await pressStoryStart(card, "refinement");
-  let dialog = page.getByRole("dialog", {
-    name: "Start refinement in Claude Code",
-  });
+  let dialog = storyLaunchDialog(page, "refinement");
   await radio(dialog, "Tracking", "One-shot").check();
   // The dialog's name follows its host.
-  const start = page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true });
+  const start = startButton(page.getByRole("dialog"));
   await expect(start).toBeEnabled();
 
   // This project installs no Codex skills: one-shot cannot start there.
-  await page.getByLabel("Host", { exact: true }).selectOption("codex");
-  dialog = page.getByRole("dialog", { name: "Start refinement in Codex" });
+  dialog = await chooseHost(page, "refinement", "codex");
   await expect(radio(dialog, "Tracking", "One-shot")).toBeDisabled();
   await expect(
     dialog.getByRole("group", { name: "Tracking" }),
@@ -58,10 +56,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   await expect(start).toBeEnabled();
 
   // Back in Claude Code, a refused session keeps its one-shot start.
-  await page.getByLabel("Host", { exact: true }).selectOption("claude");
-  dialog = page.getByRole("dialog", {
-    name: "Start refinement in Claude Code",
-  });
+  dialog = await chooseHost(page, "refinement", "claude");
   await expect(radio(dialog, "Tracking", "One-shot")).toBeEnabled();
   await radio(dialog, "Tracking", "One-shot").check();
   dashboard.claudeScenario("refused");
@@ -84,9 +79,7 @@ test("one-shot is offered only for a host whose installation takes the policy, a
     "Isolated workspace · One-shot · Wait for review, as this kept start was started.",
   );
   await expect(dialog.getByRole("radio")).toHaveCount(0);
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toHaveAccessibleDescription(
+  await expect(startButton(dialog)).toHaveAccessibleDescription(
     "Isolated workspace · One-shot · Wait for review No assignment is published; the recorded refinement waits for review and nothing is pushed.",
   );
   await expect(
