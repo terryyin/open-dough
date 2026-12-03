@@ -3,10 +3,7 @@ import {
   expect,
 } from "../../dashboard/test-support/support/voiceTest.ts";
 import { expectClaudeAdHocDraft } from "./claudeLaunchObservation.ts";
-import {
-  startAndSettle,
-  startSessionField,
-} from "../../dashboard/test-support/startSessionPage.ts";
+import { startAndSettle } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   observeMicrophone,
   recordClip,
@@ -29,11 +26,7 @@ test("explicit retry after refusal appends once without failed text, then editab
   provider,
   launchJourney,
 }) => {
-  const { dialog, submit } = await openVoiceDraft(
-    page,
-    dashboard,
-    launchJourney,
-  );
+  const launch = await openVoiceDraft(page, dashboard, launchJourney);
   provider.reply(
     403,
     JSON.stringify({
@@ -41,28 +34,27 @@ test("explicit retry after refusal appends once without failed text, then editab
       error: "private-provider-diagnostic",
     }),
   );
-  await recordClip(page, dialog);
+  await recordClip(launch);
   await recovered(
-    page,
     dashboard,
     provider,
-    dialog,
+    launch,
     instructionProblems.authentication,
     1,
   );
   expect(provider.calls[0]?.bytes).toBeGreaterThan(0);
   provider.setText("Fresh retry only");
-  await recordClip(page, dialog);
-  await expect(startSessionField(dialog)).toHaveValue(
+  await recordClip(launch);
+  await expect(launch.draft).toHaveValue(
     `${originalDraft}\n\nFresh retry only`,
   );
-  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(launch.dialog.getByRole("alert")).toHaveCount(0);
   expect(provider.calls).toHaveLength(2);
   expect(dashboard.claudeCalls()).toEqual([]);
   const edited = `${originalDraft}\n\nReview before implementing`;
-  await startSessionField(dialog).fill(edited);
+  await launch.fillDraft(edited);
   expect(dashboard.claudeCalls()).toEqual([]);
-  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
+  const outcome = await startAndSettle(page, dashboard, launch);
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -78,11 +70,11 @@ test("Cancel while transcribing ends the held provider request and launches noth
   provider,
   launchJourney,
 }) => {
-  const { dialog } = await openVoiceDraft(page, dashboard, launchJourney);
+  const launch = await openVoiceDraft(page, dashboard, launchJourney);
   provider.hold();
-  await recordClip(page, dialog);
+  await recordClip(launch);
   await expect.poll(() => provider.calls.length).toBe(1);
-  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await launch.dialog.getByRole("button", { name: "Cancel" }).click();
   await expect.poll(provider.disconnected).toBe(1);
   expect(dashboard.claudeCalls()).toEqual([]);
 });
@@ -95,18 +87,13 @@ test.describe("deadline", () => {
     provider,
     launchJourney,
   }) => {
-    const { dialog, submit } = await openVoiceDraft(
-      page,
-      dashboard,
-      launchJourney,
-    );
+    const launch = await openVoiceDraft(page, dashboard, launchJourney);
     provider.hold();
-    await recordClip(page, dialog);
+    await recordClip(launch);
     await recovered(
-      page,
       dashboard,
       provider,
-      dialog,
+      launch,
       instructionProblems.timeout,
       1,
     );
@@ -115,9 +102,9 @@ test.describe("deadline", () => {
     expect(provider.deadlines()[0]?.milliseconds).toBe(60_000);
     expect(provider.deadlines()[0]?.stack).toContain("withResponseSignal");
     const edited = `${originalDraft}\n\nReview before implementing`;
-    await startSessionField(dialog).fill(edited);
+    await launch.fillDraft(edited);
     expect(dashboard.claudeCalls()).toEqual([]);
-    const outcome = await startAndSettle(page, dashboard, { dialog, submit });
+    const outcome = await startAndSettle(page, dashboard, launch);
     expectClaudeAdHocDraft(
       dashboard,
       outcome,

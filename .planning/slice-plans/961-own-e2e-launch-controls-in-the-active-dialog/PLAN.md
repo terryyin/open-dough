@@ -27,7 +27,7 @@ dialog names where the name is the contract.
 | A story test opens refinement, chooses Codex, fills the draft and presses Start through one dialog object; it still checks the exact `Start refinement in Codex` name and the first-input outcome. | Slice 3 migrates the Codex preparation journeys; the object comes from Slice 1. `agent-launch-preparation-codex.spec.ts` keeps its name and first-input assertions. |
 | A project test opens Start session, sets Cursor model and effort through the same object, presses Start and observes the session in the responsive or terminal journey. | Slices 4 and 5. `agent-launch-cursor-model-effort.spec.ts`, `responsive-session-start.spec.ts` and `agent-terminal-cursor-launch-page.spec.ts` keep their outcome assertions. |
 | A test that observes when Start is enabled gets that state from the dialog object. | Slice 1 adds the observation. The migrating slice of each spec that reads it uses it, for example `agent-launch-start-session-failed.spec.ts` (Slice 4). |
-| Changing how tests find the shared Start control is one edit to the owner. | Slice 7. A search of `e2e/` and `dashboard/test-support/` finds the dialog Start lookup only in the owner, and the deleted standalone helpers have no importers. |
+| Changing how tests find the shared Start control is one edit to the owner. | Slice 8. A search of `e2e/` and `dashboard/test-support/` finds the dialog Start lookup only in the owner, and the deleted standalone helpers have no importers. |
 
 ## Current decisions
 
@@ -53,9 +53,9 @@ dialog names where the name is the contract.
   control such as `Start session in <project>` or a story card's
   `Start <workflow>`. Route each to the owner of the control it targets.
   Leave lookups of other controls alone unless they press the dialog's Start.
-- Until Slice 7, the old free functions in `support/launchDialog.ts` and
+- Until Slice 8, the old free functions in `support/launchDialog.ts` and
   `startSessionPage.ts` stay as interim forwards to the object for specs not
-  yet migrated. Slice 7 deletes them.
+  yet migrated. Slice 8 deletes them.
 - [Make production code directly testable instead of growing test support](../../NORTH-STAR.md#make-production-code-directly-testable-instead-of-growing-test-support)
   permits page objects in test support. Consolidation removes the duplicated
   helpers and adds no wrapper outside the page object. Apply the installed
@@ -205,7 +205,7 @@ the current Host, so anything built from it, such as
 ### 6. Responsive and voice launches use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10 active minutes
 
 Migrate `responsive-session-*.spec.ts` (6) and
@@ -213,23 +213,47 @@ Migrate `responsive-session-*.spec.ts` (6) and
 
 Proof: Typecheck, then **Story launches** with those files.
 
-### 7. Remaining workflows use the object and the standalone helpers retire
+Learnings: `startAndSettle` takes only the object; voice support
+(`voicePage.ts`, `voiceRecovery.ts`) and `responsiveStart.expectSubmitted`
+take it too. The Follow up dialogs (`fileFollowUpPage.ts`,
+`sessionFollowUpPage.ts` and their callers in `intent/`, `review/`,
+`stories/` and `launches/agent-launch-follow-up-session`) still press the
+project dialog's Start themselves; Slice 7 now owns that family. Proof:
+s6-typecheck-1, s6-e2e-1 (31 passed, all 11 responsive-session specs),
+r6-e2e-1 (voice specs after the refactor pass, 9 passed).
+
+### 7. Follow up and remaining workflows use the object
 
 Type: Structure
 Status: planned
 Estimate: 15 active minutes
 
-Migrate the remaining files from the Typecheck consumer list and the Start
-search, in `configuration/` (2), `review/` (1), `sessions/` (7), `stories/`
-(3) and `terminals/` (8). Delete the interim forwards, the standalone Start
-helper and the replaced `LaunchDialog` class. Fold `storyLaunchChoices`
-(`launchStoryCardPage.ts`), which duplicates the object's model and
-effort controls, into the object. Search for `name: "Start"`,
-`/^Start`, `startButton`, `storyLaunchDialog` and `startSessionDialog` in
-`e2e/` and `dashboard/test-support/`. Only the owner may locate the dialog's
-Start. The old helper names must have no hits.
+Make `support/fileFollowUpPage.ts` and `support/sessionFollowUpPage.ts`
+press Start through the `LaunchDialog` their opening action hands over, and
+migrate their callers (`reviewChangesDiffs.ts`, `diffLineFollowUpPage.ts`,
+`intentStoryPage.ts`; specs in `intent/`, `review/`, `stories/` and
+`launches/agent-launch-follow-up-session`). Migrate the remaining files from
+the Typecheck consumer list and the Start search, in `configuration/` (2),
+`sessions/` (7), `stories/` (3) and `terminals/` (8), so no spec or support
+file outside `support/launchDialog.ts` still calls an interim forward.
 
-Proof: Typecheck, then **Remaining** with the migrated files, and the
+Proof: Typecheck, then **Remaining** with the migrated files.
+
+### 8. The standalone helpers retire
+
+Type: Structure
+Status: planned
+Estimate: 15 active minutes
+
+Delete the interim forwards, the standalone Start helper and the replaced
+`LaunchDialog` class. Fold `storyLaunchChoices` (`launchStoryCardPage.ts`),
+which duplicates the object's model and effort controls, into the object;
+anything built from `launch.dialog` is built after the last `chooseHost`.
+Search for `name: "Start"`, `/^Start`, `startButton`, `storyLaunchDialog`
+and `startSessionDialog` in `e2e/` and `dashboard/test-support/`. Only the
+owner may locate the dialog's Start. The old helper names must have no hits.
+
+Proof: Typecheck, then **Remaining** with the changed files, and the
 search result. Then run **Every affected spec** once.
 
 ## Story obligations
@@ -257,12 +281,12 @@ Disposition: proved by slice 3: `chooseEffort("low")` observed through the kept 
 ### G2. Responsive specs edited but not run (first reported in slice 1)
 Reported: slice 1 — "Five of the six responsive-session specs that got the one-argument startExecution edit were not run."
 Story clause: "Preserve each journey's meaningful assertions"
-Disposition: receiving slice 6
+Disposition: proved by slice 6: all 11 `responsive-session-*` specs passed in run s6-e2e-1, including the five edited in slice 1 without a run
 
 ### G3. Interim forwards and old openStartSession shape (first reported in slice 1)
 Reported: slice 1 — "openStartSession keeps its old shape, because its start locator field clashes with the object's start() action; old free functions forward to the object."
 Story clause: "Consolidate the existing launch support in `dashboard/test-support/`, including the standalone Start helper"
-Disposition: interim until slices 2, 3, 4, 5, 6, 7
+Disposition: interim until slices 2, 3, 4, 5, 6, 7, 8
 
 ### G7. Story-card launches still open through the old shape (first reported in slice 3)
 Reported: slice 3 — "agent-launch-story-card, -story-card-problems and -story-card-open-session still press Start through installedStoryBoard.open, which still returns the old { dialog, instruction, chooseOneShot, submit } shape; its touch mode taps Start, and LaunchDialog has no way to tap Start yet."
@@ -294,8 +318,8 @@ npm run --silent lint -- --authored && env -u NO_COLOR -u FORCE_COLOR -u GIT_ALT
 **Story launches** and **Remaining** use the same command, with that
 slice's spec files in place of the list.
 
-**Every affected spec** (Slice 7) passes the `e2e/` directories that hold
-the migrated files: `launches configuration review sessions stories
+**Every affected spec** (Slice 8) passes the `e2e/` directories that hold
+the migrated files: `launches configuration intent review sessions stories
 terminals`. A shared page object changes what these journeys meet, so the
 whole directories run once before publication. CI reruns them after
 publication.
@@ -303,7 +327,7 @@ publication.
 ## Concern evidence
 
 Refinement not needed: each slice is one cohesive family migration with its
-own focused proof, the plan holds seven slices, and no cross-slice special
+own focused proof, the plan holds eight slices (Slice 6 split the old Slice 7 when the Follow up family across `intent/` surfaced), and no cross-slice special
 cases arise because every family uses the same object. This review found no
 remaining slice-specific concern. The interim forwards are an accepted
-trade-off named with Slice 7, which removes them.
+trade-off named with Slice 8, which removes them.

@@ -67,13 +67,12 @@ export async function openStartSession(
 export async function startAndSettle(
   page: Page,
   dashboard: DashboardServer,
-  launch: LaunchDialog | { dialog: Locator; submit: () => Promise<void> },
+  launch: LaunchDialog,
 ) {
-  const dialog = launch.dialog;
   const accepted = nextAcceptedAttemptId(page);
-  await ("submit" in launch ? launch.submit() : launch.start());
+  await launch.start();
   const outcome = await settledOutcome(dashboard, await accepted);
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   return outcome;
 }
 

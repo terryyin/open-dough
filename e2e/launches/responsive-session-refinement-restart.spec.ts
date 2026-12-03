@@ -47,11 +47,8 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
 }) => {
   dashboard.claudeScenario("held");
   const { story, other } = await openStories(page, origin);
-  await pressStoryStart(story, "refinement");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  const launch = await pressStoryStart(story, "refinement");
+  await launch.start();
   await expect(story).toBeFocused();
   // The card stays in the Backlog, where its session is listed on settling.
   const otherHide = await inspectByKeyboard(page, other);

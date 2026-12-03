@@ -34,7 +34,6 @@ import {
 } from "../../dashboard/test-support/responsiveStart.ts";
 import { checkReuseMs } from "../../dashboard/src/revisionCheckSchedule.ts";
 import { holdLaterTrunkTransfers } from "../../dashboard/test-support/laterTrunkTransfers.ts";
-import { radio } from "../../dashboard/test-support/support/launchDialog.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import {
   storyA,
@@ -58,11 +57,8 @@ async function startAfter(
 ) {
   const opened = await openStories(page, origin);
   await change();
-  await pressStoryStart(opened.story, "execution");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  const launch = await pressStoryStart(opened.story, "execution");
+  await launch.start();
   return opened;
 }
 
@@ -141,11 +137,10 @@ test.describe("at production check reuse", () => {
     dashboard.claudeScenario("held");
     const { published, story } = await openStories(page, origin);
 
-    await pressStoryStart(story, "refinement");
-    const dialog = page.getByRole("dialog");
-    await radio(dialog, "Tracking", "One-shot").check();
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
-    await expect(dialog).toBeHidden();
+    const launch = await pressStoryStart(story, "refinement");
+    await launch.choose("Tracking", "One-shot");
+    await launch.start();
+    await launch.expectHidden();
     await expect
       .poll(async () => (await attempts(dashboard))[0]?.publication.kind, {
         timeout: 30_000,
@@ -191,11 +186,8 @@ test("a Take whose session is refused reconciles with that Take: its Taken card 
   const { story, takenStory } = await openStories(page, origin);
 
   const acceptance = nextAcceptedAttemptId(page);
-  await pressStoryStart(story, "execution");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Start", exact: true })
-    .click();
+  const launch = await pressStoryStart(story, "execution");
+  await launch.start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

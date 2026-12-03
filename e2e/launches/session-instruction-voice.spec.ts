@@ -16,9 +16,8 @@ import {
   startDashboardServer,
 } from "../../dashboard/test-support/support/dashboardServer.ts";
 import {
-  openStartSession,
+  openProjectLaunch,
   startAndSettle,
-  startSessionField,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   readyStory,
@@ -72,7 +71,7 @@ test("saved settings survive restart; two real clips append once and the reviewe
   try {
     await reloadUntilRead(page);
     const startDialog = await board.open(readyStory, "Execution");
-    const { dialog, draft: field } = startDialog;
+    const field = startDialog.draft;
     await field.fill("Keep this work local");
     // Recording writes nothing; the incident record any read may append to
     // is not a file recording would write.
@@ -82,12 +81,12 @@ test("saved settings survive restart; two real clips append once and the reviewe
         .sort();
     const before = await originMain(origin);
     const filesBeforeRecording = homeFiles();
-    await recordClip(page, dialog);
+    await recordClip(startDialog);
     await expect(field).toHaveValue(
       "Keep this work local\n\nDo not implement yet",
     );
     provider.setText("Inspect Open Dough first");
-    await recordClip(page, dialog);
+    await recordClip(startDialog);
     await expect(field).toHaveValue(
       "Keep this work local\n\nDo not implement yet\n\nInspect Open Dough first",
     );
@@ -134,16 +133,18 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   origin,
 }) => {
   await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await openStartSession(page, "Open Dough");
-  const field = startSessionField(dialog);
+  const launch = await openProjectLaunch(page, "Open Dough");
+  const field = launch.draft;
   await field.fill("Keep my draft");
-  await recordControl(dialog).click();
-  await expect(dialog.getByRole("alert")).toContainText(
+  await recordControl(launch).click();
+  await expect(launch.dialog.getByRole("alert")).toContainText(
     "Configure an OpenAI API key",
   );
   expect(provider.calls).toHaveLength(0);
   await expect(field).toBeEditable();
-  await dialog.getByRole("button", { name: "Open OpenAI settings" }).click();
+  await launch.dialog
+    .getByRole("button", { name: "Open OpenAI settings" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "System settings", exact: true }),
   ).toBeVisible();
@@ -151,15 +152,15 @@ test("missing-key settings trip retains the launch draft and retry feeds the fin
   await save(page).click();
   await expect(status(page)).toHaveText("API key: Configured");
   await back(page).click();
-  await expect(dialog).toBeVisible();
+  await launch.expectShown();
   await expect(field).toHaveValue("Keep my draft");
   await expect(field).toBeFocused();
-  await recordClip(page, dialog);
+  await recordClip(launch);
   await expect(field).toHaveValue("Keep my draft\n\nDo not implement yet");
   expect(dashboard.claudeCalls()).toEqual([]);
   const edited = "Keep my draft\n\nReview this first";
   await field.fill(edited);
-  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
+  const outcome = await startAndSettle(page, dashboard, launch);
   expectClaudeAdHocDraft(
     dashboard,
     outcome,
@@ -177,12 +178,12 @@ test("a transcript bringing the instruction to exactly 4,000 characters, separat
   const board = await openInstalledStoryBoard(page, origin);
   seedVoiceKey(dashboard.home);
   const startDialog = await board.open(readyStory, "Execution");
-  const { dialog, draft: field } = startDialog;
+  const field = startDialog.draft;
   const typed = "Keep this work local";
   await field.fill(typed);
   const transcript = "x".repeat(4_000 - typed.length - 2);
   provider.setText(transcript);
-  await recordClip(page, dialog);
+  await recordClip(startDialog);
   const combined = `${typed}\n\n${transcript}`;
   await expect(field).toHaveValue(combined);
   const outcome = await startAndSettle(page, dashboard, startDialog);
