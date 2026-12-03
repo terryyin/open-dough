@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Ai-chan",
-  "email": "ai-chan@example.org",
-  "identity": "SEED-459#correct-live-work-color-and-session-entry-modes",
-  "mode": "story-branch",
-  "branch": "claude/correct-live-work-color-and-session-entry-modes",
-  "host": "claude"
-}

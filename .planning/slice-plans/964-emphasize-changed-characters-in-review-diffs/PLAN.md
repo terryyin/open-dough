@@ -96,6 +96,16 @@ fixture in the proof table. Observe actual production ranges and the
 rendered result in light and dark, including after styling arrives. Run
 the local Review gate.
 
+Learning: a one-for-one identifier gap carries `PairedEdges`. The common
+suffix is trimmed before the prefix, so `read|Big|Buffer` settles on the word
+boundary (prefix-first gives `igB`). Each pair credits
+2·(prefix+suffix)/(both lengths) to the 0.5 gate, which puts `limit1`→`limit2`
+at 0.83. `diffWordAlignment.ts` now owns the word and identifier patterns.
+The Review gate passed 99 tests in 19 files. CI repair `e6cc65e66` split
+production-ci-ledger-cleanup cases to one preview each. Trunk `692bff209`
+then replaced those cases in process, so absorbing trunk took trunk's
+version and dropped the repair.
+
 ## Decisive premises
 
 Observed in the owned preparation checkout at `769106d87` on 2026-12-03,

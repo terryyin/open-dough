@@ -1,7 +1,8 @@
 /* A story card whose ongoing session reads working (./storyCardLiveWork.ts):
    its border pulses slowly in its workflow's color, refinement in the
-   slice-planned edge and execution in the ready edge. The selected card keeps
-   its inset accent ring and wash on top. Reduced motion keeps the color still. */
+   slice-planned edge, execution in the ready edge and ad hoc work in the
+   neutral edge. The selected card keeps its inset accent ring and wash on top.
+   Reduced motion keeps the color still. */
 .story-card.story-card-working {
   --live-work: var(--accent);
   border-color: var(--live-work);
@@ -14,6 +15,10 @@
 
 .story-card.story-card-working-execution {
   --live-work: var(--badge-ready-edge);
+}
+
+.story-card.story-card-working-ad-hoc {
+  --live-work: var(--badge-not-refined-edge);
 }
 
 @keyframes story-card-live-work {

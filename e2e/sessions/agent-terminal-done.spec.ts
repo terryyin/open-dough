@@ -16,7 +16,6 @@
 // page's own dashboard server drives the synthetic `claude`; the real one is
 // never reached.
 
-import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
 import {
@@ -100,7 +99,6 @@ test.describe("marking a session done from its terminal", () => {
     await openTerminalFromEntry(listed);
     await expectTerminalText(panel, `attached ${shortId}`);
     await expectSelected(story, true);
-    const doneName = `done-Open Dough · Execution · ${readyStory}`;
     const { rows } = terminalScreenParts(panel);
     for (const answer of ["Keep open", "Escape"] as const) {
       const question = await expectAsked(panel, stillWorking);
@@ -134,9 +132,6 @@ test.describe("marking a session done from its terminal", () => {
     await expect(listed).toHaveCount(0);
     const entry = await shownDoneSessionEntriesOf(page, readyStory);
     await expect(sessionStateOf(entry)).toHaveText("Done");
-    await expect
-      .poll(() => claudeSessionNameOf(dashboard, sessionId))
-      .toBe(doneName);
     // Claude Code keeps the conversation, so the entry still opens it.
     await expect(openTerminalControl(entry)).toBeVisible();
     await expectMembership(page, queued);

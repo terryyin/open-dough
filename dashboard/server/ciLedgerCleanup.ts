@@ -10,8 +10,10 @@ import {
   reportMachineJsonCleanupFailure,
 } from "./machineJsonTemporaries.ts";
 
-export async function removeInterruptedCiLedgerWrites(): Promise<void> {
-  for (const { file } of [historyStore(), followUpStore()]) {
+export async function removeInterruptedCiLedgerWrites(
+  home?: string,
+): Promise<void> {
+  for (const { file } of [historyStore(home), followUpStore(home)]) {
     const lock = machineJsonLockPath(file);
     try {
       if (!tryAcquireWriteLock(lock)) continue;

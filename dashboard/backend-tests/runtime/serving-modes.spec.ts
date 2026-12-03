@@ -4,9 +4,22 @@
 // observed by e2e/runtime/production-watcher.spec.ts editing development
 // source beside production.
 
+import { randomUUID } from "node:crypto";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import type { Plugin, PluginOption } from "vite";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import viteConfig from "../../vite.config.mts";
+import { followUpStore } from "../../server/ciFollowUpStore.ts";
+import { historyStore } from "../../server/landedCiHistoryStore.ts";
 import { localBoundaries } from "../../server/localBoundaries.ts";
 import { localBoundaryPlugin } from "../../server/localBoundaryPlugin.ts";
 import type {
@@ -14,6 +27,7 @@ import type {
   BoundaryMiddlewares,
 } from "../../server/localBoundary.ts";
 import type { ProjectEnvironment } from "../../server/projectConfiguration.ts";
+import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 
 // These cases compare registrations and install a stand-in boundary without recording incidents.
 vi.mock(import("../../server/incidentRecord.ts"), () => ({}));
@@ -71,4 +85,37 @@ test("each mode installs the same boundary on its own server and opens its own p
   expect(installed).toEqual([dev, preview]);
   expect(opened).toEqual(["development", "production"]);
   expect(closed).toBe(2);
+});
+
+test("preview startup clears both CI ledgers' interrupted writes before the local boundaries open the home", async () => {
+  if (typeof viteConfig !== "function") throw new Error("A mode-aware config");
+  const plugins = (
+    viteConfig({ command: "serve", mode: "production" }).plugins ?? []
+  ).flat(Infinity as 1) as Plugin[];
+  const names = plugins.map(({ name }) => name);
+  const cleanup = names.indexOf("open-dough-ci-ledger-cleanup");
+  expect(cleanup).toBeGreaterThanOrEqual(0);
+  expect(cleanup).toBeLessThan(
+    names.findIndex((name) => name.startsWith("dough-")),
+  );
+  const home = await mkdtemp(path.join(tmpdir(), "dough-ci-preview-"));
+  onTestFinished(() => rm(home, { recursive: true, force: true }));
+  onTestFinished(withRestoredEnv({ HOME: home }));
+  const documents = [historyStore(home).file, followUpStore(home).file];
+  const directory = path.dirname(historyStore(home).file);
+  await mkdir(directory, { recursive: true });
+  for (const file of documents) {
+    await writeFile(file, "{ }\n");
+    await writeFile(`${file}.${randomUUID()}.tmp`, '{"partial":');
+  }
+
+  await (plugins[cleanup]?.configurePreviewServer as unknown as ServerHook)(
+    {} as never,
+  );
+
+  expect((await readdir(directory)).sort()).toEqual(
+    documents.map((file) => path.basename(file)).sort(),
+  );
+  for (const file of documents)
+    expect(await readFile(file, "utf8")).toBe("{ }\n");
 });

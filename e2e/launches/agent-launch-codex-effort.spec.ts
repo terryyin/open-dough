@@ -10,12 +10,16 @@ import {
   stored,
 } from "../../dashboard/test-support/support/codexStart.ts";
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
+import { sessionRecord } from "../../dashboard/server/launchRecordStore.ts";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { expectAdHocReportingInput } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { installedStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
+import {
+  openProjectLaunch,
+  startAndSettle,
+} from "../../dashboard/test-support/startSessionPage.ts";
 import {
   openBacklog,
   originMain,
@@ -82,16 +86,13 @@ test("effort-only ad hoc dialog uses the configured model while omitting model o
   const launch = await openProjectLaunch(page, "Open Dough", "codex");
   await launch.chooseEffort("ultra");
   await launch.fillDraft("Explain the build");
-  await launch.start();
-  await expect
-    .poll(() =>
-      existsSync(launchStoreFile(dashboard.home))
-        ? stored(dashboard.home)[0]?.firstInput?.state
-        : undefined,
-    )
-    .toBe("confirmed");
-  expect(stored(dashboard.home)[0]?.request).toMatchObject({ effort: "ultra" });
-  expect(stored(dashboard.home)[0]?.request).not.toHaveProperty("model");
+  const outcome = await startAndSettle(page, dashboard, launch);
+  if (outcome.kind !== "launched")
+    throw new Error(`Expected a launched session: ${JSON.stringify(outcome)}`);
+  const record = sessionRecord(stored(dashboard.home), outcome.session);
+  expect(record?.firstInput?.state).toBe("confirmed");
+  expect(record?.request).toMatchObject({ effort: "ultra" });
+  expect(record?.request).not.toHaveProperty("model");
   expect(
     native.calls.filter((c) => c.method === "thread/start")[0]?.params,
   ).toEqual({
@@ -105,7 +106,7 @@ test("effort-only ad hoc dialog uses the configured model while omitting model o
   expectAdHocReportingInput(
     text,
     "Explain the build",
-    stored(dashboard.home)[0]?.request,
+    record?.request,
     dashboard,
   );
   expect(turns[0]?.params).toEqual({
