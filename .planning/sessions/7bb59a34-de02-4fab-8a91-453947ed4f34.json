@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "7bb59a34-de02-4fab-8a91-453947ed4f34",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T13:55:04.327Z",
+  "story": "SEED-398#deferred-submit-and-close-follow-ups",
+  "ranges": [
+    {
+      "base": "833fa3802fa2fc70591c5dfb701b4489140313c8",
+      "candidate": "07877ac0d580231c5a3076f98d44d6e5e7938fd0"
+    },
+    {
+      "base": "07877ac0d580231c5a3076f98d44d6e5e7938fd0",
+      "candidate": "76ba06888045908e8ab63b45a8790dcb457d3a62"
+    },
+    {
+      "base": "76ba06888045908e8ab63b45a8790dcb457d3a62",
+      "candidate": "8721047b7eeaa42ace71ae82ec8413eb3abc21f9"
+    },
+    {
+      "base": "8721047b7eeaa42ace71ae82ec8413eb3abc21f9",
+      "candidate": "a810f623e2994a1bd786ef715a7fd452e7feae75"
+    },
+    {
+      "base": "a810f623e2994a1bd786ef715a7fd452e7feae75",
+      "candidate": "9e73eb32da75c41dcd87d76e998e37dad1142df4"
+    }
+  ]
+}
