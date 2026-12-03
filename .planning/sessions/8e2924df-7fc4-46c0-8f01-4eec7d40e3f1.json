@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "8e2924df-7fc4-46c0-8f01-4eec7d40e3f1",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T01:26:57.529Z",
+  "story": "SEED-334#keep-one-browser-test-group-roster",
+  "ranges": [
+    {
+      "base": "39f8f7b72af3fa3d6b1d11122bacaae573222ab8",
+      "candidate": "c40b1aa35bba5ba9f8c5409e96f4cd30f98e027f"
+    },
+    {
+      "base": "c40b1aa35bba5ba9f8c5409e96f4cd30f98e027f",
+      "candidate": "f024182040b97f9600013dbac3b696d9a82e0388"
+    },
+    {
+      "base": "f024182040b97f9600013dbac3b696d9a82e0388",
+      "candidate": "7c66702ae2feb643f5d8e4616000600d3b7163aa"
+    },
+    {
+      "base": "7c66702ae2feb643f5d8e4616000600d3b7163aa",
+      "candidate": "cc285e3b995f652522e5259c38326310b513606f"
+    },
+    {
+      "base": "cc285e3b995f652522e5259c38326310b513606f",
+      "candidate": "d861f4a2ab839b547ed22114581e3665f984a527"
+    }
+  ]
+}
