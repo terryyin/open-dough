@@ -1,12 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  rename,
-  rm,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import {
   verifyDashboardBackupArchive,
@@ -17,19 +10,23 @@ import {
   readBackupFileIfPresent,
   syncDirectory,
 } from "./dashboardBackupFiles.ts";
+import { withDashboardBackupInstallation } from "./dashboardBackupInstallation.ts";
 import { backupIndependentDocuments } from "./dashboardBackupInventory.ts";
+import {
+  backupSummary,
+  expireOlderDashboardBackups,
+  listPublishedDashboardBackups,
+  type VerifiedDashboardBackup,
+} from "./dashboardBackupRetention.ts";
 import { captureDashboardHistory } from "./dashboardHistoryBackup.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
-export type VerifiedDashboardBackup = {
-  path: string;
-  capturedAt: string;
-  contents: readonly string[];
-  verified: true;
-};
+export type { VerifiedDashboardBackup } from "./dashboardBackupRetention.ts";
 
-const publishedName = /^dashboard-backup-[0-9TZ.-]+-[a-f0-9-]{36}$/;
+type DashboardBackupResult = VerifiedDashboardBackup & {
+  retentionProblem?: string;
+};
 
 async function prospectiveDirectory(directory: string): Promise<string> {
   try {
@@ -72,30 +69,34 @@ async function captureIndependentDocuments(
   return files;
 }
 
-function backupSummary(
-  archive: string,
-  { capturedAt, entries }: DashboardBackupManifest,
-): VerifiedDashboardBackup {
-  return {
-    path: archive,
-    capturedAt,
-    contents: entries.map((entry) => entry.path),
-    verified: true,
-  };
-}
-
 export async function createDashboardBackup(
   destination: string,
   {
     source = machineDashboardDirectory(),
     now = () => new Date(),
   }: { source?: string; now?: () => Date } = {},
-): Promise<VerifiedDashboardBackup> {
+): Promise<DashboardBackupResult> {
   if (!destination.trim()) throw new Error("Choose a backup destination.");
   const directory = localFolder(destination).path;
   requireOutsideSource(path.resolve(source), directory);
   const dataDirectory = await realpath(source);
   requireOutsideSource(dataDirectory, await prospectiveDirectory(directory));
+  return withDashboardBackupInstallation(dataDirectory, (installationId) =>
+    captureAndPublishDashboardBackup(
+      dataDirectory,
+      directory,
+      installationId,
+      now,
+    ),
+  );
+}
+
+async function captureAndPublishDashboardBackup(
+  dataDirectory: string,
+  directory: string,
+  installationId: string,
+  now: () => Date,
+): Promise<DashboardBackupResult> {
   const files = await captureIndependentDocuments(dataDirectory);
   for (const [file, bytes] of await captureDashboardHistory(dataDirectory))
     files.set(file, bytes);
@@ -110,7 +111,7 @@ export async function createDashboardBackup(
     const capturedAt = now().toISOString();
     const name = `dashboard-backup-${capturedAt.replaceAll(":", "-")}-${randomUUID()}`;
     archive = path.join(backupDirectory, name);
-    await writeDashboardBackupArchive(stage, capturedAt, files);
+    await writeDashboardBackupArchive(stage, installationId, capturedAt, files);
     ({ manifest } = await verifyDashboardBackupArchive(stage));
     await syncDirectory(stage);
     await rename(stage, archive);
@@ -120,27 +121,21 @@ export async function createDashboardBackup(
     throw error;
   }
   await syncDirectory(backupDirectory);
-  return backupSummary(archive, manifest);
+  const backup = backupSummary(archive, manifest);
+  try {
+    await expireOlderDashboardBackups(backupDirectory, installationId, archive);
+  } catch (error) {
+    return {
+      ...backup,
+      retentionProblem: `Could not expire older dashboard backups. ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+  return backup;
 }
 
 export async function listVerifiedDashboardBackups(
   destination: string,
 ): Promise<VerifiedDashboardBackup[]> {
   const directory = await realpath(localFolder(destination).path);
-  const backups: VerifiedDashboardBackup[] = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !publishedName.test(entry.name)) continue;
-    const archive = path.join(directory, entry.name);
-    try {
-      const { manifest } = await verifyDashboardBackupArchive(archive);
-      backups.push(backupSummary(archive, manifest));
-    } catch {
-      // A damaged archive is never selectable. Other verified copies still are.
-    }
-  }
-  return backups.sort(
-    (a, b) =>
-      Date.parse(b.capturedAt) - Date.parse(a.capturedAt) ||
-      b.path.localeCompare(a.path),
-  );
+  return listPublishedDashboardBackups(directory);
 }

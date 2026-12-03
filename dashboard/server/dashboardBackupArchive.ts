@@ -23,6 +23,7 @@ const backupEntry = z.strictObject({
 });
 const backupManifest = z.strictObject({
   version: z.literal(1),
+  installationId: z.uuid().optional(),
   capturedAt: z.iso.datetime(),
   entries: z.array(backupEntry),
 });
@@ -42,6 +43,7 @@ function describeEntry(
 
 export async function writeDashboardBackupArchive(
   directory: string,
+  installationId: string,
   capturedAt: string,
   files: ReadonlyMap<string, Buffer>,
 ): Promise<void> {
@@ -49,7 +51,12 @@ export async function writeDashboardBackupArchive(
   const entries = Array.from(files, ([file, bytes]) =>
     describeEntry(file, bytes),
   );
-  const manifest = backupManifest.parse({ version: 1, capturedAt, entries });
+  const manifest = backupManifest.parse({
+    version: 1,
+    installationId,
+    capturedAt,
+    entries,
+  });
   await writePrivateBackupFiles(directory, files);
   await writePrivateFile(
     path.join(directory, manifestName),

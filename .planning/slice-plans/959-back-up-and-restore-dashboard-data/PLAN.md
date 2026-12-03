@@ -181,7 +181,7 @@ Accepted local proof: `slice-5-durable-records` passed 56 cases, authored lint a
 
 ### 6. Keep the seven newest verified copies
 Type: Behavior
-Status: planned
+Status: done
 
 After an eighth verified backup is published, keep the seven newest in
 this installation's set. An interrupted or failed backup cannot expire the
@@ -192,6 +192,7 @@ Proof: A backend destination test generates eight captures at distinct
 times through the real backup operation. Verify the recoverable set and its
 ordering, then attempt a failed capture and verify that the retained set and
 unrelated data remain. Exercise a refused expiry separately from capture.
+Accepted local proof: `slice-6-retention` passed 37 cases, authored lint and dashboard typecheck, including installation scope, both refusal paths, tied timestamps and earlier archive compatibility.
 
 ### 7. Back up now from System settings
 Type: Behavior
