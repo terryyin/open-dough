@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Eimi-chan",
+  "email": "eimi-chan@example.org",
+  "identity": "SEED-300#route-codex-launch-start-through-owner",
+  "mode": "story-branch",
+  "branch": "claude/route-the-codex-launch-case-s-start-through-its",
+  "host": "claude"
+}
