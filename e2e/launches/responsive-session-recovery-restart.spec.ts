@@ -57,7 +57,7 @@ test("a start a closed server left unsettled stays protected after restart, relo
   const push = origin.holdPushes();
   await pausePageClockAt(page, new Date());
   const { story, takenStory, other } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
   const [running] = await attempts(dashboard);
   if (running === undefined) throw new Error("No accepted running start");
@@ -145,7 +145,7 @@ test("a story removed while its startup needs reconciliation keeps that recovery
 }) => {
   const push = origin.holdPushes();
   const { story, takenStory, other } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
   const restarted = await restartAfterPush(dashboard, push, origin, github);
   try {

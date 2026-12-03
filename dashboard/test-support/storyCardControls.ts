@@ -16,6 +16,7 @@ import {
   type StoryWorkflow,
 } from "./storyActionNames.ts";
 import { storyNotesNames } from "./storyNotesNames.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 
 // A Story card in `region` (the Board or one of its columns), by its title.
 export const storyCard = (region: Locator, title: string) =>
@@ -108,9 +109,11 @@ export async function expectNoCompletedStoryFollowUp(
 export const storyStart = (card: Locator, workflow: StoryWorkflow) =>
   rowActionOf(card, names.start(workflow));
 
-// Presses a story's Start for `workflow`, reached as `storyStart` reaches it.
+// Presses a story's Start for `workflow`, reached as `storyStart` reaches it,
+// and hands over the launch dialog it opens.
 export async function pressStoryStart(card: Locator, workflow: StoryWorkflow) {
   await (await storyStart(card, workflow)).click();
+  return new LaunchDialog(card.page(), { workflow });
 }
 
 // The selected card's Detail disclosure, collapsed or expanded as asked, or

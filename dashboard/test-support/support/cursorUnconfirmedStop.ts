@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { LaunchRecord } from "../../src/launchRecord.ts";
 import { stopCursorRunner } from "../../server/hosts/cursor/runnerClient.ts";
 import { parts } from "../dashboardParts.ts";
-import { startSession, startSessionField } from "../startSessionPage.ts";
+import { openProjectLaunch } from "../startSessionPage.ts";
 import { reloadUntilRead } from "../pageRequestNotes.ts";
 import { keptRecord } from "./cursorStart.ts";
 import { keptRecords } from "./cursorSessionRecovery.ts";
@@ -62,11 +62,9 @@ export async function expectBlockThenAdmitReplacement(
   page: Page,
   home: string,
 ): Promise<void> {
-  await startSession(page, "Open Dough").click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await startSessionField(dialog).fill("replacement writer session");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await (await launch.fillDraft("replacement writer session")).start();
+  const dialog = launch.dialog;
   await expect(dialog).toContainText(
     "A session in this workspace may still be running",
   );

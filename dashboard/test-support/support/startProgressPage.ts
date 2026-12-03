@@ -18,7 +18,7 @@ import type { FakeCodex } from "./fakeCodex.ts";
 import { expectServedHomesReach } from "./fixtureOriginRoute.ts";
 import { readWaitLimitMs } from "../../src/authenticatedReadRules.ts";
 import type { StoryWorkflow } from "../storyActionNames.ts";
-import { chooseHost, startButton, type LaunchHost } from "./launchDialog.ts";
+import type { LaunchHost } from "./launchDialog.ts";
 
 // A page just loaded shows its board only once its published read answers,
 // which the server may wait on for as long as its own read bound.
@@ -76,10 +76,11 @@ export async function expectStartProgress(
     ).toContainText("Changed since readiness review");
     await (await storyHideDetail(backlogCard)).click();
   }
-  await pressStoryStart(backlogCard, workflow);
-  const dialog = await chooseHost(page, workflow, host);
-  await expect(dialog).toContainText("Start also publishes");
-  await startButton(dialog).click();
+  const launch = await (
+    await pressStoryStart(backlogCard, workflow)
+  ).chooseHost(host);
+  await expect(launch.dialog).toContainText("Start also publishes");
+  await launch.start();
   const running = (phase: "preparing" | "launching") => [
     { workflow, source: "open-dough", identity: queuedIdentity, phase, host },
   ];

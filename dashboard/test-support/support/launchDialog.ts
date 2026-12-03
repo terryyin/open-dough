@@ -2,8 +2,9 @@
 // name, which follows the workflow and Host, the Host selection, a choice's
 // radio, the Start button, and the base CI and existing-changes warnings.
 
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { StoryWorkflow } from "../storyActionNames.ts";
+import { pickImagesInDialog } from "./launchAttachmentFixtures.ts";
 
 export const radio = (dialog: Locator, group: string, name: string) =>
   dialog
@@ -24,10 +25,7 @@ export const storyLaunchDialog = (
   page: Page,
   workflow: StoryWorkflow,
   host: LaunchHost = "claude",
-) =>
-  page.getByRole("dialog", {
-    name: `Start ${workflow} in ${hostNames[host]}`,
-  });
+) => new LaunchDialog(page, { workflow }, host).dialog;
 
 // Selects the open launch dialog's Host, a story's or the project's.
 export const selectHost = (scope: Page | Locator, host: LaunchHost) =>
@@ -40,12 +38,21 @@ export async function chooseHost(
   workflow: StoryWorkflow,
   host: LaunchHost,
 ) {
-  await selectHost(page, host);
-  return storyLaunchDialog(page, workflow, host);
+  const launch = await new LaunchDialog(page, { workflow }).chooseHost(host);
+  return launch.dialog;
 }
 
 export const startButton = (dialog: Locator) =>
   dialog.getByRole("button", { name: "Start", exact: true });
+
+const draftNames = {
+  story: "Instruction (optional)",
+  project: "What would you like to talk about? (optional)",
+} as const;
+
+// The draft field of a story's or the project's launch dialog.
+export const draftField = (dialog: Locator, of: keyof typeof draftNames) =>
+  dialog.getByRole("textbox", { name: draftNames[of] });
 
 const baseCiWarnings = {
   failed: { heading: "Base CI failed", proceed: "Continue on failing base" },
@@ -73,6 +80,16 @@ export function baseCiWarning(
   };
 }
 
+// Whichever base CI warning's Continue is offered in `scope`.
+export const baseCiProceed = (scope: Page | Locator) =>
+  scope.getByRole("button", {
+    name: new RegExp(
+      Object.values(baseCiWarnings)
+        .map(({ proceed }) => proceed)
+        .join("|"),
+    ),
+  });
+
 // The launch dialog's warning about existing changes in the execution
 // checkout: its heading, which takes focus, and its Back and Continue controls.
 export function existingChangesWarning(scope: Page | Locator) {
@@ -85,4 +102,132 @@ export function existingChangesWarning(scope: Page | Locator) {
       name: "Continue with existing changes",
     }),
   };
+}
+
+type LaunchContext =
+  { readonly workflow: StoryWorkflow } | { readonly project: string };
+
+const contextName = (context: LaunchContext, host: LaunchHost) =>
+  "workflow" in context
+    ? `Start ${context.workflow} in ${hostNames[host]}`
+    : `Start a session in ${context.project} in ${hostNames[host]}`;
+
+// The open launch dialog, a story's or the project's, found by the name its
+// context and Host give it. Choosing a Host renames it, so later actions find
+// it as renamed. Opening actions hand it over; Start leaves the dialog's
+// closing to the scenario.
+export class LaunchDialog {
+  #host: LaunchHost;
+
+  constructor(
+    readonly page: Page,
+    readonly context: LaunchContext,
+    host: LaunchHost = "claude",
+  ) {
+    this.#host = host;
+  }
+
+  get dialog() {
+    return this.page.getByRole("dialog", {
+      name: contextName(this.context, this.#host),
+    });
+  }
+
+  get startButton() {
+    return startButton(this.dialog);
+  }
+
+  get draft() {
+    const of = "workflow" in this.context ? "story" : "project";
+    return draftField(this.dialog, of);
+  }
+
+  get model() {
+    return this.dialog.getByLabel("Model", { exact: true });
+  }
+
+  get effort() {
+    return this.dialog.getByLabel("Reasoning effort", { exact: true });
+  }
+
+  radio(group: string, name: string) {
+    return radio(this.dialog, group, name);
+  }
+
+  async chooseHost(host: LaunchHost) {
+    await selectHost(this.page, host);
+    this.#host = host;
+    return this;
+  }
+
+  async chooseModel(model: string) {
+    await this.model.selectOption(model);
+    return this;
+  }
+
+  async chooseEffort(effort: string) {
+    await this.effort.selectOption(effort);
+    return this;
+  }
+
+  async choose(group: string, name: string) {
+    await this.radio(group, name).check();
+    return this;
+  }
+
+  async fillDraft(text: string) {
+    await this.draft.fill(text);
+    return this;
+  }
+
+  async attach(files: string[]) {
+    await pickImagesInDialog(this.page, this.dialog, files);
+    return this;
+  }
+
+  async start() {
+    await this.startButton.click();
+    return this;
+  }
+
+  baseCiWarning(state: keyof typeof baseCiWarnings) {
+    return baseCiWarning(this.dialog, state);
+  }
+
+  // Whichever base CI warning's Continue the dialog offers.
+  get anyBaseCiProceed() {
+    return baseCiProceed(this.dialog);
+  }
+
+  existingChangesWarning() {
+    return existingChangesWarning(this.dialog);
+  }
+
+  async expectStartEnabled(enabled = true) {
+    await (enabled
+      ? expect(this.startButton).toBeEnabled()
+      : expect(this.startButton).toBeDisabled());
+    return this;
+  }
+
+  async showsName(expected: string) {
+    await expect(
+      this.page.getByRole("dialog", { name: expected, exact: true }),
+    ).toBeVisible();
+    return this;
+  }
+
+  async expectShown() {
+    await expect(this.dialog).toBeVisible();
+    return this;
+  }
+
+  async expectHidden() {
+    await expect(this.dialog).toBeHidden();
+    return this;
+  }
+
+  isShown() {
+    return this.dialog.isVisible();
+  }
 }

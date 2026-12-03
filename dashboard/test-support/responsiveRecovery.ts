@@ -30,7 +30,6 @@ import {
   type StartOrigin,
 } from "./support/startOrigin.ts";
 import { storyInspect, pressStoryStart } from "./storyCardControls.ts";
-import { startButton, storyLaunchDialog } from "./support/launchDialog.ts";
 
 const exec = promisify(execFile);
 
@@ -91,11 +90,9 @@ export const worktrees = (origin: StartOrigin) =>
 
 // Starts Story A's execution from its card in its dialog for the default
 // Host.
-export async function startExecution(page: Page, story: Locator) {
-  await pressStoryStart(story, "execution");
-  const dialog = storyLaunchDialog(page, "execution");
-  await startButton(dialog).click();
-  await expect(dialog).toBeHidden();
+export async function startExecution(story: Locator) {
+  const launch = await pressStoryStart(story, "execution");
+  await (await launch.start()).expectHidden();
 }
 
 // Closes the server that accepted the start, letting its held push through

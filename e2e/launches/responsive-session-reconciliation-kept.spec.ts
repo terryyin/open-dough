@@ -71,7 +71,7 @@ test("a reconciled Take whose story is then removed leaves no recovery after a r
   github,
 }) => {
   const { published, story, takenStory } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expectTakenSettled(takenStory);
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.reconciledAt, {
@@ -123,7 +123,7 @@ test("a Take no page reconciled before its story was removed reconciles on a new
 }) => {
   const push = origin.holdPushes();
   const { published, story } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect.poll(() => push.isHeld(), { timeout: 30_000 }).toBe(true);
   const context = page.context();
   await page.close();

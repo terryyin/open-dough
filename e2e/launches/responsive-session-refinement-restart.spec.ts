@@ -72,7 +72,7 @@ test("a refinement settling on its card leaves a task begun meanwhile focused; s
 
   const push = origin.holdPushes();
   dashboard.claudeScenario("held");
-  await startExecution(page, story);
+  await startExecution(story);
   await expect(story).toContainText(unavailable);
   const marks = await marksOf(story);
   expect(marks.classes).toEqual(

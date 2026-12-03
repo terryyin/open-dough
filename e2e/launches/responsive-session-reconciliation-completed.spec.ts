@@ -52,7 +52,7 @@ test("a start whose server closed while its session launched reconciles once tha
     page,
     origin,
   );
-  await startExecution(page, story);
+  await startExecution(story);
   await expect
     .poll(
       async () => {

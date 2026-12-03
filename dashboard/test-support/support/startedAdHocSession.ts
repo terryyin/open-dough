@@ -2,11 +2,7 @@
 // synthetic `claude`: attached, with its terminal closed again.
 import type { Locator, Page } from "@playwright/test";
 import { parts, storyCardSessionOf } from "../dashboardPage.ts";
-import {
-  startSession,
-  startSessionDialog,
-  startSessionField,
-} from "../startSessionPage.ts";
+import { openProjectLaunch } from "../startSessionPage.ts";
 import { closeTerminal, expectTerminalText } from "../terminalScreenPage.ts";
 import { storyCard } from "../storyCardControls.ts";
 import { startedSessionTerminal } from "./startedSessionTerminal.ts";
@@ -22,10 +18,8 @@ export async function startAdHocAndClose(
   project: string,
   text: string,
 ): Promise<void> {
-  const dialog = startSessionDialog(page, project);
-  await startSession(page, project).click();
-  await startSessionField(dialog).fill(text);
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, project);
+  await (await launch.fillDraft(text)).start();
   const entry = takenAdHocSession(page, text);
   const panel = await startedSessionTerminal(page, entry);
   await expectTerminalText(panel, "attached");

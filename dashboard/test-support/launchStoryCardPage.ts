@@ -28,15 +28,14 @@ import {
 } from "./support/fixtureOriginRoute.ts";
 import { sessionDetailsControl } from "./support/sessionEntryDisclosure.ts";
 import {
-  chooseHost,
+  draftField,
   type LaunchHost,
   radio,
   selectHost,
-  startButton,
   storyLaunchDialog,
 } from "./support/launchDialog.ts";
 import { repoRoot } from "./support/repositoryRoot.ts";
-import { storyStart } from "./storyCardControls.ts";
+import { pressStoryStart, storyStart } from "./storyCardControls.ts";
 
 // Installs the real refinement skill's references, its options definition
 // among them, in the project the dashboard reads (under `home`); its scripts
@@ -128,8 +127,9 @@ export function backlogLaunchers(page: Page) {
 
 // Starts a Backlog story's refinement in Codex from its card's dialog.
 export async function startRefinementInCodex(page: Page, title: string) {
-  await (await backlogLaunchers(page).refine(title)).click();
-  await startButton(await chooseHost(page, "refinement", "codex")).click();
+  const card = backlogLaunchers(page).card(title);
+  const launch = await pressStoryStart(card, "refinement");
+  await (await launch.chooseHost("codex")).start();
 }
 
 export async function expectNoLaunchDialog(page: Page) {
@@ -196,4 +196,4 @@ export async function showsRecordedRefinementOptions(
 
 // A story launch dialog's instruction field.
 export const instructionField = (dialog: Locator) =>
-  dialog.getByRole("textbox", { name: "Instruction (optional)" });
+  draftField(dialog, "story");

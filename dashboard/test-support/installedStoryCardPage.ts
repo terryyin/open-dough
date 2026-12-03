@@ -6,7 +6,6 @@ import {
   parts,
   storyCardSessions,
 } from "./dashboardPage.ts";
-import { backlogLaunchers, instructionField } from "./launchStoryCardPage.ts";
 import {
   openUntilRead,
   reloadUntilRead,
@@ -27,7 +26,7 @@ import {
   servedHomes,
 } from "./support/fixtureOriginRoute.ts";
 import { holdLaterTrunkTransfers } from "./laterTrunkTransfers.ts";
-import { radio, startButton } from "./support/launchDialog.ts";
+import { LaunchDialog } from "./support/launchDialog.ts";
 import { originMain, type BoardOrigin } from "./support/originBacklog.ts";
 
 // Opens the Board of an installed project whose trunk follows `origin`'s
@@ -74,7 +73,6 @@ export function installedStoryBoard(page: Page) {
   const card = (title: string) => storyCard(parts(page).board, title);
   const action = (title: string, workflow: Workflow) =>
     storyStart(card(title), storyWorkflow(workflow));
-  const { dialog, refinementDialog } = backlogLaunchers(page);
   // `title`'s `workflow` start settled: its startup announced it reconciled
   // and the card lists its one session, whose actions are no longer held.
   async function started(title: string, workflow: Workflow) {
@@ -96,12 +94,14 @@ export function installedStoryBoard(page: Page) {
       await control.scrollIntoViewIfNeeded();
       await tapWhereShown(control);
     } else await control.click();
-    const opened = workflow === "Execution" ? dialog : refinementDialog;
-    const start = startButton(opened);
+    const launch = new LaunchDialog(page, {
+      workflow: storyWorkflow(workflow),
+    });
+    const start = launch.startButton;
     return {
-      dialog: opened,
-      instruction: instructionField(opened),
-      chooseOneShot: () => radio(opened, "Tracking", "One-shot").check(),
+      dialog: launch.dialog,
+      instruction: launch.draft,
+      chooseOneShot: () => launch.choose("Tracking", "One-shot"),
       submit: () => (using === "touch" ? tapWhereShown(start) : start.click()),
     };
   }

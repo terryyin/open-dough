@@ -80,7 +80,7 @@ dialog names where the name is the contract.
 ### 1. One launch dialog object behind the existing opening actions
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Build the consolidated page object and its context-aware locator, and make
@@ -99,6 +99,17 @@ Enables: Slices 2–7 migrate specs onto the object.
 
 Proof: Typecheck, then the **Shared support** command below. These specs reach
 the migrated support files without importing the dialog helpers directly.
+
+Learnings: `LaunchDialog` in `support/launchDialog.ts` is the owner; project
+launches open through `openProjectLaunch` (`startSessionPage.ts`), story
+launches through `pressStoryStart`, `openStartDialog` and
+`startRefinementInCodex`. `openStartSession` keeps its old `{ start, submit }`
+shape as an interim forward. `draftField` and `baseCiProceed` stay free
+exports for now; `baseCiProceed(page)` is page-wide on purpose because
+`storyColumnsPage` filters the dialog with it. `fileFollowUpPage`,
+`sessionFollowUpPage` and `voicePage` take a dialog from their specs, so they
+migrate with those specs. Proof: s1-typecheck-c, s1-e2e-a (32 passed),
+r1-typecheck-a, r1-e2e-a (15 passed) in the checkout's evidence folder.
 
 ### 2. Story launches with base CI and checkout warnings use the object
 
@@ -179,6 +190,38 @@ Start. The old helper names must have no hits.
 
 Proof: Typecheck, then **Remaining** with the migrated files, and the
 search result. Then run **Every affected spec** once.
+
+## Story obligations
+
+### G1. Object base CI and existing-changes warnings without consumers yet (first reported in slice 1)
+Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
+Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
+Disposition: receiving slice 2
+
+### G4. Object showsName and attach without consumers yet (first reported in slice 1)
+Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
+Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
+Disposition: receiving slice 3
+
+### G5. Object expectStartEnabled without consumers yet (first reported in slice 1)
+Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
+Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
+Disposition: receiving slice 4
+
+### G6. Object chooseEffort without consumers yet (first reported in slice 1)
+Reported: slice 1 — "showsName, expectStartEnabled, chooseEffort, the object's attach, and its base CI and existing-changes warnings have no consumers yet, so only typecheck covers them."
+Story clause: "Expose pressing Start as a method on that object, alongside the other shared controls that belong to the dialog, such as Host, model and effort, the draft, and attachments."
+Disposition: receiving slice 5
+
+### G2. Responsive specs edited but not run (first reported in slice 1)
+Reported: slice 1 — "Five of the six responsive-session specs that got the one-argument startExecution edit were not run."
+Story clause: "Preserve each journey's meaningful assertions"
+Disposition: receiving slice 6
+
+### G3. Interim forwards and old openStartSession shape (first reported in slice 1)
+Reported: slice 1 — "openStartSession keeps its old shape, because its start locator field clashes with the object's start() action; old free functions forward to the object."
+Story clause: "Consolidate the existing launch support in `dashboard/test-support/`, including the standalone Start helper"
+Disposition: interim until slices 2, 3, 4, 5, 6, 7
 
 ## Local verification
 

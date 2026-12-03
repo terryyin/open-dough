@@ -44,7 +44,7 @@ export async function openVoiceDraft(
   if (configure) seedVoiceKey(dashboard.home);
   await openTakenBacklog(page, journey);
   const composer = await openStartSession(page, "Open Dough");
-  await startSessionField(composer.dialog).fill(originalDraft);
+  await composer.instruction.fill(originalDraft);
   return composer;
 }
 

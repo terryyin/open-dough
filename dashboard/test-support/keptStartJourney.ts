@@ -15,7 +15,6 @@ import { publishCommittedOrigin } from "./committedOrigin.ts";
 import { expect, test as base } from "./dashboardTest.ts";
 import { shortRevision, parts } from "./dashboardPage.ts";
 import { launchWaitMs } from "./support/launchWait.ts";
-import { startButton, storyLaunchDialog } from "./support/launchDialog.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -43,6 +42,7 @@ import { nextAcceptedAttemptId } from "./acceptedAttemptPage.ts";
 import {
   selectedStoryAction,
   selectedTakenAction,
+  pressStoryStart,
   storyStart,
 } from "./storyCardControls.ts";
 import { settledOutcome } from "./acceptedAttempts.ts";
@@ -117,8 +117,7 @@ export async function reachKeptStart(
   // The first launch: the start publishes the Take, `claude` refuses.
   dashboard.claudeScenario("refused");
   const acceptance = nextAcceptedAttemptId(page);
-  await (await startAction(backlogCard)).click();
-  await startButton(storyLaunchDialog(page, "execution")).click();
+  await (await pressStoryStart(backlogCard, "execution")).start();
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);

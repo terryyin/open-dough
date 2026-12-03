@@ -18,10 +18,10 @@ import { tooltipOf } from "../../dashboard/test-support/frameIconControl.ts";
 import { control as frameControl } from "../../dashboard/test-support/sidePanelFrame.ts";
 import {
   openStoryColumnsBoard,
-  type LaunchDialog,
   type ListedSession,
   type StoryColumnsBoard,
 } from "../../dashboard/test-support/storyColumnsBoard.ts";
+import type { LaunchDialog } from "../../dashboard/test-support/support/launchDialog.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { noteTerminalTraffic } from "../../dashboard/test-support/touchTerminalPage.ts";
 

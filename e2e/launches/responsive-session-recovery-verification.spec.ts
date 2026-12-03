@@ -45,7 +45,7 @@ test("Recheck trusts the start's own record after its kept start was removed, ev
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story, takenStory } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 60_000,
@@ -133,7 +133,7 @@ test("Recheck records the session listed in the start's workspace, not one of th
 }) => {
   dashboard.claudeScenario("launched-hang");
   const { story, takenStory } = await openStories(page, origin);
-  await startExecution(page, story);
+  await startExecution(story);
   await expect
     .poll(async () => (await attempts(dashboard))[0]?.outcome?.kind, {
       timeout: 60_000,

@@ -22,8 +22,17 @@ import { expect } from "./cursorStart.ts";
 import type { FakeCursor } from "./fakeCursor.ts";
 import { launchWaitMs } from "./launchWait.ts";
 import { pressStoryStart } from "../storyCardControls.ts";
+import type { LaunchDialog } from "./launchDialog.ts";
 
 export { agentNotRunningLabel };
+
+// Starts the opened story launch on Cursor, with `model` when given, asking it
+// to implement the selected slice.
+async function startOnCursor(launch: LaunchDialog, model?: string) {
+  await launch.chooseHost("cursor");
+  if (model !== undefined) await launch.chooseModel(model);
+  await (await launch.fillDraft("Implement the selected slice.")).start();
+}
 
 // Ends the held attach through the runner hangup path and waits until the
 // runner lists no held sessions. An out-of-band signal does not always clear
@@ -102,16 +111,8 @@ export async function startCursorExecution(
     name: "Story A",
     exact: true,
   });
-  await pressStoryStart(queued, "execution");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  if (model !== undefined) {
-    await dialog.getByRole("combobox", { name: "Model" }).selectOption(model);
-  }
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await pressStoryStart(queued, "execution");
+  await startOnCursor(launch, model);
   const entry = page.getByRole("article", {
     name: "Execution session",
     exact: true,
@@ -168,19 +169,11 @@ export async function launchSecondHeldSession(
     follows: true,
   });
   await page.goto("/");
-  await pressStoryStart(
+  const launch = await pressStoryStart(
     parts(page).backlog.getByRole("article", { name: "Story B", exact: true }),
     "execution",
   );
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  if (model !== undefined) {
-    await dialog.getByRole("combobox", { name: "Model" }).selectOption(model);
-  }
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await startOnCursor(launch, model);
   await expect
     .poll(() => keptRecords(home).length, { timeout: launchWaitMs })
     .toBe(2);
