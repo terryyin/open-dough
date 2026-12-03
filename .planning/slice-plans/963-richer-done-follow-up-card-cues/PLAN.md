@@ -227,6 +227,14 @@ No remaining slice-specific concern was found.
   `e91e1ef6b0f89fb1bcbbbbaf4f6ad1ff5d774d0f`.
 - Slice 3 accepted on the remote story branch at
   `5d4488b55476887554fb9366aad6ac727df5e3e7`.
+- CI run `47105796399`, attempt 1, timed out in both preview ledger-lock
+  cases and reported their remaining Cursor runner processes. Trunk
+  `692bff209` replaced those previews with in-process lock and startup
+  wiring proof. Merging the existing repair also brought in SEED-459's
+  typed session placement. On the clean merge `fb3e4ac8`, authored lint,
+  typecheck, 10 backend cases, 41 mounted Chromium cases, and three
+  Playwright cases passed. The checkout run record is
+  `open-dough/evidence/ci-merge-proof.log.run.json` under its Git directory.
 
 ## Execution complete
 
@@ -237,3 +245,7 @@ drove the new cues and the route, with existing E2Es covering the cross-service
 story launch and exact published ranges. The automatic Intent Coverage check
 owns the rewritten Done-card transition proof risk. Process review continues
 in wrap-up with that result.
+
+The combined candidate still supports the same outcome and advice. The
+mounted route and placement proof was repeated against the merged component
+interface, and the replacement ledger tests passed on that candidate.
