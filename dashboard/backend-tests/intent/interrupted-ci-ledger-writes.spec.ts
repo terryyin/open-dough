@@ -19,8 +19,10 @@ import {
   followUpKey,
   followUpStore,
 } from "../../server/ciFollowUpStore.ts";
+import { removeInterruptedCiLedgerWrites } from "../../server/ciLedgerCleanup.ts";
 import { historyStore } from "../../server/landedCiHistoryStore.ts";
 import { updateProjectHistory } from "../../server/landedCiKeepEvidence.ts";
+import { machineJsonLockPath } from "../../server/machineJsonLock.ts";
 import {
   leaveMachineJson,
   machineDocumentsRevision,
@@ -29,6 +31,17 @@ import { withRestoredEnv } from "../../test-support/support/testEnv.ts";
 
 const beforeLstat = vi.fn<(file: PathLike) => void | Promise<void>>();
 const beforeUnlink = vi.fn<(file: PathLike) => void>();
+const beforeMkdirSync = vi.fn<(file: PathLike) => void>();
+vi.mock(import("node:fs"), async (original) => {
+  const fs = await original();
+  return {
+    ...fs,
+    mkdirSync: (...args: Parameters<typeof fs.mkdirSync>) => {
+      beforeMkdirSync(args[0]);
+      return fs.mkdirSync(...args);
+    },
+  };
+});
 vi.mock(import("node:fs/promises"), async (original) => {
   const fs = await original();
   const lstatAfterFault = async (...args: Parameters<typeof fs.lstat>) => {
@@ -227,4 +240,53 @@ test("a refused unlink is diagnosed, the write continues, and the next attempt c
   const names = await readdir(path.dirname(file));
   expect(names).not.toContain(path.basename(candidates[0]));
   expect(names).not.toContain(path.basename(candidates[1]));
+});
+
+test("startup cleanup skips a ledger whose writer holds its lock and clears it on the next startup", async () => {
+  const canonical = "{ }\n";
+  const { home, file } = await openLedger(historyStore, canonical);
+  const deferred = await leaveInterruptedWrite(file);
+  const other = await leaveInterruptedWrite(followUpStore(home).file);
+  const lock = machineJsonLockPath(file);
+  await mkdir(lock);
+
+  await removeInterruptedCiLedgerWrites(home);
+
+  expect(await readFile(deferred, "utf8")).toBe('{"partial":');
+  expect((await lstat(lock)).isDirectory()).toBe(true);
+  expect(await readdir(path.dirname(file))).not.toContain(path.basename(other));
+
+  await rm(lock, { recursive: true });
+  await removeInterruptedCiLedgerWrites(home);
+
+  expect(await readdir(path.dirname(file))).not.toContain(
+    path.basename(deferred),
+  );
+  expect(await readFile(file, "utf8")).toBe(canonical);
+});
+
+test("startup cleanup diagnoses a refused ledger lock, still cleans the other ledger, and stays quiet without a dashboard directory", async () => {
+  const { home, file } = await openLedger(historyStore, "{ }\n");
+  const kept = await leaveInterruptedWrite(file);
+  const other = await leaveInterruptedWrite(followUpStore(home).file);
+  const lock = machineJsonLockPath(file);
+  const reason = "ledger lock denied";
+  beforeMkdirSync.mockImplementation((candidate) => {
+    if (candidate === lock)
+      throw Object.assign(new Error(reason), { code: "EACCES" });
+  });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  onTestFinished(() => {
+    warn.mockRestore();
+    beforeMkdirSync.mockReset();
+  });
+
+  await removeInterruptedCiLedgerWrites(home);
+  await removeInterruptedCiLedgerWrites(path.join(home, "fresh-home"));
+
+  expect(warn).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining(`at ${lock}: Error: ${reason}`),
+  );
+  expect(await readFile(kept, "utf8")).toBe('{"partial":');
+  expect(await readdir(path.dirname(file))).not.toContain(path.basename(other));
 });
