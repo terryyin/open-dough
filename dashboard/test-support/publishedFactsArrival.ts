@@ -47,6 +47,8 @@ export const preparer = "Pat Preparer";
 const minutesBefore = (minutes: number) =>
   new Date(opened.getTime() - minutes * 60_000);
 const branchCommitTime = minutesBefore(7);
+// When the done record says its story completed.
+export const doneAt = minutesBefore(60);
 
 const preparingStory = makeMe.aBacklogEntry
   .with({
@@ -157,8 +159,7 @@ const description = clockHistory
       makeMe.aDoneRecord
         .with({
           ...executed,
-          completedAt: minutesBefore(60).toISOString(),
-          developer: "Terry Yin",
+          completedAt: doneAt.toISOString(),
         })
         .please(),
     ],

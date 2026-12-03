@@ -14,7 +14,12 @@ import { credit } from "./agentCredit.ts";
 import { expectNoPlaceholderShown } from "./retainedFacts.ts";
 import { dependencyDisclosure } from "./storyReference.ts";
 import { expect } from "./dashboardTest.ts";
-import { preparer, preparingPath, purpose } from "./publishedFactsArrival.ts";
+import {
+  doneAt,
+  preparer,
+  preparingPath,
+  purpose,
+} from "./publishedFactsArrival.ts";
 import { executed } from "./recentlyDoneRecords.ts";
 import { planPath, repository } from "./sliceClockRecords.ts";
 
@@ -81,5 +86,9 @@ export async function expectNoOrphanReading(page: Page) {
 
 export async function expectDoneFacts(doneCard: Locator) {
   await expect(doneCard).toContainText(executed.identity);
-  await expect(doneCard).toContainText("Terry Yin");
+  await expect(doneCard).toContainText("Done");
+  await expect(doneCard.locator("time")).toHaveAttribute(
+    "datetime",
+    doneAt.toISOString(),
+  );
 }
