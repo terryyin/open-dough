@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-462_ad-hoc-work.json",
+      "identity": "SEED-462#ad-hoc-work",
+      "completedAt": "2026-12-03T23:49:03.240Z",
+      "blob": "c7359d7953bf5ec95cbd29be1dd9a047aa35fb5e"
+    },
+    {
       "fileName": "SEED-398_deferred-submit-and-close-follow-ups.json",
       "identity": "SEED-398#deferred-submit-and-close-follow-ups",
       "completedAt": "2026-12-03T13:33:45.751Z",
@@ -3738,24 +3744,6 @@
       "identity": "SEED-225#correct-incident-and-workspace-observation-residue",
       "completedAt": "2026-11-04T00:04:10.979Z",
       "blob": "6dd4bf2ebcbef676a166f648a8301b575f91474a"
-    },
-    {
-      "fileName": "SEED-225_restore-dashboard-responsiveness.json",
-      "identity": "SEED-225#restore-dashboard-responsiveness",
-      "completedAt": "2026-11-03T18:25:05.955Z",
-      "blob": "cd51c170781d4267a01c8bff94ba69670fc09aad"
-    },
-    {
-      "fileName": "SEED-010_settle-lifecycle-commitments-outside-slices.json",
-      "identity": "SEED-010#settle-lifecycle-commitments-outside-slices",
-      "completedAt": "2026-11-03T16:17:57.807Z",
-      "blob": "c832b34d28c72a74e21115939416e53689aea224"
-    },
-    {
-      "fileName": "SEED-192_intent-link-follows-landed-run.json",
-      "identity": "SEED-192#intent-link-follows-landed-run",
-      "completedAt": "2026-11-03T16:02:01.238Z",
-      "blob": "b002138564b9c75758733cd3edb720db1fb7e569"
     }
   ],
   "unreadable": []
