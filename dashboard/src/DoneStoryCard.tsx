@@ -4,8 +4,8 @@
 // is read, the card holds its place in the list under the identity and
 // completion time the done catalog names, saying the record is being read,
 // or why it was not. It is a story fact, published for every
-// machine. Inside it, read or not, are the marked-done sessions this machine
-// keeps for the story and its follow-ups, newest first, then the published
+// machine. The card counts its open follow-ups and lists the sessions this
+// machine keeps for the story and its follow-ups, newest first, then the published
 // sessions no retained one reports to, each on the completed session card
 // (`./CompletedSessionCard.tsx`); a machine that keeps none shows none. The
 // card holds the keyboard when the last of them is deleted
@@ -18,7 +18,7 @@
 // up are the toolbar's. A session entry keeps its own Follow up.
 
 import { useId, type ComponentProps, type ReactNode } from "react";
-import type { LaunchWithState } from "./agentLaunch.ts";
+import { isOpen, type LaunchWithState } from "./agentLaunch.ts";
 import type { DoneStory } from "./doneRecord.ts";
 import { Moment } from "./Moment.tsx";
 import { doneStoryMarks } from "./pageEntries.ts";
@@ -69,6 +69,7 @@ export function DoneStoryCard({
 }) {
   const heading = useId();
   const title = story?.title ?? identity;
+  const openFollowUps = followUps.filter(isOpen).length;
   // Own sessions and story follow-ups, oldest first; listed newest first.
   const nested = [...sessions, ...followUps].toSorted(
     (one, other) => Date.parse(one.launchedAt) - Date.parse(other.launchedAt),
@@ -90,6 +91,12 @@ export function DoneStoryCard({
       <p>
         Done <Moment at={new Date(completedAt)} />
       </p>
+      {openFollowUps > 0 && (
+        <p>
+          {openFollowUps} open{" "}
+          {openFollowUps === 1 ? "follow-up" : "follow-ups"}
+        </p>
+      )}
       {said !== undefined && (
         <p className={said.gap ? "assignment-gap" : "quiet"}>{said.words}</p>
       )}

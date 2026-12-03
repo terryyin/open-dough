@@ -77,7 +77,7 @@ Node 24.21.0 and Chromium. Both scratch edits were reverted.
 ### 1. See open follow-ups on a Done card
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: the Done card shows how many of its retained follow-ups are
 open. Marking them Done updates the count and clears the cue at zero.
@@ -97,6 +97,15 @@ unchanged membership after marking and reopening. Run
 
 Sizing: 9 active minutes. The observed placement and transition already
 supply the full input to one card cue.
+
+Accepted proof: the focused command passed authored lint and eight Chromium
+cases. The mounted Board transition first reached the Working entry and
+failed at the missing count on the Take, then observed two, one with the
+remaining native session unavailable, zero, and one after reopening. It
+observed each of the three source entries once on the still-Done card. The
+companion cases covered project and story placement, published pairing, and
+active-story membership. The checkout proof record is
+`open-dough/evidence/slice-1-proof.log.run.json` under its Git directory.
 
 ### 2. Read the source of a closed follow-up in the sidebar
 
@@ -173,3 +182,17 @@ Slice-plan refinement was unnecessary. Three Behavior slices own the open
 cue, sidebar source and Intent route through existing owners with focused
 proof. The expected component edits fit under the file-size limit.
 No remaining slice-specific concern was found.
+
+## Execution context
+
+- Story Branch Mode, `codex/richer-done-follow-up-card-cues` in the owned
+  `richer-done-follow-up-card-cues` worktree. Integration target is
+  `origin/main`. Publisher `dashboard-territory.local-open-dough`, agent
+  Yumi-chan.
+- Established starting revision `4d7c345989276530afa87aaf05ce395ae8f2546c`.
+  The Take `2a28ab6050002a5ab191c0aa397ce9eeaceb7048` was confirmed on the
+  remote story branch before checkout-bound locked npm setup and Dashboard
+  typecheck succeeded.
+- GitHub Actions `ci.yml` (CI) observes the remote story branch. Codex
+  coordinator `codex-c2268a79`, stream `/tmp/dough-ci-501/watch-XRIVei`, PID
+  `33648`, command session `57392`, yielded cell `g141:9`.
