@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Julia-chan",
-  "email": "julia-chan@example.org",
-  "identity": "SEED-387#further-word-emphasis-follow-ups",
-  "mode": "story-branch",
-  "branch": "claude/further-word-emphasis-follow-ups",
-  "host": "claude"
-}
