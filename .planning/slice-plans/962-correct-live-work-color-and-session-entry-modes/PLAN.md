@@ -75,7 +75,7 @@ completed in plan 955 (recoverable at `556a437b`), commits
 ### 1. Working ad hoc sessions have their own card border
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a working ad hoc session on a Taken card uses the ad hoc edge
 and pulses with ordinary motion. Selection adds the accent ring and wash.
@@ -86,6 +86,10 @@ launch linked to the Taken story. Check the computed border color in
 light and dark with reduced motion, then confirm that the working animation
 and selected ring coexist. Run
 `npm run --silent lint -- --authored && npm run --silent test:dashboard:frontend -- story-card-live-work.spec.ts`.
+
+Delivered: one CSS rule maps `story-card-working-ad-hoc` to
+`--badge-not-refined-edge`; no TypeScript change. The proof passed 7 of 7
+cases after the refactor pass merged the selected execution and ad hoc cases.
 
 ### 2. Retained entries use one typed placement
 

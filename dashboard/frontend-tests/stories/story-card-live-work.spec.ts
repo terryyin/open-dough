@@ -15,19 +15,22 @@ import { noSessions } from "../navigation/board-mount.ts";
 import { boardWork, story } from "../navigation/board-work.ts";
 import { emulateMedia } from "../review/browser-session.ts";
 
-type Workflow = "refinement" | "execution";
+type Workflow = "refinement" | "execution" | "ad-hoc";
 type Activity = "working" | "waiting";
 
 const entry = story("Live work story", 959);
 
 function ongoing(workflow: Workflow, activity: Activity): LaunchWithState {
   const launch = makeMe.aLaunchRecord;
+  const started = {
+    refinement: () => launch.refining(entry),
+    execution: () => launch.executing(entry),
+    "ad-hoc": () =>
+      launch.adHoc({ title: "Live follow-up", storyIdentity: entry.identity }),
+  }[workflow]();
   return makeMe.anObservedLaunch
     .of(
-      (workflow === "refinement"
-        ? launch.refining(entry)
-        : launch.executing(entry)
-      )
+      started
         .inClaudeSession({ sessionId: `live-${workflow}-${activity}` })
         .please(),
     )
@@ -130,19 +133,32 @@ test("a waiting session stops the border and its entry shows Needs input", async
   expect(style().animationName).toBe("none");
 });
 
-test("a selected Taken card with working execution moves in the execution color and stays selected", async () => {
-  const { card, style } = await mountCard(ongoing("execution", "working"), {
-    taken: true,
-    selected: true,
+for (const { workflow, work, colour, edge } of [
+  {
+    workflow: "execution",
+    work: "execution",
+    colour: "execution",
+    edge: "--badge-ready-edge",
+  },
+  {
+    workflow: "ad-hoc",
+    work: "ad hoc follow-up",
+    colour: "ad hoc",
+    edge: "--badge-not-refined-edge",
+  },
+] as const) {
+  test(`a selected Taken card with working ${work} moves in the ${colour} color and stays selected`, async () => {
+    const { card, style } = await mountCard(ongoing(workflow, "working"), {
+      taken: true,
+      selected: true,
+    });
+    await expect.element(card).toHaveClass(`story-card-working-${workflow}`);
+    expect(style().animationName).toBe("story-card-live-work");
+    expect(style().getPropertyValue("--live-work").trim()).toBe(token(edge));
+    expect(style().boxShadow).toContain(tokenColour("--accent"));
+    expect(style().backgroundColor).toBe(tokenColour("--accent-soft"));
   });
-  await expect.element(card).toHaveClass("story-card-working-execution");
-  expect(style().animationName).toBe("story-card-live-work");
-  expect(style().getPropertyValue("--live-work").trim()).toBe(
-    token("--badge-ready-edge"),
-  );
-  expect(style().boxShadow).toContain(tokenColour("--accent"));
-  expect(style().backgroundColor).toBe(tokenColour("--accent-soft"));
-});
+}
 
 test("reduced motion shows the workflow color without movement", async () => {
   await emulateMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
@@ -151,3 +167,20 @@ test("reduced motion shows the workflow color without movement", async () => {
   expect(style().animationName).toBe("none");
   expect(style().borderTopColor).toBe(tokenColour("--badge-ready-edge"));
 });
+
+for (const scheme of ["light", "dark"]) {
+  test(`a working ad hoc follow-up on a Taken card shows the ad hoc edge in the ${scheme} theme`, async () => {
+    await emulateMedia([
+      { name: "prefers-color-scheme", value: scheme },
+      { name: "prefers-reduced-motion", value: "reduce" },
+    ]);
+    const { card, style } = await mountCard(ongoing("ad-hoc", "working"), {
+      taken: true,
+    });
+    await expect.element(card).toHaveClass("story-card-working-ad-hoc");
+    expect(style().animationName).toBe("none");
+    const adHocEdge = tokenColour("--badge-not-refined-edge");
+    expect(adHocEdge).not.toBe(tokenColour("--accent"));
+    expect(style().borderLeftColor).toBe(adHocEdge);
+  });
+}
