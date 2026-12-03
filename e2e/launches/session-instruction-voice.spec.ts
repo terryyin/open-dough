@@ -71,11 +71,8 @@ test("saved settings survive restart; two real clips append once and the reviewe
   });
   try {
     await reloadUntilRead(page);
-    const {
-      dialog,
-      instruction: field,
-      submit,
-    } = await board.open(readyStory, "Execution");
+    const startDialog = await board.open(readyStory, "Execution");
+    const { dialog, draft: field } = startDialog;
     await field.fill("Keep this work local");
     // Recording writes nothing; the incident record any read may append to
     // is not a file recording would write.
@@ -113,7 +110,7 @@ test("saved settings survive restart; two real clips append once and the reviewe
     const edited =
       "Keep this work local\n\nReview the launch dialog before implementing";
     await field.fill(edited);
-    const outcome = await startAndSettle(page, restarted, { dialog, submit });
+    const outcome = await startAndSettle(page, restarted, startDialog);
     const launch = readClaudeLaunch(restarted, outcome, 0);
     expect(launch.started.name).toBe(`Open Dough · Execution · ${readyStory}`);
     const publishedSha = await originMain(origin);
@@ -179,11 +176,8 @@ test("a transcript bringing the instruction to exactly 4,000 characters, separat
 }) => {
   const board = await openInstalledStoryBoard(page, origin);
   seedVoiceKey(dashboard.home);
-  const {
-    dialog,
-    instruction: field,
-    submit,
-  } = await board.open(readyStory, "Execution");
+  const startDialog = await board.open(readyStory, "Execution");
+  const { dialog, draft: field } = startDialog;
   const typed = "Keep this work local";
   await field.fill(typed);
   const transcript = "x".repeat(4_000 - typed.length - 2);
@@ -191,7 +185,7 @@ test("a transcript bringing the instruction to exactly 4,000 characters, separat
   await recordClip(page, dialog);
   const combined = `${typed}\n\n${transcript}`;
   await expect(field).toHaveValue(combined);
-  const outcome = await startAndSettle(page, dashboard, { dialog, submit });
+  const outcome = await startAndSettle(page, dashboard, startDialog);
   expectInstalledClaudeStory(
     dashboard,
     readClaudeLaunch(dashboard, outcome, 0),

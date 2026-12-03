@@ -14,7 +14,8 @@ import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
 import { parts } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  startSessionField,
+  openProjectLaunch,
+  startSession,
   startedSession,
 } from "../../dashboard/test-support/startSessionPage.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
@@ -51,19 +52,11 @@ for (const text of ["", "why is the CI slow?"]) {
       follows: true,
     });
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "Start session in Open Dough" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-    await expect(dialog).toHaveAccessibleName(
-      "Start a session in Open Dough in Cursor",
-    );
-    await expect(dialog.getByRole("combobox", { name: "Model" })).toHaveValue(
-      "",
-    );
-    if (!blank) await startSessionField(dialog).fill(text);
-    await dialog.getByRole("button", { name: "Start", exact: true }).click();
+    const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+    await launch.showsName("Start a session in Open Dough in Cursor");
+    await expect(launch.model).toHaveValue("");
+    if (!blank) await launch.fillDraft(text);
+    await launch.start();
 
     const recent = await startedSession(page);
     const record = keptRecord(dashboard.home);
@@ -183,21 +176,16 @@ test("a blank Cursor Start session with a chosen model is refused before create-
     follows: true,
   });
   await page.goto("/");
-  const button = page.getByRole("button", {
-    name: "Start session in Open Dough",
-  });
-  await button.click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  await dialog.getByRole("combobox", { name: "Model" }).selectOption("gpt-5.2");
-  await expect(startSessionField(dialog)).toHaveValue("");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await launch.chooseModel("gpt-5.2");
+  await expect(launch.draft).toHaveValue("");
+  await launch.start();
 
-  await expect(dialog).toBeHidden();
+  await launch.expectHidden();
   await expect(parts(page).dashboardLaunchProblem).toHaveText(
     "Launch failed: Cursor applies a chosen model with the first instruction. Add an instruction, or use your Cursor setting. Nothing was launched.",
   );
-  await expect(button).toBeEnabled();
+  await expect(startSession(page, "Open Dough")).toBeEnabled();
   await expect(parts(page).recentlyDone.getByRole("article")).toHaveCount(0);
   expect(cursor.calls()).toEqual([]);
   expect((await origin.originGit("rev-parse", "main")).trim()).toBe(trunk);

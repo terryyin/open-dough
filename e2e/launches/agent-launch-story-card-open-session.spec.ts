@@ -189,8 +189,8 @@ test.describe("a story's card while its session is open", () => {
       // Story A is still independently queued after Story B's Take.
       await expect(storyCardSessions(card(takenStory))).toHaveCount(0);
       await expectOffered(takenStory);
-      const dialog = await board.open(takenStory, "Execution");
-      await expect(dialog.dialog).toBeVisible();
+      const launch = await board.open(takenStory, "Execution");
+      await launch.expectShown();
 
       const other = await page.context().newPage();
       await other.goto("/");
@@ -199,8 +199,8 @@ test.describe("a story's card while its session is open", () => {
       await otherBoard.startOneShot(takenStory, "Execution");
       const launchesBefore = dashboard.claudeLaunchCalls().length;
 
-      await dialog.submit();
-      await expect(dialog.dialog).toBeHidden();
+      await launch.start();
+      await launch.expectHidden();
       await expect(card(takenStory)).toContainText(
         `Launch failed: ${sessionOpenExplanation}`,
       );

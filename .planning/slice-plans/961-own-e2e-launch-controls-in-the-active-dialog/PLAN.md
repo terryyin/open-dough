@@ -175,7 +175,7 @@ split along story and project contexts. Proof: s4-typecheck-1, s4-e2e-1
 ### 5. Ad-hoc, Host-option and responsive launches use the object
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 15 active minutes
 
 Make `installedStoryBoard.open` (`installedStoryCardPage.ts`) hand over
@@ -188,6 +188,19 @@ as `chooseLuna` in `agent-launch-codex-model.spec.ts` with object calls, and
 keep the chosen values visible in the test.
 
 Proof: Typecheck, then **Story launches** with those files.
+
+Learnings: one-shot is `launch.choose("Tracking", "One-shot")`. A locator
+built from `launch.dialog` before `chooseHost` no longer finds the renamed
+dialog, so derived parts are read after the Host change. `startAndSettle`
+still accepts the old `{ dialog, submit }` shape for the voice specs'
+`openStartSession` sites (Slice 6). Proof: s5-typecheck-4, s5-e2e-1 (31
+passed), s5-e2e-2 (39 passed), s5-e2e-3 (3 passed); after the refactor pass,
+r5-typecheck-1, r5-e2e-2 and c5-e2e-1 (codex-model, 3 passed). The
+refactor pass reintroduced `chooseLuna`; the coordinator kept only the
+listing check as `expectNativeModelsListed` so each test shows its chosen
+model and effort, as this slice requires. `LaunchDialog.dialog` is named by
+the current Host, so anything built from it, such as
+`storyLaunchChoices(launch.dialog)`, is built after the last `chooseHost`.
 
 ### 6. Responsive and voice launches use the object
 
@@ -254,7 +267,7 @@ Disposition: interim until slices 2, 3, 4, 5, 6, 7
 ### G7. Story-card launches still open through the old shape (first reported in slice 3)
 Reported: slice 3 — "agent-launch-story-card, -story-card-problems and -story-card-open-session still press Start through installedStoryBoard.open, which still returns the old { dialog, instruction, chooseOneShot, submit } shape; its touch mode taps Start, and LaunchDialog has no way to tap Start yet."
 Story clause: "migrate surviving `e2e/` workflows that press Start or observe its state"
-Disposition: receiving slice 5
+Disposition: proved by slice 5: `installedStoryBoard.open` hands over the `LaunchDialog`; agent-launch-story-card (touch `tapStart`, mouse `start`, `expectHidden`, sent instruction), -story-card-problems (touch, `chooseEffort("max")`, `tapStart`, uncertain-launch text) and -story-card-open-session (`expectShown`, `start`, refusal text) pass (runs s5-e2e-1, s5-e2e-3)
 
 ## Local verification
 

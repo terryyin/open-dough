@@ -38,9 +38,9 @@ export async function uncertainLaunch(
     keepsOpenedTrunk: true,
   });
   const launch = await board.open(readyStory, "Execution");
-  if (oneShot) await launch.chooseOneShot();
+  if (oneShot) await launch.choose("Tracking", "One-shot");
   const acceptance = nextAcceptedAttemptId(page);
-  await launch.submit();
+  await launch.start();
   const attemptId = await acceptance;
   // Ending the wait stops the launch, so it waits until the launch hangs,
   // having listed any session it starts.

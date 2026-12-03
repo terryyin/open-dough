@@ -43,10 +43,8 @@ test("the refinement dialog offers Model after the instruction on Default, and c
 }) => {
   dashboard.claudeScenario("launched");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, instruction, submit } = await board.open(
-    notRefinedStory,
-    "Refinement",
-  );
+  const startDialog = await board.open(notRefinedStory, "Refinement");
+  const { dialog, draft: instruction } = startDialog;
   const selection = storyLaunchChoices(dialog);
   await expect(selection.model).toBeVisible();
   await selection.showsModels("", choices);
@@ -60,7 +58,7 @@ test("the refinement dialog offers Model after the instruction on Default, and c
   await selection.chooseModel("opus");
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -82,7 +80,8 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
 }) => {
   dashboard.claudeScenario("launched");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(readyStory, "Execution");
+  const startDialog = await board.open(readyStory, "Execution");
+  const { dialog } = startDialog;
   const selection = storyLaunchChoices(dialog);
   const efforts = [
     "low",
@@ -99,7 +98,7 @@ test("the execution dialog offers Claude Code's efforts whatever the model, and 
 
   const before = dashboard.claudeLaunches().length;
   const acceptance = nextAcceptedAttemptId(page);
-  await submit();
+  await startDialog.start();
   const outcome = await settledOutcome(dashboard, await acceptance);
   const launch = readClaudeLaunch(dashboard, outcome, before);
   await expect(dialog).toBeHidden();
@@ -178,9 +177,10 @@ test("a refused launch with Opus says Launch failed beside its action, closes th
 }) => {
   dashboard.claudeScenario("refused");
   const board = await openInstalledStoryBoard(page, origin);
-  const { dialog, submit } = await board.open(readyStory, "Execution");
+  const startDialog = await board.open(readyStory, "Execution");
+  const { dialog } = startDialog;
   await storyLaunchChoices(dialog).chooseModel("opus");
-  await submit();
+  await startDialog.start();
 
   await expect(dialog).toBeHidden();
   await expect(board.launchProblem(readyStory)).toContainText(

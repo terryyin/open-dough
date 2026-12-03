@@ -94,16 +94,7 @@ export function installedStoryBoard(page: Page) {
       await control.scrollIntoViewIfNeeded();
       await tapWhereShown(control);
     } else await control.click();
-    const launch = new LaunchDialog(page, {
-      workflow: storyWorkflow(workflow),
-    });
-    const start = launch.startButton;
-    return {
-      dialog: launch.dialog,
-      instruction: launch.draft,
-      chooseOneShot: () => launch.choose("Tracking", "One-shot"),
-      submit: () => (using === "touch" ? tapWhereShown(start) : start.click()),
-    };
+    return new LaunchDialog(page, { workflow: storyWorkflow(workflow) });
   }
   return {
     card,
@@ -114,8 +105,8 @@ export function installedStoryBoard(page: Page) {
     // Starts `title`'s `workflow` one-shot and waits until it settled.
     async startOneShot(title: string, workflow: Workflow) {
       const launch = await open(title, workflow);
-      await launch.chooseOneShot();
-      await launch.submit();
+      await launch.choose("Tracking", "One-shot");
+      await launch.start();
       await started(title, workflow);
     },
     // Starts `title`'s `workflow`, follows its accepted attempt until the
@@ -128,7 +119,7 @@ export function installedStoryBoard(page: Page) {
     ) {
       const launch = await open(title, workflow);
       const acceptance = nextAcceptedAttemptId(page);
-      await launch.submit();
+      await launch.start();
       await settledOutcome(server, await acceptance);
       await untilPageRequestsAnswered(page);
       await expect(storyCardSessions(card(title))).toHaveCount(1);

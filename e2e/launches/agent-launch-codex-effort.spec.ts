@@ -15,12 +15,7 @@ import { expectAdHocReportingInput } from "../../dashboard/test-support/support/
 import { defaultRepository } from "../../dashboard/test-support/publishedOriginBasics.ts";
 import { installedStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
-import {
-  existingChangesWarning,
-  radio,
-  selectHost,
-  startButton,
-} from "../../dashboard/test-support/support/launchDialog.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   openBacklog,
   originMain,
@@ -45,17 +40,15 @@ test("effort-only story startup validates the actual established workspace rathe
   };
   expectServedHomesReach(github, defaultRepository, origin.revision("base"));
   const card = (await openInstalledStoryBoard(page, origin)).card("Story A");
-  await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog");
-  await selectHost(dialog, "codex");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("ultra");
-  await expect(dialog).toContainText(
+  const launch = await (
+    await pressStoryStart(card, "execution")
+  ).chooseHost("codex");
+  await launch.chooseEffort("ultra");
+  await expect(launch.dialog).toContainText(
     "configured model in the launch workspace",
   );
   expect(native.calls.filter((c) => c.method === "config/read")).toEqual([]);
-  await startButton(dialog).click();
+  await launch.start();
   await expect(
     installedStoryBoard(page).launchProblem("Story A"),
   ).toContainText("launch workspace's model", { timeout: 30_000 });
@@ -86,16 +79,10 @@ test("effort-only ad hoc dialog uses the configured model while omitting model o
     published.revision,
   );
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await selectHost(dialog, "codex");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("ultra");
-  await dialog.getByRole("textbox").fill("Explain the build");
-  await startButton(dialog).click();
+  const launch = await openProjectLaunch(page, "Open Dough", "codex");
+  await launch.chooseEffort("ultra");
+  await launch.fillDraft("Explain the build");
+  await launch.start();
   await expect
     .poll(() =>
       existsSync(launchStoreFile(dashboard.home))
@@ -142,27 +129,20 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   );
   const card = await openBacklog(page, origin);
   appendFileSync(`${origin.project}/.gitignore`, "tmp/\n");
-  await pressStoryStart(card, "execution");
-  const dialog = page.getByRole("dialog");
-  await selectHost(dialog, "codex");
-  await dialog.getByLabel("Model", { exact: true }).selectOption("native-sol");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("ultra");
-  await radio(dialog, "Tracking", "One-shot").check();
-  await radio(dialog, "Workspace", "Execution checkout").check();
-  await startButton(dialog).click();
-  const warning = existingChangesWarning(dialog);
+  const launch = await (
+    await pressStoryStart(card, "execution")
+  ).chooseHost("codex");
+  await (await launch.chooseModel("native-sol")).chooseEffort("ultra");
+  await launch.choose("Tracking", "One-shot");
+  await launch.choose("Workspace", "Execution checkout");
+  await launch.start();
+  const warning = launch.existingChangesWarning();
   await expect(warning.heading).toBeVisible();
   expect(native.calls.filter((c) => c.method === "thread/start")).toEqual([]);
   await warning.back.click();
-  await expect(dialog.getByLabel("Model", { exact: true })).toHaveValue(
-    "native-sol",
-  );
-  await expect(
-    dialog.getByLabel("Reasoning effort", { exact: true }),
-  ).toHaveValue("ultra");
-  await startButton(dialog).click();
+  await expect(launch.model).toHaveValue("native-sol");
+  await expect(launch.effort).toHaveValue("ultra");
+  await launch.start();
   await warning.proceed.click();
   await expect
     .poll(

@@ -94,8 +94,8 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   const main = await originMain(origin);
   const launch = await board.open(readyStory, "Execution");
   const own = "refine and plan it first, then execute";
-  await launch.instruction.fill(own);
-  await launch.submit();
+  await launch.fillDraft(own);
+  await launch.start();
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
     .toHaveLength(1);
@@ -103,7 +103,7 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   const entry = storyCardSessions(board.card(readyStory));
   await expect(entry).toHaveCount(1);
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Execution"));
-  await expect(launch.dialog).toBeHidden();
+  await launch.expectHidden();
   await expect(entry).toBeFocused();
   await expect(await board.action(readyStory, "Execution")).toBeDisabled();
   await expect(await board.action(readyStory, "Refinement")).toBeDisabled();
@@ -148,13 +148,13 @@ test("rough refinement publishes its Preparing assignment and opens its worktree
   await board.settled();
   const own = "Focus on the empty-state wording";
   const launch = await board.open(notRefinedStory, "Refinement");
-  await launch.instruction.fill(own);
-  await launch.submit();
+  await launch.fillDraft(own);
+  await launch.start();
 
   const entry = storyCardSessions(board.card(notRefinedStory));
   await expect(entry).toHaveCount(1);
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Refinement"));
-  await expect(launch.dialog).toBeHidden();
+  await launch.expectHidden();
   await expect(entry).toBeFocused();
   await expect(entry).toContainText("Refinement started in Claude Code");
   await expectMembership(page, queued);
@@ -193,17 +193,17 @@ test.describe("phone touch submission", () => {
     const launch = await board.open(readyStory, "Execution", "touch");
     const draft =
       "Refine this story first.\n\nKeep the exact next steps 日本語.\nThen execute.";
-    await launch.instruction.fill(draft);
+    await launch.fillDraft(draft);
     for (const viewport of [
       { width: 844, height: 390 },
       { width: 390, height: 300 },
     ]) {
       await page.setViewportSize(viewport);
-      await expect(launch.instruction).toHaveValue(draft);
+      await expect(launch.draft).toHaveValue(draft);
       expect(dashboard.claudeLaunchCalls()).toEqual([]);
     }
-    await launch.submit();
-    await expect(launch.dialog).toBeHidden();
+    await launch.tapStart();
+    await launch.expectHidden();
     await expect(board.card(readyStory)).toContainText(
       /Local startup in progress|Starting execution in Claude Code/,
     );

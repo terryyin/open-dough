@@ -127,7 +127,7 @@ test.describe("the Sessions sidebar's reading", () => {
 
     answer();
     await expect(entries).toHaveCount(1);
-    await (await boardPage.open(readyStory, "Execution")).submit();
+    await (await boardPage.open(readyStory, "Execution")).start();
     await expect(own).toHaveCount(1, { timeout: launchWaitMs });
     await expect(own).toBeFocused();
     await expect(sidebar).not.toContainText("Reading sessions…");

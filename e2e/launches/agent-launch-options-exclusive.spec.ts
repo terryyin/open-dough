@@ -48,7 +48,8 @@ test.describe("exclusive refinement choices", () => {
   }) => {
     dashboard.claudeScenario("launched");
     const board = await openInstalledStoryBoard(page, origin);
-    const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
+    const startDialog = await board.open(notRefinedStory, "Refinement");
+    const { dialog } = startDialog;
     const choices = storyLaunchChoices(dialog);
     await showOptions(dialog);
     await expect(
@@ -70,7 +71,7 @@ test.describe("exclusive refinement choices", () => {
 
     const before = dashboard.claudeLaunches().length;
     const acceptance = nextAcceptedAttemptId(page);
-    await submit();
+    await startDialog.start();
     const outcome = await settledOutcome(dashboard, await acceptance);
     const launch = readClaudeLaunch(dashboard, outcome, before);
     await expect(dialog).toBeHidden();
@@ -119,17 +120,15 @@ for (const { name, revision, line } of unavailable) {
     }) => {
       dashboard.claudeScenario("launched");
       const board = await openInstalledStoryBoard(page, origin);
-      const { dialog, submit } = await board.open(
-        notRefinedStory,
-        "Refinement",
-      );
+      const startDialog = await board.open(notRefinedStory, "Refinement");
+      const { dialog } = startDialog;
       await storyLaunchChoices(dialog).showsNoOptions(
         `Options are not offered: ${line}. Refinement starts straightforwardly.`,
       );
 
       const before = dashboard.claudeLaunches().length;
       const acceptance = nextAcceptedAttemptId(page);
-      await submit();
+      await startDialog.start();
       const outcome = await settledOutcome(dashboard, await acceptance);
       const launch = readClaudeLaunch(dashboard, outcome, before);
       await expect(dialog).toBeHidden();
@@ -159,7 +158,8 @@ test.describe("a skill that is not installed", () => {
   }) => {
     dashboard.claudeScenario("launched");
     const board = await openInstalledStoryBoard(page, origin);
-    const { dialog, submit } = await board.open(notRefinedStory, "Refinement");
+    const startDialog = await board.open(notRefinedStory, "Refinement");
+    const { dialog } = startDialog;
     await storyLaunchChoices(dialog).showsNoOptions(
       "Options are not offered: the installed dough-story-refinement skill in this project has no options file. Refinement starts straightforwardly.",
     );
@@ -167,7 +167,7 @@ test.describe("a skill that is not installed", () => {
 
     const before = dashboard.claudeLaunches().length;
     const acceptance = nextAcceptedAttemptId(page);
-    await submit();
+    await startDialog.start();
     const outcome = await settledOutcome(dashboard, await acceptance);
     const { record, started } = readClaudeLaunch(dashboard, outcome, before);
     await expect(dialog).toBeHidden();

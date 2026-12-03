@@ -1,5 +1,6 @@
 // An ad hoc launch explains stale Codex effort before creation and allows
 // a deliberate retry with the native defaults.
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import path from "node:path";
 import {
   test,
@@ -40,37 +41,27 @@ test("stale explicit effort is explained and a deliberate default retry sends ne
   );
   await page.goto("/");
   await expectSettledPage(page, takenBacklogStories);
-  const open = page.getByRole("button", {
-    name: "Start session in Open Dough",
-  });
-  const dialog = page.getByRole("dialog");
-  await open.click();
-  await dialog.getByLabel("Host", { exact: true }).selectOption("codex");
-  await dialog.getByLabel("Model", { exact: true }).selectOption("native-sol");
-  await dialog
-    .getByLabel("Reasoning effort", { exact: true })
-    .selectOption("ultra");
+  const launch = await openProjectLaunch(page, "Open Dough", "codex");
+  await (await launch.chooseModel("native-sol")).chooseEffort("ultra");
   native.models = native.models.map((item) => ({
     ...item,
     supportedReasoningEfforts: item.supportedReasoningEfforts.filter(
       (item) => item.reasoningEffort !== "ultra",
     ),
   }));
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.start();
   await expect(page.locator(".start-session-answer")).toContainText(
     "no longer supported",
   );
   expect(native.calls.filter((c) => c.method === "thread/start")).toEqual([]);
   native.catalogError = { code: -32000, message: "Unavailable" };
-  await open.click();
+  await openProjectLaunch(page, "Open Dough", "codex");
   await expect(
-    dialog.getByRole("button", { name: "Retry model choices" }),
+    launch.dialog.getByRole("button", { name: "Retry model choices" }),
   ).toBeVisible();
-  await expect(
-    dialog.getByLabel("Reasoning effort", { exact: true }),
-  ).toHaveValue("");
-  await expect(dialog.getByLabel("Model", { exact: true })).toHaveValue("");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(launch.effort).toHaveValue("");
+  await expect(launch.model).toHaveValue("");
+  await launch.start();
   await expect
     .poll(() => native.calls.filter((c) => c.method === "thread/start").length)
     .toBe(1);

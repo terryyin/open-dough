@@ -14,7 +14,6 @@ import {
   parts,
   storyCardSessions,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { storyLaunchChoices } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { tapWhereShown } from "../../dashboard/test-support/pageLayout.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
@@ -44,13 +43,13 @@ test.describe("when Claude Code does not answer within the launch wait", () => {
       const launch = await board.open(readyStory, "Execution", "touch");
       const draft =
         "Keep this instruction.\n\nExplain an uncertain launch before continuing.";
-      await launch.instruction.fill(draft);
-      await storyLaunchChoices(launch.dialog).chooseEffort("max");
+      await launch.fillDraft(draft);
+      await launch.chooseEffort("max");
       await page.setViewportSize({ width: 390, height: 300 });
-      await expect(launch.instruction).toHaveValue(draft);
+      await expect(launch.draft).toHaveValue(draft);
       expect(dashboard.claudeLaunchCalls()).toEqual([]);
-      await launch.submit();
-      await expect(launch.dialog).toBeHidden();
+      await launch.tapStart();
+      await launch.expectHidden();
       const card = board.card(readyStory);
       await expect(card).toContainText(
         /Local startup in progress|Starting execution in Claude Code/,

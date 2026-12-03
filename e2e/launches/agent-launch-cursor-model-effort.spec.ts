@@ -9,7 +9,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expect,
   keptRecord,
@@ -42,32 +42,27 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  const models = dialog.getByRole("combobox", { name: "Model" });
-  await expect(models.locator("option")).toHaveText([
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  await expect(launch.model.locator("option")).toHaveText([
     "Default (your Cursor setting)",
     "Auto (default)",
     "GPT-5.2",
     "Fixture Orb Low",
     "Fixture Luna Medium",
   ]);
-  const effort = dialog.getByLabel("Reasoning effort", { exact: true });
+  const effort = launch.effort;
   await expect(effort).toBeVisible();
   await expect(effort).toBeDisabled();
   await expect(effort).toHaveAccessibleDescription(
     "Choose a specific model to select reasoning effort.",
   );
-  await startSessionField(dialog).fill("why is the CI slow?");
-  await models.selectOption("auto");
+  await launch.fillDraft("why is the CI slow?");
+  await launch.chooseModel("auto");
   await expect(effort).toBeDisabled();
   await expect(effort).toHaveAccessibleDescription(
     "Choose a specific model to select reasoning effort.",
   );
-  await models.selectOption("fixture-orb");
+  await launch.chooseModel("fixture-orb");
   await expect(effort).toBeEnabled();
   await expect(effort.locator("option")).toHaveText([
     "Choose a listed effort",
@@ -75,39 +70,31 @@ test("a multi-effort Cursor model lists effort choices and Start sends the compo
     "high — Fixture Orb High",
     "high-fast — Fixture Orb High Fast",
   ]);
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeDisabled();
-  await effort.selectOption("high");
-  await models.selectOption("");
+  await launch.expectStartEnabled(false);
+  await launch.chooseEffort("high");
+  await launch.chooseModel("");
   await expect(effort).toBeDisabled();
   await expect(effort).toHaveValue("");
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeEnabled();
-  await models.selectOption("fixture-orb");
-  await effort.selectOption("high");
-  await models.selectOption("auto");
+  await launch.expectStartEnabled();
+  await launch.chooseModel("fixture-orb");
+  await launch.chooseEffort("high");
+  await launch.chooseModel("auto");
   await expect(effort).toBeDisabled();
   await expect(effort).toHaveValue("");
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeEnabled();
-  await models.selectOption("fixture-orb");
-  await effort.selectOption("high");
-  await models.selectOption("gpt-5.2");
+  await launch.expectStartEnabled();
+  await launch.chooseModel("fixture-orb");
+  await launch.chooseEffort("high");
+  await launch.chooseModel("gpt-5.2");
   await expect(effort).toBeDisabled();
   await expect(effort).toHaveValue("");
   await expect(effort).toHaveAccessibleDescription(
     "This model does not offer reasoning effort choices.",
   );
-  await expect(
-    dialog.getByRole("button", { name: "Start", exact: true }),
-  ).toBeEnabled();
-  await models.selectOption("fixture-orb");
+  await launch.expectStartEnabled();
+  await launch.chooseModel("fixture-orb");
   await expect(effort).toBeEnabled();
-  await effort.selectOption("high-fast");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.chooseEffort("high-fast");
+  await launch.start();
 
   await expect(sessionEntriesIn(parts(page).taken)).toContainText(
     "First input accepted",

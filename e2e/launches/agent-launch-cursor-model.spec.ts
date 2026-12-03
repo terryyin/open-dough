@@ -11,7 +11,7 @@ import {
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { startSessionField } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expectChosenModelScope,
   expectDefaultLaunchHasNoScope,
@@ -43,13 +43,16 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
     follows: true,
   });
   await page.goto("/");
-  await pressStoryStart(
-    parts(page).backlog.getByRole("article", { name: "Story A", exact: true }),
-    "execution",
-  );
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
-  const models = dialog.getByRole("combobox", { name: "Model" });
+  const launch = await (
+    await pressStoryStart(
+      parts(page).backlog.getByRole("article", {
+        name: "Story A",
+        exact: true,
+      }),
+      "execution",
+    )
+  ).chooseHost("cursor");
+  const { dialog, model: models } = launch;
   await expect(models.locator("option")).toHaveText([
     "Default (your Cursor setting)",
     "Auto (default)",
@@ -66,14 +69,12 @@ test("execution on a Cursor-listed model sends it on the prompted run only, scop
   await expect(dialog).not.toContainText(sessionNote);
   await expect(dialog).not.toContainText(laterSessionsWarning);
   const sharedBefore = cursor.sharedConfig();
-  await models.selectOption("gpt-5.2");
+  await launch.chooseModel("gpt-5.2");
   await expect(dialog).toContainText(sessionNote);
   await expect(dialog).not.toContainText(laterSessionsWarning);
   expect(cursor.calls()).toEqual([]);
-  await dialog
-    .getByRole("textbox", { name: "Instruction (optional)" })
-    .fill("Implement the selected slice.");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.fillDraft("Implement the selected slice.");
+  await launch.start();
 
   const entry = page.getByRole("article", {
     name: "Execution session",
@@ -147,16 +148,12 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
     follows: true,
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
+  const launch = await openProjectLaunch(page, "Open Dough", "cursor");
+  const { dialog, model: models } = launch;
   const unreadable =
     "Cursor model choices could not be read. Retry, or use your Cursor setting.";
   const retry = dialog.getByRole("button", { name: "Retry model choices" });
   await expect(dialog).toContainText(unreadable);
-  const models = dialog.getByRole("combobox", { name: "Model" });
   await expect(models.locator("option")).toHaveText([
     "Default (your Cursor setting)",
   ]);
@@ -173,14 +170,11 @@ test("an unreadable Cursor list is explained, Retry rereads it, and Default stil
 
   cursor.listModels(undefined);
   await page.keyboard.press("Escape");
-  await page
-    .getByRole("button", { name: "Start session in Open Dough" })
-    .click();
-  await dialog.getByRole("combobox", { name: "Host" }).selectOption("cursor");
+  await openProjectLaunch(page, "Open Dough", "cursor");
   await expect(dialog).toContainText(unreadable);
   await expect(models).toHaveValue("");
-  await startSessionField(dialog).fill("why is the CI slow?");
-  await dialog.getByRole("button", { name: "Start", exact: true }).click();
+  await launch.fillDraft("why is the CI slow?");
+  await launch.start();
 
   await expect(sessionEntriesIn(parts(page).taken)).toContainText(
     "First input accepted",

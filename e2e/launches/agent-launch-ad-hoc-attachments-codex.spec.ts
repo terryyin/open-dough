@@ -9,7 +9,7 @@ import {
   stored,
 } from "../../dashboard/test-support/support/codexLaunch.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
-import { openStartSession } from "../../dashboard/test-support/startSessionPage.ts";
+import { openProjectLaunch } from "../../dashboard/test-support/startSessionPage.ts";
 import {
   expectCopiedAttachmentPath,
   pngA,
@@ -35,18 +35,12 @@ test("Codex Start session with one attached image ends the text input with its c
   ]);
 
   const text = "Why is this card clipped?";
-  const { dialog, instruction, attach, submit } = await openStartSession(
-    page,
-    "Open Dough",
-    "codex",
-  );
-  await expect(page.getByRole("dialog")).toHaveAccessibleName(
-    "Start a session in Open Dough in Codex",
-  );
-  await instruction.fill(text);
-  await attach(picked);
-  await submit();
-  await expect(dialog).toBeHidden();
+  const launch = await openProjectLaunch(page, "Open Dough", "codex");
+  await launch.showsName("Start a session in Open Dough in Codex");
+  await launch.fillDraft(text);
+  await launch.attach(picked);
+  await launch.start();
+  await launch.expectHidden();
 
   await expect
     .poll(() => native.calls.filter((call) => call.method === "turn/start"))
