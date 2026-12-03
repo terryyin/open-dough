@@ -1,7 +1,9 @@
-// The devices touch journeys take. A touch journey uses one device unless
-// the other reaches an asserted CSS branch or arrangement the first does not.
+// The devices touch journeys take, and how a finger edits a launch draft. A
+// touch journey uses one device unless the other reaches an asserted CSS
+// branch or arrangement the first does not.
 
 import type { Locator } from "@playwright/test";
+import { tapWhereShown } from "./pageLayout.ts";
 
 export const phoneLaunchTouchViewport = {
   name: "phone",
@@ -34,4 +36,11 @@ export async function typeInstructionLine(
   await instruction.press("Enter");
   await instruction.pressSequentially(line);
   return `${draft.slice(0, caret.start)}\n${line}${draft.slice(caret.end)}`;
+}
+
+// A finger chooses a session choice by tapping its label where it shows.
+export async function tapChoice(choice: Locator) {
+  const label = choice.locator("xpath=ancestor::label");
+  await label.scrollIntoViewIfNeeded();
+  await tapWhereShown(label);
 }

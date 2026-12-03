@@ -234,7 +234,7 @@ hand-written Start-then-settle sequences remain outside this story.
 
 ### 7. Read the touch journey with layout and focus evidence
 Type: Behavior
-Status: planned
+Status: done
 
 Given the phone Start session dialog, entering the draft and rotating to a
 constrained height keeps the same draft reachable. Cancel returns focus and
@@ -247,6 +247,12 @@ reachability, focus, and held acceptance where the case asserts them.
 Proof: `launches/agent-launch-start-session-touch\.spec\.ts$`.
 Keep the focused reachability assertions, draft and focus recovery along with
 the distinct acceptance and resulting-session observations.
+
+Delivered: the touch case reads its session choices through `sessionDialog.radio`
+and Start through `startButton`. It taps choices through the new
+`touchLaunchPage.tapChoice`, which keeps the label lookup out of the case.
+Viewports, taps, reachability, focus and the held acceptance stay in the case,
+which went from 138 to 134 lines. Proof: the touch case passed.
 
 ### 8. Read the startup answer and chosen recovery
 Type: Behavior
