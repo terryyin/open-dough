@@ -3,8 +3,8 @@
 // made Taken. Dashboard actions offers it as the selected story's Open
 // terminal, so a journey selects the story first. `entry` is that story's
 // current Session entry; assertions about the session's listing and host
-// identity stay on the entry itself. A Backlog, retained Done or secondary
-// session keeps its own entry access (./sessionEntryAccess.ts).
+// identity stay on the entry itself. A retained Done session keeps its own
+// entry access (./sessionEntryAccess.ts).
 import type { Locator } from "@playwright/test";
 import { expect } from "./dashboardTest.ts";
 import { selectedStoryAction, selectTakenStory } from "./storyCardControls.ts";

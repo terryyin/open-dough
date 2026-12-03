@@ -174,8 +174,8 @@ export async function openedWithTakenNativeSession(
     doneSession,
     async showsCollapsedDoneHistory() {
       await expect(storyCardDoneDisclosure(card)).not.toHaveAttribute("open");
-      await expect(doneSession).toBeAttached();
-      await expect(doneSession).toBeHidden();
+      // A collapsed Done history mounts no session entries.
+      await expect(doneSession).toHaveCount(0);
     },
     async showsFocusedDoneSession() {
       await expect(activeSession).toHaveCount(0);

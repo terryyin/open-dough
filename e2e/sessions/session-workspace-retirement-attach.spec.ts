@@ -18,7 +18,7 @@ import {
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  openTerminalControl,
+  entryTerminalControl,
   terminalPanel,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
@@ -89,7 +89,7 @@ for (const loss of ["missing", "unknown", "startup"] as const) {
             notRefinedStory,
             native.threadId,
           );
-    const open = openTerminalControl(entry);
+    const open = await entryTerminalControl(entry);
     await expect(open).toBeVisible();
     await expect(entry).toContainText(
       doneAt === undefined ? "Ready for review" : "Done",

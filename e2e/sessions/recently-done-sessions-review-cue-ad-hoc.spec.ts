@@ -144,7 +144,7 @@ test("confirmed Ad hoc and repeated story sessions share review changes while un
   for (const name of [title, secondTitle])
     await expectSessionReviewCue(shown.row(name), true);
   // One session's own mark clears its cue alone; unreviewing it restores it.
-  const one = sessionReview(a, secondTitle);
+  const one = sessionReview(a, second.session.sessionId);
   await one.markAsReviewed.click();
   await expect(one.reviewed).toBeFocused();
   await expect(partiallyReviewed(a)).toBeVisible();

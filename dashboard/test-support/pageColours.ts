@@ -39,16 +39,13 @@ export async function expectKeywordAndStringColours(
   expect(await colourOf(keywordToken)).not.toBe(await colourOf(stringToken));
 }
 
-// A session entry inside a card reads in the card's own text, while its
-// local-launch note stays quiet.
+// A session entry inside a card reads in the card's own text.
 export async function expectSessionEntryInCardText(entry: Locator) {
   const page = entry.page();
   const card = storyCardOf(entry);
-  const quiet = await tokenColour(page, "--quiet");
   const cardColour = await colourOf(card);
-  expect(cardColour).not.toBe(quiet);
+  expect(cardColour).not.toBe(await tokenColour(page, "--quiet"));
   expect(await colourOf(entry)).toBe(cardColour);
-  expect(await colourOf(entry.locator(".launch-local").first())).toBe(quiet);
 }
 
 // A Done session entry inside a card is set off on the raised surface and

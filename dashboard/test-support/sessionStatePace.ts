@@ -20,7 +20,7 @@ import {
 import { checkIntervalMs } from "../src/revisionCheckSchedule.ts";
 import { sessionsRevisionHeader } from "../src/machineSessionsRevision.ts";
 import { expect } from "./dashboardTest.ts";
-import { sessionStateOf } from "./dashboardPage.ts";
+import { expectSessionReads, type SessionReading } from "./dashboardPage.ts";
 import { givePageItsTurns } from "./pageRequestNotes.ts";
 
 // What the page notes about its own records reads (see `watchRecordReads`):
@@ -232,15 +232,15 @@ export async function expectNotReloaded(page: Page): Promise<void> {
 export const listingUnreadableShown =
   "State unknown: Claude Code's session list could not be read";
 
-// The entry shows these state words, and its attention edge only when the
+// The entry shows this reading, and its attention edge only when the
 // developer is needed there: a heavier edge than a quiet entry's thin one,
 // so it does not rest on color.
 export async function expectSessionShown(
   entry: Locator,
-  words: string,
+  reading: SessionReading,
   needsAttention: boolean,
 ): Promise<void> {
-  await expect(sessionStateOf(entry)).toHaveText(words);
+  await expectSessionReads(entry, reading);
   await expect(entry).toHaveCSS("border-top-style", "solid");
   await expect(entry).toHaveCSS(
     "border-left-width",

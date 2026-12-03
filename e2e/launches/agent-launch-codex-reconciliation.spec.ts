@@ -81,7 +81,6 @@ test("explicit input refusal allows the saved input once in the resumed same con
   );
   const session = storyCardSessions(card(notRefinedStory));
   await reloadUntilRead(page);
-  await expect(session).toContainText("First input accepted");
   await expect(session).not.toContainText("acceptance is not yet acknowledged");
   expect(native.history).toHaveLength(1);
   expect(

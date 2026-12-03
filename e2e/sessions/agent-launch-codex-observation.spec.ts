@@ -12,7 +12,10 @@ import { notRefinedStory } from "../../dashboard/test-support/launchJourney.ts";
 import {
   storyCardSessions,
   parts,
+  expectSessionReads,
+  onItsStoryCard,
   sessionStateOf,
+  sessionEntryShowing,
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
@@ -143,14 +146,13 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
   const sidebar = sessionsSidebarParts(page);
   await sidebar.button.click();
   const recent = parts(page).recentlyDone;
-  const entry = (entries: ReturnType<typeof storyCardSessions>, id: string) =>
-    entries.filter({ has: page.locator(`code:text-is("${id}")`) });
   const check = async () => {
     for (const [id, , , words] of cases) {
-      await expect(
-        sessionStateOf(entry(storyCardSessions(card(notRefinedStory)), id)),
-      ).toHaveText(words);
-      await expect(entry(recent.getByRole("article"), id)).toHaveCount(0);
+      await expectSessionReads(
+        sessionEntryShowing(card(notRefinedStory), id),
+        onItsStoryCard(words),
+      );
+      await expect(sessionEntryShowing(recent, id)).toHaveCount(0);
       await expect
         .poll(() =>
           sidebar.entries
@@ -173,7 +175,7 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
         ].includes(id)
       ) {
         await expect(
-          entry(storyCardSessions(card(notRefinedStory)), id),
+          sessionEntryShowing(card(notRefinedStory), id),
         ).not.toHaveClass(/needs-attention/);
         const row = sidebar.entries.filter({
           has: page.locator(`button[title^="${words}"]`),
@@ -191,18 +193,16 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
     );
     await expect(
       sessionStateOf(
-        entry(await shownDoneSessionEntriesOf(page, notRefinedStory), "done"),
+        await shownDoneSessionEntriesOf(page, notRefinedStory, "done"),
       ),
     ).toHaveText("Done");
     await expect(
       sessionStateOf(
-        entry(storyCardSessions(card(notRefinedStory)), "unreadable-blank"),
+        sessionEntryShowing(card(notRefinedStory), "unreadable-blank"),
       ),
     ).toHaveText("State not recognized: Codex's latest turn could not be read");
     await expect(
-      sessionStateOf(
-        entry(storyCardSessions(card(notRefinedStory)), "missing"),
-      ),
+      sessionStateOf(sessionEntryShowing(card(notRefinedStory), "missing")),
     ).toHaveText("Session unavailable");
     await expect(storyCardSessions(card(notRefinedStory))).toHaveCount(
       records.length - 1,
@@ -229,14 +229,14 @@ test("saved Codex states appear on active cards and sidebar while Recently done 
   });
   await passOnePace();
   await expect(
-    sessionStateOf(entry(storyCardSessions(card(notRefinedStory)), "work")),
+    sessionStateOf(sessionEntryShowing(card(notRefinedStory), "work")),
   ).toHaveText("Needs input: Codex is waiting for approval");
-  await expect(entry(recent.getByRole("article"), "work")).toHaveCount(0);
+  await expect(sessionEntryShowing(recent, "work")).toHaveCount(0);
   await expect(sidebar.badge).toHaveAccessibleName("7 sessions need attention");
   observed(native, "work", { type: "idle" }, "completed");
   await passOnePace();
   await expect(
-    sessionStateOf(entry(storyCardSessions(card(notRefinedStory)), "work")),
+    sessionStateOf(sessionEntryShowing(card(notRefinedStory), "work")),
   ).toHaveText("Ready for review");
   await expect(sidebar.badge).toHaveAccessibleName("7 sessions need attention");
   passive(native.calls);

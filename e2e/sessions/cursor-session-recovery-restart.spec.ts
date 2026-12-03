@@ -9,6 +9,7 @@
 import { cursorRunnerSentence } from "../../dashboard/src/cursorRunnerSessions.ts";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import {
+  entryShowing,
   parts,
   sessionStateOf,
   sessionEntriesIn,
@@ -108,9 +109,10 @@ test("runner killed with its address left stale: reopening starts nothing and ne
     .toBe(attaches + 1);
 
   await reloadUntilRead(page);
-  const prior = sessionEntriesIn(parts(page).taken).filter({
-    hasText: cursor.sessionId,
-  });
+  const prior = entryShowing(
+    sessionEntriesIn(parts(page).taken),
+    cursor.sessionId,
+  );
   await expect(prior.getByRole("button", { name: "Recover" })).toHaveCount(0);
   await expect(sessionStateOf(prior)).not.toHaveText(agentNotRunningLabel);
   await expect(sessionStateOf(prior)).not.toHaveText(

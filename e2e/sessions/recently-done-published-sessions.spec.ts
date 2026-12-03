@@ -21,7 +21,6 @@ import {
 } from "../../dashboard/test-support/recentlyDoneColumn.ts";
 import { keepLaunchStore } from "../../dashboard/test-support/support/launchStore.ts";
 import { openTerminalControl } from "../../dashboard/test-support/sessionEntryAccess.ts";
-import { sessionDetailsControl } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
 import { publishSessionClose } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record-publication.mjs";
 import { sessionRecordPathBeside } from "../../Distribution/src/skills/dough-execute-plan/scripts/session-record.mjs";
@@ -178,7 +177,6 @@ test("Recently done reads the same published ranges with and without this machin
         session,
       ),
     ).toHaveCount(0);
-    await expect(sessionDetailsControl(entry)).toBeVisible();
     await expect(openTerminalControl(entry)).toBeVisible();
     const localReview = await openPublishedSessionReviewChanges(page, entry);
     await localReview.comparison.expectSessionChosen(1);

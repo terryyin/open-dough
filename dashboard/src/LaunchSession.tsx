@@ -30,16 +30,19 @@ export const sessionAccessControl: Record<
 
 export function LaunchSession({
   record,
-  terminalInRow,
+  terminalInActions,
 }: {
   readonly record: LaunchWithState;
   // Set where the Selected story actions open this session's terminal.
-  readonly terminalInRow?: boolean | undefined;
+  readonly terminalInActions?: boolean | undefined;
 }) {
   const { openSession, hostOperations } = usePageSessions();
   const access = sessionAccess(record, hostOperations);
   const described = useFrameDescription();
-  if (access === undefined || (access === "terminal" && terminalInRow === true))
+  if (
+    access === undefined ||
+    (access === "terminal" && terminalInActions === true)
+  )
     return null;
   return (
     <p className="launch-open session-primary-action">

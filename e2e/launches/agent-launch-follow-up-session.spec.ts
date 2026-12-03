@@ -11,6 +11,7 @@ import { selectedTakenFollowUp } from "../../dashboard/test-support/storyCardCon
 import {
   sessionStateOf,
   shownDoneSessionEntriesOf,
+  standaloneSessionName,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { openTakenBacklog } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import { listed } from "../../dashboard/test-support/recentlyDoneColumn.ts";
@@ -42,7 +43,11 @@ test("a Done session offers Follow up once its conversation is confirmed unavail
   const board = sessionFollowUpPage(page);
   const card = board.taken(takenStory);
   const entry = (await shownDoneSessionEntriesOf(page, takenStory)).and(
-    page.getByRole("article", { name: "Ad hoc session", exact: true }),
+    // An ad hoc session names the instruction it was started with.
+    page.getByRole("article", {
+      name: standaloneSessionName("Ad hoc", quietTitle),
+      exact: true,
+    }),
   );
 
   await test.step("the session that still opens its terminal offers no Follow up, nor does its story", async () => {

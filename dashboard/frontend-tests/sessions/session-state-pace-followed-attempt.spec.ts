@@ -116,9 +116,9 @@ test("a pace begins only once the read that a followed attempt's change asks for
   expect(readTimes).toEqual([opened, changedAt]);
   const settledAt = Date.now();
   settleRead();
-  while (!cardSession().state.query()?.textContent.startsWith("Working"))
+  while (cardSession().working.query() === null)
     await new Promise((painted) => requestAnimationFrame(painted));
-  await expect.element(cardSession().state).toHaveTextContent("Working");
+  await cardSession().reads("Working");
   await vi.advanceTimersByTimeAsync(
     settledAt + checkIntervalMs - Date.now() - 1,
   );
@@ -202,7 +202,7 @@ async function mountAttemptWaitRetry() {
       revision: "newer",
     });
     delivery.subscriptions[0]?.handlers.onSessionsRevision?.("newer");
-    await expect.element(cardSession().state).toHaveTextContent("Working");
+    await cardSession().reads("Working");
   }
 
   async function expectOnePromptWaitForNewerCounter() {

@@ -1,8 +1,6 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import { openSessionStartReason } from "../../src/agentLaunch.ts";
-import type { MachineSessions } from "../../src/agentLaunches.ts";
 import { mountBoard, reducedBoardMotion } from "./board-mount.ts";
 import { boardReading as board } from "./board-reading-page.ts";
 import {
@@ -13,11 +11,7 @@ import {
 } from "./board-touch-page.ts";
 import { boardWork, story } from "./board-work.ts";
 import { compactProject } from "./dashboard-header-reading.ts";
-import {
-  storyHideDetail,
-  storyInspect,
-  storyStart,
-} from "../page-objects/storyActions.ts";
+import { storyHideDetail, storyInspect } from "../page-objects/storyActions.ts";
 
 const identity = `SEED-090#${"a-long-anchor-".repeat(6)}end`;
 const title = `Keep a title with ${"Uninterruptedlyconcatenated".repeat(5)} and ordinary words readable across the Board`;
@@ -188,51 +182,4 @@ test("project and column navigation keep a long story readable and its detail op
     ["Backlog 3 entries", "Recently done 2 entries"],
   );
   await expect.element(compactProject).toHaveValue("open-dough");
-});
-
-test("an open session's disabled Start reason is readable without hover and does not start another session", async () => {
-  const { records } = makeMe.aMachineAnswer
-    .observingOpen(
-      makeMe.aLaunchRecord
-        .executing({
-          identity: blockedStory.identity,
-          title: blockedStory.title,
-        })
-        .inClaudeSession({ sessionId: "aaaaaaaa-0000-4000-8000-000000000001" })
-        .please(),
-    )
-    .please();
-  const start = vi.fn<MachineSessions["start"]>();
-  await mountBoard([boardWork([blockedStory])], portrait, {
-    records,
-    launched: records,
-    start,
-  });
-  await board.shows(["Backlog"], ["Taken 1 entry"]);
-  const card = board
-    .column("Backlog")
-    .getByRole("article", { name: blockedStory.title, exact: true });
-  const reason = card.getByText(openSessionStartReason, { exact: true });
-  const explanation = reason.element();
-  explanation.scrollIntoView({ block: "nearest" });
-  expect(matchMedia("(hover: none)").matches).toBe(true);
-  await expect.element(reason).toBeVisible();
-  expect(board.inReadingRoom(explanation)).toBe(true);
-  expect(textFitsInCard(explanation, card.element())).toBe(true);
-  // The selected story's row Starts are disabled and described by the reason.
-  const starts = [
-    await storyStart(card, "execution"),
-    await storyStart(card, "refinement"),
-  ];
-  for (const button of starts) {
-    await expect.element(button).toBeDisabled();
-    await expect
-      .element(button)
-      .toHaveAccessibleDescription(new RegExp(openSessionStartReason));
-    button.element().scrollIntoView({ block: "nearest" });
-    await tapWhereShown(button.element());
-  }
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-  expect(start).not.toHaveBeenCalled();
-  await board.expectStorySelection(card, true);
 });

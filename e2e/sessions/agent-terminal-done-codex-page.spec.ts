@@ -1,3 +1,5 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
+import { codexThreadNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import { givenSavedCodexSession } from "../../dashboard/test-support/support/codexObservation.ts";
 // Rendered controls, reload, native failure and readiness exercise the same stored record.
 // Mark as done in the panel on a Codex session waiting for input asks first.
@@ -13,7 +15,6 @@ import {
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -79,7 +80,7 @@ for (const attached of [false, true]) {
         : "Ready for review",
     );
     if (attached) {
-      await openTerminalControl(listed).click();
+      await openTerminalFromEntry(listed);
       await expect(terminalScreenParts(panel).rows).toContainText(
         "original retained history",
       );
@@ -97,8 +98,8 @@ for (const attached of [false, true]) {
       native.threadId,
     );
     await expect(sessionStateOf(doneEntry)).toHaveText("Done");
-    await expect(doneEntry).toContainText(
-      `Named done-${stored(dashboard.home)[0]?.session.name ?? ""}`,
+    expect(codexThreadNameOf(native, native.threadId)).toBe(
+      `done-${stored(dashboard.home)[0]?.session.name ?? ""}`,
     );
     const doneAt = stored(dashboard.home)[0]?.doneAt;
     expect(doneAt).toBeDefined();
@@ -113,7 +114,7 @@ for (const attached of [false, true]) {
     expect(stored(dashboard.home)[0]?.doneAt).toBe(doneAt);
     codexTerminalMode(native, "fail");
     const beforeAttach = native.calls.length;
-    await openTerminalControl(retained).click();
+    await openTerminalFromEntry(retained);
     await expect(panel.getByRole("status")).toContainText(
       "The session could not be attached",
     );
@@ -187,7 +188,7 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
     native.threadId,
   );
   const panel = terminalPanel(page);
-  await openTerminalControl(listed).click();
+  await openTerminalFromEntry(listed);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "original retained history",
   );
@@ -200,9 +201,9 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
     native.threadId,
   );
   await expect(sessionStateOf(doneEntry)).toHaveText("Done");
-  await expect(doneEntry).not.toContainText("Named done-");
-  await expect(doneEntry).toContainText("Intended name done-");
-  await expect(doneEntry.getByRole("status").first()).toContainText(
+  await expect(
+    doneEntry.getByRole("status").filter({ hasText: "Codex stop failed" }),
+  ).toContainText(
     "Local done mark retained. Codex stop failed: Owner denied native interruption.",
   );
   const problem = stored(dashboard.home)[0]?.doneProblem;
@@ -216,7 +217,7 @@ test("native interrupt refusal retains Done and its diagnostic through reload, c
   await expect(sessionStateOf(retained)).toHaveText("Done");
   await expect(retained).toContainText(problem ?? "missing diagnostic");
   codexTerminalMode(native, "review");
-  await openTerminalControl(retained).click();
+  await openTerminalFromEntry(retained);
   await expect(terminalScreenParts(panel).rows).toContainText(
     "Hooks need review",
   );

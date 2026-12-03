@@ -1,5 +1,5 @@
 // Holds matching authenticated reads for journeys that observe an in-flight
-// request. The route pattern also serves Session details read observations.
+// request.
 
 import type { Page, Route } from "@playwright/test";
 import {

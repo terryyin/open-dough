@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   finalReportParts,
   readFinalReport,
@@ -9,7 +10,7 @@ import type { APIResponse } from "@playwright/test";
 import { test, expect } from "../../dashboard/test-support/dashboardTest.ts";
 import { stored } from "../../dashboard/test-support/support/codexLaunch.ts";
 import {
-  openTerminalControl,
+  entryTerminalControl,
   terminalPanel,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
@@ -165,7 +166,7 @@ for (const context of ["preparation", "start"] as const) {
       notRefinedStory,
       record.session.sessionId,
     );
-    const open = openTerminalControl(entry);
+    const open = await entryTerminalControl(entry);
     await expect(open).toBeVisible();
     rmSync(workspace, { recursive: true });
     await open.click();
@@ -223,7 +224,7 @@ for (const context of ["existing", "legacy"] as const) {
     const { card, settled } = await openStoryColumnsJourney(page, journey);
     await settled();
     const entry = storyCardSessions(card(notRefinedStory));
-    await openTerminalControl(entry).click();
+    await openTerminalFromEntry(entry);
     const panel = terminalPanel(page);
     await expect(panel).toBeVisible();
     await expect

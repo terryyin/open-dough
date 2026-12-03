@@ -1,3 +1,4 @@
+import { sessionKey } from "../../src/sessionReference.ts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
@@ -23,12 +24,8 @@ test("a sessions read told to ask again keeps the listed sessions, and a hidden 
       revision: "listed",
     },
   });
-  const { entry, details } = cardSession();
+  const { entry } = cardSession();
   await expect.element(entry.getByText("Ready for review")).toBeVisible();
-  await details.click();
-  await expect
-    .element(entry.getByText(listed.session.sessionId, { exact: true }))
-    .toBeVisible();
 
   const nextPoll = async (expectedCount: number) =>
     expect
@@ -44,8 +41,8 @@ test("a sessions read told to ask again keeps the listed sessions, and a hidden 
     expect(readSessionsSince.mock.lastCall?.[0]).toBe("listed");
     await expect.element(entry.getByText("Ready for review")).toBeVisible();
     await expect
-      .element(entry.getByText(listed.session.sessionId, { exact: true }))
-      .toBeVisible();
+      .element(entry)
+      .toHaveAttribute("data-shows-session", sessionKey(listed.session));
   }
 
   let settle = () => {};

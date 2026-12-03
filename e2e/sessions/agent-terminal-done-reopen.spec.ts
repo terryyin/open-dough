@@ -86,7 +86,6 @@ test.describe("reopening a session marked done from its card's Done history", ()
     const entry = await shownDoneSessionEntriesOf(page, readyStory);
     await expect(sessionStateOf(entry)).toHaveText("Done");
     await expect(entry).toHaveAttribute("data-shows-session", key);
-    await expect(entry).toContainText(`Named ${doneName}`);
     await expect(entry).not.toContainText("rename failed");
     // With no terminal open, the rename ran through one private attachment
     // that was hung up once the name was listed.
@@ -127,7 +126,6 @@ test.describe("reopening a session marked done from its card's Done history", ()
     await expect(listed).toHaveCount(0);
     const markedAgain = await shownDoneSessionEntriesOf(page, readyStory);
     await expect(sessionStateOf(markedAgain)).toHaveText("Done");
-    await expect(markedAgain).toContainText(`Named ${doneName}`);
     await expect(markedAgain).not.toContainText("rename failed");
     expect(dashboard.claudeAttaches()).toHaveLength(opened);
     expect(dashboard.claudeAttaches().at(-1)?.lines).toEqual([

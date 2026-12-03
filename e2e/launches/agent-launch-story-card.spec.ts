@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // Story-card execution and refinement publish to the same installed origin
 // the board follows. Claude's process is synthetic and records its input.
 import { realpathSync } from "node:fs";
@@ -11,7 +12,8 @@ import {
   expectMembership,
   storyCardSessionName,
   storyCardSessions,
-  sessionStateOf,
+  expectSessionReads,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { openInstalledStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import {
@@ -21,7 +23,6 @@ import {
   readyStory,
   takenStory,
 } from "../../dashboard/test-support/launchJourney.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { test } from "../../dashboard/test-support/support/startOriginTest.ts";
 import type { DashboardServer } from "../../dashboard/test-support/support/dashboardServer.ts";
 import type { StartOrigin } from "../../dashboard/test-support/support/startOrigin.ts";
@@ -90,7 +91,6 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   });
   await expectMembership(page, queued);
   await board.settled();
-  const before = Date.now();
   const main = await originMain(origin);
   const launch = await board.open(readyStory, "Execution");
   const own = "refine and plan it first, then execute";
@@ -105,20 +105,10 @@ test("Ready execution publishes the Take and focuses its session on the same sto
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Execution"));
   await expect(launch.dialog).toBeHidden();
   await expect(entry).toBeFocused();
-  await expect(await board.action(readyStory, "Execution")).toBeDisabled();
-  await expect(await board.action(readyStory, "Refinement")).toBeDisabled();
-  await expect(sessionStateOf(entry)).toHaveText("Working");
-  await expect(entry).toContainText("Execution started in Claude Code");
-  await expect(entry).toContainText(
-    "Local: launched from this dashboard on this machine.",
-  );
-  const launchedAt = Date.parse(
-    (await entry.locator("time").getAttribute("datetime")) ?? "",
-  );
-  expect(launchedAt).toBeGreaterThanOrEqual(before - 1_000);
-  expect(launchedAt).toBeLessThanOrEqual(Date.now());
-  await expect(entry).toContainText(/Session [0-9a-f]{8}-/);
-  await expect(openTerminalControl(entry)).toBeVisible();
+  await expect(await board.action(readyStory, "Execution")).toHaveCount(0);
+  await expect(await board.action(readyStory, "Refinement")).toHaveCount(0);
+  await expectSessionReads(entry, workingByCardBorder);
+  await expect(await entryTerminalControl(entry)).toBeVisible();
   await expectNativeStoryLaunch(dashboard, origin, {
     title: readyStory,
     identity: readyIdentity,
@@ -156,12 +146,11 @@ test("rough refinement publishes its Preparing assignment and opens its worktree
   await expect(entry).toHaveAccessibleName(storyCardSessionName("Refinement"));
   await expect(launch.dialog).toBeHidden();
   await expect(entry).toBeFocused();
-  await expect(entry).toContainText("Refinement started in Claude Code");
   await expectMembership(page, queued);
-  await expect(
-    await board.action(notRefinedStory, "Refinement"),
-  ).toBeDisabled();
-  await expect(await board.action(notRefinedStory, "Execution")).toBeDisabled();
+  await expect(await board.action(notRefinedStory, "Refinement")).toHaveCount(
+    0,
+  );
+  await expect(await board.action(notRefinedStory, "Execution")).toHaveCount(0);
   expect(await origin.takenProfiles()).toContainEqual(
     expect.objectContaining({
       identity: notRefinedIdentity,
@@ -225,8 +214,7 @@ test.describe("phone touch submission", () => {
     expect(dashboard.claudeLaunchCalls()).toHaveLength(1);
     dashboard.releaseHeldClaude();
     await expect(session).toHaveCount(1);
-    await expect(session).toContainText("Execution started in Claude Code");
-    await expect(sessionStateOf(session)).toHaveText("Working");
+    await expectSessionReads(session, workingByCardBorder);
     await expect(session).toBeFocused();
     await board.showPublished();
     await expectMembership(page, claimed);

@@ -41,9 +41,20 @@ export class MachineAnswerBuilder {
   #keptStarts = [];
   /** @type {HeldWorkspace[]} */
   #workspaces = [];
+  /** @type {Set<string>} */
+  #withoutTerminal = new Set();
 
   withUnreadableAttempts() {
     this.#attemptsReadable = false;
+    return this;
+  }
+
+  /**
+   * The host offers no embedded terminal, so its sessions cannot be attached.
+   * @param {"claude" | "codex" | "cursor"} host
+   */
+  withoutEmbeddedTerminal(host) {
+    this.#withoutTerminal.add(host);
     return this;
   }
 
@@ -175,21 +186,21 @@ export class MachineAnswerBuilder {
     return {
       hostOperations: {
         claude: {
-          attach: true,
+          attach: !this.#withoutTerminal.has("claude"),
           stop: true,
           doneStop: true,
           localDone: false,
           launchedSessions: true,
         },
         codex: {
-          attach: true,
+          attach: !this.#withoutTerminal.has("codex"),
           stop: true,
           doneStop: false,
           localDone: false,
           launchedSessions: true,
         },
         cursor: {
-          attach: true,
+          attach: !this.#withoutTerminal.has("cursor"),
           stop: true,
           doneStop: false,
           localDone: true,

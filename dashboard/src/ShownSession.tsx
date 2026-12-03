@@ -3,6 +3,8 @@
 // heavier edge, the state's words, with an unread report's words in a line of
 // their own, and its label, tone, and unread report's words, for an entry
 // that marks its state by its own edge and its unread report by its own mark.
+// An ongoing session on its story's card leaves Working to that card's moving
+// border (`./storyCardLiveWork.ts`) and says every other state in words.
 import type { ReactNode } from "react";
 import type { LaunchWithState } from "./agentLaunch.ts";
 import {
@@ -11,7 +13,10 @@ import {
   type SessionTone,
 } from "./sessionShown.ts";
 
-export function shownSession(record: LaunchWithState): {
+export function shownSession(
+  record: LaunchWithState,
+  ongoingOnStoryCard = false,
+): {
   readonly entryClass: string;
   readonly stateWords: ReactNode;
   readonly label: string;
@@ -31,10 +36,12 @@ export function shownSession(record: LaunchWithState): {
       : "session-entry",
     stateWords: (
       <>
-        <p className="session-state">
-          {label}
-          {note !== undefined && <span className="quiet">: {note}</span>}
-        </p>
+        {!(ongoingOnStoryCard && tone === "working") && (
+          <p className="session-state">
+            {label}
+            {note !== undefined && <span className="quiet">: {note}</span>}
+          </p>
+        )}
         {unreadReportWords !== undefined && (
           <p className="session-unread-report">{unreadReportWords}</p>
         )}

@@ -1,5 +1,5 @@
 import { readFinalReportControl } from "./finalReportPages.ts";
-import { openTerminalControl } from "./terminalScreenPage.ts";
+import { openTerminalFromEntry } from "./terminalScreenPage.ts";
 // The Board and its Story cards as fluent page objects for the Side panel
 // journeys (./sidePanelPages.ts): what a reader does on a card, which Side
 // panel content that opens, taken from the phase's page-object set, and how
@@ -120,7 +120,7 @@ export class StoryCard extends PageObject {
   openTerminal() {
     return this.cue(
       `${this.#named}: Open terminal`,
-      () => openTerminalControl(storyCardSessions(this.#card)).click(),
+      () => openTerminalFromEntry(storyCardSessions(this.#card)),
       this.pages.terminal,
     );
   }

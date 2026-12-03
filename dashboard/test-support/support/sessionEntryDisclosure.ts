@@ -1,14 +1,12 @@
-// A session entry's two independent disclosures and the lifecycle actions they
-// reveal. Scope may also be a panel or an already-open question, whose existing
-// direct controls need no disclosure.
+// A session entry's More session actions disclosure and the lifecycle actions
+// it reveals. Scope may also be a panel or an already-open question, whose
+// existing direct controls need no disclosure.
 import { expect, type Locator } from "@playwright/test";
 
-// The disclosure controls themselves, for a journey whose input or focus on
-// them is under proof.
+// The disclosure control itself, for a journey whose input or focus on it is
+// under proof.
 export const sessionActionsControl = (scope: Locator) =>
   scope.getByRole("button", { name: "More session actions", exact: true });
-export const sessionDetailsControl = (scope: Locator) =>
-  scope.getByRole("button", { name: "Session details", exact: true });
 
 async function disclose(scope: Locator, control: Locator): Promise<Locator> {
   await scope.waitFor({ state: "attached" });
@@ -28,22 +26,6 @@ async function disclose(scope: Locator, control: Locator): Promise<Locator> {
 
 export const sessionActions = (scope: Locator) =>
   disclose(scope, sessionActionsControl(scope));
-export const sessionDetails = (scope: Locator) =>
-  disclose(scope, sessionDetailsControl(scope));
-
-// Collapse Session details when the disclosure is expanded. Opening stays on
-// sessionDetails so callers keep a single open/close pair.
-export async function closeSessionDetails(scope: Locator): Promise<Locator> {
-  await scope.waitFor({ state: "attached" });
-  const control = sessionDetailsControl(scope);
-  if (
-    (await control.count()) === 1 &&
-    (await control.getAttribute("aria-expanded")) === "true"
-  ) {
-    await control.click();
-  }
-  return scope;
-}
 
 // The named lifecycle control after its entry disclosure is opened. A panel or
 // in-place question already offering the control follows the same route.

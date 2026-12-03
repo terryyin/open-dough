@@ -14,6 +14,7 @@ import {
   terminalPanel,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
 import type { Page } from "@playwright/test";
+import { workingByCardBorder } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   expectNormalizedReading,
   instruction,
@@ -42,7 +43,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
     const client = cursor.attaches()[0];
     expect(client).toBeDefined();
     await expect(
@@ -55,8 +56,6 @@ workingCursorTest(
     const recent = await markLocallyDone(page, instruction, entry);
 
     await expect(recent).toContainText(localDoneWording);
-    await expect(recent).not.toContainText("Named done-");
-    await expect(recent).not.toContainText("Intended name");
     await expect(recent).not.toContainText("could not be stopped");
     const record = keptRecord(dashboard.home);
     expect(record.session.sessionId).toBe(cursor.sessionId);
@@ -77,7 +76,7 @@ workingCursorTest(
     const entry = await openTakenCursorSession(page, origin);
     const panel = terminalPanel(page);
     await expectTerminalText(panel, /\S/u);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
     const client = cursor.attaches()[0];
     expect(client).toBeDefined();
     await expect(headerMarkAsDone(panel)).toHaveCount(1);
@@ -104,7 +103,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
     const client = cursor.attaches()[0];
     expect(client).toBeDefined();
 

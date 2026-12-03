@@ -1,3 +1,4 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { expectReportingBlock } from "../../dashboard/test-support/support/reportingInputAssertions.ts";
 import { keptLaunchRecords } from "../../dashboard/test-support/support/launchStore.ts";
 // A refinement launch on Cursor establishes its preparation before the
@@ -11,7 +12,10 @@ import { keptLaunchRecords } from "../../dashboard/test-support/support/launchSt
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { publishCommittedOrigin } from "../../dashboard/test-support/committedOrigin.ts";
-import { parts } from "../../dashboard/test-support/dashboardPage.ts";
+import {
+  entryShowing,
+  parts,
+} from "../../dashboard/test-support/dashboardPage.ts";
 import { pressStoryStart } from "../../dashboard/test-support/storyCardControls.ts";
 import type { LaunchRecord } from "../../dashboard/src/launchRecord.ts";
 import {
@@ -21,7 +25,6 @@ import {
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import { queuedIdentity } from "../../dashboard/test-support/support/startOrigin.ts";
 import { reloadUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { credit } from "../../dashboard/test-support/agentCredit.ts";
 import { preparationAssignmentRef } from "../../Distribution/src/skills/dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 
@@ -69,14 +72,10 @@ test("a queued story starts Cursor refinement and the published assignment is wh
     name: "Refinement session",
     exact: true,
   });
-  await expect(entry).toContainText("Refinement started in Cursor", {
+  await expect(entryShowing(entry, cursor.sessionId)).toHaveCount(1, {
     timeout: launchWaitMs,
   });
-  await expect(entry).toContainText("First input accepted", {
-    timeout: launchWaitMs,
-  });
-  await expect(entry).toContainText(cursor.sessionId);
-  await expect(openTerminalControl(entry)).toHaveCount(1);
+  await expect(await entryTerminalControl(entry)).toHaveCount(1);
 
   expect(cursor.calls().map((call) => call.args)).toEqual([["create-chat"]]);
   const created = cursor.calls()[0];
@@ -211,8 +210,11 @@ test("a queued story starts Cursor refinement and the published assignment is wh
   ).toHaveCount(0);
   await expect(credit(prepared).activity).toHaveText("Preparing");
   await expect(
-    prepared.getByRole("article", { name: "Refinement session" }),
-  ).toContainText(cursor.sessionId);
+    entryShowing(
+      prepared.getByRole("article", { name: "Refinement session" }),
+      cursor.sessionId,
+    ),
+  ).toHaveCount(1);
   expect((await origin.originGit("rev-parse", "main")).trim()).toBe(
     publishedSha,
   );

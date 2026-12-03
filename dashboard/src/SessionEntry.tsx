@@ -7,11 +7,11 @@ import {
 } from "./sessionCapabilities.ts";
 // One kept session on its story card.
 // Its native observations and supported controls stay distinct from story facts.
-// Retained entries show their listing facts. Opening details asks for that session.
+// Retained entries show their listing facts.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, Ellipsis } from "lucide-react";
-import { Icon, IconButton } from "./Icon.tsx";
+import { Ellipsis } from "lucide-react";
+import { IconButton } from "./Icon.tsx";
 import {
   launchSubject,
   recordDeletable,
@@ -30,37 +30,41 @@ import {
   StopSession,
   offersStopSession,
 } from "./sessionRecordActions.tsx";
-import { SessionDetails } from "./SessionDetails.tsx";
 import type { AgentAssignment } from "./agentAssignments.ts";
 import { assignedAgent } from "./launchRecord.ts";
 import { useFrameDescription } from "./protectedFrame.ts";
-import { useReadRetainedSession } from "./retainedHistory.ts";
 import "./agent-launch.css";
 
 export function SessionEntry({
   record,
-  onStoryCard,
+  cardNamesStory,
   takesFocus,
   storyCardAssignments,
-  followUp,
-  terminalInRow,
+  completed,
+  ongoingOnStoryCard,
 }: {
   readonly record: LaunchWithState;
-  // Set where the entry is listed on its story's card, which names the story.
-  readonly onStoryCard: boolean;
+  // Set where the card listing the entry already names its session's story.
+  readonly cardNamesStory: boolean;
   // Given where the developer's own launch lists the entry, so the keyboard
   // can land on it; set, it takes the keyboard.
   readonly takesFocus?: boolean;
   readonly storyCardAssignments?: readonly AgentAssignment[] | undefined;
-  // Given where the entry offers Follow up beside its primary action
-  // (`./FollowUp.tsx`).
-  readonly followUp?: ReactNode;
-  readonly terminalInRow?: boolean;
+  // A completed session's own facts and actions, which its card decides
+  // (`./CompletedSessionCard.tsx`).
+  readonly completed?: {
+    readonly facts: ReactNode;
+    readonly actions: ReactNode;
+  };
+  // Set for an ongoing session on its story's card, whose terminal the
+  // Selected story actions open (`./SelectedWorkActions.tsx`) and whose
+  // Working the card's border shows (`./storyCardLiveWork.ts`).
+  readonly ongoingOnStoryCard?: boolean;
 }) {
   const entry = useRef<HTMLElement>(null);
   const { title, identity, name, modelWords } = launchSubject(record.request);
   const assignment =
-    onStoryCard && storyCardAssignments?.length === 1
+    cardNamesStory && storyCardAssignments?.length === 1
       ? storyCardAssignments[0]
       : undefined;
   const repeatedHost =
@@ -72,7 +76,7 @@ export function SessionEntry({
     record.request.model !== undefined &&
     assignment.model === record.request.model;
   const markedDone = record.doneAt !== undefined;
-  const { entryClass, stateWords } = shownSession(record);
+  const { entryClass, stateWords } = shownSession(record, ongoingOnStoryCard);
   const { shownSession: shown, hostOperations } = usePageSessions();
   const localDone = marksLocalDone(hostOperations, record.session.host);
   const key = sessionKey(record.session);
@@ -82,13 +86,10 @@ export function SessionEntry({
   // The entry's status line, which says what its last mark or delete came to;
   // nothing clears it but the next control asking.
   const [said, say] = useState<string | undefined>();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const actionsControl = useRef<HTMLButtonElement>(null);
-  const detailsId = useId();
   const actionsId = useId();
   const described = useFrameDescription();
-  const readRetainedSession = useReadRetainedSession();
   const hasActions =
     offersStopSession(record, hostOperations) ||
     offersMarkDone(hostOperations, record) ||
@@ -105,12 +106,12 @@ export function SessionEntry({
         .filter(Boolean)
         .join(" ")}
       aria-label={
-        onStoryCard ? `${name} session` : `${name} session for ${title}`
+        cardNamesStory ? `${name} session` : `${name} session for ${title}`
       }
       tabIndex={-1}
       {...showsSession(key)}
     >
-      {!onStoryCard && (
+      {!cardNamesStory && (
         <>
           <h3>{title}</h3>
           {identity !== undefined && (
@@ -121,7 +122,7 @@ export function SessionEntry({
       <div className="session-entry-summary">
         <div className="session-entry-summary-facts">
           {stateWords}
-          {!repeatedHost && (
+          {!repeatedHost && completed === undefined && (
             <p className="session-entry-host">
               {hostName(record.session.host)}
             </p>
@@ -151,6 +152,7 @@ export function SessionEntry({
           />
         )}
       </div>
+      {completed?.facts}
       {hasCompletionMessage(record.completion) && (
         <SessionAttentionMessage
           record={record}
@@ -164,36 +166,9 @@ export function SessionEntry({
       )}
       <LaunchSessionNotice record={record} />
       <div className="session-entry-controls">
-        <LaunchSession record={record} terminalInRow={terminalInRow} />
-        {followUp}
+        <LaunchSession record={record} terminalInActions={ongoingOnStoryCard} />
+        {completed?.actions}
         <RecoverSession record={record} say={say} />
-        <button
-          type="button"
-          className="session-details-toggle frame-disclosure-button"
-          aria-expanded={detailsOpen}
-          aria-controls={detailsId}
-          aria-describedby={described}
-          onClick={() => {
-            if (!detailsOpen) readRetainedSession(record);
-            setDetailsOpen(!detailsOpen);
-          }}
-        >
-          <Icon icon={ChevronRight} />
-          Session details
-        </button>
-      </div>
-      <div
-        className="session-entry-details"
-        id={detailsId}
-        hidden={!detailsOpen}
-      >
-        <SessionDetails
-          record={record}
-          say={say}
-          open={detailsOpen}
-          storyCardAssignments={storyCardAssignments}
-          modelInDetails={repeatedModel}
-        />
       </div>
       {markedDone && localDone && (
         <p>

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-459_simplify-dashboard-story-and-session-cards.json",
+      "identity": "SEED-459#simplify-dashboard-story-and-session-cards",
+      "completedAt": "2026-12-03T08:00:39.094Z",
+      "blob": "c0ea9c9e0edabf24d0c303b947f406f9676b749d"
+    },
+    {
       "fileName": "SEED-423_retire-inferred-coverage-residue.json",
       "identity": "SEED-423#retire-inferred-coverage-residue",
       "completedAt": "2026-12-03T07:44:26.650Z",

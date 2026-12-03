@@ -29,7 +29,10 @@ export function scanEmphasisCard(card: Element) {
     progress: get(card, ".story-card-meta .story-card-progress"),
     sliceBar: get(card, ".story-card-meta .slice-bar"),
     openSession,
-    sessionDetails: get(openSession, ".session-details-toggle"),
+    sessionActions: get(
+      openSession,
+      'button[aria-label="More session actions"]',
+    ),
     doneDisclosure,
     doneSummary: get(doneDisclosure, "summary"),
   };

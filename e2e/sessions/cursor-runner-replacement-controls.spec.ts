@@ -10,7 +10,8 @@ import {
 import { hangupCursorClient } from "../../dashboard/server/hosts/cursor/runnerClient.ts";
 import { readCursorRunnerAddress } from "../../dashboard/server/hosts/cursor/runnerPaths.ts";
 import {
-  doneSessionEntriesOf,
+  entryShowing,
+  shownDoneSessionEntriesOf,
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -151,9 +152,9 @@ replacementTest(
 
     await reloadUntilRead(page);
     const entries = sessionEntriesIn(parts(page).taken);
-    const revived = entries.filter({ hasText: cursor.sessionId });
-    const neverHeld = entries.filter({ hasText: secondSessionId });
-    const failed = entries.filter({ hasText: failSessionId });
+    const revived = entryShowing(entries, cursor.sessionId);
+    const neverHeld = entryShowing(entries, secondSessionId);
+    const failed = entryShowing(entries, failSessionId);
     await expect(revived.getByRole("button", { name: "Recover" })).toHaveCount(
       0,
     );
@@ -167,7 +168,7 @@ replacementTest(
       1,
     );
     await expect(
-      doneSessionEntriesOf(page, storyB.title, doneSessionId),
+      await shownDoneSessionEntriesOf(page, storyB.title, doneSessionId),
     ).toHaveCount(1);
     expect(
       cursor.attaches().some((each) => each.sessionId === failSessionId),

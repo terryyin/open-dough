@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 // The terminal's header shows the portrait of the agent the session's
 // kept record names (its start's or preparation's `agent`), to the left of
 // the title and session rows and proportionate to both, named and titled by the
@@ -31,7 +32,6 @@ import {
   takenStory,
 } from "../../dashboard/test-support/launchJourney.ts";
 import {
-  openTerminalControl,
   terminalPanel,
   terminalScreenParts,
 } from "../../dashboard/test-support/terminalScreenPage.ts";
@@ -108,7 +108,7 @@ test("the header shows the recorded agent's portrait left of its two rows, propo
       .poll(() => recordsOf(dashboard, "open-dough"))
       .toEqual([expect.objectContaining(record)]);
     await page.reload();
-    await openTerminalControl(entry).click();
+    await openTerminalFromEntry(entry);
     await expect(rows).toContainText(`attached ${sessionId.slice(0, 8)}`);
   };
 

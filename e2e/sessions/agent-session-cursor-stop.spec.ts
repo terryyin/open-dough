@@ -15,6 +15,8 @@ import {
 import { cursorRunnerSentence } from "../../dashboard/src/cursorRunnerSessions.ts";
 import type { Page } from "@playwright/test";
 import {
+  expectSessionReads,
+  workingByCardBorder,
   parts,
   sessionEntriesIn,
 } from "../../dashboard/test-support/dashboardPage.ts";
@@ -52,7 +54,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
     const client = cursor.attaches()[0];
     expect(client).toBeDefined();
     await expect(await sessionAction(entry, "Stop")).toHaveCount(1);
@@ -88,7 +90,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
 
     const { entry: again, release } = await entryWithRunnerUnreachable(
       page,
@@ -127,7 +129,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
 
     const recent = await markLocallyDone(page, instruction, entry);
     expect(keptRecord(dashboard.home).doneAt).toBeDefined();
@@ -174,7 +176,7 @@ workingCursorTest(
     try {
       const entry = await openTakenCursorSession(page, origin);
       await closeOpenTerminal(page);
-      await expectNormalizedReading(entry, "Working", false);
+      await expectNormalizedReading(entry, workingByCardBorder, false);
       const client = cursor.attaches()[0];
       expect(client).toBeDefined();
 
@@ -216,7 +218,7 @@ workingCursorTest(
   async ({ page, dashboard, origin, cursor }) => {
     const entry = await openTakenCursorSession(page, origin);
     await closeOpenTerminal(page);
-    await expectNormalizedReading(entry, "Working", false);
+    await expectNormalizedReading(entry, workingByCardBorder, false);
     const { entry: again, release } = await entryWithRunnerUnreachable(
       page,
       dashboard.home,
@@ -232,7 +234,7 @@ workingCursorTest(
       // again, and a stop the runner then confirms clears the retention.
       await release();
       await again.getByRole("button", { name: "Recover" }).click();
-      await expect(again).toContainText("Working", { timeout: 30_000 });
+      await expectSessionReads(again, workingByCardBorder, { timeout: 30_000 });
       await (await sessionAction(again, "Stop")).click();
       await expect(again).toContainText("Session stopped.");
       const record = keptRecord(dashboard.home);

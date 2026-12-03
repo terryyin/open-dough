@@ -119,15 +119,16 @@ function ConfiguredDashboardBody({
         source={source}
         perspective={route.perspective}
         onSelectProject={selectProject}
-        selectedStoryActions={
+        selectedStoryActions={(reviewChanges) => (
           <SelectedStoryActions
             sourceId={source.id}
             work={work}
             launches={launches}
             selectedDone={projection?.recent.selected}
             doneRevision={projection?.recent.revision}
+            reviewChanges={reviewChanges}
           />
-        }
+        )}
         work={work}
         launches={launches}
         presentTerminal={presentTerminal}

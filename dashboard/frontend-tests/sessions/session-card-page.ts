@@ -4,7 +4,12 @@ import {
   sessionKey,
   type SessionReference,
 } from "../../src/sessionReference.ts";
+import { storyCardWorkingClass } from "../../src/storyCardLiveWork.ts";
 import { expandButton } from "../page-objects/activateButton.ts";
+import {
+  selectedStoryActions,
+  selectStory,
+} from "../page-objects/storyActions.ts";
 import "../page-objects/cssLocator.ts";
 import { readyStory } from "./session-card-mount.ts";
 
@@ -39,7 +44,6 @@ export const recentExecution = page
 
 export function sessionEntry(entry: Locator) {
   const actions = entry.getByRole("button", { name: "More session actions" });
-  const details = entry.getByRole("button", { name: "Session details" });
   const done = entry.getByRole("button", { name: "Mark as done", exact: true });
   const remove = entry.getByRole("button", {
     name: "Delete record…",
@@ -57,7 +61,6 @@ export function sessionEntry(entry: Locator) {
   return {
     entry,
     actions,
-    details,
     done,
     remove,
     question,
@@ -85,8 +88,35 @@ export function sessionEntry(entry: Locator) {
   };
 }
 
-export const cardSession = (storyCard = card, name = "Execution session") =>
-  sessionEntry(storyCard.getByRole("article", { name, exact: true }));
+// An ongoing session on its story's card offers its terminal through that
+// story's Selected story actions, shown once the story is selected. It reads
+// Working only by its card's moving border; other states by their words.
+export const cardSession = (storyCard = card, name = "Execution session") => {
+  const open = selectedStoryActions().getByRole("button", {
+    name: "Open terminal",
+  });
+  const entry = sessionEntry(
+    storyCard.getByRole("article", { name, exact: true }),
+  );
+  const working = storyCard.and(page.getByCSS(`.${storyCardWorkingClass}`));
+  return {
+    ...entry,
+    open,
+    working,
+    reads: async (words: string) => {
+      if (words !== "Working") {
+        await expect.element(entry.state).toHaveTextContent(words);
+        return;
+      }
+      await expect.element(working).toBeInTheDocument();
+      await expect.element(entry.state).not.toBeInTheDocument();
+    },
+    openTerminal: async () => {
+      await selectStory(storyCard);
+      await userEvent.click(open);
+    },
+  };
+};
 
 export async function expectDeletedSession() {
   await expect.element(cardSession().entry).not.toBeInTheDocument();

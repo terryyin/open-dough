@@ -1,8 +1,9 @@
 import { createElement } from "react";
 import { expect, test } from "vitest";
-import { page, userEvent, type Locator } from "vitest/browser";
+import { page, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
-import type { FirstInput, LaunchRecord } from "../../src/launchRecord.ts";
+import type { LaunchRecord } from "../../src/launchRecord.ts";
+import { sessionKey } from "../../src/sessionReference.ts";
 import { PageReadsOnPage } from "../../src/pageReads.tsx";
 import { SessionsOnPage } from "../../src/pageSessions.ts";
 import { ProjectsOnPage } from "../../src/projectList.tsx";
@@ -77,7 +78,7 @@ async function mountEntries(records: readonly LaunchRecord[]) {
             createElement(SessionEntry, {
               key: record.session.sessionId,
               record,
-              onStoryCard: record.request.workflow !== "ad-hoc",
+              cardNamesStory: record.request.workflow !== "ad-hoc",
             }),
           ),
         ),
@@ -86,10 +87,10 @@ async function mountEntries(records: readonly LaunchRecord[]) {
   );
 }
 
-function sessionIdentity(entry: Locator, record: LaunchRecord) {
-  return entry.getByText(`Session ${record.session.sessionId}`, {
-    exact: true,
-  });
+function showsSessionOf(entry: Locator, record: LaunchRecord) {
+  return expect
+    .element(entry)
+    .toHaveAttribute("data-shows-session", sessionKey(record.session));
 }
 
 function activate(control: Locator) {
@@ -97,27 +98,6 @@ function activate(control: Locator) {
   if (!(button instanceof HTMLButtonElement))
     throw new Error("Expected a session control button.");
   button.click();
-}
-
-async function openDetails(
-  entry: Locator,
-  record: LaunchRecord,
-  byKeyboard = false,
-) {
-  const control = entry.getByRole("button", {
-    name: "Session details",
-    exact: true,
-  });
-  await expect.element(control).toHaveAttribute("aria-expanded", "false");
-  if (byKeyboard) {
-    await expect.element(sessionIdentity(entry, record)).not.toBeVisible();
-    control.element().focus();
-    await userEvent.keyboard("{Enter}");
-  } else {
-    activate(control);
-  }
-  await expect.element(control).toHaveAttribute("aria-expanded", "true");
-  await expect.element(sessionIdentity(entry, record)).toBeVisible();
 }
 
 async function showsWords(entry: Locator, prefix: string, words?: string) {
@@ -129,37 +109,26 @@ async function showsWords(entry: Locator, prefix: string, words?: string) {
     await expect.element(entry.getByText(words, { exact: true })).toBeVisible();
 }
 
-test("refinement entries show exactly the model and options that each launch requested", async () => {
+test("refinement entries show exactly the model that each launch requested, and no recorded options", async () => {
   const examples = refinementRecords();
   await mountEntries(examples.map(({ record }) => record));
   const entries = page.getByRole("article", { name: "Refinement session" });
 
-  for (const [index, { record, model, options }] of examples.entries()) {
+  for (const [index, { model }] of examples.entries()) {
     const entry = entries.nth(index);
     await showsWords(entry, "Model", model ? requested("Opus") : undefined);
-    await openDetails(entry, record, index === 0);
-    await showsWords(
-      entry,
-      "Options",
-      options ? "Options: --explore --borrow (requested)" : undefined,
-    );
+    await showsWords(entry, "Options");
   }
 });
 
-test("execution and ad hoc entries show the requested model and disclose effort only when recorded", async () => {
+test("execution and ad hoc entries show the requested model and no recorded effort", async () => {
   const [opus, defaulted, maxed] = executionRecords();
   const adHoc = adHocRecord();
   await mountEntries([opus.record, defaulted.record, maxed.record, adHoc]);
   const entries = page.getByRole("article", { name: "Execution session" });
   await showsWords(entries.nth(0), "Model", requested("Opus"));
   await showsWords(entries.nth(1), "Model");
-  for (const [entry, record, effort] of [
-    [entries.nth(1), defaulted.record, undefined],
-    [entries.nth(2), maxed.record, "Effort: max (requested)"],
-  ] as const) {
-    await openDetails(entry, record);
-    await showsWords(entry, "Effort", effort);
-  }
+  await showsWords(entries.nth(2), "Effort");
   await showsWords(
     page.getByRole("article", { name: `Ad hoc session for ${adHocTitle}` }),
     "Model",
@@ -194,14 +163,14 @@ test("the Board lists each launch with its own story, and the sidebar names its 
     const workflow =
       record.request.workflow === "refinement" ? "Refinement" : "Execution";
     await expect.element(entries).toHaveAccessibleName(`${workflow} session`);
-    await expect.element(sessionIdentity(entries, record)).toBeInTheDocument();
+    await showsSessionOf(entries, record);
   }
   const adHocEntry = board
     .column("Taken")
     .getByRole("article", { name: adHocTitle, exact: true })
     .getByRole("article", { name: "Ad hoc session", exact: true });
   await expect.element(adHocEntry).toHaveLength(1);
-  await expect.element(sessionIdentity(adHocEntry, adHoc)).toBeInTheDocument();
+  await showsSessionOf(adHocEntry, adHoc);
   const recentlyDone = board.column("Recently done");
   await expect.element(recentlyDone).toBeInTheDocument();
   await expect.element(recentlyDone.getByRole("article")).toHaveLength(0);
@@ -226,24 +195,24 @@ test("the Board lists each launch with its own story, and the sidebar names its 
   );
 });
 
-test("ad hoc Codex details say whether the first input was accepted or never requested", async () => {
+test("an ongoing Codex entry offers no Session details, resume command or continuation facts", async () => {
   const continuation = { workspace: "/work", endpoint: "ws://127.0.0.1:1" };
-  const codex = (title: string, firstInput: FirstInput) =>
-    makeMe.aLaunchRecord
-      .adHoc({ title, storyIdentity: story(title, 760).identity })
-      .inCodexSession({ sessionId: title, continuation })
-      .withFirstInput(firstInput)
-      .please();
-  const typed = codex("Typed", { state: "confirmed" });
-  const blank = codex("Blank", { state: "not-requested", intent: "blank" });
-  await mountEntries([typed, blank]);
-  for (const [record, said, unsaid] of [
-    [typed, "First input accepted", "Opened without an instruction"],
-    [blank, "Opened without an instruction", "First input accepted"],
-  ] as const) {
-    const entry = page.getByLabelText(new RegExp(record.request.title));
-    await openDetails(entry, record);
-    await expect.element(entry.getByText(said)).toBeVisible();
-    await expect.element(entry.getByText(unsaid)).not.toBeInTheDocument();
-  }
+  const typed = makeMe.aLaunchRecord
+    .adHoc({ title: "Typed", storyIdentity: story("Typed", 760).identity })
+    .inCodexSession({ sessionId: "codex-typed-thread", continuation })
+    .withFirstInput({ state: "confirmed" })
+    .please();
+  await mountEntries([typed]);
+  const entry = page.getByRole("article", { name: "Ad hoc session for Typed" });
+  await expect.element(entry).toBeVisible();
+  for (const retired of ["Session details", "Copy resume command"])
+    await expect
+      .element(entry.getByRole("button", { name: retired }))
+      .not.toBeInTheDocument();
+  for (const retired of [
+    "codex-typed-thread",
+    "First input accepted",
+    "Continue in",
+  ])
+    await expect.element(entry.getByText(retired)).not.toBeInTheDocument();
 });

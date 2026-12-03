@@ -63,12 +63,9 @@ test("Start refinement with two picked images and no text ends the first input w
 
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(card.getByRole("list", { name: "Sessions" })).toContainText(
-    "Refinement started in Claude Code",
-    { timeout: launchWaitMs },
-  );
-
-  await expect.poll(() => dashboard.claudeLaunchCalls()).toHaveLength(1);
+  await expect
+    .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
+    .toHaveLength(1);
   const [call] = dashboard.claudeLaunchCalls();
   const prompt = call?.argv.at(-1) ?? "";
   const [skill, block, reporting, developer, ...extra] = prompt.split("\n\n");
@@ -77,6 +74,10 @@ test("Start refinement with two picked images and no text ends the first input w
   expect(block?.startsWith("Established preparation:")).toBe(true);
   const workspace = path.join(origin.project, ".worktrees", "story-a");
   expect(block).toContain(`- workspace: ${workspace}`);
+  // The host call lands before the machine's sessions list its record.
+  await expect
+    .poll(async () => (await recordsOf(dashboard, "open-dough")).length)
+    .toBe(1);
   const [record] = (await recordsOf(dashboard, "open-dough")) as LaunchRecord[];
   expectReportingBlock(reporting, record?.request, dashboard);
 

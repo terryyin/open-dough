@@ -1,7 +1,7 @@
 // Marking a Cursor session done locally, through the ask-first question
 // whose wording claims only a dashboard acknowledgement, never a stop.
 import { expect, type Locator, type Page } from "@playwright/test";
-import { shownDoneSessionEntriesOf } from "../dashboardParts.ts";
+import { shownDoneSessionEntriesOf } from "../sessionEntryParts.ts";
 import { expectQuestion, markAsDone, markDone } from "./markDone.ts";
 import { sessionActions } from "./sessionEntryDisclosure.ts";
 

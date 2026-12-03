@@ -39,7 +39,6 @@ export function factsAt(revision: string, label: "A" | "B") {
   const queuedAnchor = `queued-${label.toLowerCase()}`;
   const purpose = `Canonical purpose published at ${label}.`;
   const doneTitle = `Completed story published at ${label}`;
-  const developer = `Developer at ${label}`;
   const taken = makeMe.aBacklogEntry
     .with({
       identity: sharedStoryIdentity,
@@ -126,7 +125,6 @@ ${renderStorySection(queued, {
             .with({
               identity: doneIdentity,
               title: doneTitle,
-              developer,
               completedAt: new Date(opened.getTime() - 60_000).toISOString(),
             })
             .please(),
@@ -144,7 +142,6 @@ ${renderStorySection(queued, {
     queuedTitle,
     doneIdentity,
     doneTitle,
-    developer,
     files,
     membership: { taken: [takenTitle], backlog: [queuedTitle] },
   };

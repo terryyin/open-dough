@@ -56,53 +56,10 @@
   margin: 0;
 }
 
-.session-details-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--control-size);
-  padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--quiet);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-
-.session-details-toggle:hover {
-  background: var(--hover);
-}
-
-.session-details-toggle .icon {
-  width: var(--label-icon-size);
-  height: var(--label-icon-size);
-}
-
-.session-entry-details,
 .session-entry-actions {
   border-top: 1px solid var(--line);
   margin-top: var(--space-3);
   padding-top: var(--space-3);
-}
-
-.session-entry-details {
-  display: grid;
-  gap: var(--space-2);
-  color: var(--quiet);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-
-.session-entry-details code {
-  color: var(--text);
-  font-size: inherit;
-}
-
-.session-copy-command {
-  margin-top: var(--space-2);
-  display: flex;
 }
 
 .session-entry-actions {

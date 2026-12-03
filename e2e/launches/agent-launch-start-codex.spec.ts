@@ -202,9 +202,6 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await observer.close();
   await settledOutcome(dashboard, retryAttemptId);
   await untilPageRequestsAnswered(page);
-  const sessions = claimed.getByRole("list", { name: "Sessions" });
-  await expect(sessions).toContainText("Execution started in Codex");
-  await expect(sessions).toContainText("First input accepted");
   const [record] = stored(dashboard.home);
   expectExecutionInput(
     record,
@@ -232,7 +229,6 @@ test("Codex card start publishes one claim and retries its retained workspace be
   await expect(await storyStart(claimed, "execution")).toHaveCount(0);
   await reloadUntilRead(page);
   await expectSettledPage(page);
-  await expect(sessions).toContainText("Execution started in Codex");
   await expect(await storyStart(claimed, "execution")).toHaveCount(0);
   expect(stored(dashboard.home)).toHaveLength(1);
 });

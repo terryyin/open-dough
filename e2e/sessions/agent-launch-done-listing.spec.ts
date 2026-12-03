@@ -25,7 +25,6 @@ import {
   storyCardSessions,
   storyCardDoneDisclosure,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { sessionDetailsControl } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
 import { pausePageClockAt } from "../../dashboard/test-support/dashboardTest.ts";
 import { givePageItsTurns } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -134,17 +133,10 @@ async function answerInFull(route: Route) {
 async function shownRetained(page: Page) {
   const board = parts(page);
   const recent = board.recentlyDone;
-  await expect(
-    storyCardSessions(storyCard(recent, retainedStory(4).title)),
-  ).toContainText("Retained session 5");
   const backlogCard = storyCard(board.backlog, backlogStoryTitle);
   await expect(storyCardDoneDisclosure(backlogCard)).toContainText("1");
   await expect(
-    await shownDoneSessionEntriesOf(
-      page,
-      backlogStoryTitle,
-      "Retained session 1",
-    ),
+    await shownDoneSessionEntriesOf(page, backlogStoryTitle),
   ).toBeVisible();
   await expect(board.backlog).not.toContainText("Reading preparation");
   await givePageItsTurns(page);
@@ -159,9 +151,6 @@ async function shownRetained(page: Page) {
   await sidebar.header.click();
   await sidebar.button.click();
   const entry = storyCardSessions(storyCard(recent, retainedStory(1).title));
-  const details = sessionDetailsControl(entry);
-  await details.click();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
   const report = entry.getByRole("button", {
     name: "Completed with attention",
   });
@@ -170,7 +159,6 @@ async function shownRetained(page: Page) {
   await givePageItsTurns(page);
   const shown = { columns, expanded, opened: await entry.innerText() };
   await report.click();
-  await details.click();
   return shown;
 }
 

@@ -29,10 +29,7 @@ import {
   type StoryColumnsJourney,
 } from "../../dashboard/test-support/launchJourney.ts";
 import { openWithOpenSessions } from "../../dashboard/test-support/storyCardOpenSessions.ts";
-import {
-  expectStartsBlocked,
-  describedBy,
-} from "../../dashboard/test-support/storyCardSessionListing.ts";
+import { expectStartsReplaced } from "../../dashboard/test-support/storyCardSessionListing.ts";
 import {
   sharedDashboardBuild,
   startDashboardServer,
@@ -45,11 +42,10 @@ import {
 } from "../../dashboard/test-support/sessionStatePace.ts";
 import { untilPageReadsAnswered } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { readsBesideChecks } from "../../dashboard/test-support/originObservation.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
-
-// What every blocked Start says while its card has an open session.
-const openSessionNote =
-  "This story has an open session. Mark it done or delete its record to start another.";
+import {
+  entryTerminalControl,
+  openTerminalControl,
+} from "../../dashboard/test-support/terminalScreenPage.ts";
 
 // The same machine directory serves the page before and after a restart.
 const serve = (github: FakeGitHub, machine: string, port?: number) =>
@@ -127,10 +123,7 @@ test.describe("a card's sessions whatever Claude Code lists", () => {
       await expect(
         openTerminalControl(entryOf(readyStory, "Execution")),
       ).toHaveCount(0);
-      await expectStartsBlocked(action, backlog, openSessionNote);
-      await expect(
-        await action(notRefinedStory, "Execution"),
-      ).toHaveAccessibleDescription(describedBy(openSessionNote));
+      await expectStartsReplaced(action, backlog);
     };
 
     dashboard.claudeListingFails(true);
@@ -145,7 +138,14 @@ test.describe("a card's sessions whatever Claude Code lists", () => {
       await expect(sessionStateOf(listed)).toHaveText(
         Array(3).fill(/State unknown/),
       );
-      await expect(openTerminalControl(listed)).toHaveCount(3);
+      for (const [title, workflow] of [
+        [notRefinedStory, "Execution"],
+        [readyStory, "Execution"],
+        [takenStory, "Refinement"],
+      ] as const)
+        await expect(
+          await entryTerminalControl(entryOf(title, workflow)),
+        ).toBeVisible();
       await untilPageReadsAnswered(page);
       await expectNotReloaded(page);
       await expect(parts(page).readRevision).toContainText(

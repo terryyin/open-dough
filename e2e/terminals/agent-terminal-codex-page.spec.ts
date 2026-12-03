@@ -1,3 +1,4 @@
+import { openTerminalFromEntry } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { givenSavedCodexSession } from "../../dashboard/test-support/support/codexObservation.ts";
 // Actual page/xterm renders native startup then shared transport/reconnect lifecycle.
 import type { Page } from "@playwright/test";
@@ -11,7 +12,6 @@ import {
   storyCardSessions,
   shownDoneSessionEntriesOf,
 } from "../../dashboard/test-support/dashboardPage.ts";
-import { openTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import {
   publishStoryColumnsJourney,
@@ -64,7 +64,7 @@ test("rendered readiness preserves hook review and done intent, then keyboard/re
   );
   const terminal = terminalScreen(page);
   codexTerminalMode(native, "review");
-  await openTerminalControl(doneEntry).click();
+  await openTerminalFromEntry(doneEntry);
   await terminal.expectText("Hooks need review");
   expect(stored(dashboard.home)[0]?.doneAt).toBeDefined();
   await expect(markAsDone(terminal.panel)).toHaveCount(1);
@@ -95,14 +95,14 @@ test("rendered readiness preserves hook review and done intent, then keyboard/re
     .poll(() => codexEnded(native, codexAttaches(native)[0]?.pid ?? 0))
     .toBe("SIGHUP");
   codexTerminalMode(native, "ready");
-  await openTerminalControl(storyCardSessions(card(notRefinedStory))).click();
+  await openTerminalFromEntry(storyCardSessions(card(notRefinedStory)));
   await terminal.expectText("original retained history");
   await page.reload();
   await terminal.expectClosed();
   await expect
     .poll(() => codexEnded(native, codexAttaches(native)[1]?.pid ?? 0))
     .toBe("SIGHUP");
-  await openTerminalControl(storyCardSessions(card(notRefinedStory))).click();
+  await openTerminalFromEntry(storyCardSessions(card(notRefinedStory)));
   await terminal.expectText("original retained history");
   const port = Number(new URL(dashboard.baseURL).port);
   let restarted: DashboardServer | undefined;
@@ -158,9 +158,9 @@ test("a native startup title/composer and an incomplete repaint cannot clear don
   });
   await openBoardWithSavedSession(page);
   codexTerminalMode(native, "partial");
-  await openTerminalControl(
+  await openTerminalFromEntry(
     await shownDoneSessionEntriesOf(page, notRefinedStory, native.threadId),
-  ).click();
+  );
   const terminal = terminalScreen(page);
   await terminal.expectText("retained startup draft");
   await terminal.expectNoText("Ask Codex to do anything");

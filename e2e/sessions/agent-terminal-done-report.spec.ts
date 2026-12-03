@@ -11,6 +11,7 @@
 import type { Page } from "@playwright/test";
 import type { LaunchRecord } from "../../dashboard/src/agentLaunch.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
+import { claudeSessionNameOf } from "../../dashboard/test-support/nativeSessionName.ts";
 import {
   storyCardSessions,
   parts,
@@ -92,12 +93,7 @@ test("Mark as done in the terminal closes a session with an unread report as any
   const doneEntry = await shownDoneSessionEntriesOf(page, titleA);
   await expect(sessionStateOf(doneEntry)).toHaveText("Done");
   await expect(sessionUnreadReportOf(doneEntry)).toHaveCount(0);
-  await expect(doneEntry).toContainText(`Named ${doneName}`);
-  expect(
-    dashboard
-      .claudeListing()
-      .find((listed) => listed["sessionId"] === sessionId)?.["name"],
-  ).toBe(doneName);
+  expect(claudeSessionNameOf(dashboard, sessionId)).toBe(doneName);
   expect(dashboard.claudeStopCalls().slice(stopsBefore)).toEqual([
     expect.objectContaining({ argv: ["stop", shortId] }),
   ]);

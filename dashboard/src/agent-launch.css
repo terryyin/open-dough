@@ -65,10 +65,6 @@
   background: var(--raised-surface);
 }
 
-.launch-local {
-  color: var(--quiet);
-}
-
 .launch-open {
   margin-top: 0.35rem;
 }
@@ -171,10 +167,9 @@
   }
 }
 
-/* Without hover, a Story card's open and launch-evidence reasons show as
-   quiet text beneath their controls. */
+/* Without hover, a Story card's launch-evidence reason shows as quiet text
+   beneath its controls. */
 @media (hover: none) {
-  .visually-hidden.story-card-session-open-reason,
   .visually-hidden.story-card-launch-evidence-reason {
     position: static;
     width: auto;

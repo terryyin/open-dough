@@ -18,6 +18,7 @@ import {
   sidebar,
   sidebarButton,
 } from "./session-card-page.ts";
+import { selectStory } from "../page-objects/storyActions.ts";
 
 const unknownState =
   "State unknown: Claude Code's session list could not be read";
@@ -45,6 +46,7 @@ test("Delete record… on a State unknown entry asks first, Keep and Escape dele
       (element.closest(".board-scroll")?.scrollTop ?? 0)
     );
   };
+  await selectStory(card);
   const top = topInBoard();
   await session.askToDelete();
   await expect.element(session.confirm).toBeEnabled();
@@ -131,7 +133,7 @@ test("a Working or Needs input entry offers no Delete record…", async () => {
     [blocked, "Needs input"],
     [active, "Working"],
   ] as const) {
-    await expect.element(session.state).toHaveTextContent(state);
+    await session.reads(state);
     await userEvent.click(session.actions);
     await expect.element(session.done).toBeVisible();
     await expect.element(session.remove).not.toBeInTheDocument();

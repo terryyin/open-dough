@@ -1,12 +1,10 @@
+import { entryTerminalControl } from "../../dashboard/test-support/terminalScreenPage.ts";
 // The real shared host choice, native input, mixed history and continuation journey.
 
 import path from "node:path";
 import { closeSidePanel } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { sessionAction } from "../../dashboard/test-support/support/sessionEntryDisclosure.ts";
-import {
-  terminalScreenParts,
-  openTerminalControl,
-} from "../../dashboard/test-support/terminalScreenPage.ts";
+import { terminalScreenParts } from "../../dashboard/test-support/terminalScreenPage.ts";
 import {
   startDashboardServer,
   sharedDashboardBuild,
@@ -22,7 +20,9 @@ import {
 import {
   parts,
   storyCardSessions,
-  sessionStateOf,
+  sessionEntryShowing,
+  expectSessionReads,
+  workingByCardBorder,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import {
   codexProtocol,
@@ -126,14 +126,11 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   };
   await startButton(dialog).click();
   await expect(storyCardSessions(card)).toHaveCount(1);
-  const codex = storyCardSessions(card).filter({
-    hasText: "Refinement started in Codex",
-  });
-  await expect(codex).toContainText("First input accepted");
+  const codex = sessionEntryShowing(card, native.threadId);
   // Read the published Preparing assignment and refresh native activity.
   await board.showPublished();
-  await expect(sessionStateOf(codex)).toHaveText("Working");
-  await expect(openTerminalControl(codex)).toBeEnabled();
+  await expectSessionReads(codex, workingByCardBorder);
+  await expect(await entryTerminalControl(codex)).toBeEnabled();
   await expect(await sessionAction(codex, "Mark as done")).toHaveCount(1);
   expectOneThreadStarted(native, checkout);
   const record = codexRecord();
@@ -167,19 +164,9 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   });
   expect(record.request).not.toHaveProperty("model");
   const { session } = record;
-  const { continuation, args } = expectSavedContinuation(
-    session,
-    checkout,
-    native,
-  );
+  const { args } = expectSavedContinuation(session, checkout, native);
   const checkContinuation = (notice?: string) =>
-    expectMixedContinuation(
-      page,
-      notRefinedStory,
-      continuation,
-      "~/git/open-dough/.worktrees/story-c-2",
-      notice,
-    );
+    expectMixedContinuation(page, notRefinedStory, native.threadId, notice);
   const beforeDisplay = stored(dashboard.home);
   const sinceDisplay = native.calls.length;
   await checkContinuation();
@@ -202,11 +189,7 @@ test("shared host choice uses own installation/defaults, keeps equal IDs distinc
   });
   expect(unknown.status).toBe(404);
   expect(dashboard.claudeCalls()).toHaveLength(before);
-  const shownCommand = await codex
-    .locator("code")
-    .filter({ hasText: "--remote" })
-    .innerText();
-  expectResumeCommand(shownCommand, args, native);
+  expectResumeCommand(args, native);
   const { notice, records: withNotice } = await disconnectContinuation(
     session,
     dashboard.home,

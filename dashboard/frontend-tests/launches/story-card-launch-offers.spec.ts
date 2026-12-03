@@ -19,7 +19,7 @@ function expectDesktopHover() {
   expect(matchMedia("(hover: hover) and (pointer: fine)").matches).toBe(true);
 }
 
-test("Backlog offers execution then refinement without a caption, and Taken offers neither", async () => {
+test("Backlog offers refinement then execution without a caption, and Taken offers neither", async () => {
   expectDesktopHover();
   const ready = makeMe.aWorkEntry
     .with({
@@ -48,7 +48,7 @@ test("Backlog offers execution then refinement without a caption, and Taken offe
       [...group.element().querySelectorAll("button")].map(
         (button) => button.textContent,
       ),
-    ).toEqual(["Start execution", "Start refinement"]);
+    ).toEqual(["Start refinement", "Start execution"]);
   };
   await offered();
   expectGlyph(execution, "play");
@@ -92,29 +92,29 @@ test("story Starts keep their reading order and visible keyboard focus at narrow
   const followKeyboard = async () => {
     noSidewaysScroll(group);
     expect(splitWords(group)).toEqual([]);
-    const first = box(execution);
-    const second = box(refinement);
+    const first = box(refinement);
+    const second = box(execution);
     expect(second.top >= first.bottom || second.left >= first.right).toBe(true);
     expect(group.getByText(notReady, { exact: true }).elements()).toEqual([]);
-    execution.element().focus();
+    refinement.element().focus();
     await userEvent.tab();
-    await expect.element(refinement).toHaveFocus();
-    expect(refinement.element().matches(":focus-visible")).toBe(true);
-    const focusStyle = getComputedStyle(refinement.element());
+    await expect.element(execution).toHaveFocus();
+    expect(execution.element().matches(":focus-visible")).toBe(true);
+    const focusStyle = getComputedStyle(execution.element());
     expect(focusStyle.outlineStyle).not.toBe("none");
     expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(
       2,
     );
 
     await userEvent.keyboard("{Enter}");
-    const { dialog } = launchDialog("Start refinement in Claude Code");
+    const { dialog } = launchDialog("Start execution in Claude Code");
     await expect.element(dialog).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(refinement).toHaveFocus();
-    await userEvent.tab({ shift: true });
     await expect.element(execution).toHaveFocus();
-    execution.element().blur();
+    await userEvent.tab({ shift: true });
+    await expect.element(refinement).toHaveFocus();
+    refinement.element().blur();
   };
   await resizeLaunchViewport({ width: 420, height: 900 });
   await followKeyboard();

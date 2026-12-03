@@ -5,8 +5,10 @@
    developer with their avatar, and branch context; and unreadable profiles. */
 
 /* On a card's scan line: Preparing, then each developer's portrait, name,
-   credited human, host and model. */
-.story-card-owner {
+   credited human, host and model; on a completed session card, its own
+   agent, credited human and host. */
+.story-card-owner,
+.session-credit {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

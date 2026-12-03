@@ -11,7 +11,7 @@ import {
   pressStoryStart,
   storyStart,
 } from "../storyCardControls.ts";
-import { parts } from "../dashboardPage.ts";
+import { parts, storyCardSessionOf } from "../dashboardPage.ts";
 import { queuedIdentity, type StartOrigin } from "./startOrigin.ts";
 import type { DashboardServer } from "./dashboardServer.ts";
 import type { FakeCodex } from "./fakeCodex.ts";
@@ -172,13 +172,13 @@ export async function expectStartProgress(
     native.release();
   }
   await expect.poll(() => runningStarts(dashboard)).toEqual([]);
+  // The finished start leaves its session's entry on the observing card.
   await expect(
-    observer
-      .getByRole("article", { name: "Story A", exact: true })
-      .getByRole("list", { name: "Sessions" }),
-  ).toContainText(
-    `${workflow === "execution" ? "Execution" : "Refinement"} started in`,
-  );
+    storyCardSessionOf(
+      observeCard,
+      workflow === "execution" ? "Execution" : "Refinement",
+    ),
+  ).toHaveCount(1);
   await expect(observeCard).not.toContainText(`Starting ${workflow}`);
   await observer.close();
 }

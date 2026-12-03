@@ -64,9 +64,9 @@ test("the selected Taken story's row offers Start and its card says the kept sta
   const attemptId = await acceptance;
   await settledOutcome(dashboard, attemptId);
   await untilPageRequestsAnswered(page);
-  await expect(
-    takenStoryCard.getByRole("list", { name: "Sessions" }),
-  ).toContainText(`Workspace ${workspaceShown}`, { timeout: launchWaitMs });
+  await expect
+    .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })
+    .toHaveLength(2);
   await expect(keptStartAction(page)).toHaveCount(0);
   await expect(takenStoryCard).not.toContainText("Started here");
 

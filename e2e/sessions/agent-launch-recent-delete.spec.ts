@@ -19,7 +19,8 @@ import {
   storyCardSessionOf,
   expectMembership,
   parts,
-  standaloneSessionName,
+  expectSessionReads,
+  workingByCardBorder,
   sessionStateOf,
   sessionEntriesIn,
   doneSessionEntriesOf,
@@ -120,9 +121,7 @@ test.describe("deleting a Recently done entry's record", () => {
       exact: true,
     });
     const markedDone = doneSessionEntriesOf(page, readyStory);
-    const insideDoneCard = doneCard.getByRole("article", {
-      name: standaloneSessionName("Refinement", notRefinedStory),
-    });
+    const insideDoneCard = storyCardSessionOf(doneCard, "Refinement");
     const working = storyCardSessionOf(readyCard, "Refinement");
     const ofStoryA = storyCardSessionOf(
       parts(page).board.getByRole("article", {
@@ -155,7 +154,7 @@ test.describe("deleting a Recently done entry's record", () => {
 
     await test.step("while the listing is read, active and Recently done entries in Working or Done offer no Delete record…", async () => {
       await shownDoneSessionEntriesOf(page, readyStory);
-      await expect(sessionStateOf(working)).toHaveText("Working");
+      await expectSessionReads(working, workingByCardBorder);
       await expect(sessionStateOf(insideDoneCard)).toHaveText("Done");
       await expect(sessionStateOf(markedDone)).toHaveText("Done");
       for (const entry of [working, insideDoneCard, markedDone]) {

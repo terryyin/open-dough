@@ -18,6 +18,8 @@
 
 import type { ComponentProps } from "react";
 import "./frame-controls.css";
+import "./story-card-live-work.css";
+import { storyCardLiveWorkClass } from "./storyCardLiveWork.ts";
 import type { PublishedWork, WorkEntry } from "./publishedWork.ts";
 import { StoryCardDependencies } from "./StoryCardDependencies.tsx";
 import { StoryCardPreparationFacts } from "./StoryCardPreparation.tsx";
@@ -34,13 +36,12 @@ import type { ReadSessions } from "./readSessions.ts";
 import { StoryCardLaunches } from "./StoryCardLaunches.tsx";
 import { StoryCardDoneSessions } from "./StoryCardDoneSessions.tsx";
 import { StoryCardInspect } from "./StoryCardInspect.tsx";
-import { SessionFollowUp } from "./FollowUp.tsx";
+import type { SessionFollowUp } from "./FollowUp.tsx";
 import {
   dependencyStartReason,
   startEligibilityOf,
 } from "./startEligibility.ts";
 import { storyCardSessionsOf, type LaunchWithState } from "./agentLaunch.ts";
-import { storyCardAssignmentsOf } from "./agentAssignments.ts";
 import { toggleOnEmptyArea } from "./pageStorySelection.tsx";
 import { StartupFrame } from "./StartupFrame.tsx";
 import { storyReasonIds } from "./storyReasons.ts";
@@ -83,12 +84,18 @@ export function StoryCard({
     launches.storyStartupOf(sourceId, entry.identity) !== undefined;
   const reason = starting ? statusId : undefined;
   const eligibility = startEligibilityOf(entry);
+  const ongoing = storyCardSessionsOf(
+    launches.launched,
+    sourceId,
+    entry.identity,
+  );
   return (
     <article
       className={[
         "story-card",
         selected && "story-card-selected",
         starting && "story-card-starting",
+        storyCardLiveWorkClass(ongoing),
       ]
         .filter(Boolean)
         .join(" ")}
@@ -121,18 +128,15 @@ export function StoryCard({
         <StoryCardPreparationFacts
           preparation={entry.preparation}
           eligibility={eligibility}
-          executionOpen={storyCardSessionsOf(
-            launches.launched,
-            sourceId,
-            entry.identity,
-          ).some((record) => record.request.workflow === "execution")}
+          executionOpen={ongoing.some(
+            (record) => record.request.workflow === "execution",
+          )}
         />
         <StoryCardDependencies work={work} dependencies={entry.dependencies} />
         <StoryCardLaunches
           sourceId={sourceId}
           entry={entry}
           launches={launches}
-          terminalInRow={taken}
           // A Taken story's dependencies no longer gate a Start.
           dependencyProblem={
             taken ? undefined : dependencyStartReason(eligibility)
@@ -140,15 +144,10 @@ export function StoryCard({
         />
         <StoryCardDoneSessions
           sessions={doneSessions}
-          storyCardAssignments={storyCardAssignmentsOf(entry)}
-          followUpOf={(record) => (
-            <SessionFollowUp
-              record={record}
-              project={work.source.label}
-              sourceId={sourceId}
-              launches={launches}
-            />
-          )}
+          story={entry.identity}
+          project={work.source.label}
+          sourceId={sourceId}
+          launches={launches}
         />
         {selected && (
           <StoryCardInspect
