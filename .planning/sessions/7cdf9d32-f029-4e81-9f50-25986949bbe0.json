@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "7cdf9d32-f029-4e81-9f50-25986949bbe0",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T11:44:43.042Z",
+  "story": "SEED-387#further-word-emphasis-follow-ups",
+  "ranges": [
+    {
+      "base": "ddbf8aa05a40230c0dc726063921280a859f0fd6",
+      "candidate": "9e5fc5a88c4d2bd3b1f716eb8caf0b2dfd437a16"
+    }
+  ]
+}

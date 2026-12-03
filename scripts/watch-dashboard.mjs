@@ -7,9 +7,11 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
 import {
+  productionDeploymentsRoot,
   resolvePublishedMain,
   stageDeployment,
 } from "../dashboard/server/productionDeployment.mjs";
+import { removeUnusedDeployments } from "../dashboard/server/productionDeploymentCleanup.mjs";
 import { startProductionPreview } from "../dashboard/server/productionPreviewLifecycle.mjs";
 import { publishedUpdates } from "../dashboard/server/productionUpdates.mjs";
 import {
@@ -27,9 +29,11 @@ process.on("SIGHUP", stop);
 let staged;
 let preview;
 let candidate;
+let cleanupOnStop = false;
 try {
   const options = watcherOptions(process.argv.slice(2));
   expectUsablePort(options.port, await loopbackPortOccupied(options.port));
+  cleanupOnStop = true;
   // The successfully served commit; replaced only after a candidate activates.
   const initial = await resolvePublishedMain(
     developmentRoot,
@@ -56,6 +60,7 @@ try {
     `Production dashboard ${initial.commit} at ${preview.current.url} (preview PID ${preview.current.pid}).`,
   );
   console.log("Development remains available through npm run dev:dashboard.");
+  await removeOldDeployments([staged.directory]);
   while (!cancellation.signal.aborted) {
     await wait(options.checkInterval, undefined, {
       signal: cancellation.signal,
@@ -108,22 +113,15 @@ try {
         );
         continue;
       }
-      // Publish active ownership before retiring the superseded checkout.
+      // Publish active ownership before removing unused checkouts.
       // A cleanup failure must never make finally delete the live candidate.
-      const retired = staged;
       staged = candidate;
       candidate = undefined;
       updates.activated(selected);
       console.log(
         `Production dashboard ${updates.baseline.commit} at ${preview.current.url} (preview PID ${preview.current.pid}).`,
       );
-      try {
-        await retired.remove();
-      } catch (error) {
-        console.error(
-          `Could not remove retired dashboard ${retired.directory}: ${error.message}`,
-        );
-      }
+      await removeOldDeployments([staged.directory]);
     } finally {
       await candidate?.remove();
       candidate = undefined;
@@ -135,12 +133,27 @@ try {
     process.exitCode = 1;
   }
 } finally {
-  await preview?.stop();
-  await candidate?.remove();
-  await staged?.remove();
-  process.off("SIGINT", stop);
-  process.off("SIGTERM", stop);
-  process.off("SIGHUP", stop);
+  try {
+    await preview?.stop();
+  } finally {
+    if (cleanupOnStop) await removeOldDeployments([]);
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
+    process.off("SIGHUP", stop);
+  }
+}
+
+/** @param {string[]} heldDirectories */
+async function removeOldDeployments(heldDirectories) {
+  const failures = await removeUnusedDeployments(
+    productionDeploymentsRoot(),
+    heldDirectories,
+  );
+  for (const { directory, reason } of failures) {
+    console.error(
+      `Could not remove dashboard deployment ${directory}: ${reason}`,
+    );
+  }
 }
 
 function reportRetry(selected, baseline, url, error) {

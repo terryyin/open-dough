@@ -78,33 +78,44 @@ export function releaseWriteLock(lock: string): void {
   heldLocks.delete(lock);
 }
 
+function takeWriteLock(lock: string): NodeJS.ErrnoException | undefined {
+  try {
+    // Creation and registration cannot yield to a normal process exit.
+    mkdirSync(lock);
+  } catch (error) {
+    const failure = error as NodeJS.ErrnoException;
+    if (failure.code !== "EEXIST") throw error;
+    return failure;
+  }
+  heldLocks.add(lock);
+  // No owner-file write may still be in flight when exit cleanup removes it.
+  try {
+    writeFileSync(path.join(lock, lockOwnerFile), `${process.pid}\n`);
+  } catch (error) {
+    releaseWriteLock(lock);
+    throw error;
+  }
+  return undefined;
+}
+
+// Attempts the writer lock once and leaves an existing lock in place.
+export function tryAcquireWriteLock(lock: string): boolean {
+  return takeWriteLock(lock) === undefined;
+}
+
 export async function acquireWriteLock(lock: string): Promise<void> {
   const deadline = Date.now() + 10_000;
   for (;;) {
-    try {
-      // Creation and registration cannot yield to a normal process exit.
-      mkdirSync(lock);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      if (await releaseAbandonedLock(lock)) continue;
-      if (Date.now() >= deadline) {
-        throw new Error(
-          `The session store is locked: ${lock}. Nothing was written. Retry after the other writer finishes, or remove the lock only after confirming no writer holds it.`,
-          { cause: error },
-        );
-      }
-      await delay(25);
-      continue;
+    const busy = takeWriteLock(lock);
+    if (busy === undefined) return;
+    if (await releaseAbandonedLock(lock)) continue;
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `The session store is locked: ${lock}. Nothing was written. Retry after the other writer finishes, or remove the lock only after confirming no writer holds it.`,
+        { cause: busy },
+      );
     }
-    heldLocks.add(lock);
-    // No owner-file write may still be in flight when exit cleanup removes it.
-    try {
-      writeFileSync(path.join(lock, lockOwnerFile), `${process.pid}\n`);
-      return;
-    } catch (error) {
-      releaseWriteLock(lock);
-      throw error;
-    }
+    await delay(25);
   }
 }
 

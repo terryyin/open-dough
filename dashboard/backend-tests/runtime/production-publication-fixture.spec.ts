@@ -1,7 +1,7 @@
 // A published-main snapshot copies the live working tree. Its real clone and
 // publication are exercised by the production watcher journeys, which build
 // and serve from the published application source, and by
-// e2e/runtime/production-watcher-updates.spec.ts "npm watcher skips an
+// e2e/runtime/production-watcher-policy.spec.ts "npm watcher skips an
 // excluded-only main range…", which checks origin received only the
 // documentation paths it published.
 import { expect, test } from "vitest";

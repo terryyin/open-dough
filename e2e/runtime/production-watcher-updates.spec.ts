@@ -1,21 +1,24 @@
 // One serial production chain proves replacement, durable start completion,
-// shared machine records, published reads, policy decisions and shutdown.
+// shared machine records, published reads, cleanup and shutdown.
 // Accepted cost: the real npm install, Vite build and preview behind each
-// activation, which a prepared or prebuilt deployment would bypass. Detailed
-// policy ranges use the real selection owner without staging. Setup
+// activation, which a prepared or prebuilt deployment would bypass. Setup
 // and waits around the activations stay open to improvement.
 import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
-import { readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { once } from "node:events";
 import path from "node:path";
+import { readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
+import {
+  ownedProcess,
+  stopProcess,
+} from "../../dashboard/server/productionProcess.mjs";
 import { processRunning } from "../../dashboard/test-support/support/processGroup.ts";
 import {
   checkedAfterActivation,
   deploymentCheckout,
   expectProductionEnded,
-  expectStillServing,
   productionInspections,
   realDeploymentTimeout,
-  settledSkip,
 } from "../../dashboard/test-support/support/productionWatcher.ts";
 import { productionDeployments } from "../../dashboard/test-support/support/machineRecordNames.ts";
 import {
@@ -28,27 +31,52 @@ import {
   firstActivationTimeout,
   productionUpdateJourney,
   prefixesOf,
-  publishedPolicy,
 } from "./productionUpdateJourney.ts";
 import { launchRequest } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  observeWatcherOutput,
-  waitForWatcherOutput,
-} from "../../dashboard/test-support/support/watcherEvents.ts";
+import { waitForWatcherOutput } from "../../dashboard/test-support/support/watcherEvents.ts";
 import { launchStoreFile } from "../../dashboard/test-support/support/launchStore.ts";
 import { ciWorkflowPath } from "../../dashboard/server/productionQualification.mjs";
+import { serialFileResources } from "../../dashboard/test-support/support/serialFileResources.ts";
 import { replaceWhileStartDrains } from "./productionHeldUpdate.ts";
 
 test.describe.configure({ mode: "serial" });
+const heldDeployment = "123456789abc-live";
+const resources = serialFileResources();
+test.afterAll(() => resources.release());
 const journey = productionUpdateJourney();
+let startupEntries: string[];
+let held: ReturnType<typeof ownedProcess>;
 
 test("repeated checks of unchanged main stay quiet and keep the same preview and build, which reads the shared launch record beside development", async ({
   request,
 }) => {
   // Prepares the chain, then awaits a real deployment.
   test.setTimeout(firstActivationTimeout);
-  const state = await journey.activated();
+  const state = await journey.activated(async (home) => {
+    await test.step("Given two leftover deployments and one with a live user", async () => {
+      const root = productionDeployments(home);
+      makeMe
+        .theWorkspace(root)
+        .withDirectory("bbbbbbbbbbbb-interrupted")
+        .withDirectory("cccccccccccc-leftover")
+        .withDirectory(heldDeployment)
+        .please();
+      held = await resources.acquire(
+        () =>
+          ownedProcess("sleep", ["3600"], {
+            cwd: path.join(root, heldDeployment),
+          }),
+        stopProcess,
+      );
+      await once(held.child, "spawn");
+    });
+  });
   const { fixture, watcher } = state;
+  startupEntries =
+    await test.step("Then the first activation and its cleanup settle", async () => {
+      await checkedAfterActivation(watcher, state.a);
+      return readdir(productionDeployments(fixture.home));
+    });
   expect(await journey.builds()).toEqual([
     { pid: expect.any(Number), checkout: deploymentCheckout(state.a) },
   ]);
@@ -102,6 +130,8 @@ test("the next commit, released from its build, replaces the held commit at the 
   const state = journey.started();
   const { fixture, page } = state;
   const switched = state.served;
+  await test.step("Given the live user has left the old deployment", () =>
+    stopProcess(held));
   await rm(holdBuildPath(fixture.home, 3));
   await journey.replacedBy(c);
   expect(processRunning(switched.pid)).toBe(false);
@@ -138,77 +168,24 @@ test("the replacement serves the production read and launch boundaries", async (
   expect(await refused.json()).toHaveProperty("error");
 });
 
-test("superseded checkouts are retired after the replacement serves, not before", async () => {
-  const state = journey.started();
-  const { fixture, watcher } = state;
-  const c = state.built.at(-1) ?? "";
-  await checkedAfterActivation(watcher, c);
-  expect(await readdir(productionDeployments(fixture.home))).toEqual([
-    deploymentCheckout(c),
-  ]);
-  expect(watcher.output()).not.toContain("Could not remove retired");
-});
-
-// These real watcher observations protect no-work and repeated rejection.
-// Detailed range/baseline variants use the same production selection owner in
-// backend-tests/runtime/production-update-selection.spec.ts without deployment staging.
-test("npm watcher skips an excluded-only main range without install, build or restart", async () => {
-  const state = journey.started();
-  const { fixture, page, watcher } = state;
-  const baseline = state.built.at(-1) ?? "";
-  const before = await journey.work();
-  const d = await fixture.publish(
-    { "docs/d.md": "# D\n", ".planning/d.md": "# D\n" },
-    "Document D",
-  );
-  await settledSkip(watcher, d);
-  expect(await fixture.pushedPaths(d)).toBe(".planning/d.md\ndocs/d.md");
-  expect(watcher.output()).toContain(
-    `Skipping production update ${d}: every change since ${baseline} is excluded by its CI push policy.`,
-  );
-  expect(await journey.work()).toEqual(before);
-  await expectStillServing(state.served, page, "MAIN C");
-});
-
-test("npm watcher follows the published CI policy over a different local workflow", async () => {
-  const state = journey.started();
-  const { fixture, page, watcher } = state;
-  const baseline = state.built.at(-1) ?? "";
-  await writeFile(
-    path.join(fixture.development, ciWorkflowPath),
-    state.workflow,
-  );
-  const before = await journey.work();
-  const g = await fixture.publish({ "extra/g.md": "# G\n" }, "Extra G");
-  await settledSkip(watcher, g);
-  expect(watcher.output()).toContain(
-    `Skipping production update ${g}: every change since ${baseline} is excluded by its CI push policy.`,
-  );
-  expect(await journey.work()).toEqual(before);
-  await expectStillServing(state.served, page, "MAIN C");
-});
-
-test("npm watcher keeps its baseline through an unsupported published policy, reported on each check before any install", async () => {
-  const state = journey.started();
-  const { fixture, page, watcher } = state;
-  const baseline = state.built.at(-1) ?? "";
-  const before = await journey.work();
-  const p = await fixture.publish(
-    {
-      [ciWorkflowPath]: publishedPolicy(state.workflow).replace(
-        "  push:\n",
-        "  push:\n    # P\n",
-      ),
-      ...fixture.markerChanges("MAIN P"),
-    },
-    "Unsupported policy P",
-  );
-  const policyError = `Production update failed for ${p}: ${ciWorkflowPath} at ${p} has an unsupported CI push path policy.\nKeeping ${baseline} at ${state.served.url}; retrying on a later check.`;
-  await observeWatcherOutput(watcher, (output) =>
-    output.split(policyError).length > 3 ? true : undefined,
-  );
-  expect(await journey.work()).toEqual(before);
-  await expectStillServing(state.served, page, "MAIN C");
+test("the watcher removes unused deployments at startup and after a successful switch", async () => {
+  await test.step("Then startup removed only the unused deployments", () => {
+    const { a } = journey.started();
+    expect(startupEntries).toHaveLength(2);
+    expect(startupEntries).toEqual(
+      expect.arrayContaining([heldDeployment, deploymentCheckout(a)]),
+    );
+  });
+  await test.step("Then the switch removed the old live user's checkout too", async () => {
+    const { fixture, watcher } = journey.started();
+    await checkedAfterActivation(watcher, c);
+    expect(await readdir(productionDeployments(fixture.home))).toEqual([
+      deploymentCheckout(c),
+    ]);
+    expect(watcher.output()).not.toContain(
+      "Could not remove dashboard deployment",
+    );
+  });
 });
 
 test("SIGTERM while a commit is in its real build ends that build, the served preview and every deployment checkout, and leaves shared records and configuration untouched", async ({
@@ -233,6 +210,10 @@ test("SIGTERM while a commit is in its real build ends that build, the served pr
   const heldBuild = (await waitForBuild(running, fixture.home, ordinal)).pid;
   expect(await journey.builds()).toHaveLength(ordinal);
   expect(processRunning(heldBuild)).toBe(true);
+  makeMe
+    .theWorkspace(productionDeployments(fixture.home))
+    .withDirectory("dddddddddddd-after-activation")
+    .please();
   await running.stop();
   expect(running.output()).not.toContain("could not run");
   journey.stopped();

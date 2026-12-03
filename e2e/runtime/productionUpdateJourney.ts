@@ -1,6 +1,6 @@
 // One published-main origin, native daemon and serial watcher chain. The tests
 // advance it explicitly; setup never supplies a replacement or launch outcome.
-import { expect, test } from "../../dashboard/test-support/support/pageTest.ts";
+import { test } from "../../dashboard/test-support/support/pageTest.ts";
 import { observeLaunchAdmission } from "../../dashboard/test-support/support/launchAdmissionObservation.ts";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -16,7 +16,6 @@ import {
 import { initializeStartOrigin } from "../../dashboard/test-support/support/startOriginInitialization.ts";
 import { serialFileResources } from "../../dashboard/test-support/support/serialFileResources.ts";
 import {
-  deploymentWork,
   outputCount,
   productionReplacement,
   realDeploymentTimeout,
@@ -35,18 +34,6 @@ import {
   writeSharedLaunchRecord,
 } from "../../dashboard/test-support/support/sharedLaunchRecord.ts";
 import { ciWorkflowPath } from "../../dashboard/server/productionQualification.mjs";
-
-// The CI push policy this repository's workflow and the journeys publish.
-const pushExclusions =
-  '    paths-ignore:\n      - ".planning/**"\n      - "docs/**"\n';
-
-// The watcher publishes this policy with A; its extra exclusion conflicts with
-// the dirty local workflow.
-export const publishedPolicy = (workflow: string) =>
-  workflow.replace(
-    pushExclusions,
-    `${pushExclusions}      - "extra/**"\n      - ".github/**"\n`,
-  );
 
 type PublishedMainFixture = Awaited<
   ReturnType<typeof localPublishedMainFixture>
@@ -101,7 +88,11 @@ export function productionUpdateJourney() {
   // test's budget, so each named step shows where a slow setup spends it.
   // The worker has already prepared the application source and the pinned
   // Codex executable (./publishedMainWorkerFixtures.ts).
-  async function prepare(browser: Browser, pinnedWatcherCodex: string) {
+  async function prepare(
+    browser: Browser,
+    pinnedWatcherCodex: string,
+    beforeWatcher: (home: string) => Promise<void>,
+  ) {
     const fixture = await test.step("Clone published main", () =>
       resources.acquire(
         () => localPublishedMainFixture(true, "application"),
@@ -134,7 +125,6 @@ export function productionUpdateJourney() {
           path.join(fixture.development, ciWorkflowPath),
           "utf8",
         );
-        expect(workflow).toContain(`  push:\n${pushExclusions}`);
         // A passes the fault gate, then the counting build gate.
         await fixture.commit(
           {
@@ -144,10 +134,7 @@ export function productionUpdateJourney() {
           "Main A",
         );
         const a = await fixture.publish(
-          {
-            ...(await faultGateChanges(fixture.development)),
-            [ciWorkflowPath]: publishedPolicy(workflow),
-          },
+          await faultGateChanges(fixture.development),
           "Fault-gated A",
         );
         return { workflow, a };
@@ -168,6 +155,7 @@ export function productionUpdateJourney() {
         () => developmentDashboard(fixture.development, env),
         (development) => development.command.stop(),
       ));
+    await beforeWatcher(fixture.home);
     watcher = await test.step("Start the production watcher", () =>
       resources.acquire(
         () => startProductionWatcher(fixture.development, env),
@@ -208,10 +196,14 @@ export function productionUpdateJourney() {
   return {
     // Prepares the chain, waits for the watcher to serve A and shows A's
     // page. The first test calls it under `firstActivationTimeout`.
-    activated: async () => {
+    activated: async (beforeWatcher: (home: string) => Promise<void>) => {
       if (inputs === undefined)
         throw new Error("The file's worker inputs were not supplied");
-      preparation = prepare(inputs.browser, inputs.pinnedWatcherCodex);
+      preparation = prepare(
+        inputs.browser,
+        inputs.pinnedWatcherCodex,
+        beforeWatcher,
+      );
       const prepared = await preparation;
       const served = await shownActivation(
         prepared.watcher,
@@ -228,7 +220,6 @@ export function productionUpdateJourney() {
       watcher = undefined;
     },
     builds: () => recordedBuilds(started().fixture.home),
-    work: () => deploymentWork(watcher, started().fixture.home),
     count: (expression: RegExp) => outputCount(watcher, expression),
     expectSharedRecord: (request: APIRequestContext, url: string) =>
       expectSharedLaunchRecord(request, url, shared().record),

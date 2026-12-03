@@ -29,8 +29,6 @@ host whose evidence leads; a host adaptation stays inside the shared story
 unless only one host shows the mechanism. Keep the existing proof and approval
 boundaries in each story. Stories that change how much context an agent
 carries are measured trials: a change that loses judgment or proof is no gain.
-Explicit launch effort and comparable-run measurement live in
-[SEED-388](SEED-388-measure-and-control-agent-launch-cost.md).
 
 Effort bands are relative. Small means one scoped host workflow. Medium means
 a shared workflow with a representative host comparison. They carry no time
