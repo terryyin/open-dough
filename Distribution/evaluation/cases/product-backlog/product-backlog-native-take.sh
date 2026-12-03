@@ -28,7 +28,8 @@ take_write_evidence_inputs() {
     Distribution/evaluation/src/native-host-stream.sh \
     Distribution/evaluation/src/native-result-identity.sh \
     Distribution/evaluation/src/native-import-closure.sh \
-    Distribution/evaluation/src/native-import-closure.mjs
+    Distribution/evaluation/src/native-import-closure.mjs \
+    Distribution/evaluation/src/module-references.mjs
   native_import_closure_input_hash_lines \
     Distribution/tests/support/render-published-backlog.mjs \
     Distribution/evaluation/cases/product-backlog/product-backlog-native-facts.mjs \

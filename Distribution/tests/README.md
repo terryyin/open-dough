@@ -211,6 +211,7 @@ file or skill. Installation checks prove the mechanism, not each shipped file:
 | --- | --- |
 | Ordinary update refuses an edited or missing managed file without writes | `Distribution/tests/installation/update-refuses-unverifiable.sh` |
 | Repeat install refuses an edited or removed managed file without writes | `Distribution/tests/installation/install.sh` |
+| Shipped scripts import only shipped modules | `Distribution/tests/installation/shipped-script-imports.test.mjs` |
 | `--force` restores an edited or incomplete installation | `Distribution/tests/installation/update-force-restores-latest.sh` |
 | Ordinary update delivers a newly shipped skill, and refuses an unrelated file at its path | `Distribution/tests/installation/update-adds-new-payload-skill.sh` |
 | Linked supporting files ship | `Distribution/tests/installation/payload-declaration-links.sh` |

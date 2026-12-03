@@ -59,7 +59,7 @@ checkout, so its layout is the client's layout.
 ### 1. Fail on a shipped import that an installation lacks
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 20–30 active minutes
 
 Behavior: a shipped script whose literal relative import resolves outside
@@ -83,6 +83,19 @@ Proof map:
 Discrimination: with the real-tree case, add the key example's scratch
 importer under `Distribution/src/skills/`, see the test fail naming it, and
 remove it.
+
+Accepted proof: the scanner lives in
+`Distribution/evaluation/src/module-references.mjs` and the check in
+`Distribution/evaluation/src/shipped-script-imports.mjs`, kept apart so
+changing the check leaves hashed evidence inputs alone. The local-verification
+command, plus `product-backlog-native-take-fixture.sh` selected by the consumer
+trace, exited 0 after the refactor pass (about 200 s). Discrimination failed
+naming `dough-land/scripts/probe-import.mjs` and its specifier, then passed
+after removal.
+
+Learning: `native-guidance-check-retain.sh` listed `native-import-closure.mjs`
+literally instead of taking it from the closure, so it missed the scanner
+module; the refactor pass now passes the closure tool through the closure.
 
 ## Local verification
 

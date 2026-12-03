@@ -87,6 +87,7 @@ native_result_journey_input_hash_lines() {
     Distribution/evaluation/src/native-result-retain-journey.sh \
     Distribution/evaluation/src/native-import-closure.sh \
     Distribution/evaluation/src/native-import-closure.mjs \
+    Distribution/evaluation/src/module-references.mjs \
     Distribution/evaluation/src/native-journey-state.sh \
     Distribution/evaluation/cases/adr-awareness/native-adr-behavior.sh
   native_import_closure_input_hash_lines \
