@@ -63,6 +63,23 @@ that story changed. Cursor support, file follow-up and the ad hoc support
 modules are excluded, along with other specs that open Start session or settle
 a start by hand.
 
+<a id="route-codex-launch-start-through-owner"></a>
+
+### Route the Codex launch case's Start through its owner
+
+**Identity:** SEED-300#route-codex-launch-start-through-owner
+
+#### Goal
+
+A developer changing the launch dialog's Start button edits only its owner,
+including in the shared-Host Codex launch case that the launch story changed.
+
+#### Scope
+
+This corrects [SEED-300#restore-launch-dialog-names-and-control-owners](#restore-launch-dialog-names-and-control-owners)
+as its [correction plan](../slice-plans/958-route-codex-launch-start/PLAN.md)
+records. It covers only `agent-launch-codex.spec.ts`.
+
 <a id="express-settings-test-intent-through-page-objects"></a>
 
 ### Express settings test intent through page objects

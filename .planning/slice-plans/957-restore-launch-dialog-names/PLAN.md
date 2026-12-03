@@ -127,3 +127,9 @@ including the readers of `installedStoryBoard().open`, the six
 `startExecution` responsive-session specs and the voice specs.
 `startExecution` finds "Start execution in Claude Code"; all its callers keep
 the default Host.
+
+## Execution complete
+
+Product advice: no change to priorities. The retrospective found one in-scope
+Start spelling left at `agent-launch-codex.spec.ts:126` and routed it to
+correction [SEED-300#route-codex-launch-start-through-owner](../958-route-codex-launch-start/PLAN.md).
