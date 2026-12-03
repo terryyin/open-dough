@@ -19,7 +19,6 @@ import {
   changedContent as content,
   changedPaths,
   dirty,
-  existingChangesHeading as heading,
   status,
 } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
@@ -28,6 +27,7 @@ import {
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import { launchWaitMs } from "../../dashboard/test-support/support/launchWait.ts";
 import {
+  existingChangesWarning,
   openBacklog,
   originMain,
   radio,
@@ -92,7 +92,7 @@ for (const [workflow, landing, landingLine] of [
     await start.click();
 
     // The warning replaces the choices in the same dialog; nothing started.
-    const warning = dialog.getByRole("heading", { name: heading });
+    const { heading: warning, back, proceed } = existingChangesWarning(dialog);
     await expect(warning).toBeFocused();
     await expect(dialog).toContainText(
       "Continuing includes these changes in this session's result. When committed, all checkout changes are committed together.",
@@ -113,7 +113,7 @@ for (const [workflow, landing, landingLine] of [
     expect(status(origin.project)).toBe(changes);
 
     // Back returns to the choices as they were, at Start.
-    await dialog.getByRole("button", { name: "Back" }).click();
+    await back.click();
     await expect(start).toBeFocused();
     await expect(instruction).toHaveValue("Tidy the notes.");
     await expect(radio(dialog, "Tracking", "One-shot")).toBeChecked();
@@ -126,9 +126,6 @@ for (const [workflow, landing, landingLine] of [
     await start.click();
     await expect(warning).toBeFocused();
     appendFileSync(path.join(origin.project, "notes/untracked.txt"), "more\n");
-    const proceed = dialog.getByRole("button", {
-      name: "Continue with existing changes",
-    });
     await proceed.click();
     await expect(dialog.getByRole("status")).toHaveText(
       "The changes in the execution checkout changed after they were shown; review them again.",
@@ -191,7 +188,7 @@ test("a clean execution checkout starts without a warning", async ({
   dashboard.claudeScenario("launched");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { name: heading })).toHaveCount(0);
+  await expect(existingChangesWarning(page).heading).toHaveCount(0);
   // Accepted: the launch goes on after the dialog closed.
   await expect
     .poll(() => dashboard.claudeLaunchCalls(), { timeout: launchWaitMs })

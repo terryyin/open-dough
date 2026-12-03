@@ -85,3 +85,17 @@ export function baseCiWarning(
     proceed: scope.getByRole("button", { name: proceed }),
   };
 }
+
+// The launch dialog's warning about existing changes in the execution
+// checkout: its heading, which takes focus, and its Back and Continue controls.
+export function existingChangesWarning(scope: Page | Locator) {
+  return {
+    heading: scope.getByRole("heading", {
+      name: "Existing changes in the execution checkout",
+    }),
+    back: scope.getByRole("button", { name: "Back" }),
+    proceed: scope.getByRole("button", {
+      name: "Continue with existing changes",
+    }),
+  };
+}

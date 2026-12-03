@@ -4,13 +4,9 @@
 import { realpathSync } from "node:fs";
 import type { LaunchWithState } from "../../dashboard/src/launchRecord.ts";
 import { recordsOf } from "../../dashboard/test-support/agentLaunchBoundary.ts";
-import {
-  startSession,
-  startSessionDialog,
-} from "../../dashboard/test-support/launchStoryCardPage.ts";
+import { openStartSession } from "../../dashboard/test-support/launchStoryCardPage.ts";
 import {
   dirty,
-  existingChangesHeading as heading,
   status,
 } from "../../dashboard/test-support/support/executionCheckoutChanges.ts";
 import {
@@ -23,6 +19,7 @@ import {
   test,
 } from "../../dashboard/test-support/support/preparationPage.ts";
 import {
+  existingChangesWarning,
   originMain,
   radio,
 } from "../../dashboard/test-support/support/sessionDialog.ts";
@@ -46,11 +43,9 @@ test("with existing changes in the execution checkout, Isolated workspace · Aut
   const before = await originMain(origin);
   dirty(origin.project);
   const changes = status(origin.project);
-  await startSession(page, "Open Dough").click();
-  const dialog = startSessionDialog(page, "Open Dough");
+  const { dialog, start } = await openStartSession(page, "Open Dough");
   await radio(dialog, "Workspace", "Isolated workspace").check();
   await radio(dialog, "After checks", "Automatically land").check();
-  const start = dialog.getByRole("button", { name: "Start", exact: true });
   await expect(start).toHaveAccessibleDescription(
     `Isolated workspace · Automatically land Start publishes a Taken story before the session opens. ${inNew}; verified results land on origin without another review. Pressing Start authorizes that push.`,
   );
@@ -58,7 +53,7 @@ test("with existing changes in the execution checkout, Isolated workspace · Aut
   dashboard.claudeScenario("launched");
   await start.click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { name: heading })).toHaveCount(0);
+  await expect(existingChangesWarning(page).heading).toHaveCount(0);
   await expect
     .poll(() => recordsOf(dashboard, "open-dough"), { timeout: launchWaitMs })
     .toHaveLength(1);

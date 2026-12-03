@@ -153,7 +153,7 @@ constants and five Continue labels went; the specs plus support went from
 
 ### 4. Read the checkout-change warning and confirmation
 Type: Behavior
-Status: planned
+Status: done
 
 Given dirty tracked and untracked paths in the execution checkout, Start asks
 for confirmation. Back retains the draft and returns focus, Cancel sends
@@ -165,6 +165,16 @@ Git contents and held acceptance outside it.
 Proof: `launches/agent-launch-start-session-existing-changes(-attachments)?\.spec\.ts$`.
 Preserve the exact changed-path summary, focus, draft and policy, delayed
 acceptance, copied-once images and unchanged checkout contents.
+
+Delivered: `sessionDialog.ts` gains `existingChangesWarning(scope)`, which owns
+the warning's heading, Back and Continue. `openStartSession` now returns its
+opening button, instruction field and the shared Start button. Both
+existing-changes specs and the execution-checkout-warning, isolated-auto-land
+and codex-effort warning cases read through them. The specs went from 327 to
+312 lines, and the support from 334 to 353 for the owners. Proof: the slice
+specs plus every `openStartSession` reader (27 cases), then the refactor's
+warning readers (9 cases), all passed. About 20 specs and four support modules
+still open the Start session dialog by hand. Slices 5–7 cover some of them.
 
 ### 5. Read the attachment draft through host admission
 Type: Behavior

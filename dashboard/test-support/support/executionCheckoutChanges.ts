@@ -1,11 +1,8 @@
-// An execution checkout holding existing changes, and how the launch dialogs
-// name them before an execution checkout start.
+// An execution checkout holding existing changes, and the changed paths the
+// launch dialogs list before an execution checkout start.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-
-export const existingChangesHeading =
-  "Existing changes in the execution checkout";
 
 // In Git status order: tracked changes, then untracked files.
 export const changedPaths = [

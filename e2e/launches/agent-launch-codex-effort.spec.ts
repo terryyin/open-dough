@@ -16,6 +16,7 @@ import { defaultRepository } from "../../dashboard/test-support/publishedOriginB
 import { installedStoryBoard } from "../../dashboard/test-support/installedStoryCardPage.ts";
 import { expectServedHomesReach } from "../../dashboard/test-support/support/fixtureOriginRoute.ts";
 import {
+  existingChangesWarning,
   openBacklog,
   originMain,
   radio,
@@ -147,13 +148,10 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
   await radio(dialog, "Tracking", "One-shot").check();
   await radio(dialog, "Workspace", "Execution checkout").check();
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", {
-      name: "Existing changes in the execution checkout",
-    }),
-  ).toBeVisible();
+  const warning = existingChangesWarning(dialog);
+  await expect(warning.heading).toBeVisible();
   expect(native.calls.filter((c) => c.method === "thread/start")).toEqual([]);
-  await dialog.getByRole("button", { name: "Back", exact: true }).click();
+  await warning.back.click();
   await expect(dialog.getByLabel("Model", { exact: true })).toHaveValue(
     "native-sol",
   );
@@ -161,9 +159,7 @@ test("workspace confirmation keeps model and effort through Back and Continue", 
     dialog.getByLabel("Reasoning effort", { exact: true }),
   ).toHaveValue("ultra");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
-  await dialog
-    .getByRole("button", { name: "Continue with existing changes" })
-    .click();
+  await warning.proceed.click();
   await expect
     .poll(
       () =>

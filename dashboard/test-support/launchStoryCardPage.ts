@@ -206,20 +206,26 @@ export const startSessionDialog = (page: Page, project: string) =>
     name: `Start a session in ${project} in Claude Code`,
   });
 
-export async function openStartSession(page: Page, project: string) {
-  await startSession(page, project).click();
-  const dialog = startSessionDialog(page, project);
-  return {
-    dialog,
-    submit: () =>
-      dialog.getByRole("button", { name: "Start", exact: true }).click(),
-  };
-}
-
 export const startSessionField = (dialog: Locator) =>
   dialog.getByRole("textbox", {
     name: "What would you like to talk about? (optional)",
   });
+
+// Opens the project's Start session dialog: the opening button, which takes
+// focus back on Cancel, the dialog, its text field and its Start button.
+export async function openStartSession(page: Page, project: string) {
+  const button = startSession(page, project);
+  await button.click();
+  const dialog = startSessionDialog(page, project);
+  const start = startButton(dialog);
+  return {
+    button,
+    dialog,
+    instruction: startSessionField(dialog),
+    start,
+    submit: () => start.click(),
+  };
+}
 
 // A story launch dialog's instruction field.
 export const instructionField = (dialog: Locator) =>
