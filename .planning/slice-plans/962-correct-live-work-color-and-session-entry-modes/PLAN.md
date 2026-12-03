@@ -193,7 +193,7 @@ cases.
 ### 6. The Codex effort journey waits for its accepted start
 
 Type: Structure
-Status: planned
+Status: done
 
 Use `startAndSettle` from `dashboard/test-support/startSessionPage.ts` in the
 effort-only ad hoc journey. Observe the same launched record's confirmed
@@ -209,6 +209,10 @@ using the same assertions.
 npm run --silent lint -- --authored &&
   env -u NO_COLOR -u FORCE_COLOR -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:e2e -- --repeat-each 5 --workers 4 e2e/launches/agent-launch-codex-effort.spec.ts
 ```
+
+Delivered: the effort-only journey reads its record through
+`sessionRecord(stored(home), outcome.session)` after `startAndSettle`.
+The effort spec passed 15 of 15 runs with no flakes.
 
 ## Decisive premises
 
