@@ -15,24 +15,25 @@ scope: Dashboard actions and Board story and session cards
 
 **Identity:** SEED-459#correct-live-work-color-and-session-entry-modes
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"377d9a2c2f84ea8a5bdae6c848d945d0d7ab684eadfb23e208cb8982ab5cc44a","plan":"ce3085ce094ef9df2189d5db8b67a60986c462c8287fce4dc882a22aafdf31aa"}}
 ```
 
 #### Goal
 
 A developer scanning the Board tells a card running ad hoc work from a
-selected card, and maintainers change ongoing and completed session entries
-without coordinated edits across loose flags or proof that only repeats
-what another layer already proves.
+selected card. Maintainers can change ongoing and completed session entries
+through a typed placement and rely on focused proof of each behavior.
 
 #### Scope
 
-- A working ad hoc session's card border uses its own color, not the
-  selection accent.
-- The session entry takes one typed placement (ongoing on its story card, or
-  completed) instead of independent flags; unused credit-reading state goes.
-- Test support keeps only page objects and MakeMe builders: the done-name
-  host polls and their reader go where backend specs prove the rename, and
-  tests that only assert removed controls are absent go.
+- Give working ad hoc sessions a distinct border color in light and dark
+  themes. Preserve the selection cue and reduced-motion behavior.
+- Give retained session entries one typed placement for ongoing or completed
+  use. Remove the unused reading state from completed-session credit.
+- Retire duplicate native rename checks and their fake-host reader.
+  Remove checks that only look for controls retired from Board entries.
+  Keep the remaining journey and attribution observations.
+- Make the Codex effort journey follow its accepted launch to settlement
+  before checking saved first-input and native request evidence.
 
 Plan: [Correct live-work color and session entry modes](../slice-plans/962-correct-live-work-color-and-session-entry-modes/PLAN.md)
