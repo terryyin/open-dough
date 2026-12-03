@@ -16,6 +16,7 @@ import {
 import { terminalScreen } from "../../dashboard/test-support/terminalScreen.ts";
 import { isTerminalSocket } from "../../dashboard/test-support/support/terminalSockets.ts";
 import {
+  entryShowing,
   expectMembership,
   sessionNamedBy,
   storyCardSessionOf,
@@ -87,11 +88,11 @@ test("a host change shows on its entry within one pace, without a reload", async
     await expectSessionShown(entry, "Needs input: npm test", true);
   });
 
-  await test.step("a session no longer listed keeps its id, without Open terminal", async () => {
+  await test.step("a session no longer listed keeps its entry, without Open terminal", async () => {
     dashboard.claudeSessionBecomes(session, "forgotten");
     await passOnePace();
     await expectSessionShown(entry, "Session unavailable", false);
-    await expect(entry).toContainText(`Session ${session}`);
+    await expect(entryShowing(entry, session)).toHaveCount(1);
     await expect(openTerminalControl(entry)).toHaveCount(0);
   });
 
