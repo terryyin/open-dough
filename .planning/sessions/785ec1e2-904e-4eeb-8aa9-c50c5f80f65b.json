@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "785ec1e2-904e-4eeb-8aa9-c50c5f80f65b",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-03T22:20:17.906Z",
+  "story": "SEED-423#retire-legacy-skip-readers",
+  "ranges": [
+    {
+      "base": "e106b70f172a15a50bc11c734fe765ce1f88246f",
+      "candidate": "b9335bdd271ef030a6300602dd53922bb7c44173"
+    }
+  ]
+}
