@@ -1,8 +1,9 @@
 // One landing's resolve, retain, and optional proof or measure backfill during
-// a collection pass (`./landedCiCollection.ts`): reopenable retained no-proof
-// skips and pending observations resolve again; measured builds may backfill
-// proof or CI time without runner waits when the same write did not already
-// retain them.
+// a collection pass (`./landedCiCollection.ts`). A landing resolves again while
+// it has no observation, a pending one, or a legacy skip kept without the
+// provider's skipped run (`skipWithoutProviderEvidence`); once kept with that
+// run, a provider skip stays final. Measured builds may backfill proof or CI
+// time without runner waits when the same write did not already retain them.
 
 import type { PublishedSource } from "../src/publishedSource.ts";
 import {

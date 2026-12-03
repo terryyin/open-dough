@@ -77,7 +77,7 @@ file or runner selector names `adapter-planning-skip`.
 ### 2. Describe the current comparison and landed-history rules
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Update the comments in `dashboard/server/landedCiCollectionLanding.ts`
@@ -92,6 +92,10 @@ Proof: Run Backend and Provenance below. Reuse Browser's adapter-history
 observation because this slice only edits its heading comment. Check the
 diff for comment-only edits and verify the descriptions against the
 provider-skip gate and the collection reread condition.
+
+Result: Backend passed 19 cases and Provenance passed 1. The diff is
+comment-only. The refactor pass also dated the legacy inference wording in
+`landedCiProviderSkip.ts` to an earlier release.
 
 ### 3. Carry one coverage result shape through the observer
 
