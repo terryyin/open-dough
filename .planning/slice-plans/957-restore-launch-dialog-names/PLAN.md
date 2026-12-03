@@ -70,7 +70,7 @@ operation to the filter. For an export or signature change, also run
 
 ### 1. Write the expected dialog name in each case that proves it
 Type: Behavior
-Status: planned
+Status: done
 
 Given a launch dialog whose Host changes, each case asserts the dialog's exact
 accessible name after the change. The case keeps using `chooseHost` or
@@ -79,6 +79,10 @@ accessible name after the change. The case keeps using `chooseHost` or
 Proof: `launches/agent-launch-(host-switch-fresh|session-choices|ad-hoc-attachments-codex)\.spec\.ts$`.
 Each case's proof record shows it asserting "Start refinement in Codex",
 "Start refinement in Claude Code" or "Start a session in Open Dough in Codex".
+
+Proof result: the gate selected 4 cases, all passed; each case finds the
+dialog by role and asserts its literal name. `chooseHost` still returns the
+dialog for `launchStoryCardPage.ts` and `startProgressPage.ts`.
 
 ### 2. Give the launch dialog controls their own owner
 Type: Structure

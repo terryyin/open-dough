@@ -23,7 +23,6 @@ import {
   openBacklog,
   radio,
   startButton,
-  storyLaunchDialog,
 } from "../../dashboard/test-support/support/sessionDialog.ts";
 import {
   reloadUntilRead,
@@ -37,14 +36,16 @@ test("one-shot is offered only for a host whose installation takes the policy, a
 }) => {
   const card = await openBacklog(page, origin);
   await pressStoryStart(card, "refinement");
-  let dialog = storyLaunchDialog(page, "refinement");
-  await radio(dialog, "Tracking", "One-shot").check();
   // The dialog's name follows its host.
-  const start = startButton(page.getByRole("dialog"));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Start refinement in Claude Code");
+  await radio(dialog, "Tracking", "One-shot").check();
+  const start = startButton(dialog);
   await expect(start).toBeEnabled();
 
   // This project installs no Codex skills: one-shot cannot start there.
-  dialog = await chooseHost(page, "refinement", "codex");
+  await chooseHost(page, "refinement", "codex");
+  await expect(dialog).toHaveAccessibleName("Start refinement in Codex");
   await expect(radio(dialog, "Tracking", "One-shot")).toBeDisabled();
   await expect(
     dialog.getByRole("group", { name: "Tracking" }),
@@ -56,7 +57,8 @@ test("one-shot is offered only for a host whose installation takes the policy, a
   await expect(start).toBeEnabled();
 
   // Back in Claude Code, a refused session keeps its one-shot start.
-  dialog = await chooseHost(page, "refinement", "claude");
+  await chooseHost(page, "refinement", "claude");
+  await expect(dialog).toHaveAccessibleName("Start refinement in Claude Code");
   await expect(radio(dialog, "Tracking", "One-shot")).toBeEnabled();
   await radio(dialog, "Tracking", "One-shot").check();
   dashboard.claudeScenario("refused");

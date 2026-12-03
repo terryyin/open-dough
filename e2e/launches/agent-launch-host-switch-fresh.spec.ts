@@ -124,8 +124,9 @@ test("story launch Host switch shows Codex options observed after the switch wit
   codexSkill(dashboard.home, "--option-b", "Option B");
   await (await refine(notRefinedStory)).click();
   // The dialog's accessible name follows its Host.
-  const codexDialog = await chooseHost(page, "refinement", "codex");
-  await expect(codexDialog).toBeVisible();
+  await chooseHost(page, "refinement", "codex");
+  const codexDialog = page.getByRole("dialog");
+  await expect(codexDialog).toHaveAccessibleName("Start refinement in Codex");
   await showOptions(codexDialog);
   await expect(
     codexDialog.getByRole("checkbox", { name: "Option B", exact: true }),

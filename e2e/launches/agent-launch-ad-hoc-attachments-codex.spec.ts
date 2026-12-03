@@ -40,6 +40,9 @@ test("Codex Start session with one attached image ends the text input with its c
     "Open Dough",
     "codex",
   );
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "Start a session in Open Dough in Codex",
+  );
   await instruction.fill(text);
   await attach(picked);
   await submit();
