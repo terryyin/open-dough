@@ -45,7 +45,7 @@ label itself is the contract.
 
 **Identity:** SEED-300#route-codex-launch-start-through-owner
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/958-route-codex-launch-start/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/958-route-codex-launch-start/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"228b8cdd2f4ac0030a228e1335b012f3e0ac09466d0b503a3dd12952b6976ffa","plan":"1b661c9f7eeb26a3be72dd174b3aa85c2bd9dab0652de4dcfe989de26274499d"}}
 ```
 
 #### Goal
@@ -57,7 +57,22 @@ including in the shared-Host Codex launch case that the launch story changed.
 
 This corrects [SEED-300#restore-launch-dialog-names-and-control-owners](https://github.com/terryyin/open-dough/blob/645cf1b05dd0d8cb40febeccdc415f50f54bbc65/.planning/seeds/SEED-300-dashboard-test-page-objects.md#restore-launch-dialog-names-and-control-owners)
 as its [correction plan](../slice-plans/958-route-codex-launch-start/PLAN.md)
-records. It covers only `agent-launch-codex.spec.ts`.
+records. It covers the Start click in the shared-Host case in
+`e2e/launches/agent-launch-codex.spec.ts`. Reuse the launch dialog's existing
+`startButton` and exercise it with the scenario's current fixtures and
+assertions. Run the focused E2E proof on a fully awake Mac on AC power under
+`caffeinate -s -i`.
+
+#### Key examples
+
+- After switching Host to Codex, the case independently asserts the exact
+  accessible name “Start refinement in Codex”, fills the draft, and presses
+  Start through the launch dialog's owner. A maintainer changing how tests
+  find Start can edit that owner alone for this case.
+- After that click, the existing case observes first-input acceptance and the
+  saved preparation workspace and revision. The same journey checks the
+  native turn payload, keeps equal Claude and Codex IDs distinct, and reads
+  the saved continuation after the page reload and server restart.
 
 <a id="express-settings-test-intent-through-page-objects"></a>
 
