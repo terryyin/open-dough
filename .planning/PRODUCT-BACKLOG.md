@@ -32,7 +32,6 @@ intent introduced or affected by a newly developed story.
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage ([plan](slice-plans/953-report-a-missing-exact-run-without-inferring-coverage/PLAN.md))
 - [Express launch dialog and startup test intent through page objects](seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects) — SEED-300#express-launch-test-intent-through-page-objects ([plan](slice-plans/586-launch-test-intent/PLAN.md))
 - [Simplify Dashboard story and session cards](seeds/SEED-459-simplify-dashboard-story-and-session-cards.md#simplify-dashboard-story-and-session-cards) — SEED-459#simplify-dashboard-story-and-session-cards ([plan](slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md))
-- [Speed up the proof-record entry cases](seeds/SEED-334-product-wide-end-to-end-tests.md#speed-up-the-proof-record-entry-cases) — SEED-334#speed-up-the-proof-record-entry-cases
 
 ## Backlog list
 

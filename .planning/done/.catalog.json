@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-334_speed-up-the-proof-record-entry-cases.json",
+      "identity": "SEED-334#speed-up-the-proof-record-entry-cases",
+      "completedAt": "2026-12-03T01:52:20.840Z",
+      "blob": "8c8629883b1c519ffc4c6e1f20e7df1c1b5c235d"
+    },
+    {
       "fileName": "SEED-334_keep-one-browser-test-group-roster.json",
       "identity": "SEED-334#keep-one-browser-test-group-roster",
       "completedAt": "2026-12-03T01:17:56.342Z",
@@ -3660,12 +3666,6 @@
       "identity": "SEED-192#align-intent-story-lens",
       "completedAt": "2026-11-03T03:13:14.437Z",
       "blob": "fc8da1ec244545721886b5102356e769da7f253d"
-    },
-    {
-      "fileName": "SEED-192_inspect-hierarchical-proof-cost.json",
-      "identity": "SEED-192#inspect-hierarchical-proof-cost",
-      "completedAt": "2026-11-03T01:19:40.644Z",
-      "blob": "db528654ccbb99f553c4535e147c18c63c9bf8ff"
     }
   ],
   "unreadable": []
