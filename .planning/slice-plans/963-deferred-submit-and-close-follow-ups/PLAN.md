@@ -34,7 +34,10 @@ outside the terminal panel stays available to its current context.
   and registered on the same observer. Its push superseded the first CI run.
 - GitHub Actions `ci.yml` (`CI`), execution observer coordinator
   `nao-chan-7bb59a34-execution`, mailbox `/tmp/dough-ci-501/watch-bMX6y1`,
-  PID `24633`, shell session `19568`, Codex cell `g151:11`.
+  completed on the execution record `8721047b7eeaa42ace71ae82ec8413eb3abc21f9`
+  using successful slice 2 CI as its basis. The same coordinator rearmed after
+  confirmed shutdown for the test-support correction in `/tmp/dough-ci-501/watch-9gKZXm`,
+  PID `51414`, shell session `71150`, Codex cell `g151:92`.
 
 ## Existing solution and current decisions
 
@@ -156,9 +159,13 @@ Accepted proof on the slice 2 candidate:
 - `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:dashboard:frontend -- dashboard/frontend-tests/terminals/session-terminal-keyboard.spec.ts --workers=1`
   passed four cases covering terminal Tab bytes, the keyboard cue, focus and
   Dictate and Prompts order. `npm run --silent typecheck:dashboard` passed.
-- After the two submit-and-close specs adopted a shared held-read fixture,
+- Wrap-up identified that the fixture introduced during the slice 2 refactor
+  conflicted with the cited North Star direction on new support wrappers.
+  Both specs now call the existing read helper and release it in test cleanup.
   `npm run --silent lint -- --authored && caffeinate -s -i npm run --silent test:e2e -- e2e/terminals/agent-terminal-submit-and-close-panel-shortcut.spec.ts e2e/terminals/agent-terminal-submit-and-close-action.spec.ts --workers=1 --reporter=list`
-  passed all five affected cases. Dashboard typecheck passed again.
+  passed all five affected cases on the correction. Dashboard typecheck
+  passed. The correction only reverses the traced support extraction and
+  keeps the test boundaries, so the other accepted proof still applies.
 
 ## Execution complete
 

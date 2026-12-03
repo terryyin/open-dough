@@ -1,19 +1,17 @@
 import { composeSession } from "../../dashboard/test-support/agentTerminalBoundary.ts";
+import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   publishStoryColumnsJourney,
   readyIdentity,
   readyStory,
   type StoryColumnsJourney,
 } from "../../dashboard/test-support/launchJourney.ts";
+import { holdSessionReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import {
   expectCovering,
   resizeUntilArranged,
 } from "../../dashboard/test-support/sidePanelFrame.ts";
 import { openStoryColumnsBoard } from "../../dashboard/test-support/storyColumnsBoard.ts";
-import {
-  expect,
-  test,
-} from "../../dashboard/test-support/support/sessionReadTest.ts";
 import { noteTerminalTraffic } from "../../dashboard/test-support/touchTerminalPage.ts";
 
 test.use({ projectFolders: ["open-dough"] });
@@ -21,15 +19,19 @@ test.use({ projectFolders: ["open-dough"] });
 const readyStoryWork = { identity: readyIdentity, title: readyStory };
 
 let journey: StoryColumnsJourney;
+let releaseSessionRead: (() => void) | undefined;
 test.beforeAll(async () => {
   journey = await publishStoryColumnsJourney();
+});
+test.afterEach(() => {
+  releaseSessionRead?.();
+  releaseSessionRead = undefined;
 });
 test.afterAll(() => (journey as StoryColumnsJourney | undefined)?.cleanup());
 
 test("the keyboard action submits once and waits for the session to leave ready", async ({
   page,
   dashboard,
-  holdReread,
 }) => {
   const { sessionId, shortId } =
     await test.step("Given the story has a session ready for review", async () => {
@@ -60,10 +62,15 @@ test("the keyboard action submits once and waits for the session to leave ready"
       };
     });
 
-  const reread =
-    await test.step("And the developer has typed follow up and confirmation reads are held", async () => {
-      await terminal.writeInput("follow up");
-      return holdReread();
+  await test.step("And the developer has typed follow up", async () => {
+    await terminal.writeInput("follow up");
+  });
+
+  const releaseReread =
+    await test.step("And confirmation reads are held", async () => {
+      const { answer } = await holdSessionReads(page);
+      releaseSessionRead = answer;
+      return answer;
     });
 
   const sentBefore =
@@ -86,7 +93,7 @@ test("the keyboard action submits once and waits for the session to leave ready"
 
   await test.step("And the session is observed working", () => {
     dashboard.claudeSessionBecomes(sessionId, "working");
-    reread.answer();
+    releaseReread();
   });
 
   await test.step("Then the terminal closes and restores focus to its opener", async () => {

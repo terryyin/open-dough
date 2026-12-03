@@ -3,6 +3,7 @@ import {
   composeSession,
   type TerminalServer,
 } from "../../dashboard/test-support/agentTerminalBoundary.ts";
+import { expect, test } from "../../dashboard/test-support/dashboardTest.ts";
 import {
   notRefinedStory,
   publishStoryColumnsJourney,
@@ -14,19 +15,21 @@ import {
   keyboardWithin,
   watchCommandShortcut,
 } from "../../dashboard/test-support/pageShortcutsPage.ts";
+import { holdSessionReads } from "../../dashboard/test-support/sessionStatePace.ts";
 import { openStoryColumnsBoard } from "../../dashboard/test-support/storyColumnsBoard.ts";
-import {
-  expect,
-  test,
-} from "../../dashboard/test-support/support/sessionReadTest.ts";
 import { noteTerminalTraffic } from "../../dashboard/test-support/touchTerminalPage.ts";
 
 test.use({ projectFolders: ["open-dough"] });
 
 const submitShortcut = "Meta+Enter";
 let journey: StoryColumnsJourney;
+let releaseSessionRead: (() => void) | undefined;
 test.beforeAll(async () => {
   journey = await publishStoryColumnsJourney();
+});
+test.afterEach(() => {
+  releaseSessionRead?.();
+  releaseSessionRead = undefined;
 });
 test.afterAll(() => (journey as StoryColumnsJourney | undefined)?.cleanup());
 
@@ -49,7 +52,6 @@ async function openReadyTerminal(page: Page, dashboard: TerminalServer) {
 test("Command+Enter from Session actions submits once and closes after confirmation", async ({
   page,
   dashboard,
-  holdReread,
 }) => {
   const { session, terminal, sent } =
     await test.step("Given the terminal is attached to a session ready for review", () =>
@@ -64,10 +66,12 @@ test("Command+Enter from Session actions submits once and closes after confirmat
     await terminal.expectActionsFocused();
   });
 
-  const reread = await test.step(
-    "And the session has yet to report working",
-    holdReread,
-  );
+  const releaseReread =
+    await test.step("And the session has yet to report working", async () => {
+      const { answer } = await holdSessionReads(page);
+      releaseSessionRead = answer;
+      return answer;
+    });
 
   const sentBefore =
     await test.step("And the developer presses Command+Enter", async () => {
@@ -85,7 +89,7 @@ test("Command+Enter from Session actions submits once and closes after confirmat
 
   await test.step("When the session confirms it is working", () => {
     dashboard.claudeSessionBecomes(session.id, "working");
-    reread.answer();
+    releaseReread();
   });
 
   await test.step("Then the terminal closes and returns focus to its opener", async () => {
