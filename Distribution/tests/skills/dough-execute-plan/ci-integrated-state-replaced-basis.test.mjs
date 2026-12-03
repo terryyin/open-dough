@@ -1,9 +1,8 @@
-// An ignored-only accepted B whose applicable ancestor A was replaced:
-// A's run was cancelled with no jobs, B changed only docs and has no run, and
-// B's descendant C actually ran its covered command green. Under the declared
-// policy the installed completion command completes B as validated at C,
-// keeping B's own `not_required` state and basis; without one, B stays
-// incomplete as its basis outcome.
+// A docs-only accepted B with no exact run whose parent A was replaced:
+// A's run was cancelled with no jobs, and B's descendant C actually ran its
+// covered command green. Under the declared policy the installed completion
+// command completes B as validated at C, keeping B's own `undiscovered`
+// state; without one, B stays without a verdict and A's run never decides it.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,11 +24,7 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import {
-  acceptedWorkflow,
-  describedRepository,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
+import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 // The coordinator commits `files` on its accepted history and publishes them.
 async function publishFiles(journey, files) {
@@ -48,7 +43,6 @@ async function publishFiles(journey, files) {
 test("declared policy: docs-only B whose replaced source ancestor A has no verdict completes as validated at C, then shuts down", async (t) => {
   const journey = await createIntegratedStateJourney(t);
   const a = await publishFiles(journey, {
-    ".github/workflows/ci.yml": acceptedWorkflow,
     "app.js": "a\n",
   });
   journey.recordRun(a, { state: "cancelled" });
@@ -85,8 +79,7 @@ test("declared policy: docs-only B whose replaced source ancestor A has no verdi
   const completion = await completeThroughCli(journey.fixture, directory, b);
   const accepted = {
     sha: b,
-    state: "not_required",
-    basis: { sha: a, state: "incomplete" },
+    state: "undiscovered",
     registeredAt: journey.coverage(directory, b).registeredAt,
   };
   const { shutdown, ...receipt } = completion;
@@ -117,21 +110,22 @@ test("declared policy: docs-only B whose replaced source ancestor A has no verdi
 
 // Coverage to await with real classification: the same B, judged from the
 // listed runs [C success, A cancelled] with C's current attempt green.
-test("without a declared policy, docs-only B on a replaced ancestor stays incomplete with no verdict; with one it completes", async (t) => {
-  const {
-    repo,
-    revisions: { a, b, c },
-  } = await describedRepository(
-    t,
+test("without a declared policy, docs-only B on a replaced ancestor stays without a verdict; with one it completes", async (t) => {
+  const repository = await materializeRepository(
     makeMe.aRepository
       .withRevision("a", {
         backlog: null,
-        files: { [workflowPath]: acceptedWorkflow, "app.js": "a\n" },
+        files: { "app.js": "a\n" },
       })
       .withRevision("b", { files: { "docs/b.md": "b\n" } })
       .withRevision("c", { files: { "app.js": "c\n" } })
       .please(),
   );
+  t.after(repository.cleanup);
+  const {
+    integration: repo,
+    revisions: { a, b, c },
+  } = repository;
   const run = (headSha, databaseId, conclusion) =>
     makeMe.aCiRun
       .with({
@@ -171,8 +165,8 @@ test("without a declared policy, docs-only B on a replaced ancestor stays incomp
       { integratedPolicy, readCurrentAttempt },
     );
     const [record] = readRevisionCoverage(directory);
-    assert.equal(record.state, "not_required");
-    assert.deepEqual(record.basis, { sha: a, state: "incomplete" });
+    assert.equal(record.state, "undiscovered");
+    assert.equal(record.basis, undefined);
     let now = 0;
     return awaitRevision(directory, b, {
       root: repo,
@@ -188,12 +182,15 @@ test("without a declared policy, docs-only B on a replaced ancestor stays incomp
 
   const withoutPolicy = await complete(undefined);
   assert.equal(withoutPolicy.verdict, undefined);
-  assert.equal(withoutPolicy.unresolvedReason, "incomplete");
-  assert.deepEqual(withoutPolicy.effectiveEvidence, {
-    source: "not_required_basis",
-    revision: { sha: b, state: "not_required" },
-    basis: { sha: a, state: "incomplete" },
-  });
+  assert.equal(withoutPolicy.unresolvedReason, "timeout");
+  assert.equal(withoutPolicy.effectiveEvidence.source, "exact");
+  assert.deepEqual(
+    {
+      sha: withoutPolicy.effectiveEvidence.revision.sha,
+      state: withoutPolicy.effectiveEvidence.revision.state,
+    },
+    { sha: b, state: "undiscovered" },
+  );
 
   const declared = { check: "ci.yml", context: "push" };
   const withPolicy = await complete(declared);

@@ -1,6 +1,6 @@
 // The build Story Branch Landed names for a landing it could not measure by
 // that build (`unusableBuild` of a `none` slot, `./revisionBuildSlot.ts`):
-// the build whose CI proof could not be used -- a confirmed skip's
+// the build whose CI proof could not be used -- a provider-reported skip's
 // equivalent build (`./exactSkippedEquivalent.ts`) or a cancelled landing's
 // nearest later trunk build (`./laterTrunkBuild.ts`) -- told with why and
 // whether GitHub left its proof read unanswered; or else the landing's own

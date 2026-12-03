@@ -38,8 +38,7 @@ test("a result never borrows the start build when the story has no result build"
     baseline: { kind: "build", revision: start },
     landed: {
       kind: "none",
-      explanation:
-        "No build at eeeeeee: the workflow at that revision could not be read.",
+      explanation: "No build at eeeeeee: CI has no run for this revision.",
     },
   });
 });
@@ -98,14 +97,14 @@ test("Baseline passes a nearer proofless build and names the older usable ancest
   expect(evidence.reads.proofs.map((read) => read.runId)).toEqual([2, 1, 3]);
 });
 
-test("a confirmed skipped landing uses only its nearest equivalent build", async () => {
-  const history = makeMe.aRepository
-    .withRevision(start, { files: { ".github/workflows/ci.yml": workflow } })
-    .withRevision(branch, { files: { "code.ts": "change" } })
-    .withRevision(landing, { files: { "docs/notes.md": "ignored" } })
-    .please();
-  const evidence = storyCiComparisonEvidence({
-    history,
+// A docs-only landing, optionally with a provider-reported skipped attempt.
+function docsOnlyLanding(providerSkipped: boolean) {
+  return storyCiComparisonEvidence({
+    history: makeMe.aRepository
+      .withRevision(start, { files: { ".github/workflows/ci.yml": workflow } })
+      .withRevision(branch, { files: { "code.ts": "change" } })
+      .withRevision(landing, { files: { "docs/notes.md": "ignored" } })
+      .please(),
     done: makeMe.aPublishedStoryEndpoint
       .with({
         mode: "story-branch",
@@ -121,6 +120,13 @@ test("a confirmed skipped landing uses only its nearest equivalent build", async
       makeMe.aRevisionCiRun
         .with({ headSha: branch, databaseId: 2, attempt: 1 })
         .please(),
+      ...(providerSkipped
+        ? [
+            makeMe.aRevisionCiRun
+              .with({ headSha: landing, conclusion: "skipped" })
+              .please(),
+          ]
+        : []),
     ],
     proofs: {
       1: makeMe.aCiProof
@@ -131,7 +137,26 @@ test("a confirmed skipped landing uses only its nearest equivalent build", async
         .please(),
     },
   });
-  expect(await answer(evidence)).toMatchObject({
+}
+
+test("a docs-only landing without its own run reports the missing run", async () => {
+  const evidence = docsOnlyLanding(false);
+  const result = await answer(evidence);
+  if (result.kind !== "comparison") throw new Error("Expected comparison");
+  expect(result.landed).toEqual({
+    kind: "none",
+    explanation: "No build at ddddddd: CI has no run for this revision.",
+    requestedStatus: {
+      kind: "no-build",
+      explanation: "No build at ddddddd: CI has no run for this revision.",
+    },
+  });
+  // Only Baseline and Branch proof; the missing landing reads no ancestor proof.
+  expect(evidence.reads.proofs.map((read) => read.runId)).toEqual([1, 2]);
+});
+
+test("a provider-skipped landing uses only its nearest equivalent build", async () => {
+  expect(await answer(docsOnlyLanding(true))).toMatchObject({
     landed: {
       kind: "build",
       revision: branch,
@@ -140,8 +165,7 @@ test("a confirmed skipped landing uses only its nearest equivalent build", async
       laterWithoutResult: 1,
       requestedStatus: {
         kind: "skipped",
-        explanation:
-          "Skipped at ddddddd because CI ignores every change since its nearest built ancestor ccccccc.",
+        explanation: "Skipped at ddddddd (CI reported the run as skipped).",
       },
     },
   });
@@ -189,7 +213,7 @@ test("provider-reported skipped status preserves its own provenance beside Basel
   });
 });
 
-test("without any ancestor build each requested endpoint names why a skip cannot be confirmed", async () => {
+test("without any ancestor build each requested endpoint reports its missing run", async () => {
   const evidence = storyCiComparisonEvidence({
     history: makeMe.aRepository
       .withRevision(start)
@@ -203,13 +227,11 @@ test("without any ancestor build each requested endpoint names why a skip cannot
   expect(await answer(evidence)).toMatchObject({
     baseline: {
       kind: "none",
-      explanation:
-        "No build at bbbbbbb: no ancestor build was found to compare against.",
+      explanation: "No build at bbbbbbb: CI has no run for this revision.",
     },
     landed: {
       kind: "none",
-      explanation:
-        "No build at ccccccc: no ancestor build was found to compare against.",
+      explanation: "No build at ccccccc: CI has no run for this revision.",
     },
   });
 });

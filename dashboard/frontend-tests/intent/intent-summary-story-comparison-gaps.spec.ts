@@ -72,8 +72,7 @@ test("a done Trunk Summary names Branch not applicable and preserves each Landed
       laterWithoutResult: 1,
       requestedStatus: {
         kind: "no-build",
-        explanation:
-          "No build at completion: the workflow at that revision could not be read.",
+        explanation: "No build at completion: CI has no run for this revision.",
       },
     })
     .please();

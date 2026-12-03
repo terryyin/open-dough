@@ -18,7 +18,7 @@ import {
   lookupResultBuild,
   type RevisionBuildSlot,
 } from "./baseCiRevisionLookup.ts";
-import type { RevisionCiBuild } from "./baseCiRevisionNearest.ts";
+import { runLinkOf, type RevisionCiBuild } from "./baseCiRevisionNearest.ts";
 import {
   baselineAncestorLimit,
   storyBranchLandedExactLookup,
@@ -80,7 +80,7 @@ const ownRunWaitMs = 60 * 60_000;
 // is final, since a run attempt's artifact does not change. A skip rests on
 // the nearest earlier build, so the landing waits while that build is
 // queued or running. With no run of its own at the landed revision and no
-// confirmed skip, it waits for a run there until CI moves past it -- a later
+// provider-reported skip, it waits for a run there until CI moves past it -- a later
 // trunk revision, up to the read trunk head and within the Baseline bound,
 // has a run -- or for `ownRunWaitMs` after it was recorded, on the server's
 // observation clock (`./observationClock.ts`). A landing recorded before its
@@ -146,12 +146,34 @@ export async function landedSlotResolution(
   }
 }
 
+// A final resolution resting on a skip the CI provider reported at
+// `revision`, with that skipped run as its evidence; history keeps it so a
+// skip kept without it is observed again (`./landedCiProviderSkip.ts`).
+async function withProviderSkip(
+  resolved: LandedResolution,
+  revision: string,
+  builds: ComparisonBuildSource,
+): Promise<LandedResolution> {
+  if (
+    resolved.kind === "pending" ||
+    resolved.requestedStatus?.kind !== "skipped"
+  )
+    return resolved;
+  const skipped = newestRunFor(
+    await builds.lookup.listRunsAt(revision),
+    revision,
+  );
+  return skipped === undefined
+    ? resolved
+    : { ...resolved, skippedRun: keptRunOf(runLinkOf(skipped)) };
+}
+
 // The trunk revision a pass judges later builds against, one answer for both
 // the Landed lookup and the wait for a later run; none when it is unread.
 export type TrunkRead = () => Promise<string | undefined>;
 
 // What the Landed rule resolves one landing to now: the landed revision's own
-// completed build, a confirmed skip's equivalent build, a cancelled landing's
+// completed build, a provider-reported skip's equivalent build, a cancelled landing's
 // later trunk build, or why there is none; or, while that may still change,
 // what the landing waits for.
 export async function landingResolution(
@@ -173,7 +195,14 @@ export async function landingResolution(
       "No completed CI build was found at the landed revision.",
       storyBranchLandedExactLookup(true, trunkHead),
     );
-    return await landedSlotResolution(slot, landing, trunkHead, builds, now);
+    const resolved = await landedSlotResolution(
+      slot,
+      landing,
+      trunkHead,
+      builds,
+      now,
+    );
+    return await withProviderSkip(resolved, landing.revision, builds);
   } catch {
     return unread;
   }

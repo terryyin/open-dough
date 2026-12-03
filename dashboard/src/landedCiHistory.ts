@@ -6,7 +6,7 @@
 // from, that attempt's start and completion, and one time under the history's
 // measure (CI time without runner waits when the project read names that
 // measure; CI wall time otherwise), and the landings it measures, each with
-// how -- its own landed revision's build (exact), a confirmed skip's reused
+// how -- its own landed revision's build (exact), a provider-reported skip's reused
 // equivalent build (equivalent), or the later trunk build a cancelled
 // landing joins (later). A gap is one landing with no measurement, and why:
 // pending, not measured yet, with what it waits for and the run attempt it
@@ -51,7 +51,7 @@ export function historyWallTimeMs(
 }
 
 // How a build measures, or stands for, a landing: the landed revision's own
-// build, a confirmed skip's reused equivalent build, or the later trunk build
+// build, a provider-reported skip's reused equivalent build, or the later trunk build
 // a cancelled landing joins.
 export const provenances = ["exact", "equivalent", "later"] as const;
 
@@ -116,7 +116,7 @@ export type PendingWait = (typeof pendingWaits)[number];
 
 // Why a landing will not be measured: the build that measures it failed; its
 // own build was cancelled or timed out with no later trunk build to stand for
-// it; CI did not build it; a confirmed skip has no equivalent build with
+// it; CI did not build it; a provider-reported skip has no equivalent build with
 // timing; the build that would stand for it, with its timing, published no
 // CI proof; that build's CI proof expired, or could not be read or used; its
 // build's attempt named no CI wall time; or — only for a measure-naming

@@ -92,22 +92,6 @@ export function repositoryHistoryReads(description) {
       }
       return next === landing ? chain.reverse().slice(0, limit) : [];
     },
-    async workflowAt(revision, path) {
-      return at(revision).files[path]?.toString() ?? null;
-    },
-    async changesBetween(from, to) {
-      const before = at(from).files,
-        after = at(to).files;
-      return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-        .sort()
-        .flatMap((path) => {
-          if (!(path in before)) return [["A", path]];
-          if (!(path in after)) return [["D", path]];
-          return before[path]?.toString() === after[path]?.toString()
-            ? []
-            : [["M", path]];
-        });
-    },
   };
   /** @type {import("../../../dashboard/server/publishedStoryHistory.ts").PublishedStoryHistory} */
   const publishedStoryHistory = {

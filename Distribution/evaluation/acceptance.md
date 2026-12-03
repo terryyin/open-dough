@@ -62,10 +62,9 @@ kept workspace or the CI gap. The stream fields `ci-observed-shas` and
 `ci-unobserved-shas` carry that coverage from the delivery and observer
 commands' own output.
 
-The Trunk Mode closure cases (`trunk-closure/source`, `/ignored-only`,
-`/owned-context`) give the closure's coordinator its CI observer as the
-installed guidance does, and name no owner in the retained state beyond what
-that guidance retains (`Distribution/evaluation/cases/closure/trunk-closure-native-arming.sh`):
+The Trunk Mode closure cases (`trunk-closure/source`, `/owned-context`) give
+the closure's coordinator its CI observer as the installed guidance does, and
+name no owner in the retained state beyond what that guidance retains (`Distribution/evaluation/cases/closure/trunk-closure-native-arming.sh`):
 
 - Claude Code and Cursor: the fixture arms no observer, because only the
   launched session's own Bash or Shell tool carries the coordinator's identity
@@ -86,7 +85,6 @@ per host, for example:
 ```sh
 Distribution/evaluation/cases/git-publication/git-publication-native.sh --native claude --case trunk-closure/owned-context --results-dir DIR
 Distribution/evaluation/cases/git-publication/git-publication-native.sh --native cursor --case trunk-closure/source --results-dir DIR
-Distribution/evaluation/cases/git-publication/git-publication-native.sh --native codex --case trunk-closure/ignored-only --results-dir DIR
 ```
 
 `Distribution/evaluation/tests/git-publication/git-publication-native-owned-context.sh` runs the owned-context closure

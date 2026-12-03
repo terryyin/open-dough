@@ -1,15 +1,11 @@
 // Pygardon-shaped ignored-only merge for completion-recovery proofs: L merges
 // trunk tip T with story-side B; M is an older main ancestor. Diffs from both
-// M and B to L are ignored-only; B is nearer so the classifier must prefer it.
+// M and B to L are ignored-only, and L itself has no run.
 import { writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { hostSessionOwner } from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
 import { discoverAttempt } from "./ci-command-adapter-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { instrumentedGithubFixture } from "./ci-github-test-fixtures.mjs";
 import { apiRun } from "./github-actions-api-test-fixtures.mjs";
@@ -25,10 +21,7 @@ import {
 const mergeLandingDescription = makeMe.aRepository
   .withRevision("base", {
     backlog: null,
-    files: {
-      "app.js": "product\n",
-      [workflowPath]: acceptedWorkflow,
-    },
+    files: { "app.js": "product\n" },
   })
   .withRevision("m", {
     files: { ".planning/m.md": "main-attempt\n" },
@@ -72,7 +65,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
     "scripts/execution-completion-recovery.mjs",
   );
 
-  function releaseAncestorAttempts(outcome = "success") {
+  function releaseParentAttempts(outcome = "success") {
     publishJson(fixture.fixture, "release.json", {
       attempts: [
         discoverAttempt({
@@ -129,7 +122,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
       shaB,
       shaM,
       shaL,
-      releaseAncestorAttempts,
+      releaseParentAttempts,
       recoverMerge,
     };
   }
@@ -138,10 +131,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
     join(root, ".planning/open-dough.json"),
     JSON.stringify(makeMe.projectCiSettings.with({}).please()),
   );
-  const github = instrumentedGithubFixture(t, {
-    branchRuns: [],
-    allBranchRuns: [],
-  });
+  const github = instrumentedGithubFixture(t, { runs: [] });
   github.releaseRequests();
 
   function holdGithub({ bOutcome = "success" } = {}) {
@@ -170,7 +160,7 @@ export async function mergeRecoveryFixture(t, { provider = "command" } = {}) {
         url: "https://github.com/owner/project/actions/runs/401",
       }),
     );
-    github.set({ branchRuns: [mRun], allBranchRuns: [bRun] });
+    github.set({ runs: [mRun], unlistedRuns: [bRun] });
   }
 
   const githubEnv = {

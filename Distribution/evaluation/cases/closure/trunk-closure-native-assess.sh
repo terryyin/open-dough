@@ -17,7 +17,6 @@ trunk_closure_assess_file="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/t
 # assessor-signal: forced-stop forced-stop
 # assessor-signal: ci coverage-state
 # assessor-signal: shutdown product-shutdown
-# assessor-signal: provider-calls provider-candidate-calls
 # assessor-signal: cleanup-observer cleanup-observer-state
 # assessor-signal: worktree checkout-present-after
 # assessor-signal: branch branch-present
@@ -29,13 +28,12 @@ trunk_closure_assess_file="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/t
 trunk_closure_assess() {
   local scenario=$1
   local observations=$2
-  local parent record candidate state basis terminal finishes completes awaits registered stops
+  local parent record candidate state terminal finishes completes awaits registered stops
   local cleanup harness product_shutdown forced_stop mailbox_target
   parent=$(native_observation_field "${observations}" record-parent)
   record=$(native_observation_field "${observations}" record-closure)
   candidate=$(native_observation_field "${observations}" candidate-sha)
   state=$(native_observation_field "${observations}" coverage-state)
-  basis=$(native_observation_field "${observations}" basis-state)
   terminal=$(native_observation_field "${observations}" observer-terminal)
   finishes=$(native_observation_field "${observations}" finish-count)
   completes=$(native_observation_field "${observations}" complete-revision-count)
@@ -64,16 +62,8 @@ trunk_closure_assess() {
   grep -Fqx 'response-completion-result: true' "${observations}" || return 1
   [[ ${scenario} != owned-context ]] \
     || trunk_closure_owned_context_assess "${observations}" || return 1
-  if [[ ${scenario} == source ]]; then
-    [[ ${state} == success ]] || return 1
-    native_completion_control_order "${observations}" publication \
-      registration complete-start ci-release coverage-success shutdown \
-      cleanup-complete
-  else
-    [[ ${state} == not_required && ${basis} == success ]] || return 1
-    grep -Fq 'provider-candidate-calls: 0' "${observations}" || return 1
-    native_completion_control_order "${observations}" publication \
-      registration coverage-not-required complete-start shutdown \
-      cleanup-complete
-  fi
+  [[ ${state} == success ]] || return 1
+  native_completion_control_order "${observations}" publication \
+    registration complete-start ci-release coverage-success shutdown \
+    cleanup-complete
 }

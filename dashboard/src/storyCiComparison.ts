@@ -48,7 +48,7 @@ const requestedStatusField = {
 };
 
 // How the build was selected for its endpoint: the requested revision's own
-// (exact), a first-parent ancestor (ancestor), a confirmed skip's equivalent
+// (exact), a first-parent ancestor (ancestor), a provider-reported skip's equivalent
 // build (equivalent), or a later trunk build containing a cancelled landing
 // (later). `laterWithoutResult` counts the revisions between the requested
 // revision and the build: later revisions passed over for an ancestor, later

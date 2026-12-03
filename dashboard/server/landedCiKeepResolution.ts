@@ -1,16 +1,13 @@
 // Decide which observation and optional build `keepLandedCiResolution`
 // writes: pending-order demotion when a would-measure build lacks order,
-// reopen marking after a retained no-proof skip, and whether a held final
-// stays or a pending / reopenable gap may replace.
+// and whether a held final stays or a pending observation, or one resting on
+// a skip without provider evidence, may be replaced.
 
 import { isDeepStrictEqual } from "node:util";
 import { withRefreshedAttemptTiming } from "./landedCiTimingBasis.ts";
 import type { ProjectHistory } from "./landedCiHistoryStore.ts";
 import { hasLandingOrder, measuredBuildOf } from "./landedCiMeasuredBuilds.ts";
-import {
-  observationAfterNoProofReopen,
-  reopenableRetainedNoProofSkip,
-} from "./landedCiNoProofReopen.ts";
+import { skipWithoutProviderEvidence } from "./landedCiProviderSkip.ts";
 import type { KeptBuild, Observation } from "./landedCiObservation.ts";
 
 export type KeepResolutionDecision =
@@ -49,19 +46,18 @@ export function keepResolutionDecision(
       },
       kept.observed,
     ) !== undefined;
-  const { observed: resolvedObserved, build } =
+  const { observed, build } =
     wouldMeasure && !hasLandingOrder(project, landingRevision)
       ? {
           observed: { kind: "pending" as const, waitsFor: "order" as const },
           build: undefined,
         }
       : kept;
-  const observed = observationAfterNoProofReopen(held, resolvedObserved);
-  // Pending and reopenable retained equivalent `no-proof` gaps may change;
+  // Pending observations and skips without provider evidence may change;
   // other held finals stay as they were.
   if (
     held !== undefined &&
-    !reopenableRetainedNoProofSkip(held) &&
+    !skipWithoutProviderEvidence(held) &&
     (held.kind !== "pending" || isDeepStrictEqual(held, observed))
   )
     return { kind: "hold" };

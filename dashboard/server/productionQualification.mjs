@@ -9,8 +9,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 import {
   isPathIgnored,
-  readCiPathIgnorePolicy,
-} from "../../Distribution/src/skills/dough-execute-plan/scripts/ci-workflow-path-policy.mjs";
+  readCiPushPathsIgnore,
+} from "./ciWorkflowPathPolicy.mjs";
 import {
   fetchIntoOwnedDirectory,
   ownedCommitDirectory,
@@ -27,13 +27,13 @@ export const ciWorkflowPath = ".github/workflows/ci.yml";
  * @returns {string[]}
  */
 function pushExclusions(workflow, commit) {
-  const policy = readCiPathIgnorePolicy(workflow);
-  if (!policy.supported) {
+  const exclusions = readCiPushPathsIgnore(workflow);
+  if (exclusions === null) {
     throw new Error(
       `${ciWorkflowPath} at ${commit} has an unsupported CI push path policy.`,
     );
   }
-  return policy.events.push?.pathsIgnore ?? [];
+  return exclusions;
 }
 
 /**

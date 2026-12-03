@@ -18,7 +18,7 @@ import {
 } from "./landedCiHistoryStore.ts";
 import { keepLandedCiCollectedEvidence } from "./landedCiKeepEvidence.ts";
 import { hasLandingOrder, measuredBuildOf } from "./landedCiMeasuredBuilds.ts";
-import { reopenableRetainedNoProofSkip } from "./landedCiNoProofReopen.ts";
+import { skipWithoutProviderEvidence } from "./landedCiProviderSkip.ts";
 import { landingResolution, type TrunkRead } from "./landedCiResolution.ts";
 import { collectRetainedAttemptTiming } from "./landedCiAttemptTiming.ts";
 import {
@@ -60,7 +60,7 @@ export async function collectLandingResolution(args: {
   if (
     held === undefined ||
     held.kind === "pending" ||
-    reopenableRetainedNoProofSkip(held)
+    skipWithoutProviderEvidence(held)
   ) {
     if (!hasLandingOrder(history, landing.revision, order)) {
       history = await keepLandedCiResolution(

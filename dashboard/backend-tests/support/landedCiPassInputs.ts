@@ -130,7 +130,8 @@ export function measuredHistoryEntries(home: string, project = passProject) {
 }
 
 // Trunk revisions in order, oldest first, each building the project but
-// the planning-only `skips` its CI workflow ignores. A run's CI proof is
+// the planning-only `skips` whose own run CI reports as skipped until the
+// case answers a run there. A run's CI proof is
 // `proofOf`'s answer, or none. A selected attempt's CI time without runner
 // waits is `measureOf`'s answer, or the reason an empty job graph gives.
 export function landedCiPassInputs(
@@ -156,15 +157,26 @@ export function landedCiPassInputs(
         : { "src/app.ts": `${revision}\n` },
     });
   const git = repositoryHistoryReads(repository.please());
+  // The run CI reports as skipped at a planning-only revision.
+  const skippedRunAt = (revision: string) =>
+    makeMe.aRevisionCiRun
+      .with({
+        headSha: revision,
+        conclusion: "skipped",
+        databaseId: 900 + trunk.indexOf(revision),
+      })
+      .please();
   const runsAt: string[] = [];
   const builds: ComparisonBuildSource = {
     history: git.history,
-    workflow: "ci.yml",
     lookup: {
       listRunsAt: (revision) => {
         runsAt.push(revision);
+        const listed = answers.runs().filter((run) => run.headSha === revision);
         return Promise.resolve(
-          answers.runs().filter((run) => run.headSha === revision),
+          listed.length === 0 && answers.skips?.includes(revision)
+            ? [skippedRunAt(revision)]
+            : listed,
         );
       },
       subjectOf: git.subjectOf,
@@ -181,6 +193,7 @@ export function landedCiPassInputs(
   const pass = landedCiPass({ ...answers, builds, trunk, home });
   return {
     ...pass,
+    skippedRunAt,
     asked: {
       get runsAt() {
         return runsAt;

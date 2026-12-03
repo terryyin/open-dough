@@ -9,13 +9,9 @@ import {
   queueEntry,
   queuePolicy,
 } from "./ci-revision-coverage-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  writeWorkflow,
-} from "./ci-path-applicability-test-fixtures.mjs";
 import { completionBudgetMs } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
 
-test("renewed accepted pending freshness preserves known integrated success, but a different late successful attempt cannot reopen its cap", async (t) => {
+test("renewed accepted queue progress preserves known integrated success, but a different late successful attempt cannot reopen its cap", async (t) => {
   let clock = 1000;
   const h = await createRevisionCoverageFixture(t, {
     now: () => clock,
@@ -23,9 +19,7 @@ test("renewed accepted pending freshness preserves known integrated success, but
     integratedPolicy: queuePolicy,
   });
   h.setSnapshot({ attempts: [] });
-  writeWorkflow(h.project, acceptedWorkflow);
-  await git(h.project, "add", ".github/workflows/ci.yml");
-  await git(h.project, "commit", "-m", "workflow source ancestor");
+  await git(h.project, "commit", "--allow-empty", "-m", "source ancestor");
   const ancestor = (await git(h.project, "rev-parse", "HEAD")).stdout.trim();
   mkdirSync(join(h.project, "docs"));
   writeFileSync(
@@ -66,11 +60,8 @@ test("renewed accepted pending freshness preserves known integrated success, but
   const first = await h.mailbox.completeRevision(h.directory, a, options);
   assert.equal(first.verdict, "success");
   assert.equal(first.effectiveEvidence.source, "integrated_state");
-  assert.equal(first.effectiveEvidence.accepted.state, "not_required");
-  assert.deepEqual(first.effectiveEvidence.accepted.basis, {
-    sha: ancestor,
-    state: "pending",
-  });
+  assert.equal(first.effectiveEvidence.accepted.state, "undiscovered");
+  assert.equal(first.effectiveEvidence.accepted.basis, undefined);
   assert.equal(first.shutdown.reason, "unread_actionable_failure");
   clock += 100;
   h.setSnapshot({
@@ -80,10 +71,6 @@ test("renewed accepted pending freshness preserves known integrated success, but
   await h.advancePoll();
   clock = 1000 + completionBudgetMs;
   const same = await h.mailbox.completeRevision(h.directory, a, options);
-  assert.notEqual(
-    same.effectiveEvidence.accepted.observedAt,
-    first.effectiveEvidence.accepted.observedAt,
-  );
   assert.notDeepEqual(
     same.effectiveEvidence.accepted.queue,
     first.effectiveEvidence.accepted.queue,
@@ -91,7 +78,7 @@ test("renewed accepted pending freshness preserves known integrated success, but
   assert.equal(
     same.verdict,
     "success",
-    "freshness changes cannot revoke the same proved result",
+    "progress changes cannot revoke the same proved result",
   );
   h.setSnapshot({
     attempts: [

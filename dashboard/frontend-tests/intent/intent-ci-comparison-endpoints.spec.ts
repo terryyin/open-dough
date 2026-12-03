@@ -19,8 +19,7 @@ const exactSource = {
 };
 
 test("exact, ancestor and equivalent builds name their source in accessible and hover words without run identities", async () => {
-  const skipped =
-    "Skipped at ddddddd because CI ignores every change since its nearest built ancestor ccccccc.";
+  const skipped = "Skipped at ddddddd (CI reported the run as skipped).";
   const comparison = await mountComparison(
     makeMe.aComparedStory
       .wallTimed()
@@ -29,8 +28,7 @@ test("exact, ancestor and equivalent builds name their source in accessible and 
         laterWithoutResult: 2,
         requestedStatus: {
           kind: "no-build",
-          explanation:
-            "No build at ddddddd: the workflow at that revision could not be read.",
+          explanation: "No build at ddddddd: CI has no run for this revision.",
         },
       })
       .withLanded({
@@ -43,7 +41,7 @@ test("exact, ancestor and equivalent builds name their source in accessible and 
   await expect.poll(() => comparison.identities()).toHaveLength(3);
   const [baseline, branch, landed] = comparison.identities();
   expect(baseline?.text).toContain(
-    "No build at ddddddd: the workflow at that revision could not be read.",
+    "No build at ddddddd: CI has no run for this revision.",
   );
   expect(baseline?.text).toContain("aaaaaaa");
   expect(baseline?.sources).toEqual([
@@ -87,8 +85,7 @@ test("a skipped ancestor keeps its source quietly while cancelled ancestor and l
     kind: "cancelled" as const,
     explanation: "Cancelled at ddddddd.",
   };
-  const skipped =
-    "Skipped at ddddddd because CI ignores every change since its nearest built ancestor aaaaaaa.";
+  const skipped = "Skipped at ddddddd (CI reported the run as skipped).";
   const story = (baselineStatus: {
     kind: "skipped" | "cancelled";
     explanation: string;
@@ -171,9 +168,7 @@ test("later and ancestor selection words count the revisions each build passes o
 });
 
 test("missing, failed and not applicable endpoints keep the other builds' wall times without a fabricated zero", async () => {
-  const gap = noBuild(
-    "No build at ddddddd: the workflow at that revision could not be read.",
-  );
+  const gap = noBuild("No build at ddddddd: CI has no run for this revision.");
   const comparison = await mountComparison(
     makeMe.aComparedStory
       .wallTimed()

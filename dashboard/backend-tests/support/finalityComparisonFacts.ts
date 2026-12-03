@@ -103,6 +103,13 @@ export function representedFinalityFacts(
       runAttempt: 1,
     })
     .please();
+  // CI reported the planning-only landing's own run as skipped.
+  if (provenance === "equivalent")
+    facts.runs.push(
+      makeMe.aRevisionCiRun
+        .with({ ...finalityRun(landing, 203), conclusion: "skipped" })
+        .please(),
+    );
   if (provenance === "later")
     facts.runs.push(
       makeMe.aRevisionCiRun

@@ -152,7 +152,7 @@ export class ComparedEvidenceBuilder extends ComparedAnswerBuilder {
       laterWithoutResult: 1,
       requestedStatus: {
         kind: "no-build",
-        explanation: `No build at ${this.answer.storyStart}: the workflow at that revision could not be read.`,
+        explanation: `No build at ${this.answer.storyStart}: CI has no run for this revision.`,
       },
     });
   }

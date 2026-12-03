@@ -43,6 +43,13 @@ test("declared policy: unregistered C green with E running completes accepted B 
       call.endsWith("runs?branch=main&event=push&per_page=100&page=1"),
     ),
   );
+  assert.deepEqual(
+    asked.filter(
+      (call) => call.includes("/runs?") && !call.includes("runs?branch=main&"),
+    ),
+    [],
+    "candidate lookup must list only the target branch's history",
+  );
   assert.ok(asked.some((call) => call.endsWith(`actions/runs/${cRun}`)));
   assert.ok(
     asked.some((call) => call.includes(`actions/runs/${cRun}/attempts/1/jobs`)),

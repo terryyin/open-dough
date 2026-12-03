@@ -183,6 +183,19 @@ export class LandedCiHistoryBuilder {
     return this;
   }
 
+  /**
+   * The run the CI provider reported as skipped at a recorded landing, kept
+   * as the evidence its equivalent selection rests on.
+   * @param {LandingFacts} landing
+   * @param {{ runUrl?: string, runId?: number, runAttempt?: number }} run
+   */
+  providerSkipped({ receipt }, run) {
+    const kept = this.#landings[receipt];
+    if (kept !== undefined && kept.observed.kind !== "pending")
+      kept.observed = { ...kept.observed, skippedRun: run };
+    return this;
+  }
+
   /** @param {string} key @param {NonNullable<KeptBuild["proof"]>} proof */
   proofFor(key, proof) {
     const build = this.#builds[key];

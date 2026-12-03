@@ -1,6 +1,6 @@
 // Landed CI collection passes (../../server/landedCiPass.ts) and the history
 // read (../../server/intentCiHistoryRead.ts), with no page, of landings whose
-// measuring build is not final: a confirmed skip waits while the earlier
+// measuring build is not final: a provider-reported skip waits while the earlier
 // build it rests on is running, and then is that build's reused equivalent
 // point; a cancelled landing waits for a later trunk build while that build
 // runs, and then joins its point; a CI adapter project's landing waits while

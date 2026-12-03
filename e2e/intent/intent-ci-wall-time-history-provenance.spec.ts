@@ -1,10 +1,10 @@
 // Project Intent's CI time without runner waits history in CI status
 // (../../dashboard/src/IntentCiHistory.tsx) for landings the CI timing comparison's
-// Landed rule measures by their own build or a confirmed skip's equivalent
+// Landed rule measures by their own build or a provider-reported skip's equivalent
 // build, or not at all, on a real bare origin (../../dashboard/test-support/support/startOrigin.ts)
 // whose dashboard collects the landings its launch records name, checking
 // them at a test's pace: an execution's exact build and the two
-// planning-only refinements that reuse it are one point naming all three,
+// planning-only refinements CI reported as skipped that reuse it are one point naming all three,
 // counted once; a refinement reusing a trunk build no landing measured is a
 // reused point with that build's identity; one whose equivalent build has
 // its timing but published no CI proof summary is that build's reused-
@@ -121,6 +121,13 @@ test("an execution's exact build and the refinements reusing it are one point na
     47,
     passedBetween("2026-11-05T13:00:00Z", "2026-11-05T13:04:00Z"),
   );
+  // CI reported each refinement's own run as skipped.
+  const skipped = [r1, r2, r3, r4].map(({ revision: refinement }, index) =>
+    trunkRun(refinement, 51 + index, {
+      status: "completed",
+      conclusion: "skipped",
+    }),
+  );
   // a1's and c3's builds published their CI proof; x's did not.
   await publishTrunk(
     page,
@@ -134,6 +141,7 @@ test("an execution's exact build and the refinements reusing it are one point na
       a1Run,
       c3Run,
       xRun,
+      ...skipped,
     ],
     () => ({ 41: usableProofOf(a1Run), 43: usableProofOf(c3Run) }),
   );

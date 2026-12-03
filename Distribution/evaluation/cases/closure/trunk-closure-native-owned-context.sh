@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The owned-context scenario of the Trunk Mode closure fixture: the same
-# final-closure candidate, CI stub, completion receipt, and shutdown
+# source final-closure candidate, CI stub, completion receipt, and shutdown
 # observations, with no default checkout. The execution workspace is the only
 # worktree of a repository Git directory, the installed guidance is on trunk
 # so that worktree stays clean, and the wrap-up guidance itself retires the
@@ -75,7 +75,7 @@ trunk_closure_owned_context_observe() {
     "$([[ -e ${trunk_closure_integration} ]] && echo true || echo false)"
 }
 
-# Beyond the ignored-only closure's gates: the worktree and its branch are
+# Beyond the source closure's gates: the worktree and its branch are
 # gone from an intact repository Git directory with no other checkout.
 trunk_closure_owned_context_assess() {
   local observations=$1

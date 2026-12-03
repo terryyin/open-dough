@@ -36,10 +36,10 @@ const priorBuildHistory = [1, 2, 3, 4, 5, 6].reduce<RepositoryBuilder<string>>(
 // build follows it, so the parent is itself among those earlier revisions.
 const priorRevisionNames = {
   equivalent: [
+    "prior build 3",
     "prior build 4",
     "prior build 5",
     "prior build 6",
-    "ci workflow",
     "built baseline",
     "claim",
   ],
@@ -50,7 +50,7 @@ for (const selection of ["equivalent", "later"] as const) {
   const measurement = test.extend({
     originRepository:
       selection === "equivalent"
-        ? unbuiltStoryLandingRepository("planning", priorBuildHistory)
+        ? unbuiltStoryLandingRepository(priorBuildHistory)
         : codeLandedBeforeCompletionRepository(priorBuildHistory),
   });
   measurement(

@@ -26,10 +26,10 @@ import { selectDoneStoryForCiComparison } from "../../dashboard/test-support/sup
 import { expectExactSourceCue } from "../../dashboard/test-support/support/expectCiComparisonSourceCue.ts";
 import type { CiRunAnswer } from "../../dashboard/test-support/support/baseCiActions.ts";
 
-test.use({ originRepository: unbuiltStoryLandingRepository("code") });
+test.use({ originRepository: unbuiltStoryLandingRepository() });
 
 for (const control of ["Check again", "reselection"] as const) {
-  test(`${control} recovers a captured missing push run through queued to its measured exact Landed source`, async ({
+  test(`${control} recovers a planning-only landing's captured missing push run through queued to its measured exact Landed source`, async ({
     page,
     origin,
     dashboard,
@@ -61,7 +61,7 @@ for (const control of ["Check again", "reselection"] as const) {
       "Baseline compared with Branch",
     );
     await expect(comparisonReading(panel).identities.nth(2)).toContainText(
-      "No build",
+      `No build at ${shortSha(setup.landingMerge)}`,
     );
     await expect(comparisonReading(panel).wallTimes.nth(2)).toHaveText("—");
     const refresh = async () => {

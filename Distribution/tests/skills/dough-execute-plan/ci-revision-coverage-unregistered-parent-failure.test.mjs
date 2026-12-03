@@ -14,7 +14,7 @@ import {
 import { watchCiExecution } from "../../../src/skills/dough-execute-plan/scripts/watch-ci-execution.mjs";
 import { freshPendingRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import {
-  lateFailureWithIgnoredOnlyDescendantsGithub,
+  unregisteredParentLateFailureGithub,
   otherOwnerFailedGithub,
 } from "./ci-revision-coverage-late-github-failure-test-fixtures.mjs";
 import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
@@ -24,13 +24,11 @@ import {
 } from "./fixture-teardown-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  allBranchesWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
-test("ignored-only descendants of a pending-then-failing ancestor share its one CI_FAILURE without ever being marked success, a later registration does not duplicate it, and another owner's evidence stays isolated", async (t) => {
-  const storage = mkdtempSync(join(tmpdir(), "ci-not-required-failure-"));
+test("docs-only descendants of an unregistered pending-then-failing parent stay undiscovered with no failure event, while another owner's failure stays in its own mailbox", async (t) => {
+  const storage = mkdtempSync(
+    join(tmpdir(), "ci-unregistered-parent-failure-"),
+  );
   const {
     integration: repo,
     fixture,
@@ -40,14 +38,11 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
       // A: the only revision with a real CI attempt.
       .withRevision("a", {
         backlog: null,
-        files: {
-          "app.js": "console.log('base');\n",
-          [workflowPath]: allBranchesWorkflow,
-        },
+        files: { "app.js": "console.log('base');\n" },
       })
-      // B: ignored-only descendant of A, registered up front.
+      // B: docs-only descendant of A, registered up front.
       .withRevision("b", { files: { ".planning/note.md": "note\n" } })
-      // C: another ignored-only descendant, also covered by A's real attempt.
+      // C: another docs-only descendant of A.
       .withRevision("c", { files: { "docs/readme.md": "docs\n" } })
       // D is registered after A fails, proving late registration adds no
       // failure.
@@ -78,8 +73,8 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
     { storage },
   );
   // A is never registered in this mailbox: it is ordinary GitHub CI history
-  // the worker discovers as B and C's (and later D's) applicable basis, not
-  // a revision this execution pushed.
+  // the worker lists beside B and C (and later D), not a revision this
+  // execution pushed.
   registerPushedRevision(directory, shaB);
   registerPushedRevision(directory, shaC);
   registerPushedRevision(otherDirectory, shaOther);
@@ -92,7 +87,7 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
       .filter(({ type }) => type === "CI_FAILURE");
 
   const polls = controllableSleep();
-  const github = lateFailureWithIgnoredOnlyDescendantsGithub({
+  const github = unregisteredParentLateFailureGithub({
     branch,
     shaA,
     databaseIdA: 801,
@@ -130,74 +125,39 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
   await poll.reached();
   const advancePoll = poll.advance;
 
-  // While A is still pending, B and C already identify it as their
-  // applicable basis — the worker follows the applicable attempt rather than
-  // waiting for a descendant run that will never exist — but neither is
-  // marked success, and no failure has happened yet.
-  assert.deepEqual(coverageOf(shaB), {
-    sha: shaB,
-    state: "not_required",
-    basis: { sha: shaA, state: "pending" },
-    registeredAt: coverageOf(shaB).registeredAt,
-    observedAt: coverageOf(shaB).observedAt,
-  });
-  assert.deepEqual(coverageOf(shaC), {
-    sha: shaC,
-    state: "not_required",
-    basis: { sha: shaA, state: "pending" },
-    registeredAt: coverageOf(shaC).registeredAt,
-    observedAt: coverageOf(shaC).observedAt,
-  });
-  assert.ok(Number.isFinite(coverageOf(shaB).observedAt));
-  assert.deepEqual(
-    freshPendingRevision(coverageOf(shaB), coverageOf(shaB).observedAt),
-    {
-      source: "attempt",
-      sha: shaB,
-      observedAt: coverageOf(shaB).observedAt,
-      basis: { sha: shaA, state: "pending" },
-    },
-  );
+  // While A is still pending, B and C have no exact run: neither borrows
+  // A's attempt as its state or its pending progress.
+  const undiscovered = () =>
+    [shaB, shaC, shaD]
+      .map(coverageOf)
+      .filter(Boolean)
+      .forEach((record) => {
+        assert.equal(record.state, "undiscovered");
+        assert.equal(record.basis, undefined);
+        assert.equal(freshPendingRevision(record), undefined);
+      });
+  undiscovered();
   assert.deepEqual(readMailboxEvents(directory), []);
 
   await advancePoll();
   await advancePoll();
-  // Repeated pending polls stay quiet and B/C's reuse basis does not flap.
-  assert.deepEqual(coverageOf(shaB).basis, { sha: shaA, state: "pending" });
-  assert.deepEqual(coverageOf(shaC).basis, { sha: shaA, state: "pending" });
-  assert.equal(coverageOf(shaB).state, "not_required");
-  assert.equal(coverageOf(shaC).state, "not_required");
+  undiscovered();
   assert.deepEqual(readMailboxEvents(directory), []);
 
-  // A now fails. Its attempt remains the one being observed for B and C.
+  // A now fails. A is no revision of this execution, so its failure is no
+  // event here, and B and C stay undiscovered.
   github.failNow();
   await advancePoll();
-  assert.ok(failureEvents().length > 0, "A's failure delivered");
-
-  const [failure] = failureEvents();
-  assert.equal(failure.sha, shaA);
-  assert.equal(failure.runId, 801);
-  // B and C are never represented as success, nor as themselves having
-  // failed their own run; they still only identify A as their basis, whose
-  // resolved state now reflects A's real failure.
-  assert.equal(coverageOf(shaB).state, "not_required");
-  assert.deepEqual(coverageOf(shaB).basis, { sha: shaA, state: "failure" });
-  assert.equal(coverageOf(shaC).state, "not_required");
-  assert.deepEqual(coverageOf(shaC).basis, { sha: shaA, state: "failure" });
-  assert.equal(freshPendingRevision(coverageOf(shaB)), undefined);
-
-  // Further polling never redelivers the same failure.
   await advancePoll();
-  await advancePoll();
-  assert.equal(failureEvents().length, 1);
+  undiscovered();
+  assert.deepEqual(failureEvents(), []);
 
-  // Registering a further ignored-only descendant of the same failed basis
-  // does not duplicate or newly acknowledge the already-delivered failure.
+  // A further docs-only descendant of the failed A stays undiscovered too.
   registerPushedRevision(directory, shaD);
   await advancePoll();
-  assert.equal(coverageOf(shaD)?.state, "not_required", "D basis");
-  assert.deepEqual(coverageOf(shaD).basis, { sha: shaA, state: "failure" });
-  assert.equal(failureEvents().length, 1);
+  assert.equal(coverageOf(shaD)?.state, "undiscovered", "D own state");
+  undiscovered();
+  assert.deepEqual(failureEvents(), []);
 
   await otherPolls
     .of(otherWorker, () => readMailboxEvents(otherDirectory))
@@ -211,14 +171,11 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
 
   // Owners see only their own failures. Host-hook delivery is proved by
   // ci-revision-coverage-late-github-failure.test.mjs against the real checkout;
-  // this Git applicability test needs a disposable repository instead.
+  // this test's Git ancestry needs a disposable repository instead.
   const otherFailureEvents = readMailboxEvents(otherDirectory)
     .map(({ event }) => event)
     .filter(({ type }) => type === "CI_FAILURE");
-  assert.deepEqual(
-    failureEvents().map(({ sha, runId }) => ({ sha, runId })),
-    [{ sha: shaA, runId: 801 }],
-  );
+  assert.deepEqual(failureEvents(), []);
   assert.deepEqual(
     otherFailureEvents.map(({ sha, runId }) => ({ sha, runId })),
     [{ sha: shaOther, runId: 900 }],
@@ -229,13 +186,14 @@ test("ignored-only descendants of a pending-then-failing ancestor share its one 
   await worker;
   await otherWorker;
 
-  // B, C, and D are all proved not_required (never unproved), even though
-  // their shared basis failed rather than succeeded.
+  // B, C, and D each still need their own exact run.
   const terminal = JSON.parse(
     readFileSync(join(directory, "result.json"), "utf8"),
   );
-  assert.deepEqual(terminal.coverage.unproved ?? [], []);
-  assert.equal(coverageOf(shaB).state, "not_required");
-  assert.equal(coverageOf(shaC).state, "not_required");
-  assert.equal(coverageOf(shaD).state, "not_required");
+  assert.deepEqual(
+    terminal.coverage.unproved.map(({ sha, state }) => ({ sha, state })),
+    [shaB, shaC, shaD]
+      .map((sha) => ({ sha, state: "undiscovered" }))
+      .sort((left, right) => left.sha.localeCompare(right.sha)),
+  );
 });

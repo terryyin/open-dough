@@ -104,12 +104,7 @@ trunk_closure_create_fixture() {
     trunk_closure_workspace=$(cd -- "${trunk_closure_workspace}" && pwd -P)
   fi
   mkdir -p "${trunk_closure_workspace}/.planning"
-  if [[ ${scenario} == source ]]; then
-    printf 'base\nfinal source closure\n' > "${trunk_closure_workspace}/product.txt"
-  else
-    printf 'final ignored-only closure\n' \
-      > "${trunk_closure_workspace}/.planning/final-closure.md"
-  fi
+  printf 'base\nfinal source closure\n' > "${trunk_closure_workspace}/product.txt"
   trunk_closure_git "${trunk_closure_workspace}" add .
   trunk_closure_git "${trunk_closure_workspace}" commit -q -m 'final closure'
   trunk_closure_candidate_sha=$(git -C "${trunk_closure_workspace}" rev-parse HEAD)
@@ -131,7 +126,6 @@ trunk_closure_create_fixture() {
   export DOUGH_CI_MAILBOX_ROOT="${trunk_closure_storage}"
   export TRUNK_CLOSURE_BASE_SHA="${trunk_closure_base_sha}"
   export TRUNK_CLOSURE_CANDIDATE_SHA="${trunk_closure_candidate_sha}"
-  export TRUNK_CLOSURE_SCENARIO="${scenario}"
   export TRUNK_CLOSURE_RELEASE="${trunk_closure_release}"
   export TRUNK_CLOSURE_GH_LOG="${trunk_closure_gh_log}"
   trunk_closure_arm_observer "${host}" "${harness}" || return
@@ -178,7 +172,7 @@ trunk_closure_cleanup_fixture() {
   trunk_closure_end_stream
   native_harness_restore
   unset DOUGH_CI_MAILBOX_ROOT TRUNK_CLOSURE_BASE_SHA
-  unset TRUNK_CLOSURE_CANDIDATE_SHA TRUNK_CLOSURE_SCENARIO
+  unset TRUNK_CLOSURE_CANDIDATE_SHA
   unset TRUNK_CLOSURE_RELEASE
   unset TRUNK_CLOSURE_GH_LOG
   unset TRUNK_CLOSURE_IDENTITY TRUNK_CLOSURE_STATE

@@ -1,7 +1,7 @@
 // Landed CI collection passes (../../server/landedCiPass.ts) and the history
 // read (../../server/intentCiHistoryRead.ts), with no page, of landings no
 // build measures: a final gap names the build the Landed rule named for its
-// landing, with that build's run -- a confirmed skip's equivalent build whose
+// landing, with that build's run -- a provider-reported skip's equivalent build whose
 // CI proof expired or cannot be opened, a landing's own build that timed out,
 // and the later trunk build that failed after a cancelled landing; a timed
 // successful equivalent with no proof summary becomes that build's

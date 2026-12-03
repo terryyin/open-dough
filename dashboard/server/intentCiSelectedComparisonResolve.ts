@@ -107,13 +107,7 @@ async function selectedSlot(
       requestedRuns === undefined ||
       judgeAttempt(newest?.status, newest?.conclusion) === "running"
         ? undefined
-        : await requestedRevisionCiStatus(
-            requested,
-            requestedRuns,
-            build?.state === "running" ? undefined : build?.revision,
-            source.history,
-            source.workflow,
-          );
+        : requestedRevisionCiStatus(requested, requestedRuns);
     return await asComparisonSlot(
       asSlot(build, missing, status),
       source.lookup,

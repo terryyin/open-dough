@@ -70,21 +70,12 @@ const finish = (head, body, exitCode = 0, stderr = '') => {
   }
   if (method !== 'GET') return finish('HTTP/2.0 405 Method Not Allowed', '{}', 1, 'gh: Method Not Allowed (HTTP 405)');
   let found;
-  const knownRuns = [
-    ...(state.runs ?? []),
-    ...(state.branchRuns ?? []),
-    ...(state.allBranchRuns ?? []),
-  ];
+  const listed = state.runs ?? [];
+  const knownRuns = [...listed, ...(state.unlistedRuns ?? [])];
   if (asked === 'workflows/ci.yml')
     return json({ id: 7001, name: 'CI', path: '.github/workflows/ci.yml', state: 'active' });
-  // Branch listings use branchRuns when held; repository-wide listings use
-  // allBranchRuns. Either falls back to runs so existing fixtures stay valid.
-  if (asked === 'workflows/7001/runs') {
-    const listed = searchParams.get('branch') != null
-      ? (state.branchRuns ?? state.runs ?? [])
-      : (state.allBranchRuns ?? state.runs ?? []);
+  if (asked === 'workflows/7001/runs')
     return json({ total_count: listed.length, workflow_runs: listed.slice(0, perPage) });
-  }
   if ((found = /^runs\\/(\\d+)\\/attempts\\/(\\d+)$/.exec(asked)) && state.attempts[found[1] + '/' + found[2]])
     return json(state.attempts[found[1] + '/' + found[2]]);
   if ((found = /^runs\\/(\\d+)$/.exec(asked))) {

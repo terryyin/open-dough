@@ -21,27 +21,14 @@ import {
 import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
-// A real temporary Git repository supplies the workflow content and ancestry
-// that classifyRevisionApplicability reads via `git show`/`diff`/`merge-base`
-// (see ci-path-applicability-test-fixtures.mjs). GitHub itself stays faked
-// through watchCiExecution's own `gh` seam, the same seam
-// ci-revision-coverage-late-github-failure.test.mjs uses: this never injects
-// the expected not_required record, empty event log, or terminal report
-// directly, only the GitHub responses the real worker drives through.
-//
-// The fake distinguishes the ordinary per-poll run listing from the extra
-// bounded-history listing ci-runs.mjs's discoverApplicabilityCandidateRuns
-// issues (limit 100, no `created` bound) when a revision's local candidates cannot
-// prove any ancestor: real GitHub commonly drops an old completed run out of
-// the ordinary short-window listing, which is exactly why that broader,
-// on-demand lookup exists.
-function ignoredOnlyGithub({ repo, branch, shaA, databaseIdA }) {
-  let regularCalls = 0;
+// A real temporary Git repository supplies the ancestry. GitHub stays faked
+// through watchCiExecution's own `gh` seam: this never injects a coverage
+// record, event log or terminal report, only GitHub responses the real worker
+// drives through. The fake lists A's green run only in the bounded-history
+// listing (limit 100, no `created` bound) that integrated-state candidates
+// use, as real GitHub drops old completed runs from the short-window listing.
+function ancestorHistoryGithub({ repo, branch, shaA, databaseIdA }) {
   let historyCalls = 0;
   let exactRun;
   const gh = githubApi((request) => {
@@ -61,14 +48,12 @@ function ignoredOnlyGithub({ repo, branch, shaA, databaseIdA }) {
           }),
         ];
       }
-      regularCalls += 1;
       return exactRun ? [exactRun] : [];
     }
     throw new Error(`unexpected gh call ${JSON.stringify(request)}`);
   });
   return {
     gh,
-    regularCallCount: () => regularCalls,
     historyCallCount: () => historyCalls,
     setExactRun: (overrides) => {
       exactRun = run(overrides);
@@ -76,12 +61,12 @@ function ignoredOnlyGithub({ repo, branch, shaA, databaseIdA }) {
   };
 }
 
-// A declared integrated-state policy changes none of this: it never applies
-// to a `not_required` revision whose basis is a proved `success`, and the
-// mixed descendant has no descendant candidate, so it stays undiscovered.
+// A's green run never stands in for a registered descendant without its own
+// exact run. A declared integrated-state policy changes none of this: A is no
+// descendant of B or C, so neither has a candidate and both stay undiscovered.
 for (const declared of [false, true])
-  test(`an ignored-only descendant of a successful ancestor records not_required and stays quiet, a mixed descendant stays undiscovered, and a late exact attempt wins over reuse${declared ? " under a declared integrated-state policy" : ""}`, async (t) => {
-    const storage = mkdtempSync(join(tmpdir(), "ci-not-required-"));
+  test(`an ignored-only descendant of a successful ancestor and a mixed descendant both stay undiscovered on a green ancestor, and a late exact attempt decides B${declared ? " under a declared integrated-state policy" : ""}`, async (t) => {
+    const storage = mkdtempSync(join(tmpdir(), "ci-missing-exact-run-"));
     const {
       integration: repo,
       fixture,
@@ -90,22 +75,16 @@ for (const declared of [false, true])
       makeMe.aRepository
         .withRevision("a", {
           backlog: null,
-          files: {
-            "app.js": "console.log('base');\n",
-            [workflowPath]: acceptedWorkflow,
-          },
+          files: { "app.js": "console.log('base');\n" },
         })
-        // Ignored-only descendant of A: ancestor's applicable attempt should
-        // be reused as B's basis.
+        // Ignored-only descendant of A.
         .withRevision("b", {
           files: {
             ".planning/note.md": "note\n",
             "docs/readme.md": "docs\n",
           },
         })
-        // Mixed descendant of B: touches both an ignored path and app.js, so
-        // no ancestor basis can safely cover it; it must stay undiscovered
-        // rather than being wrongly marked not_required.
+        // Mixed descendant of B: touches both an ignored path and app.js.
         .withRevision("c", {
           files: {
             "app.js": "console.log('changed');\n",
@@ -140,7 +119,7 @@ for (const declared of [false, true])
     registerPushedRevision(directory, shaC);
 
     const polls = controllableSleep();
-    const github = ignoredOnlyGithub({
+    const github = ancestorHistoryGithub({
       repo: "owner/project",
       branch,
       shaA,
@@ -163,40 +142,23 @@ for (const declared of [false, true])
     const coverageOf = (sha) =>
       readRevisionCoverage(directory).find((revision) => revision.sha === sha);
 
-    // The very first poll already classifies both revisions: B reuses A's
-    // proved attempt via the broadened (bounded-history) candidate search, C
-    // stays undiscovered because its diff mixes ignored and non-ignored paths.
-    assert.deepEqual(coverageOf(shaB), {
-      sha: shaB,
-      state: "not_required",
-      basis: { sha: shaA, state: "success" },
-      registeredAt: coverageOf(shaB).registeredAt,
-    });
-    assert.equal(coverageOf(shaC).state, "undiscovered");
-    assert.equal(
-      coverageOf(shaC).integrated?.reason,
-      declared ? "no_candidate" : undefined,
-    );
-    assert.deepEqual(readMailboxEvents(directory), []);
-    assert.ok(
-      github.historyCallCount() >= 1,
-      "the bounded-history candidate search must have run",
-    );
+    // Both revisions stay undiscovered and quiet across repeated polls; only
+    // the declared policy asks for the history that lists A's green run.
+    for (let round = 0; round < 3; round += 1) {
+      for (const sha of [shaB, shaC]) {
+        assert.equal(coverageOf(sha).state, "undiscovered");
+        assert.equal(coverageOf(sha).basis, undefined);
+        assert.equal(
+          coverageOf(sha).integrated?.reason,
+          declared ? "no_candidate" : undefined,
+        );
+      }
+      assert.deepEqual(readMailboxEvents(directory), []);
+      if (round < 2) await advancePoll();
+    }
+    assert.equal(github.historyCallCount() > 0, declared);
 
-    // Repeated polling stays quiet: no discovery advisory, no host event, and
-    // B's reuse basis does not flap.
-    await advancePoll();
-    await advancePoll();
-    assert.deepEqual(coverageOf(shaB), {
-      sha: shaB,
-      state: "not_required",
-      basis: { sha: shaA, state: "success" },
-      registeredAt: coverageOf(shaB).registeredAt,
-    });
-    assert.equal(coverageOf(shaC).state, "undiscovered");
-    assert.deepEqual(readMailboxEvents(directory), []);
-
-    // A late exact attempt for B itself always wins over the path-based reuse.
+    // A late exact attempt for B itself decides B.
     github.setExactRun(
       makeMe.aCiRun
         .with({
@@ -223,8 +185,7 @@ for (const declared of [false, true])
     const terminal = JSON.parse(
       readFileSync(join(directory, "result.json"), "utf8"),
     );
-    // B is proved (first via reuse, then via its own exact attempt) and never
-    // appears as unproved; C genuinely still needs an exact run.
+    // B is proved by its own exact attempt; C still needs an exact run.
     assert.deepEqual(terminal.coverage.unproved, [
       { sha: shaC, state: "undiscovered" },
     ]);

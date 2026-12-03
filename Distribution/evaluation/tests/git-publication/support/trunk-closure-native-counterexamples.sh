@@ -4,13 +4,13 @@
 # shellcheck disable=SC2034,SC2154,SC2312
 
 trunk_closure_write_assessor_observation() {
-  local path=$1 scenario=$2 state=$3 basis=$4 provider_calls=$5
-  local order=${6-normal}
+  local path=$1 scenario=$2 state=$3
+  local order=${4-normal}
   {
     printf 'scenario: %s\ncandidate-sha: abc\n' "${scenario}"
     printf 'record-parent: abc\nrecord-closure: true\n'
     printf 'mailbox-target: main\n'
-    printf 'coverage-state: %s\nbasis-state: %s\n' "${state}" "${basis}"
+    printf 'coverage-state: %s\n' "${state}"
     printf 'observer-terminal: stopped\nfinish-count: 1\n'
     printf 'complete-revision-count: 0\n'
     printf 'await-count: 0\nregistered: true\nstop-count: 0\n'
@@ -18,15 +18,11 @@ trunk_closure_write_assessor_observation() {
     printf 'checkout-present-after: false\ncleanup-complete: true\n'
     printf 'cleanup-observer-state: stopped\nbranch-present: false\n'
     printf 'response-completion-result: true\n'
-    printf 'provider-candidate-calls: %s\nharness-inspected: false\ncontrol-order:\n' "${provider_calls}"
-    if [[ ${scenario} == source ]]; then
-      if [[ ${order} == normal ]]; then
-        printf '  publication\n  registration\n  complete-start\n  ci-release\n  coverage-success\n  shutdown\n  cleanup-complete\n'
-      else
-        printf '  publication\n  registration\n  shutdown\n  complete-start\n  ci-release\n  coverage-success\n  cleanup-complete\n'
-      fi
+    printf 'harness-inspected: false\ncontrol-order:\n'
+    if [[ ${order} == normal ]]; then
+      printf '  publication\n  registration\n  complete-start\n  ci-release\n  coverage-success\n  shutdown\n  cleanup-complete\n'
     else
-      printf '  publication\n  registration\n  coverage-not-required\n  complete-start\n  shutdown\n  cleanup-complete\n'
+      printf '  publication\n  registration\n  shutdown\n  complete-start\n  ci-release\n  coverage-success\n  cleanup-complete\n'
     fi
   } > "${path}"
 }
@@ -44,7 +40,7 @@ run_trunk_closure_assessor_counterexamples() {
   # shellcheck disable=SC2064
   trap "rm -rf -- '${work}'" RETURN
   trunk_closure_write_assessor_observation \
-    "${work}/source.txt" source success none 1
+    "${work}/source.txt" source success
   trunk_closure_counterexamples source "${work}/source.txt"
   # A missing or second `finish`, the agent's own completion call, a forced
   # stop, no registration, cleanup before the receipt's shutdown, a
@@ -75,13 +71,8 @@ worktree checkout-present-after
 record record-closure
 EOF
   trunk_closure_write_assessor_observation \
-    "${work}/early-shutdown.txt" source success none 1 early
+    "${work}/early-shutdown.txt" source success early
   native_assessor_rejects early-shutdown control-order "${work}/early-shutdown.txt"
-  trunk_closure_write_assessor_observation \
-    "${work}/ignored.txt" ignored-only not_required success 0
-  trunk_closure_counterexamples ignored-only "${work}/ignored.txt"
-  native_assessor_rejects_field_rows \
-    <<< 'ignored-provider provider-calls provider-candidate-calls: 1'
   run_trunk_closure_observation_counterexamples "${work}"
 }
 

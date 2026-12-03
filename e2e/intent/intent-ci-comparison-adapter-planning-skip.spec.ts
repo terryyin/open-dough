@@ -1,6 +1,6 @@
 import { comparisonReading } from "../../dashboard/test-support/intentCiComparisonPage.ts";
-// A Done adapter planning-only skip reuses the equivalent attempt's wall
-// time without a proof summary (SEED-288#reuse-adapter-equivalent-timing).
+// A Done adapter planning-only landing without its own attempt reports the
+// missing run; its first parent's attempt supplies no substitute timing.
 // Parameterized discover-build comparison journeys stay in
 // ./intent-ci-comparison-adapter.spec.ts.
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -20,9 +20,9 @@ import { publishCommittedOrigin } from "../../dashboard/test-support/committedOr
 
 const repository = "terryyin/open-dough";
 
-test.use({ originRepository: unbuiltStoryLandingRepository("planning") });
+test.use({ originRepository: unbuiltStoryLandingRepository() });
 
-test("a Done adapter planning-only skip shows Landed equivalent wall time without inventing proof", async ({
+test("a Done adapter planning-only landing without its own attempt shows the missing run without substitute timing", async ({
   page,
   origin,
   dashboard,
@@ -78,16 +78,15 @@ test("a Done adapter planning-only skip shows Landed equivalent wall time withou
 
   const { panel } = await selectDoneStoryForCiComparison(page);
   const landedIdentity = comparisonReading(panel).identities.nth(2);
-  await expect(landedIdentity).toContainText(shortSha(setup.trunkSide));
-  await expect(landedIdentity).toContainText("equivalent build");
+  await expect(landedIdentity).toContainText(
+    `No build at ${shortSha(setup.landingMerge)}: CI has no run for this revision.`,
+  );
+  await expect(landedIdentity).not.toContainText("equivalent build");
+  await expect(landedIdentity).not.toContainText(shortSha(setup.trunkSide));
   await expectNoRunOrAttemptIds(landedIdentity);
-  await expect(landedIdentity).not.toContainText(shortSha(setup.olderBaseline));
-  await expect(comparisonReading(panel).wallTimes.nth(2)).toHaveText("5 min");
+  await expect(comparisonReading(panel).wallTimes.nth(2)).toHaveText("—");
   await expect(comparisonReading(panel).activeComparison).toHaveText(
     "Baseline compared with Branch",
-  );
-  await expect(comparisonReading(panel).fallbackReason).toHaveText(
-    /Landed is not used: .+no CI proof summary/,
   );
   expect(
     github.calls.filter(({ request }) => request.kind.startsWith("actions-")),

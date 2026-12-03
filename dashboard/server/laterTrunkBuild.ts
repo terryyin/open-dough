@@ -164,13 +164,7 @@ export async function laterTrunkCancelledSlot(
     return asSlot(
       walk.build,
       exact.cancelledExplanation,
-      await requestedRevisionCiStatus(
-        landing,
-        listed,
-        undefined,
-        source.history,
-        source.workflow,
-      ),
+      requestedRevisionCiStatus(landing, listed),
     );
   return {
     kind: "none",

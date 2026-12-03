@@ -4,7 +4,7 @@
 // the history's measure in whole seconds, as the story CI comparison words a
 // build's (`./storyCiComparisonWording.ts`), how a build stands for the
 // landings it names -- the landed revision's own build and a later trunk build
-// in the comparison's words, a confirmed skip's equivalent build in the
+// in the comparison's words, a provider-reported skip's equivalent build in the
 // story's "reused equivalent", where the comparison says "equivalent build",
 // with the build's revision -- each landing named by its landed revision and
 // the story it landed for, why a gap has no measurement, as not yet or as

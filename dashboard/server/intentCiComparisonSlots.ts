@@ -11,7 +11,6 @@ import {
   revisionLookupOrGap,
   type RevisionCiProviders,
 } from "./baseCiRevisionLookupSource.ts";
-import { ciConfiguration } from "./baseCiJudgment.ts";
 import type { RevisionCiLookup } from "./baseCiRevisionNearest.ts";
 import type { BaseCiJudgment } from "./baseCiNearest.ts";
 import type { GitCall } from "./gitRunner.ts";
@@ -117,7 +116,6 @@ export async function lookupContext(
 ): Promise<
   | {
       readonly call: GitCall;
-      readonly workflow: string;
       readonly lookupOrGap: RevisionCiLookup | BaseCiJudgment;
     }
   | { readonly unavailable: string }
@@ -138,7 +136,6 @@ export async function lookupContext(
   };
   return {
     call,
-    workflow: ciConfiguration(settings).workflow,
     lookupOrGap: await revisionLookupOrGap(
       source,
       settings,

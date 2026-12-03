@@ -4,11 +4,11 @@
 // (../../dashboard/test-support/support/startOrigin.ts) whose dashboard collects its recorded landings
 // through the adapter's discovery at a test's pace: an attempt with its start
 // and completion is a point measured the same way as a GitHub Actions run;
-// a planning-only landing whose equivalent attempt has its timing but no CI
-// proof joins that attempt as a reused-equivalent landing on the same point;
-// an attempt that stopped without a verdict, one with no start or
-// completion, and a planning-only landing resting on that untimed attempt
-// are gaps that say why, each naming that attempt and linked to it, listed
+// a planning-only landing without its own attempt is a No build gap, or
+// Pending while it is the newest landing, and borrows no earlier attempt's
+// timing; an attempt that stopped without a
+// verdict and one with no start or completion are gaps that say why, each
+// naming that attempt and linked to it, listed
 // by keyboard on a phone (SEED-285#see-landed-ci-wall-time-history example
 // 10; SEED-288#reuse-adapter-equivalent-timing). Its pending attempt is in
 // ../../dashboard/backend-tests/intent/landed-ci-history-pending-sources.spec.ts.
@@ -56,14 +56,14 @@ test.use({
   ]),
 });
 
-test("a CI adapter's timed attempt is a point of CI time without runner waits that a planning-only skip reuses without proof, and its cancelled and untimed landings are gaps that say why and name their attempt, by keyboard on a phone", async ({
+test("a CI adapter's timed attempt is a point of CI time without runner waits, planning-only landings without their own attempt are No build or Pending gaps, and its cancelled and untimed landings are gaps that say why and name their attempt, by keyboard on a phone", async ({
   page,
   dashboard,
   origin,
 }) => {
-  // P's attempt passes in 6 min 5 s; S changes planning only and reuses P;
-  // Q's attempt stops without a verdict; U's passes, naming no start or
-  // completion; T changes planning only.
+  // P's attempt passes in 6 min 5 s; S changes planning only and has no
+  // attempt; Q's attempt stops without a verdict; U's passes, naming no
+  // start or completion; T changes planning only and has no attempt.
   const { landing, landings } = landedTrunk(origin, ["p", "s", "q", "u", "t"]);
   const p = landing("p");
   const s = landing("s");
@@ -133,14 +133,13 @@ test("a CI adapter's timed attempt is a point of CI time without runner waits th
         {
           kind: "point",
           revision: p.revision,
-          landings: [
-            { revision: p.revision, provenance: "exact" },
-            { revision: s.revision, provenance: "equivalent" },
-          ],
+          landings: [{ revision: p.revision, provenance: "exact" }],
         },
+        { kind: "gap", reason: "no-build", revision: s.revision },
         { kind: "gap", reason: "cancelled", revision: q.revision },
         { kind: "gap", reason: "not-recorded", revision: u.revision },
-        { kind: "gap", reason: "no-equivalent", revision: t.revision },
+        // The newest landing waits until CI moves past it.
+        { kind: "gap", reason: "pending", revision: t.revision },
       ],
     });
 
@@ -152,16 +151,17 @@ test("a CI adapter's timed attempt is a point of CI time without runner waits th
   );
   const sha = shortSha;
   await expect(buildEvidenceRows(builds)).toHaveText([
-    `Nov 5 · 6 min 5 s · exact revision ${sha(p.revision)} (SEED-9#p) · reused equivalent ${sha(p.revision)} for ${sha(s.revision)} (SEED-9#s) · Attempt attempt-p`,
+    `Nov 5 · 6 min 5 s · exact revision ${sha(p.revision)} (SEED-9#p) · Attempt attempt-p`,
+    `${dayWords(s.at)} · No build · landed revision ${sha(s.revision)} (SEED-9#s)`,
     `${dayWords(q.at)} · Cancelled · exact revision ${sha(q.revision)} (SEED-9#q) · Attempt attempt-q`,
     `${dayWords(u.at)} · CI wall time not recorded · exact revision ${sha(u.revision)} (SEED-9#u) · Attempt attempt-u`,
-    `${dayWords(t.at)} · Equivalent timing unavailable · reused equivalent ${sha(u.revision)} for ${sha(t.revision)} (SEED-9#t) · Attempt attempt-u`,
+    `${dayWords(t.at)} · Pending · no CI run yet · landed revision ${sha(t.revision)} (SEED-9#t)`,
   ]);
   // Each item's attempt link in turn.
   await expectLinksByKeyboard(
     page,
     builds,
-    ["p", "q", "u", "u"].map((id) => ({
+    ["p", "q", "u"].map((id) => ({
       name: `Attempt attempt-${id}`,
       href: `https://ci.invalid/builds/run-${id}`,
     })),

@@ -54,7 +54,7 @@ usage: Distribution/evaluation/cases/git-publication/git-publication-native.sh
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case publication/startup-owned-context|preparation-land|land-default-checkout
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native codex --case story-branch-increment
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case execution-review/pending|ready|failure|skip-retro
-   or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case trunk-closure/source|ignored-only|owned-context
+   or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case trunk-closure/source|owned-context
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case story-branch-closure/source-conflict
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case delivery-evidence/selection
    or: Distribution/evaluation/cases/git-publication/git-publication-native.sh --native HOST --case delivery-evidence/claims

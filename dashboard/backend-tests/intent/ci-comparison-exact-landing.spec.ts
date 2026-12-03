@@ -102,10 +102,10 @@ test("an unexplained code landing uses neither ancestor proof nor a later trunk 
   expect(result).toMatchObject({
     landed: {
       kind: "none",
-      explanation: "No build at ddddddd: changes CI does not ignore.",
+      explanation: "No build at ddddddd: CI has no run for this revision.",
       requestedStatus: {
         kind: "no-build",
-        explanation: "No build at ddddddd: changes CI does not ignore.",
+        explanation: "No build at ddddddd: CI has no run for this revision.",
       },
     },
   });

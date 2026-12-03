@@ -77,7 +77,5 @@ export const states = (directories, sha) =>
     const record = readRevisionCoverage(directory).find(
       (revision) => revision.sha === sha,
     );
-    return record.basis?.state
-      ? `${record.state}:${record.basis.state}`
-      : record.state;
+    return record.state;
   });

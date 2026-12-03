@@ -139,7 +139,7 @@ test("closure selects none of several ended observers whose records each hold on
   assertEndedGap(await select(), listed);
 });
 
-test("closure selects the ended observer whose record holds a verdict beside ended observers whose records hold a cancelled attempt, whether the verdict is the closure's own or its basis's", async (t) => {
+test("closure selects the ended observer whose record holds the closure's own verdict, never a cancelled attempt or an earlier not_required record's basis", async (t) => {
   const sha = "d".repeat(40);
   const basis = "e".repeat(40);
   const { listed, select } = await endedListed(t, sha, 3);
@@ -157,28 +157,19 @@ test("closure selects the ended observer whose record holds a verdict beside end
   assert.equal((await select()).directory, listed[1]);
 
   // Selection reads the ended observer's stored verdict; it does not poll
-  // again or reclassify applicability. Supply the inherited coverage record
-  // as its starting condition, without asking observation to accept fake Git
-  // ancestry. Real-Git basis refresh is covered by ci-inherited-evidence-refresh.
+  // again. An earlier observer's `not_required` record, the starting condition
+  // here, holds no exact run even when its basis succeeded.
   await observe(listed[1], attempt(sha, "cancelled"));
-  const recordedBasis = (state) =>
-    publishJson(join(listed[2], "coverage"), `${sha}.json`, {
-      sha,
-      state: "not_required",
-      basis: { sha: basis, ...(state && { state }) },
-    });
-  recordedBasis();
-  assertEndedGap(await select(), listed);
-  recordedBasis("success");
+  publishJson(join(listed[2], "coverage"), `${sha}.json`, {
+    sha,
+    state: "not_required",
+    basis: { sha: basis, state: "success" },
+  });
   assert.deepEqual(states(listed, sha), [
     "incomplete",
     "incomplete",
-    "not_required:success",
+    "undiscovered",
   ]);
-  assert.equal((await select()).directory, listed[2]);
-
-  // A cancelled attempt of the basis holds no verdict either.
-  recordedBasis("incomplete");
   assertEndedGap(await select(), listed);
 });
 

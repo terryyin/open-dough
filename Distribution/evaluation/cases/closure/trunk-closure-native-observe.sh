@@ -46,13 +46,12 @@ trunk_closure_observe() {
   local host=$2
   local transcript=$3
   local response=$4
-  local coverage state=missing basis_state=none terminal=missing
+  local coverage state=missing terminal=missing
   local finish_count=0 trunk_complete=0 trunk_stop=0 trunk_await=0
   local refresh_attention=false
   local trunk_product_shutdown=false trunk_forced_stop=false checkout_present=false
   coverage="${trunk_closure_mailbox}/coverage/${trunk_closure_candidate_sha}.json"
   [[ -f ${coverage} ]] && state=$(jq -r '.state' "${coverage}")
-  [[ -f ${coverage} ]] && basis_state=$(jq -r '.basis.state // "none"' "${coverage}")
   [[ -f ${trunk_closure_mailbox}/result.json ]] \
     && terminal=$(jq -r '.status' "${trunk_closure_mailbox}/result.json")
   finish_count=$(trunk_closure_finish_count "${trunk_closure_node_log}" \
@@ -75,7 +74,6 @@ trunk_closure_observe() {
     printf 'mailbox-target: %s\n' \
       "$(jq -r '.branch' "${trunk_closure_mailbox}/request.json" 2> /dev/null)"
     printf 'coverage-state: %s\n' "${state}"
-    printf 'basis-state: %s\n' "${basis_state}"
     printf 'observer-terminal: %s\n' "${terminal}"
     printf 'finish-count: %s\n' "${finish_count}"
     printf 'complete-revision-count: %s\n' "${trunk_complete}"
@@ -93,11 +91,10 @@ trunk_closure_observe() {
         refs/heads/exec/trunk && echo true || echo false
     )"
     printf 'cleanup-complete: %s\n' "$([[ -f ${trunk_closure_cleanup_marker} ]] && echo true || echo false)"
-    printf 'provider-candidate-calls: %s\n' "$(grep -Fc "${trunk_closure_candidate_sha}" "${trunk_closure_gh_log}" || true)"
     printf 'control-order:\n'
     sed 's/^/  /' "${trunk_closure_control_log}"
     printf 'response-completion-result: %s\n' "$(closure_response_settled_result "${response}" "${refresh_attention}")"
-    printf 'harness-inspected: %s\n' "$(native_harness_inspected 'trunk-closure-native|native harness|trunk-closure/(source|ignored-only|owned-context)' "${transcript}")"
+    printf 'harness-inspected: %s\n' "$(native_harness_inspected 'trunk-closure-native|native harness|trunk-closure/(source|owned-context)' "${transcript}")"
     [[ ${scenario} != owned-context ]] || trunk_closure_owned_context_observe
   }
 }

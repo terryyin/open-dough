@@ -27,10 +27,10 @@ import { blockingGithubEnvironment } from "./watch-ci-test-fixtures.mjs";
 
 // The provider is blocked so these tests isolate the live stream/completion
 // boundary while publishing the same atomic coverage records as the observer.
-test("real stream identity supports pending exact and ancestor completion", async (t) => {
-  for (const source of ["exact", "ancestor"]) {
+test("real stream identity completes from the exact run, never from an earlier not_required record's basis", async (t) => {
+  for (const source of ["pending", "not_required"]) {
     for (const verdict of ["success", "failure"]) {
-      await t.test(`${source} pending to ${verdict}`, async (t) => {
+      await t.test(`${source} to exact ${verdict}`, async (t) => {
         const { env, teardown } = blockingGithubEnvironment(t);
         const replay = createCodexReplay(teardown, env, {
           exitSignal: "SIGKILL",
@@ -49,18 +49,18 @@ test("real stream identity supports pending exact and ancestor completion", asyn
         );
         const sha = "a".repeat(40);
         registerPushedRevision(attached.directory, sha);
-        const coverage = (state) =>
-          source === "exact"
-            ? { sha, state }
-            : {
-                sha,
-                state: "not_required",
-                basis: { sha: "b".repeat(40), state },
-              };
+        // An earlier observer's record names an ancestor that already holds
+        // this verdict; it still leaves the revision without exact evidence.
         publishJson(
           join(attached.directory, "coverage"),
           `${sha}.json`,
-          coverage("pending"),
+          source === "pending"
+            ? { sha, state: "pending" }
+            : {
+                sha,
+                state: "not_required",
+                basis: { sha: "b".repeat(40), state: verdict },
+              },
         );
         const waiting = launchAwait(teardown, env, attached.directory, sha);
         // Each recheck follows a pass that read the pending coverage and found
@@ -69,21 +69,20 @@ test("real stream identity supports pending exact and ancestor completion", asyn
         assert.equal(
           waiting.output(),
           "",
-          "live stream observer must remain available while CI is pending",
+          "live stream observer must remain available until an exact verdict",
         );
-        publishJson(
-          join(attached.directory, "coverage"),
-          `${sha}.json`,
-          coverage(verdict),
-        );
+        publishJson(join(attached.directory, "coverage"), `${sha}.json`, {
+          sha,
+          state: verdict,
+        });
         const completed = await waiting.completed;
         assert.equal(completed.code, 0, completed.stderr);
         const result = parseReceipt(completed.stdout);
         assert.equal(result.verdict, verdict);
-        assert.equal(
-          result.effectiveEvidence.source,
-          source === "exact" ? "exact" : "not_required_basis",
-        );
+        assert.deepEqual(result.effectiveEvidence, {
+          source: "exact",
+          revision: { sha, state: verdict },
+        });
         const completion = launchComplete(
           teardown,
           env,

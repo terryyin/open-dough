@@ -1,7 +1,8 @@
 // Done Story Branch publishers for Intent CI comparison Landed equivalent-
 // build cases (../../../e2e/intent/intent-ci-comparison-skipped-landed.spec.ts): a
-// planning-only landing with parent proof and the same without parent proof.
-// The declared history also covers a code landing with no run
+// planning-only landing whose run CI reported as skipped, with parent proof
+// and the same without parent proof.
+// The declared history also covers a landing with no run
 // (./missingLandedRun.ts).
 import type { Page } from "@playwright/test";
 import { queuedReadyRepository } from "../../../Distribution/tests/support/queued-repository.mjs";
@@ -17,7 +18,6 @@ import {
 } from "./completedStoryThroughInterleaving.ts";
 import type { StartOrigin } from "./startOrigin.ts";
 import { queuedIdentity } from "./startOrigin.ts";
-import { withComparisonCiWorkflow } from "./storyCiComparisonBaseline.ts";
 import {
   serveActionsFor,
   wall,
@@ -36,28 +36,21 @@ export type SkippedLandingSetup = StoryCiComparisonSetup & {
   readonly olderBaseline: string;
 };
 
-// Trunk-first landing with no run at the merge. A planning-only landing may
-// reuse the first parent's build, while a code landing has no equivalent.
+// Trunk-first planning-only landing with no run at the merge until a case
+// supplies one.
 export function unbuiltStoryLandingRepository(
-  branchChange: "planning" | "code",
   base: RepositoryBuilder<string> = queuedReadyRepository(),
 ) {
   const completion = freshYuiCompletion();
-  const branchFiles =
-    branchChange === "planning"
-      ? { ".planning/landing-note.md": "docs-only landing\n" }
-      : { "dashboard/landed.ts": "code at landing\n" };
-  return withComparisonCiWorkflow(base)
+  const branchFiles = { ".planning/landing-note.md": "docs-only landing\n" };
+  return base
     .withRevision("built baseline", {
       message: "ship a built revision",
       files: { "src/built.ts": "built before story\n" },
     })
     .withRevision("claim", yuiClaim(storyBranch))
     .withRevision("branch tip", {
-      message:
-        branchChange === "planning"
-          ? "planning-only branch tip"
-          : "code change on branch",
+      message: "planning-only branch tip",
       author,
       files: branchFiles,
     })
@@ -104,7 +97,7 @@ export function unbuiltStoryLanding(origin: StartOrigin) {
   };
 }
 
-async function serveLandingWithoutRun(
+async function serveProviderSkippedLanding(
   page: Page,
   origin: StartOrigin,
   parentProof: "summary" | "none",
@@ -146,7 +139,15 @@ async function serveLandingWithoutRun(
       [branchSide]: [
         wall(branchSide, 102, "2026-11-05T13:00:00Z", "2026-11-05T13:03:20Z"),
       ],
-      [landingMerge]: [],
+      [landingMerge]: [
+        wall(
+          landingMerge,
+          202,
+          "2026-11-05T13:40:00Z",
+          "2026-11-05T13:40:00Z",
+          "skipped",
+        ),
+      ],
       [completion]: [
         wall(completion, 103, "2026-11-05T14:00:00Z", "2026-11-05T14:04:00Z"),
       ],
@@ -180,12 +181,12 @@ export async function serveSkippedPlanningLanding(
   page: Page,
   origin: StartOrigin,
 ): Promise<SkippedLandingSetup> {
-  return serveLandingWithoutRun(page, origin, "summary");
+  return serveProviderSkippedLanding(page, origin, "summary");
 }
 
 export async function serveSkippedLandingWithoutProof(
   page: Page,
   origin: StartOrigin,
 ): Promise<SkippedLandingSetup> {
-  return serveLandingWithoutRun(page, origin, "none");
+  return serveProviderSkippedLanding(page, origin, "none");
 }

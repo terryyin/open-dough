@@ -93,7 +93,7 @@ export async function performDoneComparison(
             "No completed CI build was found at the final branch revision or a later story-side ancestor within the story's start bound.",
           );
   // Story Branch Mode: exact landing (merge or fast-forward tip), except a
-  // confirmed skip may use that landing's equivalent build proof only and a
+  // provider-reported skip may use that landing's equivalent build proof only and a
   // cancelled landing the nearest later trunk build's proof. Trunk
   // Mode keeps the completion ancestor walk (usable-proof gate).
   const fastForward =

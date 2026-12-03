@@ -1,8 +1,7 @@
-// An ignored-only accepted B whose applicable ancestor A failed. When A is
-// another writer's revision and B's same-target descendant C ran green, the
-// integrated state is validated at C and B completes. A failure on one of this
-// execution's own registered revisions stays a failure even then, and without
-// such a C the other writer's failure still stands.
+// A docs-only accepted B with no exact run, whose parent A failed. A's run
+// never decides B: B completes only once its same-target descendant C ran
+// green under the declared policy, and a failure of A registered by this
+// execution stays A's own verdict beside B's.
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,11 +15,7 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import {
-  acceptedWorkflow,
-  describedRepository,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
+import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 const request = (root) => ({
   mode: "execution",
@@ -51,22 +46,22 @@ const readCurrentAttempt = async (listed) => ({
 });
 
 async function failedBasisHistory(t) {
-  const { repo, revisions } = await describedRepository(
-    t,
+  const repository = await materializeRepository(
     makeMe.aRepository
       .withRevision("a", {
         backlog: null,
-        files: { [workflowPath]: acceptedWorkflow, "app.js": "a\n" },
+        files: { "app.js": "a\n" },
       })
       .withRevision("b", { files: { "docs/b.md": "b\n" } })
       .withRevision("c", { files: { "app.js": "c\n" } })
       .please(),
   );
-  return { repo, ...revisions };
+  t.after(repository.cleanup);
+  return { repo: repository.integration, ...repository.revisions };
 }
 
 // Completes B after one poll over `runs`, with `registered` this execution's
-// own pushed revisions besides B.
+// own pushed revisions besides B, and returns every recorded own state.
 async function complete(t, repo, b, runs, registered = []) {
   const storage = mkdtempSync(join(tmpdir(), "ci-failed-basis-"));
   t.after(() => rmSync(storage, { recursive: true, force: true }));
@@ -78,9 +73,9 @@ async function complete(t, repo, b, runs, registered = []) {
     readCurrentAttempt,
   });
   const record = readRevisionCoverage(directory).find(({ sha }) => sha === b);
-  assert.equal(record.state, "not_required");
+  assert.equal(record.state, "undiscovered");
   let now = 0;
-  return awaitRevision(directory, b, {
+  const completion = await awaitRevision(directory, b, {
     root: repo,
     storage,
     deadlineMs: 20,
@@ -90,43 +85,43 @@ async function complete(t, repo, b, runs, registered = []) {
     },
     workerLiveness: () => "alive",
   });
+  return { completion, own: readRevisionCoverage(directory) };
 }
 
-test("docs-only B on another writer's failed ancestor completes once a descendant validates the integrated state", async (t) => {
+test("docs-only B on a failed unregistered parent completes only from a validated descendant", async (t) => {
   const { repo, a, b, c } = await failedBasisHistory(t);
-  const completion = await complete(t, repo, b, [
+  const { completion, own } = await complete(t, repo, b, [
     run(c, 3, "success"),
     run(a, 1, "failure"),
   ]);
   assert.equal(completion.verdict, "success");
   assert.equal(completion.effectiveEvidence.source, "integrated_state");
-  assert.deepEqual(completion.effectiveEvidence.accepted.basis, {
-    sha: a,
-    state: "failure",
-  });
+  assert.equal(completion.effectiveEvidence.accepted.state, "undiscovered");
+  assert.equal(completion.effectiveEvidence.accepted.basis, undefined);
   assert.equal(completion.effectiveEvidence.validated.sha, c);
+  assert.deepEqual(
+    own.map(({ sha }) => sha),
+    [b],
+  );
 });
 
-test("docs-only B on another writer's failed ancestor stays a failure while no descendant validates it", async (t) => {
+test("docs-only B on a failed unregistered parent stays without a verdict while no descendant validates it", async (t) => {
   const { repo, a, b } = await failedBasisHistory(t);
-  const completion = await complete(t, repo, b, [run(a, 1, "failure")]);
-  assert.equal(completion.verdict, "failure");
-  assert.equal(completion.effectiveEvidence.source, "not_required_basis");
+  const { completion } = await complete(t, repo, b, [run(a, 1, "failure")]);
+  assert.equal(completion.verdict, undefined);
 });
 
-test("docs-only B on this execution's own failed revision stays a failure despite a green descendant", async (t) => {
+test("a separately registered failed parent keeps its own failure while B completes from the validated descendant", async (t) => {
   const { repo, a, b, c } = await failedBasisHistory(t);
-  const completion = await complete(
+  const { completion, own } = await complete(
     t,
     repo,
     b,
     [run(c, 3, "success"), run(a, 1, "failure")],
     [a],
   );
-  assert.equal(completion.verdict, "failure");
-  assert.equal(completion.effectiveEvidence.source, "not_required_basis");
-  assert.deepEqual(completion.effectiveEvidence.basis, {
-    sha: a,
-    state: "failure",
-  });
+  assert.equal(completion.verdict, "success");
+  assert.equal(completion.effectiveEvidence.validated.sha, c);
+  assert.equal(own.find(({ sha }) => sha === a).state, "failure");
+  assert.equal(own.find(({ sha }) => sha === b).state, "undiscovered");
 });

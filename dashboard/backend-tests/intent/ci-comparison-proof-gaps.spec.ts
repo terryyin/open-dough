@@ -186,11 +186,10 @@ for (const position of [30, 31]) {
             }
           : {
               kind: "none",
-              explanation: `No build at ${storyStart.slice(0, 7)}: the workflow at that revision could not be read.`,
+              explanation: `No build at ${storyStart.slice(0, 7)}: CI has no run for this revision.`,
             },
     });
-    // Status classification may inspect an ancestor as a diff basis; the
-    // endpoint's proof search must still exclude the build beyond its bound.
+    // The endpoint's proof search excludes the build beyond its bound.
     expect(evidence.reads.proofs.map((read) => read.runId)).toEqual(
       position === 30 ? [1] : [],
     );

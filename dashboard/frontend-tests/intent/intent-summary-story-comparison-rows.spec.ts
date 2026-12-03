@@ -81,7 +81,7 @@ test("Summary labels stay audible in browse mode and entry cues keep their indep
       - listitem:
         - text: Baseline No build
         - code: aaaaaaa
-        - text: ", No build at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: the workflow at that revision could not be read."
+        - text: ", No build at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: CI has no run for this revision."
       - listitem:
         - text: Branch
         - code: bbbbbbb
@@ -151,8 +151,7 @@ test("a nested Summary marks a file changed only by its owning merge while keepi
 });
 
 test("Summary names a skipped Baseline beside its ancestor and exposes its complete status on hover and to browse reading", async () => {
-  const skippedAt =
-    "Skipped at ddddddd because CI ignores every change since its nearest built ancestor aaaaaaa.";
+  const skippedAt = "Skipped at ddddddd (CI reported the run as skipped).";
   const story = makeMe.aComparedStory
     .inSummaryScope()
     .withBaseline({

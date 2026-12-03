@@ -42,6 +42,10 @@ const keptRunSchema = z.object({
 
 export type KeptRun = z.infer<typeof keptRunSchema>;
 
+// The run the CI provider reported as skipped at a landing, kept as the
+// evidence of the build or gap resting on it (`./landedCiProviderSkip.ts`).
+const providerSkipShape = { skippedRun: keptRunSchema.optional() };
+
 const invalidSummary = (detail: string): CiProofUnavailable => ({
   kind: "unavailable",
   reason: "invalid",
@@ -111,6 +115,7 @@ export const observationSchema = z.discriminatedUnion("kind", [
     kind: z.literal("build"),
     build: z.string().min(1),
     selection: buildSelectionSchema,
+    ...providerSkipShape,
   }),
   z.object({
     kind: z.literal("gap"),
@@ -118,9 +123,7 @@ export const observationSchema = z.discriminatedUnion("kind", [
     explanation: z.string().min(1),
     requestedStatus: requestedRevisionCiStatusSchema.optional(),
     build: namedBuildSchema.optional(),
-    // Set after one reopen attempt under timed wall-time reuse
-    // (`./landedCiNoProofReopen.ts`).
-    reuseSettled: z.literal(true).optional(),
+    ...providerSkipShape,
   }),
   z.object({
     kind: z.literal("pending"),
@@ -133,8 +136,11 @@ export const observationSchema = z.discriminatedUnion("kind", [
 export type Observation = z.infer<typeof observationSchema>;
 
 // What a landing finally resolved to under the Landed rule: a completed
-// build, or a gap that no later read changes (`finalSlot`).
-type FinalResolution = FinalSlot<RevisionBuildSlot>;
+// build, or a gap that no later read changes (`finalSlot`), with the run the
+// CI provider reported as skipped at the landing when the slot rests on it.
+type FinalResolution = FinalSlot<RevisionBuildSlot> & {
+  readonly skippedRun?: KeptRun;
+};
 
 // What a landing waits for while its resolution is not final.
 export type PendingResolution = Extract<Observation, { kind: "pending" }>;
@@ -156,7 +162,7 @@ export function keptRunOf(run: KeptRun): KeptRun {
 // Why no build measures a landing whose final resolution is a gap: the CI
 // proof of the build that would have stood for it expired, or could not be
 // read or used; that build, with its timing, published none; its own build
-// was cancelled or timed out; a confirmed skip found no equivalent build, or
+// was cancelled or timed out; a provider-reported skip found no equivalent build, or
 // one without timing; otherwise CI did not build it.
 function unmeasuredReasonOf(
   gap: Exclude<FinalResolution, { kind: "build" }>,
@@ -191,6 +197,10 @@ function namedBuildOf(
 // build its CI read named neither of, its revision.
 export { buildKeyOf } from "../src/landedCiBuildKey.ts";
 
+// The provider-reported skipped run a resolution rests on, when it names one.
+const skippedRunOf = ({ skippedRun }: FinalResolution) =>
+  skippedRun === undefined ? {} : { skippedRun };
+
 // What `resolution` is kept as: its observation, and the build it resolved
 // to with that build's key.
 export function keptResolution(resolution: LandedResolution): {
@@ -211,13 +221,19 @@ export function keptResolution(resolution: LandedResolution): {
           ? {}
           : { requestedStatus: resolution.requestedStatus }),
         ...(named === undefined ? {} : { build: named }),
+        ...skippedRunOf(resolution),
       },
     };
   }
   const key = buildKeyOf(resolution);
   const { revision, state, runBranch, startedAt, completedAt } = resolution;
   return {
-    observed: { kind: "build", build: key, selection: resolution.selection },
+    observed: {
+      kind: "build",
+      build: key,
+      selection: resolution.selection,
+      ...skippedRunOf(resolution),
+    },
     build: [
       key,
       {

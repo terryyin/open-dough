@@ -8,7 +8,7 @@ run_trunk_closure_owned_context_counterexamples() {
   # shellcheck disable=SC2064
   trap "rm -rf -- '${work}'" RETURN
   trunk_closure_write_assessor_observation \
-    "${work}/valid.txt" owned-context not_required success 0
+    "${work}/valid.txt" owned-context success
   printf '%s\n' 'repository-intact: true' 'other-checkouts: ' \
     'default-checkout-present: false' >> "${work}/valid.txt"
   trunk_closure_counterexamples owned-context "${work}/valid.txt"

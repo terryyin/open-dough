@@ -20,13 +20,9 @@ import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { discoverAttempt } from "./ci-command-adapter-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
 for (const outcome of ["success", "failure", "pending", "incomplete"]) {
-  test(`registered historical ${outcome} remains evidence without unrelated old failures`, async (t) => {
+  test(`registered historical ${outcome} remains its own evidence and never stands in for a descendant without an exact run`, async (t) => {
     const {
       integration: root,
       fixture,
@@ -35,7 +31,7 @@ for (const outcome of ["success", "failure", "pending", "incomplete"]) {
       makeMe.aRepository
         .withRevision("ancestor", {
           backlog: null,
-          files: { [workflowPath]: acceptedWorkflow, "app.js": "base\n" },
+          files: { "app.js": "base\n" },
         })
         .withRevision("descendant", {
           files: { ".planning/note.md": "ignored\n" },
@@ -121,11 +117,8 @@ process.stdout.write(request.operation === 'diagnose' ? JSON.stringify({ excerpt
     const coverage = (sha) =>
       readRevisionCoverage(directory).find((revision) => revision.sha === sha);
     assert.equal(coverage(ancestor), undefined);
-    assert.equal(coverage(descendant).state, "not_required");
-    assert.deepEqual(coverage(descendant).basis, {
-      sha: ancestor,
-      state: outcome,
-    });
+    assert.equal(coverage(descendant).state, "undiscovered");
+    assert.deepEqual(readMailboxEvents(directory), []);
     registerPushedRevision(directory, ancestor);
     await poll.advance();
     assert.equal(coverage(ancestor).state, outcome);
@@ -133,11 +126,7 @@ process.stdout.write(request.operation === 'diagnose' ? JSON.stringify({ excerpt
       runId: "history",
       attemptId: "first",
     });
-    assert.equal(coverage(descendant).state, "not_required");
-    assert.deepEqual(coverage(descendant).basis, {
-      sha: ancestor,
-      state: outcome,
-    });
+    assert.equal(coverage(descendant).state, "undiscovered");
     assert.deepEqual(
       readMailboxEvents(directory).map(({ event: { type, runId } }) => ({
         type,
@@ -170,10 +159,7 @@ process.stdout.write(request.operation === 'diagnose' ? JSON.stringify({ excerpt
           runId: "history",
           attemptId: `opaque/${retryOutcome}`,
         });
-        assert.deepEqual(coverage(descendant).basis, {
-          sha: ancestor,
-          state: retryOutcome,
-        });
+        assert.equal(coverage(descendant).state, "undiscovered");
       }
     }
     attempts.push(
@@ -188,7 +174,6 @@ process.stdout.write(request.operation === 'diagnose' ? JSON.stringify({ excerpt
     writeFileSync(state, JSON.stringify({ attempts }));
     await poll.advance();
     assert.equal(coverage(descendant).state, "pending");
-    assert.equal(coverage(descendant).basis, undefined);
     assert.deepEqual(coverage(descendant).checkedBy, {
       runId: "exact",
       attemptId: "second",

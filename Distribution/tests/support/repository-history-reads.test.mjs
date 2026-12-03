@@ -55,20 +55,6 @@ test("described trunk and branch history reads match an independent real reposit
       ).map((sha) => names[sha]),
       await memory.laterTrunk("base", "merge", 3),
     );
-    assert.equal(
-      await real.workflowAt(
-        repository.revisions.work,
-        ".github/workflows/ci.yml",
-      ),
-      await memory.workflowAt("work", ".github/workflows/ci.yml"),
-    );
-    assert.deepEqual(
-      await real.changesBetween(
-        repository.revisions.base,
-        repository.revisions.work,
-      ),
-      await memory.changesBetween("base", "work"),
-    );
   } finally {
     await repository.cleanup();
   }

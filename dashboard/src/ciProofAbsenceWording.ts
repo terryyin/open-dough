@@ -97,7 +97,7 @@ function sizedTooLargeLine(
   return words(proof.limitBytes, proof.sizeBytes);
 }
 
-// Landed confirmed-skip path: why the equivalent build's proof cannot be used.
+// Landed provider-reported skip path: why the equivalent build's proof cannot be used.
 export function equivalentBuildUnavailableLine(
   revision: string,
   absence: CiProofUnavailable | CiProofUnavailableReason,
