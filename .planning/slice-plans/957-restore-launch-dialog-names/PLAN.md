@@ -6,8 +6,8 @@
 ## Provenance
 
 This retrospective correction follows
-[SEED-300#express-launch-test-intent-through-page-objects](../../seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects),
-whose plan is `586-launch-test-intent` and whose reviewed commits run from
+[SEED-300#express-launch-test-intent-through-page-objects](https://github.com/terryyin/open-dough/blob/595126811a8605998a02dab2b015871a48edaeaf/.planning/seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects),
+whose plan is recoverable at `595126811:.planning/slice-plans/586-launch-test-intent/PLAN.md` and whose reviewed commits run from
 `a540e39f` to `d92196a2` above the Take `5c724d666`. Its plan decision says
 the case supplies the expected copy, accessible name, timing order, native
 request and Git or record facts. Its goal is one page-object edit site per

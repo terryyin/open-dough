@@ -31,7 +31,6 @@ intent introduced or affected by a newly developed story.
 - [Shrink the Sessions overview response](seeds/SEED-457-dashboard-traffic-follow-ups.md#shrink-the-sessions-overview-response) — SEED-457#shrink-the-sessions-overview-response ([plan](slice-plans/950-shrink-the-sessions-overview-response/PLAN.md))
 - [Report a missing exact run without inferring coverage](seeds/SEED-423-shrink-the-installed-distribution.md#report-a-missing-exact-run-without-inferring-coverage) — SEED-423#report-a-missing-exact-run-without-inferring-coverage ([plan](slice-plans/953-report-a-missing-exact-run-without-inferring-coverage/PLAN.md))
 - [Keep one browser test group roster and group-named helpers](seeds/SEED-334-product-wide-end-to-end-tests.md#keep-one-browser-test-group-roster) — SEED-334#keep-one-browser-test-group-roster ([plan](slice-plans/617-keep-one-browser-test-group-roster/PLAN.md))
-- [Express launch dialog and startup test intent through page objects](seeds/SEED-300-dashboard-test-page-objects.md#express-launch-test-intent-through-page-objects) — SEED-300#express-launch-test-intent-through-page-objects ([plan](slice-plans/586-launch-test-intent/PLAN.md))
 
 ## Backlog list
 
