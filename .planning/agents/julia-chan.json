@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Julia-chan",
+  "email": "julia-chan@example.org",
+  "identity": "SEED-334#keep-one-browser-test-group-roster",
+  "mode": "story-branch",
+  "branch": "claude/keep-one-browser-test-group-roster-and-group-nam",
+  "host": "claude"
+}
