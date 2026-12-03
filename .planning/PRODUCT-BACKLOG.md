@@ -34,6 +34,7 @@ intent introduced or affected by a newly developed story.
 
 ## Backlog list
 
+- [Route the Codex launch case's Start through its owner](seeds/SEED-300-dashboard-test-page-objects.md#route-codex-launch-start-through-owner) — SEED-300#route-codex-launch-start-through-owner
 - [Retire inferred coverage residue](seeds/SEED-423-shrink-the-installed-distribution.md#retire-inferred-coverage-residue) — SEED-423#retire-inferred-coverage-residue
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me
 - [Start Cursor slices from complete Task briefs](seeds/SEED-345-session-token-efficiency.md#start-cursor-slices-from-complete-task-briefs) — SEED-345#start-cursor-slices-from-complete-task-briefs
