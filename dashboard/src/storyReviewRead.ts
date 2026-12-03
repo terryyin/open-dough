@@ -31,14 +31,18 @@ export interface PublishedSessionReviewRead {
   readonly run?: string;
 }
 
-// An explicit historical session review: the project, a UUID its session
-// history recovered, the pin that history answered and, for a record of
-// several ranges, the selected range's position. The recovered record alone
-// names the story and the recorded pairs.
-export interface HistoricalSessionReviewRead {
+// The recovered session a historical read names: the project, a UUID its
+// session history recovered and the pin that history answered. The recovered
+// record alone names the story and the recorded pairs.
+export interface HistoricalSessionScope {
   readonly source: string;
   readonly recovered: string;
   readonly pin: string;
+}
+
+// An explicit historical session review and, for a record of several ranges,
+// the selected range's position.
+export interface HistoricalSessionReviewRead extends HistoricalSessionScope {
   readonly run?: string;
 }
 

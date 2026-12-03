@@ -3,6 +3,7 @@
 // handler (`storyReview` in `./storyReview.ts`).
 import type {
   HistoricalSessionReviewRead,
+  HistoricalSessionScope,
   PublishedSessionReviewRead,
   StoryReviewRead,
 } from "../src/storyReviewRead.ts";
@@ -41,13 +42,24 @@ function historicalSessionReviewRead(url: URL): HistoricalSessionReviewRead {
     ["source", "recovered", "pin", ...(run === null ? [] : ["run"])],
     "review",
   );
+  requireCanonicalRun(run);
+  return {
+    ...historicalSessionScope(params),
+    ...(run === null ? {} : { run }),
+  };
+}
+
+// The recovered session a historical review or file read names: the project,
+// a well-formed UUID and the history's commit pin.
+export function historicalSessionScope(
+  params: URLSearchParams,
+): HistoricalSessionScope {
   const source = params.get("source") ?? "";
   const recovered = params.get("recovered") ?? "";
   const pin = params.get("pin") ?? "";
   if (!isSessionId(recovered) || !commitIdSchema.safeParse(pin).success)
     throw new RefusedRequest(400, "The historical session read is malformed.");
-  requireCanonicalRun(run);
-  return { source, recovered, pin, ...(run === null ? {} : { run }) };
+  return { source, recovered, pin };
 }
 
 function identityReviewRead(

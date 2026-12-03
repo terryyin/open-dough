@@ -7,6 +7,7 @@ import {
   type ReviewedPublishedSessionSubject,
   type ReviewedWorkSubject,
 } from "./reviewedWorkSubject.ts";
+import type { HistoricalSessionScope } from "./storyReviewRead.ts";
 
 // The reviewed work a file read names: a story or ad hoc session, with the
 // retained pair a historical comparison names.
@@ -36,6 +37,11 @@ export interface ReviewedFileRead extends ReviewedWork, ReviewedPairFile {}
 export interface PublishedSessionFileRead extends ReviewedPairFile {
   readonly subject: ReviewedPublishedSessionSubject;
 }
+
+// A recovered session's file read: one recorded pair's file. The recovered
+// record alone authorizes the pair.
+export interface HistoricalSessionFileRead
+  extends HistoricalSessionScope, ReviewedPairFile {}
 
 export function reviewedFileQuery(
   read: ReviewedFileRead,

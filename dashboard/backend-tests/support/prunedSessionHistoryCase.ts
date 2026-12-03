@@ -14,6 +14,10 @@ import { sessionRecordPathBeside } from "../../../Distribution/src/skills/dough-
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { knownSource } from "../../server/sessionAdmission.ts";
+import { performPublishedSessionHistoryRead } from "../../server/publishedSessionHistoryRead.ts";
+import { ProjectRefresh } from "../../server/projectRefresh.ts";
+import { parseRequestedRead } from "../../server/requestedRead.ts";
+import type { PublishedSessionRecord } from "../../src/publishedSessionRecord.ts";
 import { commitDeclaredRevision } from "../../../Distribution/tests/support/repository-revision-commit.mjs";
 import { git } from "../../../Distribution/src/skills/dough-execute-plan/scripts/publication-git.mjs";
 import {
@@ -157,5 +161,39 @@ export async function aPrunedTwoRangeSession(
       })
       .please(),
   );
-  return { source: knownSource("open-dough"), record: recorded, first, second };
+  return {
+    source: knownSource("open-dough"),
+    record: recorded,
+    first,
+    second,
+    machine: fixture,
+  };
+}
+
+// The pin the project's first session history page answers, holding the
+// opened record.
+export async function historyPin({
+  source,
+  record,
+}: {
+  readonly source: ReturnType<typeof knownSource>;
+  readonly record: PublishedSessionRecord;
+}) {
+  const read = parseRequestedRead(new URLSearchParams({ sessions: "history" }));
+  if (read.kind !== "published-session-history")
+    throw new Error(`Expected a session history read: ${read.kind}`);
+  const outcome = await performPublishedSessionHistoryRead(
+    source,
+    read,
+    new ProjectRefresh(),
+    new AbortController().signal,
+    now,
+  );
+  if (outcome.kind !== "answered" || !("sessionHistory" in outcome.answer))
+    throw new Error("Expected a session history answer.");
+  const history = outcome.answer.sessionHistory;
+  if (history.kind !== "answered") throw new Error(history.reason);
+  if (!history.sessions.some((s) => s.sessionId === record.sessionId))
+    throw new Error("The history does not hold the opened record.");
+  return history.pin;
 }

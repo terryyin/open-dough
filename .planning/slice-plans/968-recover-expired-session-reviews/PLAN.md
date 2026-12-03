@@ -130,7 +130,12 @@ Disposition: proved by slice 2: session-history.spec.ts "opened at 400% zoom, Se
 ### G7. Malformed historical read refusal unobserved (refactor pass, slice 3)
 Reported: slice 3 — "No test refuses a malformed `recovered` or `pin` on the historical read"
 Story clause: "Opening a session shows its original published ranges"
-Disposition: receiving slice 4
+Disposition: proved by slice 4: published-session-historical-file.spec.ts "refuses a historical read on <endpoint> naming malformed …" for the review, file and file text routes
+
+### G8. Recovered file read when the history cannot be read
+Reported: slice 4 — "No test covers a recovered file read when the history itself cannot be read; the code refuses it with 409."
+Story clause: "lets the developer inspect the files and diffs for each range"
+Disposition: no user cost "A developer can find and review what a session published after its record has aged out and been pruned": a file read follows a review already answered at the same pin from the local Review repository, whose fetches never remove pinned history, so the state needs local repository damage and the read is still refused rather than answered from another record
 
 ## Ordered slices
 
@@ -188,7 +193,7 @@ without a sync. Current and historical ranges share `recordedRangeReview`.
 
 ### 4. Read a recovered session's file diff
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add
 `dashboard/backend-tests/review/published-session-historical-file.spec.ts`
 for the fourth proof row, exercising the file response with real Git
@@ -196,6 +201,10 @@ objects and an admission attempt outside the recovered record's scope.
 
 Behavior: Given an opened historical comparison, a file in that exact
 recorded pair can be inspected. Mismatched file requests are refused.
+
+Learnings: current and recovered sessions share `admitRecordedFile`; review
+and file reads share `historicalSessionScope`. The current-route expired
+UUID refusal proves expiry only after a history read confirms the trunk.
 
 ### 5. Open the recovered comparison from history
 Type: Behavior

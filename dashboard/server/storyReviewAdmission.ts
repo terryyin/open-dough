@@ -8,16 +8,19 @@ import {
 } from "./storyReviewHistoricalFileAdmission.ts";
 import type { ReviewedFileInput } from "./storyReviewInput.ts";
 import { admitChosenSessionsFile } from "./publishedSessionsCombined.ts";
+import { admitRecoveredSessionFile } from "./publishedSessionHistoricalReview.ts";
 import { reviewRepositoryPath } from "./reviewRepository.ts";
 import { RefusedRequest } from "./localOrigin.ts";
 import { requirePublishedHead } from "./storyReviewPublishedAdmission.ts";
 
 // Admit the read file against its subject's comparison: a story's
-// published completion, landed run, or published session.
+// published completion, landed run, or published or recovered session.
 export async function admitReviewedFile(
   input: ReviewedFileInput,
   signal: AbortSignal,
 ): Promise<AdmittedReviewedFile> {
+  if ("recovered" in input.read)
+    return admitRecoveredSessionFile(input.read, signal);
   if ("published" in input) {
     const { subject, ...file } = input.read;
     return admitChosenSessionsFile(

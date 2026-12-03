@@ -1,6 +1,7 @@
 // Review adapts a story read or a named session of that story.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type {
+  HistoricalSessionFileRead,
   PublishedSessionFileRead,
   ReviewedFileRead,
 } from "../src/reviewedFileRead.ts";
@@ -42,7 +43,8 @@ export type StoryReviewInput =
     };
 
 export type ReviewedFileInput =
-  | { readonly read: ReviewedFileRead }
+  // A recovered session's file reads at its history's pin; it asks no fetch.
+  | { readonly read: ReviewedFileRead | HistoricalSessionFileRead }
   | PublishedSessionInput<PublishedSessionFileRead>;
 
 export const openSyncDeadline = (
@@ -54,9 +56,10 @@ export const openSyncDeadline = (
 
 // A file read admits against the last confirmed trunk, with no remote request.
 export async function reviewedFileInput(
-  read: ReviewedFileRead,
+  read: ReviewedFileRead | HistoricalSessionFileRead,
   signal: AbortSignal,
 ): Promise<ReviewedFileInput> {
+  if ("recovered" in read) return { read };
   const { subject } = read;
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   return {

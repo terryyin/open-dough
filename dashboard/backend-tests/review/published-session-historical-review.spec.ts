@@ -5,9 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { launchExactReads } from "../../server/launchExactReads.ts";
-import { performPublishedSessionHistoryRead } from "../../server/publishedSessionHistoryRead.ts";
 import { ProjectRefresh } from "../../server/projectRefresh.ts";
-import { parseRequestedRead } from "../../server/requestedRead.ts";
 import { storyReview } from "../../server/storyReview.ts";
 import { reviewInput } from "../../server/storyReviewInput.ts";
 import {
@@ -16,33 +14,12 @@ import {
 } from "../../src/storyReviewContract.ts";
 import {
   aPrunedTwoRangeSession,
-  now,
+  historyPin,
 } from "../support/prunedSessionHistoryCase.ts";
 
 type Opened = Awaited<ReturnType<typeof aPrunedTwoRangeSession>>;
 
 const signal = () => new AbortController().signal;
-
-// The pin the project's first session history page answers, holding the
-// opened record.
-async function historyPin({ source, record }: Opened) {
-  const read = parseRequestedRead(new URLSearchParams({ sessions: "history" }));
-  if (read.kind !== "published-session-history")
-    throw new Error(`Expected a session history read: ${read.kind}`);
-  const outcome = await performPublishedSessionHistoryRead(
-    source,
-    read,
-    new ProjectRefresh(),
-    signal(),
-    now,
-  );
-  if (outcome.kind !== "answered" || !("sessionHistory" in outcome.answer))
-    throw new Error("Expected a session history answer.");
-  const history = outcome.answer.sessionHistory;
-  if (history.kind !== "answered") throw new Error(history.reason);
-  expect(history.sessions).toContainEqual(record);
-  return history.pin;
-}
 
 const admittedReview = async (query: Record<string, string>) => {
   const read = launchExactReads.get(storyReviewEndpoint);
