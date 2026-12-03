@@ -4,10 +4,8 @@ import {
   mkdtemp,
   readdir,
   realpath,
-  rename,
   rm,
   stat,
-  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,10 +14,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
-import {
-  createDashboardBackup,
-  listVerifiedDashboardBackups,
-} from "../server/dashboardBackup.ts";
+import { createDashboardBackup } from "../server/dashboardBackup.ts";
 import { readLaunchHistory } from "../server/launchHistory.ts";
 import {
   readStoredRecords,
@@ -250,20 +245,4 @@ test("keeps the completed session without restoring pending launch operations", 
   expect(await readdir(machineDashboardDirectory(restoredHome))).toEqual([
     "agent-launches.json",
   ]);
-});
-
-test("refuses a linked history directory even when it contains the original bytes", async () => {
-  keepLaunchStore(home, { [project.id]: [agedLaunch()] });
-  await replaceRecords((kept) => kept);
-  const backup = await createDashboardBackup(destination, { source });
-  const directory = path.join(backup.path, "launch-history");
-  const outside = path.join(scratch, "history-outside-backup");
-  await rename(directory, outside);
-  await symlink(outside, directory);
-
-  expect(await listVerifiedDashboardBackups(destination)).toEqual([]);
-  await expect(restore(backup.path)).rejects.toMatchObject({ code: 1 });
-  await expect(
-    stat(machineDashboardDirectory(restoredHome)),
-  ).rejects.toMatchObject({ code: "ENOENT" });
 });

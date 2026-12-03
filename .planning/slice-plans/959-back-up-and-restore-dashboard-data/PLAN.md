@@ -142,7 +142,7 @@ temporary home. Exercise the real retention write at the capture boundary and
 recover through the offline operation. The retained outcome reader sees the
 aged-out launch once with no native files in the new home. The existing
 launch-history age-out case continues to prove normal writer behavior.
-Accepted local proof: `slice-3-launch-history-canonical` passed 44 cases, authored lint and dashboard typecheck, including lock contention, retained outcome, pending-state exclusion and private nested restore.
+Accepted local proof: `slice-3-launch-history-canonical` passed 44 cases, authored lint and dashboard typecheck, including lock contention, retained outcome, pending-state exclusion and private nested restore. `slice-3-formatted-test-split` rechecked the launch and archive verification cases after relocating linked-directory refusal alongside missing-page refusal.
 
 ### 4. Recover saved token usage across usage migrations
 Type: Behavior
