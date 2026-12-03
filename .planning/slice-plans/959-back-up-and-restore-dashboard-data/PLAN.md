@@ -117,7 +117,7 @@ Accepted local proof: seven archive cases and 54 cases with the configuration an
 
 ### 2. Recover into a clean data directory
 Type: Behavior
-Status: planned
+Status: done
 
 With the dashboard stopped and a selected verified backup, the offline
 command verifies manifest version, allowed relative destinations and contents
@@ -131,6 +131,7 @@ Proof: Backend Vitest invokes the real offline command against a private
 HOME. A correct archive restores saved projects through normal project
 initialization. Rejected archives and occupied targets leave a sentinel and
 the earlier verified copy intact. Verify private modes after restore.
+Accepted local proof: `slice-2-offline-recovery` passed 12 restore and seven backup cases, authored lint and dashboard typecheck. Recovery command `npm run restore:dashboard -- <backup-directory>`.
 
 ### 3. Recover launches across the history transition
 Type: Behavior

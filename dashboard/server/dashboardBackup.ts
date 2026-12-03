@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
   mkdir,
   mkdtemp,
-  open,
   readdir,
   realpath,
   rename,
@@ -16,6 +15,7 @@ import {
   writeDashboardBackupArchive,
   type DashboardBackupManifest,
 } from "./dashboardBackupArchive.ts";
+import { syncDirectory } from "./dashboardBackupFiles.ts";
 import { localFolder } from "./localFolder.ts";
 import { machineDashboardDirectory } from "./machineHome.ts";
 
@@ -70,15 +70,6 @@ async function captureProjectDocuments(
     }
   }
   return files;
-}
-
-async function syncDirectory(directory: string): Promise<void> {
-  const handle = await open(directory, "r");
-  try {
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
 }
 
 function backupSummary(

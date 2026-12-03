@@ -4,6 +4,7 @@ import { lstat, open, readdir } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { projectConfigurationDocumentName } from "./configuredProjectDocument.ts";
+import { writePrivateFile } from "./dashboardBackupFiles.ts";
 
 export const backupProjectDocuments = [
   projectConfigurationDocumentName("development"),
@@ -59,16 +60,6 @@ async function requirePrivateDirectory(directory: string): Promise<void> {
     throw new Error(
       `The dashboard backup directory must be private: ${directory}`,
     );
-}
-
-async function writePrivateFile(file: string, bytes: Buffer): Promise<void> {
-  const handle = await open(file, "wx", 0o600);
-  try {
-    await handle.writeFile(bytes);
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
 }
 
 export async function writeDashboardBackupArchive(
