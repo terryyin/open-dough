@@ -44,6 +44,9 @@ label itself is the contract.
 ### Route the Codex launch case's Start through its owner
 
 **Identity:** SEED-300#route-codex-launch-start-through-owner
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/958-route-codex-launch-start/PLAN.md"}
+```
 
 #### Goal
 
