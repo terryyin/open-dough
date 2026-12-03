@@ -21,10 +21,6 @@ import {
 import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
 // A real temporary Git repository supplies the ancestry. GitHub stays faked
 // through watchCiExecution's own `gh` seam: this never injects a coverage
@@ -79,10 +75,7 @@ for (const declared of [false, true])
       makeMe.aRepository
         .withRevision("a", {
           backlog: null,
-          files: {
-            "app.js": "console.log('base');\n",
-            [workflowPath]: acceptedWorkflow,
-          },
+          files: { "app.js": "console.log('base');\n" },
         })
         // Ignored-only descendant of A.
         .withRevision("b", {

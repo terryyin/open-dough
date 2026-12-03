@@ -20,10 +20,6 @@ import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
 import { discoverAttempt } from "./ci-command-adapter-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
 for (const outcome of ["success", "failure", "pending", "incomplete"]) {
   test(`registered historical ${outcome} remains its own evidence and never stands in for a descendant without an exact run`, async (t) => {
@@ -35,7 +31,7 @@ for (const outcome of ["success", "failure", "pending", "incomplete"]) {
       makeMe.aRepository
         .withRevision("ancestor", {
           backlog: null,
-          files: { [workflowPath]: acceptedWorkflow, "app.js": "base\n" },
+          files: { "app.js": "base\n" },
         })
         .withRevision("descendant", {
           files: { ".planning/note.md": "ignored\n" },

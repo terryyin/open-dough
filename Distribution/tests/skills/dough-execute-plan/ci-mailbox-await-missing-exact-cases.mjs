@@ -14,10 +14,6 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 import { controllableSleep } from "./ci-observer-poll-sleep-test-fixtures.mjs";
 import { watchCiExecution } from "../../../src/skills/dough-execute-plan/scripts/watch-ci-execution.mjs";
 import {
@@ -44,7 +40,6 @@ test("docs-only revisions stay undiscovered while their unregistered parents suc
         backlog: null,
         files: {
           "application.js": "console.log('A');\n",
-          [workflowPath]: acceptedWorkflow,
         },
       })
       .withRevision("ignoredSuccess", {

@@ -24,11 +24,7 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import {
-  acceptedWorkflow,
-  describedRepository,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
+import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 // The coordinator commits `files` on its accepted history and publishes them.
 async function publishFiles(journey, files) {
@@ -47,7 +43,6 @@ async function publishFiles(journey, files) {
 test("declared policy: docs-only B whose replaced source ancestor A has no verdict completes as validated at C, then shuts down", async (t) => {
   const journey = await createIntegratedStateJourney(t);
   const a = await publishFiles(journey, {
-    ".github/workflows/ci.yml": acceptedWorkflow,
     "app.js": "a\n",
   });
   journey.recordRun(a, { state: "cancelled" });
@@ -116,20 +111,21 @@ test("declared policy: docs-only B whose replaced source ancestor A has no verdi
 // Coverage to await with real classification: the same B, judged from the
 // listed runs [C success, A cancelled] with C's current attempt green.
 test("without a declared policy, docs-only B on a replaced ancestor stays without a verdict; with one it completes", async (t) => {
-  const {
-    repo,
-    revisions: { a, b, c },
-  } = await describedRepository(
-    t,
+  const repository = await materializeRepository(
     makeMe.aRepository
       .withRevision("a", {
         backlog: null,
-        files: { [workflowPath]: acceptedWorkflow, "app.js": "a\n" },
+        files: { "app.js": "a\n" },
       })
       .withRevision("b", { files: { "docs/b.md": "b\n" } })
       .withRevision("c", { files: { "app.js": "c\n" } })
       .please(),
   );
+  t.after(repository.cleanup);
+  const {
+    integration: repo,
+    revisions: { a, b, c },
+  } = repository;
   const run = (headSha, databaseId, conclusion) =>
     makeMe.aCiRun
       .with({

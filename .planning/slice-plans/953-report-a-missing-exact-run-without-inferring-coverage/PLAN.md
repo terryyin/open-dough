@@ -261,7 +261,7 @@ consumers. Branch-less `listRuns` stays for `ci-proof-attempts`.
 ### 6. Keep workflow filtering with production build qualification
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 8–12 active minutes
 
 A fresh installation contains no workflow-path inference parser or
@@ -277,6 +277,27 @@ watcher chain preserve published policy, mixed changes, rename endpoints
 and refusal. Run the maintained shipped-payload/import checks and look
 for callers of the removed paths on the final checkout. Neither the
 release process nor the installed copies are executed from this slice.
+
+Accepted proof (3.6 active minutes): the installed `dough-execute-plan`
+scripts no longer contain `ci-path-applicability.mjs` or
+`ci-workflow-path-policy.mjs`. The published push policy reader moved to
+`dashboard/server/ciWorkflowPathPolicy.mjs`, returning only the push
+exclusions it still validates for, beside
+`productionQualification.mjs`, which splits its own NUL-delimited paths, so
+diff-status parsing and the classifier were removed. Its seven unit cases
+are plain Vitest. `production-qualification` and the policy spec (9), the
+serial production watcher and qualification E2E (11), eight reached
+Distribution tests and five installer payload checks pass.
+
+ADR 0010 measurement: the plan's eight-module list could not be recovered,
+so the measured boundary is every Distribution script naming the inference
+terms at `822fecdae`: 1,934 lines then, 1,339 now (−595), with three
+modules gone. Across all installed `dough-execute-plan` scripts the story
+removes 598 net lines. The remaining parser is the 151-line Dashboard
+reader, not installed, whose only production responsibility is letting
+production qualification decide whether a published range warrants a
+build. An ignored-only tip now waits for a later push's validation, or
+stays unresolved within the existing bound, instead of completing at once.
 
 ## Local verification
 

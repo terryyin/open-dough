@@ -6,10 +6,6 @@ import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { hostSessionOwner } from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
 import { discoverAttempt } from "./ci-command-adapter-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { instrumentedGithubFixture } from "./ci-github-test-fixtures.mjs";
 import { apiRun } from "./github-actions-api-test-fixtures.mjs";
@@ -25,10 +21,7 @@ import {
 const mergeLandingDescription = makeMe.aRepository
   .withRevision("base", {
     backlog: null,
-    files: {
-      "app.js": "product\n",
-      [workflowPath]: acceptedWorkflow,
-    },
+    files: { "app.js": "product\n" },
   })
   .withRevision("m", {
     files: { ".planning/m.md": "main-attempt\n" },

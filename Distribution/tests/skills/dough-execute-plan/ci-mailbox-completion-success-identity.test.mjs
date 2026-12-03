@@ -9,10 +9,6 @@ import {
   queueEntry,
   queuePolicy,
 } from "./ci-revision-coverage-test-fixtures.mjs";
-import {
-  acceptedWorkflow,
-  writeWorkflow,
-} from "./ci-path-applicability-test-fixtures.mjs";
 import { completionBudgetMs } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
 
 test("renewed accepted queue progress preserves known integrated success, but a different late successful attempt cannot reopen its cap", async (t) => {
@@ -23,9 +19,7 @@ test("renewed accepted queue progress preserves known integrated success, but a 
     integratedPolicy: queuePolicy,
   });
   h.setSnapshot({ attempts: [] });
-  writeWorkflow(h.project, acceptedWorkflow);
-  await git(h.project, "add", ".github/workflows/ci.yml");
-  await git(h.project, "commit", "-m", "workflow source ancestor");
+  await git(h.project, "commit", "--allow-empty", "-m", "source ancestor");
   const ancestor = (await git(h.project, "rev-parse", "HEAD")).stdout.trim();
   mkdirSync(join(h.project, "docs"));
   writeFileSync(

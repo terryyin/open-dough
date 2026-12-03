@@ -24,10 +24,6 @@ import {
 } from "./fixture-teardown-test-fixtures.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
 import { materializeRepository } from "../../support/repository-fixture.mjs";
-import {
-  allBranchesWorkflow,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
 
 test("docs-only descendants of an unregistered pending-then-failing parent stay undiscovered with no failure event, while another owner's failure stays in its own mailbox", async (t) => {
   const storage = mkdtempSync(
@@ -42,10 +38,7 @@ test("docs-only descendants of an unregistered pending-then-failing parent stay 
       // A: the only revision with a real CI attempt.
       .withRevision("a", {
         backlog: null,
-        files: {
-          "app.js": "console.log('base');\n",
-          [workflowPath]: allBranchesWorkflow,
-        },
+        files: { "app.js": "console.log('base');\n" },
       })
       // B: docs-only descendant of A, registered up front.
       .withRevision("b", { files: { ".planning/note.md": "note\n" } })

@@ -15,11 +15,7 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { awaitRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-await.mjs";
 import { makeMe } from "../../support/makeMe.mjs";
-import {
-  acceptedWorkflow,
-  describedRepository,
-  workflowPath,
-} from "./ci-path-applicability-test-fixtures.mjs";
+import { materializeRepository } from "../../support/repository-fixture.mjs";
 
 const request = (root) => ({
   mode: "execution",
@@ -50,18 +46,18 @@ const readCurrentAttempt = async (listed) => ({
 });
 
 async function failedBasisHistory(t) {
-  const { repo, revisions } = await describedRepository(
-    t,
+  const repository = await materializeRepository(
     makeMe.aRepository
       .withRevision("a", {
         backlog: null,
-        files: { [workflowPath]: acceptedWorkflow, "app.js": "a\n" },
+        files: { "app.js": "a\n" },
       })
       .withRevision("b", { files: { "docs/b.md": "b\n" } })
       .withRevision("c", { files: { "app.js": "c\n" } })
       .please(),
   );
-  return { repo, ...revisions };
+  t.after(repository.cleanup);
+  return { repo: repository.integration, ...repository.revisions };
 }
 
 // Completes B after one poll over `runs`, with `registered` this execution's
