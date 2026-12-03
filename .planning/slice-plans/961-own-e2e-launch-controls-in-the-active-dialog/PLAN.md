@@ -283,6 +283,19 @@ s8-e2e-all, s8-fix-typecheck, s8-fix-pressure-after; after the refactor pass
 passed); the coordinator gave the object its `host` field for the two
 remaining raw Host reads, c8-host (5 passed).
 
+## Execution complete
+
+Product advice: no change. The launch dialog object owns Start, Host, model,
+effort, Options, the draft, attachments and both warnings across story,
+project and Follow up launches, and no old helper name remains. Assertions
+were reshaped onto the object; only three post-hidden no-warning checks
+were dropped as redundant. Two specs (`story-dependencies`,
+`sessions-sidebar-keyboard`) still find the dialog by its exact name to
+Cancel or check it is shown; they never press Start, so the story's rule
+leaves them, and a later page-object pass may route them through the
+opening action. Process review is deferred into wrap-up with Intent
+Coverage, since this story rewrote test assertions.
+
 ## Story obligations
 
 ### G1. Object base CI and existing-changes warnings without consumers yet (first reported in slice 1)
