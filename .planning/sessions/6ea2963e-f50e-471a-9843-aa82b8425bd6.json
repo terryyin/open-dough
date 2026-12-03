@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sessionId": "6ea2963e-f50e-471a-9843-aa82b8425bd6",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-03T04:08:40.701Z",
+  "story": "SEED-300#restore-launch-dialog-names-and-control-owners",
+  "ranges": [
+    {
+      "base": "1fd85520a4bcbeb88175b4492f2d7a95e48f0864",
+      "candidate": "10436a16d7329347566e57080464eac6c092979d"
+    },
+    {
+      "base": "10436a16d7329347566e57080464eac6c092979d",
+      "candidate": "e54ea26aa715fa9a63cb82d860fd858c5a4ca798"
+    },
+    {
+      "base": "e54ea26aa715fa9a63cb82d860fd858c5a4ca798",
+      "candidate": "42d7de0f76728ba3e046b6fa0cb1817b4c01a382"
+    },
+    {
+      "base": "42d7de0f76728ba3e046b6fa0cb1817b4c01a382",
+      "candidate": "586c53ae321d686a6c8907c66f2b03a89d4ab680"
+    },
+    {
+      "base": "586c53ae321d686a6c8907c66f2b03a89d4ab680",
+      "candidate": "84be26f26163c5115952830aa76bf7f1c7442aa8"
+    },
+    {
+      "base": "84be26f26163c5115952830aa76bf7f1c7442aa8",
+      "candidate": "e540247ae32b989a798f81b028991a7ebaf3c65f"
+    }
+  ]
+}
