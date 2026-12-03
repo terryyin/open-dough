@@ -57,19 +57,20 @@ cohort target.
 ### Checkpoint after the process experiment
 
 The three hosted backend shards on
-[run 47221694374](https://github.com/terryyin/open-dough/actions/runs/47221694374)
-reported 87 of the original 471 cases below 100 ms after slices 1–3. Twelve
-redundant cases had been removed. The remaining gap to 236 was 149 cases.
-Slice 4 saves time across real process and diagnostic proofs and removes
-three more duplicates. None of its ten timed original-cohort survivors
-crossed below 100 ms locally. The tested fixture changes have exhausted
-their reach. The remaining real Git operations, startup and deadline
-observations need different setup or proof boundaries for a gain of that
-size. The recorded Git build candidate has no demonstrated path to a
-149-case improvement. Retain the supported changes from all four slices.
-Keep the story Taken and the majority criterion open. Before extending the
-plan, identify a shared strategy with enough reach and equivalent evidence
-for the affected behavior, or get the developer's decision on the criterion.
+[run 47223770548, attempt 1](https://github.com/terryyin/open-dough/actions/runs/47223770548)
+passed at `e2d48c4be`. Of the original 471 cases, 86 reported below 100 ms,
+15 redundant cases were removed, and 370 took at least 100 ms. All 456
+survivors matched a timed case. The remaining gap to 236 is 150 cases. Slice
+4 saved time across real process and diagnostic proofs, while none of its
+ten timed original-cohort survivors crossed below 100 ms locally or in CI.
+The tested fixture changes have exhausted their reach. The remaining real
+Git operations, startup and deadline observations need different setup or
+proof boundaries for a gain of that size. The recorded Git build candidate
+has no demonstrated path to a 150-case improvement. Retain the supported
+changes from all four slices. Keep the story Taken and the majority
+criterion open. Before extending the plan, identify a shared strategy with
+enough reach and equivalent evidence for the affected behavior, or get the
+developer's decision on the criterion.
 
 ## Ordered slices
 
@@ -263,3 +264,12 @@ npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:b
 npm run --silent lint -- --authored && caffeinate -s -i npm run test:dashboard:backend -- "backend-tests/(terminals/(cursor-runner-process-ownership|cursor-runner-dashboard-close|agent-terminal-codex-close)|observation/authenticated-read-diagnostic-history-node)" --workers=2
 npm run --silent lint -- --authored && caffeinate -s -i npm run typecheck:dashboard
 ```
+
+In [the delivered CI run](https://github.com/terryyin/open-dough/actions/runs/47223770548)
+compared with the preceding [CI run](https://github.com/terryyin/open-dough/actions/runs/47221694374),
+the held route and detached group together fell from 20.927 s to 11.831 s
+summed. The two diagnostic history cases fell from 5.912 s to 2.958 s.
+Across the whole backend group, the original shard wall times were 58.96 s,
+133.35 s and 71.24 s, versus 73.33 s, 170.93 s and 52.88 s after all four
+slices. The middle shard took 198.72 s in the preceding run. The targeted
+family gains held, while the whole-group comparison shows no overall gain.
