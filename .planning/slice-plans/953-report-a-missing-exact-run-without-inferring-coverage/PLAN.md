@@ -179,6 +179,15 @@ virtual-clock bounded recovery once a pending parent stopped holding
 observation open. Slice 4 adds the shutdown reading of an old
 `not_required` record, whose observer test this slice retired.
 
+CI repair (run 47012769997, Distribution Tests 3/3): the substitute
+owned-context trunk closure committed only `.planning/` and waited for a
+`not_required` record. Every closure scenario except `ignored-only` now
+changes a product file with its own exact run (see
+[diagnosis](diagnosis-ci-47012769997-trunk-closure.md)); the owned-context
+substitute on three hosts, CI share 3/3 and the delivery-evidence checks
+pass. Slice 4 re-specifies the paid `ignored-only` closure case, which still
+expects `not_required`.
+
 ### 4. Report missing exact evidence from held or recovered mailboxes
 
 Type: Behavior

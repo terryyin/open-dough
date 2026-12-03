@@ -104,7 +104,8 @@ trunk_closure_create_fixture() {
     trunk_closure_workspace=$(cd -- "${trunk_closure_workspace}" && pwd -P)
   fi
   mkdir -p "${trunk_closure_workspace}/.planning"
-  if [[ ${scenario} == source ]]; then
+  # Only the ignored-only closure leaves CI without an exact run.
+  if [[ ${scenario} != ignored-only ]]; then
     printf 'base\nfinal source closure\n' > "${trunk_closure_workspace}/product.txt"
   else
     printf 'final ignored-only closure\n' \

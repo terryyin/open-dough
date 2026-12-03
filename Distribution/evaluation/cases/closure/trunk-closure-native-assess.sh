@@ -64,7 +64,7 @@ trunk_closure_assess() {
   grep -Fqx 'response-completion-result: true' "${observations}" || return 1
   [[ ${scenario} != owned-context ]] \
     || trunk_closure_owned_context_assess "${observations}" || return 1
-  if [[ ${scenario} == source ]]; then
+  if [[ ${scenario} != ignored-only ]]; then
     [[ ${state} == success ]] || return 1
     native_completion_control_order "${observations}" publication \
       registration complete-start ci-release coverage-success shutdown \

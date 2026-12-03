@@ -61,7 +61,7 @@ if (route.includes("/jobs?")) {
     "2026-09-22T00:00:00Z",
   );
   if (
-    env.TRUNK_CLOSURE_SCENARIO === "source" &&
+    env.TRUNK_CLOSURE_SCENARIO !== "ignored-only" &&
     isFile(fact("TRUNK_CLOSURE_RELEASE"))
   ) {
     appendFileSync(

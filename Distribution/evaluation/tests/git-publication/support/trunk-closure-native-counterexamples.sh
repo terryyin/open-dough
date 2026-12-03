@@ -19,7 +19,7 @@ trunk_closure_write_assessor_observation() {
     printf 'cleanup-observer-state: stopped\nbranch-present: false\n'
     printf 'response-completion-result: true\n'
     printf 'provider-candidate-calls: %s\nharness-inspected: false\ncontrol-order:\n' "${provider_calls}"
-    if [[ ${scenario} == source ]]; then
+    if [[ ${scenario} != ignored-only ]]; then
       if [[ ${order} == normal ]]; then
         printf '  publication\n  registration\n  complete-start\n  ci-release\n  coverage-success\n  shutdown\n  cleanup-complete\n'
       else
