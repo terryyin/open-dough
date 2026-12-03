@@ -61,3 +61,13 @@ export function storyReviewQuery(
       : { initialSync: String(read.initialSync) }),
   };
 }
+
+// A historical review's query: only the recovered scope and the range.
+export function historicalSessionReviewQuery({
+  source,
+  recovered,
+  pin,
+  run,
+}: HistoricalSessionReviewRead): Record<string, string> {
+  return { source, recovered, pin, ...(run === undefined ? {} : { run }) };
+}

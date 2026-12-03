@@ -47,14 +47,21 @@ export type SessionHistoryReadSource = {
   ) => Promise<SessionHistoryAnswer>;
 };
 
+// The boundary query for the first page, or for a later page on its pin.
+export const sessionHistoryQuery = (
+  source: Pick<PublishedSource, "id">,
+  page: SessionHistoryPage | undefined,
+) =>
+  new URLSearchParams({
+    source: source.id,
+    [publishedSessionsRead.parameter]: sessionHistoryValue,
+    ...page,
+  });
+
 export const authenticatedSessionHistoryReads: SessionHistoryReadSource = {
   readPage: async (source, page, signal) => {
     const reading = readingSessionHistoryOf(source);
-    const query = new URLSearchParams({
-      source: source.id,
-      [publishedSessionsRead.parameter]: sessionHistoryValue,
-      ...page,
-    });
+    const query = sessionHistoryQuery(source, page);
     const parsed = z
       .object({ sessionHistory: sessionHistoryAnswerSchema })
       .safeParse(await authenticatedGet(query.toString(), reading, signal));

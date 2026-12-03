@@ -4,7 +4,9 @@
 // opens it from its entry beside the test browser revision. The view owns its paging: each page continues on the pin the
 // first page answered, and older results add to those shown. No results and
 // an unavailable history read differently; either failure offers Try again
-// for the page that failed.
+// for the page that failed. A row's Review session changes opens its
+// comparison in place of the list (`./SessionHistoryComparison.tsx`) on the
+// pin its page answered; Back to session history returns to the list as left.
 import { History } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Icon } from "./Icon.tsx";
@@ -18,12 +20,16 @@ import type { PublishedSessionRecord } from "./publishedSessionRecord.ts";
 import type { PublishedSource } from "./publishedSource.ts";
 import type { ReviewSyncFailure } from "./storyReviewContract.ts";
 import { ReviewSyncNotice } from "./StoryReviewFeedback.tsx";
+import { ReviewChangesButton } from "./ReviewChangesButton.tsx";
+import { SessionHistoryComparison } from "./SessionHistoryComparison.tsx";
 import "./agent-launch.css";
 import "./session-history.css";
 
 type Shown = {
   readonly sessions: readonly PublishedSessionRecord[];
   readonly next: SessionHistoryPage | undefined;
+  // The pin the first page answered, which every shown row belongs to.
+  readonly pin?: string;
   // The sync failure the first page's last confirmation answered during.
   readonly syncFailure?: ReviewSyncFailure | undefined;
 };
@@ -52,6 +58,7 @@ export function SessionHistory({
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState<Shown>({ sessions: [], next: undefined });
   const [reading, setReading] = useState<Reading | undefined>(undefined);
+  const [opened, setOpened] = useState<PublishedSessionRecord | undefined>();
   const asking = reading?.status === "reading" ? reading : undefined;
   useEffect(() => {
     if (asking === undefined) return;
@@ -71,6 +78,7 @@ export function SessionHistory({
           ],
           syncFailure:
             page === undefined ? answer.syncFailure : earlier.syncFailure,
+          pin: answer.pin,
           next:
             answer.continuation === undefined
               ? undefined
@@ -111,53 +119,80 @@ export function SessionHistory({
           className="session-history"
           aria-label="Session history"
         >
-          {shown.syncFailure !== undefined && (
-            <p role="status" className="quiet">
-              <ReviewSyncNotice failure={shown.syncFailure} />
-            </p>
-          )}
-          {shown.sessions.length > 0 && (
-            <ol className="session-history-results">
-              {shown.sessions.map((session) => (
-                <li key={session.sessionId}>
-                  <HistoricalSession session={session} />
-                </li>
-              ))}
-            </ol>
-          )}
-          {reading?.status === "reading" && (
-            <p role="status" className="quiet">
-              Reading session history…
-            </p>
-          )}
-          {reading?.status === "read" && shown.sessions.length === 0 && (
-            <p role="status" className="quiet">
-              No pruned sessions in this project&apos;s history.
-            </p>
-          )}
-          {reading?.status === "unavailable" && (
-            <div role="alert">
-              <p>{reading.reason}</p>
+          {opened !== undefined && shown.pin !== undefined && (
+            <>
               <button
                 type="button"
                 onClick={() => {
-                  setReading({ status: "reading", page: reading.page });
+                  setOpened(undefined);
                 }}
               >
-                Try again
+                Back to session history
               </button>
-            </div>
+              <SessionHistoryComparison
+                scope={{
+                  source: source.id,
+                  recovered: opened.sessionId,
+                  pin: shown.pin,
+                }}
+                session={opened}
+              />
+            </>
           )}
-          {reading?.status === "read" && shown.next !== undefined && (
-            <button
-              type="button"
-              onClick={() => {
-                setReading({ status: "reading", page: shown.next });
-              }}
-            >
-              Show older sessions
-            </button>
-          )}
+          <div hidden={opened !== undefined}>
+            {shown.syncFailure !== undefined && (
+              <p role="status" className="quiet">
+                <ReviewSyncNotice failure={shown.syncFailure} />
+              </p>
+            )}
+            {shown.sessions.length > 0 && (
+              <ol className="session-history-results">
+                {shown.sessions.map((session) => (
+                  <li key={session.sessionId}>
+                    <HistoricalSession
+                      session={session}
+                      onOpen={() => {
+                        setOpened(session);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
+            {reading?.status === "reading" && (
+              <p role="status" className="quiet">
+                Reading session history…
+              </p>
+            )}
+            {reading?.status === "read" && shown.sessions.length === 0 && (
+              <p role="status" className="quiet">
+                No pruned sessions in this project&apos;s history.
+              </p>
+            )}
+            {reading?.status === "unavailable" && (
+              <div role="alert">
+                <p>{reading.reason}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReading({ status: "reading", page: reading.page });
+                  }}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+            {reading?.status === "read" && shown.next !== undefined && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReading({ status: "reading", page: shown.next });
+                }}
+              >
+                Show older sessions
+              </button>
+            )}
+          </div>
         </section>
       )}
     </>
@@ -168,8 +203,10 @@ export function SessionHistory({
 // it recorded when it has one.
 function HistoricalSession({
   session,
+  onOpen,
 }: {
   readonly session: PublishedSessionRecord;
+  readonly onOpen: () => void;
 }) {
   return (
     <article
@@ -177,6 +214,7 @@ function HistoricalSession({
       aria-label={publishedSessionName(session)}
     >
       <PublishedSessionFacts session={session} namesStory />
+      <ReviewChangesButton label="Review session changes" onClick={onOpen} />
     </article>
   );
 }

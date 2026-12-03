@@ -8,18 +8,14 @@ import { expect, test } from "vitest";
 import { userEvent, type Locator } from "vitest/browser";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import {
-  inertCiReads,
-  mainPassed,
-} from "../intent/intent-ci-status-fixtures.ts";
-import { intentReadsPublishing } from "../intent/intent-revision-fixtures.ts";
-import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
-import { boardWork } from "../navigation/board-work.ts";
-import type {
-  SessionHistoryAnswer,
-  SessionHistoryPage,
-} from "../../src/sessionHistoryReadSource.ts";
+  continuation,
+  historyAnswering,
+  mountReview,
+  pin,
+} from "./session-history-mount.ts";
 import {
   historicalSession,
+  reviewHistoricalSession,
   noPrunedSessions,
   olderSessions,
   openReviewChanges,
@@ -31,50 +27,10 @@ import {
   unavailableHistory,
 } from "./session-history-page.ts";
 
-const pin = "c".repeat(40);
-const continuation = "d".repeat(40);
-
-// The history read boundary answering each page in turn, and the pages asked.
-function historyAnswering(...answers: readonly SessionHistoryAnswer[]) {
-  const asked: (SessionHistoryPage | undefined)[] = [];
-  return {
-    asked,
-    sessionHistory: {
-      readPage: (...[, page]: [unknown, SessionHistoryPage | undefined]) => {
-        asked.push(page);
-        const answer = answers[asked.length - 1];
-        return answer === undefined
-          ? Promise.reject(new Error("No further history page"))
-          : Promise.resolve(answer);
-      },
-    },
-  };
-}
-
 // A row shows each published detail as its own line.
 async function expectFacts(row: Locator, facts: readonly string[]) {
   for (const fact of facts)
     await expect.element(row.getByText(fact, { exact: true })).toBeVisible();
-}
-
-async function mountReview(
-  history: ReturnType<typeof historyAnswering>,
-  viewport = { width: 1000, height: 700 },
-) {
-  await mountBoardFrame(
-    boardWork([], { revision: "b".repeat(40) }),
-    viewport,
-    "stories",
-    {},
-    {
-      intentReads: intentReadsPublishing(
-        makeMe.anIntentLocationsAnswer.please(),
-        {},
-      ),
-      ci: inertCiReads({ readStatus: () => Promise.resolve(mainPassed) }),
-      sessionHistory: history.sessionHistory,
-    },
-  );
 }
 
 test("Session history lists pruned sessions with their published details and continues to older ones", async () => {
@@ -199,6 +155,10 @@ test("opened at 400% zoom, Session history scrolls no page sideways and its rows
     region.clientWidth,
   );
   (sessionHistoryEntry.element() as HTMLElement).focus();
+  for (const { sessionId } of sessions) {
+    await userEvent.tab();
+    await expect.element(reviewHistoricalSession(sessionId)).toHaveFocus();
+  }
   await userEvent.tab();
   await expect.element(olderSessions).toHaveFocus();
 });

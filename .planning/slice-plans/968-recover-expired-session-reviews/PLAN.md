@@ -110,12 +110,12 @@ Disposition: proved by slice 1: published-session-history.spec.ts "continues pag
 ### G3. History read observed below the HTTP middleware
 Reported: slice 1 — "The boundary cases call parse and perform directly; no request goes through the HTTP middleware."
 Story clause: "History comes from the project's published Git trunk."
-Disposition: receiving slice 5
+Disposition: proved by slice 5: e2e/sessions/published-session-history.spec.ts steps "And opens the linked session found through the authenticated history read" and "And the Board asked for no session history until the Session history action" reach `/__authenticated-read` over HTTP
 
 ### G4. History view observed through a typed read stub only
 Reported: slice 2 — "No browser test covers the real authenticated reader (query string and parsing)."
 Story clause: "open the selected project's **Session history** to find pruned records"
-Disposition: receiving slice 5
+Disposition: proved by slice 5: the E2E journey reads the history page, historical review and file queries through the real browser reader; published-session-history-request.spec.ts "the reader's later page query parses as that page's pin and continuation" covers the continuation query
 
 ### G5. Sync status beside history answered from the last confirmation
 Reported: slice 2 — "The plan's \"show the existing sync status when the last confirmed history answers during a sync failure\" is not shown."
@@ -136,6 +136,16 @@ Disposition: proved by slice 4: published-session-historical-file.spec.ts "refus
 Reported: slice 4 — "No test covers a recovered file read when the history itself cannot be read; the code refuses it with 409."
 Story clause: "lets the developer inspect the files and diffs for each range"
 Disposition: no user cost "A developer can find and review what a session published after its record has aged out and been pruned": a file read follows a review already answered at the same pin from the local Review repository, whose fetches never remove pinned history, so the state needs local repository damage and the read is still refused rather than answered from another record
+
+### G9. Unavailable historical review offers no retry
+Reported: slice 5 — "An unavailable historical review shows only its explanation, with no Try again."
+Story clause: "When history cannot be read, show the reason and let the developer retry."
+Disposition: no user cost "A developer can find and review what a session published after its record has aged out and been pruned": the history list itself retries; a comparison shows its reason like the existing story comparison, and Back then reopening the row reads it again
+
+### G10. Opened comparison at narrow viewports
+Reported: slice 5 — "No narrow or 400% zoom check of the opened comparison, and no CSS added for it."
+Story clause: "lets the developer inspect the files and diffs for each range"
+Disposition: proved by slice 5: session-history-comparison.spec.ts "opened at 400% zoom, a recovered comparison scrolls no page sideways and its ranges, files, diff and Back stay reachable" (it also found and fixed a folder toggle that did nothing)
 
 ## Ordered slices
 
@@ -208,7 +218,7 @@ UUID refusal proves expiry only after a history read confirms the trunk.
 
 ### 5. Open the recovered comparison from history
 Type: Behavior
-Status: planned
+Status: done
 Proof: Add `e2e/sessions/published-session-history.spec.ts` with the two
 cross-machine cases in the fifth proof row. Use the existing page
 objects and include the ordinary recent-session proof.
@@ -216,6 +226,10 @@ objects and include the ordinary recent-session proof.
 Behavior: A developer opens a row in Session history, sees its range
 choices and file diffs, and can return to the list to examine another
 session. Both linked and standalone rows use the same comparison surface.
+
+Learnings: the history comparison reuses the range choices, file tree and
+diff renderer, with one `useReviewedFileReads` hook shared with the story
+diff. Don't edit a spec while a directory gate that includes it runs.
 
 ## Verification and delivery
 
