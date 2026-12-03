@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-423#check-shipped-script-imports",
+  "title": "Catch imports missing from the shipped skills",
+  "completedAt": "2026-12-03T00:16:04.839Z",
+  "developer": "Terry Yin",
+  "agent": "Ai-chan",
+  "host": "claude"
+}
