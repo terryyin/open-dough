@@ -14,53 +14,107 @@ scope: Dashboard actions and Board story and session cards
 ### Simplify Dashboard story and session cards
 
 **Identity:** SEED-459#simplify-dashboard-story-and-session-cards
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/955-simplify-dashboard-story-and-session-cards/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"dc97852986df2d62777a2fbfeb24be755dd41b792581342a37ff860515d42538","plan":"937bf98d74e13a4db220cb0128d4a8b65aef03654ffd42e3432b651a5baf1692"}}
+```
 
 #### Goal
 
-A developer using the Dashboard Board can start or resume work from the
-toolbar, see at a glance which stories are being refined or executed, and
-identify who worked on each completed session in a consistent card.
+A developer using the Dashboard Board starts or resumes a story's work from
+one toolbar position, sees from the card border which stories are being
+refined or executed, and reads who did each completed session on one
+consistent session card. The Board carries fewer controls and disclosures
+that repeat what the toolbar, the border, or the terminal already say.
 
-#### Acceptance examples
+#### Scope
 
-1. **Toolbar order.** Put Start refinement before Start execution. Add a
-   separator after the work actions, then group Review changes with Notes in
-   that order.
-2. **One ongoing session per story.** In Backlog and Taken, enforce at most
-   one ongoing session per story when admitting a start, including overlapping
-   requests. When the selected story has an ongoing session, hide Start
-   refinement and Start execution and show a single Open terminal action in
-   their toolbar position. It targets that session. Remove the inline Open
-   terminal control and the superseded action and display paths. When the
-   session closes, the story's eligible start actions return.
-3. **Remove active session details.** Remove the Session details disclosure,
-   its resume command, the standalone Working label, and the redundant open
-   session message from Backlog and Taken cards. The story header continues
-   to show current progress and status, and actionable reports and failures
-   remain available.
-4. **Show live work on the card border.** Use a slowly moving border on a
-   story card during active work. Use distinct colors for refinement and
-   execution, preserve a visible selection cue, and stop the animation when
-   the story is no longer working.
-5. **Remove story-level attribution in Recently done.** Remove the aggregate
-   agent and AI tool assignment from the parent story card. A story can have
-   completed sessions with different assignments.
-6. **Show completed session attribution directly.** Remove the Session details
-   disclosure from completed session cards. On each session card within its
-   story, show the session's own agent, human developer, and AI tool when
-   recorded. Label its workflow explicitly as Execution, Refinement, or Ad hoc.
-7. **Share the completed session card.** Render completed sessions in Recently
-   done and in the Done section of Backlog and Taken story cards with the
-   same UI component, presentation, and applicable actions. Keep rendering
-   and interaction logic in that component so both surfaces stay consistent.
+Required behavior:
 
-#### Cleanup and boundaries
+- **Toolbar order.** After the leading navigation, the toolbar reads Start
+  refinement, Start execution (or the single Open terminal that replaces
+  them), a separator, then Review changes and Notes, in that order. Review
+  changes keeps its current availability; Follow up, review state, and Start
+  session follow.
+- **One ongoing session per story.** Admission keeps refusing a start for a
+  story that already has an ongoing session or an unsettled start on this
+  machine, including two overlapping requests; the story proves this rule for
+  refinement and execution starts rather than adding a second one. While the
+  selected Backlog or Taken story has an ongoing session, the toolbar hides
+  its Start refinement and Start execution and shows one Open terminal in
+  their position for that session. When the session closes, the story's
+  eligible starts return.
+- **Slimmer ongoing sessions on Backlog and Taken cards.** The ongoing
+  session's entry drops its inline Open terminal, its Session details
+  disclosure (with the resume command), its standalone Working label, and the
+  card's "This story has an open session…" message. It keeps whatever still
+  needs the developer: non-working state labels (needs input, ready, halted,
+  unsettled), unread reports, launch notices and failures, Read final report,
+  and its More session actions (Stop, Mark done, Delete record). The story
+  header keeps its progress and status.
+- **Live work on the card border.** While a story's ongoing session reads
+  working, its card border moves slowly, in one color for refinement and
+  another for execution. The selected card stays visibly selected. The
+  animation stops as soon as the session no longer reads working; reduced
+  motion shows the color without movement.
+- **One completed session card.** Completed sessions in Recently done and in
+  the Done history of Backlog and Taken cards render through one component
+  with the same presentation and every action applicable to that session
+  (Read final report, Follow up, review state, Review session changes). The
+  component owns its rendering and interaction, so both surfaces cannot
+  drift. Published sessions from other machines use the same card with the
+  facts their record carries.
+- **Attribution on the session, not the story.** A Recently done story card
+  no longer shows one agent, developer, and AI tool for the whole story. Each
+  completed session card shows its own agent, human developer, and AI tool
+  when recorded, labels its workflow as Execution, Refinement, or Ad hoc, and
+  has no Session details disclosure.
+- **Cleanup.** Remove the replaced UI code, styles, client requests, and
+  response fields used only by the removed details and inline controls, and
+  API endpoints and backend code left without consumers. Keep the data and
+  operations still used for terminal access, visible attribution, reports,
+  and review.
 
-- Remove the replaced UI code, styles, client requests, and response fields
-  used only by the removed session details and inline controls. Remove API
-  endpoints and backend code that have no remaining consumers after the new
-  card takes over. Retain the data and operations still used for terminal
-  access, visible attribution, reports, and review.
+Scope limits:
+
+- No change to the Sessions sidebar or the Side panel's own controls; the
+  terminal panel keeps its Mark done.
+- No new session facts; a session whose attribution or workflow was never
+  recorded shows what is recorded and nothing in place of the rest.
+
+Boundary assumptions:
+
 - Follow [ADR 0008 — Project dashboard domain and architecture](../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md).
-  Use live session evidence for the active border. Keep each completed session's
-  identity, attribution, and comparison associated with its story.
+  The border reads live session evidence (the same reading that labels a
+  session working). Each completed session's identity, attribution, and
+  review comparison stay associated with its story.
+
+#### Key examples
+
+1. **Toolbar with no ongoing session.** A Backlog story is selected and has no
+   ongoing session → the toolbar reads Start refinement, Start execution,
+   separator, Review changes, Notes.
+2. **Ongoing refinement.** The same story's refinement session is working →
+   the toolbar shows Open terminal where the starts were, opening that
+   session's terminal; the card border moves in the refinement color; the
+   card shows no Working label, Open terminal, Session details, or open-session
+   message.
+3. **Session waits for input.** The refinement session stops and waits for
+   input → the border stops moving and the session entry shows its
+   needs-input state; Open terminal stays in the toolbar.
+4. **Session closes.** The developer marks the session done → Start
+   refinement and Start execution return (subject to their usual eligibility)
+   and the session moves to the card's Done history.
+5. **Overlapping starts.** Two start requests for the same story arrive
+   together → one is admitted and the other is refused with nothing started.
+6. **Ongoing execution on a selected Taken card.** A Taken story's execution
+   is working and the card is selected → the border moves in the execution
+   color and the selection cue stays visible.
+7. **Mixed attribution in Recently done.** A done story was refined by
+   Mihiro-chan with Claude Code and executed by another agent with Codex → the
+   story card names no agent or AI tool; its Refinement session card shows
+   Mihiro-chan, the developer, and Claude Code; its Execution session card
+   shows the other agent, the developer, and Codex.
+8. **Same card in both places.** A Taken story has a done refinement session
+   in its Done history, and a done story in Recently done has a done execution
+   session → both render with the same session card, workflow label, and
+   attribution layout, each with its applicable actions.
