@@ -58,8 +58,8 @@ async function mountServedBy(answers: unknown[]) {
     machineReads: { readSessionsSince: readMachineSessionsSince },
     subscribeRevision: delivery.subscribeRevision,
   });
-  const { entry } = cardSession();
-  await expect.element(entry.getByText("Working")).toBeVisible();
+  const { entry, reads } = cardSession();
+  await reads("Working");
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   const callbacks = delivery.subscriptions[0]?.handlers;
   if (callbacks === undefined) throw new Error("Missing stream callbacks");
