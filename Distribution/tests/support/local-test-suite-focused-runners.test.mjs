@@ -1,12 +1,17 @@
 // Each runner owning one group (E2E Test's e2e/playwright.config.ts, Dashboard
 // Backend Test's scripts/test-backend.mjs) takes the repository admission when
-// unfiltered, and only then: its focused runs, its listing and its own CI split
-// stay independent, and another group's split does not make its run focused.
+// unfiltered, and only then: focused runs and listing stay independent, as
+// does an E2E run with its own CI split.
 import assert from "node:assert/strict";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import {
+  backendGroup,
+  e2eGroup,
+} from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 import { fullGroupSuite } from "../../../dashboard/test-support/support/fullSuiteSelection.mjs";
+import { groupRunSettings } from "../../../dashboard/test-support/support/runnerSettings.mjs";
 import {
   backend,
   e2e,
@@ -20,12 +25,10 @@ const runners = [
   {
     name: "E2E Test",
     run: e2e,
-    split: "OPEN_DOUGH_E2E_SPLIT",
   },
   {
     name: "Dashboard Backend Test",
     run: backend,
-    split: "OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT",
   },
 ];
 
@@ -55,18 +58,14 @@ for (const runner of runners) {
     writeFileSync(path.join(second, "release"), "");
     await succeeded(waiter);
   });
-
-  test(`only the ${runner.name} run's own split makes an unfiltered run focused`, () => {
-    assert.equal(
-      fullGroupSuite(["test"], { [runner.split]: "1/2" }, runner.split),
-      false,
-    );
-    for (const other of runners
-      .map(({ split }) => split)
-      .filter((s) => s !== runner.split))
-      assert.equal(
-        fullGroupSuite(["test"], { [other]: "1/2" }, runner.split),
-        true,
-      );
-  });
 }
+
+test("only the E2E run's own split makes an unfiltered run focused", () => {
+  const e2eSplit = { OPEN_DOUGH_E2E_SPLIT: "1/6" };
+  const backendSplit = { OPEN_DOUGH_DASHBOARD_BACKEND_SPLIT: "1/3" };
+  const isFullRun = (group, env) =>
+    fullGroupSuite(["test"], env, groupRunSettings(group, env).names.split);
+  assert.equal(isFullRun(e2eGroup, e2eSplit), false);
+  assert.equal(isFullRun(e2eGroup, backendSplit), true);
+  assert.equal(isFullRun(backendGroup, { ...backendSplit, ...e2eSplit }), true);
+});

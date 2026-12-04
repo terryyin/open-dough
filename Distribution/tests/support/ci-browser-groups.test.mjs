@@ -1,5 +1,5 @@
-// Each browser test group is its own CI producer. The frontend runs directly
-// in ci.yml. The sharded groups give browser-test-group.yml their commands,
+// Each browser test group is its own CI producer. The dashboard groups run
+// directly in ci.yml. Sharded groups give browser-test-group.yml their commands,
 // settings, shards and roots. The fragments these producers keep:
 // ./ci-proof-declaration.test.mjs; each group's declared shards:
 // ./browser-group-shards.test.mjs.
@@ -40,7 +40,7 @@ const ciBrowserJobs = [
   })),
   ...[...jobs(workflow)].flatMap(([job, lines]) => {
     const suite =
-      /- name: Run the group's browser tests\n(?: {8}.*\n)*? {8}run: exec npm run (\S+)$/m.exec(
+      /- name: (?:Run the group's browser tests|Run Dashboard Backend Tests)\n(?: {8}.*\n)*? {8}run: exec npm run (\S+)$/m.exec(
         lines.join("\n"),
       );
     return suite ? [{ job, command: suite[1] }] : [];
@@ -99,27 +99,34 @@ test("each sharded browser group's job names its own command, settings, root and
     );
 });
 
-test("the standalone frontend job runs the full group and keeps its browser proof", () => {
-  const { job, command, prefix, directory, root: specRoot } = frontendGroup;
-  const frontend = jobs(workflow).get(job).join("\n");
-  const {
-    suite,
-    proof: [fragments],
-  } = producers.find((producer) => producer.job === job);
-  assert.match(frontend, /^ {4}runs-on: ubuntu-24\.04$/m);
-  assert.doesNotMatch(frontend, /\b(?:strategy|matrix|shards|specs):|_SPLIT/);
-  assert.ok(suite.endsWith(`run: exec npm run ${command}`));
-  const entry = posix.join(
-    posix.relative(fileURLToPath(root), fileURLToPath(directory)),
-    specRoot,
-  );
-  assert.equal(input(fragments, "entries"), entry);
-  assert.ok(locations.includes(entry));
-  const record = input(suite, `${prefix}_PROOF_RECORD`);
-  assert.ok(record, "the frontend runner has a proof record destination");
-  assert.equal(input(fragments, "report"), record);
-  assert.equal(input(fragments, "report-format"), "browser-record");
-});
+for (const { job, command, prefix, directory, root: specRoot, sharded } of [
+  frontendGroup,
+  backendGroup,
+])
+  test(`${job} runs the full group as one job and publishes its proof`, () => {
+    const declaration = jobs(workflow).get(job).join("\n");
+    const {
+      suite,
+      proof: [fragments],
+    } = producers.find((producer) => producer.job === job);
+    assert.equal(sharded, false);
+    assert.match(declaration, /^ {4}runs-on: ubuntu-24\.04$/m);
+    assert.doesNotMatch(
+      declaration,
+      /\b(?:strategy|matrix|shards|specs):|_SPLIT/,
+    );
+    assert.ok(suite.endsWith(`run: exec npm run ${command}`));
+    const entry = posix.join(
+      posix.relative(fileURLToPath(root), fileURLToPath(directory)),
+      specRoot,
+    );
+    assert.equal(input(fragments, "entries"), entry);
+    assert.ok(locations.includes(entry));
+    const record = input(suite, `${prefix}_PROOF_RECORD`);
+    assert.ok(record, `${job} has a proof record destination`);
+    assert.equal(input(fragments, "report"), record);
+    assert.equal(input(fragments, "report-format"), "browser-record");
+  });
 
 test("the frontend times report records Vitest durations under runner-relative spec labels", (t) => {
   const directory = fileURLToPath(frontendGroup.directory);

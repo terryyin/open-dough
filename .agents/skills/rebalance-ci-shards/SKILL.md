@@ -1,6 +1,6 @@
 ---
 name: rebalance-ci-shards
-description: Reports how evenly one CI test group's shards share recent main-run times and proposes one spec-pattern change to .github/workflows/ci.yml for the maintainer to accept or decline. Use when a maintainer asks to rebalance, even out or check the CI shards of e2e, dashboard-backend or distribution-tests. Job counts are handled by the CI job timing report.
+description: Reports how evenly one CI test group's shards share recent main-run times and proposes one spec-pattern change to .github/workflows/ci.yml for the maintainer to accept or decline. Use when a maintainer asks to rebalance, even out or check the CI shards of e2e or distribution-tests. Job counts are handled by the CI job timing report.
 ---
 
 # Rebalance CI shards
@@ -28,7 +28,7 @@ This skill never changes a shard count or deadline.
 
 ## Inputs
 
-- The group is one of `distribution-tests`, `e2e` or `dashboard-backend`.
+- The group is `distribution-tests` or `e2e`.
   Ask when the request names none. One invocation covers one group.
 - `gh` authenticated for this repository; the script reads recent successful
   `ci.yml` runs on `main` and their times artifacts.

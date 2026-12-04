@@ -1,6 +1,7 @@
 // Published workflow/action inputs and their YAML block readers for CI proof
 // checks; ./ci-proof-action-replay.mjs replays the actions' scripts.
 import { readFileSync } from "node:fs";
+import { browserTestGroups } from "../../../dashboard/test-support/support/browserTestGroups.mjs";
 
 export const root = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -94,8 +95,6 @@ export const browserGroups = [...workflowJobs]
 // fragment steps, plus the matrix axis and reusable workflow inputs when used.
 const testSteps = steps(workflowJobs.get("distribution-tests"));
 const browserSteps = stepsOf(browserWorkflow, "shard");
-const frontendSteps = steps(workflowJobs.get("dashboard-frontend"));
-const frontendProof = keptFragments(frontendSteps);
 export const producers = [
   {
     job: "distribution-tests",
@@ -115,14 +114,20 @@ export const producers = [
     proof: keptFragments(browserSteps),
     inputs,
   })),
-  {
-    job: "dashboard-frontend",
-    parts: 1,
-    suite: suiteOf(frontendSteps),
-    proof: frontendProof,
-    inputs: { root: input(frontendProof[0], "entries") },
-    recordVariable: "OPEN_DOUGH_DASHBOARD_FRONTEND_PROOF_RECORD",
-  },
+  ...browserTestGroups
+    .filter(({ sharded }) => sharded === false)
+    .map(({ job, prefix }) => {
+      const jobSteps = steps(workflowJobs.get(job));
+      const proof = keptFragments(jobSteps);
+      return {
+        job,
+        parts: 1,
+        suite: suiteOf(jobSteps),
+        proof,
+        inputs: { root: input(proof[0], "entries") },
+        recordVariable: `${prefix}_PROOF_RECORD`,
+      };
+    }),
 ];
 
 // The ci-proof job's step that collects the summary.
