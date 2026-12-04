@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "8a6c42da-b6c0-4ba5-b227-a2cf701545fb",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T22:40:54.801Z",
+  "story": "SEED-423#trim-skills-to-what-the-agent-does",
+  "ranges": [
+    {
+      "base": "26693b3e34c9e5cbb423336c0084f0019c077f3f",
+      "candidate": "a3d4d7a2cefcfbd3be47240634b716158dadde22"
+    }
+  ]
+}
