@@ -12,6 +12,9 @@ import {
 } from "./ciFollowUpReading.ts";
 import { localSettingRequest } from "./localSettingRequest.ts";
 
+export const ciFollowUpCardsUnreadable =
+  "Automatic CI follow-up evidence could not be read.";
+
 export const retainedFollowUpUnreadable =
   "Retained CI follow-up evidence could not be read.";
 
@@ -29,7 +32,7 @@ export const authenticatedCiFollowUpReads: CiFollowUpReadSource = {
       await localSettingRequest(
         `${ciFollowUpEndpoint}?id=${encodeURIComponent(project)}`,
         undefined,
-        "Automatic CI follow-up evidence could not be read.",
+        ciFollowUpCardsUnreadable,
       ),
     ),
   readRetained: async (project, destination) =>

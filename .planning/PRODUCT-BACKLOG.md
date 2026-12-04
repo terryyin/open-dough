@@ -28,10 +28,9 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Answer CI follow-up cards within the read limit](seeds/SEED-457-dashboard-traffic-follow-ups.md#answer-ci-follow-up-cards-within-the-read-limit) — SEED-457#answer-ci-follow-up-cards-within-the-read-limit ([plan](slice-plans/976-answer-ci-follow-up-cards-within-the-read-limit/PLAN.md))
-
 ## Backlog list
 
+- [Correct stalled cards reads and history reader seams](seeds/SEED-457-dashboard-traffic-follow-ups.md#correct-stalled-cards-reads-and-history-reader-seams) — SEED-457#correct-stalled-cards-reads-and-history-reader-seams
 - [Publish Cucumber scenario proof from Doughnut and Pygardon](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon) — SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job
 - [Learn from Spec Kit and Grill Me (research only)](seeds/SEED-453-learn-from-spec-kit-and-grill-me.md#learn-from-spec-kit-and-grill-me) — SEED-453#learn-from-spec-kit-and-grill-me

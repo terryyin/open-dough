@@ -52,13 +52,13 @@ if (mode === "failing" || (mode === "send-failing" && !probe)) {
   return;
 }
 if ((mode === "hang" && !probe) || (mode === "hang-probe" && probe)) {
-  fs.writeFileSync(path.join(dir, "notifier.pid"), String(process.pid));
   for (const signal of ["SIGTERM", "SIGINT"]) {
     process.on(signal, () => {
       fs.writeFileSync(path.join(dir, "notifier.pid.exited"), signal);
       process.exit(143);
     });
   }
+  fs.writeFileSync(path.join(dir, "notifier.pid"), String(process.pid));
   setInterval(() => {}, 1000);
   return;
 }

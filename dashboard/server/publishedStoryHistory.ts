@@ -3,30 +3,35 @@
 import {
   checkAncestry,
   isAncestor,
+  isFullObjectId,
   runGit,
   type GitCall,
   type GitOutput,
 } from "./gitRunner.ts";
+import { sharedReachableHistory } from "./sharedReachableHistory.ts";
+import {
+  publishedProfileHistory,
+  type PublishedProfileHistory,
+} from "./publishedProfileHistory.ts";
 
 export type RevisionParents = {
   readonly commit: string;
   readonly parents: readonly string[];
 };
 
-export type PublishedStoryHistory = {
-  readonly authoredAt: (
-    head: string,
-    email: string,
-  ) => Promise<readonly RevisionParents[]>;
-  readonly profileTextsAt: (
-    path: string,
-    revisions: readonly string[],
-  ) => Promise<ReadonlyMap<string, string>>;
-  readonly matchingProfilePaths: (
+export type PublishedStoryHistory = PublishedProfileHistory & {
+  // Profile paths at `head` mentioning `identity`: a history built at a pin,
+  // the verified full trunk ID of a multi-story read, answers every head
+  // through that pin's one profile read; otherwise the head's own query.
+  readonly storyProfilePaths: (
     head: string,
     directory: string,
     identity: string,
   ) => Promise<readonly string[]>;
+  readonly authoredAt: (
+    head: string,
+    email: string,
+  ) => Promise<readonly RevisionParents[]>;
   readonly orderedAt: (head: string) => Promise<readonly string[]>;
   readonly mergesBetween: (
     head: string,
@@ -53,32 +58,15 @@ function rows(stdout: string): RevisionParents[] {
     });
 }
 
-// cat-file --batch prints a header, that many UTF-8 bytes, then a newline.
-function printedBlobs(printed: string): ReadonlyMap<string, string> {
-  const bytes = Buffer.from(printed, "utf8");
-  const blobs = new Map<string, string>();
-  let at = 0;
-  while (at < bytes.length) {
-    const headerEnd = bytes.indexOf("\n", at);
-    if (headerEnd === -1) break;
-    const [object = "", type, size] = bytes
-      .toString("utf8", at, headerEnd)
-      .split(" ");
-    if (type !== "blob") break;
-    const end = headerEnd + 1 + Number(size);
-    blobs.set(object, bytes.toString("utf8", headerEnd + 1, end));
-    at = end + 1;
-  }
-  return blobs;
-}
-
-// A full object ID names immutable history, so reads at it can be reused.
-export const isFullObjectId = (revision: string) =>
-  /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision);
-
-export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
-  // Only immutable object queries belong to this recovery's reuse. Include
-  // stdin: identical cat-file argv can ask for entirely different objects.
+export function publishedStoryHistory(
+  call: GitCall,
+  pin?: string,
+): PublishedStoryHistory {
+  // Only immutable object queries belong to this recovery's reuse: full object
+  // IDs on a call still running.
+  const immutable = (revisions: readonly string[]) =>
+    !call.signal?.aborted && revisions.every(isFullObjectId);
+  // Include stdin: identical cat-file argv can ask for different objects.
   const reads = new Map<string, Promise<GitOutput>>();
   const readAt = (
     revisions: readonly string[],
@@ -86,8 +74,7 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     input = call.input,
   ): Promise<GitOutput> => {
     const options = input === undefined ? call : { ...call, input };
-    if (call.signal?.aborted || !revisions.every(isFullObjectId))
-      return runGit(args, options);
+    if (!immutable(revisions)) return runGit(args, options);
     const key = JSON.stringify([args, input]);
     const existing = reads.get(key);
     if (existing !== undefined) return existing;
@@ -120,6 +107,15 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     revisions: readonly string[],
     args: readonly string[],
   ) => ((await complete()) ? readAt(revisions, args) : runGit(args, call));
+  // A complete graph answers each head's pairs from one shared parent read.
+  const shared = sharedReachableHistory({
+    read: (input) =>
+      runGit(
+        ["rev-list", "--topo-order", "--parents", "--format=%ae", "--stdin"],
+        { ...call, input },
+      ),
+    orderedAt: (head) => history.orderedAt(head),
+  });
   // Ancestry between full object IDs is immutable, so a positive is kept, and
   // a negative once the graph is complete; a failed check reads as false.
   const ancestry = new Map<string, Promise<boolean>>();
@@ -127,7 +123,11 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     const key = `${ancestor} ${descendant}`;
     const existing = ancestry.get(key);
     if (existing !== undefined) return existing;
-    const pending = checkAncestry(ancestor, descendant, call).then(
+    const answer = async () =>
+      ((await complete())
+        ? await shared.isAncestor(ancestor, descendant)
+        : undefined) ?? checkAncestry(ancestor, descendant, call);
+    const pending = answer().then(
       async (is) => {
         if (!is && !(await complete())) ancestry.delete(key);
         return is;
@@ -140,8 +140,25 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     ancestry.set(key, pending);
     return pending;
   };
-  return {
+  const profiles = publishedProfileHistory({
+    read: readAt,
+    graphAt,
+    complete,
+    orderedAt: (head) => history.orderedAt(head),
+    isAncestor: (...pair) => history.isAncestor(...pair),
+  });
+  const history: PublishedStoryHistory = {
+    ...profiles,
+    storyProfilePaths: (head, directory, identity) =>
+      pin === undefined
+        ? profiles.matchingProfilePaths(head, directory, identity)
+        : profiles.profilePathsWithin(pin, head, directory, identity),
     async authoredAt(head, email) {
+      const found =
+        immutable([head]) && (await complete())
+          ? await shared.authoredAt(head, email)
+          : undefined;
+      if (found !== undefined) return found;
       return rows(
         (
           await graphAt(
@@ -157,57 +174,6 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
           )
         ).stdout,
       );
-    },
-    async profileTextsAt(path, revisions) {
-      const checked = (
-        await readAt(
-          revisions,
-          ["cat-file", "--batch-check"],
-          revisions.map((revision) => `${revision}:${path}\n`).join(""),
-        )
-      ).stdout.split("\n");
-      const profileAt = new Map<string, string>();
-      for (const [index, revision] of revisions.entries()) {
-        const [object = "", type] = (checked[index] ?? "").split(" ");
-        if (type === "blob") profileAt.set(revision, object);
-      }
-      const distinct = [...new Set(profileAt.values())];
-      const blobs =
-        distinct.length === 0
-          ? new Map<string, string>()
-          : printedBlobs(
-              (
-                await readAt(
-                  distinct,
-                  ["cat-file", "--batch"],
-                  distinct.map((object) => `${object}\n`).join(""),
-                )
-              ).stdout,
-            );
-      return new Map(
-        [...profileAt].map(([revision, object]) => [
-          revision,
-          blobs.get(object) ?? "",
-        ]),
-      );
-    },
-    async matchingProfilePaths(head, directory, identity) {
-      const escaped = identity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return (
-        await graphAt(
-          [head],
-          [
-            "log",
-            "--full-history",
-            "--format=",
-            "--name-only",
-            `-G${escaped}`,
-            head,
-            "--",
-            directory,
-          ],
-        )
-      ).stdout.split("\n");
     },
     async orderedAt(head) {
       return (await graphAt([head], ["rev-list", "--topo-order", head])).stdout
@@ -233,9 +199,9 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
       );
     },
     isAncestor: (ancestor, descendant) =>
-      call.signal?.aborted || ![ancestor, descendant].every(isFullObjectId)
-        ? isAncestor(ancestor, descendant, call)
-        : knownAncestry(ancestor, descendant),
+      immutable([ancestor, descendant])
+        ? knownAncestry(ancestor, descendant)
+        : isAncestor(ancestor, descendant, call),
     async worktreeConfig(key) {
       try {
         return (
@@ -247,4 +213,5 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
       }
     },
   };
+  return history;
 }

@@ -13,17 +13,22 @@ import { useCiFollowUpReads } from "./pageReads.tsx";
 import { checkIntervalMs } from "./revisionCheckSchedule.ts";
 
 type CardSnapshot = {
+  // A valid stream cards answer, including an empty set, takes over reads.
   readonly held: boolean;
   readonly answer: CiFollowUpAnswer | undefined;
+  // The current cards read failed; confirmed cards stay shown.
+  readonly failed: boolean;
 };
 
 type ReadCards = () => Promise<CiFollowUpAnswer>;
 
 function projectCards() {
-  let shown: CardSnapshot = { held: false, answer: undefined };
+  let shown: CardSnapshot = { held: false, answer: undefined, failed: false };
   let shownRevision: string | undefined;
   const shownPublications = new Set<string>();
   let readSequence = 0;
+  // A slow read settles across ticks for the publication it was asked for.
+  let pending: { sequence: number; revision: string | undefined } | undefined;
   const viewers = new Set<() => void>();
   const show = (next: CardSnapshot) => {
     shown = next;
@@ -36,13 +41,20 @@ function projectCards() {
     shownPublications.has(publishedRevision);
   const read = (readCards: ReadCards) => {
     const sequence = ++readSequence;
+    pending = { sequence, revision: shownRevision };
+    const settle = () => {
+      if (pending?.sequence === sequence) pending = undefined;
+      return sequence === readSequence;
+    };
     void readCards().then(
       (answer) => {
-        if (sequence === readSequence && !superseded(answer)) {
-          show({ ...shown, answer });
+        if (settle() && !superseded(answer)) {
+          show({ ...shown, answer, failed: false });
         }
       },
-      () => undefined,
+      () => {
+        if (settle()) show({ ...shown, failed: true });
+      },
     );
   };
   return {
@@ -54,7 +66,9 @@ function projectCards() {
       };
     },
     readWhileReleased: (readCards: ReadCards) => {
-      if (!shown.held) read(readCards);
+      if (shown.held) return;
+      if (pending !== undefined && pending.revision === shownRevision) return;
+      read(readCards);
     },
     showRevision: (revision: string, readCards: ReadCards) => {
       const previous = shownRevision;
@@ -64,15 +78,11 @@ function projectCards() {
         read(readCards);
       }
     },
-    hold: () => {
-      if (shown.held) return;
-      readSequence += 1;
-      show({ ...shown, held: true });
-    },
     receive: (answer: CiFollowUpAnswer) => {
       if (superseded(answer)) return;
       readSequence += 1;
-      show({ held: true, answer });
+      pending = undefined;
+      show({ held: true, answer, failed: false });
     },
     release: () => {
       if (shown.held) show({ ...shown, held: false });
@@ -117,14 +127,14 @@ export function useCiFollowUpPage() {
 export function useCiFollowUps(
   project: string,
   publishedRevision: string,
-): CiFollowUpAnswer | undefined {
+): Pick<CardSnapshot, "answer" | "failed"> {
   const reads = useCiFollowUpReads();
   const page = useCiFollowUpPage();
   const cards = useMemo(
     () => page?.forProject(project) ?? projectCards(),
     [page, project],
   );
-  const { held, answer } = useSyncExternalStore(
+  const { held, answer, failed } = useSyncExternalStore(
     cards.subscribe,
     cards.snapshot,
   );
@@ -135,10 +145,10 @@ export function useCiFollowUps(
   const readWhileReleased = useCallback(() => {
     cards.readWhileReleased(readCards);
   }, [cards, readCards]);
-  useEffect(readWhileReleased, [readWhileReleased]);
   useEffect(() => {
     cards.showRevision(publishedRevision, readCards);
   }, [cards, publishedRevision, readCards]);
+  useEffect(readWhileReleased, [readWhileReleased]);
   useEffect(() => {
     if (held) return;
     const interval = setInterval(readWhileReleased, checkIntervalMs);
@@ -146,5 +156,5 @@ export function useCiFollowUps(
       clearInterval(interval);
     };
   }, [held, readWhileReleased]);
-  return answer;
+  return { answer, failed };
 }

@@ -241,3 +241,7 @@ export function isAncestor(
 ): Promise<boolean> {
   return checkAncestry(ancestor, descendant, call, read).catch(() => false);
 }
+
+// A full object ID names immutable history, so reads at it can be reused.
+export const isFullObjectId = (revision: string) =>
+  /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision);

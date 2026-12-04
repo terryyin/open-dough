@@ -5,7 +5,6 @@ import {
 } from "./ciFollowUp.ts";
 
 export type CiFollowUpStreamEvents = {
-  readonly opened: () => void;
   readonly changed: (answer: CiFollowUpAnswer) => void;
 };
 
@@ -27,10 +26,8 @@ export function listenForCiFollowUps(
     const answer = cardsFromFrame(event.data);
     if (answer !== undefined) cards.changed(answer);
   };
-  stream.addEventListener("open", cards.opened);
   stream.addEventListener(ciFollowUpsEvent, changed);
   return () => {
-    stream.removeEventListener("open", cards.opened);
     stream.removeEventListener(ciFollowUpsEvent, changed);
   };
 }

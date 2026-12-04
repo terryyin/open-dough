@@ -137,6 +137,18 @@ export function repositoryHistoryReads(description) {
       }
       return matched;
     },
+    // A complete in-memory graph answers each head as its own query does.
+    async profilePathsWithin(...[, head, directory, identity]) {
+      const { matchingProfilePaths } = publishedStoryHistory;
+      return [
+        ...new Set(await matchingProfilePaths(head, directory, identity)),
+      ];
+    },
+    // Built at no pin: each head answers its own query.
+    async storyProfilePaths(head, directory, identity) {
+      const { matchingProfilePaths } = publishedStoryHistory;
+      return await matchingProfilePaths(head, directory, identity);
+    },
     async orderedAt(head) {
       return orderedAt(head);
     },

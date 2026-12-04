@@ -78,7 +78,6 @@ async function mountPublicationBoard() {
   const stream = board.ciFollowUpStream();
   if (stream === undefined)
     throw new Error("The stream did not ask for CI follow-up cards.");
-  stream.opened();
   stream.changed(opening);
   readCards.mockClear().mockResolvedValue(retained);
 

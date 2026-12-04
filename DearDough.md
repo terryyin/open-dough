@@ -4,8 +4,8 @@ The [shared finding catalog](docs/maintainer/finding-names.md) holds reconciled 
 
 ## Retention
 
-- Highest allocated local number: 684. Removed numbers are never reused.
-- Recovery: `82e2db4da2fe4318dd791548cc4e548d57975a8a:DearDough.md` retains the blank before the first occurrence heading removed to fit the plan 954 recurrence. `1f15e26e68745b61bda43629837d43b60a59a8a5:DearDough.md` holds the blank lines after the ODF-150 and ODF-578 headings, removed on 2026-12-04 for the plan 971 occurrences. `bcf8386a492f5ff3c50ff2d5339f4d3ae58e8725:DearDough.md` holds six blank lines after `### Occurrences` headings, removed on 2026-12-04 when integrating plan 973's findings. `06b01647a:DearDough.md` holds the two blank lines around the DD-672 description, removed on 2026-12-04 for the plan 973 occurrences. `2e723195a33b9b0cb89eba98eab8556819cc38cf:DearDough.md` holds the ten blank lines after the DD-674 to DD-678 headings and before their `### Occurrences`, removed on 2026-12-04 for DD-684. `285cd7364b671bedd0a8e64062a46f2c8d257816:DearDough.md` holds the four bare ODF-587 rows (plans 726, 735, 734 and 871) removed on 2026-12-04 for the plan 967 occurrence (each stays in the linked ODF-587 account). `477e876a419e2073cc02f4b0f791afbc79c7a339:DearDough.md` holds three bare ODF-368 rows (plans 814, 860 and 862) removed for the plan 894 occurrence. The linked ODF-368 account retains their evidence. `3f349e66e5602b2134946e36e260b82882134d43:DearDough.md` holds the bare ODF-398 plan 866 row removed on 2026-12-03 for the plan 964 occurrence (it stays in the linked ODF-398 account). `9fb8b7893a7ff13c0c6ccc7383c05f24b3bf07d7:DearDough.md` holds the blank line after the DD-680 heading removed on 2026-12-03 for the ODF-547 plan 961 row. `170355b1c253b9f7ab6da99d51d4731582c48b16:DearDough.md` retains the redundant DD-657 plan 901 shorthand-callback occurrence removed for the plan 959 observation on Open Dough 0.3.118 and an additional lint rule; `baf61d71049e5910ef9f5e06b3e86e2cfcaaa6c7:DearDough.md` holds the multi-line ODF-443 plan 916 occurrence condensed on 2026-12-03 for the plan 955 ODF-150 occurrence; `1a1b5c26aa22b61c058b6f8989bb32883b2f9f96:DearDough.md` holds the ODF-150 plan 902, plan 916 (run-cold-initial-sync) and plan 612 occurrence sub-lines and an ODF-150 inference line removed on 2026-12-03 for DD-681 and DD-682; `f305d36dcd62db447b6a238679bacdeff18fac1f:DearDough.md` holds the bare ODF-521 plan 674 row removed on 2026-12-03 when merging plan 953's occurrence (it stays in the linked ODF-521 account). `e561eb364b0629882bf422e0edce2d685b3626dd:DearDough.md` holds eight bare occurrence rows removed on 2026-12-03 for DD-680 and the plan 586 ODF-443 row: ODF-525 plans 907, 900 and 904, ODF-443 plans 678 and 748, and ODF-526 plans 678, 648 and 696 (each in its linked catalog account). `8cba7ec0941356e8536a0cae86eb8fc87cb0ec52:DearDough.md` holds the bare ODF-150 plan 900 occurrence row removed on 2026-12-03 for the plan 953 occurrence (the execution stays in the linked ODF-150 account). `bb45881315dab044eace13bbc07df18b7c222272:DearDough.md` holds the bare ODF-074 plan 837 row removed on 2026-12-03 for the plan 952 occurrence (it stays in the linked ODF-074 account). `202eb01b3b5cc197cc6506842290173ff97da335:DearDough.md` holds the multi-line DD-672 plan 920 occurrence condensed on 2026-12-03 for DD-679. `e3f82f6dd28dab39141eb904d017785ab2ff9216:DearDough.md` holds the two archived ODF-429 occurrence rows (plans 656 and 689) pruned for the plan 940 process review. Their detailed accounts remain in the maintainer catalog. `75101539836b087df99b1a064a248392a8312a9e:DearDough.md` holds five redundant former-code lines for ODF-573, ODF-574, ODF-575, ODF-585 and ODF-586. Their anchors and linked accounts retain the mappings. `289c9636a958fbfa48ba9a3dcd70833177fc8c1c:DearDough.md` holds the 11 bare ODF-150 occurrence rows (plans 823, 827, 838, 837, 858, 900, 868, 887, 888) and the blank line after its `### Occurrences`, removed on 2026-12-02 for DD-677 (each execution stays in the linked ODF-150 account); `4c1d5e5ba36425531b0d043fa5c0b2bdf554db70:DearDough.md` holds the ODF-150 plan 853 and plan 854 occurrence rows removed on 2026-12-02 (both in the linked ODF-150 account); `52a4f46f7e3858d7ce2254228d92bd2d67f81bf6:DearDough.md` holds the ODF-150 plan 907, plan 900 and plan 904 occurrence detail shortened on 2026-12-01; `cddf7cf996a3b1d36645c2e2eecd96a57a77946f:DearDough.md` holds the ODF-074 plan 900 and plan 893 occurrence detail removed on 2026-12-01 for DD-673; `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row and `45de612046ac93cc503de1464822e23eb9cdd266:DearDough.md` the plan 819 row, removed on 2026-12-01 (both in ODF-521's account); `b8dc3904f0d6b036516582819b34ef6e82c3b6f4:DearDough.md` holds the DD-608 plan 907 and plan 916 occurrence detail shortened on 2026-12-01; `a53306bcd4ee7446b2881a668a484626ffe38161:DearDough.md` holds the ODF-570, ODF-571 and ODF-572 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30. `57ac9f4b14e82b41d0b98e1f10843f45808cfb07:DearDough.md` holds the redundant DD-575 alias line, also kept by the ODF-581 anchor and linked account. `c1f76f73d0c86ce18ddb6af1634448461f79f2aa:DearDough.md` holds the bare ODF-429 plan 796 row removed on 2026-12-03. Its full occurrence remains in the linked ODF-429 account. `a810f623e2994a1bd786ef715a7fd452e7feae75:DearDough.md` holds the more verbose ODF-587 plan 924 occurrence compressed for the plan 963 recurrence.
+- Highest allocated local number: 687. Removed numbers are never reused.
+- Recovery: `fcad6637757e723f1e95f5ae73788b2780e733ec:DearDough.md` holds the 16 blank lines after the ODF-150 to ODF-579 headings, removed on 2026-12-04 for the plan 976 occurrences (DD-684 row, DD-685 to DD-687). `efa616319a4b251b1c3a9e1683c3c44c0fda7ecc:DearDough.md` holds the blank lines after the ODF-580 and ODF-581 headings, removed on 2026-12-04 when integrating plan 976 with the plan 954 and plan 971 rows. `82e2db4da2fe4318dd791548cc4e548d57975a8a:DearDough.md` retains the blank before the first occurrence heading removed to fit the plan 954 recurrence. `1f15e26e68745b61bda43629837d43b60a59a8a5:DearDough.md` holds the blank lines after the ODF-150 and ODF-578 headings, removed on 2026-12-04 for the plan 971 occurrences. `bcf8386a492f5ff3c50ff2d5339f4d3ae58e8725:DearDough.md` holds six blank lines after `### Occurrences` headings, removed on 2026-12-04 when integrating plan 973's findings. `06b01647a:DearDough.md` holds the two blank lines around the DD-672 description, removed on 2026-12-04 for the plan 973 occurrences. `2e723195a33b9b0cb89eba98eab8556819cc38cf:DearDough.md` holds the ten blank lines after the DD-674 to DD-678 headings and before their `### Occurrences`, removed on 2026-12-04 for DD-684. `285cd7364b671bedd0a8e64062a46f2c8d257816:DearDough.md` holds the four bare ODF-587 rows (plans 726, 735, 734 and 871) removed on 2026-12-04 for the plan 967 occurrence (each stays in the linked ODF-587 account). `477e876a419e2073cc02f4b0f791afbc79c7a339:DearDough.md` holds three bare ODF-368 rows (plans 814, 860 and 862) removed for the plan 894 occurrence. The linked ODF-368 account retains their evidence. `3f349e66e5602b2134946e36e260b82882134d43:DearDough.md` holds the bare ODF-398 plan 866 row removed on 2026-12-03 for the plan 964 occurrence (it stays in the linked ODF-398 account). `9fb8b7893a7ff13c0c6ccc7383c05f24b3bf07d7:DearDough.md` holds the blank line after the DD-680 heading removed on 2026-12-03 for the ODF-547 plan 961 row. `170355b1c253b9f7ab6da99d51d4731582c48b16:DearDough.md` retains the redundant DD-657 plan 901 shorthand-callback occurrence removed for the plan 959 observation on Open Dough 0.3.118 and an additional lint rule; `baf61d71049e5910ef9f5e06b3e86e2cfcaaa6c7:DearDough.md` holds the multi-line ODF-443 plan 916 occurrence condensed on 2026-12-03 for the plan 955 ODF-150 occurrence; `1a1b5c26aa22b61c058b6f8989bb32883b2f9f96:DearDough.md` holds the ODF-150 plan 902, plan 916 (run-cold-initial-sync) and plan 612 occurrence sub-lines and an ODF-150 inference line removed on 2026-12-03 for DD-681 and DD-682; `f305d36dcd62db447b6a238679bacdeff18fac1f:DearDough.md` holds the bare ODF-521 plan 674 row removed on 2026-12-03 when merging plan 953's occurrence (it stays in the linked ODF-521 account). `e561eb364b0629882bf422e0edce2d685b3626dd:DearDough.md` holds eight bare occurrence rows removed on 2026-12-03 for DD-680 and the plan 586 ODF-443 row: ODF-525 plans 907, 900 and 904, ODF-443 plans 678 and 748, and ODF-526 plans 678, 648 and 696 (each in its linked catalog account). `8cba7ec0941356e8536a0cae86eb8fc87cb0ec52:DearDough.md` holds the bare ODF-150 plan 900 occurrence row removed on 2026-12-03 for the plan 953 occurrence (the execution stays in the linked ODF-150 account). `bb45881315dab044eace13bbc07df18b7c222272:DearDough.md` holds the bare ODF-074 plan 837 row removed on 2026-12-03 for the plan 952 occurrence (it stays in the linked ODF-074 account). `202eb01b3b5cc197cc6506842290173ff97da335:DearDough.md` holds the multi-line DD-672 plan 920 occurrence condensed on 2026-12-03 for DD-679. `e3f82f6dd28dab39141eb904d017785ab2ff9216:DearDough.md` holds the two archived ODF-429 occurrence rows (plans 656 and 689) pruned for the plan 940 process review. Their detailed accounts remain in the maintainer catalog. `75101539836b087df99b1a064a248392a8312a9e:DearDough.md` holds five redundant former-code lines for ODF-573, ODF-574, ODF-575, ODF-585 and ODF-586. Their anchors and linked accounts retain the mappings. `289c9636a958fbfa48ba9a3dcd70833177fc8c1c:DearDough.md` holds the 11 bare ODF-150 occurrence rows (plans 823, 827, 838, 837, 858, 900, 868, 887, 888) and the blank line after its `### Occurrences`, removed on 2026-12-02 for DD-677 (each execution stays in the linked ODF-150 account); `4c1d5e5ba36425531b0d043fa5c0b2bdf554db70:DearDough.md` holds the ODF-150 plan 853 and plan 854 occurrence rows removed on 2026-12-02 (both in the linked ODF-150 account); `52a4f46f7e3858d7ce2254228d92bd2d67f81bf6:DearDough.md` holds the ODF-150 plan 907, plan 900 and plan 904 occurrence detail shortened on 2026-12-01; `cddf7cf996a3b1d36645c2e2eecd96a57a77946f:DearDough.md` holds the ODF-074 plan 900 and plan 893 occurrence detail removed on 2026-12-01 for DD-673; `e6d9177529c31311948af0480185db85bc346c70:DearDough.md` holds the DD-608 plan 801 row and `45de612046ac93cc503de1464822e23eb9cdd266:DearDough.md` the plan 819 row, removed on 2026-12-01 (both in ODF-521's account); `b8dc3904f0d6b036516582819b34ef6e82c3b6f4:DearDough.md` holds the DD-608 plan 907 and plan 916 occurrence detail shortened on 2026-12-01; `a53306bcd4ee7446b2881a668a484626ffe38161:DearDough.md` holds the ODF-570, ODF-571 and ODF-572 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `72cc238d3f10dc28c70c48b091c7ab790c8f1dfd:DearDough.md` holds the ODF-190 and ODF-187 pointer sections removed on 2026-12-01 (each account stays in `docs/maintainer/findings/`); `8c5deac9a6a2dabc4602e41bb5444080f32452c0:DearDough.md` holds removed DD-659 and DD-660; `e506c230c7586b9f0e2e92a058fabbfe6b32cab2:DearDough.md` holds removed DD-639; `2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4:DearDough.md` holds the earlier recovery chain, each removed, displaced or moved entry's pointer, and the source narratives shortened on 2026-11-30. Occurrence history is partial. `4cd61316f:DearDough.md` holds the plan 777 occurrence detail shortened under ODF-535 and the standalone `Source recovery` pointers removed on 2026-11-30 (each duplicated by its linked catalog section's Original source). `38e70e748:DearDough.md` holds the prior DD-657 occurrence wording shortened for the plan 910 evidence. `a6daa0e36dc80ce7c44ac60fd7779385b51479d6:DearDough.md` holds the ODF-455 plan 901 occurrence detail and the DD-658 inference removed on 2026-11-30 for the plan 893 occurrence. `cd9dd089ea259094517ecedc7be6c45413cd4fed:DearDough.md` holds the 24 standalone `Source recovery` lines removed on 2026-12-01 (each duplicated by its linked catalog section's Original source) and the blank lines after `### Occurrences` in DD-657 to DD-660. `49f74bb637034c56bd0778d2210e1ae7e542310e:DearDough.md` holds the ODF-150 and ODF-573 `Source recovery` pointers removed on 2026-11-30. `57ac9f4b14e82b41d0b98e1f10843f45808cfb07:DearDough.md` holds the redundant DD-575 alias line, also kept by the ODF-581 anchor and linked account. `c1f76f73d0c86ce18ddb6af1634448461f79f2aa:DearDough.md` holds the bare ODF-429 plan 796 row removed on 2026-12-03. Its full occurrence remains in the linked ODF-429 account. `a810f623e2994a1bd786ef715a7fd452e7feae75:DearDough.md` holds the more verbose ODF-587 plan 924 occurrence compressed for the plan 963 recurrence.
 
 ## ODF-150 — Implementation proof misses indirect consumers <a id="odf-150"></a>
 Former local code: DD-259.
@@ -32,7 +32,6 @@ Former local code: DD-259.
 [Account and evidence for these executions at ODF-150](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-150.md#evidence-2026-11-30-open-dough-odf-150).
 
 ## ODF-429 — A sibling story landed first on files this story's seed says it rewrites first <a id="dd-547"></a>
-
 Former local code: DD-547.
 
 - Execution: SEED-418#keep-session-review-proof-after-retirement (plan 883, first implementation `767b1bd76`)
@@ -47,7 +46,6 @@ Former local code: DD-547.
 [Account and evidence at ODF-429](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-429.md#evidence-2026-11-30-open-dough-dd-547).
 
 ## ODF-573 — Removal and CI-switch slices overran with proof complete <a id="dd-548"></a>
-
 - Execution: SEED-381#fixed-shards-for-browser-tests-and-on-demand-rebalancing (plan 656; first implementation 3ee71a8b9)
 - Execution: SEED-388#show-the-effort-a-launch-runs-with (plan 664; first implementation 535898511)
 - Execution: SEED-426#start-ad-hoc-work-under-a-story (plan 804, first implementation `efca0e5a9`)
@@ -62,7 +60,6 @@ Former local code: DD-547.
 [Account and evidence at ODF-573](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-573.md#evidence-2026-11-30-open-dough-dd-548).
 
 ## ODF-521 — Agents' own active-time estimates ran two to five times the measured time
-
 <a id="dd-550"></a>
 <a id="dd-550--agents-own-active-time-estimates-ran-two-to-five-times-the-measured-time"></a>
 Former local code: DD-550.
@@ -72,7 +69,6 @@ Former local code: DD-550.
 [Account and evidence at ODF-521](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-521.md#evidence-2026-11-23-open-dough-dd-550).
 
 ## ODF-574 — A rule over retained history is accepted on fixtures before any real-history comparison <a id="dd-551"></a>
-
 - Execution: SEED-388#count-claude-code-work-after-a-developer-reply (plan 665; first implementation dcd69ec7b)
 - Execution: SEED-379#keep-default-main-session-changes-for-review (plan 693; first implementation 5cdf62a89)
 - Execution: SEED-418#review-selected-sessions-together (plan 915; first implementation 3955741f5); 2026-11-30, Claude Code, claude-opus-5-5, release 0.3.117: the combination rule ordered sessions by `closedAt`, settled on scratch and fixtures that closed in landing order; the retrospective showed close order differing from landing order drops a session's changes (correction SEED-418#order-combined-sessions-by-history).
@@ -80,13 +76,11 @@ Former local code: DD-550.
 [Account and evidence at ODF-574](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-574.md#evidence-2026-11-30-open-dough-dd-551).
 
 ## ODF-575 — Launch-record delivery listeners planned for the dashboard process miss Cursor's runner process <a id="dd-557"></a>
-
 - Execution: SEED-348#attach-story-notes-to-follow-ups (plan 672; first implementation `49396e6d2af120da82111917647c1ff678abc49f`)
 
 [Account and evidence at ODF-575](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-575.md#evidence-2026-11-30-open-dough-dd-557).
 
 ## ODF-209 — Delegated repair and refactor agents ran wide proof in parallel and raised the load they then blamed <a id="dd-611"></a>
-
 <a id="dd-611--delegated-repair-and-refactor-agents-ran-wide-proof-in-parallel-and-raised-the-load-they-then-blamed"></a>
 Former local code: DD-611.
 
@@ -101,7 +95,6 @@ Former local code: DD-611.
 [Account and evidence at ODF-209](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-209.md#evidence-2026-11-23-open-dough-dd-611).
 
 ## ODF-576 — A consumer trace searched by a removed phrase misses its reworded restatements <a id="dd-560"></a>
-
 Former local code: DD-560.
 
 - Execution: SEED-393#proof-reaches-unchanged-consumers-of-changed-output
@@ -109,7 +102,6 @@ Former local code: DD-560.
 [Account and evidence at ODF-576](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-576.md#evidence-2026-11-30-open-dough-dd-560).
 
 ## ODF-577 — First return drops required narrow keyboard proof when Side panel hides the Board <a id="dd-561"></a>
-
 Former local code: DD-561.
 
 - Execution: SEED-390#group-ad-hoc-follow-ups-with-their-done-story (plan 667; first implementation `7f17a6f0a4a3203918bd6c6139d45e5d65593b62`)
@@ -117,7 +109,6 @@ Former local code: DD-561.
 [Account and evidence at ODF-577](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-577.md#evidence-2026-11-30-open-dough-dd-561).
 
 ## ODF-435 — Removing a copied-data assertion also drops the behavior it bundled <a id="dd-563"></a>
-
 <a id="dd-563--removing-a-copied-data-assertion-also-drops-the-behavior-it-bundled"></a>
 Former local code: DD-563.
 
@@ -126,7 +117,6 @@ Former local code: DD-563.
 [Account and evidence at ODF-435](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-435.md#evidence-2026-11-23-open-dough-dd-563).
 
 ## ODF-525 — A compound scratch break is accepted as proof that one guard is protected <a id="dd-566"></a>
-
 <a id="dd-566--a-compound-scratch-break-is-accepted-as-proof-that-one-guard-is-protected"></a>
 Former local code: DD-566.
 
@@ -135,7 +125,6 @@ Former local code: DD-566.
 [Account and evidence at ODF-525](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-525.md#evidence-2026-11-23-open-dough-dd-566).
 
 ## ODF-443 — Refactor return reports an oversized module as within the 250-line limit <a id="odf-443"></a>
-
 - Execution: SEED-413#speed-dashboard-frame-and-navigation-proof (plan 802, first implementation `fbfc48c26`). [Account and evidence at ODF-443](https://github.com/terryyin/open-dough/blob/dcd394e7534f5983b69531653f4b8dd26a64a36f/docs/maintainer/findings/ODF-443.md#evidence-2026-11-30-open-dough-odf-443). Source recovery: `dffc660442b6f288c2849a49c8aa0d0724a47554:DearDough.md`.
 - Execution: SEED-366#tell-the-developer-why-an-automatic-start-was-held (plan 916, first implementation `d54769a25`); 2026-11-30, Claude Code, claude-opus-5-5, release 0.3.117. Slice 1's refactor pass returned "already clean" over a new file above 250 lines; slice 2's implementer stopped and the coordinator split it.
 - Execution: SEED-341#simplify-remaining-session-tests (plan 924, first implementation `5cd5a8522`)
@@ -150,7 +139,6 @@ Former local code: DD-566.
 [Account and evidence at ODF-443](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-443.md#evidence-2026-11-23-open-dough-odf-443).
 
 ## ODF-526 — Consumer-trace output is dominated by planning-record matches, so agents fall back to plain search <a id="dd-568"></a>
-
 <a id="dd-568--consumer-trace-output-is-dominated-by-planning-record-matches-so-agents-fall-back-to-plain-search"></a>
 Former local code: DD-568.
 
@@ -172,7 +160,6 @@ Former local code: DD-569.
 [Account and evidence at ODF-578](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-578.md#evidence-2026-11-30-open-dough-dd-569).
 
 ## ODF-527 — A natural-load acceptance gates completion on machine state no agent controls <a id="dd-572"></a>
-
 <a id="dd-572--a-natural-load-acceptance-gates-completion-on-machine-state-no-agent-controls"></a>
 Former local code: DD-572.
 
@@ -183,7 +170,6 @@ Former local code: DD-572.
 [Account and evidence at ODF-527](https://github.com/terryyin/open-dough/blob/9f08e8ffa820d367ac43816d10f7954bb33976b8/docs/maintainer/findings/ODF-527.md#evidence-2026-11-23-open-dough-dd-572).
 
 ## ODF-579 — A refactor pass removes support as dead after searching only the dashboard test folders <a id="dd-573"></a>
-
 Former local code: DD-573.
 
 - Execution: SEED-334#retire-integrated-ui-test-and-its-documents (plan 688; first implementation `c2f93725c`)
@@ -191,7 +177,6 @@ Former local code: DD-573.
 [Account and evidence at ODF-579](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-579.md#evidence-2026-11-30-open-dough-dd-573).
 
 ## ODF-580 — A planned scratch break cannot fail at the step's own position <a id="dd-574"></a>
-
 Former local code: DD-574.
 
 - Execution: SEED-334#keep-navigation-conversion-proof-whole (plan 687; first implementation `41d93d114`)
@@ -200,7 +185,6 @@ Former local code: DD-574.
 [Account and evidence at ODF-580](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-580.md#evidence-2026-11-30-open-dough-dd-574).
 
 ## ODF-581 — A plan prescribes a new promise as a step of another behaviour's test <a id="dd-575"></a>
-
 - Execution: SEED-334#keep-navigation-conversion-proof-whole (plan 687; first implementation `41d93d114`)
 
 [Account and evidence at ODF-581](https://github.com/terryyin/open-dough/blob/2c076c70c86c7ace6ce628a0f2ba1b8b24db7ed4/docs/maintainer/findings/ODF-581.md#evidence-2026-11-30-open-dough-dd-575).
@@ -994,7 +978,23 @@ Concrete defect — `finish-or-stop.md` publishes the execution-complete record 
 - Execution: SEED-466#finish-wrap-up-after-ci-skips-bookkeeping (plan 974, first implementation `eecd5f282`); 2026-12-04T08:09:32Z to 08:19:32Z, Claude Code, claude-opus-5-5, release 0.3.119. `complete-revision /tmp/dough-ci-501/watch-U8CoFO c64c22d71` (execution-complete record) returned `unresolvedReason: timeout`, `revision.state: undiscovered`, `integrated.reason: no_candidate`, shutdown confirmed; its parent `f2bfef5b7` (run 47294931674) succeeded, but an ancestor run is no integrated-state candidate. This story fixes the class only for Trunk Mode closures. Effect: a 10-minute wait with no verdict before wrap-up's trunk integration supplied the gate.
 - Execution: SEED-464#speed-up-git-heavy-distribution-checks (plan 971, first implementation `8c725cc44`); 2026-12-04 (completion after `63a03032c`, 19:47:37+08:00 commit), Claude Code, claude-opus-5-5, release 0.3.119. `complete-revision /tmp/dough-ci-501/watch-iKCuTV 63a03032c` returned `unresolvedReason: timeout`, `revision.state: undiscovered`, `integrated.reason: no_candidate`, shutdown confirmed; its code ancestor `0de17354c` had three successful attempts (run 47324861062). Effect: a 10-minute wait with no verdict; trunk integration supplies the gate.
 - Execution: SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read (plan 954, first implementation `127d0364f`), 2026-12-04T11:40:15Z, Codex, gpt-6.2-astra, guidance at Take `a040dfaed`. The ten-minute completion wait for the plan-only review `82e2db4da` ended with `timeout`, `undiscovered`, `no_candidate` and confirmed shutdown. Its implementation parent passed [branch CI](https://github.com/terryyin/open-dough/actions/runs/47327158587). Wrap-up resumed after the developer authorized using that run for this commit.
+- Execution: SEED-457#answer-ci-follow-up-cards-within-the-read-limit (plan 976, first implementation `dd4e201`); 2026-12-04T21:25:32+08:00 to 21:35:32+08:00, Claude Code, claude-opus-5-5, release 0.3.119. `complete-revision /tmp/dough-ci-501/watch-yzQlfZ fcad66377` (execution-complete record, `.planning` only, which `ci.yml` `paths-ignore` skips) returned `unresolvedReason: timeout`, `revision.state: undiscovered`, `integrated.reason: no_candidate`, shutdown confirmed, at the 600 s foreground bound. The last code revision `637ce5d37` already had CI success (run 47341779560, confirmed afterwards with `gh run list`). Effect: a 10-minute wait with no verdict before wrap-up's trunk integration.
 
 ## ODF-219 — Background coordinator implements outside the local-slice condition <a id="odf-219"></a>
 Concrete defect — `delegation.md` allows local implementation "only for a single interactive slice"; the coordinator implemented slice 4 of a four-slice plan itself. Matching uncertainty: this coordinator was foreground, not background.
 - Execution: SEED-463#show-intent-proof-for-cucumber-scenarios (plan 973, first implementation `5cee425f2`; Claude Code, claude-opus-5-5, guidance at Take `90e3a94de` (VERSION 0.3.119); 2026-12-04T07:34:20Z to 07:35:36Z). Slice 4's CI wiring was edited by the coordinator's own scripts; its first form read the group name in `browser-test-group.yml`, failed `ci-browser-groups.test.mjs` (`slice4-proof-1`), and became a caller input 12 s later. Effect: no rework beyond that run; proof acceptance was not independent.
+
+## DD-685 — A coordinator's brief forbade the access its plan's timing proof needed and dropped the current-data condition <a id="dd-685"></a>
+Concrete defect — `dough-execute-plan/references/delegation.md`: "Proof the plan or coordinator names is a minimum". Plan 976 slice 3 required a timed cold same-origin GET from the isolated preview over a copy of the current ledger and matching Review data; the brief forbade any GitHub call (excluding `git ls-remote` verification) and did not require fetching the Review copy to current trunk. Matching uncertainty: ODF-542 loosens a plan constraint, and ODF-460 narrows a restated key example; here the brief added a restriction that narrowed the planned proof.
+### Occurrences
+- Execution: SEED-457#answer-ci-follow-up-cards-within-the-read-limit (plan 976, first implementation `dd4e201`); 2026-12-04T19:53+08:00 (brief) to about 20:08+08:00 (re-time requested), Claude Code, claude-opus-5-5, release 0.3.119. The implementer replayed cold in one process at Review pin `b79ab8614` (28 November, 1,693 commits behind trunk, 127 cards instead of 170) with verification stubbed, got 24.1 s, and reported both deviations. The coordinator returned the slice and widened the brief to read-only `ls-remote` and a fetch from the local repository; the re-time at current trunk `a040dfaed` aborted at 31,342 ms over the 30 s limit, and the control took 283,842 ms. Effect: one extra replay plus a 284 s control; the deadline miss surfaced one round later.
+
+## DD-686 — A timing premise ~1.4x under its budget, recorded without machine load, missed the budget at current trunk <a id="dd-686"></a>
+Other — Plan 976's decisive premise was a private replay at `2f9dea3ac`: 170 cards in 21,377 ms against a 30 s read limit, with no machine load recorded. Matching uncertainty: ODF-074 concerns premises entering a plan uninspected and ODF-588 the Vitest 5 s default; this premise was observed but at another revision, under unrecorded load and without margin. Related to ODF-470 and ODF-527 (load-dependent timing).
+### Occurrences
+- Execution: SEED-457#answer-ci-follow-up-cards-within-the-read-limit (plan 976, first implementation `dd4e201`); 2026-12-04 (slice 3 timing, exact time unknown; re-time requested about 20:08+08:00), Claude Code, claude-opus-5-5, release 0.3.119. The design at current trunk aborted at 31.3 s at load 12.6. The developer approved two added slices (shared ancestry, separate timing), after which the read took 12,986 ms at load 2.2. The same code measured 27,124 ms vs 17,224 ms across load 4–14 and 8–10, and the control 113 s at load 2 vs 284 s at load 18. Effect: a developer decision and two added slices. Inference: a 30 s budget over a ~21 s premise leaves under 1.5x margin, and without a load record the premise could not show it.
+
+## DD-687 — A polling change that waits on a pending read shipped without the runtime failure handling execute-plan requires <a id="dd-687"></a>
+Concrete defect — `dough-execute-plan/SKILL.md` step 2: "For a runtime failure-path change, apply runtime failure handling and carry the intended outcome into the brief." Slice 1 made `dashboard/src/ciFollowUpPage.tsx` skip polling ticks while a cards read is pending for the shown revision; the read is a plain unbounded `fetch` (`dashboard/src/localSettingRequest.ts`), so a stalled connection now blocks recovery with no cue, where each tick previously read afresh. The coordinator did not apply that step to slice 1's brief.
+### Occurrences
+- Execution: SEED-457#answer-ci-follow-up-cards-within-the-read-limit (plan 976, first implementation `dd4e201`); about 2026-12-04T19:40+08:00 (slice 1 delivery `dd4e201`), Claude Code, claude-opus-5-5, release 0.3.119. The implementer, the refactor pass and the coordinator's acceptance kept it; the retrospective outcome review found it. Effect: correction plan 977, slice 1.

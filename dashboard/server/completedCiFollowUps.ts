@@ -4,7 +4,7 @@ import type { PublishedSource } from "../src/publishedSource.ts";
 import type { FollowUpLedger } from "./ciFollowUpStore.ts";
 import { localRecordGitCall } from "./localPinnedRecords.ts";
 import type { ProjectRefresh } from "./projectRefresh.ts";
-import { publishedStoryEndpoints } from "./storyPublishedEndpoints.ts";
+import { completionLookupsOf } from "./sharedCompletionLookups.ts";
 import { verifiedSnapshot } from "./verifiedBranchHistory.ts";
 
 type Landing = FollowUpLedger["landings"][string];
@@ -51,20 +51,23 @@ export async function completedFollowUps(
       `The published head of ${source.ref} could not be verified.`,
     );
   const review = localRecordGitCall(source, signal);
-  const selected: SelectedLanding[] = [];
-  for (const identity of new Set(
-    candidates.map((landing) => landing.identity),
-  )) {
-    if (identity === undefined) continue;
-    const endpoints = await publishedStoryEndpoints(
-      source,
-      { repository: review.cwd, published: snapshot.trunk },
-      identity,
-      signal,
-    );
+  const identities = [
+    ...new Set(candidates.flatMap(({ identity }) => identity ?? [])),
+  ];
+  // Readers of this mounted refresh at the same pin share the lookup; this
+  // reader's own ledger selects its landings from the answer.
+  const completions = await completionLookupsOf(refresh).waitFor(
+    source,
+    { repository: review.cwd, env: review.env, pin: snapshot.trunk },
+    identities,
+    signal,
+  );
+  const found = identities.map((identity) => {
+    const endpoints = completions.get(identity);
+    if (endpoints === undefined) return [];
     if (endpoints.kind === "unavailable")
       throw new UnreadFollowUpEvidence(endpoints.explanation);
-    if (endpoints.kind !== "facts") continue;
+    if (endpoints.kind !== "facts") return [];
     const facts = endpoints.facts;
     const revision =
       facts.mode === "trunk" ? facts.completion : facts.landing?.merge;
@@ -74,8 +77,7 @@ export async function completedFollowUps(
         candidate.target === `refs/heads/${source.ref}` &&
         candidate.revision === revision,
     );
-    if (landing !== undefined)
-      selected.push({ ...landing, at: facts.completedAt });
-  }
-  return { publishedRevision: snapshot.trunk, landings: selected };
+    return landing === undefined ? [] : [{ ...landing, at: facts.completedAt }];
+  });
+  return { publishedRevision: snapshot.trunk, landings: found.flat() };
 }

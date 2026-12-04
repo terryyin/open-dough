@@ -9,6 +9,7 @@
 // (`./recentlyDoneFocus.ts`).
 
 import { useCiFollowUps } from "./ciFollowUpPage.tsx";
+import { ciFollowUpCardsUnreadable } from "./ciFollowUpReadSource.ts";
 import { useRef } from "react";
 import { launchRetentionDays } from "./agentLaunch.ts";
 import { entryCount } from "./columnSummary.ts";
@@ -26,13 +27,16 @@ import { useStoryReviewStates } from "./storyReviewStates.ts";
 import "./agent-launch.css";
 import "./recently-done.css";
 
-// Catalog, published-listing, and unreadable-record gaps Recently done shows.
+// Catalog, published-listing, unreadable-record, and CI follow-up card gaps
+// Recently done shows.
 export function RecentlyDoneReadGaps({
   problems,
   unreadable,
   details,
+  ciFollowUpsFailed,
 }: Pick<RecentlyDoneView, "problems" | "unreadable"> & {
   readonly details: Pick<RecentlyDoneView["details"], "failed" | "retry">;
+  readonly ciFollowUpsFailed: boolean;
 }) {
   return (
     <>
@@ -64,6 +68,9 @@ export function RecentlyDoneReadGaps({
           </button>
         </div>
       )}
+      {ciFollowUpsFailed && (
+        <p className="assignment-gap">{ciFollowUpCardsUnreadable}</p>
+      )}
     </>
   );
 }
@@ -82,7 +89,10 @@ export function RecentlyDone({
   readonly project: string;
   readonly launches: MachineSessions;
 }) {
-  const ciFollowUps = useCiFollowUps(sourceId, publishedRevision);
+  const { answer: ciFollowUps, failed: ciFollowUpsFailed } = useCiFollowUps(
+    sourceId,
+    publishedRevision,
+  );
   const reviewStates = useStoryReviewStates(sourceId, true);
   const section = useRef<HTMLElement>(null);
   const { selectedIdentity, toggle } = useStorySelection(sourceId);
@@ -118,6 +128,7 @@ export function RecentlyDone({
         problems={view.problems}
         unreadable={view.unreadable}
         details={details}
+        ciFollowUpsFailed={ciFollowUpsFailed}
       />
       {listedCreations.map((record) => (
         <CreationEntry key={record.launchedAt} record={record} />
