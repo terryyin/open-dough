@@ -201,6 +201,29 @@ the first decisive premise holds the old behavior they guard against.
 npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-execute-plan/{ci-excluded-revision,ci-mailbox-complete,ci-mailbox-completion-*,execution-completion-recovery*}.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
 ```
 
+## Execution complete
+
+Product advice: no change to backlog priorities. One developer decision is
+open from the product review. A single failed read of the source attempt
+(`ci-excluded-revision.mjs`, the `readCurrentAttempt` catch) becomes an
+immediate `inherited_source_unavailable` outcome, so `complete-revision`
+ends unresolved and stops the observer on one transient provider error. The
+story's "an unavailable source produces an explained gap without waiting for
+a run at the skipped SHA" and the range case "a proven skip whose source
+cannot be read is a specific gap, not a wait" pin that behavior. Recommended:
+let a thrown source read count toward the poll's existing consecutive-error
+tolerance, keep identity mismatches an immediate gap, and prove it with one
+`complete-revision` case that rides out a single failed read. A correction
+for it would also name the "no proven published exclusion" precondition in
+the older tests that state the reversed rule
+(`ci-revision-coverage-missing-exact-run`, `ci-mailbox-await-missing-exact-cases`,
+`ci-revision-coverage-unregistered-parent-failure`,
+`ci-integrated-state-failed-basis`, `ci-integrated-state-replaced-basis`),
+rename `trunk-closure-path-exclusion.test.mjs` and its fixtures after the
+trunk finish they cover, shrink its held-case table to the variants the
+range cases leave unproved, and drop `registered` from the saved-success
+identity. The process review is deferred into wrap-up.
+
 ## Execution context
 
 Story Branch Mode in `.worktrees/inherit-ci-status-through-commits-excluded-from`
