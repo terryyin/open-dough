@@ -9,6 +9,7 @@ import { reviewRepositoryPath } from "../../server/reviewRepositoryStorage.ts";
 import { opened, published } from "../review/verifiedOriginTrunkCase.ts";
 import {
   abandonableHelper,
+  gateProcesses,
   heldUploadPack,
   releaseWhenFinished,
 } from "../support/heldUploadPack.ts";
@@ -52,14 +53,13 @@ test("closing the refresh during a held Board check cancels the read and closes 
   releaseWhenFinished(pack.releaseFifo, [read]);
   await helper.pid;
   const signalFault = refuseAfterGroupKill();
-  let helperClosed = false;
-  void helper.gone.then(() => {
-    helperClosed = true;
+  const cancelled = expect(read).rejects.toMatchObject({
+    reason: { kind: "timed-out" },
   });
 
   await refresh.close();
 
   expect(signalFault.refused()).toBe(true);
-  expect(helperClosed).toBe(true);
-  await expect(read).rejects.toMatchObject({ reason: { kind: "timed-out" } });
+  expect(gateProcesses(pack.gate)).toEqual([]);
+  await cancelled;
 });
