@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-418_record-default-checkout-closes-under-their-own-session.json",
+      "identity": "SEED-418#record-default-checkout-closes-under-their-own-session",
+      "completedAt": "2026-12-04T00:15:44.982Z",
+      "blob": "7881d1a5d00f3e9984db27bfd0891c3b03b39108"
+    },
+    {
       "fileName": "SEED-418_recover-expired-session-reviews.json",
       "identity": "SEED-418#recover-expired-session-reviews",
       "completedAt": "2026-12-04T00:02:31.943Z",
@@ -3744,12 +3750,6 @@
       "identity": "SEED-225#resolve-stuck-attempt-reconciliation",
       "completedAt": "2026-11-04T01:04:20.032Z",
       "blob": "3cfe4e78366bed535355a891c28364232077df2d"
-    },
-    {
-      "fileName": "SEED-225_correct-incident-and-workspace-observation-residue.json",
-      "identity": "SEED-225#correct-incident-and-workspace-observation-residue",
-      "completedAt": "2026-11-04T00:04:10.979Z",
-      "blob": "6dd4bf2ebcbef676a166f648a8301b575f91474a"
     }
   ],
   "unreadable": []
