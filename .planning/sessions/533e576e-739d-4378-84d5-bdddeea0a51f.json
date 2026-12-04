@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "533e576e-739d-4378-84d5-bdddeea0a51f",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T08:53:11.069Z",
+  "story": "SEED-463#show-intent-proof-for-cucumber-scenarios",
+  "ranges": [
+    {
+      "base": "90e3a94de547bef9683457be755a8137e1efb894",
+      "candidate": "5cee425f2a997d40a0fed41eae0737f3405a438d"
+    },
+    {
+      "base": "5cee425f2a997d40a0fed41eae0737f3405a438d",
+      "candidate": "d9028dd7df9228da3d5720c7fa50ea95518924b8"
+    },
+    {
+      "base": "d9028dd7df9228da3d5720c7fa50ea95518924b8",
+      "candidate": "4c71c248ac3dfe7c4e1b3446cc45240720469f34"
+    },
+    {
+      "base": "4c71c248ac3dfe7c4e1b3446cc45240720469f34",
+      "candidate": "8623472f179f82e914a10d8b1dd6416383807687"
+    },
+    {
+      "base": "8623472f179f82e914a10d8b1dd6416383807687",
+      "candidate": "06b01647aa1f94b4c71060e0b6a9bccb87a4a55e"
+    },
+    {
+      "base": "06b01647aa1f94b4c71060e0b6a9bccb87a4a55e",
+      "candidate": "50acd908ccb6e16cf9d383213dd8a81ac37311fd"
+    },
+    {
+      "base": "fa2eb8d8b87c2f3f38403bdfadf43145b398e962",
+      "candidate": "35b9737528e49028a117851052aa81d3b01c2c5b"
+    }
+  ]
+}
