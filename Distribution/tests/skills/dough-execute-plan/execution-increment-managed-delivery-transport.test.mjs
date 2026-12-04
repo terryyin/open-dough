@@ -23,13 +23,24 @@ import {
   lsRemoteSha,
 } from "./publication-test-fixtures.mjs";
 
-test("a stalled fetch stops before any push and the same deliver then publishes once", async (t) => {
-  const { fixture, stall, deliver } = await stalledDeliveryFixture(t);
+test("a stalled fetch stops before any push, prints its stop as JSON and exits 1, and the same deliver then publishes once", async (t) => {
+  const { fixture, stall } = await stalledDeliveryFixture(t);
   stall.stall({ service: "upload-pack" });
+  const env = {
+    ...fixture.env,
+    [transportBoundSetting]: String(boundMs),
+    CLAUDE_CODE_SESSION_ID: "transport-coordinator",
+  };
+  const deliver = () =>
+    deliverThroughCli(fixture, { base: fixture.trunkSha, env });
   const before = await workspaceState(fixture.execution);
 
-  const { result: stoppedRun, elapsed } = await timed(() => deliver());
+  const {
+    result: { delivered: stoppedRun, code },
+    elapsed,
+  } = await timed(deliver);
 
+  assert.equal(code, 1);
   assertTransportStop(stoppedRun, elapsed, {
     stage: "fetch",
     pushIssued: false,
@@ -52,8 +63,9 @@ test("a stalled fetch stops before any push and the same deliver then publishes 
   assert.deepEqual(await workspaceState(fixture.execution), before);
 
   stall.pass();
-  const retried = await deliver();
+  const { delivered: retried, code: retriedCode } = await deliver();
 
+  assert.equal(retriedCode, 0);
   assert.equal(retried.ok, true);
   assert.equal(retried.publication, "accepted");
   assert.equal(retried.receipt.sha, fixture.candidateSha);
@@ -65,51 +77,6 @@ test("a stalled fetch stops before any push and the same deliver then publishes 
   );
   assert.equal(receivePacks(stall), 1);
   assertCoveredOnce(retried, fixture.candidateSha);
-});
-
-test("the deliver command prints a stalled fetch's stop as JSON and exits 1", async (t) => {
-  const { fixture, stall } = await stalledDeliveryFixture(t);
-  stall.stall({ service: "upload-pack" });
-  const env = {
-    ...fixture.env,
-    [transportBoundSetting]: String(boundMs),
-    CLAUDE_CODE_SESSION_ID: "transport-coordinator",
-  };
-  const before = await workspaceState(fixture.execution);
-
-  const started = Date.now();
-  const { delivered, code } = await deliverThroughCli(fixture, {
-    base: fixture.trunkSha,
-    env,
-  });
-
-  assert.equal(code, 1);
-  assertTransportStop(delivered, Date.now() - started, {
-    stage: "fetch",
-    pushIssued: false,
-    candidate: fixture.candidateSha,
-    preRebaseSha: fixture.candidateSha,
-    remoteTip: null,
-  });
-  assert.equal(
-    await lsRemoteSha(fixture.origin, trunkTarget),
-    fixture.trunkSha,
-  );
-  assert.deepEqual(await workspaceState(fixture.execution), before);
-
-  stall.pass();
-  const retried = await deliverThroughCli(fixture, {
-    base: fixture.trunkSha,
-    env,
-  });
-
-  assert.equal(retried.code, 0);
-  assert.equal(retried.delivered.publication, "accepted");
-  assert.equal(retried.delivered.receipt.sha, fixture.candidateSha);
-  assert.equal(
-    await lsRemoteSha(fixture.origin, trunkTarget),
-    fixture.candidateSha,
-  );
 });
 
 test("a fetch stalled after a rejected push stops with the rejected candidate and the retry reconciles", async (t) => {

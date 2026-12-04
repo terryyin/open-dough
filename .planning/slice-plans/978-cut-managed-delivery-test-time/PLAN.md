@@ -179,7 +179,7 @@ Proof: the direct cases fail under a scratch disable of each rule, then
 ### 5. Remove overlap among transport stall cases
 
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a stalled fetch, a push stalled before acceptance, a push accepted
 with its answer lost, and a stalled post-push confirmation each stop with
@@ -341,6 +341,17 @@ Proof: the recorded table, citing the CI run IDs.
   unused. Local: session 2.7 → 1.7 s, recipient 2.5 → 1.5 s at load 3–3.8;
   `resume-owner` unchanged within load noise (6.6 → 7.8 s, control `owner`
   3.4 → 3.8 s).
+- Slice 5: `transport` "the deliver command prints a stalled fetch's stop as
+  JSON and exits 1" merged into the stalled-fetch case, which now runs the
+  installed `deliver` CLI for both the stop (exit 1, JSON stop) and the retry
+  (exit 0); same `fetch` stall, stop fields and retry. Kept as distinct: the
+  fetch stalled after a rejected push (`fetch-after-rejection`, then
+  reconciliation), the slow responsive transport, the post-push confirmation
+  stall; `transport-push` (stall before vs after acceptance) and
+  `resume-transport` (missing base, resume fetch, resume push) unchanged. No
+  fixture export became unused. Local: `transport` 13.7 → 11.4 s at load
+  3.7–4.2; others unchanged (push 5.8 → 5.9, resume 8.2 → 8.4, control
+  `owner` 3.4 → 3.5 s).
 
 ## Concern evidence
 
