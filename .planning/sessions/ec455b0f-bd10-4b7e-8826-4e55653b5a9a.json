@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sessionId": "ec455b0f-bd10-4b7e-8826-4e55653b5a9a",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T10:53:55.954Z",
+  "story": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
+  "ranges": [
+    {
+      "base": "122dcc804e0299a0556aa723ec3f839f7e2b3013",
+      "candidate": "a848c952fedfb852439af759496ea995571e62f2"
+    },
+    {
+      "base": "a848c952fedfb852439af759496ea995571e62f2",
+      "candidate": "dce9c62671d6eb20de6d581648314d6ec0e54ded"
+    },
+    {
+      "base": "dce9c62671d6eb20de6d581648314d6ec0e54ded",
+      "candidate": "a480303ab61c543ec41a24d889adb70bbe8cfc03"
+    },
+    {
+      "base": "77dd905f7f97bca5811f7ad100e67b7e8b8620ed",
+      "candidate": "5eaaf54d3c589441f9ce7b9c493dd601653eec8d"
+    }
+  ]
+}
