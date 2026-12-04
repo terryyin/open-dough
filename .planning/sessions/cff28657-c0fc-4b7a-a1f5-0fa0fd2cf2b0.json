@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "cff28657-c0fc-4b7a-a1f5-0fa0fd2cf2b0",
+  "workflow": "ad-hoc",
+  "closedAt": "2026-12-04T22:21:03.106Z",
+  "story": "SEED-463#show-intent-proof-for-cucumber-scenarios",
+  "ranges": [
+    {
+      "base": "fa772b290cac2094b877dcb463bddafdaab5a3d5",
+      "candidate": "4a41a89f64fda619025085aa756cb28500d2864f"
+    }
+  ]
+}
