@@ -1,7 +1,7 @@
 // A Dashboard admission can use an owned claim checkout while the native
 // session runs in a borrowed checkout. Transfer its accepted evidence only
-// when finishing that claim, without changing the borrowed checkout.
-import { existsSync, realpathSync } from "node:fs";
+// when finishing that claim.
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { ownershipHold } from "../../dough-land/scripts/retirement-checks.mjs";
@@ -26,16 +26,6 @@ import {
 } from "../../dough-execute-plan/scripts/workspace-publication-ownership.mjs";
 
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
-
-export function admittedRefreshCheckout(checkout, borrowed) {
-  if (!checkout || !borrowed) return checkout;
-  if (checkout === borrowed) return undefined;
-  return existsSync(checkout) &&
-    existsSync(borrowed) &&
-    realpathSync(checkout) === realpathSync(borrowed)
-    ? undefined
-    : checkout;
-}
 
 export function closeAdmittedSession(workspace, borrowed) {
   const sealed = existsSync(workspace) && readSessionEvidence(workspace);

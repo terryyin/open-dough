@@ -1,6 +1,7 @@
 // An ad hoc Codex Start admitted through production `attemptRun` closes with
-// no change through the installed wrap-up children, run from the borrowed
-// default checkout given as an alias, and publishes its one no-change range.
+// no change through the installed wrap-up children, publishes its one
+// no-change range, and advances the borrowed default checkout, given as an
+// alias, to the accepted closure.
 import { existsSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
@@ -16,6 +17,7 @@ import {
 } from "../../test-support/support/startOrigin.ts";
 import { keepStartedOrigin } from "../../test-support/support/startOriginPreparation.ts";
 import { admitCodexLaunch } from "../support/admittedCodexLaunch.ts";
+import { git } from "../../test-support/support/storyReviewWorktree.ts";
 import { installInProcessCodex } from "../support/inProcessCodex.ts";
 
 const source = makeMe.aPublishedSource.openDough.please();
@@ -54,7 +56,7 @@ afterEach(async () => {
   origin.cleanup();
 });
 
-test("ordinary no-change wrap-up publishes one range from the admitted base", async () => {
+test("no-change wrap-up publishes one range and advances the borrowed checkout to the accepted closure", async () => {
   const admitted = await admitCodexLaunch(
     source,
     origin,
@@ -82,6 +84,9 @@ test("ordinary no-change wrap-up publishes one range from the admitted base", as
       path.join(path.dirname(landingContext), "first-landing-expectation.json"),
     ),
   ).toBe(false);
+  expect(git(origin.project, "rev-parse", "HEAD")).toBe(
+    (await origin.originGit("rev-parse", "main")).trim(),
+  );
 
   // The admission and the closure each run real Git children.
 }, 20_000);

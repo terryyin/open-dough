@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-423#decide-borrowed-checkout-refresh-rule",
+  "title": "Decide whether claim closure needs its own borrowed-checkout refresh rule",
+  "completedAt": "2026-12-04T04:36:53.646Z",
+  "developer": "Terry Yin",
+  "agent": "Honoka-chan",
+  "host": "claude"
+}
