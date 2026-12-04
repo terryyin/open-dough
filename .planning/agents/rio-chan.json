@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Rio-chan",
+  "email": "rio-chan@example.org",
+  "identity": "SEED-464#run-distribution-tests-in-one-fast-ci-job",
+  "mode": "story-branch",
+  "branch": "claude/cut-managed-delivery-test-time",
+  "host": "claude"
+}
