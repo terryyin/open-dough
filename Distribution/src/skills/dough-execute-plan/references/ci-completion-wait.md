@@ -82,13 +82,19 @@ distinct from shutdown facts:
   never that the accepted revision passed. This evidence requires no routine
   success recap. Keep the accepted SHA as the publication receipt for any
   closure, rebase or merge.
-- `effectiveEvidence.source: "excluded_closure_parent"` is that success for a
-  Trunk Mode final closure whose every changed path (`exclusion`) the published
-  workflow's push trigger excludes, so CI started no run for it: the selected
-  workflow's current successful push attempt at its direct parent (`parent`:
-  SHA, run, attempt, URL) stands in, and `exact` keeps the closure's own
-  undiscovered state. Report it as "<accepted SHA> published; CI skipped it,
-  parent validated at <parent SHA>", never that the closure passed.
+- `effectiveEvidence.source: "inherited"` answers for an accepted revision
+  whose push the published workflow's push trigger excludes, so CI started no
+  run for it. `inherited` is the current attempt at the revision that ran (SHA,
+  check, event, run, attempt, URL, outcome), `exclusion` the excluded pushes
+  between the two, and `requested` the accepted revision's own state, which
+  stays `undiscovered`: no test ran at that SHA. The verdict is that attempt's.
+  Report success as "<accepted SHA> published; CI skipped it, validated at
+  <source SHA>", never that the accepted revision passed. A failure is the
+  source's: with `inherited.registered: true` this execution published the
+  source and repairs it through failure handling; with `false` another writer
+  owns the repair, so report the failure with the source SHA and run. A `gap`
+  with `unresolvedReason: "inherited_source_unavailable"` means the exclusion
+  is proven and the source attempt could not be read; report that gap.
 - `verdict: "failure"` with `shutdown.status: "retained"` ends the wait without
   waiving the failure and keeps the observer available for diagnosis and
   authorized repair. Return to failure handling; do not claim completion or run

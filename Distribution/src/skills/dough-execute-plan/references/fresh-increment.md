@@ -181,9 +181,12 @@ watch or use `complete-revision` here.
 Failed, pending, unavailable, or mismatched evidence leaves the slice
 `planned`. Owned failures use the existing
 [repair path](ci-monitor.md#handle-a-notification); observe the accepted
-repair SHA the same way before retrying ordinary done. A green ancestor or
-newer tip cannot satisfy a promise that names this published revision; a
-revision with no exact run stays unresolved.
+repair SHA the same way before retrying ordinary done. A promise that names
+a test execution at this published revision needs the receipt's exact
+attempt. `effectiveEvidence.source: "inherited"` answers the revision's CI
+status from the run it names and shows, in `requested.state: "undiscovered"`,
+that nothing ran at this SHA, so that promise stays unfulfilled. A newer tip
+cannot satisfy it either.
 
 When the plan requires an Intent CI proof summary for that attempt, read it
 with the

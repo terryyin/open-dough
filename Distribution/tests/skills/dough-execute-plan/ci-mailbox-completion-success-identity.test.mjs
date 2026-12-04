@@ -9,7 +9,15 @@ import {
   queueEntry,
   queuePolicy,
 } from "./ci-revision-coverage-test-fixtures.mjs";
-import { completionBudgetMs } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
+import {
+  completionBudgetMs,
+  completionState,
+} from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-completion-state.mjs";
+import {
+  createPolledHistory,
+  currentFacts,
+} from "./ci-excluded-revision-test-fixtures.mjs";
+import { createMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-location.mjs";
 
 test("renewed accepted queue progress preserves known integrated success, but a different late successful attempt cannot reopen its cap", async (t) => {
   let clock = 1000;
@@ -97,4 +105,36 @@ test("renewed accepted queue progress preserves known integrated success, but a 
   assert.equal(late.unresolvedReason, "completion_expired");
   assert.equal(late.verdict, undefined);
   assert.equal(late.shutdown.reason, "unread_actionable_failure");
+});
+
+test("a saved inherited success is the same result under a changed integrated judgement, and a rerun of its source is a different one", async (t) => {
+  const history = await createPolledHistory(t);
+  const tip = await history.registeredPlanning("note");
+  const storage = join(history.repoDir, "..", "completion-storage");
+  const options = { root: history.repoDir, storage };
+  const state = completionState(
+    createMailbox(
+      { mode: "execution", repo: "owner/repo", branch: "main" },
+      options,
+    ),
+    tip,
+    options,
+  );
+  await history.poll({ listed: [history.pushedRun] });
+  const { evidence, outcome } = history.effective(tip);
+  state.succeed({ ...outcome, effectiveEvidence: evidence });
+
+  const rejudged = {
+    ...evidence,
+    integrated: { state: "unresolved", reason: "not_current_success" },
+  };
+  assert.equal(state.success(rejudged)?.verdict, "success");
+
+  await history.poll({
+    listed: [history.pushedRun],
+    current: async (listed) => ({ ...listed, ...currentFacts, attempt: 2 }),
+  });
+  const rerun = history.effective(tip);
+  assert.equal(rerun.outcome.verdict, "success");
+  assert.equal(state.success(rerun.evidence), undefined);
 });

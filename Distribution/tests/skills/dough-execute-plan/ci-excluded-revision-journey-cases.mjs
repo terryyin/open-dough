@@ -10,25 +10,16 @@ import {
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-store.mjs";
 import { freshPendingRevision } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
 import { discoveryAdvisoryEmitted } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-coverage.mjs";
-import { createExcludedRevisionJourney } from "./ci-excluded-revision-test-fixtures.mjs";
+import {
+  createExcludedRevisionJourney,
+  endSourceRun,
+  publishThreeExcludedPushes,
+  ran,
+  running,
+} from "./ci-excluded-revision-test-fixtures.mjs";
 import { policy } from "./ci-integrated-state-journey-test-fixtures.mjs";
 
 const runUrl = (id) => `https://github.test/owner/repo/actions/runs/${id}`;
-
-// A ran; B, another writer's C and D each published only planning records.
-async function publishThreeExcludedPushes(journey, sourceRun) {
-  const a = await journey.publishWorkflow();
-  const run = journey.recordRun(a, await sourceRun(a));
-  const b = await journey.publishPlanning("b");
-  const c = await journey.publishPlanningFromAnotherWriter("c");
-  const d = await journey.publishPlanning("d");
-  return { a, run, b, c, d };
-}
-const ran = (journey, failed) => async (sha) => ({
-  state: "completed",
-  executed: await journey.runCovered(sha, failed),
-});
-const running = async () => ({ state: "in_progress" });
 
 for (const [name, declared] of [
   ["with integrated-state completion declared", policy],
@@ -56,6 +47,7 @@ for (const [name, declared] of [
       attempt: 1,
       url: runUrl(run),
       outcome: "success",
+      registered: false,
     });
     // D's own exact gap stays: no run was invented for it.
     assert.equal(evidence.requested.sha, d);
@@ -86,14 +78,15 @@ for (const [name, declared] of [
 
 test("a running source is followed to its failure without notifying its unregistered owner", async (t) => {
   const journey = await createExcludedRevisionJourney(t);
-  const { a, run, d } = await publishThreeExcludedPushes(journey, running);
+  const chain = await publishThreeExcludedPushes(journey, running);
+  const { a, run, d } = chain;
   const directory = await journey.observe(d);
   await journey.inheritedOutcome(directory, d, "pending");
   const progress = freshPendingRevision(journey.coverage(directory, d));
   assert.equal(progress.sha, a);
   assert.deepEqual(progress.checkedBy, { runId: run, attemptId: 1 });
 
-  journey.recordRun(a, { ...(await ran(journey, true)(a)), id: run });
+  await endSourceRun(journey, chain, true);
   const receipt = await journey.awaitRevision(directory, d);
   assert.equal(receipt.verdict, "failure");
   assert.equal(receipt.effectiveEvidence.inherited.sha, a);

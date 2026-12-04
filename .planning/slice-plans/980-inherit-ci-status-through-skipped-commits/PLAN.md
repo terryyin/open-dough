@@ -166,7 +166,7 @@ resources retained (`trunk-closure-path-exclusion.test.mjs`).
 ### 3. Complete and recover the accepted revision from the same evidence
 
 Type: Behavior
-Status: planned
+Status: done
 
 Use the observer's projection in ordinary completion, final closure and its
 continuations. Remove the repeated policy explanation in agent references.
@@ -189,6 +189,13 @@ existing merge and unavailable-provider controls. Review
 the execution handoff, progress proof and wrap-up instructions against the
 same example: one existing command, one receipt, no agent-side CI lookup.
 A request for exact test proof can see the absence of an execution at D.
+
+Learnings: the receipt's `effectiveEvidence.inherited.registered` says
+whether this observer chain registered the source. An unowned inherited
+failure returns `verdict: "failure"` with the observer retained under the
+existing failure gate. A retained inherited success keeps one identity across
+polls. The new guarded completion cases were not run against pre-story code;
+the first decisive premise holds the old behavior they guard against.
 
 ```sh
 npm run --silent lint -- --authored && node --test Distribution/tests/skills/dough-execute-plan/{ci-excluded-revision,ci-mailbox-complete,ci-mailbox-completion-*,execution-completion-recovery*}.test.mjs Distribution/tests/skills/dough-story-wrap-up/trunk-closure-path-exclusion.test.mjs
@@ -217,12 +224,17 @@ Disposition: proved by slice 2: `trunk-closure-path-exclusion.mjs` is deleted an
 ### G3. Agent references still name the removed closure evidence
 Reported: slice 2 — "`wrap-up-closure-publication.md`, `ci-completion-wait.md` and `dough-story-wrap-up/SKILL.md` still name `excluded_closure_parent` and/or the deleted script."
 Story clause: "Scripts and agents give the command their usual inputs and act on its receipt."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: no match for `excluded_closure_parent` or the deleted script remains under `Distribution/src`, `Distribution/tests` or `scripts`; `ci-completion-wait.md` describes the `inherited` receipt, and `fresh-increment.md` "Observe progress proof" keeps an exact-test promise unfulfilled on it
 
 ### G4. An unowned inherited failure is unobserved through completion
 Reported: slice 2 — "Whether an inherited failure owned by another writer should gate retirement differently from an owned one" is open, and "Success naming and acknowledgement for `inherited` in `ci-mailbox-completion-state.mjs` are unreviewed."
 Story clause: "A failure owned by another writer remains visible with its source."
-Disposition: receiving slice 3
+Disposition: proved by slice 3: `ci-excluded-revision-completion-cases.mjs`, "a failed source another writer owns completes D as that source's failure" (`registered: false`, source and run named, observer retained under the existing failure gate, no notification), "a failed source this execution registered completes D as that owned failure" and "a failed source the ended observer registered stays this execution's own on the replacement observer's receipt for D"; `ci-mailbox-completion-success-identity.test.mjs` covers success naming
+
+### G6. The receipt tells own from other sources without naming the other writer
+Reported: slice 3 — "`registered: false` means \"not registered by this observer chain\"; it does not prove who the writer is."
+Story clause: "Failure identifies the failing source and preserves repair ownership and acknowledgement."
+Disposition: no user cost "Failure identifies the failing source and preserves repair ownership and acknowledgement.": the receipt names the failing source SHA, run, attempt and URL, and `registered` settles whether this execution repairs it; `ci-completion-wait.md` directs reporting an unregistered source's failure with its SHA and run, which is where its writer is found
 
 ### G5. The inherited source is judged at run level
 Reported: slice 2 — "The source is judged at run level like exact coverage; `integratedStateCompletion.jobs` is not required of it."

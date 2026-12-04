@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { policy } from "../dough-execute-plan/ci-integrated-state-judge-test-fixtures.mjs";
 import {
   git,
   waitForFailureEvent,
@@ -16,10 +17,14 @@ import {
 import {
   answerCurrentParent,
   answerJson,
+  assertHeld,
+  assertInheritedFromParent,
+  assertRetired,
   bookkeeping,
   deliveredParent,
   failed,
   finish,
+  finishBeforeDiscoveryGuard,
   finishBounded,
   green,
   main,
@@ -30,70 +35,38 @@ import {
   commitFinalClosure,
   recordPushes,
 } from "./trunk-closure-test-fixtures.mjs";
-async function assertRetired(scenario, { result, code, stderr }, final) {
-  assert.equal(code, 0, stderr);
-  assert.equal(result.step, "done");
-  assert.equal(result.acceptedSha, final);
-  const { completion } = result;
-  assert.equal(completion.verdict, "success");
-  assert.equal(completion.shutdown.status, "confirmed");
-  const evidence = completion.effectiveEvidence;
-  assertInheritedFromParent(evidence, scenario, final);
-  assert.equal(evidence.inherited.outcome, "success");
-  assert.equal(
-    scenario.github.observedRuns().some((run) => run.headSha === final),
-    false,
-  );
-  // The ordinary session record may follow the closure on the target.
-  await git(
-    scenario.fixture.origin,
-    "merge-base",
-    "--is-ancestor",
-    final,
-    main,
-  );
-  assert.equal(existsSync(scenario.fixture.execution), false);
-  assert.equal(await branchSha(scenario.fixture), "");
-}
+for (const [name, declared] of [
+  ["with integrated-state completion declared", policy],
+  ["without integrated-state completion", undefined],
+])
+  test(`an excluded bookkeeping-only closure completes on its green parent's current push attempt and retires with one closure push ${name}`, async (t) => {
+    const scenario = await deliveredParent(t, { parentRun: green, declared });
+    const final = await commitFinalClosure(scenario.fixture, bookkeeping);
+    const { env, pushes } = recordPushes(scenario.fixture);
 
-// The requested closure keeps its own exact gap; the source is the delivered
-// parent's current attempt, reached through the closure's excluded edge.
-function assertInheritedFromParent(evidence, scenario, final, attempt = 1) {
-  assert.equal(evidence.source, "inherited");
-  assert.deepEqual(
-    [
-      evidence.inherited.sha,
-      evidence.inherited.runId,
-      evidence.inherited.attempt,
-    ],
-    [scenario.parent, scenario.runId, attempt],
-  );
-  assert.equal(evidence.requested.sha, final);
-  assert.equal(evidence.requested.state, "undiscovered");
-  assert.equal(evidence.requested.checkedBy, undefined);
-  assert.equal(evidence.exclusion.edges[0].sha, final);
-  assert.deepEqual(evidence.exclusion.edges[0].paths, [bookkeeping]);
-}
+    const finished = await finishBeforeDiscoveryGuard(scenario, final, env);
 
-async function assertHeld({ result, code }, final, scenario) {
-  assert.equal(code, 1);
-  assert.equal(result.step, "completion");
-  assert.equal(result.acceptedSha, final);
-  assert.equal(result.cleanup, "not-performed");
-  assert.equal(existsSync(scenario.fixture.execution), true);
-  assert.equal(await branchSha(scenario.fixture), final);
-}
+    await assertRetired(scenario, finished, final);
+    assert.equal(finished.result.pushCount, 1);
+    assert.equal(pushes().length, 1, "only the closure itself was pushed");
+  });
 
-test("an excluded bookkeeping-only closure completes on its green parent's current push attempt and retires with one closure push", async (t) => {
-  const scenario = await deliveredParent(t, { parentRun: green });
+test("finish repeated for the already accepted excluded closure after its observer ended settles it on a replacement observer without a closure or trigger push", async (t) => {
+  const scenario = await deliveredParent(t, {
+    parentRun: green,
+    declared: policy,
+  });
   const final = await commitFinalClosure(scenario.fixture, bookkeeping);
+  await git(scenario.fixture.execution, "push", "origin", `${final}:${main}`);
+  await scenario.fixture.stopObserver(scenario.directory);
   const { env, pushes } = recordPushes(scenario.fixture);
 
   const finished = await finish(scenario, final, env);
 
   await assertRetired(scenario, finished, final);
-  assert.equal(finished.result.pushCount, 1);
-  assert.equal(pushes().length, 1, "only the closure itself was pushed");
+  assert.notEqual(finished.result.observation.directory, scenario.directory);
+  assert.equal(finished.result.pushCount, 0);
+  assert.deepEqual(pushes(), []);
 });
 
 test("a continuation for the already accepted excluded closure settles it without a closure or trigger push", async (t) => {
@@ -141,6 +114,8 @@ test("a failed current parent completes the closure as that source's failure and
   const { completion } = finished.result;
   assert.equal(completion.verdict, "failure");
   assertInheritedFromParent(completion.effectiveEvidence, scenario, final);
+  // This execution delivered the parent, so the failure is its own to repair.
+  assert.equal(completion.effectiveEvidence.inherited.registered, true);
   assert.equal(completion.shutdown.status, "retained");
 });
 

@@ -13,7 +13,13 @@ import {
   readRevisionCoverage,
   registerPushedRevision,
 } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-revision-records.mjs";
-import { parseReceipt } from "./ci-mailbox-await-test-fixtures.mjs";
+import { hostSessionOwner } from "../../../src/skills/dough-execute-plan/scripts/ci-host-bridge.mjs";
+import { claimMailbox } from "../../../src/skills/dough-execute-plan/scripts/ci-observer-owner.mjs";
+import {
+  launchComplete,
+  parseReceipt,
+} from "./ci-mailbox-await-test-fixtures.mjs";
+import { listedADozenMore } from "./ci-integrated-state-github-test-fixtures.mjs";
 import { createIntegratedStateJourney } from "./ci-integrated-state-journey-test-fixtures.mjs";
 import { git, revParse } from "./publication-test-fixtures.mjs";
 import { run } from "./watch-ci-test-fixtures.mjs";
@@ -34,6 +40,25 @@ jobs:
       - run: true
 `;
 const planningIgnored = workflowIgnoring(".planning/**");
+const session = { session_id: "excluded-revision-coordinator" };
+
+// A ran; B, another writer's C and D each published only planning records.
+export async function publishThreeExcludedPushes(journey, sourceRun) {
+  const a = await journey.publishWorkflow();
+  const run = journey.recordRun(a, await sourceRun(a));
+  const b = await journey.publishPlanning("b");
+  const c = await journey.publishPlanningFromAnotherWriter("c");
+  const d = await journey.publishPlanning("d");
+  return { a, run, b, c, d };
+}
+export const ran = (journey, failed) => async (sha) => ({
+  state: "completed",
+  executed: await journey.runCovered(sha, failed),
+});
+export const running = async () => ({ state: "in_progress" });
+// A's listed run ends, green unless `failed`.
+export const endSourceRun = async (journey, { a, run }, failed) =>
+  journey.recordRun(a, { ...(await ran(journey, failed)(a)), id: run });
 
 async function commitFiles(checkout, files) {
   for (const [file, body] of Object.entries(files)) {
@@ -55,6 +80,25 @@ export async function createExcludedRevisionJourney(t, options) {
     return journey.publishIncrement();
   };
   const cli = join(fixture.skill, "scripts/ci-mailbox.mjs");
+  const root = fixture.execution;
+  const env = { ...fixture.env, CLAUDE_CODE_SESSION_ID: session.session_id };
+  // Runs `wait(cancelWith)`, cancelling it once only an erroneous wait for a
+  // run at the skipped revision is still waiting (see `listedADozenMore`).
+  async function beforeDiscoveryGuard(wait) {
+    const settled = new AbortController();
+    let cancel = () => undefined;
+    const guard = listedADozenMore(journey.listings, settled.signal).then(
+      (outlasted) => outlasted && cancel(),
+    );
+    try {
+      return await wait((cancellation) => {
+        cancel = cancellation;
+      });
+    } finally {
+      settled.abort();
+      await guard;
+    }
+  }
   return {
     ...journey,
     publish,
@@ -70,6 +114,55 @@ export async function createExcludedRevisionJourney(t, options) {
       await git(fixture.execution, "pull", "-q", "--ff-only", "origin", "main");
       return sha;
     },
+    registerPush: (directory, sha) =>
+      exec(process.execPath, [cli, "register-push", directory, sha], {
+        cwd: root,
+        env: fixture.env,
+      }),
+    // The coordinator's host session owns the observer, as after `deliver`.
+    claim: (directory) =>
+      claimMailbox(
+        directory,
+        hostSessionOwner({ host: "claude", session, root }),
+      ),
+    // The installed `complete-revision` receipt for `sha`, within the guard.
+    completeRevision: (directory, sha) =>
+      beforeDiscoveryGuard(async (cancelWith) => {
+        const waiting = launchComplete(
+          fixture.teardown,
+          fixture.env,
+          directory,
+          sha,
+          cli,
+        );
+        await waiting.waitForCancellationReady();
+        cancelWith(() => waiting.child.kill("SIGTERM"));
+        return parseReceipt((await waiting.completed).stdout);
+      }),
+    // The installed completion recovery for `sha` on the coordinator's
+    // observer of the target, replacing an ended one, within the guard.
+    recoverCompletion: (sha) =>
+      beforeDiscoveryGuard(async (cancelWith) => {
+        const cancellation = new AbortController();
+        cancelWith(() => cancellation.abort());
+        const { recoverExecutionCompletion } = await journey.installedModule(
+          "execution-completion-recovery.mjs",
+        );
+        const recovered = await recoverExecutionCompletion({
+          workspace: root,
+          acceptedSha: sha,
+          targetRef: "refs/heads/main",
+          repo: "owner/repo",
+          host: "claude",
+          session,
+          env,
+          root,
+          storage: fixture.storage,
+          cancellation: cancellation.signal,
+        });
+        fixture.stopAtTeardown(recovered.observation?.directory);
+        return recovered;
+      }),
     // The installed read-only wait's receipt for `sha`.
     async awaitRevision(directory, sha) {
       const { stdout } = await exec(

@@ -4,7 +4,11 @@ import { setTimeout as pause } from "node:timers/promises";
 import { monitorUnavailableObservation } from "./ci-mailbox-completion-state.mjs";
 import { readMailbox, receiptPrefix } from "./ci-mailbox-location.mjs";
 import { effectiveCoverage } from "./ci-mailbox-effective-coverage.mjs";
-import { readRevisionCoverage } from "./ci-mailbox-revision-records.mjs";
+import { observationChain } from "./ci-mailbox-predecessors.mjs";
+import {
+  listRegisteredRevisions,
+  readRevisionCoverage,
+} from "./ci-mailbox-revision-records.mjs";
 import {
   lastMonitorUnavailableEvent,
   readWorkerIdentity,
@@ -20,13 +24,26 @@ function result(requestedSha, target, effectiveEvidence, outcome) {
   return { requestedSha, target, effectiveEvidence, ...outcome };
 }
 
-const recordedCoverage = (directory, requestedSha, now = Date.now()) =>
-  effectiveCoverage(
+// An inherited source that this observer or a predecessor registered is this
+// execution's publication, so its failure is this execution's to repair. Any
+// other source belongs to its own writer and is only read here.
+function recordedCoverage(directory, requestedSha, now = Date.now()) {
+  const projection = effectiveCoverage(
     readRevisionCoverage(directory).find(
       (revision) => revision.sha === requestedSha,
     ),
     now,
   );
+  const source = projection.evidence.inherited;
+  if (!source) return projection;
+  const registered = observationChain(directory).some((observer) =>
+    listRegisteredRevisions(observer).includes(source.sha),
+  );
+  return {
+    ...projection,
+    evidence: { ...projection.evidence, inherited: { ...source, registered } },
+  };
+}
 
 // The recorded verdict and its effective evidence, whether observation still
 // runs. Undefined while no verdict is proved, including a cancelled attempt.
