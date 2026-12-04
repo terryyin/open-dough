@@ -10,10 +10,20 @@
       {
         "path": "e2e",
         "label": "E2E Test",
-        "kind": "typescript",
-        "include": [
-          "**/*.spec.ts",
-          "**/*Cases.ts"
+        "sources": [
+          {
+            "include": [
+              "**/*.spec.ts",
+              "**/*Cases.ts"
+            ],
+            "syntax": "typescript"
+          },
+          {
+            "include": [
+              "**/*.feature"
+            ],
+            "syntax": "gherkin"
+          }
         ],
         "makeMe": true,
         "pageObjects": true

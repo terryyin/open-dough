@@ -7,7 +7,7 @@
 
 Three existing E2E workflows become Gherkin features. Their scenarios run
 through `npm run test:e2e` and the `e2e` CI shards beside the remaining specs,
-and they bind to one shared step library. The proof record, times and CI proof
+and they bind to one shared step library. The proof record and CI proof
 summary name each scenario's `.feature` file. This project's Intent
 configuration declares the `.feature` files as E2E Test intent.
 
@@ -38,7 +38,11 @@ already finds a scenario line by name.
 - **Generated tests** go to a git-ignored, lint-ignored output directory under
   `e2e/`. They are never intent, because minimatch without `dot` does not
   enter a dot-directory.
-- **The proof record and times name the feature.** Matching in
+- **The proof record names the feature; times keep the generated label.**
+  Times labels must equal the shard listing's labels (`groupSpecFiles` in
+  `testFiles.mjs`, joined by `scripts/ci-shard-balance.mjs`), and the shards
+  select the generated file, so a feature-named time would read as untimed.
+  Matching in
   `ci-proof-fragments.mjs` and the dashboard's `ciScopeProof.ts` uses
   `location.file` only. A generated test is reported at its `.feature` file
   and scenario line, read from the generated file's `$uri` and `bddFileData`
@@ -79,7 +83,7 @@ configuration was restored.
 | --- | --- | --- |
 | A converted feature reads as starting conditions, action and outcome, and runs through the usual E2E entry points. | 1 | The feature passes under `npm run test:e2e -- stories/` and a direct `npx playwright test --config e2e/playwright.config.ts`. The old spec is gone. |
 | A failed expected outcome names the scenario and the failed Gherkin step. | 1 | A scratch wrong expectation makes the run's failure output name the scenario title and the `Then …` step text. Revert it afterwards. |
-| The proof record, times and CI proof summary attribute each scenario to its `.feature` file under `e2e`. | 2 | Run with `OPEN_DOUGH_E2E_PROOF_RECORD` and `_TIMES`, then `ci-proof-summary.mjs` `summarize` on a fragment from that record. The file breakdown names `e2e/stories/published-work-empty.feature`. A discriminating unit case covers the reporter mapping: a generated test maps to the feature and its pickle line, and an ordinary spec is unchanged. |
+| The proof record and CI proof summary attribute each scenario to its `.feature` file under `e2e`. | 2 | Run with `OPEN_DOUGH_E2E_PROOF_RECORD` and `_TIMES`, then `ci-proof-summary.mjs` `summarize` on a fragment from that record. The file breakdown names `e2e/stories/published-work-empty.feature`. A discriminating unit case covers the reporter mapping: a generated test maps to the feature and its pickle line, and an ordinary spec is unchanged. |
 | Intent declares the features as E2E Test intent and never the generated tests. | 2 | `intent-location-selection.mjs` on the real `.planning/open-dough.json` selects the `.feature` and the specs, not the generated directory. The existing Intent location backend and Distribution suites stay green. |
 | One shared step library serves several features, and three workflows from at least two feature folders are converted. | 3 | Two more converted features pass through `npm run test:e2e`. At least one step wording binds in two features to one definition. Their old specs are deleted. |
 | CI collects the scenarios. | 3 | After the branch CI run, the `ci-proof` summary lists each `.feature` under `e2e` as passed, with the unchanged `e2e=6:case` expectation. Intent's CI proof for one `.feature` file in the dashboard shows it passed. |
@@ -121,16 +125,27 @@ frontend (1132) passed locally under `caffeinate -s -i` with bash 5.
 
 ### 2. Proof and Intent attribute scenarios to their feature files
 Type: Behavior
-Status: planned
+Status: done
 Proof: As mapped above. Add the reporter mapping case beside the existing
 proof-record tests, apply [MakeMe](../../../.agents/skills/dough-makeme/SKILL.md),
 then run the selection check and the CI proof summary on a real record.
 
-Behavior: After an E2E run, the proof record and times name a scenario's
+Behavior: After an E2E run, the proof record names a scenario's
 `.feature` file and scenario line. A CI proof fragment files the case under
 `e2e/<feature>/<workflow>.feature`. Intent's E2E Test location lists the
 `.feature` files (Gherkin-highlighted) beside the specs, and the generated tests
 are not listed.
+
+Learnings: playwright-bdd exports no reader for generated files, and importing
+one registers its tests, so `dashboard/test-support/support/featureLocations.ts`
+reads the `// Generated from:` line and the `bdd-data` markers. It throws on a
+generated file it cannot read. The quiet reporter uses the same mapping, so a
+failure reads `FAIL: e2e/stories/published-work-empty.feature:3 › Published
+Board › …`. Every spec's FAIL and PRINTED lines dropped the repeated file
+title (`scripts/ci-repeat.sh` still parses them). The proof record's
+`titlePath` still holds the generated suite title; matching ignores it. A local
+`ci-proof-summary.mjs summarize` needs `--part 1 --of 1`, `--expect`,
+`--repository`, `--run-id` and `--attempt`.
 
 ### 3. Three workflows share one step library and CI collects them
 Type: Behavior

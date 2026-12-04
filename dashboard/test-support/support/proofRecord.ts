@@ -17,6 +17,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { FeatureLocations } from "./featureLocations.ts";
 import type {
   Attempt,
   DashboardProofRecord,
@@ -53,15 +54,18 @@ export class ProofRecord {
     private readonly diagnostic: (message: string) => void,
   ) {
     const tests = new Map<string, Selection>();
+    // A generated scenario is named at its feature file and scenario line.
+    const features = new FeatureLocations(config);
     for (const test of suite.allTests()) {
       const project = test.parent.project()?.name ?? "";
       const titlePath = test.titlePath();
-      const key = JSON.stringify([project, test.location, titlePath]);
+      const location = features.of(test.location);
+      const key = JSON.stringify([project, location, titlePath]);
       let selection = tests.get(key);
       if (!selection) {
         selection = {
           project,
-          location: test.location,
+          location,
           titlePath,
           executions: [],
           attempts: [],
