@@ -1,3 +1,17 @@
+## 0.3.120 - 2026-12-04
+
+- Story Wrap-up can finish a Trunk Mode closure when the published CI workflow excludes every changed path and the direct parent's current push attempt succeeded. The completion receipt identifies the parent as the validation source and preserves the closure's own undiscovered CI state. A missing or unproven exclusion still follows the ordinary completion rules.
+- Dough Land uses a Dashboard follow-up's reporting reference to attribute its close when the launch has no landing context. A close that would reuse an already published native session record stops before publishing. Wrap-up seals evidence for the matching session and can refresh a borrowed default checkout after publishing the closure.
+- CI proof collectors can record case outcomes by source line with `--by-case`. Dashboard Intent shows Gherkin scenario proof where the report contains it. Suites without line-level evidence still show their available file and entry totals.
+- Dashboard Review can reopen expired published sessions and their recorded comparisons from confirmed Git history. The terminal offers **Submit and close** and accepts Command+Enter throughout its panel. An aborted Dashboard Git check reports a refused stop through the owning operation.
+- Distribution tests run without Playwright or Chromium. Browser proof runs in the browser CI jobs, which retain their reports.
+
+The Promoted payload contains 369 files. Five paths were added and 23 were revised. Dashboard, workflow, and test changes are in the source repository.
+
+Release-source and self-installation checks, Dashboard type-checking, 21 focused Distribution checks, and 29 focused Dashboard backend cases passed locally. [Hosted CI passed at `5eaaf54d3`](https://github.com/terryyin/open-dough/actions/runs/47319107104). The subsequent revisions through the release candidate change only planning records.
+
+Under [ADR 0005](docs/adrs/0005-cross-tool-validation-accepted.md), the [0.3.116 native handoff observations](https://github.com/terryyin/open-dough/blob/8c14cbaf19cb17896093c41e945093dd4aacaf30/.planning/slice-plans/833-complete-story-linked-ad-hoc-sessions/PLAN.md#slice-10-cut-over-the-story-linked-runtime) and the [0.3.118 native wait observations](#03118---2026-12-03) cover the retained host entry points. Focused deterministic checks exercise the shared closure, session attribution, and CI proof changes. This release reuses those native observations without an exception.
+
 ## 0.3.119 - 2026-12-03
 
 - Execute Plan reports a missing exact CI run as undiscovered. Workflow path filters and ancestor attempts no longer supply a verdict for that revision. A project can still declare integrated-state validation from a later successful same-target revision that contains it. The Dashboard reports missing builds and keeps inferred results out of wall-time history. Production build qualification keeps its workflow path policy.
