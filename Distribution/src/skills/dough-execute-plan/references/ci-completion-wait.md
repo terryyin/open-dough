@@ -116,9 +116,7 @@ distinct from shutdown facts:
   repeated while the same applicable successful evidence still holds.
 - `effectiveEvidence.source: "exact"` with `revision.state: "undiscovered"` on
   an unresolved receipt means the requested SHA has no CI run of its own; it is
-  no verdict. A revision an earlier observer recorded `not_required` reads the
-  same way, and its ancestor basis supplies no success, failure or progress.
-  Report "no CI run at <SHA>" with the unresolved reason.
+  no verdict. Report "no CI run at <SHA>" with the unresolved reason.
 - Other `unresolvedReason` values are `timeout`, `observation_unavailable`,
   `wait_cancelled`, `incomplete`, `evidence_unreadable`, or
   `missing_registration`. Stale, withdrawn, unsupported, foreign or unreadable

@@ -9,9 +9,7 @@
 // beside a live observer is proven in `trunk-closure-observer-selection.test.mjs`.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
-import { publishJson } from "../../../src/skills/dough-execute-plan/scripts/ci-mailbox-json-file.mjs";
 import { completeThroughCli } from "../dough-execute-plan/execution-increment-managed-delivery-cli-test-fixtures.mjs";
 import {
   acceptedIncrement,
@@ -139,9 +137,8 @@ test("closure selects none of several ended observers whose records each hold on
   assertEndedGap(await select(), listed);
 });
 
-test("closure selects the ended observer whose record holds the closure's own verdict, never a cancelled attempt or an earlier not_required record's basis", async (t) => {
+test("closure selects the ended observer whose record holds the closure's own verdict, never a cancelled attempt", async (t) => {
   const sha = "d".repeat(40);
-  const basis = "e".repeat(40);
   const { listed, select } = await endedListed(t, sha, 3);
 
   await observe(listed[0], attempt(sha, "cancelled"));
@@ -157,14 +154,8 @@ test("closure selects the ended observer whose record holds the closure's own ve
   assert.equal((await select()).directory, listed[1]);
 
   // Selection reads the ended observer's stored verdict; it does not poll
-  // again. An earlier observer's `not_required` record, the starting condition
-  // here, holds no exact run even when its basis succeeded.
+  // again.
   await observe(listed[1], attempt(sha, "cancelled"));
-  publishJson(join(listed[2], "coverage"), `${sha}.json`, {
-    sha,
-    state: "not_required",
-    basis: { sha: basis, state: "success" },
-  });
   assert.deepEqual(states(listed, sha), [
     "incomplete",
     "incomplete",

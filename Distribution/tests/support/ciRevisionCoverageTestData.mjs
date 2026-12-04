@@ -16,12 +16,10 @@ import { copyFacts } from "./factBuilder.mjs";
  *     | "pending"
  *     | "success"
  *     | "failure"
- *     | "incomplete"
- *     | "not_required",
+ *     | "incomplete",
  *   registeredAt?: number,
  *   observedAt?: number,
  *   checkedBy?: { runId: string | number, attemptId: string | number },
- *   basis?: { sha: string, state?: string },
  *   queue?: object,
  *   integrated?: object,
  * }} RevisionCoverageRecord

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-423_retire-legacy-skip-readers.json",
+      "identity": "SEED-423#retire-legacy-skip-readers",
+      "completedAt": "2026-12-04T05:08:37.255Z",
+      "blob": "1ac41179a267c86c7f3428d05f46647dcdc978dd"
+    },
+    {
       "fileName": "SEED-334_prove-working-tree-origins-hold-no-release.json",
       "identity": "SEED-334#prove-working-tree-origins-hold-no-release",
       "completedAt": "2026-12-04T04:59:28.460Z",
