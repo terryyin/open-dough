@@ -75,16 +75,31 @@ unavailable and keeps any cards it already confirmed.
 
 **Identity:** SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"dd1a42030b3ff36af54b4e426e411287087fb86446a79c45bca227f4acdb5ea8","plan":"b5a8634d9b98a70e2cf82106d3ef6e2f65ebddb397ef1da3e36562b2083ffced"}}
 ```
 
 #### Goal
 
-A developer maintaining the revision stream gets a failing backend test when a
-CI follow-up change announced during a stream's held opening read reaches the
-page before that read's snapshot, leaving the viewer on stale cards.
+A maintainer of the Dashboard revision stream gets a regression failure if a
+viewer receives changed CI follow-up cards ahead of its opening snapshot and
+then returns to stale cards.
 
 #### Scope
 
-- Add maintained backend proof at the existing stream boundary only. Plan:
-  [954](../slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md).
+- Add the overlap case at the backend revision stream's `ci-follow-ups` event
+  boundary. Keep the stream's ability to answer the revision and session
+  notice while the opening cards read is held and to release a departing
+  viewer's subscription.
+- Delivery is limited to proving the existing event order. The sibling story
+  owns the project cards read limit and its failure cue.
+- [Plan 954](../slice-plans/954-prove-follow-up-order-when-a-change-overlaps-the-opening-read/PLAN.md)
+
+#### Key examples
+
+- An opted-in viewer opens with an unverified card and its opening read held.
+  The project announces that the repeat recovered. Once the opening read is
+  released, that viewer receives the unverified snapshot first and the
+  recovered card second for the same published revision.
+- If the announcement bypasses the wait for the opening read, the viewer
+  receives the recovered card first and the unverified snapshot second. The
+  backend assertion fails on that order.

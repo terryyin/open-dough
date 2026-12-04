@@ -8,33 +8,46 @@
 
 Intent Coverage checked revision `202eb01b3b5cc197cc6506842290173ff97da335`
 during wrap-up of SEED-457#restore-live-dashboard-updates-after-a-redeploy.
-That story's slice 2 (`49b95289a`) admits an opted-in stream before
-`CiFollowUpChanges.subscribe` settles its opening read, so a follow-up change
-can now be announced while a stream's opening read is still held.
+Its slice 2 (`49b95289a`) admits an opted-in stream before
+`CiFollowUpChanges.subscribe` settles its opening read. The existing ordering
+case announces after the snapshot, and the held-read cases announce after
+departure or exercise admission without an announcement. This left the
+overlap unproved.
 
-Verdict: **Confirmed missing test path.** In `subscribe()`
-(`dashboard/server/ciFollowUpChanges.ts`), the probe delivered announced
-updates without waiting for `opening`. With that fault,
-`authenticated-read-revision-stream-ci-follow-ups.spec.ts` still passed all
-four cases. A scratch test held only the opening read's first
-`trunks.demand`, announced a `recovered` update, and then released the read.
-It failed with the fault: `recovered` arrived first, and the stale
-`unverified` snapshot then replaced it. Without the fault it passed. The
-existing ordering case announces only after the snapshot frame, and the
-held-read cases announce nothing.
+## Goal and scope
 
-## Preserved promises and constraints
-
-- Keep the snapshot-before-update order per viewer, admission without waiting
-  for the opening read, and departure releasing the subscription.
-- Keep `heldFollowUpRead` on the real `ProjectRefresh` and the existing spec
-  family. Use the dough-makeme convention (makeMe true, page objects off).
+Give Dashboard maintainers a regression test for the wire order when a
+CI follow-up update overlaps an opted-in stream's opening read. The opening
+viewer receives the original cards and then the announced cards at the same
+published revision. This slice covers the established backend stream. The
+sibling story owns the project cards read limit and its failure cue.
 
 ## Current decisions
 
-- This adds proof only. Product code changes only if the new case fails on the
-  current revision, and that failure would then be a delivered defect owned
-  by this correction.
+- Reuse the in-process authenticated revision stream, real `CiFollowUpChanges`
+  and `ProjectRefresh`, published Git fixture, and MakeMe-backed ledger setup
+  in [the existing backend spec](../../../dashboard/backend-tests/observation/authenticated-read-revision-stream-ci-follow-ups.spec.ts).
+  The general HTTP helper `openEventStream` reads unnamed messages, and this
+  case needs the spec's named-event reader. The test entry selects MakeMe
+  and leaves page objects off.
+- This keeps the Dashboard at its workflow-observation boundary and puts
+  the durable behavior in automated proof. [ADR 0008, Observe workflow outcomes without owning them](../../../docs/adrs/0008-project-dashboard-domain-and-architecture-accepted.md#observe-workflow-outcomes-without-owning-them),
+  [ADR 0002, Software development lifecycle principles](../../../docs/adrs/0002-software-development-lifecycle-principles-accepted.md)
+
+## Decisive premises
+
+Observed at `c2d9a85d233f96b087d3d48d22b7a0bc8d91541c` in this
+preparation worktree with Node 24.21.0, locked dependencies and the normal
+backend Vitest selection below.
+
+| Consuming operation | Observation |
+| --- | --- |
+| Opening the revision stream with one follow-up demand held and announcing through the ledger save callback | The existing spec passed all four cases. In a scratch case, holding only the first follow-up demand kept one viewer's snapshot pending while a second viewer received the recovered cards. Releasing the first viewer then produced unverified and recovered frames in that order. All five cases passed. |
+| The overlap case's ordered-frame assertion discrimination | With only the wait for `opening` bypassed inside `subscribe`, the same spec returned recovered and then unverified for the held viewer. The overlap assertion failed, and the other four cases passed. Restoring the wait returned all five cases to green. |
+
+The composed local command below passed authored lint and all five cases
+with the ordering wait enabled. Scratch edits were reverted after the
+observations.
 
 ## Slices
 
@@ -44,17 +57,40 @@ Type: Behavior
 Status: planned
 Estimate: 5–10 active minutes
 
-Behavior: in `authenticated-read-revision-stream-ci-follow-ups.spec.ts`, open
-`&ciFollowUps=1` with the opening read held. Announce a changed outcome
-through `updateRepeat` and `changes.announce`, then release the read. Assert
-that the first `ci-follow-ups` frame is the snapshot and that the stream ends
-on the announced cards.
+Behavior: use `heldFollowUpRead` to hold the first follow-up trunk demand as
+an opted-in viewer opens. Open a second viewer on the same project and read its
+snapshot. Change the fixture repeat to `recovered` through `updateRepeat`
+and call `changes.announce` in its save callback. Use the second viewer's
+recovered event as the signal that the announcement reached delivery. Release
+the held read and assert that the first viewer receives the original unverified
+snapshot followed by the recovered card for the same published revision.
 
-Proof: `npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- authenticated-read-revision-stream-ci-follow-ups.spec.ts`
-passes. A scratch fault removes the `opening.then` wait in `subscribe()`, and
-the new case must fail with it. Restore the fault and rerun.
+Proof: run the focused command below with the existing four cases preserved.
+Share the named-event reader and repeat announcement setup with the existing
+cases. Use event arrival and the held demand for synchronization. Bypass only
+the wait for `opening` in `CiFollowUpChanges.subscribe` in a scratch run.
+Require the overlap case to fail on reversed frames, then restore the wait and
+rerun green.
+
+## Proof ownership
+
+| Promise | Owner and observation |
+| --- | --- |
+| The opening snapshot precedes the overlapping update | Slice 1 compares the two named events in arrival order and confirms the assertion fails when the order reverses. |
+| Stream admission while the follow-up read is held and departure cleanup | Slice 1 reruns the existing cases that receive the revision and session notice during the hold and release the follow-up subscription when the viewer departs. |
 
 ## Local verification
 
-Run the command above. Follow the
+```sh
+npm run --silent lint -- --authored && npm run --silent test:dashboard:backend -- authenticated-read-revision-stream-ci-follow-ups.spec.ts
+```
+
+The focused spec owns this wire behavior. Run any required long macOS checks
+from a fully awake machine on AC power under `caffeinate -s -i`. Follow the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md).
+
+## Slice review
+
+Further slice-plan refinement was unnecessary because one case and its
+negative control establish the same ordering promise in the existing fixture.
+The current review found no remaining concern with slice 1.
