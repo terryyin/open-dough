@@ -17,11 +17,6 @@ set -euo pipefail
 # CI's platform, stated once; Distribution/tests/ci/ci-container.sh checks these against
 # .github/workflows/ci.yml.
 readonly ubuntu_version=24.04
-# The bare image needs Chromium's system dependencies; native CI already has
-# them. The image runs this bootstrap as root, pinned to the locked version.
-# The container then runs CI's browser test groups without the shard split;
-# Distribution/tests/ci/ci-container.sh checks the bootstrap and shared checks separately.
-readonly browser_install='npx playwright install --with-deps chromium'
 
 if ! command -v docker > /dev/null 2>&1; then
   printf 'ci-container.sh: no container runtime: docker is not on PATH.\n' >&2
@@ -92,12 +87,6 @@ readonly node_version
 common_dir=$(git -C "${source_dir}" rev-parse --path-format=absolute --git-common-dir)
 common_dir=$(cd -- "${common_dir}" && pwd -P)
 
-# CI installs the Playwright Chromium matching the project's locked version.
-playwright_version=$(awk '
-  /"node_modules\/@playwright\/test": \{/ { found = 1; next }
-  found && /"version":/ { gsub(/[",]/, "", $2); print $2; exit }
-' "${source_dir}/package-lock.json")
-
 # Git from the git-core PPA and Node from nodejs.org, as GitHub's runner image
 # and actions/setup-node install them; the host's native architecture.
 # Hosted Ubuntu font inventory: ubuntu24/20261101.360 (Distribution/tests/ci/ci-container.md).
@@ -105,7 +94,7 @@ playwright_version=$(awk '
 dockerfile=$(
   cat << DOCKERFILE
 FROM ubuntu:${ubuntu_version}
-ENV DEBIAN_FRONTEND=noninteractive PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \\
  && apt-get install -y --no-install-recommends ca-certificates curl gnupg jq \\
       procps software-properties-common xz-utils \\
@@ -119,10 +108,23 @@ RUN arch=\$(dpkg --print-architecture) && [ "\$arch" != amd64 ] || arch=x64; \\
  && file=\$(curl -fsSL "\$base/SHASUMS256.txt" | awk -v a="linux-\$arch.tar.xz" '\$2 ~ a"\$" { print \$2 }') \\
  && curl -fsSL "\$base/\$file" | tar -xJ -C /usr/local --strip-components=1 \\
       --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md
-RUN ${browser_install/npx playwright/npx --yes playwright@${playwright_version}} \\
- && chmod -R a+rX /ms-playwright && rm -rf /root/.npm
 DOCKERFILE
 )
+if [[ ${browser_groups} == true ]]; then
+  # The browser groups also need Chromium and its system dependencies. Use
+  # the version pinned in the project's lockfile, as native CI does.
+  playwright_version=$(awk '
+    /"node_modules\/@playwright\/test": \{/ { found = 1; next }
+    found && /"version":/ { gsub(/[",]/, "", $2); print $2; exit }
+  ' "${source_dir}/package-lock.json")
+  dockerfile+=$'\n'$(
+    cat << DOCKERFILE
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npx --yes playwright@${playwright_version} install --with-deps chromium \\
+ && chmod -R a+rX /ms-playwright && rm -rf /root/.npm
+DOCKERFILE
+  )
+fi
 image=open-dough-ci:$(printf '%s' "${dockerfile}" | cksum | cut -d ' ' -f 1)
 if ! docker image inspect "${image}" > /dev/null 2>&1; then
   printf 'ci-container.sh: building %s (once; later runs reuse it).\n' "${image}" >&2

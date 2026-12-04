@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # scripts/ci-container.sh stops, naming the missing runtime, when no `docker`
 # is on PATH or its daemon cannot be reached, and refuses by name a directory
-# or path outside the checkout, each before any image work. Its bare image
-# bootstraps system libraries that native CI already has, supplies the hosted
-# font inventory, and keeps cache and run isolation. Its stated versions and
-# checks agree with CI: tests/ci-container-workflow.sh.
+# or path outside the checkout, each before any image work. Both images
+# supply the hosted font inventory and keep cache and run isolation. Browser
+# groups also bootstrap the locked Chromium and its system libraries.
+# The versions and checks agree with CI (tests/ci-container-workflow.sh).
 set -euo pipefail
 
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
@@ -100,6 +100,11 @@ PATH="${temporary_dir}/fake-bin:${PATH}" "${BASH}" "${script}" Distribution/test
   > "${temporary_dir}/build.log" 2>&1
 expect_in_log "${DOCKER_CALLS}" -Fx -- build
 image=$(cat -- "${DOCKER_IMAGE}")
+if grep -Ei -- 'playwright|chromium' "${DOCKER_RECIPE}" \
+  || grep -F -e PLAYWRIGHT_BROWSERS_PATH -e /ms-playwright -- "${DOCKER_RUN}"; then
+  echo 'FAIL: the Distribution diagnostic must build and run without Chromium provisioning or cache.' >&2
+  exit 1
+fi
 
 # Independent inventory: actions/runner-images ubuntu24/20261101.360,
 # sbom.ubuntu-24.04.json.zip, sbom.json package names fonts-*, xfonts-*, ttf-*.
@@ -172,3 +177,21 @@ if grep -Fx -- build "${DOCKER_CALLS}"; then
   exit 1
 fi
 diff -- "${temporary_dir}/first-run" "${DOCKER_RUN}"
+
+# Browser groups use their own image and request the version from the lockfile.
+playwright_version=$(node -p 'require(process.argv[1]).packages["node_modules/@playwright/test"].version' \
+  "${source_dir}/package-lock.json")
+: > "${DOCKER_CALLS}"
+PATH="${temporary_dir}/fake-bin:${PATH}" "${BASH}" "${script}" --browser-groups \
+  > "${temporary_dir}/browser-build.log" 2>&1
+expect_in_log "${DOCKER_CALLS}" -Fx -- build
+expect_in_log "${DOCKER_RECIPE}" -Fx -- 'ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright'
+expect_in_log "${DOCKER_RECIPE}" -Fx -- \
+  "RUN npx --yes playwright@${playwright_version} install --with-deps chromium \\"
+expect_in_log "${DOCKER_RUN}" -Fx -- BROWSER_GROUPS=true
+browser_image=$(cat -- "${DOCKER_IMAGE}")
+if [[ ${browser_image} == "${image}" ]]; then
+  echo 'FAIL: browser groups must use a different image from Distribution.' >&2
+  exit 1
+fi
+expect_in_log "${DOCKER_RUN}" -Fx -- "${browser_image}"

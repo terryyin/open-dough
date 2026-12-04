@@ -273,7 +273,7 @@ ordinary comparison available in hosted Linux. See
 ### 5. Use a browser-free Distribution diagnostic image
 
 Type: Behavior
-Status: planned
+Status: done
 Behavior: The normal `scripts/ci-container.sh` mode runs the Distribution
 entry on CI's platform without a Chromium bootstrap or browser cache.
 `--browser-groups` still prepares the pinned browser and runs its roster.
@@ -287,6 +287,21 @@ Proof: Run the existing container recipe, workflow and admission checks.
 Observe the default build request lacks the browser layer, and browser mode
 actually requests the locked Chromium and retains its roster. Where Docker
 is used for the final absence test, run the Distribution image from slice 7.
+
+The captured Docker build request for Distribution contains no Chromium
+bootstrap or browser cache setting. Browser mode builds and runs a different
+recipe with the Playwright version read independently from the lockfile and
+`install --with-deps chromium`. The same checks retain the hosted fonts,
+package volume, checkout and common Git mounts, and local host admission
+behavior. The workflow check confirmed the browser command roster. All three
+checks passed against the existing Docker substitute, with the actual build
+and run arguments captured. No live Docker daemon was available on this Mac,
+so slice 7 uses the isolated checkout for the complete run. See
+`slice-5-diagnostic-fixed.log.run.json` and `slice-5-static-fixed.log.run.json`.
+
+```sh
+npm run --silent lint -- --authored && caffeinate -s -i npm test -- Distribution/tests/ci/ci-container.sh Distribution/tests/ci/ci-container-workflow.sh Distribution/tests/ci/ci-container-admission.test.mjs
+```
 
 ### 6. Give Chromium setup and Distribution reporting their own CI steps
 
