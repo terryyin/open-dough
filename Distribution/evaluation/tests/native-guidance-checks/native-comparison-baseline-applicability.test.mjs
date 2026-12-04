@@ -143,6 +143,26 @@ test("a changed material input is insufficient", (t) => {
   );
 });
 
+test("a changed stream or session reader is insufficient", (t) => {
+  for (const reader of [
+    "native-host-stream-adapters.mjs",
+    "native-codex-session.mjs",
+  ]) {
+    const path = `Distribution/evaluation/src/${reader}`;
+    const baseline = makeMe.aNativeComparisonBaseline
+      .withInput(path, "d".repeat(64))
+      .please();
+
+    assert.equal(
+      decide(t, baseline, {}, [
+        [ruleInput, "b"],
+        [path, "e"],
+      ]).reason,
+      insufficient("case, project setup or runner inputs differ"),
+    );
+  }
+});
+
 test("a changed assessor alone still matches and is reassessed", (t) => {
   const baseline = makeMe.aNativeComparisonBaseline
     .withInput(assessInput, "d".repeat(64))

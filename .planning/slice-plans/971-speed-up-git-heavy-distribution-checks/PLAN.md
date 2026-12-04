@@ -136,7 +136,7 @@ with local elapsed time recorded before and after.
 
 ### 4. Remove overlap in the remaining comparison checks
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: replayable frozen baselines, refused and incomplete pairs, pair
 verdicts, and refresh and recovery by basis hash each still fail their own
@@ -230,6 +230,15 @@ Proof: the recorded table, citing the CI run IDs.
   mismatch, explicit `--fresh-pair` (only end-to-end use of that option), and
   the failed-baseline reuse. File alone: 49–51 s before, 39–46 s after at
   load 4.2–5.3.
+- Slice 4: `native-comparison-baselines.sh` lost the stream-adapter reader
+  pair (covered by the new Node case "a changed stream or session reader is
+  insufficient" plus the retained session-reader pair) and its separate
+  export pair (export now reads the reader pair's result folder).
+  `native-comparison-pairs.sh` lost the no-commit revision run (covered by
+  the `unknown-payload` refusal in `native-comparison-incomplete.sh`).
+  `-incomplete.sh` and `-refresh.sh` had no overlap and are unchanged.
+  `baselines.sh` alone 34–38 s → 20–21 s at load 4.6–10.3; `pairs.sh`
+  unchanged in time.
 
 ## Concern evidence
 
