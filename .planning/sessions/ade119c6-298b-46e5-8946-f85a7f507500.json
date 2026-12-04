@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sessionId": "ade119c6-298b-46e5-8946-f85a7f507500",
+  "workflow": "dough-story-refinement",
+  "closedAt": "2026-12-04T11:27:53.722Z",
+  "story": "SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read",
+  "ranges": [
+    {
+      "base": "c2d9a85d233f96b087d3d48d22b7a0bc8d91541c",
+      "candidate": "6fd11260d13c85e155800353b295fb7ef4036343"
+    }
+  ]
+}
