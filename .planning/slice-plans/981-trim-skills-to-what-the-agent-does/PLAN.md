@@ -127,8 +127,8 @@ script's output.
 
 ### 7. Backlog guidance drops dashboard display notes
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/product-backlog/product-backlog-native.sh Distribution/tests/installation/payload-declaration-links.sh`; behavior review of `dough-product-backlog/SKILL.md` and `record-preparation.md`.
+Status: done
+Proof: `bash scripts/test.sh Distribution/tests/product-backlog/product-backlog-native.sh Distribution/tests/installation/payload-declaration-links.sh` passed both files. The behavior review confirmed the recorder inputs, readiness and digest handling, and authority at Take, resume and scope changes. All linked headings remain. Terminal evidence: `slice7.log.run.json` and `slice7-report.md` in the checkout's Git evidence directory.
 
 Behavior: an agent recording preparation or taking work → follows the
 recorder steps → records the same facts, with the notes on what the
