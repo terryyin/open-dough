@@ -208,3 +208,9 @@ Refinement was not needed. The Behavior slice owns the only user-visible
 regression and its discriminating mounted proof. The two Structure slices
 each directly own one retrospective finding on separate files and need no
 ordering between them. This review found no slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. A stalled cards read now heals at the existing
+read limit, and both seams are gone. Timing headroom below the 30-second
+limit stays the developer's product decision, as the plan excludes it.
