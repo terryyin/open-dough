@@ -313,7 +313,7 @@ npm run --silent lint -- --authored && caffeinate -s -i npm test -- Distribution
 ### 6. Give Chromium setup and Distribution reporting their own CI steps
 
 Type: Structure
-Status: planned
+Status: done
 Structure: Shorten `.github/workflows/ci.yml` along its Chromium acquisition
 and report-retention boundaries before slice 7. Share the cache request and
 the fallback/locked install across the current Chromium callers. The
@@ -347,6 +347,16 @@ clean runner browser path. The Distribution proof checks observed file and
 case fragments and timing at the new action boundary. All 12 focused checks
 passed. `ci.yml` is 250 lines and `browser-test-group.yml` is 194 lines. The
 literal command and terminal outcomes are in `slice-6-final.log.run.json`.
+
+The exact [hosted attempt](https://github.com/terryyin/open-dough/actions/runs/47278316744/attempts/1)
+at `9f0ef155732e866e1bf95db46e67963eae76c580` passed. All three Distribution
+shares completed the cache, install and report actions and uploaded timing and
+both proof units. The timing artifacts contain 262, 266 and 119 rows. File
+proof contains 262, 266 and 118 passing files, with the timing-only
+self-installation check outside the declared Distribution entry. The case
+fragments contain 1122, 913 and 183 passed cases. Both standalone dashboard
+report actions passed. The Linux E2E shard 6 fragment includes one passing
+case for `e2e/distribution/launch-command-evaluation.spec.ts`.
 
 ### 7. Run every Distribution share without Chromium
 
