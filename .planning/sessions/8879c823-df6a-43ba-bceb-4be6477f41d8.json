@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sessionId": "8879c823-df6a-43ba-bceb-4be6477f41d8",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T02:41:52.469Z",
+  "story": "SEED-405#introduce-cucumber-to-e2e-test",
+  "ranges": [
+    {
+      "base": "7158309bd48540dd7e6a499d5d9b7a6397c94bec",
+      "candidate": "8485c79bbf82ab1b05f613dd7a6bc2b64d0f70ac"
+    },
+    {
+      "base": "8485c79bbf82ab1b05f613dd7a6bc2b64d0f70ac",
+      "candidate": "004ac88f8d2a92e8ed4aced2783c33402ebc5530"
+    },
+    {
+      "base": "004ac88f8d2a92e8ed4aced2783c33402ebc5530",
+      "candidate": "62b1a55d8f3402bde18e9669878d14527034b8c5"
+    },
+    {
+      "base": "62b1a55d8f3402bde18e9669878d14527034b8c5",
+      "candidate": "b95abf0ff8b018311121c2f191c68b25b009cc10"
+    },
+    {
+      "base": "b95abf0ff8b018311121c2f191c68b25b009cc10",
+      "candidate": "6fa737913238e4eb64f03eb56035cb515c5daa8f"
+    },
+    {
+      "base": "6fa737913238e4eb64f03eb56035cb515c5daa8f",
+      "candidate": "c5654abc341de8c396e82e8477826c958ea7d049"
+    },
+    {
+      "base": "c5654abc341de8c396e82e8477826c958ea7d049",
+      "candidate": "e974fab9abf43ef854802a309152c3481949a247"
+    }
+  ]
+}
