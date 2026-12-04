@@ -108,8 +108,8 @@ deadline, how the observer judges and fetches, discovery internals or the
 
 ### 5. Supplier dependency refusals name the fix
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/support/product-backlog-help.test.mjs Distribution/tests/support/supplier-integration-visit.test.mjs Distribution/tests/support/supplier-publication-visit-refusal.test.mjs Distribution/tests/support/supplier-dependency-refusal.test.mjs`, with assertions on the two rewritten refusals; behavior review of `supplier-dependencies.md`.
+Status: done
+Proof: `bash scripts/test.sh Distribution/tests/support/product-backlog-help.test.mjs Distribution/tests/support/supplier-integration-visit.test.mjs Distribution/tests/support/supplier-publication-visit-refusal.test.mjs Distribution/tests/support/supplier-dependency-refusal.test.mjs Distribution/tests/support/supplier-reconciliation-refusal.test.mjs` passed all 10 cases in five files. The reconciliation refusal case exercises both messages through the public CLI and confirms the consumer homes preserve their bytes. Independent review added the required remote and target and the caller's backlog file to recovery. The focused reconciliation refusal rerun passed. Behavior review confirmed the retained inputs, ownership and recovery instructions. Terminal evidence: `slice5.log.run.json`, `slice5-report.md` and `slice5-refactor-outcomes.tsv` in the checkout's Git evidence directory.
 
 Behavior: an agent running `resolve-dependency` without supplier evidence or
 with an unmatched consumer → reads a refusal that names what to supply → fixes
