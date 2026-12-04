@@ -71,7 +71,7 @@ because it publishes a complete payload.
 
 ### 1. Keep case details for Open Dough's Gherkin files
 Type: Behavior
-Status: planned
+Status: done
 
 The `e2e` entry's case details cover the three tracked features when all E2E
 shards report. Per-file outcomes and times continue to cover every reported
@@ -100,7 +100,13 @@ spec totals to the underlying report, and record the run and byte size.
 Execution evidence: Authored lint and 33 focused checks passed. The mixed
 workflow replay retained both files' figures and case details for the feature.
 The CLI checks rejected incompatible selectors and retained unfiltered
-Cucumber case proof. The hosted comparison is still due.
+Cucumber case proof. [Hosted run 47441404357, attempt 1](https://github.com/terryyin/open-dough/actions/runs/47441404357/attempts/1)
+passed at `b91682df8d690b07e767f52332650c991eca4f12`. All six E2E parts
+reported 440 files. The 357,455-byte summary had case details for exactly
+the three tracked features. Counts and exact durations matched the underlying
+Playwright report for `project-add.spec.ts` (4 passed, 56,391 ms),
+`project-configuration.spec.ts` (7 passed, 46,044 ms), and
+`project-hide-sessions.spec.ts` (1 passed, 12,637 ms).
 
 ### 2. Protect the scenario table through the Intent page
 Type: Structure
