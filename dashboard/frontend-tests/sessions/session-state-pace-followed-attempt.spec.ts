@@ -150,6 +150,8 @@ test("a failed attempt wait retries while the session stream keeps the overview 
   await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(1);
   await expect.poll(() => delivery.subscriptions).toHaveLength(1);
   delivery.subscriptions[0]?.handlers.onSessionsRevision?.("running");
+  // The overview takes the notice on a render before fake time moves on.
+  await new Promise((painted) => requestAnimationFrame(painted));
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   await expect.poll(() => waitForAttemptChange).toHaveBeenCalledTimes(2);
   expect(waitForAttemptChange.mock.lastCall?.[0]).toEqual({

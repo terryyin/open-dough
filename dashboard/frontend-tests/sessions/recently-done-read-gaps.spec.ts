@@ -50,6 +50,7 @@ test("Recently done renders the two read gaps in order", async () => {
       problems: recentlyDoneProblems(doneGap, listingGap),
       unreadable: [],
       details: { failed: undefined, retry: () => undefined },
+      ciFollowUpsFailed: false,
     }),
   );
 

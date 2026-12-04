@@ -2,7 +2,10 @@ import { expect, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/pageMakeMe.mjs";
 import { minutesAgo } from "../../../Distribution/tests/support/testDataDefaults.mjs";
 import type { CiFollowUpAnswer } from "../../src/ciFollowUp.ts";
-import type { CiFollowUpReadSource } from "../../src/ciFollowUpReadSource.ts";
+import {
+  ciFollowUpCardsUnreadable,
+  type CiFollowUpReadSource,
+} from "../../src/ciFollowUpReadSource.ts";
 import { checkIntervalMs } from "../../src/revisionCheckSchedule.ts";
 import { pageReadsSupplying } from "../../test-support/component-mount/unreadPageReads.ts";
 import { mountBoardFrame } from "../navigation/board-frame-mount.ts";
@@ -11,7 +14,10 @@ import {
   holdRevisionChecks,
   occupyRevisionStreamSlots,
 } from "../navigation/revision-check-delivery.ts";
-import { doneCard } from "../sessions/recently-done-column-page.ts";
+import {
+  doneCard,
+  recentlyDone,
+} from "../sessions/recently-done-column-page.ts";
 import { pollWithFakeTimers } from "../sessions/recently-done-review-cue-mount-page.ts";
 
 async function mountFollowUpBoard({
@@ -94,6 +100,7 @@ async function mountFollowUpBoard({
     stream,
     running: card.getByText("CI rerun in progress"),
     settled: card.getByText("Possible CI slowdown"),
+    unreadable: recentlyDone().getByText(ciFollowUpCardsUnreadable),
   };
 }
 
@@ -104,7 +111,6 @@ test("a quiet minute on one open revision stream needs no recurring CI follow-up
   await expect.element(running).toBeVisible();
   await expect.poll(board.subscriptionCount).toBe(1);
   const opened = stream();
-  opened.opened();
   opened.changed(progress);
   readCards.mockClear();
 
@@ -119,11 +125,10 @@ test("a quiet minute on one open revision stream needs no recurring CI follow-up
   await expect.element(running).toBeVisible();
 });
 
-test("a page without a revision stream slot polls cards and retains its answer when a read fails", async () => {
+test("a page without a revision stream slot polls cards, retains its answer when a read fails, and clears the gap on an accepted answer, even an empty one", async () => {
   pollWithFakeTimers();
-  const { board, slow, readCards, running, settled } = await mountFollowUpBoard(
-    { withSlot: false },
-  );
+  const { board, slow, readCards, running, settled, unreadable } =
+    await mountFollowUpBoard({ withSlot: false });
   await expect.element(running).toBeVisible();
   expect(board.subscriptionCount()).toBe(0);
   readCards.mockClear();
@@ -136,18 +141,36 @@ test("a page without a revision stream slot polls cards and retains its answer w
   await vi.advanceTimersByTimeAsync(1);
   expect(readCards).toHaveBeenCalledTimes(1);
   await expect.element(running).toBeVisible();
+  await expect.element(unreadable).toBeVisible();
 
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
   await expect.element(settled).toBeVisible();
+  await expect.element(unreadable).not.toBeInTheDocument();
+
+  readCards
+    .mockRejectedValueOnce(new Error("Unreadable ledger"))
+    .mockResolvedValue({ cards: [] });
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  await expect.element(unreadable).toBeVisible();
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  await expect.element(settled).not.toBeInTheDocument();
+  await expect.element(unreadable).not.toBeInTheDocument();
 });
 
 test("a stream gap holds the previous cards and the first reopened snapshot reconciles them", async () => {
   pollWithFakeTimers();
-  const { board, progress, slow, readCards, running, settled, stream } =
-    await mountFollowUpBoard();
+  const {
+    board,
+    progress,
+    slow,
+    readCards,
+    running,
+    settled,
+    stream,
+    unreadable,
+  } = await mountFollowUpBoard();
   await expect.poll(board.subscriptionCount).toBe(1);
   const beforeGap = stream();
-  beforeGap.opened();
   beforeGap.changed(progress);
   await expect.element(running).toBeVisible();
 
@@ -160,14 +183,42 @@ test("a stream gap holds the previous cards and the first reopened snapshot reco
   await vi.advanceTimersByTimeAsync(1);
   await expect.poll(board.subscriptionCount).toBe(1);
   expect(readCards).toHaveBeenCalledTimes(1);
-  stream().opened();
+  await expect.element(unreadable).toBeVisible();
+  await expect.element(running).toBeVisible();
   board.revisionUnchanged();
   await vi.advanceTimersByTimeAsync(checkIntervalMs);
-  expect(readCards).toHaveBeenCalledTimes(1);
+  expect(readCards).toHaveBeenCalledTimes(2);
   await expect.element(running).toBeVisible();
   stream().changed(slow);
   beforeGap.changed(progress);
   await expect.element(settled).toBeVisible();
+  await expect.element(unreadable).not.toBeInTheDocument();
+});
+
+test("an opening card read that fails after a tick on a stream still awaiting cards shows the gap until a read answers", async () => {
+  pollWithFakeTimers();
+  let failOpening: () => void = () => {};
+  const opening = new Promise<void>((resolve) => {
+    failOpening = resolve;
+  }).then<CiFollowUpAnswer>(() => {
+    throw new Error("Card read reached its limit");
+  });
+  const { board, readCards, running, unreadable } = await mountFollowUpBoard({
+    firstRead: opening,
+  });
+  await expect.poll(board.subscriptionCount).toBe(1);
+  expect(readCards).toHaveBeenCalledTimes(1);
+  board.revisionUnchanged();
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  expect(readCards).toHaveBeenCalledTimes(1);
+
+  failOpening();
+  await expect.element(unreadable).toBeVisible();
+
+  await vi.advanceTimersByTimeAsync(checkIntervalMs);
+  expect(readCards).toHaveBeenCalledTimes(2);
+  await expect.element(running).toBeVisible();
+  await expect.element(unreadable).not.toBeInTheDocument();
 });
 
 test("a card read started before the stream holds cannot overwrite a live card", async () => {
@@ -179,7 +230,6 @@ test("a card read started before the stream holds cannot overwrite a live card",
     await mountFollowUpBoard({ firstRead: previous });
   await expect.poll(board.subscriptionCount).toBe(1);
   await expect.poll(() => readCards.mock.calls.length).toBe(1);
-  stream().opened();
   stream().changed(slow);
   finishPrevious(progress);
   await previous;

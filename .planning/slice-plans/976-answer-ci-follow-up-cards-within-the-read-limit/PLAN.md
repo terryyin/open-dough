@@ -63,7 +63,7 @@ are outside this plan.
 ### 1. Recently done shows when follow-up evidence is unavailable
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Behavior: a project's cards GET fails before the stream supplies a cards
@@ -82,6 +82,15 @@ answer clearing the cue. Hold the opening read past a tick so the failure
 still reaches Recently done. Existing cases guard quiet confirmed streams,
 retention across a gap, and stale publication ordering. The new failure
 assertion distinguishes the existing ignored rejection.
+
+Result: Recently done renders `ciFollowUpCardsUnreadable` inside
+`RecentlyDoneReadGaps` from the per-project `failed` card state. The stream's
+`opened` event is gone, so only a cards answer takes over reads, and a pending
+GET is shared by ticks for its publication. The mounted stream spec observes
+the held opening failure, failed fallback refreshes with confirmed cards, and
+clearing by a card answer and by `{cards: []}`. The full frontend suite passed.
+Learning: a fake-timer mount that delivers a stream notice needs one frame
+before advancing time, as `session-state-pace-followed-attempt.spec.ts` now does.
 
 ### 2. Read published profile changes once at a pin
 
@@ -151,6 +160,13 @@ other still waiting. Replay a cold normal Board opening against the isolated
 preview and large ledger used in slice 3. Record both answer times and
 whether the visible Done story displays its card. A deadline hit or a
 different card set leaves this slice open.
+
+## Story obligations
+
+### G1. Cue scope across a project change
+Reported: slice 1 — "No mounted case covers a project change; each project keeping its own state is what covers it."
+Story clause: "Recently done shows a project-scoped failure for the latest unresolved cards GET."
+Disposition: proved by slice 1: `dashboard/src/ciFollowUpPage.tsx` `forProject` keeps one card state, read sequence and failure per project, so another project's read cannot set or clear this project's cue; `recently-done-ci-follow-up-stream-mount.spec.ts` "a card read started before the stream holds cannot overwrite a live card" observes stale-read rejection within a project.
 
 ## Local verification
 

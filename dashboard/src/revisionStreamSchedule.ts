@@ -195,9 +195,6 @@ export function useRevisionStreamSchedule({
           ? {}
           : {
               ciFollowUps: {
-                opened: () => {
-                  if (current()) cards.hold();
-                },
                 changed: (answer) => {
                   if (current()) cards.receive(answer);
                 },
