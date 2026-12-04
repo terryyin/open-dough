@@ -45,9 +45,10 @@ took longer to run.
   playwright-bdd, whose proof record already names each scenario's feature
   file and line, and Cucumber messages (NDJSON) that Doughnut and Pygardon
   convert into outcome lines today.
-- Enable it in Open Dough's CI, then, once the shared support is released,
-  in Doughnut and Pygardon: refresh their collector copies and have their
-  Cucumber conversions name each scenario.
+- Enable it in Open Dough's CI. Releasing the shared support and enabling it
+  in Doughnut and Pygardon is the
+  [follow-on story](#publish-cucumber-scenario-proof-from-doughnut-and-pygardon),
+  split from this one at its fourth slice.
 - Scope limits: no per-case breakdown for non-Gherkin test files, and story
   CI comparisons and timing history in Intent stay at the file level.
 
@@ -57,12 +58,57 @@ took longer to run.
   and the other failed after 9.4 s. The file's Proof tab still shows the feature's 1 passed, 1 failed and 11.5 s,
   and lists each scenario by name with its own outcome and runtime, so the
   developer sees which one failed and which took longer.
+- A feature has a Scenario Outline with three example rows, one of which
+  failed. The outline is listed once with 2 passed, 1 failed and the rows'
+  summed runtime.
+- A CI run filters out a `@wip` scenario; in a proved feature it has no
+  result and is listed as not reported by this CI result, never as passed.
+- An older proof summary, or one whose fragment carries only file-level
+  results, shows the feature's figures as today and says the scenario
+  breakdown is unavailable for this result.
+
+<a id="publish-cucumber-scenario-proof-from-doughnut-and-pygardon"></a>
+
+### Publish Cucumber scenario proof from Doughnut and Pygardon
+
+**Identity:** SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon
+```json dough-story-dependencies
+{"schemaVersion":1,"identity":"SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon","dependencies":[{"supplier":{"identity":"SEED-463#show-intent-proof-for-cucumber-scenarios","href":"seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios"},"implementation":"The shared collector's opt-in --by-case breakdown, its CI proof summary guidance and Intent's Proof tab scenario list, integrated on main.","rationale":"This story's first slice releases the shared support from trunk and the clients install that release; nothing can be released or installed before the supplier's collector is on main, and no reconciliation or shared direction substitutes for the released code.","condition":"SEED-463#show-intent-proof-for-cucumber-scenarios is integrated on main with the --by-case collector and its guidance.","state":"waiting"}]}
+```
+```json dough-story-state
+{"schemaVersion":1,"refinement":"not-refined","approach":"planned","plan":"../slice-plans/975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md","assessment":"not-ready","reasons":["Split from SEED-463#show-intent-proof-for-cucumber-scenarios at its slice 4; the story and its plan await story refinement and plan realignment."],"basis":{"document":"982d3328e14cde6ef101bcfaf3373ce3ff8e64cdd6871f9b5796ac720032913d","plan":"bf0ba4d3e4ac3f1fb66aaab9132551c70d81160a5a5f81ae4e4c8d10addf4255"}}
+```
+
+Split at its fourth slice from
+[Show Intent proof for Cucumber scenarios](#show-intent-proof-for-cucumber-scenarios)
+(SEED-463#show-intent-proof-for-cucumber-scenarios), which delivers the
+opt-in `--by-case` collector, the Proof tab scenario list and Open Dough's
+own E2E breakdown.
+
+#### Goal
+
+A developer reviewing a Doughnut or Pygardon Gherkin feature in Intent can
+see each scenario's CI outcome and runtime, as Open Dough's own features
+show them.
+
+#### Scope
+
+- Release the shared collector with `--by-case` and its guidance, and
+  refresh Doughnut's and Pygardon's installations (the collector copy list
+  now includes `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`).
+- Doughnut and Pygardon name each Cucumber case `<uri>:<pickle line>` in
+  their outcome conversions and pass `--by-case` for their Cucumber
+  fragments only.
+- The developer gave one go-ahead (2026-12-04) covering the release and the
+  pushes to both client repositories.
+- Scope limits: as the original story; Pygardon's
+  `e2e_test/packaged/features` publishes no proof and stays out.
+
+#### Key examples
+
 - A Doughnut feature has a Scenario Outline with three example rows, one of
   which failed. The outline is listed once with 2 passed, 1 failed and the
   rows' summed runtime.
 - Pygardon's CI runs Cucumber with `not @wip`; a `@wip` scenario in a proved
   feature has no result and is listed as not reported by this CI result,
   never as passed.
-- An older proof summary, or one whose fragment carries only file-level
-  results, shows the feature's figures as today and says the scenario
-  breakdown is unavailable for this result.

@@ -7,14 +7,17 @@
 
 A `.feature` file's Proof tab in Intent lists each scenario with its own CI
 outcome and runtime, from a scenario breakdown that the shared CI proof
-collector carries below the file figures. Open Dough, Doughnut and Pygardon
-publish that breakdown for their Gherkin entries.
+collector carries below the file figures. Open Dough publishes that
+breakdown for its own E2E Gherkin entries.
 
 Included: an opt-in case breakdown in the shared collector
 (`Distribution/src/skills/dough-test-optimization/scripts/ci-proof-*.mjs`)
 and its [CI proof summary](../../../Distribution/src/skills/dough-test-optimization/references/ci-proof-summary.md)
 guidance; the dashboard's summary schema and the file Proof tab; Open Dough's
-`e2e` CI wiring; a release and the Doughnut and Pygardon CI changes.
+`e2e` CI wiring. The release and the Doughnut and Pygardon CI changes moved
+to [the follow-on story](../../seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#publish-cucumber-scenario-proof-from-doughnut-and-pygardon)
+([plan](../975-publish-cucumber-scenario-proof-from-doughnut-and-pygardon/PLAN.md)),
+split here at slice 4.
 
 Excluded (story scope limits): per-case breakdown for non-Gherkin files;
 scenario figures in story CI comparisons, selections and timing history,
@@ -26,7 +29,7 @@ so the collector stays unaware of Gherkin.
 
 Gates: the
 [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)
-applies to every failure, including client CI failures. A delegated focused
+applies to every failure. A delegated focused
 proof command starts with `npm run --silent lint -- --authored &&`
 (AGENTS.md). Run `npm run --silent format` before each Open Dough commit.
 Apply [`dough-makeme`](../../../.agents/skills/dough-makeme/SKILL.md) for
@@ -61,8 +64,6 @@ no new test-support wrapper) and
 | Premise | Consuming operation and observation | Result |
 | --- | --- | --- |
 | Open Dough's E2E proof record names each generated scenario at its `.feature` file and scenario line. | `dashboard/backend-tests/intent/proof-record-features.spec.ts` (commit `004ac88f8`) asserts the record's `location` is the feature file and playwright-bdd's `pickleLine`; CI run [47268214705](https://github.com/terryyin/open-dough/actions/runs/47268214705) on `5dd3565a6` passed. Its `ci-proof-summary-attempt-1`, downloaded with `gh run download` on 2026-12-04, files the `e2e` case evidence under the three `.feature` paths (for example `e2e/stories/published-work-empty.feature`, 1 passed, 2051 ms). | Holds. Slice 1 reads `location.line` from the same record. |
-| Cucumber's message report gives each pickle's line, and an outline's example rows have their own lines. | Doughnut and Pygardon both pin `@cucumber/cucumber` 13.3.0. In job scratch, `cucumber.js --dry-run --format message:out.ndjson` on a feature with one scenario (line 3) and an outline (line 6, rows at 11 and 12), using Pygardon's installed binary. | Pickles carry `location.line` 3, 11 and 12 with `uri`, and `astNodeIds[0]` is the scenario's id. Slices 6 and 7 name `path:<pickle line>`; Intent assigns lines 11 and 12 to the outline at line 6. A dry run reports no outcomes; the converters already read outcomes from the same envelopes. |
-| Both clients convert their Cucumber report into `<status>\t<path>` outcome lines for `fragment --outcomes --unit case --by-file`. | Read `origin/HEAD` on 2026-12-04: Doughnut `scripts/ci/ci-proof-outcomes.mjs` (`cucumber` format, `pickle.uri`) through `.github/ci_proof_fragments/action.yml`; Pygardon `infrastructure/ci/test-case-outcomes.py` for `e2e_test/features` through `infrastructure/ci/emit-ci-proof-summary.sh`. | Each client changes one converter and its Cucumber fragment call (Pygardon's `collect_report` shares `write_case_fragment` with Vitest, so the flag is passed for the Cucumber call only). Pygardon's `e2e_test/packaged/features` publishes no proof today and stays out. |
 | The Proof tab of a file shown with a single CI result renders the file figures through `FileProofTable`. | Read `dashboard/src/IntentFileProofView.tsx` at `926398b69`: the `summary` evidence path calls `unitCellsAt(entry, path)` and renders `FileProofTable`. `IntentFileReading.tsx` holds the file `text` beside it. | Slice 2 adds the scenario list on this path only; the comparison and selection paths stay unchanged. |
 
 ## Ordered slices
@@ -101,7 +102,7 @@ plus the collector consumers in `Distribution/tests/support/ci-proof-*.test.mjs`
 and `frontend-test-proof.test.mjs`. The cases live in the new
 `ci-proof-case-breakdown.test.mjs`. The collector gained
 `ci-proof-cases.mjs` and `ci-proof-outcome-lines.mjs`, so its copy list in
-`ci-proof-summary.md` is nine modules: slices 6 and 7 copy both new modules.
+`ci-proof-summary.md` is nine modules: plan 975's client slices copy both.
 `--by-case` refuses outcomes of `--unit file`.
 
 ### 2. List each reported scenario in a feature's Proof tab
@@ -164,95 +165,66 @@ so the sizing held and nothing was reverted.
 
 ### 4. Publish the scenario breakdown from Open Dough's E2E CI
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: after a CI run of this revision, its `ci-proof-summary-attempt-1`
-lists `cases` for each of the three `e2e/**/*.feature` files, and the local
-dashboard's Proof tab for `e2e/stories/published-work-empty.feature` on that
-run lists its scenario as passed with its runtime.
+lists `cases` for each of the three `e2e/**/*.feature` files, and, once this
+story lands, the dashboard's Proof tab for
+`e2e/stories/published-work-empty.feature` on `main`'s CI result lists its
+scenario as passed with its runtime.
 
 Add a `by-case` input to `.github/actions/ci-proof-fragments/action.yml` and
 set it only where the `e2e` group writes its fragments
 (`.github/workflows/browser-test-group.yml` for that group).
 
 Proof: `gh run download <run> -n ci-proof-summary-attempt-1` with the
-`cases` check, then the Proof tab observed in the worktree's headless
-Chromium against the local dashboard. Run IDs go in the proof record.
+`cases` check; the replay assertion in
+`Distribution/tests/support/ci-proof-actions.test.mjs` that only the `e2e`
+group's files carry cases; then, after landing, the Proof tab observed in
+headless Chromium against the production dashboard serving `main`'s CI
+result. Run IDs go in the proof record.
 
-### 5. Release the shared support and refresh client installations
-Type: Behavior
-Status: planned
-
-Behavior: a new Open Dough release carries the `--by-case` collector and its
-guidance; Doughnut and Pygardon have it installed.
-
-Use [release-and-update-clients](../../../.agents/skills/release-and-update-clients/SKILL.md).
-Before it starts, ask the developer for one go-ahead that covers the
-release and the client pushes of slices 5 to 7 (Current decisions).
-
-Proof: the release tag, and each client's installed
-`dough-test-optimization/scripts/ci-proof-fragments.mjs` accepting
-`--by-case` on a two-line outcomes sample.
-
-### 6. Publish Doughnut's scenario breakdown
-Type: Behavior
-Status: planned
-
-Behavior: a Doughnut CI run's summary carries `cases` for its
-`e2e_test/features` files, and Intent's Proof tab for a Doughnut feature with
-a Scenario Outline lists the outline once with its rows' figures.
-
-Copy the refreshed collector modules into `scripts/ci/`. In
-`scripts/ci/ci-proof-outcomes.mjs`, the `cucumber` format names each case
-`<uri>:<pickle line>`. Pass `--by-case` for the Cucumber fragment only.
-Follow Doughnut's own test and commit rules.
-
-Proof: Doughnut's converter tests (or a new case beside them) for the label;
-then the CI run's downloaded summary and the Proof tab, with the run cited.
-
-### 7. Publish Pygardon's scenario breakdown
-Type: Behavior
-Status: planned
-
-Behavior: a Pygardon CI adapter attempt's summary carries `cases` for its
-`e2e_test/features` files, and a feature with a `@wip` scenario lists that
-scenario as not reported.
-
-Copy the refreshed collector modules into `infrastructure/ci/`. In
-`infrastructure/ci/test-case-outcomes.py`, Cucumber cases are named
-`<uri>:<pickle line>`; `emit-ci-proof-summary.sh` passes `--by-case` for the
-Cucumber reports. Follow Pygardon's own test and commit rules.
-
-Proof: Pygardon's converter tests for the label; then the adapter attempt's
-summary and the Proof tab, with the attempt cited.
+Learnings: the group-specific value is a `by-case` input of
+`browser-test-group.yml`, set by the `e2e` job in `ci.yml`
+(`ci-browser-groups.test.mjs` requires caller inputs). Run
+[47290587610](https://github.com/terryyin/open-dough/actions/runs/47290587610)
+on `8623472f1` passed; its summary gives
+`e2e/configuration/system-settings-usage-period.feature` line 6,
+`e2e/navigation/story-url-history.feature` line 8 and
+`e2e/stories/published-work-empty.feature` line 3 (1 passed, 2464 ms) as
+cases. A selected Taken story's Intent reads the comparison path, so the
+single-result Proof tab can only read this breakdown from `main`'s CI
+result after landing; the developer chose that observation and the split.
 
 ## Proof map
 
 | Promise | Slice |
 | --- | --- |
 | Example 1: each scenario's own outcome and runtime | 1, 2, 4 |
-| Example 2: an outline is one scenario with its rows' figures | 2, 6 |
-| Example 3: a filtered scenario is not reported, never passed | 3, 7 |
+| Example 2: an outline is one scenario with its rows' figures | 2 |
+| Example 3: a filtered scenario is not reported, never passed | 3 |
 | Example 4: no breakdown keeps the file figures and says so | 1, 3 |
 | Older summaries and collector copies keep working | 1, 3 |
-| Enabled in Open Dough, Doughnut and Pygardon | 4, 6, 7 |
+| Enabled in Open Dough's CI | 4 |
 
 ## Current decisions
 
 - Execution was started in Story Branch Mode on
   `claude/show-intent-proof-for-cucumber-scenarios`, published base
-  `90e3a94de`. Slice 5 releases from trunk, so slices 1 to 4 land on trunk
-  before it.
-- Slice 5 publishes a release and pushes to two client repositories. The
-  story's scope authorizes enabling the clients; execution still asks the
-  developer for one go-ahead before slice 5 and continues independent work
-  meanwhile.
+  `90e3a94de`. Story Branch Mode cannot land mid-story, and the release
+  needs trunk, so on 2026-12-04 the developer split the story after slice 4:
+  the original slices 5, 6 and 7 are slices 1, 2 and 3 of plan 975.
+- Open observation after landing (owner: the landing or wrap-up session):
+  the production dashboard's Proof tab for
+  `e2e/stories/published-work-empty.feature` on `main`'s first CI result
+  with this change lists "Scenario: …" as passed with its runtime. It is the
+  only observation of `IntentFileReading` passing the source text through;
+  the rendering itself is proven by `intent-file-scenario-proof.spec.ts` on
+  the summary shape run 47290587610 published.
 - Cases are identified by line only. Names come from the source at the shown
   revision, which the summary's revision already pins.
 
 ## Concern evidence
 
 Refinement was not needed: each slice has one outcome and proof loop, and the
-scenario rule is one containment rule shared by slices 2 and 3. Slices 6 and
-7 depend on CI runs in other repositories; their timing is outside this
-plan's control but not a readiness concern.
+scenario rule is one containment rule shared by slices 2 and 3.
