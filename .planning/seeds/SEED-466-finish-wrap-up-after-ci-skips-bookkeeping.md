@@ -15,37 +15,48 @@ scope: one story
 
 **Identity:** SEED-466#finish-wrap-up-after-ci-skips-bookkeeping
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/974-finish-wrap-up-after-ci-skips-bookkeeping/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"089f676c9856fe03f6b565d0b51dfdf158b8148e7a0b97f85ac31f6fcb7553fb","plan":"2f2fd21c3920856729490e55a56bec26d78cb40d86775424265fd9ce3ec4d738"}}
 ```
 
 #### Goal
 
-A developer can finish Trunk Mode wrap-up and retire the worktree and branch
-when CI excludes the final bookkeeping commit and the same check passed on its
-parent. The completion receipt identifies the closure revision and the
-revision and run that supplied the evidence.
+A developer can finish Trunk Mode wrap-up and retire the owned worktree and
+branch when GitHub Actions skips the final bookkeeping commit under the
+published push path policy and the same check passed on its direct parent on
+the authorized trunk. The completion receipt names the closure revision and
+the parent revision, run and attempt that supplied the evidence. The developer
+can close the session without a push solely to trigger CI.
 
 #### Scope
 
-- Use the published CI path policy to verify that the entire change from the
-  validated parent to the closure is excluded for the same check on the same
-  target. Require a current successful parent attempt and no outstanding
-  actionable failures. Preserve the existing completion rules when the
-  exclusion or evidence cannot be established.
-- Keep the CI history and Dashboard proof attached to the revision that ran.
-  The closure has no run of its own. The parent run can satisfy the wrap-up
-  gate without creating a run, verdict, or timing entry for the closure.
+- Use the selected workflow's push path policy at the accepted closure and
+  account for every path changed from its direct parent, including deletions
+  and both ends of a rename. Require current successful push evidence for that
+  parent on the same repository, workflow and target. Missing run discovery
+  alone gives no assurance that the closure was excluded.
+- Keep the existing handling of exact attempts, later validated trunk states,
+  actionable failures, completion bounds, observer shutdown and ownership.
+  Unavailable or ambiguous evidence leaves the existing completion path in
+  charge. GitHub Actions Trunk Mode closure is the supported case for this
+  increment. Story Branch integration, custom CI adapters and ordinary
+  increment completion are outside its delivery scope.
+- Keep CI history and Dashboard proof attached to the revision that ran. The
+  wrap-up receipt can use the parent as evidence while the closure has no
+  exact run, verdict or timing entry.
 
 #### Key examples
 
 - The [main CI repair passed at f23540f0e](https://github.com/terryyin/open-dough/actions/runs/47279288467).
   Its direct child `4b04dc2e3` changed only CI-excluded planning records and
-  had no run. In this case, wrap-up cites the parent run, confirms shutdown,
-  and retires the clean, owned worktree and branch without another push.
-- If the closure changes a CI-covered file, the published path policy cannot
-  establish exclusion, or the parent's current attempt is pending or failed,
-  the parent-based completion rule does not apply. An actionable failure on
-  the closure continues through the existing repair path.
+  had no `CI` push run on `main`. With those facts, finishing the accepted
+  closure cites the parent run and attempt, confirms shutdown and retires the
+  clean, owned worktree and branch without republishing the closure or pushing
+  to trigger a check.
+- If the closure changes a CI-covered file, the workflow policy cannot
+  establish exclusion, or the parent's current attempt is pending, failed,
+  or for a different target, the closure stays on the ordinary completion
+  path. An exact closure failure or other actionable failure owned by this
+  execution still holds retirement and follows the existing repair path.
 
 #### Related evidence
 
