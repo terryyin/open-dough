@@ -99,28 +99,38 @@ suite toward one fast CI job.
 
 **Identity:** SEED-464#merge-distribution-tests-into-one-ci-job
 ```json dough-story-state
-{"schemaVersion":1,"refinement":"not-refined","approach":"unselected"}
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/979-run-distribution-tests-in-one-fast-ci-job/PLAN.md","assessment":"not-ready","reasons":["The current hosted workload exceeds the one-shard timing budget. Optimized three-shard runs must pass the pre-Take speed and deadline-reserve screen before exercising the full one-shard candidate."],"basis":{"document":"a102e5729c1b8a4f27ae3145eb2eae04d1cc1b570649f06ee7bfa581c9a9b234","plan":"21437d6cdceaca3a14155e35f877ac8af1f6882c198a8d2cc5e31d018396aecc"}}
 ```
 
 #### Goal
 
-Maintainers get the complete Distribution result from one standard CI job
-that finishes materially sooner than the current three-shard test path,
-with reliable headroom below its deadline.
+Maintainers get the complete Distribution verdict from one standard hosted CI
+job. The job runs all retained checks in parallel and returns the verdict
+sooner than the current three-shard Distribution path, with reserve for
+ordinary runner variation.
 
 #### Scope
 
-- Reduce the remaining largest costs until one job can win, about 800 s of
-  summed file time. That needs further stories split from this one at
-  refinement, each cutting one test family.
-- Replace the three-way Distribution matrix with one CI job that runs
-  the full selection. Keep outcomes and timings available to CI proof.
-  Compare repeated runs on equivalent hosted runners, including job setup,
-  and record the speed and deadline headroom.
+- Keep the three shards while separate optimization work cuts test time and
+  preserves the behaviors those checks protect. Take this story once comparable
+  hosted timings show that the workload can plausibly meet the one-job target.
+- Configure a single Distribution shard on the standard hosted runner. Keep
+  the runner's existing CPU-based worker count and its full selection across
+  both Distribution check roots. Preserve file outcomes, Node case outcomes,
+  and per-file timings through CI proof, including when a check fails.
+- Before landing the change to the job layout, measure repeated runs of the
+  one-shard candidate on the hosted runner. Include queue time, setup, checks,
+  and report upload in Distribution wall time. Keep the suite cutoff and job
+  timeout as configured.
 
 #### Key examples
 
-- One standard hosted job discovers every retained Distribution check,
-  passes consistently, and publishes complete proof for the suite.
-- Repeated runs show the single job delivers faster feedback than the
-  three-shard baseline, with enough headroom for ordinary CI variation.
+- Given the optimized suite, one hosted Distribution job runs the same full
+  file selection once with parallel workers. CI proof shows one complete file
+  part with timings and one complete Node case part for the tested revision.
+- When a check fails, the job reports failure and CI proof retains the
+  available outcomes and timings with any gaps visible.
+- When repeated one-shard runs beat the recorded three-shard Distribution wall
+  time and leave reserve below the cutoff, the one-shard layout can land. If a
+  candidate misses either measure, trunk keeps the three-shard layout while
+  optimization continues.
