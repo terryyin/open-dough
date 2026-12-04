@@ -14,7 +14,7 @@ import {
 import {
   forgetLaunchSession,
   keepLaunchRecords,
-  keptLaunchSessionIds,
+  keptLaunchRecords,
 } from "../../test-support/support/launchStore.ts";
 import {
   aDoneStoryStart,
@@ -81,7 +81,9 @@ test("Start sends only selected sessions of this story, and Continue retains the
   expect(kept.find(({ id }) => id === saved?.id)?.outcome?.kind).toBe(
     "launched",
   );
-  const keptSessions = keptLaunchSessionIds(home);
+  const keptSessions = keptLaunchRecords(home).flatMap((record) =>
+    "session" in record ? [record.session.sessionId] : [],
+  );
   expect(keptSessions).not.toContain(refinement.session.sessionId);
   expect(keptSessions).toContain(execution.session.sessionId);
 

@@ -51,17 +51,6 @@ export function keptLaunchRecords(
   return keptLaunchStore(home)[source] ?? [];
 }
 
-// The session ids of the project `source`'s kept launch records, in store
-// order.
-export function keptLaunchSessionIds(
-  home: MachineHome,
-  source = "open-dough",
-): string[] {
-  return keptLaunchRecords(home, source).flatMap((record) =>
-    "session" in record ? [record.session.sessionId] : [],
-  );
-}
-
 // Writes exactly `text` as the store, for cases whose store text is under
 // test.
 export function keepLaunchStoreText(home: MachineHome, text: string): void {
@@ -81,13 +70,8 @@ export function keepLaunchStore(
   return text;
 }
 
-// The store document `held` from the file (an empty one when the store does
-// not exist yet).
-function launchStoreDocument(held: unknown): LaunchStoreDocument {
-  return (held as LaunchStoreDocument | undefined) ?? {};
-}
-
-// Rewrites the store with `change` applied to the document it keeps.
+// Rewrites the store with `change` applied to the document it keeps (an
+// empty one when the store does not exist yet).
 export function changeLaunchStore(
   home: MachineHome,
   change: (
@@ -96,39 +80,21 @@ export function changeLaunchStore(
 ): void {
   keepLaunchStore(
     home,
-    change(launchStoreDocument(heldMachineDocument(launchStoreFile(home)))),
+    change(
+      (heldMachineDocument(launchStoreFile(home)) as
+        LaunchStoreDocument | undefined) ?? {},
+    ),
   );
 }
 
-// Applies `change` to the document the store keeps, read and replaced under a
-// running dashboard server's write lock (./machineDocument.ts), so neither
-// this write nor the server's undoes the other.
-function changeLaunchStoreBesideServer(
-  home: MachineHome,
-  change: (kept: LaunchStoreDocument) => LaunchStoreDocument,
-): Promise<void> {
-  return changeMachineDocument(launchStoreFile(home), (held) =>
-    change(launchStoreDocument(held)),
-  );
-}
-
-// The document `kept` with `change` applied to the project `source`'s
-// records, leaving every other project's as kept.
-function withProjectRecords(
-  kept: LaunchStoreDocument,
-  source: string,
-  change: (records: KeptLaunch[]) => KeptLaunch[],
-): LaunchStoreDocument {
-  return { ...kept, [source]: change(kept[source] ?? []) };
-}
-
-// The document `kept` with `records` appended to the project `source`'s.
+// The document `kept` with `records` appended to the project `source`'s,
+// leaving every other project's as kept.
 function withMoreRecords(
   kept: LaunchStoreDocument,
   records: readonly KeptLaunch[],
   source: string,
 ): LaunchStoreDocument {
-  return withProjectRecords(kept, source, (held) => [...held, ...records]);
+  return { ...kept, [source]: [...(kept[source] ?? []), ...records] };
 }
 
 // Appends `records` to the project `source`'s records already kept in the
@@ -141,39 +107,49 @@ export function keepMoreLaunchRecords(
   changeLaunchStore(home, (kept) => withMoreRecords(kept, records, source));
 }
 
-// Appends `records` as `keepMoreLaunchRecords` does, while a running
-// dashboard server may be rewriting the store.
-export function keepMoreLaunchRecordsBesideServer(
-  home: MachineHome,
-  records: readonly KeptLaunch[],
-  source = "open-dough",
-): Promise<void> {
-  return changeLaunchStoreBesideServer(home, (kept) =>
-    withMoreRecords(kept, records, source),
-  );
-}
-
-// Removes the project `source`'s kept record of session `sessionId` beside a
-// running server, as retention can between a Start and the developer's
-// Continue, so a pending settlement neither restores the record nor loses its
-// own change.
+// Removes the project `source`'s kept record of session `sessionId`, as
+// retention can between a Start and the developer's Continue: read and
+// replaced under a running server's write lock (./machineDocument.ts), so a
+// pending settlement neither restores the record nor loses its own change.
 export function forgetLaunchSession(
   home: MachineHome,
   sessionId: string,
   source = "open-dough",
 ): Promise<void> {
-  return changeLaunchStoreBesideServer(home, (kept) =>
-    withProjectRecords(kept, source, (records) =>
-      records.filter(
+  return changeMachineDocument(launchStoreFile(home), (held) => {
+    const kept = (held as LaunchStoreDocument | undefined) ?? {};
+    return {
+      ...kept,
+      [source]: (kept[source] ?? []).filter(
         (record) =>
           !("session" in record) || record.session.sessionId !== sessionId,
       ),
+    };
+  });
+}
+
+// Appends `records` as `keepMoreLaunchRecords` does, while a running
+// dashboard server may be rewriting the store: read and replaced under that
+// server's write lock (./machineDocument.ts), so neither write undoes the
+// other.
+export function keepMoreLaunchRecordsBesideServer(
+  home: MachineHome,
+  records: readonly KeptLaunch[],
+  source = "open-dough",
+): Promise<void> {
+  return changeMachineDocument(launchStoreFile(home), (held) =>
+    withMoreRecords(
+      (held as LaunchStoreDocument | undefined) ?? {},
+      records,
+      source,
     ),
   );
 }
 
-// Applies `change` to each session record the project `source` keeps, beside
-// a running server, leaving creations and other projects as kept. A page's
+// Applies `change` to each session record the project `source` keeps, read
+// and replaced under a running server's write lock as
+// `keepMoreLaunchRecordsBesideServer` does, leaving creations and other
+// projects as kept. A page's
 // reconciliation rewrites the store after a start settles, so a test changing
 // a record its page started keeps it this way.
 export function changeKeptSessionsBesideServer(
@@ -181,11 +157,15 @@ export function changeKeptSessionsBesideServer(
   change: (record: LaunchRecord) => LaunchRecord,
   source = "open-dough",
 ): Promise<void> {
-  return changeLaunchStoreBesideServer(home, (kept) =>
-    withProjectRecords(kept, source, (records) =>
-      records.map((record) => ("session" in record ? change(record) : record)),
-    ),
-  );
+  return changeMachineDocument(launchStoreFile(home), (held) => {
+    const kept = (held as LaunchStoreDocument | undefined) ?? {};
+    return {
+      ...kept,
+      [source]: (kept[source] ?? []).map((record) =>
+        "session" in record ? change(record) : record,
+      ),
+    };
+  });
 }
 
 // The kept launch records of the project `source`, written into the machine

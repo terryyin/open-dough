@@ -163,9 +163,11 @@ neighbor kept (`keptLaunchSessionIds`). The scratch check showed the
 unlocked removal resurrected by the held writer and the locked removal
 keeping both changes. The Codex terminal, retained-landing, token-index and
 `landingRecordPersistence` writes have no write in flight, so they stay
-unlocked. The refactor folded the three locked helpers onto one private
-`changeLaunchStoreBesideServer`. The unlocked `changeLaunchStore` remains for
-pre-launch seeding.
+unlocked. The refactor folded the locked helpers onto new private helpers
+and added the reader `keptLaunchSessionIds`, which grew test support against
+the cited North Star topic. Wrap-up restored the implementer's proven form,
+with the specs reading `keptLaunchRecords` directly. The unlocked
+`changeLaunchStore` remains for pre-launch seeding.
 
 ## Focused gates
 
