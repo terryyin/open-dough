@@ -142,3 +142,46 @@
 - **Decision or evidence needed:** whether StrictMode effect-cleanup proof can
   move to its own development-build run (a separate Vitest instance or
   project), letting the rest of the group render production React.
+
+### managed-delivery-transport-stall-bound
+
+- **Affected test or fixture:** `Distribution/tests/skills/dough-execute-plan/execution-increment-managed-delivery-transport-test-fixtures.mjs`
+  `boundMs = 2_000`, waited by each stall case in
+  `execution-increment-managed-delivery-transport.test.mjs`,
+  `-transport-push.test.mjs` and `-resume-transport.test.mjs`.
+- **Observed cost and conditions:** the three files summed a mean of 26.3 s
+  of `files[].durationMs` on CI run 47434166287 (revision `b89cd905e`,
+  attempts 1, 3 and 4, 2026-12-04). Each stall case waits the full bound
+  after real repository setup.
+- **Unique protection:** a stalled fetch, a push stalled before acceptance,
+  a push accepted with its answer lost, a stalled post-push confirmation and
+  a fetch stalled after a rejected push each stop with the candidate
+  preserved and retry once, under both deliver and resume.
+- **Alternatives tried:** removing overlapping cases (SEED-464 slice 5)
+  merged the CLI stalled-fetch case into the stalled-fetch case; each
+  remaining case reaches a distinct stage. A shorter bound was ruled out
+  untried because it tightens the `boundMs + deliveryAllowanceMs` window
+  under CI load.
+- **Decision or evidence needed:** CI-load flake evidence for a shorter
+  test bound (for example repeated runs at 1 s), or a design that proves the
+  per-stage stop without a real wait.
+
+### managed-delivery-per-host-ownership-journeys
+
+- **Affected test or fixture:** the `for (const host of Object.keys(hosts))`
+  loops over Claude and Cursor in
+  `Distribution/tests/skills/dough-execute-plan/execution-increment-managed-delivery-owner.test.mjs`,
+  `-owner-gaps.test.mjs` and `-resume-owner.test.mjs`.
+- **Observed cost and conditions:** the three files summed a mean of 19.8 s
+  on CI run 47434166287 (revision `b89cd905e`, attempts 1, 3 and 4,
+  2026-12-04); each host repeats the same real repository journey.
+- **Unique protection:** the real installed `deliver` and resume ownership
+  journeys through each hook-bridge route (Claude session identity, Cursor
+  generation identity).
+- **Alternatives tried:** SEED-464 slices 2–4 moved classification, gap
+  mapping and session selection to direct Node tests and kept one journey
+  per host route. Running one host per journey was ruled out to keep both
+  routes proven end to end.
+- **Decision or evidence needed:** direct proof that the Claude and Cursor
+  hook routes differ only in owner derivation (already covered by
+  `ci-host-bridge.test.mjs`), which would let one real journey serve both.
