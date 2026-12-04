@@ -148,3 +148,7 @@ Refinement was not needed: each slice owns one skill area with its own proof
 loop, and no slice prepares for another. No slice-specific concern remains.
 The installation and dashboard proofs are existing suites; each slice only
 extends assertions where it changes a script message.
+
+## Execution complete
+
+Product advice: no change. The installed guidance preserves the agent's actions under ADR 0006, with CI setup in the developer guide and refusal recovery at the CLI boundary. Focused proof covered all seven slices and extended the installer and supplier refusal checks. The story-branch CI receipt remains pending at review.
