@@ -1,7 +1,7 @@
 name: CI proof fragments
 description: >-
   Writes one job part's CI proof fragments for each entry and reported unit,
-  breaks each down by test file, and keeps them as that part's attempt-named artifact for the
+  breaks each down by test file (and, with `by-case`, by case line), and keeps them as that part's attempt-named artifact for the
   ci-proof job. Names the run's revision from CI_PROOF_REVISION.
 inputs:
   producer:
@@ -41,6 +41,13 @@ inputs:
       fragment carries its summed test execution duration in milliseconds.
     required: false
     default: ""
+  by-case:
+    description: >-
+      `true` also breaks each test file down by case line (`--by-case`): a
+      browser record test's `location.line`, an outcomes label's
+      `<path>:<line>`. Intent lists a Gherkin file's scenarios from it.
+    required: false
+    default: "false"
   case-report:
     description: >-
       Optional case outcomes to keep alongside a file outcomes report. A
@@ -59,6 +66,7 @@ runs:
         REPORT: ${{ inputs.report }}
         TIMES: ${{ inputs.times }}
         CASE_REPORT: ${{ inputs.case-report }}
+        BY_CASE: ${{ inputs.by-case }}
         PART: ${{ inputs.part }}
         PARTS: ${{ inputs.parts }}
       run: |
@@ -69,8 +77,10 @@ runs:
         if [[ -n "${TIMES}" ]]; then times=(--times "${TIMES}"); fi
         unit=()
         if [[ -n "${UNIT}" ]]; then unit=(--unit "${UNIT}"); fi
+        breakdown=--by-file
+        if [[ "${BY_CASE}" == true ]]; then breakdown=--by-case; fi
         proof=(Distribution/src/skills/dough-test-optimization/scripts/ci-proof-summary.mjs fragment
-          --by-file "${entries[@]}" --part "${PART}" --of "${PARTS}"
+          "${breakdown}" "${entries[@]}" --part "${PART}" --of "${PARTS}"
           --attempt "${GITHUB_RUN_ATTEMPT}" --revision "${CI_PROOF_REVISION}"
           --out "${RUNNER_TEMP}/ci-proof")
         # The installed CLI uses its original flag for the shared record format.

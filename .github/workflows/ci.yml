@@ -187,6 +187,8 @@ jobs:
       settings: OPEN_DOUGH_E2E
       root: e2e
       html-report: true
+      # Intent lists each E2E Gherkin scenario from its case breakdown.
+      by-case: true
       runner-checks-command: test:e2e:runner
       # Job-count rule: .agents/skills/rebalance-ci-shards/SKILL.md.
       shards: "[1, 2, 3, 4, 5, 6]"

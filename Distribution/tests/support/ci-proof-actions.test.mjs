@@ -172,6 +172,18 @@ test("Open Dough's CI publishes npm test's per-file outcomes as test files and e
       "Distribution 3200 ms: Distribution/tests/a.sh 1 passed 0 failed",
     ],
   );
+  // Only the e2e group, whose Gherkin scenarios Intent lists, breaks its
+  // files down by case line.
+  assert.deepEqual(
+    summary.written.entries.flatMap(({ evidence }) =>
+      evidence.flatMap(({ files = [] }) =>
+        files
+          .filter((file) => file.cases !== undefined)
+          .map((file) => `${file.path} at ${file.cases.map((c) => c.line)}`),
+      ),
+    ),
+    ["e2e/workflow.spec.ts at 1"],
+  );
 });
 
 test("a browser group's shard that ran no test is a reported zero, while a shard whose runner wrote no record leaves its part missing", (t) => {
