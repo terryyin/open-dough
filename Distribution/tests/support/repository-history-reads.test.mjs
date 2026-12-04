@@ -169,7 +169,7 @@ test("published raw facts preserve authors, ordered parents, profile bytes and a
     for (const queryIdentity of [identity, otherIdentity])
       assert.deepEqual(
         new Set(
-          await memory.matchingProfilePaths(
+          await memory.storyProfilePaths(
             "head",
             ".planning/agents",
             queryIdentity,
@@ -177,7 +177,7 @@ test("published raw facts preserve authors, ordered parents, profile bytes and a
         ),
         new Set(
           (
-            await real.matchingProfilePaths(
+            await real.storyProfilePaths(
               repository.revisions.head,
               ".planning/agents",
               queryIdentity,

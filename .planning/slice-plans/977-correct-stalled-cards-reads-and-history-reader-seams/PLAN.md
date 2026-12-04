@@ -172,7 +172,7 @@ candidate found.
 ### 3. One public profile-path member
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Structure: `PublishedStoryHistory` exposes `storyProfilePaths` as its only
@@ -184,6 +184,14 @@ private to `publishedProfileHistory.ts`. Specs reach both paths through
 test compares that member. This directly owns retrospective finding 2.
 
 Proof: `npm run --silent lint -- --authored && npm run --silent typecheck:dashboard && env -u GIT_ALTERNATE_OBJECT_DIRECTORIES npm run --silent test:dashboard:backend -- published-profile-history.spec.ts published-story-history-semantics.spec.ts published-story-history.spec.ts && bash scripts/test.sh Distribution/tests/support/repository-history-reads.test.mjs`
+
+Delivered: that command, adding `ci-comparison-published-endpoints.spec.ts`
+and `ci-comparison-history-integration.spec.ts` for the production caller,
+passed 18 of 18 after the refactor pass. The pin moved into
+`ProfileHistorySources`, typed `string | undefined` under
+`exactOptionalPropertyTypes`. A hosted `dashboard-frontend` failure on slice 1
+(`system-settings-page-sources.spec.ts` expected exact request settings) was
+repaired by sending a signal only when one is given.
 
 ## Local verification
 
