@@ -75,8 +75,8 @@ or on what the dashboard displays.
 
 ### 2. Execution runtime setup moves developer setup to docs
 Type: Behavior
-Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh`; the existing execute-plan Distribution tests that start the observer (`bash scripts/test.sh Distribution/tests/skills/dough-execute-plan`) stay green; behavior review.
+Status: done
+Proof: `bash scripts/test.sh Distribution/tests/installation/payload-declaration-links.sh Distribution/tests/skills/dough-execute-plan/*.test.mjs` passed all 236 selected checks. The runner accepts file selectors, so the named directory was expanded. Behavior review confirmed the original launch and recovery actions and the developer setup link. Terminal evidence: `slice2-expanded.log.run.json` and `slice2-report.md` in the checkout's Git evidence directory.
 
 Behavior: a developer declaring `integratedStateCompletion` or tuning the
 observer → opens `docs/ci-runtime-setup.md` → finds the declaration, timeouts,
@@ -128,7 +128,7 @@ script's output.
 ### 7. Backlog guidance drops dashboard display notes
 Type: Behavior
 Status: planned
-Proof: `bash scripts/test.sh Distribution/tests/product-backlog Distribution/tests/installation/payload-declaration-links.sh`; behavior review of `dough-product-backlog/SKILL.md` and `record-preparation.md`.
+Proof: `bash scripts/test.sh Distribution/tests/product-backlog/product-backlog-native.sh Distribution/tests/installation/payload-declaration-links.sh`; behavior review of `dough-product-backlog/SKILL.md` and `record-preparation.md`.
 
 Behavior: an agent recording preparation or taking work → follows the
 recorder steps → records the same facts, with the notes on what the
