@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Nao-chan",
+  "email": "nao-chan@example.org",
+  "identity": "SEED-457#prove-follow-up-order-when-a-change-overlaps-the-opening-read",
+  "mode": "story-branch",
+  "branch": "codex/prove-follow-up-order-when-a-change-overlaps-the",
+  "host": "codex",
+  "model": "gpt-6.2-astra"
+}
