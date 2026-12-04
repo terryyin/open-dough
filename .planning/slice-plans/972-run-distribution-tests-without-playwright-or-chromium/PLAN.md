@@ -378,6 +378,22 @@ browser location before the run. Inspect child commands and outcomes for any
 implicit acquisitions. Keep native browser caches and the regular install
 available for E2E.
 
+The complete absence run exposed two browser controls still selected by
+`Distribution/evaluation/tests/node-test-files`. Both open a real Chromium
+browser through the same installed page-object fixtures used by explicit
+native evaluation. Schedule those unchanged controls through ordinary
+`e2e/distribution/`, then remove their default Distribution pattern. Keep
+their explicit focused commands and browser-free fixture checks. Reuse the
+existing E2E subprocess and report pattern. Verify the two controls in E2E
+before retiring their old schedule and compare the new E2E and Distribution
+selections, including the explicit controls.
+
+The full run also reached an eager Playwright assertion import through the
+real concurrent Dashboard Backend Test. Use the existing browser-free file
+observation for the launch-wait control, retaining its bounded wait and the
+actual backend concurrency check. Verify the absence regression and the E2E
+readers of that launch-wait control before acceptance.
+
 Proof: On the local gate above (or isolated Linux without Chromium for the
 portable profile), run `npm test` with a complete outcomes report. Compare
 all labels against unsplit discovery and the disjoint union of the three
@@ -386,6 +402,22 @@ replacement proof. Observe hosted Distribution passes with no browser
 step or cache, plus an E2E proof fragment naming the new folder. Verify
 the ordinary and selected E2E listings and preserve the existing Chromium
 setup proof for browser consumers.
+
+The ordinary `caffeinate -s -i npm test` run passed all 645 files and 2,220
+Node cases in an isolated, freshly locked checkout. The profile checked all
+four Playwright modules, browser command lookup, and the empty browser cache
+before and after the run. Captured npm commands and the isolated cache logs
+showed no browser acquisition. All 645 timing rows and file outcomes matched
+unsplit discovery and the disjoint union of shares 262, 264 and 119, including
+self-installation in share 3. See `slice-7-browser-free.log.run.json` and the
+matching discovery, outcomes, cases, timing and absence artifacts.
+
+Compared with the 650-file preparation baseline, four launch-command browser
+launch files and the two page-object browser control labels moved out of
+automatic Distribution discovery. The pinned source check is new in
+Distribution, and the original environment check is still selected. The E2E
+feature preserves ordinary and sandbox launch outcomes plus both page-object
+controls. The explicit control paths still select as Node checks.
 
 ## Outside-in proof ownership
 
@@ -408,3 +440,15 @@ was identified.
 Reported: slice 1 — "The wait/resume contract is proven but attribution to actual child release is missing."
 Story clause: "Keep one real E2E runner admission check with the E2E runner's own tests."
 Disposition: proved by slice 1: `dashboard/runner-tests/observation/local-suite-admission.spec.ts` checks the original owner ref changed and the waiting run entered before allowing the owner to exit. The focused and full runner logs record this case passing.
+
+### G2. Preserve page-object browser controls outside Distribution discovery
+
+Reported: slice 7 — "Both fail because their temporary projects directly import the removed `@playwright/test`; these are real browser coverage."
+Story clause: "Maintainers can run the whole Distribution suite locally and in CI without relying on Playwright or Chromium."
+Disposition: proved by slice 7: `e2e/distribution/page-object-controls.spec.ts` passed both unchanged browser controls before their old schedule was retired. The new Distribution listing omits those two files, and `scripts/test-jobs.sh` still selects both by their explicit paths. See `slice-7-e2e-controls-and-launch-waits.log`.
+
+### G3. Keep concurrent dashboard backend proof browser-free
+
+Reported: slice 7 — "That support file imports runtime `expect` from `@playwright/test`; Vitest fails the suite import with ERR_MODULE_NOT_FOUND."
+Story clause: "Maintainers can run the whole Distribution suite locally and in CI without relying on Playwright or Chromium."
+Disposition: proved by slice 7: the real `dashboard-concurrent-runs.sh` passed in the Playwright-free clone with the file observation in `serverTimeControls.ts`. The affected E2E launch-wait cases also passed. See `slice-7-browser-free-concurrency-outcomes.tsv` and `slice-7-e2e-controls-and-launch-waits.log`.

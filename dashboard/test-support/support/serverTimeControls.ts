@@ -5,7 +5,7 @@
 // through its environment; a server started without the option names no file.
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expect } from "@playwright/test";
+import { waitUntil } from "./waitUntil.ts";
 
 export type ServerTimeControls = {
   // Fixes the observation clock at an instant for exact deadline checks.
@@ -75,7 +75,13 @@ export function installServerTimeControls(
           throw new Error("This server was not started with `launchWaitEnd`.");
         }
         writeFileSync(launchWaitEndFile, "");
-        await expect.poll(() => existsSync(launchWaitEndFile)).toBe(false);
+        if (
+          !(await waitUntil(() => !existsSync(launchWaitEndFile), {
+            timeoutMs: 5_000,
+          }))
+        ) {
+          throw new Error("The server did not consume the launch wait signal.");
+        }
       },
     },
   };

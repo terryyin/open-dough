@@ -77,18 +77,6 @@ jobs:
         name: Install npm dependencies
         id: npm
         run: node scripts/setup-native.mjs npm
-      - &cache-chromium
-        uses: ./.github/actions/cache-chromium
-        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
-        id: playwright-cache
-        timeout-minutes: 1
-        continue-on-error: true
-      - &install-chromium
-        uses: ./.github/actions/install-chromium
-        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
-        id: browser
-        with:
-          cache-outcome: ${{ steps.playwright-cache.outcome }}
       # Cancellation signals only this step's pid; `exec` makes npm/the runner that process.
       - name: Run Distribution Tests
         id: suite
@@ -183,8 +171,16 @@ jobs:
       - *setup-node
       - *diagnose-node-and-cache
       - *install-npm
-      - *cache-chromium
-      - *install-chromium
+      - uses: ./.github/actions/cache-chromium
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        id: playwright-cache
+        timeout-minutes: 1
+        continue-on-error: true
+      - uses: ./.github/actions/install-chromium
+        if: ${{ !cancelled() && steps.npm.outcome == 'success' }}
+        id: browser
+        with:
+          cache-outcome: ${{ steps.playwright-cache.outcome }}
       - name: Run the group's browser tests
         if: ${{ success() && steps.npm.outcome == 'success' && steps.browser.outcome == 'success' }}
         id: suite
