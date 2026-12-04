@@ -119,7 +119,7 @@ with local elapsed time recorded before and after.
 
 ### 3. Keep only real launches in the baseline-reuse check
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a sufficient historical baseline, including a failed one, launches
 only the candidate (one new session) and its record is distinct from a fresh
@@ -220,6 +220,16 @@ Proof: the recorded table, citing the CI run IDs.
   59.3 s → 25.8 s at load about 4.4. A scratch break of
   `native_comparison_pair_commit` ref resolution fails only the task-change
   run; a broken basis commit fails at the shared fixture capture.
+- Slice 3: `native-comparison-baseline-reuse.sh` went from 9 to 7 runs. The
+  reused regressed run is covered by the regressed pair in
+  `native-comparison-pairs.sh`; the separate reassessed run by the slice-1
+  case "a changed assessor alone still matches and is reassessed", with its
+  `baseline-assessment.json` provenance assertion moved onto the matched
+  reuse run. Kept: the insufficient-archive fresh pair (only proof that an
+  archived pass cannot supply a missing fact), the applied-settings
+  mismatch, explicit `--fresh-pair` (only end-to-end use of that option), and
+  the failed-baseline reuse. File alone: 49–51 s before, 39–46 s after at
+  load 4.2–5.3.
 
 ## Concern evidence
 
