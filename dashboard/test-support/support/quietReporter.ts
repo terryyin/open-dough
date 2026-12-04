@@ -27,7 +27,14 @@ import type {
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ProofRecord } from "./proofRecord.ts";
-import { describeError, indent, shown, text } from "./quietReporterFormat.ts";
+import { FeatureLocations } from "./featureLocations.ts";
+import {
+  describeError,
+  describeTestEnd,
+  indent,
+  shown,
+  text,
+} from "./quietReporterFormat.ts";
 import { SpecTimes } from "./specTimes.ts";
 
 type Write = typeof process.stdout.write;
@@ -60,6 +67,7 @@ export default class QuietReporter implements Reporter {
   private watching = true;
   private proof: ProofRecord | undefined;
   private times: SpecTimes | undefined;
+  private features: FeatureLocations | undefined;
 
   constructor(
     private readonly options: QuietReporterOptions = {},
@@ -81,6 +89,7 @@ export default class QuietReporter implements Reporter {
   onBegin(config: FullConfig, suite: Suite): void {
     this.outputDir = config.projects[0]?.outputDir;
     this.listing = config.argv.includes("--list");
+    this.features = new FeatureLocations(config);
     if (this.options.proofRecord !== undefined) {
       this.proof = new ProofRecord(
         this.options.proofRecord,
@@ -128,26 +137,8 @@ export default class QuietReporter implements Reporter {
       return;
     }
     this.failed = true;
-    const location = `${shown(test.location.file)}:${String(test.location.line)}`;
-    const title = test.titlePath().filter(Boolean).slice(1).join(" › ");
-    const lines = [
-      outcome === "expected"
-        ? `PRINTED: ${location} › ${title} passed but wrote output`
-        : `FAIL: ${location} › ${title} (${result.status})`,
-    ];
-    for (const error of result.errors) {
-      lines.push(indent(describeError(error)));
-    }
-    if (output !== "") {
-      lines.push("  output:", indent(output.replace(/\n$/, "")));
-    }
-    const kept = result.attachments.flatMap((attachment) =>
-      attachment.path
-        ? [`  ${attachment.name}: ${shown(attachment.path)}`]
-        : [],
-    );
-    lines.push(...kept);
-    this.print(`${lines.join("\n")}\n\n`);
+    const location = this.features?.of(test.location) ?? test.location;
+    this.print(describeTestEnd(test, result, location, output));
   }
 
   onError(error: TestError): void {

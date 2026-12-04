@@ -50,6 +50,16 @@ Workflows reuse fixtures and page objects from [Dashboard Test Support](../dashb
 and the shared MakeMe builders. Waits, clocks and fake GitHub answers are the
 helpers a workflow imports.
 
+A workflow may instead be a Gherkin feature, `<feature>/<workflow>.feature`,
+in the same feature folder. Its `Given`, `When` and `Then` lines read as the
+starting conditions, the action and the outcome. They bind to the one shared
+step library in `steps/`, grouped by domain wording rather than by feature,
+so any feature uses any step. `steps/fixtures.ts` exports the `test` every
+step binds to, with the same fixtures a spec uses, and steps reach the page
+only through the page objects. What one step leaves for a later one lives in
+a scenario-scoped fixture there, and a scenario's tag, defined there, sets
+the browser options a spec would set with `test.use`.
+
 ## Running
 
 `npm run test:e2e` runs only this group from its own configuration
@@ -59,7 +69,10 @@ once, gives the run a GitHub request root that admits no owner, and registers
 the artifacts workflows request: the app build, the server bundle, the
 installed start origins, the published main sources and the story-columns
 history. The serial production chains queue first as the
-`chromium-deployments` project beside the `chromium` rest. The run reads its
+`chromium-deployments` project beside the `chromium` rest. Loading the
+configuration generates the features' tests (playwright-bdd) into the
+git-ignored `.features-gen/`; each project's `-bdd` copy runs them, and a
+failed one names its scenario and the failed Gherkin step. The run reads its
 own `OPEN_DOUGH_E2E_SPLIT`, `_TIMES`, `_PROOF_RECORD` and `_DEADLINE_MS`,
 keeps a failed run in `test-results/<start time>/` here, and takes local
 full-suite admission only when unfiltered. Select files or tests as usual,

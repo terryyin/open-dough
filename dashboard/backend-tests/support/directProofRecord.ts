@@ -1,7 +1,13 @@
 // Vitest helpers for direct ProofRecord / QuietReporter hook cases.
 import { onTestFinished } from "vitest";
 import type { FullConfig, Suite, TestCase } from "@playwright/test/reporter";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ProofRecord } from "../../test-support/support/proofRecord.ts";
@@ -83,4 +89,27 @@ export function openProof(
     run.suite,
     diagnostic,
   );
+}
+
+// A test file playwright-bdd generated under `directory` from `feature`
+// (relative to `directory`), its scenario's test at `testLine` and its
+// Gherkin scenario at `pickleLine`, in the shape bddgen writes.
+export function generatedFeatureTest(
+  directory: string,
+  feature: string,
+  { testLine, pickleLine }: { testLine: number; pickleLine: number },
+): string {
+  const file = path.join(directory, ".features-gen", `${feature}.spec.js`);
+  mkdirSync(path.dirname(file), { recursive: true });
+  const data = JSON.stringify({ pwTestLine: testLine, pickleLine, steps: [] });
+  writeFileSync(
+    file,
+    [
+      `// Generated from: ${feature}`,
+      "const bddFileData = [ // bdd-data-start",
+      `  ${data},`,
+      "]; // bdd-data-end",
+    ].join("\n"),
+  );
+  return file;
 }
