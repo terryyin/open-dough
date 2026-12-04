@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sessionId": "3ac0abc0-7ca7-4509-98a8-b3a8703b1bb4",
+  "workflow": "dough-execute-plan",
+  "closedAt": "2026-12-04T14:29:45.232Z",
+  "story": "SEED-457#answer-ci-follow-up-cards-within-the-read-limit",
+  "ranges": [
+    {
+      "base": "5c7e5744e2f4376b7d3e17d4024a3819a52929c8",
+      "candidate": "dd4e20166d5e40939f486cf15d36d62c54dada6f"
+    },
+    {
+      "base": "dd4e20166d5e40939f486cf15d36d62c54dada6f",
+      "candidate": "fcdb333e084e53f430c2cfd2071f637cae94ebee"
+    },
+    {
+      "base": "fcdb333e084e53f430c2cfd2071f637cae94ebee",
+      "candidate": "f7c81ad289d08ff967d9b623d938fdd09f685a3e"
+    },
+    {
+      "base": "f7c81ad289d08ff967d9b623d938fdd09f685a3e",
+      "candidate": "2a3f6cbfa06ed4e46a3fb53f1d07d4d088c70bfc"
+    },
+    {
+      "base": "2a3f6cbfa06ed4e46a3fb53f1d07d4d088c70bfc",
+      "candidate": "6600890eee8aae892576dee401dac5bafe8fe923"
+    },
+    {
+      "base": "6600890eee8aae892576dee401dac5bafe8fe923",
+      "candidate": "fc40b2a202b8ebdf0c014194d7c4b23dce4d9d97"
+    },
+    {
+      "base": "fc40b2a202b8ebdf0c014194d7c4b23dce4d9d97",
+      "candidate": "637ce5d37d11a904c670e156b95f1e5700528977"
+    },
+    {
+      "base": "637ce5d37d11a904c670e156b95f1e5700528977",
+      "candidate": "fcad6637757e723f1e95f5ae73788b2780e733ec"
+    },
+    {
+      "base": "fcad6637757e723f1e95f5ae73788b2780e733ec",
+      "candidate": "5114ef6bc8fffbc77d9d8501e1019451fc7beb51"
+    },
+    {
+      "base": "5114ef6bc8fffbc77d9d8501e1019451fc7beb51",
+      "candidate": "7911e3807ae70a5eb5f5f2197450becfd58a8608"
+    },
+    {
+      "base": "c97cc34037155feb3ea4a640ff5bae0c4b7678cb",
+      "candidate": "e9f5cc55333562aba432ad7bc1c8e4626cecc775"
+    }
+  ]
+}
