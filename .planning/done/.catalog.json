@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-413_lock-launch-store-writes-beside-server.json",
+      "identity": "SEED-413#lock-launch-store-writes-beside-server",
+      "completedAt": "2026-12-04T04:41:38.636Z",
+      "blob": "4856541132f456e238979b2fb46949b5b5973a94"
+    },
+    {
       "fileName": "SEED-405_introduce-cucumber-to-e2e-test.json",
       "identity": "SEED-405#introduce-cucumber-to-e2e-test",
       "completedAt": "2026-12-04T02:24:41.066Z",
