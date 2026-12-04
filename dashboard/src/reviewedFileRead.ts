@@ -7,6 +7,10 @@ import {
   type ReviewedPublishedSessionSubject,
   type ReviewedWorkSubject,
 } from "./reviewedWorkSubject.ts";
+import {
+  historicalSessionReviewQuery,
+  type HistoricalSessionScope,
+} from "./storyReviewRead.ts";
 
 // The reviewed work a file read names: a story or ad hoc session, with the
 // retained pair a historical comparison names.
@@ -37,6 +41,24 @@ export interface PublishedSessionFileRead extends ReviewedPairFile {
   readonly subject: ReviewedPublishedSessionSubject;
 }
 
+// A recovered session's file read: one recorded pair's file. The recovered
+// record alone authorizes the pair.
+export interface HistoricalSessionFileRead
+  extends HistoricalSessionScope, ReviewedPairFile {}
+
+// The file within its pair, as every file query names it.
+const pairFileQuery = ({
+  baseline,
+  tree,
+  path,
+  oldPath,
+}: ReviewedPairFile): Record<string, string> => ({
+  baseline,
+  tree,
+  path,
+  ...(oldPath === undefined ? {} : { oldPath }),
+});
+
 export function reviewedFileQuery(
   read: ReviewedFileRead,
 ): Record<string, string> {
@@ -47,9 +69,16 @@ export function reviewedFileQuery(
     ...(read.publishedHead === undefined
       ? {}
       : { publishedHead: read.publishedHead }),
-    baseline: read.baseline,
-    tree: read.tree,
-    path: read.path,
-    ...(read.oldPath === undefined ? {} : { oldPath: read.oldPath }),
+    ...pairFileQuery(read),
+  };
+}
+
+// A recovered file's query: the recovered scope and the file's recorded pair.
+export function historicalSessionFileQuery(
+  read: HistoricalSessionFileRead,
+): Record<string, string> {
+  return {
+    ...historicalSessionReviewQuery(read),
+    ...pairFileQuery(read),
   };
 }

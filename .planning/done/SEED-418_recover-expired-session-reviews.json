@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-418#recover-expired-session-reviews",
+  "title": "Recover expired session reviews from Git history",
+  "completedAt": "2026-12-04T00:02:31.943Z",
+  "developer": "Terry Yin",
+  "agent": "Eimi-chan",
+  "host": "claude"
+}

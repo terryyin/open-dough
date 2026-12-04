@@ -90,6 +90,7 @@ function categoryOf(read: RequestedRead): DiagnosticCategory {
     case "agent-profiles-at":
       return "agents";
     case "published-sessions-at":
+    case "published-session-history":
       return "sessions";
     case "done-catalog-at":
     case "done-bodies-at":
@@ -134,6 +135,8 @@ function pinOf(read: RequestedRead): string | undefined {
       return read.revision;
     case "intent-ci-comparison":
       return undefined;
+    case "published-session-history":
+      return read.page?.revision;
     case "intent-ci-history":
       return read.revision;
   }

@@ -45,6 +45,15 @@ export const publishedSessionsRead = {
   value: "published",
 } as const;
 
+// The session history (`../server/publishedSessionHistoryRead.ts`) is asked
+// as `sessions=history`; a later page names its pin and continuation.
+export const sessionHistoryValue = "history";
+
+export const readingSessionHistoryOf = ({
+  repository,
+}: Pick<PublishedSource, "repository">) =>
+  `the session history of ${repository}`;
+
 // The longest wait, in whole seconds, the boundary ever passes on from a
 // GitHub rate limit's direction: the installed GitHub request source's own
 // rule (`github-request-rules.mjs`), which every Open Dough consumer shares.

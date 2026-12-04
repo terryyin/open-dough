@@ -1,0 +1,43 @@
+/* Session history's entry shares Project Intent's test browser revision line
+   at its size; its results take the line's full width beneath it. */
+.intent-project-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.session-history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.session-history-toggle .icon {
+  width: 1em;
+  height: 1em;
+}
+
+.session-history {
+  flex: 1 0 100%;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-block: var(--space-2);
+}
+
+.session-history-results {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

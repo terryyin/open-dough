@@ -62,6 +62,7 @@ export function IntentHeader({
   source,
   browserRevision,
   filesToggle,
+  projectEntry,
   reviewFeedbackId,
 }: {
   readonly summary: StorySummary | undefined;
@@ -69,6 +70,8 @@ export function IntentHeader({
   readonly browserRevision: string | undefined;
   // A story's files toggle, which leads its comparison bar.
   readonly filesToggle?: ReactNode;
+  // Project Intent's entry beside its test browser revision.
+  readonly projectEntry?: ReactNode;
   readonly reviewFeedbackId?: string | undefined;
 }) {
   return (
@@ -83,17 +86,20 @@ export function IntentHeader({
         <>
           <p className="intent-story-crumb">Project Intent</p>
           <h2 className="intent-story-title">No story selected</h2>
-          {browserRevision !== undefined && (
-            <p
-              className="intent-browser-revision"
-              aria-label="Test browser revision"
-            >
-              Test browser at{" "}
-              <code title={browserRevision}>
-                {shortRevision(browserRevision)}
-              </code>
-            </p>
-          )}
+          <div className="intent-project-line">
+            {browserRevision !== undefined && (
+              <p
+                className="intent-browser-revision"
+                aria-label="Test browser revision"
+              >
+                Test browser at{" "}
+                <code title={browserRevision}>
+                  {shortRevision(browserRevision)}
+                </code>
+              </p>
+            )}
+            {projectEntry}
+          </div>
         </>
       ) : (
         <SelectedStoryHeading

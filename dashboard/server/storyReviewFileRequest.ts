@@ -3,6 +3,7 @@
 // repository decide the rest in the handlers (`./storyReviewFileResponse.ts`).
 import { z } from "zod";
 import type {
+  HistoricalSessionFileRead,
   PublishedSessionFileRead,
   ReviewedFileRead,
 } from "../src/reviewedFileRead.ts";
@@ -18,12 +19,14 @@ import {
   queriedSubjectKeys,
 } from "./reviewedWorkSubjectAdmission.ts";
 import { requireExactQuery } from "./sessionAdmission.ts";
+import { historicalSessionScope } from "./storyReviewRequest.ts";
 
 export interface AdmittedReviewedFileRead {
   readonly kind: "story-review-file" | "story-review-file-text";
   readonly read:
     | (ReviewedFileRead & { readonly subject: ReviewedStorySubject })
-    | PublishedSessionFileRead;
+    | PublishedSessionFileRead
+    | HistoricalSessionFileRead;
 }
 
 const reviewedFileQuerySchema = z.object({
@@ -33,12 +36,59 @@ const reviewedFileQuerySchema = z.object({
   oldPath: reviewedPathSchema.optional(),
 });
 
+// The file within one pair, parsed from the query's file parameters.
+function pairFile(url: URL, label: "file diff" | "file text") {
+  const query = reviewedFileQuerySchema.safeParse(
+    Object.fromEntries(url.searchParams),
+  );
+  if (!query.success)
+    throw new RefusedRequest(
+      400,
+      `The ${label} names a malformed object or path.`,
+    );
+  const { baseline, tree, path, oldPath } = query.data;
+  return {
+    baseline,
+    tree,
+    path,
+    ...(oldPath === undefined ? {} : { oldPath }),
+  };
+}
+
+// A recovered session's file read names only the history's scope and the
+// file; any other scope is refused by the exact query.
+function historicalSessionFileRead(
+  url: URL,
+  label: "file diff" | "file text",
+): HistoricalSessionFileRead {
+  requireExactQuery(
+    url,
+    [
+      "source",
+      "recovered",
+      "pin",
+      "baseline",
+      "tree",
+      "path",
+      ...(url.searchParams.has("oldPath") ? ["oldPath"] : []),
+    ],
+    label,
+  );
+  return {
+    ...historicalSessionScope(url.searchParams),
+    ...pairFile(url, label),
+  };
+}
+
 function reviewedFileRead(
   url: URL,
   label: "file diff" | "file text",
 ):
   | (ReviewedFileRead & { readonly subject: ReviewedStorySubject })
-  | PublishedSessionFileRead {
+  | PublishedSessionFileRead
+  | HistoricalSessionFileRead {
+  if (url.searchParams.has("recovered"))
+    return historicalSessionFileRead(url, label);
   const published = url.searchParams.has("published");
   const reference = url.searchParams.get("reference");
   const completion = url.searchParams.get("completion");
@@ -57,21 +107,7 @@ function reviewedFileRead(
     ],
     label,
   );
-  const query = reviewedFileQuerySchema.safeParse(
-    Object.fromEntries(url.searchParams),
-  );
-  if (!query.success)
-    throw new RefusedRequest(
-      400,
-      `The ${label} names a malformed object or path.`,
-    );
-  const { baseline, tree, path, oldPath } = query.data;
-  const file = {
-    baseline,
-    tree,
-    path,
-    ...(oldPath === undefined ? {} : { oldPath }),
-  };
+  const file = pairFile(url, label);
   if (
     publishedHead !== null &&
     (published ||

@@ -1,11 +1,13 @@
 // Review adapts a story read or a named session of that story.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type {
+  HistoricalSessionFileRead,
   PublishedSessionFileRead,
   ReviewedFileRead,
 } from "../src/reviewedFileRead.ts";
 import { isReviewedPublishedSessionSubject } from "../src/reviewedWorkSubject.ts";
 import type {
+  HistoricalSessionReviewRead,
   PublishedSessionReviewRead,
   StoryReviewRead,
 } from "../src/storyReviewRead.ts";
@@ -32,7 +34,8 @@ interface PublishedSessionInput<R> {
 }
 
 export type StoryReviewInput =
-  | { readonly read: StoryReviewRead }
+  // A historical session read pins its own history; it asks no sync.
+  | { readonly read: StoryReviewRead | HistoricalSessionReviewRead }
   | PublishedSessionInput<PublishedSessionReviewRead>
   | {
       readonly read: PublishedSessionReviewRead;
@@ -40,19 +43,23 @@ export type StoryReviewInput =
     };
 
 export type ReviewedFileInput =
-  | { readonly read: ReviewedFileRead }
+  // A recovered session's file reads at its history's pin; it asks no fetch.
+  | { readonly read: ReviewedFileRead | HistoricalSessionFileRead }
   | PublishedSessionInput<PublishedSessionFileRead>;
 
-export const openSyncDeadline = (read: StoryReviewRead) =>
-  isReviewedPublishedSessionSubject(read.subject)
+export const openSyncDeadline = (
+  read: StoryReviewRead | HistoricalSessionReviewRead,
+) =>
+  "recovered" in read || isReviewedPublishedSessionSubject(read.subject)
     ? ReviewSyncDeadline.forSession()
     : new ReviewSyncDeadline();
 
 // A file read admits against the last confirmed trunk, with no remote request.
 export async function reviewedFileInput(
-  read: ReviewedFileRead,
+  read: ReviewedFileRead | HistoricalSessionFileRead,
   signal: AbortSignal,
 ): Promise<ReviewedFileInput> {
+  if ("recovered" in read) return { read };
   const { subject } = read;
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   return {
@@ -67,11 +74,12 @@ export async function reviewedFileInput(
 
 // A session open asks the project's shared check through `refresh`.
 export async function reviewInput(
-  read: StoryReviewRead,
+  read: StoryReviewRead | HistoricalSessionReviewRead,
   signal: AbortSignal,
   refresh: ProjectRefresh,
   syncDeadline = openSyncDeadline(read),
 ): Promise<StoryReviewInput> {
+  if ("recovered" in read) return { read };
   const { subject } = read;
   if (!isReviewedPublishedSessionSubject(subject)) return { read };
   const source = knownSource(subject.source);

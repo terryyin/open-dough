@@ -28,7 +28,6 @@ intent introduced or affected by a newly developed story.
 
 ## Taken
 
-- [Recover expired session reviews from Git history](seeds/SEED-418-review-published-session-changes.md#recover-expired-session-reviews) — SEED-418#recover-expired-session-reviews ([plan](slice-plans/968-recover-expired-session-reviews/PLAN.md))
 - [Record default-checkout closes under their own session](seeds/SEED-418-review-published-session-changes.md#record-default-checkout-closes-under-their-own-session) — SEED-418#record-default-checkout-closes-under-their-own-session ([plan](slice-plans/971-record-default-checkout-closes-under-their-own-session/PLAN.md))
 - [Introduce Cucumber to E2E Test](seeds/SEED-405-introduce-cucumber-to-e2e-test.md#introduce-cucumber-to-e2e-test) — SEED-405#introduce-cucumber-to-e2e-test ([plan](slice-plans/972-introduce-cucumber-to-e2e-test/PLAN.md))
 

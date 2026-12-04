@@ -42,6 +42,10 @@ import {
   parsePublishedSessionsRead,
   type PublishedSessionsRead,
 } from "./publishedSessionsRead.ts";
+import {
+  parsePublishedSessionHistoryRead,
+  type PublishedSessionHistoryRead,
+} from "./publishedSessionHistoryRead.ts";
 
 // A story branch as a read names it: the branch, and the head commit this
 // boundary already resolved it to.
@@ -64,6 +68,7 @@ export type RequestedRead =
   | IntentRequestedRead
   | AdditionRead
   | PublishedSessionsRead
+  | PublishedSessionHistoryRead
   | {
       readonly kind: "branch-head-at";
       readonly revision: string;
@@ -197,7 +202,9 @@ export function parseRequestedRead(
   if (intentRead !== undefined) {
     return intentRead;
   }
-  const sessionsRead = parsePublishedSessionsRead(params);
+  const sessionsRead =
+    parsePublishedSessionHistoryRead(params) ??
+    parsePublishedSessionsRead(params);
   if (sessionsRead !== undefined) {
     return sessionsRead;
   }
