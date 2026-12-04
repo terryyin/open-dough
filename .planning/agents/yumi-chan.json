@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yumi-chan",
-  "email": "yumi-chan@example.org",
-  "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
-  "mode": "story-branch",
-  "branch": "claude/close-a-running-git-check-without-an-uncaught-ep",
-  "host": "claude"
-}

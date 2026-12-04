@@ -22,11 +22,15 @@ export function ownedProcess(command, args, options) {
   child.stderr.on("data", (chunk) => {
     output = (output + chunk.toString("utf8")).slice(-65_536);
   });
+  /** @type {{error: unknown} | undefined} */
+  let failedStop;
   /** @type {Promise<Exit>} */
   const exited = new Promise((resolve, reject) => {
     child.once("error", reject);
+    // A failed cancellation stop is reported once the transport has closed.
     child.once("close", (code, signal) => {
-      resolve({ code, signal });
+      if (failedStop === undefined) resolve({ code, signal });
+      else reject(failedStop.error);
     });
   });
   // Cancellation may finish a group before the caller reaches its cleanup.
@@ -38,7 +42,15 @@ export function ownedProcess(command, args, options) {
     signalGroup(child, signal);
     if (signal === "SIGKILL") forceStopped = true;
   };
-  const abort = () => terminate("SIGKILL");
+  // The abort event cannot throw to the owner, so the owned operation reports
+  // a refused stop.
+  const abort = () => {
+    try {
+      terminate("SIGKILL");
+    } catch (error) {
+      failedStop = { error };
+    }
+  };
   signal?.addEventListener("abort", abort, { once: true });
   const unlisten = () => signal?.removeEventListener("abort", abort);
   void exited.then(unlisten, unlisten);

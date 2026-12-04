@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-458#close-a-running-git-check-without-an-uncaught-eperm",
+  "title": "Close a running Git check without an uncaught EPERM",
+  "completedAt": "2026-12-04T10:17:41.997Z",
+  "developer": "Terry Yin",
+  "agent": "Yumi-chan",
+  "host": "claude"
+}
