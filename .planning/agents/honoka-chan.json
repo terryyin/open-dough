@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "agent": "Honoka-chan",
+  "email": "honoka-chan@example.org",
+  "identity": "SEED-463#publish-cucumber-scenario-proof-from-doughnut-and-pygardon",
+  "mode": "story-branch",
+  "branch": "codex/publish-cucumber-scenario-proof-from-doughnut-an",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}
