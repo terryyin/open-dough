@@ -13,7 +13,7 @@ import { figuresOf, summed } from "./ciProofFiguresTestData.mjs";
 /** Result counts and optional time; `untimed` defaults by whether duration is set.
  * @typedef {{
  *   passed?: number, failed?: number, other?: number,
- *   durationMs?: number, untimed?: number,
+ *   durationMs?: number | undefined, untimed?: number,
  * }} ResultFacts
  */
 
@@ -103,6 +103,21 @@ export class CiProofEvidenceBuilder {
   withFile(path, facts = {}) {
     this.#brokenDown = true;
     this.#files.push({ path, ...figuresOf(facts) });
+    return this;
+  }
+
+  /**
+   * A test file at PATH whose figures sum its CASES, given in line order.
+   * @param {string} path
+   * @param {(ResultFacts & { line: number })[]} cases
+   */
+  withCasesIn(path, cases) {
+    const shaped = cases.map(({ line, ...facts }) => ({
+      line,
+      ...figuresOf(facts),
+    }));
+    this.#brokenDown = true;
+    this.#files.push({ path, ...figuresOf(summed(shaped)), cases: shaped });
     return this;
   }
 

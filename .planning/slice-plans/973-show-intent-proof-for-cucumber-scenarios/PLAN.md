@@ -106,7 +106,7 @@ and `frontend-test-proof.test.mjs`. The cases live in the new
 
 ### 2. List each reported scenario in a feature's Proof tab
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: with a shown summary whose `e2e/a.feature` file carries `cases` at
 lines 3 and 7 (example 1), and a source with `Scenario:` at 3 and 7, the
@@ -127,6 +127,16 @@ through `intentFileProofPage.ts`, with the summary built by a MakeMe step:
 `npm run --silent lint -- --authored && npm run test:dashboard:frontend -- dashboard/frontend-tests/intent/<spec>`.
 Rendered output is added: also run the specs that read the file Proof tab
 whole (`git grep -l intentFileProofPage dashboard/frontend-tests`).
+
+Learnings: `intentFileProofPage.ts` is a Playwright page object, unusable
+under Vitest browser mode, so `intent-file-scenario-proof.spec.ts` mounts
+`IntentFileProofView` with the summary (MakeMe `aCiProofEvidence.withCasesIn`)
+and source text as typed inputs; `.spec.ts` keeps MakeMe selected. Scenarios
+render as a second table, "CI proof of scenarios in <path>", from
+`gherkinScenarioCases.ts` and `IntentScenarioProof.tsx`. `IntentFileReading`
+passing `text` is covered only by typecheck until slice 4's live observation.
+A scenario with no cases would read "no CI result" through `ciScopeCellsOf`:
+slice 3 gives it its own wording.
 
 ### 3. Name unreported scenarios and an unavailable breakdown
 Type: Behavior
