@@ -7,4 +7,5 @@ Feature: Published Board
     And the Board shows no story cards
     When the developer opens the near-future direction
     Then it says no near-future direction is recorded
-    And the Board names the published revision it read without an alert
+    And the Board names Open Dough's published revision
+    And the Board shows no alert

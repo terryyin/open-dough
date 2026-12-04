@@ -160,6 +160,18 @@ Behavior: Three features from three feature folders run locally and in the
 `e2e` CI shards. A step wording used by two features binds to one definition.
 The CI proof summary and Intent show each feature's scenarios as passed.
 
+Learnings: `Then the Board names <project>'s published revision` binds once in
+`e2e/steps/publishedBoard.ts` and serves the empty-Board and story-URL
+features. `published` now holds one revision per project. Scenario tags
+(`@wide-board`, `@new-york-time`) set the browser options in
+`e2e/steps/fixtures.ts`, replacing a spec's `test.use`. The usage machine
+closes in its fixture teardown. The local focused run passed 113 tests. All
+three generated features list only on e2e shard 6/6, because no `ci.yml`
+pattern matches `.features-gen`; selection does not fail, so `ci.yml` stays
+unchanged. Named follow-up from the refactor pass: about ten E2E files repeat
+`remoteBranchHead(gitHubRepositoryUrl(repo), "refs/heads/main", …)` and could
+share one routed-trunk reader in `dashboard/test-support`.
+
 ## Verification and delivery
 
 - Apply the shared [failure policy](../../../Distribution/src/skills/dough-execute-plan/references/failure-policy.md)

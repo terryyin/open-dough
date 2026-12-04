@@ -5,6 +5,8 @@
 /** @typedef {import('./usageStoreTestData.mjs').TaskResponseFacts} TaskResponseFacts */
 /** @typedef {import('../../../dashboard/server/usageRecords.ts').UsageTask} UsageTask */
 
+const defaultTokens = { uncachedInput: 1_000, cacheRead: 9_000, output: 100 };
+
 export class UsageTaskHistoryBuilder {
   /** @type {Partial<UsageTask>} */
   task = {};
@@ -45,6 +47,12 @@ export class UsageTaskHistoryBuilder {
   withResponse(facts) {
     this.responses.push(facts);
     return this;
+  }
+
+  // One response whose uncached input differs from the default tokens.
+  /** @param {number} uncachedInput */
+  withUncachedInput(uncachedInput) {
+    return this.withResponse({ tokens: { ...defaultTokens, uncachedInput } });
   }
 
   /** @param {Partial<TaskResponseFacts>} facts */
@@ -111,7 +119,7 @@ export class UsageTaskHistoryBuilder {
       responses: responses.map((response) => ({
         ...this.responseDefaults,
         at: this.at,
-        tokens: { uncachedInput: 1_000, cacheRead: 9_000, output: 100 },
+        tokens: defaultTokens,
         ...response,
       })),
       workerGaps: this.workerGaps,

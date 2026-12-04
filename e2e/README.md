@@ -56,7 +56,9 @@ starting conditions, the action and the outcome. They bind to the one shared
 step library in `steps/`, grouped by domain wording rather than by feature,
 so any feature uses any step. `steps/fixtures.ts` exports the `test` every
 step binds to, with the same fixtures a spec uses, and steps reach the page
-only through the page objects.
+only through the page objects. What one step leaves for a later one lives in
+a scenario-scoped fixture there, and a scenario's tag, defined there, sets
+the browser options a spec would set with `test.use`.
 
 ## Running
 

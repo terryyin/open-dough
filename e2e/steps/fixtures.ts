@@ -4,31 +4,39 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import { test as dashboardTest } from "../../dashboard/test-support/dashboardTest.ts";
-
-// What a scenario's starting conditions published, for its outcomes to
-// compare with; each scenario starts with its own.
-class Published {
-  #revision: string | undefined;
-
-  record(revision: string) {
-    this.#revision = revision;
-  }
-
-  get revision() {
-    if (this.#revision === undefined) {
-      throw new Error("No starting condition of this scenario published.");
-    }
-    return this.#revision;
-  }
-}
+import { Published } from "./published.ts";
+import { StoryJourney } from "./storyJourney.ts";
+import { UsageMachine } from "./usageMachine.ts";
 
 export const test = mergeTests(bddTest, dashboardTest).extend<{
   published: Published;
+  storyJourney: StoryJourney;
+  usageMachine: UsageMachine;
 }>({
+  // Browser options a scenario's tag asks for, in place of a spec's `test.use`.
+  viewport: async ({ $tags, viewport }, use) => {
+    const wideBoard = { width: 1440, height: 1100 };
+    await use($tags.includes("@wide-board") ? wideBoard : viewport);
+  },
+  timezoneId: async ({ $tags, timezoneId }, use) => {
+    await use(
+      $tags.includes("@new-york-time") ? "America/New_York" : timezoneId,
+    );
+  },
   // Playwright's fixture API requires the empty destructuring pattern.
   // eslint-disable-next-line no-empty-pattern
   published: async ({}, use) => {
     await use(new Published());
+  },
+  // eslint-disable-next-line no-empty-pattern
+  storyJourney: async ({}, use) => {
+    await use(new StoryJourney());
+  },
+  // eslint-disable-next-line no-empty-pattern
+  usageMachine: async ({}, use) => {
+    const machine = new UsageMachine();
+    await use(machine);
+    await machine.close();
   },
 });
 

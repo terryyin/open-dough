@@ -8,6 +8,7 @@ import {
   parts,
 } from "../../dashboard/test-support/dashboardPage.ts";
 import { describedBacklog } from "../../dashboard/test-support/describedRevisions.ts";
+import { restMembershipAsked } from "../../dashboard/test-support/originObservation.ts";
 import { openUntilRead } from "../../dashboard/test-support/pageRequestNotes.ts";
 import { publishCommittedBacklog } from "../../dashboard/test-support/publishedOrigin.ts";
 import { makeMe } from "../../Distribution/tests/support/makeMe.mjs";
@@ -23,6 +24,7 @@ Given(
   "a published backlog that records no stories and no direction",
   ({ page, published }) => {
     published.record(
+      "Open Dough",
       publishCommittedBacklog(
         page,
         describedBacklog(makeMe.aRepository.please()),
@@ -59,9 +61,19 @@ Then("it says no near-future direction is recorded", async ({ page }) => {
 });
 
 Then(
-  "the Board names the published revision it read without an alert",
-  async ({ page, published }) => {
-    await expectPublishedRevision(page, published.revision);
-    await expect(page.getByRole("alert")).toHaveCount(0);
+  /^the Board names (.+)'s published revision$/,
+  async ({ page, published }, project: string) => {
+    await expectPublishedRevision(page, published.of(project).revision);
+  },
+);
+
+Then("the Board shows no alert", async ({ page }) => {
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+Then(
+  /^(.+)'s work was read without asking GitHub for membership$/,
+  ({ published }, project: string) => {
+    expect(restMembershipAsked(published.of(project).requests)).toEqual([]);
   },
 );
