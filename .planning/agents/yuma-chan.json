@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "agent": "Yuma-chan",
+  "email": "yuma-chan@example.org",
+  "identity": "SEED-423#retire-legacy-skip-readers",
+  "mode": "story-branch",
+  "branch": "claude/retire-the-legacy-skip-readers",
+  "host": "claude"
+}
