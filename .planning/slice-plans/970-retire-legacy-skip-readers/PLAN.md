@@ -124,3 +124,10 @@ legacy reader, its subject spec and the comments that named it.
 Refinement not needed: two independent removals, each with its own proof
 loop, are well under the slice limit and size. This review found no
 remaining slice-specific concern.
+
+## Execution complete
+
+Product advice: no change. Both readers are gone with their cases and
+guidance; remaining `not_required` mentions are historical findings and
+DearDough evidence. Process review is deferred into wrap-up with the Intent
+Coverage check that the removed tests call for.
