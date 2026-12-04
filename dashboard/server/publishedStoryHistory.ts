@@ -3,30 +3,26 @@
 import {
   checkAncestry,
   isAncestor,
+  isFullObjectId,
   runGit,
   type GitCall,
   type GitOutput,
 } from "./gitRunner.ts";
+import {
+  publishedProfileHistory,
+  type PublishedProfileHistory,
+} from "./publishedProfileHistory.ts";
 
 export type RevisionParents = {
   readonly commit: string;
   readonly parents: readonly string[];
 };
 
-export type PublishedStoryHistory = {
+export type PublishedStoryHistory = PublishedProfileHistory & {
   readonly authoredAt: (
     head: string,
     email: string,
   ) => Promise<readonly RevisionParents[]>;
-  readonly profileTextsAt: (
-    path: string,
-    revisions: readonly string[],
-  ) => Promise<ReadonlyMap<string, string>>;
-  readonly matchingProfilePaths: (
-    head: string,
-    directory: string,
-    identity: string,
-  ) => Promise<readonly string[]>;
   readonly orderedAt: (head: string) => Promise<readonly string[]>;
   readonly mergesBetween: (
     head: string,
@@ -52,29 +48,6 @@ function rows(stdout: string): RevisionParents[] {
       return { commit, parents };
     });
 }
-
-// cat-file --batch prints a header, that many UTF-8 bytes, then a newline.
-function printedBlobs(printed: string): ReadonlyMap<string, string> {
-  const bytes = Buffer.from(printed, "utf8");
-  const blobs = new Map<string, string>();
-  let at = 0;
-  while (at < bytes.length) {
-    const headerEnd = bytes.indexOf("\n", at);
-    if (headerEnd === -1) break;
-    const [object = "", type, size] = bytes
-      .toString("utf8", at, headerEnd)
-      .split(" ");
-    if (type !== "blob") break;
-    const end = headerEnd + 1 + Number(size);
-    blobs.set(object, bytes.toString("utf8", headerEnd + 1, end));
-    at = end + 1;
-  }
-  return blobs;
-}
-
-// A full object ID names immutable history, so reads at it can be reused.
-export const isFullObjectId = (revision: string) =>
-  /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(revision);
 
 export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
   // Only immutable object queries belong to this recovery's reuse. Include
@@ -140,7 +113,14 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
     ancestry.set(key, pending);
     return pending;
   };
-  return {
+  const history: PublishedStoryHistory = {
+    ...publishedProfileHistory({
+      read: readAt,
+      graphAt,
+      complete,
+      orderedAt: (head) => history.orderedAt(head),
+      isAncestor: (...pair) => history.isAncestor(...pair),
+    }),
     async authoredAt(head, email) {
       return rows(
         (
@@ -157,57 +137,6 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
           )
         ).stdout,
       );
-    },
-    async profileTextsAt(path, revisions) {
-      const checked = (
-        await readAt(
-          revisions,
-          ["cat-file", "--batch-check"],
-          revisions.map((revision) => `${revision}:${path}\n`).join(""),
-        )
-      ).stdout.split("\n");
-      const profileAt = new Map<string, string>();
-      for (const [index, revision] of revisions.entries()) {
-        const [object = "", type] = (checked[index] ?? "").split(" ");
-        if (type === "blob") profileAt.set(revision, object);
-      }
-      const distinct = [...new Set(profileAt.values())];
-      const blobs =
-        distinct.length === 0
-          ? new Map<string, string>()
-          : printedBlobs(
-              (
-                await readAt(
-                  distinct,
-                  ["cat-file", "--batch"],
-                  distinct.map((object) => `${object}\n`).join(""),
-                )
-              ).stdout,
-            );
-      return new Map(
-        [...profileAt].map(([revision, object]) => [
-          revision,
-          blobs.get(object) ?? "",
-        ]),
-      );
-    },
-    async matchingProfilePaths(head, directory, identity) {
-      const escaped = identity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return (
-        await graphAt(
-          [head],
-          [
-            "log",
-            "--full-history",
-            "--format=",
-            "--name-only",
-            `-G${escaped}`,
-            head,
-            "--",
-            directory,
-          ],
-        )
-      ).stdout.split("\n");
     },
     async orderedAt(head) {
       return (await graphAt([head], ["rev-list", "--topo-order", head])).stdout
@@ -247,4 +176,5 @@ export function publishedStoryHistory(call: GitCall): PublishedStoryHistory {
       }
     },
   };
+  return history;
 }

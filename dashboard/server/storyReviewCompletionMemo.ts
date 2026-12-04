@@ -6,7 +6,7 @@
 // 64; a refusal, a failure or an aborted read is derived each time.
 import type { PublishedSource } from "../src/publishedSource.ts";
 import type { StoryReview } from "../src/storyReviewContract.ts";
-import { isFullObjectId } from "./publishedStoryHistory.ts";
+import { isFullObjectId } from "./gitRunner.ts";
 import { rememberedByKey } from "./rememberedByKey.ts";
 
 type PublishedReview = Extract<StoryReview, { kind: "published" }>;

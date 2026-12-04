@@ -95,7 +95,7 @@ before advancing time, as `session-state-pace-followed-attempt.spec.ts` now does
 ### 2. Read published profile changes once at a pin
 
 Type: Structure
-Status: planned
+Status: done
 Estimate: 10–15 active minutes
 
 Structure: extend the shared published history reader with one bulk read of
@@ -111,6 +111,17 @@ existing Git query at both the shared pin and an earlier completion with
 other branch history. Include removed profiles and a merge case. Exercise
 existing shallow history and exact completion and landing proofs so the
 reuse cannot substitute a later or foreign claim.
+
+Result: `publishedProfileHistory.ts` owns profile reads. Its
+`profilePathsWithin(pin, head, directory, identity)` parses one `git log -p`
+at a full-ID pin and filters by each head's own `rev-list`. A head the pin
+does not reach, a shallow graph or a non-full ID keeps the `-G` query.
+`published-profile-history.spec.ts` compares it with `git log -G` at the pin
+and at an earlier completion, including a removed profile, a merge and the
+exact completion and landing fixture. Learning for slice 3: the bulk read
+keeps Git's rename detection, unlike the 167 ms premise command with
+`--no-renames`, so the replay must time it. Dropping rename detection would
+change renamed-profile matching and needs a decision.
 
 ### 3. The complete project cards read answers within the read limit
 
