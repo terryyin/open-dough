@@ -43,7 +43,7 @@ command below; do not use that wider run as acceptance under load.
 
 ### 1. Read CI revision records as stored
 Type: Behavior
-Status: planned
+Status: done
 
 Behavior: a mailbox holds `{ state: "not_required", basis: { state:
 "success" } }` for the awaited revision. `await` times out as a missing exact
@@ -69,6 +69,11 @@ Proof: `git grep -n not_required -- Distribution` returns nothing. Then run
 These cover the exact-run, missing-run and closure journeys that read
 revision records. The deleted cases were discriminating only for the removed
 mapping (see premises), so no replacement case is owed.
+
+Delivered proof: `scripts/test.sh` is mode 100644 in Git, so the command ran
+as `bash scripts/test.sh …`; all five files passed. The `basis?` field left
+the test-data typedef with its last writer. Refactor pass skipped: the change
+removes an unread legacy reader, its subject cases and their guidance.
 
 ### 2. Keep every final landed CI observation final
 Type: Behavior
