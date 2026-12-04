@@ -233,6 +233,66 @@ Proof: the recorded table, citing the CI run IDs.
   (about 24 s together) stay as written. They are the real journeys the
   seed keeps, and their setup is the shared managed fixture.
 
+## Slice 6 measurement — awaiting story review
+
+Key example 3 (half the CI time, mean at most 54.7 s) is not met. The final
+revision `b89cd905e` measured a mean of 81.1 s against the 109.3 s baseline,
+a 26% reduction. Without each side's outlier run (baseline 146.8 s, final
+97.8 s), the comparable runs went from 90.6 s to 72.7 s, a 20% reduction.
+Source: run [47434166287](https://github.com/terryyin/open-dough/actions/runs/47434166287)
+attempts 1, 3 and 4 (`distribution-file-*.json`, all three shards). Attempt
+2 also passed, but whole-run reruns hide earlier attempts' artifacts, so its
+timings are unrecoverable.
+
+| File | Baseline mean s | Attempts 1 / 3 / 4 s | Mean s |
+| --- | --- | --- | --- |
+| `transport` | 14.6 | 12.3 / 11.1 / 11.1 | 11.5 |
+| `resume-owner` | 10.7 | 11.4 / 8.1 / 7.7 | 9.1 |
+| `resume-owner-gaps` | 9.6 | 3.4 / 2.3 / 2.3 | 2.7 |
+| `resume-transport` | 9.2 | 9.4 / 8.7 / 8.4 | 8.8 |
+| `owner-gaps` | 7.5 | 7.1 / 4.4 / 4.6 | 5.4 |
+| `transport-push` | 6.1 | 6.4 / 5.7 / 5.8 | 6.0 |
+| `owner` | 5.9 | 6.4 / 4.8 / 4.6 | 5.3 |
+| `codex-owner-gaps` | 5.4 | 1.6 / 1.2 / 1.2 | 1.3 |
+| `recipient` | 4.2 | 2.1 / 1.5 / 1.4 | 1.7 |
+| `reconciliation-stops` | 4.1 | 4.4 / 3.2 / 3.2 | 3.6 |
+| `gaps` | 4.0 | 5.4 / 2.8 / 2.7 | 3.6 |
+| (base) `managed-delivery` | 3.8 | 5.1 / 3.2 / 3.2 | 3.8 |
+| `resume-codex` | 3.7 | 2.4 / 1.8 / 1.9 | 2.0 |
+| `session` | 3.6 | 2.5 / 1.9 / 1.7 | 2.0 |
+| `codex-owner` | 3.4 | 2.4 / 1.9 / 1.8 | 2.0 |
+| `reconciliation` | 3.3 | 3.8 / 2.7 / 2.6 | 3.0 |
+| `resume-lifecycle` | 3.2 | 3.5 / 2.5 / 2.7 | 2.9 |
+| `codex` | 2.9 | 3.7 / 2.3 / 2.2 | 2.7 |
+| `resume` | 2.8 | 3.4 / 2.4 / 2.2 | 2.7 |
+| `resume-ownership` (deleted) | 1.4 | – | 0 |
+| `ci-mailbox-match` (new) | – | 0.4 / 0.3 / 0.3 | 0.3 |
+| `execution-increment-observation` (new) | – | 0.5 / 0.3 / 0.3 | 0.4 |
+| `ci-host-bridge` (new) | – | 0.2 / 0.2 / 0.2 | 0.2 |
+| Family total | 109.3 | 97.8 / 73.3 / 72.1 | 81.1 |
+
+Each removed case and its covering proof are listed under Learnings.
+
+Where the remaining time sits:
+
+- The seven files kept as written take about 22 s.
+- The transport stall files (`transport`, `transport-push`,
+  `resume-transport`) take about 26 s. They are wait-bound: each stall case
+  waits `boundMs = 2_000`.
+- The per-host loops over Claude and Cursor in `owner`, `owner-gaps` and
+  `resume-owner` take about 20 s.
+
+Reaching 54.7 s would need one of these:
+
+- a shorter test transport bound, which tightens the
+  `boundMs + deliveryAllowanceMs` window under CI load;
+- one host per real ownership journey, which drops the per-route journeys
+  the plan keeps;
+- removing journeys the seed names.
+
+Decision needed (story outcome, key example 3): accept the measured
+reduction and close, or authorize one of those further cuts.
+
 ## Learnings
 
 - `scripts/test.sh` is mode 100644; focused proof runs it as
