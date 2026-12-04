@@ -54,7 +54,7 @@ observations.
 ### 1. An update announced during the held opening read follows its snapshot
 
 Type: Behavior
-Status: planned
+Status: done
 Estimate: 5–10 active minutes
 
 Behavior: use `heldFollowUpRead` to hold the first follow-up trunk demand as
@@ -94,3 +94,22 @@ from a fully awake machine on AC power under `caffeinate -s -i`. Follow the
 Further slice-plan refinement was unnecessary because one case and its
 negative control establish the same ordering promise in the existing fixture.
 The current review found no remaining concern with slice 1.
+
+## Execution
+
+Story Branch Mode runs in the established worktree
+`.worktrees/prove-follow-up-order-when-a-change-overlaps-the` of
+`/Users/terryyin/git/open-dough` (integration checkout).
+`origin/main` accepted claim `a040dfaed855c2cc982880cbf44d1fd1b99ab723`.
+The ordinary publication target is
+`origin/codex/prove-follow-up-order-when-a-change-overlaps-the`, initially at
+the same claim. GitHub Actions workflow `ci.yml` observes that branch.
+Coordinator `nao-457-f2e8eeb6` owns `/tmp/dough-ci-501/watch-ivVWL1`
+(PID 59378, session 10552, cell g47:12). The trunk claim has no CI observation.
+
+Slice 1 ran the focused local command above with all five cases selected.
+Bypassing the opening wait reversed the two frames at the same published
+revision. Only the overlap case failed. Restoring the wait passed all five.
+Independent refactoring kept the shared reader strict about the next named
+event, and all five passed again with authored lint. The four existing cases
+still cover serial delivery, opt-in, admission during the hold and departure.

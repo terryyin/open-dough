@@ -1,6 +1,6 @@
 import { get, type IncomingMessage } from "node:http";
 import path from "node:path";
-import { expect, onTestFinished, test, vi, type Mock } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { makeMe } from "../../../Distribution/tests/support/makeMe.mjs";
 import { materializeRepository } from "../../../Distribution/tests/support/repository-fixture.mjs";
 import { installAuthenticatedReadMiddleware } from "../../server/authenticatedRead.ts";
@@ -19,32 +19,24 @@ import {
 } from "../support/landedCiFollowUpReadingCase.ts";
 import { streamUrl } from "./revisionStreamBoundary.ts";
 
-// Holds the CI follow-up opening read's trunk demand until `release`. The
-// held demand joins the stream's own shared trunk check once released.
-function heldFollowUpRead(refresh: ProjectRefresh): {
-  followUps: FollowUpRefresh;
-  requested: Mock<() => void>;
-  release: () => void;
-} {
-  const gate = { release: () => {} };
-  const released = new Promise<void>((resolve) => {
-    gate.release = resolve;
-  });
+// Hold only the opening viewer's first demand; other viewers can receive updates.
+function heldFollowUpRead(refresh: ProjectRefresh) {
   const requested = vi.fn<() => void>();
+  const firstDemand = new Promise<void>((resolve) => {
+    requested.mockImplementationOnce(resolve);
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const trunks = Object.create(refresh.trunks) as ProjectRefresh["trunks"];
   trunks.demand = async (...args) => {
     requested();
-    await released;
+    if (requested.mock.calls.length === 1) await gate;
     return refresh.trunks.demand(...args);
   };
   const followUps: FollowUpRefresh = { pinned: refresh.pinned, trunks };
-  return {
-    followUps,
-    requested,
-    release: () => {
-      gate.release();
-    },
-  };
+  return { followUps, requested, firstDemand, release };
 }
 
 async function wireSetup({ held = false, notices = false } = {}) {
@@ -86,6 +78,15 @@ async function wireSetup({ held = false, notices = false } = {}) {
     sessions,
     publishedRevision: checkout.trunkSha,
     ...followUp,
+    announceRecovery: () =>
+      updateRepeat(
+        followUp.key,
+        (saved) => ({ ...saved, outcome: recovered }),
+        undefined,
+        (ledger) => {
+          void changes.announce(source.id, ledger);
+        },
+      ),
     open: async (query: string) => {
       const url = streamUrl(
         { baseURL: server.origin, origin: server.origin },
@@ -120,46 +121,56 @@ async function* framesOf(response: IncomingMessage) {
   }
 }
 
-function followUpFrame(bytes: string | undefined) {
-  expect(bytes).toMatch(/^event: ci-follow-ups\ndata: /);
-  const data = bytes?.split("\n")[1]?.slice("data: ".length) ?? "null";
-  return JSON.parse(data) as unknown;
+async function nextFollowUp(frames: ReturnType<typeof framesOf>) {
+  let next = await frames.next();
+  while (!next.done && next.value.startsWith("data: ")) {
+    next = await frames.next();
+  }
+  if (next.done)
+    throw new Error("The open stream ended before the follow-up cards");
+  expect(next.value).toMatch(/^event: ci-follow-ups\ndata: /);
+  return JSON.parse(
+    next.value.slice("event: ci-follow-ups\ndata: ".length),
+  ) as unknown;
 }
 
+const recovered = {
+  kind: "recovered",
+  explanation: "Repeat recovered",
+} as const;
+
 test("an opted-in stream frames the project's snapshot before its changed cards", async () => {
-  const { changes, key, open, request, publishedRevision } = await wireSetup();
+  const { announceRecovery, open, request, publishedRevision } =
+    await wireSetup();
   const frames = await open("&ciFollowUps=1");
-  let first = (await frames.next()).value as string | undefined;
-  while (first?.startsWith("data: ")) {
-    first = (await frames.next()).value as string | undefined;
-  }
-  expect(followUpFrame(first)).toMatchObject({
+  expect(await nextFollowUp(frames)).toMatchObject({
     publishedRevision,
     cards: [request.outcome],
   });
-  const outcome = {
-    kind: "recovered",
-    explanation: "Repeat recovered",
-  } as const;
+  await announceRecovery();
+  expect(await nextFollowUp(frames)).toMatchObject({
+    publishedRevision,
+    cards: [recovered],
+  });
+});
 
-  await updateRepeat(
-    key,
-    (saved) => ({ ...saved, outcome }),
-    undefined,
-    (ledger) => {
-      void changes.announce(source.id, ledger);
-    },
-  );
+test("an update announced during the opening read follows that viewer's snapshot", async () => {
+  const { announceRecovery, hold, open, request, publishedRevision } =
+    await wireSetup({ held: true });
+  const opening = await open("&ciFollowUps=1");
+  await hold.firstDemand;
+  const other = await open("&ciFollowUps=1");
+  const snapshot = { publishedRevision, cards: [request.outcome] };
+  const changed = { publishedRevision, cards: [recovered] };
+  expect(await nextFollowUp(other)).toMatchObject(snapshot);
+  await announceRecovery();
+  expect(await nextFollowUp(other)).toMatchObject(changed);
 
-  for await (const frame of frames) {
-    if (frame.startsWith("data: ")) continue;
-    expect(followUpFrame(frame)).toMatchObject({
-      publishedRevision,
-      cards: [outcome],
-    });
-    return;
-  }
-  expect.unreachable("The open stream ended before the changed cards");
+  hold.release();
+  expect([
+    await nextFollowUp(opening),
+    await nextFollowUp(opening),
+  ]).toMatchObject([snapshot, changed]);
 });
 
 test("an unasked stream opens directly with a revision answer", async () => {
@@ -189,15 +200,10 @@ test("an opted-in stream answers its revision and session notice while the follo
   ).toBe(false);
 
   hold.release();
-  for await (const frame of frames) {
-    if (!frame.startsWith("event: ci-follow-ups")) continue;
-    expect(followUpFrame(frame)).toMatchObject({
-      publishedRevision,
-      cards: [request.outcome],
-    });
-    return;
-  }
-  expect.unreachable("The open stream ended before the follow-up snapshot");
+  expect(await nextFollowUp(frames)).toMatchObject({
+    publishedRevision,
+    cards: [request.outcome],
+  });
 });
 
 test("a page leaving while the follow-up snapshot is held releases its follow-up subscription", async () => {
@@ -212,7 +218,7 @@ test("a page leaving while the follow-up snapshot is held releases its follow-up
       key,
       (saved) => ({
         ...saved,
-        outcome: { kind: "recovered", explanation: "Repeat recovered" },
+        outcome: recovered,
       }),
       undefined,
       resolve,
