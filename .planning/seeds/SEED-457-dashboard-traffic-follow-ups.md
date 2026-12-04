@@ -28,47 +28,46 @@ overview shrank, these unqueued candidates remain:
 ### Answer CI follow-up cards within the read limit
 
 **Identity:** SEED-457#answer-ci-follow-up-cards-within-the-read-limit
+```json dough-story-state
+{"schemaVersion":1,"refinement":"refined","approach":"planned","plan":"../slice-plans/976-answer-ci-follow-up-cards-within-the-read-limit/PLAN.md","assessment":"ready","reasons":[],"basis":{"document":"20cd178b8a62863d8633f82190f70214d9a4bbe070c6ab51c0bfb04fe0ace4e3","plan":"70a337bcb4b6c09a47cee92e4ee54564588bd1690c15bccd86c6146eba6beb82"}}
+```
 
 #### Goal
 
-A developer looking at Recently done for a project with a long follow-up
-history sees its automatic CI follow-up cards. The cards read answers within
-the read limit, and a read that still fails is visible as a failure instead
-of an empty card list.
+A developer opening Recently done for a project with a long follow-up history
+sees its automatic CI follow-up cards within the existing 30-second read
+limit. If the cards read fails, the section shows that the evidence is
+unavailable and keeps any cards it already confirmed.
 
 #### Scope
 
-- Starting evidence, from
-  SEED-457#restore-live-dashboard-updates-after-a-redeploy slices 1 and 4
-  (plan 951, recoverable at `2e246888d:.planning/slice-plans/951-restore-live-dashboard-updates-after-a-redeploy/PLAN.md`) on 3 December 2026:
-  - Request: `GET /__project-configuration/ci-follow-up?id=open-dough`, the
-    Recently done cards read. Every observed read answered
-    `503 {"error":"The operation was aborted"}` after 29.5–30.1 s. This is
-    the `readWaitLimitMs` abort, not the unreadable-document branch. The
-    deployments were `0dfa587f11b9`, `90d0dfc3a5` and `b193588e5e`.
-  - Likely cause, not yet timed per step: `completedFollowUps`
-    (`dashboard/server/completedCiFollowUps.ts`) verifies trunk once. It then
-    runs `publishedStoryEndpoints` one at a time for every candidate identity.
-    The machine ledger `~/.open-dough/dashboard/ci-follow-up.json` is 128 MB.
-    It holds 2,024 landings, 155 of which are open-dough candidates with
-    distinct identities, and every read parses the whole ledger.
-  - Visible consequence: `ciFollowUpPage.tsx` ignores a failed cards read,
-    so Recently done shows no follow-up cards and no error cue. The page
-    repeats the read, and each repeat costs about 30 s of server Git work.
-  - Reproduction: with that ledger, run the request above with a same-origin
-    `Origin` header against the serving preview.
-- Time the ledger read and each Git step on the deployed data before choosing
-  a remedy. Keep the read-only CI evidence boundary: browsing never acquires
-  CI, and retained ledger bytes stay unchanged.
-- The stream's follow-up snapshot no longer holds revision answers. This
-  story owns only the cards read and its visible failure.
+- On 3 December 2026, the deployed
+  `GET /__project-configuration/ci-follow-up?id=open-dough` repeatedly returned
+  `503 {"error":"The operation was aborted"}` after 29.5–30.1 s with 155
+  candidate identities in the machine ledger. The evidence is in slices 1
+  and 4 of plan 951, recoverable at
+  `2e246888d:.planning/slice-plans/951-restore-live-dashboard-updates-after-a-redeploy/PLAN.md`.
+- Use the published Done completion and its exact retained landing to choose
+  cards. Browsing reads existing CI evidence and leaves the ledger bytes
+  intact. Measure ledger read and validation separately from Git history work
+  using a copy of the deployed inputs.
+- Recently done shows a project-scoped failure for the latest unresolved
+  cards GET. A later accepted read or stream answer clears the cue. A live
+  revision stream can take over card refresh once it has answered with cards.
+- This story covers the project cards read and its failure cue. Retained
+  detail, CI collection, ledger cleanup and the stream's separate admission
+  and ordering work are outside its scope.
 
 #### Key examples
 
-- Recently done for `open-dough`, with the current ledger, shows its
-  follow-up cards within the read limit.
-- A cards read that still fails shows a failure cue on Recently done.
-- A project with no follow-up candidates answers at once, as today.
+- With the current `open-dough` ledger, opening Recently done shows the
+  matching CI follow-ups within the existing read limit.
+- If the cards GET fails while the optional stream has yet to answer with
+  cards, Recently done shows the failure. If a later read fails after cards
+  were confirmed, the section shows the failure alongside those cards. A
+  subsequent successful answer clears the cue.
+- A project with no candidates returns a successful empty card set without
+  verifying its trunk or walking story history.
 
 <a id="prove-follow-up-order-when-a-change-overlaps-the-opening-read"></a>
 
