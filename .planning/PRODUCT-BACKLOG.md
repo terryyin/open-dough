@@ -30,10 +30,10 @@ intent introduced or affected by a newly developed story.
 
 - [Decide whether claim closure needs its own borrowed-checkout refresh rule](seeds/SEED-423-shrink-the-installed-distribution.md#decide-borrowed-checkout-refresh-rule) — SEED-423#decide-borrowed-checkout-refresh-rule ([plan](slice-plans/966-decide-borrowed-checkout-refresh-rule/PLAN.md))
 - [Change launch records beside a running server under its lock](seeds/SEED-413-renovate-dashboard-unit-tests.md#lock-launch-store-writes-beside-server) — SEED-413#lock-launch-store-writes-beside-server ([plan](slice-plans/967-lock-launch-store-writes-beside-server/PLAN.md))
+- [Speed up Git-heavy Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#speed-up-git-heavy-distribution-checks) — SEED-464#speed-up-git-heavy-distribution-checks ([plan](slice-plans/971-speed-up-git-heavy-distribution-checks/PLAN.md))
 
 ## Backlog list
 
-- [Speed up Git-heavy Distribution checks](seeds/SEED-464-optimize-distribution-test-feedback.md#speed-up-git-heavy-distribution-checks) — SEED-464#speed-up-git-heavy-distribution-checks
 - [Run Distribution tests without Playwright or Chromium](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-without-playwright-or-chromium) — SEED-464#run-distribution-tests-without-playwright-or-chromium
 - [Run Distribution tests in one fast CI job](seeds/SEED-464-optimize-distribution-test-feedback.md#run-distribution-tests-in-one-fast-ci-job) — SEED-464#run-distribution-tests-in-one-fast-ci-job
 - [Show Intent proof for Cucumber scenarios](seeds/SEED-463-show-intent-proof-for-cucumber-scenarios.md#show-intent-proof-for-cucumber-scenarios) — SEED-463#show-intent-proof-for-cucumber-scenarios
