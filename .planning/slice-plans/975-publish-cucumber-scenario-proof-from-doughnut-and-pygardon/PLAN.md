@@ -165,7 +165,7 @@ collector checks. A repeat update reported current without writes.
 
 ### 4. Publish Doughnut's scenario outcomes and times
 Type: Behavior
-Status: planned
+Status: done
 
 Refresh Doughnut's whole installation with ordinary `dough-update`. Sync
 the collector and its complete runtime module set in `scripts/ci/` to that
@@ -184,6 +184,27 @@ revision in Intent. Use an existing outline, for example
 `e2e_test/features/assimilation/assimilate_with_remembering_spelling.feature`,
 and match its visible row to the counts and times in that run. Use the fixture
 for the mixed outcome without deliberately failing client CI.
+
+Execution evidence: Doughnut published the ordinary installation update at
+`a5a2f2db713b624a3ab4fb9160d9653eede1b7ad` and the producer at
+`5f3edac7cc986542f016de63826dc6bb90ff1452`. The 30 focused checks passed.
+The actual action replay and mounted Intent harness showed one outline with
+two passed rows, one failed row, and 6.0 s. The interactive browser was
+unavailable, so the harness used the replay's unmodified summary and source.
+
+[Run 47446179675, attempt 1](https://github.com/nerds-odd-e/doughnut/actions/runs/47446179675)
+failed in Cypress postinstall before the six E2E parts could report. The
+locked cross-spawn 8 had removed APIs used by all four of its current
+consumers. The bounded patched 7.x range in
+`63164a6a69e50f50bf57812f8f1aaa57cc7ae97a` restored all four, passed the
+local frozen install and Cypress rebuild, and passed the 30 focused checks.
+[Run 47448549172, attempt 1](https://github.com/nerds-odd-e/doughnut/actions/runs/47448549172)
+passed all jobs and published a 194,744-byte summary for the repair revision.
+All six E2E parts contributed figures. The spelling outline's four rows at
+lines 24–27 passed in a combined 5,721 ms. The mounted Intent page, supplied
+the unmodified hosted artifact and feature source from that exact revision,
+showed one outline row with four passed test cases and 5.7 s alongside the
+two other scenarios.
 
 ### 5. Publish Pygardon's scenario outcomes and times
 Type: Behavior
