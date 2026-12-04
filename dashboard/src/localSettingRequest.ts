@@ -11,12 +11,13 @@ export async function localSettingRequest(
   failure: string,
   signal: AbortSignal | null = null,
 ): Promise<unknown> {
+  const ending = signal === null ? {} : { signal };
   const response = await fetch(
     endpoint,
     body === undefined
-      ? { signal }
+      ? ending
       : {
-          signal,
+          ...ending,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
