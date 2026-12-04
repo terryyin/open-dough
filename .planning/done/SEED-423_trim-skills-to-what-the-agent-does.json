@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "identity": "SEED-423#trim-skills-to-what-the-agent-does",
+  "title": "Trim agent skills to what the executing agent does",
+  "completedAt": "2026-12-04T23:47:56.852Z",
+  "developer": "Terry Yin",
+  "agent": "Anri-chan",
+  "host": "codex",
+  "model": "gpt-6.2-sol"
+}

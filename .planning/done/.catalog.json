@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "records": [
     {
+      "fileName": "SEED-423_trim-skills-to-what-the-agent-does.json",
+      "identity": "SEED-423#trim-skills-to-what-the-agent-does",
+      "completedAt": "2026-12-04T23:47:56.852Z",
+      "blob": "92c2568bda4b2397d500bac31d8d0d1ee5ff1e96"
+    },
+    {
       "fileName": "SEED-468_ad-hoc-work.json",
       "identity": "SEED-468#ad-hoc-work",
       "completedAt": "2026-12-04T21:52:25.008Z",
@@ -3750,18 +3756,6 @@
       "identity": "SEED-192#recover-intent-locations-read",
       "completedAt": "2026-11-05T01:44:58.455Z",
       "blob": "b863a92c42de91bafdfdb7f06a6b7829d4fe2ab1"
-    },
-    {
-      "fileName": "SEED-232_reduce-running-cursor-session-requests.json",
-      "identity": "SEED-232#reduce-running-cursor-session-requests",
-      "completedAt": "2026-11-04T23:33:49.467Z",
-      "blob": "270d8db0fea82404dbe6dc95aa0fdc5e230acfbf"
-    },
-    {
-      "fileName": "SEED-232_see-published-changes-over-sse.json",
-      "identity": "SEED-232#see-published-changes-over-sse",
-      "completedAt": "2026-11-04T22:31:23.047Z",
-      "blob": "73f3b417161954c54d9f87d5e3c44994ca8a6d46"
     }
   ],
   "unreadable": []
