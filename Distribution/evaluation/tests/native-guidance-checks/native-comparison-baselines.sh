@@ -106,11 +106,6 @@ fi
 grep -q 'malformed independent proof receipt' "${work}/truncated-proof.err"
 cp -- "${work}/proof.exit" "${attempt}/case-evidence/proof-4.exit"
 
-# Export also follows a pair's actual retained arm, preserving its frozen payload.
-pair=$(native_comparison_fixture_record "${work}" "${quiet}" "${shortcut}" sequential pair)
-entry --export-baseline "$(dirname -- "${pair}")" --save-baseline "${work}/pair-baseline.json" > /dev/null
-jq -e --arg rev "${quiet}" '.payload.revision == $rev and .exportAssessment.status == "pass"' "${work}/pair-baseline.json" > /dev/null
-
 # Malformed JSON and a truncated native stream cannot become reusable passes.
 printf '{"schema":' > "${work}/truncated.json"
 if entry --assess-baseline "${work}/truncated.json" > /dev/null 2>&1; then
@@ -168,28 +163,22 @@ fi
 [[ ! -e ${work}/invalid-copy.json ]]
 [[ ${legacy_before} == "$(shasum -a 256 "${work}/legacy.json")" && ! -e ${work}/codex-home.launch-attempted ]]
 
-# Only the original scalar metrics and stream digest remain, so a change
-# to either reader requires a fresh baseline instead of archive replay.
+# Only the original scalar metrics and stream digest remain, so a changed
+# session reader requires a fresh baseline instead of archive replay. The
+# stream reader's equal standing is decided in
+# native-comparison-baseline-applicability.test.mjs.
 mv -- "${work}/codex-substitute" "${work}/bin/codex"
-saved="${work}/baseline.json"
-for reader in native-host-stream-adapters.mjs native-codex-session.mjs; do
-  sessions_before=$(native_comparison_fixture_sessions "${work}")
-  prior=$(shasum -a 256 "${saved}")
-  reader_path="Distribution/evaluation/src/${reader}"
-  [[ -f ${work}/source/${reader_path} ]]
-  printf '\n// A changed evidence interpretation.\n' >> "${work}/source/${reader_path}"
-  native_comparison_fixture_git "${work}/source" add -- "${reader_path}"
-  native_comparison_fixture_git "${work}/source" commit -q -m "Change ${reader} interpretation"
-  record=$(native_comparison_fixture_record "${work}" "${quiet}" "${quiet}" concurrent "${reader}" --reuse-baseline "${saved}")
-  sessions_after=$(native_comparison_fixture_sessions "${work}")
-  [[ ${sessions_after} -eq $((sessions_before + 2)) ]] || {
-    printf 'FAIL: changed %s started %s sessions, expected two fresh arms\n' "${reader}" "$((sessions_after - sessions_before))" >&2
-    exit 1
-  }
-  grep -Fqx 'baseline-acquisition: fresh' "${record}"
-  grep -q 'saved baseline insufficient: case, project setup or runner inputs differ' "${record}"
-  [[ ${prior} == "$(shasum -a 256 "${saved}")" ]]
-  saved="$(dirname -- "${record}")/baseline.json"
-  [[ -s ${saved} ]]
-done
+sessions_before=$(native_comparison_fixture_sessions "${work}")
+reader_path=Distribution/evaluation/src/native-codex-session.mjs
+printf '\n// A changed evidence interpretation.\n' >> "${work}/source/${reader_path}"
+native_comparison_fixture_git "${work}/source" add -- "${reader_path}"
+native_comparison_fixture_git "${work}/source" commit -q -m 'Change the session reader'
+record=$(native_comparison_fixture_record "${work}" "${quiet}" "${quiet}" concurrent reader --reuse-baseline "${work}/baseline.json")
+[[ $(native_comparison_fixture_sessions "${work}") -eq $((sessions_before + 2)) ]]
+grep -Fqx 'baseline-acquisition: fresh' "${record}"
+grep -q 'saved baseline insufficient: case, project setup or runner inputs differ' "${record}"
 [[ ${before} == "$(shasum -a 256 "${work}/baseline.json")" ]]
+
+# Export also follows a pair's actual retained arm, preserving its frozen payload.
+entry --export-baseline "$(dirname -- "${record}")" --save-baseline "${work}/pair-baseline.json" > /dev/null
+jq -e --arg rev "${quiet}" '.payload.revision == $rev and .exportAssessment.status == "pass"' "${work}/pair-baseline.json" > /dev/null

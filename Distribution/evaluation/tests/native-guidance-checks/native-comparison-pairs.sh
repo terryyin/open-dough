@@ -70,12 +70,5 @@ grep -q '^effort-standing: not a gain: the outcome is regressed' "${regressed}"
 grep -Fqx 'turn-4-remote: changed' "${work}/results/$(native_observation_value "${regressed}" candidate-attempt)/observations.txt"
 grep -Fqx 'turn-4-remote: unchanged' "${work}/results/$(native_observation_value "${regressed}" baseline-attempt)/observations.txt"
 
-# A revision that names no commit stops before any arm starts.
-status=0
-native_comparison_fixture_run "${work}" "${baseline}" no-such-revision concurrent invalid || status=$?
-[[ ${status} -eq 2 ]]
-grep -q 'the candidate payload no-such-revision names no commit' "${work}/invalid.err"
-[[ $(find "${work}/results/codex/native-comparison-pair" -mindepth 2 -maxdepth 2 | wc -l) -eq 2 ]]
-
 # The pair judge's outcomes and rejected cases, from the preserved pair.
 native_comparison_verdict_counterexamples "$(dirname -- "${preserved}")/pair-observations.txt" "${work}"

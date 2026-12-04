@@ -28,6 +28,7 @@ import { automaticStartMessageMakeMeProperties } from "./automaticStartMessageTe
 import { publishedReadingMakeMeProperties } from "./publishedReadingMakeMe.mjs";
 import { sessionRecordMakeMeProperties } from "./sessionRecordTestData.mjs";
 import { reporterRunMakeMeProperties } from "./reporterRunMakeMe.mjs";
+import { nativeComparisonBaselineMakeMeProperties } from "./nativeComparisonBaselineTestData.mjs";
 import { WorkspaceBuilder } from "./workspaceTestData.mjs";
 import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 
@@ -55,6 +56,7 @@ import { StoryResultTreeBuilder } from "./storyResultTreeTestData.mjs";
 /**
  * @typedef {object} CoreMakeMe
  * @property {NativeEvidenceRecordBuilder} aNativeEvidenceRecord
+ * @property {import("./nativeComparisonBaselineTestData.mjs").NativeComparisonBaselineBuilder} aNativeComparisonBaseline
  * @property {RepositoryBuilder} aRepository
  * @property {CheckoutWorkBuilder} aCheckoutWork
  * @property {ConfiguredProjectBuilder} aConfiguredProject
@@ -233,5 +235,6 @@ export const makeMe = Object.defineProperties(
     ...publishedReadingMakeMeProperties(),
     ...sessionRecordMakeMeProperties(),
     ...reporterRunMakeMeProperties(),
+    ...nativeComparisonBaselineMakeMeProperties(),
   },
 );

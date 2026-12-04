@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "agent": "Yui-chan",
-  "email": "yui-chan@example.org",
-  "identity": "SEED-464#speed-up-git-heavy-distribution-checks",
-  "mode": "story-branch",
-  "branch": "claude/speed-up-git-heavy-distribution-checks",
-  "host": "claude"
-}
